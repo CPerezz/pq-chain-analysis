@@ -1,0 +1,156 @@
+---
+id: contract-a10f9315-signature-rechecked
+format: 2
+title: Payment channel spends stop settling once a staker's account takes real code
+status: candidate
+severity: CRITICAL
+justification: A staker who moves to real code voids its co-signed spends; the contract has no upgrade path.
+category: voided-by-migration
+pattern: PQ-15
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xa10f931578b4e1107958c85619de683153741ed2'
+  name: PaymentChannels
+  code: verified
+  code_url: https://etherscan.io/address/0xa10f931578b4e1107958c85619de683153741ed2#code
+  copies: 1
+  upgradeable: 'no'
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d: 0
+impact: funds-loss
+action: Settle every held staker commitment promptly, and deploy a version that asks stakers with real code through
+  ERC-1271.
+evidence_level: bytecode
+checks:
+- id: staker-req
+  bytecode: '0xa10f931578b4e1107958c85619de683153741ed2'
+  has: 496e76616c6964205374616b65436f6d6d69746d656e743a207374616b657241
+  says: the code reverts when the recovered staker does not match the commitment's staker
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: staker-req-twin
+  source: '0xd60eea947aae39e507430b30ce11f142304d9cb1'
+  file: src/PaymentChannels.sol
+  line: 782
+  has: require(recoveredStakerAddress == commitment.stakerAddress
+  says: in the verified twin that revert follows the staker-signature check in settlement
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: no-1271
+  bytecode: '0xa10f931578b4e1107958c85619de683153741ed2'
+  has: 1626ba7e
+  absent: true
+  says: the code never asks a signer through ERC-1271
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: stake-open
+  selector: '0xa10f931578b4e1107958c85619de683153741ed2'
+  fn: stake()
+  says: anyone can call stake() to open a channel
+  for:
+  - what
+  - whose
+- id: balance
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xa10f931578b4e1107958c85619de683153741ed2'
+  is: '99999999999990'
+  says: the contract holds 99,999,999,999,990 wei
+  for:
+  - what
+- id: claimable
+  call: '0xa10f931578b4e1107958c85619de683153741ed2'
+  fn: totalClaimableAmount()(uint256)
+  is: '99999999999990'
+  says: the whole balance is settled for claimers
+  for:
+  - what
+  - whose
+- id: reserve
+  call: '0xa10f931578b4e1107958c85619de683153741ed2'
+  fn: totalReserveChannelBalance()(uint256)
+  is: '0'
+  says: no reserve deposits are held
+  for:
+  - what
+- id: notary
+  call: '0xa10f931578b4e1107958c85619de683153741ed2'
+  fn: stakeNotaryAddress()(address)
+  is: '0x694d3f75ebc5250d146ee2b5a02213bae225f357'
+  says: the stake notary key
+  for:
+  - notes
+- id: notary-code
+  code: '0x694d3f75ebc5250d146ee2b5a02213bae225f357'
+  is: empty
+  says: the stake notary is a live account without code
+  for:
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: CRITICAL
+reviews:
+- who: r-a10f9315, the row's refuter
+  date: 2026-11-30
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-11-30
+  by: ai-assisted
+  verdict: confirmed
+  rating: CRITICAL
+  note: 'kept: Unverified native-ETH SMG PaymentChannels with a reserve channel (selectors and revert texts matched
+    to the verified twin 0xd60eea94): settlement, timelocked-unstake and unstake re-recover the staker''s ECDSA
+    signature on commitments others served against; no proxy, no ERC-1271. PQ-15, CRITICAL. Dormant at the block:
+    no stake open, the 0.0001 ETH held equals totalClaimableAmount, reserve empty, but anyone can stake again and
+    the notary is live, so it keeps its finding (patterns.md, closed path rule). The first author proposed a removal;
+    its refuter disagreed (holds value, can restart) and the reader sent it back; rewritten as the finding, a second
+    refuter agreed with no objection. Bytecode evidence: a candidate.'
+related: []
+---
+
+## What happens
+
+Dormant at the block: no stake is open, its 0.0001 ETH equals what is settled for claimers, and the reserve is empty; anyone can stake again. Settling rechecks the staker's ECDSA signature, so a staker whose account takes real code voids spends already served; an EIP-7702 delegation keeps working.
+
+## Evidence
+
+- [The runtime code](https://etherscan.io/address/0xa10f931578b4e1107958c85619de683153741ed2#code) carries the verified twin's revert for a staker signature that does not match, and no ERC-1271 call.
+
+## Reviewer notes
+
+### Mechanism
+
+Unverified. Its selectors equal those of the verified native-ETH PaymentChannels at 0xd60eea94 except one (0x567e98f9, only here), and it carries the same revert strings (staker signature mismatch, timelock, reserve commitment, claim notary). In the twin, settleStakeCommitments recovers the staker's signature with ECDSA and requires it to equal commitment.stakerAddress before adding the spend to totalClaimableAmount, from which claims are paid. Under EIP-8151 a staker whose account has real code recovers to nothing, so its unsettled commitments can no longer settle. At the block the balance (99,999,999,999,990 wei) equals totalClaimableAmount and totalReserveChannelBalance is 0, so no stake is held; stake() is still in the code and the stake notary 0x694d3f75... is an account without code, so new channels can open.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: closed for good: stake() is present and the notary key is a live account without code, so the path can reopen.
+- Ruled out: an ERC-1271 path: the runtime code has no isValidSignature selector.
+- Ruled out: the notary keys: one EOA fills the stake, claim and reserve notary roles; a separate rotate-before-migrating notice.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-11-30: reviewed again and rewritten from checks that were re-run.

@@ -1,0 +1,104 @@
+[
+ {
+  "id": "recover",
+  "says": "ecrecover by STATICCALL with all remaining gas",
+  "status": "ok",
+  "found": "present in 6,505 bytes"
+ },
+ {
+  "id": "ownerstr",
+  "says": "'Signer must be the owner.'",
+  "status": "ok",
+  "found": "present in 6,505 bytes"
+ },
+ {
+  "id": "sigcount",
+  "says": "signature count must equal signerNum",
+  "status": "ok",
+  "found": "present in 6,505 bytes"
+ },
+ {
+  "id": "initstr",
+  "says": "initialize runs once",
+  "status": "ok",
+  "found": "present in 6,505 bytes"
+ },
+ {
+  "id": "initialized",
+  "says": "initialized",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "signernum",
+  "says": "two signatures needed",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "spendtx",
+  "says": "payout in Nov 2026 succeeded",
+  "status": "ok",
+  "found": "block 26,346,921, to 0x14a635549fc5d087d39a0cd1339345b8b8c6fdba, succeeded"
+ },
+ {
+  "id": "own1",
+  "says": "0x7f57 is an owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "o1",
+  "says": "owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "o2",
+  "says": "owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "o3",
+  "says": "owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n1",
+  "says": "owner never sends transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "n2",
+  "says": "owner never sends transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "n3",
+  "says": "owner never sends transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bal",
+  "says": "6.418 ETH held",
+  "status": "ok",
+  "found": "6418241342870966995"
+ }
+]
