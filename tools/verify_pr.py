@@ -238,10 +238,12 @@ def summary(tx: str, f: dict) -> str:
 
 
 def forward() -> None:
-    """Open the SSH forward to the archive node (verify.yml leaves the key in NODE_SSH_KEY_FILE); a no-op when open."""
+    """Open the SSH forward to the archive node through devops' Warpgate bastion (verify.yml leaves the key in
+    NODE_SSH_KEY_FILE); a no-op when open. Only that key is offered: failed logins can lock the bastion's CI user."""
     if os.environ.get("NODE_SSH_KEY_FILE"):
-        subprocess.run(["ssh", "-i", os.environ["NODE_SSH_KEY_FILE"], "-o", "BatchMode=yes", "-o", "ExitOnForwardFailure=yes",
-                        "-o", "ServerAliveInterval=30", "-f", "-N", "-L", f"{NODE}:127.0.0.1:8545", os.environ["NODE_SSH"]],
+        subprocess.run(["ssh", "-i", os.environ["NODE_SSH_KEY_FILE"], "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes",
+                        "-o", "ExitOnForwardFailure=yes", "-o", "ServerAliveInterval=30", "-f", "-N", "-L",
+                        f"{NODE}:127.0.0.1:8545", os.environ["NODE_SSH"]],
                        capture_output=True, timeout=60)
 
 
