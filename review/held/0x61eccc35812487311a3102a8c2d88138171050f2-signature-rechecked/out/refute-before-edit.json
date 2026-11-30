@@ -1,0 +1,239 @@
+{
+ "cold_read": {
+  "what_is_wrong": "a producer's signed payment commitment is checked by ecrecover only when the operator claims; if the producer's account has real code then, the claim is skipped",
+  "how_bad": "CRITICAL as stated, 0.1 ETH in a dormant contract",
+  "whose_money": "users': the producer's deposit, owed to the pool operator",
+  "what_can_the_team_do": "left empty; the card does not say (no admin)"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "lines 21-30 lock a deposit, lines 45-70 pay the operator on the producer's signature",
+   "checks": []
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "line 61 skips without revert; line 36 lets the depositor withdraw after its exit time",
+   "checks": [
+    "shorten"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "author's dep/exit/now/bal checks; one deposit, exit 1614959363 < block time",
+   "checks": []
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "lines 61-68: on a recovering signature the payment moves from the producer to the operator; otherwise nothing",
+   "checks": [
+    "sig61"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "depositedEther of the depositor is 0.1 ETH = balance",
+   "checks": []
+  },
+  {
+   "part": "title",
+   "holds": false,
+   "why": "the producer voids nothing by migrating that it cannot already take back: it withdraws alone once the exit time passes, and can reset that time to one day from now at any time (line 25 overwrites it)",
+   "checks": [
+    "shorten",
+    "windowclose"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": false,
+   "why": "the operator's claim is only reliable before the producer's exit time (the contract's own view returns 0 after it, line 88); the producer can move that time to one day away and withdraw without signing, so migration adds nothing",
+   "checks": [
+    "shorten",
+    "windowclose",
+    "wdnosig"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": false,
+   "why": "per AGENTS.md: the signer can already take back what the other party relies on without migrating, so it is a migration notice, INFORMATIONAL",
+   "checks": [
+    "shorten",
+    "wdnosig"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": false,
+   "why": "PQ-15 needs a signature the signer cannot take back; here it can (withdrawUpTo after its own exit time); a notice pattern applies",
+   "checks": [
+    "shorten"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "left empty; no admin, nothing for a team to do",
+   "checks": []
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "the 0.1 ETH is the depositor's own credited deposit",
+   "checks": []
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no isValidSignature selector in the code",
+   "checks": [
+    "no1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "not a proxy target (implementation_of empty); holds its own deposit"
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "the key is the caller-supplied mevProducer; no stored key"
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "withdrawUpTo pays the depositor after its exit time",
+   "checks": [
+    "wdnosig"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "depositAndLock and submitClaim stay open to anyone; no pause or admin",
+   "checks": [
+    "shorten"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "the payment to the operator has no other path than the signature; withdrawal needs none",
+   "checks": [
+    "wdnosig"
+   ]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "the signature is held by the operator and checked later on chain (line 61)",
+   "checks": [
+    "sig61"
+   ]
+  },
+  "taken-back": {
+   "result": "refutes",
+   "note": "the producer alone resets its exit time to one day ahead (line 25, '=' not max) and withdraws after it without any signature (lines 32-43); the claim is only good before the exit time (line 88). So it can already take back what the operator relies on: migration notice, INFORMATIONAL",
+   "checks": [
+    "shorten",
+    "wdnosig",
+    "windowclose"
+   ]
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "verified source of this address, not a proxy",
+   "checks": [
+    "sig61"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "0.1 ETH balance equals the one depositor's credit",
+   "checks": [
+    "bal",
+    "dep"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "no calls or deployments besides ecrecover and transfer"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding; no fixed gas on the ecrecover"
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "no gas constant; the check fails only if a signer's account takes code"
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "taken-back: the producer can reset its lock to one day (line 25 overwrites) and withdraw without signing (lines 32-43), so migrating adds nothing: a migration notice, INFORMATIONAL, not PQ-15 CRITICAL",
+  "justification/title: the operator's claim is only good before the exit time (line 88), which the producer controls"
+ ],
+ "checks": [
+  {
+   "id": "shorten",
+   "source": "0x61eccc35812487311a3102a8c2d88138171050f2",
+   "file": "LogOfClaimedMEVBlocks.sol",
+   "line": 25,
+   "has": "timestampOfPossibleExit[msg.sender] = block.timestamp + depositDuration;",
+   "says": "each deposit call overwrites the exit time, so a depositor can bring it to one day from now"
+  },
+  {
+   "id": "wdnosig",
+   "source": "0x61eccc35812487311a3102a8c2d88138171050f2",
+   "file": "LogOfClaimedMEVBlocks.sol",
+   "line": 36,
+   "has": "require(block.timestamp > timestampOfPossibleExit[msg.sender]);",
+   "says": "withdrawal needs only the exit time to pass, no signature"
+  },
+  {
+   "id": "windowclose",
+   "source": "0x61eccc35812487311a3102a8c2d88138171050f2",
+   "file": "LogOfClaimedMEVBlocks.sol",
+   "line": 88,
+   "has": "if (block.timestamp >= timestampOfPossibleExit[mevProducer]) return 0;",
+   "says": "the contract treats a claim as reliable only before the producer's exit time"
+  },
+  {
+   "id": "no1271",
+   "bytecode": "0x61eccc35812487311a3102a8c2d88138171050f2",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 call"
+  },
+  {
+   "id": "sig61",
+   "source": "0x61eccc35812487311a3102a8c2d88138171050f2",
+   "file": "LogOfClaimedMEVBlocks.sol",
+   "line": 61,
+   "has": "== mevProducer) {",
+   "says": "the operator is paid only if the producer's signature recovers, checked at claim time"
+  },
+  {
+   "id": "bal",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x61eccc35812487311a3102a8c2d88138171050f2"
+   ],
+   "is": "100000000000000000",
+   "says": "the contract holds 0.1 ETH"
+  },
+  {
+   "id": "dep",
+   "call": "0x61eccc35812487311a3102a8c2d88138171050f2",
+   "fn": "depositedEther(address)(uint256)",
+   "args": [
+    "0xd4df27d68b53b52e8ebb40081b1d773325748d64"
+   ],
+   "is": "100000000000000000",
+   "says": "all of it is credited to the one depositor"
+  }
+ ]
+}

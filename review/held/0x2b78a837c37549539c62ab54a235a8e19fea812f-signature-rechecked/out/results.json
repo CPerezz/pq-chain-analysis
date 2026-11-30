@@ -1,0 +1,38 @@
+[
+ {
+  "id": "debit-admin",
+  "says": "only an admin submits debit vouchers",
+  "status": "ok",
+  "found": "CentWallet.sol lines 122-122: uint8[] v, bytes32[] r, bytes32[] s) onlyAdmin public"
+ },
+ {
+  "id": "debit-check",
+  "says": "a voucher debits only if its ECDSA signer is linked and its nonce is strictly greater than the stored one; otherwise it is silently skipped",
+  "status": "ok",
+  "found": "CentWallet.sol lines 145-150: if ( wallet.debitNonce < nonce && wallet.balance >= value && wallet.linked[signer] ) { wallet.debitNonce = nonce;"
+ },
+ {
+  "id": "link-admin",
+  "says": "link, the only other function touching wallet.linked, is also admin-only",
+  "status": "ok",
+  "found": "CentWallet.sol lines 87-87: uint8[] v, bytes32[] r, bytes32[] s) onlyAdmin public"
+ },
+ {
+  "id": "settle",
+  "says": "settle only pays out of escrow already debited; it is not where a voucher is first acted on",
+  "status": "ok",
+  "found": "CentWallet.sol lines 220-229: uint256 remainingEscrow = escrowBalance; for (uint i = 0; i < walletIDs.length; i++) { bytes32 walletID = walletIDs[i]; "
+ },
+ {
+  "id": "escrow",
+  "says": "no debited escrow is pending at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "balance",
+  "says": "the contract holds 38.8 ETH in user wallet balances",
+  "status": "ok",
+  "found": "38820242678360842553"
+ }
+]

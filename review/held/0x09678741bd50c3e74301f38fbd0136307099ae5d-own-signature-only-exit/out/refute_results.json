@@ -1,0 +1,50 @@
+[
+ {
+  "id": "arbitrator-only",
+  "says": null,
+  "status": "ok",
+  "found": "LocalEthereumEscrows.sol lines 253-253: ) external onlyArbitrator {"
+ },
+ {
+  "id": "dispute",
+  "says": null,
+  "status": "ok",
+  "found": "LocalEthereumEscrows.sol lines 254-255: address _signature = ecrecover(keccak256(_tradeID, ACTION_DISPUTE), _v, _r, _s); require(_signature == _buyer || _signat"
+ },
+ {
+  "id": "release",
+  "says": null,
+  "status": "ok",
+  "found": "LocalEthereumEscrows.sol lines 271-273: function release(bytes16 _tradeID, address _seller, address _buyer, uint256 _value, uint16 _fee) external returns (bool)"
+ },
+ {
+  "id": "no-1271",
+  "says": null,
+  "status": "ok",
+  "found": "absent in 7,698 bytes"
+ },
+ {
+  "id": "balance",
+  "says": null,
+  "status": "ok",
+  "found": "4854955895280000000"
+ },
+ {
+  "id": "fees",
+  "says": null,
+  "status": "ok",
+  "found": "1495895280000000"
+ },
+ {
+  "id": "arbitrator",
+  "says": null,
+  "status": "ok",
+  "found": "0xa38f728c9431a4248753c63423518faf4de63e18"
+ },
+ {
+  "id": "arbitrator-eoa",
+  "says": null,
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]
