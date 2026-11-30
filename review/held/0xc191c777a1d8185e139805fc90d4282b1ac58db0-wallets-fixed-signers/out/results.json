@@ -1,0 +1,74 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the dispatcher lists seven functions; none writes a new owner",
+  "status": "ok",
+  "found": "present in 3,219 bytes"
+ },
+ {
+  "id": "spend",
+  "says": "the dispatcher has a selector 0x85b2566a, the ETH spend, which takes packed signatures per the decompiled read",
+  "status": "ok",
+  "found": "present in 3,219 bytes"
+ },
+ {
+  "id": "spenderc20",
+  "says": "the dispatcher has a selector 0x01173672, the token spend, which also takes packed signatures per the decompiled read",
+  "status": "ok",
+  "found": "present in 3,219 bytes"
+ },
+ {
+  "id": "owners",
+  "says": "the wallet has exactly two fixed owners, the same two addresses recovered in the real spend",
+  "status": "ok",
+  "found": "('0x6d98befc39fd5f04ade003ff56ce420f21e0abe0', '0xf499f5d49ecb34453e40179bf289058e982c8b13')"
+ },
+ {
+  "id": "required",
+  "says": "both owners must sign a spend",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "c1",
+  "says": "owner 1 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 2 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdt",
+  "says": "the wallet holds 9,000 USDT",
+  "status": "ok",
+  "found": "9000000000"
+ },
+ {
+  "id": "tx1",
+  "says": "a real spend on this wallet succeeded",
+  "status": "ok",
+  "found": "block 10,870,466, to 0xc191c777a1d8185e139805fc90d4282b1ac58db0, succeeded"
+ },
+ {
+  "id": "no1271a",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "nor through the legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ }
+]

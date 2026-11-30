@@ -1,0 +1,110 @@
+[
+ {
+  "id": "spend-sel",
+  "says": "ETH spend selector present",
+  "status": "ok",
+  "found": "present in 5,309 bytes"
+ },
+ {
+  "id": "spenderc20-sel",
+  "says": "token spend selector present",
+  "status": "ok",
+  "found": "present in 5,309 bytes"
+ },
+ {
+  "id": "distinct-check",
+  "says": "the two recovered signers must differ, else revert",
+  "status": "ok",
+  "found": "present in 5,309 bytes"
+ },
+ {
+  "id": "owner1-check",
+  "says": "first recovered signer must be a stored owner, else revert",
+  "status": "ok",
+  "found": "present in 5,309 bytes"
+ },
+ {
+  "id": "owner2-check",
+  "says": "second recovered signer must be a stored owner, else revert",
+  "status": "ok",
+  "found": "present in 5,309 bytes"
+ },
+ {
+  "id": "ecr",
+  "says": "ecrecover called with all gas",
+  "status": "ok",
+  "found": "present in 5,309 bytes"
+ },
+ {
+  "id": "nonce1-sstore",
+  "says": "a spendNonce increment SSTORE",
+  "status": "ok",
+  "found": "present in 5,309 bytes"
+ },
+ {
+  "id": "nonce2-sstore",
+  "says": "the second function's identical spendNonce increment SSTORE",
+  "status": "ok",
+  "found": "present in 5,309 bytes"
+ },
+ {
+  "id": "caller-fallback-only",
+  "says": "CALLER appears once, right after the dispatcher's final fallback jump, not inside the two spend branches",
+  "status": "ok",
+  "found": "present in 5,309 bytes"
+ },
+ {
+  "id": "spendnonce",
+  "says": "the wallet has processed 5621 signed spends",
+  "status": "ok",
+  "found": "5621"
+ },
+ {
+  "id": "owner1",
+  "says": "0x7f35... is a stored owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "owner2",
+  "says": "0xf415... is a stored owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "c1",
+  "says": "owner 1 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 2 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 12.51 ETH",
+  "status": "ok",
+  "found": "12514803568611462731"
+ },
+ {
+  "id": "tx1",
+  "says": "a real spend succeeded",
+  "status": "ok",
+  "found": "block 8,477,303, to 0x8a996346c16619398c1f229c55c65aa7a84e77c8, succeeded"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "codesize",
+  "says": "the runtime code read is this address's own",
+  "status": "ok",
+  "found": "contract, 5,309 bytes"
+ }
+]

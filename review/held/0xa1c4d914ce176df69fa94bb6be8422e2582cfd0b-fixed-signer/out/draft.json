@@ -1,0 +1,42 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "fixed-signer",
+ "severity": "INFORMATIONAL",
+ "impact": "funds-locked",
+ "evidence_level": "source",
+ "title": "StakingManager holding 20,100 USDT locks once its fixed signer takes real code",
+ "justification": {"text": "Nothing breaks unless the signer migrates; the signer is fixed, so payouts must finish first.", "checks": ["ctor", "match"]},
+ "whose": null,
+ "action": {"text": "Before 0xb76ccb35c7bf6526966c65ec248930d8efed0db2 takes real code, sign withdrawals for every balance owed.", "checks": ["signer", "wd", "pay"]},
+ "what": [
+  {"text": "Withdrawals pay out this contract's tokens only with an ECDSA signature from signOwner_, a key set at deployment.", "checks": ["ctor", "rec", "match", "wd", "pay", "signer"]},
+  {"text": "If that key's account takes real code (an EIP-7702 delegation still works), withdrawals stop and the 20,100 USDT held lock.", "checks": ["rec", "match", "bal"]}
+ ],
+ "evidence": [
+  {"text": "[withdraw](https://etherscan.io/address/0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b#code) recovers one ECDSA signature and requires signOwner_ before paying the caller.", "checks": ["wd", "rec", "match", "pay"]},
+  {"text": "[The contract](https://etherscan.io/address/0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b) holds 20,100 USDT; its signer holds no code.", "checks": ["bal", "scode", "signer"]}
+ ],
+ "facts": {},
+ "mechanism": "The constructor (lines 102-105) stores custodian_ and signOwner_; no function writes them again. deposit (lines 107-111) sends the caller's tokens to custodian_, not to this contract. withdraw (lines 113-136) builds a message from the caller, token, block, bit and amount, calls _verify (lines 152-157), which recovers one signature with ecrecover in _recover (line 178) and requires it to equal signOwner_ (line 156); it then marks the bit used and transfers the amount to the caller (line 133). That transfer is the contract's only way to send tokens out.",
+ "ruled_out": [
+  "an ERC-1271 or caller path for a signer with code: _verify only compares the recovered address with signOwner_ (lines 152-157).",
+  "a setter or upgrade: the contract has no function that writes signOwner_ and is not a proxy (tool: upgradeable no).",
+  "another exit for the tokens: the only outgoing transfer is in withdraw (line 133); deposit sends to the custodian (line 108).",
+  "breaks under the change alone: the recovery uses Solidity's ecrecover, which forwards all remaining gas."
+ ],
+ "questions": [
+  "Whose are the 20,100 USDT: which addresses sent USDT to 0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b (USDT Transfer logs, topic 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef, with topic 2 = this address, up to block 26,438,999)?",
+  "Is it still in use: when was the last Withdraw event from 0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b before block 26,438,999?"
+ ],
+ "checks": [
+  {"id": "ctor", "source": "0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b", "file": "StakingManager.sol", "lines": [102, 105], "has": "signOwner_ = _signOwner;", "says": "the signer is set in the constructor"},
+  {"id": "wd", "source": "0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b", "file": "StakingManager.sol", "line": 129, "has": "_verify(message, _signature);", "says": "withdraw checks the signature before paying"},
+  {"id": "pay", "source": "0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b", "file": "StakingManager.sol", "line": 133, "has": "_asset.safeTransfer(msg.sender, _amount);", "says": "withdraw pays the caller from this contract's tokens"},
+  {"id": "rec", "source": "0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b", "file": "StakingManager.sol", "line": 178, "has": "return ecrecover(_hash, v, r, s);", "says": "the signature is recovered with ECDSA"},
+  {"id": "match", "source": "0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b", "file": "StakingManager.sol", "line": 156, "has": "require(messageSigner == signOwner_, \"ERR_VERIFICATION_FAILED\");", "says": "the recovered address must be signOwner_"},
+  {"id": "signer", "call": "0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b", "fn": "signOwner_()(address)", "is": "0xb76ccb35c7bf6526966c65ec248930d8efed0db2", "says": "the signer at the block"},
+  {"id": "scode", "code": "0xb76ccb35c7bf6526966c65ec248930d8efed0db2", "is": "empty", "says": "the signer holds no code"},
+  {"id": "bal", "call": "0xdac17f958d2ee523a2206206994597c13d831ec7", "fn": "balanceOf(address)(uint256)", "args": ["0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b"], "is": "20100000000", "says": "the contract holds 20,100 USDT"}
+ ]
+}

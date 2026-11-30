@@ -1,0 +1,61 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A 3-of-5 multisig whose signers are fixed: under EIP-8151 a signer whose account takes real code stops counting, so once three of the five do, nothing can move.",
+  "how_bad": "A migration notice (INFORMATIONAL): it breaks only if three signers move their own accounts to real code; then 15 ETH is locked.",
+  "whose_money": "The 15 ETH (~$27k) held by this wallet; the card says whose is not established (in practice the wallet's signers).",
+  "what_can_the_team_do": "Move the funds to a wallet with replaceable signers before a third signer takes real code."
+ },
+ "parts": [
+  {"part": "title", "holds": true, "why": "threshold 3 (slot 1), five owners (slot 3 length 5); the execute loop (0x0330-0x042c) needs threshold signatures, each recovered address strictly greater than the last and in isOwner (slot 2): with three owners on real code only two can sign", "checks": ["thr-loop", "owner-check", "thr", "len"]},
+  {"part": "what-1", "holds": true, "why": "execute recovers threshold signatures from distinct owners, increments the nonce (0x043c) and CALLs the destination with all gas and the data (0x0447-0x0462); no CALLER check in the runtime code, so anyone can relay", "checks": ["thr", "len", "owner-check", "thr-loop", "exec-call", "nonce-inc", "io0", "io1", "io2", "io3", "io4"]},
+  {"part": "what-2", "holds": true, "why": "the recovered address must be a stored owner; an owner whose recovery yields nothing fails; distinctness (strict ordering) stops one owner signing twice; 5-3=2 < 3", "checks": ["owner-check", "ecr", "thr"]},
+  {"part": "evidence-1", "holds": true, "why": "the tx is a successful execute on this address", "checks": ["tx1"]},
+  {"part": "evidence-2", "holds": true, "why": "15 ETH at the block; threshold 3, five owners, none holds code", "checks": ["bal", "thr", "len", "c0", "c1", "c2", "c3", "c4"]},
+  {"part": "justification", "holds": true, "why": "the only SSTORE in the runtime code is the nonce increment at 0x0446 (slot 0); nothing writes the owners or the threshold", "checks": ["nonce-inc", "codesize"]},
+  {"part": "action", "holds": true, "why": "execute can move all ETH out today with three owner signatures; lock comes at the third owner with real code", "checks": ["exec-call", "thr"]},
+  {"part": "severity", "holds": true, "why": "nothing breaks unless signers migrate their own accounts: a migration notice, INFORMATIONAL", "checks": ["owner-check"]},
+  {"part": "pattern", "holds": true, "why": "recovered address compared with a stored, unreplaceable owner set: PQ-17", "checks": ["owner-check"]},
+  {"part": "whose", "holds": true, "why": "the wallet's own balance; no beneficiary beyond its signers is readable on chain, so 'not established' is not false", "checks": ["bal"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no ERC-1271 selector; the only path is ecrecover + isOwner", "checks": ["no1271a", "owner-check"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target; this address holds 15 ETH and has executed 252 calls itself"},
+  "key-state": {"result": "tried-holds", "note": "the five owners are set in isOwner (slot 2) and hold no code", "checks": ["io0", "io1", "io2", "io3", "io4", "c0", "c1", "c2", "c3", "c4"]},
+  "setter": {"result": "tried-holds", "note": "disassembly: the single SSTORE is the nonce increment; no setter for owners or threshold", "checks": ["nonce-inc"]},
+  "path-closed": {"result": "tried-holds", "note": "no pause or kill: execute still runs on three owner signatures; nonce 252", "checks": ["used", "thr-loop"]},
+  "direct-path": {"result": "tried-holds", "note": "no CALLER opcode in the runtime code; no owner-only direct call", "checks": ["thr-loop"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "signatures are consumed at execute; nothing rechecks them later"},
+  "taken-back": {"result": "does-not-apply", "note": "a notice, not a rated signature finding"},
+  "wrong-code": {"result": "tried-holds", "note": "I read the runtime code at this address (1,179 bytes), not a template", "checks": ["codesize", "thr-loop"]},
+  "value-whose": {"result": "tried-holds", "note": "15 ETH is this address's own balance, not summed across the 6 copies", "checks": ["bal"]},
+  "children": {"result": "does-not-apply", "note": "no CREATE or DELEGATECALL in the runtime code; the check is here"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "ecrecover is called with all remaining gas (GAS CALL); no fixed gas amount in the code", "checks": ["ecr"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "thr", "call": "0xd9b20cfed69e76acae3fa1c2ee1faafafcb41f55", "fn": "threshold()(uint256)", "is": "3", "says": "three signatures are needed"},
+  {"id": "len", "storage": "0xd9b20cfed69e76acae3fa1c2ee1faafafcb41f55", "slot": "0x3", "is": "0x0000000000000000000000000000000000000000000000000000000000000005", "says": "five owners in ownersArr"},
+  {"id": "thr-loop", "bytecode": "0xd9b20cfed69e76acae3fa1c2ee1faafafcb41f55", "has": "5b60015483101561043c57", "says": "the signature loop runs until threshold (slot 1)"},
+  {"id": "owner-check", "bytecode": "0xd9b20cfed69e76acae3fa1c2ee1faafafcb41f55", "has": "1180156104215750600160a060020a03821660009081526002602052604090205460ff165b151561042c57600080fd", "says": "each recovered address must exceed the previous and be in isOwner (slot 2), else revert"},
+  {"id": "exec-call", "bytecode": "0xd9b20cfed69e76acae3fa1c2ee1faafafcb41f55", "has": "855181908190602089018a8c5af1905080151561046257600080fd", "says": "execute CALLs the destination with value and data and all gas"},
+  {"id": "nonce-inc", "bytecode": "0xd9b20cfed69e76acae3fa1c2ee1faafafcb41f55", "has": "5b50600080546001018155", "says": "the nonce increment (slot 0), the only SSTORE in the code"},
+  {"id": "ecr", "bytecode": "0xd9b20cfed69e76acae3fa1c2ee1faafafcb41f55", "has": "039091019190865af11580156103dc57", "says": "ecrecover called with all gas"},
+  {"id": "io0", "storage": "0xd9b20cfed69e76acae3fa1c2ee1faafafcb41f55", "slot": "0x7e77338c98b40af2d80d6a3cdf1dff639a06570ae4de35d9d1291dc97d201eba", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "0x1f16... is in isOwner"},
+  {"id": "io1", "storage": "0xd9b20cfed69e76acae3fa1c2ee1faafafcb41f55", "slot": "0x8e1728812f3feabc00fd21760afc97ffa40d186427066ef655a0c29aa48fba33", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "0x32f0... is in isOwner"},
+  {"id": "io2", "storage": "0xd9b20cfed69e76acae3fa1c2ee1faafafcb41f55", "slot": "0x4852839efd310a1571ae3795c38ea3c7290a10cd2f9b394d0df8e2c4af63fcf0", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "0x4987... is in isOwner"},
+  {"id": "io3", "storage": "0xd9b20cfed69e76acae3fa1c2ee1faafafcb41f55", "slot": "0xcd279d14a2ed4028250c48ebd19bb035141957a74685ec0ec81289d17020597f", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "0x6021... is in isOwner"},
+  {"id": "io4", "storage": "0xd9b20cfed69e76acae3fa1c2ee1faafafcb41f55", "slot": "0xb8de62f4970987240ae611095b4f68588d9565ba540c659fc4c6d8052658897a", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "0xfe75... is in isOwner"},
+  {"id": "c0", "code": "0x1f16fad5c48617784c751b37f84a41245a5335c9", "is": "empty", "says": "owner 1 holds no code"},
+  {"id": "c1", "code": "0x32f03c961718edc8fd303a4269d6fd005062d5a8", "is": "empty", "says": "owner 2 holds no code"},
+  {"id": "c2", "code": "0x4987b8b16ca131a4cbdd4ee7bd8e928438122b7f", "is": "empty", "says": "owner 3 holds no code"},
+  {"id": "c3", "code": "0x60218acb01ce49dbd2df707f3322c8bab37df4c5", "is": "empty", "says": "owner 4 holds no code"},
+  {"id": "c4", "code": "0xfe755479e466527ae664482623ead358eb4c0021", "is": "empty", "says": "owner 5 holds no code"},
+  {"id": "used", "storage": "0xd9b20cfed69e76acae3fa1c2ee1faafafcb41f55", "slot": "0x0", "is": "0x00000000000000000000000000000000000000000000000000000000000000fc", "says": "252 executed calls"},
+  {"id": "bal", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xd9b20cfed69e76acae3fa1c2ee1faafafcb41f55"], "is": "15000002063577777777", "says": "the wallet holds 15 ETH"},
+  {"id": "tx1", "tx": "0x54ee759a7c7a6171e8243d365e95129602fdeaac6f8a2f35fce79d9136d9bba3", "to": "0xd9b20cfed69e76acae3fa1c2ee1faafafcb41f55", "ok": true, "says": "a real execute succeeded"},
+  {"id": "no1271a", "selector": "0xd9b20cfed69e76acae3fa1c2ee1faafafcb41f55", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "no ERC-1271"},
+  {"id": "codesize", "code": "0xd9b20cfed69e76acae3fa1c2ee1faafafcb41f55", "is": "contract", "bytes": 1179, "says": "the runtime code read is this address's own"}
+ ]
+}
