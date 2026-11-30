@@ -1,10 +1,10 @@
 ---
 id: contract-8a996346-wallets-fixed-signers
 format: 2
-title: Two-of-two spend wallet locks once its second fixed signer takes real code
+title: Two-of-three spend wallet locks once two of its fixed owners take real code
 status: candidate
 severity: INFORMATIONAL
-justification: Nothing replaces a signer; the owners must move funds before the second signer takes real code.
+justification: Nothing replaces an owner; funds must move out before a second of its three owners takes real code.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,8 +23,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Move this wallet's funds to a wallet with replaceable signers before its second signer's account takes real
-  code.
+action: Move this wallet's funds to a wallet with replaceable signers before two of its three owners' accounts take
+  real code.
 evidence_level: bytecode
 checks:
 - id: dispatch
@@ -55,7 +55,6 @@ checks:
   for:
   - action
   - justification
-  - what
 - id: owner1
   storage: '0x8a996346c16619398c1f229c55c65aa7a84e77c8'
   slot: '0x254d8abaabfe82bea89bb81ee4abcda55b1a276538b52eeadfd28d22ae5a3336'
@@ -118,6 +117,29 @@ checks:
   says: nor through the legacy ERC-1271 selector
   for:
   - notes
+- id: owner3
+  storage: '0x8a996346c16619398c1f229c55c65aa7a84e77c8'
+  slot: '0xe196998bf2a628014d1c2b6ca0475012523fa1f01a5e5371a8404ec4824f7ff2'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: 0x79b214709bdae02f2c344870a8a409b2d331dfcc, the third owner the constructor took, is flagged as an owner
+  for:
+  - action
+  - justification
+  - what
+- id: c3
+  code: '0x79b214709bdae02f2c344870a8a409b2d331dfcc'
+  is: empty
+  says: the third owner holds no code
+  for:
+  - evidence-2
+- id: deploy
+  tx: '0xa15fa0ec0ec2746b8db767ab70fc1e83ac14b49743a04bf6e105ce343b995d25'
+  ok: true
+  says: the deployment, whose constructor arguments are the three owners, succeeded
+  for:
+  - evidence-2
+  - justification
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -145,18 +167,18 @@ related: []
 
 ## What happens
 
-This wallet pays an ETH or token transfer once both of its two fixed signers sign it with ECDSA, checked against each recipient's spendNonce. A signer whose account takes real code stops counting (an EIP-7702 delegation still counts), so one more signer taking real code locks it.
+This wallet pays an ETH or token transfer once two different owners of its three fixed owners sign it with ECDSA. An owner whose account takes real code stops counting (an EIP-7702 delegation still counts), so two owners taking real code lock it.
 
 ## Evidence
 
-- [A real spend](https://etherscan.io/tx/0x9ad622d70b68aec9c2e0c1757491beab5851c0480ec296070e5c520e9fedba3b) on this wallet recovered both of its stored owners.
-- [The wallet](https://etherscan.io/address/0x8a996346c16619398c1f229c55c65aa7a84e77c8) holds 12.5 ETH; both of its owners hold no code.
+- [A real spend](https://etherscan.io/tx/0x9ad622d70b68aec9c2e0c1757491beab5851c0480ec296070e5c520e9fedba3b) on this wallet recovered two of its stored owners.
+- [The wallet](https://etherscan.io/address/0x8a996346c16619398c1f229c55c65aa7a84e77c8) holds 12.5 ETH; [its deployment](https://etherscan.io/tx/0xa15fa0ec0ec2746b8db767ab70fc1e83ac14b49743a04bf6e105ce343b995d25) set three owners, none holding code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified code, read from the disassembly (the decompiler's flow is unreliable here, but its storage slots and the revert count match). spendNonce() (slot 1, 0x15f5 at the block) is a per-recipient-and-token counter read inside spend/spendERC20. The spend functions recover ECDSA signatures over a hash of the recipient, amount, token and nonce, requiring each recovered address to be flagged in an owner mapping (slot 0 is unused by this path; owners live in the mapping keyed by address at the base slot used for the isOwner checks below), then forward all remaining gas to the recovery and to the ETH transfer or ERC20 call. The owner flags are written once and no function in the dispatcher (spendNonce, spend, spendERC20, two hashing helpers and a version read) sets them again.
+Unverified code, read from the disassembly (the decompiler's flow is unreliable here, but its storage slots and the revert count match). spendNonce() (slot 1, 0x15f5 = 5621 at the block) is one global counter of signed spends. The spend functions recover two ECDSA signatures over a hash of the recipient, amount, token and nonce, requiring two distinct recovered addresses, each flagged in the owner mapping at slot 0, then forward all remaining gas to the recovery and to the ETH transfer or ERC20 call. The constructor (deployment 0xa15fa0ec) takes three owners and flags all three; the reader read the three flags at the block (owner 0x79b21470 was missed in the first round and found by the PR verifier). The owner flags are written once and no function in the dispatcher (spendNonce, spend, spendERC20, two hashing helpers and a version read) sets them again.
 
 ### Checks
 
