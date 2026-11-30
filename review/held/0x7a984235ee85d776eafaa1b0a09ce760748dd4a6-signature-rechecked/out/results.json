@@ -1,0 +1,38 @@
+[
+ {
+  "id": "challenge",
+  "says": "challenge exists",
+  "status": "ok",
+  "found": "0xacb99828 present"
+ },
+ {
+  "id": "ecrec",
+  "says": "the producer signature check exists",
+  "status": "ok",
+  "found": "0xa3155fbb present"
+ },
+ {
+  "id": "lock",
+  "says": "a relayer locks 3 ETH",
+  "status": "ok",
+  "found": "3000000000000000000"
+ },
+ {
+  "id": "lastvalid",
+  "says": "the last head's challenge window ended in January 2021",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000600b4a27"
+ },
+ {
+  "id": "sub",
+  "says": "the last submitter has no lock left",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds 3 ETH",
+  "status": "ok",
+  "found": "3000000000000000000"
+ }
+]

@@ -1,70 +1,177 @@
 ---
 id: channelmastercopy-f83e14ab-signature-rechecked
-title: "ChannelMastercopy: a signature checked again after others relied on it"
-status: confirmed
-severity: CRITICAL
-patterns: [PQ-15]
-impact: funds-loss
-contracts:
-- address: "0xf83e14ab0ccb59d7715d3101f93c363302820fd8"
-  family: "356434880283283fb67b67b84dd58f13"
+format: 2
+title: Connext Vector channel funds lock if a participant's account takes real code
+status: candidate
+severity: HIGH
+justification: Fixed clone with no update path; co-signed states and withdrawals stop verifying, and nothing else
+  moves the funds.
+category: voided-by-migration
+pattern: PQ-15
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xf83e14ab0ccb59d7715d3101f93c363302820fd8'
+  name: ChannelMastercopy
+  project: connext
+  code: verified
+  code_url: https://etherscan.io/address/0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea#code
+  proxy_of: '0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea'
   copies: 30
-  name: "ChannelMastercopy"
-  upgradeable: "no"
-  rating: CRITICAL
-  value_usd: 10
-  value_basis: held
-  value_as_of: 2026-11-18
+  family: 356434880283283fb67b67b84dd58f13
+  upgradeable: 'no'
+value:
+  usd: 10
+  whose: users
+  basis: held
+activity:
   txs_90d: 0
-fix:
-  layer: new-deployment
-  who_acts: "channel participants"
-evidence:
-  level: source-read
-  block: 26438999
+impact: funds-locked
+action: Have alice and bob co-sign a withdrawal of the channel's balance before either account takes real code.
+evidence_level: source
+checks:
+- id: clone
+  code: '0xf83e14ab0ccb59d7715d3101f93c363302820fd8'
+  is: contract
+  says: the address holds the 45-byte clone code the tool reads as a clone of ChannelMastercopy
+  for:
+  - justification
+  - what
+- id: dispute-sig
+  source: '0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea'
+  file: src.sol/CMCAdjudicator.sol
+  lines:
+  - 395
+  - 402
+  has: '"CMCAdjudicator: INVALID_BOB_SIG"'
+  says: a disputed channel state needs both alice's and bob's signatures
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: wd-sig
+  source: '0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea'
+  file: src.sol/CMCWithdraw.sol
+  lines:
+  - 92
+  - 99
+  has: '"CMCWithdraw: INVALID_BOB_SIG"'
+  says: a withdrawal needs both participants' signatures
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: ecdsa
+  source: '0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea'
+  file: src.sol/lib/LibChannelCrypto.sol
+  lines:
+  - 19
+  - 28
+  has: return ECDSA.recover(digest, signature);
+  says: each signature is recovered with ECDSA and compared with the participant
+  for:
+  - action
+  - justification
+  - what
+- id: alice
+  call: '0xf83e14ab0ccb59d7715d3101f93c363302820fd8'
+  fn: getAlice()(address)
+  args: []
+  is: '0xad24ab5f45e8f52dc867d3a4932eaf4cc9d0af6a'
+  says: alice is set
+  for:
+  - what
+  - whose
+- id: bob
+  call: '0xf83e14ab0ccb59d7715d3101f93c363302820fd8'
+  fn: getBob()(address)
+  args: []
+  is: '0x79e0367295139f82e710ec6a21952ee69ea9f158'
+  says: bob is set
+  for:
+  - what
+  - whose
+- id: alice-eoa
+  code: '0xad24ab5f45e8f52dc867d3a4932eaf4cc9d0af6a'
+  is: empty
+  says: alice's account has no code
+  for:
+  - action
+  - whose
+- id: bob-eoa
+  code: '0x79e0367295139f82e710ec6a21952ee69ea9f158'
+  is: empty
+  says: bob's account has no code
+  for:
+  - action
+  - whose
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xf83e14ab0ccb59d7715d3101f93c363302820fd8'
+  is: '5457640000000000'
+  says: the channel holds 0.00546 ETH
+  for:
+  - notes
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-signature-rechecked"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: CRITICAL
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-f83e14ab, the row's refuter
+  date: 2026-11-30
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: action: empty; it should tell alice and bob to co-sign a withdrawal (or dispute+defund) of the
+    remaining 0.00546 ETH before either account takes code (the card was edited after this answer)'
+- who: reader-1, the reader who settled the row (also its author)
+  date: 2026-11-30
   by: ai-assisted
   verdict: confirmed
-  rating: CRITICAL
-  note: "The counterparty relying on co-signed states loses its balance with no timeout and no update path; rated by mechanism, not by the small value held."
+  rating: HIGH
+  note: 're-rated: Connext Vector channel (45-byte clone of ChannelMastercopy): disputeChannel and withdraw both
+    need alice''s and bob''s ECDSA signatures, with no update path. If either account takes real code, nobody can
+    move the channel''s 0.00546 ETH. Re-rated CRITICAL to HIGH, funds-locked: the migrating party cannot take the
+    funds either, and the last dispute (nonce 170) ended in July 2024. Refuter agreed with the rating and objected
+    only to the empty action; the reader added it (co-sign a withdrawal before either migrates), backed by the withdraw
+    and EOA checks.'
+related: []
 ---
 
-## Summary
+## What happens
 
-Connext Vector channel (45-byte proxy to ChannelMastercopy 0x8407ef1b…): channel states (disputeChannel) and withdrawals each need the signatures of both fixed participants, alice and bob. If one participant's address takes code, the other cannot enforce the latest co-signed state or withdrawal it relied on.
-
-## Mechanism
-
-PQ-15. The second check reads the signer's account code at that time. Once that account has real code it recovers no address: the party that relied on the signature loses, and a signer can cause it on purpose by migrating between the two steps.
+This Connext Vector channel pays out only on a state or withdrawal that both participants, alice and bob, signed with ECDSA. If either one's account takes real code, the other can no longer enforce the latest state it holds, and the channel's funds stay locked.
 
 ## Evidence
 
-- How it was placed: Connext Vector channel: a channel state, a withdrawal or a transfer resolution counts only with the signatures of the channel's two participants, fixed when the channel is made / Connext Vector…. Read (function text).
-- Update path, read at block 26,438,999: delegates to a fixed address.
-- CMCAdjudicator.sol:386-400 verifySignaturesOnChannelStateHash: checkSignature(aliceSignature, ccs.alice) and (bobSignature, ccs.bob)
-- CMCWithdraw.sol:85-97: withdraw requires both alice's and bob's signatures
-- alice and bob are fixed at setup; the proxy delegates to a fixed mastercopy (no upgrade); value $10, txs_90d 0
+- [disputeChannel](https://etherscan.io/address/0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea#code) requires both alice's and bob's signatures on the channel state.
+- [withdraw](https://etherscan.io/address/0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea#code) requires both signatures on the withdrawal data.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $10 (ETH and 49 priced tokens, over 30 addresses).
-- Activity: 0 transactions called it in the 90 days before that block.
+### Mechanism
 
-## Remediation
+The address is a 45-byte minimal clone that delegates to ChannelMastercopy 0x8407ef1b…, with no upgrade path. disputeChannel (CMCAdjudicator 114-150) checks alice's and bob's signatures on the channel state (verifySignaturesOnChannelStateHash 386-403) before storing it; defundChannel then makes balances exitable from that stored state, and exit pays them. withdraw (CMCWithdraw 52-62, 85-100) needs both signatures on the withdrawal data too. checkSignature compares ECDSA.recover over a channel-prefixed hash with the stored participant (LibChannelCrypto 19-28). Each party holds the other's signature on the latest state and relies on it to get its balance out; if one participant's account takes real code, EIP-8151 makes its recovery return no address, so neither disputeChannel nor withdraw passes and the funds stay in the channel. State at the block: alice and bob are accounts without code; the channel holds 0.00546 ETH; a past dispute at nonce 170 has ended, and resetDispute lets a new one start. No call in the 90 days before the block; the last recorded recovery was at block 20,397,314.
 
-None on chain; close channels while both participants' addresses can still sign.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999; 30 addresses run this code.
+- Ruled out: an ERC-1271 path: checkSignature only compares ECDSA.recover with the participant (LibChannelCrypto 19-28).
+- Ruled out: a one-party exit: exit pays only exitable amounts, set by defundChannel or withdraw, both behind the two signatures; neither participant can take the balance back alone.
+- Ruled out: an update path: the address is a fixed minimal clone of the mastercopy.
+- Ruled out: other copies of this code: each is its own row.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-signature-rechecked` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: CRITICAL. Anon assigned the review to Claude, which also filed the triage entry.
+### Questions
+
+- Does either participant hold a co-signed state newer than nonce 170 that would pay out the 0.00546 ETH left? Only the participants' off-chain records show it.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-11-30: reviewed again and rewritten from checks that were re-run.

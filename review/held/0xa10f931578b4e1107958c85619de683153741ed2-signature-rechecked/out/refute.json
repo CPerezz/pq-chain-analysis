@@ -1,0 +1,48 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Settlement of stake commitments rechecks the staker's ECDSA signature on chain; a staker whose account takes real code voids commitments already served, so the spent ETH never becomes claimable.",
+  "how_bad": "CRITICAL: no upgrade path; claimers who relied on co-signed spends lose. Dormant today: no stake open, nothing currently at stake.",
+  "whose_money": "Users': claimers paid from totalClaimableAmount (0.0001 ETH held, all already claimable).",
+  "what_can_the_team_do": "Settle held commitments promptly; deploy a version that asks stakers with code through ERC-1271."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "balance 99,999,999,999,990 wei equals totalClaimableAmount; reserve 0; stake() is payable and ungated in the twin and in decompiled.sol (only nonReentrant and the timelock check); notary is a codeless account", "checks": ["balance", "claimable", "reserve", "stake-payable", "notary-code"]},
+  {"part": "what-2", "holds": true, "why": "twin settleStakeCommitments lines 777-782 recover the staker by ECDSA.recover and require equality; the runtime carries the same revert and no 1626ba7e", "checks": ["staker-req", "staker-req-twin", "no-1271"]},
+  {"part": "evidence-1", "holds": true, "why": "revert string present in runtime, ERC-1271 selector absent", "checks": ["staker-req", "no-1271"]},
+  {"part": "title", "holds": true, "why": "the title restates what-2: settling voids spends once the staker gains code", "checks": ["staker-req-twin"]},
+  {"part": "justification", "holds": true, "why": "decompiled.sol shows no proxy/upgrade function; operator functions only set notaries and rescue ERC-20 tokens (9be65a60 calls balanceOf), none sets stakeSpentAmount or totalClaimableAmount", "checks": ["staker-req-twin", "no-1271"]},
+  {"part": "severity", "holds": true, "why": "PQ-15 with no update path and claimers who did nothing losing: CRITICAL by the protocol-change table; value and dormancy only order it, and the card states the dormancy", "checks": []},
+  {"part": "pattern", "holds": true, "why": "the notary and claimers act on the co-signed commitment off chain; the staker signature is checked later on chain (PQ-15)", "checks": ["staker-req-twin"]},
+  {"part": "action", "holds": true, "why": "settling commitments before migration fixes them; a redeploy is the only code fix since nothing is upgradeable", "checks": ["staker-req", "no-1271"]},
+  {"part": "whose", "holds": true, "why": "the claimable balance belongs to claimers; stakers are users who open channels by stake()", "checks": ["claimable", "stake-payable"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no ERC-1271 selector in the runtime; twin uses ECDSA.recover only", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target (scan.implementation_of empty); the address holds its own ETH and claimable state"},
+  "key-state": {"result": "tried-holds", "note": "the key is the staker named in the commitment, any staker; the co-signing notary is a set, codeless account", "checks": ["notary-code"]},
+  "setter": {"result": "tried-holds", "note": "the card names no setter; operator can only replace notaries, which does not change the staker recheck", "checks": ["staker-req-twin"]},
+  "path-closed": {"result": "tried-holds", "note": "stake() is payable and open to anyone; notary is live, so channels can open again", "checks": ["stake-payable", "notary-code"]},
+  "direct-path": {"result": "tried-holds", "note": "the only writer of stakeSpentAmount/totalClaimableAmount besides settle is startTimelockedUnstake/unstake, both also recheck the staker signature", "checks": ["staker-req-unstake"]},
+  "rechecked-later": {"result": "tried-holds", "note": "commitments are co-signed off chain, the notary serves on them, and settlement rechecks later", "checks": ["staker-req-twin"]},
+  "taken-back": {"result": "tried-holds", "note": "a staker cannot reclaim spent stake alone: a timelocked unstake with an old commitment can be challenged by the notary with a newer one for 7 days, and that challenge itself rechecks the staker signature, so only migrating defeats it", "checks": ["challenge", "staker-req-unstake"]},
+  "wrong-code": {"result": "tried-holds", "note": "unverified; the runtime carries the twin's distinctive revert strings and same selectors (reserve, timelock) per decompiled.sol", "checks": ["staker-req"]},
+  "value-whose": {"result": "tried-holds", "note": "balance is this address alone and equals totalClaimableAmount", "checks": ["balance", "claimable"]},
+  "children": {"result": "does-not-apply", "note": "the recheck is in this contract; it deploys nothing and calls no verifier"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "a rated PQ-15 finding, not a notice"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "staker-req", "bytecode": "0xa10f931578b4e1107958c85619de683153741ed2", "has": "496e76616c6964205374616b65436f6d6d69746d656e743a207374616b657241", "says": "the runtime carries the staker-mismatch revert"},
+  {"id": "staker-req-twin", "source": "0xd60eea947aae39e507430b30ce11f142304d9cb1", "file": "src/PaymentChannels.sol", "line": 782, "has": "require(recoveredStakerAddress == commitment.stakerAddress", "says": "settlement rechecks the staker signature"},
+  {"id": "staker-req-unstake", "source": "0xd60eea947aae39e507430b30ce11f142304d9cb1", "file": "src/PaymentChannels.sol", "line": 857, "has": "require(recoveredStakerAddress == _commitment.stakerAddress", "says": "startTimelockedUnstake rechecks the staker signature too"},
+  {"id": "challenge", "source": "0xd60eea947aae39e507430b30ce11f142304d9cb1", "file": "src/PaymentChannels.sol", "line": 850, "has": "msg.sender == stakeNotaryAddress", "says": "the notary can challenge an unstake"},
+  {"id": "stake-payable", "source": "0xd60eea947aae39e507430b30ce11f142304d9cb1", "file": "src/PaymentChannels.sol", "line": 703, "has": "payable", "says": "stake() is open and payable"},
+  {"id": "no-1271", "bytecode": "0xa10f931578b4e1107958c85619de683153741ed2", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 call"},
+  {"id": "balance", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0xa10f931578b4e1107958c85619de683153741ed2"], "is": "99999999999990", "says": "ETH held"},
+  {"id": "claimable", "call": "0xa10f931578b4e1107958c85619de683153741ed2", "fn": "totalClaimableAmount()(uint256)", "is": "99999999999990", "says": "all of it is claimable"},
+  {"id": "reserve", "call": "0xa10f931578b4e1107958c85619de683153741ed2", "fn": "totalReserveChannelBalance()(uint256)", "is": "0", "says": "reserve empty"},
+  {"id": "notary-code", "code": "0x694d3f75ebc5250d146ee2b5a02213bae225f357", "is": "empty", "says": "stake notary is a codeless account"}
+ ]
+}

@@ -1,0 +1,74 @@
+[
+ {
+  "id": "node-sig",
+  "says": "every submitted state needs the node's signature, checked against NODE",
+  "status": "ok",
+  "found": "src/ChannelHub.sol lines 1019-1019: _validateSignature(channelId, state, nodeSigData, NODE, nodeValidator);"
+ },
+ {
+  "id": "node-fixed",
+  "says": "NODE is an immutable",
+  "status": "ok",
+  "found": "src/ChannelHub.sol lines 191-191: address public immutable NODE;"
+ },
+ {
+  "id": "checkpoint",
+  "says": "checkpointChannel needs both signatures",
+  "status": "ok",
+  "found": "src/ChannelHub.sol lines 620-624: function checkpointChannel(bytes32 channelId, State calldata candidate) external { require(candidate.intent == StateInte"
+ },
+ {
+  "id": "challenge-stored",
+  "says": "a challenge at the stored version needs only the challenger's signature",
+  "status": "ok",
+  "found": "src/ChannelHub.sol lines 654-680: if (candidate.version > prevState.version) { // Cannot challenge with a CLOSE intent, use `closeChannel(...)` function i"
+ },
+ {
+  "id": "close-timeout",
+  "says": "after the challenge timeout the channel closes on the stored state",
+  "status": "ok",
+  "found": "src/ChannelHub.sol lines 698-703: if (status == ChannelStatus.DISPUTED && meta.challengeExpireAt < block.timestamp) { meta.status = ChannelStatus.CLOSED; "
+ },
+ {
+  "id": "default-ecdsa",
+  "says": "the default validator accepts the node's stored signature for NODE, an account without code",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "node-eoa",
+  "says": "NODE has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "node-set",
+  "says": "the node address",
+  "status": "ok",
+  "found": "0xbffaa37e34fb9aa11b23eb6cc939abbb45d6ccb6"
+ },
+ {
+  "id": "open",
+  "says": "three channels of one user are open",
+  "status": "ok",
+  "found": "(b'\\x01u\\xe1~\\xa0\\xb8\\xebu\\x08 \\xf7X\\x94\\xbb\\xe6S\\n\\xc7xU\\xea\\xfcY\\x12\\xa9\\xed\\xd1in\\x0e\\x9a\\x9a', b'\\x01\\xfd]%V\\xbc\\xfb\\x98\\r^\\xcd\\xa7\\x93p\\x85\\x11Q\\x98\\x97czyr.\\x12e\\n\\x81!\\x0e\\xd1\\n', b'\\x01\\x8fN\\x"
+ },
+ {
+  "id": "hub-passes-node",
+  "says": "the hub asks any validator to check the node's signature against NODE",
+  "status": "ok",
+  "found": "src/ChannelHub.sol lines 1017-1019: (ISignatureValidator nodeValidator, bytes calldata nodeSigData) = _extractValidator(state.nodeSig, approvedSignatureVali"
+ },
+ {
+  "id": "v1-ecrecover",
+  "says": "validator 1 calls the ecrecover precompile (PUSH1 0x01 GAS STATICCALL)",
+  "status": "ok",
+  "found": "present in 2,438 bytes"
+ },
+ {
+  "id": "v1-no-1271",
+  "says": "validator 1 has no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 2,438 bytes"
+ }
+]

@@ -1,70 +1,156 @@
 ---
 id: csdusdcsettlement-8863f0c4-signature-rechecked
-title: "CsdUsdcSettlement: a signature checked again after others relied on it"
+format: 2
+title: CSD sellers lose payment if a buyer's account takes real code after the lock
 status: confirmed
 severity: CRITICAL
-patterns: [PQ-15]
-impact: funds-loss
-contracts:
-- address: "0x8863f0c477a30bb5a2077c813f42250d7fbefcb9"
-  family: "e2498adf1736d7aadffa05685b634a4b"
-  name: "CsdUsdcSettlement"
-  upgradeable: "no"
-  rating: CRITICAL
+justification: Settlement re-checks the buyer's signature; a buyer with real code voids it and the USDC refunds.
+category: voided-by-migration
+pattern: PQ-15
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x8863f0c477a30bb5a2077c813f42250d7fbefcb9'
+  name: CsdUsdcSettlement
+  code: verified
+  code_url: https://etherscan.io/address/0x8863f0c477a30bb5a2077c813f42250d7fbefcb9#code
+  copies: 1
+  upgradeable: 'no'
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
   txs_90d: 143
-  last_active: 2026-11-16
-  recoveries_14d: 63
-fix:
-  layer: new-deployment
-  who_acts: "sellers (stop trading with buyers whose addresses may take code); deployer (redeploy)"
-evidence:
-  level: source-read
-  block: 26438999
+impact: funds-loss
+action: Deploy a settlement that does not re-check the buyer's ECDSA signature at settlement, and move trading to
+  it.
+evidence_level: source
+checks:
+- id: lockrecover
+  source: '0x8863f0c477a30bb5a2077c813f42250d7fbefcb9'
+  file: contracts/CsdUsdcSettlement.sol
+  line: 319
+  has: if (_recover(authHash, authSig) != auth.buyer) revert BadSignature();
+  says: the lock requires the buyer's ECDSA signature on the authorization
+  for:
+  - justification
+  - what
+- id: settlewindow
+  source: '0x8863f0c477a30bb5a2077c813f42250d7fbefcb9'
+  file: contracts/CsdUsdcSettlement.sol
+  lines:
+  - 479
+  - 480
+  has: block.timestamp > lockedUntil[authHash]
+  says: settlement is possible only until lockedUntil
+  for:
+  - justification
+- id: settlerecover
+  source: '0x8863f0c477a30bb5a2077c813f42250d7fbefcb9'
+  file: contracts/CsdUsdcSettlement.sol
+  line: 483
+  has: if (_recover(authHash, authSig) != auth.buyer) revert BadSignature();
+  says: settlement recovers the buyer's signature again
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: settlepay
+  source: '0x8863f0c477a30bb5a2077c813f42250d7fbefcb9'
+  file: contracts/CsdUsdcSettlement.sol
+  line: 504
+  has: auth.sellerUsdcRecipient, auth.usdcAmount
+  says: settlement pays the seller's recipient
+  for:
+  - what
+  - whose
+- id: earlyrecover
+  source: '0x8863f0c477a30bb5a2077c813f42250d7fbefcb9'
+  file: contracts/CsdUsdcSettlement.sol
+  line: 429
+  has: _recover(hashCsdUsdcEarlyRelease(release), releaseSig) != auth.buyer
+  says: early release also needs the buyer's ECDSA signature
+  for:
+  - what
+- id: refundtime
+  source: '0x8863f0c477a30bb5a2077c813f42250d7fbefcb9'
+  file: contracts/CsdUsdcSettlement.sol
+  line: 372
+  has: if (block.timestamp <= lockedUntil[authHash])
+  says: the refund opens only after lockedUntil
+  for:
+  - justification
+  - what
+- id: refundbuyer
+  source: '0x8863f0c477a30bb5a2077c813f42250d7fbefcb9'
+  file: contracts/CsdUsdcSettlement.sol
+  line: 385
+  has: transfer(auth.buyer, amount)
+  says: the refund pays the buyer
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: total
+  call: '0x8863f0c477a30bb5a2077c813f42250d7fbefcb9'
+  fn: totalLocked()(uint256)
+  is: '0'
+  says: no USDC was locked at the block
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-signature-rechecked"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: CRITICAL
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-8863f0c4, the row's refuter
+  date: 2026-11-30
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-11-30
   by: ai-assisted
   verdict: confirmed
   rating: CRITICAL
-  note: "The seller relied on the locked authorization and loses; the timeout protects only the buyer, and there is no update path."
+  note: 'kept: CsdUsdcSettlement: a buyer''s ECDSA-signed authorization locks USDC; the seller pays CSD on its chain
+    and settleCsdUsdc re-recovers the buyer''s signature (line 483) before paying the seller. A buyer that moves
+    to real code after the lock voids it, and refundExpiredLock returns the USDC to the buyer. PQ-15, CRITICAL:
+    no admin, no proxy, the seller loses. No USDC locked at the block (stated). Fix: a settlement that does not
+    re-check the buyer''s signature. Refuter agreed with no objection; no correction. The replays are not cited
+    (one bundles the same signer, one fails on gas: the address''s sender-gas-limits row).'
+related: []
 ---
 
-## Summary
+## What happens
 
-CsdUsdcSettlement: the buyer's signed authorization locks USDC, the seller then pays CSD on the other chain, and settleCsdUsdc checks the buyer's signature again before releasing the USDC to the seller. If the buyer's address takes code after the lock, settlement fails and refundExpiredLock returns the USDC to the buyer after lockedUntil, so the seller loses the CSD it already paid.
-
-## Mechanism
-
-PQ-15. The second check reads the signer's account code at that time. Once that account has real code it recovers no address: the party that relied on the signature loses, and a signer can cause it on purpose by migrating between the two steps.
+A buyer's signature locks USDC; the seller then pays CSD on its chain and settleCsdUsdc pays the seller. Settlement recovers the buyer's signature again. If the buyer's account takes real code, settlement fails and the buyer reclaims the USDC after the lock. No USDC was locked at the block.
 
 ## Evidence
 
-- How it was placed: CsdUsdcSettlement _lock: the buyer named in the authorisation must have signed; the buyer's USDC is then locked for the trade / CsdUsdcSettlement address proof: a signature shows that the public key…. Read from source. Executed: a real transaction reverts with code at the signer. Executed by hand: see Evidence.
-- CsdUsdcSettlement `0x8863f0c477a30bb5a2077c813f42250d7fbefcb9`: `settleCsdUsdc` L483 `if (_recover(authHash, authSig) != auth.buyer) revert BadSignature();`. Executed: settlement `0x55d7ee240594f01a2339416dc20362814d42e610ad3681f0b24d995ba38690fb` reverts with code at buyer `0xcfc25c23c39525875908865980d7ef905287a98c`; after expiry `refundExpiredLock` pays the buyer, who has the seller's coins (read).
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- CsdUsdcSettlement.sol:483 settleCsdUsdc: `_recover(authHash, authSig) != auth.buyer` reverts BadSignature (also 319 at lock, 429 in releaseEarly)
-- CsdUsdcSettlement.sol:367-391 refundExpiredLock: anyone, after lockedUntil, sends the USDC to auth.buyer with no signature
-- no proxy, no upgrade; 143 txs in 90 days, last 2026-11-16; the row notes a real transaction was executed with code at the signer and reverted
+- [settleCsdUsdc](https://etherscan.io/address/0x8863f0c477a30bb5a2077c813f42250d7fbefcb9#code) requires the recovered buyer signature before it pays the seller; [refundExpiredLock](https://etherscan.io/address/0x8863f0c477a30bb5a2077c813f42250d7fbefcb9#code) pays the buyer once the lock ends.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens).
-- Activity: 143 transactions called it in the 90 days before that block; last on 2026-11-16.
-- 63 signature recoveries in the study's two-week trace window.
+### Mechanism
 
-## Remediation
+_lock (lines 307-349) requires _recover(authHash, authSig) == auth.buyer (line 319), pulls USDC from the buyer and sets lockedUntil. The seller then pays CSD to sellerCsdScriptHash on the CSD chain. settleCsdUsdc (lines 471-512) runs only while block.timestamp <= lockedUntil (line 479), recovers the same authSig again and requires the buyer (line 483), checks an SPV proof that the payment came after the lock, and transfers usdcAmount to sellerUsdcRecipient. releaseEarly (line 429) also needs a fresh signature from the buyer. _recover (line 790) is a plain ecrecover with no ERC-1271 path. Under EIP-8151 a buyer whose account holds real code recovers to nothing, so both seller paths revert. After lockedUntil, anyone can call refundExpiredLock (lines 367-386), which sends the USDC to auth.buyer. The contract has no owner and no upgrade path.
 
-Redeploy so that settlement does not recheck the buyer signature (it was already verified at lock) or accepts ERC-1271.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an admin or upgrade path that could rescue a stuck trade: the source has no owner or admin role, and the tool reads it as not upgradeable.
+- Ruled out: citing replay 0xcb5a8fb4… (fails only with code at the signer): the transaction is sent to its own sender's address (a delegated account batch), so other steps may check the same signer; not cited.
+- Ruled out: replay 0xebe1ecc7… fails under EIP-8151 alone, a gas-limit issue covered by the separate sender-gas-limits card on this address.
+- Ruled out: the buyer taking the USDC back without migrating while the seller can settle: refundExpiredLock requires block.timestamp > lockedUntil, and settlement is allowed only up to lockedUntil.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-signature-rechecked` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: CRITICAL. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-11-30: reviewed again and rewritten from checks that were re-run.

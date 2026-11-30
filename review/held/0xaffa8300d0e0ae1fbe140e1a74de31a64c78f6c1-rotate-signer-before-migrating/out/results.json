@@ -1,0 +1,98 @@
+[
+ {
+  "id": "stake-notary-req",
+  "says": "settlement requires the stake notary's signature",
+  "status": "ok",
+  "found": "contracts/PaymentChannels.sol lines 640-640: require(recoveredStakeNotaryAddress == stakeNotaryAddress, \"Invalid StakeCommitment: stakeNotaryAddress does not match t"
+ },
+ {
+  "id": "unstake-notary-req",
+  "says": "unstake requires the stake notary's signature",
+  "status": "ok",
+  "found": "contracts/PaymentChannels.sol lines 821-821: require(recoveredStakeNotaryAddress == stakeNotaryAddress, \"Invalid StakeCommitment: stakeNotaryAddress does not match t"
+ },
+ {
+  "id": "claim-notary-req",
+  "says": "a claim requires the claim notary's signature",
+  "status": "ok",
+  "found": "contracts/PaymentChannels.sol lines 924-924: require(recoveredClaimNotaryAddress == claimNotaryAddress, \"Invalid claim: claimNotaryAddress is not the signer of claim"
+ },
+ {
+  "id": "set-stake",
+  "says": "the operator replaces the stake notary",
+  "status": "ok",
+  "found": "contracts/PaymentChannels.sol lines 488-496: function setStakeNotaryAddress( address _newStakeNotaryAddress ) external onlyOperator { emit SetStakeNotaryAddress(stak"
+ },
+ {
+  "id": "set-claim",
+  "says": "the operator replaces the claim notary",
+  "status": "ok",
+  "found": "contracts/PaymentChannels.sol lines 509-517: function setClaimNotaryAddress( address _newClaimNotaryAddress ) external onlyOperator { emit SetClaimNotaryAddress(clai"
+ },
+ {
+  "id": "rotate-voids",
+  "says": "commitments co-signed by the old notary must be re-signed after a change",
+  "status": "ok",
+  "found": "contracts/PaymentChannels.sol lines 481-485: * @dev Any unsettled commitments co-signed by the old stakeNotaryAddress * will not be able to be settled once this chan"
+ },
+ {
+  "id": "operator",
+  "says": "the operator role holder at the block",
+  "status": "ok",
+  "found": "0x320150a40212de9c7810c030949d9ef1e8d12660"
+ },
+ {
+  "id": "operator-count",
+  "says": "one account holds the operator role",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "operator-code",
+  "says": "the operator is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "stake-notary",
+  "says": "the stake notary key",
+  "status": "ok",
+  "found": "0x9f2b5b6ba83162662ce50b32615b010df3ee7bae"
+ },
+ {
+  "id": "stake-notary-code",
+  "says": "the stake notary has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "claim-notary",
+  "says": "the claim notary key",
+  "status": "ok",
+  "found": "0x65662face20893aced8acb8eaf09fb8c1a7438d1"
+ },
+ {
+  "id": "claim-notary-code",
+  "says": "the claim notary has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "absent in 14,615 bytes"
+ },
+ {
+  "id": "weth",
+  "says": "the contract holds 55.67 WETH",
+  "status": "ok",
+  "found": "55671928962132100985"
+ },
+ {
+  "id": "claimable",
+  "says": "28.39 WETH is owed to claimers; the rest is stakers' stake",
+  "status": "ok",
+  "found": "28386251687655107379"
+ }
+]

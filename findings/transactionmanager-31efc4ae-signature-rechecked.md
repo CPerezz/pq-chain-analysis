@@ -1,70 +1,158 @@
 ---
 id: transactionmanager-31efc4ae-signature-rechecked
-title: "TransactionManager: a signature checked again after others relied on it"
-status: confirmed
+format: 2
+title: Connext NXTP routers go unpaid if a user's account takes real code mid-transfer
+status: candidate
 severity: CRITICAL
-patterns: [PQ-15]
-impact: funds-loss
-contracts:
-- address: "0x31efc4aeaa7c39e54a33fdc3c46ee2bd70ae0a09"
-  family: "3d46cadfdece71e8d303e7683e9a218d"
-  name: "TransactionManager"
-  label: "xPollinate: Transaction Manager"
-  upgradeable: "no"
-  rating: CRITICAL
-  value_usd: 4603
-  value_basis: held
-  value_as_of: 2026-11-18
+justification: No update path; a router that already paid the user loses the deposit if the user's account takes
+  real code.
+category: voided-by-migration
+pattern: PQ-15
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x31efc4aeaa7c39e54a33fdc3c46ee2bd70ae0a09'
+  name: TransactionManager
+  project: connext
+  code: verified
+  code_url: https://etherscan.io/address/0x31efc4aeaa7c39e54a33fdc3c46ee2bd70ae0a09#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x4d96f2d2143dd74a96d015a70953a5686fa6ed55'
+value:
+  usd: 4603
+  whose: operator
+  basis: held
+activity:
   txs_90d: 0
-fix:
-  layer: new-deployment
-  who_acts: "routers (stop serving users whose addresses may take code); Connext (redeploy)"
-evidence:
-  level: source-read
-  block: 26438999
+impact: funds-loss
+action: Stop routers serving transfers here, or paying out to users whose accounts could take real code, before
+  EIP-8151.
+evidence_level: source
+checks:
+- id: send-sig
+  source: '0x31efc4aeaa7c39e54a33fdc3c46ee2bd70ae0a09'
+  file: contracts/TransactionManager.sol
+  lines:
+  - 497
+  - 508
+  has: ) == args.txData.user, "#F:022"
+  says: on the sending chain only the router calls fulfill, and the user's signature must recover to the user
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: credit
+  source: '0x31efc4aeaa7c39e54a33fdc3c46ee2bd70ae0a09'
+  file: contracts/TransactionManager.sol
+  line: 511
+  has: routerBalances[args.txData.router][args.txData.sendingAssetId] += args.txData.amount;
+  says: the user's deposit is credited to the router only after that check
+  for:
+  - evidence-1
+  - justification
+  - what
+  - whose
+- id: recv-sig
+  source: '0x31efc4aeaa7c39e54a33fdc3c46ee2bd70ae0a09'
+  file: contracts/TransactionManager.sol
+  lines:
+  - 515
+  - 530
+  has: _receivingChainFulfill(
+  says: on the receiving chain the same user signature releases the router's liquidity to the user
+  for:
+  - action
+  - justification
+  - what
+- id: cancel-any
+  source: '0x31efc4aeaa7c39e54a33fdc3c46ee2bd70ae0a09'
+  file: contracts/TransactionManager.sol
+  lines:
+  - 595
+  - 612
+  has: payable(args.txData.sendingChainFallback),
+  says: after expiry anyone may cancel on the sending chain and the deposit goes back to the user's fallback
+  for:
+  - evidence-2
+  - justification
+  - what
+  - whose
+- id: ecdsa
+  source: '0x31efc4aeaa7c39e54a33fdc3c46ee2bd70ae0a09'
+  file: contracts/TransactionManager.sol
+  lines:
+  - 763
+  - 769
+  has: return ECDSA.recover(
+  says: signatures are recovered with ECDSA only
+  for:
+  - justification
+  - what
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x31efc4aeaa7c39e54a33fdc3c46ee2bd70ae0a09'
+  is: '165896677688982964'
+  says: the contract holds about 0.166 ETH
+  for:
+  - notes
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-signature-rechecked"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: CRITICAL
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-31efc4ae, the row's refuter
+  date: 2026-11-30
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-11-30
   by: ai-assisted
   verdict: confirmed
   rating: CRITICAL
-  note: "The router relied on a signature and loses its payout, and the timeout protects only the user; no update path."
+  note: 'kept: Connext NXTP TransactionManager: the router pays the user on the receiving chain, then claims the
+    user''s deposit here only if the user''s ECDSA fulfill signature still recovers (lines 497-511); a user that
+    moves to real code in between voids it, anyone refunds the user after expiry, and there is no update path. PQ-15,
+    CRITICAL. Dormant (no calls in the 90 days; last recovery at block 17,120,914); whether transfers are still
+    open needs logs, a question on the card, so it stays a candidate. Refuter agreed with no objection.'
+related: []
 ---
 
-## Summary
+## What happens
 
-Connext NXTP TransactionManager: the user's fulfill signature releases the router's liquidity to the user on the receiving chain, and the router then presents the same signature on the sending chain to take the user's locked funds. If the user's address takes code in between, the sending-chain fulfill fails; after expiry anyone can cancel and refund the user, so the router loses the amount it already paid out.
-
-## Mechanism
-
-PQ-15. The second check reads the signer's account code at that time. Once that account has real code it recovers no address: the party that relied on the signature loses, and a signer can cause it on purpose by migrating between the two steps.
+Connext's NXTP contract credits a user's deposit to the router only when the router shows the user's ECDSA fulfill signature. The router has already paid the user with it on the other chain; if the user's account takes real code first, the claim fails and after expiry anyone refunds the user.
 
 ## Evidence
 
-- How it was placed: Connext NXTP fulfill: on the sending chain the router takes the user's locked funds by presenting the user's signature; on the receiving chain the same signature releases the router's funds to the…. Read from source.
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- TransactionManager.sol:497-507: sending-chain fulfill requires msg.sender == router and recoverFulfillSignature(...) == txData.user
-- TransactionManager.sol:597-610: after expiry, sending-chain cancel returns the funds to sendingChainFallback with no signature
-- no proxy slots and no upgrade function; txs_90d 0 (dormant), value $4,603
+- [fulfill](https://etherscan.io/address/0x31efc4aeaa7c39e54a33fdc3c46ee2bd70ae0a09#code) on the sending chain requires the recovered address to equal the user before crediting the router.
+- [cancel](https://etherscan.io/address/0x31efc4aeaa7c39e54a33fdc3c46ee2bd70ae0a09#code) after expiry lets any caller return the deposit to the user's fallback address.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $4,603 (ETH and 49 priced tokens).
-- Activity: 0 transactions called it in the 90 days before that block.
+### Mechanism
 
-## Remediation
+fulfill (TransactionManager.sol 443-550): on the sending chain (490-511) only the router may call, and recoverFulfillSignature must return txData.user before routerBalances[router] is credited with the user's deposit. On the receiving chain (513-530) the same signed payload, recovered with ECDSA (recoverSignature 763-769, OpenZeppelin ECDSA.recover over an eth-signed hash), releases the router's liquidity to the user. The receiving side runs first, so the router has paid before it presents the signature here. If the user's account takes real code in between, EIP-8151 makes the recovery return no address and the sending-chain fulfill reverts (#F:022). After expiry cancel (595-610) lets anyone send the deposit back to sendingChainFallback. The contract is not a proxy and the owner can only add or remove routers and assets (129-190), so the check cannot change. State: no call in the 90 days before the block; the last recorded recovery was at block 17,120,914. The contract holds 0.166 ETH and tokens; prepare stays open to approved routers.
 
-Routers should refuse transfers from users whose addresses may take code; a redeployment would need ERC-1271.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 or code-size path for a user with code: recoverSignature only calls ECDSA.recover (763-769).
+- Ruled out: a direct path for the router: the sending-chain fulfill has no branch that skips the signature (490-511).
+- Ruled out: an update path: the contract is not a proxy and its owner functions only manage routers, assets and ownership.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-signature-rechecked` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: CRITICAL. Anon assigned the review to Claude, which also filed the triage entry.
+### Questions
+
+- Are any prepared transactions still open on this contract at the block? That needs the TransactionPrepared and Fulfilled/Cancelled logs.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-11-30: reviewed again and rewritten from checks that were re-run.
