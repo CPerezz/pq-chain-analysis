@@ -1,0 +1,338 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A SimpleMultiSig wallet with three fixed owners whose execute needs ECDSA signatures in increasing order; owners with real code cannot sign.",
+  "how_bad": "INFORMATIONAL migration notice; the card says the 2.2 BNB locks once all three owners migrate.",
+  "whose_money": "Not established per the card; it is the wallet holders' own 2.2 BNB.",
+  "what_can_the_team_do": "Three owners sign a transfer of the funds to a wallet with replaceable owners before migrating."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "bytecode: execute loops over threshold signatures (slot 1), recovers each by CALL to the precompile, requires strictly increasing addresses and isOwner (slot 2); no CALLER opcode in the whole runtime, the only SSTORE is the nonce",
+   "checks": [
+    "ecrec",
+    "order",
+    "owner",
+    "thr",
+    "dispatch"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": false,
+   "why": "threshold is 3 and there are exactly 3 owners, so every execute needs all three owners' recovered signatures; one owner moving to real code already locks the wallet, not only once all three migrate",
+   "checks": [
+    "thr",
+    "o2",
+    "o3"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "ecrecover per signature, strict order, threshold 3",
+   "checks": [
+    "ecrec",
+    "order",
+    "thr"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "tx succeeded on this wallet; nonce 11; the three owners have no code",
+   "checks": [
+    "payout",
+    "nonce",
+    "o0",
+    "o1",
+    "o2",
+    "c0",
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": false,
+   "why": "'once they migrate' reads as all three, as what-2 and justification say; threshold is 3 and there are exactly 3 owners, so every execute needs all three owners' recovered signatures; one owner moving to real code already locks the wallet",
+   "checks": [
+    "thr",
+    "o3"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": false,
+   "why": "'once three owners move to real code' is wrong: threshold is 3 and there are exactly 3 owners, so every execute needs all three owners' recovered signatures; one owner moving to real code already locks the wallet",
+   "checks": [
+    "thr",
+    "o3"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "breaks only if an owner migrates: INFORMATIONAL",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "fixed trusted keys, no direct path, no setter: PQ-17",
+   "checks": [
+    "dispatch"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": false,
+   "why": "'before all three move to real code' is too late: the transfer must be signed before any one owner moves to real code",
+   "checks": [
+    "thr",
+    "o3"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "not established is weak but not false; it is the wallet holders' own BNB",
+   "checks": [
+    "bnbbal"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "ERC-1271 selectors return nothing; runtime has no EXTCODESIZE and only the precompile call verifies",
+   "checks": [
+    "no1271a",
+    "no1271b"
+   ]
+  },
+  "unused-implementation": {
+   "result": "tried-holds",
+   "note": "the wallet holds 2.2 BNB itself and ran 11 executes",
+   "checks": [
+    "bnbbal",
+    "nonce"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "three owners, no code",
+   "checks": [
+    "o0",
+    "o1",
+    "o2",
+    "o3",
+    "c0",
+    "c1",
+    "c2"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "five functions, none writes owners or threshold; only SSTORE is the nonce",
+   "checks": [
+    "dispatch"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "execute is open; owners hold no code",
+   "checks": [
+    "c0",
+    "c1",
+    "c2"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "no CALLER opcode in the runtime; execute is the only payout path",
+   "checks": [
+    "execsel",
+    "dispatch"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "signatures are spent in the same execute; nobody holds one for later"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a rated PQ-15 finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "checks read this address's own 2,394-byte code",
+   "checks": [
+    "dispatch"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "2.202 BNB is this address's own balance, not the 23-copy total",
+   "checks": [
+    "bnbbal"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "no other contract checks signatures; execute calls only the precompile and the destination"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding; the precompile CALL forwards all gas"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "precompile CALL forwards GAS; owners hold no code, so nothing fails with nobody migrating",
+   "checks": [
+    "ecrec",
+    "c0"
+   ]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "what-2, title, justification, action: threshold 3 of exactly 3 owners, so the wallet locks once ANY one owner moves to real code, not all three; the transfer must be signed before the first owner migrates"
+ ],
+ "checks": [
+  {
+   "id": "dispatch",
+   "bytecode": "0x822d84b71e8de35e968cfd77ba9bbdbb570d6a21",
+   "has": "60806040526004361061006c5763ffffffff7c010000000000000000000000000000000000000000000000000000000060003504166342cde4e8811461006e5780636b5cf27114610095578063aa5df9e2146100fe578063affed0e014610132578063f12d394f14610147575b005b34",
+   "says": "five functions"
+  },
+  {
+   "id": "execsel",
+   "selector": "0x822d84b71e8de35e968cfd77ba9bbdbb570d6a21",
+   "fn": "execute(uint8[],bytes32[],bytes32[],address,uint256,bytes)",
+   "says": "execute present"
+  },
+  {
+   "id": "ecrec",
+   "bytecode": "0x822d84b71e8de35e968cfd77ba9bbdbb570d6a21",
+   "has": "90865af1158015610773573d",
+   "says": "precompile CALL with all gas"
+  },
+  {
+   "id": "order",
+   "bytecode": "0x822d84b71e8de35e968cfd77ba9bbdbb570d6a21",
+   "has": "5050604051601f190151925050600160a060020a03808516908316116108085760",
+   "says": "strictly increasing"
+  },
+  {
+   "id": "owner",
+   "bytecode": "0x822d84b71e8de35e968cfd77ba9bbdbb570d6a21",
+   "has": "600160a060020a03821660009081526002602052604090205460ff16151561087a57",
+   "says": "isOwner"
+  },
+  {
+   "id": "thr",
+   "call": "0x822d84b71e8de35e968cfd77ba9bbdbb570d6a21",
+   "fn": "threshold()(uint256)",
+   "is": 3,
+   "says": "three signatures needed"
+  },
+  {
+   "id": "nonce",
+   "call": "0x822d84b71e8de35e968cfd77ba9bbdbb570d6a21",
+   "fn": "nonce()(uint256)",
+   "is": 11,
+   "says": "11 executes"
+  },
+  {
+   "id": "payout",
+   "tx": "0xe2ea2243828da99e83c19da426158bb1cbd582dfe415ed5b5544295a0f2a1fb5",
+   "to": "0x822d84b71e8de35e968cfd77ba9bbdbb570d6a21",
+   "ok": true,
+   "says": "signed execute succeeded"
+  },
+  {
+   "id": "bnbbal",
+   "call": "0xb8c77482e45f1f44de1745f52c74426c631bdd52",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x822d84b71e8de35e968cfd77ba9bbdbb570d6a21"
+   ],
+   "is": "2202000000000000000",
+   "says": "2.202 BNB"
+  },
+  {
+   "id": "no1271a",
+   "call": "0x822d84b71e8de35e968cfd77ba9bbdbb570d6a21",
+   "data": "0x1626ba7e",
+   "is": "0x",
+   "says": "no ERC-1271"
+  },
+  {
+   "id": "no1271b",
+   "call": "0x822d84b71e8de35e968cfd77ba9bbdbb570d6a21",
+   "data": "0x20c13b0b",
+   "is": "0x",
+   "says": "no legacy ERC-1271"
+  },
+  {
+   "id": "o0",
+   "call": "0x822d84b71e8de35e968cfd77ba9bbdbb570d6a21",
+   "fn": "ownersArr(uint256)(address)",
+   "args": [
+    0
+   ],
+   "is": "0x17399e4759f089a23a89b90f4792656e9141357e",
+   "says": "owner 0"
+  },
+  {
+   "id": "o1",
+   "call": "0x822d84b71e8de35e968cfd77ba9bbdbb570d6a21",
+   "fn": "ownersArr(uint256)(address)",
+   "args": [
+    1
+   ],
+   "is": "0x5d5ed85f13976366eca6375dcb07a4a4ae44aa00",
+   "says": "owner 1"
+  },
+  {
+   "id": "o2",
+   "call": "0x822d84b71e8de35e968cfd77ba9bbdbb570d6a21",
+   "fn": "ownersArr(uint256)(address)",
+   "args": [
+    2
+   ],
+   "is": "0xc2eaba45587708712500f2e9e34867ed6c895f9b",
+   "says": "owner 2"
+  },
+  {
+   "id": "o3",
+   "call": "0x822d84b71e8de35e968cfd77ba9bbdbb570d6a21",
+   "fn": "ownersArr(uint256)(address)",
+   "args": [
+    3
+   ],
+   "reverts": true,
+   "says": "only three owners"
+  },
+  {
+   "id": "c0",
+   "code": "0x17399e4759f089a23a89b90f4792656e9141357e",
+   "is": "empty",
+   "says": "no code"
+  },
+  {
+   "id": "c1",
+   "code": "0x5d5ed85f13976366eca6375dcb07a4a4ae44aa00",
+   "is": "empty",
+   "says": "no code"
+  },
+  {
+   "id": "c2",
+   "code": "0xc2eaba45587708712500f2e9e34867ed6c895f9b",
+   "is": "empty",
+   "says": "no code"
+  }
+ ]
+}

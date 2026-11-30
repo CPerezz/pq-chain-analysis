@@ -1,0 +1,86 @@
+[
+ {
+  "id": "gas",
+  "says": "STATICCALL to 0x01 with gas 0x0c00 (3,072); a failed call jumps to INVALID",
+  "status": "ok",
+  "found": "present in 1,041 bytes"
+ },
+ {
+  "id": "dispatch",
+  "says": "the dispatcher lists seven functions and stops otherwise",
+  "status": "ok",
+  "found": "present in 1,041 bytes"
+ },
+ {
+  "id": "selfonly",
+  "says": "the three key-changing functions require msg.sender to be the wallet itself",
+  "status": "ok",
+  "found": "present in 1,041 bytes"
+ },
+ {
+  "id": "nodelegate",
+  "says": "the wallet runs its own 1,041-byte code, not a proxy",
+  "status": "ok",
+  "found": "contract, 1,041 bytes"
+ },
+ {
+  "id": "o1",
+  "says": "0xa168e54d\u2026 is a stored key",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "o2",
+  "says": "0xecca2883\u2026 is a stored key",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "c1",
+  "says": "key 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "key 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 1.29 ETH",
+  "status": "ok",
+  "found": "1289507279268591471"
+ },
+ {
+  "id": "copy-code",
+  "says": "the replayed wallet runs 1,041 bytes of code too",
+  "status": "ok",
+  "found": "contract, 1,041 bytes"
+ },
+ {
+  "id": "copy-gas",
+  "says": "the copy has the same 3,072-gas precompile call",
+  "status": "ok",
+  "found": "present in 1,041 bytes"
+ },
+ {
+  "id": "copy-tx",
+  "says": "the replayed transaction calls the copy directly and succeeded",
+  "status": "ok",
+  "found": "block 26,353,316, to 0x94fde2d6ac81379872dc6c7a1a6b9226662dacd2, succeeded"
+ },
+ {
+  "id": "replay-today",
+  "says": "the transfer passes under today's rules",
+  "status": "ok",
+  "found": "today: succeeded"
+ },
+ {
+  "id": "replay-8151",
+  "says": "the same transfer fails under EIP-8151 with no signer migrated",
+  "status": "ok",
+  "found": "eip8151: failed"
+ }
+]

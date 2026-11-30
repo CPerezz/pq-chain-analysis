@@ -1,0 +1,56 @@
+[
+ {
+  "id": "gas",
+  "says": "3,072-gas precompile call, failure to INVALID",
+  "status": "ok",
+  "found": "present in 1,041 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "absent in 1,041 bytes"
+ },
+ {
+  "id": "dispatch",
+  "says": "seven selectors only",
+  "status": "ok",
+  "found": "present in 1,041 bytes"
+ },
+ {
+  "id": "selfonly",
+  "says": "key changes need msg.sender == wallet",
+  "status": "ok",
+  "found": "present in 1,041 bytes"
+ },
+ {
+  "id": "nodelegate",
+  "says": "own code",
+  "status": "ok",
+  "found": "contract, 1,041 bytes"
+ },
+ {
+  "id": "o1",
+  "says": "key 1 stored",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "o2",
+  "says": "key 2 stored",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "bal",
+  "says": "1.29 ETH",
+  "status": "ok",
+  "found": "1289507279268591471"
+ },
+ {
+  "id": "replay-8151",
+  "says": "fails under 8151",
+  "status": "ok",
+  "found": "eip8151: failed"
+ }
+]

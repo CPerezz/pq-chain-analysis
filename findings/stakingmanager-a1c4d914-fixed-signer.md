@@ -1,68 +1,159 @@
 ---
 id: stakingmanager-a1c4d914-fixed-signer
-title: "StakingManager: signer fixed in code"
-status: confirmed
-severity: HIGH
-patterns: [PQ-17]
-impact: funds-locked
-contracts:
-- address: "0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b"
-  family: "cb483ac5b7c116357b3720554f8d98a8"
-  name: "StakingManager"
-  upgradeable: "no"
-  rating: HIGH
-  value_usd: 20080
-  value_basis: held
-  value_as_of: 2026-11-18
+format: 2
+title: StakingManager holding 20,100 USDT locks once its fixed signer takes real code
+status: candidate
+severity: INFORMATIONAL
+justification: Nothing breaks unless the signer migrates; the signer is fixed, so payouts must finish first.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b'
+  name: StakingManager
+  code: verified
+  code_url: https://etherscan.io/address/0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b#code
+  copies: 1
+  upgradeable: 'no'
+value:
+  usd: 20080
+  basis: held
+activity:
   txs_90d: 0
-fix:
-  layer: new-deployment
-  who_acts: "the operator keeps the key without code, or moves users to a new deployment"
-evidence:
-  level: source-read
-  block: 26438999
+impact: funds-locked
+action: Before 0xb76ccb35c7bf6526966c65ec248930d8efed0db2 takes real code, sign withdrawals for every balance owed.
+evidence_level: source
+checks:
+- id: ctor
+  source: '0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b'
+  file: StakingManager.sol
+  lines:
+  - 102
+  - 105
+  has: signOwner_ = _signOwner;
+  says: the signer is set in the constructor
+  for:
+  - justification
+  - what
+- id: wd
+  source: '0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b'
+  file: StakingManager.sol
+  line: 129
+  has: _verify(message, _signature);
+  says: withdraw checks the signature before paying
+  for:
+  - action
+  - evidence-1
+  - what
+- id: pay
+  source: '0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b'
+  file: StakingManager.sol
+  line: 133
+  has: _asset.safeTransfer(msg.sender, _amount);
+  says: withdraw pays the caller from this contract's tokens
+  for:
+  - action
+  - evidence-1
+  - what
+- id: rec
+  source: '0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b'
+  file: StakingManager.sol
+  line: 178
+  has: return ecrecover(_hash, v, r, s);
+  says: the signature is recovered with ECDSA
+  for:
+  - evidence-1
+  - what
+- id: match
+  source: '0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b'
+  file: StakingManager.sol
+  line: 156
+  has: require(messageSigner == signOwner_, "ERR_VERIFICATION_FAILED");
+  says: the recovered address must be signOwner_
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: signer
+  call: '0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b'
+  fn: signOwner_()(address)
+  is: '0xb76ccb35c7bf6526966c65ec248930d8efed0db2'
+  says: the signer at the block
+  for:
+  - action
+  - evidence-2
+  - what
+- id: scode
+  code: '0xb76ccb35c7bf6526966c65ec248930d8efed0db2'
+  is: empty
+  says: the signer holds no code
+  for:
+  - evidence-2
+- id: bal
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b'
+  is: '20100000000'
+  says: the contract holds 20,100 USDT
+  for:
+  - evidence-2
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-fixed-signer"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: HIGH
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-a1c4d914, the row's refuter
+  date: 2026-11-30
   by: ai-assisted
   verdict: confirmed
-  rating: HIGH
-  note: "stakes locked if signOwner_ takes code"
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-11-30
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: StakingManager: withdraw trusts only the immutable signOwner_ (set in the constructor, no setter,
+    no rescue), so its 20,100 USDT lock once that key takes real code. Re-rated HIGH to INFORMATIONAL, PQ-17. Candidate:
+    whose deposits these are and the last use need logs (questions on the card). Refuter agreed with no objection.'
+related: []
 ---
 
-## Summary
+## What happens
 
-`StakingManager` at `0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b`. It accepts signatures only from a key fixed in its code; once that key's account has code, every signed function stops.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code, every signed function stops. Users' funds behind it are stuck unless another path releases them; where only the operator's own money is at stake the operator withdraws and redeploys.
+Withdrawals pay out this contract's tokens only with an ECDSA signature from signOwner_, a key set at deployment. If that key's account takes real code (an EIP-7702 delegation still works), withdrawals stop and the 20,100 USDT held lock.
 
 ## Evidence
 
-- How it was placed: StakingManager withdraw: signed by signOwner_, a stored address; no function among its names changes it / StakingManager._recover: returns the signer. Read from source.
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- Source read: withdraw(id, period, to, amount, sig) needs a signature of signOwner_, a stored address with no setter among the contract's functions; there is no other way to take a stake out.
-- No proxy, no upgrade. Dormant.
+- [withdraw](https://etherscan.io/address/0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b#code) recovers one ECDSA signature and requires signOwner_ before paying the caller.
+- [The contract](https://etherscan.io/address/0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b) holds 20,100 USDT; its signer holds no code.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $20,080 (ETH and 49 priced tokens).
-- Activity: 0 transactions called it in the 90 days before that block.
+### Mechanism
 
-## Remediation
+The constructor (lines 102-105) stores custodian_ and signOwner_; no function writes them again. deposit (lines 107-111) sends the caller's tokens to custodian_, not to this contract. withdraw (lines 113-136) builds a message from the caller, token, block, bit and amount, calls _verify (lines 152-157), which recovers one signature with ecrecover in _recover (line 178) and requires it to equal signOwner_ (line 156); it then marks the bit used and transfers the amount to the caller (line 133). That transfer is the contract's only way to send tokens out.
 
-The operator keeps the signing key without code, or moves users to a new deployment.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 or caller path for a signer with code: _verify only compares the recovered address with signOwner_ (lines 152-157).
+- Ruled out: a setter or upgrade: the contract has no function that writes signOwner_ and is not a proxy (tool: upgradeable no).
+- Ruled out: another exit for the tokens: the only outgoing transfer is in withdraw (line 133); deposit sends to the custodian (line 108).
+- Ruled out: breaks under the change alone: the recovery uses Solidity's ecrecover, which forwards all remaining gas.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-fixed-signer` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: HIGH. Anon assigned the review to Claude, which also filed the triage entry.
+### Questions
+
+- Whose are the 20,100 USDT: which addresses sent USDT to 0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b (USDT Transfer logs, topic 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef, with topic 2 = this address, up to block 26,438,999)?
+- Is it still in use: when was the last Withdraw event from 0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b before block 26,438,999?
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-11-30: reviewed again and rewritten from checks that were re-run.

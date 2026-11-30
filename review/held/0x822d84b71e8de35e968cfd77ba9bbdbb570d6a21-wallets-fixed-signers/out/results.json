@@ -1,0 +1,110 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the dispatcher lists five functions (nonce, a hashing helper, ownersArr, threshold, execute); none sets owners or threshold",
+  "status": "ok",
+  "found": "present in 2,394 bytes"
+ },
+ {
+  "id": "execsel",
+  "says": "execute is the only payable function, and takes no caller-identifying argument",
+  "status": "ok",
+  "found": "0xf12d394f present"
+ },
+ {
+  "id": "ecrec",
+  "says": "each signature is recovered by a CALL to the precompile forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 2,394 bytes"
+ },
+ {
+  "id": "order",
+  "says": "each recovered address must exceed the previous one, reverting 'strictly ordered signatures required' otherwise",
+  "status": "ok",
+  "found": "present in 2,394 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "each recovered address must be flagged in the isOwner mapping (slot 2), reverting 'only owners can sign' otherwise",
+  "status": "ok",
+  "found": "present in 2,394 bytes"
+ },
+ {
+  "id": "thr",
+  "says": "three owner signatures are needed, and the wallet has exactly three owners",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "nonce",
+  "says": "11 signed executes have run",
+  "status": "ok",
+  "found": "11"
+ },
+ {
+  "id": "payout",
+  "says": "a 3-of-3 signed execute moved BNB out of the wallet",
+  "status": "ok",
+  "found": "block 6,630,078, to 0x822d84b71e8de35e968cfd77ba9bbdbb570d6a21, succeeded"
+ },
+ {
+  "id": "bnbbal",
+  "says": "the wallet holds 2.202 BNB",
+  "status": "ok",
+  "found": "2202000000000000000"
+ },
+ {
+  "id": "no1271a",
+  "says": "the ERC-1271 selector returns no data",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "no1271b",
+  "says": "the legacy ERC-1271 selector returns no data",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "o0",
+  "says": "owner 0 at the block",
+  "status": "ok",
+  "found": "0x17399e4759f089a23a89b90f4792656e9141357e"
+ },
+ {
+  "id": "o1",
+  "says": "owner 1 at the block",
+  "status": "ok",
+  "found": "0x5d5ed85f13976366eca6375dcb07a4a4ae44aa00"
+ },
+ {
+  "id": "o2",
+  "says": "owner 2 at the block",
+  "status": "ok",
+  "found": "0xc2eaba45587708712500f2e9e34867ed6c895f9b"
+ },
+ {
+  "id": "o3",
+  "says": "there is no fourth owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidFEOpcode'})"
+ },
+ {
+  "id": "c0",
+  "says": "owner 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "owner 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

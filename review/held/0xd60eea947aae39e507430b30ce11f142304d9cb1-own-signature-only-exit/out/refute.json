@@ -1,0 +1,261 @@
+{
+ "cold_read": {
+  "what_is_wrong": "a staker exits (instant unstake or first timelocked-unstake call) only as caller with its own ECDSA signature on a commitment",
+  "how_bad": "INFORMATIONAL: only a staker who migrates first is locked",
+  "whose_money": "stakers' unspent stake; the card's 3.65 ETH is mostly claimers' 3.39 ETH",
+  "what_can_the_team_do": "tell stakers to unstake (or start the timelocked unstake) before migrating"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "PaymentChannels.sol 949-994 unstake: caller == staker and recover == staker; 837-886 startTimelockedUnstake: first call needs staker caller and staker signature; executeTimelockedUnstake (897-926) needs the timelock set first; operator rescue is ERC20 only",
+   "checks": [
+    "eth",
+    "claimable",
+    "unstake-caller",
+    "unstake-sig",
+    "timelock-caller",
+    "timelock-sig",
+    "exec-needs-start",
+    "eth-unrecoverable"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "ECDSA.recover of a code account's signature cannot equal it after EIP-8151; no ERC-1271 path. A staker who started the timelock before migrating can still finish via executeTimelockedUnstake with no signature, consistent with the action",
+   "checks": [
+    "unstake-sig",
+    "no-1271",
+    "exec-needs-start"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "lines 844, 853-857, 956, 963-967",
+   "checks": [
+    "unstake-caller",
+    "timelock-caller"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "same as what-1: both exits need the staker own ECDSA signature",
+   "checks": [
+    "unstake-sig"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "both exits need the staker's own signature",
+   "checks": [
+    "unstake-sig",
+    "timelock-sig"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "breaks only if the staker migrates its own account",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-16: own signature only exit",
+   "checks": [
+    "unstake-sig"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "unstaking first, or starting the timelock first, avoids it",
+   "checks": [
+    "exec-needs-start"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "users' funds: stakers and claimers",
+   "checks": [
+    "claimable"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no ERC-1271 selector; plain ECDSA.recover",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "holds its own ETH, 5,589 txs in 90 days"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "the checked key is stakerAddress itself (line 967)",
+   "checks": [
+    "unstake-sig"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "no admin path pays out stake; operator recoverToken is ERC20 only",
+   "checks": [
+    "eth-unrecoverable"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "contract live, stake open",
+   "checks": [
+    "staked"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "executeTimelockedUnstake needs startTimelockedUnstake, whose first call needs the staker's signature",
+   "checks": [
+    "exec-needs-start",
+    "timelock-sig"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "this card is about the staker's own exit; notary-held staker commitments are the separate signature-rechecked card"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a PQ-15 card"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "verified source at this address, not a proxy",
+   "checks": [
+    "unstake-sig"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "3.65 ETH held, 3.39 claimable, rest stake; card says stakers and claimers",
+   "checks": [
+    "eth",
+    "claimable"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "verification inline via OZ ECDSA library"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "OZ ECDSA forwards all gas"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "no fixed gas around the recovery; signers seen are EOAs",
+   "checks": [
+    "unstake-sig"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "staked",
+   "source": "0xd60eea947aae39e507430b30ce11f142304d9cb1",
+   "file": "src/PaymentChannels.sol",
+   "line": 709,
+   "has": "stakedAmount[msg.sender] += msg.value;",
+   "says": "stake credited to sender"
+  },
+  {
+   "id": "unstake-caller",
+   "source": "0xd60eea947aae39e507430b30ce11f142304d9cb1",
+   "file": "src/PaymentChannels.sol",
+   "line": 956,
+   "has": "require(msg.sender == _commitment.stakerAddress",
+   "says": "unstake caller is staker"
+  },
+  {
+   "id": "unstake-sig",
+   "source": "0xd60eea947aae39e507430b30ce11f142304d9cb1",
+   "file": "src/PaymentChannels.sol",
+   "lines": [
+    963,
+    967
+   ],
+   "has": "require(recoveredStakerAddress == _commitment.stakerAddress",
+   "says": "staker's own ECDSA signature"
+  },
+  {
+   "id": "timelock-caller",
+   "source": "0xd60eea947aae39e507430b30ce11f142304d9cb1",
+   "file": "src/PaymentChannels.sol",
+   "line": 844,
+   "has": "require(msg.sender == _commitment.stakerAddress",
+   "says": "first timelock call by staker"
+  },
+  {
+   "id": "timelock-sig",
+   "source": "0xd60eea947aae39e507430b30ce11f142304d9cb1",
+   "file": "src/PaymentChannels.sol",
+   "lines": [
+    853,
+    857
+   ],
+   "has": "require(recoveredStakerAddress == _commitment.stakerAddress",
+   "says": "staker signature on timelock start"
+  },
+  {
+   "id": "exec-needs-start",
+   "source": "0xd60eea947aae39e507430b30ce11f142304d9cb1",
+   "file": "src/PaymentChannels.sol",
+   "line": 907,
+   "has": "require(getTimelockedUnstakeTimestamp(_stakerAddress) > 0",
+   "says": "execute needs a started timelock"
+  },
+  {
+   "id": "eth-unrecoverable",
+   "source": "0xd60eea947aae39e507430b30ce11f142304d9cb1",
+   "file": "src/OperatorRecoverable.sol",
+   "line": 56,
+   "has": "/* ERC20 only - ETH is not recoverable */",
+   "says": "no operator ETH rescue"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0xd60eea947aae39e507430b30ce11f142304d9cb1",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xd60eea947aae39e507430b30ce11f142304d9cb1"
+   ],
+   "is": "3654015715019611819",
+   "says": "3.65 ETH"
+  },
+  {
+   "id": "claimable",
+   "call": "0xd60eea947aae39e507430b30ce11f142304d9cb1",
+   "fn": "totalClaimableAmount()(uint256)",
+   "is": "3392185098471323937",
+   "says": "3.39 ETH claimable"
+  }
+ ]
+}
