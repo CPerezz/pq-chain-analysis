@@ -1,0 +1,9 @@
+{"verdict":"unsure","objections":[
+"Q1 settled for the stored set: all 58 stored producer signatures (sigs length slot 0x8 = 0x3a) have key type 0 (ed25519) at mapping 0x1a entry+1, secp fields zero; checkBlockProducerSignatureInHead(0) = true via the ed25519 verifier 0x88f9..; so challenge never reaches ecrecover today. A future head's set could still carry secp256k1 keys: not checkable from storage.",
+"Q3: challenge window closed (slot 0x20 = 1611352615 < block time), initialized flag set; anyone with a 3 ETH deposit could still submit a new head, so the path is not closed for good.",
+"Q2 could-not-check: depositor of the 3 ETH needs Deposit logs/tx history, which the gateway refuses."],
+"checks":[
+{"id":"nsig","storage":"0x7a984235ee85d776eafaa1b0a09ce760748dd4a6","slot":"0x8","is":"0x000000000000000000000000000000000000000000000000000000000000003a","says":"58 signatures stored"},
+{"id":"ed","call":"0x7a984235ee85d776eafaa1b0a09ce760748dd4a6","fn":"checkBlockProducerSignatureInHead(uint256)(bool)","args":["0"],"is":"true","says":"sig 0 verifies (ed25519 path)"},
+{"id":"t0","storage":"0x7a984235ee85d776eafaa1b0a09ce760748dd4a6","slot":"0xb75ecc04ed35f89790e98640e901bda41eceff0cb896cf2765fb697680253751","is":"0x0000000000000000000000000000000000000000000000000000000000000000","says":"sig 0 key type 0 = ed25519"},
+{"id":"verifier","storage":"0x7a984235ee85d776eafaa1b0a09ce760748dd4a6","slot":"0x4","is":"0x00000000000000000000000088f975d5a1153ea92af66e7c4292576a329c04b6","says":"ed25519 verifier"}]}

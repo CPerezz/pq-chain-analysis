@@ -1,0 +1,74 @@
+[
+ {
+  "id": "weth",
+  "says": "holds 0.3 WETH",
+  "status": "ok",
+  "found": "300000000000000000"
+ },
+ {
+  "id": "unfinal",
+  "says": "not finalized",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "novalidator",
+  "says": "no validator: the promisor signs the result",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "promisor",
+  "says": "stored promisor",
+  "status": "ok",
+  "found": "0xf73724fe11598f413dbe1f33e5816bbd26ced028"
+ },
+ {
+  "id": "promisee",
+  "says": "stored promisee",
+  "status": "ok",
+  "found": "0x6efba8fb2ac5b6730729a972ec224426a287c3ad"
+ },
+ {
+  "id": "lighthouse",
+  "says": "the lighthouse is a contract",
+  "status": "ok",
+  "found": "contract, 773 bytes"
+ },
+ {
+  "id": "slot",
+  "says": "the library",
+  "status": "ok",
+  "found": "0x00000000000000000000000002b133a8daa10f1ce6e3a75dc93959c0cfbc7bc2"
+ },
+ {
+  "id": "fwd",
+  "says": "fallback delegatecalls the library",
+  "status": "ok",
+  "found": "RobotLiability.sol lines 545-547: function() public { require(lib.delegatecall(msg.data)); }"
+ },
+ {
+  "id": "finsel",
+  "says": "library has finalize",
+  "status": "ok",
+  "found": "0xc5213e31 present"
+ },
+ {
+  "id": "prefix",
+  "says": "the library builds an eth-signed-message hash",
+  "status": "ok",
+  "found": "present in 5,158 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "absent in 5,158 bytes"
+ },
+ {
+  "id": "no-refund",
+  "says": "no refund() selector",
+  "status": "ok",
+  "found": "absent in 5,158 bytes"
+ }
+]

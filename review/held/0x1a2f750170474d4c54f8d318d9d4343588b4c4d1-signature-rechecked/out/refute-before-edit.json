@@ -1,0 +1,294 @@
+{
+ "cold_read": {
+  "what_is_wrong": "node co-signatures on channel states are rechecked on chain; if NODE gets code they stop verifying and users fall back to the stored state",
+  "how_bad": "CRITICAL per card: users lose off-chain gains, no update path",
+  "whose_money": "users' channel funds, $200",
+  "what_can_the_team_do": "keep NODE free of code until channels close and users move"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "lines 590-624, 1010-1020",
+   "checks": [
+    "node-sig"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": false,
+   "why": "not established: all 3 open channels approve validator bitmask 3, so node states may go through registered validator 1 (0x8C00e739), unverified code I could not read",
+   "checks": [
+    "validator-1",
+    "extract",
+    "challenge-stored",
+    "close-timeout"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "ChannelHub.sol line 1019 checks the node signature against NODE; line 191 declares NODE immutable",
+   "checks": [
+    "node-sig",
+    "node-fixed"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "default validator: ECDSA, no 1271 selector",
+   "checks": [
+    "default-no-1271",
+    "node-eoa"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "follows from what-1",
+   "checks": [
+    "node-sig"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "NODE is immutable (line 191) and its signature is checked only when a user submits a state (line 1019)",
+   "checks": [
+    "node-fixed",
+    "node-sig"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": false,
+   "why": "cannot be confirmed: it rests on what-2, and states signed through approved validator 1 were not checked; marked unsure",
+   "checks": [
+    "node-fixed"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-15: users hold node co-signed states and submit them later on chain",
+   "checks": [
+    "node-sig"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "NODE EOA, fixed",
+   "checks": [
+    "node-eoa",
+    "node-fixed"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "100 USDC held, node free balance 0: channel funds",
+   "checks": [
+    "usdc-held",
+    "node-bal"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "could-not-check",
+   "note": "no 1271 selector in either validator, but validator 1 (approved by all 3 open channels) is unverified bytecode; need its source to see if it accepts node states without recovering NODE (e.g. a session key)",
+   "checks": [
+    "default-no-1271",
+    "v1-no-1271",
+    "validator-1"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "not a proxy target; holds channel funds itself"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "NODE set, no code",
+   "checks": [
+    "node-eoa"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "NODE is an immutable (line 191); no function can replace it",
+   "checks": [
+    "node-fixed"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "channels open, held funds",
+   "checks": [
+    "usdc-held"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "only challenge on stored state, then close",
+   "checks": [
+    "challenge-stored",
+    "close-timeout"
+   ]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "user holds node-signed states, submits later",
+   "checks": [
+    "node-sig"
+   ]
+  },
+  "taken-back": {
+   "result": "tried-holds",
+   "note": "node challenge needs version >= stored; user answers with newer co-signed state",
+   "checks": [
+    "challenge-stored"
+   ]
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "verified source of this address",
+   "checks": [
+    "node-sig"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "node free balance 0",
+   "checks": [
+    "usdc-held",
+    "node-bal"
+   ]
+  },
+  "children": {
+   "result": "could-not-check",
+   "note": "verification delegated to validator contracts; validator 1 source unavailable",
+   "checks": [
+    "validator-1"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding"
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "this is a rated PQ-15 finding, not a notice"
+  }
+ },
+ "verdict": "unsure",
+ "objections": [
+  "what-2/evidence-2: all 3 open channels approve validator 1 (0x8C00e739); the card speaks only of the default validator and validator 1's logic is unchecked"
+ ],
+ "checks": [
+  {
+   "id": "node-sig",
+   "source": "0x1a2f750170474d4c54f8d318d9d4343588b4c4d1",
+   "file": "src/ChannelHub.sol",
+   "line": 1019,
+   "has": "_validateSignature(channelId, state, nodeSigData, NODE, nodeValidator);",
+   "says": "node sig on every state"
+  },
+  {
+   "id": "node-fixed",
+   "source": "0x1a2f750170474d4c54f8d318d9d4343588b4c4d1",
+   "file": "src/ChannelHub.sol",
+   "line": 191,
+   "has": "address public immutable NODE;",
+   "says": "NODE immutable"
+  },
+  {
+   "id": "challenge-stored",
+   "source": "0x1a2f750170474d4c54f8d318d9d4343588b4c4d1",
+   "file": "src/ChannelHub.sol",
+   "lines": [
+    654,
+    680
+   ],
+   "has": "_validateChallengerSignature(channelId, candidate, sigData, validator, user, challengerIdx);",
+   "says": "same-version challenge needs only challenger sig"
+  },
+  {
+   "id": "close-timeout",
+   "source": "0x1a2f750170474d4c54f8d318d9d4343588b4c4d1",
+   "file": "src/ChannelHub.sol",
+   "lines": [
+    698,
+    703
+   ],
+   "has": "_nonRevertingPushFunds(user, prevState.homeLedger.token, prevState.homeLedger.userAllocation);",
+   "says": "close on stored state"
+  },
+  {
+   "id": "node-eoa",
+   "code": "0xbffaa37e34fb9aa11b23eb6cc939abbb45d6ccb6",
+   "is": "empty",
+   "says": "NODE no code"
+  },
+  {
+   "id": "default-no-1271",
+   "bytecode": "0x98de11a97fdc08d057fc9ab310864655c49bbf8e",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "default validator has no ERC-1271 selector"
+  },
+  {
+   "id": "validator-1",
+   "call": "0x1a2f750170474d4c54f8d318d9d4343588b4c4d1",
+   "fn": "getNodeValidator(uint8)(address,uint64)",
+   "args": [
+    "1"
+   ],
+   "is": [
+    "0x8C00e739B9D22103774Cb32B21A203F6De31A2cC",
+    "1779455987"
+   ],
+   "says": "validator id 1 is registered"
+  },
+  {
+   "id": "v1-no-1271",
+   "bytecode": "0x8C00e739B9D22103774Cb32B21A203F6De31A2cC",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "validator 1 has no ERC-1271 selector"
+  },
+  {
+   "id": "extract",
+   "source": "0x1a2f750170474d4c54f8d318d9d4343588b4c4d1",
+   "file": "src/ChannelHub.sol",
+   "lines": [
+    1047,
+    1066
+   ],
+   "has": "validator = entry.validator;",
+   "says": "a sig byte selects a registered validator if the channel approves it"
+  },
+  {
+   "id": "usdc-held",
+   "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x1a2f750170474d4c54f8d318d9d4343588b4c4d1"
+   ],
+   "is": "100000000",
+   "says": "100 USDC held"
+  },
+  {
+   "id": "node-bal",
+   "call": "0x1a2f750170474d4c54f8d318d9d4343588b4c4d1",
+   "fn": "getNodeBalance(address)(uint256)",
+   "args": [
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+   ],
+   "is": "0",
+   "says": "none of it is the node's free balance"
+  }
+ ]
+}

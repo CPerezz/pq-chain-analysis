@@ -1,0 +1,62 @@
+[
+ {
+  "id": "slot",
+  "says": "the library this liability delegates to",
+  "status": "ok",
+  "found": "0x00000000000000000000000002b133a8daa10f1ce6e3a75dc93959c0cfbc7bc2"
+ },
+ {
+  "id": "fwd",
+  "says": "every call runs the library's code",
+  "status": "ok",
+  "found": "RobotLiability.sol lines 545-547: function() public { require(lib.delegatecall(msg.data)); }"
+ },
+ {
+  "id": "finsel",
+  "says": "the library has finalize",
+  "status": "ok",
+  "found": "0xc5213e31 present"
+ },
+ {
+  "id": "promisor",
+  "says": "the stored promisor",
+  "status": "ok",
+  "found": "0xf73724fe11598f413dbe1f33e5816bbd26ced028"
+ },
+ {
+  "id": "pcode",
+  "says": "the promisor has no code today",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "promisee",
+  "says": "the promisee who paid the cost",
+  "status": "ok",
+  "found": "0x6efba8fb2ac5b6730729a972ec224426a287c3ad"
+ },
+ {
+  "id": "lighthouse",
+  "says": "the lighthouse that submits the result",
+  "status": "ok",
+  "found": "0xd06eda15582ce766000f0e88ef94e34217bf8fb7"
+ },
+ {
+  "id": "unfinal",
+  "says": "not finalized at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "cost",
+  "says": "the cost is 0.3 WETH",
+  "status": "ok",
+  "found": "300000000000000000"
+ },
+ {
+  "id": "weth",
+  "says": "the liability holds 0.3 WETH",
+  "status": "ok",
+  "found": "300000000000000000"
+ }
+]
