@@ -57,18 +57,18 @@ jobs:
           npm install -g @anthropic-ai/claude-code@2.1.323
           echo 'import "npm:viem@2.21.0";' > "$RUNNER_TEMP/viem.ts"
           deno cache "$RUNNER_TEMP/viem.ts"
-      - name: The SSH key of the archive node's account, which can only forward to the node's RPC port
+      - name: The SSH key of the CI's user at devops' Warpgate bastion; on the box it can only forward to the node's RPC port
         env:
           NODE_SSH_KEY: ${{ secrets.NODE_SSH_KEY }}
         run: |
           mkdir -p ~/.ssh
-          echo "157.180.2.180 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA67uLCwQjK5aOpYzUEMuN0J/nwhrtVW26k+DEqzUILB" > ~/.ssh/known_hosts
+          echo "eu.gate.ethdevops.io ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOgaG25a9sVNhSnRuuXmWpuXTyH6e1AUkPYqc5NH7qm0" > ~/.ssh/known_hosts
           printf '%s\n' "$NODE_SSH_KEY" > "$RUNNER_TEMP/node_key"
           chmod 600 "$RUNNER_TEMP/node_key"
       - run: uv run tools/verify_pr.py "$PR"
         env:
           ETH_RPC_URL: http://127.0.0.1:8545
-          NODE_SSH: rpc-ci@157.180.2.180
+          NODE_SSH: bot_pq-ci:gas-repricing-rpc@eu.gate.ethdevops.io
           NODE_SSH_KEY_FILE: ${{ runner.temp }}/node_key
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           COMMENT: ${{ github.event.comment.body }}
