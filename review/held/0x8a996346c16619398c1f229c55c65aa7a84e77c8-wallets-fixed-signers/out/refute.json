@@ -1,0 +1,57 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A 2-of-2 fixed-signer spend wallet; under EIP-8151 a signer whose account takes real code stops counting, so one more signer taking real code (the second) locks it entirely.",
+  "how_bad": "A migration notice (INFORMATIONAL): breaks only if a signer moves its own account to real code.",
+  "whose_money": "The 12.5 ETH and one token (~$22.6k) this wallet holds.",
+  "what_can_the_team_do": "Move funds to a wallet with replaceable signers before the second signer's account takes real code."
+ },
+ "parts": [
+  {"part": "title", "holds": true, "why": "ETH spend (0xb6ef7f65) and token spend (0x0924990c) each require two distinct owners to pass isOwner (0x101f-0x10df and 0x10df-0x119f checks), and distinctness is enforced (0x0f79-0x1020); with 2 owners, 1 real-code owner leaves only 1 valid signer", "checks": ["owner1-check", "owner2-check", "distinct-check", "spend-sel", "spenderc20-sel"]},
+  {"part": "what-1", "holds": true, "why": "both spend functions recover two addresses via ecrecover (GAS CALL to the precompile), require them distinct, and require both to be a stored owner (storage mapping keyed by address, slot read with .ff mask == true); spendNonce increments on each use (slot 1 or 2 SSTORE)", "checks": ["owner1-check", "owner2-check", "distinct-check", "ecr", "nonce1-sstore", "nonce2-sstore", "spendnonce"]},
+  {"part": "what-2", "holds": true, "why": "an owner must pass the isOwner mapping check; once one owner's account has real code its ECDSA signature stops counting and only one of the two signers remains, below the fixed 2-of-2", "checks": ["owner1-check", "owner2-check"]},
+  {"part": "evidence-1", "holds": true, "why": "the cited tx is a real successful call to this wallet; the two addresses recovered 5,621 times each are the stored owners", "checks": ["tx1", "owner1", "owner2"]},
+  {"part": "evidence-2", "holds": true, "why": "12.5 ETH held; both owners hold no code", "checks": ["bal", "c1", "c2"]},
+  {"part": "justification", "holds": true, "why": "spendNonce increments on each spend (the only SSTOREs touch slots 1 and 2, the nonce slots); nothing writes the owner mapping", "checks": ["nonce1-sstore", "nonce2-sstore"]},
+  {"part": "action", "holds": true, "why": "either spend function can move funds today with both owners' signatures; lock arrives once a second owner's account has code", "checks": ["owner1-check", "owner2-check"]},
+  {"part": "severity", "holds": true, "why": "nothing breaks unless a signer migrates to code: INFORMATIONAL/migration notice", "checks": ["owner1-check"]},
+  {"part": "pattern", "holds": true, "why": "recovered address compared against a stored, unreplaceable owner mapping with no setter found: PQ-17", "checks": ["owner1-check", "owner2-check"]},
+  {"part": "whose", "holds": true, "why": "the wallet's own balance; 'not established' matches what is readable on chain", "checks": ["bal"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no ERC-1271 selector in the 5,309-byte runtime code; only ecrecover + stored-owner mapping checks", "checks": ["no1271a", "owner1-check"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy; this address itself holds the balance and has processed 5,621 spends"},
+  "key-state": {"result": "tried-holds", "note": "owner1 and owner2 storage slots (keccak(addr.slot1) mapping) both read true; neither owner holds code", "checks": ["owner1", "owner2", "c1", "c2"]},
+  "setter": {"result": "tried-holds", "note": "the only two SSTOREs in the whole runtime code are the two nonce increments (0x055c, 0x0911); nothing writes the owner mapping", "checks": ["nonce1-sstore", "nonce2-sstore"]},
+  "path-closed": {"result": "tried-holds", "note": "spendNonce at 5,621 shows the path is live and open, not closed", "checks": ["spendnonce"]},
+  "direct-path": {"result": "tried-holds", "note": "the dispatcher's CALLER opcode appears only in the fallback function (balance query / receive), never gating the two spend functions", "checks": ["caller-fallback-only"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "signatures are consumed inline in the spend call, not rechecked later"},
+  "taken-back": {"result": "does-not-apply", "note": "a migration notice, not a rated signature finding"},
+  "wrong-code": {"result": "tried-holds", "note": "I read this address's own runtime code, matching the author's bytecode hash", "checks": ["codesize"]},
+  "value-whose": {"result": "tried-holds", "note": "12.5 ETH is this address's own balance, not summed over the 19 copies", "checks": ["bal"]},
+  "children": {"result": "does-not-apply", "note": "no CREATE or DELEGATECALL in the runtime code"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "ecrecover is reached with all remaining gas (GAS CALL), no fixed gas amount", "checks": ["ecr"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "spend-sel", "bytecode": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "has": "63b6ef7f65", "says": "ETH spend selector present"},
+  {"id": "spenderc20-sel", "bytecode": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "has": "630924990c", "says": "token spend selector present"},
+  {"id": "distinct-check", "bytecode": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "has": "5b60008173ffffffffffffffffffffffffffffffffffffffff168373ffffffffffffffffffffffffffffffffffffffff161415151561101f57", "says": "the two recovered signers must differ, else revert"},
+  {"id": "owner1-check", "bytecode": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "has": "5b6000808473ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060009054906101000a900460ff1615156110df57", "says": "first recovered signer must be a stored owner, else revert"},
+  {"id": "owner2-check", "bytecode": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "has": "5b6000808373ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff16815260200190815260200160002060009054906101000a900460ff16151561119f57", "says": "second recovered signer must be a stored owner, else revert"},
+  {"id": "ecr", "bytecode": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "has": "6000865af1158015610cc257", "says": "ecrecover called with all gas"},
+  {"id": "nonce1-sstore", "bytecode": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "has": "5b60018054016001819055", "says": "a spendNonce increment SSTORE"},
+  {"id": "nonce2-sstore", "bytecode": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "has": "5b60018054016001819055", "says": "the second function's identical spendNonce increment SSTORE"},
+  {"id": "caller-fallback-only", "bytecode": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "has": "575b3373ffffffffffffffffffffffffffffffffffffffff16", "says": "CALLER appears once, right after the dispatcher's final fallback jump, not inside the two spend branches"},
+  {"id": "spendnonce", "call": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "fn": "spendNonce()(uint256)", "is": "5621", "says": "the wallet has processed 5621 signed spends"},
+  {"id": "owner1", "storage": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "slot": "0x254d8abaabfe82bea89bb81ee4abcda55b1a276538b52eeadfd28d22ae5a3336", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "0x7f35... is a stored owner"},
+  {"id": "owner2", "storage": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "slot": "0x112f938bc6338a03b6e1085e82233728b04362af11156208cad9901543f00a10", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "0xf415... is a stored owner"},
+  {"id": "c1", "code": "0x7f3533378208dc33c6075a44c668ae7165ecc502", "is": "empty", "says": "owner 1 holds no code"},
+  {"id": "c2", "code": "0xf4150c9cc1d4aebfaff5faa504a25fd922ed2fa9", "is": "empty", "says": "owner 2 holds no code"},
+  {"id": "bal", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x8a996346c16619398c1f229c55c65aa7a84e77c8"], "is": "12514803568611462731", "says": "the wallet holds 12.51 ETH"},
+  {"id": "tx1", "tx": "0x9ad622d70b68aec9c2e0c1757491beab5851c0480ec296070e5c520e9fedba3b", "to": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "ok": true, "says": "a real spend succeeded"},
+  {"id": "no1271a", "selector": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "no ERC-1271"},
+  {"id": "codesize", "code": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "is": "contract", "bytes": 5309, "says": "the runtime code read is this address's own"}
+ ]
+}

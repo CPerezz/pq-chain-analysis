@@ -1,0 +1,116 @@
+[
+ {
+  "id": "ctor",
+  "says": "the constructor fixes owners and required",
+  "status": "ok",
+  "found": "OwnbitMultiSig.sol lines 59-69: constructor(address[] memory _owners, uint _required) validRequirement(_owners.length, _required) { for (uint i = 0; i <"
+ },
+ {
+  "id": "spend",
+  "says": "spend checks signatures before transferring",
+  "status": "ok",
+  "found": "OwnbitMultiSig.sol lines 118-120: function spend(address destination, uint256 value, uint8[] memory vs, bytes32[] memory rs, bytes32[] memory ss, bytes ca"
+ },
+ {
+  "id": "rec",
+  "says": "plain ecrecover, no code-size branch",
+  "status": "ok",
+  "found": "OwnbitMultiSig.sol lines 167-167: addrs[i] = ecrecover(message, vs[i]+27, rs[i], ss[i]);"
+ },
+ {
+  "id": "match",
+  "says": "a non-owner recovery fails",
+  "status": "ok",
+  "found": "OwnbitMultiSig.sol lines 185-185: if (ownerBlockMap[addrs[i]] == 0) {"
+ },
+ {
+  "id": "need",
+  "says": "required signature count is dynamic",
+  "status": "ok",
+  "found": "OwnbitMultiSig.sol lines 162-162: require(vs.length >= getRequiredWithoutInactive());"
+ },
+ {
+  "id": "inactive",
+  "says": "active owners counted by last-seen block",
+  "status": "ok",
+  "found": "OwnbitMultiSig.sol lines 140-140: if (ownerBlockMap[owners[i]] + MAX_INACTIVE_BLOCKNUMBER >= block.number) {"
+ },
+ {
+  "id": "fewer",
+  "says": "fewer active owners still must all sign, down to 1",
+  "status": "ok",
+  "found": "OwnbitMultiSig.sol lines 149-153: if (activeOwner >= 1) { return activeOwner; } //at least needs one signature. return 1;"
+ },
+ {
+  "id": "maxinact",
+  "says": "inactivity window",
+  "status": "ok",
+  "found": "3000000"
+ },
+ {
+  "id": "required",
+  "says": "configured threshold",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "owners",
+  "says": "three fixed owners",
+  "status": "ok",
+  "found": "('0xe243013a6d50a68c97150172447ed481d801d237', '0xf95cdd428fb62fe619743991f6bc6064de25f7a4', '0x8d90dc3a151f14109b94e7bb23d8818a69882be6')"
+ },
+ {
+  "id": "c1",
+  "says": "owner 1 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 2 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c3",
+  "says": "owner 3 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n1",
+  "says": "owner 1 never sent a tx",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "n2",
+  "says": "owner 2 never sent a tx",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "n3",
+  "says": "owner 3 never sent a tx",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 9,844.987094 USDT",
+  "status": "ok",
+  "found": "9844987094"
+ },
+ {
+  "id": "tx1",
+  "says": "a real spend succeeded",
+  "status": "ok",
+  "found": "block 25,897,535, to 0xb916796bacee1d6553b86ae05d9dd4c5e8d0b057, succeeded"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 path",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ }
+]

@@ -156,17 +156,17 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: agree, no objection (the card was edited after this answer)
-- who: reader-1, the reader who settled the row
+- who: reader-1, the reader who settled the row (also its author)
   date: 2026-11-30
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'moved: Unverified custody wallet (83 copies): a send needs a fixed signer as caller plus another fixed
-    signer''s ECDSA signature. A signer whose account takes real code still approves by being the caller, so it
-    loses only its signature: moved to signed-shortcut-lost, PQ-19, INFORMATIONAL (old HIGH). Funds lock only when
-    every signer has real code. Candidate (bytecode). Refuter agreed with the card under PQ-17; the reader moved
-    it to PQ-19 by patterns.md step 3 and AUTHOR.md''s Safe-owner rule, for consistency with WalletSimple 0xd1560b39
-    whose refuter showed the same shape; the author rewrote the issue and pattern, the text was unchanged.'
+  note: 're-rated: Unverified custody wallet (83 copies): a send needs a fixed signer as caller plus another fixed
+    signer''s ECDSA signature; no direct call sends funds without that second signature. Re-rated HIGH to INFORMATIONAL,
+    PQ-17 (custody-wallets-fixed-signers): funds lock only when every signer has real code. Candidate (bytecode).
+    The reader had moved it to PQ-19; the verifier rejected that in PR #32 (PQ-19 needs the direct call to still
+    work), as the row''s refuter had argued, so it is back under PQ-17 with the same text. Open for Anon: WalletSimple
+    0xd1560b39 has the same shape and stays PQ-19 (accepted by the verifier, which noted PQ-17 could also fit).'
 related: []
 ---
 

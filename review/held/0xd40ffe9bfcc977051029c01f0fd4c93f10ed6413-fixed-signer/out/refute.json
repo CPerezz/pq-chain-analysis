@@ -1,0 +1,50 @@
+{
+ "cold_read": {"what_is_wrong": "bridgeIn pays out pooled tokens only against a voucher signed by an immutable CANISTER key; no function replaces it.", "how_bad": "Nothing breaks until CANISTER's account takes real code; then bridge-ins stop and the pool (minus fees and discount-token deposits) locks.", "whose_money": "Mixed: part of the 8,920.93 USDT is booked fees (the operator's, exits via feeWithdraw), the rest is users' tokens waiting to be bridged in.", "what_can_the_team_do": "Redeem outstanding vouchers and deploy a new bridge with a replaceable or PQ-safe key before CANISTER takes code."},
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "CANISTER is an immutable set only in the constructor (1667, 1685); bridgeIn (1696-1725) recovers the voucher's signer via ECDSA.recover (1714) and reverts unless it equals CANISTER (1715). tx1 shows a real bridge-in succeeding.", "checks": ["canister", "rec", "match", "tx1"]},
+  {"part": "what-2", "holds": true, "why": "ECDSA.recover's tryRecover (1502-1525) returns address(0) on an invalid signature, which the library's recover (1535+) turns into a revert (not shown truncated, but the AddressMismatch check at 1715 already fails for any non-CANISTER signer, zero included). Other exits: feeWithdraw (1763, onlyRole ADMIN_ROLE, only the booked bridgeBalance) and withdrawDiscountToken (1730-1740, only a caller's own discount deposit) do not depend on CANISTER.", "checks": ["rec", "zero", "match", "feew", "disc"]},
+  {"part": "evidence-1", "holds": true, "why": "Lines 1714-1715 as above; tryRecover zero-check at 1522-1525.", "checks": ["rec", "match", "zero"]},
+  {"part": "evidence-2", "holds": true, "why": "tx1 succeeded; CANISTER has no code and nonce 0.", "checks": ["tx1", "cancode", "cannonce"]},
+  {"part": "evidence-3", "holds": true, "why": "balanceOf 8,920.932517 USDT total; bridgeBalance(USDT) 2,359.869557 booked fees.", "checks": ["bal", "fees"]},
+  {"part": "justification", "holds": true, "why": "CANISTER is declared immutable (1667) and set only in the constructor; the 1939-line source has no function that writes it again.", "checks": ["canister", "match"]},
+  {"part": "action", "holds": true, "why": "bridgeIn is CANISTER-gated (pay at 1723); no caller-only bypass.", "checks": ["cancall", "pay"]},
+  {"part": "whose", "holds": true, "why": "bridgeBalance separates booked fees (operator's, released only by feeWithdraw) from the rest, which is users' bridged-in balance; discount-token deposits are a separate, unaffected pool (own balance, own withdraw path).", "checks": ["bal", "fees", "out"]},
+  {"part": "pattern", "holds": true, "why": "Recovered address compared with an immutable (CANISTER), not the caller or account-own code: PQ-17.", "checks": ["match"]},
+  {"part": "title", "holds": true, "why": "8,920.93 USDT held (bal), one fixed CANISTER key (canister/cancall), bridge-ins stop once it takes code (what-2).", "checks": ["bal", "canister"]},
+  {"part": "severity", "holds": true, "why": "INFORMATIONAL: breaks only if CANISTER's own account migrates; fees and discount-token deposits keep other exits, so impact is funds-locked for the rest.", "checks": ["feew", "disc"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "bridgeIn uses ECDSA.recover (plain ecrecover at 1522); no isValidSignature call anywhere in the 1939-line source.", "checks": ["no1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy; this address holds its own CANISTER state, its own bridgeBalance mapping, and its own 8,920.93 USDT."},
+  "key-state": {"result": "tried-holds", "note": "CANISTER at the block is 0x0cd9…, no code, nonce 0; the two-week trace window shows it as the only address recovered for this contract (9 recoveries to 24.7M, 2 more up to 26,416,863).", "checks": ["cancall", "cancode", "cannonce"]},
+  "setter": {"result": "does-not-apply", "note": "CANISTER is immutable (1667); no function in the source writes it; the card correctly names no setter."},
+  "path-closed": {"result": "tried-holds", "note": "bridgeIn is unpaused and reachable now: 15 calls in 90 days, last at block 26,419,444, and tx1 (block 26,416,566) succeeded.", "checks": ["tx1"]},
+  "direct-path": {"result": "tried-holds", "note": "bridgeIn only checks the recovered signer against CANISTER; no admin or caller bypass pays out the pool directly.", "checks": ["match"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "The voucher's signature is recovered and checked inside the same bridgeIn call that pays out (1714-1723); no earlier off-chain reliance by a second party before this on-chain check."},
+  "taken-back": {"result": "does-not-apply", "note": "Not a PQ-15 card."},
+  "wrong-code": {"result": "tried-holds", "note": "Cited lines (canister 1667/1685, rec 1714, match 1715, pay 1723, feew 1763/1768, disc 1739, out 1792) match the verified EthBridge.sol at this address.", "checks": ["canister", "rec", "match", "pay", "feew", "disc"]},
+  "value-whose": {"result": "tried-holds", "note": "8,920.932517 USDT and 2,359.869557 USDT booked fees are this address's own reads, not the 2-address family total.", "checks": ["bal", "fees"]},
+  "children": {"result": "does-not-apply", "note": "bridgeIn checks the signature and transfers itself; no child contract is involved."},
+  "gas": {"result": "tried-holds", "note": "A sibling finding (ethbridge-d40ffe9b-sender-gas-limits) already covers the sender-gas-limit effect on the same recover call (replay tx 0x839e…, eip8151 run fails with OutOfGas at the sender's original limit); that is PQ-18, a separate card, and does not change this PQ-17 card about CANISTER's own key. ECDSA.recover here forwards all gas, no fixed stipend.", "checks": ["rec"]},
+  "breaks-by-itself": {"result": "tried-holds", "note": "tx1 (block 26,416,566) succeeded today with nobody migrating; the dossier's listed replay for this family (0x839e…) is a sender-gas-limit case (today ok, eip8151 OutOfGas), not a signer-code case, so this notice's own effect (CANISTER taking code) breaks nothing by itself.", "checks": ["tx1"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "canister", "source": "0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413", "file": "EthBridge.sol", "line": 1667, "has": "address immutable public CANISTER;", "says": "CANISTER is immutable"},
+  {"id": "rec", "source": "0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413", "file": "EthBridge.sol", "line": 1714, "has": "address signer = ECDSA.recover(messageHash, signature);", "says": "the voucher signature is recovered with ECDSA"},
+  {"id": "match", "source": "0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413", "file": "EthBridge.sol", "line": 1715, "has": "if (signer != CANISTER) revert AddressMismatch(CANISTER, signer);", "says": "the recovered address must be CANISTER"},
+  {"id": "zero", "source": "0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413", "file": "EthBridge.sol", "lines": [1522, 1525], "has": "return (address(0), RecoverError.InvalidSignature, bytes32(0));", "says": "an empty recovery is flagged as invalid"},
+  {"id": "pay", "source": "0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413", "file": "EthBridge.sol", "line": 1723, "has": "SafeERC20.safeTransfer(ERC20(token), account, amountToBridge);", "says": "bridgeIn pays the account from the pool"},
+  {"id": "out", "source": "0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413", "file": "EthBridge.sol", "line": 1792, "has": "SafeERC20.safeTransferFrom(ERC20(token), _msgSender(), address(this), value);", "says": "bridgeOut only pulls tokens in, unaffected"},
+  {"id": "feew", "source": "0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413", "file": "EthBridge.sol", "lines": [1763, 1768], "has": "SafeERC20.safeTransfer(ERC20(token), feeReceiver, balance);", "says": "feeWithdraw moves only booked fees, no CANISTER dependency"},
+  {"id": "disc", "source": "0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413", "file": "EthBridge.sol", "line": 1739, "has": "SafeERC20.safeTransfer(ERC20(DISCOUNT_TOKEN), _msgSender(), value);", "says": "discount withdrawal has its own exit"},
+  {"id": "cancall", "call": "0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413", "fn": "CANISTER()(address)", "is": "0x0cd939706e49d8efe297cafc365f1d4a6d9622ca", "says": "the canister key at the block"},
+  {"id": "cancode", "code": "0x0cd939706e49d8efe297cafc365f1d4a6d9622ca", "is": "empty", "says": "the canister holds no code"},
+  {"id": "cannonce", "nonce": "0x0cd939706e49d8efe297cafc365f1d4a6d9622ca", "is": 0, "says": "the canister never sent a transaction"},
+  {"id": "bal", "call": "0xdac17f958d2ee523a2206206994597c13d831ec7", "fn": "balanceOf(address)(uint256)", "args": ["0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413"], "is": "8920932517", "says": "the bridge holds 8,920.932517 USDT"},
+  {"id": "fees", "call": "0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413", "fn": "bridgeBalance(address)(uint256)", "args": ["0xdac17f958d2ee523a2206206994597c13d831ec7"], "is": "2359869557", "says": "2,359.869557 USDT are booked fees"},
+  {"id": "tx1", "tx": "0x16c9a5d30f025f2393d565084d877efe89797ab5ab22a0c7ae8dd690d83fe72c", "to": "0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413", "ok": true, "says": "a real bridge-in succeeded"},
+  {"id": "no1271", "selector": "0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "no ERC-1271 path"}
+ ]
+}

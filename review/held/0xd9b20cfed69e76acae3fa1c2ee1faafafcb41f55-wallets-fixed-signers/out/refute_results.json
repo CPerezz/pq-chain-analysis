@@ -1,0 +1,134 @@
+[
+ {
+  "id": "thr",
+  "says": "three signatures are needed",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "len",
+  "says": "five owners in ownersArr",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000005"
+ },
+ {
+  "id": "thr-loop",
+  "says": "the signature loop runs until threshold (slot 1)",
+  "status": "ok",
+  "found": "present in 1,179 bytes"
+ },
+ {
+  "id": "owner-check",
+  "says": "each recovered address must exceed the previous and be in isOwner (slot 2), else revert",
+  "status": "ok",
+  "found": "present in 1,179 bytes"
+ },
+ {
+  "id": "exec-call",
+  "says": "execute CALLs the destination with value and data and all gas",
+  "status": "ok",
+  "found": "present in 1,179 bytes"
+ },
+ {
+  "id": "nonce-inc",
+  "says": "the nonce increment (slot 0), the only SSTORE in the code",
+  "status": "ok",
+  "found": "present in 1,179 bytes"
+ },
+ {
+  "id": "ecr",
+  "says": "ecrecover called with all gas",
+  "status": "ok",
+  "found": "present in 1,179 bytes"
+ },
+ {
+  "id": "io0",
+  "says": "0x1f16... is in isOwner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "io1",
+  "says": "0x32f0... is in isOwner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "io2",
+  "says": "0x4987... is in isOwner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "io3",
+  "says": "0x6021... is in isOwner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "io4",
+  "says": "0xfe75... is in isOwner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "c0",
+  "says": "owner 1 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "owner 2 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 3 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c3",
+  "says": "owner 4 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c4",
+  "says": "owner 5 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "used",
+  "says": "252 executed calls",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000fc"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 15 ETH",
+  "status": "ok",
+  "found": "15000002063577777777"
+ },
+ {
+  "id": "tx1",
+  "says": "a real execute succeeded",
+  "status": "ok",
+  "found": "block 5,943,943, to 0xd9b20cfed69e76acae3fa1c2ee1faafafcb41f55, succeeded"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "codesize",
+  "says": "the runtime code read is this address's own",
+  "status": "ok",
+  "found": "contract, 1,179 bytes"
+ }
+]
