@@ -15,7 +15,7 @@ contract:
   address: '0x367b3f1a56970628fe9318c721506bb6ca3475ea'
   name: RobotLiability
   project: robonomics
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x367b3f1a56970628fe9318c721506bb6ca3475ea#code
   proxy_of: '0x02b133a8daa10f1ce6e3a75dc93959c0cfbc7bc2'
   copies: 135

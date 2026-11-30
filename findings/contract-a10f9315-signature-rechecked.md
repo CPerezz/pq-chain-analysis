@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xa10f931578b4e1107958c85619de683153741ed2'
-  code: bytecode
+  name: PaymentChannels
+  code: verified
   code_url: https://etherscan.io/address/0xa10f931578b4e1107958c85619de683153741ed2#code
   copies: 1
   upgradeable: 'no'
