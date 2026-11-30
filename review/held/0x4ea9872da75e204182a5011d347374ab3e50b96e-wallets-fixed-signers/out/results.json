@@ -1,0 +1,146 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "each signature is recovered with ecrecover",
+  "status": "ok",
+  "found": "OwnbitMultiSigImplementation.sol lines 159-159: addrs[i] = ecrecover(message, vs[i]+27, rs[i], ss[i]);"
+ },
+ {
+  "id": "distinct",
+  "says": "every recovered address must be an owner",
+  "status": "ok",
+  "found": "OwnbitMultiSigImplementation.sol lines 175-179: for (uint i = 0; i < addrs.length; i++) { //> 0 means one of the owner if (ownerActiveTimeMap[addrs[i]] == 0) { return f"
+ },
+ {
+  "id": "minreq",
+  "says": "a spend needs at least the required count of signatures, lowered for inactive owners",
+  "status": "ok",
+  "found": "OwnbitMultiSigImplementation.sol lines 154-154: require(vs.length >= getRequiredWithoutInactive());"
+ },
+ {
+  "id": "inactive-rule",
+  "says": "owners inactive past the limit stop counting toward the required number, which never drops below one",
+  "status": "ok",
+  "found": "OwnbitMultiSigImplementation.sol lines 128-146: function getRequiredWithoutInactive() public view returns (uint) { uint activeOwner = 0; for (uint i = 0; i < owners.len"
+ },
+ {
+  "id": "inactive",
+  "says": "the inactivity limit is 416 days",
+  "status": "ok",
+  "found": "OwnbitMultiSigImplementation.sol lines 37-37: uint constant public MAX_INACTIVE_TIME = 416 days;"
+ },
+ {
+  "id": "init-once",
+  "says": "initialize sets owners and threshold and refuses once owners exist",
+  "status": "ok",
+  "found": "OwnbitMultiSigImplementation.sol lines 53-64: function initialize(address[] memory _owners, uint _required) public validRequirement(_owners.length, _required) { requi"
+ },
+ {
+  "id": "spendcall",
+  "says": "a signed spend can send any value or token call to any other address",
+  "status": "ok",
+  "found": "OwnbitMultiSigImplementation.sol lines 110-119: function spend(address destination, uint256 value, uint8[] memory vs, bytes32[] memory rs, bytes32[] memory ss, bytes ca"
+ },
+ {
+  "id": "const-impl",
+  "says": "the proxy's implementation is a constant",
+  "status": "ok",
+  "found": "OwnbitMultiSigProxy.sol lines 5-5: address public constant implementation = 0x89e816865646d5a88a8F38518a3964a6C31ae5F4; //ETH v8"
+ },
+ {
+  "id": "owners",
+  "says": "the wallet has two owners",
+  "status": "ok",
+  "found": "('0x4de8b15eda0534d3a8058c58eb8a0129cc37c08d', '0xde0b2ee7a3b242e818ebf523fa3a9f7d24758ccc')"
+ },
+ {
+  "id": "required-call",
+  "says": "two owner signatures are required",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "code1",
+  "says": "the first owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "code2",
+  "says": "the second owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "no-add",
+  "says": "there is no addOwner function",
+  "status": "ok",
+  "found": "0x7065cb48 absent"
+ },
+ {
+  "id": "no-remove",
+  "says": "there is no removeOwner function",
+  "status": "ok",
+  "found": "0x173825d9 absent"
+ },
+ {
+  "id": "no-replace",
+  "says": "there is no replaceOwner function",
+  "status": "ok",
+  "found": "0xe20056e6 absent"
+ },
+ {
+  "id": "no-change",
+  "says": "there is no changeRequirement function",
+  "status": "ok",
+  "found": "0xba51a6df absent"
+ },
+ {
+  "id": "no-1271",
+  "says": "the implementation has no ERC-1271 function",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "replay-tx",
+  "says": "the replayed spend is a direct call to a copy of this wallet",
+  "status": "ok",
+  "found": "block 26,339,464, to 0x41f8c7151af6bde5d3195eb1677a96ea6c6db8e0, succeeded"
+ },
+ {
+  "id": "copy-impl",
+  "says": "that copy runs the same implementation",
+  "status": "ok",
+  "found": "0x89e816865646d5a88a8f38518a3964a6c31ae5f4"
+ },
+ {
+  "id": "replay-code",
+  "says": "the real spend reverts under EIP-8151 when the signer has real code",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "replay-deleg",
+  "says": "the same spend passes when the signer has an EIP-7702 delegation",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ },
+ {
+  "id": "replay-today",
+  "says": "the same spend passes under EIP-8151 when nobody migrates",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "usdt",
+  "says": "the wallet holds 54,196.58 USDT",
+  "status": "ok",
+  "found": "54196581020"
+ },
+ {
+  "id": "usdc",
+  "says": "the wallet holds 10,834.51 USDC",
+  "status": "ok",
+  "found": "10834510000"
+ }
+]

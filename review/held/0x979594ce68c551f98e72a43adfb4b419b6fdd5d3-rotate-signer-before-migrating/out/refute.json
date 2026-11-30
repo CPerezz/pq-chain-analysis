@@ -1,0 +1,260 @@
+{
+ "cold_read": {
+  "what_is_wrong": "2-of-3 wallet counts only ECDSA-recovered signers from a fixed set; two signers moving to code lock it",
+  "how_bad": "informational notice: only if signers migrate",
+  "whose_money": "the wallet's signers (about 0.00016 ETH)",
+  "what_can_the_team_do": "withdraw to a signer before a second signer migrates"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "MultisigWallet.sol 38-43 onlySigner on caller; 86 recipient is signer; 300-327 only recovered signers count toward threshold 2",
+   "checks": [
+    "onlysig",
+    "count",
+    "thr"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "signer set lives in the factory; its only state-changing selector is wallet creation (cast selectors: one nonpayable, c4053191); no add/remove/replace selectors",
+   "checks": [
+    "no-replace",
+    "no-change",
+    "no-add"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "Multicall3 getEthBalance",
+   "checks": [
+    "eth"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "line 311 recover, 317-321 count",
+   "checks": [
+    "count"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "fixed signers, threshold multisig",
+   "checks": [
+    "thr",
+    "no-add"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "no signer replacement in factory",
+   "checks": [
+    "no-replace"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "breaks only if signers migrate: INFORMATIONAL",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17 not PQ-19: being the caller (onlySigner) does not count as an approval; only recovered signatures count",
+   "checks": [
+    "count",
+    "onlysig"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "withdrawals pay only to a signer and need 2 signatures, both possible now from EOAs",
+   "checks": [
+    "s1",
+    "thr"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "a private wallet of its three signers",
+   "checks": [
+    "thr"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "implementation has no 1271 call; recovery only via OZ ECDSA",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "this is an initialized clone with its own signers and balance"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "the signers are codeless EOAs and are what isSigner checks",
+   "checks": [
+    "s1"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "card names no setter; factory has none to rotate signers",
+   "checks": [
+    "no-replace",
+    "no-change"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "withdraw functions are open to signers; nonce/deadline per call",
+   "checks": [
+    "onlysig"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "no withdraw without _validateSignatures; caller does not count",
+   "checks": [
+    "count"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "signatures are fresh per withdrawal with deadline; no other party holds them"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a PQ-15 finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "clone points at 0x6688..., whose source is cited",
+   "checks": [
+    "count"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "0.00016 ETH is this address's own balance",
+   "checks": [
+    "eth"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "factory holds signer set but does no recovery; recovery is in the wallet code",
+   "checks": [
+    "count"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "no fixed gas forwarded to ecrecover; OZ ECDSA uses the precompile via staticcall with all gas",
+   "checks": [
+    "recover"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "onlysig",
+   "source": "0x6688494d143b740709fcd4ae01b9f63e4cae1fed",
+   "file": "src/MultisigWallet.sol",
+   "line": 39,
+   "has": "if (!multisigWalletFactory.isSigner(address(this), msg.sender)) {",
+   "says": "caller must be a signer"
+  },
+  {
+   "id": "count",
+   "source": "0x6688494d143b740709fcd4ae01b9f63e4cae1fed",
+   "file": "src/MultisigWallet.sol",
+   "lines": [
+    317,
+    321
+   ],
+   "has": "if (validSignatures == signerThreshold) {",
+   "says": "only recovered signers are counted"
+  },
+  {
+   "id": "recover",
+   "source": "0x6688494d143b740709fcd4ae01b9f63e4cae1fed",
+   "file": "src/MultisigWallet.sol",
+   "line": 311,
+   "has": "ECDSA.recover(digest",
+   "says": "ECDSA recovery"
+  },
+  {
+   "id": "thr",
+   "call": "0x979594ce68c551f98e72a43adfb4b419b6fdd5d3",
+   "fn": "getSignerThreshold()(uint256)",
+   "args": [],
+   "is": "2",
+   "says": "threshold 2"
+  },
+  {
+   "id": "s1",
+   "code": "0x483b1fbb5b2aac4f89c04cb08e091c8e65ab9ea7",
+   "is": "empty",
+   "says": "signer 1 is an EOA"
+  },
+  {
+   "id": "no-add",
+   "selector": "0xc298327ccdb7fe5f7e3b160bc263eed1b3ca76da",
+   "fn": "addSigner(address,address)",
+   "absent": true,
+   "says": "no addSigner"
+  },
+  {
+   "id": "no-replace",
+   "selector": "0xc298327ccdb7fe5f7e3b160bc263eed1b3ca76da",
+   "fn": "replaceSigner(address,address,address)",
+   "absent": true,
+   "says": "no replaceSigner"
+  },
+  {
+   "id": "no-change",
+   "selector": "0xc298327ccdb7fe5f7e3b160bc263eed1b3ca76da",
+   "fn": "changeSigners(address,address[],uint256)",
+   "absent": true,
+   "says": "no changeSigners"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x6688494d143b740709fcd4ae01b9f63e4cae1fed",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 selector"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x979594ce68c551f98e72a43adfb4b419b6fdd5d3"
+   ],
+   "is": "160224741904645",
+   "says": "balance"
+  }
+ ]
+}

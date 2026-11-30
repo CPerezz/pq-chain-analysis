@@ -1,0 +1,216 @@
+{
+ "cold_read": {
+  "what_is_wrong": "2-of-2 Ownbit, ECDSA owners fixed; owner with code stops counting, inactivity rule lets the other spend after 416 days",
+  "how_bad": "informational; both migrating locks ~$65k stablecoins",
+  "whose_money": "the owners' (users')",
+  "what_can_the_team_do": "move funds to a new wallet before either migrates"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "initialize once, no owner-changing selector, constant implementation",
+   "checks": [
+    "o-no-1271",
+    "o-const"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "replays: code reverts, delegation passes; getRequiredWithoutInactive drops inactive owners, min 1",
+   "checks": [
+    "o-replay"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "source lines 154-179 of OwnbitMultiSigImplementation: ecrecover per signature, owner map check, required count",
+   "checks": []
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "replay on same-implementation copy, cited from dossier replays",
+   "checks": [
+    "o-replay"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "USDT/USDC balances and code-less owners at block",
+   "checks": [
+    "o-usdt"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "both owners migrating locks funds",
+   "checks": []
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "notice; nothing fails with nobody migrating (eip8151 replay passes)",
+   "checks": []
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "INFORMATIONAL is right: per AGENTS categories it breaks only if a key holder moves its own account to code",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17 fixed or stored signer set checked by ecrecover alone; signers have no code today",
+   "checks": []
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "spend calls any destination, owners can move funds",
+   "checks": []
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "owners are EOAs of the wallet users",
+   "checks": []
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "project ownbit: proxy is OwnbitMultiSigProxy, implementation OwnbitMultiSigImplementation",
+   "checks": [
+    "o-const"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no isValidSignature selector",
+   "checks": [
+    "o-no-1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "address is the proxy holding the tokens, 10 txs in 90 days"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "both owners recovered in recent txs and have no code",
+   "checks": [
+    "o-own"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "card names no setter; no owner-changing selectors, constant implementation",
+   "checks": [
+    "o-const"
+   ]
+  },
+  "path-closed": {
+   "result": "does-not-apply",
+   "note": "does not apply: the card is a notice and the signed spend path is open and in use"
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "only spend moves funds and needs signatures (author no-add etc. and source 110-119)",
+   "checks": [
+    "o-no-1271"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "owners sign their own spends"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "does not apply: this is a migration notice under PQ-17, not a rated PQ-15 signature finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "proxy implementation constant 0x89e8\u2026; replay copy runs the same",
+   "checks": [
+    "o-const"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "balances are this address's own",
+   "checks": [
+    "o-usdt"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "logic read is the implementation this proxy delegates to"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "eip8151 replay with nobody migrating succeeds",
+   "checks": [
+    "o-today"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "o-no-1271",
+   "selector": "0x89e816865646d5a88a8f38518a3964a6c31ae5f4",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "no ERC-1271"
+  },
+  {
+   "id": "o-const",
+   "call": "0x4ea9872da75e204182a5011d347374ab3e50b96e",
+   "fn": "implementation()(address)",
+   "is": "0x89e816865646d5a88a8f38518a3964a6c31ae5f4",
+   "says": "implementation"
+  },
+  {
+   "id": "o-replay",
+   "replay": "0xc45cb92ac6c7c3dac83cf76ed4b7c71858f972cb70a33624e01ee0a581ab0423",
+   "run": "eip8151_signer_code",
+   "ok": false,
+   "says": "reverts with signer code"
+  },
+  {
+   "id": "o-today",
+   "replay": "0xc45cb92ac6c7c3dac83cf76ed4b7c71858f972cb70a33624e01ee0a581ab0423",
+   "run": "eip8151",
+   "ok": true,
+   "says": "passes with nobody migrating"
+  },
+  {
+   "id": "o-own",
+   "code": "0x4de8b15eda0534d3a8058c58eb8a0129cc37c08d",
+   "is": "empty",
+   "says": "owner has no code"
+  },
+  {
+   "id": "o-usdt",
+   "call": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x4ea9872da75e204182a5011d347374ab3e50b96e"
+   ],
+   "is": 54196581020,
+   "says": "USDT"
+  }
+ ]
+}

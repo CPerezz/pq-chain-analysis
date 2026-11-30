@@ -1,0 +1,92 @@
+[
+ {
+  "id": "x1271",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "xecdsa",
+  "says": "plain ecrecover",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 265-265: return ecrecover(operationHash, v, r, s);"
+ },
+ {
+  "id": "xcaller",
+  "says": "caller checked by address",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 86-86: if (!isSigner(msg.sender)) {"
+ },
+ {
+  "id": "xnotself",
+  "says": "second signer distinct",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 224-224: if (otherSigner == msg.sender) {"
+ },
+ {
+  "id": "xfixed",
+  "says": "constructor sets signers",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 59-64: function WalletSimple(address[] allowedSigners) public { if (allowedSigners.length != 3) { // Invalid number of signers "
+ },
+ {
+  "id": "xsigner",
+  "says": "signer 1",
+  "status": "ok",
+  "found": "0x8fa8af91c675452200e49b4683a33ca2e1a34e42"
+ },
+ {
+  "id": "xs0",
+  "says": "signer 0",
+  "status": "ok",
+  "found": "0x7c79db6fb5529c2c05919da2cac1735956f8cfb2"
+ },
+ {
+  "id": "xs2",
+  "says": "signer 2",
+  "status": "ok",
+  "found": "0xa44b6fb86564d8c630092cff78b0b15b6c730fbc"
+ },
+ {
+  "id": "xcode",
+  "says": "no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "xc0",
+  "says": "no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "xc2",
+  "says": "no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "xnonce",
+  "says": "43,381 txs",
+  "status": "ok",
+  "found": "43381"
+ },
+ {
+  "id": "xbal",
+  "says": "16.59 ETH",
+  "status": "ok",
+  "found": "16593203715999906176"
+ },
+ {
+  "id": "xeth",
+  "says": "ETH by call",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 135-135: if (!(toAddress.call.value(value)(data))) {"
+ },
+ {
+  "id": "xsafe",
+  "says": "safe mode off",
+  "status": "ok",
+  "found": "False"
+ }
+]

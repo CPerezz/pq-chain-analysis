@@ -1,0 +1,56 @@
+[
+ {
+  "id": "deposit",
+  "says": "deposits are credited to a wallet",
+  "status": "ok",
+  "found": "CentWallet.sol lines 74-74: wallets[walletID].balance += msg.value;"
+ },
+ {
+  "id": "escrow",
+  "says": "nothing is in the admins' escrow",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "wd-admin",
+  "says": "withdraw is sent by an admin",
+  "status": "ok",
+  "found": "CentWallet.sol lines 170-170: uint8[] v, bytes32[] r, bytes32[] s) onlyAdmin public"
+ },
+ {
+  "id": "wd-sig",
+  "says": "withdraw recovers the signer of the withdraw digest",
+  "status": "ok",
+  "found": "CentWallet.sol lines 187-189: address signer = getMessageSigner( getWithdrawDigest(walletID, recipient, value, nonce), v[i], r[i], s[i] );"
+ },
+ {
+  "id": "wd-linked",
+  "says": "the signer must be linked to the wallet",
+  "status": "ok",
+  "found": "CentWallet.sol lines 196-196: wallet.linked[signer] &&"
+ },
+ {
+  "id": "link-sig",
+  "says": "a new key is linked only on a linked or root key's signature",
+  "status": "ok",
+  "found": "CentWallet.sol lines 107-107: if (wallet.linked[signer] || walletID == getWalletDigest(nameIDs[i], signer)) {"
+ },
+ {
+  "id": "recover",
+  "says": "signatures are recovered with ecrecover",
+  "status": "ok",
+  "found": "CentWallet.sol lines 246-246: return ecrecover(prefixedMessage, v, r, s);"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "absent in 6,414 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the contract holds 38.82 ETH",
+  "status": "ok",
+  "found": "38820242678360842553"
+ }
+]

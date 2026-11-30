@@ -1,0 +1,50 @@
+[
+ {
+  "id": "state",
+  "says": "LIQUIDATED",
+  "status": "ok",
+  "found": "11"
+ },
+ {
+  "id": "enum",
+  "says": "11 is LIQUIDATED",
+  "status": "ok",
+  "found": "solidity/contracts/deposit/DepositStates.sol lines 30-30: LIQUIDATED"
+ },
+ {
+  "id": "recover",
+  "says": "the one ecrecover",
+  "status": "ok",
+  "found": "@summa-tx/bitcoin-spv-sol/contracts/CheckBitcoinSigs.sol lines 68-68: address _actual = ecrecover(_digest, _v, _r, _s);"
+ },
+ {
+  "id": "fraud-closed",
+  "says": "fraud proof closed in end state",
+  "status": "ok",
+  "found": "solidity/contracts/deposit/DepositLiquidation.sol lines 124-124: require(!_d.inEndState(), \"Contract has halted\");"
+ },
+ {
+  "id": "sigguard",
+  "says": "signature only in that state",
+  "status": "ok",
+  "found": "solidity/contracts/deposit/DepositRedemption.sol lines 178-178: require(_d.inAwaitingWithdrawalSignature(), \"Not currently awaiting a signature\");"
+ },
+ {
+  "id": "entry",
+  "says": "redemption entry needs redeemable",
+  "status": "ok",
+  "found": "solidity/contracts/deposit/DepositRedemption.sol lines 87-87: require(_d.inRedeemableState(), \"Redemption only available from Active or Courtesy state\");"
+ },
+ {
+  "id": "feebump",
+  "says": "fee bump needs proof state",
+  "status": "ok",
+  "found": "solidity/contracts/deposit/DepositRedemption.sol lines 221-221: require(_d.inAwaitingWithdrawalProof(), \"Fee increase only available after signature provided\");"
+ },
+ {
+  "id": "clone",
+  "says": "minimal clone",
+  "status": "ok",
+  "found": "contract, 45 bytes"
+ }
+]

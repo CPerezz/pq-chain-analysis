@@ -1,0 +1,266 @@
+{
+  "cold_read": {
+    "what_is_wrong": "stakers' WETH leaves only through paths that need the staker's own ECDSA signature",
+    "how_bad": "informational: only if a staker migrates",
+    "whose_money": "stakers' (0.5 WETH)",
+    "what_can_the_team_do": "tell stakers to unstake first"
+  },
+  "parts": [
+    {
+      "part": "what-1",
+      "holds": true,
+      "why": "unstake 804/811-815, startTimelockedUnstake 696/704-708; executeTimelockedUnstake needs a started timelock",
+      "checks": [
+        "u-caller",
+        "u-sig",
+        "t-sig",
+        "weth"
+      ]
+    },
+    {
+      "part": "what-2",
+      "holds": true,
+      "why": "ECDSA.recover only, no 1271; WETH not operator-recoverable",
+      "checks": [
+        "no-1271",
+        "weth-unrec"
+      ]
+    },
+    {
+      "part": "evidence-1",
+      "holds": true,
+      "why": "PaymentChannels.sol 804 and 696 require the staker as caller; 811-815 and 704-708 recover the staker ECDSA signature and require it to equal stakerAddress",
+      "checks": [
+        "u-sig",
+        "t-sig"
+      ]
+    },
+    {
+      "part": "title",
+      "holds": true,
+      "why": "own exit needs own signature",
+      "checks": [
+        "u-sig"
+      ]
+    },
+    {
+      "part": "justification",
+      "holds": false,
+      "why": "the staker's commitments are also held by the stake notary, which settles them later via settleStakeCommitments (staker signature rechecked on chain, line 630-634); a staker that migrates voids those, so this is not only a self-inflicted migration",
+      "checks": [
+        "settle-sig"
+      ]
+    },
+    {
+      "part": "severity",
+      "holds": false,
+      "why": "rechecked-later applies: a signature the notary holds and acts on (off-chain spending credited to claimers) is checked later on chain; no update path for the staker check; should be a rated PQ-15 finding (as filed for copy affa8300)",
+      "checks": [
+        "settle-sig",
+        "notary-eoa"
+      ]
+    },
+    {
+      "part": "pattern",
+      "holds": false,
+      "why": "PQ-15 alongside PQ-16",
+      "checks": [
+        "settle-sig"
+      ]
+    },
+    {
+      "part": "action",
+      "holds": true,
+      "why": "unstake is open to a staker with notary co-signature",
+      "checks": [
+        "u-caller"
+      ]
+    },
+    {
+      "part": "whose",
+      "holds": true,
+      "why": "totalClaimableAmount 0: all 0.5 WETH is stake",
+      "checks": [
+        "claim0",
+        "weth"
+      ]
+    }
+  ],
+  "attempts": {
+    "erc1271": {
+      "result": "tried-holds",
+      "note": "no 1271 selector",
+      "checks": [
+        "no-1271"
+      ]
+    },
+    "unused-implementation": {
+      "result": "does-not-apply",
+      "note": "not a proxy; holds WETH itself"
+    },
+    "key-state": {
+      "result": "tried-holds",
+      "note": "stakeNotary is a live EOA; staker keys checked as stakerAddress",
+      "checks": [
+        "notary-eoa"
+      ]
+    },
+    "setter": {
+      "result": "does-not-apply",
+      "note": "card names no setter"
+    },
+    "path-closed": {
+      "result": "tried-holds",
+      "note": "unstake paths open; no pause",
+      "checks": [
+        "u-caller"
+      ]
+    },
+    "direct-path": {
+      "result": "tried-holds",
+      "note": "executeTimelockedUnstake needs startTimelockedUnstake, first called only by the staker with its signature",
+      "checks": [
+        "t-caller",
+        "t-sig"
+      ]
+    },
+    "rechecked-later": {
+      "result": "refutes",
+      "note": "settleStakeCommitments (anyone may call, notary in practice) rechecks the staker's ECDSA signature on commitments the notary already acted on off-chain; a migrating staker voids them and claimers cannot be credited",
+      "checks": [
+        "settle-sig"
+      ]
+    },
+    "taken-back": {
+      "result": "tried-holds",
+      "note": "the staker cannot take back spent stake without migrating: an old commitment in startTimelockedUnstake can be challenged by the notary with a newer one",
+      "checks": [
+        "t-sig"
+      ]
+    },
+    "wrong-code": {
+      "result": "tried-holds",
+      "note": "verified source of this address",
+      "checks": [
+        "u-sig"
+      ]
+    },
+    "value-whose": {
+      "result": "tried-holds",
+      "note": "0.5 WETH at this address, none claimable",
+      "checks": [
+        "weth",
+        "claim0"
+      ]
+    },
+    "children": {
+      "result": "does-not-apply",
+      "note": "no deployed or called verifier"
+    },
+    "gas": {
+      "result": "does-not-apply",
+      "note": "not a gas finding"
+    },
+    "breaks-by-itself": {
+      "result": "tried-holds",
+      "note": "OZ ECDSA, no fixed gas",
+      "checks": [
+        "u-sig"
+      ]
+    }
+  },
+  "verdict": "disagree",
+  "objections": [
+    "rechecked-later: settleStakeCommitments rechecks staker-signed commitments the notary already acted on; a migrating staker voids them, so a rated PQ-15 finding is missing for this address (filed only for copy affa8300), not only this notice"
+  ],
+  "checks": [
+    {
+      "id": "u-caller",
+      "source": "0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83",
+      "file": "src/PaymentChannels.sol",
+      "line": 804,
+      "has": "require(msg.sender == _commitment.stakerAddress",
+      "says": "staker calls unstake"
+    },
+    {
+      "id": "u-sig",
+      "source": "0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83",
+      "file": "src/PaymentChannels.sol",
+      "lines": [
+        811,
+        815
+      ],
+      "has": "require(recoveredStakerAddress == _commitment.stakerAddress",
+      "says": "staker signature"
+    },
+    {
+      "id": "t-caller",
+      "source": "0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83",
+      "file": "src/PaymentChannels.sol",
+      "line": 696,
+      "has": "only stakerAddress can call startTimelockedUnstake for the first time",
+      "says": "staker starts"
+    },
+    {
+      "id": "t-sig",
+      "source": "0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83",
+      "file": "src/PaymentChannels.sol",
+      "lines": [
+        704,
+        708
+      ],
+      "has": "require(recoveredStakerAddress == _commitment.stakerAddress",
+      "says": "staker sig"
+    },
+    {
+      "id": "settle-sig",
+      "source": "0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83",
+      "file": "src/PaymentChannels.sol",
+      "lines": [
+        630,
+        634
+      ],
+      "has": "require(recoveredStakerAddress == commitment.stakerAddress",
+      "says": "settlement rechecks the staker signature"
+    },
+    {
+      "id": "weth-unrec",
+      "source": "0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83",
+      "file": "src/PaymentChannels.sol",
+      "line": 452,
+      "has": "setTokenUnrecoverable(address(WETH));",
+      "says": "WETH not rescuable"
+    },
+    {
+      "id": "no-1271",
+      "bytecode": "0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83",
+      "has": "1626ba7e",
+      "absent": true,
+      "says": "no 1271"
+    },
+    {
+      "id": "notary-eoa",
+      "code": "0xf7f9912512a5447295c872f35e157f4dd3f60af7",
+      "is": "empty",
+      "says": "notary is an EOA"
+    },
+    {
+      "id": "weth",
+      "call": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "fn": "balanceOf(address)(uint256)",
+      "args": [
+        "0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83"
+      ],
+      "is": "500000000000000000",
+      "says": "0.5 WETH"
+    },
+    {
+      "id": "claim0",
+      "call": "0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83",
+      "fn": "totalClaimableAmount()(uint256)",
+      "args": [],
+      "is": "0",
+      "says": "nothing claimable"
+    }
+  ]
+}

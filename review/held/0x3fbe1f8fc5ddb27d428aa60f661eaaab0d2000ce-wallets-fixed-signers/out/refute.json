@@ -1,0 +1,317 @@
+{
+ "cold_read": {
+  "what_is_wrong": "2-of-3 wallet, fixed signers; second signer only via ecrecover, so if every owner takes real code nothing can move",
+  "how_bad": "INFORMATIONAL migration notice; funds locked only if all owners migrate unprepared",
+  "whose_money": "not established (Etherscan label Bithumb: Contract 1)",
+  "what_can_the_team_do": "move funds out while at least one owner is still an EOA (or uses 7702)"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "WalletSimple.sol line 86 caller gate, 224 distinct recovered signer, constructor 59-64 the only signer write",
+   "checks": [
+    "xcaller",
+    "xnotself",
+    "xecdsa",
+    "xfixed"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "caller test is address-only; second signer via ecrecover, no 1271 path",
+   "checks": [
+    "xcaller",
+    "xecdsa",
+    "x1271"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "line 86 caller gate by address, line 265 ecrecover for the second signer",
+   "checks": [
+    "xcaller",
+    "xecdsa"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "three signers read, all without code; signer 1 nonce 43,381; 16.59 ETH",
+   "checks": [
+    "xs0",
+    "xsigner",
+    "xs2",
+    "xc0",
+    "xcode",
+    "xc2",
+    "xnonce",
+    "xbal"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "constructor requires exactly three signers, two approvals; holds ETH",
+   "checks": [
+    "xfixed",
+    "xbal"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "a migrated caller still passes line 86; lock needs all three with code",
+   "checks": [
+    "xcaller",
+    "xecdsa"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "breaks only if holders migrate: INFORMATIONAL",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "signer may approve as caller: PQ-19",
+   "checks": [
+    "xcaller"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "signers fixed at deployment; any signer as caller with an EOA cosigner can send by call",
+   "checks": [
+    "xfixed",
+    "xeth"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "not established; label Bithumb does not show whose funds",
+   "checks": []
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "label Bithumb: Contract 1 matches the dossier row label",
+   "checks": []
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no ERC-1271 selector in the code that runs; recovery is plain ecrecover",
+   "checks": [
+    "x1271",
+    "xecdsa"
+   ]
+  },
+  "unused-implementation": {
+   "result": "tried-holds",
+   "note": "this address itself holds the funds and its signers are set",
+   "checks": [
+    "xbal"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "the signer named is on this wallet and has no code",
+   "checks": [
+    "xsigner",
+    "xcode"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "the action names no setter; sendMultiSig moves ETH by call with full gas, not a 2,300-gas transfer",
+   "checks": [
+    "xeth"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "safe mode is off; even if on, signers can still receive",
+   "checks": [
+    "xsafe"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "every send needs caller = signer and a recovered second signer; the caller test is by address only",
+   "checks": [
+    "xcaller",
+    "xnotself"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "the signature authorises a payment by the wallet's own signers; no outside party holds it"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a rated signature finding (PQ-15)"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "checks read the source verified for the code at this address",
+   "checks": [
+    "xecdsa"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "the stated amount is this address's own balance, read at the block; whose stays not established",
+   "checks": [
+    "xbal"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "forwarders it deploys only flush to the wallet; the check is here"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "no fixed gas on the recovery; with no owner migrating, ecrecover of EOA owners still works under EIP-8151",
+   "checks": [
+    "xecdsa"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "x1271",
+   "selector": "0x3fbe1f8fc5ddb27d428aa60f661eaaab0d2000ce",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "no ERC-1271"
+  },
+  {
+   "id": "xecdsa",
+   "source": "0x3fbe1f8fc5ddb27d428aa60f661eaaab0d2000ce",
+   "file": "WalletSimple.sol",
+   "line": 265,
+   "has": "return ecrecover(operationHash, v, r, s);",
+   "says": "plain ecrecover"
+  },
+  {
+   "id": "xcaller",
+   "source": "0x3fbe1f8fc5ddb27d428aa60f661eaaab0d2000ce",
+   "file": "WalletSimple.sol",
+   "line": 86,
+   "has": "if (!isSigner(msg.sender)) {",
+   "says": "caller checked by address"
+  },
+  {
+   "id": "xnotself",
+   "source": "0x3fbe1f8fc5ddb27d428aa60f661eaaab0d2000ce",
+   "file": "WalletSimple.sol",
+   "line": 224,
+   "has": "if (otherSigner == msg.sender) {",
+   "says": "second signer distinct"
+  },
+  {
+   "id": "xfixed",
+   "source": "0x3fbe1f8fc5ddb27d428aa60f661eaaab0d2000ce",
+   "file": "WalletSimple.sol",
+   "lines": [
+    59,
+    64
+   ],
+   "has": "signers = allowedSigners;",
+   "says": "constructor sets signers"
+  },
+  {
+   "id": "xsigner",
+   "call": "0x3fbe1f8fc5ddb27d428aa60f661eaaab0d2000ce",
+   "fn": "signers(uint256)(address)",
+   "args": [
+    1
+   ],
+   "is": "0x8fa8af91c675452200e49b4683a33ca2e1a34e42",
+   "says": "signer 1"
+  },
+  {
+   "id": "xs0",
+   "call": "0x3fbe1f8fc5ddb27d428aa60f661eaaab0d2000ce",
+   "fn": "signers(uint256)(address)",
+   "args": [
+    0
+   ],
+   "is": "0x7c79db6fb5529c2c05919da2cac1735956f8cfb2",
+   "says": "signer 0"
+  },
+  {
+   "id": "xs2",
+   "call": "0x3fbe1f8fc5ddb27d428aa60f661eaaab0d2000ce",
+   "fn": "signers(uint256)(address)",
+   "args": [
+    2
+   ],
+   "is": "0xa44b6fb86564d8c630092cff78b0b15b6c730fbc",
+   "says": "signer 2"
+  },
+  {
+   "id": "xcode",
+   "code": "0x8fa8af91c675452200e49b4683a33ca2e1a34e42",
+   "is": "empty",
+   "says": "no code"
+  },
+  {
+   "id": "xc0",
+   "code": "0x7c79db6fb5529c2c05919da2cac1735956f8cfb2",
+   "is": "empty",
+   "says": "no code"
+  },
+  {
+   "id": "xc2",
+   "code": "0xa44b6fb86564d8c630092cff78b0b15b6c730fbc",
+   "is": "empty",
+   "says": "no code"
+  },
+  {
+   "id": "xnonce",
+   "nonce": "0x8fa8af91c675452200e49b4683a33ca2e1a34e42",
+   "is": 43381,
+   "says": "43,381 txs"
+  },
+  {
+   "id": "xbal",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x3fbe1f8fc5ddb27d428aa60f661eaaab0d2000ce"
+   ],
+   "is": "16593203715999906176",
+   "says": "16.59 ETH"
+  },
+  {
+   "id": "xeth",
+   "source": "0x3fbe1f8fc5ddb27d428aa60f661eaaab0d2000ce",
+   "file": "WalletSimple.sol",
+   "line": 135,
+   "has": "if (!(toAddress.call.value(value)(data))) {",
+   "says": "ETH by call"
+  },
+  {
+   "id": "xsafe",
+   "call": "0x3fbe1f8fc5ddb27d428aa60f661eaaab0d2000ce",
+   "fn": "safeMode()(bool)",
+   "is": false,
+   "says": "safe mode off"
+  }
+ ]
+}

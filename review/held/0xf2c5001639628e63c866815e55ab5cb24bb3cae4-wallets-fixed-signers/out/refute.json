@@ -1,0 +1,310 @@
+{
+ "cold_read": {
+  "what_is_wrong": "2-of-2 v10 multisig with fixed ECDSA owners; an owner with real code stops counting",
+  "how_bad": "one unprepared owner migration locks all funds",
+  "whose_money": "the owners' own ($252k USDT/USDC/ETH)",
+  "what_can_the_team_do": "move funds to a new wallet first"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "spend is external with no msg.sender check; _validSignature needs >= required distinct owners recovered by ecrecover; owners set only at deployment, no setter",
+   "checks": [
+    "r-ecdsa",
+    "r-isowner",
+    "r-req",
+    "r-owners",
+    "r-noreplace",
+    "r-nochange"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "the owner gate is isOwner[ecrecover(...)] only; an owner with code recovers nothing under EIP-8151",
+   "checks": [
+    "r-ecdsa",
+    "r-isowner"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "source lines match",
+   "checks": [
+    "r-ecdsa",
+    "r-isowner",
+    "r-req"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "nothing fails unless an owner migrates; spend moves any asset to a new wallet",
+   "checks": [
+    "r-ecdsa"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "owners can sign a spend of all funds today; no rotation exists so moving out is the only fix",
+   "checks": [
+    "r-noreplace",
+    "r-owners"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "a personal Ownbit wallet of EOA owners; the money is the owners' own (users)",
+   "checks": [
+    "r-usdt",
+    "r-usdc",
+    "r-eth",
+    "r-owners"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "threshold 2 of 2 matches the lock condition",
+   "checks": [
+    "r-req",
+    "r-owners"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "breaks only if owners move to code: migration notice, INFORMATIONAL",
+   "checks": [
+    "r-code0",
+    "r-code1"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "no caller-as-signer path (spend ignores msg.sender), so PQ-17 not PQ-19",
+   "checks": [
+    "r-isowner"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "balances and owners read at the block",
+   "checks": [
+    "r-usdt",
+    "r-usdc",
+    "r-eth",
+    "r-code0",
+    "r-code1"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "project ownbit: the source is copyright ownbit.io and the contract names are Ownbit",
+   "checks": [
+    "r-ecdsa"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no owner account is ever asked via 1271 or a code-size branch",
+   "checks": [
+    "r-no1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "the address is the wallet itself, initialized with owners, holding funds"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "owners set, none has code, they are what isOwner checks",
+   "checks": [
+    "r-code0",
+    "r-code1",
+    "r-owners"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "card names spend (move funds out) and it does that with owner signatures; no rotation claimed",
+   "checks": [
+    "r-noreplace",
+    "r-ecdsa"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "spend open to any relayer with owner signatures; owners live (signers seen or presumed live)",
+   "checks": [
+    "r-owners",
+    "r-req"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "spend has no msg.sender branch; no owner can act by calling",
+   "checks": [
+    "r-isowner"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "signatures are fresh spend authorisations of the owners themselves; no other party holds one"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "notice, not a rated PQ-15 finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "constant implementation; v10 source incl. its 1271 extension read",
+   "checks": [
+    "r-const",
+    "r-ecdsa"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "balance read for this address alone",
+   "checks": [
+    "r-usdt",
+    "r-usdc",
+    "r-eth"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "the wallet verifies itself; it deploys nothing"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding; ecrecover called with all gas"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "no fixed gas on the recovery; ecrecover is a Solidity builtin forwarding all gas, no fixed amount in the source",
+   "checks": [
+    "r-ecdsa"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "r-ecdsa",
+   "source": "0x8ff6ebd112577e471530d175ce151f1dcbdc4b8a",
+   "file": "OwnbitMultiSig_Standard.sol",
+   "line": 131,
+   "has": "addrs[i] = ecrecover(message, vs[i]+27, rs[i], ss[i]);",
+   "says": "each spend signature is recovered with ecrecover"
+  },
+  {
+   "id": "r-isowner",
+   "source": "0x8ff6ebd112577e471530d175ce151f1dcbdc4b8a",
+   "file": "OwnbitMultiSig_Standard.sol",
+   "line": 143,
+   "has": "if (!isOwner[addrs[i]]) {",
+   "says": "a recovered address that is not an owner fails the spend"
+  },
+  {
+   "id": "r-req",
+   "call": "0xf2c5001639628e63c866815e55ab5cb24bb3cae4",
+   "fn": "getRequired()(uint256)",
+   "is": 2,
+   "says": "2 signatures needed"
+  },
+  {
+   "id": "r-owners",
+   "call": "0xf2c5001639628e63c866815e55ab5cb24bb3cae4",
+   "fn": "getOwners()(address[])",
+   "is": [
+    "0x93fc850df54c07faebfdb325f265379a68efdea5",
+    "0x6dee98b1830066668eb7727c9b0bbb47e17fb8c6"
+   ],
+   "says": "the owner list at the block"
+  },
+  {
+   "id": "r-no1271",
+   "source": "0x8ff6ebd112577e471530d175ce151f1dcbdc4b8a",
+   "file": "OwnbitMultiSig_Standard.sol",
+   "line": 247,
+   "has": "if (a == address(0) || !isOwner[a]) return false;",
+   "says": "the wallet's own 1271 answer also needs ecrecover of owners; no owner account is asked"
+  },
+  {
+   "id": "r-noreplace",
+   "selector": "0x8ff6ebd112577e471530d175ce151f1dcbdc4b8a",
+   "fn": "replaceOwner(address,address)",
+   "absent": true,
+   "says": "no owner rotation"
+  },
+  {
+   "id": "r-nochange",
+   "selector": "0x8ff6ebd112577e471530d175ce151f1dcbdc4b8a",
+   "fn": "changeRequirement(uint256)",
+   "absent": true,
+   "says": "no threshold change"
+  },
+  {
+   "id": "r-code0",
+   "code": "0x93fc850df54c07faebfdb325f265379a68efdea5",
+   "is": "empty",
+   "says": "owner has no code"
+  },
+  {
+   "id": "r-code1",
+   "code": "0x6dee98b1830066668eb7727c9b0bbb47e17fb8c6",
+   "is": "empty",
+   "says": "owner has no code"
+  },
+  {
+   "id": "r-usdt",
+   "call": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xf2c5001639628e63c866815e55ab5cb24bb3cae4"
+   ],
+   "is": 91389000508,
+   "says": "91,389.00 USDT"
+  },
+  {
+   "id": "r-usdc",
+   "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xf2c5001639628e63c866815e55ab5cb24bb3cae4"
+   ],
+   "is": 161005876602,
+   "says": "161,005.88 USDC"
+  },
+  {
+   "id": "r-eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xf2c5001639628e63c866815e55ab5cb24bb3cae4"
+   ],
+   "is": 9000000000000000,
+   "says": "ETH balance"
+  },
+  {
+   "id": "r-const",
+   "source": "0xf2c5001639628e63c866815e55ab5cb24bb3cae4",
+   "file": "OwnbitMultiSigV10(Proxy).sol",
+   "line": 5,
+   "has": "address public constant implementation = 0x8ff6eBD112577E471530D175Ce151F1DcBDC4B8a;",
+   "says": "implementation fixed"
+  }
+ ]
+}

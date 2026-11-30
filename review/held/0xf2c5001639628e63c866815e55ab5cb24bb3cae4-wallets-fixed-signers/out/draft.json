@@ -1,0 +1,264 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "wallets-fixed-signers",
+ "severity": "INFORMATIONAL",
+ "impact": "funds-locked",
+ "evidence_level": "source",
+ "title": "Ownbit 2-of-2 wallet locks its funds if either owner moves to real code",
+ "justification": {
+  "text": "Nothing breaks unless an owner moves to real code, and the owners can move the funds to a new wallet first.",
+  "checks": [
+   "ecdsa",
+   "spendcall"
+  ]
+ },
+ "whose": {
+  "value": "users",
+  "checks": [
+   "owners",
+   "usdt",
+   "usdc"
+  ]
+ },
+ "action": {
+  "text": "Move this wallet's funds to a new wallet before either of its two owners moves its account to real code.",
+  "checks": [
+   "owners",
+   "required-call",
+   "spendcall"
+  ]
+ },
+ "what": [
+  {
+   "text": "This Ownbit wallet moves funds only with ECDSA signatures from both of its two owners; owners and threshold are set once, at deployment, and anyone may relay a signed spend.",
+   "checks": [
+    "ecdsa",
+    "isowner",
+    "required",
+    "owners",
+    "required-call",
+    "init-once",
+    "const-impl",
+    "no-add",
+    "no-remove",
+    "no-replace",
+    "no-change"
+   ]
+  },
+  {
+   "text": "An owner whose account takes real code stops counting (an EIP-7702 delegation still counts), so one such owner locks it.",
+   "checks": [
+    "ecdsa",
+    "isowner"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[_validSignature](https://etherscan.io/address/0x8ff6ebd112577e471530d175ce151f1dcbdc4b8a#code) recovers each signature with ecrecover and accepts only distinct owners, at least two of them.",
+   "checks": [
+    "ecdsa",
+    "isowner",
+    "required",
+    "required-call"
+   ]
+  },
+  {
+   "text": "[The wallet](https://etherscan.io/address/0xf2c5001639628e63c866815e55ab5cb24bb3cae4#readProxyContract) holds 91,389.00 USDT, 161,005.88 USDC and 0.009 ETH; its two owners have no code.",
+   "checks": [
+    "usdt",
+    "usdc",
+    "eth",
+    "owners",
+    "code1",
+    "code2"
+   ]
+  }
+ ],
+ "facts": {
+  "project": "ownbit"
+ },
+ "mechanism": "The address is a proxy whose implementation is a constant (OwnbitMultiSigV10(Proxy).sol line 5), so it cannot be upgraded; its constructor calls initialize once. In the implementation, initialize (lines 51-62) refuses once owners are set (line 52) and is the only writer of isOwner, owners and required. spend (107-118) refuses itself as destination (line 108), so not even a signed call can change owners, then calls _validSignature (122-135): at least `required` signatures (2 at the block), each recovered with ecrecover (line 131), and _distinctOwners (138-154) requires every recovered address to be a distinct owner. No function acts on msg.sender. The wallet's own isValidSignature (220-222), for dApps, also accepts only ecrecover of owners (_recoverPacked line 234, _isValidAggregateSignature line 247). Under EIP-8151 ecrecover returns nothing for an owner with real code; with two owners and two required, one owner with real code locks the wallet for good. An EIP-7702 delegation still recovers. The wallet is in use: six spends (getSpendNonce 6).",
+ "ruled_out": [
+  "an ERC-1271 or code-size path for owners with code: _validSignature and _distinctOwners have none (lines 122-154); the wallet's own isValidSignature answers for the wallet and recovers its owners with ecrecover too (lines 224-254).",
+  "a function that replaces owners or the threshold: addOwner, removeOwner, replaceOwner and changeRequirement are absent from the implementation; initialize refuses once owners are set (line 52).",
+  "an upgrade: the proxy's implementation is a constant (line 5), and implementation() returns 0x8ff6ebd112577e471530d175ce151f1dcbdc4b8a.",
+  "a direct path for an owner as caller: no function reads msg.sender for authorisation.",
+  "a fixed gas amount for ecrecover: the Solidity builtin forwards all gas (lines 131, 234).",
+  "a replay: the dossier lists none for this code, so the card rests on the source.",
+  "that this card speaks for every copy: the 7 other addresses running this proxy have their own owners and thresholds; each copy in use is its own row."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "ecdsa",
+   "source": "0x8ff6ebd112577e471530d175ce151f1dcbdc4b8a",
+   "file": "OwnbitMultiSig_Standard.sol",
+   "line": 131,
+   "has": "addrs[i] = ecrecover(message, vs[i]+27, rs[i], ss[i]);",
+   "says": "each signature is recovered with ecrecover"
+  },
+  {
+   "id": "isowner",
+   "source": "0x8ff6ebd112577e471530d175ce151f1dcbdc4b8a",
+   "file": "OwnbitMultiSig_Standard.sol",
+   "lines": [
+    142,
+    145
+   ],
+   "has": "if (!isOwner[addrs[i]]) {",
+   "says": "every recovered address must be an owner, or the signatures are refused"
+  },
+  {
+   "id": "required",
+   "source": "0x8ff6ebd112577e471530d175ce151f1dcbdc4b8a",
+   "file": "OwnbitMultiSig_Standard.sol",
+   "line": 126,
+   "has": "require(vs.length >= required);",
+   "says": "at least `required` signatures are needed"
+  },
+  {
+   "id": "init-once",
+   "source": "0x8ff6ebd112577e471530d175ce151f1dcbdc4b8a",
+   "file": "OwnbitMultiSig_Standard.sol",
+   "lines": [
+    51,
+    62
+   ],
+   "has": "require(owners.length == 0, \"Already initialized\");",
+   "says": "initialize sets owners and threshold and refuses once owners exist"
+  },
+  {
+   "id": "spendcall",
+   "source": "0x8ff6ebd112577e471530d175ce151f1dcbdc4b8a",
+   "file": "OwnbitMultiSig_Standard.sol",
+   "lines": [
+    107,
+    118
+   ],
+   "has": "(bool sent, bytes memory ret) = destination.call{value: value}(data);",
+   "says": "a spend signed by enough owners can send any value or token call to any other address"
+  },
+  {
+   "id": "const-impl",
+   "source": "0xf2c5001639628e63c866815e55ab5cb24bb3cae4",
+   "file": "OwnbitMultiSigV10(Proxy).sol",
+   "line": 5,
+   "has": "address public constant implementation = 0x8ff6eBD112577E471530D175Ce151F1DcBDC4B8a;",
+   "says": "the proxy's implementation is a constant"
+  },
+  {
+   "id": "impl-call",
+   "call": "0xf2c5001639628e63c866815e55ab5cb24bb3cae4",
+   "fn": "implementation()(address)",
+   "is": "0x8ff6ebd112577e471530d175ce151f1dcbdc4b8a",
+   "says": "the proxy runs the Ownbit v10 implementation"
+  },
+  {
+   "id": "owners",
+   "call": "0xf2c5001639628e63c866815e55ab5cb24bb3cae4",
+   "fn": "getOwners()(address[])",
+   "is": [
+    "0x93fc850df54c07faebfdb325f265379a68efdea5",
+    "0x6dee98b1830066668eb7727c9b0bbb47e17fb8c6"
+   ],
+   "says": "the wallet has two owners"
+  },
+  {
+   "id": "required-call",
+   "call": "0xf2c5001639628e63c866815e55ab5cb24bb3cae4",
+   "fn": "getRequired()(uint256)",
+   "is": 2,
+   "says": "two owner signatures are required"
+  },
+  {
+   "id": "spendnonce",
+   "call": "0xf2c5001639628e63c866815e55ab5cb24bb3cae4",
+   "fn": "getSpendNonce()(uint256)",
+   "is": 6,
+   "says": "the wallet has made six spends"
+  },
+  {
+   "id": "code1",
+   "code": "0x93fc850df54c07faebfdb325f265379a68efdea5",
+   "is": "empty",
+   "says": "the first owner has no code"
+  },
+  {
+   "id": "code2",
+   "code": "0x6dee98b1830066668eb7727c9b0bbb47e17fb8c6",
+   "is": "empty",
+   "says": "the second owner has no code"
+  },
+  {
+   "id": "no-add",
+   "selector": "0x8ff6ebd112577e471530d175ce151f1dcbdc4b8a",
+   "fn": "addOwner(address)",
+   "absent": true,
+   "says": "there is no addOwner function"
+  },
+  {
+   "id": "no-remove",
+   "selector": "0x8ff6ebd112577e471530d175ce151f1dcbdc4b8a",
+   "fn": "removeOwner(address)",
+   "absent": true,
+   "says": "there is no removeOwner function"
+  },
+  {
+   "id": "no-replace",
+   "selector": "0x8ff6ebd112577e471530d175ce151f1dcbdc4b8a",
+   "fn": "replaceOwner(address,address)",
+   "absent": true,
+   "says": "there is no replaceOwner function"
+  },
+  {
+   "id": "no-change",
+   "selector": "0x8ff6ebd112577e471530d175ce151f1dcbdc4b8a",
+   "fn": "changeRequirement(uint256)",
+   "absent": true,
+   "says": "there is no changeRequirement function"
+  },
+  {
+   "id": "recover1271",
+   "source": "0x8ff6ebd112577e471530d175ce151f1dcbdc4b8a",
+   "file": "OwnbitMultiSig_Standard.sol",
+   "lines": [
+    245,
+    247
+   ],
+   "has": "if (a == address(0) || !isOwner[a]) return false;",
+   "says": "the wallet's own ERC-1271 answer also requires ecrecover of owners"
+  },
+  {
+   "id": "usdt",
+   "call": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xf2c5001639628e63c866815e55ab5cb24bb3cae4"
+   ],
+   "is": 91389000508,
+   "says": "the wallet holds 91,389.00 USDT"
+  },
+  {
+   "id": "usdc",
+   "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xf2c5001639628e63c866815e55ab5cb24bb3cae4"
+   ],
+   "is": 161005876602,
+   "says": "the wallet holds 161,005.88 USDC"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xf2c5001639628e63c866815e55ab5cb24bb3cae4"
+   ],
+   "is": 9000000000000000,
+   "says": "the wallet holds 0.009 ETH"
+  }
+ ]
+}
