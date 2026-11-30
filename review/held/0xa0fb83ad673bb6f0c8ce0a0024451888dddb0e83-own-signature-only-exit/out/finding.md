@@ -1,0 +1,156 @@
+---
+id: paymentchannels-a0fb83ad-own-signature-only-exit
+format: 2
+title: PaymentChannels stakers must unstake before their accounts take real code
+status: confirmed
+severity: INFORMATIONAL
+justification: Breaks only if a staker moves its own account to real code; both ways out need that staker's own
+  ECDSA signature.
+category: migration-notice
+pattern: PQ-16
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83'
+  name: PaymentChannels
+  code: verified
+  code_url: https://etherscan.io/address/0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83#code
+  copies: 2
+  family: f37d66ccf0e1a2b64767777737114dec
+  upgradeable: 'no'
+value:
+  usd: 902
+  whose: users
+  basis: held
+activity:
+  txs_90d: 0
+impact: funds-locked
+action: Tell stakers to unstake their WETH before moving their accounts to real code.
+evidence_level: source
+checks:
+- id: staked
+  source: '0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83'
+  file: src/PaymentChannels.sol
+  line: 540
+  has: stakedAmount[msg.sender] += _amount;
+  says: WETH sent in is credited to the staker
+  for:
+  - what
+  - whose
+- id: unstake-caller
+  source: '0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83'
+  file: src/PaymentChannels.sol
+  line: 804
+  has: 'require(msg.sender == _commitment.stakerAddress, "Invalid caller: only stakerAddress can call unstake.");'
+  says: only the staker can call unstake
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: unstake-sig
+  source: '0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83'
+  file: src/PaymentChannels.sol
+  lines:
+  - 811
+  - 815
+  has: require(recoveredStakerAddress == _commitment.stakerAddress
+  says: unstake requires the staker's recovered ECDSA signature
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: timelock-caller
+  source: '0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83'
+  file: src/PaymentChannels.sol
+  line: 696
+  has: only stakerAddress can call startTimelockedUnstake for the first time
+  says: only the staker can start the timelocked exit
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: timelock-sig
+  source: '0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83'
+  file: src/PaymentChannels.sol
+  lines:
+  - 704
+  - 708
+  has: require(recoveredStakerAddress == _commitment.stakerAddress
+  says: the timelocked exit requires the staker's recovered ECDSA signature
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: weth-unrecoverable
+  source: '0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83'
+  file: src/PaymentChannels.sol
+  line: 452
+  has: setTokenUnrecoverable(address(WETH));
+  says: the operator's token rescue excludes WETH
+  for:
+  - what
+- id: no-1271
+  bytecode: '0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83'
+  has: 1626ba7e
+  absent: true
+  says: the code never asks a signer through ERC-1271
+  for:
+  - what
+- id: weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83'
+  is: '500000000000000000'
+  says: the contract holds 0.5 WETH
+  for:
+  - what
+- id: claimable
+  call: '0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83'
+  fn: totalClaimableAmount()(uint256)
+  args: []
+  is: '0'
+  says: none of the WETH is owed to claimers
+  for:
+  - whose
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: LOW
+reviews: []
+related: []
+---
+
+## What happens
+
+It holds stakers' WETH (0.5 WETH at the block). A staker gets it back only by sending the call itself with its own ECDSA signature on a commitment. A staker whose account takes real code no longer passes that check, so its stake stays here; an EIP-7702 delegation keeps working.
+
+## Evidence
+
+- [unstake and startTimelockedUnstake](https://etherscan.io/address/0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83#code) require the staker as caller and its recovered ECDSA signature.
+
+## Reviewer notes
+
+### Mechanism
+
+stake (line 534) credits WETH to stakedAmount[msg.sender] (line 540). unstake (lines 798-849) requires msg.sender to be the staker (line 804) and the staker's signature recovered with OpenZeppelin ECDSA to equal the staker (line 815), plus the stake notary's. The fallback startTimelockedUnstake (lines 689-737) also requires the staker as first caller (line 696) and its recovered signature (line 708); executeTimelockedUnstake pays only after it. Under EIP-8151 a staker account with real code recovers to nothing, so neither exit opens. WETH is excluded from the operator's token rescue (line 452). The contract is not upgradeable.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Ruled out: PQ-19 (same act by direct call): the staker must send the call and still sign; no exit takes the call alone.
+- Ruled out: An ERC-1271 path: the runtime code has no isValidSignature selector.
+- Ruled out: The rated settlement issue: settleStakeCommitments (line 634) rechecks the staker's signature on spends the notary already served; that is a separate voided-by-migration issue, filed for the copy 0xaffa8300 (paymentchannels-affa8300-signature-rechecked), and the reader should link or add it for this address.
+- Ruled out: The notary keys (0xf7f99125…, no code): the operator can replace them; a separate rotate-before-migrating notice.
+- Ruled out: The settlement issue of the same code (the staker's signature re-checked when commitments others served against are settled, PQ-15) is a separate row of this address, added by the reader; this card is the staker's own exit.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-11-30: reviewed again and rewritten from checks that were re-run.

@@ -1,0 +1,123 @@
+{
+  "verdict": "finding",
+  "pattern": "PQ-17",
+  "issue": "fixed-signer",
+  "severity": "INFORMATIONAL",
+  "impact": "funds-locked",
+  "evidence_level": "bytecode",
+  "used_decompiled": true,
+  "title": "Custody vault signer is fixed and must not move to real code",
+  "justification": {
+    "text": "Breaks only if the signer moves its account to real code; the trusted address is fixed.",
+    "checks": [
+      "signer-slot",
+      "signer-compare",
+      "owner-imm"
+    ]
+  },
+  "whose": {
+    "value": "users",
+    "checks": [
+      "userid"
+    ]
+  },
+  "action": {
+    "text": "Move the funds to a vault with a replaceable signer before the signer key 0x1620e292… moves its account to real code.",
+    "checks": [
+      "signer-slot",
+      "signer-eoa",
+      "signer-nonce"
+    ]
+  },
+  "what": [
+    {
+      "text": "This vault releases ETH and tokens when one signature recovers to the signer address it stores.",
+      "checks": [
+        "signer-slot",
+        "signer-compare",
+        "balance"
+      ]
+    },
+    {
+      "text": "If that key's account takes real code, withdrawals stop; an EIP-7702 delegation keeps working.",
+      "checks": [
+        "signer-compare",
+        "allgas"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "text": "[Runtime code](https://etherscan.io/address/0x5978c6153a06b141cd0935569f600a83eb44aeaa#code) compares the recovered address with storage slot 0x0b, which holds 0x1620e292…",
+      "checks": [
+        "signer-compare",
+        "signer-slot"
+      ]
+    }
+  ],
+  "facts": {},
+  "mechanism": "Unverified code. The withdrawal paths recover a signature with the precompile (STATICCALL forwarding all gas) and require the result to equal the address in slot 0x0b (bytecode at 0xc20: SLOAD 0x0b, mask, EQ). The only two PUSH1 0x0b in the runtime are reads; no function writes slot 0x0b. The owner is an immutable EOA 0x96996f23… (nonce 19) checked by pause, unpause and 0x8b93f545; 0x8b93f545 stores a 64-byte public key in slot 0x0a (only after 180 days with no withdrawal: slot 0x07 is the last withdrawal time), and nothing reads slot 0x0a back except as storage. The stored key hashes to the same signer 0x1620e292…, which has no code and nonce 0 (it only signs; relayers submit). No owner function moves funds.",
+  "ruled_out": [
+    "A fixed gas amount for the recovery: every precompile call forwards GAS.",
+    "A caller path for the signer: the signer has nonce 0 and the checks compare a recovered address, not msg.sender.",
+    "The sender-gas-limits finding on this address is a separate notice (findings/5978c615-sender-gas-limits.md)."
+  ],
+  "questions": [
+    "Confirm on a fork that 0x8b93f545, called by 0x96996f233c8449246c1f744d34f3e323bc5d87f3 after the 180-day wait, leaves slot 0x0b unchanged (the bytecode shows no write to it); if it does change it, the root issue is rotate-signer-before-migrating with a 180-day delay."
+  ],
+  "checks": [
+    {
+      "id": "signer-slot",
+      "storage": "0x5978c6153a06b141cd0935569f600a83eb44aeaa",
+      "slot": "0xb",
+      "is": "0x0000000000000000000000001620e29295b2a50ae6e008e4c1cb9a0294a77abb",
+      "says": "the stored withdrawal signer is 0x1620e292…"
+    },
+    {
+      "id": "signer-compare",
+      "bytecode": "0x5978c6153a06b141cd0935569f600a83eb44aeaa",
+      "has": "600b60009054906101000a900473ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff168373ffffffffffffffffffffffffffffffffffffffff1614",
+      "says": "the recovered address is compared for equality with the address in slot 0x0b"
+    },
+    {
+      "id": "allgas",
+      "bytecode": "0x5978c6153a06b141cd0935569f600a83eb44aeaa",
+      "has": "0390855afa",
+      "says": "the precompile is called with all remaining gas"
+    },
+    {
+      "id": "signer-eoa",
+      "code": "0x1620e29295b2a50ae6e008e4c1cb9a0294a77abb",
+      "is": "empty",
+      "says": "the signer has no code at the block"
+    },
+    {
+      "id": "signer-nonce",
+      "nonce": "0x1620e29295b2a50ae6e008e4c1cb9a0294a77abb",
+      "is": 0,
+      "says": "the signer has never sent a transaction; it only signs"
+    },
+    {
+      "id": "owner-imm",
+      "bytecode": "0x5978c6153a06b141cd0935569f600a83eb44aeaa",
+      "has": "7f00000000000000000000000096996f233c8449246c1f744d34f3e323bc5d87f3",
+      "says": "the owner checked by pause, unpause and the public-key setter is a constant in the code"
+    },
+    {
+      "id": "userid",
+      "bytecode": "0x5978c6153a06b141cd0935569f600a83eb44aeaa",
+      "has": "55736572204944206d7573742062652067726561746572207468616e2030",
+      "says": "deposits carry a user ID (\"User ID must be greater than 0\"): the vault holds its users' deposits"
+    },
+    {
+      "id": "balance",
+      "call": "0xca11bde05977b3631167028862be2a173976ca11",
+      "fn": "getEthBalance(address)(uint256)",
+      "args": [
+        "0x5978c6153a06b141cd0935569f600a83eb44aeaa"
+      ],
+      "is": "381578451809999999858",
+      "says": "the vault holds about 381.58 ETH"
+    }
+  ]
+}

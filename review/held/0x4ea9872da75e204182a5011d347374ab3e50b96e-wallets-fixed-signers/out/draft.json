@@ -1,0 +1,303 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "wallets-fixed-signers",
+ "severity": "INFORMATIONAL",
+ "impact": "funds-locked",
+ "evidence_level": "executed",
+ "title": "Ownbit 2-of-2 wallet locks its funds if both owners move to real code",
+ "justification": {
+  "text": "Nothing breaks unless owners move their accounts to real code, and the owners can move the funds to a new wallet first.",
+  "checks": [
+   "ecdsa",
+   "spendcall",
+   "replay-today"
+  ]
+ },
+ "whose": {
+  "value": "users",
+  "checks": [
+   "owners",
+   "usdt",
+   "usdc"
+  ]
+ },
+ "action": {
+  "text": "Move this wallet's funds to a new wallet before either of its two owners moves its account to real code.",
+  "checks": [
+   "owners",
+   "required-call",
+   "spendcall"
+  ]
+ },
+ "what": [
+  {
+   "text": "This Ownbit wallet moves funds only with ECDSA signatures from both owners, set once at deployment.",
+   "checks": [
+    "ecdsa",
+    "distinct",
+    "minreq",
+    "owners",
+    "required-call",
+    "init-once",
+    "const-impl",
+    "no-add",
+    "no-remove",
+    "no-replace",
+    "no-change"
+   ]
+  },
+  {
+   "text": "An owner whose account takes real code stops counting (an EIP-7702 delegation still counts): the other spends alone only after 416 days of its inactivity; both lock the funds.",
+   "checks": [
+    "replay-code",
+    "replay-deleg",
+    "inactive",
+    "inactive-rule",
+    "minreq"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[_validSignature](https://etherscan.io/address/0x89e816865646d5a88a8f38518a3964a6c31ae5f4#code) recovers each signature with ecrecover and needs distinct owners, two while both are active.",
+   "checks": [
+    "ecdsa",
+    "distinct",
+    "minreq",
+    "required-call"
+   ]
+  },
+  {
+   "text": "[A real spend](https://etherscan.io/tx/0xc45cb92ac6c7c3dac83cf76ed4b7c71858f972cb70a33624e01ee0a581ab0423) on a copy of this wallet reverts when its signer has real code, and passes with a delegation.",
+   "checks": [
+    "replay-tx",
+    "copy-impl",
+    "replay-code",
+    "replay-deleg",
+    "replay-today"
+   ]
+  },
+  {
+   "text": "[The wallet](https://etherscan.io/address/0x4ea9872da75e204182a5011d347374ab3e50b96e) holds 54,196.58 USDT and 10,834.51 USDC; neither owner has code.",
+   "checks": [
+    "usdt",
+    "usdc",
+    "owners",
+    "code1",
+    "code2"
+   ]
+  }
+ ],
+ "facts": {
+  "project": "ownbit"
+ },
+ "mechanism": "The address is a proxy whose implementation is a constant (OwnbitMultiSigProxy.sol line 5); its constructor calls initialize, which refuses once owners are set (line 54) and is the only writer of owners and required. spend (110-119) refuses itself as destination, then _validSignature (150-168) needs at least getRequiredWithoutInactive() signatures, recovers each with ecrecover (line 159) and _distinctOwners (171-188) requires distinct owners. getRequiredWithoutInactive (128-146) lowers the count to the number of owners active within 416 days, but never below one. active() (123-126) lets an owner refresh its own timestamp as caller, but no caller path approves a spend. Under EIP-8151 ecrecover returns nothing for an owner with real code: with one such owner the other can spend alone once that owner has been inactive 416 days; with both, no valid signature exists and nothing can leave.",
+ "ruled_out": [
+  "an ERC-1271 path for owners with code: _validSignature and _distinctOwners have none (lines 150-188), and the implementation has no isValidSignature selector.",
+  "a function that replaces owners or the threshold: addOwner, removeOwner, replaceOwner and changeRequirement are absent; initialize refuses once owners are set (line 54).",
+  "an upgrade: the proxy's implementation is a constant (line 5).",
+  "an owner approving as caller: active() only refreshes the owner's timestamp; spend always needs signatures, and the latest spends were sent by 0xeb06b19dfb0150ac6f121a10dfe8339de5dba90e, not an owner (both owners have nonce 0).",
+  "breaks under the change alone: the real spend replayed under EIP-8151 with no migration succeeds.",
+  "a fixed gas amount for ecrecover: the Solidity builtin forwards all gas (line 159).",
+  "that this card speaks for the other 15 addresses running this proxy: each has its own owners and holdings."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "ecdsa",
+   "source": "0x89e816865646d5a88a8f38518a3964a6c31ae5f4",
+   "file": "OwnbitMultiSigImplementation.sol",
+   "line": 159,
+   "has": "addrs[i] = ecrecover(message, vs[i]+27, rs[i], ss[i]);",
+   "says": "each signature is recovered with ecrecover"
+  },
+  {
+   "id": "distinct",
+   "source": "0x89e816865646d5a88a8f38518a3964a6c31ae5f4",
+   "file": "OwnbitMultiSigImplementation.sol",
+   "lines": [
+    175,
+    179
+   ],
+   "has": "if (ownerActiveTimeMap[addrs[i]] == 0) {",
+   "says": "every recovered address must be an owner"
+  },
+  {
+   "id": "minreq",
+   "source": "0x89e816865646d5a88a8f38518a3964a6c31ae5f4",
+   "file": "OwnbitMultiSigImplementation.sol",
+   "line": 154,
+   "has": "require(vs.length >= getRequiredWithoutInactive());",
+   "says": "a spend needs at least the required count of signatures, lowered for inactive owners"
+  },
+  {
+   "id": "inactive-rule",
+   "source": "0x89e816865646d5a88a8f38518a3964a6c31ae5f4",
+   "file": "OwnbitMultiSigImplementation.sol",
+   "lines": [
+    128,
+    146
+   ],
+   "has": "if (ownerActiveTimeMap[owners[i]] + MAX_INACTIVE_TIME >= block.timestamp) {",
+   "says": "owners inactive past the limit stop counting toward the required number, which never drops below one"
+  },
+  {
+   "id": "inactive",
+   "source": "0x89e816865646d5a88a8f38518a3964a6c31ae5f4",
+   "file": "OwnbitMultiSigImplementation.sol",
+   "line": 37,
+   "has": "uint constant public MAX_INACTIVE_TIME = 416 days;",
+   "says": "the inactivity limit is 416 days"
+  },
+  {
+   "id": "init-once",
+   "source": "0x89e816865646d5a88a8f38518a3964a6c31ae5f4",
+   "file": "OwnbitMultiSigImplementation.sol",
+   "lines": [
+    53,
+    64
+   ],
+   "has": "require(owners.length == 0, \"Already initialized\");",
+   "says": "initialize sets owners and threshold and refuses once owners exist"
+  },
+  {
+   "id": "spendcall",
+   "source": "0x89e816865646d5a88a8f38518a3964a6c31ae5f4",
+   "file": "OwnbitMultiSigImplementation.sol",
+   "lines": [
+    110,
+    119
+   ],
+   "has": "(bool sent,) = destination.call{value: value}(data);",
+   "says": "a signed spend can send any value or token call to any other address"
+  },
+  {
+   "id": "const-impl",
+   "source": "0x4ea9872da75e204182a5011d347374ab3e50b96e",
+   "file": "OwnbitMultiSigProxy.sol",
+   "line": 5,
+   "has": "address public constant implementation = 0x89e816865646d5a88a8F38518a3964a6C31ae5F4;",
+   "says": "the proxy's implementation is a constant"
+  },
+  {
+   "id": "owners",
+   "call": "0x4ea9872da75e204182a5011d347374ab3e50b96e",
+   "fn": "getOwners()(address[])",
+   "is": [
+    "0x4de8b15eda0534d3a8058c58eb8a0129cc37c08d",
+    "0xde0b2ee7a3b242e818ebf523fa3a9f7d24758ccc"
+   ],
+   "says": "the wallet has two owners"
+  },
+  {
+   "id": "required-call",
+   "call": "0x4ea9872da75e204182a5011d347374ab3e50b96e",
+   "fn": "getRequired()(uint256)",
+   "is": 2,
+   "says": "two owner signatures are required"
+  },
+  {
+   "id": "code1",
+   "code": "0x4de8b15eda0534d3a8058c58eb8a0129cc37c08d",
+   "is": "empty",
+   "says": "the first owner has no code"
+  },
+  {
+   "id": "code2",
+   "code": "0xde0b2ee7a3b242e818ebf523fa3a9f7d24758ccc",
+   "is": "empty",
+   "says": "the second owner has no code"
+  },
+  {
+   "id": "no-add",
+   "selector": "0x89e816865646d5a88a8f38518a3964a6c31ae5f4",
+   "fn": "addOwner(address)",
+   "absent": true,
+   "says": "there is no addOwner function"
+  },
+  {
+   "id": "no-remove",
+   "selector": "0x89e816865646d5a88a8f38518a3964a6c31ae5f4",
+   "fn": "removeOwner(address)",
+   "absent": true,
+   "says": "there is no removeOwner function"
+  },
+  {
+   "id": "no-replace",
+   "selector": "0x89e816865646d5a88a8f38518a3964a6c31ae5f4",
+   "fn": "replaceOwner(address,address)",
+   "absent": true,
+   "says": "there is no replaceOwner function"
+  },
+  {
+   "id": "no-change",
+   "selector": "0x89e816865646d5a88a8f38518a3964a6c31ae5f4",
+   "fn": "changeRequirement(uint256)",
+   "absent": true,
+   "says": "there is no changeRequirement function"
+  },
+  {
+   "id": "no-1271",
+   "selector": "0x89e816865646d5a88a8f38518a3964a6c31ae5f4",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the implementation has no ERC-1271 function"
+  },
+  {
+   "id": "replay-tx",
+   "tx": "0xc45cb92ac6c7c3dac83cf76ed4b7c71858f972cb70a33624e01ee0a581ab0423",
+   "to": "0x41f8c7151af6bde5d3195eb1677a96ea6c6db8e0",
+   "ok": true,
+   "says": "the replayed spend is a direct call to a copy of this wallet"
+  },
+  {
+   "id": "copy-impl",
+   "call": "0x41f8c7151af6bde5d3195eb1677a96ea6c6db8e0",
+   "fn": "implementation()(address)",
+   "is": "0x89e816865646d5a88a8f38518a3964a6c31ae5f4",
+   "says": "that copy runs the same implementation"
+  },
+  {
+   "id": "replay-code",
+   "replay": "0xc45cb92ac6c7c3dac83cf76ed4b7c71858f972cb70a33624e01ee0a581ab0423",
+   "run": "eip8151_signer_code",
+   "ok": false,
+   "says": "the real spend reverts under EIP-8151 when the signer has real code"
+  },
+  {
+   "id": "replay-deleg",
+   "replay": "0xc45cb92ac6c7c3dac83cf76ed4b7c71858f972cb70a33624e01ee0a581ab0423",
+   "run": "eip8151_signer_delegated",
+   "ok": true,
+   "says": "the same spend passes when the signer has an EIP-7702 delegation"
+  },
+  {
+   "id": "replay-today",
+   "replay": "0xc45cb92ac6c7c3dac83cf76ed4b7c71858f972cb70a33624e01ee0a581ab0423",
+   "run": "eip8151",
+   "ok": true,
+   "says": "the same spend passes under EIP-8151 when nobody migrates"
+  },
+  {
+   "id": "usdt",
+   "call": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x4ea9872da75e204182a5011d347374ab3e50b96e"
+   ],
+   "is": 54196581020,
+   "says": "the wallet holds 54,196.58 USDT"
+  },
+  {
+   "id": "usdc",
+   "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x4ea9872da75e204182a5011d347374ab3e50b96e"
+   ],
+   "is": 10834510000,
+   "says": "the wallet holds 10,834.51 USDC"
+  }
+ ]
+}

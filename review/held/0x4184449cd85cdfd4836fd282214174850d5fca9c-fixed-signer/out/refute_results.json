@@ -1,0 +1,38 @@
+[
+ {
+  "id": "k-clone",
+  "says": "minimal clone",
+  "status": "ok",
+  "found": "present in 45 bytes"
+ },
+ {
+  "id": "k-no-1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 12,621 bytes"
+ },
+ {
+  "id": "k-gas",
+  "says": "precompile 1 called with gas()",
+  "status": "ok",
+  "found": "present in 12,621 bytes"
+ },
+ {
+  "id": "k-key1",
+  "says": "account key has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "k-setter",
+  "says": "setter refuses outsiders",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: !wallet', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000)"
+ },
+ {
+  "id": "k-eth",
+  "says": "39.17 ETH",
+  "status": "ok",
+  "found": "39166320000000000000"
+ }
+]

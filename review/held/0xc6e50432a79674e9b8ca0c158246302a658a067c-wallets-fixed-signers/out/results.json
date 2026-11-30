@@ -1,0 +1,134 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the dispatcher lists the wallet's functions; none sets signers",
+  "status": "ok",
+  "found": "present in 11,779 bytes"
+ },
+ {
+  "id": "gateno",
+  "says": "sendMultiSig from a non-signer reverts at the caller check",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid signer', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "gateyes",
+  "says": "the same call from stored signer 0 passes the caller check by address alone",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Transaction has expired', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "selfstr",
+  "says": "the recovered signer must differ from the caller",
+  "status": "ok",
+  "found": "present in 11,779 bytes"
+ },
+ {
+  "id": "replaytx",
+  "says": "the replayed payout is a direct call to this wallet",
+  "status": "ok",
+  "found": "block 26,385,856, to 0xc6e50432a79674e9b8ca0c158246302a658a067c, succeeded"
+ },
+ {
+  "id": "replaytoday",
+  "says": "the payout still succeeds under EIP-8151 with nobody migrating",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "replaycode",
+  "says": "the payout reverts under EIP-8151 when the recovered signer has real code",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "replaydeleg",
+  "says": "it still succeeds when that signer only has an EIP-7702 delegation",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ },
+ {
+  "id": "usdc",
+  "says": "the wallet holds 623,239.37 USDC",
+  "status": "ok",
+  "found": "623239368280"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "safemode",
+  "says": "safe mode is off",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "no1271a",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "nor through the legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "s0",
+  "says": "stored signer 0 at the block",
+  "status": "ok",
+  "found": "0xe110abb2e909e7e1d2177b59b44f5a465edf062e"
+ },
+ {
+  "id": "c0",
+  "says": "signer 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n0",
+  "says": "signer 0 has sent 59 transactions",
+  "status": "ok",
+  "found": "59"
+ },
+ {
+  "id": "s1",
+  "says": "stored signer 1 at the block",
+  "status": "ok",
+  "found": "0xd4e678e050d1840beab60ef7aef54c338f0ec23b"
+ },
+ {
+  "id": "c1",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n1",
+  "says": "signer 1 has sent 0 transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "s2",
+  "says": "stored signer 2 at the block",
+  "status": "ok",
+  "found": "0xeda319933e36ef3dc813842b9da448d353819f9f"
+ },
+ {
+  "id": "c2",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n2",
+  "says": "signer 2 has sent 0 transactions",
+  "status": "ok",
+  "found": "0"
+ }
+]

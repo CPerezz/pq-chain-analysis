@@ -1,0 +1,49 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "wallets-fixed-signers",
+ "severity": "INFORMATIONAL",
+ "impact": "funds-locked",
+ "evidence_level": "source",
+ "title": "LiteSig 2-of-3 wallet locks its 13.19 ETH if two owners move to real code",
+ "justification": {"text": "Nothing breaks unless owners move their accounts to real code, and two owners can first move the ETH to a new wallet.", "checks": ["ecdsa", "submit-loop", "submit-call"]},
+ "whose": {"value": "users", "checks": ["owner0", "owner1", "owner2", "code0", "code1", "code2", "eth"]},
+ "action": {"text": "Move this wallet's ETH to a new wallet before a second of its three owners moves its account to real code.", "checks": ["owner0", "owner1", "owner2", "required", "submit-call"]},
+ "what": [
+  {"text": "This LiteSig wallet moves funds only with ECDSA signatures from two of its three owners, set once at creation; it has never executed a transaction.", "checks": ["ecdsa", "submit-loop", "init-once", "init-set", "required", "owner0", "owner1", "owner2", "nonce", "logic-slot"]},
+  {"text": "An owner whose account takes real code stops counting (an EIP-7702 delegation still counts), so two such owners lock its 13.19 ETH.", "checks": ["ecdsa", "submit-loop", "eth"]}
+ ],
+ "evidence": [
+  {"text": "[submit](https://etherscan.io/address/0x141a01b4ec8e9424dec5b866c0f580d552007ac5#code) recovers each signature with ecrecover and needs exactly two distinct owners, in ascending order.", "checks": ["ecdsa", "submit-loop", "required"]},
+  {"text": "[The wallet](https://etherscan.io/address/0x4bc3c92673d06688c865248c6696ea7c52d1710e) holds 13.19 ETH and has three owners; none has code.", "checks": ["eth", "owner0", "owner1", "owner2", "code0", "code1", "code2"]}
+ ],
+ "facts": {},
+ "mechanism": "The address is a proxy that delegates to the logic address stored in a fixed slot; only its constructor writes that slot (Proxy.sol lines 9-17), and the LiteSig logic never writes it, so it cannot be upgraded. init (LiteSig.sol lines 63-96) sets owners, ownersMap and requiredSignatures and refuses a second call (line 65); no other function writes them. submit (149-199) needs exactly requiredSignatures signatures (2 at the block), recovers each with ecrecover (line 139, via safeRecover), requires each to be an owner in ascending order (184-185), then calls any destination with any value; a signed call to the wallet itself cannot re-run init. No function reads msg.sender for authorisation (tx.origin only enters the signed hash). Under EIP-8151 ecrecover returns nothing for an owner whose account has real code, so that owner can no longer sign; with two of three such owners nothing can leave.",
+ "ruled_out": [
+  "an ERC-1271 path for owners with code: submit and safeRecover have none (lines 119-199).",
+  "a function that replaces owners or the threshold: only init writes them, and it runs once (line 65).",
+  "an upgrade: the proxy slot is written only in the constructor (Proxy.sol lines 9-17) and holds the LiteSig logic at the block.",
+  "an owner acting as caller: submit always needs the signatures; no function checks msg.sender.",
+  "a fixed gas amount for ecrecover: the Solidity builtin forwards all gas (line 139).",
+  "that this card speaks for the other 3,946 addresses running this proxy code: each has its own owners, threshold and balance."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "ecdsa", "source": "0x141a01b4ec8e9424dec5b866c0f580d552007ac5", "file": "LiteSig.sol", "line": 139, "has": "return ecrecover(hash, v, r, s);", "says": "each signature is recovered with ecrecover"},
+  {"id": "submit-loop", "source": "0x141a01b4ec8e9424dec5b866c0f580d552007ac5", "file": "LiteSig.sol", "lines": [177, 187], "has": "require(ownersMap[recovered], \"Signature must be from an owner\");", "says": "each recovered address must be a distinct owner, in ascending order"},
+  {"id": "submit-call", "source": "0x141a01b4ec8e9424dec5b866c0f580d552007ac5", "file": "LiteSig.sol", "lines": [189, 191], "has": "(bool success, ) = address(destination).call{value: value}(data);", "says": "a signed submit can send any value to any address"},
+  {"id": "init-once", "source": "0x141a01b4ec8e9424dec5b866c0f580d552007ac5", "file": "LiteSig.sol", "lines": [63, 66], "has": "require(!initialized, \"Init function can only be run once\");", "says": "init runs only once"},
+  {"id": "init-set", "source": "0x141a01b4ec8e9424dec5b866c0f580d552007ac5", "file": "LiteSig.sol", "lines": [85, 86], "has": "owners = _owners;", "says": "init sets the owners and the threshold"},
+  {"id": "logic-slot", "storage": "0x4bc3c92673d06688c865248c6696ea7c52d1710e", "slot": "0xc5f16f0fcc639fa48a6947836d9850f504798523bf8c9a3a87d5876cf622bcf7", "is": "0x000000000000000000000000141a01b4ec8e9424dec5b866c0f580d552007ac5", "says": "the proxy runs the LiteSig logic"},
+  {"id": "required", "call": "0x4bc3c92673d06688c865248c6696ea7c52d1710e", "fn": "requiredSignatures()(uint256)", "is": 2, "says": "two signatures are required"},
+  {"id": "nonce", "call": "0x4bc3c92673d06688c865248c6696ea7c52d1710e", "fn": "nonce()(uint256)", "is": 0, "says": "the wallet has never executed a transaction"},
+  {"id": "owner0", "call": "0x4bc3c92673d06688c865248c6696ea7c52d1710e", "fn": "owners(uint256)(address)", "args": [0], "is": "0x75619a3bfa0ec8317b6862465df9ec49a7b197bb", "says": "first owner"},
+  {"id": "owner1", "call": "0x4bc3c92673d06688c865248c6696ea7c52d1710e", "fn": "owners(uint256)(address)", "args": [1], "is": "0xa1928477e339e985d3ec66fee94de7bdd2ac5650", "says": "second owner"},
+  {"id": "owner2", "call": "0x4bc3c92673d06688c865248c6696ea7c52d1710e", "fn": "owners(uint256)(address)", "args": [2], "is": "0xd007a6f8597c154912b18a397ea4ffbaa894112f", "says": "third owner"},
+  {"id": "owner3", "call": "0x4bc3c92673d06688c865248c6696ea7c52d1710e", "fn": "owners(uint256)(address)", "args": [3], "reverts": true, "says": "there is no fourth owner"},
+  {"id": "code0", "code": "0x75619a3bfa0ec8317b6862465df9ec49a7b197bb", "is": "empty", "says": "the first owner has no code"},
+  {"id": "code1", "code": "0xa1928477e339e985d3ec66fee94de7bdd2ac5650", "is": "empty", "says": "the second owner has no code"},
+  {"id": "code2", "code": "0xd007a6f8597c154912b18a397ea4ffbaa894112f", "is": "empty", "says": "the third owner has no code"},
+  {"id": "eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x4bc3c92673d06688c865248c6696ea7c52d1710e"], "is": 13187338080000000000, "says": "the wallet holds 13.19 ETH"}
+ ]
+}

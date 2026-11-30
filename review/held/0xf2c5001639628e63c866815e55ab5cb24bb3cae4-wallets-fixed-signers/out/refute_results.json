@@ -1,0 +1,80 @@
+[
+ {
+  "id": "r-ecdsa",
+  "says": "each spend signature is recovered with ecrecover",
+  "status": "ok",
+  "found": "OwnbitMultiSig_Standard.sol lines 131-131: addrs[i] = ecrecover(message, vs[i]+27, rs[i], ss[i]);"
+ },
+ {
+  "id": "r-isowner",
+  "says": "a recovered address that is not an owner fails the spend",
+  "status": "ok",
+  "found": "OwnbitMultiSig_Standard.sol lines 143-143: if (!isOwner[addrs[i]]) {"
+ },
+ {
+  "id": "r-req",
+  "says": "2 signatures needed",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "r-owners",
+  "says": "the owner list at the block",
+  "status": "ok",
+  "found": "('0x93fc850df54c07faebfdb325f265379a68efdea5', '0x6dee98b1830066668eb7727c9b0bbb47e17fb8c6')"
+ },
+ {
+  "id": "r-no1271",
+  "says": "the wallet's own 1271 answer also needs ecrecover of owners; no owner account is asked",
+  "status": "ok",
+  "found": "OwnbitMultiSig_Standard.sol lines 247-247: if (a == address(0) || !isOwner[a]) return false;"
+ },
+ {
+  "id": "r-noreplace",
+  "says": "no owner rotation",
+  "status": "ok",
+  "found": "0xe20056e6 absent"
+ },
+ {
+  "id": "r-nochange",
+  "says": "no threshold change",
+  "status": "ok",
+  "found": "0xba51a6df absent"
+ },
+ {
+  "id": "r-code0",
+  "says": "owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "r-code1",
+  "says": "owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "r-usdt",
+  "says": "91,389.00 USDT",
+  "status": "ok",
+  "found": "91389000508"
+ },
+ {
+  "id": "r-usdc",
+  "says": "161,005.88 USDC",
+  "status": "ok",
+  "found": "161005876602"
+ },
+ {
+  "id": "r-eth",
+  "says": "ETH balance",
+  "status": "ok",
+  "found": "9000000000000000"
+ },
+ {
+  "id": "r-const",
+  "says": "implementation fixed",
+  "status": "ok",
+  "found": "OwnbitMultiSigV10(Proxy).sol lines 5-5: address public constant implementation = 0x8ff6eBD112577E471530D175Ce151F1DcBDC4B8a; //ETH,BSC,BASE,ARB v10"
+ }
+]

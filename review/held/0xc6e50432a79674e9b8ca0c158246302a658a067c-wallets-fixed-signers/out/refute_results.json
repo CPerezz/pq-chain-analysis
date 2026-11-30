@@ -1,0 +1,98 @@
+[
+ {
+  "id": "tgateno",
+  "says": "the token payout refuses a non-signer caller",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid signer', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "tgate2",
+  "says": "signer 2, which has never sent or signed, passes the caller check by address alone",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Transaction has expired', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "s3",
+  "says": "there is no fourth signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidFEOpcode'})"
+ },
+ {
+  "id": "selfstr",
+  "says": "the recovered co-signer must differ from the caller",
+  "status": "ok",
+  "found": "present in 11,779 bytes"
+ },
+ {
+  "id": "r8151",
+  "says": "nothing breaks with nobody migrating",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "rcode",
+  "says": "a co-signer with real code fails",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "rdeleg",
+  "says": "a delegated co-signer still passes",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "usdc",
+  "says": "623,239.37 USDC",
+  "status": "ok",
+  "found": "623239368280"
+ },
+ {
+  "id": "bal",
+  "says": "no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "safe",
+  "says": "safe mode off",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "dispatch",
+  "says": "the full dispatcher: no signer setter",
+  "status": "ok",
+  "found": "present in 11,779 bytes"
+ },
+ {
+  "id": "c0",
+  "says": "signer 0 no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "signer 1 no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "signer 2 no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

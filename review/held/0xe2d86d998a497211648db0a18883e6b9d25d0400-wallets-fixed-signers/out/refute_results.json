@@ -1,0 +1,110 @@
+[
+ {
+  "id": "thrlen",
+  "says": "execute reverts unless the number of signatures equals the threshold in slot 2",
+  "status": "ok",
+  "found": "present in 3,459 bytes"
+ },
+ {
+  "id": "thr",
+  "says": "three signatures",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "owners",
+  "says": "five owners",
+  "status": "ok",
+  "found": "('0x0659d84ed87a79ac9f9233d8c00e846c24fc8e87', '0x47b36bd35440bda74304dd6bb6055f64b7e415cc', '0x9d082b0a170a56a7389b60a7ceb7dcd349578fae', '0xef93db8abce8f46ad373d5a2a0f77219d8aa00b8', '0xf2fedf7205dd"
+ },
+ {
+  "id": "o5",
+  "says": "no sixth owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "executor",
+  "says": "msg.sender is compared only with the executor argument",
+  "status": "ok",
+  "found": "present in 3,459 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "recovery by STATICCALL forwarding all gas",
+  "status": "ok",
+  "found": "present in 3,459 bytes"
+ },
+ {
+  "id": "order",
+  "says": "each recovered address must exceed the last and be an owner",
+  "status": "ok",
+  "found": "present in 3,459 bytes"
+ },
+ {
+  "id": "dispatch",
+  "says": "five functions, none sets owners; other selectors do nothing",
+  "status": "ok",
+  "found": "present in 3,459 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "payout",
+  "says": "a signed execute succeeded",
+  "status": "ok",
+  "found": "block 20,124,717, to 0xe2d86d998a497211648db0a18883e6b9d25d0400, succeeded"
+ },
+ {
+  "id": "nonce",
+  "says": "eight payouts",
+  "status": "ok",
+  "found": "8"
+ },
+ {
+  "id": "bal",
+  "says": "105.68 ETH",
+  "status": "ok",
+  "found": "105678083160000000000"
+ },
+ {
+  "id": "c0",
+  "says": "owner 0 no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "owner 1 no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 2 no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c3",
+  "says": "owner 3 no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c4",
+  "says": "owner 4 no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

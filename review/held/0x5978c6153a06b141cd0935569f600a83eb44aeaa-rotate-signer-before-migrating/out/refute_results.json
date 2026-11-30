@@ -1,0 +1,56 @@
+[
+ {
+  "id": "slot-b",
+  "says": "slot 0x0b holds the signer 0x1620e292...",
+  "status": "ok",
+  "found": "0x0000000000000000000000001620e29295b2a50ae6e008e4c1cb9a0294a77abb"
+ },
+ {
+  "id": "signer-read",
+  "says": "the recovered address is compared for equality with slot 0x0b",
+  "status": "ok",
+  "found": "present in 11,183 bytes"
+ },
+ {
+  "id": "no-store-b",
+  "says": "no packed-address store to slot 0x0b exists in the runtime",
+  "status": "ok",
+  "found": "absent in 11,183 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 call",
+  "status": "ok",
+  "found": "absent in 11,183 bytes"
+ },
+ {
+  "id": "owner-imm",
+  "says": "the owner is a constant in the code",
+  "status": "ok",
+  "found": "present in 11,183 bytes"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "allgas",
+  "says": "the precompile gets all remaining gas",
+  "status": "ok",
+  "found": "present in 11,183 bytes"
+ },
+ {
+  "id": "userid",
+  "says": "deposits carry a user ID",
+  "status": "ok",
+  "found": "present in 11,183 bytes"
+ },
+ {
+  "id": "bal",
+  "says": "the vault holds about 381.58 ETH",
+  "status": "ok",
+  "found": "381578451809999999858"
+ }
+]

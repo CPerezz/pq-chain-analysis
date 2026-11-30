@@ -1,0 +1,138 @@
+{
+  "cold_read": {
+    "what_is_wrong": "removal",
+    "how_bad": "removal",
+    "whose_money": "removal",
+    "what_can_the_team_do": "removal"
+  },
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "currentState 11 = LIQUIDATED at the block; the only ecrecover (checkSig) runs in provideRedemptionSignature, gated to AWAITING_WITHDRAWAL_SIGNATURE, reachable only from redeemable or withdrawal-proof states; fraud proofs require !inEndState; ETH leaves via withdrawFunds with no signature",
+      "checks": [
+        "state",
+        "enum",
+        "sigguard",
+        "entry",
+        "feebump",
+        "fraud-closed"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "dossier scan.recovered is empty and no traces/replays listed",
+      "checks": [
+        "state"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "scan.codes: target_unknown 0, ec_like_unknown 0 for the linked libraries; only ecrecover is CheckBitcoinSigs.checkSig",
+      "checks": [
+        "recover"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "the keep checks fraud signatures (submitSignatureFraud), but both fraud-proof entry points need a non-end state: provideECDSAFraudProof requires !inEndState",
+      "checks": [
+        "fraud-closed",
+        "state"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "scan.implementation_of is empty; this address is itself a clone with its own state; other clones are their own rows",
+      "checks": [
+        "clone"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "currentState() read at 26438999 gives 11 = LIQUIDATED",
+      "checks": [
+        "state",
+        "enum"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "AWAITING_WITHDRAWAL_SIGNATURE only from redeemable states or AWAITING_WITHDRAWAL_PROOF; no setter or admin on the clone moves out of LIQUIDATED",
+      "checks": [
+        "entry",
+        "feebump",
+        "sigguard"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "state",
+      "call": "0xafdf5b603f07cf664e44f3896bb2f0047d330ba4",
+      "fn": "currentState()(uint256)",
+      "args": [],
+      "is": "11",
+      "says": "LIQUIDATED"
+    },
+    {
+      "id": "enum",
+      "source": "0xcffdcb12b74be900e2020b9d96d256f1fea96342",
+      "file": "solidity/contracts/deposit/DepositStates.sol",
+      "line": 30,
+      "has": "LIQUIDATED",
+      "says": "11 is LIQUIDATED"
+    },
+    {
+      "id": "recover",
+      "source": "0xcffdcb12b74be900e2020b9d96d256f1fea96342",
+      "file": "@summa-tx/bitcoin-spv-sol/contracts/CheckBitcoinSigs.sol",
+      "line": 68,
+      "has": "ecrecover(_digest, _v, _r, _s)",
+      "says": "the one ecrecover"
+    },
+    {
+      "id": "fraud-closed",
+      "source": "0xcffdcb12b74be900e2020b9d96d256f1fea96342",
+      "file": "solidity/contracts/deposit/DepositLiquidation.sol",
+      "line": 124,
+      "has": "require(!_d.inEndState(), \"Contract has halted\");",
+      "says": "fraud proof closed in end state"
+    },
+    {
+      "id": "sigguard",
+      "source": "0xcffdcb12b74be900e2020b9d96d256f1fea96342",
+      "file": "solidity/contracts/deposit/DepositRedemption.sol",
+      "line": 178,
+      "has": "inAwaitingWithdrawalSignature()",
+      "says": "signature only in that state"
+    },
+    {
+      "id": "entry",
+      "source": "0xcffdcb12b74be900e2020b9d96d256f1fea96342",
+      "file": "solidity/contracts/deposit/DepositRedemption.sol",
+      "line": 87,
+      "has": "require(_d.inRedeemableState()",
+      "says": "redemption entry needs redeemable"
+    },
+    {
+      "id": "feebump",
+      "source": "0xcffdcb12b74be900e2020b9d96d256f1fea96342",
+      "file": "solidity/contracts/deposit/DepositRedemption.sol",
+      "line": 221,
+      "has": "require(_d.inAwaitingWithdrawalProof()",
+      "says": "fee bump needs proof state"
+    },
+    {
+      "id": "clone",
+      "code": "0xafdf5b603f07cf664e44f3896bb2f0047d330ba4",
+      "is": "contract",
+      "bytes": 45,
+      "says": "minimal clone"
+    }
+  ]
+}

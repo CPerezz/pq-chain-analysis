@@ -1,0 +1,57 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A 3-of-5 wallet with fixed owners pays out only on three ECDSA owner signatures; an owner with real code can no longer sign and the caller does not count.",
+  "how_bad": "Informational: breaks only if owners migrate; once three of five have real code only two can sign and the 105.7 ETH locks.",
+  "whose_money": "105.68 ETH held by this address; whose is not established.",
+  "what_can_the_team_do": "Before a third owner migrates, three owners sign a transfer of the funds to a wallet whose owners can change."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "disassembly at 0x184-0x192: number of signatures must equal threshold (slot 2) = 3; 0x1af-0x213: msg.sender is compared only with the executor argument (or executor is zero); each signature recovered and must exceed the previous and be flagged owner (slot 3)", "checks": ["thrlen", "thr", "executor", "order", "ecrec", "owners"]},
+  {"part": "what-2", "holds": true, "why": "ecrecover via the precompile only, no ERC-1271; exactly threshold signatures from distinct owners, so with three of five coded only two can sign: the lock threshold is three", "checks": ["ecrec", "order", "thrlen", "no1271a", "no1271b", "bal"]},
+  {"part": "evidence-1", "holds": true, "why": "recovery by ecrecover STATICCALL, increasing-order owner check, signature count equal to threshold 3", "checks": ["ecrec", "order", "thrlen"]},
+  {"part": "evidence-2", "holds": true, "why": "the cited execute succeeded; nonce 8; five owners without code", "checks": ["payout", "nonce", "c0", "c1", "c2", "c3", "c4"]},
+  {"part": "title", "holds": true, "why": "five owners (owners(5) reverts), 105.68 ETH, three needed", "checks": ["owners", "o5", "bal", "thr"]},
+  {"part": "justification", "holds": true, "why": "three code-free owners can still sign the funds out today", "checks": ["thr", "c0", "c1", "c2", "c3", "c4"]},
+  {"part": "severity", "holds": true, "why": "nothing fails with nobody migrating: ecrecover gets all remaining gas", "checks": ["ecrec"]},
+  {"part": "pattern", "holds": true, "why": "fixed signer set, the caller never counts, so PQ-17 and not PQ-19", "checks": ["executor", "dispatch"]},
+  {"part": "action", "holds": true, "why": "no function changes owners or threshold (five-function dispatcher; unknown selectors fall through to a no-op), so moving the funds out by a 3-signature execute is the only remedy", "checks": ["dispatch", "thr"]},
+  {"part": "whose", "holds": true, "why": "card says not established; the wallet holds the ETH itself", "checks": ["bal"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no ERC-1271 selectors; the only recovery is the STATICCALL to the precompile", "checks": ["no1271a", "no1271b", "ecrec"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target; the address holds 105.68 ETH and has executed eight payouts"},
+  "key-state": {"result": "tried-holds", "note": "five stored owners, none with code; threshold 3", "checks": ["c0", "c1", "c2", "c3", "c4", "thr"]},
+  "setter": {"result": "tried-holds", "note": "the card names execute only; it is the one paying function and any executor works with three owner signatures", "checks": ["dispatch", "executor"]},
+  "path-closed": {"result": "tried-holds", "note": "no pause or kill in the dispatcher; eight payouts so far, nonce 8", "checks": ["dispatch", "nonce"]},
+  "direct-path": {"result": "tried-holds", "note": "the caller is only matched against the executor argument; no direct pay path", "checks": ["executor", "dispatch"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "signatures consumed in the same call"},
+  "taken-back": {"result": "does-not-apply", "note": "not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "all checks read this address's own runtime code and state", "checks": ["dispatch", "thrlen"]},
+  "value-whose": {"result": "tried-holds", "note": "105.68 ETH is this address's own balance, not the family total", "checks": ["bal"]},
+  "children": {"result": "does-not-apply", "note": "verification is in this contract's execute"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; the recovery forwards all remaining gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the recovery STATICCALL forwards all gas, and no other fixed gas sits on the signature path, so the 6,100 gas cost breaks nothing by itself; the dossier lists no replay", "checks": ["ecrec"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "thrlen", "bytecode": "0xe2d86d998a497211648db0a18883e6b9d25d0400", "has": "60025487511461019257600080fd", "says": "execute reverts unless the number of signatures equals the threshold in slot 2"},
+  {"id": "thr", "call": "0xe2d86d998a497211648db0a18883e6b9d25d0400", "fn": "threshold()(uint256)", "is": 3, "says": "three signatures"},
+  {"id": "owners", "call": "0xe2d86d998a497211648db0a18883e6b9d25d0400", "fn": "getOwners()(address[])", "is": ["0x0659d84ed87a79ac9f9233d8c00e846c24fc8e87", "0x47b36bd35440bda74304dd6bb6055f64b7e415cc", "0x9d082b0a170a56a7389b60a7ceb7dcd349578fae", "0xef93db8abce8f46ad373d5a2a0f77219d8aa00b8", "0xf2fedf7205dd6980e69bfad19de491b6e3e0e0a4"], "says": "five owners"},
+  {"id": "o5", "call": "0xe2d86d998a497211648db0a18883e6b9d25d0400", "fn": "owners(uint256)(address)", "args": [5], "reverts": true, "says": "no sixth owner"},
+  {"id": "executor", "bytecode": "0xe2d86d998a497211648db0a18883e6b9d25d0400", "has": "5b3373ffffffffffffffffffffffffffffffffffffffff168273ffffffffffffffffffffffffffffffffffffffff16148061021357", "says": "msg.sender is compared only with the executor argument"},
+  {"id": "ecrec", "bytecode": "0xe2d86d998a497211648db0a18883e6b9d25d0400", "has": "6020604051602081039080840390855afa15801561035057", "says": "recovery by STATICCALL forwarding all gas"},
+  {"id": "order", "bytecode": "0xe2d86d998a497211648db0a18883e6b9d25d0400", "has": "8273ffffffffffffffffffffffffffffffffffffffff168173ffffffffffffffffffffffffffffffffffffffff161180156103e057506003600082", "says": "each recovered address must exceed the last and be an owner"},
+  {"id": "dispatch", "bytecode": "0xe2d86d998a497211648db0a18883e6b9d25d0400", "has": "60806040526004361061004e5760003560e01c8063025e7c271461005757806342cde4e814610094578063a0ab9653146100bf578063a0e67e2b146100e8578063affed0e01461011357610055565b3661005557005b00", "says": "five functions, none sets owners; other selectors do nothing"},
+  {"id": "no1271a", "selector": "0xe2d86d998a497211648db0a18883e6b9d25d0400", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "no ERC-1271"},
+  {"id": "no1271b", "selector": "0xe2d86d998a497211648db0a18883e6b9d25d0400", "fn": "isValidSignature(bytes,bytes)", "absent": true, "says": "no legacy ERC-1271"},
+  {"id": "payout", "tx": "0xfb264d019fe8c0497222a0713490f7b87539bfb8eabc6c09c4a9f228074e98d4", "to": "0xe2d86d998a497211648db0a18883e6b9d25d0400", "ok": true, "says": "a signed execute succeeded"},
+  {"id": "nonce", "call": "0xe2d86d998a497211648db0a18883e6b9d25d0400", "fn": "nonce()(uint256)", "is": 8, "says": "eight payouts"},
+  {"id": "bal", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0xe2d86d998a497211648db0a18883e6b9d25d0400"], "is": "105678083160000000000", "says": "105.68 ETH"},
+  {"id": "c0", "code": "0x0659d84ed87a79ac9f9233d8c00e846c24fc8e87", "is": "empty", "says": "owner 0 no code"},
+  {"id": "c1", "code": "0x47b36bd35440bda74304dd6bb6055f64b7e415cc", "is": "empty", "says": "owner 1 no code"},
+  {"id": "c2", "code": "0x9d082b0a170a56a7389b60a7ceb7dcd349578fae", "is": "empty", "says": "owner 2 no code"},
+  {"id": "c3", "code": "0xef93db8abce8f46ad373d5a2a0f77219d8aa00b8", "is": "empty", "says": "owner 3 no code"},
+  {"id": "c4", "code": "0xf2fedf7205dd6980e69bfad19de491b6e3e0e0a4", "is": "empty", "says": "owner 4 no code"}
+ ]
+}
