@@ -1,12 +1,12 @@
 ---
-id: contract-8e3a4a72-signed-shortcut-lost
+id: contract-8e3a4a72-custody-wallets-fixed-signers
 format: 2
 title: Wallet with fixed signers locks funds if all three move to real code
 status: candidate
 severity: INFORMATIONAL
 justification: Breaks only if signers move their accounts to real code; two signers can first move the funds out.
 category: migration-notice
-pattern: PQ-19
+pattern: PQ-17
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
