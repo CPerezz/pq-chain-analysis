@@ -1,0 +1,62 @@
+[
+ {
+  "id": "arbitrator-only",
+  "says": "only the arbitrator calls resolveDispute",
+  "status": "ok",
+  "found": "LocalEthereumEscrows.sol lines 253-253: ) external onlyArbitrator {"
+ },
+ {
+  "id": "dispute",
+  "says": "a dispute needs an ECDSA signature of the buyer or the seller",
+  "status": "ok",
+  "found": "LocalEthereumEscrows.sol lines 254-255: address _signature = ecrecover(keccak256(_tradeID, ACTION_DISPUTE), _v, _r, _s); require(_signature == _buyer || _signat"
+ },
+ {
+  "id": "release",
+  "says": "the seller releases by a direct call",
+  "status": "ok",
+  "found": "LocalEthereumEscrows.sol lines 271-273: function release(bytes16 _tradeID, address _seller, address _buyer, uint256 _value, uint16 _fee) external returns (bool)"
+ },
+ {
+  "id": "buyer-cancel",
+  "says": "the buyer cancels by a direct call",
+  "status": "ok",
+  "found": "LocalEthereumEscrows.sol lines 279-281: function buyerCancel(bytes16 _tradeID, address _seller, address _buyer, uint256 _value, uint16 _fee) external returns (b"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 7,698 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 7,698 bytes"
+ },
+ {
+  "id": "balance",
+  "says": "the contract holds 4.85 ETH",
+  "status": "ok",
+  "found": "4854955895280000000"
+ },
+ {
+  "id": "fees",
+  "says": "only 0.0015 ETH of it is fees; the rest is escrowed for trades",
+  "status": "ok",
+  "found": "1495895280000000"
+ },
+ {
+  "id": "arbitrator",
+  "says": "the arbitrator at the block",
+  "status": "ok",
+  "found": "0xa38f728c9431a4248753c63423518faf4de63e18"
+ },
+ {
+  "id": "arbitrator-eoa",
+  "says": "the arbitrator's account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

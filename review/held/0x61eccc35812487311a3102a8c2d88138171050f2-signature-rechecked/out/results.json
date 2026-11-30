@@ -1,0 +1,68 @@
+[
+ {
+  "id": "ecr",
+  "says": "the claim proceeds only when the producer's ECDSA signature recovers",
+  "status": "ok",
+  "found": "LogOfClaimedMEVBlocks.sol lines 61-61: if (ecrecover(keccak256(abi.encode(\"\\x19Ethereum Signed Message:\\n32\", hash)),v,r,s) == mevProducer) {"
+ },
+ {
+  "id": "pay",
+  "says": "a valid claim moves the payment from the producer's deposit to the operator",
+  "status": "ok",
+  "found": "LogOfClaimedMEVBlocks.sol lines 62-66: require(depositedEther[mevProducer] >= blockPayment); claimedBlockCost[hash] = blockPayment; claimedBlockNonce[hash] = b"
+ },
+ {
+  "id": "wd",
+  "says": "a depositor withdraws without signature once its lock has passed",
+  "status": "ok",
+  "found": "LogOfClaimedMEVBlocks.sol lines 36-36: require(block.timestamp > timestampOfPossibleExit[msg.sender]);"
+ },
+ {
+  "id": "lock",
+  "says": "a deposit is locked for at least one day",
+  "status": "ok",
+  "found": "LogOfClaimedMEVBlocks.sol lines 24-25: require(depositDuration >= 24 * 60 * 60 && depositDuration < 365 * 24 * 60 * 60); timestampOfPossibleExit[msg.sender] = "
+ },
+ {
+  "id": "noadmin",
+  "says": "no owner function",
+  "status": "ok",
+  "found": "0x8da5cb5b absent"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds 0.1 ETH",
+  "status": "ok",
+  "found": "100000000000000000"
+ },
+ {
+  "id": "dep",
+  "says": "the depositor's 0.1 ETH is still credited in full",
+  "status": "ok",
+  "found": "100000000000000000"
+ },
+ {
+  "id": "exit",
+  "says": "that lock ended in March 2021",
+  "status": "ok",
+  "found": "1614959363"
+ },
+ {
+  "id": "now",
+  "says": "the block's timestamp, after the lock's end",
+  "status": "ok",
+  "found": "1794969479"
+ },
+ {
+  "id": "deptx",
+  "says": "the deposit transaction",
+  "status": "ok",
+  "found": "block 11,972,692, to 0x61eccc35812487311a3102a8c2d88138171050f2, succeeded"
+ },
+ {
+  "id": "deplog",
+  "says": "one Deposit in the contract's first 2,000 blocks",
+  "status": "ok",
+  "found": "1 logs in blocks 11,972,677 to 11,974,676, the last in block 11,972,692"
+ }
+]

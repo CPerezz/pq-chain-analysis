@@ -1,0 +1,44 @@
+[
+ {
+  "id": "shorten",
+  "says": "each deposit call overwrites the exit time, so a depositor can bring it to one day from now",
+  "status": "ok",
+  "found": "LogOfClaimedMEVBlocks.sol lines 25-25: timestampOfPossibleExit[msg.sender] = block.timestamp + depositDuration;"
+ },
+ {
+  "id": "wdnosig",
+  "says": "withdrawal needs only the exit time to pass, no signature",
+  "status": "ok",
+  "found": "LogOfClaimedMEVBlocks.sol lines 36-36: require(block.timestamp > timestampOfPossibleExit[msg.sender]);"
+ },
+ {
+  "id": "windowclose",
+  "says": "the contract treats a claim as reliable only before the producer's exit time",
+  "status": "ok",
+  "found": "LogOfClaimedMEVBlocks.sol lines 88-88: if (block.timestamp >= timestampOfPossibleExit[mevProducer]) return 0;"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 call",
+  "status": "ok",
+  "found": "absent in 2,654 bytes"
+ },
+ {
+  "id": "sig61",
+  "says": "the operator is paid only if the producer's signature recovers, checked at claim time",
+  "status": "ok",
+  "found": "LogOfClaimedMEVBlocks.sol lines 61-61: if (ecrecover(keccak256(abi.encode(\"\\x19Ethereum Signed Message:\\n32\", hash)),v,r,s) == mevProducer) {"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds 0.1 ETH",
+  "status": "ok",
+  "found": "100000000000000000"
+ },
+ {
+  "id": "dep",
+  "says": "all of it is credited to the one depositor",
+  "status": "ok",
+  "found": "100000000000000000"
+ }
+]

@@ -1,0 +1,62 @@
+[
+ {
+  "id": "start",
+  "says": null,
+  "status": "ok",
+  "found": "contracts/protocol/CoordinationPaymentChannels.sol lines 309-311: if (getCurrentWithdrawalTimelock(_commitment.stakeAddress) == 0) { require(msg.sender == _commitment.stakeAddress, \"only"
+ },
+ {
+  "id": "keeper-sig",
+  "says": null,
+  "status": "ok",
+  "found": "contracts/protocol/CoordinationPaymentChannels.sol lines 321-324: address recoveredStakeAddress = ECDSA.recover( ECDSA.toEthSignedMessageHash(stakeCommitmentHash(_commitment)), _commitme"
+ },
+ {
+  "id": "instant-sig",
+  "says": null,
+  "status": "ok",
+  "found": "contracts/protocol/CoordinationPaymentChannels.sol lines 395-398: address recoveredStakeAddress = ECDSA.recover( ECDSA.toEthSignedMessageHash(stakeCommitmentHash(_commitment)), _commitme"
+ },
+ {
+  "id": "blacklist",
+  "says": null,
+  "status": "ok",
+  "found": "contracts/protocol/CoordinationPaymentChannels.sol lines 170-170: blacklistRecoverableToken(address(WETH));"
+ },
+ {
+  "id": "no-1271",
+  "says": null,
+  "status": "ok",
+  "found": "absent in 12,353 bytes"
+ },
+ {
+  "id": "staked",
+  "says": null,
+  "status": "ok",
+  "found": "10700000000000000000"
+ },
+ {
+  "id": "no-timelock",
+  "says": null,
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "keeper-eoa",
+  "says": null,
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "weth",
+  "says": null,
+  "status": "ok",
+  "found": "8595354470388056094"
+ },
+ {
+  "id": "claimable",
+  "says": null,
+  "status": "ok",
+  "found": "3437741750667927269"
+ }
+]

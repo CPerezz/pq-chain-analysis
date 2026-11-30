@@ -1,0 +1,21 @@
+{
+ "cold_read": {"what_is_wrong": "no card (question proposal)", "how_bad": "n/a", "whose_money": "n/a", "what_can_the_team_do": "n/a"},
+ "parts": [
+  {"part": "question-1", "holds": true, "why": "CentWallet.sol: debit, withdraw and link are all onlyAdmin (87,122,166); no user-callable function changes debitNonce, balance or linked, so a signer cannot void a voucher without migrating. Whether Cent delivers off chain before submitting debit is not in the code: settle (212-236) can credit recipients only from escrow already debited (require value <= remainingEscrow), so on chain nobody is paid ahead of the voucher; escrow is 0 at the block. Off-chain reliance stays open", "checks": ["debit-admin", "settle-escrow", "escrow", "admin-live"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "plain ecrecover in getMessageSigner; no isValidSignature selector", "checks": ["no-1271"]},
+  "rechecked-later": {"result": "could-not-check", "note": "needs Cent's off-chain flow (does it credit/deliver before debit lands) or Debit/Settle log history; the gateway refuses wide log scans"},
+  "taken-back": {"result": "tried-holds", "note": "user cannot cancel: withdraw is also onlyAdmin, so the user cannot drain the balance to make the voucher fail", "checks": ["debit-admin", "withdraw-admin"]}
+ },
+ "verdict": "unsure",
+ "objections": ["question-1: code settles that the signer cannot take a voucher back, and that on chain settle pays only after debit; whether Cent acts off chain on unsubmitted vouchers (the PQ-15 condition) cannot be read from code or the gateway"],
+ "checks": [
+  {"id": "debit-admin", "source": "0x2b78a837c37549539c62ab54a235a8e19fea812f", "file": "CentWallet.sol", "line": 122, "has": "onlyAdmin public"},
+  {"id": "withdraw-admin", "source": "0x2b78a837c37549539c62ab54a235a8e19fea812f", "file": "CentWallet.sol", "line": 170, "has": "onlyAdmin public"},
+  {"id": "settle-escrow", "source": "0x2b78a837c37549539c62ab54a235a8e19fea812f", "file": "CentWallet.sol", "line": 226, "has": "require(value <= remainingEscrow);"},
+  {"id": "escrow", "call": "0x2b78a837c37549539c62ab54a235a8e19fea812f", "fn": "getEscrowBalance()(uint256)", "is": "0"},
+  {"id": "admin-live", "call": "0x2b78a837c37549539c62ab54a235a8e19fea812f", "fn": "admins(uint256)(address)", "args": ["0"], "is": "0xAC4a5d98736fB12a3423Edb7A8719dACe80E6d1a"},
+  {"id": "no-1271", "bytecode": "0x2b78a837c37549539c62ab54a235a8e19fea812f", "has": "1626ba7e", "absent": true}
+ ]
+}
