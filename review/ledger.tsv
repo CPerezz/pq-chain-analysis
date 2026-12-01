@@ -4901,3 +4901,26 @@ at	key	who	step	outcome	detail
 2026-12-01T13:23:48Z	first/unidentified-807cf9a7-signer-key|0x807cf9a772d5a3f9cefbc1192e939d62f0d9bd38	r-807cf9a7-2	refuter	agree	
 2026-12-01T13:23:59Z	first/unidentified-807cf9a7-signer-key|0x807cf9a772d5a3f9cefbc1192e939d62f0d9bd38	reader-1	reader	re-rated	Quantum exposure (PQ-4): the vault approves orders signed by one stored ECDSA key (slot 0x9a; executorSigner is unused); its owning 2-of-3 multisig can overwrite that key with setter 0x61bb41a7, e.g. with an address nobody holds, closing the forgeable path without an upgrade: a team multisig changing a setting, LOW. Re-rated MEDIUM to LOW. The first refuter found the setter; the author applied it; a second round agreed.
 2026-12-01T13:23:59Z	first/unidentified-807cf9a7-signer-key|0x807cf9a772d5a3f9cefbc1192e939d62f0d9bd38	reader-1	file	re-rated	findings/contract-807cf9a7-unidentified-807cf9a7-signer-key.md
+2026-12-01T13:25:01Z	fixed-gas-recovery|0x76d7aed5ab1c4a5e210d0ccac747d097f9d58966	reader-1	take		
+2026-12-01T13:25:01Z	fixed-signer|0x76d7aed5ab1c4a5e210d0ccac747d097f9d58966	reader-1	take		
+2026-12-01T13:25:01Z	fixed-signer|0xc448f7d8745e6bc30bb2b54ffdc1b8f9534d2c6b	reader-1	take		
+2026-12-01T13:25:01Z	fixed-gas-recovery|0xb8f81bb88eebcd17155b98e2ae47327b1705496e	reader-1	take		
+2026-12-01T13:25:01Z	fixed-signer|0xb8f81bb88eebcd17155b98e2ae47327b1705496e	reader-1	take		
+2026-12-01T13:25:01Z	fixed-signer|0x0f600992da5dbbe0aebf01ba1da0daef1c912bbf	reader-1	take		
+2026-12-01T13:25:01Z	fixed-gas-recovery|0x442c5fda097715dd2dd3a026157dbc76d97fd8dd	reader-1	take		
+2026-12-01T13:25:01Z	fixed-gas-recovery|0xf166415ca68929b315b25b0ada069fe317e39a0c	reader-1	take		
+2026-12-01T13:25:01Z	fixed-signer|0xf166415ca68929b315b25b0ada069fe317e39a0c	reader-1	take		
+2026-12-01T13:25:01Z	fixed-gas-recovery|0x4a3e0c60f7fa67e8b65c401ddbbf7c17fea5fe40	reader-1	take		
+2026-12-01T13:31:06Z	fixed-gas-recovery|0x76d7aed5ab1c4a5e210d0ccac747d097f9d58966	a-76d7aed5	author	finding	confirmed CRITICAL PQ-14 as greenrabbitinvader-76d7aed5-fixed-gas-recovery
+2026-12-01T13:31:06Z	fixed-signer|0x76d7aed5ab1c4a5e210d0ccac747d097f9d58966	a-76d7aed5	author	not-affected	not-affected
+2026-12-01T13:31:06Z	fixed-gas-recovery|0xb8f81bb88eebcd17155b98e2ae47327b1705496e	a-b8f81bb8	author	finding	candidate LOW PQ-14 as contract-b8f81bb8-fixed-gas-recovery
+2026-12-01T13:31:06Z	fixed-signer|0xb8f81bb88eebcd17155b98e2ae47327b1705496e	a-b8f81bb8	author	not-affected	not-affected
+2026-12-01T13:31:31Z	fixed-gas-recovery|0x442c5fda097715dd2dd3a026157dbc76d97fd8dd	a-442c5fda	author	finding	confirmed CRITICAL PQ-14 as guessgame-442c5fda-fixed-gas-recovery
+2026-12-01T13:31:32Z	fixed-gas-recovery|0x4a3e0c60f7fa67e8b65c401ddbbf7c17fea5fe40	a-4a3e0c60	author	finding	candidate CRITICAL PQ-14 as eosbetslots-4a3e0c60-fixed-gas-recovery
+2026-12-01T13:31:32Z	fixed-gas-recovery|0xf166415ca68929b315b25b0ada069fe317e39a0c	a-f166415c	author	finding	candidate CRITICAL PQ-14 as contract-f166415c-fixed-gas-recovery
+2026-12-01T13:31:32Z	fixed-signer|0xf166415ca68929b315b25b0ada069fe317e39a0c	a-f166415c	author	not-affected	not-affected
+2026-12-01T13:32:03Z	fixed-signer|0xc448f7d8745e6bc30bb2b54ffdc1b8f9534d2c6b	a-c448f7d8	author	finding	confirmed INFORMATIONAL PQ-17 as contract-c448f7d8-fixed-signer
+2026-12-01T13:32:16Z	first/trust-wallet-barz-passkey|0x62b3aa5a0b99074b5d8a983c130845cef930057e	reader-1	reopen		PR #81's verifier: the owner key of a wallet that holds its own assets is PQ-12, not PQ-9 (patterns.md); reopened to change the pattern.; deleted findings/contract-62b3aa5a-trust-wallet-barz-passkey.md
+2026-12-01T13:32:16Z	first/trust-wallet-barz-passkey|0x62b3aa5a0b99074b5d8a983c130845cef930057e	reader-1	author	finding	candidate MEDIUM PQ-12 as contract-62b3aa5a-trust-wallet-barz-passkey
+2026-12-01T13:32:17Z	first/trust-wallet-barz-passkey|0x62b3aa5a0b99074b5d8a983c130845cef930057e	reader-1	reader	moved	Quantum exposure: a Barz account holding 0.084 ETH under a P-256 passkey owner; installing a post-quantum facet needs the owner's own signature and none exists today: MEDIUM. Pattern PQ-9 to PQ-12 (owner keys of a wallet that holds its own assets), as PR #81's verifier read patterns.md. Refuter agreed with the facts.
+2026-12-01T13:32:24Z	first/trust-wallet-barz-passkey|0x62b3aa5a0b99074b5d8a983c130845cef930057e	reader-1	file	moved	findings/contract-62b3aa5a-trust-wallet-barz-passkey.md

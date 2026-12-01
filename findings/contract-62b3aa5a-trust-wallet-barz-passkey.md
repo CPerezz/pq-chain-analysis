@@ -6,7 +6,7 @@ status: candidate
 severity: MEDIUM
 justification: 'The fix needs a post-quantum verification facet and the owner swapping to it: MEDIUM.'
 category: quantum-exposure
-pattern: PQ-9
+pattern: PQ-12
 study: top-callers-classification
 as_of: 2026-11-18
 block: 26438999
@@ -111,16 +111,15 @@ reviews:
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-1, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-1, the reader who settled the row (also its author)
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-  note: 'kept: Quantum exposure (PQ-9): a Barz account whose owner is a P-256 passkey; validateOwnerSignature and
-    isValidSignature both use that facet; diamondCut can install another verification facet only with the owner''s
-    own signature, and none of the five installed facets is post-quantum: the fix needs new code and the owner moving
-    to it: MEDIUM kept. Refuter agreed.'
+  note: 'moved: Quantum exposure: a Barz account holding 0.084 ETH under a P-256 passkey owner; installing a post-quantum
+    facet needs the owner''s own signature and none exists today: MEDIUM. Pattern PQ-9 to PQ-12 (owner keys of a
+    wallet that holds its own assets), as PR #81''s verifier read patterns.md. Refuter agreed with the facts.'
 related: []
 ---
 
