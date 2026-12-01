@@ -1,71 +1,186 @@
 ---
 id: wombat-249b2936-fixed-signer
-title: "Wombat: signer fixed in code"
+format: 2
+title: Wombat contributions stop if its fixed authorization signer takes real code
 status: confirmed
-severity: MEDIUM
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0x249b29369ba6b90443437fd020e9f59bed524ff6"
-  family: "a29e991e84381fbae2bd1d15a713998e"
-  name: "Wombat"
-  upgradeable: "no"
-  rating: MEDIUM
-  value_usd: 1083
-  value_basis: held
-  value_as_of: 2026-11-18
+severity: INFORMATIONAL
+justification: Breaks only if the signer moves its own account to real code; refunds need no signature.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x249b29369ba6b90443437fd020e9f59bed524ff6'
+  name: Wombat
+  code: verified
+  code_url: https://etherscan.io/address/0x249b29369ba6b90443437fd020e9f59bed524ff6#code
+  copies: 1
+  upgradeable: 'no'
+value:
+  usd: 1083
+  whose: mixed
+  basis: held
+activity:
   txs_90d: 3
-  last_active: 2026-10-17
-fix:
-  layer: new-deployment
-  who_acts: "Wombat deployer"
-evidence:
-  level: source-read
-  block: 26438999
+impact: liveness
+action: Keep the authorization signer without real code (an EIP-7702 delegation keeps working) until the campaign
+  fills or its deadline passes.
+evidence_level: source
+checks:
+- id: auth
+  source: '0x249b29369ba6b90443437fd020e9f59bed524ff6'
+  file: src/Wombat.sol
+  lines:
+  - 147
+  - 161
+  has: return (recoverError == ECDSA.RecoverError.NoError && recoveredSigner == authorizationSigner);
+  says: the voucher must recover to authorizationSigner
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: contrib
+  source: '0x249b29369ba6b90443437fd020e9f59bed524ff6'
+  file: src/Wombat.sol
+  lines:
+  - 184
+  - 186
+  has: if (!isValidAuthorization(msg.sender, inscription_, signature)) {
+  says: contribute reverts without a valid voucher
+  for:
+  - evidence-1
+  - what
+- id: imm
+  source: '0x249b29369ba6b90443437fd020e9f59bed524ff6'
+  file: src/Wombat.sol
+  line: 61
+  has: address public immutable authorizationSigner;
+  says: the signer is immutable
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: signer
+  call: '0x249b29369ba6b90443437fd020e9f59bed524ff6'
+  fn: authorizationSigner()(address)
+  is: '0xaed75b940e9b4d4b111cd0e9772a726a22252cdd'
+  says: the signer is 0xaed7...2cdd
+  for:
+  - action
+- id: signer-code
+  code: '0xaed75b940e9b4d4b111cd0e9772a726a22252cdd'
+  is: empty
+  says: the signer has no code today
+  for:
+  - action
+  - justification
+- id: deadline
+  call: '0x249b29369ba6b90443437fd020e9f59bed524ff6'
+  fn: contributionDeadline()(uint256)
+  is: 1854566111
+  says: contributions are open until timestamp 1854566111
+  for:
+  - action
+  - what
+- id: failed
+  call: '0x249b29369ba6b90443437fd020e9f59bed524ff6'
+  fn: hasFailed()(bool)
+  is: false
+  says: the campaign is still open at the block
+  for:
+  - what
+- id: count
+  call: '0x249b29369ba6b90443437fd020e9f59bed524ff6'
+  fn: contributorCount()(uint16)
+  is: 3
+  says: three contributors at the block
+  for:
+  - what
+  - whose
+- id: max
+  call: '0x249b29369ba6b90443437fd020e9f59bed524ff6'
+  fn: MAX_CONTRIBUTORS()(uint256)
+  is: 5000
+  says: 5,000 places
+  for:
+  - what
+- id: dev1
+  call: '0x249b29369ba6b90443437fd020e9f59bed524ff6'
+  fn: contributorNumber(address)(uint16)
+  args:
+  - '0xac94054470c1eb9d389d0aba4def09afd5c9fc1d'
+  is: 1
+  says: 'the dev address is contributor #1'
+  for:
+  - whose
+- id: bal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x249b29369ba6b90443437fd020e9f59bed524ff6'
+  is: 600000000000000000
+  says: the contract holds 0.6 ETH
+  for:
+  - whose
+- id: refund-src
+  source: '0x249b29369ba6b90443437fd020e9f59bed524ff6'
+  file: src/Wombat.sol
+  lines:
+  - 211
+  - 235
+  has: '(bool success,) = payable(msg.sender).call{value: CONTRIBUTION_AMOUNT}("");'
+  says: after a failed campaign each contributor takes back 0.2 ETH with no signature
+  for:
+  - justification
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-fixed-signer"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: MEDIUM
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-249b2936, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: "No update path. Only the gated function dies; deposits return via refund (delayed until the 2028 deadline) → MEDIUM."
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Wombat: contribute() needs a voucher from the immutable authorizationSigner (no code, no setter);
+    refund() returns each 0.2 ETH with no signature once the campaign fails after its deadline (timestamp 1,854,566,111;
+    it reverts before): liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
+related: []
 ---
 
-## Summary
+## What happens
 
-contribute() needs a voucher from the immutable authorizationSigner. If that address takes code, new contributions stop; the campaign then fails at contributionDeadline, and refund() returns each 0.2 ETH with no signature.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code, every signed function stops. Users' funds behind it are stuck unless another path releases them; where only the operator's own money is at stake the operator withdraws and redeploys.
+Each 0.2 ETH contribution to Wombat needs an ECDSA voucher from an authorization signer fixed at deployment; 3 of 5,000 places are filled. If that signer takes real code, contributions stop, the campaign fails at its deadline, and each contributor's refund needs no signature.
 
 ## Evidence
 
-- How it was placed: Wombat contribute: each contribution needs the immutable authorizationSigner's voucher; refund needs none, so held deposits stay reachable; only new contributions stop (MEDIUM). Read.
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- Wombat.sol: isValidAuthorization compares tryRecover with the immutable authorizationSigner
-- authorizationSigner() = 0xAed75B940e9b4D4B111Cd0e9772a726a22252cdd, code 0x today
-- refund() requires only hasFailed() (state CONTRIBUTING and past deadline) and the caller's own contribution: a direct call
-- contributionDeadline = 1854566111 (2028-10); contributorCount = 3 at 26438999
+- [contribute](https://etherscan.io/address/0x249b29369ba6b90443437fd020e9f59bed524ff6#code) reverts unless isValidAuthorization recovers the immutable authorizationSigner.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $1,083 (ETH and 49 priced tokens).
-- Activity: 3 transactions called it in the 90 days before that block; last on 2026-10-17.
+### Mechanism
 
-## Remediation
+contribute (Wombat.sol 167-206) requires state CONTRIBUTING, a time before contributionDeadline, exactly 0.2 ETH and isValidAuthorization(msg.sender, ...) (184-186), which recovers with ECDSA.tryRecover and compares with the immutable authorizationSigner (147-161). The signer is set only in the constructor (126); the code has no setter or upgrade. At the block 3 of 5,000 places are filled (the dev address is #1), 0.6 ETH is held, and the deadline is 1854566111. If the signer takes real code, no new contribution passes; hasFailed becomes true at the deadline and refund (211-235) returns 0.2 ETH to each contributor by a full-gas call with no signature.
 
-None on-chain; deposits are returned through refund after the deadline.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: funds locked: refund needs only the caller to be an unrefunded contributor once the deadline passes, and pays with a full-gas call (line 228).
+- Ruled out: a direct path for contributions: every contribute call needs the signer's voucher.
+- Ruled out: an ERC-1271 route for a signer with code: isValidAuthorization uses ECDSA.tryRecover only.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-fixed-signer` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: MEDIUM. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.
