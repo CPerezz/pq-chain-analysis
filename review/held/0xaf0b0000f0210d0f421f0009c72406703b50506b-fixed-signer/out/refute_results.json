@@ -1,0 +1,20 @@
+[
+ {
+  "id": "admin-gate-a",
+  "says": "a CALLER lookup in the slot-2 map guards the code before the first slot-7 writer",
+  "status": "ok",
+  "found": "present in 18,823 bytes"
+ },
+ {
+  "id": "admin-gate-b",
+  "says": "a CALLER lookup in the slot-2 map guards the code before the second slot-7 writer",
+  "status": "ok",
+  "found": "present in 18,823 bytes"
+ },
+ {
+  "id": "sig-clear",
+  "says": "a loop writes 0 into slot-7 entries",
+  "status": "ok",
+  "found": "present in 18,823 bytes"
+ }
+]

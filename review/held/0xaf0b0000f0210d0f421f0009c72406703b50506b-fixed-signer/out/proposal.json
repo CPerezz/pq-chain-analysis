@@ -1,0 +1,27 @@
+{
+ "verdict": "question",
+ "disproof": null,
+ "questions": [
+  "The signer set (mapping slot 7, read in the ERC-1271 isValidSignature path) is not fixed: the runtime writes slot-7 entries to 1 and to 0 in array loops (byte offsets about 6067, 6245, 12705), so the row is not fixed-signer. Which caller check gates those writers (the slot-6 'setCommonAdmin' admin map?), who holds that role at the block, and is the contract still in use (no call in 90 days, last recovery at block 18,012,516)? With a live admin it is a rotate-signer-before-migrating notice; the reader's logs can name the admins and signers."
+ ],
+ "results": [
+  {
+   "id": "sig-read",
+   "says": "a recovered signer is looked up in the mapping at slot 7",
+   "status": "ok",
+   "found": "present in 18,823 bytes"
+  },
+  {
+   "id": "sig-set",
+   "says": "a loop writes 1 into slot-7 entries",
+   "status": "ok",
+   "found": "present in 18,823 bytes"
+  },
+  {
+   "id": "sig-clear",
+   "says": "a loop writes 0 into slot-7 entries",
+   "status": "ok",
+   "found": "present in 18,823 bytes"
+  }
+ ]
+}

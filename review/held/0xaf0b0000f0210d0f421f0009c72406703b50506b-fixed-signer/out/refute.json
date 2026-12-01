@@ -1,0 +1,15 @@
+{
+ "parts": [],
+ "attempts": {},
+ "verdict": "unsure",
+ "objections": [
+  "question, partly answered: the code nearest both slot-7 writers (bytes ~6243 and ~12702) is gated by CALLER looked up in the slot-2 map (bytes 4578 and 10785, the same map that gates wrapEth/unwrapEth with revert \"2\"); so the slot-2 admins rotate the signers, and the row is not fixed-signer",
+  "who holds slot-2 admin at block 26,438,999 is open: a mapping cannot be enumerated through the gateway (needs the admin-set logs); the sender of the example recovery tx 0x154919f9 (0x942abbf8..., an EOA with nonce 438) has slot2, slot7 and slot8 all zero at the block",
+  "with any live slot-2 admin this is a rotate-signer-before-migrating notice (PQ-17, INFORMATIONAL) stating dormancy: no call in 90 days, last recovery at block 18,012,516, about $1 in tokens held"
+ ],
+ "checks": [
+  {"id": "admin-gate-a", "bytecode": "0xaf0b0000f0210d0f421f0009c72406703b50506b", "has": "3360009081526002602052604090205460ff1661125a57", "says": "a CALLER lookup in the slot-2 map guards the code before the first slot-7 writer"},
+  {"id": "admin-gate-b", "bytecode": "0xaf0b0000f0210d0f421f0009c72406703b50506b", "has": "3360009081526002602052604090205460ff16612a9957", "says": "a CALLER lookup in the slot-2 map guards the code before the second slot-7 writer"},
+  {"id": "sig-clear", "bytecode": "0xaf0b0000f0210d0f421f0009c72406703b50506b", "has": "60006007600087848151811061187a", "says": "a loop writes 0 into slot-7 entries"}
+ ]
+}
