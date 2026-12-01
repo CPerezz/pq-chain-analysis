@@ -1,0 +1,204 @@
+{
+ "cold_read": {
+  "what_is_wrong": "a relayed call from 0x0feb...4b9d runs only if ecrecover returns the constant key 0x1440...c961",
+  "how_bad": "INFORMATIONAL: breaks only if that key's account takes real code",
+  "whose_money": "the operator's own ETH here, about $1",
+  "what_can_the_team_do": "deploy a successor with a rotatable signer before migrating; this one cannot replace the key"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "dispatcher gates the relay body on CALLER==0x0feb...4b9d (0x82-0x99); the body hashes the 20 signed bytes, STATICCALLs 0x01 with GAS, and compares the result to the literal 0x1440...c961 (0x119-0x12e)",
+   "checks": [
+    "relayer",
+    "constbc"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "key 0x1440...c961 has no code at the block; no code-size branch anywhere, so an EIP-7702 delegation still recovers and keeps the path working; CALLER==0xf61d...bd37 (0x61) and ORIGIN==0xf61d...bd37 (0x7c) reach a direct branch with no recovery",
+   "checks": [
+    "key-eoa",
+    "directbranch"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "caller gate then the literal pushed right after the recovery call",
+   "checks": [
+    "relayer",
+    "constbc"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "no SLOAD on the compare (constant); key has no code",
+   "checks": [
+    "constbc",
+    "key-eoa"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "literal signer, no setter; only a new deployment replaces it; EIP-7702 delegation keeps the recovery working",
+   "checks": [
+    "constbc"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "operator bot; 0x0feb...4b9d is the gated relayer, 0xf61d...bd37 (336 txs, no code) the direct caller",
+   "checks": [
+    "eth",
+    "relayer"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "the signed call path dies once the key's own account takes real code; PQ-17 migration notice",
+   "checks": [
+    "constbc",
+    "key-eoa"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "breaks only on migration of the signer's own account; GAS forwarded, nothing fails at activation",
+   "checks": [
+    "gasall"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "recovered address compared with a constant; PQ-17",
+   "checks": [
+    "constbc"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "does-not-apply",
+   "note": "ecrecover only, no code-size or 1271 call"
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "the bot holds its own ETH and was called directly"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "signer 0x1440...c961 has no code at the block, presumed live",
+   "checks": [
+    "key-eoa"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "the signer is a PUSH20 literal with no storage write reaching the compare",
+   "checks": [
+    "constbc"
+   ]
+  },
+  "path-closed": {
+   "result": "does-not-apply",
+   "note": "open: the relayer can still submit signed instructions"
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "the direct path belongs to 0xf61d...bd37, not the signer",
+   "checks": [
+    "directbranch"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "the signature is used in the same call"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a PQ-15 card"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "read this address's own runtime code at the block",
+   "checks": [
+    "constbc"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "0.000034 ETH held at this address, the operator's own",
+   "checks": [
+    "eth"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "the check runs in this contract's own fallback"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding; GAS is forwarded"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "GAS STATICCALL, no fixed amount, nothing fails at activation by itself",
+   "checks": [
+    "gasall"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "relayer",
+   "bytecode": "0xe2f011b751bc2421ce0618bff526ad3de582ce7d",
+   "has": "730febccc5473b307f159b8901a3d633629fe54b9d3314",
+   "says": "relay body gated on CALLER == 0x0feb...4b9d"
+  },
+  {
+   "id": "constbc",
+   "bytecode": "0xe2f011b751bc2421ce0618bff526ad3de582ce7d",
+   "has": "7314400c746c6137268317f8017bf7560756e9c961",
+   "says": "recovered address compared with literal 0x1440...c961"
+  },
+  {
+   "id": "gasall",
+   "bytecode": "0xe2f011b751bc2421ce0618bff526ad3de582ce7d",
+   "has": "60205f60808160015a",
+   "says": "ecrecover forwards all remaining gas (GAS before STATICCALL)"
+  },
+  {
+   "id": "directbranch",
+   "bytecode": "0xe2f011b751bc2421ce0618bff526ad3de582ce7d",
+   "has": "73f61df1c4506a62ef85abb7ae90607bc28704bd373314",
+   "says": "CALLER == 0xf61d...bd37 reaches a direct branch, no recovery"
+  },
+  {
+   "id": "key-eoa",
+   "code": "0x14400c746c6137268317f8017bf7560756e9c961",
+   "is": "empty",
+   "says": "signer has no code"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xe2f011b751bc2421ce0618bff526ad3de582ce7d"
+   ],
+   "is": "34220770661255",
+   "says": "0.000034 ETH"
+  }
+ ]
+}
