@@ -1,0 +1,92 @@
+[
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector bytes",
+  "status": "ok",
+  "found": "absent in 22,786 bytes"
+ },
+ {
+  "id": "no-enum",
+  "says": "role holders cannot be listed on chain",
+  "status": "ok",
+  "found": "0x9010d07c absent"
+ },
+ {
+  "id": "role-admin",
+  "says": "the admin is not a signer",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "role-sender",
+  "says": "the example tx's sender is not a signer",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "revoke-admin",
+  "says": "the admin can revoke SIGNER_ROLE",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "open",
+  "says": "any caller reaches callBytes' decoding",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x3b99b53d'})"
+ },
+ {
+  "id": "eth",
+  "says": "1 wei",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "skip-branch",
+  "says": "a zero address read from calldata jumps to 0x1e91, before TIMESTAMP: the deadline, bound and recovery are skipped",
+  "status": "ok",
+  "found": "present in 22,786 bytes"
+ },
+ {
+  "id": "caller-bound",
+  "says": "msg.sender and address(this) are written into the signed quote's preimage",
+  "status": "ok",
+  "found": "present in 22,786 bytes"
+ },
+ {
+  "id": "role-slot",
+  "says": "the recovered address is looked up in keccak(SIGNER_ROLE, 0), SIGNER_ROLE's member mapping; absent -> revert 8baa579f",
+  "status": "ok",
+  "found": "present in 22,786 bytes"
+ },
+ {
+  "id": "grants",
+  "says": "two SIGNER_ROLE grants at deployment",
+  "status": "ok",
+  "found": "2 logs in blocks 23,415,807 to 23,417,806, the last in block 23,415,807"
+ },
+ {
+  "id": "s1",
+  "says": "first deploy-time signer still holds the role",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "s2",
+  "says": "second deploy-time signer still holds the role",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "s1-eoa",
+  "says": "plain key",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "s2-eoa",
+  "says": "plain key",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

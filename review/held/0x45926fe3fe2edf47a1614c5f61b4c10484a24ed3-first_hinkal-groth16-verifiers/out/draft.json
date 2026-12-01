@@ -1,0 +1,250 @@
+{
+ "verdict": "question",
+ "questions": [
+  "Which Hinkal contract calls this verifier? Each pool's VerifierFacade calls verifyProof(a,b,c,uint256[],verifierId) on a wrapper registered in verifierMap, and the wrapper holds its Groth16 verifier as an immutable. At the block, the ten internal-transfer entries (externalActionId 0; dimensions (1,2,1), (1,2,2), (2,2,1), (2,2,2), (3,2,1)) of pools 0x25e5e82f and 0x7cb60446 point to wrappers whose code does not hold 0x45926fe3fe2edf47a1614c5f61b4c10484a24ed3 (checks m1-m10, w1-w10). Still open: the external-action entries (externalActionMap(0..128) is empty on both pools, so their ids are not small integers) and pool 0x2ea81946 (no entry for those ids; externalActionMap is not public there). Please read VerifierRegistered(uint256,address) and VerifierRemoved(uint256) logs of 0x25e5e82f5702a27c3466fe68f14abdbbadfca826, 0x7cb60446d7635c68edf1c568cac74a1f98c1cfa4 and 0x2ea81946ff675d5eb88192144ffc1418fa442e28 up to block 26,438,999: is any entry live at the block whose wrapper holds 0x45926fe3fe2edf47a1614c5f61b4c10484a24ed3? If none, this row is not-affected (nothing reaches it; the pools have their own cards). If one, the card is that pool's, and its owner (checks own1-own3) can replace the entry with registerVerifiers. For the rating: the owner of 0x25e5e82f and 0x2ea81946 is a plain account (oc1), and 0x7cb60446's owner is a 6-hour timelock (oc2, delay); who holds the timelock's proposer role needs its RoleGranted logs.",
+  "Calls in the 90 days to the block: 0 transactions to 0x45926fe3fe2edf47a1614c5f61b4c10484a24ed3 (dossier use). A registered but idle circuit can still be reached by a forged proof, so this lead does not settle the row alone."
+ ],
+ "checks": [
+  {
+   "id": "sel",
+   "selector": "0x45926fe3fe2edf47a1614c5f61b4c10484a24ed3",
+   "fn": "verifyProof(uint256[2],uint256[2][2],uint256[2],uint256[4])",
+   "says": "the code exposes a Groth16 verifyProof with 4 public inputs"
+  },
+  {
+   "id": "pair",
+   "bytecode": "0x45926fe3fe2edf47a1614c5f61b4c10484a24ed3",
+   "has": "60086107d05a03fa",
+   "says": "the code calls the BN254 pairing precompile"
+  },
+  {
+   "id": "map",
+   "source": "0x25e5e82f5702a27c3466fe68f14abdbbadfca826",
+   "file": "contracts/VerifierFacade.sol",
+   "line": 57,
+   "has": "return verifier.verifyProof(a, b, c, input, verifierId);",
+   "says": "the pool calls the verifier registered in verifierMap with a dynamic input array and the id"
+  },
+  {
+   "id": "reg",
+   "source": "0x25e5e82f5702a27c3466fe68f14abdbbadfca826",
+   "file": "contracts/VerifierFacade.sol",
+   "lines": [
+    13,
+    20
+   ],
+   "has": "verifierMap[verifierIds[i]] = IVerifier(verifierAddresses[i]);",
+   "says": "registerVerifiers (owner only) sets the verifier for each id"
+  },
+  {
+   "id": "own1",
+   "call": "0x25e5e82f5702a27c3466fe68f14abdbbadfca826",
+   "fn": "owner()(address)",
+   "is": "0xbdc77a0c69f13207acb70a6981cad60b4c1d1942",
+   "says": "owner of pool 0x25e5e82f at the block"
+  },
+  {
+   "id": "own2",
+   "call": "0x7cb60446d7635c68edf1c568cac74a1f98c1cfa4",
+   "fn": "owner()(address)",
+   "is": "0xf04310839973454155d9886a4023451f8d3db7d0",
+   "says": "owner of pool 0x7cb60446 at the block"
+  },
+  {
+   "id": "own3",
+   "call": "0x2ea81946ff675d5eb88192144ffc1418fa442e28",
+   "fn": "owner()(address)",
+   "is": "0xbdc77a0c69f13207acb70a6981cad60b4c1d1942",
+   "says": "owner of pool 0x2ea81946 at the block"
+  },
+  {
+   "id": "m1",
+   "call": "0x25e5e82f5702a27c3466fe68f14abdbbadfca826",
+   "fn": "verifierMap(uint256)(address)",
+   "args": [
+    "113235432366137097576784838278304646675585008717431126952753097855548891397424"
+   ],
+   "is": "0x163fe0b047ef9b4553e2aff620ae3020883dfec5",
+   "says": "the pool's verifier for dimensions (1,2,1) with no external action is the wrapper 0x163fe0b047ef9b4553e2aff620ae3020883dfec5"
+  },
+  {
+   "id": "w1",
+   "bytecode": "0x163fe0b047ef9b4553e2aff620ae3020883dfec5",
+   "has": "45926fe3fe2edf47a1614c5f61b4c10484a24ed3",
+   "absent": true,
+   "says": "that wrapper's code does not hold this verifier's address"
+  },
+  {
+   "id": "m2",
+   "call": "0x25e5e82f5702a27c3466fe68f14abdbbadfca826",
+   "fn": "verifierMap(uint256)(address)",
+   "args": [
+    "114816034010678649100224539173311403568002550090029791227527036010242588775295"
+   ],
+   "is": "0x3fa29a7fdf8760b76a0339af08d4c093f9db0914",
+   "says": "the pool's verifier for dimensions (1,2,2) with no external action is the wrapper 0x3fa29a7fdf8760b76a0339af08d4c093f9db0914"
+  },
+  {
+   "id": "w2",
+   "bytecode": "0x3fa29a7fdf8760b76a0339af08d4c093f9db0914",
+   "has": "45926fe3fe2edf47a1614c5f61b4c10484a24ed3",
+   "absent": true,
+   "says": "that wrapper's code does not hold this verifier's address"
+  },
+  {
+   "id": "m3",
+   "call": "0x25e5e82f5702a27c3466fe68f14abdbbadfca826",
+   "fn": "verifierMap(uint256)(address)",
+   "args": [
+    "65002729983274535931726492283489875068040093845417924120871733146030075867228"
+   ],
+   "is": "0x4d890d7fee7afb55f7c1708f648a3c28489f528b",
+   "says": "the pool's verifier for dimensions (2,2,1) with no external action is the wrapper 0x4d890d7fee7afb55f7c1708f648a3c28489f528b"
+  },
+  {
+   "id": "w3",
+   "bytecode": "0x4d890d7fee7afb55f7c1708f648a3c28489f528b",
+   "has": "45926fe3fe2edf47a1614c5f61b4c10484a24ed3",
+   "absent": true,
+   "says": "that wrapper's code does not hold this verifier's address"
+  },
+  {
+   "id": "m4",
+   "call": "0x25e5e82f5702a27c3466fe68f14abdbbadfca826",
+   "fn": "verifierMap(uint256)(address)",
+   "args": [
+    "107363094267104149426148855052960205698708604449056120969091738484631712768217"
+   ],
+   "is": "0x761adc492967aad108c2e55bc5692266c439070a",
+   "says": "the pool's verifier for dimensions (2,2,2) with no external action is the wrapper 0x761adc492967aad108c2e55bc5692266c439070a"
+  },
+  {
+   "id": "w4",
+   "bytecode": "0x761adc492967aad108c2e55bc5692266c439070a",
+   "has": "45926fe3fe2edf47a1614c5f61b4c10484a24ed3",
+   "absent": true,
+   "says": "that wrapper's code does not hold this verifier's address"
+  },
+  {
+   "id": "m5",
+   "call": "0x25e5e82f5702a27c3466fe68f14abdbbadfca826",
+   "fn": "verifierMap(uint256)(address)",
+   "args": [
+    "80925432995885397715009230442445343425862897262643006810575918230907041543654"
+   ],
+   "is": "0x50ca9296178aafb4a82ff4c08f0afb9917f965d4",
+   "says": "the pool's verifier for dimensions (3,2,1) with no external action is the wrapper 0x50ca9296178aafb4a82ff4c08f0afb9917f965d4"
+  },
+  {
+   "id": "w5",
+   "bytecode": "0x50ca9296178aafb4a82ff4c08f0afb9917f965d4",
+   "has": "45926fe3fe2edf47a1614c5f61b4c10484a24ed3",
+   "absent": true,
+   "says": "that wrapper's code does not hold this verifier's address"
+  },
+  {
+   "id": "m6",
+   "call": "0x7cb60446d7635c68edf1c568cac74a1f98c1cfa4",
+   "fn": "verifierMap(uint256)(address)",
+   "args": [
+    "113235432366137097576784838278304646675585008717431126952753097855548891397424"
+   ],
+   "is": "0x8c16d510bd236479bc4a61819599338bebe26c36",
+   "says": "the pool's verifier for dimensions (1,2,1) with no external action is the wrapper 0x8c16d510bd236479bc4a61819599338bebe26c36"
+  },
+  {
+   "id": "w6",
+   "bytecode": "0x8c16d510bd236479bc4a61819599338bebe26c36",
+   "has": "45926fe3fe2edf47a1614c5f61b4c10484a24ed3",
+   "absent": true,
+   "says": "that wrapper's code does not hold this verifier's address"
+  },
+  {
+   "id": "m7",
+   "call": "0x7cb60446d7635c68edf1c568cac74a1f98c1cfa4",
+   "fn": "verifierMap(uint256)(address)",
+   "args": [
+    "114816034010678649100224539173311403568002550090029791227527036010242588775295"
+   ],
+   "is": "0xd7d9ebedb36c80265b83fc69a83134c90352a091",
+   "says": "the pool's verifier for dimensions (1,2,2) with no external action is the wrapper 0xd7d9ebedb36c80265b83fc69a83134c90352a091"
+  },
+  {
+   "id": "w7",
+   "bytecode": "0xd7d9ebedb36c80265b83fc69a83134c90352a091",
+   "has": "45926fe3fe2edf47a1614c5f61b4c10484a24ed3",
+   "absent": true,
+   "says": "that wrapper's code does not hold this verifier's address"
+  },
+  {
+   "id": "m8",
+   "call": "0x7cb60446d7635c68edf1c568cac74a1f98c1cfa4",
+   "fn": "verifierMap(uint256)(address)",
+   "args": [
+    "65002729983274535931726492283489875068040093845417924120871733146030075867228"
+   ],
+   "is": "0x3ad4aa1cf04a6f36f98ffccc2ce63b2736b01c69",
+   "says": "the pool's verifier for dimensions (2,2,1) with no external action is the wrapper 0x3ad4aa1cf04a6f36f98ffccc2ce63b2736b01c69"
+  },
+  {
+   "id": "w8",
+   "bytecode": "0x3ad4aa1cf04a6f36f98ffccc2ce63b2736b01c69",
+   "has": "45926fe3fe2edf47a1614c5f61b4c10484a24ed3",
+   "absent": true,
+   "says": "that wrapper's code does not hold this verifier's address"
+  },
+  {
+   "id": "m9",
+   "call": "0x7cb60446d7635c68edf1c568cac74a1f98c1cfa4",
+   "fn": "verifierMap(uint256)(address)",
+   "args": [
+    "107363094267104149426148855052960205698708604449056120969091738484631712768217"
+   ],
+   "is": "0x27b498b9d7c97cd26501551cb20b1535b0dfe0a8",
+   "says": "the pool's verifier for dimensions (2,2,2) with no external action is the wrapper 0x27b498b9d7c97cd26501551cb20b1535b0dfe0a8"
+  },
+  {
+   "id": "w9",
+   "bytecode": "0x27b498b9d7c97cd26501551cb20b1535b0dfe0a8",
+   "has": "45926fe3fe2edf47a1614c5f61b4c10484a24ed3",
+   "absent": true,
+   "says": "that wrapper's code does not hold this verifier's address"
+  },
+  {
+   "id": "m10",
+   "call": "0x7cb60446d7635c68edf1c568cac74a1f98c1cfa4",
+   "fn": "verifierMap(uint256)(address)",
+   "args": [
+    "80925432995885397715009230442445343425862897262643006810575918230907041543654"
+   ],
+   "is": "0x7b5df2116a6835ae5f151e5528d86c5426f854d5",
+   "says": "the pool's verifier for dimensions (3,2,1) with no external action is the wrapper 0x7b5df2116a6835ae5f151e5528d86c5426f854d5"
+  },
+  {
+   "id": "w10",
+   "bytecode": "0x7b5df2116a6835ae5f151e5528d86c5426f854d5",
+   "has": "45926fe3fe2edf47a1614c5f61b4c10484a24ed3",
+   "absent": true,
+   "says": "that wrapper's code does not hold this verifier's address"
+  },
+  {
+   "id": "oc1",
+   "code": "0xbdc77a0c69f13207acb70a6981cad60b4c1d1942",
+   "is": "empty",
+   "says": "the owner of pools 0x25e5e82f and 0x2ea81946 is a plain account (no code)"
+  },
+  {
+   "id": "oc2",
+   "code": "0xf04310839973454155d9886a4023451f8d3db7d0",
+   "is": "contract",
+   "says": "the owner of pool 0x7cb60446 is a contract"
+  },
+  {
+   "id": "delay",
+   "call": "0xf04310839973454155d9886a4023451f8d3db7d0",
+   "fn": "getMinDelay()(uint256)",
+   "is": "21600",
+   "says": "that owner answers getMinDelay with 21,600 seconds (a timelock with a 6-hour delay)"
+  }
+ ]
+}

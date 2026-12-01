@@ -1,0 +1,46 @@
+{
+ "cold_read": {"what_is_wrong": "whitelistMintNFT checks a signature against a fixed constant WHITELIST_SIGNER; once that key gets real code the signed route reverts", "how_bad": "INFORMATIONAL, migration-notice: a constant third-party signer (operator), not a user's own shortcut", "whose_money": "$0 held; nothing locked (mintNFT, no signature, same price, stays open once the owner reopens sales)", "what_can_the_team_do": "point whitelist buyers to mintNFT before the signer account takes real code"},
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "isWhitelisted/recoverSigner (82-93) use plain ecrecover against the constant WHITELIST_SIGNER (47); whitelistMintNFT (118-131) requires it at 126, so the signed path reverts once the signer has real code", "checks": ["const", "cmp", "wl"]},
+  {"part": "what-2", "holds": true, "why": "mintNFT (103) and whitelistMintNFT (118) both gate on the identical `price` variable, identical check at 109 and 124; totalSupply()==maxSupply()==2500 (sold out); setmaxSupply (172) is onlyOwner, owner is a live EOA (nonce 872)", "checks": ["price-wl", "price-pub", "pub", "supply", "max", "setmax", "owner", "owner-eoa"]},
+  {"part": "evidence-1", "holds": true, "why": "line 85 compares the recovered address to the constant WHITELIST_SIGNER", "checks": ["const", "cmp"]},
+  {"part": "justification", "holds": true, "why": "whitelist route needs the constant signer (const, cmp); mintNFT needs the same price with no signature (price-wl, price-pub)", "checks": ["const", "cmp", "price-wl", "price-pub"]},
+  {"part": "action", "holds": true, "why": "mintNFT (103) genuinely takes no signature and the signer (47) is an unreplaceable constant", "checks": ["const", "pub"]},
+  {"part": "pattern", "holds": true, "why": "WHITELIST_SIGNER is a third-party operator key, not the acting buyer's own key, so this is PQ-17 (a trusted signer a service depends on), not PQ-19 (a user's own signed shortcut for an act they could otherwise do themselves) \u2014 consistent with the ruling that rejected PQ-19 for this shape", "checks": ["const", "cmp"]},
+  {"part": "title", "holds": true, "why": "\"stops once its constant signer takes real code\" matches what-1 exactly", "checks": ["const", "cmp"]},
+  {"part": "severity", "holds": true, "why": "INFORMATIONAL/migration-notice is correct: breaks only if the signer's own account migrates, nothing is locked (mintNFT stays open)", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "does-not-apply", "note": "no isValidSignature/1271 selector; recoverSigner is a plain ecrecover"},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy (scan.implementation_of empty); this is the only code ever run here"},
+  "key-state": {"result": "does-not-apply", "note": "WHITELIST_SIGNER reads as the constant the card names; the key has no code, nonce 0, per dossier facts"},
+  "setter": {"result": "does-not-apply", "note": "WHITELIST_SIGNER is `public constant`; no function reassigns it"},
+  "path-closed": {"result": "tried-holds", "note": "re-read whitelistMintNFT (118-131) line by line: its ONLY time check is `require(block.timestamp > SALE_START_TIMESTAMP, ...)` at line 119 \u2014 a one-sided lower bound, already satisfied, with no upper bound anywhere in the function. `disableWhitelistTimestamp` (and the `whitelistHasEnded()` getter) are referenced nowhere inside whitelistMintNFT; `disableWhitelistTimestamp` only gates mintNFT's own start, at line 104 (`require(block.timestamp > disableWhitelistTimestamp, \"Public Sale has not started\");`). So no time window ever closes whitelistMintNFT for good: the PR verifier's \"whitelist ended\" claim is wrong \u2014 the route is dormant only because supply==cap (2500==2500), and the live owner can reopen it at will via setmaxSupply (172). The card is right to call this dormant/reopenable, not closed", "checks": ["wl-gate", "mint-gate", "supply", "max", "setmax"]},
+  "direct-path": {"result": "does-not-apply", "note": "mintNFT is the same mint at the same price with no signature, but WHITELIST_SIGNER is the project's own operator key, not the buyer's key \u2014 per the ruling, that keeps this PQ-17 (an operator dependency), not PQ-19 (a user's own signed shortcut)"},
+  "rechecked-later": {"result": "does-not-apply", "note": "signature is recovered and consumed within the same call, not stored for a later check"},
+  "taken-back": {"result": "does-not-apply", "note": "not a rated PQ-15 finding"},
+  "wrong-code": {"result": "does-not-apply", "note": "verified source matches the Evidence lines cited"},
+  "value-whose": {"result": "tried-holds", "note": "contract holds 0 ETH, matching the card's \"$0\"", "checks": ["bal"]},
+  "children": {"result": "does-not-apply", "note": "recovery and comparison are inline in TheEveryones.sol"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "correctly a migration-notice: the signed route dies only once the signer's own account migrates, nobody else's migration changes anything"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "const", "source": "0x5a91f86c4eb5f113575770f99ba8241371961c85", "file": "contracts/TheEveryones.sol", "line": 47, "has": "address public constant WHITELIST_SIGNER = 0x9Ae97e577C40AE33443917828E4485C6c3894741;", "says": "the signer is a constant"},
+  {"id": "cmp", "source": "0x5a91f86c4eb5f113575770f99ba8241371961c85", "file": "contracts/TheEveryones.sol", "line": 85, "has": "return recoverSigner(ethSignedMessageHash, signature) == WHITELIST_SIGNER;", "says": "comparison against the constant"},
+  {"id": "wl", "source": "0x5a91f86c4eb5f113575770f99ba8241371961c85", "file": "contracts/TheEveryones.sol", "line": 126, "has": "require(isWhitelisted(msg.sender, signature), \"Address not whitelisted\");", "says": "whitelistMintNFT requires the signature"},
+  {"id": "wl-gate", "source": "0x5a91f86c4eb5f113575770f99ba8241371961c85", "file": "contracts/TheEveryones.sol", "line": 119, "has": "require(block.timestamp > SALE_START_TIMESTAMP, \"Sale has not started\");", "says": "whitelistMintNFT's only time check is the sale start, no upper bound"},
+  {"id": "mint-gate", "source": "0x5a91f86c4eb5f113575770f99ba8241371961c85", "file": "contracts/TheEveryones.sol", "line": 104, "has": "require(block.timestamp > disableWhitelistTimestamp, \"Public Sale has not started\");", "says": "disableWhitelistTimestamp gates only mintNFT's own start, not whitelistMintNFT"},
+  {"id": "pub", "source": "0x5a91f86c4eb5f113575770f99ba8241371961c85", "file": "contracts/TheEveryones.sol", "line": 103, "has": "function mintNFT(uint256 numberOfNfts) public payable nonReentrant {", "says": "public mint takes no signature parameter"},
+  {"id": "setmax", "source": "0x5a91f86c4eb5f113575770f99ba8241371961c85", "file": "contracts/TheEveryones.sol", "line": 172, "has": "function setmaxSupply(uint256 _newMaxSupply) public onlyOwner {", "says": "owner can raise the cap"},
+  {"id": "supply", "call": "0x5a91f86c4eb5f113575770f99ba8241371961c85", "fn": "totalSupply()(uint256)", "is": "2500", "says": "sold out"},
+  {"id": "max", "call": "0x5a91f86c4eb5f113575770f99ba8241371961c85", "fn": "maxSupply()(uint256)", "is": "2500", "says": "cap equals supply"},
+  {"id": "owner", "call": "0x5a91f86c4eb5f113575770f99ba8241371961c85", "fn": "owner()(address)", "is": "0xb2c7c59fb26932a673993a85d0fa66c6298f8f01", "says": "current owner"},
+  {"id": "owner-eoa", "nonce": "0xb2c7c59fb26932a673993a85d0fa66c6298f8f01", "is": "872", "says": "owner is a live, used account"},
+  {"id": "bal", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x5a91f86c4eb5f113575770f99ba8241371961c85"], "is": "0", "says": "contract holds no ETH"},
+  {"id": "price-wl", "source": "0x5a91f86c4eb5f113575770f99ba8241371961c85", "file": "contracts/TheEveryones.sol", "line": 124, "has": "require(msg.value >= price * numberOfNfts, \"Not Enough ETH\");", "says": "whitelistMintNFT prices off the shared `price` variable"},
+  {"id": "price-pub", "source": "0x5a91f86c4eb5f113575770f99ba8241371961c85", "file": "contracts/TheEveryones.sol", "line": 109, "has": "require(msg.value >= price * numberOfNfts, \"Not Enough ETH\");", "says": "mintNFT prices off the same `price` variable, same check"}
+ ]
+}

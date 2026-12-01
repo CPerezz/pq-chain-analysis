@@ -1,68 +1,140 @@
 ---
 id: bullbearsettlement-aacb24e5-fixed-signer
-title: "BullBearSettlement: signer fixed in code"
+format: 2
+title: BullBear fee stops if its fixed attestor account takes real code
 status: confirmed
-severity: MEDIUM
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0xaacb24e5d0e0b426b22f99e280e494770265f8a4"
-  family: "ccec11fd0f24089b90473e89508361df"
+severity: INFORMATIONAL
+justification: Breaks only once the attestor key holder moves that account to real code; the attestor is immutable.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xaacb24e5d0e0b426b22f99e280e494770265f8a4'
+  name: BullBearSettlement
+  code: verified
+  code_url: https://etherscan.io/address/0xaacb24e5d0e0b426b22f99e280e494770265f8a4#code
   copies: 3
-  name: "BullBearSettlement"
-  upgradeable: "no"
-  rating: MEDIUM
-  txs_90d: 43
-  last_active: 2026-10-08
-fix:
-  layer: new-deployment
-  who_acts: "BullBear operator"
-evidence:
-  level: source-read
-  block: 26438999
+  family: ccec11fd0f24089b90473e89508361df
+value:
+  usd: 0
+  whose: operator
+  basis: held
+activity:
+  txs_90d: 31
+impact: liveness
+action: Keep the attestor account free of real code (an EIP-7702 delegation works), or redeploy with a new attestor
+  first.
+evidence_level: source
+checks:
+- id: attestor
+  call: '0xaacb24e5d0e0b426b22f99e280e494770265f8a4'
+  fn: BENCHMARK_ATTESTOR()(address)
+  is: '0xa7001d0c7570b0242c28831f70cf2ea53d7f3cd4'
+  says: the attestor at the block
+  for:
+  - action
+- id: immut
+  source: '0xaacb24e5d0e0b426b22f99e280e494770265f8a4'
+  file: contracts/BullBearSettlement.sol
+  line: 417
+  has: address public immutable BENCHMARK_ATTESTOR;
+  says: the attestor is immutable
+  for:
+  - action
+  - justification
+- id: recover
+  source: '0xaacb24e5d0e0b426b22f99e280e494770265f8a4'
+  file: contracts/BullBearSettlement.sol
+  lines:
+  - 1118
+  - 1135
+  has: return ecrecover(digest, v, r, s);
+  says: the attestor is recovered with ECDSA only
+  for:
+  - justification
+  - what
+- id: attested
+  source: '0xaacb24e5d0e0b426b22f99e280e494770265f8a4'
+  file: contracts/BullBearSettlement.sol
+  lines:
+  - 1756
+  - 1769
+  has: return rec != address(0) && rec == BENCHMARK_ATTESTOR;
+  says: the benchmark counts only when signed by the attestor
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: feezero
+  source: '0xaacb24e5d0e0b426b22f99e280e494770265f8a4'
+  file: contracts/BullBearSettlement.sol
+  lines:
+  - 1544
+  - 1547
+  has: surplusFee = _calculateSurplusFee(
+  says: the operator's fee is charged only on an attested benchmark, otherwise zero
+  for:
+  - evidence-1
+  - what
+  - whose
+- id: relay
+  source: '0xaacb24e5d0e0b426b22f99e280e494770265f8a4'
+  file: contracts/BullBearSettlement.sol
+  lines:
+  - 1299
+  - 1301
+  has: routeSignature) != BENCHMARK_ATTESTOR) revert RouteNotAttested();
+  says: relayed fills revert unless the attestor signed the route
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-fixed-signer"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: HIGH
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: RefuterB55b, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: "Users keep the same act by a direct call; only the operator's fee is at stake, with no update path (MEDIUM)."
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: BullBearSettlement (newer code): relayed fills need the immutable BENCHMARK_ATTESTOR''s signature,
+    an operator key; if it takes code, relayed fills revert (RouteNotAttested) and the operator''s fee drops to
+    zero, while users still settle by calling execute or executeWithPermit2 themselves: a migration notice, the
+    operator''s money. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
+related: []
 ---
 
-## Summary
+## What happens
 
-In BullBearSettlement, the immutable BENCHMARK_ATTESTOR 0xa700…3cd4 (an EOA) signs benchmark attestations. A missing or invalid attestation sets the fee to zero and never reverts. Relayed execution also needs its signature. Users keep execute() directly. The attestor-gated fee revenue (the operator's own money) is lost for good.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code, every signed function stops. Users' funds behind it are stuck unless another path releases them; where only the operator's own money is at stake the operator withdraws and redeploys.
+The settlement charges its surplus fee only when the fixed attestor's ECDSA signature covers the trade. If that account takes real code, the fee falls to zero for every swap; swaps still settle. Relayed fills revert; users can still swap by calling execute themselves.
 
 ## Evidence
 
-- How it was placed: BullBear _recoverAttestor: returns the signer or zero / BullBear relayed execution: the route must be signed by BENCHMARK_ATTESTOR, fixed in the code / BullBear benchmark: signed by…. Read (function text).
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- BENCHMARK_ATTESTOR() = 0xa7001d0C…3CD4, no code; immutable, and the source says no owner, admin or upgrade
-- Source _benchmarkAttested: returns false when the signature fails, so fee = 0; execute() needs no attestor signature
-- Source read is 0x917a… (gate1 dossier); this row's bytecode differs (md5) but has the same ABI shape and the same attestor getter
+- [_benchmarkAttested](https://etherscan.io/address/0xaacb24e5d0e0b426b22f99e280e494770265f8a4#code) requires the recovered address to equal BENCHMARK_ATTESTOR; otherwise the fee is zero.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens, over 3 addresses).
-- Activity: 43 transactions called it in the 90 days before that block; last on 2026-10-08.
+### Mechanism
 
-## Remediation
+_recoverAttestor calls ecrecover. _benchmarkAttested returns true only when the recovered address equals the immutable BENCHMARK_ATTESTOR, and the settlement computes the surplus fee only then; otherwise the fee is 0 and the swap proceeds.
 
-Deploy a new settlement with a new attestor.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Ruled out: an ERC-1271 path for an attestor with code: _recoverAttestor only calls ecrecover.
+- Ruled out: a setter for the attestor: BENCHMARK_ATTESTOR is immutable, set in the constructor.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-fixed-signer` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: MEDIUM. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

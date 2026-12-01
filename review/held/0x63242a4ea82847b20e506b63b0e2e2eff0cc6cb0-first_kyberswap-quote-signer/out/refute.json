@@ -1,0 +1,318 @@
+{
+ "cold_read": {
+  "what_is_wrong": "the executor accepts quotes signed by any SIGNER_ROLE ECDSA key",
+  "how_bad": "LOW per the card, but the card does not say what a forged quote moves",
+  "whose_money": "not stated beyond the executor's dust; whether user swap flow or LP value is at stake is not answered",
+  "what_can_the_team_do": "admin revokes SIGNER_ROLE from ECDSA keys"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": false,
+   "why": "callBytes' gates, in order: transient reentrancy lock (6f5ffb7e), calldata bounds (3b99b53d), then at 0xb26-0xb42 a quote address read from calldata: if it is zero the code jumps to 0x1e91, skipping the deadline (8727a7f9), the two-sided bound (cae33fc2) and the recovery, and runs the same helpers (0x4adc, 0x4b2b, 0x4b79) the signed branch runs; only when it is nonzero is the hash (which binds msg.sender and the executor) recovered and the signer looked up in SIGNER_ROLE's member slot, else 8baa579f. The card presents the signature as required",
+   "checks": [
+    "skip-branch",
+    "caller-bound",
+    "role-slot"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": false,
+   "why": "what an accepted forged quote lets the attacker move is not shown: the executor is called by the KyberSwap router with the swapper's own tokens and holds 1 wei; no check backs a loss to anyone",
+   "checks": [
+    "eth"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "precompile call bytes present, no 1626ba7e",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "revokeRole succeeds from the default admin",
+   "checks": [
+    "revoke-admin"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "the executor trusts SIGNER_ROLE ECDSA keys and the admin can revoke them",
+   "checks": [
+    "revoke-admin"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "one live EOA default admin can revoke the role by a call",
+   "checks": [
+    "revoke-admin"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "LOW holds whatever is moved, since one known operator can revoke the role by a call",
+   "checks": [
+    "revoke-admin"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-4: an operator signing key gates an action",
+   "checks": []
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "revokeRole/batchRevokeRole are admin calls",
+   "checks": [
+    "revoke-admin"
+   ]
+  },
+  {
+   "part": "impact",
+   "holds": false,
+   "why": "funds-loss is not backed: the card does not say what the signed branch releases that the unsigned branch (quote address zero) does not; the executor holds 1 wei and swaps run on the caller's own tokens",
+   "checks": [
+    "skip-branch",
+    "eth"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "project kyberswap: the dossier's example recovery tx calls KyberSwap's MetaAggregationRouterV2 0x6131b5fa... swap with this executor as its executor",
+   "checks": [
+    "role-sender"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no isValidSignature selector bytes in runtime",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "called by the KyberSwap router (example tx to 0x6131b5fa..., 100 txs in 90 days)"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "SIGNER_ROLE was granted at deployment (block 23415807, tx 0x6873f00f...) to two EOAs, 0x030016f75e627a42bdf96f31cdf843cb24002109 and 0xbee1980e338cd5e41cdda97b12cafba09c451617; both still hold it, have no code and nonce 0. Later grants were not scanned (2,000-block log limit); the admin and the router sender do not hold it",
+   "checks": [
+    "grants",
+    "s1",
+    "s2",
+    "s1-eoa",
+    "s2-eoa",
+    "role-admin"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "revokeRole from the admin returns cleanly",
+   "checks": [
+    "revoke-admin"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "callBytes is open to any caller and the admin is live; the latest three traced txs recovered nothing, so the signed branch may be idle, but it is not closed",
+   "checks": [
+    "open"
+   ]
+  },
+  "direct-path": {
+   "result": "refutes",
+   "note": "no CALLER comparison skips the recovery (CALLER is compared only in acceptDefaultAdminTransfer at 0x3218 and renounceRole at 0x3f80; in callBytes it is stored for the lock at 0xa8e and hashed into the quote at 0xba4), but a calldata field does: a zero quote address jumps from 0xb3f to 0x1e91 past the deadline, bound and signature, so callBytes runs unsigned; the card must state this branch and say what only the signed branch allows",
+   "checks": [
+    "skip-branch",
+    "caller-bound"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "quotes are checked at the call only"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "quantum-exposure card, not a PQ-15 signature finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "ecrecover and SIGNER_ROLE are in this address's runtime",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "holds 1 wei and token dust (about $0.006 per the family value)",
+   "checks": [
+    "eth"
+   ]
+  },
+  "children": {
+   "result": "could-not-check",
+   "note": "did not follow the calls callBytes makes into other contracts after the quote check; needs a full bytecode walk of the swap execution"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding"
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "quantum-exposure card, not an EIP-8151 notice"
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "what-1: the deadline, bound and signature run only when the quote's address field is nonzero; with it zero callBytes skips all three (0xb3f -> 0x1e91). Gates before the signature: reentrancy lock, calldata bounds, the nonzero-address branch, deadline, bound; the hash binds msg.sender and the executor",
+  "what-2/impact: funds-loss unbacked; the card must say what the signed branch releases beyond the unsigned one (executor holds 1 wei; swaps use the caller's tokens)",
+  "signers: SIGNER_ROLE holders granted at deployment are EOAs 0x030016f7... and 0xbee1980e... (both still hold it); the card should name them; later grants not scanned"
+ ],
+ "checks": [
+  {
+   "id": "no-1271",
+   "bytecode": "0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 selector bytes"
+  },
+  {
+   "id": "no-enum",
+   "selector": "0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0",
+   "fn": "getRoleMember(bytes32,uint256)",
+   "absent": true,
+   "says": "role holders cannot be listed on chain"
+  },
+  {
+   "id": "role-admin",
+   "call": "0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0",
+   "fn": "hasRole(bytes32,address)(bool)",
+   "args": [
+    "0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70",
+    "0x697161a9ece8afd6ae30946d790077050f993cbc"
+   ],
+   "is": "false",
+   "says": "the admin is not a signer"
+  },
+  {
+   "id": "role-sender",
+   "call": "0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0",
+   "fn": "hasRole(bytes32,address)(bool)",
+   "args": [
+    "0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70",
+    "0xa2dfeb674d997b68ec5adb0a6fb9136bd45c2d2d"
+   ],
+   "is": "false",
+   "says": "the example tx's sender is not a signer"
+  },
+  {
+   "id": "revoke-admin",
+   "call": "0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0",
+   "fn": "revokeRole(bytes32,address)()",
+   "args": [
+    "0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70",
+    "0x0000000000000000000000000000000000000002"
+   ],
+   "from": "0x697161a9ece8afd6ae30946d790077050f993cbc",
+   "is": "0x",
+   "says": "the admin can revoke SIGNER_ROLE"
+  },
+  {
+   "id": "open",
+   "call": "0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0",
+   "data": "0xd9c4535700000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x0000000000000000000000000000000000000001",
+   "reverts_with": "0x3b99b53d",
+   "says": "any caller reaches callBytes' decoding"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0"
+   ],
+   "is": "1",
+   "says": "1 wei"
+  },
+  {
+   "id": "skip-branch",
+   "bytecode": "0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0",
+   "has": "73ffffffffffffffffffffffffffffffffffffffff87351615611e915742",
+   "says": "a zero address read from calldata jumps to 0x1e91, before TIMESTAMP: the deadline, bound and recovery are skipped"
+  },
+  {
+   "id": "caller-bound",
+   "bytecode": "0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0",
+   "has": "338752306040850152",
+   "says": "msg.sender and address(this) are written into the signed quote's preimage"
+  },
+  {
+   "id": "role-slot",
+   "bytecode": "0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0",
+   "has": "7f059f08e7d7ba1c82eddc57afae67f80df851baf38a099607a779825038c3ce5b602052604090205460ff1615611e1957",
+   "says": "the recovered address is looked up in keccak(SIGNER_ROLE, 0), SIGNER_ROLE's member mapping; absent -> revert 8baa579f"
+  },
+  {
+   "id": "grants",
+   "logs": "0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0",
+   "topic": "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d",
+   "from": 23415807,
+   "to": 23417806,
+   "topics": [
+    "0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70"
+   ],
+   "count": 2,
+   "says": "two SIGNER_ROLE grants at deployment"
+  },
+  {
+   "id": "s1",
+   "call": "0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0",
+   "fn": "hasRole(bytes32,address)(bool)",
+   "args": [
+    "0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70",
+    "0x030016f75e627a42bdf96f31cdf843cb24002109"
+   ],
+   "is": "true",
+   "says": "first deploy-time signer still holds the role"
+  },
+  {
+   "id": "s2",
+   "call": "0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0",
+   "fn": "hasRole(bytes32,address)(bool)",
+   "args": [
+    "0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70",
+    "0xbee1980e338cd5e41cdda97b12cafba09c451617"
+   ],
+   "is": "true",
+   "says": "second deploy-time signer still holds the role"
+  },
+  {
+   "id": "s1-eoa",
+   "code": "0x030016f75e627a42bdf96f31cdf843cb24002109",
+   "is": "empty",
+   "says": "plain key"
+  },
+  {
+   "id": "s2-eoa",
+   "code": "0xbee1980e338cd5e41cdda97b12cafba09c451617",
+   "is": "empty",
+   "says": "plain key"
+  }
+ ]
+}

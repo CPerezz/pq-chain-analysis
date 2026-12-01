@@ -1,0 +1,62 @@
+[
+ {
+  "id": "slot5",
+  "says": "slot 5, the delegatecall target slot, is zero at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "fallback",
+  "says": "the fallback delegatecalls the address in slot 5 (only when non-zero)",
+  "status": "ok",
+  "found": "present in 16,764 bytes"
+ },
+ {
+  "id": "stage5",
+  "says": "the 0x2840 path writes the entry's address into slot 5 before the delegatecall",
+  "status": "ok",
+  "found": "present in 16,764 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "weth",
+  "says": "no WETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdc",
+  "says": "no USDC",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdt",
+  "says": "no USDT",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "dai",
+  "says": "no DAI",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "aweth",
+  "says": "the owner/signer approves no WETH to it",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "ausdc",
+  "says": "the owner/signer approves no USDC to it",
+  "status": "ok",
+  "found": "0"
+ }
+]
