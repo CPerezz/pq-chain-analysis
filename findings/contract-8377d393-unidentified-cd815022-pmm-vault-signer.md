@@ -140,7 +140,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: r-8377d393, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: severity/justification: multiSend is only an exit; the vault keeps ECDSA for good and the fix
+    that keeps it in use is a new deployment, so MEDIUM (as the sibling 0x2e104fb2, whose fix is an upgrade), not
+    LOW (the card was edited after this answer)'
+- who: reader-1, the reader who settled the row (also its author)
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: MEDIUM
+  note: 'kept: Quantum exposure (PQ-4): the PMM vault''s ERC-1271 check recovers an operator''s ECDSA key; a forged
+    key approves orders that move the inventory. No setter removes the ECDSA check (setOperator only swaps keys)
+    and the vault is not upgradeable; the owner Safe (2 of 5) can move the inventory out with multiSend, so the
+    fix is a new vault: MEDIUM kept, as its sibling 0x2e104fb2. The author proposed LOW; the refuter objected and
+    the reader re-rated the card.'
 related: []
 ---
 
