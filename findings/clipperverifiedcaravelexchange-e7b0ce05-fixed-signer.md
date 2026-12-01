@@ -1,71 +1,193 @@
 ---
 id: clipperverifiedcaravelexchange-e7b0ce05-fixed-signer
-title: "ClipperVerifiedCaravelExchange: signer fixed in code"
+format: 2
+title: Clipper old pool stops swaps if its fixed signer takes real code
 status: confirmed
-severity: MEDIUM
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c"
-  family: "21a25b21bbeaa8ff46272d08dab3e16a"
-  name: "ClipperVerifiedCaravelExchange"
-  label: "Clipper Exchange: Old Pool"
-  upgradeable: "no"
-  rating: MEDIUM
-  value_usd: 7464
-  value_basis: held
-  value_as_of: 2026-11-18
+severity: INFORMATIONAL
+justification: Breaks only if Clipper moves the signer's account to real code; LPs still exit without it.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c'
+  name: ClipperVerifiedCaravelExchange
+  label: 'Clipper Exchange: Old Pool'
+  code: verified
+  code_url: https://etherscan.io/address/0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0xd8cc0304de58fce5147796606db14500d94b5ef2'
+value:
+  usd: 7464
+  whose: users
+  basis: held
+activity:
   txs_90d: 10
-  last_active: 2026-11-12
-fix:
-  layer: new-deployment
-  who_acts: "Clipper (deploys a new pool); LPs exit themselves"
-evidence:
-  level: source-read
-  block: 26438999
+impact: liveness
+action: Keep the designated signer an ordinary account (an EIP-7702 delegation keeps working), or move liquidity
+  to a new pool first.
+evidence_level: source
+checks:
+- id: recover
+  source: '0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c'
+  file: contracts/ClipperCommonExchange.sol
+  line: 351
+  has: address signingAddress = ecrecover(theDigest, theSignature.v, theSignature.r, theSignature.s);
+  says: the quote is recovered with ecrecover
+  for:
+  - evidence-1
+  - what
+- id: match
+  source: '0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c'
+  file: contracts/ClipperCommonExchange.sol
+  line: 353
+  has: require(signingAddress==DESIGNATED_SIGNER
+  says: the recovered address must be the designated signer
+  for:
+  - evidence-1
+  - what
+- id: fixed
+  source: '0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c'
+  file: contracts/ClipperCommonExchange.sol
+  line: 36
+  has: address immutable public DESIGNATED_SIGNER;
+  says: the signer is an immutable
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: swap
+  source: '0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c'
+  file: contracts/ClipperCaravelExchange.sol
+  line: 286
+  has: verifyDigestSignature(digest, theSignature);
+  says: swap checks the quote
+  for:
+  - what
+- id: dep
+  source: '0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c'
+  file: contracts/ClipperCaravelExchange.sol
+  line: 83
+  has: verifyDigestSignature(depositDigest, theSignature);
+  says: deposit checks the quote
+  for:
+  - what
+- id: wsa
+  source: '0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c'
+  file: contracts/ClipperCaravelExchange.sol
+  line: 142
+  has: verifyDigestSignature(withdrawalDigest, theSignature);
+  says: withdrawSingleAsset checks the quote
+  for:
+  - what
+- id: burn
+  source: '0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c'
+  file: contracts/ClipperCommonExchange.sol
+  lines:
+  - 250
+  - 259
+  has: _proportionalWithdrawal(theFractionBaseTen);
+  says: burnToWithdraw pays the caller's share with no signature
+  for:
+  - evidence-2
+  - justification
+  - what
+  - whose
+- id: unlock
+  source: '0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c'
+  file: contracts/ClipperCommonExchange.sol
+  lines:
+  - 185
+  - 191
+  has: _transfer(address(this), msg.sender, poolTokens);
+  says: a depositor unlocks vested pool tokens by its own call
+  for:
+  - justification
+  - what
+- id: signer
+  call: '0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c'
+  fn: DESIGNATED_SIGNER()(address)
+  is: '0x08938a61ba9523298dbcacee0cda5b371fb7f1f8'
+  says: the designated signer at the block
+  for:
+  - action
+- id: signercode
+  code: '0x08938a61ba9523298dbcacee0cda5b371fb7f1f8'
+  is: empty
+  says: the signer is an ordinary account today
+  for:
+  - action
+- id: name
+  call: '0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c'
+  fn: name()(string)
+  is: ClipperDirect Pool Token
+  says: pool token name
+  for:
+  - whose
+- id: symbol
+  call: '0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c'
+  fn: symbol()(string)
+  is: CLPRDRPL
+  says: pool token symbol
+  for:
+  - whose
+- id: totalsupply
+  call: '0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c'
+  fn: totalSupply()(uint256)
+  is: 4874620507368070907342
+  says: outstanding LP shares
+  for:
+  - whose
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-fixed-signer"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: HIGH
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-e7b0ce05-2, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: "No update path; the signed functions die, but LP funds leave through burnToWithdraw."
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Clipper Caravel exchange: swaps, deposits and single-asset withdrawals need a quote from DESIGNATED_SIGNER,
+    fixed in code (the owner only adds assets); liquidity providers still exit unsigned through burnToWithdraw and
+    unlockDeposit, pro rata to the pool token: liveness, whose users. Re-rated MEDIUM to INFORMATIONAL, PQ-17. The
+    first refuter''s objection (whose) was applied by the author; a second round agreed.'
+related: []
 ---
 
-## Summary
+## What happens
 
-Clipper Caravel pool: swaps, deposits and withdrawSingleAsset need a signature from the immutable DESIGNATED_SIGNER. If it takes code, trading and deposits stop; LPs still exit pro rata through burnToWithdraw.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code, every signed function stops. Users' funds behind it are stuck unless another path releases them; where only the operator's own money is at stake the operator withdraws and redeploys.
+Clipper's old pool runs swaps, deposits and single-asset withdrawals only with an ECDSA quote from one signer fixed at deployment. If that signer's account takes real code, these stop for good; LPs still burn pool tokens for their share and unlock vested deposits directly.
 
 ## Evidence
 
-- How it was placed: Clipper (verified variant): signed by DESIGNATED_SIGNER, fixed in the code. Read from source.
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- Selectors match ClipperCommonExchange (DESIGNATED_SIGNER, swap, deposit, burnToWithdraw, unlockDeposit, permit); no EIP-1967 slot
-- DESIGNATED_SIGNER is immutable (ClipperCommonExchange.sol:36, ecrecover == DESIGNATED_SIGNER at :351-353), value in code 0x08938a61ba9523298dbcacee0cda5b371fb7f1f8, cast code 0x (EOA)
-- burnToWithdraw(amount) (no signature) pays the LP's pro-rata share of every asset; unlockDeposit releases vested pool tokens without a signature
+- [verifyDigestSignature](https://etherscan.io/address/0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c#code) requires ecrecover to return DESIGNATED_SIGNER, an immutable.
+- [burnToWithdraw](https://etherscan.io/address/0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c#code) pays the caller its share with no signature.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $7,464 (ETH and 49 priced tokens).
-- Activity: 10 transactions called it in the 90 days before that block; last on 2026-11-12.
+### Mechanism
 
-## Remediation
+verifyDigestSignature (ClipperCommonExchange.sol 350-354) runs ecrecover on the EIP-712 digest and requires DESIGNATED_SIGNER, an immutable set in the constructor (36, 106). deposit, depositSingleAsset, withdrawSingleAsset, sellEthForToken, sellTokenForEth, swap and the transmit variants call it. The owner can only add assets (addAsset); nothing replaces the signer. burnToWithdraw (250-259) burns the caller's pool tokens and pays its share of every asset; unlockDeposit (185-191) releases vested pool tokens to the depositor. Neither checks a signature.
 
-Clipper deploys a new pool with a rotatable signer; LPs exit through burnToWithdraw.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path for a signer with code: verifyDigestSignature has none.
+- Ruled out: a signer setter: the only owner function is addAsset.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-fixed-signer` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: MEDIUM. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.
