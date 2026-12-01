@@ -1,0 +1,56 @@
+[
+ {
+  "id": "recover",
+  "says": "setNewOwner recovers the signature with ECDSA",
+  "status": "ok",
+  "found": "HolderOptimized.sol lines 370-370: address signer = ECDSA.recover(digest, signature);"
+ },
+ {
+  "id": "cmp",
+  "says": "the signer must be the current owner",
+  "status": "ok",
+  "found": "HolderOptimized.sol lines 371-371: require(signer == owner(), \"OTP: invalid signature\");"
+ },
+ {
+  "id": "xfer",
+  "says": "setNewOwner then transfers ownership",
+  "status": "ok",
+  "found": "HolderOptimized.sol lines 374-374: _transferOwnership(newOwner);"
+ },
+ {
+  "id": "wdeth",
+  "says": "the owner withdraws all ETH by direct call after holdTime",
+  "status": "ok",
+  "found": "HolderOptimized.sol lines 421-425: function withdrawETH() external onlyOwner { require(block.timestamp > holdTime, \"EARLY\"); (bool ok,) = payable(owner())."
+ },
+ {
+  "id": "rescue",
+  "says": "the owner rescues ETH at any time with the rescue password",
+  "status": "ok",
+  "found": "HolderOptimized.sol lines 438-442: function rescueETH(string calldata _password) external onlyOwner { require(keccak256(abi.encodePacked(_password)) == res"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0x2035d330eec1ccfa06337bbaac43df084165b89b"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "hold",
+  "says": "the lock ends at timestamp 1,806,235,175",
+  "status": "ok",
+  "found": "1806235175"
+ },
+ {
+  "id": "bal",
+  "says": "the vault holds 3 ETH",
+  "status": "ok",
+  "found": "3000000000000000000"
+ }
+]

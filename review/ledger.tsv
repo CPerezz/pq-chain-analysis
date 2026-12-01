@@ -4373,3 +4373,44 @@ at	key	who	step	outcome	detail
 2026-12-01T10:58:35Z	fixed-gas-recovery|0xce5b4d4883d3886b38853d4942984a1a6870392b	reader-1	file	re-rated	findings/contract-ce5b4d48-fixed-gas-recovery.md
 2026-12-01T10:58:35Z	fixed-gas-recovery|0x4fe25c676fe5e0324a5ec7f5446af9c0a633d7a2	reader-1	file	re-rated	findings/teambrellawallet-4fe25c67-fixed-gas-recovery.md
 2026-12-01T10:58:35Z	signed-shortcut-lost|0xa5cc679a3528956e8032df4f03756c077c1ee3f4	reader-1	file	moved	findings/exchange-a5cc679a-entry-by-own-signature-only.md
+2026-12-01T10:59:07Z	fixed-signer|0xbe95329b0882b2a6e95a0092483a131d63c9de18	a-be95329b	author	finding	candidate INFORMATIONAL PQ-17 as contract-be95329b-fixed-signer
+2026-12-01T10:59:08Z	first/unidentified-0d6ce815-signer-key|0xff68a48e8f7b9cfcf2fb5f418ec9bbfc2203dff7	a-ff68a48e	author	finding	candidate LOW PQ-4 as contract-ff68a48e-signer-key
+2026-12-01T11:00:11Z	signed-shortcut-lost|0xba3ed686cc32ffa8664628b1e96d8022e40543de	reader-1	take		
+2026-12-01T11:00:11Z	fixed-signer|0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c	reader-1	take		
+2026-12-01T11:00:11Z	fixed-signer|0x53a449540d792dc8f848d8a050e003ef63e348cc	reader-1	take		
+2026-12-01T11:00:11Z	fixed-signer|0x64348ed96c8b9fc4a254efc2f2f5d54567a47565	reader-1	take		
+2026-12-01T11:00:11Z	fixed-signer|0x3459608da9ae247690e78e8562d9064a0e00418b	reader-1	take		
+2026-12-01T11:00:11Z	first/unidentified-1c6ad754-signer-key|0xba418fa699622de824b258c61eb150ed7a13967b	reader-1	take		
+2026-12-01T11:00:11Z	fixed-signer|0x9cde019f455b9a3c33d95912edceabbe0cad3444	reader-1	take		
+2026-12-01T11:00:11Z	fixed-signer|0xeae40ba442bb260d20803b0290263c6e2741f0cd	reader-1	take		
+2026-12-01T11:00:11Z	rotate-signer-before-migrating|0xd3d9ddd0cf0a5f0bfb8f7fceae075df687eaebab	reader-1	take		
+2026-12-01T11:00:11Z	fixed-signer|0x8077c429401a25d6aa1029ee502ac0d0af3ff0f7	reader-1	take		
+2026-12-01T11:00:27Z	fixed-signer|0xbe95329b0882b2a6e95a0092483a131d63c9de18	r-be95329b-2	refuter	agree	
+2026-12-01T11:00:40Z	fixed-signer|0xbe95329b0882b2a6e95a0092483a131d63c9de18	reader-1	reader	re-rated	Unverified PrimaBlock USDC pool (89.03 USDC and 400 UNI of investors'): cosigned admin calls need constant key 0xaa0afc85; the payout and the token exit 0x2d923501 run for anyone unsigned: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17. The first refuter's objection (the UNI) was applied by the author; a second round agreed.
+2026-12-01T11:00:41Z	first/unidentified-0d6ce815-signer-key|0xff68a48e8f7b9cfcf2fb5f418ec9bbfc2203dff7	r-ff68a48e-2	refuter	agree	
+2026-12-01T11:00:53Z	first/unidentified-0d6ce815-signer-key|0xff68a48e8f7b9cfcf2fb5f418ec9bbfc2203dff7	reader-1	reader	re-rated	Quantum exposure (PQ-4): a bot treasury's verifier key gates signed Uniswap swaps of about 28.1k USD1 with plain ECDSA; the live owner (EOA) can turn every signed swap off with the owner-only setSwapEnabled(false): one known operator closes the forgeable path by a setting: LOW. Re-rated MEDIUM to LOW. The first refuter found the switch; the author applied it; a second round agreed.
+2026-12-01T11:02:59Z	rotate-signer-before-migrating|0xd3d9ddd0cf0a5f0bfb8f7fceae075df687eaebab	a-d3d9ddd0	author	not-affected	not-affected
+2026-12-01T11:02:59Z	fixed-signer|0x8077c429401a25d6aa1029ee502ac0d0af3ff0f7	a-8077c429	author	finding	confirmed INFORMATIONAL PQ-17 as holderoptimized-8077c429-rotate-signer-before-migrating
+2026-12-01T11:03:59Z	fixed-signer|0x9cde019f455b9a3c33d95912edceabbe0cad3444	a-9cde019f	author	finding	confirmed INFORMATIONAL PQ-17 as vault-9cde019f-fixed-signer
+2026-12-01T11:03:59Z	fixed-signer|0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c	a-e7b0ce05	author	finding	confirmed INFORMATIONAL PQ-17 as clipperverifiedcaravelexchange-e7b0ce05-fixed-signer
+2026-12-01T11:04:00Z	signed-shortcut-lost|0xba3ed686cc32ffa8664628b1e96d8022e40543de	a-ba3ed686	author	finding	confirmed INFORMATIONAL PQ-19 as broker-ba3ed686-signed-shortcut-lost
+2026-12-01T11:04:02Z	fixed-signer|0xeae40ba442bb260d20803b0290263c6e2741f0cd	a-eae40ba4	author	finding	candidate INFORMATIONAL PQ-17 as contract-eae40ba4-fixed-signer
+2026-12-01T11:04:26Z	first/unidentified-1c6ad754-signer-key|0xba418fa699622de824b258c61eb150ed7a13967b	a-ba418fa6	author	finding	candidate MEDIUM PQ-4 as contract-ba418fa6-signer-key
+2026-12-01T11:05:11Z	rotate-signer-before-migrating|0xd3d9ddd0cf0a5f0bfb8f7fceae075df687eaebab	r-d3d9ddd0	refuter	agree	
+2026-12-01T11:05:11Z	fixed-signer|0x8077c429401a25d6aa1029ee502ac0d0af3ff0f7	r-8077c429	refuter	agree	
+2026-12-01T11:05:21Z	rotate-signer-before-migrating|0xf061a9001fa4957e7e0bc6143b332fd76759a471	reader-1	file	moved	findings/jurasickpets-f061a900-fixed-signer.md
+2026-12-01T11:05:21Z	fixed-signer|0x3b484b82567a09e2588a13d54d032153f0c0aee0	reader-1	file	removed	findings/opendao-3b484b82-fixed-signer.md
+2026-12-01T11:05:21Z	signed-shortcut-lost|0x2f23228b905ceb4734eb42d9b42805296667c93b	reader-1	file	moved	findings/coinchangex-2f23228b-entry-by-own-signature-only.md
+2026-12-01T11:05:21Z	signed-shortcut-lost|0xc6b330df38d6ef288c953f1f2835723531073ce2	reader-1	file	moved	findings/contract-c6b330df-entry-by-own-signature-only.md
+2026-12-01T11:05:21Z	fixed-signer|0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3	reader-1	file	moved	findings/contract-2e42b3af-signed-shortcut-lost.md
+2026-12-01T11:05:21Z	fixed-signer|0xf9f4ba80606cd2ac0ceb16d47fdacb9843ce6ff5	reader-1	file	re-rated	findings/contract-f9f4ba80-fixed-signer.md
+2026-12-01T11:05:21Z	signed-shortcut-lost|0xd4001a2bee20bcad4775d47499a3fc3516e93a08	reader-1	file	moved	findings/contract-d4001a2b-fixed-signer.md
+2026-12-01T11:05:21Z	fixed-signer|0xbe95329b0882b2a6e95a0092483a131d63c9de18	reader-1	file	re-rated	findings/contract-be95329b-fixed-signer.md
+2026-12-01T11:05:21Z	first/unidentified-0d6ce815-signer-key|0xff68a48e8f7b9cfcf2fb5f418ec9bbfc2203dff7	reader-1	file	re-rated	findings/contract-ff68a48e-signer-key.md
+2026-12-01T11:05:21Z	fixed-signer|0x48d8f22d45e40f34cb7c10799f31246f134e9b7f	reader-1	file	covered	findings/etherflip-48d8f22d-fixed-signer.md
+2026-12-01T11:05:59Z	rotate-signer-before-migrating|0xd4001a2bee20bcad4775d47499a3fc3516e93a08	reader-1	take		
+2026-12-01T11:05:59Z	rotate-signer-before-migrating|0xd4001a2bee20bcad4775d47499a3fc3516e93a08	reader-1	reader	covered	by signed-shortcut-lost|0xd4001a2bee20bcad4775d47499a3fc3516e93a08. Same key, same pattern (PQ-17) as the fixed-signer card filed from this address's signed-shortcut-lost row: key 0xaa0afc85 is set only by the factory when it creates a pool, so it is not rotatable, and that card carries the notice; the build refuses two PQ-17 entries on one address.
+2026-12-01T11:06:00Z	rotate-signer-before-migrating|0xd3d9ddd0cf0a5f0bfb8f7fceae075df687eaebab	reader-1	reader	removed	Remilia: the affiliate signature is checked only inside mint, and every mint reverts: 10,000 minted, the cap, set only in the constructor; burns never lower the count; no proxy or upgrade. Not affected. Author and refuter agreed; a second refuter follows.
+2026-12-01T11:06:00Z	rotate-signer-before-migrating|0xd3d9ddd0cf0a5f0bfb8f7fceae075df687eaebab	reader-1	reopen		Settled too early: a removal needs two refuters.
+2026-12-01T11:06:15Z	fixed-signer|0x8077c429401a25d6aa1029ee502ac0d0af3ff0f7	reader-1	reader	moved	HolderOptimized vault: setNewOwner, the only handover, needs the owner's ECDSA signature (no transferOwnership, no ERC-1271); withdraw and rescue pay owner() by full-gas call, so an owner with real code loses only the handover: liveness. Moved to rotate-signer-before-migrating, PQ-17, INFORMATIONAL. Refuter agreed.
+2026-12-01T11:06:15Z	rotate-signer-before-migrating|0xd4001a2bee20bcad4775d47499a3fc3516e93a08	reader-1	file	covered	triage/eip-8151-rotate-signer-before-migrating.md

@@ -1,0 +1,74 @@
+[
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 call in the code",
+  "status": "ok",
+  "found": "absent in 6,920 bytes"
+ },
+ {
+  "id": "no-transfer",
+  "says": "no direct ownership transfer",
+  "status": "ok",
+  "found": "0xf2fde38b absent"
+ },
+ {
+  "id": "tpass",
+  "says": "the handover password is unused",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "recover",
+  "says": "setNewOwner recovers",
+  "status": "ok",
+  "found": "HolderOptimized.sol lines 370-370: address signer = ECDSA.recover(digest, signature);"
+ },
+ {
+  "id": "cmp",
+  "says": "signer must be owner",
+  "status": "ok",
+  "found": "HolderOptimized.sol lines 371-371: require(signer == owner(), \"OTP: invalid signature\");"
+ },
+ {
+  "id": "xfer",
+  "says": "then transfers ownership",
+  "status": "ok",
+  "found": "HolderOptimized.sol lines 374-374: _transferOwnership(newOwner);"
+ },
+ {
+  "id": "wdeth",
+  "says": "withdraw is a direct full-gas call",
+  "status": "ok",
+  "found": "HolderOptimized.sol lines 421-425: function withdrawETH() external onlyOwner { require(block.timestamp > holdTime, \"EARLY\"); (bool ok,) = payable(owner())."
+ },
+ {
+  "id": "rescue",
+  "says": "rescue by password, direct",
+  "status": "ok",
+  "found": "HolderOptimized.sol lines 438-442: function rescueETH(string calldata _password) external onlyOwner { require(keccak256(abi.encodePacked(_password)) == res"
+ },
+ {
+  "id": "owner",
+  "says": "owner at the block",
+  "status": "ok",
+  "found": "0x2035d330eec1ccfa06337bbaac43df084165b89b"
+ },
+ {
+  "id": "ownercode",
+  "says": "owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "hold",
+  "says": "lock end",
+  "status": "ok",
+  "found": "1806235175"
+ },
+ {
+  "id": "bal",
+  "says": "3 ETH held",
+  "status": "ok",
+  "found": "3000000000000000000"
+ }
+]
