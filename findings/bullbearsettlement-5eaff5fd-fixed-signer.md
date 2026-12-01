@@ -1,67 +1,167 @@
 ---
 id: bullbearsettlement-5eaff5fd-fixed-signer
-title: "BullBearSettlement: signer fixed in code"
+format: 2
+title: BullBear settlement attestor is fixed at deployment and must not take real code
 status: confirmed
-severity: MEDIUM
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0x5eaff5fd39058968809daf8a8a21291465663509"
-  family: "64fa272610be2836465ad7fbbdb0cb49"
-  name: "BullBearSettlement"
-  upgradeable: "no"
-  rating: MEDIUM
+severity: INFORMATIONAL
+justification: Relayed swaps stop and fees drop to zero if the fixed attestor's account takes real code; users can
+  still swap directly.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x5eaff5fd39058968809daf8a8a21291465663509'
+  name: BullBearSettlement
+  code: verified
+  code_url: https://etherscan.io/address/0x5eaff5fd39058968809daf8a8a21291465663509#code
+  copies: 1
+value:
+  usd: 0
+  whose: operator
+  basis: held
+activity:
   txs_90d: 2
-  last_active: 2026-09-18
-fix:
-  layer: new-deployment
-  who_acts: "operator (BullBear)"
-evidence:
-  level: source-read
-  block: 26438999
+impact: liveness
+action: Keep the attestor's account free of real code, or deploy a replacement with a new attestor first.
+evidence_level: source
+checks:
+- id: route
+  source: '0x5eaff5fd39058968809daf8a8a21291465663509'
+  file: contracts/BullBearSettlement.sol
+  lines:
+  - 1256
+  - 1258
+  has: routeSignature) != BENCHMARK_ATTESTOR) revert RouteNotAttested();
+  says: a relayed swap reverts unless the route recovers to the attestor
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: bench
+  source: '0x5eaff5fd39058968809daf8a8a21291465663509'
+  file: contracts/BullBearSettlement.sol
+  lines:
+  - 1725
+  - 1726
+  has: return rec != address(0) && rec == BENCHMARK_ATTESTOR;
+  says: the fee benchmark counts only when it recovers to the attestor
+  for:
+  - justification
+  - what
+  - whose
+- id: immutable
+  source: '0x5eaff5fd39058968809daf8a8a21291465663509'
+  file: contracts/BullBearSettlement.sol
+  line: 416
+  has: address public immutable BENCHMARK_ATTESTOR;
+  says: the attestor is immutable
+  for:
+  - action
+  - justification
+  - what
+- id: execute
+  source: '0x5eaff5fd39058968809daf8a8a21291465663509'
+  file: contracts/BullBearSettlement.sol
+  lines:
+  - 1121
+  - 1131
+  has: _safeTransferFrom(params.sellToken, msg.sender, address(this), params.sellAmount);
+  says: execute pulls from the caller with no attestor signature
+  for:
+  - justification
+  - what
+- id: attestor
+  call: '0x5eaff5fd39058968809daf8a8a21291465663509'
+  fn: BENCHMARK_ATTESTOR()(address)
+  is: '0xa7001d0c7570b0242c28831f70cf2ea53d7f3cd4'
+  says: the attestor at the block
+  for:
+  - evidence-2
+- id: attestor-code
+  code: '0xa7001d0c7570b0242c28831f70cf2ea53d7f3cd4'
+  is: empty
+  says: the attestor has no code
+  for:
+  - action
+  - evidence-2
+- id: tx
+  tx: '0x2cb5c9815a3363b37e1a408dfa1f47aa79295620c228e4cc7a2b874c07cf371d'
+  to: '0x5eaff5fd39058968809daf8a8a21291465663509'
+  ok: true
+  says: a recent call to this contract that recovered the attestor succeeded
+  for:
+  - evidence-2
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x5eaff5fd39058968809daf8a8a21291465663509'
+  is: '0'
+  says: the contract holds no ETH
+  for:
+  - whose
+- id: no-1271
+  bytecode: '0x5eaff5fd39058968809daf8a8a21291465663509'
+  has: 1626ba7e
+  absent: true
+  says: the code holds no ERC-1271 isValidSignature selector
+  for:
+  - what
+- id: no-1271-legacy
+  bytecode: '0x5eaff5fd39058968809daf8a8a21291465663509'
+  has: 20c13b0b
+  absent: true
+  says: the code holds no legacy isValidSignature selector
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-fixed-signer"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: HIGH
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: RefuterB58b, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: "Users keep the same swap directly, and only the operator's fee is lost for good: MEDIUM, matching the precedents."
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: BullBearSettlement: the immutable BENCHMARK_ATTESTOR gates the relayed route and the fee benchmark;
+    execute() is live and needs no attestor; it holds no ETH, so the lost fee is the operator''s: a migration notice,
+    as its three siblings. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
+related: []
 ---
 
-## Summary
+## What happens
 
-Later BullBearSettlement build (verified source, adds executeWithPermit2, Hashflow and a facet split). Same immutable BENCHMARK_ATTESTOR 0xa7001d0c…3cd4: it co-signs executeRelayed routes and fee benchmarks, and a failed benchmark means a zero fee, not a revert. execute(), executeNative() and executeWithPermit2() need no attestor.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code, every signed function stops. Users' funds behind it are stuck unless another path releases them; where only the operator's own money is at stake the operator withdraws and redeploys.
+BullBear's relayed swaps need a route co-signed by an attestor fixed at deployment, and its fee needs that attestor's benchmark signature. If that account takes real code, relayed swaps revert and fees become zero; an EIP-7702 delegation keeps working. Direct swaps need no attestor.
 
 ## Evidence
 
-- How it was placed: BullBear _recoverAttestor: returns the signer or zero / BullBear relayed execution: the route must be signed by BENCHMARK_ATTESTOR, fixed in the code / BullBear benchmark: signed by…. Read (function text).
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- Source lines 416/966: immutable BENCHMARK_ATTESTOR. Line 1256: executeRelayed reverts RouteNotAttested unless the attestor signs. Lines 1714-1726: a failed benchmark attestation returns false, so the fee is 0.
-- Lines 1121/1150: execute() and executeWithPermit2() are self-directed with no attestor (comment at line 1141). Line 7: no owner, admin or upgrade. GUARDIAN 0x4689ec8f… can only pause.
-- cast at block 26438999: attestor 0xa7001d0C…, an EOA with nonce 7; balance 0; EIP-1967 slots are 0.
+- [_executeRelayed](https://etherscan.io/address/0x5eaff5fd39058968809daf8a8a21291465663509#code) reverts unless the route signature recovers to BENCHMARK_ATTESTOR.
+- The [attestor](https://etherscan.io/address/0xa7001d0c7570b0242c28831f70cf2ea53d7f3cd4) is an account without code that signed recently.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens).
-- Activity: 2 transactions called it in the 90 days before that block; last on 2026-09-18.
+### Mechanism
 
-## Remediation
+_executeRelayed (lines 1213-1270) recovers the route signature with _recoverAttestor (ecrecover, lines 1075-1093) and reverts RouteNotAttested unless it equals BENCHMARK_ATTESTOR, an immutable set in the constructor (line 966). _benchmarkAttested (lines 1713-1727) returns false when the benchmark signature does not recover to it, and the fee is then zero. No function changes the attestor and the code holds no isValidSignature selector. execute, executeNative and executeWithPermit2 take no attestor signature. GUARDIAN can pause but cannot replace the attestor.
 
-The operator deploys a new contract with a replaceable attestor, or keeps the key free of code.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path: neither selector is in the code.
+- Ruled out: locked funds: the contract holds no ETH between trades; users keep the direct execute path.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-fixed-signer` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: MEDIUM. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.
