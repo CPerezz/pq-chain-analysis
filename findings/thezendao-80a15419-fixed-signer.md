@@ -1,71 +1,186 @@
 ---
 id: thezendao-80a15419-fixed-signer
-title: "TheZenDao: signer fixed in code"
+format: 2
+title: Zenverse NFT composing stops if its fixed signer moves to real code
 status: confirmed
-severity: MEDIUM
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0x80a15419a4596f1723c2b416803b9ae7878ed640"
-  family: "4ea474336796b76c5e1883498d48d07d"
-  name: "TheZenDao"
-  upgradeable: "no"
-  rating: MEDIUM
-  value_usd: 423
-  value_basis: held
-  value_as_of: 2026-11-18
+severity: INFORMATIONAL
+justification: Breaks only if the signer moves to real code; the 0.233 WETH held is stuck already, with or without
+  the change.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x80a15419a4596f1723c2b416803b9ae7878ed640'
+  name: TheZenDao
+  code: verified
+  code_url: https://etherscan.io/address/0x80a15419a4596f1723c2b416803b9ae7878ed640#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x29b7b4b6f5f7196683df1f60a073fbadaf7f4af9'
+value:
+  usd: 423
+  basis: held
+activity:
   txs_90d: 1
-  last_active: 2026-09-26
-fix:
-  layer: new-deployment
-  who_acts: "contract owner"
-evidence:
-  level: source-read
-  block: 26438999
+impact: liveness
+action: Keep the signerAddress account free of real code, or move composing to a contract with a replaceable signer.
+evidence_level: source
+checks:
+- id: compose-src
+  source: '0x80a15419a4596f1723c2b416803b9ae7878ed640'
+  file: contracts/zendao/TheZenDao.sol
+  lines:
+  - 188
+  - 199
+  has: if (recoverAddr != signerAddress) revert InvalidSignature(recoverAddr);
+  says: compose accepts only a signature recovering signerAddress
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: ctor
+  source: '0x80a15419a4596f1723c2b416803b9ae7878ed640'
+  file: contracts/zendao/TheZenDao.sol
+  line: 126
+  has: signerAddress = signer;
+  says: the constructor sets signerAddress
+  for:
+  - action
+  - justification
+  - what
+- id: presale-gate
+  source: '0x80a15419a4596f1723c2b416803b9ae7878ed640'
+  file: contracts/zendao/TheZenDao.sol
+  line: 88
+  has: if (block.timestamp > publicSaleStartTime) revert PreSaleFinished(block.timestamp);
+  says: the signed mints close after publicSaleStartTime
+  for:
+  - what
+- id: pst
+  call: '0x80a15419a4596f1723c2b416803b9ae7878ed640'
+  fn: publicSaleStartTime()(uint256)
+  is: 1664373600
+  says: the signed mints closed in September 2022
+  for:
+  - what
+- id: signer
+  call: '0x80a15419a4596f1723c2b416803b9ae7878ed640'
+  fn: signerAddress()(address)
+  is: '0x1c2bfa53ae78433a443e6aaf460a066d14b2e730'
+  says: the signer at the block
+  for:
+  - action
+  - what
+- id: signer-code
+  code: '0x1c2bfa53ae78433a443e6aaf460a066d14b2e730'
+  is: empty
+  says: the signer has no code today
+  for:
+  - action
+  - what
+- id: owner
+  call: '0x80a15419a4596f1723c2b416803b9ae7878ed640'
+  fn: owner()(address)
+  is: '0x29b7b4b6f5f7196683df1f60a073fbadaf7f4af9'
+  says: the owner, a plain account
+  for:
+  - notes
+- id: recover-src
+  source: '0x80a15419a4596f1723c2b416803b9ae7878ed640'
+  file: contracts/zendao/TheZenDao.sol
+  lines:
+  - 290
+  - 294
+  has: '(bool success, bytes memory data) = receiver.call{value: amount}(new bytes(0));'
+  says: the owner sends ETH anywhere
+  for:
+  - evidence-2
+- id: recover-works
+  call: '0x80a15419a4596f1723c2b416803b9ae7878ed640'
+  fn: recover(address,uint256)()
+  args:
+  - '0x29b7b4b6f5f7196683df1f60a073fbadaf7f4af9'
+  - 1000000000000000
+  from: '0x29b7b4b6f5f7196683df1f60a073fbadaf7f4af9'
+  is: ''
+  says: a simulated recover from the owner succeeds
+  for:
+  - evidence-2
+- id: bal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x80a15419a4596f1723c2b416803b9ae7878ed640'
+  is: 1166650000000000
+  says: the contract holds about 0.00117 ETH
+  for:
+  - notes
+- id: weth-held
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x80a15419a4596f1723c2b416803b9ae7878ed640'
+  is: 233280000000000000
+  says: the held token is 0.23328 WETH
+  for:
+  - justification
+- id: no-erc20-transfer
+  bytecode: '0x80a15419a4596f1723c2b416803b9ae7878ed640'
+  has: a9059cbb
+  absent: true
+  says: the code never calls ERC-20 transfer
+  for:
+  - justification
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-fixed-signer"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: MEDIUM
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-80a15419-2, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: "No update path; one function (compose) dies, no funds locked → MEDIUM."
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: The Zen DAO: composing two NFTs needs a signer set only in the constructor; signed mints closed
+    in 2022; the held 0.23328 WETH is stuck already (no function moves an ERC-20 out), and the owner recovers only
+    the 0.00117 ETH: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17. The first refuter''s objection (the WETH,
+    whose) was applied by the author; a second round agreed.'
+related: []
 ---
 
-## Summary
+## What happens
 
-signerAddress is set only in the constructor. freeMint and preSale are closed for good by time, since onPreSale ended at publicSaleStartTime in 2022. compose() has no time gate and still needs signerAddress's signature, so NFT composing dies.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code, every signed function stops. Users' funds behind it are stuck unless another path releases them; where only the operator's own money is at stake the operator withdraws and redeploys.
+Zenverse burns two NFTs and mints one in compose only with an ECDSA signature of signerAddress, which only the constructor sets. If that account moves to real code, composing stops for good; an EIP-7702 delegation keeps working. The signed free mint and presale closed in 2022.
 
 ## Evidence
 
-- How it was placed: TheZenDao freeMint, preSale, compose: signed by signerAddress, set only in the constructor; only these mint gates stop (MEDIUM). Read.
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- TheZenDao.sol: signerAddress written only in constructor; freeMint/preSale/compose compare recover with it
-- preSaleStartTime 1664359200, publicSaleEndTime 1664445600: the presale window is in the past
-- signerAddress = 0x1C2BFA53…e730, code 0x today
-- compose has only onlyHuman; ETH leaves via owner distribute/recover (direct calls)
+- [compose](https://etherscan.io/address/0x80a15419a4596f1723c2b416803b9ae7878ed640#code) has no time gate and requires the recovered address to equal signerAddress.
+- [recover](https://etherscan.io/address/0x80a15419a4596f1723c2b416803b9ae7878ed640#code) lets the owner send the contract's ETH anywhere with a full-gas call.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $423 (ETH and 49 priced tokens).
-- Activity: 1 transactions called it in the 90 days before that block; last on 2026-09-26.
+### Mechanism
 
-## Remediation
+compose (lines 188-222) recovers keccak(msg.sender, tokenA, tokenB, cType) with OpenZeppelin ECDSA and reverts unless it equals signerAddress (line 199); it has no time gate. signerAddress is written only in the constructor (line 126). freeMint and preSale use the same signer but are behind onPreSale, which reverts after publicSaleStartTime (1664373600, September 2022). publicSale needs no signature. The owner (a plain account) withdraws ETH with recover or distribute.
 
-None on-chain; composing stops.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 route for a signer with code: compose recovers with ECDSA only (lines 196-199).
+- Ruled out: a direct path to compose without the signature: none in the source.
+- Ruled out: funds locked by the change: the owner recovers the 0.00117 ETH (simulated recover succeeds); the 0.23328 WETH has no exit in the code, so it is stuck regardless of EIP-8151.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-fixed-signer` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: MEDIUM. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.
