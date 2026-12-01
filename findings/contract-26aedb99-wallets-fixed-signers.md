@@ -188,16 +188,17 @@ reviews:
   date: 2026-11-30
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-1, the reader who settled the row
-  date: 2026-11-30
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-1, the reader who settled the row (also its author)
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'moved: 47-byte clone of a BitGo-style wallet (implementation 0x3fcc636d, fixed): sendMultiSig is caller-gated
-    on a signer, so a signer with real code still approves by calling. Moved to signed-shortcut-lost, PQ-19, INFORMATIONAL;
-    locks only once all signers have real code. Its ERC-1271 selectors only echo the call (no real check). Refuter
-    agreed (minor: the clone''s target cannot change).'
+  note: 're-rated: 47-byte clone of a BitGo-style wallet (implementation 0x3fcc636d, fixed; 1.0 ETH): sendMultiSig
+    needs a signer as caller and a second signer''s ECDSA signature; signers fixed, no ERC-1271. Re-rated HIGH to
+    INFORMATIONAL, PQ-17: locks only once all three signers have real code. First filed as PQ-19; the PR #36 verifier
+    rejected that twice (every payout still needs a recovered signature and the wallet locks, which PQ-19 excludes),
+    and the reader adopted PQ-17 for this family.'
 related: []
 ---
 

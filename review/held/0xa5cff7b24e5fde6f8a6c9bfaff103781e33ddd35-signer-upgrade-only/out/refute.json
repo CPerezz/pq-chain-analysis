@@ -1,0 +1,281 @@
+{
+  "cold_read": {
+    "what_is_wrong": "claims need a signature from a hardcoded key; the only way to change it is a UUPS upgrade whose role nobody holds",
+    "how_bad": "INFORMATIONAL: claims die only if that key's account takes code; senders can still retrieve",
+    "whose_money": "0.0193 ETH, packet 2's unclaimed balance, its sender's",
+    "what_can_the_team_do": "tell senders to retrieveFund before the key migrates"
+  },
+  "parts": [
+    {
+      "part": "what-1",
+      "holds": true,
+      "why": "RedPackets.sol 136 requires _verifyClaimSignature, 209 compares with a constant",
+      "checks": [
+        "sig",
+        "claimreq"
+      ]
+    },
+    {
+      "part": "what-2",
+      "holds": true,
+      "why": "constructor _disableInitializers (slot 0 = 0xff) so initialize never granted roles; neither listed admin holds DEFAULT_ADMIN_ROLE",
+      "checks": [
+        "initblocked",
+        "noadmin1"
+      ]
+    },
+    {
+      "part": "what-3",
+      "holds": true,
+      "why": "retrieveFund 185-199 needs only msg.sender == p.sender; packet 2 sender 0xf81d... has no code at the block, so its 2,300-gas transfer arrives",
+      "checks": [
+        "retrieve",
+        "pkt2"
+      ]
+    },
+    {
+      "part": "evidence-1",
+      "holds": true,
+      "why": "RedPackets.sol line 209 recovers and compares with a hardcoded address",
+      "checks": [
+        "sig"
+      ]
+    },
+    {
+      "part": "evidence-2",
+      "holds": true,
+      "why": "slot 0 = 255; admins absent",
+      "checks": [
+        "initblocked",
+        "noadmin1"
+      ]
+    },
+    {
+      "part": "evidence-3",
+      "holds": true,
+      "why": "RedPackets.sol line 191: only p.sender may call retrieveFund, and no signature is checked there",
+      "checks": [
+        "retrieve"
+      ]
+    },
+    {
+      "part": "title",
+      "holds": true,
+      "why": "no role holder, constant signer",
+      "checks": [
+        "sig",
+        "initblocked"
+      ]
+    },
+    {
+      "part": "justification",
+      "holds": true,
+      "why": "signer is a constant at line 209; initialize never ran (slot 0 = 255) and no admin holds the role that grants UPGRADER_ROLE",
+      "checks": [
+        "sig",
+        "initblocked"
+      ]
+    },
+    {
+      "part": "severity",
+      "holds": true,
+      "why": "breaks only if the key holder moves to code: migration notice, INFORMATIONAL",
+      "checks": [
+        "sig"
+      ]
+    },
+    {
+      "part": "pattern",
+      "holds": true,
+      "why": "PQ-17: a key fixed in code, replaceable only by an upgrade/new deployment",
+      "checks": [
+        "sig"
+      ]
+    },
+    {
+      "part": "action",
+      "holds": true,
+      "why": "retrieveFund is the sender's exit without a signature",
+      "checks": [
+        "retrieve"
+      ]
+    },
+    {
+      "part": "whose",
+      "holds": true,
+      "why": "balance equals packet 2's amountLeft; packet 3 does not exist",
+      "checks": [
+        "bal",
+        "pkt2"
+      ]
+    }
+  ],
+  "attempts": {
+    "erc1271": {
+      "result": "tried-holds",
+      "note": "line 209 is a bare ecrecover equality; no 1271 branch",
+      "checks": [
+        "sig"
+      ]
+    },
+    "unused-implementation": {
+      "result": "tried-holds",
+      "note": "though built as a UUPS implementation, packets were wrapped into this address's own storage and it holds their ETH; no proxy in the table points here",
+      "checks": [
+        "pkt2",
+        "bal"
+      ]
+    },
+    "key-state": {
+      "result": "tried-holds",
+      "note": "0xA6724E3a... is the only address recovered (26 times) and has no code at the block",
+      "checks": [
+        "sig"
+      ]
+    },
+    "setter": {
+      "result": "tried-holds",
+      "note": "UPGRADER_ROLE's admin is DEFAULT_ADMIN_ROLE, held by nobody; initialize disabled",
+      "checks": [
+        "roleadmin",
+        "initblocked"
+      ]
+    },
+    "path-closed": {
+      "result": "tried-holds",
+      "note": "packet 2 still has 3 receivers left and funds, so claims remain open",
+      "checks": [
+        "pkt2"
+      ]
+    },
+    "direct-path": {
+      "result": "tried-holds",
+      "note": "claimers have no direct path; the sender's retrieveFund is the stated one",
+      "checks": [
+        "retrieve"
+      ]
+    },
+    "rechecked-later": {
+      "result": "does-not-apply",
+      "note": "claim signatures are issued per claim; no one acted on a held signature that is rechecked later"
+    },
+    "taken-back": {
+      "result": "does-not-apply",
+      "note": "already a notice"
+    },
+    "wrong-code": {
+      "result": "tried-holds",
+      "note": "verified source of this address",
+      "checks": [
+        "sig"
+      ]
+    },
+    "value-whose": {
+      "result": "tried-holds",
+      "note": "0.0193 ETH equals packet 2 amountLeft, the sender's",
+      "checks": [
+        "bal",
+        "pkt2"
+      ]
+    },
+    "children": {
+      "result": "does-not-apply",
+      "note": "no deployed children; check is in this contract"
+    },
+    "gas": {
+      "result": "does-not-apply",
+      "note": "Solidity ecrecover passes all gas"
+    },
+    "breaks-by-itself": {
+      "result": "tried-holds",
+      "note": "ecrecover gets all remaining gas (no literal), so nothing fails with nobody migrating",
+      "checks": [
+        "sig"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "sig",
+      "source": "0xa5cff7b24e5fde6f8a6c9bfaff103781e33ddd35",
+      "file": "contracts/RedPackets.sol",
+      "line": 209,
+      "has": "return ecrecover(signedHash, v, r, s) == address(0xA6724E3aB587C8915EE357E7e105bC66f7fd86ac);",
+      "says": "constant signer"
+    },
+    {
+      "id": "claimreq",
+      "source": "0xa5cff7b24e5fde6f8a6c9bfaff103781e33ddd35",
+      "file": "contracts/RedPackets.sol",
+      "line": 136,
+      "has": "require(_verifyClaimSignature(msg.sender, p.id, signature)",
+      "says": "claim needs the signature"
+    },
+    {
+      "id": "retrieve",
+      "source": "0xa5cff7b24e5fde6f8a6c9bfaff103781e33ddd35",
+      "file": "contracts/RedPackets.sol",
+      "line": 191,
+      "has": "require(msg.sender == p.sender",
+      "says": "sender-only reclaim"
+    },
+    {
+      "id": "initblocked",
+      "storage": "0xa5cff7b24e5fde6f8a6c9bfaff103781e33ddd35",
+      "slot": 0,
+      "is": 255,
+      "says": "initializers disabled"
+    },
+    {
+      "id": "noadmin1",
+      "call": "0xa5cff7b24e5fde6f8a6c9bfaff103781e33ddd35",
+      "fn": "hasRole(bytes32,address)(bool)",
+      "args": [
+        "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "0x9B82cffDc1B8a3c79de7Ea0f2dF7733F31A6A060"
+      ],
+      "is": false,
+      "says": "no admin"
+    },
+    {
+      "id": "roleadmin",
+      "call": "0xa5cff7b24e5fde6f8a6c9bfaff103781e33ddd35",
+      "fn": "getRoleAdmin(bytes32)(bytes32)",
+      "args": [
+        "0x189ab7a9244df0848122154315af71fe140f3db0fe014031783b0946b8c9d2e3"
+      ],
+      "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "says": "upgrader admin is DEFAULT_ADMIN_ROLE"
+    },
+    {
+      "id": "pkt2",
+      "call": "0xa5cff7b24e5fde6f8a6c9bfaff103781e33ddd35",
+      "fn": "viewPacket(uint256)(address,uint256,uint256,uint256,uint256,uint256,string)",
+      "args": [
+        2
+      ],
+      "is": [
+        "0xf81dd770146f76a588b4b9719932ad69b7a6f158",
+        "20000000000000000",
+        "19312444000000000",
+        4,
+        3,
+        1663007874,
+        "Test"
+      ],
+      "says": "packet 2 open"
+    },
+    {
+      "id": "bal",
+      "call": "0xca11bde05977b3631167028862be2a173976ca11",
+      "fn": "getEthBalance(address)(uint256)",
+      "args": [
+        "0xa5cff7b24e5fde6f8a6c9bfaff103781e33ddd35"
+      ],
+      "is": "19312444000000000",
+      "says": "balance = packet 2 left"
+    }
+  ]
+}

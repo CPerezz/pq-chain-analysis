@@ -1,0 +1,32 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "The fixed Ledger key is checked only through the Oraclize helper's recovery, which gets a constant 3,000 gas and fails for every signer under EIP-8151 with nobody migrating; the card fixed-gas-recovery on this address covers it, and the code shows no second, separate issue.",
+  "checks": [
+   "gas",
+   "no-proxy",
+   "no-upgrade"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "gas",
+   "says": "PUSH1 0, PUSH1 1 (the precompile), PUSH2 3000, CALL: the only recovery gets a constant 3,000 gas",
+   "status": "ok",
+   "found": "present in 21,360 bytes"
+  },
+  {
+   "id": "no-proxy",
+   "says": "the EIP-1967 implementation slot is empty",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "no-upgrade",
+   "says": "the code has no upgradeTo",
+   "status": "ok",
+   "found": "0x3659cfe6 absent"
+  }
+ ]
+}

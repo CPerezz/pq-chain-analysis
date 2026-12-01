@@ -1,0 +1,44 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A 2-of-3 wallet whose three owners are fixed; payouts need two recovered ECDSA signatures, so an owner whose account takes real code stops counting.",
+  "how_bad": "Nothing breaks by itself; once two owners have real code the 0.02 ETH is locked (INFORMATIONAL, funds-locked).",
+  "whose_money": "The card says not established; it is the wallet's own 0.02 ETH, held for its owners.",
+  "what_can_the_team_do": "Two owners sign a transfer of the ETH out to an account that accepts a 2,300-gas transfer before a second owner takes real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Runtime disassembly: execute (0xf12d394f) checks that v/r/s lengths equal threshold (slot 1, 2), hashes 0x19 0x00 address(this) destination value data nonce, recovers each signature through precompile 1 by STATICCALL, and requires each recovered address to be above the previous one and flagged in isOwner (slot 2). No CALLER opcode in the runtime, so anyone may send. nonce (slot 0) is incremented on each payout and is 0, so nothing has paid out. Deployment tx 0xf80eb784 passed threshold 2 and exactly three owners.", "checks": ["w-len", "w-asc", "w-incr", "ctor-tx", "w-clear"]},
+  {"part": "what-2", "holds": true, "why": "The recovery output word is zeroed before the call, so an empty return under EIP-8151 gives address 0, which is not an owner and reverts; no ERC-1271 path; owners are fixed (the only runtime SSTORE is the nonce increment), so with two owners on real code only one can still sign and two distinct ascending signers are required.", "checks": ["w-clear", "w-asc", "w-incr"]},
+  {"part": "evidence-1", "holds": true, "why": "Same code: ecrecover per signature and an isOwner check, threshold 2.", "checks": ["w-asc"]},
+  {"part": "title", "holds": true, "why": "Three owners stored by the constructor (owners array length 3, three isOwner flags, constructor args list exactly three); threshold 2; payout is ETH only (the CALL sends no data).", "checks": ["ctor-tx", "w-len"]},
+  {"part": "justification", "holds": true, "why": "Before migration two EOA owners can sign; nothing in EIP-8151 alone breaks the path (recovery forwards all gas; the payout stipend is unaffected).", "checks": ["w-clear"]},
+  {"part": "severity", "holds": true, "why": "A migration consequence only: INFORMATIONAL.", "checks": []},
+  {"part": "pattern", "holds": true, "why": "PQ-17: fixed signer set, every payout needs recovered signatures; no direct-call path (no msg.sender use), so not PQ-19.", "checks": []},
+  {"part": "action", "holds": true, "why": "The only exit is a 2,300-gas transfer (CALL gas = iszero(value)*2300) to the destination after two owner signatures; the action names exactly that.", "checks": ["w-incr"]},
+  {"part": "whose", "holds": true, "why": "Left not established; the card claims nothing wrong about it. The 0.02 ETH is this address's own balance, not a family total.", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature selector (either version) in the runtime, no code-size branch; the only external calls are the precompile STATICCALL and the payout CALL", "checks": ["w-clear"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "a standalone wallet created by its owner 0 (tx 0xf80eb784), holding its own ETH; not a proxy"},
+  "key-state": {"result": "tried-holds", "note": "the three owners in the array are flagged in isOwner and have no code (author's c0-c2, f0-f2); the constructor stored exactly these three", "checks": ["ctor-tx"]},
+  "setter": {"result": "tried-holds", "note": "the runtime's only SSTORE is the nonce increment inside execute; no function changes owners or threshold, and there is no SELFDESTRUCT/DELEGATECALL in the runtime (the bytes after offset 0x534 are metadata)", "checks": ["w-incr"]},
+  "path-closed": {"result": "tried-holds", "note": "execute is open to anyone with two owner signatures and the owners have no code; nothing pauses it", "checks": ["w-len"]},
+  "direct-path": {"result": "tried-holds", "note": "the runtime never reads CALLER; no owner can act by a direct call", "checks": ["w-asc"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "no third party holds a signature that is checked later; signatures are spent at once against the nonce"},
+  "taken-back": {"result": "does-not-apply", "note": "not a PQ-15 rated signature finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the checks read this address's own runtime and its own deployment tx", "checks": ["ctor-tx", "w-incr"]},
+  "value-whose": {"result": "tried-holds", "note": "the family has one address; the 0.02 ETH is this address's own (author's bal check)", "checks": ["bal"]},
+  "children": {"result": "does-not-apply", "note": "deploys nothing and calls no contract besides the precompile and the payout destination"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; the recovery STATICCALL forwards all remaining gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the recovery forwards all gas (GAS STATICCALL), so the 6,100 price only raises the sender's gas; the 2,300 stipend payout is unrelated to recovery; with EOA owners nothing fails", "checks": ["w-clear"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "w-len", "bytecode": "0x4dc04386fc6461ff16894d8e694ad50ccef4a7e6", "has": "5b60015489146102ba", "says": "execute requires the v array length to equal threshold (slot 1)"},
+  {"id": "w-asc", "bytecode": "0x4dc04386fc6461ff16894d8e694ad50ccef4a7e6", "has": "826001600160a01b0316816001600160a01b03161115806104b1", "says": "each recovered address must exceed the previous one (then the isOwner check)"},
+  {"id": "w-clear", "bytecode": "0x4dc04386fc6461ff16894d8e694ad50ccef4a7e6", "has": "60405160008152602001604052", "says": "the recovery output word is zeroed before the precompile call"},
+  {"id": "w-incr", "bytecode": "0x4dc04386fc6461ff16894d8e694ad50ccef4a7e6", "has": "600080546001018155", "says": "execute increments the nonce (slot 0) before paying out"},
+  {"id": "ctor-tx", "tx": "0xf80eb78440c9a573b8d83f6b6acc76de8333017fe6e318e5bb68a3fdff183259", "ok": true, "says": "the deployment by owner 0 in block 10,615,002 succeeded; its constructor arguments are threshold 2 and exactly three owners (0xe70d…, 0x0ae5…, 0x4e94…)"},
+  {"id": "bal", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x4dc04386fc6461ff16894d8e694ad50ccef4a7e6"], "is": "20000000000000000", "says": "the address's own ETH balance"}
+ ]
+}

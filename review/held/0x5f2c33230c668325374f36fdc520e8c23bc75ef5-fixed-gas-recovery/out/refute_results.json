@@ -1,0 +1,56 @@
+[
+ {
+  "id": "gas",
+  "says": "3,000 gas constant to precompile 1",
+  "status": "ok",
+  "found": "present in 21,360 bytes"
+ },
+ {
+  "id": "evfail",
+  "says": "failure event present",
+  "status": "ok",
+  "found": "present in 21,360 bytes"
+ },
+ {
+  "id": "evresult",
+  "says": "JackpotResult event present",
+  "status": "ok",
+  "found": "present in 21,360 bytes"
+ },
+ {
+  "id": "noproxy",
+  "says": "no EIP-1967 implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "noup",
+  "says": "no upgradeTo",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "bets",
+  "says": "no bets",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bal",
+  "says": "0.02 ETH held",
+  "status": "ok",
+  "found": "20000000000000000"
+ },
+ {
+  "id": "king",
+  "says": "ticket holder is the admin",
+  "status": "ok",
+  "found": "0x18559fec3da99c730b60c4dcd59151d76e9ce932"
+ },
+ {
+  "id": "onon",
+  "says": "Oraclize sender nonce unchanged since 2021",
+  "status": "ok",
+  "found": "584553"
+ }
+]

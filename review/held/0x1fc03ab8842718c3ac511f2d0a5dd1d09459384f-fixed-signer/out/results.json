@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "each signature is recovered with ecrecover",
+  "status": "ok",
+  "found": "Fintoch.sol lines 409-409: addrs[i] = ecrecover(message, vs[i] + 27, rs[i], ss[i]);"
+ },
+ {
+  "id": "thresh",
+  "says": "at least the required number of signatures",
+  "status": "ok",
+  "found": "Fintoch.sol lines 404-404: require(vs.length >= required);"
+ },
+ {
+  "id": "match",
+  "says": "every recovered address must be an owner",
+  "status": "ok",
+  "found": "Fintoch.sol lines 438-438: if (!isOwner[addrs[i]]) {"
+ },
+ {
+  "id": "fixed",
+  "says": "owners are set in the constructor",
+  "status": "ok",
+  "found": "Fintoch.sol lines 213-221: for (uint i = 0; i < _owners.length; i++) { //onwer should be distinct, and non-zero if (isOwner[_owners[i]] || _owners["
+ },
+ {
+  "id": "owners",
+  "says": "three owners stored",
+  "status": "ok",
+  "found": "('0x3a89c96f1bf0550bad6060c76f78a20fb43fd5cc', '0x800a219cb7d17b09a3bd2e1205a3d2bc770872fa', '0x8195a34b3cc69eb3444df66c467edd17631246ed')"
+ },
+ {
+  "id": "req",
+  "says": "two signatures required",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "o1",
+  "says": "owner 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "o2",
+  "says": "owner 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "o3",
+  "says": "owner 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "usdt",
+  "says": "the wallet holds 15 USDT",
+  "status": "ok",
+  "found": "15000000"
+ }
+]

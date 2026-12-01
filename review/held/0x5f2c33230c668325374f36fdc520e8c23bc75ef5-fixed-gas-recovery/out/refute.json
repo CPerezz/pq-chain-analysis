@@ -1,0 +1,242 @@
+{
+  "cold_read": {
+    "what_is_wrong": "the Oraclize random callback verifies the Ledger proof through ecrecover with a literal 3,000 gas, which fails once a recovery costs 3,200-6,100",
+    "how_bad": "jackpot draws die for good at activation; CRITICAL by the PQ-14 rule since there is no update path",
+    "whose_money": "0.02 ETH, the admin's opening ticket; the operator's own",
+    "what_can_the_team_do": "the card leaves it empty; consistent with no update path (only a new deployment)"
+  },
+  "parts": [
+    {
+      "part": "what-1",
+      "holds": true,
+      "why": "decompiled 27dc297e/38bbfa50 (__callback): sender must be the Oraclize cbAddress, proof check selects JackpotResult or OraclizeRandomValueVerificationWasFailed; d3f19d5d withdraws only an assigned prize",
+      "checks": [
+        "gas",
+        "evfail",
+        "evresult"
+      ]
+    },
+    {
+      "part": "what-2",
+      "holds": true,
+      "why": "PUSH2 0x0bb8 to precompile 1 is a constant; no proxy slot, no upgradeTo; betCounter 0 and pools zero",
+      "checks": [
+        "gas",
+        "noproxy",
+        "bets"
+      ]
+    },
+    {
+      "part": "evidence-1",
+      "holds": true,
+      "why": "bytes 60006001610bb8f1 present",
+      "checks": [
+        "gas"
+      ]
+    },
+    {
+      "part": "evidence-2",
+      "holds": true,
+      "why": "betCounter 0, daily pool 0 at the block",
+      "checks": [
+        "bets"
+      ]
+    },
+    {
+      "part": "evidence-3",
+      "holds": true,
+      "why": "Oraclize sender nonce unchanged since 2021 at the block",
+      "checks": [
+        "onon"
+      ]
+    },
+    {
+      "part": "title",
+      "holds": true,
+      "why": "fixed 3,000-gas recovery in the only draw path",
+      "checks": [
+        "gas"
+      ]
+    },
+    {
+      "part": "justification",
+      "holds": true,
+      "why": "constant gas, EIP-1967 slot empty, no upgradeTo",
+      "checks": [
+        "gas",
+        "noproxy",
+        "noup"
+      ]
+    },
+    {
+      "part": "severity",
+      "holds": true,
+      "why": "AGENTS.md: PQ-14 with no update path is CRITICAL whatever it holds",
+      "checks": [
+        "gas",
+        "noup"
+      ]
+    },
+    {
+      "part": "pattern",
+      "holds": true,
+      "why": "literal gas to ecrecover is PQ-14",
+      "checks": [
+        "gas"
+      ]
+    },
+    {
+      "part": "whose",
+      "holds": true,
+      "why": "balance 0.02 ETH = one ticket, sole ticket held by the admin (kingOfTheHill)",
+      "checks": [
+        "bal",
+        "king"
+      ]
+    }
+  ],
+  "attempts": {
+    "erc1271": {
+      "result": "does-not-apply",
+      "note": "a gas finding; fails for every signer, code or not"
+    },
+    "unused-implementation": {
+      "result": "tried-holds",
+      "note": "not a proxy target; holds its own 0.02 ETH and its own ticket state",
+      "checks": [
+        "bal"
+      ]
+    },
+    "key-state": {
+      "result": "does-not-apply",
+      "note": "the failure is the gas, not which key signs"
+    },
+    "setter": {
+      "result": "tried-holds",
+      "note": "no upgradeTo, no proxy slot; the owner setters in the decompile change rates/callback gas, not the 3,000 constant",
+      "checks": [
+        "noup",
+        "noproxy"
+      ]
+    },
+    "path-closed": {
+      "result": "tried-holds",
+      "note": "Oraclize sender silent since 2021-22 but its live key could restart callbacks, so the path is not closed for good (the card states the silence)",
+      "checks": [
+        "onon"
+      ]
+    },
+    "direct-path": {
+      "result": "tried-holds",
+      "note": "JackpotResult is emitted only in the callback branches; d3f19d5d pays only an already assigned prize",
+      "checks": [
+        "evresult"
+      ]
+    },
+    "rechecked-later": {
+      "result": "does-not-apply",
+      "note": "the card is a rated gas finding, not a notice; no other party holds a signature checked later"
+    },
+    "taken-back": {
+      "result": "does-not-apply",
+      "note": "the card is PQ-14, not a PQ-15 signature finding; nothing for a signer to take back"
+    },
+    "wrong-code": {
+      "result": "tried-holds",
+      "note": "checks run on this address's own runtime bytecode",
+      "checks": [
+        "gas"
+      ]
+    },
+    "value-whose": {
+      "result": "tried-holds",
+      "note": "0.02 ETH is this address's own balance, equal to one ticket held by the admin",
+      "checks": [
+        "bal",
+        "king"
+      ]
+    },
+    "children": {
+      "result": "does-not-apply",
+      "note": "the recovery call is in this code"
+    },
+    "gas": {
+      "result": "tried-holds",
+      "note": "CALL to address 1 with PUSH2 3000, below 3,200; failure falls into the verification-failed branch, never a win",
+      "checks": [
+        "gas",
+        "evfail"
+      ]
+    },
+    "breaks-by-itself": {
+      "result": "does-not-apply",
+      "note": "already a rated breaks-at-activation finding"
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "gas",
+      "bytecode": "0x5f2c33230c668325374f36fdc520e8c23bc75ef5",
+      "has": "60006001610bb8f1",
+      "says": "3,000 gas constant to precompile 1"
+    },
+    {
+      "id": "evfail",
+      "bytecode": "0x5f2c33230c668325374f36fdc520e8c23bc75ef5",
+      "has": "cc23abb90dcb2ae81381211f0cbfe02a81c2508b5c57408fe1714e3401122901",
+      "says": "failure event present"
+    },
+    {
+      "id": "evresult",
+      "bytecode": "0x5f2c33230c668325374f36fdc520e8c23bc75ef5",
+      "has": "cede46e600614331f8d4e36044c53664530bd26f0822e563c532fb3716c5d871",
+      "says": "JackpotResult event present"
+    },
+    {
+      "id": "noproxy",
+      "storage": "0x5f2c33230c668325374f36fdc520e8c23bc75ef5",
+      "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "is": 0,
+      "says": "no EIP-1967 implementation"
+    },
+    {
+      "id": "noup",
+      "selector": "0x5f2c33230c668325374f36fdc520e8c23bc75ef5",
+      "fn": "upgradeTo(address)",
+      "absent": true,
+      "says": "no upgradeTo"
+    },
+    {
+      "id": "bets",
+      "call": "0x5f2c33230c668325374f36fdc520e8c23bc75ef5",
+      "fn": "betCounter()(uint256)",
+      "is": 0,
+      "says": "no bets"
+    },
+    {
+      "id": "bal",
+      "call": "0xca11bde05977b3631167028862be2a173976ca11",
+      "fn": "getEthBalance(address)(uint256)",
+      "args": [
+        "0x5f2c33230c668325374f36fdc520e8c23bc75ef5"
+      ],
+      "is": "20000000000000000",
+      "says": "0.02 ETH held"
+    },
+    {
+      "id": "king",
+      "call": "0x5f2c33230c668325374f36fdc520e8c23bc75ef5",
+      "fn": "kingOfTheHill()(address)",
+      "is": "0x18559fec3da99c730b60c4dcd59151d76e9ce932",
+      "says": "ticket holder is the admin"
+    },
+    {
+      "id": "onon",
+      "nonce": "0x26588a9301b0428d95e6fc3a5024fce8bec12d51",
+      "is": 584553,
+      "says": "Oraclize sender nonce unchanged since 2021"
+    }
+  ]
+}

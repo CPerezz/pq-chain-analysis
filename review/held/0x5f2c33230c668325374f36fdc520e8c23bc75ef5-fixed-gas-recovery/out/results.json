@@ -1,0 +1,158 @@
+[
+ {
+  "id": "gas",
+  "says": "PUSH1 0, PUSH1 1 (the precompile), PUSH2 3000, CALL: the recovery gets a constant 3,000 gas",
+  "status": "ok",
+  "found": "present in 21,360 bytes"
+ },
+ {
+  "id": "evfail",
+  "says": "the callback's failure branch emits OraclizeRandomValueVerificationWasFailed",
+  "status": "ok",
+  "found": "present in 21,360 bytes"
+ },
+ {
+  "id": "evresult",
+  "says": "the success branch emits JackpotResult when it assigns a pool to a winner",
+  "status": "ok",
+  "found": "present in 21,360 bytes"
+ },
+ {
+  "id": "evwithdraw",
+  "says": "a winner withdraws an assigned prize (JackpotWithdrawal)",
+  "status": "ok",
+  "found": "present in 21,360 bytes"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "the code has no upgradeTo",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds 0.02 ETH",
+  "status": "ok",
+  "found": "20000000000000000"
+ },
+ {
+  "id": "tickets",
+  "says": "only the opening ticket the admin bought at init exists",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "price",
+  "says": "a ticket costs 0.02 ETH, the balance held",
+  "status": "ok",
+  "found": "20000000000000000"
+ },
+ {
+  "id": "bets",
+  "says": "no bet was ever placed",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "king",
+  "says": "the opening ticket's holder is the admin",
+  "status": "ok",
+  "found": "0x18559fec3da99c730b60c4dcd59151d76e9ce932"
+ },
+ {
+  "id": "admin",
+  "says": "the admin that ran init, an account with nonce 970",
+  "status": "ok",
+  "found": "0x00000000000000000000000018559fec3da99c730b60c4dcd59151d76e9ce932"
+ },
+ {
+  "id": "owner",
+  "says": "the owner, who can only change the callback gas, the rates and take the marketing bucket",
+  "status": "ok",
+  "found": "0x0bbab60c495413c870f8cabf09436bee9fe3542f"
+ },
+ {
+  "id": "s1",
+  "says": "daily jackpot pool is empty",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "s2",
+  "says": "weekly jackpot pool is empty",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "s3",
+  "says": "monthly jackpot pool is empty",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "s4",
+  "says": "yearly jackpot pool is empty",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "s5",
+  "says": "income bucket is empty",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "s6",
+  "says": "marketing bucket is empty",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "s7",
+  "says": "affiliate rewards bucket is empty",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "s8",
+  "says": "players' bets bucket is empty",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "o1a",
+  "says": "Oraclize sender nonce in 2021",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "o1b",
+  "says": "unchanged at the block",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "o2a",
+  "says": "second sender in August 2021",
+  "status": "ok",
+  "found": "63418"
+ },
+ {
+  "id": "o2b",
+  "says": "second sender in January 2022",
+  "status": "ok",
+  "found": "63426"
+ },
+ {
+  "id": "o2c",
+  "says": "unchanged since January 2022",
+  "status": "ok",
+  "found": "63426"
+ }
+]

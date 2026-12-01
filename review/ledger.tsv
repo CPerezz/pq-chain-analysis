@@ -3023,3 +3023,59 @@ at	key	who	step	outcome	detail
 2026-12-01T01:19:07Z	wallets-fixed-signers|0x4ab98d0f5bac73ceb543ddf4a23d5ebca75b2d0f	reader-1	file	re-rated	findings/ownbitmultisig-4ab98d0f-wallets-fixed-signers.md
 2026-12-01T01:19:07Z	wallets-fixed-signers|0xcc6fcfb8b3988043e382a481d6bf482d68897024	reader-1	file	re-rated	findings/contract-cc6fcfb8-wallets-fixed-signers.md
 2026-12-01T01:19:07Z	wallets-fixed-signers|0x999408fd1139f8d6423d34bf728d4f82a48031a6	reader-1	file	moved	findings/contract-999408fd-rotate-signer-before-migrating.md
+2026-12-01T01:20:01Z	fixed-gas-recovery|0x1bb9e4b787e100d4827cf94866e30ea6e1d75709	reader-1	reader	kept	EthLottery: the only recovery (line 983) gets a fixed 3,000 gas; a failed proof makes __callback revert; no setter or proxy. Lottery 1 (5 of 100 tickets) stays open, anyone can buy the rest and finalize, but no draw passes under EIP-8151, so its 0.023 ETH locks. whose: operator (the tickets are a former owner's). PQ-14, CRITICAL. Refuter agreed with no objection.
+2026-12-01T01:20:01Z	fixed-gas-recovery|0x433c32ee665c932986710e6dc028b6fb3b2fd126	reader-1	reader	kept	LuckyStrike copy: jackpot pools are paid only after the proof check that gets 3,000 gas (lines 2058, 1325); anyone can bet and start a jackpot play, so only the gas stops draws. Never bet on; the 0.02 ETH is the deployer's setup ticket (operator's). PQ-14, CRITICAL. Refuter agreed with no objection.
+2026-12-01T01:20:02Z	fixed-signer|0x433c32ee665c932986710e6dc028b6fb3b2fd126	reader-1	reader	covered	by fixed-gas-recovery|0x433c32ee665c932986710e6dc028b6fb3b2fd126. The fixed Ledger key is checked only through the same fixed-gas call; the PQ-14 card of this address carries the issue.
+2026-12-01T01:22:04Z	wallets-fixed-signers|0x4dc04386fc6461ff16894d8e694ad50ccef4a7e6	r-4dc04386	refuter	agree	
+2026-12-01T01:23:28Z	fixed-gas-recovery|0x5f2c33230c668325374f36fdc520e8c23bc75ef5	a-5f2c3323	author	finding	candidate CRITICAL PQ-14 as contract-5f2c3323-fixed-gas-recovery
+2026-12-01T01:23:28Z	fixed-signer|0x5f2c33230c668325374f36fdc520e8c23bc75ef5	a-5f2c3323	author	not-affected	not-affected
+2026-12-01T01:23:31Z	signer-upgrade-only|0xa5cff7b24e5fde6f8a6c9bfaff103781e33ddd35	a-a5cff7b2	author	finding	confirmed INFORMATIONAL PQ-17 as omredpackets-a5cff7b2-fixed-signer
+2026-12-01T01:25:34Z	fixed-gas-recovery|0x5f2c33230c668325374f36fdc520e8c23bc75ef5	r-5f2c3323	refuter	agree	
+2026-12-01T01:25:35Z	signer-upgrade-only|0xa5cff7b24e5fde6f8a6c9bfaff103781e33ddd35	r-a5cff7b2	refuter	agree	
+2026-12-01T01:26:09Z	fixed-gas-recovery|0x5f2c33230c668325374f36fdc520e8c23bc75ef5	reader-1	reader	kept	Unverified LuckyStrike-like game: the precompile call carries a literal 3,000 gas (60006001610bb8f1, once in the runtime), no proxy or upgrade path, so every Oraclize proof fails under EIP-8151 and the jackpot draw is dead; no bet placed yet, pools empty. PQ-14, CRITICAL (gas fixed, no update path, whatever it holds). Candidate (bytecode). Refuter agreed with no objection.
+2026-12-01T01:26:09Z	fixed-signer|0x5f2c33230c668325374f36fdc520e8c23bc75ef5	reader-1	reader	covered	by fixed-gas-recovery|0x5f2c33230c668325374f36fdc520e8c23bc75ef5. The fixed Ledger key is checked only through the same fixed-gas call; the PQ-14 card of this address carries the issue.
+2026-12-01T01:26:10Z	signer-upgrade-only|0xa5cff7b24e5fde6f8a6c9bfaff103781e33ddd35	reader-1	reader	moved	OMRedPackets (UUPS proxy whose initializer was disabled, so nobody holds the admin or upgrader role): packet claims need the fixed signer's signature; the packet's sender can reclaim its balance with retrieveFund without a signature. Moved to fixed-signer, PQ-17, INFORMATIONAL, liveness. Refuter agreed with no objection.
+2026-12-01T01:28:40Z	wallets-fixed-signers|0x3c9c20bda7553ed83f321ba380b1455bc9f0c7ad	r-3c9c20bd	refuter	agree	
+2026-12-01T01:28:56Z	wallets-fixed-signers|0x4dc04386fc6461ff16894d8e694ad50ccef4a7e6	reader-1	reader	re-rated	Unverified SimpleMultiSig-style wallet (0.02 ETH, never paid out): its deployment set exactly three owners, threshold 2; no setter, no caller path; the only exit is a 2,300-gas transfer. Locks once two owners take real code. Re-rated HIGH to INFORMATIONAL, PQ-17. Refuter agreed with no objection (traced the runtime).
+2026-12-01T01:28:56Z	wallets-fixed-signers|0x3c9c20bda7553ed83f321ba380b1455bc9f0c7ad	reader-1	reader	re-rated	Proxy to a fixed BitGo-style implementation (0x841ef683; 0.02 ETH): a signer calls and a different signer's ECDSA signature is recovered; init, already run and one-time, is the only writer of the signers (traced by the refuter in the bytecode). Re-rated HIGH to INFORMATIONAL, PQ-17: locks only once all three signers have real code. Refuter agreed with no objection.
+2026-12-01T01:29:18Z	fixed-signer|0x4b218105035fac7d81de9f0f78e7bd3ae1cc1a0a	reader-1	reopen		Held for the maintainer: see the private lead file wallet-4b218105-lead.md. The card is out of PR #39; the old entry is restored.; deleted findings/contract-4b218105-fixed-signer.md
+2026-12-01T01:30:04Z	wallets-fixed-signers|0x215e2c21f5f4196250066b686f33c8ee40ae95eb	reader-1	take		
+2026-12-01T01:30:04Z	wallets-fixed-signers|0x3307c77fcef08bbac57e324e44ac0d7aa53bb9d3	reader-1	take		
+2026-12-01T01:30:04Z	wallets-fixed-signers|0x6ea26d27e9f560ff92839483f9da4ec13153e46f	reader-1	take		
+2026-12-01T01:30:04Z	fixed-gas-recovery|0xbe07ffc1f34479f38c6cc1fc04dbc665a23b25cf	reader-1	take		
+2026-12-01T01:30:04Z	wallets-fixed-signers|0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c	reader-1	take		
+2026-12-01T01:30:04Z	wallets-fixed-signers|0x6e0fb1420bde64e19f9d4e323f9d2600eaf45f50	reader-1	take		
+2026-12-01T01:30:04Z	wallets-fixed-signers|0x7d101587fb69750db9c3d1e9aa84918aa0ada8fe	reader-1	take		
+2026-12-01T01:30:04Z	wallets-fixed-signers|0x98bc31ea2bf7283f4e87c15ef28cf3a386dbad32	reader-1	take		
+2026-12-01T01:30:04Z	wallets-fixed-signers|0x9e8ecc46e68c7804e36b6522ba97aef518e3b861	reader-1	take		
+2026-12-01T01:30:04Z	fixed-signer|0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f	reader-1	take		
+2026-12-01T01:30:04Z	wallets-fixed-signers|0x097511b9af934c6acb44ba110c24783f57fb4cbb	reader-1	take		
+2026-12-01T01:30:04Z	fixed-signer|0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e	reader-1	take		
+2026-12-01T01:35:03Z	fixed-gas-recovery|0xbe07ffc1f34479f38c6cc1fc04dbc665a23b25cf	a-be07ffc1	author	not-affected	not-affected
+2026-12-01T01:35:07Z	fixed-signer|0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f	a-1fc03ab8	author	finding	confirmed INFORMATIONAL PQ-17 as fintoch-1fc03ab8-wallets-fixed-signers
+2026-12-01T01:35:07Z	fixed-signer|0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e	a-d1b1c2c1	author	finding	candidate INFORMATIONAL PQ-17 as contract-d1b1c2c1-fixed-signer
+2026-12-01T01:36:04Z	wallets-fixed-signers|0x215e2c21f5f4196250066b686f33c8ee40ae95eb	a-215e2c21	author	finding	confirmed INFORMATIONAL PQ-17 as walletsimple-215e2c21-wallets-fixed-signers
+2026-12-01T01:36:06Z	wallets-fixed-signers|0x6e0fb1420bde64e19f9d4e323f9d2600eaf45f50	a-6e0fb142	author	finding	confirmed INFORMATIONAL PQ-17 as walletsimple-6e0fb142-wallets-fixed-signers
+2026-12-01T01:36:06Z	wallets-fixed-signers|0x3307c77fcef08bbac57e324e44ac0d7aa53bb9d3	a-3307c77f	author	finding	candidate INFORMATIONAL PQ-17 as contract-3307c77f-wallets-fixed-signers
+2026-12-01T01:36:29Z	wallets-fixed-signers|0x98bc31ea2bf7283f4e87c15ef28cf3a386dbad32	a-98bc31ea	author	finding	candidate INFORMATIONAL PQ-17 as contract-98bc31ea-wallets-fixed-signers
+2026-12-01T01:36:31Z	wallets-fixed-signers|0x9e8ecc46e68c7804e36b6522ba97aef518e3b861	a-9e8ecc46	author	finding	candidate INFORMATIONAL PQ-17 as contract-9e8ecc46-wallets-fixed-signers
+2026-12-01T01:36:34Z	wallets-fixed-signers|0x097511b9af934c6acb44ba110c24783f57fb4cbb	a-097511b9	author	finding	candidate INFORMATIONAL PQ-17 as contract-097511b9-wallets-fixed-signers
+2026-12-01T01:37:07Z	wallets-fixed-signers|0x7d101587fb69750db9c3d1e9aa84918aa0ada8fe	a-7d101587	author	finding	candidate INFORMATIONAL PQ-17 as contract-7d101587-wallets-fixed-signers
+2026-12-01T01:37:07Z	wallets-fixed-signers|0x6ea26d27e9f560ff92839483f9da4ec13153e46f	a-6ea26d27	author	finding	candidate INFORMATIONAL PQ-17 as contract-6ea26d27-wallets-fixed-signers
+2026-12-01T01:37:07Z	wallets-fixed-signers|0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c	a-60465097	author	finding	candidate INFORMATIONAL PQ-17 as contract-60465097-wallets-fixed-signers
+2026-12-01T01:37:58Z	fixed-gas-recovery|0xbe07ffc1f34479f38c6cc1fc04dbc665a23b25cf	r-be07ffc1	refuter	agree	
+2026-12-01T01:37:58Z	fixed-signer|0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f	r-1fc03ab8	refuter	agree	
+2026-12-01T01:37:59Z	fixed-signer|0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e	r-d1b1c2c1	refuter	disagree	whose: the escrowed ETH is bidders' deposits (payable makeBid/upBid store msg.value per bid); the card should say users' funds
+2026-12-01T01:38:59Z	fixed-signer|0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e	reader-1	author	finding	candidate INFORMATIONAL PQ-17 as contract-d1b1c2c1-fixed-signer
+2026-12-01T01:38:59Z	fixed-signer|0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e	reader-1	reader	re-rated	Unverified bid escrow (about 0.008 ETH of bidders' deposits): bids leave only through cancelBid or claimBid with a signature from one address fixed in the code (also the owner, no code); payouts forward all gas. Re-rated HIGH to INFORMATIONAL, PQ-17. The refuter objected that whose is the bidders'; the reader set it with a bytecode check. Candidate: which bids are open needs the bid logs.
+2026-12-01T01:38:59Z	fixed-signer|0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f	reader-1	reader	moved	Fintoch wallet (15 USDT): three fixed owners, two signatures to spend; no setter. Moved to wallets-fixed-signers, PQ-17, INFORMATIONAL: locks once two owners take real code. Refuter agreed with no objection.
+2026-12-01T01:39:07Z	wallets-fixed-signers|0x43ef8e0a13b45b948405239ceb1e08a80b57f205	reader-1	file	re-rated	findings/contract-43ef8e0a-wallets-fixed-signers.md
+2026-12-01T01:39:07Z	wallets-fixed-signers|0xac30dcd8a68b00dd84d26940a070024b00b3cc1a	reader-1	file	re-rated	findings/contract-ac30dcd8-wallets-fixed-signers.md
+2026-12-01T01:39:07Z	wallets-fixed-signers|0x6f26a9dae77e0a0bf1527ae4abafcb2c78287ac0	reader-1	file	re-rated	findings/contract-6f26a9da-wallets-fixed-signers.md
+2026-12-01T01:39:07Z	signer-upgrade-only|0xb0800fc3af73f583f297583f38d693b551eb9091	reader-1	file	re-rated	findings/contract-b0800fc3-signer-upgrade-only.md
+2026-12-01T01:39:07Z	signer-upgrade-only|0xf86a01143eedecd880aa2cbf4b3c7b125b583189	reader-1	file	moved	findings/archetype-f86a0114-fixed-signer.md
+2026-12-01T01:39:07Z	signer-upgrade-only|0xfa120f80e619318d24d7d46f35c4723aa6bbe7f6	reader-1	file	re-rated	findings/adminupgradeabilityproxy-fa120f80-signer-upgrade-only.md
+2026-12-01T01:39:07Z	wallets-fixed-signers|0x26aedb99b40466bd5d79d8589898db5e05daa827	reader-1	file	re-rated	findings/contract-26aedb99-wallets-fixed-signers.md
+2026-12-01T01:39:07Z	signer-upgrade-only|0x067965bcd6c7fa1c57a330028f3a8f26110eba95	reader-1	file	removed	findings/accountimplementation-067965bc-signer-upgrade-only.md
+2026-12-01T01:39:07Z	wallets-fixed-signers|0x538fc0351b2f522feb0ef9d7478558940a52fdd5	reader-1	file	re-rated	findings/contract-538fc035-wallets-fixed-signers.md
+2026-12-01T01:39:07Z	wallets-fixed-signers|0x160cacf4be5c682c5021565c7f7829a56ae6a5c8	reader-1	file	re-rated	findings/contract-160cacf4-wallets-fixed-signers.md
