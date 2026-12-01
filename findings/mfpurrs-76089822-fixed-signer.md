@@ -1,70 +1,124 @@
 ---
 id: mfpurrs-76089822-fixed-signer
-title: "MFPurrs: signer fixed in code"
+format: 2
+title: MFPurrs claims stop if the owner's account takes real code
 status: confirmed
-severity: MEDIUM
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0x76089822d5cac5f9971392360f343dae6a8724d5"
-  family: "0d31c04fa5d61f7f9de8391586caf521"
-  name: "MFPurrs"
-  upgradeable: "no"
-  rating: MEDIUM
-  value_usd: 1635
-  value_basis: held
-  value_as_of: 2026-11-18
+severity: INFORMATIONAL
+justification: Only the owner moving its own account to real code breaks claims; claim fees have no exit at all.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x76089822d5cac5f9971392360f343dae6a8724d5'
+  name: MFPurrs
+  code: verified
+  code_url: https://etherscan.io/address/0x76089822d5cac5f9971392360f343dae6a8724d5#code
+  copies: 1
+  upgradeable: 'no'
+value:
+  usd: 1635
+  basis: held
+activity:
   txs_90d: 0
-fix:
-  layer: new-deployment
-  who_acts: "MFPurrs deployer (OWNER)"
-evidence:
-  level: source-read
-  block: 26438999
+impact: liveness
+action: Keep the owner key 0xacbde248... a plain account (an EIP-7702 delegation keeps working) while claims stay
+  open.
+evidence_level: source
+checks:
+- id: recover
+  source: '0x76089822d5cac5f9971392360f343dae6a8724d5'
+  file: MFPurrs.sol
+  line: 749
+  has: ) != OWNER
+  says: the recovered signer must be OWNER
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: ownerset
+  source: '0x76089822d5cac5f9971392360f343dae6a8724d5'
+  file: MFPurrs.sol
+  line: 729
+  has: OWNER = msg.sender;
+  says: OWNER is set in the constructor
+  for:
+  - justification
+  - what
+- id: owner
+  storage: '0x76089822d5cac5f9971392360f343dae6a8724d5'
+  slot: '0x2'
+  is: '0x000000000000000000000000acbde2489cc65a753e3b38dea50bf513f754a3a3'
+  says: the owner key
+  for:
+  - action
+  - what
+- id: ownereoa
+  code: '0xacbde2489cc65a753e3b38dea50bf513f754a3a3'
+  is: empty
+  says: the owner is a plain account
+  for:
+  - action
+- id: supply
+  call: '0x76089822d5cac5f9971392360f343dae6a8724d5'
+  fn: TOTAL_SUPPLY()(uint256)
+  is: '9878'
+  says: 9,878 claimed of 10,000
+  for:
+  - what
+- id: sel
+  selector: '0x76089822d5cac5f9971392360f343dae6a8724d5'
+  fn: withdraw()
+  absent: true
+  says: no withdraw function
+  for:
+  - justification
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-fixed-signer"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: MEDIUM
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-76089822, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: "No update path. Only the signed mint dies; claimers hold nothing here. The held ETH cannot leave by any path even today, so EIP-8151 locks nothing new → MEDIUM."
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: MF Purrs: claims need the signature of OWNER, set once in the constructor with no setter; 9,878
+    of 10,000 claimed, so claims are open; no function sends ETH out at all, so the 0.906 ETH is stuck with or without
+    EIP-8151: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
+related: []
 ---
 
-## Summary
+## What happens
 
-claimPurr accepts only an ECDSA signature by OWNER, which is set to msg.sender in the constructor and has no setter. If OWNER's address takes code, claims stop for good.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code, every signed function stops. Users' funds behind it are stuck unless another path releases them; where only the operator's own money is at stake the operator withdraws and redeploys.
+MFPurrs records a paid claim only with an ECDSA signature by its owner, set at deployment with no setter; 9,878 of 10,000 are claimed. If the owner's account takes real code, claims stop; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
-- How it was placed: MFPurrs: claim mints need a signature of OWNER, set in the constructor; nothing is held for claimers, so only the mint stops (MEDIUM: a core function, no funds locked). Read.
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- MFPurrs.sol: claimPurr requires ECDSA.recover(...) == OWNER; only the constructor writes OWNER
-- slot 2 at block 26438999 = 0xacbde2489cc65a753e3b38dea50bf513f754a3a3, code 0x today (EOA)
-- TOTAL_SUPPLY slot 0 = 9878 < MAX_SUPPLY 10000, so claims are still reachable
-- no withdraw or ETH-moving function exists at all: the $1,635 is stuck today whatever EIP-8151 does
+- [claimPurr](https://etherscan.io/address/0x76089822d5cac5f9971392360f343dae6a8724d5#code) recovers the signature with ECDSA and reverts unless it is the owner.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $1,635 (ETH and 49 priced tokens).
-- Activity: 0 transactions called it in the 90 days before that block.
+### Mechanism
 
-## Remediation
+claimPurr (line 736) takes the price, recovers an ECDSA signature over (msg.sender, claim) and reverts unless it equals OWNER (746-749); OWNER is set to the deployer in the constructor (729) and no function writes it. Functions in the bytecode: claimed, PRICE, MAX_SUPPLY, TOTAL_SUPPLY, setPrice, claimPurr; none sends ETH out.
 
-OWNER signs claims only while it is an EOA; afterwards deploy a new claim contract.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path: claimPurr uses ECDSA.recover only.
+- Ruled out: funds released by the signature: the contract has no function that sends ETH, so the 0.906 ETH held is stuck whatever EIP-8151 does.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-fixed-signer` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: MEDIUM. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

@@ -4497,3 +4497,51 @@ at	key	who	step	outcome	detail
 2026-12-01T11:23:06Z	fixed-signer|0xfa14fa6958401314851a17d6c5360ca29f74b57b	reader-1	reader	re-rated	SaitoToken: mint needs ECDSA signatures from all three owner keys, fixed in the constructor; SAITO has no other minter, so if any owner takes real code minting ends for good; transfers are unaffected: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17. The refuter's one objection (the action named a new minter, which the token cannot have) was applied by the reader.
 2026-12-01T11:23:11Z	wallets-fixed-signers|0xe95b3dc78c0881dea17a69bafc6cfeb8d891e9de	reader-1	file	re-rated	findings/multisigpool-e95b3dc7-wallets-fixed-signers.md
 2026-12-01T11:23:11Z	fixed-signer|0xfa14fa6958401314851a17d6c5360ca29f74b57b	reader-1	file	re-rated	findings/saitotoken-fa14fa69-fixed-signer.md
+2026-12-01T11:24:06Z	fixed-signer|0x0bdbad7f19a99c4cc289fa765bf2b9f8b47a4f9e	reader-1	take		
+2026-12-01T11:24:06Z	wallets-fixed-signers|0xa88d3efc0661aebb9c7b67dc88633f945ea96dfb	reader-1	take		
+2026-12-01T11:24:06Z	fixed-signer|0x7d6fb6b38cbb6b893a49984caebe4e7441592ede	reader-1	take		
+2026-12-01T11:24:06Z	wallets-fixed-signers|0x116fe2334fca73afee28c71f68b3ee6b679858b2	reader-1	take		
+2026-12-01T11:24:06Z	fixed-gas-recovery|0x7e5cb2a2b9c64872d64320bf5bcb8de8c16773a1	reader-1	take		
+2026-12-01T11:24:06Z	fixed-signer|0x08c6a3980dcd913aecb6963c7f93e9937fb7853d	reader-1	take		
+2026-12-01T11:24:06Z	fixed-signer|0x76089822d5cac5f9971392360f343dae6a8724d5	reader-1	take		
+2026-12-01T11:24:06Z	fixed-gas-recovery|0xbf43a3f0777bf04f9820380b6e4df6e692f7ddb7	reader-1	take		
+2026-12-01T11:24:06Z	fixed-gas-recovery|0x5a4e4b5e2e78bf2d9df2cd916106862e5873f819	reader-1	take		
+2026-12-01T11:24:06Z	fixed-signer|0x5a4e4b5e2e78bf2d9df2cd916106862e5873f819	reader-1	take		
+2026-12-01T11:25:10Z	fixed-signer|0xfa65bb26b28e7f923f73248a9a47a5466d9cc7ec	r2-fa65bb26	refuter	agree	
+2026-12-01T11:25:25Z	fixed-signer|0xfa65bb26b28e7f923f73248a9a47a5466d9cc7ec	reader-1	reader	removed	Bitlagio: the only recovery is the single 3,000-gas call to the precompile (the only signer comparison runs through it), which the filed card bitlagio-fa65bb26-fixed-gas-recovery (PQ-14) already carries; this row adds nothing. Not affected as its own issue. Two refuters agreed.
+2026-12-01T11:25:55Z	fixed-signer|0x4826f615cdd26999d45b5f02c1be2ebff67ae57f	r-4826f615	refuter	agree	
+2026-12-01T11:26:22Z	wallets-fixed-signers|0xa88d3efc0661aebb9c7b67dc88633f945ea96dfb	a-a88d3efc	author	finding	candidate INFORMATIONAL PQ-17 as ivtmultisigwallet-a88d3efc-wallets-fixed-signers
+2026-12-01T11:26:23Z	wallets-fixed-signers|0x116fe2334fca73afee28c71f68b3ee6b679858b2	a-116fe233	author	finding	confirmed INFORMATIONAL PQ-17 as mintpass-116fe233-fixed-signer
+2026-12-01T11:26:24Z	fixed-signer|0x76089822d5cac5f9971392360f343dae6a8724d5	a-76089822	author	finding	confirmed INFORMATIONAL PQ-17 as mfpurrs-76089822-fixed-signer
+2026-12-01T11:27:00Z	fixed-signer|0xb77ccaad4c9b80b8464ef46a6a794a56a77cd830	r-b77ccaad	refuter	agree	
+2026-12-01T11:28:47Z	fixed-signer|0x08c6a3980dcd913aecb6963c7f93e9937fb7853d	a-08c6a398	author	finding	candidate INFORMATIONAL PQ-17 as contract-08c6a398-fixed-signer
+2026-12-01T11:28:48Z	fixed-signer|0x0bdbad7f19a99c4cc289fa765bf2b9f8b47a4f9e	a-0bdbad7f	author	finding	candidate INFORMATIONAL PQ-17 as contract-0bdbad7f-fixed-signer
+2026-12-01T11:29:05Z	fixed-signer|0x3b250290626f152a892812abf51f156198e6a359	r-3b250290	refuter	agree	
+2026-12-01T11:29:26Z	fixed-signer|0x4826f615cdd26999d45b5f02c1be2ebff67ae57f	reader-1	reader	re-rated	Unverified PrimaBlock pool: signed forwardTransaction needs constant key 0xaa0afc85 with no caller bypass; the 0.9647 ETH held is the fee (slot 4 equals the balance), which only the key moves, by direct call 12d7e533: liveness, whose operator. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T11:29:26Z	fixed-signer|0xb77ccaad4c9b80b8464ef46a6a794a56a77cd830	reader-1	reader	re-rated	Unverified PrimaBlock pool: same fixed key 0xaa0afc85; the 1.3134 ETH held is the fee (slot 4 equals the balance), moved only by the key's direct call 12d7e533: liveness, whose operator. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T11:29:27Z	fixed-signer|0x3b250290626f152a892812abf51f156198e6a359	reader-1	reader	re-rated	Unverified proxy account: forwardCall and deployContract, its only value-moving entry points, need the owner key's ECDSA signature (stored once at init, never replaceable); the owner's own direct call reverts; no other admin. The 400 UNI and 0.01 ETH lock if that key takes real code: funds-locked. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T11:32:09Z	fixed-signer|0x7d6fb6b38cbb6b893a49984caebe4e7441592ede	a-7d6fb6b3	author	finding	candidate INFORMATIONAL PQ-17 as contract-7d6fb6b3-fixed-signer
+2026-12-01T11:35:13Z	fixed-gas-recovery|0x7e5cb2a2b9c64872d64320bf5bcb8de8c16773a1	a-7e5cb2a2	author	finding	candidate CRITICAL PQ-14 as contract-7e5cb2a2-fixed-gas-recovery
+2026-12-01T11:35:13Z	fixed-gas-recovery|0xbf43a3f0777bf04f9820380b6e4df6e692f7ddb7	a-bf43a3f0	author	finding	confirmed CRITICAL PQ-14 as rng-bf43a3f0-fixed-gas-recovery
+2026-12-01T11:35:13Z	fixed-gas-recovery|0x5a4e4b5e2e78bf2d9df2cd916106862e5873f819	a-5a4e4b5e	author	finding	confirmed CRITICAL PQ-14 as rngoracle-5a4e4b5e-fixed-gas-recovery
+2026-12-01T11:35:13Z	fixed-signer|0x5a4e4b5e2e78bf2d9df2cd916106862e5873f819	a-5a4e4b5e	author	not-affected	not-affected
+2026-12-01T11:35:45Z	fixed-signer|0x0bdbad7f19a99c4cc289fa765bf2b9f8b47a4f9e	r-0bdbad7f	refuter	agree	
+2026-12-01T11:35:45Z	fixed-signer|0x08c6a3980dcd913aecb6963c7f93e9937fb7853d	r-08c6a398	refuter	agree	
+2026-12-01T11:35:45Z	fixed-signer|0x7d6fb6b38cbb6b893a49984caebe4e7441592ede	r-7d6fb6b3	refuter	disagree	what-2/justification: 'BNB' is wrong on Ethereum: the contract holds 1.0654 ETH, and the team address (or owner) sends it unsigned to the marketing, development and charity wallets, not to the owner
+2026-12-01T11:35:57Z	wallets-fixed-signers|0xa88d3efc0661aebb9c7b67dc88633f945ea96dfb	r-a88d3efc	refuter	disagree	what-1/what-2: the wallet stored exactly two signers (0x7cd90e0b…, 0x27e078c8…) and needs both (2-of-2); the card should say so, so readers know one signer's account taking code locks the tokens; action: say to move tokens before activating safe mode, since activating it closes signed transfers for good (line 338) and the sweep moves ETH only, with both signers calling
+2026-12-01T11:35:57Z	wallets-fixed-signers|0x116fe2334fca73afee28c71f68b3ee6b679858b2	r-116fe233	refuter	agree	
+2026-12-01T11:35:58Z	fixed-signer|0x76089822d5cac5f9971392360f343dae6a8724d5	r-76089822	refuter	agree	
+2026-12-01T11:35:58Z	fixed-signer|0xfa65bb26b28e7f923f73248a9a47a5466d9cc7ec	reader-1	file	removed	findings/bitlagio-fa65bb26-fixed-signer.md
+2026-12-01T11:35:58Z	fixed-signer|0x4826f615cdd26999d45b5f02c1be2ebff67ae57f	reader-1	file	re-rated	findings/contract-4826f615-fixed-signer.md
+2026-12-01T11:35:58Z	fixed-signer|0xb77ccaad4c9b80b8464ef46a6a794a56a77cd830	reader-1	file	re-rated	findings/contract-b77ccaad-fixed-signer.md
+2026-12-01T11:35:58Z	fixed-signer|0x3b250290626f152a892812abf51f156198e6a359	reader-1	file	re-rated	findings/contract-3b250290-fixed-signer.md
+2026-12-01T11:36:40Z	fixed-signer|0x0bdbad7f19a99c4cc289fa765bf2b9f8b47a4f9e	reader-1	reader	re-rated	Unverified USDC/aDAI swap desk: both swaps need the fixed signer in slot 1 (no SSTORE in the runtime); the admin withdraws all held USDC without a signature: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T11:36:40Z	fixed-signer|0x08c6a3980dcd913aecb6963c7f93e9937fb7853d	reader-1	reader	re-rated	Unverified payment contract: claimPayment pays ETH on a constant signer's signature; the owner withdraws the 0.93 ETH, or self-destructs, without a signature: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T11:36:40Z	wallets-fixed-signers|0x116fe2334fca73afee28c71f68b3ee6b679858b2	reader-1	reader	moved	MSO Mintpass: useAndBurn (contracts burning holders' passes) needs the signature of MSO_SIGNER_WALLET, a constant with no setter; holders still burn their own passes directly: liveness. Moved to fixed-signer, PQ-17, INFORMATIONAL. Refuter agreed.
+2026-12-01T11:36:40Z	fixed-signer|0x76089822d5cac5f9971392360f343dae6a8724d5	reader-1	reader	re-rated	MF Purrs: claims need the signature of OWNER, set once in the constructor with no setter; 9,878 of 10,000 claimed, so claims are open; no function sends ETH out at all, so the 0.906 ETH is stuck with or without EIP-8151: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T11:36:40Z	fixed-signer|0x7d6fb6b38cbb6b893a49984caebe4e7441592ede	reader-1	reader	redo	The contract holds 1.0654 ETH, not BNB; the team address or the owner sends it without a signature to the marketing wallet and two fixed wallets (development, charity), not to the owner. Fix what-2 and the justification (copy the refuter's checks from refute.json in this DIR). Keep PQ-17 INFORMATIONAL. Submit until ACCEPTED.
+2026-12-01T11:36:40Z	wallets-fixed-signers|0xa88d3efc0661aebb9c7b67dc88633f945ea96dfb	reader-1	reader	redo	Two corrections (copy the refuter's checks from refute.json in this DIR): (1) state the signer list: exactly two signers, 0x7cd90e0b... and 0x27e078c8..., required 2, both EOAs at the block: a 2-of-2 wallet that locks tokens once either signer takes real code; the card can then be confirmed, not a candidate; (2) the action must warn to move tokens out before turning safe mode on, since safe mode closes the signed-transfer path for good (line 338), leaving only the ETH sweep. Submit until ACCEPTED.
+2026-12-01T11:36:45Z	fixed-signer|0x08c6a3980dcd913aecb6963c7f93e9937fb7853d	reader-1	file	re-rated	findings/contract-08c6a398-fixed-signer.md
+2026-12-01T11:36:45Z	fixed-signer|0x0bdbad7f19a99c4cc289fa765bf2b9f8b47a4f9e	reader-1	file	re-rated	findings/contract-0bdbad7f-fixed-signer.md
+2026-12-01T11:36:45Z	fixed-signer|0x76089822d5cac5f9971392360f343dae6a8724d5	reader-1	file	re-rated	findings/mfpurrs-76089822-fixed-signer.md
+2026-12-01T11:36:45Z	wallets-fixed-signers|0x116fe2334fca73afee28c71f68b3ee6b679858b2	reader-1	file	moved	findings/mintpass-116fe233-fixed-signer.md
