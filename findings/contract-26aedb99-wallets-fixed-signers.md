@@ -1,13 +1,13 @@
 ---
-id: contract-26aedb99-signed-shortcut-lost
+id: contract-26aedb99-wallets-fixed-signers
 format: 2
 title: BitGo clone wallet locks its ETH only once all three signers get real code
 status: candidate
 severity: INFORMATIONAL
-justification: A real-code signer still approves by calling the wallet; funds lock only once all three signers have
-  real code.
+justification: Every payout needs one signer's ECDSA signature and no signer can be replaced; it locks once all
+  three have real code.
 category: migration-notice
-pattern: PQ-19
+pattern: PQ-17
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -23,8 +23,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Have a signer move the funds to a wallet with replaceable signers before the last of the three signer accounts
-  takes real code.
+action: Have two signers move the funds to a wallet with replaceable signers before the last of the three signer
+  accounts takes real code.
 evidence_level: bytecode
 checks:
 - id: proxycode
@@ -219,7 +219,7 @@ A 47-byte proxy (CALLDATACOPY, DELEGATECALL to 0x3fcc636dedf7df6357b552076df8376
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 50 addresses run this code.
-- Ruled out: PQ-17 (fixed signer that stops counting): a signer with real code keeps approving by being the caller, so the wallet does not refuse the act until all three have real code; PQ-19 by the patterns' step 3.
+- Ruled out: PQ-19 (the same act open by a direct call): a signer with real code can still be the caller, but every payout also needs a second signer's recovered ECDSA signature, so no payout is free of a signature and the wallet locks once all three signers have real code, which PQ-19 ('nothing is locked') excludes; PQ-17 by the patterns' step 3.
 - Ruled out: an ERC-1271 path for a signer with code: calling either ERC-1271 selector through the proxy returns only the call's own 4 bytes echoed back padded with zero (0x1626ba7e00...00, 0x20c13b0b00...00), identical to a junk selector (0xdeadbeef00...00): the implementation's fallback matches no selector and returns nothing, so the proxy's RETURN reads back the leftover calldata it had copied into memory, not a real answer.
 - Ruled out: a way to replace a signer or upgrade: not a storage-backed proxy (no EIP-1967 slots), and the implementation's dispatcher has no signer setter.
 - Ruled out: breaks by itself: the recovery's gas is reduced by a constant offset from whatever gas is forwarded, not fixed below 6,100; the dossier lists no replays for this code.
