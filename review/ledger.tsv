@@ -4092,3 +4092,10 @@ at	key	who	step	outcome	detail
 2026-12-01T05:05:57Z	fixed-signer|0xca09b7f77739c9c7868d20f8e3c7965321549746	reader-1	file	covered	findings/ca09b7f7-fixed-signer.md
 2026-12-01T05:05:57Z	fixed-signer|0x656db34fd512fb22ce16bbc621c58394ebb823c4	reader-1	file	covered	findings/656db34f-fixed-signer.md
 2026-12-01T05:05:57Z	fixed-signer|0x0bc146385d4a1b64bf214279d7b84784f1ade72b	reader-1	file	covered	findings/0bc14638-fixed-signer.md
+2026-12-01T05:13:44Z	fixed-signer|0x880928e59a4ef3e3bb22e596f17081fd19e494c1	reader-1	file	covered	findings/880928e5-fixed-signer.md
+2026-12-01T05:13:44Z	fixed-signer|0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b	reader-1	file	covered	findings/e4dff030-fixed-signer.md
+2026-12-01T05:13:44Z	fixed-signer|0x433c32ee665c932986710e6dc028b6fb3b2fd126	reader-1	file	covered	findings/433c32ee-fixed-signer.md
+2026-12-01T05:13:44Z	fixed-signer|0x5f2c33230c668325374f36fdc520e8c23bc75ef5	reader-1	file	covered	findings/5f2c3323-fixed-signer.md
+2026-12-01T05:13:44Z	fixed-signer|0xfe4a45d6827dcb20a027a891122683e61d6a039c	reader-1	file	covered	findings/fe4a45d6-fixed-signer.md
+2026-12-01T05:13:44Z	fixed-signer|0xe5a04d98538231b0fab9aba60cd73ce4ff3039df	reader-1	file	covered	findings/etherflip-e5a04d98-fixed-signer.md
+2026-12-01T05:13:44Z	signed-shortcut-lost|0x8768551d4dfc099577c6871e424b0d771c7b2328	reader-1	file	covered	findings/8768551d-signed-shortcut-lost.md
