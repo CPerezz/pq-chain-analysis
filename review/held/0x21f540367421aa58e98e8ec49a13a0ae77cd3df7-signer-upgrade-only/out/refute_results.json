@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ecrec-64",
+  "says": "the 64-byte branch recovers with all gas and compares with the signer",
+  "status": "ok",
+  "found": "present in 6,674 bytes"
+ },
+ {
+  "id": "ecrec-65",
+  "says": "the 65-byte branch recovers with all gas and compares with the signer",
+  "status": "ok",
+  "found": "present in 6,674 bytes"
+ },
+ {
+  "id": "erc1271-after",
+  "says": "the routine then asks the signer through isValidSignature",
+  "status": "ok",
+  "found": "present in 6,674 bytes"
+ },
+ {
+  "id": "token",
+  "says": "the account is bound to token 401 of 0x220d87fe on chain 1",
+  "status": "ok",
+  "found": "1, 0x220d87fe6cfb81c85faf921c86cb22fb81eb5049, 401"
+ }
+]

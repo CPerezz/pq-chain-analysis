@@ -1,0 +1,62 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the dispatcher lists seven functions; none other than activateSafeMode writes storage",
+  "status": "ok",
+  "found": "present in 4,742 bytes"
+ },
+ {
+  "id": "gate",
+  "says": "the relayed spend checks a stored flag for the caller and reverts with the caller's own address if it is false",
+  "status": "ok",
+  "found": "present in 4,742 bytes"
+ },
+ {
+  "id": "selfcheck",
+  "says": "the recovered second signature must also pass the stored-flag check and must differ from the caller",
+  "status": "ok",
+  "found": "present in 4,742 bytes"
+ },
+ {
+  "id": "gateno",
+  "says": "a relayed spend from a non-signer address reverts at the caller gate, naming that address",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x217a40d3000000000000000000000000000000000000000000000000000000000000dead'})"
+ },
+ {
+  "id": "gateself",
+  "says": "the same call from the wallet's own address (not a signer) reverts the same way",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x217a40d30000000000000000000000001c702ed653839d129e711e274ca93448534d70dc'})"
+ },
+ {
+  "id": "mystery",
+  "says": "the other unresolved function reverts for every caller and argument tried",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "no1271a",
+  "says": "the code never asks the second signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "nor through the legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "usdc",
+  "says": "the wallet holds 21,647.68 USDC",
+  "status": "ok",
+  "found": "21647681574"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

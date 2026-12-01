@@ -1,0 +1,90 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "in 0x7b7b32f2 both ecrecover calls (64- and 65-byte signatures) fall through, on mismatch, to a staticcall of isValidSignature on the same signer, with no code-size gate; the signer is ownerOf of the bound NFT (6352211e). An owner with code is asked by ERC-1271",
+   "checks": [
+    "ec",
+    "f1271",
+    "ownerof",
+    "slot1967"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "scan.recovered is empty and use.recoveries is null; no traces show recoveries at this address, and any recovery would hit the same ERC-1271 fallback",
+   "checks": [
+    "f1271"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "scan.codes lists unnamed targets and 2 delegatecalls; they are the clone/proxy delegation, the ownerOf/1271 staticcalls and the ERC-1967 proxiableUUID check (0x52d1902d), none another signature check",
+   "checks": [
+    "ec",
+    "f1271"
+   ]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "no dependents in the dossier; the account checks signatures for itself"
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty; the 480 clones run the same code, which has the same ERC-1271 fallback, so none is affected either"
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "the ERC-1967 slot is empty at block 26438999, so the default 0x7b7b32f2 runs; the bytecode reads re-confirm the fallback",
+   "checks": [
+    "slot1967",
+    "f1271"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "only the NFT holder can upgrade the account (upgradeToAndCall 4f1ef286); changing to code without the fallback would be its own choice. The filed LOW PQ-17 card on this family (findings/accountimplementation-067965bc) contradicts this removal and should be re-reviewed",
+   "checks": [
+    "upg"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "ec",
+   "bytecode": "0x7b7b32f2eeb50f30782ee1dd3a53494b09e18423",
+   "has": "602060016080600060015afa",
+   "says": "ecrecover call"
+  },
+  {
+   "id": "f1271",
+   "bytecode": "0x7b7b32f2eeb50f30782ee1dd3a53494b09e18423",
+   "has": "631626ba7e60e01b",
+   "says": "isValidSignature built after the recovery"
+  },
+  {
+   "id": "ownerof",
+   "bytecode": "0x7b7b32f2eeb50f30782ee1dd3a53494b09e18423",
+   "has": "636352211e",
+   "says": "owner read from the NFT's ownerOf"
+  },
+  {
+   "id": "upg",
+   "selector": "0x7b7b32f2eeb50f30782ee1dd3a53494b09e18423",
+   "fn": "upgradeToAndCall(address,bytes)",
+   "says": "upgrade function present"
+  },
+  {
+   "id": "slot1967",
+   "storage": "0x21f540367421aa58e98e8ec49a13a0ae77cd3df7",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "not upgraded"
+  }
+ ]
+}

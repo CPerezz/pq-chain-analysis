@@ -1,0 +1,257 @@
+{
+ "cold_read": {
+  "what_is_wrong": "2-of-5 ECDSA wallet with owners fixed at init; owners with real code stop counting",
+  "how_bad": "informational notice: locks only if four of five owners move to code",
+  "whose_money": "the wallet's (19.33 ETH at this address); card says not established",
+  "what_can_the_team_do": "move funds to a wallet with changeable signers before a fourth owner migrates"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "decompiled 0adcf464/98ad68a7: recovers each signature, requires stored owner, distinct, count == signerNum; no msg.sender check (relayable); init input has 5 owners, signerNum 2; initialize once",
+   "checks": [
+    "num",
+    "inittx",
+    "init",
+    "own2"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "replays: code reverts, delegation passes; with 4 of 5 coded only one counts, 2 needed",
+   "checks": [
+    "rcode",
+    "rdeleg",
+    "num"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "replays listed in the dossier",
+   "checks": [
+    "rtoday",
+    "rcode",
+    "rdeleg"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "balance and owner reads",
+   "checks": [
+    "bal",
+    "code2",
+    "num"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "19 ETH, four of five fixed owners",
+   "checks": [
+    "bal",
+    "num"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "no owner setter in the dispatcher; only initialize writes owners",
+   "checks": [
+    "init"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "replay with nobody migrating passes: migration notice, INFORMATIONAL",
+   "checks": [
+    "rtoday"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "signer with code cannot approve as caller: no msg.sender path, so PQ-17 not PQ-19",
+   "checks": [
+    "no1271"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "owners cannot be replaced, so moving funds is the only remedy",
+   "checks": [
+    "init"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "left not established; cannot show it wrong; the money sits at this address",
+   "checks": [
+    "bal"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no 1271 selector, no code-size branch in the spend paths",
+   "checks": [
+    "no1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "tried-holds",
+   "note": "initialised, holds ETH, 1,378 txs in 90 days",
+   "checks": [
+    "bal"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "owners stored and code-free",
+   "checks": [
+    "own2",
+    "code2"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "card names no setter; initialize locked",
+   "checks": [
+    "init"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "spends live in the last two weeks",
+   "checks": [
+    "rtoday"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "decompiled spend functions have no msg.sender branch; no 1271",
+   "checks": [
+    "no1271"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "signatures are used in the same tx; nobody holds them for later"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a PQ-15 finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "not a proxy; checks run on this address's bytecode",
+   "checks": [
+    "init"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "19.33 ETH read at this address, not summed over copies",
+   "checks": [
+    "bal"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "recovery is in this code; no other contract involved"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "EIP-8151 replay with nobody migrating succeeds",
+   "checks": [
+    "rtoday"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "num",
+   "call": "0x06a4ef39e077471214e4a8bfa0cbbe34e88849a2",
+   "fn": "signerNum()(uint256)",
+   "is": "2",
+   "says": "two owner signatures per spend"
+  },
+  {
+   "id": "inittx",
+   "tx": "0x1d3c4cb83bfc806ea00cf5459f899ddbdd13ed220dca8ef097105ed0b6f52456",
+   "to": "0x1d88a8d54785d0e36e2ec1d2635c1203da836c37",
+   "ok": true,
+   "says": "init call; its input lists exactly five owners and signerNum 2"
+  },
+  {
+   "id": "init",
+   "bytecode": "0x06a4ef39e077471214e4a8bfa0cbbe34e88849a2",
+   "has": "5468697320636f6e74726163742068617320616c7265616479206265656e20696e697469616c697a65642e",
+   "says": "initialize refuses a second call"
+  },
+  {
+   "id": "own2",
+   "storage": "0x06a4ef39e077471214e4a8bfa0cbbe34e88849a2",
+   "slot": "0x4f3b3dc11fee302039781933c4cdcf6956354aa3b13474cec3a16070fd0f612c",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "a signer seen in use is a stored owner"
+  },
+  {
+   "id": "code2",
+   "code": "0xb523c33122234bc88b92e0035b6adc83db4e3f17",
+   "is": "empty",
+   "says": "that owner has no code"
+  },
+  {
+   "id": "no1271",
+   "selector": "0x06a4ef39e077471214e4a8bfa0cbbe34e88849a2",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "no ERC-1271 path"
+  },
+  {
+   "id": "rtoday",
+   "replay": "0x4a4361e437f29415f9f4cacda52dca5452169605da473d2c5f18164fef05096d",
+   "run": "eip8151",
+   "ok": true,
+   "says": "passes under EIP-8151 with nobody migrating"
+  },
+  {
+   "id": "rcode",
+   "replay": "0x4a4361e437f29415f9f4cacda52dca5452169605da473d2c5f18164fef05096d",
+   "run": "eip8151_signer_code",
+   "ok": false,
+   "says": "reverts when the signer has code"
+  },
+  {
+   "id": "rdeleg",
+   "replay": "0x4a4361e437f29415f9f4cacda52dca5452169605da473d2c5f18164fef05096d",
+   "run": "eip8151_signer_delegated",
+   "ok": true,
+   "says": "passes with a delegation"
+  },
+  {
+   "id": "bal",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x06a4ef39e077471214e4a8bfa0cbbe34e88849a2"
+   ],
+   "is": "19330835785892992002",
+   "says": "this address holds 19.33 ETH itself"
+  }
+ ]
+}

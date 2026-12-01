@@ -1,0 +1,86 @@
+[
+ {
+  "id": "proxy",
+  "says": "the proxy delegates every call to the address in slot 0 and has no other code",
+  "status": "ok",
+  "found": "present in 102 bytes"
+ },
+ {
+  "id": "slot0",
+  "says": "slot 0 points at the wallet implementation",
+  "status": "ok",
+  "found": "0x00000000000000000000000012194a21bca6ec9504a85ed0a27c736b27980fff"
+ },
+ {
+  "id": "dispatch",
+  "says": "the signed function 0x58cb5e5a (an execute taking address, value, data, operation and signatures) is in the dispatcher",
+  "status": "ok",
+  "found": "present in 3,438 bytes"
+ },
+ {
+  "id": "execsel",
+  "says": "getOwners lists the owners",
+  "status": "ok",
+  "found": "0xa0e67e2b present"
+ },
+ {
+  "id": "setup",
+  "says": "setup reverts once run, so the owner set is written once",
+  "status": "ok",
+  "found": "present in 3,438 bytes"
+ },
+ {
+  "id": "order",
+  "says": "signers must be given in ascending order and matched to owners",
+  "status": "ok",
+  "found": "present in 3,438 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "signatures are recovered by a staticcall that forwards all gas",
+  "status": "ok",
+  "found": "present in 3,438 bytes"
+ },
+ {
+  "id": "dcall",
+  "says": "a signed execute can run a delegate call in the wallet's storage",
+  "status": "ok",
+  "found": "present in 3,438 bytes"
+ },
+ {
+  "id": "own0",
+  "says": "first owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000004379feebe7546f00b2d445712ff2c34ac961b4c1"
+ },
+ {
+  "id": "own1",
+  "says": "second owner",
+  "status": "ok",
+  "found": "0x000000000000000000000000f3f722f6ca6026fb7cc9b63523bbc6a73d3aad39"
+ },
+ {
+  "id": "n0",
+  "says": "the first owner is a plain account",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n1",
+  "says": "the second owner is a live account",
+  "status": "ok",
+  "found": "71"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.559 ETH",
+  "status": "ok",
+  "found": "559302813291286721"
+ },
+ {
+  "id": "tx",
+  "says": "a signed execute succeeded",
+  "status": "ok",
+  "found": "block 8,807,468, to 0x1cfd0ccd30e85eea9f7844897d5c187f793ad088, succeeded"
+ }
+]

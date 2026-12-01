@@ -1,0 +1,158 @@
+[
+ {
+  "id": "dispatch",
+  "says": "four dispatched functions; none sets owners",
+  "status": "ok",
+  "found": "present in 2,530 bytes"
+ },
+ {
+  "id": "executor",
+  "says": "msg.sender is only compared with the executor argument",
+  "status": "ok",
+  "found": "present in 2,530 bytes"
+ },
+ {
+  "id": "thrloop",
+  "says": "loop over threshold (slot 1) signatures",
+  "status": "ok",
+  "found": "present in 2,530 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "recovery by STATICCALL to the precompile with all gas",
+  "status": "ok",
+  "found": "present in 2,530 bytes"
+ },
+ {
+  "id": "zero-out",
+  "says": "recovery output zeroed first: an empty return reads as address 0",
+  "status": "ok",
+  "found": "present in 2,530 bytes"
+ },
+ {
+  "id": "dual",
+  "says": "if the first recovery is not an owner, it recovers again over the eth_sign-prefixed hash",
+  "status": "ok",
+  "found": "present in 2,530 bytes"
+ },
+ {
+  "id": "order",
+  "says": "recovered addresses increase and are isOwner (slot 2)",
+  "status": "ok",
+  "found": "present in 2,530 bytes"
+ },
+ {
+  "id": "noncew",
+  "says": "nonce increment, the only write",
+  "status": "ok",
+  "found": "present in 2,530 bytes"
+ },
+ {
+  "id": "thr",
+  "says": "two signatures",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "nonce",
+  "says": "never executed",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "s0",
+  "says": "owner 0",
+  "status": "ok",
+  "found": "0x219657cd8bc7afab3e4306a21fb4768c0d9e54b5"
+ },
+ {
+  "id": "s1",
+  "says": "owner 1",
+  "status": "ok",
+  "found": "0x229a1a7ea0f2c3389fde59f4b6ca0cf11a1f6be4"
+ },
+ {
+  "id": "s2",
+  "says": "owner 2",
+  "status": "ok",
+  "found": "0x8a229863f89f0e2813c71bd78d7b588823957481"
+ },
+ {
+  "id": "s3",
+  "says": "three owners",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidFEOpcode'})"
+ },
+ {
+  "id": "own0",
+  "says": "isOwner[owner 0] set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "own1",
+  "says": "isOwner[owner 1] set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "own2",
+  "says": "isOwner[owner 2] set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "bal",
+  "says": "0.58 ETH",
+  "status": "ok",
+  "found": "580000000000000000"
+ },
+ {
+  "id": "c0",
+  "says": "no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n0",
+  "says": "no tx sent",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "n1",
+  "says": "no tx sent",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "n2",
+  "says": "no tx sent",
+  "status": "ok",
+  "found": "0"
+ }
+]

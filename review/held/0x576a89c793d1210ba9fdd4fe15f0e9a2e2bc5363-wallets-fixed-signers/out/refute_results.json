@@ -1,0 +1,92 @@
+[
+ {
+  "id": "clone",
+  "says": "this clone runs the named implementation",
+  "status": "ok",
+  "found": "present in 45 bytes"
+ },
+ {
+  "id": "ak",
+  "says": "account key",
+  "status": "ok",
+  "found": "0x3ddcf3f173a42654aeb56c4c66a7031e44d80888"
+ },
+ {
+  "id": "bk",
+  "says": "backup key",
+  "status": "ok",
+  "found": "0x701f962f1dfeb12cc04bbe73dc15a9f651e034e6"
+ },
+ {
+  "id": "akcode",
+  "says": "account key has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "bkcode",
+  "says": "backup key has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "gate",
+  "says": "caller must be allow-listed or a key",
+  "status": "ok",
+  "found": "present in 19,345 bytes"
+ },
+ {
+  "id": "sig",
+  "says": "recovered signer must be a key other than the caller",
+  "status": "ok",
+  "found": "present in 19,345 bytes"
+ },
+ {
+  "id": "self",
+  "says": "signed target must be the wallet",
+  "status": "ok",
+  "found": "present in 19,345 bytes"
+ },
+ {
+  "id": "setself",
+  "says": "key setter works as a self-call",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "setother",
+  "says": "refused from anyone else",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: !wallet', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000)"
+ },
+ {
+  "id": "setbody",
+  "says": "writes both keys",
+  "status": "ok",
+  "found": "present in 19,345 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "gasfwd",
+  "says": "recovery forwards all gas",
+  "status": "ok",
+  "found": "present in 19,345 bytes"
+ },
+ {
+  "id": "realtx",
+  "says": "real signed op succeeded",
+  "status": "ok",
+  "found": "block 26,225,225, to 0x576a89c793d1210ba9fdd4fe15f0e9a2e2bc5363, succeeded"
+ },
+ {
+  "id": "bal",
+  "says": "9.64 ETH at this address",
+  "status": "ok",
+  "found": "9640000000000000000"
+ }
+]
