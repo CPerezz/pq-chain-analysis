@@ -1,0 +1,74 @@
+[
+ {
+  "id": "gascall",
+  "says": "constant 3,000 gas to address 1",
+  "status": "ok",
+  "found": "present in 18,866 bytes"
+ },
+ {
+  "id": "cbgate",
+  "says": "the proof callback is in the dispatcher",
+  "status": "ok",
+  "found": "0x38bbfa50 present"
+ },
+ {
+  "id": "tsgate",
+  "says": "purchases need block.timestamp below 1518699600",
+  "status": "ok",
+  "found": "present in 18,866 bytes"
+ },
+ {
+  "id": "buytx",
+  "says": "the one purchase",
+  "status": "ok",
+  "found": "block 5,036,095, to 0xedb69fe5c154eb74d1a5d48203b43086d812ad77, succeeded"
+ },
+ {
+  "id": "pending",
+  "says": "its query is still pending at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000005a4d185c590c5815a070ed62c278e665d137a0d90000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "robots",
+  "says": "the buyer has no robot",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "netname",
+  "says": "this contract's network name is 'eth_mainnet', unlike 0x639e250b's empty one",
+  "status": "ok",
+  "found": "0x6574685f6d61696e6e6574000000000000000000000000000000000000000016"
+ },
+ {
+  "id": "cbtx",
+  "says": "the 2018 answer failed",
+  "status": "ok",
+  "found": "block 5,036,097, to 0xedb69fe5c154eb74d1a5d48203b43086d812ad77, failed"
+ },
+ {
+  "id": "cbthen",
+  "says": "its sender was registered then",
+  "status": "ok",
+  "found": "0x26588a9301b0428d95e6fc3a5024fce8bec12d51"
+ },
+ {
+  "id": "bal",
+  "says": "0.0004 ETH held",
+  "status": "ok",
+  "found": "400000000000000"
+ },
+ {
+  "id": "withdraw",
+  "says": "the owner's withdraw() succeeds",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "absent in 18,866 bytes"
+ }
+]

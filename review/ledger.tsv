@@ -5656,3 +5656,43 @@ at	key	who	step	outcome	detail
 2026-12-01T17:55:41Z	fixed-gas-recovery|0x1aaf4359f7dc140b7f0de66f0ca503b95a5f157b	reader-1	file	removed	findings/1aaf4359-fixed-gas-recovery.md
 2026-12-01T17:55:41Z	fixed-signer|0xbb928a44c681f57fb5fe7c13e6d1e014d92a1251	reader-1	file	removed	findings/bb928a44-fixed-signer.md
 2026-12-01T17:55:41Z	fixed-signer|0xd375e9d0cbc12813683ffb0ab9bf85fbf83aceaf	reader-1	file	removed	findings/d375e9d0-fixed-signer.md
+2026-12-01T17:57:23Z	fixed-gas-recovery|0x639e250b6eb084e2b3575eaac76873221b431bbb	a-639e250b	author	not-affected	not-affected
+2026-12-01T17:57:24Z	fixed-gas-recovery|0xedb69fe5c154eb74d1a5d48203b43086d812ad77	a-639e250b	author	finding	candidate CRITICAL PQ-14 as contract-edb69fe5-fixed-gas-recovery
+2026-12-01T17:57:24Z	fixed-signer|0x2d78b8b69de2bac331fc5aabddc1516af5ab6a95	a-639e250b	author	finding	candidate INFORMATIONAL PQ-17 as contract-2d78b8b6-fixed-signer
+2026-12-01T17:58:05Z	first/meson-swap-sig-ecdsa-only|0x25ab3efd52e6470681ce037cd546dc60726948d3	r-25ab3efd	refuter	agree	
+2026-12-01T18:00:27Z	first/questn-claim-signer|0x7c838b25092925d0155a8358475bfe6c19921d9e	r-7c838b25	refuter	agree	
+2026-12-01T18:00:53Z	fixed-gas-recovery|0x639e250b6eb084e2b3575eaac76873221b431bbb	r-639e250b-2	refuter	agree	the author's oldans check found an RPC 'Invalid params' error, not a revert; oldans2 (full calldata) is the right check
+2026-12-01T18:00:53Z	fixed-gas-recovery|0xedb69fe5c154eb74d1a5d48203b43086d812ad77	r-edb69fe5-2	refuter	unsure	the 2018 failure is not the network name (slot 3 is 'eth_mainnet', the proof's keyhash matches); its cause also stops a Provable retry, so title and action are wrong; a fault usable today needs the owner's attention; not investigated or described further
+2026-12-01T18:00:53Z	fixed-signer|0x2d78b8b69de2bac331fc5aabddc1516af5ab6a95	r-2d78b8b6-2	refuter	agree	
+2026-12-01T18:01:21Z	fixed-signer|0x2d78b8b69de2bac331fc5aabddc1516af5ab6a95	reader-1	reader	re-rated	Unverified swapper: a swap passes only if its signature recovers to the fixed signer 0x32b2...1772 (else 'Invalid signature'), with no ERC-1271 route and no direct path for the signer, so swaps stop if that account takes code: a migration notice. The author's first not-affected reading rested on a replay where the outer transaction survived a reverted inner leg. Re-rated MEDIUM to INFORMATIONAL, PQ-17. The first refuter's objection was applied; a second round agreed.
+2026-12-01T18:01:21Z	fixed-gas-recovery|0xedb69fe5c154eb74d1a5d48203b43086d812ad77	reader-1	reader	question	Held for a private lead (review2/disclosures/crate-edb69fe5-lead.md). On EIP-8151 merits the refuter is unsure: the 2018 callback did not fail on the network name (it stores eth_mainnet and the proof matches), and whatever made it fail would also stop a re-sent answer, so the title and action are wrong as written.
+2026-12-01T18:02:36Z	fixed-gas-recovery|0x639e250b6eb084e2b3575eaac76873221b431bbb	r2-639e250b	refuter	agree	
+2026-12-01T18:02:57Z	fixed-gas-recovery|0x639e250b6eb084e2b3575eaac76873221b431bbb	reader-1	reader	removed	Unverified Provable example by the deployer of 0x8cd2bbc4, with the same defect: its network-name slot 2 is empty and nothing writes it, so no Provable proof (tied to eth_mainnet) can ever pass; its 2017 answer, replayed from the accepted sender, reverts at the proof check and passes once slot 2 holds eth_mainnet. Closed for good by its own code: not affected. Two refuters agreed (both noted the author's oldans replay check never ran; the removal does not file a card).
+2026-12-01T18:02:58Z	fixed-signer|0x639e250b6eb084e2b3575eaac76873221b431bbb	reader-1	reader	redo	Its removal named the PQ-14 card of this address as covering, but that row was removed (slot 2's empty network name: no proof can ever pass). Resubmit as not-affected on that reason (the key is checked only behind a proof check that can never pass), with checks, as on 0x8cd2bbc4's fixed-signer row. Submit until ACCEPTED.
+2026-12-01T18:03:38Z	fixed-signer|0x93776ad37af2c9eb25f42024963563caf8846169	r-93776ad3	refuter	agree	
+2026-12-01T18:04:56Z	fixed-signer|0x639e250b6eb084e2b3575eaac76873221b431bbb	a-639e250b	author	not-affected	not-affected
+2026-12-01T18:05:59Z	fixed-signer|0xdf2d4bffec010debd302674c9fb9cda99bb5e852	r-df2d4bff	refuter	agree	
+2026-12-01T18:06:07Z	fixed-signer|0x639e250b6eb084e2b3575eaac76873221b431bbb	r-639e250b-fs	refuter	agree	
+2026-12-01T18:06:25Z	fixed-signer|0x93776ad37af2c9eb25f42024963563caf8846169	reader-1	reader	re-rated	Unverified WETH/USD price feed: new prices come only from two signers fixed in the code (plain accounts; recent signed updates), with no owner, setter or ERC-1271 path, so updates stop if either account takes code: a migration notice; who reads the feed is not established. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T18:06:26Z	fixed-signer|0xdf2d4bffec010debd302674c9fb9cda99bb5e852	reader-1	reader	moved	Unverified zone: its signer is replaceable by the controller 0x52ab9558, whose owner 0xece4a9d9 (a plain account) can add a replacement signer; the zone refuses updateSigner from anyone else. Moved to rotate-signer-before-migrating (PQ-17 family), INFORMATIONAL. Refuter agreed.
+2026-12-01T18:06:26Z	first/meson-swap-sig-ecdsa-only|0x25ab3efd52e6470681ce037cd546dc60726948d3	reader-1	reader	kept	Quantum exposure (PQ-1): anyone can post a swap request checked by ECDSA only (no ERC-1271, no gate before the signature), which pulls the user's approved tokens; only the owner (a plain account) can fix it by upgrade, and no pause or setting closes the path: MEDIUM. The $110,527 held is mostly LP liquidity (users'). Kept MEDIUM. Refuter agreed.
+2026-12-01T18:06:26Z	first/questn-claim-signer|0x7c838b25092925d0155a8358475bfe6c19921d9e	reader-1	reader	re-rated	Quantum exposure (PQ-4): reward claims trust one ECDSA signer; the already-claimed check runs first and the signature is the gate for any new claim; the owner (a plain account) can replace the signer with one call; the vault held no USDT, ETH, USDC or WETH at the block: LOW. Re-rated MEDIUM to LOW. Refuter agreed.
+2026-12-01T18:06:28Z	fixed-signer|0xc3dcdfb76ee8575e923bef9240cf58a9a7a222e0	reader-1	take		
+2026-12-01T18:06:28Z	first/unidentified-ed69f444-snark-verifier|0xed69f44448f597f55b3a9f1ad5bf61feee54c14c	reader-1	take		
+2026-12-01T18:06:28Z	fixed-signer|0x98292fce9d7eb9e843038bda166fbe1b05939180	reader-1	take		
+2026-12-01T18:06:28Z	own-signature-only-exit|0x2f5e05a65f25d7bec3d8f02a9689cdf43eccd3e6	reader-1	take		
+2026-12-01T18:06:28Z	wallets-fixed-signers|0xd44b18d21ac6ffdcb835d496ee5184a5274d47db	reader-1	take		
+2026-12-01T18:06:28Z	fixed-signer|0x5d9ae9a39bbda40023eab8705cdc2ae870791018	reader-1	take		
+2026-12-01T18:06:28Z	fixed-signer|0x716039ab9ce2780e35450b86dc6420f22460c380	reader-1	take		
+2026-12-01T18:06:28Z	fixed-signer|0xdeaa49b13cbde5a8d1af1f2f382b45bb48cf34df	reader-1	take		
+2026-12-01T18:06:28Z	first/unidentified-1c6ad754-signer-key|0x82eace5d23ef8fc5e825a05e8eacd908289ee4dc	reader-1	take		
+2026-12-01T18:06:28Z	fixed-signer|0xdc32a78d3868be38a9a047a93c238f6981d2b16d	reader-1	take		
+2026-12-01T18:07:17Z	fixed-signer|0x639e250b6eb084e2b3575eaac76873221b431bbb	r2-639e250b-fs	refuter	agree	
+2026-12-01T18:07:31Z	fixed-signer|0x639e250b6eb084e2b3575eaac76873221b431bbb	reader-1	reader	removed	The fixed Ledger key is compared only behind the keyhash check over the empty, unsettable network name in slot 2, so no proof can ever reach it (the PQ-14 row of this address was removed for the same reason). Not affected. Two refuters agreed.
+2026-12-01T18:07:37Z	fixed-signer|0x2d78b8b69de2bac331fc5aabddc1516af5ab6a95	reader-1	file	re-rated	findings/contract-2d78b8b6-fixed-signer.md
+2026-12-01T18:07:37Z	fixed-gas-recovery|0x639e250b6eb084e2b3575eaac76873221b431bbb	reader-1	file	removed	findings/639e250b-fixed-gas-recovery.md
+2026-12-01T18:07:37Z	fixed-signer|0x93776ad37af2c9eb25f42024963563caf8846169	reader-1	file	re-rated	findings/contract-93776ad3-fixed-signer.md
+2026-12-01T18:07:37Z	first/meson-swap-sig-ecdsa-only|0x25ab3efd52e6470681ce037cd546dc60726948d3	reader-1	file	kept	findings/contract-25ab3efd-meson-swap-sig-ecdsa-only.md
+2026-12-01T18:07:37Z	first/questn-claim-signer|0x7c838b25092925d0155a8358475bfe6c19921d9e	reader-1	file	re-rated	findings/contract-7c838b25-questn-claim-signer.md
+2026-12-01T18:07:37Z	fixed-signer|0xdf2d4bffec010debd302674c9fb9cda99bb5e852	reader-1	file	moved	findings/contract-df2d4bff-rotate-signer-before-migrating.md
+2026-12-01T18:07:37Z	fixed-signer|0x639e250b6eb084e2b3575eaac76873221b431bbb	reader-1	file	removed	findings/639e250b-fixed-signer.md
