@@ -141,7 +141,21 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: r-e9684d8f, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-1, the reader who settled the row (also its author)
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Unverified BitGo-style wallet with exactly two stored signers: the caller must be a signer, and
+    the other signer''s ECDSA signature is recovered. Re-rated HIGH to INFORMATIONAL, PQ-17 (the author filed PQ-19;
+    the reader applied the family''s PQ-17 ruling): locks only once both signers have real code. Refuter agreed
+    with the mechanism (read the signer storage).'
 related: []
 ---
 

@@ -152,10 +152,11 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'moved: Unverified BitGo-style wallet (4.46 ETH): a signer approves by calling, the co-signer by ECDSA signature
-    (it must differ from the caller); no setter. Moved to signed-shortcut-lost, PQ-19, INFORMATIONAL; locks only
-    once all three signers have real code (the PR #36 verifier caught reviewer notes that said two; the reader corrected
-    them). Candidate: whose money it is stays open.'
+  note: 're-rated: BitGo-style wallet: a signer approves by calling, a second signer by ECDSA signature; signers
+    fixed. Sweep: filed first as PQ-19, now PQ-17, INFORMATIONAL: every payout still needs a recovered signature
+    and the wallet locks once all signers have real code, which PQ-19 (''nothing is locked'') excludes (the PR #36
+    verifier''s reading, applied by the reader to the whole family). Mechanism and lock point unchanged; the refuter
+    had agreed with them.'
 related: []
 ---
 

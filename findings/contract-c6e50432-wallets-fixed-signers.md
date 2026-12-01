@@ -210,16 +210,17 @@ reviews:
   date: 2026-11-30
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-1, the reader who settled the row
-  date: 2026-11-30
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-1, the reader who settled the row (also its author)
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'moved: Unverified 3-signer wallet: a signer whose account takes real code can still approve by calling
-    the wallet itself, so it loses only its signature: moved to signed-shortcut-lost, PQ-19, INFORMATIONAL (old
-    HIGH). The 623,239 USDC lock only when all three signers have real code. The replay of 0xd76fc809 fails with
-    code at the co-signer and passes with an EIP-7702 delegation. Refuter agreed with no objection.'
+  note: 're-rated: BitGo-style wallet: a signer approves by calling, a second signer by ECDSA signature; signers
+    fixed. Sweep: filed first as PQ-19, now PQ-17, INFORMATIONAL: every payout still needs a recovered signature
+    and the wallet locks once all signers have real code, which PQ-19 (''nothing is locked'') excludes (the PR #36
+    verifier''s reading, applied by the reader to the whole family). Mechanism and lock point unchanged; the refuter
+    had agreed with them.'
 related: []
 ---
 
