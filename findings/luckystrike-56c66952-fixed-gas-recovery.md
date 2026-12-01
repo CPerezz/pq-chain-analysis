@@ -133,37 +133,46 @@ checks:
   says: the EIP-1967 implementation slot is empty
   for:
   - justification
-- id: o1a
-  nonce: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
-  is: 584553
-  at: 12000000
-  says: Oraclize sender nonce in 2021
+- id: resolver
+  call: '0x1d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed'
+  fn: getAddress()(address)
+  is: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  says: the mainnet Provable resolver names connector 0x3dbd...fcf6
   for:
   - what
-- id: o1b
-  nonce: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
-  is: 584553
-  says: unchanged at the block
+- id: unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
+  is: '0x0000000000000000000000000000000000000000'
+  says: Provable's historical callback sender is not a registered callback address at the block
   for:
   - what
-- id: o2a
-  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
-  is: 63418
-  at: 13000000
-  says: second sender in August 2021
+- id: s2unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x000042425e06b0b1e8e20a811c91d6864608324b'
+  is: '0x0000000000000000000000000000000000000000'
+  says: the second known sender is not registered either
   for:
   - what
-- id: o2b
-  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
-  is: 63426
-  at: 14000000
-  says: second sender in January 2022
+- id: connadmin
+  storage: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  slot: '0x3'
+  is: '0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  says: the connector's admin is 0xa35f...61cb
   for:
   - what
-- id: o2c
-  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
-  is: 63426
-  says: unchanged since January 2022
+- id: admincode
+  code: '0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  is: empty
+  says: the admin is an account with no code, which can still register a callback sender
+  for:
+  - what
+- id: addcb
+  selector: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: addCbAddress(address,bytes1)
+  says: the connector has addCbAddress, the admin's way to register a callback sender
   for:
   - what
 sources:
@@ -192,7 +201,7 @@ related: []
 
 ## What happens
 
-LuckyStrike pays its four jackpot pools only through an Oraclize callback that checks a proof by signature recovery. The recovery gets a fixed 3,000 gas, so under EIP-8151 the proof always fails, and no other function pays the pools. The oracle's known senders have sent nothing since January 2022.
+LuckyStrike pays its jackpot pools only via an Oraclize callback that checks a proof by ecrecover. It gets a fixed 3,000 gas, so under EIP-8151 it fails; no other function pays. Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.
 
 ## Evidence
 
@@ -210,6 +219,7 @@ __callback (line 2019) requires the Oraclize callback sender (line 2021), then r
 - Header facts: this address alone, at block 26,438,999; 7 addresses run this code.
 - Ruled out: an owner or other function paying the jackpot pools: getReward pays reward[msg.sender] (affiliate rewards), withdrawFromMarketingFund pays sum[marketingFund], payDividends pays sum[income]; none reads sum[1..4].
 - Ruled out: the fixed Ledger key (row fixed-signer on this address): it is checked through the same fixed-gas call, so it is covered by this card.
+- Ruled out: The draw path is dormant, not closed for good: the connector's admin can register a callback sender again.
 
 ### History
 
