@@ -1,0 +1,35 @@
+{
+ "verdict": "question",
+ "disproof": null,
+ "questions": [
+  "What does a claim through implementation 0xd569cb695a30f7dc593190c69e04cc4748e5def0 (selector 0x96051d56, unverified) gate: which trap responses it invokes and what they can move, and what it pays operators? Without that the impact of forged operator BLS keys cannot be rated.",
+  "Does the pairing check use operator BLS public keys registered at opt-in (OperatorOptedIntoTrap), and can the owner Safe 0xf5cd89a836860a6e634785a3244a745990248935 (2 of 7) reroute the claim selector? The router has owner()/transferOwnership but no routing setter in its own code; which implementation sets the selector map (needs the router's logs or the other implementations)?",
+  "Is Drosera still in use here: the router had no transaction in the 90 days to the block."
+ ],
+ "results": [
+  {
+   "id": "code",
+   "says": "the router holds 839 bytes of code",
+   "status": "ok",
+   "found": "contract, 839 bytes"
+  },
+  {
+   "id": "route",
+   "says": "the selector map routes 0x96051d56 to 0xd569cb69",
+   "status": "ok",
+   "found": "0x000000000000000000000000d569cb695a30f7dc593190c69e04cc4748e5def0"
+  },
+  {
+   "id": "owner",
+   "says": "the router's owner",
+   "status": "ok",
+   "found": "0xf5cd89a836860a6e634785a3244a745990248935"
+  },
+  {
+   "id": "threshold",
+   "says": "the owner is a Safe with threshold 2",
+   "status": "ok",
+   "found": "2"
+  }
+ ]
+}
