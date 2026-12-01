@@ -4022,3 +4022,29 @@ at	key	who	step	outcome	detail
 2026-12-01T04:44:25Z	signed-shortcut-lost|0x4aea7cf559f67cedcad07e12ae6bc00f07e8cf65	reader-1	file	moved	findings/contract-4aea7cf5-entry-by-own-signature-only.md
 2026-12-01T04:44:25Z	signed-shortcut-lost|0x7600977eb9effa627d6bd0da2e5be35e11566341	reader-1	file	moved	findings/dex2-7600977e-entry-by-own-signature-only.md
 2026-12-01T04:44:25Z	fixed-signer|0x6e653024fe23e4a7f2a1c8e14c388f71dd44668f	reader-1	file	re-rated	findings/contract-6e653024-fixed-signer.md
+2026-12-01T04:45:49Z	first/unidentified-049a6f30-signer-key|0x049a6f30a91cdad18473739a69f957175acb83d3	reader-1	take		
+2026-12-01T04:45:49Z	fixed-signer|0xf8c0622839ef0d2bbdc11954e6e129c668ec2288	reader-1	take		
+2026-12-01T04:45:49Z	signed-shortcut-lost|0xf4c27b8b002389864ac214cb13bfeef4cc5c4e8d	reader-1	take		
+2026-12-01T04:45:49Z	fixed-signer|0x44b317be48a42bbe6445dc62c4681a95a278b417	reader-1	take		
+2026-12-01T04:45:49Z	rotate-signer-before-migrating|0xb0813fadbb418503fe6b23f410cf27572e74948b	reader-1	take		
+2026-12-01T04:45:49Z	rotate-signer-before-migrating|0x8768551d4dfc099577c6871e424b0d771c7b2328	reader-1	take		
+2026-12-01T04:45:49Z	signed-shortcut-lost|0x8768551d4dfc099577c6871e424b0d771c7b2328	reader-1	take		
+2026-12-01T04:45:49Z	fixed-signer|0xb5f2b7d8936cc1455b23b178fdb053591996af27	reader-1	take		
+2026-12-01T04:47:34Z	fixed-signer|0xfde6d7303868fd2046c15263c9268618092664d1	r-fde6d730-rm2	refuter	agree	
+2026-12-01T04:47:51Z	fixed-signer|0xfde6d7303868fd2046c15263c9268618092664d1	reader-1	reader	removed	Ambire account: no key is fixed in code (privileges are replaceable), and every signed path (execute, validateUserOp, isValidSignature) has a SmartWallet mode that asks the key through ERC-1271 (SignatureValidator.sol lines 139-149); a privileged key can also call executeBySender directly. Not affected. Found by PR #59's verifier; the author and two refuters agreed.
+2026-12-01T04:48:05Z	signed-shortcut-lost|0xf4c27b8b002389864ac214cb13bfeef4cc5c4e8d	a-f4c27b8b	author	finding	confirmed INFORMATIONAL PQ-19 as ethen-f4c27b8b-signed-shortcut-lost
+2026-12-01T04:48:05Z	fixed-signer|0xb5f2b7d8936cc1455b23b178fdb053591996af27	a-b5f2b7d8	author	finding	confirmed INFORMATIONAL PQ-17 as presale-b5f2b7d8-fixed-signer
+2026-12-01T04:50:08Z	fixed-signer|0xf8c0622839ef0d2bbdc11954e6e129c668ec2288	a-f8c06228	author	finding	candidate INFORMATIONAL PQ-17 as contract-f8c06228-rotate-signer-before-migrating
+2026-12-01T04:50:08Z	first/unidentified-049a6f30-signer-key|0x049a6f30a91cdad18473739a69f957175acb83d3	a-049a6f30	author	finding	candidate LOW PQ-12 as contract-049a6f30-signer-key
+2026-12-01T04:50:18Z	fixed-signer|0x44b317be48a42bbe6445dc62c4681a95a278b417	a-44b317be	author	finding	candidate INFORMATIONAL PQ-17 as contract-44b317be-fixed-signer
+2026-12-01T04:50:19Z	rotate-signer-before-migrating|0xb0813fadbb418503fe6b23f410cf27572e74948b	a-b0813fad	author	finding	candidate INFORMATIONAL PQ-17 as contract-b0813fad-fixed-signer
+2026-12-01T04:50:52Z	first/unidentified-cd815022-pmm-vault-signer|0x8377d393cca7ee75b4e91c612a967e89442d460d	reader-1	file	kept	findings/contract-8377d393-unidentified-cd815022-pmm-vault-signer.md
+2026-12-01T04:50:52Z	signed-shortcut-lost|0x4d1886daf2617cbd9e27abfd0f18a54f04f33c41	reader-1	file	removed	findings/4d1886da-signed-shortcut-lost.md
+2026-12-01T04:50:52Z	first/unidentified-2da512ea-signer-key|0x2da512ea8cff88c046d1b402251ff37398752458	reader-1	file	kept	findings/contract-2da512ea-signer-key.md
+2026-12-01T04:50:52Z	first/unidentified-fbeedcfe-signer-key|0xfbeedcfe378866dab6abbafd8b2986f5c1768737	reader-1	file	kept	findings/contract-fbeedcfe-signer-key.md
+2026-12-01T04:50:52Z	first/unidentified-bee3211a-signer-key|0xbee3211ab312a8d065c4fef0247448e17a8da000	reader-1	file	re-rated	findings/contract-bee3211a-signer-key.md
+2026-12-01T04:50:52Z	fixed-signer|0xfde6d7303868fd2046c15263c9268618092664d1	reader-1	file	removed	findings/ambire-fde6d730-fixed-signer.md
+2026-12-01T04:50:52Z	fixed-signer|0xbfb45549e5630e1f4e6bb4d3f7132563100e08c9	reader-1	file	covered	findings/luckystrike-bfb45549-fixed-signer.md
+2026-12-01T04:50:52Z	fixed-signer|0x4c1f06cdc59dd46f6d763d995e938605c0d9e8f0	reader-1	file	covered	findings/4c1f06cd-fixed-signer.md
+2026-12-01T04:50:52Z	fixed-signer|0xc797f7d82962157b4c73d43dc7723df0f82c0194	reader-1	file	covered	findings/c797f7d8-fixed-signer.md
+2026-12-01T04:50:52Z	fixed-signer|0x56c66952a07e8463a9902a31a1ecf1fbd2253d2c	reader-1	file	covered	findings/56c66952-fixed-signer.md
