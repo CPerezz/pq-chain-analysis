@@ -1,0 +1,174 @@
+{
+ "verdict": "agree",
+ "objections": [
+  "question: pool 0x2ea81946 does have entries; verifierMap is internal there (slot 5): (1,2,1, no action) -> 0xe0f73f57, (2,2,1, OneInch) -> 0xfd19cd09 (s1, s2, r1); neither holds this verifier (n6, n7)",
+  "question: external action ids are keccak256 of names (OneInch found, x1); the OneInch entries of all three pools and the (4,2,1) internal entries hold other verifiers (m11-m18, n1-n7); ~500 other guessed names found no action, so other ids stay unknown without VerifierRegistered logs: it stays a question"
+ ],
+ "parts": [],
+ "attempts": {},
+ "checks": [
+  {
+   "id": "x1",
+   "call": "0x25e5e82f5702a27c3466fe68f14abdbbadfca826",
+   "fn": "externalActionMap(uint256)(address)",
+   "args": [
+    "19309377417267154640850388027915867731328449801816191993710688653992453312627"
+   ],
+   "is": "0x90267e75f1f323f4ba6f1064c7aca3c59e8b3f21",
+   "says": "pool 0x25e5e82f registers an external action under id keccak256('OneInch'): action ids are hashes of names, not small integers"
+  },
+  {
+   "id": "m11",
+   "call": "0x25e5e82f5702a27c3466fe68f14abdbbadfca826",
+   "fn": "verifierMap(uint256)(address)",
+   "args": [
+    "30868773906664794459581232694463528190790395040570972120678898263387030497621"
+   ],
+   "is": "0xac725485767aaeb1ad3c13f5a5e32fee042dc838",
+   "says": "pool 0x25e5e82f verifier for dimensions (4, 2, 1) with external action none"
+  },
+  {
+   "id": "m12",
+   "call": "0x7cb60446d7635c68edf1c568cac74a1f98c1cfa4",
+   "fn": "verifierMap(uint256)(address)",
+   "args": [
+    "30868773906664794459581232694463528190790395040570972120678898263387030497621"
+   ],
+   "is": "0x5a9411e5f21e6c970773ff708f931ee2cd12be43",
+   "says": "pool 0x7cb60446 verifier for dimensions (4, 2, 1) with external action none"
+  },
+  {
+   "id": "m13",
+   "call": "0x25e5e82f5702a27c3466fe68f14abdbbadfca826",
+   "fn": "verifierMap(uint256)(address)",
+   "args": [
+    "67045111242969209821783501959848846528993926692022889702020552031182897663667"
+   ],
+   "is": "0x163fe0b047ef9b4553e2aff620ae3020883dfec5",
+   "says": "pool 0x25e5e82f verifier for dimensions (1, 2, 1) with external action OneInch"
+  },
+  {
+   "id": "m14",
+   "call": "0x25e5e82f5702a27c3466fe68f14abdbbadfca826",
+   "fn": "verifierMap(uint256)(address)",
+   "args": [
+    "42206156687335185323517661295297666273183286366551235035678727730554446624404"
+   ],
+   "is": "0x4d890d7fee7afb55f7c1708f648a3c28489f528b",
+   "says": "pool 0x25e5e82f verifier for dimensions (2, 2, 1) with external action OneInch"
+  },
+  {
+   "id": "m15",
+   "call": "0x25e5e82f5702a27c3466fe68f14abdbbadfca826",
+   "fn": "verifierMap(uint256)(address)",
+   "args": [
+    "39380875819361104139440914379603896174415862454059585039186511450618696673474"
+   ],
+   "is": "0x50ca9296178aafb4a82ff4c08f0afb9917f965d4",
+   "says": "pool 0x25e5e82f verifier for dimensions (3, 2, 1) with external action OneInch"
+  },
+  {
+   "id": "m16",
+   "call": "0x7cb60446d7635c68edf1c568cac74a1f98c1cfa4",
+   "fn": "verifierMap(uint256)(address)",
+   "args": [
+    "67045111242969209821783501959848846528993926692022889702020552031182897663667"
+   ],
+   "is": "0x3b98ca90b01fd48e6cd072ba25189bd065bdab21",
+   "says": "pool 0x7cb60446 verifier for dimensions (1, 2, 1) with external action OneInch"
+  },
+  {
+   "id": "m17",
+   "call": "0x7cb60446d7635c68edf1c568cac74a1f98c1cfa4",
+   "fn": "verifierMap(uint256)(address)",
+   "args": [
+    "42206156687335185323517661295297666273183286366551235035678727730554446624404"
+   ],
+   "is": "0xec138727d8779e61054dd5dfe158b77b6ef28702",
+   "says": "pool 0x7cb60446 verifier for dimensions (2, 2, 1) with external action OneInch"
+  },
+  {
+   "id": "m18",
+   "call": "0x7cb60446d7635c68edf1c568cac74a1f98c1cfa4",
+   "fn": "verifierMap(uint256)(address)",
+   "args": [
+    "39380875819361104139440914379603896174415862454059585039186511450618696673474"
+   ],
+   "is": "0xf7a8bb4a259b5974dc0a72f251c41d9e98d333ee",
+   "says": "pool 0x7cb60446 verifier for dimensions (3, 2, 1) with external action OneInch"
+  },
+  {
+   "id": "r1",
+   "call": "0x2ea81946ff675d5eb88192144ffc1418fa442e28",
+   "fn": "verifierMap(uint256)(address)",
+   "args": [
+    "113235432366137097576784838278304646675585008717431126952753097855548891397424"
+   ],
+   "reverts": true,
+   "says": "pool 0x2ea81946 has no public verifierMap getter (the mapping is internal), so a revert there says nothing about its entries"
+  },
+  {
+   "id": "s1",
+   "storage": "0x2ea81946ff675d5eb88192144ffc1418fa442e28",
+   "slot": "0xceb86123c1e630c68dc24da72aaa895da02230584f81ad4f7609b70cc7168ba6",
+   "is": "0xe0f73f575d8194ae3083a95c487c59316d373da1",
+   "says": "pool 0x2ea81946 verifierMap (slot 5) for dimensions (1, 2, 1) with external action none"
+  },
+  {
+   "id": "s2",
+   "storage": "0x2ea81946ff675d5eb88192144ffc1418fa442e28",
+   "slot": "0x66a76b41f93b4decbb6ad703b5366aec603de83e1a2f85587c669b1ce7cad42a",
+   "is": "0xfd19cd09e91eb1d8b62fc0e4473cd359f4edd503",
+   "says": "pool 0x2ea81946 verifierMap (slot 5) for dimensions (2, 2, 1) with external action OneInch"
+  },
+  {
+   "id": "n1",
+   "bytecode": "0xac725485767aaeb1ad3c13f5a5e32fee042dc838",
+   "has": "73567fbbe4aab2efd52474b7f6df41bfc1cfba7b",
+   "absent": true,
+   "says": "that wrapper's code does not hold this verifier's address"
+  },
+  {
+   "id": "n2",
+   "bytecode": "0x5a9411e5f21e6c970773ff708f931ee2cd12be43",
+   "has": "73567fbbe4aab2efd52474b7f6df41bfc1cfba7b",
+   "absent": true,
+   "says": "that wrapper's code does not hold this verifier's address"
+  },
+  {
+   "id": "n3",
+   "bytecode": "0x3b98ca90b01fd48e6cd072ba25189bd065bdab21",
+   "has": "73567fbbe4aab2efd52474b7f6df41bfc1cfba7b",
+   "absent": true,
+   "says": "that wrapper's code does not hold this verifier's address"
+  },
+  {
+   "id": "n4",
+   "bytecode": "0xec138727d8779e61054dd5dfe158b77b6ef28702",
+   "has": "73567fbbe4aab2efd52474b7f6df41bfc1cfba7b",
+   "absent": true,
+   "says": "that wrapper's code does not hold this verifier's address"
+  },
+  {
+   "id": "n5",
+   "bytecode": "0xf7a8bb4a259b5974dc0a72f251c41d9e98d333ee",
+   "has": "73567fbbe4aab2efd52474b7f6df41bfc1cfba7b",
+   "absent": true,
+   "says": "that wrapper's code does not hold this verifier's address"
+  },
+  {
+   "id": "n6",
+   "bytecode": "0xe0f73f575d8194ae3083a95c487c59316d373da1",
+   "has": "73567fbbe4aab2efd52474b7f6df41bfc1cfba7b",
+   "absent": true,
+   "says": "that wrapper's code does not hold this verifier's address"
+  },
+  {
+   "id": "n7",
+   "bytecode": "0xfd19cd09e91eb1d8b62fc0e4473cd359f4edd503",
+   "has": "73567fbbe4aab2efd52474b7f6df41bfc1cfba7b",
+   "absent": true,
+   "says": "that wrapper's code does not hold this verifier's address"
+  }
+ ]
+}

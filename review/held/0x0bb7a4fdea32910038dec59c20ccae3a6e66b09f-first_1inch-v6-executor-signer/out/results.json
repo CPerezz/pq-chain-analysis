@@ -1,0 +1,32 @@
+[
+ {
+  "id": "sel-execute",
+  "says": "the executor's execute entry is in its code",
+  "status": "ok",
+  "found": "0x4b64e492 present"
+ },
+ {
+  "id": "signer-const",
+  "says": "the route signer is a constant pushed by the code",
+  "status": "ok",
+  "found": "present in 19,207 bytes"
+ },
+ {
+  "id": "no-owner",
+  "says": "the code has no owner() function",
+  "status": "ok",
+  "found": "0x8da5cb5b absent"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth",
+  "says": "the executor holds 1 wei of ETH",
+  "status": "ok",
+  "found": "1"
+ }
+]

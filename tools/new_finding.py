@@ -358,13 +358,15 @@ def read_facts(address: str, block_no: int, names: bool = True, valuer: Value | 
     if names:
         ok, name = verification(address)
         log.append(f"Sourcify/Blockscout for {address}: {'verified, name ' + name if ok else 'not verified'}")
+        logic = f["proxy_of"] or f["delegation"]
         iok, iname = (False, "")
-        if f["proxy_of"]:
-            iok, iname = verification(f["proxy_of"])
-            log.append(f"Sourcify/Blockscout for {f['proxy_of']}: {'verified, name ' + iname if iok else 'not verified'}")
-        # verified means the code that runs: behind a proxy or clone, the implementation's (a verified proxy shell
-        # running unverified logic is bytecode)
-        f["verified"], f["name"] = (iok if f["proxy_of"] else ok), iname if iok else (name if ok and not f["proxy_of"] else "")
+        if logic:
+            iok, iname = verification(logic)
+            log.append(f"Sourcify/Blockscout for {logic}: {'verified, name ' + iname if iok else 'not verified'}")
+        # verified means the code that runs: behind a proxy, clone or EIP-7702 delegation, the implementation's (a
+        # verified proxy shell running unverified logic is bytecode); a delegated account takes no name from its delegate
+        f["verified"] = iok if logic else ok
+        f["name"] = iname if iok and f["proxy_of"] else (name if ok and not f["proxy_of"] else "")
     if valuer is not None:
         usd, f["eth"], f["tokens_held"] = valuer.usd(address)
         f["value_usd"] = None if usd is None else round(usd)
@@ -496,7 +498,7 @@ contract:
   project:
   label:
   code: {"verified" if f["verified"] else "bytecode"}
-  code_url: https://etherscan.io/address/{address}#code
+  code_url: https://etherscan.io/address/{f["delegation"] if f["delegation"] and f["verified"] else address}#code
   proxy_of: {q(proxy_of)}
   copies: 1
   family:
