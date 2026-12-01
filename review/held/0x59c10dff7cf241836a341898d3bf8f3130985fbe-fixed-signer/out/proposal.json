@@ -1,0 +1,32 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "The fixed Ledger key is compared only after the proof's recovery, which this code makes in one place: a CALL to 0x01 with a constant 3,000 gas that fails for every signature once EIP-8151 is live. The fixed-gas-recovery card on this address covers the whole proof path.",
+  "checks": [
+   "gas",
+   "key",
+   "no-other"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "gas",
+   "says": "the recovery is a CALL to 0x01 with a constant 3,000 gas",
+   "status": "ok",
+   "found": "present in 13,595 bytes"
+  },
+  {
+   "id": "key",
+   "says": "the fixed Ledger root key is in the code",
+   "status": "ok",
+   "found": "present in 13,595 bytes"
+  },
+  {
+   "id": "no-other",
+   "says": "no all-gas STATICCALL to 0x01 elsewhere",
+   "status": "ok",
+   "found": "absent in 13,595 bytes"
+  }
+ ]
+}

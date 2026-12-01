@@ -6,7 +6,6 @@ severity: MEDIUM
 patterns: [PQ-17]
 impact: funds-locked
 contracts:
-- {address: "0x6081d7f04a8c31e929f25152d4ad37c83638c62b", family: "9ae269e9cefd61add8d83e053edc37bf", name: "DevRewardDistributor", upgradeable: "no", rating: MEDIUM, value_usd: 38, value_basis: "held", value_as_of: 2026-11-18, note: "DevRewardDistributor.claimTokens: a signed claim gate; quick read, no setter found, value at this address is 0.021 ETH. Placed by contract type, not checked in source."}
 - {address: "0x00000063f648c943346d2a239f0969bad32ff184", family: "722b00ab7bc038485569f0e344138c52", upgradeable: "no", rating: MEDIUM, value_usd: 17, value_basis: "held", value_as_of: 2026-11-18, note: "Operator bot (unverified): the recovered address must be a stored key that no function replaces (card; no address setter in the decompile); holds nothing. Bytecode."}
 - {address: "0x80eabd6df366b62fbb970029363c3e52eff00953", family: "7163e52d8dfe75a07b2c68225439a20a", upgradeable: "no", rating: MEDIUM, value_usd: 14, value_basis: "held", value_as_of: 2026-11-18, note: "Operator bot (unverified): calls made on a signed request must recover to the constant key 0x14400c74; holds nothing. Bytecode."}
 - {address: "0xe44a2179edab1e638eac86079fe4ed850ca77b6c", family: "269fa83ae386e5e0a2362f0fc569b37d", upgradeable: "no", rating: MEDIUM, value_usd: 5, value_basis: "held", value_as_of: 2026-11-18, note: "Operator bot (unverified): calls made on a signed request must recover to the constant key 0x14400c74; holds nothing. Bytecode."}
