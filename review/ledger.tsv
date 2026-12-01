@@ -6058,3 +6058,61 @@ at	key	who	step	outcome	detail
 2026-12-01T20:15:00Z	signer-upgrade-only|0xe03be44e00ba0b05bf02741f8be96eaf1cda6747	reader-1	reader	removed	Unverified UUPS implementation not in use: its onlyProxy guard refuses direct calls, and its one proxy 0xb84638e5 runs 0x18864afa at the block and has its own card; the 90-day call was the upgrade itself. Its owner can set the signer in its own storage, but nothing uses that storage. Not affected here. Two refuters agreed.
 2026-12-01T20:15:00Z	signature-rechecked|0xcb9281ce2a2ce7a979effb8cf45697c78b1f8b39	reader-1	file	removed	findings/subscription-cb9281ce-signature-rechecked.md
 2026-12-01T20:15:00Z	signer-upgrade-only|0xe03be44e00ba0b05bf02741f8be96eaf1cda6747	reader-1	file	removed	findings/e03be44e-signer-upgrade-only.md
+2026-12-01T20:15:55Z	fixed-signer|0x595860e123ac869b5d7b32a59509d46bff6fbd76	reader-1	take		
+2026-12-01T20:15:55Z	fixed-signer|0x71276afd922f48721035b2b112413215a2627f6e	reader-1	take		
+2026-12-01T20:15:55Z	fixed-signer|0x7262f9d1d4d87d850273f5b8a61dfee2e6f509b1	reader-1	take		
+2026-12-01T20:15:55Z	fixed-signer|0x72af30bc8bce46a3f38879a08fbcecd1326b107f	reader-1	take		
+2026-12-01T20:15:55Z	fixed-signer|0xb7621435c7dce99a529132fd59f61ab9981a899c	reader-1	take		
+2026-12-01T20:15:55Z	fixed-signer|0xe57be543777aa70d75052c4ab7e8563f05eeec40	reader-1	take		
+2026-12-01T20:15:55Z	fixed-signer|0xf552fde932b17fa11b6b33d93175fe3e495b4a58	reader-1	take		
+2026-12-01T20:15:55Z	fixed-signer|0xf74928c22132e904302d71a70666500b88031e6a	reader-1	take		
+2026-12-01T20:15:55Z	signer-upgrade-only|0x4b60dcea1e23a46a4c371c0a982e11236ad13259	reader-1	take		
+2026-12-01T20:15:55Z	signer-upgrade-only|0xe0e294ba477c9a08e8fdf4062a232dc90b0054a9	reader-1	take		
+2026-12-01T20:18:07Z	fixed-signer|0x595860e123ac869b5d7b32a59509d46bff6fbd76	a-595860e1	author	finding	confirmed INFORMATIONAL PQ-17 as voidersgenesis-595860e1-fixed-signer
+2026-12-01T20:18:08Z	fixed-signer|0x7262f9d1d4d87d850273f5b8a61dfee2e6f509b1	a-7262f9d1	author	finding	confirmed INFORMATIONAL PQ-17 as cyberidpermissionedrelayhook-7262f9d1-fixed-signer
+2026-12-01T20:18:08Z	fixed-signer|0x72af30bc8bce46a3f38879a08fbcecd1326b107f	a-72af30bc	author	finding	confirmed INFORMATIONAL PQ-17 as mcpetcarriers-72af30bc-fixed-signer
+2026-12-01T20:18:08Z	fixed-signer|0xe57be543777aa70d75052c4ab7e8563f05eeec40	a-e57be543	author	finding	confirmed INFORMATIONAL PQ-17 as northapes-e57be543-fixed-signer
+2026-12-01T20:18:08Z	fixed-signer|0xf552fde932b17fa11b6b33d93175fe3e495b4a58	a-f552fde9	author	finding	confirmed INFORMATIONAL PQ-17 as kevintoadz-f552fde9-fixed-signer
+2026-12-01T20:18:09Z	fixed-signer|0xf74928c22132e904302d71a70666500b88031e6a	a-f74928c2	author	finding	confirmed INFORMATIONAL PQ-17 as tapperpescrow-f74928c2-fixed-signer
+2026-12-01T20:18:09Z	fixed-signer|0xb7621435c7dce99a529132fd59f61ab9981a899c	a-b7621435	author	finding	confirmed INFORMATIONAL PQ-17 as gasdao-b7621435-fixed-signer
+2026-12-01T20:20:00Z	fixed-signer|0x71276afd922f48721035b2b112413215a2627f6e	a-71276afd	author	finding	candidate INFORMATIONAL PQ-17 as boysclub-71276afd-fixed-signer
+2026-12-01T20:20:00Z	signer-upgrade-only|0x4b60dcea1e23a46a4c371c0a982e11236ad13259	a-4b60dcea	author	not-affected	not-affected
+2026-12-01T20:20:00Z	signer-upgrade-only|0xe0e294ba477c9a08e8fdf4062a232dc90b0054a9	a-e0e294ba	author	finding	candidate INFORMATIONAL PQ-17 as contract-e0e294ba-fixed-signer
+2026-12-01T20:22:23Z	fixed-signer|0xe57be543777aa70d75052c4ab7e8563f05eeec40	r-e57be543	refuter	agree	
+2026-12-01T20:22:24Z	fixed-signer|0xf552fde932b17fa11b6b33d93175fe3e495b4a58	r-f552fde9	refuter	disagree	drop the card: the address held nothing (ETH 0, no priced tokens) and received no call in the 90-day window, so by AGENTS.md Severity it has no finding
+2026-12-01T20:22:24Z	fixed-signer|0xf74928c22132e904302d71a70666500b88031e6a	r-f74928c2	refuter	agree	
+2026-12-01T20:22:57Z	fixed-signer|0x595860e123ac869b5d7b32a59509d46bff6fbd76	r-595860e1	refuter	agree	
+2026-12-01T20:22:57Z	fixed-signer|0xb7621435c7dce99a529132fd59f61ab9981a899c	r-b7621435	refuter	agree	
+2026-12-01T20:22:58Z	fixed-signer|0xe57be543777aa70d75052c4ab7e8563f05eeec40	reader-1	reader	re-rated	NorthApes: minting needs a signer written in the code; the mint is open (652 of 5,555) and was called in the 90 days; holds nothing: a migration notice. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T20:22:58Z	fixed-signer|0xf74928c22132e904302d71a70666500b88031e6a	reader-1	reader	re-rated	TapPerpEscrow: the operator is fixed at deployment and each certificate is checked in the same call that uses it (not PQ-15); if the operator takes code, users still get their collateral (2,005 USDT units) out after the deadlines: liveness, a migration notice. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T20:25:38Z	fixed-signer|0x7262f9d1d4d87d850273f5b8a61dfee2e6f509b1	r-7262f9d1	refuter	agree	
+2026-12-01T20:25:38Z	fixed-signer|0x72af30bc8bce46a3f38879a08fbcecd1326b107f	r-72af30bc	refuter	agree	
+2026-12-01T20:26:07Z	fixed-signer|0xf552fde932b17fa11b6b33d93175fe3e495b4a58	reader-1	reader	redo	The refuter's objection: this address holds no ETH and no priced tokens and got no call in the 90 days before the block, so by AGENTS.md it has no finding (its two copies, if in use, are their own rows). Resubmit as not-affected on that rule with the value and activity checks. Submit until ACCEPTED.
+2026-12-01T20:26:07Z	fixed-signer|0x595860e123ac869b5d7b32a59509d46bff6fbd76	reader-1	reader	re-rated	Voiders Genesis: the whitelist mint checks the immutable whitelistChecker; its window is in storage and the live owner's changePresaleTime can reopen it (dormant); 111 of 888 minted: a migration notice. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T20:26:08Z	fixed-signer|0x7262f9d1d4d87d850273f5b8a61dfee2e6f509b1	reader-1	reader	re-rated	CyberID PermissionedRelayHook: signed registrations need an immutable signer with no setter (used in the 90 days); the CyberID gate's live owner can point the configuration at a new hook, the route the action names: a migration notice. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T20:26:08Z	fixed-signer|0x72af30bc8bce46a3f38879a08fbcecd1326b107f	reader-1	reader	re-rated	MC Pet Carriers: claims and redeems need the constant SIGNER; the owner's adminClaimCarrier mints without a signature; the vault holds 379 cats approved to it: a migration notice. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T20:26:08Z	fixed-signer|0xb7621435c7dce99a529132fd59f61ab9981a899c	reader-1	reader	re-rated	GasDAO: airdrop claims need cSigner, set only in the constructor with no setter; no deadline, about 60% of the cap unminted, so claims stop if the signer takes code: a migration notice. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T20:26:24Z	fixed-signer|0x71276afd922f48721035b2b112413215a2627f6e	r-71276afd	refuter	agree	
+2026-12-01T20:26:24Z	signer-upgrade-only|0xe0e294ba477c9a08e8fdf4062a232dc90b0054a9	r-e0e294ba	refuter	disagree	title/what-2/action: isValidSignature accepts either of two owner keys (0x55dcad91, 0x315b47a8) via isOwner; signing stops only once both owner accounts have real code; the action should say keep at least one owner key free of code
+2026-12-01T20:26:24Z	signer-upgrade-only|0x4b60dcea1e23a46a4c371c0a982e11236ad13259	r-4b60dcea	refuter	agree	
+2026-12-01T20:27:21Z	fixed-signer|0x71276afd922f48721035b2b112413215a2627f6e	reader-1	reader	re-rated	Unverified BoysClub: coupon mints need the key 0x96113cec fixed in the code (not the owner, no direct path: PQ-17); the sale is off but the live owner can reopen it (975 of 1,500 left): a migration notice. Re-rated MEDIUM to INFORMATIONAL, PQ-17 (candidate). Refuter agreed.
+2026-12-01T20:27:21Z	signer-upgrade-only|0xe0e294ba477c9a08e8fdf4062a232dc90b0054a9	reader-1	reader	redo	The refuter's objection (copy its checks from refute.json in this DIR): the signature check accepts either of two owner keys, 0x55dcad91 and 0x315b47a8, so signing stops only once both take code; fix the title, what-2 and the action (keep at least one of the two keys free of code). PQ-17 stands (another contract consumes the signatures; no direct path). Submit until ACCEPTED.
+2026-12-01T20:27:31Z	signer-upgrade-only|0xe0e294ba477c9a08e8fdf4062a232dc90b0054a9	a-e0e294ba	author	finding	candidate INFORMATIONAL PQ-17 as contract-e0e294ba-fixed-signer
+2026-12-01T20:27:41Z	fixed-signer|0xf552fde932b17fa11b6b33d93175fe3e495b4a58	a-f552fde9	author	not-affected	not-affected
+2026-12-01T20:28:13Z	fixed-signer|0xf552fde932b17fa11b6b33d93175fe3e495b4a58	r-f552fde9-2	refuter	agree	
+2026-12-01T20:28:22Z	signer-upgrade-only|0xe0e294ba477c9a08e8fdf4062a232dc90b0054a9	r-e0e294ba-2	refuter	agree	
+2026-12-01T20:28:39Z	signer-upgrade-only|0xe0e294ba477c9a08e8fdf4062a232dc90b0054a9	reader-1	reader	moved	Unverified contract: its ERC-1271 check accepts either of two owner keys written in the code (0x55dcad91, 0x315b47a8), so signing stops only once both take code; another contract consumes the signatures and no function lets an owner do that act directly (PQ-17, not PQ-19); the owners sweep directly, so nothing locks. Moved to fixed-signer, INFORMATIONAL PQ-17 (candidate). The first refuter's objection was applied; a second round agreed.
+2026-12-01T20:30:11Z	fixed-signer|0xf552fde932b17fa11b6b33d93175fe3e495b4a58	r2-f552fde9	refuter	agree	
+2026-12-01T20:30:27Z	fixed-signer|0xf552fde932b17fa11b6b33d93175fe3e495b4a58	reader-1	reader	removed	KevinToadz: holds no ETH and no priced tokens, nothing was ever minted, and nothing called it in the 90 days before the block: no finding by AGENTS.md (its copies are their own rows). Two refuters agreed.
+2026-12-01T20:33:38Z	signer-upgrade-only|0x4b60dcea1e23a46a4c371c0a982e11236ad13259	r2-4b60dcea	refuter	agree	
+2026-12-01T20:33:50Z	signer-upgrade-only|0x4b60dcea1e23a46a4c371c0a982e11236ad13259	reader-1	reader	removed	Unverified UUPS implementation not in use: its initializer is disabled, operatorSigner is zero, it holds no ETH, direct upgrades revert, and its admin's two proxies run 0x4164a3dd and 0x18864afa at the block. Not affected here. Two refuters agreed.
+2026-12-01T20:33:51Z	fixed-signer|0xe57be543777aa70d75052c4ab7e8563f05eeec40	reader-1	file	re-rated	findings/northapes-e57be543-fixed-signer.md
+2026-12-01T20:33:51Z	fixed-signer|0xf74928c22132e904302d71a70666500b88031e6a	reader-1	file	re-rated	findings/tapperpescrow-f74928c2-fixed-signer.md
+2026-12-01T20:33:51Z	fixed-signer|0x595860e123ac869b5d7b32a59509d46bff6fbd76	reader-1	file	re-rated	findings/voidersgenesis-595860e1-fixed-signer.md
+2026-12-01T20:33:51Z	fixed-signer|0x7262f9d1d4d87d850273f5b8a61dfee2e6f509b1	reader-1	file	re-rated	findings/cyberidpermissionedrelayhook-7262f9d1-fixed-signer.md
+2026-12-01T20:33:51Z	fixed-signer|0x72af30bc8bce46a3f38879a08fbcecd1326b107f	reader-1	file	re-rated	findings/mcpetcarriers-72af30bc-fixed-signer.md
+2026-12-01T20:33:51Z	fixed-signer|0xb7621435c7dce99a529132fd59f61ab9981a899c	reader-1	file	re-rated	findings/gasdao-b7621435-fixed-signer.md
+2026-12-01T20:33:51Z	fixed-signer|0x71276afd922f48721035b2b112413215a2627f6e	reader-1	file	re-rated	findings/boysclub-71276afd-fixed-signer.md
+2026-12-01T20:33:51Z	signer-upgrade-only|0xe0e294ba477c9a08e8fdf4062a232dc90b0054a9	reader-1	file	moved	findings/contract-e0e294ba-fixed-signer.md
+2026-12-01T20:33:51Z	fixed-signer|0xf552fde932b17fa11b6b33d93175fe3e495b4a58	reader-1	file	removed	findings/f552fde9-fixed-signer.md
+2026-12-01T20:33:51Z	signer-upgrade-only|0x4b60dcea1e23a46a4c371c0a982e11236ad13259	reader-1	file	removed	findings/4b60dcea-signer-upgrade-only.md

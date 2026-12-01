@@ -1,67 +1,134 @@
 ---
 id: gasdao-b7621435-fixed-signer
-title: "GasDAO: signer fixed in code"
+format: 2
+title: GasDAO airdrop claims stop if the claim signer takes real code
 status: confirmed
-severity: MEDIUM
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0xb7621435c7dce99a529132fd59f61ab9981a899c"
-  family: "f7c7c8574f455c1edc4765928960fbef"
-  name: "GasDAO"
-  upgradeable: "no"
-  rating: MEDIUM
+severity: INFORMATIONAL
+justification: Breaks only if the claim signer moves to real code; the contract holds no ETH.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xb7621435c7dce99a529132fd59f61ab9981a899c'
+  name: GasDAO
+  code: verified
+  code_url: https://etherscan.io/address/0xb7621435c7dce99a529132fd59f61ab9981a899c#code
+  copies: 1
+  upgradeable: 'no'
+value:
+  usd: 0
+  basis: held
+activity:
   txs_90d: 1
-  last_active: 2026-09-10
-fix:
-  layer: new-deployment
-  who_acts: "nobody can (no owner role)"
-evidence:
-  level: source-read
-  block: 26438999
+impact: liveness
+action: Keep cSigner 0x9a5d…de9a as a plain account or an EIP-7702 delegation while airdrop claims remain, since
+  no function can replace it.
+evidence_level: source
+checks:
+- id: rec
+  source: '0xb7621435c7dce99a529132fd59f61ab9981a899c'
+  file: contracts/GasDAO.sol
+  has: 'require(ecrecover(digest, v, r, s) == cSigner, "GasDAO: Invalid signer");'
+  says: claim requires cSigner's signature
+  line: 49
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: set
+  source: '0xb7621435c7dce99a529132fd59f61ab9981a899c'
+  file: contracts/GasDAO.sol
+  has: cSigner = 0x9a5da01DcF5Ae9fd5B1CB39e8dAf6512e13EdE9a;
+  says: cSigner is set in the constructor
+  line: 32
+  for:
+  - action
+  - justification
+  - what
+- id: sig
+  call: '0xb7621435c7dce99a529132fd59f61ab9981a899c'
+  fn: cSigner()(address)
+  is: '0x9a5da01dcf5ae9fd5b1cb39e8daf6512e13ede9a'
+  says: cSigner
+  for:
+  - action
+- id: sigcode
+  code: '0x9a5da01dcf5ae9fd5b1cb39e8daf6512e13ede9a'
+  is: empty
+  says: cSigner has no code today
+  for:
+  - action
+- id: supply
+  call: '0xb7621435c7dce99a529132fd59f61ab9981a899c'
+  fn: totalSupply()(uint256)
+  is: '40100019527237000000000271609415'
+  says: supply minted
+  for:
+  - what
+- id: max
+  call: '0xb7621435c7dce99a529132fd59f61ab9981a899c'
+  fn: MAX_SUPPLY()(uint256)
+  is: '100000000000000000000000000000000'
+  says: MAX_SUPPLY is 1e32 units
+  for:
+  - what
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  is: '0'
+  says: the contract holds no ETH
+  args:
+  - '0xb7621435c7dce99a529132fd59f61ab9981a899c'
+  for:
+  - justification
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-fixed-signer"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: HIGH
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-b7621435, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: "Airdrop stock the operator created; nothing held, existing balances unaffected: MEDIUM."
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: GasDAO: airdrop claims need cSigner, set only in the constructor with no setter; no deadline,
+    about 60% of the cap unminted, so claims stop if the signer takes code: a migration notice. Re-rated MEDIUM
+    to INFORMATIONAL, PQ-17. Refuter agreed.'
+related: []
 ---
 
-## Summary
+## What happens
 
-GasDAO (OpenDAO claim): claim() mints the airdrop share on demand, only with a signature from cSigner 0x9a5da01D… (storage, set in the constructor, no setter). The claim stock is unminted supply (about 59.9% of MAX_SUPPLY), held by nobody and movable by nobody; there is no owner. If the key takes code, unclaimed airdrop never mints.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code, every signed function stops. Users' funds behind it are stuck unless another path releases them; where only the operator's own money is at stake the operator withdraws and redeploys.
+claim mints a caller's airdrop share only with a signature of cSigner, set in the constructor with no setter. About 60% of MAX_SUPPLY is not minted. If cSigner's account takes real code, it can never be claimed; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
-- How it was placed: OpenDAO claim: signed by cSigner, fixed in the code. Read (function text).
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- source GasDAO.sol + ModifiedERC20.sol: cSigner written only in the constructor; no owner, no setter; claim() is the only post-deploy mint
-- totalSupply 4.01e31 of MAX_SUPPLY 1e32 at block 26438999 (claims still open)
-- cSigner 0x9a5da01d… no code, nonce 0
+- [claim](https://etherscan.io/address/0xb7621435c7dce99a529132fd59f61ab9981a899c#code) requires ecrecover to return cSigner.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens).
-- Activity: 1 transactions called it in the 90 days before that block; last on 2026-09-10.
+### Mechanism
 
-## Remediation
+claim (lines 39-52) takes v from the top byte of amountV, requires the new total to stay within MAX_SUPPLY and the caller not to have claimed, builds an EIP-712 digest of (caller, amount), requires ecrecover to equal cSigner, then mints. cSigner is written only in the constructor (line 32). The contract has no owner and no other mint.
 
-None on-chain; a new token/claim contract would be needed.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path: plain ecrecover only.
+- Ruled out: a setter for cSigner: it is written only in the constructor.
+- Ruled out: closed for good: totalSupply is below MAX_SUPPLY.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-fixed-signer` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: MEDIUM. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.
