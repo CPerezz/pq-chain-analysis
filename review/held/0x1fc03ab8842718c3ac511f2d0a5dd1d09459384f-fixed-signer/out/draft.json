@@ -1,0 +1,160 @@
+{
+  "verdict": "finding",
+  "pattern": "PQ-17",
+  "issue": "wallets-fixed-signers",
+  "severity": "INFORMATIONAL",
+  "impact": "funds-locked",
+  "evidence_level": "source",
+  "title": "Fintoch wallet owners must move its funds before two of them take real code",
+  "justification": {
+    "text": "The three owners are fixed; once two of them move their accounts to real code, nothing can spend.",
+    "checks": [
+      "fixed",
+      "thresh",
+      "owners"
+    ]
+  },
+  "whose": {
+    "value": "users",
+    "checks": [
+      "usdt"
+    ]
+  },
+  "action": {
+    "text": "Move the wallet's USDT to a new wallet with two owners' signatures before a second owner moves its account to real code.",
+    "checks": [
+      "usdt",
+      "owners",
+      "o1",
+      "o2",
+      "o3"
+    ]
+  },
+  "what": [
+    {
+      "text": "This Fintoch wallet holds 15 USDT and spends only when two of its three owners sign with ECDSA.",
+      "checks": [
+        "usdt",
+        "owners",
+        "req",
+        "thresh",
+        "ecdsa"
+      ]
+    },
+    {
+      "text": "The owners are set once at deployment and cannot be replaced.",
+      "checks": [
+        "fixed"
+      ]
+    },
+    {
+      "text": "Once two owners move their accounts to real code, nothing moves the funds; an EIP-7702 delegation keeps working.",
+      "checks": [
+        "ecdsa",
+        "match"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "text": "[_validSignature](https://etherscan.io/address/0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f#code) recovers each signature with ecrecover and requires the required count of distinct owners.",
+      "checks": [
+        "ecdsa",
+        "thresh",
+        "match"
+      ]
+    }
+  ],
+  "facts": {
+    "project": "fintoch"
+  },
+  "mechanism": "spend, spendERC20, crossChain, liquidatedAssets, setBorrowInfo call _validSignature, toSwap and spendAny call _validSignatureAny (lines 397-430): each requires at least `required` signatures, recovers each with ecrecover (lines 409, 426), and _distinctOwners requires every recovered address to be in isOwner (line 438). isOwner and owners are written only in the constructor (lines 213-221); no function adds or replaces an owner. Any account may submit the transaction; no path accepts an owner's direct call instead of its signature. At the block getOwners() returns three EOAs (no code) and getRequired() is 2, so funds lock once two owners have real code.",
+  "ruled_out": [
+    "an ERC-1271 or direct-call path for owners: none in the source (lines 397-450).",
+    "an owner setter: isOwner is written only at line 218 in the constructor."
+  ],
+  "questions": [],
+  "checks": [
+    {
+      "id": "ecdsa",
+      "source": "0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f",
+      "file": "Fintoch.sol",
+      "line": 409,
+      "has": "addrs[i] = ecrecover(message, vs[i] + 27, rs[i], ss[i]);",
+      "says": "each signature is recovered with ecrecover"
+    },
+    {
+      "id": "thresh",
+      "source": "0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f",
+      "file": "Fintoch.sol",
+      "line": 404,
+      "has": "require(vs.length >= required);",
+      "says": "at least the required number of signatures"
+    },
+    {
+      "id": "match",
+      "source": "0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f",
+      "file": "Fintoch.sol",
+      "line": 438,
+      "has": "if (!isOwner[addrs[i]]) {",
+      "says": "every recovered address must be an owner"
+    },
+    {
+      "id": "fixed",
+      "source": "0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f",
+      "file": "Fintoch.sol",
+      "lines": [
+        213,
+        221
+      ],
+      "has": "owners = _owners;",
+      "says": "owners are set in the constructor"
+    },
+    {
+      "id": "owners",
+      "call": "0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f",
+      "fn": "getOwners()(address[])",
+      "is": [
+        "0x3a89c96f1bf0550bad6060c76f78a20fb43fd5cc",
+        "0x800a219cb7d17b09a3bd2e1205a3d2bc770872fa",
+        "0x8195a34b3cc69eb3444df66c467edd17631246ed"
+      ],
+      "says": "three owners stored"
+    },
+    {
+      "id": "req",
+      "call": "0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f",
+      "fn": "getRequired()(uint256)",
+      "is": "2",
+      "says": "two signatures required"
+    },
+    {
+      "id": "o1",
+      "code": "0x3a89c96f1bf0550bad6060c76f78a20fb43fd5cc",
+      "is": "empty",
+      "says": "owner 1 has no code"
+    },
+    {
+      "id": "o2",
+      "code": "0x800a219cb7d17b09a3bd2e1205a3d2bc770872fa",
+      "is": "empty",
+      "says": "owner 2 has no code"
+    },
+    {
+      "id": "o3",
+      "code": "0x8195a34b3cc69eb3444df66c467edd17631246ed",
+      "is": "empty",
+      "says": "owner 3 has no code"
+    },
+    {
+      "id": "usdt",
+      "call": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "fn": "balanceOf(address)(uint256)",
+      "args": [
+        "0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f"
+      ],
+      "is": "15000000",
+      "says": "the wallet holds 15 USDT"
+    }
+  ]
+}

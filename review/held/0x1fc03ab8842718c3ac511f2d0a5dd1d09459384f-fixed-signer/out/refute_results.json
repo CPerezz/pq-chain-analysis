@@ -1,0 +1,80 @@
+[
+ {
+  "id": "usdt",
+  "says": null,
+  "status": "ok",
+  "found": "15000000"
+ },
+ {
+  "id": "owners",
+  "says": null,
+  "status": "ok",
+  "found": "('0x3a89c96f1bf0550bad6060c76f78a20fb43fd5cc', '0x800a219cb7d17b09a3bd2e1205a3d2bc770872fa', '0x8195a34b3cc69eb3444df66c467edd17631246ed')"
+ },
+ {
+  "id": "req",
+  "says": null,
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "o1",
+  "says": null,
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "o2",
+  "says": null,
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "o3",
+  "says": null,
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "ecdsa",
+  "says": null,
+  "status": "ok",
+  "found": "Fintoch.sol lines 409-409: addrs[i] = ecrecover(message, vs[i] + 27, rs[i], ss[i]);"
+ },
+ {
+  "id": "thresh",
+  "says": null,
+  "status": "ok",
+  "found": "Fintoch.sol lines 404-404: require(vs.length >= required);"
+ },
+ {
+  "id": "match",
+  "says": null,
+  "status": "ok",
+  "found": "Fintoch.sol lines 438-438: if (!isOwner[addrs[i]]) {"
+ },
+ {
+  "id": "fixed",
+  "says": null,
+  "status": "ok",
+  "found": "Fintoch.sol lines 220-220: owners = _owners;"
+ },
+ {
+  "id": "s304",
+  "says": null,
+  "status": "ok",
+  "found": "Fintoch.sol lines 304-304: require(_validSignature(this.spend.selector, address(0x0), destination, value, vs, rs, ss), \"invalid signatures\");"
+ },
+ {
+  "id": "s322",
+  "says": null,
+  "status": "ok",
+  "found": "Fintoch.sol lines 322-322: require(_validSignature(this.spendERC20.selector, erc20contract, destination, value, vs, rs, ss), \"invalid signatures\");"
+ },
+ {
+  "id": "s390",
+  "says": null,
+  "status": "ok",
+  "found": "Fintoch.sol lines 390-390: require(_validSignatureAny(this.spendAny.selector, destination, value, data, vs, rs, ss), \"invalid signatures\");"
+ }
+]

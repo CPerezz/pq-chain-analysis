@@ -1,0 +1,128 @@
+[
+ {
+  "id": "proxy",
+  "says": "the wallet delegatecalls a fixed implementation",
+  "status": "ok",
+  "found": "present in 58 bytes"
+ },
+ {
+  "id": "dispatch",
+  "says": "the implementation lists fifteen functions; none replaces a signer",
+  "status": "ok",
+  "found": "present in 6,681 bytes"
+ },
+ {
+  "id": "callergate",
+  "says": "sendMultiSig passes msg.sender to the isSigner routine and reverts unless the caller is a signer",
+  "status": "ok",
+  "found": "present in 6,681 bytes"
+ },
+ {
+  "id": "ether",
+  "says": "the payout hashes an ETHER operation",
+  "status": "ok",
+  "found": "present in 6,681 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "the second signature is recovered by a call forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 6,681 bytes"
+ },
+ {
+  "id": "precomp",
+  "says": "the recovery call goes to precompile 1 (ecrecover)",
+  "status": "ok",
+  "found": "present in 6,681 bytes"
+ },
+ {
+  "id": "issigner",
+  "says": "the recovered address must pass the isSigner check",
+  "status": "ok",
+  "found": "present in 6,681 bytes"
+ },
+ {
+  "id": "notself",
+  "says": "the recovered address must differ from msg.sender",
+  "status": "ok",
+  "found": "present in 6,681 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "nor through the legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "init",
+  "says": "init has run and cannot run again",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "slen",
+  "says": "the signers array holds three entries",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "s0",
+  "says": "signer 0",
+  "status": "ok",
+  "found": "0x30b9fe24fa7b1d0dbd7d205a4d560bf624bfca15"
+ },
+ {
+  "id": "s1",
+  "says": "signer 1",
+  "status": "ok",
+  "found": "0xb13689639f9f6c191700653c1bf6161325c962de"
+ },
+ {
+  "id": "s2",
+  "says": "signer 2",
+  "status": "ok",
+  "found": "0x10b34170e8ebe2ad582ea0fafdae7ce94b88f777"
+ },
+ {
+  "id": "s3",
+  "says": "there is no fourth signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidJump'})"
+ },
+ {
+  "id": "c0",
+  "says": "signer 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "payout",
+  "says": "a signed payout on this wallet succeeded",
+  "status": "ok",
+  "found": "block 6,361,959, to 0x3c9c20bda7553ed83f321ba380b1455bc9f0c7ad, succeeded"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.02 ETH",
+  "status": "ok",
+  "found": "20000000000000000"
+ }
+]

@@ -1,0 +1,98 @@
+[
+ {
+  "id": "gas",
+  "says": "the precompile gets a fixed 3,000 gas",
+  "status": "ok",
+  "found": "EthLottery.sol lines 983-983: ret := call(3000, 1, 0, size, 128, size, 32)"
+ },
+ {
+  "id": "ver",
+  "says": "a proof signature counts only when the recovery returns the expected key",
+  "status": "ok",
+  "found": "EthLottery.sol lines 814-814: if (address(sha3(pubkey)) == signer) return true;"
+ },
+ {
+  "id": "cb",
+  "says": "the oracle callback runs the draw",
+  "status": "ok",
+  "found": "EthLottery.sol lines 1190-1190: function __callback(bytes32 queryId, string result, bytes proof) public {"
+ },
+ {
+  "id": "revert",
+  "says": "a failed proof reverts the whole callback",
+  "status": "ok",
+  "found": "EthLottery.sol lines 1193-1193: require(oraclize_randomDS_proofVerify__returnCode(queryId, result, proof) == 0);"
+ },
+ {
+  "id": "prize",
+  "says": "the prize is credited only in the callback",
+  "status": "ok",
+  "found": "EthLottery.sol lines 1211-1211: pendingWithdrawals[winner] += (lotteries[lotteryId].numTickets * lotteries[lotteryId].ticketPrice * (100 - lotteries[lot"
+ },
+ {
+  "id": "withdraw",
+  "says": "withdraw pays only credited amounts",
+  "status": "ok",
+  "found": "EthLottery.sol lines 1056-1056: uint amount = pendingWithdrawals[msg.sender];"
+ },
+ {
+  "id": "lottery",
+  "says": "lottery 1: 5 of 100 tickets sold at 0.005 ETH, all to 0x8ddc...4b25, no winner",
+  "status": "ok",
+  "found": "8, 5000000000000000, 100, 0, 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000, (16, 41, 99, 95, 47), ('0x8ddc6dc29f7283abe6cf7dd7825de49b30914b25', '0x8ddc6dc29f7"
+ },
+ {
+  "id": "oldowner",
+  "says": "the ticket buyer was the contract's owner until block 25,869,460",
+  "status": "ok",
+  "found": "0x8ddc6dc29f7283abe6cf7dd7825de49b30914b25"
+ },
+ {
+  "id": "handover",
+  "says": "the old owner's account called changeOwner to hand the contract to 0x1553...452d",
+  "status": "ok",
+  "found": "block 25,869,460, to 0x8ddc6dc29f7283abe6cf7dd7825de49b30914b25, succeeded"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds 0.023 ETH",
+  "status": "ok",
+  "found": "23000000000000000"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "o1a",
+  "says": "Oraclize sender nonce in 2021",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "o1b",
+  "says": "unchanged at the block",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "o2a",
+  "says": "second sender in August 2021",
+  "status": "ok",
+  "found": "63418"
+ },
+ {
+  "id": "o2b",
+  "says": "second sender in January 2022",
+  "status": "ok",
+  "found": "63426"
+ },
+ {
+  "id": "o2c",
+  "says": "unchanged since January 2022",
+  "status": "ok",
+  "found": "63426"
+ }
+]

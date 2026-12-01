@@ -1,0 +1,283 @@
+{
+ "cold_read": {
+  "what_is_wrong": "a 2-of-3 wallet with fixed ECDSA owners stops spending once two owners have real code",
+  "how_bad": "INFORMATIONAL notice, 15 USDT locked if owners migrate unprepared",
+  "whose_money": "users' (the wallet's)",
+  "what_can_the_team_do": "move the USDT out with two signatures first"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "getOwners 3, getRequired 2, USDT 15; _validSignature lines 400-414 recover each sig",
+   "checks": [
+    "usdt",
+    "owners",
+    "req",
+    "ecdsa"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "owners only written in the constructor lines 212-221; no other function writes owners/isOwner",
+   "checks": [
+    "fixed"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "every value path (lines 286,304,322,334,365,380,390) requires _validSignature/_validSignatureAny; isOwner match on recovered address only; no msg.sender path",
+   "checks": [
+    "s304",
+    "s390",
+    "match"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "lines 404, 409, 438",
+   "checks": [
+    "ecdsa",
+    "thresh",
+    "match"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "two of three at code leaves one valid signature, below required 2",
+   "checks": [
+    "req"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "owners fixed in the constructor (line 220) and required is 2 of 3",
+   "checks": [
+    "fixed",
+    "req"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "breaks only if owners migrate: INFORMATIONAL",
+   "checks": [
+    "o1",
+    "o2",
+    "o3"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17: every act needs recovered signatures, no direct call",
+   "checks": [
+    "s304"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "spendERC20 with two owner signatures moves the USDT",
+   "checks": [
+    "s322"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "the wallet's USDT, not the team's operating money per the card; no contrary evidence",
+   "checks": [
+    "usdt"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "verified source name Fintoch",
+   "checks": [
+    "fixed"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no isValidSignature or code-size branch; only ecrecover + isOwner",
+   "checks": [
+    "match"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "standalone constructor-initialised wallet holding USDT, not a proxy"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "three owners stored, all without code",
+   "checks": [
+    "owners",
+    "o1",
+    "o2",
+    "o3"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "spendERC20 needs required signatures and moves tokens",
+   "checks": [
+    "s322"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "keys live (owners recovered in 2023), wallet holds 15 USDT",
+   "checks": [
+    "usdt"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "no function checks msg.sender against owners",
+   "checks": [
+    "s304",
+    "s390"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "signatures are consumed at once with a nonce; nobody holds a pending signature"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a PQ-15 finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "verified source is this address's",
+   "checks": [
+    "ecdsa"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "15 USDT is this address's balance, not the family total",
+   "checks": [
+    "usdt"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "no deployed children; the check is in this contract"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "ecrecover via solidity builtin with all gas"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "no fixed gas; plain ecrecover breaks only when owners take code",
+   "checks": [
+    "ecdsa"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "usdt",
+   "call": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f"
+   ],
+   "is": "15000000"
+  },
+  {
+   "id": "owners",
+   "call": "0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f",
+   "fn": "getOwners()(address[])",
+   "is": [
+    "0x3a89c96f1bf0550bad6060c76f78a20fb43fd5cc",
+    "0x800a219cb7d17b09a3bd2e1205a3d2bc770872fa",
+    "0x8195a34b3cc69eb3444df66c467edd17631246ed"
+   ]
+  },
+  {
+   "id": "req",
+   "call": "0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f",
+   "fn": "getRequired()(uint256)",
+   "is": "2"
+  },
+  {
+   "id": "o1",
+   "code": "0x3a89c96f1bf0550bad6060c76f78a20fb43fd5cc",
+   "is": "empty"
+  },
+  {
+   "id": "o2",
+   "code": "0x800a219cb7d17b09a3bd2e1205a3d2bc770872fa",
+   "is": "empty"
+  },
+  {
+   "id": "o3",
+   "code": "0x8195a34b3cc69eb3444df66c467edd17631246ed",
+   "is": "empty"
+  },
+  {
+   "id": "ecdsa",
+   "source": "0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f",
+   "file": "Fintoch.sol",
+   "line": 409,
+   "has": "addrs[i] = ecrecover(message, vs[i] + 27, rs[i], ss[i]);"
+  },
+  {
+   "id": "thresh",
+   "source": "0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f",
+   "file": "Fintoch.sol",
+   "line": 404,
+   "has": "require(vs.length >= required);"
+  },
+  {
+   "id": "match",
+   "source": "0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f",
+   "file": "Fintoch.sol",
+   "line": 438,
+   "has": "if (!isOwner[addrs[i]]) {"
+  },
+  {
+   "id": "fixed",
+   "source": "0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f",
+   "file": "Fintoch.sol",
+   "line": 220,
+   "has": "owners = _owners;"
+  },
+  {
+   "id": "s304",
+   "source": "0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f",
+   "file": "Fintoch.sol",
+   "line": 304,
+   "has": "require(_validSignature(this.spend.selector"
+  },
+  {
+   "id": "s322",
+   "source": "0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f",
+   "file": "Fintoch.sol",
+   "line": 322,
+   "has": "require(_validSignature(this.spendERC20.selector"
+  },
+  {
+   "id": "s390",
+   "source": "0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f",
+   "file": "Fintoch.sol",
+   "line": 390,
+   "has": "require(_validSignatureAny(this.spendAny.selector"
+  }
+ ]
+}

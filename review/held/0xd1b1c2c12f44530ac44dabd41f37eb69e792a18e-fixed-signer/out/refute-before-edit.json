@@ -1,0 +1,222 @@
+{
+ "cold_read": {
+  "what_is_wrong": "bids leave only with a signature recovered to a constant signer",
+  "how_bad": "INFORMATIONAL notice; 0.008 ETH locked if the signer migrates unprepared",
+  "whose_money": "card says not established",
+  "what_can_the_team_do": "sign cancel/claim for every open bid first"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "balance 0.008 ETH; the constant PUSH20 appears exactly twice (cancel and claim); the three ETH CALLs sit in those paths; owner functions are only setFee, renounce and transferOwnership",
+   "checks": [
+    "bal",
+    "cancel",
+    "claim",
+    "cmp"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "owner() is the same key, no code",
+   "checks": [
+    "owner",
+    "signer"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "MLOAD-and-compare with the constant",
+   "checks": [
+    "cmp"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "the constant signer gates both exits, cancelBid and claimBid",
+   "checks": [
+    "cmp"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "constant signer, holder can act first",
+   "checks": [
+    "cmp",
+    "signer"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "breaks only if the signer migrates: INFORMATIONAL",
+   "checks": [
+    "signer"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17: no direct path, every exit needs the recovered signature",
+   "checks": [
+    "cmp"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "signer can sign cancelBid for open bids",
+   "checks": [
+    "cancel"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": false,
+   "why": "the ETH is bidders' deposits: makeBid/upBid are payable and store CALLVALUE into the bid record (0x8d8), so whose is users', not 'not established'",
+   "checks": [
+    "deposit"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no 1626ba7e selector; only ecrecover against the constant",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "standalone, holds the ETH; no DELEGATECALL before the metadata at byte 6612"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "the constant is what the code compares and has no code",
+   "checks": [
+    "cmp",
+    "signer"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "cancelBid/claimBid exist; the signer can still sign them",
+   "checks": [
+    "cancel",
+    "claim"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "the key recovered 23 times through 2022 and holds the owner role; presumed live; 0.008 ETH held",
+   "checks": [
+    "bal",
+    "owner"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "the owner functions (setFee, renounce, transferOwnership) move no ETH; the three CALLs are in signed paths",
+   "checks": [
+    "cmp"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "the signature is fresh per cancel/claim, issued by the signer itself; no other party holds one"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a PQ-15 finding; the card is already a notice"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "bytecode at this address read directly",
+   "checks": [
+    "cmp"
+   ]
+  },
+  "value-whose": {
+   "result": "refutes",
+   "note": "the value is the bidders' deposits; the card leaves whose not established",
+   "checks": [
+    "deposit",
+    "bal"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "no CREATE; check is here"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "no fixed-gas recovery at issue"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "the recovery passes gas() (5a before the call), not a constant",
+   "checks": [
+    "cmp"
+   ]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "whose: the escrowed ETH is bidders' deposits (payable makeBid/upBid store msg.value per bid); the card should say users' funds"
+ ],
+ "checks": [
+  {
+   "id": "cmp",
+   "bytecode": "0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e",
+   "has": "5190507351d87492c2fef5a0edf6e23208d9a02c61b0d08b"
+  },
+  {
+   "id": "cancel",
+   "selector": "0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e",
+   "fn": "cancelBid(uint64,bytes32,bytes32,uint8)"
+  },
+  {
+   "id": "claim",
+   "selector": "0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e",
+   "fn": "claimBid(uint64,bytes32,bytes32,uint8)"
+  },
+  {
+   "id": "owner",
+   "call": "0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e",
+   "fn": "owner()(address)",
+   "is": "0x51d87492c2fef5a0edf6e23208d9a02c61b0d08b"
+  },
+  {
+   "id": "signer",
+   "code": "0x51d87492c2fef5a0edf6e23208d9a02c61b0d08b",
+   "is": "empty"
+  },
+  {
+   "id": "bal",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e"
+   ],
+   "is": "8016613176194833"
+  },
+  {
+   "id": "deposit",
+   "bytecode": "0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e",
+   "has": "3481600101819055",
+   "says": "CALLVALUE added into a bid's stored amount"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e",
+   "has": "1626ba7e",
+   "absent": true
+  }
+ ]
+}

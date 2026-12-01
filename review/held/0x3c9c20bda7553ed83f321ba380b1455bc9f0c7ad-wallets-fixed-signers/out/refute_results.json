@@ -1,0 +1,80 @@
+[
+ {
+  "id": "p-delegate",
+  "says": "the proxy DELEGATECALLs the fixed implementation forwarding all gas",
+  "status": "ok",
+  "found": "present in 58 bytes"
+ },
+ {
+  "id": "callergate",
+  "says": "sendMultiSig reverts unless CALLER passes isSigner",
+  "status": "ok",
+  "found": "present in 6,681 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "the second signature is recovered by a call forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 6,681 bytes"
+ },
+ {
+  "id": "notself",
+  "says": "the recovered address must differ from CALLER",
+  "status": "ok",
+  "found": "present in 6,681 bytes"
+ },
+ {
+  "id": "read-after-call",
+  "says": "after the recovery CALL the code pops the call status and reads the result with a plain MLOAD at (free-mem-pointer - 0x20), never RETURNDATASIZE or RETURNDATACOPY",
+  "status": "ok",
+  "found": "present in 6,681 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "payout",
+  "says": "a signed payout succeeded on this proxy",
+  "status": "ok",
+  "found": "block 6,361,959, to 0x3c9c20bda7553ed83f321ba380b1455bc9f0c7ad, succeeded"
+ },
+ {
+  "id": "arr-sstore",
+  "says": "the array-store helper (reached only from init) SSTOREs the new length at the base slot, then hashes it for the keccak-indexed entries",
+  "status": "ok",
+  "found": "present in 6,681 bytes"
+ },
+ {
+  "id": "arr-callsite",
+  "says": "the only call into the array-store helper, from inside init",
+  "status": "ok",
+  "found": "present in 6,681 bytes"
+ },
+ {
+  "id": "init-guard",
+  "says": "init reverts if already run (initialized flag at slot 0x0e, byte offset 0x14)",
+  "status": "ok",
+  "found": "present in 6,681 bytes"
+ },
+ {
+  "id": "init-called",
+  "says": "init has run on this proxy",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "bal",
+  "says": "the proxy's own ETH balance",
+  "status": "ok",
+  "found": "20000000000000000"
+ }
+]

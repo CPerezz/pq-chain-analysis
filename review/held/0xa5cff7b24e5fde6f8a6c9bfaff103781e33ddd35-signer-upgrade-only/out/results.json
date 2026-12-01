@@ -1,0 +1,62 @@
+[
+ {
+  "id": "sig",
+  "says": "a claim counts only when the recovery matches a constant address",
+  "status": "ok",
+  "found": "contracts/RedPackets.sol lines 209-209: return ecrecover(signedHash, v, r, s) == address(0xA6724E3aB587C8915EE357E7e105bC66f7fd86ac);"
+ },
+ {
+  "id": "wrap",
+  "says": "anyone can wrap ETH into a red packet",
+  "status": "ok",
+  "found": "contracts/RedPackets.sol lines 86-86: function wrapPacket(uint256 amount, uint256 nReceivers, string calldata message)"
+ },
+ {
+  "id": "claimreq",
+  "says": "claiming a share needs the fixed key's signature",
+  "status": "ok",
+  "found": "contracts/RedPackets.sol lines 136-136: require(_verifyClaimSignature(msg.sender, p.id, signature), \"Incorrect signature provided!\");"
+ },
+ {
+  "id": "retrieve",
+  "says": "retrieveFund checks only that the caller is the packet's own sender",
+  "status": "ok",
+  "found": "contracts/RedPackets.sol lines 191-191: require(msg.sender == p.sender, \"Only origianl red packet owner can retrieve funds\");"
+ },
+ {
+  "id": "initblocked",
+  "says": "the Initializable slot is maxed: the constructor's _disableInitializers ran, so initialize() can never run",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "noadmin1",
+  "says": "the first address initialize() would have granted DEFAULT_ADMIN_ROLE to does not hold it",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "noadmin2",
+  "says": "the second address initialize() would have granted DEFAULT_ADMIN_ROLE to does not hold it",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "roleadmin",
+  "says": "only DEFAULT_ADMIN_ROLE can grant UPGRADER_ROLE, and nobody holds it",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "pkt2",
+  "says": "packet 2's sender still has 3 of 4 shares unclaimed, amountLeft matching the whole contract balance",
+  "status": "ok",
+  "found": "0xf81dd770146f76a588b4b9719932ad69b7a6f158, 20000000000000000, 19312444000000000, 4, 3, 1663007874, Test"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds 0.0193 ETH, all of it packet 2's unclaimed balance",
+  "status": "ok",
+  "found": "19312444000000000"
+ }
+]
