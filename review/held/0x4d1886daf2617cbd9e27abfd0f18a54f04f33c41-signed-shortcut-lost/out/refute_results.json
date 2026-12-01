@@ -1,0 +1,50 @@
+[
+ {
+  "id": "slot5",
+  "says": "the end block in slot 5 is 4,587,234",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000000000045fee2"
+ },
+ {
+  "id": "slot15",
+  "says": "the status byte above the token address in slot 15 is 02",
+  "status": "ok",
+  "found": "0x000000000000000000000002404a5f7fcc3a19c36ff30d82f5a92ae53f27180d"
+ },
+ {
+  "id": "startguard",
+  "says": "startAuction (the only writer of slot 5 and of status 1) aborts unless the status byte equals 0",
+  "status": "ok",
+  "found": "present in 5,038 bytes"
+ },
+ {
+  "id": "cancelguard",
+  "says": "cancelAuction aborts when the status byte equals 2",
+  "status": "ok",
+  "found": "present in 5,038 bytes"
+ },
+ {
+  "id": "finguard",
+  "says": "finalize (0x9cc5b2b7, writer of status 2) aborts unless the status byte equals 1",
+  "status": "ok",
+  "found": "present in 5,038 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "the precompile address 1 pushed as the call target in the bid body",
+  "status": "ok",
+  "found": "present in 5,038 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 5,038 bytes"
+ },
+ {
+  "id": "fallback",
+  "says": "after the last selector the dispatcher falls to a revert",
+  "status": "ok",
+  "found": "present in 5,038 bytes"
+ }
+]

@@ -1,71 +1,176 @@
 ---
 id: joyso-04f06280-signed-shortcut-lost
-title: "Joyso: signed shortcut lost by users with code"
+format: 2
+title: Joyso users with real code lose signed orders; ETH exits by 2,300-gas transfer
 status: confirmed
-severity: MEDIUM
-patterns: [PQ-19]
-impact: liveness
-contracts:
-- address: "0x04f062809b244e37e7fdc21d9409469c989c2342"
-  family: "2691ffa8a72fca5216f1479b07389497"
+severity: INFORMATIONAL
+justification: Breaks only for a user who moves its own account to real code.
+category: migration-notice
+pattern: PQ-19
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x04f062809b244e37e7fdc21d9409469c989c2342'
+  name: Joyso
+  code: verified
+  code_url: https://etherscan.io/address/0x04f062809b244e37e7fdc21d9409469c989c2342#code
   copies: 2
-  name: "Joyso"
-  label: "Joyso"
-  upgradeable: "no"
-  rating: MEDIUM
-  value_usd: 150139
-  value_basis: held
-  value_as_of: 2026-11-18
+  family: 2691ffa8a72fca5216f1479b07389497
+  upgradeable: 'no'
+  admin: '0x3a6386e7701bf9c0d5b983d5e0bcec78331749d9'
+value:
+  usd: 150192
+  whose: users
+  basis: held
+activity:
   txs_90d: 10
-  last_active: 2026-11-17
-fix:
-  layer: none
-  who_acts: "the user"
-evidence:
-  level: source-read
-  block: 26438999
+impact: funds-locked
+action: Tell users to withdraw ETH before moving to real code, or to make sure the new code accepts a 2,300-gas
+  transfer.
+evidence_level: source
+checks:
+- id: verify
+  source: '0x04f062809b244e37e7fdc21d9409469c989c2342'
+  file: Joyso.sol
+  line: 690
+  has: v, r, s) == sender;
+  says: verify requires the recovered ECDSA address to equal the named user
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: adminw
+  source: '0x04f062809b244e37e7fdc21d9409469c989c2342'
+  file: Joyso.sol
+  lines:
+  - 328
+  - 343
+  has: verify(
+  says: withdrawByAdmin_Unau requires the user's signature
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: match
+  source: '0x04f062809b244e37e7fdc21d9409469c989c2342'
+  file: Joyso.sol
+  lines:
+  - 381
+  - 397
+  has: verify(
+  says: matchByAdmin_TwH36 requires the user's order signature
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: lockme
+  source: '0x04f062809b244e37e7fdc21d9409469c989c2342'
+  file: Joyso.sol
+  lines:
+  - 247
+  - 249
+  has: userLock[msg.sender] = getTime() + lockPeriod;
+  says: a user locks itself by its own call
+  for:
+  - evidence-2
+  - justification
+  - what
+  - whose
+- id: withdraw
+  source: '0x04f062809b244e37e7fdc21d9409469c989c2342'
+  file: Joyso.sol
+  lines:
+  - 225
+  - 227
+  has: require(getTime() > userLock[msg.sender] && userLock[msg.sender] != 0);
+  says: withdraw pays the caller after its lock with no signature
+  for:
+  - evidence-2
+  - justification
+  - what
+  - whose
+- id: send
+  source: '0x04f062809b244e37e7fdc21d9409469c989c2342'
+  file: Joyso.sol
+  line: 230
+  has: msg.sender.transfer(amount);
+  says: ETH leaves withdraw by transfer, which forwards 2,300 gas
+  for:
+  - action
+  - evidence-2
+  - what
+- id: adminsend
+  source: '0x04f062809b244e37e7fdc21d9409469c989c2342'
+  file: Joyso.sol
+  line: 370
+  has: user.transfer(amount);
+  says: withdrawByAdmin also pays ETH by a 2,300-gas transfer
+  for:
+  - action
+  - what
+- id: period
+  call: '0x04f062809b244e37e7fdc21d9409469c989c2342'
+  fn: lockPeriod()(uint256)
+  is: '2592000'
+  says: the lock period is 30 days at the block
+  for:
+  - what
+- id: cap
+  source: '0x04f062809b244e37e7fdc21d9409469c989c2342'
+  file: Joyso.sol
+  line: 304
+  has: require(periodInDays <= 30 && periodInDays >= 1);
+  says: the owner can set the lock to 1 to 30 days
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-signed-shortcut-lost"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-04f06280, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: "Exit is direct, but trading dies, so MEDIUM if a signed-only trade counts as a dead function. The reading said LOW. Note: ETH goes out with transfer (2300 gas)."
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Joyso: every admin path needs the user''s signature, but the user can lockMe and withdraw after
+    the 30-day lock; both ETH exits use transfer (2,300 gas), so impact is funds-locked for code that refuses it.
+    Re-rated MEDIUM to INFORMATIONAL, PQ-19. Refuter agreed with no objection.'
+related: []
 ---
 
-## Summary
+## What happens
 
-Joyso exchange: admins relay orders, withdrawals, cancels and migrations signed by the user. A user with code can no longer trade but can exit by lockMe and then withdraw.
-
-## Mechanism
-
-PQ-19. A user whose account has real code loses the signed path only; gasless and relayed flows stop for that user.
+Joyso settles admin-sent orders and withdrawals on users' ECDSA signatures. A user with real code loses them; EIP-7702 delegations still work. Tokens leave by direct lockMe then withdraw after a 30-day lock. ETH leaves only by a 2,300-gas transfer; code refusing it locks the ETH.
 
 ## Evidence
 
-- How it was placed: Joyso: the admin submits orders and withdrawals signed by the user; a user can also lock itself and withdraw by its own call after the lock period (withdraw and lockMe read). Read by hand.
-- reading.first.json: lockMe() and withdraw() use msg.sender (Joyso.sol:247, 225); lockPeriod 30 days
-- depositEther/depositToken direct
-- Trading has no on-chain order path
+- [verify](https://etherscan.io/address/0x04f062809b244e37e7fdc21d9409469c989c2342#code) compares the ECDSA-recovered address with the user, for every admin path.
+- [withdraw](https://etherscan.io/address/0x04f062809b244e37e7fdc21d9409469c989c2342#code) pays the caller without a signature after lockMe's period; ETH by a 2,300-gas transfer.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $150,139 (ETH and 49 priced tokens, over 2 addresses).
-- Activity: 10 transactions called it in the 90 days before that block; last on 2026-11-17.
+### Mechanism
 
-## Remediation
+verify (Joyso.sol 689-691) requires ecrecover of the prefixed hash to equal the named user. withdrawByAdmin_Unau (328-373), matchByAdmin_TwH36, matchTokenOrderByAdmin_k44j, cancelByAdmin and migrateByAdmin_DQV (all onlyAdmin) call verify for each user. Under EIP-8151 a user whose account has real code recovers nothing, so none of these accepts it. lockMe (247-251) lets a registered user set its own lock; withdraw (225-240) then pays msg.sender once the lock time has passed, with no signature. lockPeriod is 2,592,000 s (30 days) at the block; the owner can set 1 to 30 days (changeLockPeriod, 303-306). ETH leaves withdraw by msg.sender.transfer (line 230) and withdrawByAdmin by user.transfer (line 370), each 2,300 gas.
 
-The user calls lockMe, waits the lock period and calls withdraw.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Ruled out: an ERC-1271 path for users with code: verify compares ecrecover directly (line 690).
+- Ruled out: tokens locked: withdraw pays tokens by transfer with no signature (lines 225-240).
+- Ruled out: an ETH exit with more than 2,300 gas: withdraw (230) and withdrawByAdmin_Unau (370) use transfer; migrateByAdmin_DQV needs the user's signature.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-signed-shortcut-lost` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: MEDIUM. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

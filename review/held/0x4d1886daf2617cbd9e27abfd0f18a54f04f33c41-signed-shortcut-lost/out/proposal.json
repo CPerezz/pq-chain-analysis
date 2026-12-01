@@ -1,0 +1,60 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "The only signed step is the owner's submission of a bidder's signed bid, and it runs only while the auction is in status 1 and the block is below the auction's end block. The end block is 4,587,234 (2017) and the status is 2. The end block and status 1 are written only by the start step, together, so the bid path is closed for good. Deposits and withdrawals are the bidder's own calls and recover nothing.",
+  "checks": [
+   "endblock",
+   "status",
+   "gateblock",
+   "gatestatus",
+   "gateowner",
+   "startwrite",
+   "status1"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "endblock",
+   "says": "the auction's end block is 4,587,234",
+   "status": "ok",
+   "found": "4587234"
+  },
+  {
+   "id": "status",
+   "says": "the auction status at the block is 2",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000002"
+  },
+  {
+   "id": "gateblock",
+   "says": "the signed-bid function (0x33c50420) stops unless the block number is below slot 5, the end block",
+   "status": "ok",
+   "found": "present in 5,038 bytes"
+  },
+  {
+   "id": "gatestatus",
+   "says": "the signed-bid function stops unless the status byte in slot 15 equals 1",
+   "status": "ok",
+   "found": "present in 5,038 bytes"
+  },
+  {
+   "id": "gateowner",
+   "says": "the signed-bid function is callable only by the owner in slot 0",
+   "status": "ok",
+   "found": "present in 5,038 bytes"
+  },
+  {
+   "id": "startwrite",
+   "says": "the start step sets the start block and the end block (slot 5) from the current block",
+   "status": "ok",
+   "found": "present in 5,038 bytes"
+  },
+  {
+   "id": "status1",
+   "says": "the same start step sets the status to 1",
+   "status": "ok",
+   "found": "present in 5,038 bytes"
+  }
+ ]
+}

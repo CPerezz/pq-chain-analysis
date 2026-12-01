@@ -1,0 +1,116 @@
+[
+ {
+  "id": "ecrec",
+  "says": "the implementation calls the ecrecover precompile (address 1) with all remaining gas",
+  "status": "ok",
+  "found": "present in 16,512 bytes"
+ },
+ {
+  "id": "ivs-signer",
+  "says": "isValidSignature loads the signer from slot 0x9a and hashes the message with the Ethereum signed-message prefix",
+  "status": "ok",
+  "found": "present in 16,512 bytes"
+ },
+ {
+  "id": "checker-cmp",
+  "says": "the recovered address is compared with the signer",
+  "status": "ok",
+  "found": "present in 16,512 bytes"
+ },
+ {
+  "id": "checker-1271",
+  "says": "when ECDSA does not match, the signer is asked through ERC-1271 isValidSignature",
+  "status": "ok",
+  "found": "present in 16,512 bytes"
+ },
+ {
+  "id": "fwd-cmp",
+  "says": "the forwarder functions compare their ECDSA-recovered address with the same slot-0x9a signer",
+  "status": "ok",
+  "found": "present in 16,512 bytes"
+ },
+ {
+  "id": "setter",
+  "says": "a function checks the caller against the owner (slot 0x33) and writes a new signer to slot 0x9a",
+  "status": "ok",
+  "found": "present in 16,512 bytes"
+ },
+ {
+  "id": "ew-owner",
+  "says": "emergencyWithdraw compares the caller with the owner, who can take the tokens out directly",
+  "status": "ok",
+  "found": "present in 16,512 bytes"
+ },
+ {
+  "id": "signer",
+  "says": "the stored signer is 0xe9f191c0\u2026",
+  "status": "ok",
+  "found": "0x000000000000000000000000e9f191c09679a745a1d7a7f20658681b18d9a31a"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is 0x97f7d409\u2026",
+  "status": "ok",
+  "found": "0x97f7d4093e5bdd0776e2ca90c90124c5e16ca569"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner has sent 245 transactions and is live",
+  "status": "ok",
+  "found": "245"
+ },
+ {
+  "id": "weth",
+  "says": "the contract holds about 1,691 WETH",
+  "status": "ok",
+  "found": "1690913111680985347081"
+ },
+ {
+  "id": "usdc",
+  "says": "the contract holds about 1.91M USDC",
+  "status": "ok",
+  "found": "1910892943496"
+ },
+ {
+  "id": "usdt",
+  "says": "the contract holds about 4.66M USDT",
+  "status": "ok",
+  "found": "4661733428995"
+ },
+ {
+  "id": "p2-weth",
+  "says": "Permit2 may spend all its WETH",
+  "status": "ok",
+  "found": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+ },
+ {
+  "id": "p2-usdc",
+  "says": "Permit2 may spend all its USDC",
+  "status": "ok",
+  "found": "115792089237316195423570985008687907853269984665640564039457583250457523397069"
+ },
+ {
+  "id": "p2-usdt",
+  "says": "Permit2 may spend all its USDT",
+  "status": "ok",
+  "found": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+ },
+ {
+  "id": "p2-1271",
+  "says": "Permit2 asks an owner with code through ERC-1271 isValidSignature",
+  "status": "ok",
+  "found": "src/pkgs/permit2/src/libraries/SignatureVerification.sol lines 43-43: bytes4 magicValue = IERC1271(claimedSigner).isValidSignature(hash, signature);"
+ }
+]

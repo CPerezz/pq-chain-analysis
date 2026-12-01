@@ -1,0 +1,38 @@
+[
+ {
+  "id": "status",
+  "says": "the auction status at the block is 2",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000002"
+ },
+ {
+  "id": "endblock",
+  "says": "the end block is 4,587,234 (2017)",
+  "status": "ok",
+  "found": "4587234"
+ },
+ {
+  "id": "startguard",
+  "says": "the start step stops unless the status byte equals 0 and the caller is the owner",
+  "status": "ok",
+  "found": "present in 5,038 bytes"
+ },
+ {
+  "id": "start1",
+  "says": "the start step writes the start block, the end block (slot 5) and status 1 together",
+  "status": "ok",
+  "found": "present in 5,038 bytes"
+ },
+ {
+  "id": "bidgate",
+  "says": "the signed-bid function needs status 1, a block between slots 4 and 5, and the owner as caller",
+  "status": "ok",
+  "found": "present in 5,038 bytes"
+ },
+ {
+  "id": "tokencall",
+  "says": "one of the other CALL sites (0xbb5) is gated by an EXTCODESIZE check on the token address and forwards all but 0x2c6 gas, the shape of a token call, not the capped-gas ecrecover shape",
+  "status": "ok",
+  "found": "present in 5,038 bytes"
+ }
+]

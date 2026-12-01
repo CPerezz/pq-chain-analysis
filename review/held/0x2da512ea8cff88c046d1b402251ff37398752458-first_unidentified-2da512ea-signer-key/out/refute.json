@@ -1,0 +1,46 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The fallback handler of a market-maker Safe recovers a signature by ECDSA and checks only a mapping of authorised addresses; it never calls out to ERC-1271 on the authorised signer, so a secp256k1 key is the only thing standing between a forger and the Safe's Permit2 approvals.",
+  "how_bad": "MEDIUM: a forged key drains the Safe's WETH/USDC approvals to Permit2; the handler itself has no setting that removes the exposure.",
+  "whose_money": "The maker Safe's own inventory (the fallback handler itself holds nothing).",
+  "what_can_the_team_do": "Deploy a new fallback handler with real ERC-1271 (or PQ) verification and have the Safe call setFallbackHandler; swapping the authorised address via setSigner only changes which EOA is trusted, it does not add an ERC-1271 branch."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "safe-handler confirms the Safe's fallback handler slot holds this address; p2-weth/p2-usdc show max Permit2 allowance; the handler's own value_usd is 0.", "checks": []},
+  {"part": "what-2", "holds": true, "why": "Unresolved_1626ba7e (selector 0x1626ba7e) recovers via ecrecover (hrec) and returns the magic value only if storage_map_a[recovered].field_0 is true (hmap); the only external call in the contract's 2,747 bytes is that same ecrecover call (the later 'CALL' opcode sits inside the solc metadata trailer, past the executable code).", "checks": ["only-call-is-ecrecover"]},
+  {"part": "what-3", "holds": true, "why": "authsig confirms 0x95649074 is marked authorised; it is the only address recovered in both the 90-day and two-week windows; Permit2 has max allowance on the Safe's WETH and USDC.", "checks": []},
+  {"part": "evidence-1", "holds": true, "why": "hrec/hmap bytecode confirmed; no ERC-1271 call site exists anywhere in the runtime code.", "checks": ["only-call-is-ecrecover"]},
+  {"part": "evidence-2", "holds": true, "why": "safe-handler and the Permit2 allowances are read at the block.", "checks": []},
+  {"part": "evidence-3", "holds": true, "why": "setSigner's require checks msg.sender == the fixed constant 0x11f0d081 (the hsetter bytecode); that address is a Gnosis Safe with 3 owners and threshold 2 (admin-owners, admin-thr), not a single EOA.", "checks": []},
+  {"part": "justification", "holds": true, "why": "The handler never asks ERC-1271 of the authorised address; setSigner can only swap which EOA is authorised (still ECDSA, still forgeable), so it cannot remove the exposure.", "checks": ["only-call-is-ecrecover"]},
+  {"part": "action", "holds": true, "why": "Only a new handler deployment adds an ERC-1271 branch; setFallbackHandler is a maker-Safe-owner action, matching MEDIUM ('a new deployment that users move to').", "checks": []},
+  {"part": "whose", "holds": true, "why": "tx1 is a real trade of the Safe's own inventory; safe-weth/usdc/usdt show the Safe's own balances.", "checks": []},
+  {"part": "severity", "holds": true, "why": "The 2-of-3 admin Safe is a known operator, but the only setting it can change (setSigner) does not remove the ECDSA exposure: it only swaps which EOA's ecrecover output is accepted, and the handler never checks ERC-1271 on that address. Per the rubric a setting must actually remove the exposure to justify LOW; here it cannot, so MEDIUM stands (the fix needs a new handler deployment).", "checks": ["only-call-is-ecrecover"]},
+  {"part": "pattern", "holds": true, "why": "PQ-4: one operator key authorises Permit2 transfers.", "checks": []},
+  {"part": "title", "holds": true, "why": "The Safe's fallback handler trusts one forgeable ECDSA key, with no ERC-1271 branch to fall back on.", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No CALL/STATICCALL in the runtime code targets an external address's isValidSignature; the sole STATICCALL is the ecrecover precompile (address 1) inside tryRecover itself.", "checks": ["only-call-is-ecrecover"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy (per the tool); the maker Safe actively points its fallback handler slot at this address and uses it on every isValidSignature call."},
+  "key-state": {"result": "tried-holds", "note": "0x95649074 is exactly the address marked authorised (authsig) and the only one ever recovered by this handler; it is a codeless, live-pattern EOA.", "checks": ["auth-live"]},
+  "setter": {"result": "tried-holds", "note": "setSigner (hsetter) only toggles the authorised-address mapping; it cannot add an ERC-1271 branch to Unresolved_1626ba7e, which is immutable bytecode logic, so the exposure survives any call to setSigner. This is also why the team multisig-setting rule does not downgrade this to LOW: the setting does not remove the exposure.", "checks": ["only-call-is-ecrecover"]},
+  "path-closed": {"result": "tried-holds", "note": "The path is live: 0x95649074 was recovered up to block 26,438,993, inside the two-week window, and a real trade against the Safe's inventory succeeded in that window.", "checks": ["path-live"]},
+  "direct-path": {"result": "tried-holds", "note": "Unresolved_1626ba7e has no CALLER opcode in its body (only-call-is-ecrecover shows its only call is the precompile); it is reached only through Permit2's ERC-1271 call, not bypassable by a privileged direct call to this handler.", "checks": ["only-call-is-ecrecover"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "Rated quantum-exposure finding, not a migration notice."},
+  "taken-back": {"result": "does-not-apply", "note": "Not a PQ-15 finding."},
+  "wrong-code": {"result": "tried-holds", "note": "The code read is the runtime code at 0x2da512ea itself (2,747 bytes, not a proxy), matching the handler slot of the Safe.", "checks": ["safe-handler-mine"]},
+  "value-whose": {"result": "tried-holds", "note": "The handler holds nothing; the value is the maker Safe's own balances (safe-weth/usdc/usdt), not counted across any copy (no copies/dependents in the dossier).", "checks": ["safe-weth-mine"]},
+  "children": {"result": "does-not-apply", "note": "The verification logic lives in this handler's own runtime code, not in a contract it deploys or calls."},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding."},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "This is a rated quantum-exposure finding, not a migration notice about a breaking change."}
+ },
+ "verdict": "agree",
+ "objections": [],
+"checks": [
+  {"id": "only-call-is-ecrecover", "bytecode": "0x2da512ea8cff88c046d1b402251ff37398752458", "has": "604051602081039080840390855afa", "says": "the only external call in the runtime code is the standard ecrecover precompile pattern"},
+  {"id": "auth-live", "call": "0x2da512ea8cff88c046d1b402251ff37398752458", "data": "0x5d2b6a4e00000000000000000000000095649074e8e7820d106ed359904996fde898410b", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "0x95649074 is marked authorised"},
+  {"id": "path-live", "tx": "0xb733e1c973cfc03d50dda15484d718e2b6a4110815b59e7530623deea055a2d5", "to": "0x9008d19f58aabd9ed0d60971565aa8510560ab41", "ok": true, "says": "a real trade of the Safe's own inventory succeeded in the live window"},
+  {"id": "safe-handler-mine", "storage": "0xb7131fc8cdc43060a6210257f537dba5fcae6aed", "slot": "0x6c9a6c4a39284e37ed1cf53d337577d14212a4870fb976a4366c693b939918d5", "is": "0x0000000000000000000000002da512ea8cff88c046d1b402251ff37398752458", "says": "the maker Safe's fallback handler slot holds this address"},
+  {"id": "safe-weth-mine", "call": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "fn": "balanceOf(address)(uint256)", "args": ["0xb7131fc8cdc43060a6210257f537dba5fcae6aed"], "is": 106794363440526817854, "says": "the maker Safe itself holds the WETH, not a copy"}
+]
+}

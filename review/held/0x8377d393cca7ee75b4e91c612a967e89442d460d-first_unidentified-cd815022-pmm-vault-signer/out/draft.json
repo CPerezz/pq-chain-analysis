@@ -1,0 +1,173 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-4",
+ "issue": "unidentified-cd815022-pmm-vault-signer",
+ "severity": "MEDIUM",
+ "impact": "funds-loss",
+ "evidence_level": "bytecode",
+ "used_decompiled": true,
+ "title": "PMM vault signs orders for a forged operator key; owner Safe can empty it",
+ "justification": {
+  "text": "The ECDSA check cannot be changed; the fix is a new vault the owner Safe moves the inventory to.",
+  "checks": [
+   "owner",
+   "safecode",
+   "threshold",
+   "sel-multisend",
+   "sel-setoperator",
+   "ownererr"
+  ]
+ },
+ "whose": {
+  "value": "operator",
+  "checks": [
+   "owner",
+   "sel-multisend",
+   "ownererr"
+  ]
+ },
+ "action": {
+  "text": "Have the owner Safe move the inventory with multiSend to a vault that checks a post-quantum operator signature.",
+  "checks": [
+   "owner",
+   "threshold",
+   "sel-multisend"
+  ]
+ },
+ "what": [
+  {
+   "text": "This vault holds a market maker's inventory and signs PMM orders as an ERC-1271 maker.",
+   "checks": [
+    "code",
+    "sel-isvalidsig",
+    "errsig"
+   ]
+  },
+  {
+   "text": "It accepts an order when an ECDSA signature recovers an operator the owner set, so a quantum attacker who recovers an operator key can approve orders that move its tokens.",
+   "checks": [
+    "sel-isoperator",
+    "sel-setoperator",
+    "op",
+    "opcode",
+    "errsig"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[isValidSignature](https://etherscan.io/address/0x8377d393cca7ee75b4e91c612a967e89442d460d#code) returns the magic value only for a signature from a listed operator.",
+   "checks": [
+    "sel-isvalidsig",
+    "errsig",
+    "sel-isoperator"
+   ]
+  },
+  {
+   "text": "[multiSend and setOperator](https://etherscan.io/address/0x8377d393cca7ee75b4e91c612a967e89442d460d#code) are owner-only; the owner is a 2-of-5 Safe 1.4.1.",
+   "checks": [
+    "sel-multisend",
+    "sel-setoperator",
+    "ownererr",
+    "owner",
+    "threshold",
+    "version"
+   ]
+  }
+ ],
+ "facts": {},
+ "mechanism": "isValidSignature (0x1626ba7e) checks the signature length ('sig len less than 66', 'wrong length'), recovers the signer with ECDSA and requires it in the operator mapping read by isOperator ('err sig'); a 130-byte form also carries a deadline and a taker that must be tx.origin or whitelisted ('err sig 2'), which a forger satisfies by sending the transaction himself. Operators are set by setOperator. multiSend(address[],address), setOperator, transferOwnership and the PMM approval function revert with OwnableUnauthorizedAccount (0x118cdaa7) unless the caller is owner(), a Safe 1.4.1 with threshold 2 of 5 owners. The operator seen recovering in the last two weeks (0x26979b49) is an EOA with no code and is listed as operator. The vault is not a proxy, so the scheme cannot change in place; the owner can empty it with one transaction.",
+ "ruled_out": [
+  "an upgrade path: the vault is not a proxy (tool facts), so the fix is moving the inventory, not an upgrade.",
+  "an operator that is a contract asked through ERC-1271: the vault only recovers ECDSA (decompiled isValidSignature)."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "code",
+   "code": "0x8377d393cca7ee75b4e91c612a967e89442d460d",
+   "is": "contract",
+   "bytes": 11390,
+   "says": "the vault holds contract code"
+  },
+  {
+   "id": "sel-isvalidsig",
+   "selector": "0x8377d393cca7ee75b4e91c612a967e89442d460d",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "says": "the vault exposes the ERC-1271 check"
+  },
+  {
+   "id": "errsig",
+   "bytecode": "0x8377d393cca7ee75b4e91c612a967e89442d460d",
+   "has": "65727220736967",
+   "says": "the signature check reverts with 'err sig' when the recovered signer is not an operator"
+  },
+  {
+   "id": "sel-setoperator",
+   "selector": "0x8377d393cca7ee75b4e91c612a967e89442d460d",
+   "fn": "setOperator(address,bool)",
+   "says": "setOperator is in the code"
+  },
+  {
+   "id": "sel-isoperator",
+   "selector": "0x8377d393cca7ee75b4e91c612a967e89442d460d",
+   "fn": "isOperator(address)",
+   "says": "the vault keeps an operator list"
+  },
+  {
+   "id": "sel-multisend",
+   "selector": "0x8377d393cca7ee75b4e91c612a967e89442d460d",
+   "fn": "multiSend(address[],address)",
+   "says": "multiSend sends the vault's tokens out"
+  },
+  {
+   "id": "ownererr",
+   "bytecode": "0x8377d393cca7ee75b4e91c612a967e89442d460d",
+   "has": "118cdaa7",
+   "says": "owner-only functions revert with OwnableUnauthorizedAccount"
+  },
+  {
+   "id": "owner",
+   "call": "0x8377d393cca7ee75b4e91c612a967e89442d460d",
+   "fn": "owner()(address)",
+   "is": "0x91fd09982efff951df4ff80e7e78fee1981ac51d",
+   "says": "the owner is 0x91fd0998"
+  },
+  {
+   "id": "safecode",
+   "code": "0x91fd09982efff951df4ff80e7e78fee1981ac51d",
+   "is": "contract",
+   "says": "the owner is a contract (a Safe proxy)"
+  },
+  {
+   "id": "threshold",
+   "call": "0x91fd09982efff951df4ff80e7e78fee1981ac51d",
+   "fn": "getThreshold()(uint256)",
+   "is": "2",
+   "says": "two owners must sign"
+  },
+  {
+   "id": "version",
+   "call": "0x91fd09982efff951df4ff80e7e78fee1981ac51d",
+   "fn": "VERSION()(string)",
+   "is": "1.4.1",
+   "says": "the owner is Safe 1.4.1"
+  },
+  {
+   "id": "op",
+   "call": "0x8377d393cca7ee75b4e91c612a967e89442d460d",
+   "fn": "isOperator(address)(bool)",
+   "args": [
+    "0x26979b49c7ddaf0cbdc48923f57cec2eaaae65f5"
+   ],
+   "is": "true",
+   "says": "the key recovered in recent orders is an operator"
+  },
+  {
+   "id": "opcode",
+   "code": "0x26979b49c7ddaf0cbdc48923f57cec2eaaae65f5",
+   "is": "empty",
+   "says": "that operator is a plain key with no code"
+  }
+ ]
+}
