@@ -1,0 +1,26 @@
+[
+ {
+  "id": "gas",
+  "says": "PUSH1 1, PUSH2 3000, CALL",
+  "status": "ok",
+  "found": "present in 15,096 bytes"
+ },
+ {
+  "id": "key",
+  "says": "Ledger key constant",
+  "status": "ok",
+  "found": "present in 15,096 bytes"
+ },
+ {
+  "id": "noowner",
+  "says": "no owner()",
+  "status": "ok",
+  "found": "0x8da5cb5b absent"
+ },
+ {
+  "id": "noproxy",
+  "says": "no EIP-1967 implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ }
+]

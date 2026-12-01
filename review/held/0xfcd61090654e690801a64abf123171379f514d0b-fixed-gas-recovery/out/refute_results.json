@@ -1,0 +1,68 @@
+[
+ {
+  "id": "gas",
+  "says": "PUSH1 1, PUSH2 3000, CALL",
+  "status": "ok",
+  "found": "present in 15,096 bytes"
+ },
+ {
+  "id": "key",
+  "says": "Ledger key constant",
+  "status": "ok",
+  "found": "present in 15,096 bytes"
+ },
+ {
+  "id": "noowner",
+  "says": "no owner()",
+  "status": "ok",
+  "found": "0x8da5cb5b absent"
+ },
+ {
+  "id": "noxfer",
+  "says": "no transferOwnership",
+  "status": "ok",
+  "found": "0xf2fde38b absent"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 call",
+  "status": "ok",
+  "found": "absent in 15,096 bytes"
+ },
+ {
+  "id": "noproxy",
+  "says": "no EIP-1967 implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "failret",
+  "says": "a failing proof returns without storing",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "rand",
+  "says": "last stored number",
+  "status": "ok",
+  "found": "70583054782800412"
+ },
+ {
+  "id": "bal",
+  "says": "ETH held",
+  "status": "ok",
+  "found": "2802000000000000"
+ },
+ {
+  "id": "cbtx",
+  "says": "a past callback; its sender (cast tx) is 0x2658...2d51",
+  "status": "ok",
+  "found": "block 5,312,754, to 0xfcd61090654e690801a64abf123171379f514d0b, succeeded"
+ },
+ {
+  "id": "unreg",
+  "says": "that sender is unregistered",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ }
+]
