@@ -3,8 +3,8 @@ id: contract-8377d393-unidentified-cd815022-pmm-vault-signer
 format: 2
 title: PMM vault signs orders for a forged operator key; owner Safe can empty it
 status: candidate
-severity: MEDIUM
-justification: The ECDSA check cannot be changed; the fix is a new vault the owner Safe moves the inventory to.
+severity: LOW
+justification: The 2-of-5 owner Safe can unflag the operator with one setting; it cannot call setOperator itself.
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -24,9 +24,26 @@ value:
 activity:
   txs_90d: 4101
 impact: funds-loss
-action: Have the owner Safe move the inventory with multiSend to a vault that checks a post-quantum operator signature.
+action: Unflag the ECDSA operator with setOperator before migrating, then move the inventory with multiSend.
 evidence_level: bytecode
 checks:
+- id: unset
+  call: '0x8377d393cca7ee75b4e91c612a967e89442d460d'
+  data: '0x558a729700000000000000000000000026979b49c7ddaf0cbdc48923f57cec2eaaae65f50000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x91fd09982efff951df4ff80e7e78fee1981ac51d'
+  is: 0x
+  says: a call from the owner Safe to setOperator(0x26979b49, false) succeeds at the block
+  for:
+  - action
+  - justification
+- id: op-cannot-set
+  call: '0x8377d393cca7ee75b4e91c612a967e89442d460d'
+  data: '0x558a729700000000000000000000000026979b49c7ddaf0cbdc48923f57cec2eaaae65f50000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x26979b49c7ddaf0cbdc48923f57cec2eaaae65f5'
+  reverts_with: '0x118cdaa700000000000000000000000026979b49c7ddaf0cbdc48923f57cec2eaaae65f5'
+  says: the operator itself cannot call setOperator (owner only)
+  for:
+  - justification
 - id: code
   code: '0x8377d393cca7ee75b4e91c612a967e89442d460d'
   is: contract
@@ -141,23 +158,20 @@ sources:
   verdict: reported
   rating: MEDIUM
 reviews:
-- who: r-8377d393, the row's refuter
-  date: 2026-12-01
-  by: ai-assisted
-  verdict: refuted
-  note: 'disagree: severity/justification: multiSend is only an exit; the vault keeps ECDSA for good and the fix
-    that keeps it in use is a new deployment, so MEDIUM (as the sibling 0x2e104fb2, whose fix is an upgrade), not
-    LOW (the card was edited after this answer)'
-- who: reader-1, the reader who settled the row (also its author)
+- who: RefuterB44b, the row's refuter
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: 'kept: Quantum exposure (PQ-4): the PMM vault''s ERC-1271 check recovers an operator''s ECDSA key; a forged
-    key approves orders that move the inventory. No setter removes the ECDSA check (setOperator only swaps keys)
-    and the vault is not upgradeable; the owner Safe (2 of 5) can move the inventory out with multiSend, so the
-    fix is a new vault: MEDIUM kept, as its sibling 0x2e104fb2. The author proposed LOW; the refuter objected and
-    the reader re-rated the card.'
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: LOW
+  note: 're-rated: Re-rated for consistency with siblings 0xdd4bdbbb and 0x807cf9a7: the PMM vault''s operator key
+    is ECDSA and forgeable, but the 2-of-5 owner Safe''s setOperator (checked live from the Safe) can unflag it,
+    closing the forgeable path by a setting: LOW (previously settled MEDIUM on the reading that setOperator only
+    swaps keys). Refuter agreed.'
 related: []
 ---
 

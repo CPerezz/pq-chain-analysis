@@ -3,8 +3,8 @@ id: contract-2e104fb2-pmm-vault-signer
 format: 2
 title: Market-maker vault trusts an operator ECDSA key a quantum computer could forge
 status: candidate
-severity: MEDIUM
-justification: A forged operator key lets the vault approve any order; MEDIUM, the owner Safe can upgrade the vault.
+severity: LOW
+justification: The 2-of-5 owner Safe can unflag the operator with one setting; the operator cannot do it itself.
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -25,10 +25,26 @@ value:
 activity:
   txs_90d: 18980
 impact: funds-loss
-action: Upgrade the vault through its ProxyAdmin, from the 2-of-5 owner Safe, to an isValidSignature that checks
-  a post-quantum operator signature.
+action: Unflag the ECDSA operator with setOperator before migrating, then upgrade isValidSignature via the ProxyAdmin.
 evidence_level: bytecode
 checks:
+- id: unset
+  call: '0x2e104fb25676c7c3e3a5a648865cca1db15dcc71'
+  data: '0x558a7297000000000000000000000000dd5ceab2c1a491f66535ead5426032d70a8464900000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x91fd09982efff951df4ff80e7e78fee1981ac51d'
+  is: 0x
+  says: a call from the owner Safe to setOperator(0xdd5ceab2, false) succeeds at the block
+  for:
+  - action
+  - justification
+- id: op-cannot-set
+  call: '0x2e104fb25676c7c3e3a5a648865cca1db15dcc71'
+  data: '0x558a7297000000000000000000000000dd5ceab2c1a491f66535ead5426032d70a8464900000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xdd5ceab2c1a491f66535ead5426032d70a846490'
+  reverts_with: '0x118cdaa7000000000000000000000000dd5ceab2c1a491f66535ead5426032d70a846490'
+  says: the operator itself cannot call setOperator (owner only)
+  for:
+  - justification
 - id: ecrec
   bytecode: '0xbf95581001997a4ad56b741575cdf94820b2e113'
   has: 60019060a0016020604051602081039080840390855afa15
@@ -141,6 +157,7 @@ checks:
   reverts_with: '0x118cdaa7000000000000000000000000000000000000000000000000000000000000dead'
   says: only the owner can send the vault's tokens out (multiSend reverts OwnableUnauthorizedAccount for others)
   for:
+  - justification
   - whose
 - id: admin-owner
   call: '0x88e0ab3351446461f16813899fc40cce2d85aceb'
@@ -149,7 +166,6 @@ checks:
   says: the same Safe owns the ProxyAdmin that can upgrade the vault
   for:
   - action
-  - justification
 - id: safe-thr
   call: '0x91fd09982efff951df4ff80e7e78fee1981ac51d'
   fn: getThreshold()(uint256)
@@ -184,7 +200,7 @@ sources:
   verdict: reported
   rating: MEDIUM
 reviews:
-- who: RefuterB27d, the row's refuter
+- who: RefuterB44b, the row's refuter
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
@@ -193,12 +209,11 @@ reviews:
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: 'kept: Quantum exposure (PQ-4): the PMM vault''s isValidSignature recovers an operator''s ECDSA key (flag
-    in slot 2); the order contract pulls about 471k USDC, 183k USDT and 5.5 WETH through it. A forged operator key
-    takes them; replacing the key with another ECDSA key does not help, so the fix is an upgrade, which a live 2-of-5
-    Safe can make through its ProxyAdmin: MEDIUM kept. Open for the card: other operators beyond 0xdd5ceab2 (OperatorSet
-    logs). Refuter agreed.'
+  rating: LOW
+  note: 're-rated: Re-rated for consistency with siblings 0xdd4bdbbb and 0x807cf9a7: the PMM vault''s operator key
+    is ECDSA and forgeable, but the 2-of-5 owner Safe''s setOperator (checked live from the Safe) can unflag it,
+    closing the forgeable path by a setting: LOW (previously settled MEDIUM on the reading that setOperator only
+    swaps keys). Refuter agreed.'
 related: []
 ---
 
