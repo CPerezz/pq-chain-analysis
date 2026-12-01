@@ -1,0 +1,42 @@
+{
+ "cold_read": {"what_is_wrong": "Fixed 2-of-2 ECDSA owner wallet; under EIP-8151 an owner whose account takes real code cannot sign, so spends need both and lock.", "how_bad": "INFORMATIONAL notice: breaks only if an owner migrates; then the ETH is stuck.", "whose_money": "Not established; the wallet holds about 0.001 ETH.", "what_can_the_team_do": "Both owners sign the ETH out before either migrates."},
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Storage: owner array length (slot 1) is 2 with exactly the two getOwners addresses (third element zero); required (slot 2) is 2; both are flagged in the owner mapping (slot 0). Decompiled spend 0x98ad68a7 requires count<=owners and >=required, recovers each and checks the mapping; msg.sender is not checked, so anyone relays.", "checks": ["s1", "s2", "o0", "o1", "o2", "m0", "m1"]},
+  {"part": "what-2", "holds": true, "why": "Recovery goes through ecrecover only, with no ERC-1271 selector in the code; with 2 of 2 required, losing one owner locks the 0.0010139 ETH.", "checks": ["no1271", "s2", "s1"]},
+  {"part": "evidence-1", "holds": true, "why": "Same reading of the spend function: precompile 1 call and the owner-mapping require.", "checks": ["m0", "m1"]},
+  {"part": "title", "holds": true, "why": "The stored owner count is 2 and required is 2 (storage, not only signers seen signing).", "checks": ["s1", "s2"]},
+  {"part": "justification", "holds": true, "why": "Both owners are EOAs with no code at the block; nothing breaks without migrating.", "checks": ["s2"]},
+  {"part": "severity", "holds": true, "why": "Migration-only consequence: INFORMATIONAL per AGENTS.md protocol-change categories.", "checks": []},
+  {"part": "pattern", "holds": true, "why": "PQ-17: every spend needs recovered signatures; there is no direct-call approval path (PQ-19 does not fit).", "checks": []},
+  {"part": "action", "holds": true, "why": "The two owners can still sign a spend; the payout uses a 2,300-gas stipend per the author's xfer2300 check, so the destination must accept it.", "checks": ["s2"]},
+  {"part": "whose", "holds": true, "why": "The card says not established; no fact in the dossier names the depositor.", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature selector in the bytecode", "checks": ["no1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target; the address holds its own ETH and owner state"},
+  "key-state": {"result": "tried-holds", "note": "both stored owners are flagged in the mapping and are the array entries; no third owner stored", "checks": ["o0", "o1", "o2", "m0", "m1"]},
+  "setter": {"result": "tried-holds", "note": "decompiled code shows only generateMessageToSign, getRequired, spend, getOwners and spendNonce; no owner setter, which matches 'fixed'", "checks": ["s1"]},
+  "path-closed": {"result": "does-not-apply", "note": "spend is open to any two-owner signed call; nothing is closed"},
+  "direct-path": {"result": "tried-holds", "note": "the spend path never checks msg.sender; every spend needs required (2) recovered signatures", "checks": ["s2"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "no third party holds a signature that is checked later"},
+  "taken-back": {"result": "does-not-apply", "note": "not a PQ-15 card"},
+  "wrong-code": {"result": "tried-holds", "note": "the checks read this address's own storage and code, not a copy's", "checks": ["s1", "o0"]},
+  "value-whose": {"result": "tried-holds", "note": "the 0.0010139 ETH is this address's own balance (author's bal check via Multicall3); whose stays not established", "checks": ["bal"]},
+  "children": {"result": "does-not-apply", "note": "it deploys nothing; the recovery runs in this code"},
+  "gas": {"result": "does-not-apply", "note": "not a gas card; the precompile call passes all remaining gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the owners have no code and the recovery forwards all gas, so nothing fails while nobody migrates", "checks": ["s2"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "s1", "storage": "0x8a1cdd6ec236be0f6f80a1c13a9f85c29a9fbb20", "slot": "0x1", "is": "0x0000000000000000000000000000000000000000000000000000000000000002", "says": "the owner array stored at setup has length 2"},
+  {"id": "s2", "storage": "0x8a1cdd6ec236be0f6f80a1c13a9f85c29a9fbb20", "slot": "0x2", "is": "0x0000000000000000000000000000000000000000000000000000000000000002", "says": "required = 2"},
+  {"id": "o0", "storage": "0x8a1cdd6ec236be0f6f80a1c13a9f85c29a9fbb20", "slot": "0xb10e2d527612073b26eecdfd717e6a320cf44b4afac2b0732d9fcbe2b7fa0cf6", "is": "0x000000000000000000000000234d65767f634234f0b3b94c75d5bab33f8041da", "says": "owners[0]"},
+  {"id": "o1", "storage": "0x8a1cdd6ec236be0f6f80a1c13a9f85c29a9fbb20", "slot": "0xb10e2d527612073b26eecdfd717e6a320cf44b4afac2b0732d9fcbe2b7fa0cf7", "is": "0x00000000000000000000000002c63d0b7ef23407128ea7e7acd93377f0fd72b2", "says": "owners[1]"},
+  {"id": "o2", "storage": "0x8a1cdd6ec236be0f6f80a1c13a9f85c29a9fbb20", "slot": "0xb10e2d527612073b26eecdfd717e6a320cf44b4afac2b0732d9fcbe2b7fa0cf8", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "no third owner slot is written"},
+  {"id": "m0", "storage": "0x8a1cdd6ec236be0f6f80a1c13a9f85c29a9fbb20", "slot": "0x7df86c191a24fec115427b8e38bcd92be01cb09bf604cf6a43159cdd70440218", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "isOwner[0x234d...41da] = true (mapping slot 0)"},
+  {"id": "m1", "storage": "0x8a1cdd6ec236be0f6f80a1c13a9f85c29a9fbb20", "slot": "0x8cadd419363facf21d9e51462c063b82d7e55a443dc7694543a2d892559ca076", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "isOwner[0x02c6...72b2] = true"},
+  {"id": "no1271", "bytecode": "0x8a1cdd6ec236be0f6f80a1c13a9f85c29a9fbb20", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector"},
+  {"id": "bal", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x8a1cdd6ec236be0f6f80a1c13a9f85c29a9fbb20"], "is": "1013900000000000", "says": "this address's own ETH"}
+ ]
+}

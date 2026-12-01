@@ -1,0 +1,74 @@
+[
+ {
+  "id": "dispatch",
+  "says": "execute selector in the dispatcher",
+  "status": "ok",
+  "found": "present in 3,654 bytes"
+ },
+ {
+  "id": "thr",
+  "says": "two signatures needed",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "owners3",
+  "says": "three owners stored",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "selfonly",
+  "says": "setOwners requires the caller be the wallet",
+  "status": "ok",
+  "found": "present in 3,654 bytes"
+ },
+ {
+  "id": "setown",
+  "says": "setOwners writes the threshold and emits OwnersSet",
+  "status": "ok",
+  "found": "present in 3,654 bytes"
+ },
+ {
+  "id": "dsterr",
+  "says": "execute makes a call to an arbitrary destination",
+  "status": "ok",
+  "found": "present in 3,654 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "precompile staticcall with all remaining gas",
+  "status": "ok",
+  "found": "present in 3,654 bytes"
+ },
+ {
+  "id": "isown",
+  "says": "recovered address must be flagged owner",
+  "status": "ok",
+  "found": "present in 3,654 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 call",
+  "status": "ok",
+  "found": "absent in 3,654 bytes"
+ },
+ {
+  "id": "c0",
+  "says": "the never-seen owner 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n1",
+  "says": "owner 2 is a live EOA",
+  "status": "ok",
+  "found": "77"
+ },
+ {
+  "id": "eth",
+  "says": "the wallet holds 87961061 wei itself",
+  "status": "ok",
+  "found": "87961061"
+ }
+]

@@ -1,0 +1,243 @@
+{
+ "cold_read": {
+  "what_is_wrong": "deposits are released on a Schnorr proof over BN254 that a CRQC can forge from the deposit's public points",
+  "how_bad": "HIGH: deposits can be taken and the code cannot change",
+  "whose_money": "not established by the card (depositors' token deposits, $4)",
+  "what_can_the_team_do": "redeploy with a post-quantum proof and have depositors withdraw"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "PrivateDEX.sol 469-502: WithdrawERC20 calls CryptoCore.VerifyProof then safeTransfer to addr from the call; CryptoCore uses ecMul/ecAdd",
+   "checks": [
+    "w-verify",
+    "w-pay",
+    "twin-mul"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "CryptoCore.sol 85-89: R + e*B == z*A is a proof of knowledge of log_A(B); A and B are public in the deposit, so a discrete log solver can produce it",
+   "checks": [
+    "vp"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "same code size; library address is a constant; twin library also calls ecMul with the same gas push",
+   "checks": [
+    "same",
+    "lib",
+    "twin-mul"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "VerifyProof line 85-89 and WithdrawERC20 500-502",
+   "checks": [
+    "vp",
+    "w-verify",
+    "w-pay"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "follows what-1/what-2",
+   "checks": []
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "only onlyOwner functions are setRemovehitelist and AddContractToWhitelist; no proxy slot; library address in code",
+   "checks": [
+    "only-wl",
+    "no-proxy",
+    "lib"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "quantum-exposure: users' funds forgeable after they migrate accounts, in a contract that cannot change: HIGH; not CRITICAL since depositors can withdraw themselves",
+   "checks": [
+    "only-wl"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-11 elliptic-curve group proof",
+   "checks": []
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "owner can only edit the whitelist, so redeploy is the only fix",
+   "checks": [
+    "only-wl"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "card says not established; deposits belong to their depositors, no owner withdraw exists",
+   "checks": [
+    "only-wl"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "does-not-apply",
+   "note": "no ecrecover/ERC-1271: the proof is a BN254 Schnorr proof"
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "the address holds deposits itself; not a proxy target"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "the key is per deposit (points A,B in the deposit), checked by VerifyProof",
+   "checks": [
+    "vp"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "no owner function changes the library or verification",
+   "checks": [
+    "only-wl"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "WithdrawERC20 is open to anyone with a proof; no pause",
+   "checks": [
+    "w-verify"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "every withdraw path verifies a proof; no owner payout",
+   "checks": [
+    "only-wl"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "quantum-exposure card, not a migration notice"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "this is a quantum-exposure card about a BN254 proof, not a rated PQ-15 signature finding, so nothing to take back"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "runtime has the twin's size and calls a library whose code has the same size and ecMul call",
+   "checks": [
+    "same",
+    "libsame",
+    "twin-mul"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "card states $4 held and whose not established; this address only, copies 1",
+   "checks": [
+    "same"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "the verification is in the linked library, which the card names",
+   "checks": [
+    "lib"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding"
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "not a notice; EIP-8151 does not touch BN254 precompiles"
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "same",
+   "code": "0xc434c6f25ed88f5365465bd6ff9bf04d1d944500",
+   "is": "contract",
+   "bytes": 16408,
+   "says": "16,408 bytes like verified PrivateDEX"
+  },
+  {
+   "id": "lib",
+   "bytecode": "0xc434c6f25ed88f5365465bd6ff9bf04d1d944500",
+   "has": "7304987ab8465ff6c5d4f803a5adc6638ea69316bd",
+   "says": "library address is a constant"
+  },
+  {
+   "id": "libsame",
+   "code": "0x04987ab8465ff6c5d4f803a5adc6638ea69316bd",
+   "is": "contract",
+   "bytes": 1987,
+   "says": "this address's library is 1,987 bytes, like the twin's"
+  },
+  {
+   "id": "twin-mul",
+   "bytecode": "0x04987ab8465ff6c5d4f803a5adc6638ea69316bd",
+   "has": "60076107cf195a01fa",
+   "says": "the library staticcalls ecMul"
+  },
+  {
+   "id": "vp",
+   "source": "0xa88bead2811b26b5d01c8dc8ba0db1b26516735a",
+   "file": "solidity/libs/CryptoCore.sol",
+   "lines": [
+    85,
+    89
+   ],
+   "has": "tmp = BN254.mul(D.A, p.z);",
+   "says": "R + e*B == z*A"
+  },
+  {
+   "id": "w-verify",
+   "source": "0xa88bead2811b26b5d01c8dc8ba0db1b26516735a",
+   "file": "solidity/PrivateDEX.sol",
+   "line": 500,
+   "has": "CryptoCore.VerifyProof(D, p, messageHashed);",
+   "says": "withdraw checks the proof"
+  },
+  {
+   "id": "w-pay",
+   "source": "0xa88bead2811b26b5d01c8dc8ba0db1b26516735a",
+   "file": "solidity/PrivateDEX.sol",
+   "line": 502,
+   "has": "IERC20(addrContract).safeTransfer(addr, nTokens);",
+   "says": "pays the address in the call"
+  },
+  {
+   "id": "only-wl",
+   "source": "0xa88bead2811b26b5d01c8dc8ba0db1b26516735a",
+   "file": "solidity/PrivateDEX.sol",
+   "line": 122,
+   "has": "function AddContractToWhitelist(address Contract) external onlyOwner",
+   "says": "owner functions only manage the whitelist (also setRemovehitelist line 117)"
+  },
+  {
+   "id": "no-proxy",
+   "storage": "0xc434c6f25ed88f5365465bd6ff9bf04d1d944500",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "no EIP-1967 implementation"
+  }
+ ]
+}

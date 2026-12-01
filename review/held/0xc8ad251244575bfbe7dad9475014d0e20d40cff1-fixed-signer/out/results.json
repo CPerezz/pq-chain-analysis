@@ -1,0 +1,56 @@
+[
+ {
+  "id": "delegatecall",
+  "says": "the clone's execute selector delegatecalls the fixed implementation address",
+  "status": "ok",
+  "found": "present in 614 bytes"
+ },
+ {
+  "id": "dispatch",
+  "says": "the implementation answers only two selectors (0x29451959, 0x96fc3511); no setter",
+  "status": "ok",
+  "found": "present in 4,496 bytes"
+ },
+ {
+  "id": "keyslot",
+  "says": "the packed slot holds key 0xadc9\u20265bb5 and nonce 2",
+  "status": "ok",
+  "found": "0xadc961647d940c4c49ac25c8aae3b026fa055bb5000000000000000000000002"
+ },
+ {
+  "id": "keycode",
+  "says": "the key has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "keynonce",
+  "says": "the key has sent 2 transactions",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "callerskip",
+  "says": "CALLER is compared with the packed key's top 160 bits; on a match it jumps to address 0x617 instead of falling into the deadline check",
+  "status": "ok",
+  "found": "present in 4,496 bytes"
+ },
+ {
+  "id": "skipsto",
+  "says": "the branch target 0x617 is a JUMPDEST right after the key/nonce SSTORE, just before the payout loop",
+  "status": "ok",
+  "found": "present in 4,496 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "the signed path's recovery is a STATICCALL to precompile address 1 forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 4,496 bytes"
+ },
+ {
+  "id": "bal",
+  "says": "the clone holds 0.014 ETH",
+  "status": "ok",
+  "found": "14000000000000000"
+ }
+]

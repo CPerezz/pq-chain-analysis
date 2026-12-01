@@ -1,0 +1,68 @@
+[
+ {
+  "id": "len3",
+  "says": "the stored owner array holds 3 owners",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "req2",
+  "says": "required is 2",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000002"
+ },
+ {
+  "id": "o0",
+  "says": "0x68c1\u2026 is flagged owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "o1",
+  "says": "0x1478\u2026 is flagged owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "o2",
+  "says": "0xb7f1\u2026 is flagged owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "nx1",
+  "says": "recovered 0xdb07\u2026 is not an owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "nx2",
+  "says": "recovered 0xdc63\u2026 is not an owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 4,815 bytes"
+ },
+ {
+  "id": "mint250k",
+  "says": "compoundAction's mint call carries 250,000 gas",
+  "status": "ok",
+  "found": "present in 4,815 bytes"
+ },
+ {
+  "id": "bal",
+  "says": "0.0009 ETH",
+  "status": "ok",
+  "found": "900000000000000"
+ },
+ {
+  "id": "ecgas",
+  "says": "the precompile call passes all remaining gas (GAS then CALL)",
+  "status": "ok",
+  "found": "present in 4,815 bytes"
+ }
+]

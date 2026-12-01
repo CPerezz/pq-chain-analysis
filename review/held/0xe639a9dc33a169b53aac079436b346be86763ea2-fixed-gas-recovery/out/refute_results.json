@@ -1,0 +1,50 @@
+[
+ {
+  "id": "r-gas",
+  "says": "CALL to 0x01 with a PUSH2 0x0bb8 literal",
+  "status": "ok",
+  "found": "present in 23,227 bytes"
+ },
+ {
+  "id": "r-revert",
+  "says": "proof failure reverts",
+  "status": "ok",
+  "found": "present in 23,227 bytes"
+ },
+ {
+  "id": "r-noproxy",
+  "says": "no proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "r-hp",
+  "says": "hourly pot 62,100 HEX",
+  "status": "ok",
+  "found": "6210000000000"
+ },
+ {
+  "id": "r-min",
+  "says": "minimum 25,500 HEX",
+  "status": "ok",
+  "found": "2550000000000"
+ },
+ {
+  "id": "r-o1",
+  "says": "older Oraclize sender silent",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "r-o2",
+  "says": "Oraclize sender unchanged since Jan 2022",
+  "status": "ok",
+  "found": "63426"
+ },
+ {
+  "id": "r-nowd",
+  "says": "setFounder is among the variant's extra selectors; the extras hold no withdrawal",
+  "status": "ok",
+  "found": "present in 23,227 bytes"
+ }
+]

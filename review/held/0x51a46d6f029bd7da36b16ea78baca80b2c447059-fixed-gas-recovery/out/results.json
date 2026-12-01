@@ -1,0 +1,98 @@
+[
+ {
+  "id": "gas",
+  "says": "the precompile gets a fixed 3,000 gas",
+  "status": "ok",
+  "found": "HEXLOTTO.sol lines 1272-1272: ret := call(3000, 1, 0, size, 128, size, 32) // NOTE: we can reuse the request memory because we deal with the return co"
+ },
+ {
+  "id": "ver",
+  "says": "proof signatures are recovered through safer_ecrecover",
+  "status": "ok",
+  "found": "HEXLOTTO.sol lines 1137-1137: (sigok, signer) = safer_ecrecover(_tosignh, 27, sigr, sigs);"
+ },
+ {
+  "id": "cb",
+  "says": "the callback accepts only the Provable sender",
+  "status": "ok",
+  "found": "HEXLOTTO.sol lines 2090-2090: require(msg.sender == provable_cbAddress());"
+ },
+ {
+  "id": "revert",
+  "says": "a failed proof reverts the callback",
+  "status": "ok",
+  "found": "HEXLOTTO.sol lines 2099-2099: revert(\"Proof verification failed.\");"
+ },
+ {
+  "id": "pick",
+  "says": "draws run only in the success branch",
+  "status": "ok",
+  "found": "HEXLOTTO.sol lines 2105-2105: pickHourlyWinner(generateRandomNumber(_result));"
+ },
+ {
+  "id": "pay",
+  "says": "the pot is paid in HEX to the winner",
+  "status": "ok",
+  "found": "HEXLOTTO.sol lines 1934-1934: require(ERC20(token).transfer(hourlyWinner, winnings), \"transfer failed\");"
+ },
+ {
+  "id": "zero",
+  "says": "the pot is cleared only after the draw",
+  "status": "ok",
+  "found": "HEXLOTTO.sol lines 1939-1939: hourlyPot = 0;"
+ },
+ {
+  "id": "entry",
+  "says": "players' ticket HEX fills the pots",
+  "status": "ok",
+  "found": "HEXLOTTO.sol lines 1797-1797: hourlyPot += quantities[0];"
+ },
+ {
+  "id": "pot",
+  "says": "hourly pot holds 34,500 HEX",
+  "status": "ok",
+  "found": "3450000000000"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds 42,000 HEX, the sum of the four pots",
+  "status": "ok",
+  "found": "4200000000000"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "o1a",
+  "says": "Oraclize sender nonce in 2021",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "o1b",
+  "says": "unchanged at the block",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "o2a",
+  "says": "second sender in August 2021",
+  "status": "ok",
+  "found": "63418"
+ },
+ {
+  "id": "o2b",
+  "says": "second sender in January 2022",
+  "status": "ok",
+  "found": "63426"
+ },
+ {
+  "id": "o2c",
+  "says": "unchanged since January 2022",
+  "status": "ok",
+  "found": "63426"
+ }
+]

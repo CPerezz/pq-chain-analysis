@@ -1,0 +1,45 @@
+{
+ "cold_read": {"what_is_wrong": "2-of-3 ECDSA-only multisig; an owner whose account takes real code can no longer sign", "how_bad": "informational notice; locked only if two owners migrate unreplaced", "whose_money": "not established; about $2 of ETH and tokens held by the wallet", "what_can_the_team_do": "two owners sign an execute to the wallet's own setOwners to replace a key before it migrates"},
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "dispatcher has execute and setOwners; threshold 2; three owners in the array and flagged; setOwners requires msg.sender == this; execute calls an arbitrary destination, so it can target the wallet", "checks": ["dispatch","thr","owners3","selfonly","dsterr"]},
+  {"part": "what-2", "holds": true, "why": "ecrecover precompile staticcall, recovered address must be flagged owner; no ERC-1271 selector; with 2 of 3 coded owners only one valid signer remains below threshold 2", "checks": ["ecrec","isown","no1271","thr"]},
+  {"part": "evidence-1", "holds": true, "why": "same bytecode checks as what-2", "checks": ["ecrec","isown"]},
+  {"part": "title", "holds": true, "why": "threshold 2 of 3: lock comes once two owners hold code unreplaced", "checks": ["thr","owners3"]},
+  {"part": "justification", "holds": true, "why": "no owner has code today; the setter path is live", "checks": ["c0","selfonly"]},
+  {"part": "severity", "holds": true, "why": "breaks only when a holder migrates: migration notice, INFORMATIONAL", "checks": []},
+  {"part": "pattern", "holds": true, "why": "every act needs recovered signatures; no direct-call path, so PQ-17 not PQ-19", "checks": ["ecrec"]},
+  {"part": "action", "holds": true, "why": "setOwners writes owners and threshold, reachable via a signed self-call", "checks": ["selfonly","setown"]},
+  {"part": "whose", "holds": true, "why": "no beneficiary stated anywhere; 'not established' is honest", "checks": ["eth"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "neither ERC-1271 selector in the code", "checks": ["no1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "wallet with its own state (nonce 74, owners set), not a proxy"},
+  "key-state": {"result": "tried-holds", "note": "the three owners checked are the stored, flagged ones; none has code", "checks": ["owners3","c0"]},
+  "setter": {"result": "tried-holds", "note": "setOwners self-only, writes threshold and emits OwnersSet; execute can call self", "checks": ["selfonly","setown"]},
+  "path-closed": {"result": "tried-holds", "note": "owners are live EOAs (owner 2 nonce 77); a key never used is presumed live", "checks": ["n1"]},
+  "direct-path": {"result": "tried-holds", "note": "only six selectors; the sole state-changing entries are execute (signatures) and setOwners (self-only)", "checks": ["dispatch","selfonly"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "signatures are consumed at execute with a nonce; nothing checked later"},
+  "taken-back": {"result": "does-not-apply", "note": "notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "checks run on this address's bytecode", "checks": ["dispatch"]},
+  "value-whose": {"result": "tried-holds", "note": "the wallet itself holds ETH, one copy only", "checks": ["eth"]},
+  "children": {"result": "does-not-apply", "note": "deploys nothing; the check is in this code"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; recovery is a staticcall with all remaining gas", "checks": ["ecrec"]},
+  "breaks-by-itself": {"result": "tried-holds", "note": "recovery forwards all gas (GAS before STATICCALL), no tight fixed amount", "checks": ["ecrec"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id":"dispatch","bytecode":"0xa5ba9d68890d0ba1c7d5c6d1ae9b2836a5c4f4f1","has":"63a0ab9653","says":"execute selector in the dispatcher"},
+  {"id":"thr","call":"0xa5ba9d68890d0ba1c7d5c6d1ae9b2836a5c4f4f1","fn":"threshold()(uint256)","is":2,"says":"two signatures needed"},
+  {"id":"owners3","storage":"0xa5ba9d68890d0ba1c7d5c6d1ae9b2836a5c4f4f1","slot":"0x3","is":"0x0000000000000000000000000000000000000000000000000000000000000003","says":"three owners stored"},
+  {"id":"selfonly","bytecode":"0xa5ba9d68890d0ba1c7d5c6d1ae9b2836a5c4f4f1","has":"5b333014610a5d576040805162461bcd","says":"setOwners requires the caller be the wallet"},
+  {"id":"setown","bytecode":"0xa5ba9d68890d0ba1c7d5c6d1ae9b2836a5c4f4f1","has":"826001819055507fdb6013df","says":"setOwners writes the threshold and emits OwnersSet"},
+  {"id":"dsterr","bytecode":"0xa5ba9d68890d0ba1c7d5c6d1ae9b2836a5c4f4f1","has":"436f6e74726163742063616c6c20746f2064657374696e6174696f6e","says":"execute makes a call to an arbitrary destination"},
+  {"id":"ecrec","bytecode":"0xa5ba9d68890d0ba1c7d5c6d1ae9b2836a5c4f4f1","has":"6020604051602081039080840390855afa15801561","says":"precompile staticcall with all remaining gas"},
+  {"id":"isown","bytecode":"0xa5ba9d68890d0ba1c7d5c6d1ae9b2836a5c4f4f1","has":"6001600160a01b03811660009081526002602052604090205460ff16","says":"recovered address must be flagged owner"},
+  {"id":"no1271","bytecode":"0xa5ba9d68890d0ba1c7d5c6d1ae9b2836a5c4f4f1","has":"1626ba7e","absent":true,"says":"no ERC-1271 call"},
+  {"id":"c0","code":"0x8431d31b37f812819fc6e07e6ac9b88f6b45ac52","is":"empty","says":"the never-seen owner 3 has no code"},
+  {"id":"n1","nonce":"0x3486ba63e1de3628ffa38b3497d55655de57195f","is":77,"says":"owner 2 is a live EOA"},
+  {"id":"eth","call":"0xcA11bde05977b3631167028862bE2a173976CA11","fn":"getEthBalance(address)(uint256)","args":["0xa5ba9d68890d0ba1c7d5c6d1ae9b2836a5c4f4f1"],"is":87961061,"says":"the wallet holds 87961061 wei itself"}
+ ]
+}

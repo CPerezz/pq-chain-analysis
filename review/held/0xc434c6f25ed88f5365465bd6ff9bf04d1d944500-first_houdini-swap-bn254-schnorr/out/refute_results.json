@@ -1,0 +1,56 @@
+[
+ {
+  "id": "same",
+  "says": "16,408 bytes like verified PrivateDEX",
+  "status": "ok",
+  "found": "contract, 16,408 bytes"
+ },
+ {
+  "id": "lib",
+  "says": "library address is a constant",
+  "status": "ok",
+  "found": "present in 16,408 bytes"
+ },
+ {
+  "id": "libsame",
+  "says": "this address's library is 1,987 bytes, like the twin's",
+  "status": "ok",
+  "found": "contract, 1,987 bytes"
+ },
+ {
+  "id": "twin-mul",
+  "says": "the library staticcalls ecMul",
+  "status": "ok",
+  "found": "present in 1,987 bytes"
+ },
+ {
+  "id": "vp",
+  "says": "R + e*B == z*A",
+  "status": "ok",
+  "found": "solidity/libs/CryptoCore.sol lines 85-89: p0 = BN254.mul(D.B, e); p0 = BN254.pointAdd(p.R, p0); tmp = BN254.mul(D.A, p.z); require(BN254.equals(p0, tmp) == true);"
+ },
+ {
+  "id": "w-verify",
+  "says": "withdraw checks the proof",
+  "status": "ok",
+  "found": "solidity/PrivateDEX.sol lines 500-500: CryptoCore.VerifyProof(D, p, messageHashed);"
+ },
+ {
+  "id": "w-pay",
+  "says": "pays the address in the call",
+  "status": "ok",
+  "found": "solidity/PrivateDEX.sol lines 502-502: IERC20(addrContract).safeTransfer(addr, nTokens);"
+ },
+ {
+  "id": "only-wl",
+  "says": "owner functions only manage the whitelist (also setRemovehitelist line 117)",
+  "status": "ok",
+  "found": "solidity/PrivateDEX.sol lines 122-122: function AddContractToWhitelist(address Contract) external onlyOwner {"
+ },
+ {
+  "id": "no-proxy",
+  "says": "no EIP-1967 implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ }
+]

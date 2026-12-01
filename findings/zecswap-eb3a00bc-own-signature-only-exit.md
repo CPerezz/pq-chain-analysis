@@ -1,73 +1,140 @@
 ---
 id: zecswap-eb3a00bc-own-signature-only-exit
-title: "ZecSwap: funds released only by the party's own signature"
+format: 2
+title: ZecSwap parties must sign shielded payouts before taking real code
 status: confirmed
-severity: HIGH
-patterns: [PQ-16]
-impact: funds-locked
-contracts:
-- address: "0xeb3a00bcb6c9ff626fe57a5dbbdcf01730e7898f"
-  family: "d805e9543efffecc17f8dc897cc3ee17"
-  name: "ZecSwap"
-  upgradeable: "no"
-  rating: HIGH
-  value_usd: 138
-  value_basis: held
-  value_as_of: 2026-11-18
+severity: INFORMATIONAL
+justification: Nothing breaks until the user or maker named in a swap moves its own account to real code; that holder
+  can act first.
+category: migration-notice
+pattern: PQ-16
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xeb3a00bcb6c9ff626fe57a5dbbdcf01730e7898f'
+  name: ZecSwap
+  code: verified
+  code_url: https://etherscan.io/address/0xeb3a00bcb6c9ff626fe57a5dbbdcf01730e7898f#code
+  copies: 1
+  upgradeable: 'no'
+value:
+  usd: 138
+  basis: held
+activity:
   txs_90d: 15
-  last_active: 2026-11-10
-  recoveries_14d: 3
-fix:
-  layer: new-deployment
-  who_acts: "swap users / makers"
-evidence:
-  level: executed
-  block: 26438999
+impact: funds-locked
+action: Tell users and makers to complete or sign pending payout, refundPayout and rescue steps before moving their
+  accounts to real code.
+evidence_level: source
+checks:
+- id: held
+  source: '0xeb3a00bcb6c9ff626fe57a5dbbdcf01730e7898f'
+  file: src/ZecSwap.sol
+  has: if (terms.payoutNote == 0) balanceOf[terms.user][terms.token] += terms.amount;
+  says: a claim with a payout note is not credited to a withdrawable balance
+  lines:
+  - 366
+  - 368
+  for:
+  - what
+- id: payout
+  source: '0xeb3a00bcb6c9ff626fe57a5dbbdcf01730e7898f'
+  file: src/ZecSwap.sol
+  line: 384
+  has: _checkSignature(terms.user, keccak256(abi.encode(PAYOUT_TYPEHASH, id, msg.sender, fee)), signature);
+  says: payout requires the user's signature
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: refundpay
+  source: '0xeb3a00bcb6c9ff626fe57a5dbbdcf01730e7898f'
+  file: src/ZecSwap.sol
+  lines:
+  - 337
+  - 338
+  has: terms.maker, keccak256(abi.encode(REFUND_PAYOUT_TYPEHASH, id, msg.sender, fee)), signature
+  says: refundPayout requires the maker's signature
+  for:
+  - action
+  - justification
+  - what
+- id: rescue
+  source: '0xeb3a00bcb6c9ff626fe57a5dbbdcf01730e7898f'
+  file: src/ZecSwap.sol
+  line: 425
+  has: 'reverseFunding[id].refundNote == 0 ? terms.user : terms.maker,'
+  says: rescue requires the user's or maker's signature
+  for:
+  - action
+  - what
+- id: ecdsa
+  source: '0xeb3a00bcb6c9ff626fe57a5dbbdcf01730e7898f'
+  file: src/ZecSwap.sol
+  has: if (recovered == address(0) || recovered != signer) revert BadSignature();
+  says: the recovered ECDSA address must equal the signer
+  lines:
+  - 535
+  - 537
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: noadmin
+  selector: '0xeb3a00bcb6c9ff626fe57a5dbbdcf01730e7898f'
+  fn: owner()
+  absent: true
+  says: no owner function
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-own-signature-only-exit"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: HIGH
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-eb3a00bc, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: HIGH
-  note: "Users' tokens locked with no admin and no update path -> HIGH."
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: ZecSwap: shielded payouts, refund payouts and rescues release tokens only on the user''s or maker''s
+    own ECDSA signature, so nothing locks until that holder takes real code. Re-rated HIGH to INFORMATIONAL, PQ-16.
+    whose stays open (escrow and makers'' deposits not split without logs). Refuter agreed with no objection.'
+related: []
 ---
 
-## Summary
+## What happens
 
-ZEC<->ERC20 atomic swap escrow: a claimed swap with a payoutNote is paid into Railgun only through payout(), which needs the user's ECDSA signature. Refunded reverse swaps (refundPayout) and rescue need the maker's or user's signature the same way. If that account has code, the tokens stay in the contract.
-
-## Mechanism
-
-PQ-16. Once the party's account has real code the signature recovers no address, and nobody else can act for it unless an administrator can.
+A claimed swap that pays into a Railgun note leaves only through payout, signed by the swap's user with ECDSA. Refund payouts and rescues need the maker's or user's ECDSA signature too. If that account has real code, the tokens stay in the contract; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
-- How it was placed: ZecSwap: user and maker authorise steps with ECDSA only (ecrecover == signer, no ERC-1271). A swap that pays into a shielded note can be paid only through payout, which needs the user's signature…. Read by hand. Executed: a real transaction reverts with code at the signer.
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- src/ZecSwap.sol payout L373-385: _checkSignature(terms.user, ...); refundPayout L325-340 checks terms.maker; rescue L410-431 checks user or maker
-- _checkSignature L528-536: ecrecover(...) == signer, no ERC-1271 or code check
-- claim/refund credit balanceOf only when payoutNote/refundNote == 0; there is no owner, admin or sweep function
-- No proxy, no upgrade (row); row value $138, txs_90d=15, last_active 2026-11-10
+- [payout](https://etherscan.io/address/0xeb3a00bcb6c9ff626fe57a5dbbdcf01730e7898f#code) checks the user's signature with ecrecover and accepts only an exact match; there is no ERC-1271 or direct-call path.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $138 (ETH and 49 priced tokens).
-- Activity: 15 transactions called it in the 90 days before that block; last on 2026-11-10.
-- 3 signature recoveries in the study's two-week trace window.
+### Mechanism
 
-## Remediation
+claim (360-369) credits balanceOf only when payoutNote is zero; otherwise the amount waits for payout (373-386), which calls _checkSignature(terms.user, …) and then _shieldPayout. refundPayout (325-341) does the same with terms.maker for refunded reverse swaps, and rescue (410-432) with the user or maker. _checkSignature (528-537) builds the EIP-712 digest, recovers with ecrecover and reverts unless the recovered address equals the signer. No function lets the user or maker do these steps by calling directly, and the contract has no owner or upgrade path.
 
-Users of shielded payouts should keep EOA/7702 keys; a fix needs a new deployment with a direct-call path.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: a direct-call alternative: payout, refundPayout and rescue take only the signature; ready is the only msg.sender == maker path and releases nothing.
+- Ruled out: an ERC-1271 path: _checkSignature has none (528-537).
+- Ruled out: a fixed gas amount: ecrecover is called through Solidity with all gas; a separate sender-gas-limits card exists on this address.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-own-signature-only-exit` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: HIGH. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

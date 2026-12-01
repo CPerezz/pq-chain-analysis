@@ -1,0 +1,68 @@
+[
+ {
+  "id": "same",
+  "says": "the address holds 16,408 bytes of code, the length of verified PrivateDEX 0xa88bead2",
+  "status": "ok",
+  "found": "contract, 16,408 bytes"
+ },
+ {
+  "id": "lib",
+  "says": "the CryptoCore library address is a constant in the code",
+  "status": "ok",
+  "found": "present in 16,408 bytes"
+ },
+ {
+  "id": "libsame",
+  "says": "the verified twin's library has the same size as this address's library",
+  "status": "ok",
+  "found": "contract, 1,987 bytes"
+ },
+ {
+  "id": "add",
+  "says": "the library staticcalls ecAdd (precompile 6)",
+  "status": "ok",
+  "found": "present in 1,987 bytes"
+ },
+ {
+  "id": "mul",
+  "says": "the library staticcalls ecMul (precompile 7)",
+  "status": "ok",
+  "found": "present in 1,987 bytes"
+ },
+ {
+  "id": "vp",
+  "says": "VerifyProof requires R + e*B == z*A on BN254",
+  "status": "ok",
+  "found": "solidity/libs/CryptoCore.sol lines 85-89: p0 = BN254.mul(D.B, e); p0 = BN254.pointAdd(p.R, p0); tmp = BN254.mul(D.A, p.z); require(BN254.equals(p0, tmp) == true);"
+ },
+ {
+  "id": "w-verify",
+  "says": "WithdrawERC20 checks the proof",
+  "status": "ok",
+  "found": "solidity/PrivateDEX.sol lines 500-500: CryptoCore.VerifyProof(D, p, messageHashed);"
+ },
+ {
+  "id": "w-pay",
+  "says": "then pays the tokens to the address named in the call",
+  "status": "ok",
+  "found": "solidity/PrivateDEX.sol lines 502-502: IERC20(addrContract).safeTransfer(addr, nTokens);"
+ },
+ {
+  "id": "sel-wl",
+  "says": "the owner's function manages the token whitelist",
+  "status": "ok",
+  "found": "0x3778431d present"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is the deployer account",
+  "status": "ok",
+  "found": "0x8a462a861e34939157c61d478e959dc18152fc2e"
+ }
+]

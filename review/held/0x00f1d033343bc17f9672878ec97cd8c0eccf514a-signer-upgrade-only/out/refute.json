@@ -1,0 +1,131 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Launchpad line 296 sends setup signatures to recoverNSignatures; CheckNSignatures lines 49-89: v = 0 takes the signer from r and asks it via ERC-1271 with the full appended signature, so an owner with real code and ERC-1271 still counts; the validator-module branch (257-259) does not recover owners",
+   "checks": [
+    "singleton",
+    "inithash",
+    "recover",
+    "v0",
+    "erc1271"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "dossier scan.recovered is empty and the only traced tx (creation, block 26045035) recovered nothing",
+   "checks": [
+    "onlytx"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "scan.codes lists 1 ec-like unknown and 1 delegatecall in the launchpad; reading the source, the recovery is solady tryRecover in CheckNSignatures (96-103), whose v=0 alternative is ERC-1271; the delegatecall is preValidationSetup's, used only once when the init hash is first set",
+   "checks": [
+    "recover",
+    "once"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "dossier dependents empty; the only external checker is the owner's own ERC-1271 or a validator module chosen in the setup data",
+   "checks": [
+    "module"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty: no proxy in the study's table points at this address; it is itself a proxy whose singleton is the launchpad",
+   "checks": [
+    "singleton"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "slot 0 and the init hash slot read at 26438999 say the setup is pending, and the source lines say what the author says",
+   "checks": [
+    "singleton",
+    "inithash",
+    "v0",
+    "erc1271"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "the setup stays open (anyone with the owners' signatures can finish it), but the removal does not rest on it being closed; preValidationSetup cannot reset the hash once set",
+   "checks": [
+    "once"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "singleton",
+   "storage": "0x00f1d033343bc17f9672878ec97cd8c0eccf514a",
+   "slot": "0x0",
+   "is": "0x0000000000000000000000007579011ab74c46090561ea277ba79d510c6c00ff",
+   "says": "the proxy still runs the launchpad"
+  },
+  {
+   "id": "inithash",
+   "storage": "0x00f1d033343bc17f9672878ec97cd8c0eccf514a",
+   "slot": "0x982e06ee6a56dfc0f1ac189a5d23506361ca0a3ce45a9c7b8d33d65d43746a24",
+   "is": "0xad993e9508643ec77f94ccb405267c906e450a0dcb0bd5fb3bf1490430ee8f03",
+   "says": "a setup is pending"
+  },
+  {
+   "id": "recover",
+   "source": "0x7579011ab74c46090561ea277ba79d510c6c00ff",
+   "file": "node_modules/@rhinestone/safe7579/src/Safe7579Launchpad.sol",
+   "line": 296,
+   "has": "address[] memory signers = _hash.recoverNSignatures(signatures, safeSetupCallData.threshold);",
+   "says": "owner signatures go through CheckNSignatures"
+  },
+  {
+   "id": "module",
+   "source": "0x7579011ab74c46090561ea277ba79d510c6c00ff",
+   "file": "node_modules/@rhinestone/safe7579/src/Safe7579Launchpad.sol",
+   "lines": [
+    257,
+    259
+   ],
+   "has": "validationData = IValidator(validator).validateUserOp(userOp, userOpHash);",
+   "says": "a setup validator module validates instead"
+  },
+  {
+   "id": "v0",
+   "source": "0x7579011ab74c46090561ea277ba79d510c6c00ff",
+   "file": "node_modules/@rhinestone/checknsignatures/src/CheckNSignatures.sol",
+   "line": 49,
+   "has": "if (v == 0) {",
+   "says": "v = 0 is a contract signature"
+  },
+  {
+   "id": "erc1271",
+   "source": "0x7579011ab74c46090561ea277ba79d510c6c00ff",
+   "file": "node_modules/@rhinestone/checknsignatures/src/CheckNSignatures.sol",
+   "line": 89,
+   "has": "ISignatureValidator(_signer).isValidSignature(dataHash, contractSignature)",
+   "says": "the signer is asked via ERC-1271 with the appended signature"
+  },
+  {
+   "id": "once",
+   "source": "0x7579011ab74c46090561ea277ba79d510c6c00ff",
+   "file": "node_modules/@rhinestone/safe7579/src/Safe7579Launchpad.sol",
+   "line": 169,
+   "has": "if (getInitHash() != bytes32(0)) revert Safe7579LaunchpadAlreadyInitialized();",
+   "says": "the init hash cannot be replaced"
+  },
+  {
+   "id": "onlytx",
+   "tx": "0x76b168d8e56891c02752cafe3ba1ced761c2a10d6a3a5860e2cd60a3af46ace1",
+   "ok": true,
+   "says": "the only call in the 90-day window, a deployment, succeeded; the dossier trace shows no recovery by this address"
+  }
+ ]
+}
