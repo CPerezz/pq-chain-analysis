@@ -13,8 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xb0800fc3af73f583f297583f38d693b551eb9091'
-  code: verified
-  code_url: https://etherscan.io/address/0xac78f1101883a68babcfbaccccaadc7d55e657ba#code
+  code: bytecode
+  code_url: https://etherscan.io/address/0xb0800fc3af73f583f297583f38d693b551eb9091#code
   proxy_of: '0xac78f1101883a68babcfbaccccaadc7d55e657ba'
   copies: 75
   family: 7c3308e3411f9a033c6a5443566fa448
