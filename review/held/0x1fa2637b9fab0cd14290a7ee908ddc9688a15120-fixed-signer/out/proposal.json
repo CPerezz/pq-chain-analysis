@@ -1,0 +1,39 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This Gearbox price feed compressor never recovers a signature. Its RedStone support is a separate serializer contract, created when the compressor was deployed, that only reads a RedStone feed's signer list, threshold and last price through view calls. The compressor has no price update function of its own.",
+  "checks": [
+   "serreads",
+   "sernew",
+   "noupdate",
+   "isview"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "serreads",
+   "says": "the serializer only reads the feed's signer addresses through getters",
+   "status": "ok",
+   "found": "contracts/serializers/oracles/RedstonePriceFeedSerializer.sol lines 13-24: address[10] memory signers = [ pf.signerAddress0(), pf.signerAddress1(), pf.signerAddress2(), pf.signerAddress3(), pf.si"
+  },
+  {
+   "id": "isview",
+   "says": "the serializer is a view function that verifies nothing",
+   "status": "ok",
+   "found": "contracts/serializers/oracles/RedstonePriceFeedSerializer.sol lines 10-10: function serialize(address priceFeed) external view override returns (bytes memory) {"
+  },
+  {
+   "id": "sernew",
+   "says": "the RedStone serializer is a separate contract created in the constructor",
+   "status": "ok",
+   "found": "contracts/compressors/PriceFeedCompressor.sol lines 66-66: serializers[\"PRICE_FEED::REDSTONE\"] = address(new RedstonePriceFeedSerializer());"
+  },
+  {
+   "id": "noupdate",
+   "says": "the compressor has no RedStone price update entry point",
+   "status": "ok",
+   "found": "0x8736ec47 absent"
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "the only ecrecover sits in 0x33c16bf3 (caller must be constant 0x030bfe\u2026, slot 1 must be zero, signer constant 0xbee3f0\u2026); slot 1 is set and only written behind that guard, so the path is closed for good; the live functions are owner-gated (CALLER == slot 0, a replaceable EOA) with no signature",
+   "checks": [
+    "slot1set",
+    "slot1guard",
+    "bootstrap",
+    "ownergate",
+    "ownereoa"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "dossier scan.recovered is empty and scan.window null; the traced latest transactions (0x2662d2d9 deploys, 0xf2fde38b) recovered nothing; the only ecrecover (0x08ad, helper 0x082b, reached only from 0x030e) is in the bootstrap 0x33c16bf3, which reverts now",
+   "checks": [
+    "slot1set",
+    "bootstrap"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "scan.codes: one ecrecover, target_unknown 0, delegatecalls 0; the other STATICCALLs (0x0954, 0x09aa, 0x0a20) are 0x24-byte token views; the one recovery compares with constant 0xbee3f0\u2026 at 0x031b",
+   "checks": [
+    "sigcmp"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "the deployer and registry functions (0x2662d2d9 path at 0x05d0) are gated by CALLER == owner slot 0, not by any signature check in another contract; owner is a replaceable EOA",
+   "checks": [
+    "ownergate",
+    "ownereoa"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "dossier scan.implementation_of is empty: no proxy in the study's table points at this address; no DELEGATECALL in the code"
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "at block 26438999 slot 1 is nonzero (0xc02a\u2026), so 0x33c16bf3 reverts 0xe32aa608 at 0x040c; only SSTORE to slot 1 is at 0x0353, inside the same function after that guard",
+   "checks": [
+    "slot1set",
+    "slot1guard",
+    "bootstrap"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "slot 1 is written only at 0x0353 (after the slot1==0 guard); the other SSTOREs are slot 0 (owner, 0x0106) and the deployed-address mapping (0x067e); nothing clears slot 1, and the owner cannot reach the recovery",
+   "checks": [
+    "slot1guard",
+    "slot1set"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "slot1set",
+   "storage": "0x8f31f2d7dad5221b12143e2bfa2f32faecd97bc1",
+   "slot": "0x1",
+   "is": "0x000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+   "says": "the one-time slot is already set"
+  },
+  {
+   "id": "slot1guard",
+   "bytecode": "0x8f31f2d7dad5221b12143e2bfa2f32faecd97bc1",
+   "has": "600154916001600160a01b03831661040c57",
+   "says": "0x33c16bf3 loads slot 1 and jumps to the 0xe32aa608 revert when it is nonzero"
+  },
+  {
+   "id": "bootstrap",
+   "call": "0x8f31f2d7dad5221b12143e2bfa2f32faecd97bc1",
+   "data": "0x33c16bf3000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x030bfe5013cf4c7bcda4045eef0e085fd9ca23e7",
+   "reverts_with": "0xe32aa608",
+   "says": "the only recovering function reverts for its gatekeeper"
+  },
+  {
+   "id": "sigcmp",
+   "bytecode": "0x8f31f2d7dad5221b12143e2bfa2f32faecd97bc1",
+   "has": "7f000000000000000000000000bee3f0221898f56b5399642230766bcb435f2c7e81169116036103d957",
+   "says": "the recovered address is compared with a constant"
+  },
+  {
+   "id": "ownergate",
+   "bytecode": "0x8f31f2d7dad5221b12143e2bfa2f32faecd97bc1",
+   "has": "5f546001600160a01b0316330361011757",
+   "says": "the deployer checks CALLER against owner slot 0"
+  },
+  {
+   "id": "ownereoa",
+   "code": "0x29763572c45c4bb54752079bb4563d8e1d1a64f1",
+   "is": "empty",
+   "says": "the owner is an EOA"
+  }
+ ]
+}

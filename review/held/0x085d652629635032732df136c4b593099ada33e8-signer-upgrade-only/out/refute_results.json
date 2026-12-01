@@ -1,0 +1,38 @@
+[
+ {
+  "id": "impl",
+  "says": "the proxy runs this code",
+  "status": "ok",
+  "found": "0x000000000000000000000000085d652629635032732df136c4b593099ada33e8"
+ },
+ {
+  "id": "init",
+  "says": "initializers disabled",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "noorc",
+  "says": "no oracles here",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "nolarge",
+  "says": "no large oracle",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "porc",
+  "says": "the proxy has its own oracles",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "upgoff",
+  "says": "upgrade cannot run on the implementation itself",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: must be through delegateca)"
+ }
+]

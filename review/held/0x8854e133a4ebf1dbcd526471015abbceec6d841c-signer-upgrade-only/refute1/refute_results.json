@@ -1,0 +1,50 @@
+[
+ {
+  "id": "p1",
+  "says": "proxy one runs it",
+  "status": "ok",
+  "found": "0x0000000000000000000000008854e133a4ebf1dbcd526471015abbceec6d841c"
+ },
+ {
+  "id": "p2",
+  "says": "proxy two runs it",
+  "status": "ok",
+  "found": "0x0000000000000000000000008854e133a4ebf1dbcd526471015abbceec6d841c"
+ },
+ {
+  "id": "o1",
+  "says": "proxy one has its owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000005b51c093c64833fd139a7ada260a2c39aa28aac6"
+ },
+ {
+  "id": "o2",
+  "says": "proxy two has its owner",
+  "status": "ok",
+  "found": "0x000000000000000000000000b1f40170fc97d673f0588994e22d2c98e2897704"
+ },
+ {
+  "id": "owner0",
+  "says": "no owner here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init",
+  "says": "initializer locked",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "ep",
+  "says": "the EntryPoint address is in the code",
+  "status": "ok",
+  "found": "present in 13,379 bytes"
+ },
+ {
+  "id": "ozrev",
+  "says": "OZ ECDSA 'invalid signature' revert string present",
+  "status": "ok",
+  "found": "present in 13,379 bytes"
+ }
+]

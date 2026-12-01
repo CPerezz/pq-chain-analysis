@@ -1,0 +1,36 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "bytecode",
+ "used_decompiled": true,
+ "title": "CoW order key 0xcfe5\u2026 loses its signature path once its account has code",
+ "justification": {"text": "Its order signature stops once the key has real code; the key can still pre-sign the same order by a direct call.", "checks": ["cmp", "presign"]},
+ "whose": null,
+ "action": {"text": "Have key 0xcfe5\u2026 call setPreSignature on its orders before moving its account to real code.", "checks": ["presign", "keyeoa"]},
+ "what": [
+  {"text": "This contract answers ERC-1271 for CoW orders, recovering the signature and accepting only key 0xcfe5\u2026, fixed in its code.", "checks": ["recover", "cmp"]},
+  {"text": "Once that key has real code the signed order fails, but the same key can still pre-sign the order with a direct call.", "checks": ["cmp", "presign"]}
+ ],
+ "evidence": [
+  {"text": "[isValidSignature](https://etherscan.io/address/0xb1d39657ca16fd08883c5fbb03e1488457a285e3#code) recovers the signer with ecrecover and reverts unless it is 0xcfe5\u2026, a constant in the bytecode.", "checks": ["recover", "cmp", "revert"]},
+  {"text": "[setPreSignature](https://etherscan.io/address/0xb1d39657ca16fd08883c5fbb03e1488457a285e3#code) forwards to the CoW settlement contract when the caller is 0xcfe5\u2026, with no signature.", "checks": ["presign", "revert"]}
+ ],
+ "mechanism": "Disassembled runtime, no verified source. isValidSignature (selector 0x1626ba7e, entry 0x307) rebuilds the order hash from the order data passed in the signature bytes, recovers the trailing 65-byte ECDSA signature with the ecrecover precompile (STATICCALL to address 1 at offset 0xb9f), and at offset 0x427 compares the recovered address with the constant 0xcfe5660d6c55906ec8c488a466bd4f77f77eec88; the shared helper at 0x7cc reverts (selector 0x472511eb) unless they match. setPreSignature (selector 0xec6cb13f, entry 0x68c) checks CALLER == 0xcfe5660d\u2026 at 0x6d0 through the same 0x7cc helper, with no signature, then calls setPreSignature on the CoW settlement contract 0x9008d19f58aabd9ed0d60971565aa8510560ab41 at 0x744. callApprove, callTransfer and callVaultRepay move tokens when CALLER is 0xa18c87849ef90190117ff1e1e8b4ace6dac7a54b (a contract) or 0xcfe5660d\u2026 (0xc7-0x146), again by direct call. Key 0xcfe5\u2026 is an account with no code and nonce 207 at the block.",
+ "ruled_out": [
+  "a lock: the contract holds no ETH or priced tokens at the block, and every path (pre-signing, token moves) needs only a direct call from 0xcfe5\u2026 or 0xa18c\u2026, never a signature.",
+  "a replaceable or stored key: 0xcfe5\u2026 is a PUSH32 constant at every comparison; no SSTORE in the bytecode writes a signer.",
+  "the 160 other copies of this code (family ebf836d3\u2026): each runs its own constants and state; this card is this address alone.",
+  "the replay listed in the dossier (0x3f52d63d\u2026): it is a CoW settlement transaction that can bundle other signed steps, so it is not cited; the card rests on the source reading alone."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "recover", "bytecode": "0xb1d39657ca16fd08883c5fbb03e1488457a285e3", "has": "9360809260ff5f9560405194855216868401526040830152606082015282805260015afa", "says": "isValidSignature lays out hash, v, r, s in memory and calls the ecrecover precompile (address 1) with STATICCALL"},
+  {"id": "cmp", "bytecode": "0xb1d39657ca16fd08883c5fbb03e1488457a285e3", "has": "5b6001600160a01b038181167f000000000000000000000000cfe5660d6c55906ec8c488a466bd4f77f77eec88909116146107cc56", "says": "the recovered address is compared with the constant 0xcfe5660d\u2026 and the mismatch path jumps to the revert helper at 0x7cc"},
+  {"id": "presign", "bytecode": "0xb1d39657ca16fd08883c5fbb03e1488457a285e3", "has": "337f000000000000000000000000cfe5660d6c55906ec8c488a466bd4f77f77eec886001600160a01b031681146107cc565b7f0000000000000000000000009008d19f58aabd9ed0d60971565aa8510560ab416001600160a01b0316803b15610146575f928361075e936040519687958694859363ec6cb13f60e0", "says": "setPreSignature checks CALLER == 0xcfe5660d\u2026, then calls the CoW settlement with selector setPreSignature, no signature"},
+  {"id": "revert", "bytecode": "0xb1d39657ca16fd08883c5fbb03e1488457a285e3", "has": "5b156107d45750565b63472511eb", "says": "the shared compare helper reverts with selector 0x472511eb when the two addresses do not match"},
+  {"id": "keyeoa", "code": "0xcfe5660d6c55906ec8c488a466bd4f77f77eec88", "is": "empty", "says": "the fixed key holds no code (an EOA) at the block"}
+ ]
+}

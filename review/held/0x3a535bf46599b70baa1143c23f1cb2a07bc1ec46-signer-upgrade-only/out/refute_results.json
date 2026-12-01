@@ -1,0 +1,32 @@
+[
+ {
+  "id": "init",
+  "says": "OZ v5 initializers disabled for good on this address",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "owner",
+  "says": "no owner on the implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "uups",
+  "says": "UUPS implementation code",
+  "status": "ok",
+  "found": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+ },
+ {
+  "id": "eth",
+  "says": "holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sender-moved",
+  "says": "the account that ran this code in the replayed handleOps now points at other code",
+  "status": "ok",
+  "found": "0x000000000000000000000000847baa23f56eb3759f3fa623827dc3978eb42657"
+ }
+]

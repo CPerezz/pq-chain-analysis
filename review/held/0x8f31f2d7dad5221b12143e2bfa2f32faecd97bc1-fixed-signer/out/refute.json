@@ -1,0 +1,93 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Disassembly at block 26438999: 0x33c16bf3 requires CALLER == the fixed 0x030bfe..., then loads slot 1 and jumps to 0x40d (byte 0x5b), which reverts 0xe32aa608 (0x1c6554c1<<3) when slot 1 is set; only after that does it recover a signature and compare it with fixed 0xbee3f0..., then write slot 1. Slot 1 holds 0xc02aaa39... (non-zero). The only SSTOREs are 0x107 (slot 0, owner), 0x354 (slot 1, this setup) and 0x67f (keccak-keyed mapping at slot 2), so nothing clears slot 1.",
+   "checks": [
+    "gate",
+    "revert",
+    "slot1",
+    "signer",
+    "slot1write"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "dossier scan.recovered is empty and the traced latest transactions recover nothing at this address; the recovery is only reachable in the closed setup",
+   "checks": [
+    "slot1"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "scan.codes: target_unknown 0, delegatecalls 0, complete; the one recovery sits behind the slot-1 gate",
+   "checks": [
+    "gate"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "dossier dependents empty; the signature is checked here, in the setup, which reverts for its own gatekeeper",
+   "checks": [
+    "revert"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty and the code has no DELEGATECALL; no proxy runs this code"
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "slot 1 read at block 26438999 is non-zero, and the revert branch it feeds is the one returning 0xe32aa608",
+   "checks": [
+    "slot1",
+    "revert"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "no SSTORE but the setup's own (0x354) writes slot 1; transferOwnership writes slot 0 only; the deployer can neither delegatecall nor selfdestruct",
+   "checks": [
+    "slot1write"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "gate",
+   "bytecode": "0x8f31f2d7dad5221b12143e2bfa2f32faecd97bc1",
+   "has": "7f000000000000000000000000030bfe5013cf4c7bcda4045eef0e085fd9ca23e76001600160a01b0316330361011757600154916001600160a01b03831661040c57",
+   "says": "setup: caller must be the fixed gatekeeper, then a set slot 1 jumps to 0x40c-0x40d"
+  },
+  {
+   "id": "revert",
+   "bytecode": "0x8f31f2d7dad5221b12143e2bfa2f32faecd97bc1",
+   "has": "5b631c6554c160e31b5f5260045ffd",
+   "says": "the jump target reverts with 0xe32aa608"
+  },
+  {
+   "id": "slot1",
+   "storage": "0x8f31f2d7dad5221b12143e2bfa2f32faecd97bc1",
+   "slot": "0x1",
+   "is": "0x000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+   "says": "the one-time slot is set"
+  },
+  {
+   "id": "signer",
+   "bytecode": "0x8f31f2d7dad5221b12143e2bfa2f32faecd97bc1",
+   "has": "7f000000000000000000000000bee3f0221898f56b5399642230766bcb435f2c7e",
+   "says": "the recovered signer is compared with a fixed address, after the gate"
+  },
+  {
+   "id": "slot1write",
+   "bytecode": "0x8f31f2d7dad5221b12143e2bfa2f32faecd97bc1",
+   "has": "19168217600155",
+   "says": "slot 1 is written only at the end of the setup"
+  }
+ ]
+}

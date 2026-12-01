@@ -141,16 +141,16 @@ reviews:
     claims (owner reopens with 0xf5306095). The owner''s payable setters 0x645a6f1c, 0xb2f64215 and 0xf5306095 move
     no ETH, so the action should say the team cannot refund through the contract and payout needs Oraclize to answer
     before activation (the card was edited after this answer)'
-- who: reader-1, the reader who settled the row (also its author)
+- who: reader-1, the reader who settled the row
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
   rating: CRITICAL
-  note: 'kept: Unverified Oraclize lottery (0.282 ETH pot): rounds settle in an Oraclize callback that verifies
-    a signed proof with a fixed 3,000 gas to the recovery, below the new price, and nothing can upgrade it, so under
-    EIP-8151 no round settles. PQ-14, CRITICAL (gas fixed in code, no update path). Dormant: Oraclize''s known senders
-    are silent since January 2022, but a round can still be reopened by the owner. The refuter read the three owner-only
-    payable functions (none moves ETH) and objected only to the action''s refund; the reader rewrote it.'
+  note: 'kept: Oraclize-family sweep after the PR #44 verifier''s objection: the card now states, with checks, that
+    Provable''s connector accepts neither known callback sender at the block (draws dormant today) and that its
+    admin, an account with no code, can register one again, so the path is not closed for good and the PQ-14 card
+    stays (gas fixed in code, no update path). Mechanism, rating and the refuter''s agreement unchanged; texts shortened
+    to fit.'
 related: []
 ---
 

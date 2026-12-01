@@ -1,0 +1,118 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "Owner slot 6 zero, initializer locked (slot 1 = 0xff); only initialize writes slot 6; validateUserOp compares an OZ ECDSA recovery (reverts on zero) with slot 6, so nothing can act here. Proxies 0x31b04f91/0x43ac9fe5 carry their own owners.",
+      "checks": []
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "dossier scan.recovered empty, no window, no replays",
+      "checks": [
+        "owner0"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "scan.codes: target_unknown 0, one delegatecall (the ERC-1967 upgrade, self-call only)",
+      "checks": [
+        "init"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "validateUserOp is called only by EntryPoint 0x5ff137d4 and recovers in this code itself; no other contract verifies for it",
+      "checks": [
+        "ep"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "proxies 0x31b04f91 and 0x43ac9fe5 run this code with their own owners; 0x43ac9fe5 has a filed card",
+      "checks": [
+        "p1",
+        "p2",
+        "o1",
+        "o2"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "slot 6 (the owner validateUserOp compares at 0x17e1) is zero and slot 1 initialized byte is 0xff at the block",
+      "checks": [
+        "owner0",
+        "init"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "slot 6 is written only by initialize (locked). Other setters and upgradeTo require msg.sender == address(this), reached only via execute from EntryPoint after validateUserOp; at 0x17e1 the recovered address is compared with the slot-6 owner, and the recovery is OZ ECDSA which reverts on a zero result, so a zero owner never validates",
+      "checks": [
+        "init",
+        "owner0",
+        "ozrev"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "p1",
+      "storage": "0x31b04f91d5e34360abf8a78ca325d866c96459bd",
+      "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "is": "0x0000000000000000000000008854e133a4ebf1dbcd526471015abbceec6d841c",
+      "says": "proxy one runs it"
+    },
+    {
+      "id": "p2",
+      "storage": "0x43ac9fe5d9c3547b5bc794e9b5dc07bf87da7f04",
+      "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "is": "0x0000000000000000000000008854e133a4ebf1dbcd526471015abbceec6d841c",
+      "says": "proxy two runs it"
+    },
+    {
+      "id": "o1",
+      "storage": "0x31b04f91d5e34360abf8a78ca325d866c96459bd",
+      "slot": "0x6",
+      "is": "0x0000000000000000000000005b51c093c64833fd139a7ada260a2c39aa28aac6",
+      "says": "proxy one has its owner"
+    },
+    {
+      "id": "o2",
+      "storage": "0x43ac9fe5d9c3547b5bc794e9b5dc07bf87da7f04",
+      "slot": "0x6",
+      "is": "0x000000000000000000000000b1f40170fc97d673f0588994e22d2c98e2897704",
+      "says": "proxy two has its owner"
+    },
+    {
+      "id": "owner0",
+      "storage": "0x8854e133a4ebf1dbcd526471015abbceec6d841c",
+      "slot": "0x6",
+      "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "says": "no owner here"
+    },
+    {
+      "id": "init",
+      "storage": "0x8854e133a4ebf1dbcd526471015abbceec6d841c",
+      "slot": "0x1",
+      "is": "0x00000000000000000000000000000000000000000000000000000000000000ff",
+      "says": "initializer locked"
+    },
+    {
+      "id": "ep",
+      "bytecode": "0x8854e133a4ebf1dbcd526471015abbceec6d841c",
+      "has": "5ff137d4b0fdcd49dca30c7cf57e578a026d2789",
+      "says": "the EntryPoint address is in the code"
+    },
+    {
+      "id": "ozrev",
+      "bytecode": "0x8854e133a4ebf1dbcd526471015abbceec6d841c",
+      "has": "45434453413a20696e76616c6964207369676e6174757265",
+      "says": "OZ ECDSA 'invalid signature' revert string present"
+    }
+  ]
+}

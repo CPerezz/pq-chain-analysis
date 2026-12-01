@@ -1,0 +1,32 @@
+[
+ {
+  "id": "owner0",
+  "says": null,
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "next",
+  "says": null,
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "initonce",
+  "says": null,
+  "status": "ok",
+  "found": "src/PulseSmartWallet.sol lines 152-152: if (nextOwnerIndex() != 0) {"
+ },
+ {
+  "id": "checkowner",
+  "says": null,
+  "status": "ok",
+  "found": "src/MultiOwnable.sol lines 159-159: if (isOwnerAddress(msg.sender) || (msg.sender == address(this))) {"
+ },
+ {
+  "id": "fallback",
+  "says": null,
+  "status": "ok",
+  "found": "lib/solady/src/utils/SignatureCheckerLib.sol lines 88-88: let f := shl(224, 0x1626ba7e)"
+ }
+]

@@ -1,0 +1,17 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is the implementation code of an ERC-4337 account used by two proxies, 0x31b04f91d5e34360abf8a78ca325d866c96459bd and 0x43ac9fe5d9c3547b5bc794e9b5dc07bf87da7f04, each with its own owner. Here the owner slot is empty and the initializer is locked, so no owner can ever be set and no signature can act at this address.",
+  "checks": ["pone", "ptwo", "ownerzero", "initoff", "powner", "qowner", "initsel"]
+ },
+ "checks": [
+  {"id": "pone", "storage": "0x31b04f91d5e34360abf8a78ca325d866c96459bd", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000008854e133a4ebf1dbcd526471015abbceec6d841c", "says": "proxy 0x31b04f91 runs this code"},
+  {"id": "ptwo", "storage": "0x43ac9fe5d9c3547b5bc794e9b5dc07bf87da7f04", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000008854e133a4ebf1dbcd526471015abbceec6d841c", "says": "proxy 0x43ac9fe5 runs this code"},
+  {"id": "ownerzero", "storage": "0x8854e133a4ebf1dbcd526471015abbceec6d841c", "slot": "0x6", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the owner slot that initialize writes is empty here"},
+  {"id": "initoff", "storage": "0x8854e133a4ebf1dbcd526471015abbceec6d841c", "slot": "0x1", "is": "0x00000000000000000000000000000000000000000000000000000000000000ff", "says": "the initialized counter is 255: initialize can never run here"},
+  {"id": "initsel", "selector": "0x8854e133a4ebf1dbcd526471015abbceec6d841c", "fn": "initialize(address)", "says": "the owner is set by initialize(address)"},
+  {"id": "powner", "storage": "0x31b04f91d5e34360abf8a78ca325d866c96459bd", "slot": "0x6", "is": "0x0000000000000000000000005b51c093c64833fd139a7ada260a2c39aa28aac6", "says": "the proxy has its own owner"},
+  {"id": "qowner", "storage": "0x43ac9fe5d9c3547b5bc794e9b5dc07bf87da7f04", "slot": "0x6", "is": "0x000000000000000000000000b1f40170fc97d673f0588994e22d2c98e2897704", "says": "the proxy has its own owner"}
+ ],
+ "used_decompiled": true
+}

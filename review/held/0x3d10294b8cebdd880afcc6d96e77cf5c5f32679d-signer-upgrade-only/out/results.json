@@ -1,0 +1,20 @@
+[
+ {
+  "id": "lib",
+  "says": "the contract is a library",
+  "status": "ok",
+  "found": "contracts/libraries/SettlementLib.sol lines 20-20: library SettlementLib {"
+ },
+ {
+  "id": "storagearg",
+  "says": "the trusted oracles are a storage mapping passed in by the caller",
+  "status": "ok",
+  "found": "contracts/libraries/SettlementLib.sol lines 306-306: mapping(address => bool) storage trustedOracles,"
+ },
+ {
+  "id": "guard",
+  "says": "the runtime starts with the library guard comparing ADDRESS with its own address",
+  "status": "ok",
+  "found": "present in 4,452 bytes"
+ }
+]
