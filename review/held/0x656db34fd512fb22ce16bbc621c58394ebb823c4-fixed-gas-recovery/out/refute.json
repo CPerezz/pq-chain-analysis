@@ -1,0 +1,333 @@
+{
+ "cold_read": {
+  "what_is_wrong": "the Oraclize randomDS proof is verified with a recovery given a literal 3,000 gas; under EIP-8151 it always fails, so __callback reverts and play() never runs",
+  "how_bad": "CRITICAL: PQ-14 with no update path (no proxy, nothing changes the gas)",
+  "whose_money": "the players' 0.05 ETH round-1 bank",
+  "what_can_the_team_do": "nothing fixes the draw; admin exits (withdrawAllWei, thisIsTheEnd) need zero open bets, which only play() resets"
+ },
+ "parts": [
+  {
+   "part": "title",
+   "holds": true,
+   "why": "fixed 3,000 gas kills the draw; no update path",
+   "checks": [
+    "gas",
+    "cb"
+   ]
+  },
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "bank paid only in private play(), called only from __callback after proof verify",
+   "checks": [
+    "play",
+    "onlycb",
+    "cb",
+    "ver"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "literal 3,000; failed proof reverts; exits need zero bets; bank 0.05 ETH",
+   "checks": [
+    "gas",
+    "revert",
+    "wall",
+    "end",
+    "bank",
+    "bets"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "author's nonce checks; not contradicted",
+   "checks": []
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "Game.sol line 1175 in safer_ecrecover: ret := call(3000, 1, ...), a literal 3,000 gas to precompile 1",
+   "checks": [
+    "gas"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "line 1663 reverts __callback on a failed proof; withdrawAllWei (1387) and thisIsTheEnd (1619) carry onlyNoBets (1376)",
+   "checks": [
+    "revert",
+    "wall",
+    "end"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "no proxy, no setter for the gas",
+   "checks": [
+    "gas"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-14 without update path is CRITICAL",
+   "checks": [
+    "gas"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "literal gas to the precompile",
+   "checks": [
+    "gas"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "left empty: nothing the team can do fixes it",
+   "checks": [
+    "wall"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "players' bets; team ledgers zero",
+   "checks": [
+    "bank",
+    "donz",
+    "comz"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no isValidSignature anywhere; verifySig compares the recovered address with keccak(pubkey) only",
+   "checks": [
+    "nb1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "not a proxy implementation; the address holds the funds and its own game state"
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "the signer is the oracle's Ledger session key from the proof, not a stored key; the failure is gas, not who signs"
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "no function changes the 3,000 literal or the verification; the admin setters touch only settings and fees",
+   "checks": [
+    "gas"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "the draw stays callable: the Oraclize connector can still answer (silent since 2022, but not closed for good) and the card says it is silent",
+   "checks": [
+    "cb"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "no other function pays the funds out: see the exits checked",
+   "checks": [
+    "play",
+    "wall",
+    "end",
+    "don",
+    "com",
+    "donz",
+    "comz"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "gas finding, nobody has to migrate"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a PQ-15 signature finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "the cited lines are in this address's verified source",
+   "checks": [
+    "gas",
+    "cb"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "0.05 ETH round bank is the 5 players' bets; donation and commission ledgers are 0, so the team has no claim; the extra 0.0001 ETH is unledgered and also locked",
+   "checks": [
+    "bank",
+    "bets",
+    "donz",
+    "comz",
+    "bal"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "the recovery and the payout are in this contract itself"
+  },
+  "gas": {
+   "result": "tried-holds",
+   "note": "a literal call(3000, 1, ...) to the precompile; on failure addr reads back the hash, never the signer, so the proof fails (3,200/6,100 > 3,000)",
+   "checks": [
+    "gas",
+    "ver"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "already a rated breaks-at-activation finding"
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "gas",
+   "source": "0x656db34fd512fb22ce16bbc621c58394ebb823c4",
+   "file": "Game.sol",
+   "line": 1175,
+   "has": "ret := call(3000, 1, 0, size, 128, size, 32)",
+   "says": "fixed 3,000 gas to the precompile"
+  },
+  {
+   "id": "ver",
+   "source": "0x656db34fd512fb22ce16bbc621c58394ebb823c4",
+   "file": "Game.sol",
+   "line": 1014,
+   "has": "if (address(keccak256(pubkey)) == signer) return true;",
+   "says": "the recovered address must equal the expected signer"
+  },
+  {
+   "id": "nb1271",
+   "bytecode": "0x656db34fd512fb22ce16bbc621c58394ebb823c4",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 selector"
+  },
+  {
+   "id": "bal",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x656db34fd512fb22ce16bbc621c58394ebb823c4"
+   ],
+   "is": "50100000000000000",
+   "says": "ETH held at the block"
+  },
+  {
+   "id": "cb",
+   "source": "0x656db34fd512fb22ce16bbc621c58394ebb823c4",
+   "file": "Game.sol",
+   "line": 1660,
+   "has": "function __callback(bytes32 _queryId, string _result, bytes _proof) public",
+   "says": "the oracle callback"
+  },
+  {
+   "id": "revert",
+   "source": "0x656db34fd512fb22ce16bbc621c58394ebb823c4",
+   "file": "Game.sol",
+   "line": 1663,
+   "has": "require (oraclize_randomDS_proofVerify__returnCode(_queryId, _result, _proof) == 0);",
+   "says": "failed proof reverts"
+  },
+  {
+   "id": "onlycb",
+   "source": "0x656db34fd512fb22ce16bbc621c58394ebb823c4",
+   "file": "Game.sol",
+   "line": 1666,
+   "has": "play(uint(sha3(_result)) % GP_amountBets + 1);",
+   "says": "only the callback calls play"
+  },
+  {
+   "id": "play",
+   "source": "0x656db34fd512fb22ce16bbc621c58394ebb823c4",
+   "file": "Game.sol",
+   "line": 1584,
+   "has": "function play(uint256 _luckyNumber) private",
+   "says": "play is private"
+  },
+  {
+   "id": "wall",
+   "source": "0x656db34fd512fb22ce16bbc621c58394ebb823c4",
+   "file": "Game.sol",
+   "line": 1387,
+   "has": "function withdrawAllWei(address _to) public onlyADM() onlyNoBets()",
+   "says": "admin exit needs zero bets"
+  },
+  {
+   "id": "end",
+   "source": "0x656db34fd512fb22ce16bbc621c58394ebb823c4",
+   "file": "Game.sol",
+   "line": 1619,
+   "has": "function thisIsTheEnd(address _to) public onlyADM() onlyNoBets()",
+   "says": "selfdestruct needs zero bets"
+  },
+  {
+   "id": "nobets",
+   "source": "0x656db34fd512fb22ce16bbc621c58394ebb823c4",
+   "file": "Game.sol",
+   "line": 1376,
+   "has": "require(GP_amountBets == 0);",
+   "says": "onlyNoBets"
+  },
+  {
+   "id": "don",
+   "source": "0x656db34fd512fb22ce16bbc621c58394ebb823c4",
+   "file": "Game.sol",
+   "line": 1313,
+   "has": "_to.transfer(AP_totalBalanceDonateWei);",
+   "says": "donation exit pays only the donation ledger"
+  },
+  {
+   "id": "com",
+   "source": "0x656db34fd512fb22ce16bbc621c58394ebb823c4",
+   "file": "Game.sol",
+   "line": 1319,
+   "has": "_to.transfer(AP_totalBalanceCommissionWei);",
+   "says": "commission exit pays only the commission ledger"
+  },
+  {
+   "id": "donz",
+   "call": "0x656db34fd512fb22ce16bbc621c58394ebb823c4",
+   "fn": "AP_totalBalanceDonateWei()(uint256)",
+   "is": 0,
+   "says": "donation ledger empty"
+  },
+  {
+   "id": "comz",
+   "call": "0x656db34fd512fb22ce16bbc621c58394ebb823c4",
+   "fn": "AP_totalBalanceCommissionWei()(uint256)",
+   "is": 0,
+   "says": "commission ledger empty"
+  },
+  {
+   "id": "bank",
+   "call": "0x656db34fd512fb22ce16bbc621c58394ebb823c4",
+   "fn": "AP_nowRoundBankBalanceWei()(uint256)",
+   "is": "50000000000000000",
+   "says": "round bank"
+  },
+  {
+   "id": "bets",
+   "call": "0x656db34fd512fb22ce16bbc621c58394ebb823c4",
+   "fn": "GP_amountBets()(uint256)",
+   "is": 5,
+   "says": "open bets"
+  }
+ ]
+}

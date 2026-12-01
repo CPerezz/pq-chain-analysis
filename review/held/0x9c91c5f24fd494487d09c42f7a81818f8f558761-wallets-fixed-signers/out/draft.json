@@ -1,0 +1,205 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "wallets-fixed-signers",
+ "severity": "INFORMATIONAL",
+ "impact": "funds-locked",
+ "evidence_level": "source",
+ "title": "BitGo-style wallet locks only if all three signers take real code",
+ "justification": {
+  "text": "Breaks only if signers move to real code; the three signers are fixed, and funds lock once all three have.",
+  "checks": [
+   "init",
+   "fixed",
+   "caller",
+   "rec",
+   "other",
+   "inittx"
+  ]
+ },
+ "whose": {
+  "value": "users",
+  "checks": [
+   "bal",
+   "inittx",
+   "s0",
+   "s1",
+   "s2"
+  ]
+ },
+ "action": {
+  "text": "Move the funds to a new wallet before the last signer key moves its account to real code; an EIP-7702 delegation keeps working.",
+  "checks": [
+   "fixed",
+   "other",
+   "bal"
+  ]
+ },
+ "what": [
+  {
+   "text": "Each send needs one signer to call and a different signer's ECDSA signature; the three signers, keys with no code today, are fixed.",
+   "checks": [
+    "caller",
+    "rec",
+    "other",
+    "init",
+    "fixed",
+    "s0",
+    "s1",
+    "s2",
+    "c0",
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "text": "A signer with real code can still call but not sign, so the 0.012 ETH it holds locks once all three signers have real code.",
+   "checks": [
+    "caller",
+    "rec",
+    "other",
+    "bal"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[sendMultiSig](https://etherscan.io/address/0x9c91c5f24fd494487d09c42f7a81818f8f558761#code) needs a signer caller and an ECDSA co-signer; signers are set once by init.",
+   "checks": [
+    "caller",
+    "rec",
+    "other",
+    "init"
+   ]
+  },
+  {
+   "text": "[init](https://etherscan.io/tx/0x452e1fbbbe19f7d16e794647898922c68f79fe0b88f969ba30a79aa42a3cee59) set the three signers.",
+   "checks": [
+    "inittx"
+   ]
+  }
+ ],
+ "mechanism": "sendMultiSig, sendMultiSigBatch and sendMultiSigToken are onlySigner (lines 140-143) and call verifyMultiSig (lines 446-475), which recovers the co-signer with ecrecover (line 577), requires it to be a signer (line 470) and different from the caller (line 472). init (lines 78-90) writes exactly three signers once (onlyUninitialized); nothing else writes the signers mapping (line 86). The init transaction stored 0xd189eae04247049bddea951d47fa5b58f73e111f, 0xacb129218c87c29f0da897e65cc2b4bdf5fd5ec7 and 0xf2dd86bc72d8bc7db1600da2a61739127efd51a4; all three are signers at the block with no code. Since the caller role needs no signature, a signer with real code can still call; the wallet locks only when no signer without real code is left to co-sign.",
+ "ruled_out": [
+  "an ERC-1271 path for the co-signer: verifyMultiSig has none.",
+  "another outflow: the flush functions only move forwarder balances; every send from the wallet goes through verifyMultiSig.",
+  "a fixed gas amount: ecrecover is called with all gas (line 577)."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "init",
+   "source": "0x9c91c5f24fd494487d09c42f7a81818f8f558761",
+   "file": "contracts/SmartWallet.sol",
+   "lines": [
+    78,
+    90
+   ],
+   "has": "require(allowedSigners.length == 3, 'Invalid number of signers');",
+   "says": "init writes exactly three signers, once"
+  },
+  {
+   "id": "fixed",
+   "source": "0x9c91c5f24fd494487d09c42f7a81818f8f558761",
+   "file": "contracts/SmartWallet.sol",
+   "line": 86,
+   "has": "signers[allowedSigners[i]] = true;",
+   "says": "the only write to the signers mapping, inside init"
+  },
+  {
+   "id": "caller",
+   "source": "0x9c91c5f24fd494487d09c42f7a81818f8f558761",
+   "file": "contracts/SmartWallet.sol",
+   "lines": [
+    140,
+    143
+   ],
+   "has": "require(isSigner(msg.sender), 'Non-signer in onlySigner method');",
+   "says": "the caller must be a signer"
+  },
+  {
+   "id": "rec",
+   "source": "0x9c91c5f24fd494487d09c42f7a81818f8f558761",
+   "file": "contracts/SmartWallet.sol",
+   "line": 577,
+   "has": "return ecrecover(operationHash, v, r, s);",
+   "says": "the co-signer is recovered with ECDSA"
+  },
+  {
+   "id": "other",
+   "source": "0x9c91c5f24fd494487d09c42f7a81818f8f558761",
+   "file": "contracts/SmartWallet.sol",
+   "lines": [
+    470,
+    472
+   ],
+   "has": "require(otherSigner != msg.sender, 'Signers cannot be equal');",
+   "says": "the recovered co-signer must be a signer other than the caller"
+  },
+  {
+   "id": "inittx",
+   "tx": "0x452e1fbbbe19f7d16e794647898922c68f79fe0b88f969ba30a79aa42a3cee59",
+   "to": "0x9c91c5f24fd494487d09c42f7a81818f8f558761",
+   "ok": true,
+   "says": "the init call that stored the three signers"
+  },
+  {
+   "id": "bal",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x9c91c5f24fd494487d09c42f7a81818f8f558761"
+   ],
+   "is": "12358705222956259",
+   "says": "the wallet holds 0.012 ETH"
+  },
+  {
+   "id": "s0",
+   "call": "0x9c91c5f24fd494487d09c42f7a81818f8f558761",
+   "fn": "isSigner(address)(bool)",
+   "args": [
+    "0xd189eae04247049bddea951d47fa5b58f73e111f"
+   ],
+   "is": "true",
+   "says": "0xd189eae04247049bddea951d47fa5b58f73e111f is a signer"
+  },
+  {
+   "id": "s1",
+   "call": "0x9c91c5f24fd494487d09c42f7a81818f8f558761",
+   "fn": "isSigner(address)(bool)",
+   "args": [
+    "0xacb129218c87c29f0da897e65cc2b4bdf5fd5ec7"
+   ],
+   "is": "true",
+   "says": "0xacb129218c87c29f0da897e65cc2b4bdf5fd5ec7 is a signer"
+  },
+  {
+   "id": "s2",
+   "call": "0x9c91c5f24fd494487d09c42f7a81818f8f558761",
+   "fn": "isSigner(address)(bool)",
+   "args": [
+    "0xf2dd86bc72d8bc7db1600da2a61739127efd51a4"
+   ],
+   "is": "true",
+   "says": "0xf2dd86bc72d8bc7db1600da2a61739127efd51a4 is a signer"
+  },
+  {
+   "id": "c0",
+   "code": "0xd189eae04247049bddea951d47fa5b58f73e111f",
+   "is": "empty",
+   "says": "signer 0 has no code"
+  },
+  {
+   "id": "c1",
+   "code": "0xacb129218c87c29f0da897e65cc2b4bdf5fd5ec7",
+   "is": "empty",
+   "says": "signer 1 has no code"
+  },
+  {
+   "id": "c2",
+   "code": "0xf2dd86bc72d8bc7db1600da2a61739127efd51a4",
+   "is": "empty",
+   "says": "signer 2 has no code"
+  }
+ ]
+}

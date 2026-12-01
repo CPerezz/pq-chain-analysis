@@ -1,0 +1,68 @@
+[
+ {
+  "id": "rec",
+  "says": "spend recovers two ECDSA signatures",
+  "status": "ok",
+  "found": "TrezorMultiSig2of3.sol lines 96-98: address addr1 = ecrecover(message, v1+27, r1, s1); address addr2 = ecrecover(message, v2+27, r2, s2); require(_distinctO"
+ },
+ {
+  "id": "distinct",
+  "says": "both recovered addresses must be distinct owners",
+  "status": "ok",
+  "found": "TrezorMultiSig2of3.sol lines 120-126: function _distinctOwners(address addr1, address addr2) private constant returns (bool) { // Check that both addresses ar"
+ },
+ {
+  "id": "fixed",
+  "says": "exactly three owners are written, only in the constructor",
+  "status": "ok",
+  "found": "TrezorMultiSig2of3.sol lines 48-62: function TrezorMultiSig2of3(address owner1, address owner2, address owner3) public { address zeroAddress = 0x0; require("
+ },
+ {
+  "id": "spend",
+  "says": "spend is the only outflow and needs the two signatures",
+  "status": "ok",
+  "found": "TrezorMultiSig2of3.sol lines 81-89: function spend(address destination, uint256 value, uint8 v1, bytes32 r1, bytes32 s1, uint8 v2, bytes32 r2, bytes32 s2) p"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds this ETH at the block",
+  "status": "ok",
+  "found": "100000000000000000"
+ },
+ {
+  "id": "own0",
+  "says": "0x836e58c7aafcc28ba2d495a4d93ee7a06cd7452b is an owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "own1",
+  "says": "0xb127b6890d965c3a6f3c0db9018fcfcd1dbb66ae is an owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "own2",
+  "says": "0xb0342e7bdde453aabe94194a7e88012b58559cfa is an owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "code0",
+  "says": "owner 0x836e58c7aafcc28ba2d495a4d93ee7a06cd7452b has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "code1",
+  "says": "owner 0xb127b6890d965c3a6f3c0db9018fcfcd1dbb66ae has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "code2",
+  "says": "owner 0xb0342e7bdde453aabe94194a7e88012b58559cfa has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

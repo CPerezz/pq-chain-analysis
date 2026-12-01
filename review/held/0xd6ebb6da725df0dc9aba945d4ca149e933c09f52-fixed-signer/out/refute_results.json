@@ -1,0 +1,38 @@
+[
+ {
+  "id": "clone",
+  "says": "the clone delegatecalls to a hardcoded implementation",
+  "status": "ok",
+  "found": "present in 532 bytes"
+ },
+ {
+  "id": "args-byte",
+  "says": "the clone's appended args at 0x100..0x120, where byte 0x10f is 0x00",
+  "status": "ok",
+  "found": "present in 532 bytes"
+ },
+ {
+  "id": "off",
+  "says": "the flag is off at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "gate",
+  "says": "0x213b runs only if antiSnipeEnabled is true",
+  "status": "ok",
+  "found": "present in 13,449 bytes"
+ },
+ {
+  "id": "rec-once",
+  "says": "the recovery 0x25d9 is reached from 0x213b (its only PUSH2 0x25d9 in the code)",
+  "status": "ok",
+  "found": "present in 13,449 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 path",
+  "status": "ok",
+  "found": "absent in 13,449 bytes"
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "first",
+  "says": "ECDSA recovery is used only when the signer has no code",
+  "status": "ok",
+  "found": "TapEthHTLC.sol lines 795-796: if (signer.code.length == 0) { return _recover(digest, signature) == signer;"
+ },
+ {
+  "id": "r1271",
+  "says": "a signer with code is asked through ERC-1271",
+  "status": "ok",
+  "found": "TapEthHTLC.sol lines 798-801: (bool ok, bytes memory data) = signer.staticcall( abi.encodeWithSelector(IERC1271Like.isValidSignature.selector, digest,"
+ },
+ {
+  "id": "maker",
+  "says": "the maker's order signature goes through that check",
+  "status": "ok",
+  "found": "TapEthHTLC.sol lines 488-488: if (!_isValidSignature(order.maker, signedOrderHash(order), signature)) revert InvalidSignature();"
+ },
+ {
+  "id": "claimant",
+  "says": "the claimant's authorisation goes through that check",
+  "status": "ok",
+  "found": "TapEthHTLC.sol lines 493-493: if (!_isValidSignature(claimant, claimantAuthorizationHash(order, claimant), claimantSignature)) {"
+ },
+ {
+  "id": "nooperator",
+  "says": "the escrow's fixed operator getter is not in this code",
+  "status": "ok",
+  "found": "0x570ca735 absent"
+ },
+ {
+  "id": "owner",
+  "says": "the owner acts by direct call, not by signature",
+  "status": "ok",
+  "found": "TapEthHTLC.sol lines 334-334: if (msg.sender != owner) revert OnlyOwner();"
+ }
+]

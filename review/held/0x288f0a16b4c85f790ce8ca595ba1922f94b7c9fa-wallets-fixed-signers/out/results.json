@@ -1,0 +1,86 @@
+[
+ {
+  "id": "rec",
+  "says": "execute recovers each signature with ECDSA and requires an owner, in ascending order",
+  "status": "ok",
+  "found": "SimpleMultiSig.sol lines 72-72: address recovered = ecrecover(totalHash, sigV[i], sigR[i], sigS[i]);"
+ },
+ {
+  "id": "thr",
+  "says": "execute needs exactly threshold signatures; the caller does not count",
+  "status": "ok",
+  "found": "SimpleMultiSig.sol lines 59-59: require(sigR.length == threshold, \"R len not equal to threshold\");"
+ },
+ {
+  "id": "fixed",
+  "says": "owners are set only in the constructor; no function changes them",
+  "status": "ok",
+  "found": "SimpleMultiSig.sol lines 35-45: constructor(uint threshold_, address[] memory owners_, uint chainId) public { require(owners_.length <= 10 && threshold_"
+ },
+ {
+  "id": "thrv",
+  "says": "threshold is 3",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "len",
+  "says": "ownersArr holds 4 owners",
+  "status": "ok",
+  "found": "4"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds this ETH at the block",
+  "status": "ok",
+  "found": "100000000000000000"
+ },
+ {
+  "id": "own0",
+  "says": "owner 0 is 0x040976dfb070086fcd1140696768207fc6c0716b",
+  "status": "ok",
+  "found": "0x040976dfb070086fcd1140696768207fc6c0716b"
+ },
+ {
+  "id": "own1",
+  "says": "owner 1 is 0x2d093a9df3613518cd9a17fa0028c5f63e12b40e",
+  "status": "ok",
+  "found": "0x2d093a9df3613518cd9a17fa0028c5f63e12b40e"
+ },
+ {
+  "id": "own2",
+  "says": "owner 2 is 0x69148ba058e51106de9a3758493c47302674e8b0",
+  "status": "ok",
+  "found": "0x69148ba058e51106de9a3758493c47302674e8b0"
+ },
+ {
+  "id": "own3",
+  "says": "owner 3 is 0xfc658fb33c4bb257b82e222cda96c2ef39c1f927",
+  "status": "ok",
+  "found": "0xfc658fb33c4bb257b82e222cda96c2ef39c1f927"
+ },
+ {
+  "id": "code0",
+  "says": "owner 0x040976dfb070086fcd1140696768207fc6c0716b has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "code1",
+  "says": "owner 0x2d093a9df3613518cd9a17fa0028c5f63e12b40e has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "code2",
+  "says": "owner 0x69148ba058e51106de9a3758493c47302674e8b0 has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "code3",
+  "says": "owner 0xfc658fb33c4bb257b82e222cda96c2ef39c1f927 has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

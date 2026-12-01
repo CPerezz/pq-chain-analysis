@@ -24,8 +24,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Before both owners move to real code, have one owner sign and the executor send the ETH to a wallet whose
-  owners can change.
+action: Before both owners take real code, have one owner sign and the executor send the ETH to an account that
+  accepts a 2,300-gas transfer.
 evidence_level: bytecode
 checks:
 - id: dispatch
@@ -160,6 +160,12 @@ checks:
   says: nor through the legacy ERC-1271 selector
   for:
   - what
+- id: xfer2300
+  bytecode: '0x5a40b0e1eb3d64ca3e64158ae292b486ee5f2ec0'
+  has: 87156108fc02918891818181858888f1
+  says: 'the payout CALL gets gas iszero(value)*2300 and no calldata: a 2,300-gas transfer'
+  for:
+  - action
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -167,7 +173,20 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: RefuterB12d, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Unverified wallet (0.064 ETH): a fixed executor sends each payout with one ECDSA signature from
+    either of two stored owners (threshold 1); no setter, no ERC-1271. Locks once both owners take real code. Re-rated
+    HIGH to INFORMATIONAL, PQ-17. Refuter agreed with no objection.'
 related: []
 ---
 

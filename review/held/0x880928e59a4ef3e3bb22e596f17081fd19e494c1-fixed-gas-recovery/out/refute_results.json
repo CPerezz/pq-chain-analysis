@@ -1,0 +1,50 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 12,487 bytes"
+ },
+ {
+  "id": "no-proxy",
+  "says": "EIP-1967 slot empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "o2c",
+  "says": "the oracle sender has not moved since Jan 2022",
+  "status": "ok",
+  "found": "63426"
+ },
+ {
+  "id": "gas",
+  "says": "fixed 3,000 gas to precompile 1",
+  "status": "ok",
+  "found": "Lottery.sol lines 1004-1004: ret := call(3000, 1, 0, size, 128, size, 32)"
+ },
+ {
+  "id": "bc",
+  "says": "PUSH2 3000 is in the runtime code",
+  "status": "ok",
+  "found": "present in 12,487 bytes"
+ },
+ {
+  "id": "onlycb",
+  "says": "only the proof branch pays a player",
+  "status": "ok",
+  "found": "Lottery.sol lines 1091-1091: winningaddr.transfer(this.balance);"
+ },
+ {
+  "id": "bal",
+  "says": "0.0192 ETH held",
+  "status": "ok",
+  "found": "19212060000000000"
+ },
+ {
+  "id": "stage",
+  "says": "round waits on the random callback",
+  "status": "ok",
+  "found": "2"
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "slot0",
+  "says": "signer in slot 0",
+  "status": "ok",
+  "found": "0x0000000000000000000000008b85a3af99fe99757bfcf568cbbe1f444767426c"
+ },
+ {
+  "id": "sload0",
+  "says": "verify routine loads slot 0",
+  "status": "ok",
+  "found": "present in 7,659 bytes"
+ },
+ {
+  "id": "payout",
+  "says": "withdraw transfers the token to the caller",
+  "status": "ok",
+  "found": "present in 7,659 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 7,659 bytes"
+ },
+ {
+  "id": "sigcode",
+  "says": "signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "usdt",
+  "says": "297.889272 USDT",
+  "status": "ok",
+  "found": "297889272"
+ }
+]

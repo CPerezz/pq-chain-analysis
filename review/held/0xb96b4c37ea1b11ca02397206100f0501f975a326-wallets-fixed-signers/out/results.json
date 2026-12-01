@@ -1,0 +1,98 @@
+[
+ {
+  "id": "callerowner",
+  "says": "tranCoin requires the caller to be an owner (mapping in slot 1)",
+  "status": "ok",
+  "found": "present in 4,648 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "each signature is recovered by a staticcall to the precompile forwarding the remaining gas",
+  "status": "ok",
+  "found": "present in 4,648 bytes"
+ },
+ {
+  "id": "recowner",
+  "says": "a recovered address counts only if it is an owner",
+  "status": "ok",
+  "found": "present in 4,648 bytes"
+ },
+ {
+  "id": "required",
+  "says": "the count of distinct owner signatures is compared with the value in slot 2",
+  "status": "ok",
+  "found": "present in 4,648 bytes"
+ },
+ {
+  "id": "req2",
+  "says": "two owner signatures are required",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000002"
+ },
+ {
+  "id": "o1",
+  "says": "0xe49d\u2026 is an owner",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "o2",
+  "says": "0xb838\u2026 is an owner",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "c1",
+  "says": "owner 0xe49d\u2026 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 0xb838\u2026 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n2",
+  "says": "owner 0xb838\u2026 has sent 1,872 transactions",
+  "status": "ok",
+  "found": "1872"
+ },
+ {
+  "id": "tx",
+  "says": "a tranCoin call by 0xb838\u2026 that succeeded; its two signatures recover 0xe49d\u2026 and 0xb838\u2026",
+  "status": "ok",
+  "found": "block 23,911,172, to 0xb96b4c37ea1b11ca02397206100f0501f975a326, succeeded"
+ },
+ {
+  "id": "no1271a",
+  "says": "isValidSignature(bytes32,bytes) is not in the code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "isValidSignature(bytes,bytes) is not in the code",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "noset",
+  "says": "no owner-adding function",
+  "status": "ok",
+  "found": "0x7065cb48 absent"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.002 ETH",
+  "status": "ok",
+  "found": "2000000000000000"
+ },
+ {
+  "id": "usdt",
+  "says": "the wallet holds 236.79 USDT",
+  "status": "ok",
+  "found": "236790883"
+ }
+]

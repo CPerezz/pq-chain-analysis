@@ -1,0 +1,86 @@
+[
+ {
+  "id": "fixed-gas",
+  "says": "the call to the signature-recovery precompile (address 1) gets a constant 3,000 gas",
+  "status": "ok",
+  "found": "present in 11,073 bytes"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "the code has no upgrade function",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "no-kill",
+  "says": "the code has no kill function",
+  "status": "ok",
+  "found": "0x41c0e1b5 absent"
+ },
+ {
+  "id": "oar",
+  "says": "slot 0 holds Oraclize's address resolver",
+  "status": "ok",
+  "found": "0x0000000000000000000000001d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed"
+ },
+ {
+  "id": "pot",
+  "says": "the contract holds 0.1 ETH",
+  "status": "ok",
+  "found": "100000000000000000"
+ },
+ {
+  "id": "total-bet",
+  "says": "the bets placed total 0.1 ETH, the whole balance",
+  "status": "ok",
+  "found": "100000000000000000"
+ },
+ {
+  "id": "bets",
+  "says": "one bet is placed",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "max-bets",
+  "says": "a game takes five bets",
+  "status": "ok",
+  "found": "5"
+ },
+ {
+  "id": "winner",
+  "says": "no winning number is drawn",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "oraclize-old-2021",
+  "says": "Oraclize's first callback sender had nonce 584,553 by block 12,000,000",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "oraclize-old-now",
+  "says": "and has sent nothing since",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "oraclize-new-2022",
+  "says": "Oraclize's second callback sender was at 63,426 in January 2022",
+  "status": "ok",
+  "found": "63426"
+ },
+ {
+  "id": "oraclize-new-now",
+  "says": "and has sent nothing since",
+  "status": "ok",
+  "found": "63426"
+ }
+]

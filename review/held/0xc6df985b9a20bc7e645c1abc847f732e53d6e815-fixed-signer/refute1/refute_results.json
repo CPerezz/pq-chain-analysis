@@ -1,0 +1,56 @@
+[
+ {
+  "id": "first",
+  "says": null,
+  "status": "ok",
+  "found": "TapEthHTLC.sol lines 795-796: if (signer.code.length == 0) { return _recover(digest, signature) == signer;"
+ },
+ {
+  "id": "r1271",
+  "says": null,
+  "status": "ok",
+  "found": "TapEthHTLC.sol lines 801-801: return ok && data.length >= 32 && abi.decode(data, (bytes4)) == IERC1271Like.isValidSignature.selector;"
+ },
+ {
+  "id": "maker",
+  "says": null,
+  "status": "ok",
+  "found": "TapEthHTLC.sol lines 488-488: if (!_isValidSignature(order.maker, signedOrderHash(order), signature)) revert InvalidSignature();"
+ },
+ {
+  "id": "claimant",
+  "says": null,
+  "status": "ok",
+  "found": "TapEthHTLC.sol lines 493-493: if (!_isValidSignature(claimant, claimantAuthorizationHash(order, claimant), claimantSignature)) {"
+ },
+ {
+  "id": "nooperator",
+  "says": null,
+  "status": "ok",
+  "found": "0x570ca735 absent"
+ },
+ {
+  "id": "isnonce",
+  "says": null,
+  "status": "ok",
+  "found": "58"
+ },
+ {
+  "id": "isowner",
+  "says": null,
+  "status": "ok",
+  "found": "0x3810a01e1227a2d4ca7c3e09f621466a41239d04"
+ },
+ {
+  "id": "owner",
+  "says": null,
+  "status": "ok",
+  "found": "TapEthHTLC.sol lines 334-334: if (msg.sender != owner) revert OnlyOwner();"
+ },
+ {
+  "id": "replay8151",
+  "says": null,
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ }
+]

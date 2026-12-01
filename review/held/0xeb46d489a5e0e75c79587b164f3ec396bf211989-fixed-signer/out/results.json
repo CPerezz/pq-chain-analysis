@@ -1,0 +1,62 @@
+[
+ {
+  "id": "signer",
+  "says": "the signed function passes the constant 0x6cff9a61\u2026 to the signature check routine",
+  "status": "ok",
+  "found": "present in 10,805 bytes"
+ },
+ {
+  "id": "eq",
+  "says": "the routine requires the recovered address to equal that address, else it reverts",
+  "status": "ok",
+  "found": "present in 10,805 bytes"
+ },
+ {
+  "id": "msg",
+  "says": "the revert reason is 'signature invalid'",
+  "status": "ok",
+  "found": "present in 10,805 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "ECDSA recovery calls the precompile with all remaining gas",
+  "status": "ok",
+  "found": "present in 10,805 bytes"
+ },
+ {
+  "id": "sel",
+  "says": "the signed function's selector is in the dispatcher",
+  "status": "ok",
+  "found": "present in 10,805 bytes"
+ },
+ {
+  "id": "tx",
+  "says": "a call to the signed function succeeded",
+  "status": "ok",
+  "found": "block 18,861,788, to 0xeb46d489a5e0e75c79587b164f3ec396bf211989, succeeded"
+ },
+ {
+  "id": "scode",
+  "says": "the signing key has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "snonce",
+  "says": "the signing key has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdt",
+  "says": "the contract holds 71.1 USDT",
+  "status": "ok",
+  "found": "71100000"
+ },
+ {
+  "id": "owner",
+  "says": "the contract's owner",
+  "status": "ok",
+  "found": "0x5501ce099aef51b1ec5baf4177678fd9fe788b17"
+ }
+]

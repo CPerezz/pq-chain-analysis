@@ -1,0 +1,74 @@
+[
+ {
+  "id": "sig",
+  "says": "the constant signer is passed to the check routine at 0x1d37",
+  "status": "ok",
+  "found": "present in 10,805 bytes"
+ },
+ {
+  "id": "eq",
+  "says": "recovered address EQ the constant, else revert",
+  "status": "ok",
+  "found": "present in 10,805 bytes"
+ },
+ {
+  "id": "sel",
+  "says": "selector 0xe27693b1 dispatches to 0x45b",
+  "status": "ok",
+  "found": "present in 10,805 bytes"
+ },
+ {
+  "id": "msg",
+  "says": "revert 'signature invalid'",
+  "status": "ok",
+  "found": "present in 10,805 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 call",
+  "status": "ok",
+  "found": "absent in 10,805 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "precompile 1 called with all gas",
+  "status": "ok",
+  "found": "present in 10,805 bytes"
+ },
+ {
+  "id": "tf",
+  "says": "it pulls payment with transferFrom",
+  "status": "ok",
+  "found": "present in 10,805 bytes"
+ },
+ {
+  "id": "tx",
+  "says": "a signed call succeeded",
+  "status": "ok",
+  "found": "block 18,861,788, to 0xeb46d489a5e0e75c79587b164f3ec396bf211989, succeeded"
+ },
+ {
+  "id": "scode",
+  "says": "signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "snonce",
+  "says": "signer never sent a tx",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdt",
+  "says": "71.1 USDT held",
+  "status": "ok",
+  "found": "71100000"
+ },
+ {
+  "id": "owner",
+  "says": "owner is set",
+  "status": "ok",
+  "found": "0x5501ce099aef51b1ec5baf4177678fd9fe788b17"
+ }
+]

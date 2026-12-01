@@ -1,0 +1,110 @@
+[
+ {
+  "id": "rec",
+  "says": "each signature is recovered with ecrecover",
+  "status": "ok",
+  "found": "SimpleMultiSig.sol lines 63-63: address recovered = ecrecover(totalHash, sigV[i], sigR[i], sigS[i]);"
+ },
+ {
+  "id": "order",
+  "says": "each recovered address must be a stored owner, ascending",
+  "status": "ok",
+  "found": "SimpleMultiSig.sol lines 64-64: require(recovered > lastAdd && isOwner[recovered], 'order');"
+ },
+ {
+  "id": "thr",
+  "says": "exactly threshold signatures",
+  "status": "ok",
+  "found": "SimpleMultiSig.sol lines 53-53: require(sigR.length == threshold, 'threshold');"
+ },
+ {
+  "id": "exec",
+  "says": "the caller is only checked as an optional executor",
+  "status": "ok",
+  "found": "SimpleMultiSig.sol lines 55-55: require(executor == msg.sender || executor == address(0), 'executor');"
+ },
+ {
+  "id": "ctor",
+  "says": "owners are written only in the constructor",
+  "status": "ok",
+  "found": "SimpleMultiSig.sol lines 31-40: constructor(uint threshold_, address[] memory owners_, uint chainId) public { require(owners_.length <= 10 && threshold_"
+ },
+ {
+  "id": "fallback",
+  "says": "the only other entry is the deposit fallback",
+  "status": "ok",
+  "found": "SimpleMultiSig.sol lines 78-80: function () payable external { emit Deposit(msg.sender, msg.value); }"
+ },
+ {
+  "id": "outcall",
+  "says": "the signed gas limit bounds only the outgoing call",
+  "status": "ok",
+  "found": "SimpleMultiSig.sol lines 73-73: assembly { success := call(gasLimit, destination, value, add(data, 0x20), mload(data), 0, 0) }"
+ },
+ {
+  "id": "thrv",
+  "says": "threshold is 2",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "len",
+  "says": "ownersArr (slot 3) stores 3 owners",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "own0",
+  "says": "owner 0",
+  "status": "ok",
+  "found": "0x88a622666aff6986e5a802f3f116e7e1bf883edb"
+ },
+ {
+  "id": "own1",
+  "says": "owner 1",
+  "status": "ok",
+  "found": "0xaea5858af39c183cea15cde06aa12b8bea8ddb43"
+ },
+ {
+  "id": "own2",
+  "says": "owner 2",
+  "status": "ok",
+  "found": "0xcb1470bd0e7122692d7e605ae986403defb25a2e"
+ },
+ {
+  "id": "code0",
+  "says": "owner 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "code1",
+  "says": "owner 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "code2",
+  "says": "owner 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet's own ETH",
+  "status": "ok",
+  "found": "168193880000000000"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 2,678 bytes"
+ },
+ {
+  "id": "sel",
+  "says": "the verified execute is the code that runs",
+  "status": "ok",
+  "found": "0xa0ab9653 present"
+ }
+]

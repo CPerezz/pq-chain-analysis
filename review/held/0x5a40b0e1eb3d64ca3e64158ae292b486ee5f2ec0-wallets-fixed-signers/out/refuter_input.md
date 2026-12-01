@@ -14,7 +14,7 @@ Why this severity: Breaks only if owners move their accounts to real code; befor
 
 What happens: This wallet pays out when its fixed executor calls with one ECDSA signature from either of its two fixed owners. An owner whose account takes real code can no longer sign; a delegation still works. Once both owners take real code, the 0.064 ETH is locked.
 
-What the team can do: Before both owners move to real code, have one owner sign and the executor send the ETH to a wallet whose owners can change.
+What the team can do: Before both owners take real code, have one owner sign and the executor send the ETH to an account that accepts a 2,300-gas transfer.
 
 Evidence:
 - [The wallet's code](https://etherscan.io/address/0x5a40b0e1eb3d64ca3e64158ae292b486ee5f2ec0#code) recovers each signature with ecrecover and requires a stored owner.
@@ -30,7 +30,7 @@ Evidence:
 - evidence-1: checks ecrec, isown
 - evidence-2: checks payout, nonce
 - justification: checks thr, o0, o1, c0, c1, ecrec, isown
-- action: checks thr, o0, o1, exec, execcode, execnonce, execchk
+- action: checks xfer2300, thr, o0, o1, exec, execcode, execnonce, execchk
 - pattern PQ-17, severity INFORMATIONAL, impact funds-locked, evidence level bytecode
 
 # The author's checks, as run
@@ -89,3 +89,6 @@ Evidence:
 - [ok] no1271b: nor through the legacy ERC-1271 selector
     {"bytecode": "0x5a40b0e1eb3d64ca3e64158ae292b486ee5f2ec0", "has": "20c13b0b", "absent": true}
     found: absent in 1,479 bytes
+- [ok] xfer2300: the payout CALL gets gas iszero(value)*2300 and no calldata: a 2,300-gas transfer
+    {"bytecode": "0x5a40b0e1eb3d64ca3e64158ae292b486ee5f2ec0", "has": "87156108fc02918891818181858888f1"}
+    found: present in 1,479 bytes

@@ -106,5 +106,11 @@
   "says": "nor through the legacy ERC-1271 selector",
   "status": "ok",
   "found": "absent in 1,479 bytes"
+ },
+ {
+  "id": "xfer2300",
+  "says": "the payout CALL gets gas iszero(value)*2300 and no calldata: a 2,300-gas transfer",
+  "status": "ok",
+  "found": "present in 1,479 bytes"
  }
 ]

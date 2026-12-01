@@ -1,0 +1,80 @@
+[
+ {
+  "id": "rec",
+  "says": "the co-signer is recovered with ECDSA",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 265-265: return ecrecover(operationHash, v, r, s);"
+ },
+ {
+  "id": "cosign",
+  "says": "the recovered co-signer must be a signer other than the caller",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 219-227: if (!isSigner(otherSigner)) { // Other signer not on this wallet or operation does not match arguments revert(); } if (o"
+ },
+ {
+  "id": "caller",
+  "says": "sendMultiSig is called by a signer",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 121-128: function sendMultiSig( address toAddress, uint value, bytes data, uint expireTime, uint sequenceId, bytes signature ) pu"
+ },
+ {
+  "id": "fixed",
+  "says": "signers are set only in the constructor, exactly three",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 59-65: function WalletSimple(address[] allowedSigners) public { if (allowedSigners.length != 3) { // Invalid number of signers "
+ },
+ {
+  "id": "len",
+  "says": "there is no fourth signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidFEOpcode'})"
+ },
+ {
+  "id": "safe",
+  "says": "safe mode is off",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds this ETH at the block",
+  "status": "ok",
+  "found": "134507508907850000"
+ },
+ {
+  "id": "own0",
+  "says": "signer 0 is 0x26a688a18cfd7a108be38f63d2b311c3c4bf2894",
+  "status": "ok",
+  "found": "0x26a688a18cfd7a108be38f63d2b311c3c4bf2894"
+ },
+ {
+  "id": "own1",
+  "says": "signer 1 is 0x9c7722e1cff8d705c5ae2f98ce611c3ac399dccf",
+  "status": "ok",
+  "found": "0x9c7722e1cff8d705c5ae2f98ce611c3ac399dccf"
+ },
+ {
+  "id": "own2",
+  "says": "signer 2 is 0x3be87ae1ad0631c782ca95a4b377548c70fa5611",
+  "status": "ok",
+  "found": "0x3be87ae1ad0631c782ca95a4b377548c70fa5611"
+ },
+ {
+  "id": "code0",
+  "says": "owner 0x26a688a18cfd7a108be38f63d2b311c3c4bf2894 has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "code1",
+  "says": "owner 0x9c7722e1cff8d705c5ae2f98ce611c3ac399dccf has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "code2",
+  "says": "owner 0x3be87ae1ad0631c782ca95a4b377548c70fa5611 has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

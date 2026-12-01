@@ -21,8 +21,9 @@
  },
  "whose": null,
  "action": {
-  "text": "Before both owners move to real code, have one owner sign and the executor send the ETH to a wallet whose owners can change.",
+  "text": "Before both owners take real code, have one owner sign and the executor send the ETH to an account that accepts a 2,300-gas transfer.",
   "checks": [
+   "xfer2300",
    "thr",
    "o0",
    "o1",
@@ -205,6 +206,12 @@
    "has": "20c13b0b",
    "absent": true,
    "says": "nor through the legacy ERC-1271 selector"
+  },
+  {
+   "id": "xfer2300",
+   "bytecode": "0x5a40b0e1eb3d64ca3e64158ae292b486ee5f2ec0",
+   "has": "87156108fc02918891818181858888f1",
+   "says": "the payout CALL gets gas iszero(value)*2300 and no calldata: a 2,300-gas transfer"
   }
  ]
 }

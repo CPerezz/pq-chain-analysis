@@ -1,0 +1,80 @@
+[
+ {
+  "id": "init",
+  "says": "init writes exactly three signers, once",
+  "status": "ok",
+  "found": "contracts/SmartWallet.sol lines 78-90: function init(address[] calldata allowedSigners) external onlyUninitialized { require(allowedSigners.length == 3, 'Inval"
+ },
+ {
+  "id": "fixed",
+  "says": "the only write to the signers mapping, inside init",
+  "status": "ok",
+  "found": "contracts/SmartWallet.sol lines 86-86: signers[allowedSigners[i]] = true;"
+ },
+ {
+  "id": "caller",
+  "says": "the caller must be a signer",
+  "status": "ok",
+  "found": "contracts/SmartWallet.sol lines 140-143: modifier onlySigner() { require(isSigner(msg.sender), 'Non-signer in onlySigner method'); _; }"
+ },
+ {
+  "id": "rec",
+  "says": "the co-signer is recovered with ECDSA",
+  "status": "ok",
+  "found": "contracts/SmartWallet.sol lines 577-577: return ecrecover(operationHash, v, r, s);"
+ },
+ {
+  "id": "other",
+  "says": "the recovered co-signer must be a signer other than the caller",
+  "status": "ok",
+  "found": "contracts/SmartWallet.sol lines 470-472: require(isSigner(otherSigner), 'Invalid signer'); require(otherSigner != msg.sender, 'Signers cannot be equal');"
+ },
+ {
+  "id": "inittx",
+  "says": "the init call that stored the three signers",
+  "status": "ok",
+  "found": "block 15,804,061, to 0x9c91c5f24fd494487d09c42f7a81818f8f558761, succeeded"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.012 ETH",
+  "status": "ok",
+  "found": "12358705222956259"
+ },
+ {
+  "id": "s0",
+  "says": "0xd189eae04247049bddea951d47fa5b58f73e111f is a signer",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "s1",
+  "says": "0xacb129218c87c29f0da897e65cc2b4bdf5fd5ec7 is a signer",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "s2",
+  "says": "0xf2dd86bc72d8bc7db1600da2a61739127efd51a4 is a signer",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "c0",
+  "says": "signer 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

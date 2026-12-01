@@ -1,0 +1,86 @@
+[
+ {
+  "id": "r-rec",
+  "says": "spend recovers two ECDSA signatures",
+  "status": "ok",
+  "found": "MultiSig2of3.sol lines 151-158: address addr1 = ecrecover( message, v1+27, r1, s1 ); address addr2 = ecrecover( message, v2+27, r2, s2 );"
+ },
+ {
+  "id": "r-distinct",
+  "says": "the two recovered addresses must be distinct owners",
+  "status": "ok",
+  "found": "MultiSig2of3.sol lines 198-201: require(addr1 != addr2, \"5\"); // Check that both addresses are owners require(owners[addr1], \"5\"); require(owners[addr2]"
+ },
+ {
+  "id": "r-fixed",
+  "says": "the constructor stores three distinct owners, the only owner writes",
+  "status": "ok",
+  "found": "MultiSig2of3.sol lines 65-79: constructor(address owner1, address owner2, address owner3) public { address zeroAddress = 0x0; require(owner1 != zeroAd"
+ },
+ {
+  "id": "r-spend",
+  "says": "spend sends ETH only after _validSignature",
+  "status": "ok",
+  "found": "MultiSig2of3.sol lines 125-135: require(address(this).balance >= value, \"3\"); require( _validSignature( destination, value, v1, r1, s1, v2, r2, s2 ), \"4"
+ },
+ {
+  "id": "r-deploy",
+  "says": "the deployment that created this wallet succeeded",
+  "status": "ok",
+  "found": "block 6,604,244, to None, succeeded"
+ },
+ {
+  "id": "r-nonce",
+  "says": "no spend has run yet; the path is open",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-bal",
+  "says": "the wallet holds 0.01 ETH",
+  "status": "ok",
+  "found": "10000000000000000"
+ },
+ {
+  "id": "r-o0",
+  "says": "owners[0x4094\u2026] is true",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "r-o1",
+  "says": "owners[0x1a57\u2026] is true",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "r-o2",
+  "says": "owners[0x9d70\u2026] is true",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "r-c0",
+  "says": "owner 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "r-c1",
+  "says": "owner 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "r-c2",
+  "says": "owner 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "r-no1271",
+  "says": "the wallet never asks ERC-1271",
+  "status": "ok",
+  "found": "absent in 3,694 bytes"
+ }
+]

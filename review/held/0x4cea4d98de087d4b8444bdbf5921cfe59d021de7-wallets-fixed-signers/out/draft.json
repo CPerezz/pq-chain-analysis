@@ -1,0 +1,46 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "wallets-fixed-signers",
+ "severity": "INFORMATIONAL",
+ "impact": "funds-locked",
+ "evidence_level": "source",
+ "title": "Wallet with three fixed owners locks its USDC if two move to real code",
+ "justification": {"text": "Breaks only if owners move to real code; two owners can first sign the funds out to another wallet.", "checks": ["req", "loop", "c0", "c1", "c2"]},
+ "whose": null,
+ "action": {"text": "Before a second owner moves its account to real code, have two owners sign a transfer of the 87 USDC to a wallet whose owners can change.", "checks": ["req", "o0", "o1", "o2", "c0", "c1", "c2", "usdc"]},
+ "what": [
+  {"text": "This wallet acts only when two of its three fixed owners sign with ECDSA; the caller never counts as an owner.", "checks": ["req", "o0", "o1", "o2", "o3", "len", "loop", "owner", "once"]},
+  {"text": "An owner whose account takes real code can no longer sign; a delegation still works. Once two owners take real code, the 87 USDC is locked.", "checks": ["rec", "loop", "owner", "usdc"]}
+ ],
+ "evidence": [
+  {"text": "[The wallet's code](https://etherscan.io/address/0x4cea4d98de087d4b8444bdbf5921cfe59d021de7#code) recovers each signature with ecrecover and requires distinct owners, two in all.", "checks": ["rec", "owner", "uniq", "req"]}
+ ],
+ "facts": {},
+ "mechanism": "LiteSig. init (line 63) runs once (line 65) and stores the owner list and requiredSignatures (lines 85-86); requiredSignatures is 2 at the block, so init has run. submit requires exactly requiredSignatures signatures (line 163), hashes the EIP-712 transaction with the stored nonce and tx.origin, and for each signature calls safeRecover (ecrecover, line 139), requiring the recovered address to be in ownersMap and above the previous one (lines 184-186). It then increments the nonce and calls the destination. No function writes owners, ownersMap or requiredSignatures besides init; the contract has no ERC-1271 path, no delegatecall and no proxy.",
+ "ruled_out": [
+  "an ERC-1271 path for an owner with code: the source never calls isValidSignature.",
+  "a direct path for an owner: submit never checks msg.sender; tx.origin only enters the signed hash.",
+  "a way to replace owners: only init writes them, and init runs once (line 65); requiredSignatures is 2 at the block.",
+  "owners already with code: all three owners are empty accounts at the block.",
+  "the Ownable/LiteSigFactory functions in the same source file belong to the factory contract, not to this wallet."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "once", "source": "0x4cea4d98de087d4b8444bdbf5921cfe59d021de7", "file": "LiteSig.sol", "line": 65, "has": "require(!initialized, \"Init function can only be run once\");", "says": "init can run only once"},
+  {"id": "len", "source": "0x4cea4d98de087d4b8444bdbf5921cfe59d021de7", "file": "LiteSig.sol", "line": 163, "has": "require(sigR.length == requiredSignatures", "says": "submit needs exactly requiredSignatures signatures"},
+  {"id": "loop", "source": "0x4cea4d98de087d4b8444bdbf5921cfe59d021de7", "file": "LiteSig.sol", "line": 180, "has": "address recovered = safeRecover(prefixedHash, sigV[i], sigR[i], sigS[i]);", "says": "each signature is recovered"},
+  {"id": "rec", "source": "0x4cea4d98de087d4b8444bdbf5921cfe59d021de7", "file": "LiteSig.sol", "line": 139, "has": "return ecrecover(hash, v, r, s);", "says": "recovery is ecrecover"},
+  {"id": "owner", "source": "0x4cea4d98de087d4b8444bdbf5921cfe59d021de7", "file": "LiteSig.sol", "line": 184, "has": "require(ownersMap[recovered], \"Signature must be from an owner\");", "says": "the recovered address must be a stored owner"},
+  {"id": "uniq", "source": "0x4cea4d98de087d4b8444bdbf5921cfe59d021de7", "file": "LiteSig.sol", "line": 185, "has": "require(recovered > lastAdd, \"Signature must be unique\");", "says": "owners must be distinct, in increasing order"},
+  {"id": "req", "call": "0x4cea4d98de087d4b8444bdbf5921cfe59d021de7", "fn": "requiredSignatures()(uint256)", "is": 2, "says": "two owner signatures are needed"},
+  {"id": "o0", "call": "0x4cea4d98de087d4b8444bdbf5921cfe59d021de7", "fn": "owners(uint256)(address)", "args": [0], "is": "0x0ed52e8b7d5d02fba03c478dbbadf68e29c61c85", "says": "owner 0"},
+  {"id": "o1", "call": "0x4cea4d98de087d4b8444bdbf5921cfe59d021de7", "fn": "owners(uint256)(address)", "args": [1], "is": "0xa1928477e339e985d3ec66fee94de7bdd2ac5650", "says": "owner 1"},
+  {"id": "o2", "call": "0x4cea4d98de087d4b8444bdbf5921cfe59d021de7", "fn": "owners(uint256)(address)", "args": [2], "is": "0xf945a4caa0b206296609b87341166e4d9a9efc3b", "says": "owner 2"},
+  {"id": "o3", "call": "0x4cea4d98de087d4b8444bdbf5921cfe59d021de7", "fn": "owners(uint256)(address)", "args": [3], "reverts": true, "says": "there is no fourth owner"},
+  {"id": "c0", "code": "0x0ed52e8b7d5d02fba03c478dbbadf68e29c61c85", "is": "empty", "says": "owner 0 has no code"},
+  {"id": "c1", "code": "0xa1928477e339e985d3ec66fee94de7bdd2ac5650", "is": "empty", "says": "owner 1 has no code"},
+  {"id": "c2", "code": "0xf945a4caa0b206296609b87341166e4d9a9efc3b", "is": "empty", "says": "owner 2 has no code"},
+  {"id": "usdc", "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "fn": "balanceOf(address)(uint256)", "args": ["0x4cea4d98de087d4b8444bdbf5921cfe59d021de7"], "is": "87000000", "says": "the wallet holds 87 USDC"}
+ ]
+}

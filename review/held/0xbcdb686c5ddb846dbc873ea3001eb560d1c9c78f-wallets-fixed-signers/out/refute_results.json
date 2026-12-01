@@ -1,0 +1,92 @@
+[
+ {
+  "id": "caller",
+  "says": "onlySigner checks msg.sender's address, not its code",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 85-88: modifier onlySigner { if (!isSigner(msg.sender)) { revert(); }"
+ },
+ {
+  "id": "cosign",
+  "says": "the recovered co-signer must be a signer other than the caller",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 219-227: if (!isSigner(otherSigner)) { // Other signer not on this wallet or operation does not match arguments revert(); } if (o"
+ },
+ {
+  "id": "rec",
+  "says": "the co-signer is recovered with ecrecover",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 265-265: return ecrecover(operationHash, v, r, s);"
+ },
+ {
+  "id": "fixed",
+  "says": "signers are set only in the constructor, no setter exists",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 59-65: function WalletSimple(address[] allowedSigners) public { if (allowedSigners.length != 3) { // Invalid number of signers "
+ },
+ {
+  "id": "noexit",
+  "says": "sendMultiSig is the ETH outflow and requires the co-signer path",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 121-128: function sendMultiSig( address toAddress, uint value, bytes data, uint expireTime, uint sequenceId, bytes signature ) pu"
+ },
+ {
+  "id": "len3",
+  "says": "there is no fourth signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidFEOpcode'})"
+ },
+ {
+  "id": "own0",
+  "says": "signer 0",
+  "status": "ok",
+  "found": "0x26a688a18cfd7a108be38f63d2b311c3c4bf2894"
+ },
+ {
+  "id": "own1",
+  "says": "signer 1",
+  "status": "ok",
+  "found": "0x9c7722e1cff8d705c5ae2f98ce611c3ac399dccf"
+ },
+ {
+  "id": "own2",
+  "says": "signer 2",
+  "status": "ok",
+  "found": "0x3be87ae1ad0631c782ca95a4b377548c70fa5611"
+ },
+ {
+  "id": "code0",
+  "says": "signer 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "code1",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "code2",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet's own ETH",
+  "status": "ok",
+  "found": "134507508907850000"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 3,494 bytes"
+ },
+ {
+  "id": "sel",
+  "says": "the verified sendMultiSig is the code that runs",
+  "status": "ok",
+  "found": "0x39125215 present"
+ }
+]

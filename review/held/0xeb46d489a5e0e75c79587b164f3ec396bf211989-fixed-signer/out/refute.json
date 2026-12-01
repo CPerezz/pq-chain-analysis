@@ -1,0 +1,46 @@
+{
+ "cold_read": {"what_is_wrong": "a payment function 0xe27693b1 needs an ECDSA signature from a signer written into the code; if that key's account gets real code the function reverts", "how_bad": "INFORMATIONAL notice: breaks only if the signer migrates; payers keep their money, the function just stops", "whose_money": "not established by the card ($71 USDT held)", "what_can_the_team_do": "keep the signer key off real code, or redeploy with a new signer before migrating"},
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "disassembly: 0x14b0 pushes 0x6cff9a61... and jumps to 0x1d37, which recovers (OZ ECDSA) and at 0x1e04 EQ-jumps to the return at 0x973, else reverts 'signature invalid'; reached from selector 0xe27693b1 at 0x45b", "checks": ["sig", "eq", "sel"]},
+  {"part": "what-2", "holds": true, "why": "recovery is the plain precompile; no code-size branch and no isValidSignature selector, so a signer with code fails", "checks": ["eq", "no-1271", "ecrec"]},
+  {"part": "evidence-1", "holds": true, "why": "constant pushed at 0x14b0 into the check routine; revert string present", "checks": ["sig", "msg"]},
+  {"part": "evidence-2", "holds": true, "why": "tx succeeded, recovered 0x6cff9a61 per the dossier's 4 recoveries", "checks": ["tx"]},
+  {"part": "title", "holds": true, "why": "payment contract (transferFrom from caller, USDT); signed call stops", "checks": ["tf"]},
+  {"part": "justification", "holds": true, "why": "PUSH20 constant, no setter for it (not in storage)", "checks": ["sig"]},
+  {"part": "severity", "holds": true, "why": "only a migration by the signer breaks it; payers lose nothing, they simply cannot pay", "checks": ["tf"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: every use needs a recovered signature of a fixed key", "checks": ["eq"]},
+  {"part": "action", "holds": true, "why": "signer has no code and nonce 0; only redeploying changes a constant", "checks": ["scode", "snonce"]},
+  {"part": "whose", "holds": true, "why": "card says not established; I did not establish it either", "checks": ["usdt"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no 0x1626ba7e selector in the code; one recovery site", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target; it holds USDT and has had signed calls itself"},
+  "key-state": {"result": "tried-holds", "note": "0x6cff9a61 has no code, and it is the constant compared at 0x1e04", "checks": ["scode", "sig"]},
+  "setter": {"result": "tried-holds", "note": "signer is a PUSH20 constant, no setter can change it; card says redeploy", "checks": ["sig"]},
+  "path-closed": {"result": "tried-holds", "note": "owner 0x5501ce09 is live and the contract is not shown closed; a pause (if any) can be lifted by that owner", "checks": ["owner"]},
+  "direct-path": {"result": "tried-holds", "note": "the 0xe27693b1 dispatch jumps straight into the signed body at 0x1222; no unsigned twin found", "checks": ["sel"]},
+  "rechecked-later": {"result": "tried-holds", "note": "the signature authorizes the caller to pay (transferFrom from caller); if it fails the payer keeps the funds, nothing relied on is lost", "checks": ["tf"]},
+  "taken-back": {"result": "does-not-apply", "note": "not a PQ-15 rated finding"},
+  "wrong-code": {"result": "tried-holds", "note": "I read this address's own bytecode", "checks": ["sig"]},
+  "value-whose": {"result": "tried-holds", "note": "71.1 USDT held at this address; card leaves whose open", "checks": ["usdt"]},
+  "children": {"result": "does-not-apply", "note": "no CREATE; the check is in this code"},
+  "gas": {"result": "tried-holds", "note": "the recovery forwards all gas (GAS before STATICCALL), so the price rise does not break it", "checks": ["ecrec"]},
+  "breaks-by-itself": {"result": "tried-holds", "note": "all-gas recovery and an EOA signer: nothing fails without a migration", "checks": ["ecrec", "scode"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "sig", "bytecode": "0xeb46d489a5e0e75c79587b164f3ec396bf211989", "has": "736cff9a61050dd4fa574dcca3523d686a024bc755611d3756", "says": "the constant signer is passed to the check routine at 0x1d37"},
+  {"id": "eq", "bytecode": "0xeb46d489a5e0e75c79587b164f3ec396bf211989", "has": "5b6001600160a01b03161461097357", "says": "recovered address EQ the constant, else revert"},
+  {"id": "sel", "bytecode": "0xeb46d489a5e0e75c79587b164f3ec396bf211989", "has": "63e27693b11461045b57", "says": "selector 0xe27693b1 dispatches to 0x45b"},
+  {"id": "msg", "bytecode": "0xeb46d489a5e0e75c79587b164f3ec396bf211989", "has": "7369676e617475726520696e76616c6964", "says": "revert 'signature invalid'"},
+  {"id": "no-1271", "bytecode": "0xeb46d489a5e0e75c79587b164f3ec396bf211989", "has": "631626ba7e", "absent": true, "says": "no ERC-1271 call"},
+  {"id": "ecrec", "bytecode": "0xeb46d489a5e0e75c79587b164f3ec396bf211989", "has": "60019060a0016020604051602081039080840390855afa", "says": "precompile 1 called with all gas"},
+  {"id": "tf", "bytecode": "0xeb46d489a5e0e75c79587b164f3ec396bf211989", "has": "6323b872dd", "says": "it pulls payment with transferFrom"},
+  {"id": "tx", "tx": "0x3e64277e7215b78cd395143f589277dbe6dd41fd3216b4430c988f15bbd6a8da", "to": "0xeb46d489a5e0e75c79587b164f3ec396bf211989", "ok": true, "says": "a signed call succeeded"},
+  {"id": "scode", "code": "0x6cff9a61050dd4fa574dcca3523d686a024bc755", "is": "empty", "says": "signer has no code"},
+  {"id": "snonce", "nonce": "0x6cff9a61050dd4fa574dcca3523d686a024bc755", "is": 0, "says": "signer never sent a tx"},
+  {"id": "usdt", "call": "0xdac17f958d2ee523a2206206994597c13d831ec7", "fn": "balanceOf(address)(uint256)", "args": ["0xeb46d489a5e0e75c79587b164f3ec396bf211989"], "is": 71100000, "says": "71.1 USDT held"},
+  {"id": "owner", "call": "0xeb46d489a5e0e75c79587b164f3ec396bf211989", "fn": "owner()(address)", "is": "0x5501ce099aef51b1ec5baf4177678fd9fe788b17", "says": "owner is set"}
+ ]
+}

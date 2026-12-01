@@ -1,0 +1,128 @@
+[
+ {
+  "id": "callergate",
+  "says": "the paying functions require the caller to be a stored signer",
+  "status": "ok",
+  "found": "present in 6,438 bytes"
+ },
+ {
+  "id": "loop",
+  "says": "the signer test loops over the signers array in slot 0 and compares plain addresses",
+  "status": "ok",
+  "found": "present in 6,438 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "the second signature is recovered by a call to the precompile forwarding the remaining gas",
+  "status": "ok",
+  "found": "present in 6,438 bytes"
+ },
+ {
+  "id": "notself",
+  "says": "the recovered address must be a signer and must differ from the caller",
+  "status": "ok",
+  "found": "present in 6,438 bytes"
+ },
+ {
+  "id": "fixedsigners",
+  "says": "the signers array holds 3 entries",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "no1271a",
+  "says": "isValidSignature(bytes32,bytes) is not in the code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "isValidSignature(bytes,bytes) is not in the code",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "nosetter",
+  "says": "setSigners(address[]) is not in the code",
+  "status": "ok",
+  "found": "0xa3772662 absent"
+ },
+ {
+  "id": "s0",
+  "says": "signer 0 at the block",
+  "status": "ok",
+  "found": "0x33b35c665496ba8e71b22373843376740401f106"
+ },
+ {
+  "id": "c0",
+  "says": "signer 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n0",
+  "says": "signer 0 has sent 789 transactions",
+  "status": "ok",
+  "found": "789"
+ },
+ {
+  "id": "s1",
+  "says": "signer 1 at the block",
+  "status": "ok",
+  "found": "0x5b8fce37cd787e8a55dfc8db87e732aab119eb2a"
+ },
+ {
+  "id": "c1",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n1",
+  "says": "signer 1 has sent 2 transactions",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "s2",
+  "says": "signer 2 at the block",
+  "status": "ok",
+  "found": "0xe3c4e792d77066a09886e035b3e6c967bab62a36"
+ },
+ {
+  "id": "c2",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n2",
+  "says": "signer 2 has sent 1299 transactions",
+  "status": "ok",
+  "found": "1299"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.082 ETH",
+  "status": "ok",
+  "found": "82000000000000000"
+ },
+ {
+  "id": "proxy",
+  "says": "the proxy delegatecalls a fixed implementation address",
+  "status": "ok",
+  "found": "present in 58 bytes"
+ },
+ {
+  "id": "noinit",
+  "says": "an outside account cannot re-initialise the signers",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidJump'})"
+ },
+ {
+  "id": "inited",
+  "says": "the wallet is initialised",
+  "status": "ok",
+  "found": "True"
+ }
+]
