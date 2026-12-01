@@ -1,0 +1,308 @@
+{
+ "cold_read": {
+  "what_is_wrong": "the fixed 3,000-gas ecrecover fails under EIP-8151; every bet then only refunds its stake, nothing draws",
+  "how_bad": "CRITICAL, PQ-14, no update path",
+  "whose_money": "mixed: a recorded beneficiar fee fund (176.9 ETH) and player prizes (117.4+ ETH to one player alone), both unfunded by the 0.00186 ETH balance",
+  "what_can_the_team_do": "nothing restores the draw; getFund only lets the owner withdraw the dust that is there, it settles no one's recorded balance"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "code2 (return 2 on failed proof, no revert) + refundbranch (sendWin pays the stake back): matches 'every bet only refunds its stake' exactly, unlike the earlier 59d2dcd7 draft",
+   "checks": [
+    "code2",
+    "refundbranch",
+    "gascall"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "the sixth sender (nonce 22,237, unchanged 13M->block) is unregistered; admin can register one",
+   "checks": [
+    "answered",
+    "nonceA",
+    "nonceB",
+    "connadmin",
+    "admincode",
+    "addcb"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "line 1230 literal 3000",
+   "checks": [
+    "gascall"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "refundbranch/code2 show the fail path pays back, not draws",
+   "checks": [
+    "refundbranch",
+    "code2"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "literal gas, no proxy, no setter",
+   "checks": [
+    "gascall"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": false,
+   "why": "getFund (line 1924: `msg.sender.transfer(weiAmount)`) pays the caller (the owner) only; it reads and changes no mapping, so it cannot 'settle owed prizes'. refund() is the only function that pays a named player's waitingPrizes, and it reverts at this balance (0.00186 ETH < any owed amount). The action should say getFund only withdraws the dust for the owner; it settles nobody's recorded prize or fee",
+   "checks": [
+    "getfundbody",
+    "refundfn",
+    "bal",
+    "wp1"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "benfund (176.9 ETH) and wp1 (117.4 ETH to one player) both exceed the 0.00186 ETH balance and are unpaid; genuinely mixed, though getFund lets the owner take the whole dust balance regardless of either claim",
+   "checks": [
+    "bal",
+    "wp1",
+    "benfund"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-14, no update path -> CRITICAL regardless of value",
+   "checks": [
+    "gascall"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "gas amount fixed in code",
+   "checks": [
+    "gascall"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "line 1924: getFund pays the owner; the title ('turns every bet into a refund for good') matches refundbranch/code2",
+   "checks": [
+    "refundbranch",
+    "code2"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "does-not-apply",
+   "note": "Provable proof key, not ERC-1271"
+  },
+  "unused-implementation": {
+   "result": "tried-holds",
+   "note": "not a proxy; ran 3,500 recoveries itself and holds its own balance",
+   "checks": [
+    "bal"
+   ]
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "gas failure precedes key comparison"
+  },
+  "setter": {
+   "result": "refutes",
+   "note": "getFund exists but is a raw owner withdrawal, not a settlement of recorded prizes/fees",
+   "checks": [
+    "getfundbody",
+    "refundfn"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "sender unregistered but connector admin (no-code) can register one",
+   "checks": [
+    "answered",
+    "connadmin",
+    "admincode",
+    "addcb"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "no owner function draws a winner without the Provable callback",
+   "checks": [
+    "gascall"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "PQ-14 gas finding"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "PQ-14 gas finding, not a PQ-15 signature another party relies on"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "all checks read this address's own verified source, not a template",
+   "checks": [
+    "gascall",
+    "getfundbody"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "mixed is accurate: both beneficiar fee fund and a player's prize exceed the balance",
+   "checks": [
+    "bal",
+    "wp1",
+    "benfund"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "inlined in Game.sol"
+  },
+  "gas": {
+   "result": "tried-holds",
+   "note": "constant 3000 to address 1",
+   "checks": [
+    "gascall"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "a rated finding, not a notice"
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "action: getFund (line 1924) pays only the caller (the owner); it never reads or zeroes waitingPrizes or beneficiarFund, so it cannot 'pay out and settle owed prizes' \u2014 it is a plain owner withdrawal of whatever ETH is there"
+ ],
+ "checks": [
+  {
+   "id": "gascall",
+   "source": "0x47ff79b11cb1470329567360a9e065587d956ba3",
+   "file": "Game.sol",
+   "line": 1230,
+   "has": "ret := call(3000, 1, 0, size, 128, size, 32)",
+   "says": "safer_ecrecover forwards a constant 3,000 gas to the precompile"
+  },
+  {
+   "id": "code2",
+   "source": "0x47ff79b11cb1470329567360a9e065587d956ba3",
+   "file": "Game.sol",
+   "line": 1126,
+   "has": "if (proofVerified == false) return 2;",
+   "says": "a failed proof returns code 2, not a revert"
+  },
+  {
+   "id": "refundbranch",
+   "source": "0x47ff79b11cb1470329567360a9e065587d956ba3",
+   "file": "Game.sol",
+   "has": "sendWin(query.gamer, query.amount);",
+   "says": "a failed proof pays the stake back via sendWin, not a draw",
+   "lines": [
+    1941,
+    1942
+   ]
+  },
+  {
+   "id": "getfundbody",
+   "source": "0x47ff79b11cb1470329567360a9e065587d956ba3",
+   "file": "Game.sol",
+   "has": "msg.sender.transfer(weiAmount);",
+   "says": "getFund transfers to msg.sender (the owner), touching no mapping",
+   "lines": [
+    1923,
+    1925
+   ]
+  },
+  {
+   "id": "refundfn",
+   "source": "0x47ff79b11cb1470329567360a9e065587d956ba3",
+   "file": "Game.sol",
+   "has": "waitingPrizes[msg.sender]",
+   "says": "refund() is the only function that reads waitingPrizes to pay a specific player",
+   "lines": [
+    1888,
+    1894
+   ]
+  },
+  {
+   "id": "bal",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x47ff79b11cb1470329567360a9e065587d956ba3"
+   ],
+   "is": "1863880544285533",
+   "says": "contract balance at the block"
+  },
+  {
+   "id": "wp1",
+   "call": "0x47ff79b11cb1470329567360a9e065587d956ba3",
+   "fn": "waitingPrizes(address)(uint256)",
+   "args": [
+    "0x4c0b0d9486e32c26b572024657097527772364ac"
+   ],
+   "is": "117400000000000000000",
+   "says": "a player's recorded owed prize exceeds the balance"
+  },
+  {
+   "id": "benfund",
+   "call": "0x47ff79b11cb1470329567360a9e065587d956ba3",
+   "fn": "beneficiarFund()(uint256)",
+   "is": "176935039999999999715",
+   "says": "the beneficiar's recorded fee fund also exceeds the balance"
+  },
+  {
+   "id": "answered",
+   "call": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6",
+   "fn": "cbAddress()(address)",
+   "from": "0x00004242712d0fa9e44533f7c836b2024bcb69ab",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "the sender that answered this game is unregistered at the block"
+  },
+  {
+   "id": "nonceA",
+   "nonce": "0x00004242712d0fa9e44533f7c836b2024bcb69ab",
+   "is": 22237,
+   "at": 13000000,
+   "says": "nonce at block 13000000"
+  },
+  {
+   "id": "nonceB",
+   "nonce": "0x00004242712d0fa9e44533f7c836b2024bcb69ab",
+   "is": 22237,
+   "says": "unchanged at the block"
+  },
+  {
+   "id": "connadmin",
+   "storage": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6",
+   "slot": "0x3",
+   "is": "0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb",
+   "says": "connector admin"
+  },
+  {
+   "id": "admincode",
+   "code": "0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb",
+   "is": "empty",
+   "says": "admin has no code"
+  },
+  {
+   "id": "addcb",
+   "selector": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6",
+   "fn": "addCbAddress(address,bytes1)",
+   "says": "admin can register a sender"
+  }
+ ]
+}
