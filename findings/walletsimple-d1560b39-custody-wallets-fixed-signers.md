@@ -149,17 +149,16 @@ reviews:
     only when all three signers have real code; with two migrated, one calls and the third signs; action: the deadline
     is before the last no-code signer migrates, not ''before two owners''; what-2: ''last paid out in 2019'' is
     unchecked; the dossier''s last recovery is 2020-01-10 (block 9,250,855) (the card was edited after this answer)'
-- who: reader-1, the reader who settled the row
-  date: 2026-11-30
+- who: reader-1, the reader who settled the row (also its author)
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'moved: BitGo WalletSimple (COSS.io), verified: signers fixed in the constructor, no setter or upgrade;
-    a send needs a signer as caller (onlySigner on msg.sender) plus another signer''s ECDSA signature. A signer
-    whose account takes real code still approves by being the caller, so it loses only its signature: moved to signed-shortcut-lost,
-    PQ-19, INFORMATIONAL (old HIGH). Funds lock only when all three signers have real code. Refuter objected (pattern,
-    threshold, an unchecked 2019 date); all three accepted and fixed by the author at the reader''s request; the
-    date was replaced by the on-chain sequence counter (16,836).'
+  note: 're-rated: BitGo-style wallet: a signer approves by calling, a second signer by ECDSA signature; signers
+    fixed. Sweep: filed first as PQ-19, now PQ-17, INFORMATIONAL: every payout still needs a recovered signature
+    and the wallet locks once all signers have real code, which PQ-19 (''nothing is locked'') excludes (the PR #36
+    verifier''s reading, applied by the reader to the whole family). Mechanism and lock point unchanged; the refuter
+    had agreed with them.'
 related: []
 ---
 

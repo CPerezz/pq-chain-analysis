@@ -1,0 +1,62 @@
+[
+ {
+  "id": "r-gas",
+  "says": "the gas operand is the literal 3000, to precompile 1",
+  "status": "ok",
+  "found": "HexLotto.sol lines 1274-1274: ret := call(3000, 1, 0, size, 128, size, 32) // NOTE: we can reuse the request memory because we deal with the return co"
+ },
+ {
+  "id": "r-revert",
+  "says": "a failed recovery is not handled; the callback reverts",
+  "status": "ok",
+  "found": "HexLotto.sol lines 2129-2129: revert(\"Proof verification failed.\");"
+ },
+ {
+  "id": "r-cb",
+  "says": "only the oracle's callback draws",
+  "status": "ok",
+  "found": "HexLotto.sol lines 2120-2120: require(msg.sender == provable_cbAddress());"
+ },
+ {
+  "id": "r-gasset",
+  "says": "the only owner gas setter sets the oracle callback gas, not the recovery's",
+  "status": "ok",
+  "found": "HexLotto.sol lines 1706-1724: function setGasAmounts( uint256 newHour, uint256 newDay, uint256 newWeek, uint256 newMonth, uint256 newYear, uint256 new"
+ },
+ {
+  "id": "r-hex2",
+  "says": "the HEX2 share leaves without a recovery; it is HEX2's, not the pots",
+  "status": "ok",
+  "found": "HexLotto.sol lines 1920-1922: function distributeToHex2() public { HEX2(hex2).distribute(hex2amount); }"
+ },
+ {
+  "id": "r-noproxy",
+  "says": "no EIP-1967 implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "r-owner",
+  "says": "owner is set",
+  "status": "ok",
+  "found": "0x285ee70ca0caa154f1fb3c2002e9876e2057b98d"
+ },
+ {
+  "id": "r-ononce",
+  "says": "owner key has sent transactions",
+  "status": "ok",
+  "found": "133"
+ },
+ {
+  "id": "r-yp",
+  "says": "yearly pot above the 25,500 HEX minimum",
+  "status": "ok",
+  "found": "3780000000000"
+ },
+ {
+  "id": "r-o2",
+  "says": "oracle sender unchanged since Jan 2022",
+  "status": "ok",
+  "found": "63426"
+ }
+]

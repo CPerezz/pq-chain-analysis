@@ -1,71 +1,157 @@
 ---
 id: localethereumescrows-9f543912-own-signature-only-exit
-title: "LocalEthereumEscrows: funds released only by the party's own signature"
+format: 2
+title: LocalEthereum escrow parties with real code cannot raise disputes
 status: confirmed
-severity: HIGH
-patterns: [PQ-16]
-impact: funds-locked
-contracts:
-- address: "0x9f543912b88b98b7a2729ab9dc713217e52c3c75"
-  family: "19f602bc04cb48b2419d43e914a8712d"
+severity: INFORMATIONAL
+justification: Breaks only if a buyer or seller moves its own account to real code; until then disputes work as
+  today.
+category: migration-notice
+pattern: PQ-16
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x9f543912b88b98b7a2729ab9dc713217e52c3c75'
+  name: LocalEthereumEscrows
+  code: verified
+  code_url: https://etherscan.io/address/0x9f543912b88b98b7a2729ab9dc713217e52c3c75#code
   copies: 2
-  name: "LocalEthereumEscrows"
-  upgradeable: "no"
-  rating: HIGH
-  value_usd: 315
-  value_basis: held
-  value_as_of: 2026-11-18
+  family: 19f602bc04cb48b2419d43e914a8712d
+  upgradeable: 'no'
+  admin: '0x8456d17ef805e5b75db839275356973e757f5a3e'
+value:
+  usd: 290
+  whose: mixed
+  basis: held
+activity:
   txs_90d: 0
-fix:
-  layer: new-deployment
-  who_acts: "escrow buyers/sellers"
-evidence:
-  level: source-read
-  block: 26438999
+impact: funds-locked
+action: Settle or dispute open trades before moving a buyer or seller account to real code.
+evidence_level: source
+checks:
+- id: resolve
+  source: '0x9f543912b88b98b7a2729ab9dc713217e52c3c75'
+  file: 867ffb5a3871b500f65bdfafe0136f9667deae06_LocalEthereumEscrows.sol
+  line: 718
+  has: return ecrecover(_prefixedHash, _v, _r, _s);
+  says: signatures are recovered with ecrecover only
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: party
+  source: '0x9f543912b88b98b7a2729ab9dc713217e52c3c75'
+  file: 867ffb5a3871b500f65bdfafe0136f9667deae06_LocalEthereumEscrows.sol
+  line: 166
+  has: require(_signature == _buyer || _signature == _seller
+  says: resolveDispute needs a signature by the buyer or the seller
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: arb
+  source: '0x9f543912b88b98b7a2729ab9dc713217e52c3c75'
+  file: 867ffb5a3871b500f65bdfafe0136f9667deae06_LocalEthereumEscrows.sol
+  line: 80
+  has: require(msg.sender == arbitrator
+  says: only the arbitrator resolves disputes
+  for:
+  - action
+  - evidence-1
+  - what
+- id: release
+  source: '0x9f543912b88b98b7a2729ab9dc713217e52c3c75'
+  file: 867ffb5a3871b500f65bdfafe0136f9667deae06_LocalEthereumEscrows.sol
+  line: 200
+  has: require(msg.sender == _seller, "Must be seller");
+  says: the seller releases by direct call
+  for:
+  - what
+- id: markpaid
+  source: '0x9f543912b88b98b7a2729ab9dc713217e52c3c75'
+  file: 867ffb5a3871b500f65bdfafe0136f9667deae06_LocalEthereumEscrows.sol
+  line: 218
+  has: require(msg.sender == _buyer, "Must be buyer");
+  says: the buyer marks paid by direct call
+  for:
+  - what
+- id: bal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x9f543912b88b98b7a2729ab9dc713217e52c3c75'
+  is: '160458033904150176'
+  says: the escrow holds 0.1605 ETH
+  for:
+  - what
+  - whose
+- id: fees
+  call: '0x9f543912b88b98b7a2729ab9dc713217e52c3c75'
+  fn: feesAvailableForWithdraw()(uint256)
+  is: '71453248795150176'
+  says: 0.0715 ETH of it is the owner's fees; the rest belongs to trades
+  for:
+  - whose
+- id: xfer
+  source: '0x9f543912b88b98b7a2729ab9dc713217e52c3c75'
+  file: 867ffb5a3871b500f65bdfafe0136f9667deae06_LocalEthereumEscrows.sol
+  line: 480
+  has: _to.transfer(_value - _totalFees);
+  says: a release or cancel pays out with transfer, which forwards 2,300 gas
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-own-signature-only-exit"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: HIGH
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-9f543912, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: what-2: payouts are 2,300-gas .transfer; a party with real code may be unable to receive its
+    release or cancel at all, so ''can still release or cancel'' should say it works only if its code accepts ETH
+    within 2,300 gas (the card was edited after this answer)'
+- who: reader-1, the reader who settled the row (also its author)
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: HIGH
-  note: "No update path, no ETH sweep: escrowed users' ETH can be locked when the honest party has code and the counterparty won't sign -> HIGH; txs_90d=0."
+  rating: INFORMATIONAL
+  note: 're-rated: LocalEthereumEscrows (0.1605 ETH, 0.0715 of it the owner''s fees): the arbitrator resolves a
+    dispute only with the buyer''s or seller''s own ECDSA signature; release and cancel stay direct calls, but every
+    payout is a 2,300-gas transfer. Re-rated HIGH to INFORMATIONAL, PQ-16. The refuter objected that a party with
+    code may not receive a 2,300-gas transfer even from its own release; the reader corrected what-2 with a source
+    check.'
+related: []
 ---
 
-## Summary
+## What happens
 
-P2P ETH escrow: the funds are released by seller release/cancel or by the arbitrator's resolveDispute, which needs an ECDSA signature by the buyer or the seller. A party whose account takes non-7702 code can no longer sign a dispute request; if the counterparty refuses to sign (seller won't release after mark-paid, or buyer marks paid without paying), the escrowed ETH stays stuck.
-
-## Mechanism
-
-PQ-16. Once the party's account has real code the signature recovers no address, and nobody else can act for it unless an administrator can.
+This escrow holds ETH for open trades; the arbitrator settles a dispute only with an ECDSA signature by the buyer or seller. A party with real code can still call release or cancel but cannot ask for a dispute, and each payout is a 2,300-gas transfer its code may refuse.
 
 ## Evidence
 
-- How it was placed: LocalEthereum escrows: the arbitrator resolves a dispute only with the buyer's or seller's signature; same design as the filed LocalEthereum entry. Read.
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- source/867ffb..._LocalEthereumEscrows.sol: resolveDispute is onlyArbitrator and requires ecrecover(tradeID+resolve instruction) == buyer or seller (L151-183, recover at L718); no isValidSignature/code check
-- Direct-call paths exist (release by seller, buyerCancel/disableSellerCancel by buyer, sellerCancel/sellerRequestCancel by seller via msg.sender), but once the buyer marks paid (disableSellerCancel) only release or resolveDispute moves the escrow
-- Owner sweeps: withdrawFees capped at feesAvailableForWithdraw; transferToken/transferTokenFrom move ERC20 only - no ETH sweep. ETH held 0.160 ETH (row value $315) at block 26438999
-- owner()=0x8456..5a3E (EOA), arbitrator()=0x47b6..4f46 (EOA); no proxy slot or upgrade function
+- [resolveDispute](https://etherscan.io/address/0x9f543912b88b98b7a2729ab9dc713217e52c3c75#code) is arbitrator-only and requires a signature recovering to the buyer or the seller.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $315 (ETH and 49 priced tokens, over 2 addresses).
-- Activity: 0 transactions called it in the 90 days before that block.
+### Mechanism
 
-## Remediation
+resolveDispute (lines 151-183) is onlyArbitrator (line 80); it recovers a signature over tradeID+INSTRUCTION_RESOLVE with ecrecover (recoverAddress, line 718) and requires it to equal the buyer or the seller (line 166), then splits the escrow. Direct-call paths exist (release by the seller line 200, disableSellerCancel/buyerCancel by the buyer lines 218/236, sellerCancel line 254), so a migrated party keeps those acts but loses its own dispute request. At the block the contract holds 0.1605 ETH, of which 0.0715 ETH is the owner's fees; the rest sits in trades. No call in 90 days.
 
-Parties should not move escrow-participant keys to code-bearing accounts while a trade is open; a fixed release needs a new deployment.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Ruled out: an ERC-1271 path: recoverAddress only calls ecrecover (line 718).
+- Ruled out: an owner ETH sweep: withdrawFees is capped at feesAvailableForWithdraw; transferToken moves ERC20 only.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-own-signature-only-exit` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: HIGH. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

@@ -131,15 +131,17 @@ reviews:
   date: 2026-11-30
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-1, the reader who settled the row
-  date: 2026-11-30
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-1, the reader who settled the row (also its author)
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'moved: BitGo-style WalletSimple (2.82 ETH): onlySigner checks only msg.sender, so a signer with real code
-    still approves by calling; the second approval needs another signer''s ECDSA signature. Moved to signed-shortcut-lost,
-    PQ-19, INFORMATIONAL; funds lock only once all three signers have real code. Refuter agreed with no objection.'
+  note: 're-rated: BitGo-style wallet: a signer approves by calling, a second signer by ECDSA signature; signers
+    fixed. Sweep: filed first as PQ-19, now PQ-17, INFORMATIONAL: every payout still needs a recovered signature
+    and the wallet locks once all signers have real code, which PQ-19 (''nothing is locked'') excludes (the PR #36
+    verifier''s reading, applied by the reader to the whole family). Mechanism and lock point unchanged; the refuter
+    had agreed with them.'
 related: []
 ---
 

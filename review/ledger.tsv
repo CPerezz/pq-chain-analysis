@@ -3150,3 +3150,42 @@ at	key	who	step	outcome	detail
 2026-12-01T02:00:00Z	wallets-fixed-signers|0xc701375986d192a2c8299716e09703a6a050c972	reader-1	file	re-rated	findings/contract-c7013759-wallets-fixed-signers.md
 2026-12-01T02:00:00Z	wallets-fixed-signers|0xd2ddb846a0ee31eb1f7150bfc31d324a4c674c38	reader-1	file	re-rated	findings/walletsimple-d2ddb846-wallets-fixed-signers.md
 2026-12-01T02:00:00Z	fixed-signer|0x67cac8b75357e944d893d426d349f64013ddba76	reader-1	file	re-rated	findings/contract-67cac8b7-fixed-signer.md
+2026-12-01T02:00:52Z	fixed-gas-recovery|0x5ee190e83ed4f83182da958c10582d60849486af	a-5ee190e8	author	finding	candidate CRITICAL PQ-14 as contract-5ee190e8-fixed-gas-recovery
+2026-12-01T02:01:09Z	first/houdini-swap-bn254-schnorr|0xc434c6f25ed88f5365465bd6ff9bf04d1d944500	reader-1	take		
+2026-12-01T02:01:09Z	wallets-fixed-signers|0x21719167efe23e99c9fec8e6d72e5058a6240cc7	reader-1	take		
+2026-12-01T02:01:09Z	wallets-fixed-signers|0xb607160241819210ba61f71300d52d4b8f57951e	reader-1	take		
+2026-12-01T02:01:09Z	signer-upgrade-only|0x00f1d033343bc17f9672878ec97cd8c0eccf514a	reader-1	take		
+2026-12-01T02:01:09Z	fixed-gas-recovery|0x51a46d6f029bd7da36b16ea78baca80b2c447059	reader-1	take		
+2026-12-01T02:01:09Z	fixed-signer|0xeacdc2d86f9645863970bfdcbb356b1b99346ab2	reader-1	take		
+2026-12-01T02:01:09Z	wallets-fixed-signers|0x01229270e0ccc1c1236771f47d870cd8119f0b13	reader-1	take		
+2026-12-01T02:01:09Z	wallets-fixed-signers|0x28a203d71d96b80b48e15d9d6e6e08998d62b180	reader-1	take		
+2026-12-01T02:01:09Z	wallets-fixed-signers|0x39ef04d18c51725de822cd325718e3b77f35fefc	reader-1	take		
+2026-12-01T02:01:09Z	wallets-fixed-signers|0x8a1cdd6ec236be0f6f80a1c13a9f85c29a9fbb20	reader-1	take		
+2026-12-01T02:01:09Z	wallets-fixed-signers|0x9f6f90d6553299512bdb187e44713e5bdefeb6ad	reader-1	take		
+2026-12-01T02:01:09Z	wallets-fixed-signers|0xa5ba9d68890d0ba1c7d5c6d1ae9b2836a5c4f4f1	reader-1	take		
+2026-12-01T02:03:44Z	fixed-gas-recovery|0xe639a9dc33a169b53aac079436b346be86763ea2	a-e639a9dc	author	finding	candidate CRITICAL PQ-14 as contract-e639a9dc-fixed-gas-recovery
+2026-12-01T02:05:14Z	wallets-fixed-signers|0x8a1cdd6ec236be0f6f80a1c13a9f85c29a9fbb20	a-8a1cdd6e	author	finding	candidate INFORMATIONAL PQ-17 as contract-8a1cdd6e-wallets-fixed-signers
+2026-12-01T02:05:14Z	wallets-fixed-signers|0x9f6f90d6553299512bdb187e44713e5bdefeb6ad	a-9f6f90d6	author	finding	candidate INFORMATIONAL PQ-17 as contract-9f6f90d6-wallets-fixed-signers
+2026-12-01T02:05:15Z	wallets-fixed-signers|0xa5ba9d68890d0ba1c7d5c6d1ae9b2836a5c4f4f1	a-a5ba9d68	author	finding	candidate INFORMATIONAL PQ-17 as contract-a5ba9d68-rotate-signer-before-migrating
+2026-12-01T02:06:19Z	wallets-fixed-signers|0x01229270e0ccc1c1236771f47d870cd8119f0b13	a-01229270	author	finding	candidate INFORMATIONAL PQ-17 as contract-01229270-wallets-fixed-signers
+2026-12-01T02:06:19Z	wallets-fixed-signers|0x39ef04d18c51725de822cd325718e3b77f35fefc	a-39ef04d1	author	finding	candidate INFORMATIONAL PQ-17 as contract-39ef04d1-wallets-fixed-signers
+2026-12-01T02:06:25Z	fixed-gas-recovery|0xb9b2c64757fdc01a66f528dfa8e4b31a15a0ae24	r-b9b2c647	refuter	agree	
+2026-12-01T02:06:25Z	wallets-fixed-signers|0x28a203d71d96b80b48e15d9d6e6e08998d62b180	a-28a203d7	author	finding	candidate INFORMATIONAL PQ-17 as contract-28a203d7-wallets-fixed-signers
+2026-12-01T02:06:26Z	fixed-gas-recovery|0x5ee190e83ed4f83182da958c10582d60849486af	r-5ee190e8	refuter	disagree	action: empty; should say the two keys sign a transfer of the 0.005 ETH to a new wallet before activation; whose: should be users (the key holders' own ETH), not unestablished
+2026-12-01T02:06:26Z	fixed-gas-recovery|0xe639a9dc33a169b53aac079436b346be86763ea2	r-e639a9dc	refuter	disagree	what-3: must state the Oraclize senders have been silent since early 2022; 'drawable right now' overstates; action: finishHourly pays nothing unless the oracle resumes; say so
+2026-12-01T02:06:38Z	first/houdini-swap-bn254-schnorr|0xc434c6f25ed88f5365465bd6ff9bf04d1d944500	a-c434c6f2	author	finding	candidate HIGH PQ-11 as contract-c434c6f2-houdini-swap-bn254-schnorr
+2026-12-01T02:06:38Z	signer-upgrade-only|0x00f1d033343bc17f9672878ec97cd8c0eccf514a	a-00f1d033	author	not-affected	not-affected
+2026-12-01T02:06:39Z	fixed-gas-recovery|0x51a46d6f029bd7da36b16ea78baca80b2c447059	a-51a46d6f	author	finding	confirmed CRITICAL PQ-14 as hexlotto-51a46d6f-fixed-gas-recovery
+2026-12-01T02:07:02Z	fixed-gas-recovery|0xb9b2c64757fdc01a66f528dfa8e4b31a15a0ae24	reader-1	reader	kept	HexLotto: safer_ecrecover gives the precompile a fixed 3,000 gas, no proxy or setter, and no payout of the pots skips the oracle callback, so the 47,250 HEX in the yearly and three-yearly pots locks under EIP-8151; the owner can still finish draws before activation. PQ-14, CRITICAL. Refuter agreed with no objection.
+2026-12-01T02:07:02Z	fixed-gas-recovery|0x5ee190e83ed4f83182da958c10582d60849486af	reader-1	reader	redo	The refuter agrees with the CRITICAL rating but objects to two fields. action: the two stored keys can still sign a transfer of the 0.005 ETH to a new wallet before EIP-8151 activates (as the filed fd1e02b4 card says); write that, with the checks that show the keys. whose: the ETH is the key holders' own (users), backed by a check. Resubmit until ACCEPTED.
+2026-12-01T02:07:02Z	fixed-gas-recovery|0xe639a9dc33a169b53aac079436b346be86763ea2	reader-1	reader	redo	The refuter objects that what-3 and the action do not say the known Oraclize callback senders have been silent since early 2022, so finishHourly pays nothing unless the oracle answers again. Add that (with the sender-nonce checks the HexLotto 0xb9b2c647 card uses) and make the action conditional on the oracle answering. Resubmit until ACCEPTED.
+2026-12-01T02:07:44Z	fixed-signer|0xc8ad251244575bfbe7dad9475014d0e20d40cff1	reader-1	file	re-rated	findings/contract-c8ad2512-fixed-signer.md
+2026-12-01T02:07:44Z	wallets-fixed-signers|0xe9684d8f18f87371fff41782cd764f4d62b70ddb	reader-1	file	re-rated	findings/contract-e9684d8f-wallets-fixed-signers.md
+2026-12-01T02:07:44Z	fixed-signer|0x6e52681fe40fb0778b387e5d75646afcf0e9496c	reader-1	file	re-rated	findings/contract-6e52681f-fixed-signer.md
+2026-12-01T02:07:44Z	wallets-fixed-signers|0x1874c949e78174dd11e9881da35af86590cd7b32	reader-1	file	re-rated	findings/contract-1874c949-wallets-fixed-signers.md
+2026-12-01T02:07:44Z	wallets-fixed-signers|0x0d5f8a079042d5071220498fa0f0d7fd2c5fffbe	reader-1	file	re-rated	findings/walletsimple-0d5f8a07-wallets-fixed-signers.md
+2026-12-01T02:07:44Z	wallets-fixed-signers|0xc6e50432a79674e9b8ca0c158246302a658a067c	reader-1	file	re-rated	findings/contract-c6e50432-wallets-fixed-signers.md
+2026-12-01T02:07:44Z	wallets-fixed-signers|0x3fbe1f8fc5ddb27d428aa60f661eaaab0d2000ce	reader-1	file	re-rated	findings/walletsimple-3fbe1f8f-wallets-fixed-signers.md
+2026-12-01T02:07:44Z	wallets-fixed-signers|0x78b3b8ae77b1cee86d62ed964d74dc4a69c172a5	reader-1	file	re-rated	findings/walletsimple-78b3b8ae-wallets-fixed-signers.md
+2026-12-01T02:07:44Z	custody-wallets-fixed-signers|0xd1560b3984b7481cd9a8f40435a53c860187174d	reader-1	file	re-rated	findings/walletsimple-d1560b39-custody-wallets-fixed-signers.md
+2026-12-01T02:07:44Z	own-signature-only-exit|0x9f543912b88b98b7a2729ab9dc713217e52c3c75	reader-1	file	re-rated	findings/localethereumescrows-9f543912-own-signature-only-exit.md
