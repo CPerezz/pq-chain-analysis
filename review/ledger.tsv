@@ -4720,3 +4720,42 @@ at	key	who	step	outcome	detail
 2026-12-01T12:25:49Z	fixed-signer|0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c	reader-1	file	re-rated	findings/nft-73b93f6b-fixed-signer.md
 2026-12-01T12:25:49Z	fixed-gas-recovery|0xfdb988de142cb0bb7eaaff108846007ba88e9f8c	reader-1	file	re-rated	findings/contract-fdb988de-fixed-gas-recovery.md
 2026-12-01T12:25:49Z	fixed-signer|0xfdb988de142cb0bb7eaaff108846007ba88e9f8c	reader-1	file	covered	findings/fdb988de-fixed-signer.md
+2026-12-01T12:27:36Z	fixed-gas-recovery|0xfeaf6470ace0c148469fd8990e069bdcc6b72f10	r2-feaf6470	refuter	agree	
+2026-12-01T12:27:36Z	fixed-signer|0xfeaf6470ace0c148469fd8990e069bdcc6b72f10	r2-feaf6470	refuter	agree	
+2026-12-01T12:28:05Z	fixed-gas-recovery|0xfeaf6470ace0c148469fd8990e069bdcc6b72f10	reader-1	reader	removed	ETH17 game: its one random number already arrived and the commitment was deleted, so any later proof fails before a recovery; only the constructor asks for one, and startNewGame has the factory deploy a new game that asks from its own address. The fixed-gas recovery can never run here again. Not affected. Two refuters agreed. New games spawned by the factory are their own addresses.
+2026-12-01T12:28:05Z	fixed-signer|0xfeaf6470ace0c148469fd8990e069bdcc6b72f10	reader-1	reader	removed	The Ledger key is checked only inside the same proof path, which nothing can reach again (see this address's fixed-gas row). Not affected. Two refuters agreed.
+2026-12-01T12:28:09Z	fixed-gas-recovery|0x00edca4652f6e117c0c1f04f2280a86ae08bdd0c	reader-1	take		
+2026-12-01T12:28:09Z	fixed-signer|0x00edca4652f6e117c0c1f04f2280a86ae08bdd0c	reader-1	take		
+2026-12-01T12:28:09Z	fixed-gas-recovery|0x8e19a78146c50810da3fa93c3adf237f8de70306	reader-1	take		
+2026-12-01T12:28:09Z	fixed-signer|0xad6dba21064022657813661ebe3308efc2813a3e	reader-1	take		
+2026-12-01T12:28:09Z	own-signature-only-exit|0xe570ed5e3efff7bd706a8057b4dc37a3f0db6798	reader-1	take		
+2026-12-01T12:28:09Z	fixed-signer|0x0a53fd2aba0bd178e195e1a6a20b47e4df73b363	reader-1	take		
+2026-12-01T12:28:09Z	fixed-signer|0xcc12532e95c2a6a4c53af153b9b739a3cc9218a7	reader-1	take		
+2026-12-01T12:28:09Z	fixed-gas-recovery|0xae83c95290559a7489ad7c1209f2979e2c477910	reader-1	take		
+2026-12-01T12:28:09Z	fixed-signer|0xae83c95290559a7489ad7c1209f2979e2c477910	reader-1	take		
+2026-12-01T12:28:09Z	fixed-gas-recovery|0x1b9425267798105071e5f53c1358192be0eeff02	reader-1	take		
+2026-12-01T12:30:24Z	own-signature-only-exit|0xe570ed5e3efff7bd706a8057b4dc37a3f0db6798	a-e570ed5e	author	finding	confirmed INFORMATIONAL PQ-16 as signaturemerkledrop128-e570ed5e-own-signature-only-exit
+2026-12-01T12:30:24Z	fixed-signer|0x0a53fd2aba0bd178e195e1a6a20b47e4df73b363	a-0a53fd2a	author	not-affected	not-affected
+2026-12-01T12:30:44Z	fixed-signer|0xcc12532e95c2a6a4c53af153b9b739a3cc9218a7	a-cc12532e	author	finding	confirmed INFORMATIONAL PQ-17 as clippercaravelexchange-cc12532e-fixed-signer
+2026-12-01T12:30:45Z	fixed-signer|0xad6dba21064022657813661ebe3308efc2813a3e	a-ad6dba21	author	finding	candidate INFORMATIONAL PQ-17 as contract-ad6dba21-fixed-signer
+2026-12-01T12:32:11Z	fixed-gas-recovery|0x00edca4652f6e117c0c1f04f2280a86ae08bdd0c	a-00edca46	author	finding	candidate CRITICAL PQ-14 as diceroll-00edca46-fixed-gas-recovery
+2026-12-01T12:32:11Z	fixed-signer|0x00edca4652f6e117c0c1f04f2280a86ae08bdd0c	a-00edca46	author	not-affected	not-affected
+2026-12-01T12:33:00Z	fixed-gas-recovery|0xae83c95290559a7489ad7c1209f2979e2c477910	a-ae83c952	author	finding	confirmed LOW PQ-14 as luckyprovable-ae83c952-fixed-gas-recovery
+2026-12-01T12:33:00Z	fixed-signer|0xae83c95290559a7489ad7c1209f2979e2c477910	a-ae83c952	author	not-affected	not-affected
+2026-12-01T12:33:16Z	own-signature-only-exit|0xe570ed5e3efff7bd706a8057b4dc37a3f0db6798	r-e570ed5e	refuter	agree	
+2026-12-01T12:33:16Z	fixed-signer|0x0a53fd2aba0bd178e195e1a6a20b47e4df73b363	r-0a53fd2a	refuter	agree	
+2026-12-01T12:33:31Z	fixed-gas-recovery|0x8e19a78146c50810da3fa93c3adf237f8de70306	a-8e19a781	author	finding	candidate LOW PQ-14 as contract-8e19a781-fixed-gas-recovery
+2026-12-01T12:33:33Z	own-signature-only-exit|0xe570ed5e3efff7bd706a8057b4dc37a3f0db6798	reader-1	reader	re-rated	SignatureMerkleDrop128: claim recovers the claimant's ECDSA signature (no ERC-1271, no direct path), but the live owner's rescueFunds can move the 1INCH and deliver a stranded allocation by hand: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-16. Refuter agreed.
+2026-12-01T12:34:09Z	fixed-signer|0xcc12532e95c2a6a4c53af153b9b739a3cc9218a7	r-cc12532e	refuter	agree	
+2026-12-01T12:34:10Z	fixed-signer|0xad6dba21064022657813661ebe3308efc2813a3e	r-ad6dba21	refuter	disagree	what-1: 0x4eec5024 does not mint; it reassigns an existing id (mirrored from FLY Pass 0x38ca..dc4d) to the signed-for caller if never transferred; nearly all 4,012 ids are still unclaimed (totalSupply() reads 0 and does not count them), so the card should say so
+2026-12-01T12:34:41Z	fixed-signer|0xcc12532e95c2a6a4c53af153b9b739a3cc9218a7	reader-1	reader	re-rated	ClipperDirect pool: swaps need a quote from a signer set once at deployment, no setter; liquidity providers exit unsigned through burnToWithdraw and unlockDeposit: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T12:35:09Z	fixed-signer|0xad6dba21064022657813661ebe3308efc2813a3e	reader-1	author	finding	candidate INFORMATIONAL PQ-17 as contract-ad6dba21-fixed-signer
+2026-12-01T12:35:10Z	fixed-signer|0xad6dba21064022657813661ebe3308efc2813a3e	reader-1	reader	re-rated	Unverified Frenly Flyz: the signed function (0x4eec5024) hands a holder an untransferred token mirrored from FLY Pass (4,012 ids, nearly all still claimable) only with the signature of a key fixed in the code, no setter; the 0.1465 ETH goes to nine payees through release, unsigned: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17. The refuter's objection (it does not mint; the path is open) was applied by the reader with its checks.
+2026-12-01T12:35:10Z	fixed-signer|0x0a53fd2aba0bd178e195e1a6a20b47e4df73b363	r2-0a53fd2a	refuter	agree	
+2026-12-01T12:35:20Z	fixed-signer|0x0a53fd2aba0bd178e195e1a6a20b47e4df73b363	reader-1	reader	removed	NFT mint: totalSupply equals the immutable MAX_SUPPLY of 120 and nothing burns, so the only signed path (mint) reverts for good; the 0.13 ETH leaves by the owner's unsigned withdraw. Not affected. Two refuters agreed.
+2026-12-01T12:35:24Z	fixed-gas-recovery|0xfeaf6470ace0c148469fd8990e069bdcc6b72f10	reader-1	file	removed	findings/eth17-feaf6470-fixed-gas-recovery.md
+2026-12-01T12:35:24Z	fixed-signer|0xfeaf6470ace0c148469fd8990e069bdcc6b72f10	reader-1	file	removed	findings/feaf6470-fixed-signer.md
+2026-12-01T12:35:24Z	own-signature-only-exit|0xe570ed5e3efff7bd706a8057b4dc37a3f0db6798	reader-1	file	re-rated	findings/signaturemerkledrop128-e570ed5e-own-signature-only-exit.md
+2026-12-01T12:35:24Z	fixed-signer|0xcc12532e95c2a6a4c53af153b9b739a3cc9218a7	reader-1	file	re-rated	findings/clippercaravelexchange-cc12532e-fixed-signer.md
+2026-12-01T12:35:24Z	fixed-signer|0xad6dba21064022657813661ebe3308efc2813a3e	reader-1	file	re-rated	findings/contract-ad6dba21-fixed-signer.md
+2026-12-01T12:35:24Z	fixed-signer|0x0a53fd2aba0bd178e195e1a6a20b47e4df73b363	reader-1	file	removed	findings/0a53fd2a-fixed-signer.md
