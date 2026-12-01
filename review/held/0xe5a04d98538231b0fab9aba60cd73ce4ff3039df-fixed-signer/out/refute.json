@@ -1,0 +1,101 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "lines 985, 925-926 and 814: the session-key and Ledger-key checks both go through verifySig -> safer_ecrecover's literal 3,000-gas call, so under EIP-8151 they fail for any key before the key comparison matters; the PQ-14 card covers the path",
+   "checks": [
+    "g",
+    "s1",
+    "s2",
+    "v1"
+   ]
+  },
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "every Ledger-key and session-key comparison follows safer_ecrecover's 3,000-gas call; covered by PQ-14 card",
+   "checks": [
+    "g",
+    "v1"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "53,953 recoveries seen, all through safer_ecrecover, which is the PQ-14 card's subject",
+   "checks": [
+    "g",
+    "v1"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "the one ec-like call is the literal call to 0x01 at line 985; no delegatecall (scan.codes)",
+   "checks": [
+    "g"
+   ]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "verification is inside this contract"
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of empty, no copies"
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "source lines read",
+   "checks": [
+    "g",
+    "s1"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "a migration can't matter: the fixed gas fails every recovery first; the fixed key never reaches comparison",
+   "checks": [
+    "g",
+    "s2"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "g",
+   "source": "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df",
+   "file": "EtherFlip.sol",
+   "line": 985,
+   "has": "ret := call(3000, 1, 0, size, 128, size, 32)",
+   "says": "the precompile gets a literal 3,000 gas"
+  },
+  {
+   "id": "v1",
+   "source": "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df",
+   "file": "EtherFlip.sol",
+   "line": 814,
+   "has": "(sigok, signer) = safer_ecrecover(tosignh, 27, sigr, sigs);",
+   "says": "verifySig recovers only through safer_ecrecover"
+  },
+  {
+   "id": "s1",
+   "source": "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df",
+   "file": "EtherFlip.sol",
+   "line": 925,
+   "has": "checkok = verifySig(sha256(tosign1), sig1, sessionPubkey);",
+   "says": "every proof checks the session-key signature through verifySig"
+  },
+  {
+   "id": "s2",
+   "source": "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df",
+   "file": "EtherFlip.sol",
+   "line": 926,
+   "has": "if (checkok == false) return false;",
+   "says": "a failed session-key recovery fails the proof"
+  }
+ ]
+}
