@@ -5745,3 +5745,102 @@ at	key	who	step	outcome	detail
 2026-12-01T18:31:27Z	fixed-signer|0xdeaa49b13cbde5a8d1af1f2f382b45bb48cf34df	reader-1	file	moved	findings/contract-deaa49b1-rotate-signer-before-migrating.md
 2026-12-01T18:31:27Z	fixed-signer|0x5d9ae9a39bbda40023eab8705cdc2ae870791018	reader-1	file	removed	findings/5d9ae9a3-fixed-signer.md
 2026-12-01T18:31:27Z	fixed-signer|0x98292fce9d7eb9e843038bda166fbe1b05939180	reader-1	file	removed	findings/98292fce-fixed-signer.md
+2026-12-01T18:32:46Z	fixed-signer|0x11111605e716b77d9787df71865776826f4c5afe	reader-1	take		
+2026-12-01T18:32:46Z	fixed-signer|0xc1542021c3b20dc90ea54c70dabdb0ded4d4eb04	reader-1	take		
+2026-12-01T18:32:46Z	fixed-signer|0xe4e688706efdb0c544c46a25b025b34fd6826457	reader-1	take		
+2026-12-01T18:32:46Z	fixed-signer|0xaacb24e5d0e0b426b22f99e280e494770265f8a4	reader-1	take		
+2026-12-01T18:32:46Z	fixed-signer|0x128716eaab226a68299d3c0198a38c1e90c52356	reader-1	take		
+2026-12-01T18:32:46Z	fixed-signer|0xdb33b6dec9bad3ce5669d358a651a4e5b52505ee	reader-1	take		
+2026-12-01T18:32:46Z	fixed-signer|0x628e90dc1f4b21b84df4b51402b4fce270a12746	reader-1	take		
+2026-12-01T18:32:46Z	fixed-signer|0x38ca49b6dfa820bca917a60995cc07b88db7dc4d	reader-1	take		
+2026-12-01T18:32:46Z	fixed-signer|0x89bf355004f031e23bc31110a3f90ed7a485fe1c	reader-1	take		
+2026-12-01T18:32:46Z	fixed-signer|0x35cddeec0410c17bcbdb89e47efc94d862a1fe6e	reader-1	take		
+2026-12-01T18:34:38Z	fixed-signer|0xc1542021c3b20dc90ea54c70dabdb0ded4d4eb04	a-c1542021	author	not-affected	not-affected
+2026-12-01T18:34:39Z	fixed-signer|0xaacb24e5d0e0b426b22f99e280e494770265f8a4	a-aacb24e5	author	finding	confirmed INFORMATIONAL PQ-17 as bullbearsettlement-aacb24e5-fixed-signer
+2026-12-01T18:34:40Z	fixed-signer|0x128716eaab226a68299d3c0198a38c1e90c52356	a-128716ea	author	finding	confirmed INFORMATIONAL PQ-17 as bullbearsettlement-128716ea-fixed-signer
+2026-12-01T18:34:56Z	fixed-signer|0x11111605e716b77d9787df71865776826f4c5afe	a-11111605e7	author	finding	confirmed INFORMATIONAL PQ-19 as contract-11111605-signed-shortcut-lost
+2026-12-01T18:35:27Z	fixed-signer|0x38ca49b6dfa820bca917a60995cc07b88db7dc4d	a-38ca49b6	author	finding	candidate INFORMATIONAL PQ-17 as flypass-38ca49b6-fixed-signer
+2026-12-01T18:35:27Z	fixed-signer|0x89bf355004f031e23bc31110a3f90ed7a485fe1c	a-89bf3550	author	finding	confirmed INFORMATIONAL PQ-19 as toadkens-89bf3550-signed-shortcut-lost
+2026-12-01T18:35:31Z	fixed-signer|0x628e90dc1f4b21b84df4b51402b4fce270a12746	a-628e90dc	author	finding	confirmed INFORMATIONAL PQ-19 as multisender-628e90dc-signed-shortcut-lost
+2026-12-01T18:35:52Z	fixed-signer|0xe4e688706efdb0c544c46a25b025b34fd6826457	a-e4e68870	author	finding	candidate INFORMATIONAL PQ-17 as contract-e4e68870-fixed-signer
+2026-12-01T18:35:53Z	fixed-signer|0xdb33b6dec9bad3ce5669d358a651a4e5b52505ee	a-db33b6de	author	finding	candidate INFORMATIONAL PQ-17 as contract-db33b6de-fixed-signer
+2026-12-01T18:36:49Z	fixed-signer|0x35cddeec0410c17bcbdb89e47efc94d862a1fe6e	a-35cddeec	author	finding	candidate INFORMATIONAL PQ-17 as contract-35cddeec-fixed-signer
+2026-12-01T18:38:45Z	fixed-signer|0x628e90dc1f4b21b84df4b51402b4fce270a12746	r-628e90dc	refuter	agree	
+2026-12-01T18:38:45Z	fixed-signer|0x89bf355004f031e23bc31110a3f90ed7a485fe1c	r-89bf3550	refuter	disagree	justification: not anyone can mint publicly; mint() refuses contract callers (line 1436), so say any externally owned account can mint the same tokens at the same price
+2026-12-01T18:39:33Z	fixed-signer|0x89bf355004f031e23bc31110a3f90ed7a485fe1c	reader-1	author	finding	confirmed INFORMATIONAL PQ-19 as toadkens-89bf3550-signed-shortcut-lost
+2026-12-01T18:39:33Z	fixed-signer|0x89bf355004f031e23bc31110a3f90ed7a485fe1c	reader-1	reader	moved	Toadkens: the presale needs a constant signer, but the public mint is open to any non-contract account at the same price, with the same cap (3,433 of 3,844 minted) and 5 per call: the signed path is a shortcut. Moved to signed-shortcut-lost (PQ-19), INFORMATIONAL. The refuter's one objection (mint refuses contracts, so not 'anyone') was applied by the reader.
+2026-12-01T18:39:33Z	fixed-signer|0x628e90dc1f4b21b84df4b51402b4fce270a12746	reader-1	reader	moved	Multisender: signed payouts need either of two fixed signers, but send() makes the same payout directly from the wallet whose tokens move (the latest source wallet is a plain account with an unlimited USDT allowance), so nothing locks. Moved to signed-shortcut-lost (PQ-19), INFORMATIONAL. Refuter agreed.
+2026-12-01T18:42:38Z	fixed-signer|0xc1542021c3b20dc90ea54c70dabdb0ded4d4eb04	RefuterB55b	refuter	agree	
+2026-12-01T18:42:38Z	fixed-signer|0xaacb24e5d0e0b426b22f99e280e494770265f8a4	RefuterB55b	refuter	agree	
+2026-12-01T18:42:38Z	fixed-signer|0x128716eaab226a68299d3c0198a38c1e90c52356	RefuterB55b	refuter	agree	
+2026-12-01T18:43:03Z	fixed-signer|0xaacb24e5d0e0b426b22f99e280e494770265f8a4	reader-1	reader	re-rated	BullBearSettlement (newer code): relayed fills need the immutable BENCHMARK_ATTESTOR's signature, an operator key; if it takes code, relayed fills revert (RouteNotAttested) and the operator's fee drops to zero, while users still settle by calling execute or executeWithPermit2 themselves: a migration notice, the operator's money. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T18:43:04Z	fixed-signer|0x128716eaab226a68299d3c0198a38c1e90c52356	reader-1	reader	re-rated	BullBearSettlement (older code): relayed fills need no attestor signature here; only the operator's fee depends on the fixed attestor and drops to zero if it takes code: a migration notice, the operator's money. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T18:43:40Z	fixed-signer|0xc1542021c3b20dc90ea54c70dabdb0ded4d4eb04	r2-c1542021	refuter	agree	
+2026-12-01T18:43:55Z	fixed-signer|0xc1542021c3b20dc90ea54c70dabdb0ded4d4eb04	reader-1	reader	removed	Demonix: the whitelist mint is closed for good: the sold-out check runs before the signature recovery, totalSupply() equals MAX_SUPPLY (6,666) and nothing burns a token. Not affected. Two refuters agreed.
+2026-12-01T18:48:00Z	fixed-signer|0xe9bfe180c5696dd97db29791b1fa48ac833613ec	reader-1	take		
+2026-12-01T18:48:00Z	first/kyberswap-quote-signer|0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0	reader-1	take		
+2026-12-01T18:48:00Z	fixed-signer|0x5a91f86c4eb5f113575770f99ba8241371961c85	reader-1	take		
+2026-12-01T18:48:00Z	fixed-signer|0x4a0febaa503b3395c9bcf70230a957c3d8e80266	reader-1	take		
+2026-12-01T18:48:00Z	fixed-signer|0x56f6c7b757848333be411a911784facea7a75607	reader-1	take		
+2026-12-01T18:48:00Z	fixed-signer|0x7c996c3446e90b0c0f46ab5470d7f955e2941d27	reader-1	take		
+2026-12-01T18:48:00Z	fixed-signer|0xd46550dc5cb0ff6e4d904926917fe31a73bb336f	reader-1	take		
+2026-12-01T18:48:00Z	fixed-signer|0x15d64a67b6836fc99f6934655338e98d454e7403	reader-1	take		
+2026-12-01T18:48:00Z	signature-rechecked|0x1f53de95888a82aaae1d90741009a559c107dce6	reader-1	take		
+2026-12-01T18:48:00Z	fixed-signer|0x39e301839e6ddba2b9c78f08bd1a748d2ac4e531	reader-1	take		
+2026-12-01T18:49:46Z	fixed-signer|0xe9bfe180c5696dd97db29791b1fa48ac833613ec	a-e9bfe180	author	not-affected	not-affected
+2026-12-01T18:49:47Z	fixed-signer|0x5a91f86c4eb5f113575770f99ba8241371961c85	a-5a91f86c	author	finding	confirmed INFORMATIONAL PQ-17 as theeveryones-5a91f86c-fixed-signer
+2026-12-01T18:49:48Z	fixed-signer|0x7c996c3446e90b0c0f46ab5470d7f955e2941d27	a-7c996c34	author	finding	confirmed INFORMATIONAL PQ-17 as apeacebananaholder-7c996c34-fixed-signer
+2026-12-01T18:50:25Z	fixed-signer|0xd46550dc5cb0ff6e4d904926917fe31a73bb336f	a-d46550dc	author	not-affected	not-affected
+2026-12-01T18:50:25Z	fixed-signer|0x15d64a67b6836fc99f6934655338e98d454e7403	a-15d64a67	author	finding	confirmed INFORMATIONAL PQ-17 as floppynfterc1155-15d64a67-fixed-signer
+2026-12-01T18:50:26Z	signature-rechecked|0x1f53de95888a82aaae1d90741009a559c107dce6	a-1f53de95	author	question	question
+2026-12-01T18:51:46Z	fixed-signer|0x4a0febaa503b3395c9bcf70230a957c3d8e80266	a-4a0febaa	author	finding	confirmed INFORMATIONAL PQ-17 as contract-4a0febaa-fixed-signer
+2026-12-01T18:52:06Z	fixed-signer|0x39e301839e6ddba2b9c78f08bd1a748d2ac4e531	a-39e30183	author	not-affected	not-affected
+2026-12-01T18:52:13Z	fixed-signer|0x11111605e716b77d9787df71865776826f4c5afe	r-11111605e7	refuter	disagree	pattern: PQ-19 requires the signer to complete the same act by a direct call alone; key 0x4447696e has nonce 0 and never calls anything itself, and the unsigned entry 0x07e5c0d2 has no caller restriction tying it to that key — the recovered address is compared with a constant, so this is PQ-17, still rated INFORMATIONAL
+2026-12-01T18:52:14Z	fixed-signer|0xe4e688706efdb0c544c46a25b025b34fd6826457	r-e4e68870	refuter	agree	
+2026-12-01T18:52:14Z	fixed-signer|0xdb33b6dec9bad3ce5669d358a651a4e5b52505ee	r-db33b6de	refuter	agree	
+2026-12-01T18:52:14Z	fixed-signer|0x35cddeec0410c17bcbdb89e47efc94d862a1fe6e	r-35cddeec	refuter	agree	
+2026-12-01T18:52:31Z	fixed-signer|0x56f6c7b757848333be411a911784facea7a75607	a-56f6c7b7	author	finding	candidate INFORMATIONAL PQ-17 as contract-56f6c7b7-fixed-signer
+2026-12-01T18:53:05Z	first/kyberswap-quote-signer|0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0	a-63242a4e	author	finding	candidate LOW PQ-4 as contract-63242a4e-kyberswap-quote-signer
+2026-12-01T18:53:06Z	fixed-signer|0x11111605e716b77d9787df71865776826f4c5afe	reader-1	reader	moved	Unverified swap executor, sibling of 0x11111605ef06 (filed PQ-19 in #90): the signed entries need the fixed key 0x4447696e, and the unsigned entry 0x07e5c0d2, open to any caller (the key holder included), runs the same swap steps without a signature. Moved to signed-shortcut-lost (PQ-19), INFORMATIONAL. The refuter argued PQ-17 because the key has never sent a transaction; the reader keeps PQ-19 (patterns.md: the holder can still do the same act by a direct call; nonce does not matter) for consistency with the sibling.
+2026-12-01T18:53:06Z	fixed-signer|0xe4e688706efdb0c544c46a25b025b34fd6826457	reader-1	reader	re-rated	Unverified paymaster: verifyingSigner 0x4f07bca8 is baked into the bytecode with no setter, so sponsorship stops if it takes code: a migration notice; the live owner withdraws the 0.0037 ETH deposit without a signature. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T18:53:07Z	fixed-signer|0xdb33b6dec9bad3ce5669d358a651a4e5b52505ee	reader-1	reader	re-rated	Unverified paymaster: the constant signer is also the owner 0x61df70b7 (EIP-7702 delegated today); validatePaymasterUserOp is EntryPoint-only and needs its signature, with no direct path for sponsoring (so PQ-17, not PQ-19); the owner withdraws the 0.00084 ETH deposit directly. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T18:53:07Z	fixed-signer|0x35cddeec0410c17bcbdb89e47efc94d862a1fe6e	reader-1	reader	re-rated	Unverified NFT: whitelist and private mints compare against a constant signer; sales are off but the live owner can reopen them (dormant, not closed); holds 0 ETH. A migration notice. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T18:56:18Z	fixed-signer|0xd46550dc5cb0ff6e4d904926917fe31a73bb336f	r-d46550dc	refuter	agree	
+2026-12-01T18:56:18Z	fixed-signer|0x15d64a67b6836fc99f6934655338e98d454e7403	r-15d64a67	refuter	agree	
+2026-12-01T18:56:18Z	signature-rechecked|0x1f53de95888a82aaae1d90741009a559c107dce6	r-1f53de95	refuter	disagree	question-2: the bytecode answers it: claim reverts 0x3cde8928 unless the recovered address equals the link's stored signer (0x0c47-0x0c84); no ERC-1271 path; question-1: either holder gives a migration notice: the creator cancels any open link without signature or timeout, so this is not a rated signature-rechecked; the row should be an INFORMATIONAL notice
+2026-12-01T18:56:48Z	fixed-signer|0xe9bfe180c5696dd97db29791b1fa48ac833613ec	RefuterB56a	refuter	agree	
+2026-12-01T18:56:48Z	fixed-signer|0x5a91f86c4eb5f113575770f99ba8241371961c85	RefuterB56a	refuter	disagree	pattern: should be PQ-19, not PQ-17 — mintNFT is the same mint at the identical price (shared `price` variable, lines 109 vs 124), open to anyone without a signature, so a migrated whitelist user only loses a shortcut and nothing locks or stops for the operator
+2026-12-01T18:56:48Z	fixed-signer|0x7c996c3446e90b0c0f46ab5470d7f955e2941d27	RefuterB56a	refuter	agree	
+2026-12-01T18:57:01Z	fixed-signer|0x15d64a67b6836fc99f6934655338e98d454e7403	reader-1	reader	re-rated	FloppyNFTERC1155: the mint signer is written into the code, so minting stops in the five open collections if its account takes code; the live owner can close those sales first: a migration notice. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T18:57:01Z	signature-rechecked|0x1f53de95888a82aaae1d90741009a559c107dce6	reader-1	reader	redo	The refuter answered both questions (copy its checks from refute.json in this DIR): the claim reverts (0x3cde8928) unless the recovered address equals the link's stored signer (bytes 0x0c47-0x0c84), with no ERC-1271 path; and the creator can cancel an open link with no signature and no timeout, so the signer can already take back what a recipient relies on without migrating: by AGENTS.md this is a migration notice (INFORMATIONAL), not a rated signature-rechecked finding. Resubmit as the notice pattern patterns.md's 'Choosing between patterns' gives (the code compares a stored per-link key: PQ-17), naming the cancel path in the action. The claim replay's EIP-8151 failure may be the sender gas limit already filed in 1f53de95-sender-gas-limits: do not cite it as this card's evidence. Submit until ACCEPTED.
+2026-12-01T18:57:14Z	fixed-signer|0x7c996c3446e90b0c0f46ab5470d7f955e2941d27	reader-1	reader	re-rated	Verified NFT: mint(), the only path to _mint, needs a signature from a constant SignerAddress with no setter; the sale is live (10 of 100) and unpaused; proceeds are forwarded at mint, so nothing is held: a migration notice. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T18:57:15Z	fixed-signer|0x5a91f86c4eb5f113575770f99ba8241371961c85	reader-1	reader	redo	The refuter's objection (see refute.json in this DIR): mintNFT and whitelistMintNFT use the same price (lines 109 and 124) and the same cap math, so the same mint stays open by a direct unsigned call: move it to signed-shortcut-lost (PQ-19), INFORMATIONAL, as Toadkens 0x89bf3550 today. Keep the dormant reading (sold out; the owner can raise maxSupply). Submit until ACCEPTED.
+2026-12-01T18:57:18Z	signature-rechecked|0x1f53de95888a82aaae1d90741009a559c107dce6	a-1f53de95	author	finding	candidate INFORMATIONAL PQ-17 as contract-1f53de95-rotate-signer-before-migrating
+2026-12-01T18:57:33Z	fixed-signer|0xe9bfe180c5696dd97db29791b1fa48ac833613ec	r2-e9bfe180	refuter	agree	
+2026-12-01T18:58:25Z	signature-rechecked|0x1f53de95888a82aaae1d90741009a559c107dce6	r-1f53de95-2	refuter	agree	
+2026-12-01T18:58:39Z	fixed-signer|0x5a91f86c4eb5f113575770f99ba8241371961c85	a-5a91f86c	author	finding	confirmed INFORMATIONAL PQ-19 as theeveryones-5a91f86c-signed-shortcut-lost
+2026-12-01T18:58:43Z	fixed-signer|0xe9bfe180c5696dd97db29791b1fa48ac833613ec	reader-1	reader	removed	Verified NFT: allowlistMint can never pass again: the cap of 358 is a constant, all 358 are minted, no burn or other supply change, not upgradeable: closed for good. Not affected. Two refuters agreed.
+2026-12-01T18:58:43Z	signature-rechecked|0x1f53de95888a82aaae1d90741009a559c107dce6	reader-1	reader	moved	Unverified link-claim contract: a claim reverts unless the recovered address equals the link's stored signer (no ERC-1271); the creator can cancel an open link with no signature or timeout and create a new one, so the signer can already take back what a recipient relies on without migrating: by AGENTS.md a migration notice, not a rated recheck. Moved to rotate-signer-before-migrating (PQ-17), INFORMATIONAL (candidate). The claim replay's EIP-8151 failure is left to the filed 1f53de95-sender-gas-limits card (cause unconfirmed). The first refuter answered the author's questions; a second round agreed.
+2026-12-01T18:58:57Z	fixed-signer|0x4a0febaa503b3395c9bcf70230a957c3d8e80266	r-4a0febaa	refuter	agree	
+2026-12-01T18:58:58Z	fixed-signer|0x56f6c7b757848333be411a911784facea7a75607	r-56f6c7b7	refuter	agree	
+2026-12-01T18:58:58Z	fixed-signer|0x39e301839e6ddba2b9c78f08bd1a748d2ac4e531	r-39e30183	refuter	agree	
+2026-12-01T18:59:00Z	first/kyberswap-quote-signer|0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0	r-63242a4e	refuter	unsure	what-2/impact: what a forged quote moves, and from whom, is not shown; funds-loss is unbacked (executor holds 1 wei, swaps use the caller's own tokens); who holds SIGNER_ROLE is not established (no enumeration; admin and router sender do not hold it); what-1: the deadline, bound and signature checks run only when a quote field is zero and an address nonzero; also a reentrancy lock and calldata bounds precede them
+2026-12-01T18:59:05Z	fixed-signer|0xd46550dc5cb0ff6e4d904926917fe31a73bb336f	RefuterB55b	refuter	agree	
+2026-12-01T18:59:13Z	fixed-signer|0xd46550dc5cb0ff6e4d904926917fe31a73bb336f	reader-1	reader	removed	Verified boosts NFT: the cap (10,000, a constant) is checked before verify() and all 10,000 are minted; the owners list only grows, so the signed mint reverts 'Boosts are sold out!': closed for good. Not affected. Two refuters agreed.
+2026-12-01T19:00:10Z	fixed-signer|0x5a91f86c4eb5f113575770f99ba8241371961c85	r-5a91f86c-2	refuter	agree	
+2026-12-01T19:00:24Z	fixed-signer|0x5a91f86c4eb5f113575770f99ba8241371961c85	reader-1	reader	moved	TheEveryones: whitelistMintNFT trusts a fixed WHITELIST_SIGNER, but mintNFT is the same mint at the same price and cap with no signature, so the signed path is only a shortcut; sold out today but the owner can raise maxSupply (dormant); holds 0 ETH. Moved to signed-shortcut-lost (PQ-19), INFORMATIONAL, like Toadkens. The first refuter's objection was applied; a second round agreed.
+2026-12-01T19:00:25Z	fixed-signer|0x628e90dc1f4b21b84df4b51402b4fce270a12746	reader-1	file	moved	findings/multisender-628e90dc-signed-shortcut-lost.md
+2026-12-01T19:00:25Z	fixed-signer|0x89bf355004f031e23bc31110a3f90ed7a485fe1c	reader-1	file	moved	findings/toadkens-89bf3550-signed-shortcut-lost.md
+2026-12-01T19:00:25Z	fixed-signer|0xaacb24e5d0e0b426b22f99e280e494770265f8a4	reader-1	file	re-rated	findings/bullbearsettlement-aacb24e5-fixed-signer.md
+2026-12-01T19:00:25Z	fixed-signer|0x128716eaab226a68299d3c0198a38c1e90c52356	reader-1	file	re-rated	findings/bullbearsettlement-128716ea-fixed-signer.md
+2026-12-01T19:00:25Z	fixed-signer|0xc1542021c3b20dc90ea54c70dabdb0ded4d4eb04	reader-1	file	removed	findings/c1542021-fixed-signer.md
+2026-12-01T19:00:25Z	fixed-signer|0x11111605e716b77d9787df71865776826f4c5afe	reader-1	file	moved	findings/contract-11111605e716-signed-shortcut-lost.md
+2026-12-01T19:00:25Z	fixed-signer|0xe4e688706efdb0c544c46a25b025b34fd6826457	reader-1	file	re-rated	findings/contract-e4e68870-fixed-signer.md
+2026-12-01T19:00:25Z	fixed-signer|0x35cddeec0410c17bcbdb89e47efc94d862a1fe6e	reader-1	file	re-rated	findings/contract-35cddeec-fixed-signer.md
+2026-12-01T19:00:25Z	fixed-signer|0xdb33b6dec9bad3ce5669d358a651a4e5b52505ee	reader-1	file	re-rated	findings/contract-db33b6de-fixed-signer.md
+2026-12-01T19:00:25Z	fixed-signer|0x15d64a67b6836fc99f6934655338e98d454e7403	reader-1	file	re-rated	findings/floppynfterc1155-15d64a67-fixed-signer.md
+2026-12-01T19:00:25Z	fixed-signer|0x7c996c3446e90b0c0f46ab5470d7f955e2941d27	reader-1	file	re-rated	findings/apeacebananaholder-7c996c34-fixed-signer.md
+2026-12-01T19:00:25Z	fixed-signer|0xe9bfe180c5696dd97db29791b1fa48ac833613ec	reader-1	file	removed	findings/e9bfe180-fixed-signer.md
+2026-12-01T19:00:25Z	signature-rechecked|0x1f53de95888a82aaae1d90741009a559c107dce6	reader-1	file	moved	findings/contract-1f53de95-rotate-signer-before-migrating.md
+2026-12-01T19:00:25Z	fixed-signer|0xd46550dc5cb0ff6e4d904926917fe31a73bb336f	reader-1	file	removed	findings/d46550dc-fixed-signer.md
+2026-12-01T19:00:25Z	fixed-signer|0x5a91f86c4eb5f113575770f99ba8241371961c85	reader-1	file	moved	findings/theeveryones-5a91f86c-signed-shortcut-lost.md
