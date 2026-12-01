@@ -1,0 +1,20 @@
+[
+ {
+  "id": "tx",
+  "says": "the transaction was sent to this Safe and succeeded",
+  "status": "ok",
+  "found": "block 26,399,399, to 0x52cfa98fb7339f6e2e70f2f68acbb7b7dcebe46a, succeeded"
+ },
+ {
+  "id": "ecrecover",
+  "says": "owner signatures are recovered with Solidity's ecrecover, which forwards all gas: no gas amount fixed in the code",
+  "status": "ok",
+  "found": "contracts/GnosisSafe.sol lines 299-299: currentOwner = ecrecover(dataHash, v, r, s);"
+ },
+ {
+  "id": "gs010",
+  "says": "the signed safeTxGas is checked against the gas left after the signature check, which the sender's limit sets",
+  "status": "ok",
+  "found": "contracts/GnosisSafe.sol lines 170-170: require(gasleft() >= ((safeTxGas * 64) / 63).max(safeTxGas + 2500) + 500, \"GS010\");"
+ }
+]
