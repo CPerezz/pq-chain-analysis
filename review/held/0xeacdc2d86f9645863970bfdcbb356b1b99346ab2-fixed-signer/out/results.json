@@ -1,0 +1,62 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the dispatcher lists 11 selectors: the Ownable pair, a fee setter, and the money-moving selectors",
+  "status": "ok",
+  "found": "present in 10,221 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "a signature is recovered by a call forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 10,221 bytes"
+ },
+ {
+  "id": "signercmp",
+  "says": "the recovered address is compared with EQ to the hardcoded constant 0x3ab9e9c7...a295a04f",
+  "status": "ok",
+  "found": "present in 10,221 bytes"
+ },
+ {
+  "id": "admin",
+  "says": "the Ownable owner is the same address as the hardcoded signer",
+  "status": "ok",
+  "found": "0x3ab9e9c755476e6b560330e732fd3457a295a04f"
+ },
+ {
+  "id": "noset",
+  "says": "the constant appears only as a literal in the code, with no SSTORE writing it",
+  "status": "ok",
+  "found": "present in 10,221 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "the code never asks the signer through ERC-1271",
+  "status": "ok",
+  "found": "absent in 10,221 bytes"
+ },
+ {
+  "id": "no1271b",
+  "says": "nor through the legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 10,221 bytes"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds 1.98 USDT",
+  "status": "ok",
+  "found": "1980198"
+ },
+ {
+  "id": "signernonce",
+  "says": "the signer/owner account is a live EOA, not a dead key",
+  "status": "ok",
+  "found": "49"
+ },
+ {
+  "id": "use",
+  "says": "a 2021 call on this contract recovered the signer's address",
+  "status": "ok",
+  "found": "block 13,996,593, to 0xeacdc2d86f9645863970bfdcbb356b1b99346ab2, succeeded"
+ }
+]

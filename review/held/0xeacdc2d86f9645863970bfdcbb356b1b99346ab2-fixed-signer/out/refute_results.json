@@ -1,0 +1,86 @@
+[
+ {
+  "id": "dispatch",
+  "says": "11 selectors: Ownable pair, owner(), setFee, feep() view, and six money-moving",
+  "status": "ok",
+  "found": "present in 10,221 bytes"
+ },
+ {
+  "id": "verifycount",
+  "says": "PUSH2 0x1261 JUMP (call to the verifier) appears exactly 6 times",
+  "status": "ok",
+  "found": "present in 10,221 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "the recovery STATICCALL forwards all gas",
+  "status": "ok",
+  "found": "present in 10,221 bytes"
+ },
+ {
+  "id": "signercmp",
+  "says": "the recovered address is EQ to the hardcoded constant",
+  "status": "ok",
+  "found": "present in 10,221 bytes"
+ },
+ {
+  "id": "admin",
+  "says": "owner equals the hardcoded signer",
+  "status": "ok",
+  "found": "0x3ab9e9c755476e6b560330e732fd3457a295a04f"
+ },
+ {
+  "id": "noset",
+  "says": "the constant appears only as a PUSH20 literal",
+  "status": "ok",
+  "found": "present in 10,221 bytes"
+ },
+ {
+  "id": "ownerslotwrite",
+  "says": "the single slot-0 SSTORE site (inside _transferOwnership, 0x14b9) is distinct from the ten bid-field SSTOREs the money-moving functions use",
+  "status": "ok",
+  "found": "present in 10,221 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 10,221 bytes"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 10,221 bytes"
+ },
+ {
+  "id": "bal",
+  "says": "1.980198 USDT held",
+  "status": "ok",
+  "found": "1980198"
+ },
+ {
+  "id": "signercode",
+  "says": "the signer/owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signernonce",
+  "says": "the signer/owner is a live EOA",
+  "status": "ok",
+  "found": "49"
+ },
+ {
+  "id": "use",
+  "says": "a 2021 call on this contract succeeded",
+  "status": "ok",
+  "found": "block 13,996,593, to 0xeacdc2d86f9645863970bfdcbb356b1b99346ab2, succeeded"
+ },
+ {
+  "id": "bidfields",
+  "says": "bid 214's token field still points at USDT, matching the contract's live balance",
+  "status": "ok",
+  "found": "0x000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7"
+ }
+]

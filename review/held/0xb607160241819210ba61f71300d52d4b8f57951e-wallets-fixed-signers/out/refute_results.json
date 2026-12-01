@@ -1,0 +1,80 @@
+[
+ {
+  "id": "dispatch",
+  "says": "dispatcher upper half; with the lower half (getRequired, 0x354d728d, spend, getOwners) no owner-changing selector",
+  "status": "ok",
+  "found": "present in 6,494 bytes"
+ },
+ {
+  "id": "spendval",
+  "says": "spend calls the validator 0x8ad and reverts unless it passes, before its CALL",
+  "status": "ok",
+  "found": "present in 6,494 bytes"
+ },
+ {
+  "id": "pullin",
+  "says": "the owner-only 0x354d728d calls transferFrom(from, ADDRESS, amount): tokens in only",
+  "status": "ok",
+  "found": "present in 6,494 bytes"
+ },
+ {
+  "id": "nonceonly",
+  "says": "the only SSTORE increments slot 3",
+  "status": "ok",
+  "found": "present in 6,494 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "each signature is recovered by the precompile with all gas",
+  "status": "ok",
+  "found": "present in 6,494 bytes"
+ },
+ {
+  "id": "isown",
+  "says": "each recovered address must be flagged in the owner mapping",
+  "status": "ok",
+  "found": "present in 6,494 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 6,494 bytes"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 6,494 bytes"
+ },
+ {
+  "id": "owners",
+  "says": "one owner",
+  "status": "ok",
+  "found": "('0x9452b7a465234906b9bf1e978b47e6f33b5ac431',)"
+ },
+ {
+  "id": "ownlen",
+  "says": "the owner array stored at setup has one entry",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "req",
+  "says": "one signature required",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "c0",
+  "says": "the owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "bal",
+  "says": "2.999999 USDT held",
+  "status": "ok",
+  "found": "2999999"
+ }
+]
