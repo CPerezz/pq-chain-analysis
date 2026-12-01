@@ -1,0 +1,182 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Trade parties whose accounts take real code lose relayed release and cancel",
+ "justification": {
+  "text": "Breaks only if a party moves its account to real code; it can still release or cancel by a direct call.",
+  "checks": [
+   "relay-recover",
+   "release-direct",
+   "cancel-direct"
+  ]
+ },
+ "whose": {
+  "value": "mixed",
+  "checks": [
+   "reserved-usdt",
+   "fees-usdt",
+   "reserved-usdc",
+   "fees-usdc"
+  ]
+ },
+ "action": {
+  "text": "Tell sellers and buyers whose accounts take real code to call release or buyerCancel directly instead of signing.",
+  "checks": [
+   "release-direct",
+   "cancel-direct"
+  ]
+ },
+ "what": [
+  {
+   "text": "A relayer can release a trade on the seller's ECDSA signature, or cancel it on the buyer's.",
+   "checks": [
+    "relay-recover",
+    "relay-cancel",
+    "relay-release",
+    "recover",
+    "no1271"
+   ]
+  },
+  {
+   "text": "A party whose account takes real code loses that signed path; an EIP-7702 delegation keeps it. Each can still release or cancel by calling the escrow itself, so nothing locks.",
+   "checks": [
+    "release-direct",
+    "cancel-direct",
+    "paused"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[relay](https://etherscan.io/address/0xccb2718d633ed28bdf0639134380e2f5b05162b5#code) recovers one ECDSA signature and acts only when it is the buyer's cancel or the seller's release.",
+   "checks": [
+    "relay-recover",
+    "relay-cancel",
+    "relay-release"
+   ]
+  },
+  {
+   "text": "[release and buyerCancel](https://etherscan.io/address/0xccb2718d633ed28bdf0639134380e2f5b05162b5#code) do the same acts when called by the seller or the buyer.",
+   "checks": [
+    "release-direct",
+    "cancel-direct"
+   ]
+  }
+ ],
+ "mechanism": "relay (lines 244-279, also through batchRelay) recovers one personal_sign signature with OpenZeppelin ECDSA (_recoverInner, line 513); if it is the buyer with BUYER_CANCELS it runs _buyerCancel, if the seller with RELEASE_ESCROW it runs _release (lines 267-276). The same internal functions run from release (msg.sender must be the seller, line 227) and buyerCancel (msg.sender must be the buyer, line 240), with no signature. A party whose account takes real code keeps both acts by calling directly. Settlement is not paused at the block.",
+ "ruled_out": [
+  "an ERC-1271 path: the code holds no 0x1626ba7e selector and recovers with ECDSA only (line 513).",
+  "a lock: release and buyerCancel check only the caller (lines 227, 240), so a party with real code still acts.",
+  "the dispute signature in resolveDispute (line 341) has no direct path; it is a separate notice.",
+  "the relayer invitation signatures (lines 501-502) check stored relayer keys the owner can replace; that is a separate notice."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "recover",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 513,
+   "has": "address recovered = ECDSA.recover(digest, v, r, s);",
+   "says": "each signature is recovered with ECDSA only"
+  },
+  {
+   "id": "no1271",
+   "bytecode": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "says": "the code holds no ERC-1271 selector, so a signer with code is never asked",
+   "has": "1626ba7e",
+   "absent": true
+  },
+  {
+   "id": "release-direct",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 227,
+   "has": "if (msg.sender != seller) revert NotSeller();",
+   "says": "the seller releases a trade by calling release itself"
+  },
+  {
+   "id": "cancel-direct",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 240,
+   "has": "if (msg.sender != buyer) revert NotBuyer();",
+   "says": "the buyer cancels a trade by calling buyerCancel itself"
+  },
+  {
+   "id": "reserved-usdt",
+   "call": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "fn": "reserved(address)(uint256)",
+   "args": [
+    "0xdac17f958d2ee523a2206206994597c13d831ec7"
+   ],
+   "is": "81438412422",
+   "says": "81,438 USDT sit in open trades"
+  },
+  {
+   "id": "fees-usdt",
+   "call": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "fn": "feesAvailableForWithdraw(address)(uint256)",
+   "args": [
+    "0xdac17f958d2ee523a2206206994597c13d831ec7"
+   ],
+   "is": "37896025985",
+   "says": "37,896 USDT are accrued fees of the operator"
+  },
+  {
+   "id": "reserved-usdc",
+   "call": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "fn": "reserved(address)(uint256)",
+   "args": [
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+   ],
+   "is": "17021837044",
+   "says": "17,022 USDC sit in open trades"
+  },
+  {
+   "id": "fees-usdc",
+   "call": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "fn": "feesAvailableForWithdraw(address)(uint256)",
+   "args": [
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+   ],
+   "is": "12386039326",
+   "says": "12,386 USDC are accrued fees of the operator"
+  },
+  {
+   "id": "relay-recover",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 265,
+   "has": "address signer = _recoverInner(inner, v, r, s);",
+   "says": "relay recovers one signature"
+  },
+  {
+   "id": "relay-cancel",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 267,
+   "has": "if (signer == buyer && instructionByte == BUYER_CANCELS) {",
+   "says": "a buyer's signature cancels the trade"
+  },
+  {
+   "id": "relay-release",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 272,
+   "has": "if (signer == seller && instructionByte == RELEASE_ESCROW) {",
+   "says": "a seller's signature releases the trade"
+  },
+  {
+   "id": "paused",
+   "call": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "fn": "pauseSettlement()(bool)",
+   "is": "false",
+   "says": "settlement is not paused"
+  }
+ ]
+}

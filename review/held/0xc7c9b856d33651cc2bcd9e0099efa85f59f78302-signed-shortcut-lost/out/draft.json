@@ -1,0 +1,36 @@
+{
+ "verdict": "finding", "pattern": "PQ-19", "issue": "signed-shortcut-lost", "severity": "INFORMATIONAL",
+ "impact": "funds-locked", "evidence_level": "source",
+ "title": "R1Exchange users with real code lose signed trades; ETH exits by 2,300-gas send",
+ "justification": {"text": "Breaks only for a user who moves its own account to real code.", "checks": ["maker", "taker", "adminw", "withdraw"]},
+ "whose": {"value": "users", "checks": ["apply", "withdraw"]},
+ "action": {"text": "Tell users to withdraw ETH before moving to real code, or to make sure the new code accepts a 2,300-gas transfer.", "checks": ["send", "adminsend"]},
+ "what": [
+  {"text": "R1Exchange settles admin-sent trades and withdrawals on users' ECDSA signatures.", "checks": ["maker", "taker", "adminw"]},
+  {"text": "A user with real code loses them; EIP-7702 delegations still work.", "checks": ["maker", "taker", "adminw"]},
+  {"text": "Tokens leave by direct applyWithdraw then withdraw after a 1-day wait (max 7).", "checks": ["apply", "withdraw", "wait", "cap"]},
+  {"text": "ETH leaves only by a 2,300-gas send; code refusing it locks the ETH.", "checks": ["send", "adminsend"]}
+ ],
+ "evidence": [
+  {"text": "[trade](https://etherscan.io/address/0xc7c9b856d33651cc2bcd9e0099efa85f59f78302#code) requires the maker's and taker's recovered ECDSA signatures.", "checks": ["maker", "taker"]},
+  {"text": "[withdraw](https://etherscan.io/address/0xc7c9b856d33651cc2bcd9e0099efa85f59f78302#code) pays the caller without a signature after its applyWithdraw wait; ETH by a 2,300-gas send.", "checks": ["apply", "withdraw", "wait", "send"]}
+ ],
+ "mechanism": "trade (R1Exchange.sol 412-469, onlyAdmin, notStop) recovers the maker's and the taker's order signatures with ecrecover and requires each to equal the named user (lines 465-466). adminWithdraw (312-345, onlyAdmin) requires the recovered signer to equal the user (line 334) and pays ETH by user.send (line 341). Under EIP-8151 a user whose account has real code recovers nothing, so neither path accepts it. applyWithdraw (233) and withdraw (254-273) need no signature: the caller applies, then withdraws once applyWait has passed (86,400 s at the block; changeLockTime caps it at 7 days) or an admin approves. ETH leaves withdraw by msg.sender.send (line 267), 2,300 gas; withdrawNoLimit (disabled at the block) and the admin's refund also use send. stop() is false at the block.",
+ "ruled_out": [
+  "an ERC-1271 path for users with code: trade and adminWithdraw compare ecrecover directly (lines 334, 465, 466).",
+  "tokens locked: withdraw pays tokens by transfer with no signature (lines 254-273).",
+  "an ETH exit with more than 2,300 gas: withdraw (267), withdrawNoLimit (280), adminWithdraw (341) and refund (550) all use send."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "maker", "source": "0xc7c9b856d33651cc2bcd9e0099efa85f59f78302", "file": "R1Exchange.sol", "line": 465, "has": "v[0], r[0], s[0]) == makerOrder.user);", "says": "the maker's order signature must recover to the maker"},
+  {"id": "taker", "source": "0xc7c9b856d33651cc2bcd9e0099efa85f59f78302", "file": "R1Exchange.sol", "line": 466, "has": "v[1], r[1], s[1]) == takerOrder.user);", "says": "the taker's order signature must recover to the taker"},
+  {"id": "adminw", "source": "0xc7c9b856d33651cc2bcd9e0099efa85f59f78302", "file": "R1Exchange.sol", "line": 334, "has": "v, r, s) == param.user);", "says": "adminWithdraw requires the user's recovered signature"},
+  {"id": "apply", "source": "0xc7c9b856d33651cc2bcd9e0099efa85f59f78302", "file": "R1Exchange.sol", "line": 233, "has": "function applyWithdraw(address token, uint256 amount, uint256 channelId) public {", "says": "any user applies to withdraw by its own call"},
+  {"id": "withdraw", "source": "0xc7c9b856d33651cc2bcd9e0099efa85f59f78302", "file": "R1Exchange.sol", "lines": [254, 258], "has": "safeSub(block.timestamp, latestApply[token][msg.sender][channelId]) > applyWait);", "says": "withdraw pays the caller once the wait since its application has passed, with no signature"},
+  {"id": "send", "source": "0xc7c9b856d33651cc2bcd9e0099efa85f59f78302", "file": "R1Exchange.sol", "line": 267, "has": "require(msg.sender.send(amount));", "says": "ETH leaves withdraw by send, which forwards 2,300 gas"},
+  {"id": "adminsend", "source": "0xc7c9b856d33651cc2bcd9e0099efa85f59f78302", "file": "R1Exchange.sol", "line": 341, "has": "require(param.user.send(param.amount));", "says": "adminWithdraw also pays ETH by a 2,300-gas send"},
+  {"id": "wait", "call": "0xc7c9b856d33651cc2bcd9e0099efa85f59f78302", "fn": "applyWait()(uint256)", "is": "86400", "says": "the withdrawal wait is one day at the block"},
+  {"id": "cap", "source": "0xc7c9b856d33651cc2bcd9e0099efa85f59f78302", "file": "R1Exchange.sol", "line": 157, "has": "require(lock <= 7 days);", "says": "the wait is capped at seven days"}
+ ]
+}

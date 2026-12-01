@@ -1,0 +1,377 @@
+{
+ "cold_read": {
+  "what_is_wrong": "resolveDispute settles a trade only on a recovered ECDSA signature of the buyer or seller; if both parties have real code no dispute can be settled",
+  "how_bad": "INFORMATIONAL migration notice: needs a party to migrate; direct release/cancel and the owner's sweep remain",
+  "whose_money": "users' escrowed trade tokens and the operator's fees (mixed)",
+  "what_can_the_team_do": "tell parties to finish trades or sign a dispute before migrating"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "line 333 arbitrator-only, 340-341 recovered signer must be buyer or seller, 513 ECDSA only, no 1271",
+   "checks": [
+    "arb",
+    "disp-signer",
+    "recover-only",
+    "no-1271"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": false,
+   "why": "release (227) and buyerCancel (240) stay direct and claimStuck (383,389) sweeps to withdrawTo; but the 180 days is only the current setting: setStuckDelaySeconds (433-434) has no lower bound and the live owner can set it to 0 and sweep at once, so 'after 180 days' overstates the wait",
+   "checks": [
+    "release-direct",
+    "cancel-direct",
+    "stuck-delay",
+    "stuck-to",
+    "delay-setter",
+    "owner-live"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "source lines 333 (arbitrator only) and 341 (buyer or seller signer)",
+   "checks": [
+    "arb",
+    "disp-signer"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "says 180 days at the block; lines 379 onlyOwner, 383, 389",
+   "checks": [
+    "stuck-delay",
+    "stuck-to",
+    "not-proxy-code",
+    "owner"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "'open a dispute' = have the arbitrator settle it; needs buyer or seller signature (341)",
+   "checks": [
+    "disp-signer"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "either party's signature serves (341); breaks only on migration",
+   "checks": [
+    "disp-signer",
+    "recover-only"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "migration notice: nothing breaks with nobody migrating (no fixed gas; recovery via OZ ECDSA staticcall with all gas)",
+   "checks": [
+    "recover-only"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "no direct call opens a dispute; recovered address compared with the users named in the call (hashed into the trade), for the users' own funds/rights: PQ-16, not PQ-19 or PQ-17",
+   "checks": [
+    "disp-signer",
+    "arb"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "a dispute signature carries only the trade hash and a deadline (338, 484), so it can be signed ahead; direct release/cancel stay",
+   "checks": [
+    "disp-inner",
+    "release-direct",
+    "cancel-direct"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "DAI (the third token, not read by the author) holds 2,265 reserved + 718 fees; USDT and USDC balances equal reserved+fees exactly: users' and operator's money, as stated",
+   "checks": [
+    "dai-bal",
+    "dai-res",
+    "dai-fee",
+    "usdt-bal",
+    "usdc-bal"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no 1271 selector; _recoverInner is ECDSA only with no code-size branch",
+   "checks": [
+    "no-1271",
+    "recover-only"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "not a proxy; the address holds the tokens and its own state",
+   "checks": [
+    "not-proxy-code",
+    "usdt-bal"
+   ]
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "keys are the trade parties named per trade, not stored keys"
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "claimStuck is onlyOwner, live owner; sends to withdrawTo; but the delay itself is settable (objection in what-2)",
+   "checks": [
+    "stuck-to",
+    "owner-live",
+    "delay-setter"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "settlement unpaused; disputes callable by the live arbitrator",
+   "checks": [
+    "unpaused",
+    "owner-live"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "no function settles a dispute without the signature; resolveDispute is arbitrator-only and requires the party's signature; the direct release/cancel the card names exist",
+   "checks": [
+    "arb",
+    "disp-signer",
+    "release-direct",
+    "cancel-direct"
+   ]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "the dispute signature is recovered in the same call that pays out; a party migrating voids only its own dispute signature, and the other party can sign its own, so nobody relies irreversibly on it",
+   "checks": [
+    "disp-signer"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a PQ-15 rated finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "source verified at this address; the lines cited are in its ERC20EscrowV2.sol",
+   "checks": [
+    "arb"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "DAI (the third token, not read by the author) holds 2,265 reserved + 718 fees; USDT and USDC balances equal reserved+fees exactly: users' and operator's money, as stated",
+   "checks": [
+    "dai-bal",
+    "dai-res",
+    "dai-fee",
+    "usdt-bal",
+    "usdc-bal"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "the escrow deploys nothing and holds the tokens itself"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "no fixed gas on the recovery path; only a party with real code fails",
+   "checks": [
+    "recover-only"
+   ]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "what-2: the 180-day delay is a setting the live owner can lower to zero at any time (setStuckDelaySeconds, no bound); say 'the owner's sweep to its withdrawal address, after a delay it sets (180 days at the block)'",
+  "whose: DAI (2,265 reserved, 718 fees) was not read; it matches 'users' and the operator's' but should be checked"
+ ],
+ "checks": [
+  {
+   "id": "no-1271",
+   "bytecode": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 selector in the code"
+  },
+  {
+   "id": "recover-only",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 513,
+   "has": "address recovered = ECDSA.recover(digest, v, r, s);",
+   "says": "_recoverInner recovers with ECDSA only"
+  },
+  {
+   "id": "zero-reverts",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 514,
+   "has": "if (recovered == address(0)) revert InvalidSignature();",
+   "says": "an empty recovery reverts"
+  },
+  {
+   "id": "not-proxy-code",
+   "call": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "fn": "stuckDelaySeconds()(uint256)",
+   "is": "15552000",
+   "says": "the escrow state sits at this address (stuck delay 180 days)"
+  },
+  {
+   "id": "dai-bal",
+   "call": "0x6b175474e89094c44da98b954eedeac495271d0f",
+   "fn": "balanceOf(address)(uint256)",
+   "is": "2982966775801499001355",
+   "says": "the third token held is DAI, 2,983",
+   "args": [
+    "0xccb2718d633ed28bdf0639134380e2f5b05162b5"
+   ]
+  },
+  {
+   "id": "dai-res",
+   "call": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "fn": "reserved(address)(uint256)",
+   "is": "2265355004413369240000",
+   "says": "2,265 DAI sit in open trades (users')",
+   "args": [
+    "0x6b175474e89094c44da98b954eedeac495271d0f"
+   ]
+  },
+  {
+   "id": "dai-fee",
+   "call": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "fn": "feesAvailableForWithdraw(address)(uint256)",
+   "is": "717611771388129761355",
+   "says": "718 DAI are the operator's accrued fees",
+   "args": [
+    "0x6b175474e89094c44da98b954eedeac495271d0f"
+   ]
+  },
+  {
+   "id": "usdt-bal",
+   "call": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+   "fn": "balanceOf(address)(uint256)",
+   "is": "119334438407",
+   "says": "USDT balance equals reserved plus fees",
+   "args": [
+    "0xccb2718d633ed28bdf0639134380e2f5b05162b5"
+   ]
+  },
+  {
+   "id": "usdc-bal",
+   "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "fn": "balanceOf(address)(uint256)",
+   "is": "29407876370",
+   "says": "USDC balance equals reserved plus fees",
+   "args": [
+    "0xccb2718d633ed28bdf0639134380e2f5b05162b5"
+   ]
+  },
+  {
+   "id": "owner-live",
+   "nonce": "0x8e466cdd9508103c12731e9243e2926a829033c9",
+   "min": 22647,
+   "says": "owner/arbitrator key is live"
+  },
+  {
+   "id": "owner",
+   "call": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "fn": "owner()(address)",
+   "is": "0x8e466cdd9508103c12731e9243e2926a829033c9",
+   "says": "owner is 0x8e46"
+  },
+  {
+   "id": "unpaused",
+   "call": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "fn": "pauseSettlement()(bool)",
+   "is": "false",
+   "says": "settlement is not paused"
+  },
+  {
+   "id": "arb",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 333,
+   "has": "if (msg.sender != arbitrator) revert NotArbitrator();",
+   "says": "resolveDispute is arbitrator-only"
+  },
+  {
+   "id": "disp-signer",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 341,
+   "has": "if (signer != buyer && signer != seller) revert InvalidDisputeSigner();",
+   "says": "dispute signer must be buyer or seller"
+  },
+  {
+   "id": "disp-inner",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 484,
+   "has": "abi.encode(MSG_DISPUTE, block.chainid, address(this), tradeHash_, disputeDeadline)",
+   "says": "dispute message carries trade hash and deadline only"
+  },
+  {
+   "id": "release-direct",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 227,
+   "has": "if (msg.sender != seller) revert NotSeller();",
+   "says": "seller releases directly"
+  },
+  {
+   "id": "cancel-direct",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 240,
+   "has": "if (msg.sender != buyer) revert NotBuyer();",
+   "says": "buyer cancels directly"
+  },
+  {
+   "id": "stuck-delay",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 383,
+   "has": "if (block.timestamp < e.fundedAt + stuckDelaySeconds) revert StuckNotReady();",
+   "says": "sweep waits the stuck delay"
+  },
+  {
+   "id": "stuck-to",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 389,
+   "has": "IERC20(token).safeTransfer(withdrawTo, amt);",
+   "says": "sweep goes to withdrawTo"
+  },
+  {
+   "id": "delay-setter",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "lines": [
+    433,
+    435
+   ],
+   "has": "stuckDelaySeconds = s_;",
+   "says": "owner sets the stuck delay with no lower bound"
+  }
+ ]
+}
