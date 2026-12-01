@@ -1,71 +1,112 @@
 ---
 id: merchantconsolidator-2f5e05a6-own-signature-only-exit
-title: "MerchantConsolidator: funds released only by the party's own signature"
+format: 2
+title: Merchants with real code can no longer change their payout recipient
 status: confirmed
-severity: MEDIUM
-patterns: [PQ-16]
-impact: liveness
-contracts:
-- address: "0x2f5e05a65f25d7bec3d8f02a9689cdf43eccd3e6"
-  family: "d54dd91dc42dc30c395222a07c676a7a"
+severity: INFORMATIONAL
+justification: Breaks only if a merchant moves its own account to real code; sweeps to the bound recipient go on.
+category: migration-notice
+pattern: PQ-16
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x2f5e05a65f25d7bec3d8f02a9689cdf43eccd3e6'
+  name: MerchantConsolidator
+  code: verified
+  code_url: https://etherscan.io/address/0x2f5e05a65f25d7bec3d8f02a9689cdf43eccd3e6#code
   copies: 3
-  name: "MerchantConsolidator"
-  upgradeable: "no"
-  rating: MEDIUM
-  txs_90d: 138
-  last_active: 2026-11-18
-  recoveries_14d: 27
-fix:
-  layer: none
-  who_acts: "merchant (direct call batchSweep)"
-evidence:
-  level: executed
-  block: 26438999
+  family: d54dd91dc42dc30c395222a07c676a7a
+  upgradeable: 'no'
+value:
+  usd: 0
+  basis: held
+activity:
+  txs_90d: 135
+impact: liveness
+action: Merchants should set the payout recipient they want to keep before moving their account to real code.
+evidence_level: source
+checks:
+- id: cosig
+  source: '0x2f5e05a65f25d7bec3d8f02a9689cdf43eccd3e6'
+  file: contracts/Merchantconsolidator.sol
+  lines:
+  - 226
+  - 228
+  has: _recoverSigner(digest, merchantSignature) != merchant
+  says: a rebind of an existing recipient needs the merchant's ECDSA signature
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: sweep
+  source: '0x2f5e05a65f25d7bec3d8f02a9689cdf43eccd3e6'
+  file: contracts/Merchantconsolidator.sol
+  lines:
+  - 337
+  - 343
+  has: _batchSweepETH(sources, recipient, ethWeiToRetain, msg.sender);
+  says: the merchant sweeps by a direct call
+  for:
+  - justification
+  - what
+- id: caller
+  source: '0x2f5e05a65f25d7bec3d8f02a9689cdf43eccd3e6'
+  file: contracts/Merchantconsolidator.sol
+  line: 325
+  has: if (msg.sender != merchant && !isAuthorizedRelayer[msg.sender]) revert UnauthorizedCaller();
+  says: the sweep needs only the merchant or a relayer as caller
+  for:
+  - justification
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-own-signature-only-exit"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: HIGH
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-2f5e05a6, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: "Rebinding the recipient dies for good (no update path, no other path for that act); nothing is locked, since sweeps to the bound recipient still work by a direct call -> MEDIUM."
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: MerchantConsolidator: rebinding a merchant''s payout recipient needs the merchant''s own ECDSA
+    signature (and the registrar''s); no direct function rebinds it, so a merchant whose account takes code loses
+    only that; sweeping to the current recipient still works by a direct call, nothing locks: PQ-16 notice. Re-rated
+    MEDIUM to INFORMATIONAL. Refuter agreed.'
+related: []
 ---
 
-## Summary
+## What happens
 
-Payment-processor consolidator for 7702-delegated source EOAs: funds at sources can always be swept, but only to the bound authorizedRecipient. Only rebinding a source to a new recipient needs the merchant's ECDSA co-signature. A merchant with code loses only that rebinding; sweeping to the existing recipient still works by direct call.
-
-## Mechanism
-
-PQ-16. Once the party's account has real code the signature recovers no address, and nobody else can act for it unless an administrator can.
+The consolidator sweeps merchants' payment addresses to a bound recipient; changing that recipient needs the merchant's own ECDSA signature. A merchant whose account takes real code can no longer rebind it; sweeping to the current recipient still works. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
-- How it was placed: the stored registrar signs every assignment; a change of the authorised recipient also needs a 65-byte ECDSA signature of the merchant (read): a merchant whose address has code cannot give it. Read by hand. Executed: a real transaction reverts with code at the signer.
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- contracts/Merchantconsolidator.sol L226-229: a recipient change requires _recoverSigner(digest, merchantSignature) == merchant (ecrecover L176)
-- batchSweep/batchSweepERC20 (L337-355) are direct calls gated by msg.sender == merchant or an authorized relayer, with no signature; sweepETH/sweepERC20FullBalance pay authorizedRecipientOf[source]
-- The canonical contract holds nothing (receive reverts); funds sit at the merchants' delegated source EOAs. Row value n/a, txs_90d=138
-- No proxy, no upgrade function
+- [_assignSourcesWithSignature](https://etherscan.io/address/0x2f5e05a65f25d7bec3d8f02a9689cdf43eccd3e6#code) requires a 65-byte ECDSA signature recovering to the merchant to rebind a recipient.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens, over 3 addresses).
-- Activity: 138 transactions called it in the 90 days before that block; last on 2026-11-18.
-- 27 signature recoveries in the study's two-week trace window.
+### Mechanism
 
-## Remediation
+assignSourcesWithSignature, registerAndSweepETH and registerAndSweepERC20 all go through _assignSourcesWithSignature: it requires a registrar signature, and when any source already bound to this merchant would get a different recipient, also a 65-byte signature that _recoverSigner (ecrecover) maps to the merchant (lines 226-228). No other function writes authorizedRecipientOf. batchSweep and batchSweepERC20 let the merchant (or an authorised relayer) sweep sources to their bound recipient by a direct call (line 325), with no signature.
 
-The merchant keeps sweeping to the bound recipient; to change the recipient, use new sources or re-delegate them.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Ruled out: an ERC-1271 path for a merchant with code: there is none, only ecrecover (line 227).
+- Ruled out: a direct rebind by the merchant, the registrar or ADMIN: no function writes the recipient without the merchant's signature.
+- Ruled out: the registrar key is a separate notice: ADMIN can replace it with setRegistrar (lines 317-318).
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-own-signature-only-exit` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: MEDIUM. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.
