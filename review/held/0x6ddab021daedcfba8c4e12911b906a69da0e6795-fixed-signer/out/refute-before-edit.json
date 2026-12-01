@@ -1,0 +1,312 @@
+{
+ "cold_read": {
+  "what_is_wrong": "quotes must recover a constant rfqSigner; if that key's account takes real code, every trade stops",
+  "how_bad": "INFORMATIONAL notice: only the holder migrating breaks it",
+  "whose_money": "operator's inventory",
+  "what_can_the_team_do": "redeploy with a new signer and move inventory before migrating the key"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "quote path compares recovered address with the PUSHed constant and reverts on mismatch; no setter",
+   "checks": [
+    "rfq",
+    "cmp",
+    "ns1"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "replays listed in dossier",
+   "checks": [
+    "rp2",
+    "rp3"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "withdraw (0x3ce) and deposit jump to the owner-only check at 0x49f5 (CALLER vs slot 0), no recovery",
+   "checks": [
+    "ow",
+    "wd",
+    "own"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "constant, no setter",
+   "checks": [
+    "rfq",
+    "cmp",
+    "ns1"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "dossier replay of 0x4499f168...: succeeds today and under EIP-8151 alone, fails with real code at rfqSigner",
+   "checks": [
+    "rp1",
+    "rp2"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": false,
+   "why": "escape (0x339c3418) calls the check at 0x4aab, which accepts CALLER == slot 10 (0x79f4...) or slot 0: not owner-only. withdraw is owner-only",
+   "checks": [
+    "es",
+    "esc",
+    "s10",
+    "wd"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "the quote path reverts on a recovered-address mismatch with the constant, and the replay with signer code fails",
+   "checks": [
+    "cmp",
+    "rp2"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "constant, no setter",
+   "checks": [
+    "cmp",
+    "ns1"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "needs the holder to migrate; EIP-8151 alone passes",
+   "checks": [
+    "rp1"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17: constant signer; no CALLER branch compares with rfqSigner, so no PQ-19 direct path",
+   "checks": [
+    "cmp",
+    "ow",
+    "esc"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "redeploy is the only signer change",
+   "checks": [
+    "ns1",
+    "sc"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "owner-only deposit/withdraw",
+   "checks": [
+    "ow",
+    "wd"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "mismatch after the recovery jumps straight to revert; no code-size branch on the signer (the only EXTCODESIZE of CALLER is the taker callback)",
+   "checks": [
+    "cmp"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "pool holds its own inventory, 108k txs in 90 days"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "constant is the key seen recovering 61,698 times; no code today",
+   "checks": [
+    "rfq",
+    "sc"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "no setter selector; owner withdraw works through 0x49f5",
+   "checks": [
+    "ns1",
+    "wd"
+   ]
+  },
+  "path-closed": {
+   "result": "does-not-apply",
+   "note": "the pool is live: 108,260 transactions in 90 days and 61,698 recoveries of rfqSigner in the two-week window, so the signed path is open"
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "every CALLER comparison (0x1644 slot9||slot0, 0x4aab slot10||slot0, 0x49f5 slot0, quote taker field) followed to its target byte; none compares CALLER with rfqSigner or skips recovery for it",
+   "checks": [
+    "ow",
+    "esc",
+    "cmp"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "quote checked in the same call that uses it"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "the card is a PQ-17 notice, not a PQ-15 rated signature finding; a quote is checked in the same call that uses it"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "bytes read at this address",
+   "checks": [
+    "cmp"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "inventory deposited and withdrawn only by owner",
+   "checks": [
+    "wd",
+    "ow"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "recovery in this code (STATICCALL to 1)",
+   "checks": [
+    "ec"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "recovery gets all gas",
+   "checks": [
+    "ec"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "replay passes under EIP-8151 alone",
+   "checks": [
+    "rp1"
+   ]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "evidence-3: escape is not owner-only; the 0x4aab check also admits the slot-10 address 0x79f40744...; say withdraw is owner-only and escape admits a second role"
+ ],
+ "checks": [
+  {
+   "id": "rfq",
+   "call": "0x6ddab021daedcfba8c4e12911b906a69da0e6795",
+   "fn": "rfqSigner()(address)",
+   "is": "0x8bd4a0c911e065d747ef522f0c7338afa8a25c3b",
+   "says": "constant signer"
+  },
+  {
+   "id": "cmp",
+   "bytecode": "0x6ddab021daedcfba8c4e12911b906a69da0e6795",
+   "has": "807f0000000000000000000000008bd4a0c911e065d747ef522f0c7338afa8a25c3b1691160361",
+   "says": "recovered address compared to the constant, mismatch jumps to revert"
+  },
+  {
+   "id": "ec",
+   "bytecode": "0x6ddab021daedcfba8c4e12911b906a69da0e6795",
+   "has": "60015afa1561308f57",
+   "says": "recovery forwards all gas"
+  },
+  {
+   "id": "ow",
+   "bytecode": "0x6ddab021daedcfba8c4e12911b906a69da0e6795",
+   "has": "6001600160a01b035f54163303614a0857",
+   "says": "shared owner check at 0x49f5: CALLER vs slot 0"
+  },
+  {
+   "id": "wd",
+   "bytecode": "0x6ddab021daedcfba8c4e12911b906a69da0e6795",
+   "has": "61041d6103eb613315565b6103f36149f556",
+   "says": "withdraw routes into the owner check 0x49f5"
+  },
+  {
+   "id": "dp",
+   "bytecode": "0x6ddab021daedcfba8c4e12911b906a69da0e6795",
+   "has": "61259e614d86",
+   "says": "deposit path"
+  },
+  {
+   "id": "es",
+   "bytecode": "0x6ddab021daedcfba8c4e12911b906a69da0e6795",
+   "has": "612671614aab",
+   "says": "escape calls the check at 0x4aab"
+  },
+  {
+   "id": "esc",
+   "bytecode": "0x6ddab021daedcfba8c4e12911b906a69da0e6795",
+   "has": "6001600160a01b03600a54163314801561",
+   "says": "the 0x4aab check: CALLER vs slot 10, else ..."
+  },
+  {
+   "id": "s10",
+   "storage": "0x6ddab021daedcfba8c4e12911b906a69da0e6795",
+   "slot": "0xa",
+   "is": "0x00000000000000000000000079f40744c827b81664a52c38398b7bef3187d3c6",
+   "says": "slot 10 is a second role, not the owner"
+  },
+  {
+   "id": "own",
+   "call": "0x6ddab021daedcfba8c4e12911b906a69da0e6795",
+   "fn": "owner()(address)",
+   "is": "0x12467a66b68791f4a7ad4e360d37d16f491ce6af",
+   "says": "owner Safe"
+  },
+  {
+   "id": "ns1",
+   "selector": "0x6ddab021daedcfba8c4e12911b906a69da0e6795",
+   "fn": "setRfqSigner(address)",
+   "absent": true,
+   "says": "no setter"
+  },
+  {
+   "id": "sc",
+   "code": "0x8bd4a0c911e065d747ef522f0c7338afa8a25c3b",
+   "is": "empty",
+   "says": "signer no code"
+  },
+  {
+   "id": "rp1",
+   "replay": "0x4499f1683aaea837b56725be4fd3f7b24bc07b07af8740a021b2a69af65e3d7b",
+   "run": "eip8151",
+   "ok": true,
+   "says": "passes under EIP-8151 alone"
+  },
+  {
+   "id": "rp2",
+   "replay": "0x4499f1683aaea837b56725be4fd3f7b24bc07b07af8740a021b2a69af65e3d7b",
+   "run": "eip8151_signer_code",
+   "ok": false,
+   "says": "fails with code at signer"
+  },
+  {
+   "id": "rp3",
+   "replay": "0x4499f1683aaea837b56725be4fd3f7b24bc07b07af8740a021b2a69af65e3d7b",
+   "run": "eip8151_signer_delegated",
+   "ok": true,
+   "says": "delegation still works"
+  }
+ ]
+}

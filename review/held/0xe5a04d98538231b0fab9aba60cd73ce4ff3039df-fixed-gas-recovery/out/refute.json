@@ -1,0 +1,407 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Oraclize proof recovery is given a literal 3,000 gas; under EIP-8151 it costs 3,200-6,100, so every proof fails",
+  "how_bad": "CRITICAL: fixed gas, no upgrade path; the game can never pay a win again",
+  "whose_money": "753 ETH held; whose not established",
+  "what_can_the_team_do": "owner closes betting via the bet limits and can move the ETH with refundTransfer"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "line 985 fixed gas; 924-925 session-key verifySig gates every proof; wins only in the passed branch (1154)",
+   "checks": [
+    "g",
+    "s1",
+    "s2",
+    "win"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "failed recovery -> return false -> code 2 (872) -> refund branch 1141-1144; owner EOA moves ETH via refundTransfer",
+   "checks": [
+    "rc",
+    "fb",
+    "rf",
+    "rt",
+    "om",
+    "own",
+    "ownc",
+    "bal"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "both senders unregistered at the block, nonces flat since Jan 2022 at latest; live no-code admin has addCbAddress",
+   "checks": [
+    "o2b",
+    "o2c",
+    "unreg",
+    "s2unreg",
+    "connadmin",
+    "admincode",
+    "addcb"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "EtherFlip.sol line 985, inside safer_ecrecover, passes the literal 3000 as the gas operand of the call to address 1",
+   "checks": [
+    "g"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "EtherFlip.sol lines 1141-1144 refund on a nonzero proof code; the ETH win transfer at line 1154 sits only in the else branch",
+   "checks": [
+    "fb",
+    "rf",
+    "win"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "1047, 1206-1207, owner no code",
+   "checks": [
+    "rt",
+    "om",
+    "own",
+    "ownc"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "no win can be paid once recovery fails",
+   "checks": [
+    "g",
+    "win"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "literal gas, no proxy, no upgradeTo",
+   "checks": [
+    "g",
+    "nup",
+    "np"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-14 without update path is CRITICAL per AGENTS.md",
+   "checks": [
+    "g",
+    "nup"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-14: literal gas to 0x01",
+   "checks": [
+    "g"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "owner-only updateMaxMinComparables + bet check closes betting",
+   "checks": [
+    "mx",
+    "bc",
+    "om"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "not established; card does not claim",
+   "checks": [
+    "bal"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no other recovery path: verifySig only calls safer_ecrecover",
+   "checks": [
+    "v1"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "standalone contract holding its own ETH, not a proxy target"
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "gas finding; no key migration involved"
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "no setter for the gas; updateMaxMinComparables and refundTransfer do what the card says, owner live EOA",
+   "checks": [
+    "mx",
+    "rt",
+    "own",
+    "ownc"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "oracle silent but connector admin can register a sender; dormant, not closed",
+   "checks": [
+    "connadmin",
+    "admincode",
+    "addcb"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "no path pays a win without the proof; owner can only move ETH arbitrarily, which the card states",
+   "checks": [
+    "win",
+    "rt"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "PQ-14 gas finding: no signature held by another party is checked later on chain; the Oraclize proof is checked in the same callback that settles it"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "PQ-14 is not a PQ-15 signature finding, so there is nothing a signer could take back without migrating"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "verified source at this address",
+   "checks": [
+    "g"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "753.1 ETH balance; whose left unestablished",
+   "checks": [
+    "bal"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "recovery is in this contract"
+  },
+  "gas": {
+   "result": "tried-holds",
+   "note": "literal 3000 < 3200 warm; call failure yields false, not handled into success",
+   "checks": [
+    "g",
+    "s2",
+    "rc"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "this is the rated breaks-by-itself finding"
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "g",
+   "source": "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df",
+   "file": "EtherFlip.sol",
+   "line": 985,
+   "has": "ret := call(3000, 1, 0, size, 128, size, 32)",
+   "says": "the precompile gets a literal 3,000 gas"
+  },
+  {
+   "id": "v1",
+   "source": "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df",
+   "file": "EtherFlip.sol",
+   "line": 814,
+   "has": "(sigok, signer) = safer_ecrecover(tosignh, 27, sigr, sigs);",
+   "says": "verifySig recovers only through safer_ecrecover"
+  },
+  {
+   "id": "s1",
+   "source": "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df",
+   "file": "EtherFlip.sol",
+   "line": 925,
+   "has": "checkok = verifySig(sha256(tosign1), sig1, sessionPubkey);",
+   "says": "every proof checks the session-key signature through verifySig"
+  },
+  {
+   "id": "s2",
+   "source": "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df",
+   "file": "EtherFlip.sol",
+   "line": 926,
+   "has": "if (checkok == false) return false;",
+   "says": "a failed session-key recovery fails the proof"
+  },
+  {
+   "id": "rc",
+   "source": "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df",
+   "file": "EtherFlip.sol",
+   "line": 872,
+   "has": "if (proofVerified == false) return 2;",
+   "says": "a failed proof gives a nonzero code, not a revert"
+  },
+  {
+   "id": "fb",
+   "source": "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df",
+   "file": "EtherFlip.sol",
+   "line": 1141,
+   "has": "if (oraclize_randomDS_proofVerify__returnCode(_queryId, _result, _proof) != 0 || _proof.length == 0) {",
+   "says": "a nonzero code takes the refund branch"
+  },
+  {
+   "id": "rf",
+   "source": "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df",
+   "file": "EtherFlip.sol",
+   "line": 1144,
+   "has": "playerAddress[_queryId].transfer(amount);",
+   "says": "the bet is refunded"
+  },
+  {
+   "id": "win",
+   "source": "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df",
+   "file": "EtherFlip.sol",
+   "line": 1154,
+   "has": "playerAddress[_queryId].transfer((amount - oraclizeFee - eFee) * 2);",
+   "says": "the ETH win is paid only in the passed branch"
+  },
+  {
+   "id": "rt",
+   "source": "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df",
+   "file": "EtherFlip.sol",
+   "lines": [
+    1206,
+    1207
+   ],
+   "has": "outboundAddress.transfer(amount);",
+   "says": "refundTransfer moves any ETH, owner only"
+  },
+  {
+   "id": "om",
+   "source": "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df",
+   "file": "EtherFlip.sol",
+   "line": 1047,
+   "has": "if (msg.sender != owner) throw;",
+   "says": "owner functions check only the caller"
+  },
+  {
+   "id": "mx",
+   "source": "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df",
+   "file": "EtherFlip.sol",
+   "lines": [
+    1187,
+    1189
+   ],
+   "has": "maxBet = updatedMaxBet * 1 wei;",
+   "says": "the owner sets the bet limits"
+  },
+  {
+   "id": "bc",
+   "source": "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df",
+   "file": "EtherFlip.sol",
+   "line": 1128,
+   "has": "if (msg.value > maxBet || msg.value < minBet) throw;",
+   "says": "bets outside the limits are refused"
+  },
+  {
+   "id": "own",
+   "call": "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df",
+   "fn": "owner()(address)",
+   "is": "0x165c74e3954817d007a2038bac8eaaed87c982fa",
+   "says": "the owner"
+  },
+  {
+   "id": "ownc",
+   "code": "0x165c74e3954817d007a2038bac8eaaed87c982fa",
+   "is": "empty",
+   "says": "the owner has no code"
+  },
+  {
+   "id": "bal",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df"
+   ],
+   "is": "753107637452335750807",
+   "says": "753.1 ETH held"
+  },
+  {
+   "id": "nup",
+   "selector": "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df",
+   "fn": "upgradeTo(address)",
+   "absent": true,
+   "says": "no upgradeTo"
+  },
+  {
+   "id": "np",
+   "storage": "0xe5a04d98538231b0fab9aba60cd73ce4ff3039df",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "no EIP-1967 implementation"
+  },
+  {
+   "id": "o2c",
+   "nonce": "0x000042425e06b0b1e8e20a811c91d6864608324b",
+   "is": 63426,
+   "says": "second sender unchanged since Jan 2022"
+  },
+  {
+   "id": "o2b",
+   "nonce": "0x000042425e06b0b1e8e20a811c91d6864608324b",
+   "is": 63426,
+   "at": 14000000,
+   "says": "same nonce at block 14,000,000"
+  },
+  {
+   "id": "unreg",
+   "call": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6",
+   "fn": "cbAddress()(address)",
+   "from": "0x26588a9301b0428d95e6fc3a5024fce8bec12d51",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "first sender unregistered"
+  },
+  {
+   "id": "s2unreg",
+   "call": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6",
+   "fn": "cbAddress()(address)",
+   "from": "0x000042425e06b0b1e8e20a811c91d6864608324b",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "second sender unregistered"
+  },
+  {
+   "id": "connadmin",
+   "storage": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6",
+   "slot": "0x3",
+   "is": "0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb",
+   "says": "connector admin"
+  },
+  {
+   "id": "admincode",
+   "code": "0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb",
+   "is": "empty",
+   "says": "admin has no code"
+  },
+  {
+   "id": "addcb",
+   "selector": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6",
+   "fn": "addCbAddress(address,bytes1)",
+   "says": "admin can register a sender"
+  }
+ ]
+}

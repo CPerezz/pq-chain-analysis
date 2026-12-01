@@ -3909,3 +3909,23 @@ at	key	who	step	outcome	detail
 2026-12-01T04:08:15Z	signer-upgrade-only|0xb1ab0a457916344dfc3c2cf330d858c812c64172	reader-1	file	removed	
 2026-12-01T04:08:15Z	fixed-signer|0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27	reader-1	file	re-rated	findings/snpbridgereleasevault-02e60f97-fixed-signer.md
 2026-12-01T04:08:15Z	signer-upgrade-only|0xbe44d672aacc9d87c636e5eedbb7d2e957fe1e25	reader-1	file	removed	
+2026-12-01T04:09:21Z	fixed-gas-recovery|0xe5a04d98538231b0fab9aba60cd73ce4ff3039df	r-e5a04d98	refuter	agree	
+2026-12-01T04:09:21Z	fixed-signer|0xe5a04d98538231b0fab9aba60cd73ce4ff3039df	r-e5a04d98	refuter	agree	
+2026-12-01T04:09:21Z	fixed-signer|0x6ddab021daedcfba8c4e12911b906a69da0e6795	r-6ddab021	refuter	disagree	evidence-3: escape is not owner-only; the 0x4aab check also admits the slot-10 address 0x79f40744...; say withdraw is owner-only and escape admits a second role
+2026-12-01T04:09:51Z	first/binance-wallet-vault-signer|0x88649f4743a758171077b98ee2003f1989b1615a	a-88649f47	author	finding	candidate MEDIUM PQ-4 as contract-88649f47-vault-signer
+2026-12-01T04:10:01Z	fixed-signer|0x6ddab021daedcfba8c4e12911b906a69da0e6795	reader-1	author	finding	candidate INFORMATIONAL PQ-17 as contract-6ddab021-fixed-signer
+2026-12-01T04:10:20Z	fixed-signer|0x6ddab021daedcfba8c4e12911b906a69da0e6795	reader-1	author	finding	candidate INFORMATIONAL PQ-17 as contract-6ddab021-fixed-signer
+2026-12-01T04:10:21Z	fixed-signer|0x6ddab021daedcfba8c4e12911b906a69da0e6795	reader-1	reader	re-rated	Unverified RFQ pool: every quote must be signed by rfqSigner, a constant with no setter (a real quote replays today and under EIP-8151 and fails once that key has code); recovery forwards all gas (not PQ-14). The owner Safe still withdraws the inventory directly. Re-rated MEDIUM to INFORMATIONAL, PQ-17. The refuter objected that escape also accepts the slot-10 address; the reader cut escape from the card and corrected the notes.
+2026-12-01T04:10:21Z	fixed-gas-recovery|0xe5a04d98538231b0fab9aba60cd73ce4ff3039df	reader-1	reader	re-rated	EtherFlip: a flip pays only if Provable's proof recovers with a fixed 3,000 gas; no proxy or upgrade, so every proof fails under EIP-8151 and bets are refunded; the owner can still move its 753 ETH. Provable's two known senders are silent since early 2022 and unregistered (dormant; its admin can register one). Re-rated MEDIUM to CRITICAL by the PQ-14 rule (no update path, whatever it holds). Refuter agreed with no objection.
+2026-12-01T04:10:21Z	fixed-signer|0xe5a04d98538231b0fab9aba60cd73ce4ff3039df	reader-1	reader	covered	by fixed-gas-recovery|0xe5a04d98538231b0fab9aba60cd73ce4ff3039df. The fixed Ledger key is checked only inside the same fixed-gas recovery; the PQ-14 card of this address carries the issue. Refuter agreed.
+2026-12-01T04:13:06Z	first/unidentified-bee3211a-signer-key|0xbee3211ab312a8d065c4fef0247448e17a8da000	a-bee3211a	author	finding	candidate LOW PQ-4 as contract-bee3211a-signer-key
+2026-12-01T04:15:03Z	signer-upgrade-only|0xc1fb22eae876ab8df30208caeeffd76f014424e8	reader-1	file	removed	
+2026-12-01T04:15:03Z	signer-upgrade-only|0xf29427ee59b8dd9b2e900b6e33f16ccacf8fd85c	reader-1	file	removed	
+2026-12-01T04:15:03Z	signer-upgrade-only|0x4b6e1a8ce2e8009d994ab66c04574a8d6aaf02fc	reader-1	file	removed	
+2026-12-01T04:15:03Z	signer-upgrade-only|0x50a793775c5e6c89fb0ae385d9e19e5a6c38f418	reader-1	file	removed	
+2026-12-01T04:15:03Z	signer-upgrade-only|0x641845a2e80abbd00306c4854e7dc08afef89294	reader-1	file	removed	
+2026-12-01T04:15:03Z	signer-upgrade-only|0x7ce54e44db8225ac16d3f77341283f3f37f37a27	reader-1	file	removed	
+2026-12-01T04:15:03Z	signer-upgrade-only|0xcaa23eb470557c73c586037cdc2e5ae618540b36	reader-1	file	removed	
+2026-12-01T04:15:03Z	signer-upgrade-only|0xcb7c223957da7ff75d65b502acf6be4a74c3193a	reader-1	file	removed	
+2026-12-01T04:15:03Z	signer-upgrade-only|0xdf3e6c90a3d88b88686bb255a244b1fff85f7a92	reader-1	file	removed	
+2026-12-01T04:15:03Z	fixed-gas-recovery|0x3b7fad72773e034a62a595fa59f53f6a5ddd1fc1	reader-1	file	re-rated	findings/contract-3b7fad72-fixed-gas-recovery.md
