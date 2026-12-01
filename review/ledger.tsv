@@ -4655,3 +4655,30 @@ at	key	who	step	outcome	detail
 2026-12-01T12:12:18Z	fixed-signer|0x259562c54c07aca61e12ee12c62016eaf3fd7852	reader-1	file	re-rated	findings/nokon-259562c5-fixed-signer.md
 2026-12-01T12:12:18Z	fixed-signer|0x46a3d1e012c83f92722f67368073d810dac6b9d6	reader-1	file	re-rated	findings/primarymarketplace-46a3d1e0-fixed-signer.md
 2026-12-01T12:12:18Z	fixed-signer|0x698192c9f0996eea12b492d6806a98d2fa928658	reader-1	file	re-rated	findings/multisigpoolv5-698192c9-fixed-signer.md
+2026-12-01T12:14:39Z	fixed-gas-recovery|0x44b173cbdfc9946963d871c3f8b680d6a7085e2c	r-44b173cb	refuter	disagree	action: sendRewardToPlayers cannot pay the 0.39 ETH: game 37 has no tickets and the call reverts; the action should say kill (or a new game) is the only way out; whose: the 0.39 ETH is a carried prize pool no ticket holder can claim at the block; with kill to the owner it is the operator's money
+2026-12-01T12:14:40Z	fixed-gas-recovery|0x7e2743451b1f3d2849e44cf67164bfe4538fd0f1	r-7e274345	refuter	agree	
+2026-12-01T12:14:40Z	fixed-gas-recovery|0xc78c9d561cd66d1ab28cc0643a1941b93915629b	r-c78c9d56	refuter	agree	
+2026-12-01T12:14:40Z	fixed-gas-recovery|0x2c484e7f74fe49380d6ccbbb1be4f428c31c8290	r-2c484e7f	refuter	unsure	value-whose/action: the decompiled ABI shows no selfdestruct/send/transfer function, which would mean the 0.1947 ETH cannot leave through this contract by any path the team controls -- but decompiled.sol can be wrong, so this needs verified source or a successful replay before the card states it either way
+2026-12-01T12:14:59Z	fixed-gas-recovery|0x7e2743451b1f3d2849e44cf67164bfe4538fd0f1	reader-1	reader	re-rated	Big Fish Roll: every roll's proof recovers with a fixed 3,000 gas, no update path; every roll would refund; the game is off and its owner withdraws the 0.376 ETH; no player is owed (no active bets, no refunds, every tracked withdrawal 0). Re-rated MEDIUM to CRITICAL by the PQ-14 rule. Refuter agreed.
+2026-12-01T12:14:59Z	fixed-gas-recovery|0xc78c9d561cd66d1ab28cc0643a1941b93915629b	reader-1	reader	re-rated	Jungle Scratch: tickets are drawn only through a fixed 3,000-gas proof check, no update path; under EIP-8151 tickets are never drawn or refunded, and the owner withdraws only above 100 ETH (0.278 ETH held), so the funds lock: funds-locked; the action sets LimitEther to 0. Re-rated MEDIUM to CRITICAL by the PQ-14 rule. Refuter agreed.
+2026-12-01T12:14:59Z	fixed-gas-recovery|0x2c484e7f74fe49380d6ccbbb1be4f428c31c8290	reader-1	reader	re-rated	Unverified contract: its one precompile call has a constant 3,000 gas and it is not a proxy, so the recovery fails for good under EIP-8151: CRITICAL by the PQ-14 rule whatever it holds. Candidate: what a failed proof does and whether the 0.1947 ETH can leave stay open (the refuter found no ETH exit in the decompiled ABI but could not confirm it). Re-rated MEDIUM to CRITICAL.
+2026-12-01T12:15:09Z	fixed-gas-recovery|0x44b173cbdfc9946963d871c3f8b680d6a7085e2c	reader-1	author	finding	confirmed CRITICAL PQ-14 as lottery-44b173cb-fixed-gas-recovery
+2026-12-01T12:15:09Z	fixed-gas-recovery|0x44b173cbdfc9946963d871c3f8b680d6a7085e2c	reader-1	reader	re-rated	Lottery: the draw callback gives ecrecover a fixed 3,000 gas, no update path, so no draw passes under EIP-8151; Provable dormant (senders silent since early 2022, unregistered); ticket sales closed (the drawer can reopen); the 0.5065 ETH, 0.39 of it a carried jackpot with no ticket holder, goes to the owner only with kill: whose operator. Re-rated MEDIUM to CRITICAL by the PQ-14 rule. The refuter's objections (sendRewardToPlayers cannot pay it; whose operator) were applied by the reader.
+2026-12-01T12:15:18Z	fixed-gas-recovery|0xfdb988de142cb0bb7eaaff108846007ba88e9f8c	reader-1	take		
+2026-12-01T12:15:18Z	fixed-signer|0xfdb988de142cb0bb7eaaff108846007ba88e9f8c	reader-1	take		
+2026-12-01T12:15:18Z	fixed-signer|0x80a15419a4596f1723c2b416803b9ae7878ed640	reader-1	take		
+2026-12-01T12:15:18Z	fixed-signer|0x59894ab2fad941f86b59b94a68a9de5028a4c559	reader-1	take		
+2026-12-01T12:15:18Z	fixed-gas-recovery|0xfeaf6470ace0c148469fd8990e069bdcc6b72f10	reader-1	take		
+2026-12-01T12:15:18Z	fixed-signer|0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c	reader-1	take		
+2026-12-01T12:15:18Z	fixed-signer|0xe306eccdc0fbdaabdd95742d44ac55c4f527dabd	reader-1	take		
+2026-12-01T12:15:18Z	fixed-signer|0xfeaf6470ace0c148469fd8990e069bdcc6b72f10	reader-1	take		
+2026-12-01T12:15:18Z	fixed-gas-recovery|0x21594a9ce1c290915242e6aa9c8d29c34eb7f9eb	reader-1	take		
+2026-12-01T12:15:18Z	fixed-gas-recovery|0x663a5ca0295231b0d88afb1c557a8d8f4c1b6459	reader-1	take		
+2026-12-01T12:17:12Z	fixed-signer|0x80a15419a4596f1723c2b416803b9ae7878ed640	a-80a15419	author	finding	confirmed INFORMATIONAL PQ-17 as thezendao-80a15419-fixed-signer
+2026-12-01T12:17:12Z	fixed-signer|0x59894ab2fad941f86b59b94a68a9de5028a4c559	a-59894ab2	author	finding	confirmed INFORMATIONAL PQ-17 as owlf-59894ab2-fixed-signer
+2026-12-01T12:17:41Z	fixed-signer|0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c	a-73b93f6b	author	finding	confirmed INFORMATIONAL PQ-17 as nft-73b93f6b-fixed-signer
+2026-12-01T12:17:42Z	fixed-signer|0xe306eccdc0fbdaabdd95742d44ac55c4f527dabd	a-e306eccd	author	finding	confirmed INFORMATIONAL PQ-17 as photosapiens-e306eccd-fixed-signer
+2026-12-01T12:18:59Z	fixed-gas-recovery|0x2c484e7f74fe49380d6ccbbb1be4f428c31c8290	reader-1	file	re-rated	findings/contract-2c484e7f-fixed-gas-recovery.md
+2026-12-01T12:18:59Z	fixed-gas-recovery|0x7e2743451b1f3d2849e44cf67164bfe4538fd0f1	reader-1	file	re-rated	findings/bigfishroll-7e274345-fixed-gas-recovery.md
+2026-12-01T12:18:59Z	fixed-gas-recovery|0xc78c9d561cd66d1ab28cc0643a1941b93915629b	reader-1	file	re-rated	findings/junglescratch-c78c9d56-fixed-gas-recovery.md
+2026-12-01T12:18:59Z	fixed-gas-recovery|0x44b173cbdfc9946963d871c3f8b680d6a7085e2c	reader-1	file	re-rated	findings/lottery-44b173cb-fixed-gas-recovery.md
