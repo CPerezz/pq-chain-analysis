@@ -1,0 +1,32 @@
+[
+ {
+  "id": "consent",
+  "says": "the guardian's consent goes through SignatureCheckerLib",
+  "status": "ok",
+  "found": "src/RecoverySignerFactory.sol lines 65-65: if (!SignatureCheckerLib.isValidSignatureNowCalldata(guardian, hash, guardianSignature)) {"
+ },
+ {
+  "id": "ecdsa",
+  "says": "ECDSA is accepted only when the recovered address is the guardian",
+  "status": "ok",
+  "found": "lib/solady/src/utils/SignatureCheckerLib.sol lines 146-146: if iszero(or(iszero(returndatasize()), xor(signer, mload(t)))) {"
+ },
+ {
+  "id": "fallback",
+  "says": "otherwise the guardian is asked through ERC-1271",
+  "status": "ok",
+  "found": "lib/solady/src/utils/SignatureCheckerLib.sol lines 176-176: let f := shl(224, 0x1626ba7e)"
+ },
+ {
+  "id": "fullsig",
+  "says": "the whole signature is passed to ERC-1271",
+  "status": "ok",
+  "found": "lib/solady/src/utils/SignatureCheckerLib.sol lines 183-183: calldatacopy(add(m, 0x64), signature.offset, signature.length)"
+ },
+ {
+  "id": "call1271",
+  "says": "the ERC-1271 call goes to the guardian",
+  "status": "ok",
+  "found": "lib/solady/src/utils/SignatureCheckerLib.sol lines 193-193: signer, // The `signer` address."
+ }
+]

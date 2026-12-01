@@ -1,0 +1,133 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "fixed-signer",
+ "severity": "INFORMATIONAL",
+ "impact": "funds-locked",
+ "evidence_level": "bytecode",
+ "used_decompiled": true,
+ "title": "TAP pool locks unreleased deposits if its fixed signer takes real code",
+ "justification": {
+  "text": "Breaks only if the governance signer moves its own account to real code.",
+  "checks": [
+   "sigcmp",
+   "ecrec",
+   "gcode",
+   "gnonce"
+  ]
+ },
+ "whose": null,
+ "action": {
+  "text": "Before signer 0x199e54a7... moves to real code, post claim roots that release the deposits; a rescue takes only the surplus.",
+  "checks": [
+   "sigcmp",
+   "bal",
+   "surplusfn",
+   "rescue1"
+  ]
+ },
+ "what": [
+  {
+   "text": "The owner can post a claim root, change the epoch cap or rescue tokens only with an ECDSA signature of a signer fixed in the code.",
+   "checks": [
+    "sigcmp",
+    "ecrec",
+    "owngate",
+    "owner"
+   ]
+  },
+  {
+   "text": "If that signer takes real code, none pass: of 2,207 TAP held, all beyond the 62.4 posted roots cover stays locked. An EIP-7702 delegation keeps working.",
+   "checks": [
+    "sigcmp",
+    "bal",
+    "spent",
+    "deposited"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[The pool's code](https://etherscan.io/address/0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28#code) reverts with \"bad governance signature\" unless the recovered address is the constant signer.",
+   "checks": [
+    "sigcmp",
+    "ecrec"
+   ]
+  }
+ ],
+ "facts": {},
+ "mechanism": "Unverified code read from the runtime and decompiler. The root proposal (0x1f27734a), the epoch-cap change (0x4d15c753) and the rescue proposal (0xa01ed07e) require the owner as caller and a signature that a shared routine recovers with the precompile (all gas) and compares with the constant 0x199e54a7... (bytes at 0x1d3e), reverting with 'bad governance signature'. Executions (0x51303620, 0xa104045e, 0x94c12786) apply them after a delay. Roots record cumulative spend, which must stay at or below total deposited; claims pay against posted roots, and withdrawOperator is capped at 15% of cumulative spend. transferOwnership refuses the governance signer as owner. The signer is a code constant; the contract is not a proxy.",
+ "ruled_out": [
+  "a direct path for the signer: the only CALLER comparisons are with the owner in slot 0 and the pending owner; the signer is compared only with the recovered address.",
+  "an ERC-1271 path: neither ERC-1271 selector is in the runtime.",
+  "the signer already having code: empty account, nonce 0 at the block."
+ ],
+ "questions": [
+  "Who deposited the TAP held here (Deposit events of 0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28): third parties or the operator? This decides whose."
+ ],
+ "checks": [
+  {
+   "id": "sigcmp",
+   "bytecode": "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28",
+   "has": "000000000000000000000000199e54a7dfe9dcfd4567fd635a298e2902d0f8b36001600160a01b0316816001600160a01b031614611dbd5760405162461bcd60e51b",
+   "says": "the recovered address must equal the constant governance signer"
+  },
+  {
+   "id": "ecrec",
+   "bytecode": "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28",
+   "has": "60019060a0016020604051602081039080840390855afa",
+   "says": "the signature is recovered by the precompile with all gas"
+  },
+  {
+   "id": "owngate",
+   "bytecode": "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28",
+   "has": "6000546001600160a01b03163314611296",
+   "says": "proposals require the owner in slot 0 as caller"
+  },
+  {
+   "id": "owner",
+   "call": "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28",
+   "fn": "owner()(address)",
+   "is": "0x3f9404848cc6e13bdd9a59150aa8d26481566acd",
+   "says": "the owner is 0x3f940484..."
+  },
+  {
+   "id": "gcode",
+   "code": "0x199e54a7dfe9dcfd4567fd635a298e2902d0f8b3",
+   "is": "empty",
+   "says": "the governance signer has no code"
+  },
+  {
+   "id": "gnonce",
+   "nonce": "0x199e54a7dfe9dcfd4567fd635a298e2902d0f8b3",
+   "is": 0,
+   "says": "the governance signer has sent no transaction"
+  },
+  {
+   "id": "bal",
+   "call": "0x5e7f6e008c6d9d7ad4c7eb75bd4ce62864cc7454",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28"
+   ],
+   "is": "2207151915080542381752",
+   "says": "the pool holds 2,207 TAP"
+  },
+  {
+   "id": "spent",
+   "call": "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28",
+   "fn": "cumulativeSpent()(uint256)",
+   "is": "62426713350795848086",
+   "says": "posted roots cover 62.4 TAP of spend"
+  },
+  {
+   "id": "deposited",
+   "call": "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28",
+   "fn": "totalDeposited()(uint256)",
+   "is": "2222758593418241343774",
+   "says": "2,222.8 TAP were deposited in all"
+  },
+  {"id": "surplusfn", "bytecode": "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28", "has": "6000601a54601954601854601754611acd919061278c565b611ad7919061278c565b611ae1919061278c565b9050808211611af157", "says": "a rescue is capped at the surplus: the balance minus what deposits are still owed"},
+  {"id": "rescue1", "call": "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28", "data": "0xa01ed07e0000000000000000000000003f9404848cc6e13bdd9a59150aa8d26481566acd000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "from": "0x3f9404848cc6e13bdd9a59150aa8d26481566acd", "reverts_with": "exceeds surplus", "says": "the owner cannot even propose a 1-wei rescue: the surplus is 0 at the block"}
+ ]
+}

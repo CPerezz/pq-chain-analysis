@@ -1,0 +1,265 @@
+{
+ "cold_read": {
+  "what_is_wrong": "root posts, cap changes and rescues need a signature of a constant governance signer",
+  "how_bad": "notice; TAP not covered by posted roots locks if the signer moves to code",
+  "whose_money": "depositors' TAP (2,207 held)",
+  "what_can_the_team_do": "card says: rescue unreleased TAP to a new pool"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "propose root (0x1f27734a), cap (0x4d15c753), rescue (0xa01ed07e) are owner-only and revert 'bad governance signature' unless recovery = 0x199e...",
+   "checks": [
+    "sigcmp",
+    "ecrec",
+    "owngate"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "after a code switch no root/cap/rescue proposal passes; balance 2,207 TAP, roots cover cumulativeSpent 62.4",
+   "checks": [
+    "sigcmp",
+    "bal",
+    "spent"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "constant compare present",
+   "checks": [
+    "sigcmp"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "unreleased deposits stay locked",
+   "checks": [
+    "sigcmp",
+    "bal"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "signer has no code and nonce 0: presumed live, breaks only if it migrates",
+   "checks": [
+    "gcode",
+    "gnonce"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "INFORMATIONAL notice: needs the signer to migrate",
+   "checks": [
+    "gcode"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17: every governance act needs a recovered signature; owner cannot act alone",
+   "checks": [
+    "owngate",
+    "sigcmp"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": false,
+   "why": "rescue (0xa01ed07e and its execute 0x94c12786) is capped by surplus = balance - (slot0x17 deposited - slot0x18 - slot0x19 - slot0x1a); at the block that is 2207.15 - 2207.15 = 0, and a rescue of 1 wei from the owner reverts 'exceeds surplus'. The unreleased TAP cannot be rescued",
+   "checks": [
+    "surplusfn",
+    "s17",
+    "s19",
+    "s1a",
+    "bal",
+    "rescue1"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "the TAP was deposited by users (totalDeposited 2,222.8) and is owed against deposits",
+   "checks": [
+    "s17"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no 1626ba7e; only precompile recovery vs constant",
+   "checks": [
+    "no1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "not a proxy; 23 own calls in 90 days"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "signer 0x199e... has no code, nonce 0; same constant in every compare",
+   "checks": [
+    "gcode",
+    "sigcmp"
+   ]
+  },
+  "setter": {
+   "result": "refutes",
+   "note": "the rescue the action names cannot move unreleased TAP: capped at surplus, which is 0",
+   "checks": [
+    "rescue1",
+    "surplusfn"
+   ]
+  },
+  "path-closed": {
+   "result": "does-not-apply",
+   "note": "no pause; roots still postable today"
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "owner-only proposals still need the signature; transferOwnership refuses the signer and replaces only the owner, not the signer",
+   "checks": [
+    "owngate",
+    "sigcmp"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "governance signatures are checked on proposal, nobody holds them for later"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "this is a notice, not a rated PQ-15 finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "checks run on this address's code",
+   "checks": [
+    "sigcmp"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "2,207 TAP = this pool's balanceOf; equals deposits minus slots 0x18-0x1a",
+   "checks": [
+    "bal",
+    "s17"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "no deploys or delegatecalls (dossier codes: delegatecalls 0)"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding; recovery forwards all gas"
+  },
+  "breaks-by-itself": {
+   "result": "could-not-check",
+   "note": "no replay listed in the dossier for this address; recovery forwards all gas (ecrec), no fixed gas seen"
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "action: rescue is capped at surplus (balance minus deposits net of slots 0x18-0x1a), 0 at the block; a 1-wei rescue reverts 'exceeds surplus'. The card should say the unreleased TAP can leave only through roots posted before migrating (capped per epoch by maxEpochDelta), not a rescue"
+ ],
+ "checks": [
+  {
+   "id": "sigcmp",
+   "bytecode": "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28",
+   "has": "000000000000000000000000199e54a7dfe9dcfd4567fd635a298e2902d0f8b36001600160a01b0316816001600160a01b031614611dbd5760405162461bcd60e51b",
+   "says": "constant signer compare"
+  },
+  {
+   "id": "ecrec",
+   "bytecode": "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28",
+   "has": "60019060a0016020604051602081039080840390855afa",
+   "says": "precompile with all gas"
+  },
+  {
+   "id": "owngate",
+   "bytecode": "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28",
+   "has": "6000546001600160a01b03163314611296",
+   "says": "owner in slot 0 as caller"
+  },
+  {
+   "id": "gcode",
+   "code": "0x199e54a7dfe9dcfd4567fd635a298e2902d0f8b3",
+   "is": "empty",
+   "says": "signer has no code"
+  },
+  {
+   "id": "gnonce",
+   "nonce": "0x199e54a7dfe9dcfd4567fd635a298e2902d0f8b3",
+   "is": 0,
+   "says": "never sent a tx"
+  },
+  {
+   "id": "bal",
+   "call": "0x5e7f6e008c6d9d7ad4c7eb75bd4ce62864cc7454",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28"
+   ],
+   "is": "2207151915080542381752",
+   "says": "TAP held"
+  },
+  {
+   "id": "spent",
+   "call": "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28",
+   "fn": "cumulativeSpent()(uint256)",
+   "is": "62426713350795848086",
+   "says": "spend covered by roots"
+  },
+  {
+   "id": "surplusfn",
+   "bytecode": "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28",
+   "has": "6000601a54601954601854601754611acd919061278c565b611ad7919061278c565b611ae1919061278c565b9050808211611af157",
+   "says": "surplus = balance - (slot0x17 - slot0x18 - slot0x19 - slot0x1a), else 0"
+  },
+  {
+   "id": "s17",
+   "storage": "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28",
+   "slot": "0x17",
+   "is": "0x0000000000000000000000000000000000000000000000787ef8dc08bd31811e",
+   "says": "total deposited 2,222.76 TAP"
+  },
+  {
+   "id": "s19",
+   "storage": "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28",
+   "slot": "0x19",
+   "is": "0x00000000000000000000000000000000000000000000000081f3a2c19965f63c",
+   "says": "9.364 TAP (operator withdrawn)"
+  },
+  {
+   "id": "s1a",
+   "storage": "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28",
+   "slot": "0x1a",
+   "is": "0x00000000000000000000000000000000000000000000000056a26c8110eea42a",
+   "says": "6.243 TAP; deposits minus 0x19 and 0x1a equal the balance exactly"
+  },
+  {
+   "id": "rescue1",
+   "call": "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28",
+   "data": "0xa01ed07e0000000000000000000000003f9404848cc6e13bdd9a59150aa8d26481566acd000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x3f9404848cc6e13bdd9a59150aa8d26481566acd",
+   "reverts_with": "exceeds surplus",
+   "says": "the owner cannot even propose a 1-wei rescue"
+  },
+  {
+   "id": "no1271",
+   "bytecode": "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271"
+  }
+ ]
+}
