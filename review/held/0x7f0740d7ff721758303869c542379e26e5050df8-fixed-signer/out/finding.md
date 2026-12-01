@@ -1,5 +1,5 @@
 ---
-id: contract-7f0740d7-signed-shortcut-lost
+id: contract-7f0740d7-fixed-signer
 format: 2
 title: 'Three-signer wallet: a signer with real code can send but not co-sign'
 status: candidate
@@ -7,7 +7,7 @@ severity: INFORMATIONAL
 justification: Nothing breaks unless signers move their own accounts to real code; a migrated signer still acts
   as the sending signer.
 category: migration-notice
-pattern: PQ-19
+pattern: PQ-17
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -111,7 +111,20 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: r-7f0740d7, the row's refuter
+  date: 2026-11-30
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-11-30
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Unverified BitGo-style wallet: a signer with real code still sends by calling; only its co-signature
+    is lost; no function replaces the signers (disassembly). Moved to signed-shortcut-lost, PQ-19, INFORMATIONAL;
+    locks only once all three signers have real code. Refuter agreed with no objection (read the disassembly).'
 related: []
 ---
 
@@ -138,4 +151,4 @@ Unverified BitGo-style wallet. Storage slot 0 is a signer array of length 3 (sig
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

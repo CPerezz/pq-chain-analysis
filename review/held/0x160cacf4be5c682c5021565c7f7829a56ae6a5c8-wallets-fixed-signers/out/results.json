@@ -1,0 +1,122 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the dispatcher lists nine functions; none sets signers",
+  "status": "ok",
+  "found": "present in 6,884 bytes"
+ },
+ {
+  "id": "callergate",
+  "says": "sendMultiSig passes msg.sender to the isSigner routine and reverts unless the caller is a signer",
+  "status": "ok",
+  "found": "present in 6,884 bytes"
+ },
+ {
+  "id": "ether",
+  "says": "the gated routine hashes an ETHER operation, so it is sendMultiSig's body",
+  "status": "ok",
+  "found": "present in 6,884 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "the second signature is recovered by a call forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 6,884 bytes"
+ },
+ {
+  "id": "precomp",
+  "says": "the recovery call goes to precompile 1 (ecrecover)",
+  "status": "ok",
+  "found": "present in 6,884 bytes"
+ },
+ {
+  "id": "issigner",
+  "says": "the recovered address must pass the isSigner check",
+  "status": "ok",
+  "found": "present in 6,884 bytes"
+ },
+ {
+  "id": "notself",
+  "says": "the recovered address must differ from msg.sender",
+  "status": "ok",
+  "found": "present in 6,884 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "nor through the legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "fixedsigners",
+  "says": "the signers array holds three entries",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "s0",
+  "says": "signer 0 at the block",
+  "status": "ok",
+  "found": "0x19fa318c6ea41898f3a5b4a750aee114a9f129a2"
+ },
+ {
+  "id": "s1",
+  "says": "signer 1 at the block",
+  "status": "ok",
+  "found": "0xd1f34618d79418f105f5e3092fc9fb517742934d"
+ },
+ {
+  "id": "s2",
+  "says": "signer 2 at the block",
+  "status": "ok",
+  "found": "0x7d6ecfe0c1b4717346099146adba5cfb5296ba56"
+ },
+ {
+  "id": "s3",
+  "says": "there is no fourth signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidFEOpcode'})"
+ },
+ {
+  "id": "c0",
+  "says": "signer 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "payout",
+  "says": "a signed sendMultiSig on this wallet succeeded",
+  "status": "ok",
+  "found": "block 6,403,328, to 0x160cacf4be5c682c5021565c7f7829a56ae6a5c8, succeeded"
+ },
+ {
+  "id": "safemode",
+  "says": "safe mode is off at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.296 ETH",
+  "status": "ok",
+  "found": "295975942379328848"
+ }
+]

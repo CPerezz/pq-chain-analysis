@@ -1,0 +1,194 @@
+[
+ {
+  "id": "exec",
+  "says": "execute is the wallet's spending function",
+  "status": "ok",
+  "found": "0xa0ab9653 present"
+ },
+ {
+  "id": "ecrec",
+  "says": "each signature is recovered with all remaining gas and must exceed the last and be flagged in isOwner (slot 2)",
+  "status": "ok",
+  "found": "present in 6,180 bytes"
+ },
+ {
+  "id": "executor",
+  "says": "the only caller check compares msg.sender with the executor argument",
+  "status": "ok",
+  "found": "present in 6,180 bytes"
+ },
+ {
+  "id": "store",
+  "says": "execute increments the nonce in slot 0",
+  "status": "ok",
+  "found": "present in 6,180 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "nor through the legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "thr",
+  "says": "3 owner signatures are needed",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "nonce",
+  "says": "2 signed executions have run",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "len",
+  "says": "the owner array holds 7 addresses",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000007"
+ },
+ {
+  "id": "probe",
+  "says": "a call with signatures that recover to no owner is refused, whoever sends it",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: FAILED TO RECOVER SIGNATURES', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.2418 ETH",
+  "status": "ok",
+  "found": "241783359969361000"
+ },
+ {
+  "id": "s0",
+  "says": "owner 0 is flagged as an owner",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "s1",
+  "says": "owner 1 is flagged as an owner",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "s2",
+  "says": "owner 2 is flagged as an owner",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "s3",
+  "says": "owner 3 is flagged as an owner",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "s4",
+  "says": "owner 4 is flagged as an owner",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "s5",
+  "says": "owner 5 is flagged as an owner",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "s6",
+  "says": "owner 6 is flagged as an owner",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "c0",
+  "says": "owner 0 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n0",
+  "says": "owner 0 has sent 0 transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "c1",
+  "says": "owner 1 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n1",
+  "says": "owner 1 has sent 0 transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "c2",
+  "says": "owner 2 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n2",
+  "says": "owner 2 has sent 0 transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "c3",
+  "says": "owner 3 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n3",
+  "says": "owner 3 has sent 0 transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "c4",
+  "says": "owner 4 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n4",
+  "says": "owner 4 has sent 0 transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "c5",
+  "says": "owner 5 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n5",
+  "says": "owner 5 has sent 0 transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "c6",
+  "says": "owner 6 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n6",
+  "says": "owner 6 has sent 0 transactions",
+  "status": "ok",
+  "found": "0"
+ }
+]

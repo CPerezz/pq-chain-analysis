@@ -1,0 +1,50 @@
+[
+ {
+  "id": "keyconst",
+  "says": "the key is a code constant",
+  "status": "ok",
+  "found": "present in 1,719 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "recovery static call forwards all gas",
+  "status": "ok",
+  "found": "present in 1,719 bytes"
+ },
+ {
+  "id": "pay",
+  "says": "payout CALL forwards gas minus 34,710, not a 2,300 stipend",
+  "status": "ok",
+  "found": "present in 1,719 bytes"
+ },
+ {
+  "id": "nosstorekey",
+  "says": "the code's only CALLER (pc 0x77) feeds the deposit event when ETH arrives; one CALL (0x661) and one SSTORE (counter) exist, so no caller-based approval",
+  "status": "ok",
+  "found": "present in 1,719 bytes"
+ },
+ {
+  "id": "keyeoa",
+  "says": "the key's account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "keynonce",
+  "says": "the key is live",
+  "status": "ok",
+  "found": "1030"
+ },
+ {
+  "id": "bal",
+  "says": "0.025 ETH held",
+  "status": "ok",
+  "found": "25000000000000000"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 1,719 bytes"
+ }
+]

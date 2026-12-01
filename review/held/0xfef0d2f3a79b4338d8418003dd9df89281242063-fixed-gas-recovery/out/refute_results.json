@@ -1,0 +1,38 @@
+[
+ {
+  "id": "cbreq",
+  "says": "the only overriding callback refuses before the proof check unless a day is pending",
+  "status": "ok",
+  "found": "LiquidityTransformer.sol lines 1775-1779: require( g.generationDayBuffer > 0 && g.generationDayBuffer <= INVESTMENT_DAYS, 'WISE: incorrect generation day' );"
+ },
+ {
+  "id": "bufset",
+  "says": "generateSupply sets a pending day only when none is pending and that day's supply is zero",
+  "status": "ok",
+  "found": "LiquidityTransformer.sol lines 1691-1702: require( g.generationDayBuffer == 0, 'WISE: supply generation in progress' ); require( dailyTotalSupply[_investmentDay] "
+ },
+ {
+  "id": "range",
+  "says": "days are limited to 1..50",
+  "status": "ok",
+  "found": "LiquidityTransformer.sol lines 1310-1315: modifier investmentDaysRange(uint256 _investmentDay) { require( _investmentDay > 0 && _investmentDay <= INVESTMENT_DAYS,"
+ },
+ {
+  "id": "gstate",
+  "says": "generatedDays 50, buffer 0, timeout 0 at the block",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000320000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "sup26",
+  "says": "smallest day supply is nonzero",
+  "status": "ok",
+  "found": "133872000000000000000000"
+ },
+ {
+  "id": "sup40",
+  "says": "day 40 generated",
+  "status": "ok",
+  "found": "2559090000000000000000000"
+ }
+]

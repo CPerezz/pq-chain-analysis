@@ -2,7 +2,7 @@
 Three-signer wallet: a signer with real code can send but not co-sign
 
 Contract: unnamed 0x7f0740d7ff721758303869c542379e26e5050df8
-Found by: eip-8151-impact · A signed shortcut (a permit, a signed order, a relayed call) stops working for an account with real code; the direct call still works.
+Found by: eip-8151-impact · Trusts one signing key, or a set of them; if a holder moves that account to real code, the contract refuses it until the key is replaced.
 Holds in ETH and priced tokens: $1,909, whose funds not established (this address)
 Activity: 0 transactions in 90 days
 Upgradeable: no

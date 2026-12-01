@@ -1,0 +1,56 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A 2-of-3 fixed-owner multisig runs execute only when 2 of 3 stored owners sign over an EIP-712 hash; an owner's account taking real code drops it from the count.",
+  "how_bad": "INFORMATIONAL migration notice; funds-locked impact if two of the three owners migrate unprepared.",
+  "whose_money": "The wallet's own 0.42111 ETH, users' funds held at this address.",
+  "what_can_the_team_do": "Move the ETH out with a signed execute before a second owner moves its account to real code; no owner-rotation function exists."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "execute requires sigR.length == threshold (2), recovers each with ecrecover over the EIP-712 totalHash, and requires isOwner[recovered] with strictly increasing addresses (lines 52-66); the executor check (line 55, executor==msg.sender||address(0)) only restricts who may relay when a specific executor is named, it does not bypass signatures, and with executor==0 anyone may submit.", "checks": ["execlen", "recover", "executor"]},
+  {"part": "what-2", "holds": true, "why": "Recovery is plain ecrecover against isOwner with no ERC-1271 fallback or code-size branch; a recovered address with real code fails isOwner and reverts.", "checks": ["recover"]},
+  {"part": "what-3", "holds": true, "why": "threshold()=2 of 3 fixed owners (ownersArr); no function in the source ever writes ownersArr, isOwner or threshold after the constructor, so once two owners take real code the ETH is locked for good.", "checks": ["threshold", "owner0", "owner1", "owner2", "no-setowners"]},
+  {"part": "evidence-1", "holds": true, "why": "execute recovers and calls per lines 63-73.", "checks": ["recover", "call"]},
+  {"part": "evidence-2", "holds": true, "why": "balance and all three owners are code-free EOAs with zero nonce.", "checks": ["bal", "c0", "c1", "c2", "n0", "n1", "n2"]},
+  {"part": "justification", "holds": true, "why": "constructor fixes owners/threshold for good; ecrecover compares against them.", "checks": ["threshold", "no-setowners"]},
+  {"part": "action", "holds": true, "why": "execute is the only function that moves value, and it still works pre-migration while enough live owners remain.", "checks": ["recover", "call"]},
+  {"part": "whose", "holds": true, "why": "users: the wallet itself holds the ETH; owners are plain EOAs.", "checks": ["owner0", "owner1", "owner2", "bal"]},
+  {"part": "title", "holds": true, "why": "2-of-3 fixed owners, ECDSA-recovered; locks once two needed owners take real code.", "checks": ["threshold"]},
+  {"part": "severity", "holds": true, "why": "Breaks only if owners move their accounts to code: INFORMATIONAL, funds-locked.", "checks": []},
+  {"part": "pattern", "holds": true, "why": "PQ-17: the recovered address is compared with stored owners; no direct-call bypass exists, so it is not PQ-19.", "checks": ["recover"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "execute only calls ecrecover against isOwner; no isValidSignature/1271 selector in the source.", "checks": ["recover"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy; this address holds its own ETH and code directly."},
+  "key-state": {"result": "tried-holds", "note": "All three owners are plain EOAs with zero nonce and no code today.", "checks": ["c0", "c1", "c2", "n0", "n1", "n2"]},
+  "setter": {"result": "tried-holds", "note": "No function in SimpleMultiSig.sol writes ownersArr/isOwner/threshold after the constructor.", "checks": ["no-setowners"]},
+  "path-closed": {"result": "tried-holds", "note": "execute has no deadline or disabling flag; stays open to anyone carrying 2 valid owner signatures with executor==0.", "checks": ["executor", "recover"]},
+  "direct-path": {"result": "tried-holds", "note": "The executor field (line 55) only restricts who relays when non-zero; it is not an alternate authorization path, since execute still requires threshold signatures regardless of executor. No other function moves value.", "checks": ["executor", "execlen"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "nonce is bumped before the call in the same transaction (line 71); no pending signature is checked on a later transaction."},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 finding."},
+  "wrong-code": {"result": "tried-holds", "note": "Read SimpleMultiSig.sol directly; matches the card's description and the dossier's key lines.", "checks": ["recover", "threshold"]},
+  "value-whose": {"result": "tried-holds", "note": "0.42111 ETH is this address's own Multicall3 balance, not the 8-copy family total.", "checks": ["bal"]},
+  "children": {"result": "does-not-apply", "note": "execute's low-level call can target any destination, but the signature gate lives in this contract."},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; this is a migration notice. gasLimit is a caller-supplied parameter to the signed call, not a fixed budget for the signature check itself."},
+  "breaks-by-itself": {"result": "tried-holds", "note": "ecrecover here is plain Solidity ecrecover with no explicit low gas stipend; nothing fails under EIP-8151 without an owner moving to code.", "checks": ["recover"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "execlen", "source": "0x7b78360df65b279d41b069f014828b747b51bc28", "file": "SimpleMultiSig.sol", "line": 53, "has": "require(sigR.length == threshold);", "says": "execute requires exactly threshold signatures"},
+  {"id": "recover", "source": "0x7b78360df65b279d41b069f014828b747b51bc28", "file": "SimpleMultiSig.sol", "lines": [63, 64], "has": "require(recovered > lastAdd && isOwner[recovered]);", "says": "each signature is recovered with ecrecover and must be a distinct stored owner"},
+  {"id": "executor", "source": "0x7b78360df65b279d41b069f014828b747b51bc28", "file": "SimpleMultiSig.sol", "line": 55, "has": "require(executor == msg.sender || executor == address(0));", "says": "the executor field only restricts who relays; with zero, anyone may submit"},
+  {"id": "call", "source": "0x7b78360df65b279d41b069f014828b747b51bc28", "file": "SimpleMultiSig.sol", "line": 73, "has": "call(gasLimit, destination, value, add(data, 0x20), mload(data), 0, 0)", "says": "after signatures pass, execute performs the signed call"},
+  {"id": "no-setowners", "source": "0x7b78360df65b279d41b069f014828b747b51bc28", "file": "SimpleMultiSig.sol", "lines": [31, 49], "has": "ownersArr = owners_;", "says": "ownersArr/threshold are written only in the constructor; no other function assigns them"},
+  {"id": "threshold", "call": "0x7b78360df65b279d41b069f014828b747b51bc28", "fn": "threshold()(uint256)", "is": "2", "says": "two signatures required"},
+  {"id": "owner0", "call": "0x7b78360df65b279d41b069f014828b747b51bc28", "fn": "ownersArr(uint256)(address)", "args": ["0"], "is": "0x5bcc3ca0ed389a70163410ed8fa6e66d06287f25", "says": "owner 1"},
+  {"id": "owner1", "call": "0x7b78360df65b279d41b069f014828b747b51bc28", "fn": "ownersArr(uint256)(address)", "args": ["1"], "is": "0xae161677a4d56719d024b93ec374d6761d546974", "says": "owner 2"},
+  {"id": "owner2", "call": "0x7b78360df65b279d41b069f014828b747b51bc28", "fn": "ownersArr(uint256)(address)", "args": ["2"], "is": "0xb7463f1847558a6bd5053231f16e55bc2e534f8c", "says": "owner 3"},
+  {"id": "c0", "code": "0x5bcc3ca0ed389a70163410ed8fa6e66d06287f25", "is": "empty", "says": "owner 1 holds no code"},
+  {"id": "c1", "code": "0xae161677a4d56719d024b93ec374d6761d546974", "is": "empty", "says": "owner 2 holds no code"},
+  {"id": "c2", "code": "0xb7463f1847558a6bd5053231f16e55bc2e534f8c", "is": "empty", "says": "owner 3 holds no code"},
+  {"id": "n0", "nonce": "0x5bcc3ca0ed389a70163410ed8fa6e66d06287f25", "is": 0, "says": "owner 1 never sent a tx"},
+  {"id": "n1", "nonce": "0xae161677a4d56719d024b93ec374d6761d546974", "is": 0, "says": "owner 2 never sent a tx"},
+  {"id": "n2", "nonce": "0xb7463f1847558a6bd5053231f16e55bc2e534f8c", "is": 0, "says": "owner 3 never sent a tx"},
+  {"id": "bal", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x7b78360df65b279d41b069f014828b747b51bc28"], "is": "421110000000000000", "says": "the wallet holds 0.42111 ETH"}
+ ]
+}

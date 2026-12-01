@@ -4,7 +4,7 @@
 BitGo-pattern wallet locks its USDC once all its fixed signers take real code
 
 Contract: unnamed 0x1c702ed653839d129e711e274ca93448534d70dc
-Found by: eip-8151-impact · A signed shortcut (a permit, a signed order, a relayed call) stops working for an account with real code; the direct call still works.
+Found by: eip-8151-impact · Trusts one signing key, or a set of them; if a holder moves that account to real code, the contract refuses it until the key is replaced.
 Holds in ETH and priced tokens: $21,642, whose funds not established (this address)
 Activity: 0 transactions in 90 days
 Upgradeable: no
@@ -31,7 +31,7 @@ Evidence:
 - evidence-2: checks usdc, bal
 - justification: checks gate, gateno, gateself, selfcheck
 - action: checks gate, selfcheck
-- pattern PQ-19, severity INFORMATIONAL, impact funds-locked, evidence level bytecode
+- pattern PQ-17, severity INFORMATIONAL, impact funds-locked, evidence level bytecode
 
 # The author's checks, as run
 

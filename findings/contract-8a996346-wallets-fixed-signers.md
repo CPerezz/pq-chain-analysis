@@ -152,16 +152,17 @@ reviews:
   date: 2026-11-30
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-1, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-1, the reader who settled the row (also its author)
   date: 2026-11-30
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: Unverified 2-of-2 wallet: spend and spendERC20 need two distinct recovered owners; the only SSTORE
-    is spendNonce, so owners are fixed; no caller path. It locks once either owner takes real code. Re-rated HIGH
-    to INFORMATIONAL, PQ-17. Candidate (bytecode); 18 other copies not covered. Refuter agreed with no objection
-    (read the disassembly).'
+  note: 're-rated: Unverified spend wallet (12.5 ETH): spend and spendERC20 need two distinct owners'' ECDSA signatures;
+    its deployment set three owners, all flagged at the block (the third, 0x79b21470, was missed in the first round
+    and found by the PR #35 verifier), so it is 2-of-3 and locks once two owners take real code. spendNonce is one
+    global counter. No setter, no caller path, no ERC-1271. Re-rated HIGH to INFORMATIONAL, PQ-17; the reader corrected
+    the card.'
 related: []
 ---
 
@@ -193,4 +194,4 @@ Unverified code, read from the disassembly (the decompiler's flow is unreliable 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

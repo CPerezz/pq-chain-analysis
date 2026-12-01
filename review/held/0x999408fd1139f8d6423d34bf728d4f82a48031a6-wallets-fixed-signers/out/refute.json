@@ -1,0 +1,52 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A one-owner meta-transaction account (EIP-1167 clone) runs calls only on its owner's ECDSA signature; a signed callType-1 forward can delegatecall code that overwrites the owner slot, so the owner must rotate (or move funds) before migrating.",
+  "how_bad": "INFORMATIONAL migration notice; impact funds-locked only if the owner migrates unprepared without rotating or withdrawing first.",
+  "whose_money": "The owner's own 0.545 ETH held by this account.",
+  "what_can_the_team_do": "Rotate the owner with a signed callType-1 forward to code that overwrites slot 1, or move the ETH out, before the owner's account takes real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "forward (0x412ae033) and batch (0x617f32e3) both compare the recovered signer with slot 1 (owner) before acting; no CALLER-gated bypass exists, so any relayer may submit.", "checks": ["signed", "owner"]},
+  {"part": "what-2", "holds": true, "why": "Recovery is a precompile STATICCALL; a recovered address with real code gets nothing back and fails the owner check, matching EIP-8151.", "checks": ["signed"]},
+  {"part": "what-3", "holds": true, "why": "callType is gated to 0 or 1 ('Signer did not pick a valid call...' on other values); callType 1 DELEGATECALLs the signed target/data in the account's own storage, which can SSTORE a new value into slot 1 (the owner), rewriting it; callType 0 only CALLs. The ETH only locks if the owner never rotates or withdraws before migrating.", "checks": ["calltype-gate", "delegatecall-path", "slot1", "bal"]},
+  {"part": "evidence-1", "holds": true, "why": "45-byte clone pointing at 0x55b6be9e; balance read through Multicall3.", "checks": ["clone", "bal"]},
+  {"part": "evidence-2", "holds": true, "why": "the revert string sits on the branch taken when slot 1 != recovered signer.", "checks": ["signed"]},
+  {"part": "evidence-3", "holds": true, "why": "the calltype gate and both the CALL and DELEGATECALL branches are present and distinct in the bytecode.", "checks": ["calltype-gate", "delegatecall-path", "call-path"]},
+  {"part": "justification", "holds": true, "why": "the owner can rotate itself via the delegatecall path before anything migrates, so nothing need break.", "checks": ["signed", "delegatecall-path"]},
+  {"part": "action", "holds": true, "why": "both actions (rotate via signed callType-1 forward, or move ETH out) are open to the owner pre-migration.", "checks": ["delegatecall-path", "slot1", "owner"]},
+  {"part": "whose", "holds": true, "why": "the account holds its owner's ETH; the owner is an EOA with no code.", "checks": ["owner", "ocode", "bal"]},
+  {"part": "title", "holds": true, "why": "'must rotate its key before migrating' matches what-3: a signed forward can overwrite the owner.", "checks": ["delegatecall-path", "slot1"]},
+  {"part": "severity", "holds": true, "why": "breaks only on an unprepared migration: INFORMATIONAL, funds-locked.", "checks": []},
+  {"part": "pattern", "holds": true, "why": "PQ-17: the recovered address is compared with a stored owner and there is no direct-call path, so it is not PQ-19.", "checks": ["signed"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature selector anywhere; recovery is only the precompile STATICCALL.", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "the address is an initialized clone that holds ETH itself, not the implementation."},
+  "key-state": {"result": "tried-holds", "note": "slot 1 / owner() = 0xc522...4c05, an EOA with no code; that is what forward compares against.", "checks": ["slot1", "ocode"]},
+  "setter": {"result": "tried-holds", "note": "the card now correctly states the owner can rotate via a signed callType-1 forward delegatecall; this matches the bytecode and I found nothing it still misses.", "checks": ["delegatecall-path", "calltype-gate"]},
+  "path-closed": {"result": "tried-holds", "note": "forward/batch stay open to any relayer carrying the owner's signature; owner is set.", "checks": ["signed", "owner"]},
+  "direct-path": {"result": "tried-holds", "note": "no CALLER-gated function exists; every call needs the owner's signature.", "checks": ["signed"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "no signature held by another party is checked later; one-shot meta-transactions."},
+  "taken-back": {"result": "does-not-apply", "note": "not a rated PQ-15 finding."},
+  "wrong-code": {"result": "tried-holds", "note": "the clone delegates to 0x55b6be9e; I read that bytecode myself, independent of the author's reasoning.", "checks": ["clonetarget"]},
+  "value-whose": {"result": "tried-holds", "note": "0.5453 ETH is this address's own balance, not the 13-copy family total.", "checks": ["bal"]},
+  "children": {"result": "does-not-apply", "note": "the check is in the implementation this clone runs; no deployed children."},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding."},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the ecrecover STATICCALL passes all remaining gas; no fixed budget, so nothing fails at activation by itself.", "checks": ["signed"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "clone", "code": "0x999408fd1139f8d6423d34bf728d4f82a48031a6", "is": "contract", "bytes": 45, "says": "the account is a 45-byte minimal clone"},
+  {"id": "clonetarget", "bytecode": "0x999408fd1139f8d6423d34bf728d4f82a48031a6", "has": "55b6be9e60f56fbca38b7a029e7d8cb9d04f3d8d", "says": "the clone delegates to 0x55b6be9e"},
+  {"id": "no-1271", "bytecode": "0x55b6be9e60f56fbca38b7a029e7d8cb9d04f3d8d", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the implementation"},
+  {"id": "signed", "bytecode": "0x55b6be9e60f56fbca38b7a029e7d8cb9d04f3d8d", "has": "4f776e657220646964206e6f74207369676e2074686973206d6574612d747261", "says": "reverts 'Owner did not sign this meta-transaction' unless the recovered address is the owner"},
+  {"id": "calltype-gate", "bytecode": "0x55b6be9e60f56fbca38b7a029e7d8cb9d04f3d8d", "has": "5369676e657220646964206e6f74207069636b20612076616c69642063616c6c", "says": "reverts 'Signer did not pick a valid call...' when callType is not 0 or 1"},
+  {"id": "delegatecall-path", "bytecode": "0x55b6be9e60f56fbca38b7a029e7d8cb9d04f3d8d", "has": "600060405180830381855af4", "says": "callType 1 runs a DELEGATECALL with all remaining gas, in the account's own storage context"},
+  {"id": "call-path", "bytecode": "0x55b6be9e60f56fbca38b7a029e7d8cb9d04f3d8d", "has": "6040518083038185875af1", "says": "callType 0 runs a plain CALL with all remaining gas"},
+  {"id": "owner", "call": "0x999408fd1139f8d6423d34bf728d4f82a48031a6", "fn": "owner()(address)", "is": "0xc522acdcdd763b6ba5e75f1d5fe93e564da74c05", "says": "the account's owner"},
+  {"id": "slot1", "storage": "0x999408fd1139f8d6423d34bf728d4f82a48031a6", "slot": "0x1", "is": "0x000000000000000000000000c522acdcdd763b6ba5e75f1d5fe93e564da74c05", "says": "the owner is stored in slot 1, an ordinary storage slot a delegatecall can rewrite"},
+  {"id": "ocode", "code": "0xc522acdcdd763b6ba5e75f1d5fe93e564da74c05", "is": "empty", "says": "the owner is an EOA today"},
+  {"id": "bal", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x999408fd1139f8d6423d34bf728d4f82a48031a6"], "is": "545283030006855760", "says": "the account holds 0.5453 ETH"}
+ ]
+}

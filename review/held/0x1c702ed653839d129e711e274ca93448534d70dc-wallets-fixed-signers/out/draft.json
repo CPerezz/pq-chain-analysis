@@ -1,7 +1,7 @@
 {
  "verdict": "finding",
- "pattern": "PQ-19",
- "issue": "signed-shortcut-lost",
+ "pattern": "PQ-17",
+ "issue": "wallets-fixed-signers",
  "severity": "INFORMATIONAL",
  "impact": "funds-locked",
  "evidence_level": "bytecode",

@@ -1,0 +1,62 @@
+[
+ {
+  "id": "f-clone",
+  "says": "EIP-1167 to 0x6aad",
+  "status": "ok",
+  "found": "present in 45 bytes"
+ },
+ {
+  "id": "f-gate",
+  "says": "checked only with a referrer",
+  "status": "ok",
+  "found": "contracts/ArchetypeLogic.sol lines 214-214: if (args.affiliate != address(0)) {"
+ },
+ {
+  "id": "f-cmp",
+  "says": "strict compare",
+  "status": "ok",
+  "found": "contracts/ArchetypeLogic.sol lines 400-400: if (signer != affiliateSigner) {"
+ },
+ {
+  "id": "f-cfg",
+  "says": "config set in initialize",
+  "status": "ok",
+  "found": "contracts/Archetype.sol lines 99-99: config = config_;"
+ },
+ {
+  "id": "f-credit",
+  "says": "commission credited at mint",
+  "status": "ok",
+  "found": "contracts/ArchetypeLogic.sol lines 312-312: _affiliateBalance[affiliate][tokenAddress] += affiliateWad;"
+ },
+ {
+  "id": "f-signer",
+  "says": "affiliate signer 0x1f28",
+  "status": "ok",
+  "found": "ipfs://bafybeihzqv5hkasxga73y5kkwsnik4ww35xh3qqzbe3sey45ryv7zxqgpe/, 0x1f285dd528cf4cde3081c6d48d9df7a4f8fa9383, 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000,"
+ },
+ {
+  "id": "f-signercode",
+  "says": "signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "f-no1271",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "absent in 24,387 bytes"
+ },
+ {
+  "id": "f-supply",
+  "says": "in use",
+  "status": "ok",
+  "found": "71"
+ },
+ {
+  "id": "f-eth",
+  "says": "0.61 ETH here",
+  "status": "ok",
+  "found": "610000000000000000"
+ }
+]

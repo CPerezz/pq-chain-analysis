@@ -1,0 +1,44 @@
+[
+ {
+  "id": "keysel",
+  "says": "the paying function exists",
+  "status": "ok",
+  "found": "present in 1,719 bytes"
+ },
+ {
+  "id": "keyconst",
+  "says": "the key is a constant pushed by the code",
+  "status": "ok",
+  "found": "present in 1,719 bytes"
+ },
+ {
+  "id": "recover",
+  "says": "the recovery is a static call forwarding all gas",
+  "status": "ok",
+  "found": "present in 1,719 bytes"
+ },
+ {
+  "id": "pay",
+  "says": "the payout CALL forwards all gas minus 34,710",
+  "status": "ok",
+  "found": "present in 1,719 bytes"
+ },
+ {
+  "id": "keyeoa",
+  "says": "the key's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "keynonce",
+  "says": "the key's account is live (1,030 transactions)",
+  "status": "ok",
+  "found": "1030"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.025 ETH",
+  "status": "ok",
+  "found": "25000000000000000"
+ }
+]

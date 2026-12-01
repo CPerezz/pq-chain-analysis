@@ -1,0 +1,272 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Escrowed ETH leaves only with ecrecover signatures of the escrow's parties; a party that moves its account to real code stops counting.",
+  "how_bad": "INFORMATIONAL notice; funds-locked if too few parties can still sign.",
+  "whose_money": "Buyers' escrowed payments, 0.196 ETH at this address.",
+  "what_can_the_team_do": "Parties sign releases before migrating. The card does not say a buyer cannot release alone (see objection)."
+ },
+ "parts": [
+  {
+   "part": "title",
+   "holds": true,
+   "why": "_verifySignatures (585-634) recovers each signature and requires an escrow party; execute (364-404) is the only release",
+   "checks": [
+    "recover",
+    "owner-check"
+   ]
+  },
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "Lines 494-500: below the threshold a release needs the timeout passed and the seller's signature; the open escrows read (0x0150..., 0xf6d6...) are 2-of-3 with a 1,080-hour timeout counted from April 2019, so the seller alone can release them now",
+   "checks": [
+    "balance",
+    "threshold",
+    "timelock",
+    "open-1",
+    "open-2"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": false,
+   "why": "The first clause holds (line 625 needs isOwner[recovered]). The second is wrong as stated: an escrow with too few signers is locked whatever any code accepts; the 2,300-gas transfer (line 542) only decides whether a migrated party can be a destination (line 529 limits destinations to parties), which the other parties can avoid by paying another party",
+   "checks": [
+    "owner-check",
+    "transfer",
+    "dest-owner"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "Lines 617-627: ecrecover then require isOwner[recovered]",
+   "checks": [
+    "recover",
+    "owner-check"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": false,
+   "why": "Breaks only on a party's own migration holds, but 'each can release first' does not: in a 2-of-3 escrow a buyer or moderator cannot release alone (lines 494-500 allow a sub-threshold release only after the timeout and only with the seller's signature). Only the seller after the timeout, or any party of a 1-of-2 escrow, releases alone",
+   "checks": [
+    "threshold",
+    "open-1"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "No party holds a signature it acted on before execute: signatures are collected and checked in one execute call, and the seller who delivered can release alone after the timeout (passed for the open escrows read). Loss needs a party's own migration: INFORMATIONAL",
+   "checks": [
+    "threshold",
+    "timelock",
+    "open-1",
+    "open-2"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "Recovered address must be one of the escrow's own parties (lines 709-722), releasing their own escrowed funds; no direct-call release: PQ-16 notice",
+   "checks": [
+    "parties",
+    "owner-check"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "Signing a release before migrating is what lets the escrow pay out; destinations limited to parties",
+   "checks": [
+    "recover",
+    "threshold"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "The 0.196 ETH is buyers' escrowed payments (Funded by buyer, released only to parties)",
+   "checks": [
+    "balance",
+    "dest-owner"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "Only ecrecover at line 617; no isValidSignature or code-size branch",
+   "checks": [
+    "recover"
+   ]
+  },
+  "unused-implementation": {
+   "result": "tried-holds",
+   "note": "The address holds 0.196 ETH and open escrows itself; not a proxy",
+   "checks": [
+    "balance",
+    "open-1"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "Open escrow parties are set: buyer 0x2dC3..b955, seller 0x68Ec..7912, moderator 0xb6E7..e7C3",
+   "checks": [
+    "open-1"
+   ]
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "The card names no setter; parties are fixed at escrow creation"
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "Escrows 0x0150 and 0xf6d6 are still FUNDED (status 0) and releasable",
+   "checks": [
+    "open-1",
+    "open-2"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "ETH leaves only via _transferFunds called from execute after _verifyTransaction",
+   "checks": [
+    "transfer",
+    "threshold"
+   ]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "Asked: does a release need the other party's signature that party relied on? No: all signatures are recovered in the same execute call; no earlier on-chain step acts on them, and the seller who delivered does not depend on the buyer's signature since after the timeout it releases alone (lines 494-500; timeout passed for the open escrows read: funded 2019-04, 1,080 h). A party whose counterpart migrates can also turn to the moderator in 2-of-3 escrows",
+   "checks": [
+    "threshold",
+    "timelock",
+    "open-1",
+    "open-2"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "Not a PQ-15 card; and the seller can already release alone after the timeout"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "Verified source at this address",
+   "checks": [
+    "recover"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "0.196 ETH is this address's own balance, not the family figure",
+   "checks": [
+    "balance"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "Recovery and release are in this contract"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "ecrecover is called with all gas"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "ecrecover gets all remaining gas (plain Solidity ecrecover, line 617); nothing fails without a party migrating",
+   "checks": [
+    "recover"
+   ]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "what-2: 'unless the new code accepts a 2,300-gas transfer' does not unlock an escrow with too few signers; the 2,300-gas transfer only decides whether a migrated party can be paid, which others avoid by paying another party",
+  "justification: 'each can release first' is false: in a 2-of-3 escrow a buyer or moderator needs a second signature; only the seller after the timeout (passed for the open escrows read) releases alone"
+ ],
+ "checks": [
+  {
+   "id": "balance",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xb221ac6622ae5348375d0048dcff0049ebb97d89"
+   ],
+   "is": "196250688495948377"
+  },
+  {
+   "id": "recover",
+   "source": "0xb221ac6622ae5348375d0048dcff0049ebb97d89",
+   "file": "Escrow_v1_0.sol",
+   "line": 617,
+   "has": "address recovered = ecrecover("
+  },
+  {
+   "id": "owner-check",
+   "source": "0xb221ac6622ae5348375d0048dcff0049ebb97d89",
+   "file": "Escrow_v1_0.sol",
+   "line": 625,
+   "has": "transactions[scriptHash].isOwner[recovered]"
+  },
+  {
+   "id": "threshold",
+   "source": "0xb221ac6622ae5348375d0048dcff0049ebb97d89",
+   "file": "Escrow_v1_0.sol",
+   "lines": [
+    494,
+    500
+   ],
+   "has": "Min number of sigs not present and seller did not sign"
+  },
+  {
+   "id": "timelock",
+   "source": "0xb221ac6622ae5348375d0048dcff0049ebb97d89",
+   "file": "Escrow_v1_0.sol",
+   "lines": [
+    644,
+    646
+   ],
+   "has": "timeSince > uint256(timeoutHours).mul(3600)"
+  },
+  {
+   "id": "transfer",
+   "source": "0xb221ac6622ae5348375d0048dcff0049ebb97d89",
+   "file": "Escrow_v1_0.sol",
+   "line": 542,
+   "has": "destinations[i].transfer(amounts[i]);"
+  },
+  {
+   "id": "dest-owner",
+   "source": "0xb221ac6622ae5348375d0048dcff0049ebb97d89",
+   "file": "Escrow_v1_0.sol",
+   "line": 529,
+   "has": "t.isOwner[destinations[i]]"
+  },
+  {
+   "id": "parties",
+   "source": "0xb221ac6622ae5348375d0048dcff0049ebb97d89",
+   "file": "Escrow_v1_0.sol",
+   "lines": [
+    709,
+    722
+   ],
+   "has": "transactions[scriptHash].isOwner[moderator] = true;"
+  },
+  {
+   "id": "open-1",
+   "call": "0xb221ac6622ae5348375d0048dcff0049ebb97d89",
+   "data": "0x642f2eaf0150fc60fe792cde8e229cca61ca1d67539d771e16d4f1fe33291a48ef0f80f9",
+   "is": "0x0000000000000000000000000000000000000000000000000028015a4325793f000000000000000000000000000000000000000000000000000000005cac727f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000004380000000000000000000000002dc3a2de6aa53e5687a0663ca5fe4099702cb95500000000000000000000000068ec619f9f343d1f84241f6d18bfb7cf548479120000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b6e7f7e721ef0574b05edc323fcf19426b8ee7c3",
+   "says": "escrow 0x0150: FUNDED, threshold 2, timeout 1,080 h, last modified 2019-04-09"
+  },
+  {
+   "id": "open-2",
+   "call": "0xb221ac6622ae5348375d0048dcff0049ebb97d89",
+   "data": "0x642f2eaff6d65e6329364e43d8680741936757a77b8b78d9aa216660da407cc5b0f51f46",
+   "is": "0x0000000000000000000000000000000000000000000000000027ea36f7f8b1ff000000000000000000000000000000000000000000000000000000005cac91f300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000004380000000000000000000000002dc3a2de6aa53e5687a0663ca5fe4099702cb95500000000000000000000000068ec619f9f343d1f84241f6d18bfb7cf548479120000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b6e7f7e721ef0574b05edc323fcf19426b8ee7c3",
+   "says": "escrow 0xf6d6: FUNDED, threshold 2, timeout 1,080 h, last modified 2019-04-09"
+  }
+ ]
+}

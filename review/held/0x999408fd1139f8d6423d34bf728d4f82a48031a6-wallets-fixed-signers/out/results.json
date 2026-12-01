@@ -1,0 +1,86 @@
+[
+ {
+  "id": "clone",
+  "says": "the account is a 45-byte minimal clone",
+  "status": "ok",
+  "found": "contract, 45 bytes"
+ },
+ {
+  "id": "clonetarget",
+  "says": "the clone delegates to 0x55b6be9e",
+  "status": "ok",
+  "found": "present in 45 bytes"
+ },
+ {
+  "id": "signed",
+  "says": "the code reverts with 'Owner did not sign this meta-transaction' when the recovered address is not the owner",
+  "status": "ok",
+  "found": "present in 5,376 bytes"
+ },
+ {
+  "id": "calltype-gate",
+  "says": "the code reverts with 'Signer did not pick a valid call...' when the callType is not 0 or 1",
+  "status": "ok",
+  "found": "present in 5,376 bytes"
+ },
+ {
+  "id": "call-path",
+  "says": "one branch executes CALL(target, value, data), forwarding all gas",
+  "status": "ok",
+  "found": "present in 5,376 bytes"
+ },
+ {
+  "id": "delegatecall-path",
+  "says": "the other branch executes DELEGATECALL(target, data), forwarding all gas, in the account's own storage context",
+  "status": "ok",
+  "found": "present in 5,376 bytes"
+ },
+ {
+  "id": "sel-fwd",
+  "says": "the single meta-transaction entry point's selector 0x412ae033 is in the dispatcher",
+  "status": "ok",
+  "found": "present in 5,376 bytes"
+ },
+ {
+  "id": "sel-batch",
+  "says": "the batch entry point's selector 0x617f32e3 is in the dispatcher",
+  "status": "ok",
+  "found": "present in 5,376 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the account's owner",
+  "status": "ok",
+  "found": "0xc522acdcdd763b6ba5e75f1d5fe93e564da74c05"
+ },
+ {
+  "id": "slot1",
+  "says": "the owner is stored in slot 1, an ordinary storage slot",
+  "status": "ok",
+  "found": "0x000000000000000000000000c522acdcdd763b6ba5e75f1d5fe93e564da74c05"
+ },
+ {
+  "id": "init-closed",
+  "says": "init itself cannot set a new owner once one is stored",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Owner is already set', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020)"
+ },
+ {
+  "id": "ocode",
+  "says": "the owner holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "onon",
+  "says": "the owner has never sent a transaction itself",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bal",
+  "says": "the account holds 0.5453 ETH",
+  "status": "ok",
+  "found": "545283030006855760"
+ }
+]

@@ -1,0 +1,130 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "Solady SignatureCheckerLib.isValidSignatureNowCalldata (lines 120-190) tries ecrecover and, when it does not match, staticcalls isValidSignature on the signer; ERC6551._erc1271Signer returns owner() (318-319), so an owner with code is asked by its own code. Every state-changing path (execute, upgrade) is onlyValidSigner on msg.sender (172), not a signature",
+      "checks": [
+        "s-fallback",
+        "s-signer",
+        "s-caller",
+        "s-1271"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "the dossier lists no recoveries for this address (scan.recovered empty, window null, use recoveries null) and no replays; any recovery this code makes goes through the routine that falls back to ERC-1271",
+      "checks": [
+        "s-fallback"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "scan.codes lists 4 unnamed targets and 2 delegatecalls in 0x7b7b: the ownerOf staticcall, the ERC-1271 staticcall to the signer, execute's call/delegatecall to a caller-chosen target and the UUPS upgradeToAndCall; source has no other recovery",
+      "checks": [
+        "s-fallback",
+        "s-caller"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "dossier dependents is empty; the account's signer is the NFT holder read via ownerOf, nothing checks signatures for it",
+      "checks": [
+        "s-owner"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "the 365 other copies run the same code with the same ERC-1271 fallback on their own owner; scan.implementation_of is empty"
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "the clone reads the ERC-1967 slot, which holds 0x7b7b at the pinned block, and 0x7b7b has both ecrecover and the 1271 call",
+      "checks": [
+        "s-proxyslot",
+        "s-slot",
+        "s-1271",
+        "s-ecrec",
+        "s-clone"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "a new NFT holder is again asked through ERC-1271; only the owner itself can upgrade to code without the fallback (onlyValidSigner), which is its own choice",
+      "checks": [
+        "s-caller"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "s-proxyslot",
+      "bytecode": "0x93a1222f62de5b6012af8b4fdd3d2053c5500934",
+      "has": "360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "says": "the delegate the clone calls reads the ERC-1967 slot"
+    },
+    {
+      "id": "s-slot",
+      "storage": "0x067965bcd6c7fa1c57a330028f3a8f26110eba95",
+      "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "is": "0x7b7b32f2eeb50f30782ee1dd3a53494b09e18423",
+      "says": "runs 0x7b7b"
+    },
+    {
+      "id": "s-ecrec",
+      "bytecode": "0x7b7b32f2eeb50f30782ee1dd3a53494b09e18423",
+      "has": "602060016080600060015afa",
+      "says": "ecrecover staticcall"
+    },
+    {
+      "id": "s-1271",
+      "bytecode": "0x7b7b32f2eeb50f30782ee1dd3a53494b09e18423",
+      "has": "631626ba7e60e01b",
+      "says": "isValidSignature call to the signer"
+    },
+    {
+      "id": "s-fallback",
+      "source": "0x7b7b32f2eeb50f30782ee1dd3a53494b09e18423",
+      "file": "solady/utils/SignatureCheckerLib.sol",
+      "line": 176,
+      "has": "let f := shl(224, 0x1626ba7e)",
+      "says": "after a failed ecrecover the signer is asked via ERC-1271"
+    },
+    {
+      "id": "s-signer",
+      "source": "0x7b7b32f2eeb50f30782ee1dd3a53494b09e18423",
+      "file": "solady/accounts/ERC6551.sol",
+      "lines": [
+        318,
+        319
+      ],
+      "has": "function _erc1271Signer() internal view virtual override(ERC1271) returns (address) {\n        return owner();",
+      "says": "the 1271 signer is the owner"
+    },
+    {
+      "id": "s-caller",
+      "source": "0x7b7b32f2eeb50f30782ee1dd3a53494b09e18423",
+      "file": "solady/accounts/ERC6551.sol",
+      "line": 172,
+      "has": "if (!_isValidSigner(msg.sender, bytes32(0), _emptyContext())) revert Unauthorized();",
+      "says": "actions are gated on the caller"
+    },
+    {
+      "id": "s-owner",
+      "call": "0x067965bcd6c7fa1c57a330028f3a8f26110eba95",
+      "fn": "owner()(address)",
+      "is": "0x6b021413ff724893efb89ec34aab84f293923943",
+      "says": "owner is the NFT holder"
+    },
+    {
+      "id": "s-clone",
+      "bytecode": "0x067965bcd6c7fa1c57a330028f3a8f26110eba95",
+      "has": "7393a1222f62de5b6012af8b4fdd3d2053c55009345af4",
+      "says": "the clone delegates to 0x93a1222f"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 ---
-id: contract-1c702ed6-signed-shortcut-lost
+id: contract-1c702ed6-wallets-fixed-signers
 format: 2
 title: BitGo-pattern wallet locks its USDC once all its fixed signers take real code
 status: candidate
@@ -7,7 +7,7 @@ severity: INFORMATIONAL
 justification: A signer with real code still approves by calling; funds lock only once every stored signer has real
   code.
 category: migration-notice
-pattern: PQ-19
+pattern: PQ-17
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -117,7 +117,21 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: r-1c702ed6, the row's refuter
+  date: 2026-11-30
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-11-30
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Unverified BitGo-pattern wallet (USDC): a signer passes the caller check on a stored flag, the second
+    approval needs another signer''s ECDSA signature; three signers. Moved to signed-shortcut-lost, PQ-19, INFORMATIONAL;
+    locks only once all three have real code. Candidate: which addresses are signers stays a question. Refuter agreed
+    with no objection.'
 related: []
 ---
 
@@ -153,4 +167,4 @@ Unverified code, read from the disassembly (heimdall fails to decompile the two 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

@@ -1,0 +1,125 @@
+{
+ "cold_read": {
+  "what_is_wrong": "removal: no card",
+  "how_bad": "removal: no card",
+  "whose_money": "removal: no card",
+  "what_can_the_team_do": "removal: no card"
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "SignatureCheckerLib.isValidSignatureNowCalldata lines 120-203: if ecrecover returns nothing or a different address, the loop falls through with no code-size gate to staticcall isValidSignature on the signer (_erc1271Signer = owner(), ERC6551.sol 318). Under EIP-8151 an owner whose account has code is therefore asked by its own code; execute/upgrade take the owner as msg.sender (onlyValidSigner), no signature. The signer is the NFT holder, not a fixed key.",
+   "checks": [
+    "impl",
+    "ecrec",
+    "erc1271",
+    "owner",
+    "fallback-src"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "dossier scan.recovered empty, scan.window null, family replays empty, 0 calls in 90 days; the owner at the block has no code, so any recovery today is by a plain key and the 1271 fallback covers it after a move to code",
+   "checks": [
+    "owner-eoa"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "scan.codes lists 2 ecrecover sites (the 64- and 65-byte branches of SignatureCheckerLib) and delegatecalls from the proxy and execute operation 1; the verified source has no other signature check: AccountImplementation.sol adds only receive() and the domain name",
+   "checks": [
+    "ecrec"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "the account checks signatures only for callers of its own isValidSignature; it relies on no other contract's ecrecover; the registry 0x220d87fe is only the NFT whose holder is owner()",
+   "checks": [
+    "token"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty; the 846 family clones run the same code, and the fallback applies to each one's owner the same way, so the removal holds for them too",
+   "checks": [
+    "impl"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "reread at 26438999: ERC-1967 slot is 0x7b7b32f2 and its code holds both the ecrecover call and the 1626ba7e call",
+   "checks": [
+    "impl",
+    "erc1271"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "the owner (NFT holder) can upgrade the account, but any new code is its own choice; as it stands, the fallback needs nobody's action. An owner moving to code is asked through ERC-1271",
+   "checks": [
+    "owner"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "impl",
+   "storage": "0x067965bcd6c7fa1c57a330028f3a8f26110eba95",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x7b7b32f2eeb50f30782ee1dd3a53494b09e18423",
+   "says": "the account runs AccountImplementation 0x7b7b32f2"
+  },
+  {
+   "id": "ecrec",
+   "bytecode": "0x7b7b32f2eeb50f30782ee1dd3a53494b09e18423",
+   "has": "602060016080600060015afa",
+   "says": "the ecrecover staticcall is in the code"
+  },
+  {
+   "id": "erc1271",
+   "bytecode": "0x7b7b32f2eeb50f30782ee1dd3a53494b09e18423",
+   "has": "631626ba7e60e01b",
+   "says": "the fallback isValidSignature call is in the code"
+  },
+  {
+   "id": "owner",
+   "call": "0x067965bcd6c7fa1c57a330028f3a8f26110eba95",
+   "fn": "owner()(address)",
+   "is": "0x6b021413ff724893efb89ec34aab84f293923943",
+   "says": "the signer is the NFT holder"
+  },
+  {
+   "id": "token",
+   "call": "0x067965bcd6c7fa1c57a330028f3a8f26110eba95",
+   "fn": "token()(uint256,address,uint256)",
+   "is": [
+    1,
+    "0x220d87fe6cfb81c85faf921c86cb22fb81eb5049",
+    42
+   ],
+   "says": "bound to token 42 of 0x220d87fe"
+  },
+  {
+   "id": "owner-eoa",
+   "code": "0x6b021413ff724893efb89ec34aab84f293923943",
+   "is": "empty",
+   "says": "the owner holds no code at the block"
+  },
+  {
+   "id": "fallback-src",
+   "source": "0x7b7b32f2eeb50f30782ee1dd3a53494b09e18423",
+   "file": "solady/utils/SignatureCheckerLib.sol",
+   "lines": [
+    173,
+    199
+   ],
+   "has": "0x1626ba7e",
+   "says": "after a failed ecrecover the routine calls isValidSignature on the signer with no code-size gate"
+  }
+ ]
+}

@@ -1,0 +1,104 @@
+[
+ {
+  "id": "own0",
+  "says": "owners[0] stored at deployment is 0x1951a09eafd91f32534692532bb6332512d59bc5",
+  "status": "ok",
+  "found": "0x0000000000000000000000001951a09eafd91f32534692532bb6332512d59bc5"
+ },
+ {
+  "id": "code0",
+  "says": "owner 0 holds no code and no delegation",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "own1",
+  "says": "owners[1] stored at deployment is 0x3a563346d1ac485a3ec065f6b08504cc59c7cef0",
+  "status": "ok",
+  "found": "0x0000000000000000000000003a563346d1ac485a3ec065f6b08504cc59c7cef0"
+ },
+ {
+  "id": "code1",
+  "says": "owner 1 holds no code and no delegation",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "own2",
+  "says": "owners[2] stored at deployment is 0xb55f7af6e2e85d9515d6455d5e02b5290dd2c67c",
+  "status": "ok",
+  "found": "0x000000000000000000000000b55f7af6e2e85d9515d6455d5e02b5290dd2c67c"
+ },
+ {
+  "id": "code2",
+  "says": "owner 2 holds no code and no delegation",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "own-end",
+  "says": "no owner stored past index 2",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "len",
+  "says": "the owner array length is 3",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "thr",
+  "says": "threshold in slot 1 is 2",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000002"
+ },
+ {
+  "id": "nonce",
+  "says": "4 executions",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000004"
+ },
+ {
+  "id": "disp",
+  "says": "dispatcher lists only threshold, execute, ownersArr, nonce; no owner or threshold setter",
+  "status": "ok",
+  "found": "present in 2,154 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "exec",
+  "says": "execute is the only spending function",
+  "status": "ok",
+  "found": "0xa0ab9653 present"
+ },
+ {
+  "id": "sender",
+  "says": "msg.sender is only compared with the signed executor argument",
+  "status": "ok",
+  "found": "present in 2,154 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "recovery by STATICCALL with all remaining gas, recovered address must exceed the last and be flagged in isOwner (slot 2)",
+  "status": "ok",
+  "found": "present in 2,154 bytes"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.2129 ETH",
+  "status": "ok",
+  "found": "212900000000000000"
+ }
+]

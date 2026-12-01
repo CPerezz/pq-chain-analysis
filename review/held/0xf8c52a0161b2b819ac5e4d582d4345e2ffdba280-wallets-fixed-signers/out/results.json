@@ -1,0 +1,86 @@
+[
+ {
+  "id": "ctor",
+  "says": "the constructor stores the owners and the required count",
+  "status": "ok",
+  "found": "OwnbitMultiSig.sol lines 77-87: constructor(address[] _owners, uint _required) public validRequirement(_owners.length, _required) { for (uint i=0; i<_ow"
+ },
+ {
+  "id": "spend",
+  "says": "spend moves ETH only after the signature check",
+  "status": "ok",
+  "found": "OwnbitMultiSig.sol lines 125-132: function spend(address destination, uint256 value, uint8[] vs, bytes32[] rs, bytes32[] ss) public { // This require is h"
+ },
+ {
+  "id": "need",
+  "says": "a spend needs at least required signatures",
+  "status": "ok",
+  "found": "OwnbitMultiSig.sol lines 218-218: require(vs.length >= required);"
+ },
+ {
+  "id": "max",
+  "says": "a spend carries no more signatures than there are owners",
+  "status": "ok",
+  "found": "OwnbitMultiSig.sol lines 217-217: require(vs.length <= owners.length);"
+ },
+ {
+  "id": "rec",
+  "says": "each signature is recovered with ECDSA",
+  "status": "ok",
+  "found": "OwnbitMultiSig.sol lines 223-223: addrs[i] = ecrecover(message, vs[i]+27, rs[i], ss[i]);"
+ },
+ {
+  "id": "match",
+  "says": "every recovered address must be a distinct stored owner",
+  "status": "ok",
+  "found": "OwnbitMultiSig.sol lines 235-242: if (!isOwner[addrs[i]]) { return false; } //address should be distinct for (uint j = 0; j < i; j++) { if (addrs[i] == ad"
+ },
+ {
+  "id": "required",
+  "says": "two signatures are required",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "owners",
+  "says": "the wallet has two owners",
+  "status": "ok",
+  "found": "('0xe667d8bb594bc18ba9f8930f8885ab2a05c7dc88', '0x546732c184fba1615c0ae9c4bf7f20a3dd07d7e6')"
+ },
+ {
+  "id": "c1",
+  "says": "owner 1 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 2 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n1",
+  "says": "owner 1 has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "n2",
+  "says": "owner 2 has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.2792 ETH",
+  "status": "ok",
+  "found": "279213225200572505"
+ },
+ {
+  "id": "tx1",
+  "says": "a real signed call on this wallet succeeded",
+  "status": "ok",
+  "found": "block 11,216,030, to 0xf8c52a0161b2b819ac5e4d582d4345e2ffdba280, succeeded"
+ }
+]

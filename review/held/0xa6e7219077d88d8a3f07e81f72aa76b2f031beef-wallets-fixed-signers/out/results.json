@@ -1,0 +1,68 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the dispatcher lists exactly six selectors: getRequired, spend, getOwners, the spend counter, generateMessageToSign, MAX_OWNER_COUNT",
+  "status": "ok",
+  "found": "present in 2,508 bytes"
+ },
+ {
+  "id": "spend",
+  "says": "spend is the only state-changing, value-paying function",
+  "status": "ok",
+  "found": "0x85b2566a present"
+ },
+ {
+  "id": "ecrec",
+  "says": "each signature is recovered by a call to precompile 1 forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 2,508 bytes"
+ },
+ {
+  "id": "member",
+  "says": "each recovered address must be flagged in the owner mapping (slot 0)",
+  "status": "ok",
+  "found": "present in 2,508 bytes"
+ },
+ {
+  "id": "req",
+  "says": "both owner signatures are required",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "owners",
+  "says": "the two fixed owners",
+  "status": "ok",
+  "found": "('0xeb11de3c4af9688f0b7855f1fdbb37a9efb44c71', '0xf849a9bbc3c7b6c306d1971c99d07db758e7ff10')"
+ },
+ {
+  "id": "c0",
+  "says": "owner 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "owner 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "setters",
+  "says": "the six exposed selectors are exhaustive; none of them writes the owner mapping",
+  "status": "ok",
+  "found": "present in 2,508 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the wallet holds 0.043 ETH",
+  "status": "ok",
+  "found": "42938000000000000"
+ }
+]

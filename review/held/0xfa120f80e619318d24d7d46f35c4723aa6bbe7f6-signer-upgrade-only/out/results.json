@@ -1,0 +1,80 @@
+[
+ {
+  "id": "impl",
+  "says": "the proxy runs SubscriptionETH 0x5f92\u20265519",
+  "status": "ok",
+  "found": "0x0000000000000000000000005f92a7a57d36008fb4af2583de2cf0b4b74c5519"
+ },
+ {
+  "id": "admin",
+  "says": "the proxy's admin is 0x69cf\u2026402e",
+  "status": "ok",
+  "found": "0x00000000000000000000000069cf20bc28fbc0632f95529e4410a0c2ba25402e"
+ },
+ {
+  "id": "upgrade",
+  "says": "the admin can replace the implementation",
+  "status": "ok",
+  "found": "AdminUpgradeabilityProxy.sol lines 255-256: function upgradeTo(address newImplementation) external ifAdmin { _upgradeTo(newImplementation);"
+ },
+ {
+  "id": "tp",
+  "says": "the ticket signer is 0x69cf\u2026402e, the same account as the admin",
+  "status": "ok",
+  "found": "0x69cf20bc28fbc0632f95529e4410a0c2ba25402e"
+ },
+ {
+  "id": "tpcode",
+  "says": "the ticket signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "tpnonce",
+  "says": "the ticket signer has never sent a transaction, so it is presumed live",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "validate",
+  "says": "the call reverts unless the recovered signer is the stored ticket provider",
+  "status": "ok",
+  "found": "SubscriptionETH.sol lines 1062-1063: address _ticketProvider = getSignerAddress(_plan, _price, _ticketExpiration, _contractAddress, _signature); require(_tic"
+ },
+ {
+  "id": "recover",
+  "says": "the ticket signer is recovered with ecrecover",
+  "status": "ok",
+  "found": "SubscriptionETH.sol lines 259-259: return ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "subscribe",
+  "says": "subscribe checks a ticket first; upgradePlan, downgradePlan and extendSubscription do the same",
+  "status": "ok",
+  "found": "SubscriptionETH.sol lines 725-732: function subscribe( Plan _plan, uint _price, uint _ticketExpiration, address _contractAddress, bytes calldata _signature"
+ },
+ {
+  "id": "initwrite",
+  "says": "initialize is the only writer of the ticket provider",
+  "status": "ok",
+  "found": "SubscriptionETH.sol lines 721-721: ticketProvider = _ticketProvider;"
+ },
+ {
+  "id": "initializer",
+  "says": "initialize can run once",
+  "status": "ok",
+  "found": "SubscriptionETH.sol lines 716-716: ) public initializer {"
+ },
+ {
+  "id": "unsub",
+  "says": "unsubscribe takes no ticket",
+  "status": "ok",
+  "found": "SubscriptionETH.sol lines 817-821: function unsubscribe() external { (,,,uint balance,,,) = getSubscriptionStatus(msg.sender); Subscription storage subscri"
+ },
+ {
+  "id": "withdraw",
+  "says": "withdraw takes no ticket",
+  "status": "ok",
+  "found": "SubscriptionETH.sol lines 1037-1040: function withdraw() public { while(isOldestSubscriptionExpired()) { disableOldestSubsription(); }"
+ }
+]

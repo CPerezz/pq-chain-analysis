@@ -1,0 +1,56 @@
+[
+ {
+  "id": "fallback",
+  "says": "unknown selectors go to the fixed delegate in slot 6",
+  "status": "ok",
+  "found": "present in 24,315 bytes"
+ },
+ {
+  "id": "slot7",
+  "says": "the owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000001f8ce8d75d59c4ccceb6fcf26a7a55a7ec1505b0"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner is a plain account",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "bsop",
+  "says": "block submission looks up the recovered signer in the operator mapping",
+  "status": "ok",
+  "found": "present in 7,540 bytes"
+ },
+ {
+  "id": "bsprefix",
+  "says": "block headers are signed as Ethereum signed messages",
+  "status": "ok",
+  "found": "present in 7,540 bytes"
+ },
+ {
+  "id": "setop",
+  "says": "the owner sets operators",
+  "status": "ok",
+  "found": "0x77754136 present"
+ },
+ {
+  "id": "blocks",
+  "says": "0 blocks submitted",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "deps",
+  "says": "0 deposits",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bal",
+  "says": "ETH held",
+  "status": "ok",
+  "found": "1000000000000000000"
+ }
+]

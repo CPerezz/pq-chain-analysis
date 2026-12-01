@@ -1,0 +1,287 @@
+{
+  "cold_read": {
+    "what_is_wrong": "subscribe, plan changes and extensions need a ticket recovered by ecrecover and compared with a ticket signer set once at initialize",
+    "how_bad": "a notice: it breaks only if the ticket signer's own account takes real code",
+    "whose_money": "the card says not established; the ETH is subscriber deposits and the service provider's accrued income, which the card does not split",
+    "what_can_the_team_do": "the ticket signer is also the proxy admin and can upgrade before migrating"
+  },
+  "parts": [
+    {
+      "part": "what-1",
+      "holds": true,
+      "why": "SubscriptionETH.sol 725-732 subscribe calls _validateTicket first; 711-722 initialize (initializer) is the only writer of ticketProvider (line 721)",
+      "checks": [
+        "r-sub",
+        "r-init"
+      ]
+    },
+    {
+      "part": "what-2",
+      "holds": true,
+      "why": "1062-1063 require recovered == ticketProvider; unsubscribe 817 and withdraw 1037 call no _validateTicket; no ERC-1271 selector in the implementation",
+      "checks": [
+        "r-validate",
+        "r-no1271",
+        "r-unsub"
+      ]
+    },
+    {
+      "part": "evidence-1",
+      "holds": true,
+      "why": "getSignerAddress 1021-1035 recovers, 1063 compares",
+      "checks": [
+        "r-validate"
+      ]
+    },
+    {
+      "part": "evidence-2",
+      "holds": true,
+      "why": "ticketProvider() and the EIP-1967-style admin slot both read 0x69cf...402e, which has no code; upgradeTo is ifAdmin",
+      "checks": [
+        "r-tp",
+        "r-admin",
+        "r-tpcode",
+        "r-upgrade"
+      ]
+    },
+    {
+      "part": "title",
+      "holds": true,
+      "why": "tickets gate subscribe/upgrade/extend only",
+      "checks": [
+        "r-sub"
+      ]
+    },
+    {
+      "part": "justification",
+      "holds": true,
+      "why": "signer == admin, admin can upgradeTo before migrating",
+      "checks": [
+        "r-tp",
+        "r-admin",
+        "r-upgrade"
+      ]
+    },
+    {
+      "part": "severity",
+      "holds": true,
+      "why": "INFORMATIONAL: only the signer's own migration breaks it; tickets are used at call time, nobody holds one the contract rechecks later",
+      "checks": [
+        "r-validate"
+      ]
+    },
+    {
+      "part": "pattern",
+      "holds": true,
+      "why": "PQ-17: signer replaceable only by upgrade; the signer cannot approve as caller",
+      "checks": [
+        "r-init"
+      ]
+    },
+    {
+      "part": "action",
+      "holds": true,
+      "why": "admin upgrade then re-set; no setter exists today so an upgrade is needed",
+      "checks": [
+        "r-upgrade",
+        "r-init"
+      ]
+    },
+    {
+      "part": "whose",
+      "holds": true,
+      "why": "stated as not established; this is a gap, not a false statement, and does not change a notice",
+      "checks": []
+    },
+    {
+      "part": "facts",
+      "holds": true,
+      "why": "proxy_of 0x5f92 from the implementation slot, admin 0x69cf from the admin slot, upgradeable via ifAdmin upgradeTo",
+      "checks": [
+        "r-impl",
+        "r-admin",
+        "r-upgrade"
+      ]
+    }
+  ],
+  "attempts": {
+    "erc1271": {
+      "result": "tried-holds",
+      "note": "the implementation has no isValidSignature selector",
+      "checks": [
+        "r-no1271"
+      ]
+    },
+    "unused-implementation": {
+      "result": "does-not-apply",
+      "note": "this address is the proxy holding ETH and pointing at 0x5f92"
+    },
+    "key-state": {
+      "result": "tried-holds",
+      "note": "ticketProvider() is 0x69cf, no code",
+      "checks": [
+        "r-tp",
+        "r-tpcode"
+      ]
+    },
+    "setter": {
+      "result": "tried-holds",
+      "note": "upgradeTo is ifAdmin and admin is 0x69cf",
+      "checks": [
+        "r-upgrade",
+        "r-admin"
+      ]
+    },
+    "path-closed": {
+      "result": "tried-holds",
+      "note": "subscribe has no pause or end; only ticket expiry, which the signer renews",
+      "checks": [
+        "r-sub"
+      ]
+    },
+    "direct-path": {
+      "result": "tried-holds",
+      "note": "subscribe has no ticket-free variant; unsubscribe/withdraw need none, as the card says",
+      "checks": [
+        "r-sub",
+        "r-unsub"
+      ]
+    },
+    "rechecked-later": {
+      "result": "tried-holds",
+      "note": "the ticket is checked in the same call the subscriber makes (_validateTicket in subscribe); nothing is stored and rechecked",
+      "checks": [
+        "r-validate"
+      ]
+    },
+    "taken-back": {
+      "result": "does-not-apply",
+      "note": "a notice already, not a PQ-15 card"
+    },
+    "wrong-code": {
+      "result": "tried-holds",
+      "note": "the proxy implementation slot is 0x5f92",
+      "checks": [
+        "r-impl"
+      ]
+    },
+    "value-whose": {
+      "result": "tried-holds",
+      "note": "$701 is this address's own 0.388 ETH, not the 25-copy row total; whose left unestablished",
+      "checks": [
+        "r-eth"
+      ]
+    },
+    "children": {
+      "result": "does-not-apply",
+      "note": "no deployments; the check is in the implementation itself"
+    },
+    "gas": {
+      "result": "does-not-apply",
+      "note": "not a gas finding; ecrecover via a normal call with all gas"
+    },
+    "breaks-by-itself": {
+      "result": "tried-holds",
+      "note": "the recovery is a plain ecrecover with no gas cap (line 259), so it does not fail under the change unless the signer gets code",
+      "checks": [
+        "r-recover"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "r-impl",
+      "storage": "0xfa120f80e619318d24d7d46f35c4723aa6bbe7f6",
+      "slot": "0x7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3",
+      "is": "0x5f92a7a57d36008fb4af2583de2cf0b4b74c5519",
+      "says": "proxy runs 0x5f92"
+    },
+    {
+      "id": "r-admin",
+      "storage": "0xfa120f80e619318d24d7d46f35c4723aa6bbe7f6",
+      "slot": "0x10d6a54a4754c8869d6886b5f5d7fbfa5b4522237ea5c60d11bc4e7a1ff9390b",
+      "is": "0x69cf20bc28fbc0632f95529e4410a0c2ba25402e",
+      "says": "admin is 0x69cf"
+    },
+    {
+      "id": "r-tp",
+      "call": "0xfa120f80e619318d24d7d46f35c4723aa6bbe7f6",
+      "fn": "ticketProvider()(address)",
+      "is": "0x69cf20bc28fbc0632f95529e4410a0c2ba25402e",
+      "says": "ticket signer is the admin"
+    },
+    {
+      "id": "r-tpcode",
+      "code": "0x69cf20bc28fbc0632f95529e4410a0c2ba25402e",
+      "is": "empty",
+      "says": "signer has no code"
+    },
+    {
+      "id": "r-upgrade",
+      "source": "0xfa120f80e619318d24d7d46f35c4723aa6bbe7f6",
+      "file": "AdminUpgradeabilityProxy.sol",
+      "line": 255,
+      "has": "function upgradeTo(address newImplementation) external ifAdmin {",
+      "says": "admin upgrade"
+    },
+    {
+      "id": "r-validate",
+      "source": "0x5f92a7a57d36008fb4af2583de2cf0b4b74c5519",
+      "file": "SubscriptionETH.sol",
+      "line": 1063,
+      "has": "require(_ticketProvider == ticketProvider, \"ticket signer is invalid\");",
+      "says": "recovered must equal stored signer"
+    },
+    {
+      "id": "r-recover",
+      "source": "0x5f92a7a57d36008fb4af2583de2cf0b4b74c5519",
+      "file": "SubscriptionETH.sol",
+      "line": 259,
+      "has": "return ecrecover(hash, v, r, s);",
+      "says": "plain ecrecover"
+    },
+    {
+      "id": "r-sub",
+      "source": "0x5f92a7a57d36008fb4af2583de2cf0b4b74c5519",
+      "file": "SubscriptionETH.sol",
+      "line": 732,
+      "has": "_validateTicket(_plan, _price, _ticketExpiration, _contractAddress, _signature);",
+      "says": "subscribe validates the ticket first"
+    },
+    {
+      "id": "r-init",
+      "source": "0x5f92a7a57d36008fb4af2583de2cf0b4b74c5519",
+      "file": "SubscriptionETH.sol",
+      "line": 721,
+      "has": "ticketProvider = _ticketProvider;",
+      "says": "only initialize writes it"
+    },
+    {
+      "id": "r-unsub",
+      "source": "0x5f92a7a57d36008fb4af2583de2cf0b4b74c5519",
+      "file": "SubscriptionETH.sol",
+      "line": 817,
+      "has": "function unsubscribe() external {",
+      "says": "unsubscribe takes no ticket"
+    },
+    {
+      "id": "r-no1271",
+      "bytecode": "0x5f92a7a57d36008fb4af2583de2cf0b4b74c5519",
+      "has": "1626ba7e",
+      "absent": true,
+      "says": "no ERC-1271"
+    },
+    {
+      "id": "r-eth",
+      "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+      "fn": "getEthBalance(address)(uint256)",
+      "args": [
+        "0xfa120f80e619318d24d7d46f35c4723aa6bbe7f6"
+      ],
+      "is": 388349227898274991,
+      "says": "0.388 ETH held here"
+    }
+  ]
+}

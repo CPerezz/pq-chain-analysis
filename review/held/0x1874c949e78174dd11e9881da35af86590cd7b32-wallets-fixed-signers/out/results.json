@@ -1,0 +1,86 @@
+[
+ {
+  "id": "callergate",
+  "says": "the signer loop compares msg.sender against each stored signer and reverts with signer permission only if none matches",
+  "status": "ok",
+  "found": "present in 6,487 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "a second signature is recovered by a call to the precompile forwarding remaining gas",
+  "status": "ok",
+  "found": "present in 6,487 bytes"
+ },
+ {
+  "id": "notself",
+  "says": "the recovered address is compared with the caller and must differ",
+  "status": "ok",
+  "found": "present in 6,487 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "no such function exists; the call returns no data",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "no1271b",
+  "says": "nor the legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "fixedsigners",
+  "says": "the signers array holds exactly 3 entries, and no dispatcher selector sets it",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "s0",
+  "says": "signer 0 at the block",
+  "status": "ok",
+  "found": "0xe38e473a5d8c4f03bf3ff9503053b051e22a1c42"
+ },
+ {
+  "id": "s1",
+  "says": "signer 1 at the block",
+  "status": "ok",
+  "found": "0xf13f011e247b0b63a667beb7b6176bc6ce72f942"
+ },
+ {
+  "id": "s2",
+  "says": "signer 2 at the block",
+  "status": "ok",
+  "found": "0x10f304637c14fb68e21f7319eb03a068612266d0"
+ },
+ {
+  "id": "c0",
+  "says": "signer 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n2",
+  "says": "signer 2 has sent 48 transactions",
+  "status": "ok",
+  "found": "48"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 4.458 ETH",
+  "status": "ok",
+  "found": "4458000000000000000"
+ }
+]

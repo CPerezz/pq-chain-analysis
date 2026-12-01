@@ -1,0 +1,122 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the dispatcher lists eleven functions: execute plus views; none sets owners, weights or the threshold",
+  "status": "ok",
+  "found": "present in 8,811 bytes"
+ },
+ {
+  "id": "notowner",
+  "says": "execute reverts 'not owner' unless the caller is an owner",
+  "status": "ok",
+  "found": "present in 8,811 bytes"
+ },
+ {
+  "id": "invalid",
+  "says": "a recovered address that is not an owner reverts 'Invalid signer'",
+  "status": "ok",
+  "found": "present in 8,811 bytes"
+ },
+ {
+  "id": "weightadd",
+  "says": "each recovered signer's weight is read from the weights mapping and added to the running sum",
+  "status": "ok",
+  "found": "present in 8,811 bytes"
+ },
+ {
+  "id": "thresholdcmp",
+  "says": "the sum is compared with the threshold in slot 4",
+  "status": "ok",
+  "found": "present in 8,811 bytes"
+ },
+ {
+  "id": "owners",
+  "says": "the wallet has three owners",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003000000000000000000000000924c7387c0dabe05dfd644be2c0586d961701b2d00000000"
+ },
+ {
+  "id": "thresh",
+  "says": "the threshold is 3",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "w0",
+  "says": "owner 0x924c weighs 2",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000002"
+ },
+ {
+  "id": "w1",
+  "says": "owner 0xce37 weighs 1",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "w2",
+  "says": "owner 0xd3c0 weighs 1",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "c0",
+  "says": "owner 0x924c has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "owner 0xce37 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 0xd3c0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n0",
+  "says": "owner 0x924c has sent 6,083 transactions",
+  "status": "ok",
+  "found": "6083"
+ },
+ {
+  "id": "n1",
+  "says": "owner 0xce37 has sent 229 transactions",
+  "status": "ok",
+  "found": "229"
+ },
+ {
+  "id": "n2",
+  "says": "owner 0xd3c0 signs but has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "tx",
+  "says": "a real execute call to this wallet succeeded",
+  "status": "ok",
+  "found": "block 26,415,898, to 0x67cac8b75357e944d893d426d349f64013ddba76, succeeded"
+ },
+ {
+  "id": "tx2",
+  "says": "another recent execute call succeeded",
+  "status": "ok",
+  "found": "block 26,343,003, to 0x67cac8b75357e944d893d426d349f64013ddba76, succeeded"
+ },
+ {
+  "id": "replaycode",
+  "says": "with real code at co-signer 0xd3c0 the transfer reverts",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "replaydeleg",
+  "says": "with an EIP-7702 delegation at the co-signer it still passes",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ }
+]
