@@ -1,0 +1,78 @@
+{
+ "verdict": "question",
+ "disproof": null,
+ "questions": [
+  "Where does this executor recover signatures? Its runtime has no staticcall to the ecrecover precompile (the only precompile-free STATICCALLs are balanceOf/price reads); its one non-fallback DELEGATECALL (offset 0x2840) takes its target from call data or a computed value, not a constant. Which library address did the traced transactions (e.g. 0x3cf8bbd5f2b4b117d643137d492111293f776ee2caf337ccf66b2fcafd313f88) delegatecall, and which entry selector reaches it?",
+  "Is that entry gated by the owner (slot 4) or an allowlist before the signature? Unlike sibling 0x2d53a516, this code has no slot-8 allowlist check.",
+  "Did anyone call 0x32d96667 in the 90 days to block 26,438,999, and does any account approve tokens to it (Approval logs with it as spender)? It holds no ETH; if neither, the row has no finding.",
+  "Known so far: owner (slot 4) is 0xef48...8819, an account without code and nonce 32,401, the same address the traces recovered; owner-only setOwner (0x13af4035) is present, so a live owner could replace itself as in the sibling's LOW card."
+ ],
+ "results": [
+  {
+   "id": "owner",
+   "says": "the owner at the block",
+   "status": "ok",
+   "found": "0xef482680be137edba1f6fea4516d314282318819"
+  },
+  {
+   "id": "slot4",
+   "says": "slot 4 holds the owner",
+   "status": "ok",
+   "found": "0x000000000000000000000000ef482680be137edba1f6fea4516d314282318819"
+  },
+  {
+   "id": "ownercode",
+   "says": "the owner has no code",
+   "status": "ok",
+   "found": "empty, 0 bytes"
+  },
+  {
+   "id": "ownernonce",
+   "says": "the owner is live",
+   "status": "ok",
+   "found": "32401"
+  },
+  {
+   "id": "setowner",
+   "says": "setOwner is in the code",
+   "status": "ok",
+   "found": "0x13af4035 present"
+  },
+  {
+   "id": "gate",
+   "says": "CALLER == slot 4 gates appear in the code",
+   "status": "ok",
+   "found": "present in 16,764 bytes"
+  },
+  {
+   "id": "noallow",
+   "says": "no slot-8 caller allowlist as in the sibling",
+   "status": "ok",
+   "found": "absent in 16,764 bytes"
+  },
+  {
+   "id": "norec",
+   "says": "no direct ecrecover precompile call",
+   "status": "ok",
+   "found": "absent in 16,764 bytes"
+  },
+  {
+   "id": "no1271",
+   "says": "no ERC-1271",
+   "status": "ok",
+   "found": "absent in 16,764 bytes"
+  },
+  {
+   "id": "eth",
+   "says": "holds no ETH",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "weth",
+   "says": "holds no WETH",
+   "status": "ok",
+   "found": "0"
+  }
+ ]
+}
