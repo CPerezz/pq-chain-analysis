@@ -1,0 +1,81 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "proxy 8e73625b's ERC-1967 slot holds this address; slot 0 = 0xff (initializers disabled for good); owner and verifyingSigner are 0 here; the proxy is carded",
+   "checks": [
+    "impl",
+    "init",
+    "owner"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "scan.recovered empty, no replays listed",
+   "checks": [
+    "owner"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "scan.codes: target_unknown 0; the 2 delegatecalls are UUPS upgradeToAndCall, onlyProxy",
+   "checks": [
+    "impl"
+   ]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "no dependents; the check is in this code"
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "the one proxy 8e73625b runs this code and has its own filed card",
+   "checks": [
+    "impl"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "reads at block 26438999 confirm slot, init byte and zero owner",
+   "checks": [
+    "init",
+    "owner"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "initializer byte 0xff, so initialize cannot run; owner 0 means no owner-only setter can set a signer",
+   "checks": [
+    "init"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "impl",
+   "storage": "0x8e73625b88c136376afd62a40c33987d648437c9",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x000000000000000000000000a1e57dab6c025846e1a404bd6f96897248843902",
+   "says": "the proxy runs this code"
+  },
+  {
+   "id": "init",
+   "storage": "0xa1e57dab6c025846e1a404bd6f96897248843902",
+   "slot": "0x0",
+   "is": "0x00000000000000000000000000000000000000000000000000000000000000ff",
+   "says": "initializers disabled"
+  },
+  {
+   "id": "owner",
+   "call": "0xa1e57dab6c025846e1a404bd6f96897248843902",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no owner here"
+  }
+ ]
+}

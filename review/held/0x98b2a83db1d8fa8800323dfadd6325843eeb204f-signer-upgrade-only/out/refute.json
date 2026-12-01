@@ -1,0 +1,82 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": false,
+   "why": "conclusion holds (signer is an EOA today, and a signer with code is asked via ERC-1271), but the stated mechanism is wrong: OZ v5.1 SignatureChecker line 23 branches on signer.code.length; ECDSA is not tried first and is never tried for a signer with code (incl. a 7702 delegation)",
+   "checks": [
+    "codesize",
+    "signer"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "scan.recovered empty, no replays listed for the family",
+   "checks": [
+    "eth"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "scan.codes: target_unknown 0, delegatecalls 0; the one recovery is ECDSA.tryRecover",
+   "checks": [
+    "codesize"
+   ]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "the check is in this code; no dependents in the dossier"
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "beacon proxies (deposit addresses) run this code with their own state, but all read BEACON.signer() and go through the same code-size branch to ERC-1271, so none is affected either",
+   "checks": [
+    "signer"
+   ]
+  },
+  "disproof-read": {
+   "result": "refutes",
+   "note": "the author's 'ECDSA recovery is tried first' cites line 24, which sits inside the code.length == 0 branch; it is a code-size branch, not a fallback",
+   "checks": [
+    "codesize"
+   ]
+  },
+  "reopened": {
+   "result": "does-not-apply",
+   "note": "nothing called closed; the beacon admin can change the signer, and any signer with code goes through ERC-1271"
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "removal stands, but the text should say SignatureChecker v5.1 branches on the signer's code size: with code (incl. a 7702 delegation) only ERC-1271 is asked, ECDSA is not tried first"
+ ],
+ "checks": [
+  {
+   "id": "codesize",
+   "source": "0x98b2a83db1d8fa8800323dfadd6325843eeb204f",
+   "file": "lib/openzeppelin-contracts/contracts/utils/cryptography/SignatureChecker.sol",
+   "line": 23,
+   "has": "if (signer.code.length == 0) {",
+   "says": "the branch is on code size, not on a failed recovery"
+  },
+  {
+   "id": "signer",
+   "call": "0x2984abaa76dd6993fe29f91216397d59937faecd",
+   "fn": "signer()(address)",
+   "is": "0xbFA68b3A9456a52e010A109123742099Beb5B62E",
+   "says": "the beacon's signer at the block"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x98b2a83db1d8fa8800323dfadd6325843eeb204f"
+   ],
+   "is": 0,
+   "says": "no ETH at the implementation"
+  }
+ ]
+}

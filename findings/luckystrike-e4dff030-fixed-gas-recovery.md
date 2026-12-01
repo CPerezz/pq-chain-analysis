@@ -1,70 +1,301 @@
 ---
 id: luckystrike-e4dff030-fixed-gas-recovery
-title: "LuckyStrike: fixed gas for ecrecover below EIP-8151's price"
+format: 2
+title: LuckyStrike's fixed 3,000-gas recovery stops every jackpot draw for good
 status: confirmed
-severity: HIGH
-patterns: [PQ-14]
-impact: funds-locked
-contracts:
-- address: "0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b"
-  family: "31d2bf462edc902cdbb43802dbf7f824"
-  name: "LuckyStrike"
-  upgradeable: "no"
-  rating: HIGH
-  value_usd: 36
-  value_basis: held
-  value_as_of: 2026-11-18
+severity: CRITICAL
+justification: The 3,000 gas given to the signature check is fixed in code, with no proxy or upgrade path.
+category: breaks-at-activation
+pattern: PQ-14
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  name: LuckyStrike
+  code: verified
+  code_url: https://etherscan.io/address/0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x0bbab60c495413c870f8cabf09436bee9fe3542f'
+value:
+  usd: 36
+  whose: operator
+  basis: held
+activity:
   txs_90d: 0
-fix:
-  layer: new-deployment
-  who_acts: "none (no update path); players cannot recover jackpot funds"
-evidence:
-  level: bytecode
-  block: 26438999
+impact: funds-locked
+evidence_level: source
+checks:
+- id: gas
+  source: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  file: LuckyStrike.sol
+  has: ret := call(3000, 1, 0, size, 128, size, 32)
+  says: the precompile gets a fixed 3,000 gas
+  line: 1325
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: ver
+  source: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  file: LuckyStrike.sol
+  has: if (address(sha3(pubkey)) == signer) return true;
+  says: a proof signature counts only when the recovery returns the expected key
+  line: 1159
+  for:
+  - what
+- id: cb
+  source: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  file: LuckyStrike.sol
+  has: function __callback(bytes32 _queryId, string _result, bytes _proof) public {
+  says: the oracle callback draws the jackpot
+  line: 2026
+  for:
+  - what
+- id: revert
+  source: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  file: LuckyStrike.sol
+  has: revert();
+  says: a failed proof reverts the whole callback
+  lines:
+  - 2030
+  - 2032
+  for:
+  - evidence-2
+  - what
+- id: pay
+  source: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  file: LuckyStrike.sol
+  has: winner.transfer(sum[jackpotType]);
+  says: only the success branch pays a jackpot pool to its winner
+  line: 2060
+  for:
+  - evidence-2
+  - what
+- id: clear
+  source: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  file: LuckyStrike.sol
+  has: sum[jackpotType] = 0;
+  says: the pool is cleared only in that success branch
+  line: 2079
+  for:
+  - what
+- id: initdep
+  source: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  file: LuckyStrike.sol
+  has: require(msg.value / ticketPriceInWei >= 1);
+  says: init requires the deployer to pay at least one ticket price (0.02 ETH)
+  line: 1501
+  for:
+  - whose
+- id: price
+  call: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  fn: ticketPriceInWei()(uint256)
+  is: '20000000000000000'
+  says: one ticket is 0.02 ETH
+  for:
+  - whose
+- id: bets
+  call: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  fn: betCounter()(uint256)
+  is: '0'
+  says: no bet was ever placed
+  for:
+  - what
+  - whose
+- id: events
+  call: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  fn: eventsCounter()(uint256)
+  is: '0'
+  says: no game event, jackpot start or withdrawal ever ran
+  for:
+  - whose
+- id: bal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  is: '20000000000000000'
+  says: the contract holds 0.02 ETH
+  for:
+  - whose
+- id: no-proxy
+  storage: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty
+  for:
+  - justification
+- id: s1
+  call: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  fn: sum(uint8)(uint256)
+  args:
+  - 1
+  is: '0'
+  says: bucket 1 (daily jackpot) is empty
+  for:
+  - what
+  - whose
+- id: s2
+  call: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  fn: sum(uint8)(uint256)
+  args:
+  - 2
+  is: '0'
+  says: bucket 2 (weekly jackpot) is empty
+  for:
+  - what
+  - whose
+- id: s3
+  call: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  fn: sum(uint8)(uint256)
+  args:
+  - 3
+  is: '0'
+  says: bucket 3 (monthly jackpot) is empty
+  for:
+  - what
+  - whose
+- id: s4
+  call: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  fn: sum(uint8)(uint256)
+  args:
+  - 4
+  is: '0'
+  says: bucket 4 (yearly jackpot) is empty
+  for:
+  - what
+  - whose
+- id: s5
+  call: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  fn: sum(uint8)(uint256)
+  args:
+  - 5
+  is: '0'
+  says: bucket 5 (income) is empty
+  for:
+  - whose
+- id: s6
+  call: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  fn: sum(uint8)(uint256)
+  args:
+  - 6
+  is: '0'
+  says: bucket 6 (marketing fund) is empty
+  for:
+  - whose
+- id: s7
+  call: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  fn: sum(uint8)(uint256)
+  args:
+  - 7
+  is: '0'
+  says: bucket 7 (affiliate rewards) is empty
+  for:
+  - whose
+- id: s8
+  call: '0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b'
+  fn: sum(uint8)(uint256)
+  args:
+  - 8
+  is: '0'
+  says: bucket 8 (players bets) is empty
+  for:
+  - whose
+- id: resolver
+  call: '0x1d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed'
+  fn: getAddress()(address)
+  is: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  says: the mainnet Provable resolver names connector 0x3dbd...fcf6
+  for:
+  - what
+- id: unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
+  is: '0x0000000000000000000000000000000000000000'
+  says: Provable's historical callback sender is not a registered callback address at the block
+  for:
+  - what
+- id: s2unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x000042425e06b0b1e8e20a811c91d6864608324b'
+  is: '0x0000000000000000000000000000000000000000'
+  says: the second known sender is not registered either
+  for:
+  - what
+- id: connadmin
+  storage: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  slot: '0x3'
+  is: '0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  says: the connector's admin is 0xa35f...61cb
+  for:
+  - what
+- id: admincode
+  code: '0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  is: empty
+  says: the admin is an account with no code, which can still register a callback sender
+  for:
+  - what
+- id: addcb
+  selector: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: addCbAddress(address,bytes1)
+  says: the connector has addCbAddress, the admin's way to register a callback sender
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-fixed-gas-recovery"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: HIGH
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-e4dff030, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: HIGH
-  note: "No update path; the marketing and dividend buckets can leave, but the players' jackpot pools cannot (HIGH)."
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: CRITICAL
+  note: 'kept: Oraclize-family sweep after the PR #44 verifier''s objection: the card now states, with checks, that
+    Provable''s connector accepts neither known callback sender at the block (draws dormant today) and that its
+    admin, an account with no code, can register one again, so the path is not closed for good and the PQ-14 card
+    stays (gas fixed in code, no update path). Mechanism, rating and the refuter''s agreement unchanged; texts shortened
+    to fit.'
+related: []
 ---
 
-## Summary
+## What happens
 
-LuckyStrike: lottery with jackpot pools funded by players' bets; jackpots are drawn and assigned only in the Oraclize callback, whose proof check fails after EIP-8151, so the jackpot pools stay locked.
-
-## Mechanism
-
-PQ-14. The gas operand of the call to `0x01` is a constant: 3,000 in the Oraclize helper and its copies, 3,072 in two wallet factories. From activation day every valid signature fails, with nobody migrating. What follows decides the damage: a revert kills the function; code that ignores the call's result reads "no signer" as a fact (Fuel v1 rewards it as fraud).
+LuckyStrike's jackpot callback checks its Oraclize proof with a 3,000-gas recovery. Under EIP-8151 every callback reverts; no bet was ever placed and the pools are empty. Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.
 
 ## Evidence
 
-- How it was placed: 3000 gas to the precompile: every valid signature fails. Scanner only (outside the reading list).
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- bytecode has PUSH2 0x0bb8 (3000) as gas with PUSH1 0x01 target before CALL (safer_ecrecover in Oraclize randomDS verifySig); 3000 < 3200 warm cost, so every recovery fails
-- decompiled: outside __callback, ETH leaves only via withdrawFromMarketingFund (owner, marketing bucket only), payDividends (dividend bucket to the token contract, where present), 0x3d18b912 (a user's credited rewards)
-- no function moves the jackpot pools without the callback; no selfdestruct
-- 0.02 ETH held; value_usd=36; txs_90d=0; last_active=None
+- [safer_ecrecover](https://etherscan.io/address/0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b#code) calls the precompile with a fixed 3,000 gas.
+- [__callback](https://etherscan.io/address/0xe4dff030976cb5e8606e4138a1cd57b4131f9e8b#code) reverts on a failed proof; only the success branch pays a jackpot pool.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $36 (ETH and 49 priced tokens).
-- Activity: 0 transactions called it in the 90 days before that block.
+### Mechanism
 
-## Remediation
+__callback (line 2026) requires the Oraclize callback sender (line 2028), then reverts when oraclize_randomDS_proofVerify__returnCode reports a failed proof (lines 2030-2032). That check recovers the Ledger proof's signatures through verifySig, which calls safer_ecrecover: call(3000, 1, ...) at line 1325, a constant 3,000 gas. Under EIP-8151 a recovery costs up to 6,100 gas, so the call always fails, the proof never verifies and every __callback reverts; only the success branch pays sum[jackpotType] to the winner and clears the pool (lines 2060, 2079). At block 26,438,999 no bet was ever placed (betCounter 0, eventsCounter 0) and every bucket is empty; the 0.02 ETH held is one ticket price, what init required of the deployer (line 1501), and sits in no bucket. The game is not paused: anyone can still bet, and each instant game (play) moves part of the bet into the four jackpot pools (allocateSum, line 1634), which then only a callback can pay.
 
-None on-chain; the contract cannot be fixed or drained.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: another function paying the jackpot pools: getReward pays reward[msg.sender], withdrawFromMarketingFund pays sum[marketingFund] to the owner, play pays the instant-game prize, payDividends moves sum[income]; none reads sum[1..4].
+- Ruled out: the failure being handled: the callback reverts (lines 2030-2032), so no draw completes.
+- Ruled out: the fixed Ledger key (row fixed-signer on this address): it is checked through the same fixed-gas call, so it is covered by this card.
+- Ruled out: the copy at 0x56c66952a07e8463a9902a31a1ecf1fbd2253d2c runs an earlier version with its own card.
+- Ruled out: the path is dormant, not closed for good: the Provable connector's admin can register a callback sender again.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-fixed-gas-recovery` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: HIGH. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

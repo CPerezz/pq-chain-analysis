@@ -1,0 +1,96 @@
+{
+ "cold_read": {
+  "what_is_wrong": "removal: no card",
+  "how_bad": "n/a",
+  "whose_money": "n/a",
+  "what_can_the_team_do": "n/a"
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": false,
+   "why": "SignatureChecker.sol 22-28 branches on signer.code.length: no code -> tryRecover; code -> ERC-1271 only. It does not try ECDSA first and fall back; the conclusion (a signer with code answering ERC-1271 keeps working) holds",
+   "checks": [
+    "branch",
+    "erc1271"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "dossier scan.recovered is empty and no replay is listed; the only recovery is ECDSA.tryRecover inside SignatureChecker, reached only when the signer has no code",
+   "checks": [
+    "branch"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "scan.codes: target_unknown 0, delegatecalls 0, n_ec 1 (the SignatureChecker recovery)",
+   "checks": [
+    "call114"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "the check is made here, at DepositAddress.sol 111-114, against BEACON.signer(); dependents is empty",
+   "checks": [
+    "call114"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty: no proxy in the study's table points here; the copy with the same code has the same check",
+   "checks": []
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "SignatureChecker lines 23-27: a signer with code (incl. a 7702 delegation) is asked only via ERC-1271, never ecrecover; the author's wording 'when ECDSA recovery does not match' is not this version's logic, but the conclusion holds",
+   "checks": [
+    "branch",
+    "erc1271",
+    "sel1271"
+   ]
+  },
+  "reopened": {
+   "result": "does-not-apply",
+   "note": "nothing is called closed; the conclusion rests on the code path, not on unset state"
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "disproof: SignatureChecker here branches on signer.code.length (line 23), it does not try ECDSA first; should say: a signer with code is checked only through ERC-1271, one without code through ecrecover. Not-affected itself stands."
+ ],
+ "checks": [
+  {
+   "id": "call114",
+   "source": "0x98b2a83db1d8fa8800323dfadd6325843eeb204f",
+   "file": "src/deposit-address/DepositAddress.sol",
+   "line": 114,
+   "has": "SignatureChecker.isValidSignatureNow(authority, d, signature)",
+   "says": "releases are checked through SignatureChecker"
+  },
+  {
+   "id": "branch",
+   "source": "0x98b2a83db1d8fa8800323dfadd6325843eeb204f",
+   "file": "lib/openzeppelin-contracts/contracts/utils/cryptography/SignatureChecker.sol",
+   "line": 23,
+   "has": "if (signer.code.length == 0) {",
+   "says": "ecrecover only when the signer has no code"
+  },
+  {
+   "id": "erc1271",
+   "source": "0x98b2a83db1d8fa8800323dfadd6325843eeb204f",
+   "file": "lib/openzeppelin-contracts/contracts/utils/cryptography/SignatureChecker.sol",
+   "line": 27,
+   "has": "return isValidERC1271SignatureNow(signer, hash, signature);",
+   "says": "a signer with code is asked via ERC-1271"
+  },
+  {
+   "id": "sel1271",
+   "bytecode": "0x98b2a83db1d8fa8800323dfadd6325843eeb204f",
+   "has": "1626ba7e",
+   "says": "the ERC-1271 selector is in the runtime code"
+  }
+ ]
+}
