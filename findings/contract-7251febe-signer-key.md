@@ -1,10 +1,10 @@
 ---
 id: contract-7251febe-signer-key
 format: 2
-title: DEX router trusts one ECDSA operator key a quantum attacker could forge
+title: Swap router trusts one ECDSA operator key that its owner can replace
 status: candidate
-severity: MEDIUM
-justification: Route approval rests on one ECDSA operator key; only the owner can fix it by upgrading the proxy.
+severity: LOW
+justification: 'One live plain account owns the router and its ProxyAdmin: it can replace the operator key or upgrade.'
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -24,32 +24,124 @@ value:
 activity:
   txs_90d: 3462
 impact: funds-loss
-action: Upgrade the router to verify operator approvals with a post-quantum scheme, or drop the operator signature.
+action: From owner 0x66a2, call setOperator to retire the exposed key, and upgrade the router to a post-quantum
+  route check.
 evidence_level: bytecode
 checks:
 - id: sel-operator
   selector: '0x85461e163c64f99a8709dff3bab0db808c358bd6'
   fn: operator()
-  says: operator() selector is in the code.
+  says: the implementation exposes operator()
   for:
   - evidence-1
-  - justification
-  - what
 - id: sel-setoperator
   selector: '0x85461e163c64f99a8709dff3bab0db808c358bd6'
   fn: setOperator(address)
-  says: setOperator(address) selector is in the code.
+  says: the implementation has setOperator(address)
   for:
   - action
-  - evidence-2
   - justification
-  - what
-- id: sel-approveproxy
-  selector: '0x85461e163c64f99a8709dff3bab0db808c358bd6'
-  fn: approveProxy()
-  says: approveProxy() selector is in the code.
+- id: slot-operator
+  storage: '0x7251febeabb01ec9de53ece7a96f1c951f886dd2'
+  slot: '0x9a'
+  is: '0x000000000000000000000000fe651ec9eeb964d814c8a628a6312462e9456712'
+  says: the operator key is 0xfe651ec9
   for:
-  - evidence-3
+  - evidence-1
+  - what
+- id: owner
+  call: '0x7251febeabb01ec9de53ece7a96f1c951f886dd2'
+  fn: owner()(address)
+  is: '0x66a2d663f73d151e7ef552196de163d8023bc39e'
+  says: the router owner
+  for:
+  - action
+  - justification
+- id: owner-eoa
+  code: '0x66a2d663f73d151e7ef552196de163d8023bc39e'
+  is: empty
+  says: the owner is a plain account
+  for:
+  - action
+  - justification
+- id: replay-today
+  replay: '0x1332b0f800c21c6f0b1cc9910a962bbfd9263271d340c04a54ccdce5eed385b1'
+  run: today
+  ok: true
+  says: a real swap succeeds today
+  for:
+  - evidence-2
+  - what
+- id: replay-code
+  replay: '0x1332b0f800c21c6f0b1cc9910a962bbfd9263271d340c04a54ccdce5eed385b1'
+  run: eip8151_signer_code
+  ok: false
+  says: it fails when the operator has real code, so the operator signature gates it
+  for:
+  - evidence-2
+  - what
+- id: admin-owner
+  call: '0xbfd7909f709abdb12999fd541beba56e299c817d'
+  fn: owner()(address)
+  is: '0x66a2d663f73d151e7ef552196de163d8023bc39e'
+  says: the ProxyAdmin is owned by the router owner
+  for:
+  - action
+  - justification
+- id: eth-bal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x7251febeabb01ec9de53ece7a96f1c951f886dd2'
+  is: '746771707000000'
+  says: router holds 0.00075 ETH
+  for:
+  - what
+- id: flag-set
+  storage: '0x7251febeabb01ec9de53ece7a96f1c951f886dd2'
+  slot: '0x9e'
+  is: '0x000000000000000000000001eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
+  says: the owner flag byte is 1
+  for:
+  - what
+- id: flag-read
+  call: '0x7251febeabb01ec9de53ece7a96f1c951f886dd2'
+  data: '0x0a9aa6a9'
+  is: '0000000000000000000000000000000000000000000000000000000000000001'
+  says: the flag getter returns true
+  for:
+  - what
+- id: vcl-revert
+  bytecode: '0x85461e163c64f99a8709dff3bab0db808c358bd6'
+  has: 621590d360ea1b
+  says: the 'VCL' revert used while the flag is set
+  for:
+  - what
+- id: unsigned-entry
+  bytecode: '0x85461e163c64f99a8709dff3bab0db808c358bd6'
+  has: 63016cba5f
+  says: the second swap entry 0x016cba5f is dispatched
+  for:
+  - what
+- id: flag-setter
+  bytecode: '0x85461e163c64f99a8709dff3bab0db808c358bd6'
+  has: 6321afdeee
+  says: the owner-only flag setter 0x21afdeee is dispatched
+  for:
+  - notes
+- id: claim-caller
+  bytecode: '0x85461e163c64f99a8709dff3bab0db808c358bd6'
+  has: 630a5ea466926114da9216903390
+  says: claimTokens takes CALLER as the source
+  for:
+  - what
+- id: no-1271
+  bytecode: '0x85461e163c64f99a8709dff3bab0db808c358bd6'
+  has: 1626ba7e
+  absent: true
+  says: no ERC-1271
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -63,32 +155,46 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: r-7251febe-2, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: LOW
+  note: 're-rated: Quantum exposure (PQ-4): signed swaps rest on the ECDSA operator key 0xfe651ec9; a second entry
+    without a signature check is shut at the block by an owner flag; one live plain account owns both the router
+    and its ProxyAdmin and can replace the key by a setting; a forged route reaches only the router''s own ~$1.
+    LOW. Re-rated MEDIUM to LOW. The first refuter''s objections were applied; a second round agreed.'
 related: []
 ---
 
 ## What happens
 
-This router runs swap routes that carry a signature from its operator key and lets the owner replace that key. A quantum attacker who recovers the operator key signs routes the operator never approved.
+This router's signed swap entry runs a route only with a signature from its operator key, recovered with ECDSA; an unsigned entry is shut by an owner flag. A quantum attacker with that key signs routes the operator never approved; tokens come from the caller, so it reaches the router's own balance.
 
 ## Evidence
 
-- [operator()](https://etherscan.io/address/0x85461e163c64f99a8709dff3bab0db808c358bd6#code) exposes the key that route signatures are checked against.
-- [setOperator](https://etherscan.io/address/0x85461e163c64f99a8709dff3bab0db808c358bd6#code) lets the owner replace the operator key.
-- [approveProxy()](https://etherscan.io/address/0x85461e163c64f99a8709dff3bab0db808c358bd6#code) names the contract the router pulls tokens through.
+- [operator()](https://etherscan.io/address/0x7251febeabb01ec9de53ece7a96f1c951f886dd2#code) returns 0xfe651ec9, the only signer recovered in the router's recent swaps.
+- [A real swap](https://etherscan.io/tx/0x1332b0f800c21c6f0b1cc9910a962bbfd9263271d340c04a54ccdce5eed385b1) succeeds today and fails when the operator's account has real code, so the route check rests on it.
 
 ## Reviewer notes
 
 ### Mechanism
 
-In the unverified implementation 0x85461e16, the user entry 0xec5b999d takes the input tokens, amounts, adapter calls, a deadline and a 65-byte signature. Per kev's bytecode reading at offsets 0x123f-0x126f, it hashes the encoded route with keccak256, recovers a signer with OpenZeppelin-style ECDSA (the s <= n/2 check) and compares it with storage slot 0x9a, which operator() returns. setOperator(address), which only the owner can call, changes slot 0x9a. Tokens are pulled through approveProxy with claimTokens(token, CALLER, ...) at offsets 0x14ad, 0x15bf and 0x19dc, so a forged route spends the caller's funds and the router's own balance. The proxy admin and the router owner are one ECDSA EOA.
+Proxy 0x7251febe (EIP-1967) runs unverified code 0x85461e16. The swap entry 0xec5b999d hashes the route, recovers the signer with ECDSA and compares it with slot 0x9a, which operator() returns; at the block it is 0xfe651ec9, the only address recovered in 394 calls of the two-week window. A second swap entry 0x016cba5f reaches no recovery; at the block it reverts 'VCL' because an owner flag (slot 0x9e, byte 20, getter 0x0a9aa6a9) is set, and the owner-only setter 0x21afdeee can clear it. setOperator is owner-only. Tokens move through approveProxy.claimTokens with CALLER as the source, so a forged route spends the caller's own funds and the router's balance (0.000747 ETH and dust). Router owner and ProxyAdmin owner are the same plain account 0x66a2.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: Other users' approvals are not reachable through a forged route: claimTokens takes tokens from the caller at every call site (kev's bytecode reading).
+- Ruled out: other users' approvals: every claimTokens call passes CALLER as the source.
+- Ruled out: an ERC-1271 path: no 0x1626ba7e in the code, and the replay with code at the operator fails.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
-- 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

@@ -1,0 +1,44 @@
+[
+ {
+  "id": "constbc",
+  "says": "the runtime code pushes the signer as a literal and subtracts the recovered address from it",
+  "status": "ok",
+  "found": "present in 20,910 bytes"
+ },
+ {
+  "id": "gasall",
+  "says": "the ecrecover call forwards all remaining gas",
+  "status": "ok",
+  "found": "present in 20,910 bytes"
+ },
+ {
+  "id": "relayer",
+  "says": "the signed branch is gated on CALLER equal to 0x0febcc...4b9d",
+  "status": "ok",
+  "found": "present in 20,910 bytes"
+ },
+ {
+  "id": "directbranch",
+  "says": "a branch is gated on CALLER equal to 0xf61df1...bd37 with no recovery",
+  "status": "ok",
+  "found": "present in 20,910 bytes"
+ },
+ {
+  "id": "keyeoa",
+  "says": "the signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "relaytx",
+  "says": "a relayed call to this bot succeeded",
+  "status": "ok",
+  "found": "block 21,578,753, to 0xe44a2179edab1e638eac86079fe4ed850ca77b6c, succeeded"
+ },
+ {
+  "id": "eth",
+  "says": "the bot holds about 0.000275 ETH",
+  "status": "ok",
+  "found": "275236673329777"
+ }
+]
