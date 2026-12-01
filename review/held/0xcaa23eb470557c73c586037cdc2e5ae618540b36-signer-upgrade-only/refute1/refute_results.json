@@ -1,0 +1,44 @@
+[
+ {
+  "id": "init",
+  "says": "OZ v5 initialized version is type(uint64).max: initializers disabled for good",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "owner",
+  "says": "no owner on the implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "eth",
+  "says": "holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "noupgrade",
+  "says": "upgradeToAndCall on the implementation itself reverts for an outsider",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe07c8dba'})"
+ },
+ {
+  "id": "selfslot",
+  "says": "the implementation has no ERC-1967 implementation of its own",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "replay",
+  "says": "the listed replay (account 0xdbd7 upgrading itself) still passes under EIP-8151",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "moved",
+  "says": "the account that ran this code in the replay now runs another implementation",
+  "status": "ok",
+  "found": "0x000000000000000000000000847baa23f56eb3759f3fa623827dc3978eb42657"
+ }
+]

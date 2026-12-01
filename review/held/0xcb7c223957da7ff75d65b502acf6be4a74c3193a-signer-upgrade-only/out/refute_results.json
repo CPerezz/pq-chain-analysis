@@ -1,0 +1,38 @@
+[
+ {
+  "id": "uups",
+  "says": "proxiableUUID returns the ERC-1967 slot: UUPS implementation",
+  "status": "ok",
+  "found": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+ },
+ {
+  "id": "init",
+  "says": "OZ v5 initialized = type(uint64).max: initializers disabled for good",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "owner",
+  "says": "no owner on the implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "slot0",
+  "says": "slot 0 empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "eth",
+  "says": "no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy",
+  "says": "proxy 0x0c0988e8 runs this code with its own storage",
+  "status": "ok",
+  "found": "0x000000000000000000000000cb7c223957da7ff75d65b502acf6be4a74c3193a"
+ }
+]

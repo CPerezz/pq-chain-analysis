@@ -1,0 +1,93 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "library: self-address guard in code, signer is a caller argument compared at line 355; no storage, no ETH, no proxy",
+   "checks": [
+    "guard",
+    "param",
+    "bal1"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "dossier scan.recovered empty, scan.window null, no replays; 0 calls in 90 days",
+   "checks": [
+    "bal1"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "scan.codes: target_unknown 0, delegatecalls 0, ec_like_unknown 0; the one recovery is ecrecover in _recoverSigner",
+   "checks": [
+    "ecr"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "the library is the checker for its callers, which run it by delegatecall with their own signer and state; those callers are their own rows (dossier dependents empty for this address)",
+   "checks": [
+    "param"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of empty: no proxy in the study's table points here; a library has no storage of its own",
+   "checks": []
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "the self-address guard is in the code; the signer is a parameter",
+   "checks": [
+    "guard",
+    "param"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "the library has no storage or owner to set; signer always comes from the caller",
+   "checks": [
+    "param"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "guard",
+   "bytecode": "0xbe44d672aacc9d87c636e5eedbb7d2e957fe1e25",
+   "has": "307f000000000000000000000000be44d672aacc9d87c636e5eedbb7d2e957fe1e2514",
+   "says": "the library compares ADDRESS with its own address (direct-call guard)"
+  },
+  {
+   "id": "param",
+   "source": "0xbe44d672aacc9d87c636e5eedbb7d2e957fe1e25",
+   "file": "src/lib/AttributeFixedSaleLib.sol",
+   "line": 355,
+   "has": "!= signerAddress",
+   "says": "the recovery is compared with the passed-in signer"
+  },
+  {
+   "id": "ecr",
+   "source": "0xbe44d672aacc9d87c636e5eedbb7d2e957fe1e25",
+   "file": "src/lib/AttributeFixedSaleLib.sol",
+   "line": 395,
+   "has": "ecrecover(hash, v, r, s)",
+   "says": "the only recovery"
+  },
+  {
+   "id": "bal1",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xbe44d672aacc9d87c636e5eedbb7d2e957fe1e25"
+   ],
+   "is": "0",
+   "says": "the address holds no ETH at the block"
+  }
+ ]
+}

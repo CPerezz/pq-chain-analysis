@@ -1,0 +1,32 @@
+[
+ {
+  "id": "proxyimpl",
+  "says": "the proxy runs this address as its implementation",
+  "status": "ok",
+  "found": "0x000000000000000000000000c1fb22eae876ab8df30208caeeffd76f014424e8"
+ },
+ {
+  "id": "disable",
+  "says": "the constructor disables the initializers",
+  "status": "ok",
+  "found": "src/strategies/BaseStrategy.sol lines 150-151: constructor() { _disableInitializers();"
+ },
+ {
+  "id": "owner",
+  "says": "no owner is set here, so no owner-only function or upgrade can run",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "supply",
+  "says": "no tokens exist at this address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bal",
+  "says": "the address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

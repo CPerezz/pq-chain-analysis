@@ -1,0 +1,38 @@
+[
+ {
+  "id": "uuid",
+  "says": "UUPS implementation code",
+  "status": "ok",
+  "found": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+ },
+ {
+  "id": "init",
+  "says": "OZ v5 initialized version is max: initializers disabled for good",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "not-proxy",
+  "says": "the address is not itself a proxy (EIP-1967 implementation slot empty)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner",
+  "says": "owner is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "upgradeToAndCall called on the implementation directly reverts (onlyProxy), so nobody can swap code here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xe07c8dba'})"
+ },
+ {
+  "id": "eth",
+  "says": "no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "proxyimpl",
+  "says": "the proxy runs this code",
+  "status": "ok",
+  "found": "0x000000000000000000000000c1fb22eae876ab8df30208caeeffd76f014424e8"
+ },
+ {
+  "id": "init",
+  "says": "Solady initializers disabled",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000001fffffffffffffffe"
+ },
+ {
+  "id": "owner",
+  "says": "no owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "supply",
+  "says": "no tokens",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "auth",
+  "says": "upgrade needs the owner",
+  "status": "ok",
+  "found": "src/strategies/BaseStrategy.sol lines 209-209: ) internal override onlyOwner {"
+ },
+ {
+  "id": "bal",
+  "says": "holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

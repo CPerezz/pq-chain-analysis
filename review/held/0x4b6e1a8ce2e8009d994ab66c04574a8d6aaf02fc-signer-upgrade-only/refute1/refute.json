@@ -1,0 +1,38 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card", "how_bad": "removal: no card", "whose_money": "removal: no card", "what_can_the_team_do": "removal: no card"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "At the address itself no key can act: owner (OZ v5 Ownable slot) and pending owner (Ownable2Step slot) are 0, the initializer version is max, the address's own EIP-1967 slot is empty (nobody upgraded it), and the code embeds its own address (UUPS onlyProxy guard), so upgradeToAndCall cannot run here. 0 ETH, tokens_held 0. The recoveries in the window ran in proxy 0xdbd7fbe5's context, which now points at 0x847baa23 (its own row).", "checks": ["uuid", "owner-slot", "pending-slot", "impl-slot", "self-addr", "eth", "proxy-moved"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "readings txs.json: both window recoveries ran with context 0xdbd7fbe5 (a proxy), not this address; dossier scan.recovered empty, no replays for this family", "checks": ["proxy-moved"]},
+  "unnamed-call": {"result": "tried-holds", "note": "scan.codes: 1 delegatecall, the UUPS upgradeToAndCall, which onlyProxy blocks at this address (own address embedded, own impl slot empty); recovery is the precompile 0x1 directly (n_ec 1)", "checks": ["self-addr", "impl-slot"]},
+  "other-contract": {"result": "does-not-apply", "note": "this code recovers itself directly (n_ec 1, precompile 0x1); dossier dependents empty, nothing else checks a signature on its behalf"},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of empty; the one proxy seen running it (0xdbd7fbe5) now points at 0x847baa23, a separate row", "checks": ["proxy-moved"]},
+  "disproof-read": {"result": "tried-holds", "note": "author's reads at block 26438999 rerun by the tool; owner/pending/impl slots read independently also 0", "checks": ["uuid", "owner-slot", "eth"]},
+  "reopened": {"result": "tried-holds", "note": "initializer at max version, owner and pending owner 0, upgrade blocked by onlyProxy at this address; nothing can set a key here. The one call in 90 days (block 26410041) left no state: all those slots are 0 at the block", "checks": ["owner-slot", "pending-slot", "impl-slot", "self-addr"]},
+  "erc1271": {"result": "does-not-apply", "note": "removal"},
+  "unused-implementation": {"result": "tried-holds", "note": "UUPS implementation never initialized at its own address", "checks": ["uuid"]},
+  "key-state": {"result": "does-not-apply", "note": "removal"},
+  "setter": {"result": "does-not-apply", "note": "removal"},
+  "path-closed": {"result": "does-not-apply", "note": "removal; see reopened"},
+  "direct-path": {"result": "does-not-apply", "note": "removal"},
+  "rechecked-later": {"result": "does-not-apply", "note": "removal"},
+  "taken-back": {"result": "does-not-apply", "note": "removal"},
+  "wrong-code": {"result": "does-not-apply", "note": "removal"},
+  "value-whose": {"result": "does-not-apply", "note": "removal; 0 ETH", "checks": ["eth"]},
+  "children": {"result": "does-not-apply", "note": "removal"},
+  "gas": {"result": "does-not-apply", "note": "removal"},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "removal"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "uuid", "call": "0x4b6e1a8ce2e8009d994ab66c04574a8d6aaf02fc", "fn": "proxiableUUID()(bytes32)", "is": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "says": "UUPS implementation"},
+  {"id": "owner-slot", "storage": "0x4b6e1a8ce2e8009d994ab66c04574a8d6aaf02fc", "slot": "0x9016d09d72d40fdae2fd8ceac6b6234c7706214fd39c1cd1e609a0528c199300", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "no owner stored"},
+  {"id": "pending-slot", "storage": "0x4b6e1a8ce2e8009d994ab66c04574a8d6aaf02fc", "slot": "0x237e158222e3e6968b72b9db0d8043aacf074ad9f650f0d1606b4d82ee432c00", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "no pending owner"},
+  {"id": "impl-slot", "storage": "0x4b6e1a8ce2e8009d994ab66c04574a8d6aaf02fc", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the address itself was never upgraded"},
+  {"id": "self-addr", "bytecode": "0x4b6e1a8ce2e8009d994ab66c04574a8d6aaf02fc", "has": "4b6e1a8ce2e8009d994ab66c04574a8d6aaf02fc", "says": "code embeds its own address (UUPS onlyProxy immutable)"},
+  {"id": "eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x4b6e1a8ce2e8009d994ab66c04574a8d6aaf02fc"], "is": "0", "says": "no ETH"},
+  {"id": "proxy-moved", "storage": "0xdbd7fbe5b7cd56f99c059dc24052009d2626125c", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x000000000000000000000000847baa23f56eb3759f3fa623827dc3978eb42657", "says": "the proxy that ran this code now runs 0x847baa23"}
+ ]
+}

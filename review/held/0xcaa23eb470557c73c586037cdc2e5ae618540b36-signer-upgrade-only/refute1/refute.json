@@ -1,0 +1,121 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "init slot is max (no initialize/reinitializer can run), owner() is 0, no ETH, and upgradeToAndCall on the address itself reverts; no key in its own storage can sign for anything",
+   "checks": [
+    "init",
+    "owner",
+    "eth",
+    "noupgrade"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "scan.recovered empty; the one listed replay is a recovery by account 0xdbd7 (a proxy that ran this code before upgrading itself in that very tx), not by this address's own key; it passes under EIP-8151, and the account now runs other code",
+   "checks": [
+    "replay",
+    "moved"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "scan.codes lists unnamed targets and delegatecalls, but they run only in a proxy's context; with initializers disabled and no owner, nothing in this address's own storage is a key",
+   "checks": [
+    "init",
+    "owner"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "dossier dependents empty; and the address's own storage holds no signer for another contract to check",
+   "checks": [
+    "owner"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty; the one account seen running this code (0xdbd7\u2026, the replay's sender, which upgraded itself to 0x50a7 in that tx) now points at 0x847baa23, so no known proxy runs this code at the block",
+   "checks": [
+    "moved"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "re-read init slot, owner(), balance at 26438999: they say what the author says",
+   "checks": [
+    "init",
+    "owner",
+    "eth"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "init version is uint64 max so reinitializer(n) cannot run; upgradeToAndCall from an outsider reverts on the implementation",
+   "checks": [
+    "init",
+    "noupgrade"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "init",
+   "storage": "0xcaa23eb470557c73c586037cdc2e5ae618540b36",
+   "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+   "is": "0x000000000000000000000000000000000000000000000000ffffffffffffffff",
+   "says": "OZ v5 initialized version is type(uint64).max: initializers disabled for good"
+  },
+  {
+   "id": "owner",
+   "call": "0xcaa23eb470557c73c586037cdc2e5ae618540b36",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no owner on the implementation"
+  },
+  {
+   "id": "eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xcaa23eb470557c73c586037cdc2e5ae618540b36"
+   ],
+   "is": 0,
+   "says": "holds no ETH"
+  },
+  {
+   "id": "noupgrade",
+   "call": "0xcaa23eb470557c73c586037cdc2e5ae618540b36",
+   "data": "0x4f1ef286000000000000000000000000caa23eb470557c73c586037cdc2e5ae618540b3600000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "reverts": true,
+   "says": "upgradeToAndCall on the implementation itself reverts for an outsider"
+  },
+  {
+   "id": "selfslot",
+   "storage": "0xcaa23eb470557c73c586037cdc2e5ae618540b36",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the implementation has no ERC-1967 implementation of its own"
+  },
+  {
+   "id": "replay",
+   "replay": "0xb4e6350a2d2511aeeb854cceae75520f0053c10050890d69441fa6bffc44b369",
+   "run": "eip8151",
+   "ok": true,
+   "says": "the listed replay (account 0xdbd7 upgrading itself) still passes under EIP-8151"
+  },
+  {
+   "id": "moved",
+   "storage": "0xdbd7fbe5b7cd56f99c059dc24052009d2626125c",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x000000000000000000000000847baa23f56eb3759f3fa623827dc3978eb42657",
+   "says": "the account that ran this code in the replay now runs another implementation"
+  }
+ ]
+}

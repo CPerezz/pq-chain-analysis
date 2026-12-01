@@ -1,0 +1,107 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "implementation behind 0x0000198c (own card); Solady initializers disabled, owner zero, no ETH, no supply",
+   "checks": [
+    "proxyimpl",
+    "init2",
+    "owner2",
+    "bal2",
+    "sup2"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "scan.recovered empty, no window, no replays for this address",
+   "checks": [
+    "bal2"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "the one delegatecall is Solady UUPS upgradeToAndCall, which needs the owner (zero here); the unknown-target call has no effect without state: nothing held, owner zero",
+   "checks": [
+    "owner2",
+    "init2"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "dossier dependents empty; the COSIGNER check in IMDReleaseStrategy runs at the proxy, which has its own filed card",
+   "checks": [
+    "proxyimpl"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "the one proxy 0x0000198c runs this code with its own state and has its own card (findings/imdfrensstrategy-0000198c-signer-upgrade-only.md); this address is not used alone",
+   "checks": [
+    "proxyimpl"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Solady Initializable slot holds (2^64-1)<<1: initializers disabled; owner zero; no ETH; supply 0",
+   "checks": [
+    "init2",
+    "owner2",
+    "bal2",
+    "sup2"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "initialize cannot run (Solady disabled flag) and every setter or upgrade is onlyOwner with owner zero",
+   "checks": [
+    "init2",
+    "owner2"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "proxyimpl",
+   "storage": "0x0000198c940d8cd70cb9acec5e3af8216ac57d2f",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x000000000000000000000000c1fb22eae876ab8df30208caeeffd76f014424e8",
+   "says": "the proxy runs this address"
+  },
+  {
+   "id": "init2",
+   "storage": "0xc1fb22eae876ab8df30208caeeffd76f014424e8",
+   "slot": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffbf601132",
+   "is": "0x000000000000000000000000000000000000000000000001fffffffffffffffe",
+   "says": "Solady initializable slot: initializers disabled"
+  },
+  {
+   "id": "owner2",
+   "call": "0xc1fb22eae876ab8df30208caeeffd76f014424e8",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no owner"
+  },
+  {
+   "id": "sup2",
+   "call": "0xc1fb22eae876ab8df30208caeeffd76f014424e8",
+   "fn": "totalSupply()(uint256)",
+   "is": "0",
+   "says": "no tokens"
+  },
+  {
+   "id": "bal2",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xc1fb22eae876ab8df30208caeeffd76f014424e8"
+   ],
+   "is": "0",
+   "says": "the address holds no ETH at the block"
+  }
+ ]
+}

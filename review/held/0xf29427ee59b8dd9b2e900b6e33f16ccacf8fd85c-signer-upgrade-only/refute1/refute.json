@@ -1,0 +1,105 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "uninitialized implementation: init byte 0xff, signer/owner/entryPoint zero, no ETH, no proxy in table",
+   "checks": [
+    "init3",
+    "sig3",
+    "owner3",
+    "ep3",
+    "bal3"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "scan.recovered empty, no window, no replays",
+   "checks": [
+    "bal3"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "target_unknown 0; the 2 delegatecalls are the UUPS upgrade path, onlyOwner with owner zero (and onlyProxy)",
+   "checks": [
+    "owner3"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "dossier dependents empty; entry point unset, so no EntryPoint asks this paymaster to validate",
+   "checks": [
+    "ep3"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of empty: no proxy in the study's table points here",
+   "checks": []
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "slot 0 initialized byte 0xff, signer/owner/entryPoint zero, no ETH, all at block 26438999",
+   "checks": [
+    "init3",
+    "sig3",
+    "owner3",
+    "ep3",
+    "bal3"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "initialize cannot run (0xff) and setVerifyingSigner and upgrades are onlyOwner with owner zero",
+   "checks": [
+    "init3",
+    "owner3"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "init3",
+   "storage": "0xf29427ee59b8dd9b2e900b6e33f16ccacf8fd85c",
+   "slot": "0x0",
+   "is": "0x00000000000000000000000000000000000000000000000000000000000000ff",
+   "says": "initializers disabled"
+  },
+  {
+   "id": "sig3",
+   "call": "0xf29427ee59b8dd9b2e900b6e33f16ccacf8fd85c",
+   "fn": "verifyingSigner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no signer"
+  },
+  {
+   "id": "owner3",
+   "call": "0xf29427ee59b8dd9b2e900b6e33f16ccacf8fd85c",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no owner"
+  },
+  {
+   "id": "ep3",
+   "call": "0xf29427ee59b8dd9b2e900b6e33f16ccacf8fd85c",
+   "fn": "entryPoint()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no entry point"
+  },
+  {
+   "id": "bal3",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xf29427ee59b8dd9b2e900b6e33f16ccacf8fd85c"
+   ],
+   "is": "0",
+   "says": "the address holds no ETH at the block"
+  }
+ ]
+}
