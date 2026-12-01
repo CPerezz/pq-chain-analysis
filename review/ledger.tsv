@@ -5111,3 +5111,49 @@ at	key	who	step	outcome	detail
 2026-12-01T14:46:57Z	first/unidentified-cd815022-pmm-vault-signer|0x2e104fb25676c7c3e3a5a648865cca1db15dcc71	reader-1	file	re-rated	findings/contract-2e104fb2-pmm-vault-signer.md
 2026-12-01T14:46:57Z	first/unidentified-cd815022-pmm-vault-signer|0x8377d393cca7ee75b4e91c612a967e89442d460d	reader-1	file	re-rated	findings/contract-8377d393-unidentified-cd815022-pmm-vault-signer.md
 2026-12-01T14:46:57Z	first/unidentified-cd815022-pmm-vault-signer|0xdd4bdbbb5e2e69165397f4af16ae520e549da1e4	reader-1	file	re-rated	findings/contract-dd4bdbbb-unidentified-cd815022-pmm-vault-signer.md
+2026-12-01T14:47:11Z	fixed-gas-recovery|0x59c10dff7cf241836a341898d3bf8f3130985fbe	a-dd4bdbbb	author	finding	candidate CRITICAL PQ-14 as contract-59c10dff-fixed-gas-recovery
+2026-12-01T14:48:01Z	fixed-gas-recovery|0x59c10dff7cf241836a341898d3bf8f3130985fbe	RefuterB44b	refuter	agree	
+2026-12-01T14:48:09Z	fixed-gas-recovery|0x59c10dff7cf241836a341898d3bf8f3130985fbe	reader-1	reader	re-rated	Unverified randomness contract: the fixed 3,000-gas recovery sits only in 0xe7bfd431, callable only by the registered callback sender; Provable's own callback here is an empty stub and no number was ever delivered; no upgrade path; the connector admin could register a sender able to call it. The 0.02 ETH cannot leave at all (every call forwards value 0). Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). Two refuter rounds' objections were applied by the author; a third round agreed.
+2026-12-01T14:48:15Z	first/zkgarden-groth16-verifier|0x319814051b9520ddd58a8269362f1e283866441a	reader-1	take		
+2026-12-01T14:48:15Z	fixed-gas-recovery|0xf067031675997b0a1d576bedc8fca65dc8f9353f	reader-1	take		
+2026-12-01T14:48:15Z	fixed-signer|0xf067031675997b0a1d576bedc8fca65dc8f9353f	reader-1	take		
+2026-12-01T14:48:15Z	fixed-gas-recovery|0x2948002e609e5b5e286b91f1d47bb924c4274b69	reader-1	take		
+2026-12-01T14:48:15Z	fixed-signer|0x2948002e609e5b5e286b91f1d47bb924c4274b69	reader-1	take		
+2026-12-01T14:48:15Z	fixed-gas-recovery|0x1e7fb727a5314c320b538276f23fbd7b0878ab1d	reader-1	take		
+2026-12-01T14:48:15Z	fixed-signer|0x1e7fb727a5314c320b538276f23fbd7b0878ab1d	reader-1	take		
+2026-12-01T14:48:15Z	fixed-signer|0x01107c2d5d147f02ee90746fbad4f5061696b5f2	reader-1	take		
+2026-12-01T14:48:15Z	first/binance-wallet-vault-signer|0xa7323e4523959d03600c2c1fc1371320d800f872	reader-1	take		
+2026-12-01T14:48:15Z	fixed-gas-recovery|0x1aee1fe9146cdcdb7776e9f5ffb19e21a1b73824	reader-1	take		
+2026-12-01T14:50:38Z	fixed-signer|0x01107c2d5d147f02ee90746fbad4f5061696b5f2	a-01107c2d	author	not-affected	not-affected
+2026-12-01T14:52:24Z	fixed-gas-recovery|0x1e7fb727a5314c320b538276f23fbd7b0878ab1d	a-1e7fb727	author	finding	candidate CRITICAL PQ-14 as contract-1e7fb727-fixed-gas-recovery
+2026-12-01T14:52:25Z	fixed-signer|0x1e7fb727a5314c320b538276f23fbd7b0878ab1d	a-1e7fb727	author	not-affected	not-affected
+2026-12-01T14:52:25Z	fixed-gas-recovery|0x1aee1fe9146cdcdb7776e9f5ffb19e21a1b73824	a-1aee1fe9	author	finding	candidate CRITICAL PQ-14 as contract-1aee1fe9-fixed-gas-recovery
+2026-12-01T14:52:27Z	first/binance-wallet-vault-signer|0xa7323e4523959d03600c2c1fc1371320d800f872	a-a7323e45	author	finding	candidate LOW PQ-4 as contract-a7323e45-binance-wallet-vault-signer
+2026-12-01T14:53:31Z	fixed-signer|0x69eedf1adff4cffcef446a055cb891973b8a8adf	reader-1	reopen		PR #84's verifier rejected the notice again (adminTransfer is the same act, open at the block); the removal refuter disagreed (holders lose their own path; adminTransfer ends with finishAirdrop). Pulled from the PR; a question for the owner.; deleted findings/flydrop-69eedf1a-fixed-signer.md
+2026-12-01T14:53:34Z	first/zkgarden-groth16-verifier|0x319814051b9520ddd58a8269362f1e283866441a	a-31981405	author	finding	candidate LOW PQ-7 as contract-31981405-zkgarden-groth16-verifier
+2026-12-01T14:54:07Z	fixed-signer|0x69eedf1adff4cffcef446a055cb891973b8a8adf	reader-1	reader	question	Question for the owner: FlyDrop's recoverLostFly lets a holder restore their own fly only with a fixed signer's signature (9 real recoveries); the owner's adminTransfer does the same act one fly at a time until finishAirdrop. The PR verifier (#83, #84) reads that as not affected; the removal refuter as a PQ-17 notice (the holders' own path is lost and adminTransfer can end). Which?
+2026-12-01T14:57:36Z	fixed-gas-recovery|0x1e7fb727a5314c320b538276f23fbd7b0878ab1d	r-1e7fb727	refuter	agree	
+2026-12-01T14:57:36Z	fixed-signer|0x1e7fb727a5314c320b538276f23fbd7b0878ab1d	r-1e7fb727	refuter	agree	
+2026-12-01T14:57:36Z	fixed-gas-recovery|0x1aee1fe9146cdcdb7776e9f5ffb19e21a1b73824	r-1aee1fe9	refuter	disagree	evidence-2: generateN reverts at the block even from the owner (the contract balance does not cover the oracle fees, likely); the card should say the owner must send ETH with generateN and that draws pay only if Provable answers again
+2026-12-01T14:58:20Z	fixed-gas-recovery|0x1e7fb727a5314c320b538276f23fbd7b0878ab1d	reader-1	reader	re-rated	Unverified Provable random-number example with no owner: the recovery gets a fixed 3,000 gas, no update path; Provable dormant (its 2019 callback came from the second known sender). The 0.0142 ETH leaves only as Provable fees when anyone calls update(). Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). Refuter agreed.
+2026-12-01T14:58:20Z	fixed-signer|0x1e7fb727a5314c320b538276f23fbd7b0878ab1d	reader-1	reader	covered	by fixed-gas-recovery|0x1e7fb727a5314c320b538276f23fbd7b0878ab1d. The fixed key is compared only after the one 3,000-gas recovery; the PQ-14 card of this address carries the issue. Refuter agreed.
+2026-12-01T14:58:20Z	fixed-gas-recovery|0x1aee1fe9146cdcdb7776e9f5ffb19e21a1b73824	reader-1	reader	redo	The refuter's objection (copy its checks from refute.json in this DIR): generateN reverts even from the owner at the block, likely because the 0.0129 ETH held cannot cover Provable's fee (0.00404 ETH per query; not confirmed). Fix evidence-2 and the action: the owner must send ETH with generateN, and a draw pays out only if Provable answers again. Keep PQ-14 CRITICAL. Submit until ACCEPTED.
+2026-12-01T14:58:42Z	fixed-gas-recovery|0xf067031675997b0a1d576bedc8fca65dc8f9353f	a-f0670316	author	finding	candidate CRITICAL PQ-14 as contract-f0670316-fixed-gas-recovery
+2026-12-01T14:58:42Z	fixed-signer|0xf067031675997b0a1d576bedc8fca65dc8f9353f	a-f0670316	author	not-affected	not-affected
+2026-12-01T14:58:43Z	fixed-gas-recovery|0x2948002e609e5b5e286b91f1d47bb924c4274b69	a-2948002e	author	finding	confirmed CRITICAL PQ-14 as etherflipraffletoken-2948002e-fixed-gas-recovery
+2026-12-01T14:58:43Z	fixed-signer|0x2948002e609e5b5e286b91f1d47bb924c4274b69	a-2948002e	author	not-affected	not-affected
+2026-12-01T14:58:52Z	fixed-gas-recovery|0x1aee1fe9146cdcdb7776e9f5ffb19e21a1b73824	a-1aee1fe9	author	finding	candidate CRITICAL PQ-14 as contract-1aee1fe9-fixed-gas-recovery
+2026-12-01T14:59:14Z	fixed-gas-recovery|0x59c10dff7cf241836a341898d3bf8f3130985fbe	reader-1	file	re-rated	findings/contract-59c10dff-fixed-gas-recovery.md
+2026-12-01T14:59:14Z	fixed-gas-recovery|0x1e7fb727a5314c320b538276f23fbd7b0878ab1d	reader-1	file	re-rated	findings/contract-1e7fb727-fixed-gas-recovery.md
+2026-12-01T14:59:14Z	fixed-signer|0x59c10dff7cf241836a341898d3bf8f3130985fbe	reader-1	file	covered	findings/59c10dff-fixed-signer.md
+2026-12-01T14:59:14Z	fixed-signer|0x1e7fb727a5314c320b538276f23fbd7b0878ab1d	reader-1	file	covered	findings/1e7fb727-fixed-signer.md
+2026-12-01T15:00:05Z	fixed-gas-recovery|0x1aee1fe9146cdcdb7776e9f5ffb19e21a1b73824	r-1aee1fe9-2	refuter	agree	
+2026-12-01T15:00:24Z	fixed-gas-recovery|0x1e7fb727a5314c320b538276f23fbd7b0878ab1d	r-1e7fb727	refuter	agree	
+2026-12-01T15:00:25Z	fixed-signer|0x1e7fb727a5314c320b538276f23fbd7b0878ab1d	r-1e7fb727	refuter	agree	
+2026-12-01T15:00:25Z	fixed-gas-recovery|0x1aee1fe9146cdcdb7776e9f5ffb19e21a1b73824	r-1aee1fe9-2	refuter	agree	
+2026-12-01T15:00:59Z	fixed-gas-recovery|0x1e7fb727a5314c320b538276f23fbd7b0878ab1d	reader-1	reader	re-rated	Settled again: a refuter re-ran review.refute on this already filed row (agree, unchanged), which set it back to refuted. Same outcome: re-rated MEDIUM to CRITICAL, PQ-14 (candidate).
+2026-12-01T15:00:59Z	fixed-signer|0x1e7fb727a5314c320b538276f23fbd7b0878ab1d	reader-1	reader	covered	by fixed-gas-recovery|0x1e7fb727a5314c320b538276f23fbd7b0878ab1d. Settled again after a refuter's re-run of review.refute on this filed row (agree, unchanged): covered by the PQ-14 card of this address.
+2026-12-01T15:00:59Z	fixed-gas-recovery|0x1aee1fe9146cdcdb7776e9f5ffb19e21a1b73824	reader-1	reader	re-rated	Owner-only Provable draw generateN: the recovery gets a fixed 3,000 gas, no update path; generateN reverts at the block without ETH sent (the owner must fund it) and a draw pays only if Provable answers again; the ETH leaves only as oracle fees. Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). The first refuter's objection was applied by the author; a second round agreed.
+2026-12-01T15:01:00Z	fixed-gas-recovery|0x1aee1fe9146cdcdb7776e9f5ffb19e21a1b73824	reader-1	file	re-rated	findings/contract-1aee1fe9-fixed-gas-recovery.md
+2026-12-01T15:01:00Z	fixed-gas-recovery|0x1e7fb727a5314c320b538276f23fbd7b0878ab1d	reader-1	file	re-rated	findings/contract-1e7fb727-fixed-gas-recovery.md
+2026-12-01T15:01:00Z	fixed-signer|0x1e7fb727a5314c320b538276f23fbd7b0878ab1d	reader-1	file	covered	findings/1e7fb727-fixed-signer.md
