@@ -57,6 +57,7 @@ checks:
   says: the implementation signs with the prefix 'Indra Signed Message:', Connext's channel-signing prefix
   for:
   - evidence-1
+  - what
 - id: setuponce
   bytecode: '0x53d3676ce54e00f3760fef931afb1ad8ef61781a'
   has: 436f6e747261637420686173206265656e20736574207570206265666f7265
@@ -70,6 +71,7 @@ checks:
   says: execTransaction reverts 'Transacation has already been ex[ecuted]' on a repeat
   for:
   - evidence-1
+  - what
 - id: invalidsig
   bytecode: '0x53d3676ce54e00f3760fef931afb1ad8ef61781a'
   has: 496e76616c6964207369676e6174757265
@@ -158,7 +160,7 @@ related: []
 
 ## What happens
 
-This channel wallet pays out only when both of its two fixed owners sign the exact transfer, and it has no other way to move funds. Once either owner's account takes real code, the recovery for that signature fails and no transfer by either owner can ever execute again.
+This Connext channel wallet pays out only transfers both of its fixed owners signed, off chain and in advance; nothing else moves funds. Once either owner's account takes real code, its signature stops recovering, so a signed payout the other holds can never execute.
 
 ## Evidence
 
