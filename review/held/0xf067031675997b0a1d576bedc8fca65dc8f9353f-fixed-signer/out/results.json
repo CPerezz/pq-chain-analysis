@@ -1,0 +1,8 @@
+[
+ {
+  "id": "gas",
+  "says": "the runtime code pushes address 1 and a literal 3,000 gas immediately before a CALL (PUSH1 0x01, PUSH2 0x0bb8, CALL), the only recovery path in the code",
+  "status": "ok",
+  "found": "present in 16,553 bytes"
+ }
+]

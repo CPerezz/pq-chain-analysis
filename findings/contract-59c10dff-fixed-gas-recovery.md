@@ -23,8 +23,8 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: Nobody can upgrade this contract; the deployer can only redeploy. The 0.02 ETH never moves in any call and
-  is stranded for good.
+action: Nobody can upgrade this contract; the deployer can only redeploy. Its ETH leaves only as Provable query
+  fees when getRandomNumber is called.
 evidence_level: bytecode
 checks:
 - id: gas-site
@@ -143,17 +143,17 @@ reviews:
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-1, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-1, the reader who settled the row (also its author)
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
   rating: CRITICAL
   note: 're-rated: Unverified randomness contract: the fixed 3,000-gas recovery sits only in 0xe7bfd431, callable
-    only by the registered callback sender; Provable''s own callback here is an empty stub and no number was ever
-    delivered; no upgrade path; the connector admin could register a sender able to call it. The 0.02 ETH cannot
-    leave at all (every call forwards value 0). Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). Two refuter
-    rounds'' objections were applied by the author; a third round agreed.'
+    only by the registered callback sender; no number was ever delivered; no upgrade path; Provable dormant. Its
+    ETH leaves only as Provable query fees through getRandomNumber (the PR #85 verifier traced 0.00406 ETH to the
+    connector). Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). The reader restored the action after
+    the verifier''s trace.'
 related: []
 ---
 
