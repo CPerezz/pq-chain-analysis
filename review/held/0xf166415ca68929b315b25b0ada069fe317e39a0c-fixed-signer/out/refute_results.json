@@ -1,0 +1,20 @@
+[
+ {
+  "id": "gas",
+  "says": "constant 3,000-gas CALL to address 1",
+  "status": "ok",
+  "found": "present in 16,477 bytes"
+ },
+ {
+  "id": "key",
+  "says": "the Ledger key in the code",
+  "status": "ok",
+  "found": "present in 16,477 bytes"
+ },
+ {
+  "id": "proof",
+  "says": "proof check, failure to 0x98f",
+  "status": "ok",
+  "found": "present in 16,477 bytes"
+ }
+]
