@@ -12,7 +12,7 @@ Code: decompiled (code/0x67668d9351f2b872d2fd22cb83f82ccb5244d7cd1769d1fbb452cde
 
 Why this severity: The 3,000 gas given to the signature check is a constant in the code, and the contract has no proxy or upgrade path.
 
-What happens: This LuckyStrike copy pays jackpots only through an Oraclize callback that checks a signature recovery against a Ledger proof. That recovery gets a fixed 3,000 gas, so under EIP-8151 every proof fails for good; no bet has been placed yet, so nothing is locked today.
+What happens: This LuckyStrike copy's jackpot callback checks its Oraclize proof with a 3,000-gas recovery. Under EIP-8151 every proof fails; no bet yet, so nothing is locked today. Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.
 
 What the team can do: (left empty)
 
@@ -23,8 +23,9 @@ Evidence:
 
 # Sentences of What happens
 
-- what-1: This LuckyStrike copy pays jackpots only through an Oraclize callback that checks a signature recovery against a Ledger proof.  (checks: gas, evfail, evresult, evwithdraw)
-- what-2: That recovery gets a fixed 3,000 gas, so under EIP-8151 every proof fails for good; no bet has been placed yet, so nothing is locked today.  (checks: gas, no-proxy, bets, s1, s2, s3, s4)
+- what-1: This LuckyStrike copy's jackpot callback checks its Oraclize proof with a 3,000-gas recovery.  (checks: gas, evfail, evresult, evwithdraw)
+- what-2: Under EIP-8151 every proof fails; no bet yet, so nothing is locked today.  (checks: gas, no-proxy, bets, s1, s2, s3, s4)
+- what-3: Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.  (checks: resolver, unreg, s2unreg, connadmin, admincode, addcb)
 
 # Other parts and their checks
 
@@ -61,9 +62,6 @@ Evidence:
 - [ok] tickets: only the opening ticket the admin bought at init exists
     {"call": "0x5f2c33230c668325374f36fdc520e8c23bc75ef5", "fn": "ticketsTotal()(uint256)", "is": 1}
     found: 1
-- [ok] price: a ticket costs 0.02 ETH, the balance held
-    {"call": "0x5f2c33230c668325374f36fdc520e8c23bc75ef5", "fn": "ticketPriceInWei()(uint256)", "is": "20000000000000000"}
-    found: 20000000000000000
 - [ok] bets: no bet was ever placed
     {"call": "0x5f2c33230c668325374f36fdc520e8c23bc75ef5", "fn": "betCounter()(uint256)", "is": 0}
     found: 0
@@ -73,9 +71,6 @@ Evidence:
 - [ok] admin: the admin that ran init, an account with nonce 970
     {"storage": "0x5f2c33230c668325374f36fdc520e8c23bc75ef5", "slot": "0x6", "is": "0x18559fec3da99c730b60c4dcd59151d76e9ce932"}
     found: 0x00000000000000000000000018559fec3da99c730b60c4dcd59151d76e9ce932
-- [ok] owner: the owner, who can only change the callback gas, the rates and take the marketing bucket
-    {"call": "0x5f2c33230c668325374f36fdc520e8c23bc75ef5", "fn": "owner()(address)", "is": "0x0bbab60c495413c870f8cabf09436bee9fe3542f"}
-    found: 0x0bbab60c495413c870f8cabf09436bee9fe3542f
 - [ok] s1: daily jackpot pool is empty
     {"call": "0x5f2c33230c668325374f36fdc520e8c23bc75ef5", "fn": "sum(uint8)(uint256)", "args": [1], "is": 0}
     found: 0
@@ -115,3 +110,21 @@ Evidence:
 - [ok] o2c: unchanged since January 2022
     {"nonce": "0x000042425e06b0b1e8e20a811c91d6864608324b", "is": 63426}
     found: 63426
+- [ok] resolver: the mainnet Provable resolver names connector 0x3dbd...fcf6
+    {"call": "0x1d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed", "fn": "getAddress()(address)", "is": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6"}
+    found: 0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6
+- [ok] unreg: Provable's historical callback sender is not a registered callback address at the block
+    {"call": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "fn": "cbAddress()(address)", "from": "0x26588a9301b0428d95e6fc3a5024fce8bec12d51", "is": "0x0000000000000000000000000000000000000000"}
+    found: 0x0000000000000000000000000000000000000000
+- [ok] s2unreg: the second known sender is not registered either
+    {"call": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "fn": "cbAddress()(address)", "from": "0x000042425e06b0b1e8e20a811c91d6864608324b", "is": "0x0000000000000000000000000000000000000000"}
+    found: 0x0000000000000000000000000000000000000000
+- [ok] connadmin: the connector's admin is 0xa35f...61cb
+    {"storage": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "slot": "0x3", "is": "0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb"}
+    found: 0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb
+- [ok] admincode: the admin is an account with no code, which can still register a callback sender
+    {"code": "0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb", "is": "empty"}
+    found: empty, 0 bytes
+- [ok] addcb: the connector has addCbAddress, the admin's way to register a callback sender
+    {"selector": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "fn": "addCbAddress(address,bytes1)"}
+    found: 0x627fd3bb present

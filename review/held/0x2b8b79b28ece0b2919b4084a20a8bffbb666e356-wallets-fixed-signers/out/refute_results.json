@@ -1,0 +1,128 @@
+[
+ {
+  "id": "gates",
+  "says": "spend paths jump to the signature routine at 0x1107 and continue only if it returns true (8 sites, one before each of the 8 spend-nonce SSTOREs, by my disassembly)",
+  "status": "ok",
+  "found": "present in 5,385 bytes"
+ },
+ {
+  "id": "cnt",
+  "says": "signatures <= owners.length (slot 1) and >= required (slot 2)",
+  "status": "ok",
+  "found": "present in 5,385 bytes"
+ },
+ {
+  "id": "rec",
+  "says": "each recovery CALL forwards all remaining gas",
+  "status": "ok",
+  "found": "present in 5,385 bytes"
+ },
+ {
+  "id": "own",
+  "says": "each recovered address must be flagged in the owner mapping (slot 0)",
+  "status": "ok",
+  "found": "present in 5,385 bytes"
+ },
+ {
+  "id": "dist",
+  "says": "recovered owners must differ pairwise",
+  "status": "ok",
+  "found": "present in 5,385 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "absent in 5,385 bytes"
+ },
+ {
+  "id": "no1271old",
+  "says": "no legacy ERC-1271",
+  "status": "ok",
+  "found": "absent in 5,385 bytes"
+ },
+ {
+  "id": "olen",
+  "says": "owners array length 3",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "req",
+  "says": "required = 2",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000002"
+ },
+ {
+  "id": "io0",
+  "says": "isOwner[0x68c1...] set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "io1",
+  "says": "isOwner[0x1478...] set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "io2",
+  "says": "isOwner[0xb7f1...] set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "owners",
+  "says": "the three stored owners",
+  "status": "ok",
+  "found": "('0x68c14b6839a9487d656d4af8a19b2c11c743ce62', '0x1478dfb64a74016d3bc63e726f68e4c0a45b83da', '0xb7f192ee414e3a66e1fb7a66cdd1d83ba7ab83f0')"
+ },
+ {
+  "id": "spendtx",
+  "says": "a real token spend (dossier example) sent by 0x97b6..., whose two signatures I recovered locally (message from generateMessageToSign with the EIP-191 prefix, nonce 0) to owners 0x68c1... and 0x1478...",
+  "status": "ok",
+  "found": "block 10,423,556, to 0x2b8b79b28ece0b2919b4084a20a8bffbb666e356, succeeded"
+ },
+ {
+  "id": "sendernot",
+  "says": "that tx's sender 0x97b6... is not an owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "k0",
+  "says": "owner 0 codeless",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "k1",
+  "says": "owner 1 codeless",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "k2",
+  "says": "owner 2 codeless",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "0.0007754 ETH",
+  "status": "ok",
+  "found": "775400000000000"
+ },
+ {
+  "id": "usdt",
+  "says": "0.0631 USDT",
+  "status": "ok",
+  "found": "63100"
+ },
+ {
+  "id": "send2300",
+  "says": "the ETH spend is a 2,300-gas transfer",
+  "status": "ok",
+  "found": "present in 5,385 bytes"
+ }
+]

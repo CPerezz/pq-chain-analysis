@@ -1,0 +1,26 @@
+[
+ {
+  "id": "auth",
+  "says": "authority from input",
+  "status": "ok",
+  "found": "src/planners/AuthorityPlanner.sol lines 52-52: address authority = address(bytes20(input[:20]));"
+ },
+ {
+  "id": "check",
+  "says": "checked here",
+  "status": "ok",
+  "found": "src/planners/AuthorityPlanner.sol lines 60-60: if (!SignatureChecker.isValidSignatureNow(authority, d, signature)) {"
+ },
+ {
+  "id": "nocode",
+  "says": "ECDSA only without code",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/SignatureChecker.sol lines 23-23: if (signer.code.length == 0) {"
+ },
+ {
+  "id": "has1271",
+  "says": "ERC-1271 call compiled in",
+  "status": "ok",
+  "found": "present in 2,523 bytes"
+ }
+]

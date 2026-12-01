@@ -85,13 +85,6 @@ checks:
   says: only the opening ticket the admin bought at init exists
   for:
   - whose
-- id: price
-  call: '0x5f2c33230c668325374f36fdc520e8c23bc75ef5'
-  fn: ticketPriceInWei()(uint256)
-  is: '20000000000000000'
-  says: a ticket costs 0.02 ETH, the balance held
-  for:
-  - notes
 - id: bets
   call: '0x5f2c33230c668325374f36fdc520e8c23bc75ef5'
   fn: betCounter()(uint256)
@@ -115,13 +108,6 @@ checks:
   says: the admin that ran init, an account with nonce 970
   for:
   - whose
-- id: owner
-  call: '0x5f2c33230c668325374f36fdc520e8c23bc75ef5'
-  fn: owner()(address)
-  is: '0x0bbab60c495413c870f8cabf09436bee9fe3542f'
-  says: the owner, who can only change the callback gas, the rates and take the marketing bucket
-  for:
-  - notes
 - id: s1
   call: '0x5f2c33230c668325374f36fdc520e8c23bc75ef5'
   fn: sum(uint8)(uint256)
@@ -235,6 +221,48 @@ checks:
   says: unchanged since January 2022
   for:
   - evidence-3
+- id: resolver
+  call: '0x1d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed'
+  fn: getAddress()(address)
+  is: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  says: the mainnet Provable resolver names connector 0x3dbd...fcf6
+  for:
+  - what
+- id: unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
+  is: '0x0000000000000000000000000000000000000000'
+  says: Provable's historical callback sender is not a registered callback address at the block
+  for:
+  - what
+- id: s2unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x000042425e06b0b1e8e20a811c91d6864608324b'
+  is: '0x0000000000000000000000000000000000000000'
+  says: the second known sender is not registered either
+  for:
+  - what
+- id: connadmin
+  storage: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  slot: '0x3'
+  is: '0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  says: the connector's admin is 0xa35f...61cb
+  for:
+  - what
+- id: admincode
+  code: '0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  is: empty
+  says: the admin is an account with no code, which can still register a callback sender
+  for:
+  - what
+- id: addcb
+  selector: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: addCbAddress(address,bytes1)
+  says: the connector has addCbAddress, the admin's way to register a callback sender
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -242,13 +270,27 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: r-5f2c3323, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: CRITICAL
+  note: 'kept: Unverified LuckyStrike-like game: the precompile call carries a literal 3,000 gas (60006001610bb8f1,
+    once in the runtime), no proxy or upgrade path, so every Oraclize proof fails under EIP-8151 and the jackpot
+    draw is dead; no bet placed yet, pools empty. PQ-14, CRITICAL (gas fixed, no update path, whatever it holds).
+    Candidate (bytecode). Refuter agreed with no objection.'
 related: []
 ---
 
 ## What happens
 
-This LuckyStrike copy pays jackpots only through an Oraclize callback that checks a signature recovery against a Ledger proof. That recovery gets a fixed 3,000 gas, so under EIP-8151 every proof fails for good; no bet has been placed yet, so nothing is locked today.
+This LuckyStrike copy's jackpot callback checks its Oraclize proof with a 3,000-gas recovery. Under EIP-8151 every proof fails; no bet yet, so nothing is locked today. Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.
 
 ## Evidence
 
@@ -269,6 +311,7 @@ Unverified code, judged from the bytecode and the decompiler. The Oraclize helpe
 - Ruled out: an update path for the gas: no EIP-1967 slot, no upgradeTo; the owner's 0xafddbbc9 sets only oraclizeCallbackGas.
 - Ruled out: the 0.02 ETH as players' money: ticketsTotal is 1 (the admin's init ticket, kingOfTheHill is the admin) and betCounter is 0; it sits in no bucket, so no function pays it out, with or without EIP-8151.
 - Ruled out: the fixed Ledger key (row fixed-signer on this address): it is checked through the same fixed-gas call, so this card covers it.
+- Ruled out: the path is dormant, not closed for good: the Provable connector's admin can register a callback sender again.
 
 ### History
 

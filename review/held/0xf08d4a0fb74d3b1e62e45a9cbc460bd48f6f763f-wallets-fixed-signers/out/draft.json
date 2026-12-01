@@ -1,0 +1,222 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "wallets-fixed-signers",
+ "severity": "INFORMATIONAL",
+ "impact": "funds-locked",
+ "evidence_level": "bytecode",
+ "whose": null,
+ "facts": {},
+ "questions": [],
+ "title": "BitGo-style wallet locks its funds only once all three signers take real code",
+ "justification": {
+  "text": "A signer with real code still approves by calling the wallet; funds lock only once all three signers have real code.",
+  "checks": [
+   "callergate",
+   "ecrec",
+   "issigner",
+   "notself",
+   "slen"
+  ]
+ },
+ "action": {
+  "text": "Have two signers move the USDT to a wallet with replaceable signers before the last of the three signer accounts takes real code.",
+  "checks": [
+   "s0",
+   "s1",
+   "s2",
+   "s3",
+   "slen",
+   "usdt",
+   "c0",
+   "c1",
+   "c2"
+  ]
+ },
+ "what": [
+  {
+   "text": "This wallet pays out when one of its three fixed signers calls it and a second signer's ECDSA signature approves.",
+   "checks": [
+    "callergate",
+    "ecrec",
+    "precomp",
+    "issigner",
+    "notself",
+    "slen",
+    "s3",
+    "dispatch"
+   ]
+  },
+  {
+   "text": "A signer with real code can still call, but its signature no longer recovers; an EIP-7702 delegation keeps working.",
+   "checks": [
+    "callergate",
+    "ecrec",
+    "no1271a",
+    "no1271b"
+   ]
+  },
+  {
+   "text": "Its 1 USDT locks only once all three signers have real code.",
+   "checks": [
+    "usdt",
+    "callergate",
+    "notself",
+    "slen"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[The wallet's code](https://etherscan.io/address/0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f#code) requires the caller to be a signer and recovers a second, different signer with ecrecover.",
+   "checks": [
+    "callergate",
+    "ecrec",
+    "issigner",
+    "notself"
+   ]
+  }
+ ],
+ "mechanism": "Unverified BitGo WalletSimple-style code (signers array at slot 0), read from the disassembly. sendMultiSig (0x39125215) and sendMultiSigToken (0x0dcd7a6c) pass msg.sender to isSigner (0x1447) and revert unless it is a signer; the success branches land on JUMPDESTs at 0xe6a and 0x74a and continue into verifyMultiSig (0x1fa4). That routine checks safe mode and expiry, records the sequence id (again only for a signer caller), recovers the signature by a CALL to precompile 1 forwarding all remaining gas, requires the recovered address to pass isSigner (branch to 0x2144) and to differ from msg.sender. No CALLER branch skips the recovery. The other entries are views, flushForwarderTokens (moves forwarder tokens into the wallet), createForwarder and activateSafeMode; none writes the signers array, and there is no DELEGATECALL. Three signers at the block; signers(3) reverts.",
+ "ruled_out": [
+  "the same act by a direct call alone: every payout also needs a second signer's recovered ECDSA signature, so the wallet locks once all three signers have real code.",
+  "an ERC-1271 path for a signer with code: neither ERC-1271 selector is in the code.",
+  "a way to replace a signer or upgrade: no function writes the signers array; no delegatecall.",
+  "breaks by itself (gas): the recovery forwards all remaining gas.",
+  "signers already with code: all three signer accounts are empty at the block."
+ ],
+ "checks": [
+  {
+   "id": "dispatch",
+   "bytecode": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f",
+   "has": "630dcd7a6c146101425780632079fb9a146102095780632da034091461027657806339125215146102d957806373bb0cb5146103c65780637df73e2714610413578063a0b7967b1461046e578063a275425914610499578063a68a76cc1461055c578063abe3219c146105a6578063d258967b146105d5578063ed9989c114610672578063fc0f392d146106b357",
+   "says": "the wallet's function list; none replaces a signer or upgrades the code"
+  },
+  {
+   "id": "callergate",
+   "bytecode": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f",
+   "has": "610df633611447565b1515610e6a57",
+   "says": "sendMultiSig passes msg.sender to the isSigner routine and reverts unless the caller is a signer"
+  },
+  {
+   "id": "ecrec",
+   "bytecode": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f",
+   "has": "6020810390808403906000865af115",
+   "says": "the second signature is recovered by a call forwarding all remaining gas"
+  },
+  {
+   "id": "precomp",
+   "bytecode": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f",
+   "has": "5b6001868285",
+   "says": "the recovery call goes to precompile 1 (ecrecover)"
+  },
+  {
+   "id": "issigner",
+   "bytecode": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f",
+   "has": "6120d081611447565b151561214457",
+   "says": "the recovered address must pass the isSigner check"
+  },
+  {
+   "id": "notself",
+   "bytecode": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f",
+   "has": "5b3373ffffffffffffffffffffffffffffffffffffffff168173ffffffffffffffffffffffffffffffffffffffff1614156121e6",
+   "says": "the recovered address must differ from msg.sender"
+  },
+  {
+   "id": "no1271a",
+   "selector": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the code never asks a signer through ERC-1271"
+  },
+  {
+   "id": "no1271b",
+   "selector": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f",
+   "fn": "isValidSignature(bytes,bytes)",
+   "absent": true,
+   "says": "nor through the legacy ERC-1271 selector"
+  },
+  {
+   "id": "slen",
+   "storage": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f",
+   "slot": "0x0",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000003",
+   "says": "the signers array holds three entries"
+  },
+  {
+   "id": "s0",
+   "call": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f",
+   "fn": "signers(uint256)(address)",
+   "args": [
+    0
+   ],
+   "is": "0xe110abb2e909e7e1d2177b59b44f5a465edf062e",
+   "says": "signer 0"
+  },
+  {
+   "id": "s1",
+   "call": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f",
+   "fn": "signers(uint256)(address)",
+   "args": [
+    1
+   ],
+   "is": "0xd4e678e050d1840beab60ef7aef54c338f0ec23b",
+   "says": "signer 1"
+  },
+  {
+   "id": "s2",
+   "call": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f",
+   "fn": "signers(uint256)(address)",
+   "args": [
+    2
+   ],
+   "is": "0xeda319933e36ef3dc813842b9da448d353819f9f",
+   "says": "signer 2"
+  },
+  {
+   "id": "s3",
+   "call": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f",
+   "fn": "signers(uint256)(address)",
+   "args": [
+    3
+   ],
+   "reverts": true,
+   "says": "there is no fourth signer"
+  },
+  {
+   "id": "safe",
+   "call": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f",
+   "fn": "safeMode()(bool)",
+   "is": false,
+   "says": "safe mode is off"
+  },
+  {
+   "id": "usdt",
+   "call": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f"
+   ],
+   "is": "1000000",
+   "says": "the wallet holds 1 USDT"
+  },
+  {
+   "id": "c0",
+   "code": "0xe110abb2e909e7e1d2177b59b44f5a465edf062e",
+   "is": "empty",
+   "says": "signer 0 has no code"
+  },
+  {
+   "id": "c1",
+   "code": "0xd4e678e050d1840beab60ef7aef54c338f0ec23b",
+   "is": "empty",
+   "says": "signer 1 has no code"
+  },
+  {
+   "id": "c2",
+   "code": "0xeda319933e36ef3dc813842b9da448d353819f9f",
+   "is": "empty",
+   "says": "signer 2 has no code"
+  }
+ ]
+}

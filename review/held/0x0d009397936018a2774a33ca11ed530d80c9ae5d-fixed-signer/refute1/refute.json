@@ -1,0 +1,103 @@
+{
+ "cold_read": {
+  "what_is_wrong": "removal",
+  "how_bad": "removal",
+  "whose_money": "removal",
+  "what_can_the_team_do": "removal"
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "completeUnlock selector absent from this code; enableSweep recovers the holder whose own balance is swept (ERC20Impl.sol 1254)",
+   "checks": [
+    "cuabsent",
+    "sweeprec"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "scan.recovered empty, 0 calls in 90 days; the one recovery (enableSweep) recovers a holder, no fixed set",
+   "checks": [
+    "sweeprec"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "target_unknown 1 is a call to the stored erc20Store/erc20Proxy (setBalance/emitTransfer), not a recovery; n_ec 1 = enableSweep",
+   "checks": [
+    "store"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "custodian() is an EOA, so no Custodian contract with completeUnlock gates this one",
+   "checks": [
+    "custeoa"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of empty; the 5 same-code copies share this bytecode, which lacks completeUnlock",
+   "checks": [
+    "cuabsent"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "selector read in this address's code",
+   "checks": [
+    "cuabsent",
+    "sweep"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "a custodian change could install a Custodian contract, but its completeUnlock would be that contract's own row; this code still has no fixed signer",
+   "checks": [
+    "cuabsent"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "cuabsent",
+   "selector": "0x0d009397936018a2774a33ca11ed530d80c9ae5d",
+   "fn": "completeUnlock(bytes32,uint8,bytes32,bytes32,uint8,bytes32,bytes32)",
+   "absent": true,
+   "says": "not in code"
+  },
+  {
+   "id": "sweep",
+   "selector": "0x0d009397936018a2774a33ca11ed530d80c9ae5d",
+   "fn": "enableSweep(uint8[],bytes32[],bytes32[],address)",
+   "says": "present"
+  },
+  {
+   "id": "sweeprec",
+   "source": "0x0d009397936018a2774a33ca11ed530d80c9ae5d",
+   "file": "ERC20Impl.sol",
+   "line": 1254,
+   "has": "address from = ecrecover(",
+   "says": "recovers the swept holder"
+  },
+  {
+   "id": "store",
+   "source": "0x0d009397936018a2774a33ca11ed530d80c9ae5d",
+   "file": "ERC20Impl.sol",
+   "line": 1265,
+   "has": "erc20Store.setBalance(from, 0);",
+   "says": "store call"
+  },
+  {
+   "id": "custeoa",
+   "code": "0x1c91c5b4a9b9293492fd018f920d0062e9984ed4",
+   "is": "empty",
+   "says": "custodian is an EOA"
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "The fixed-signer path (completeUnlock, two signer signatures) belongs to the Custodian contract in the same source file and is absent from this deployment's code. ERC20Impl's only recovery is enableSweep, which sweeps the balance of whoever signed, with no fixed key.",
+  "checks": [
+   "custodian",
+   "impl",
+   "cuabsent",
+   "sweep",
+   "sweeprec"
+  ]
+ },
+ "checks": [
+  {
+   "id": "custodian",
+   "source": "0x0d009397936018a2774a33ca11ed530d80c9ae5d",
+   "file": "ERC20Impl.sol",
+   "line": 104,
+   "has": "contract Custodian {",
+   "says": "completeUnlock is defined in contract Custodian"
+  },
+  {
+   "id": "impl",
+   "source": "0x0d009397936018a2774a33ca11ed530d80c9ae5d",
+   "file": "ERC20Impl.sol",
+   "line": 911,
+   "has": "contract ERC20Impl is CustodianUpgradeable {",
+   "says": "this address runs ERC20Impl, a separate contract"
+  },
+  {
+   "id": "cuabsent",
+   "selector": "0x0d009397936018a2774a33ca11ed530d80c9ae5d",
+   "fn": "completeUnlock(bytes32,uint8,bytes32,bytes32,uint8,bytes32,bytes32)",
+   "absent": true,
+   "says": "completeUnlock (0x3b3d5b88) is not in this address's code"
+  },
+  {
+   "id": "sweep",
+   "selector": "0x0d009397936018a2774a33ca11ed530d80c9ae5d",
+   "fn": "enableSweep(uint8[],bytes32[],bytes32[],address)",
+   "says": "enableSweep is this code's function"
+  },
+  {
+   "id": "sweeprec",
+   "source": "0x0d009397936018a2774a33ca11ed530d80c9ae5d",
+   "file": "ERC20Impl.sol",
+   "line": 1254,
+   "has": "address from = ecrecover(",
+   "says": "enableSweep recovers the account whose own balance is swept, not a fixed signer"
+  }
+ ]
+}

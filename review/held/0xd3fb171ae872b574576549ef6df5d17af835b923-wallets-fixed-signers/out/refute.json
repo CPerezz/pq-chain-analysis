@@ -1,0 +1,59 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A fixed 2-of-3 owner wallet signs spend, spendERC20 and four other state-changing calls only via ecrecover'd owner signatures; once two owners' accounts take real code, no two signatures recover.",
+  "how_bad": "INFORMATIONAL notice: nothing breaks until owners migrate; then its 0.61 USDC is locked.",
+  "whose_money": "Not established by the card; the USDC is held by the wallet itself.",
+  "what_can_the_team_do": "Two owners sign a spendERC20 moving the USDC to a wallet with replaceable owners before a second owner migrates."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Direct calls to every state-changing selector (spend 0x85b2566a, spendERC20 0x01173672, and 0xa24f31e1, 0xb7d5e564, 0x3bc33417, 0x48389f47) revert with no args/empty signature arrays; the only CALLER opcode in the whole runtime is inside the ETH-received log, never a gate; slot4 (owner count) = 3, required = 2", "checks": ["direct-spend", "direct-erc20", "direct-a24f", "direct-b7d5", "direct-3bc3", "direct-4838", "nocaller", "own3", "req2"]},
+  {"part": "what-2", "holds": true, "why": "No ERC-1271 selector in the code; recovery via STATICCALL to the precompile only; owners have no code today", "checks": ["no1271a", "no1271b", "staticcall", "c0", "c1", "c2"]},
+  {"part": "evidence-1", "holds": true, "why": "reqc bytecode pattern (slot4 ownercount bound, immutable-2 lower bound) present at 0xdbb, recovery via STATICCALL at 0xef5/0x13b3, distinct check at 0x15da", "checks": ["reqc", "staticcall", "distinct"]},
+  {"part": "evidence-2", "holds": true, "why": "getSpendNonce returns 8 (slot5), matching eight signed calls already run; owners hold no code", "checks": ["slot5", "c0", "c1", "c2"]},
+  {"part": "justification", "holds": true, "why": "Owner count 3, required 2, recovery via STATICCALL, owners are EOAs today", "checks": ["own3", "req2", "staticcall", "c0", "c1", "c2"]},
+  {"part": "action", "holds": true, "why": "spendERC20 exists, needs two owner signatures, the wallet holds 0.61 USDC", "checks": ["direct-erc20", "usdc", "req2"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: every state-changing call needs recovered owner signatures; no direct caller-only path (every direct call above reverts)", "checks": ["direct-spend", "direct-erc20", "direct-a24f", "direct-b7d5", "direct-3bc3", "direct-4838"]},
+  {"part": "whose", "holds": true, "why": "Card says not established; the 0.61 USDC is held by the wallet itself", "checks": ["usdc"]},
+  {"part": "title", "holds": true, "why": "Owner count (slot4) is three and required (getRequired) is two: with two owners on code only one signature can recover", "checks": ["own3", "req2"]},
+  {"part": "severity", "holds": true, "why": "Nothing breaks until owners move to code: migration notice, INFORMATIONAL, impact funds-locked", "checks": ["c0", "c1", "c2"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "neither ERC-1271 selector is in the 11,046-byte runtime; recovery goes to STATICCALL on the precompile only", "checks": ["no1271a", "no1271b", "staticcall"]},
+  "unused-implementation": {"result": "tried-holds", "note": "owner count (slot4=3) and nonce (slot5=8) are live, non-zero storage at this address; not a proxy", "checks": ["own3", "slot5"]},
+  "key-state": {"result": "tried-holds", "note": "the three stored owners have no code", "checks": ["c0", "c1", "c2"]},
+  "setter": {"result": "tried-holds", "note": "the dispatcher's eleven functions (dispatch check) match this runtime exactly and none writes slot4 or an owner mapping; only slot5 (nonce) is SSTOREd on signed calls", "checks": ["dispatch"]},
+  "path-closed": {"result": "tried-holds", "note": "every state-changing selector still reverts for lack of signatures, not because the path is closed; owners can still produce valid signatures today", "checks": ["direct-spend", "direct-erc20"]},
+  "direct-path": {"result": "tried-holds", "note": "called spend, spendERC20 (amount 0, bypassing the balance check) and the four other state-changing selectors directly from an owner with empty/zero signature args: all revert; CALLER is read only for the ETH-received event, never to authorize", "checks": ["direct-spend", "direct-erc20", "direct-a24f", "direct-b7d5", "direct-3bc3", "direct-4838", "nocaller"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "owners sign their own wallet's spends at call time; no third party holds a signature checked later"},
+  "taken-back": {"result": "does-not-apply", "note": "migration notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the dispatcher pattern (dispatch) and the signature-gate patterns (reqc, staticcall) are literally present in the runtime at this address", "checks": ["dispatch", "reqc"]},
+  "value-whose": {"result": "tried-holds", "note": "0.61 USDC (614196 units) held at this address; row covers this address alone", "checks": ["usdc"]},
+  "children": {"result": "does-not-apply", "note": "no DELEGATECALL/CREATE in the runtime; the wallet checks signatures itself"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "nothing fails today; owners are EOAs and recovery works"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "own3", "storage": "0xd3fb171ae872b574576549ef6df5d17af835b923", "slot": "0x4", "is": "0x0000000000000000000000000000000000000000000000000000000000000003", "says": "owner count is three"},
+  {"id": "req2", "call": "0xd3fb171ae872b574576549ef6df5d17af835b923", "fn": "getRequired()(uint256)", "is": 2, "says": "two signatures required"},
+  {"id": "slot5", "storage": "0xd3fb171ae872b574576549ef6df5d17af835b923", "slot": "0x5", "is": "0x0000000000000000000000000000000000000000000000000000000000000008", "says": "the nonce slot holds eight"},
+  {"id": "dispatch", "bytecode": "0xd3fb171ae872b574576549ef6df5d17af835b923", "has": "57806385b2566a146101ba578063a0e67e2b146101e2578063a24f31e11461020c578063b7d5e56414610234578063c6a2a9f11461025c578063d74f8edd14610286576100e8565b806301173672146100ec5780631398a5f6146101145780633bc334171461013e57806348389f47146101665780636f94a7211461018e57", "says": "the dispatcher's eleven selectors are present, none of which is an owner setter"},
+  {"id": "reqc", "bytecode": "0xd3fb171ae872b574576549ef6df5d17af835b923", "has": "600480549050878790501115610dce575f80fd5b7f0000000000000000000000000000000000000000000000000000000000000002878790501015610dfd575f80fd", "says": "signature count bounded by owner count (slot4) and the immutable required (2)"},
+  {"id": "staticcall", "bytecode": "0xd3fb171ae872b574576549ef6df5d17af835b923", "has": "602081039080840390855afa158015", "says": "recovery uses STATICCALL to the precompile forwarding all remaining gas"},
+  {"id": "distinct", "bytecode": "0xd3fb171ae872b574576549ef6df5d17af835b923", "has": "16036115e9575f9250505061160a", "says": "a recovered address equal to a prior one is rejected"},
+  {"id": "nocaller", "bytecode": "0xd3fb171ae872b574576549ef6df5d17af835b923", "has": "7f5af8184bef8e4b45eb9f6ed7734d04da38ced226495548f46e0c8ff8d7d9a52433", "says": "the only CALLER use in the runtime logs the ETH-received event, not a gate"},
+  {"id": "no1271a", "bytecode": "0xd3fb171ae872b574576549ef6df5d17af835b923", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector"},
+  {"id": "no1271b", "bytecode": "0xd3fb171ae872b574576549ef6df5d17af835b923", "has": "20c13b0b", "absent": true, "says": "no legacy ERC-1271 selector"},
+  {"id": "usdc", "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "fn": "balanceOf(address)(uint256)", "args": ["0xd3fb171ae872b574576549ef6df5d17af835b923"], "is": 614196, "says": "the wallet holds 0.61 USDC"},
+  {"id": "c0", "code": "0x8f16042fa142d5b756304748d14d1a3593d4ae55", "is": "empty", "says": "owner 1 has no code"},
+  {"id": "c1", "code": "0x9d5dc12c5fbd62f9e2febc38309eb61614dd1df6", "is": "empty", "says": "owner 2 has no code"},
+  {"id": "c2", "code": "0x6f98ca2c5881a2cfe48642ef4378541bd5be4572", "is": "empty", "says": "owner 3 has no code"},
+  {"id": "direct-spend", "call": "0xd3fb171ae872b574576549ef6df5d17af835b923", "data": "0x85b2566a0000000000000000000000008f16042fa142d5b756304748d14d1a3593d4ae55000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "from": "0x8f16042fa142d5b756304748d14d1a3593d4ae55", "reverts": true, "says": "an owner calling spend of 0 to itself with no signatures is refused"},
+  {"id": "direct-erc20", "call": "0xd3fb171ae872b574576549ef6df5d17af835b923", "data": "0x011736720000000000000000000000008f16042fa142d5b756304748d14d1a3593d4ae55000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "from": "0x8f16042fa142d5b756304748d14d1a3593d4ae55", "reverts": true, "says": "an owner calling spendERC20 of 0 USDC to itself with no signatures is refused"},
+  {"id": "direct-a24f", "call": "0xd3fb171ae872b574576549ef6df5d17af835b923", "data": "0xa24f31e1", "from": "0x8f16042fa142d5b756304748d14d1a3593d4ae55", "reverts": true, "says": "calling selector 0xa24f31e1 with no args is refused"},
+  {"id": "direct-b7d5", "call": "0xd3fb171ae872b574576549ef6df5d17af835b923", "data": "0xb7d5e564", "from": "0x8f16042fa142d5b756304748d14d1a3593d4ae55", "reverts": true, "says": "calling selector 0xb7d5e564 with no args is refused"},
+  {"id": "direct-3bc3", "call": "0xd3fb171ae872b574576549ef6df5d17af835b923", "data": "0x3bc33417", "from": "0x8f16042fa142d5b756304748d14d1a3593d4ae55", "reverts": true, "says": "calling selector 0x3bc33417 with no args is refused"},
+  {"id": "direct-4838", "call": "0xd3fb171ae872b574576549ef6df5d17af835b923", "data": "0x48389f47", "from": "0x8f16042fa142d5b756304748d14d1a3593d4ae55", "reverts": true, "says": "calling selector 0x48389f47 with no args is refused"}
+ ]
+}

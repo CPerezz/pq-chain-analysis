@@ -1,0 +1,13 @@
+{
+ "verdict": "not-affected",
+ "disproof": {"text": "The paymaster accepts the fixed relayer through ERC-1271 as well as ECDSA: the signature's last byte picks the mode, and in the smart-wallet mode the library asks the named wallet isValidSignature and returns that wallet's address, which the paymaster compares with the relayer. A relayer whose account takes real code answering ERC-1271 keeps sponsoring operations.", "checks": ["relayer", "cmp", "mode", "ask1271", "key1271"]},
+ "mechanism": "validatePaymasterUserOp (AmbirePaymaster.sol 89-90) calls SignatureValidator.recoverAddrAllowUnprotected and requires the result to equal the immutable relayer (0xf5404d69..., no code at the block). The library reads the mode from the signature's last byte (line 61); the SmartWallet branch (146-149) calls isValidSignature on the address in the signature and returns that address as signer. So the relayer, once it has real code, signs in that mode.",
+ "ruled_out": ["The replay that reverts with code at the signer used the ECDSA mode; the smart-wallet mode is not tried there."],
+ "checks": [
+  {"id": "relayer", "call": "0x364e984c82ea307020ca8f605b10ddc24f32322d", "fn": "relayer()(address)", "is": "0xf5404d690ec0cccacc85d082412a9c2fbd383869", "says": "the fixed relayer"},
+  {"id": "cmp", "source": "0x364e984c82ea307020ca8f605b10ddc24f32322d", "file": "src/AmbirePaymaster.sol", "lines": [89, 90], "has": "bool isValidSig = recovered == relayer;", "says": "the signer returned by the library must be the relayer"},
+  {"id": "mode", "source": "0x364e984c82ea307020ca8f605b10ddc24f32322d", "file": "src/libs/SignatureValidator.sol", "line": 61, "has": "modeRaw = uint8(sig[sig.length - 1]);", "says": "the signature picks its mode"},
+  {"id": "ask1271", "source": "0x364e984c82ea307020ca8f605b10ddc24f32322d", "file": "src/libs/SignatureValidator.sol", "line": 148, "has": "wallet.isValidSignature(hash, sig)", "says": "smart-wallet mode asks the wallet through ERC-1271"},
+  {"id": "key1271", "source": "0x364e984c82ea307020ca8f605b10ddc24f32322d", "file": "src/libs/SignatureValidator.sol", "line": 149, "has": "signerKey = address(wallet);", "says": "and returns the wallet's address as the signer"}
+ ]
+}

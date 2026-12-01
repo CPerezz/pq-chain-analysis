@@ -1,0 +1,116 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the thirteen-function dispatcher includes sendMultiSig, sendMultiSigToken and activateSafeMode but no signer setter",
+  "status": "ok",
+  "found": "present in 11,604 bytes"
+ },
+ {
+  "id": "callergate",
+  "says": "sendMultiSig gates on CALLER passing the isSigner routine 0x1447",
+  "status": "ok",
+  "found": "present in 11,604 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "the second signature is recovered forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 11,604 bytes"
+ },
+ {
+  "id": "precomp",
+  "says": "the recovery call targets precompile 1 (ecrecover)",
+  "status": "ok",
+  "found": "present in 11,604 bytes"
+ },
+ {
+  "id": "issigner",
+  "says": "the recovered address must also pass the isSigner routine 0x1447",
+  "status": "ok",
+  "found": "present in 11,604 bytes"
+ },
+ {
+  "id": "notself",
+  "says": "the recovered address must differ from CALLER",
+  "status": "ok",
+  "found": "present in 11,604 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "slen",
+  "says": "the signers array holds three entries",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "s0",
+  "says": "signer 0",
+  "status": "ok",
+  "found": "0xe110abb2e909e7e1d2177b59b44f5a465edf062e"
+ },
+ {
+  "id": "s1",
+  "says": "signer 1",
+  "status": "ok",
+  "found": "0xd4e678e050d1840beab60ef7aef54c338f0ec23b"
+ },
+ {
+  "id": "s2",
+  "says": "signer 2",
+  "status": "ok",
+  "found": "0xeda319933e36ef3dc813842b9da448d353819f9f"
+ },
+ {
+  "id": "s3",
+  "says": "there is no fourth signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidFEOpcode'})"
+ },
+ {
+  "id": "safe",
+  "says": "safe mode is off",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "usdt",
+  "says": "the wallet holds 1 USDT",
+  "status": "ok",
+  "found": "1000000"
+ },
+ {
+  "id": "c0",
+  "says": "signer 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "direct-nosig",
+  "says": "signer 0 calling sendMultiSig to itself with an empty signature is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid signature length', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000)"
+ }
+]

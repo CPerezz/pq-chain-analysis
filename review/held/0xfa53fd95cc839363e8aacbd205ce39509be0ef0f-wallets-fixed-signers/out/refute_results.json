@@ -1,0 +1,80 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the eleven-function dispatcher includes execute() but no owner/threshold setter",
+  "status": "ok",
+  "found": "present in 2,532 bytes"
+ },
+ {
+  "id": "executor",
+  "says": "execute() only compares CALLER with the executor argument, or accepts a zero executor",
+  "status": "ok",
+  "found": "present in 2,532 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "each signature is recovered by a STATICCALL forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 2,532 bytes"
+ },
+ {
+  "id": "order",
+  "says": "each recovered address must exceed the previous one and be flagged isOwner (slot 2)",
+  "status": "ok",
+  "found": "present in 2,532 bytes"
+ },
+ {
+  "id": "thr",
+  "says": "two owner signatures are required",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "owners",
+  "says": "three owners",
+  "status": "ok",
+  "found": "('0x354bf419e0b910cb0e79e55c097bf9d41b0b88d4', '0x4c9950b2cdf6c462f305a8758a7582d92afbfdf4', '0x91e6adeb41f1dcc5330ba19c34d4a632cddc45c1')"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.0005 ETH",
+  "status": "ok",
+  "found": "500000000000000"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 2,532 bytes"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 2,532 bytes"
+ },
+ {
+  "id": "c0",
+  "says": "owner 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "owner 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "direct-nosig",
+  "says": "owner 1 calling execute as its own executor with one empty-signature slot is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ }
+]

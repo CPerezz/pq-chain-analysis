@@ -10,7 +10,7 @@ Code: verified (https://etherscan.io/address/0x656db34fd512fb22ce16bbc621c58394e
 
 Why this severity: The 3,000 gas given to the signature check is fixed in code, with no proxy or upgrade path.
 
-What happens: The Game pays each round's bank only from an Oraclize callback whose proof is checked by signature recovery. That recovery gets a fixed 3,000 gas, so under EIP-8151 every proof fails and the 0.05 ETH of bets in round 1 stays locked. The oracle's known senders have sent nothing since January 2022.
+What happens: The Game's payout callback checks its Oraclize proof with a 3,000-gas recovery. Under EIP-8151 every proof fails and round 1's 0.05 ETH of bets stays locked. Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.
 
 What the team can do: (left empty)
 

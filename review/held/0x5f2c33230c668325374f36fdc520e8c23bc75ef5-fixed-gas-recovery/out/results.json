@@ -48,12 +48,6 @@
   "found": "1"
  },
  {
-  "id": "price",
-  "says": "a ticket costs 0.02 ETH, the balance held",
-  "status": "ok",
-  "found": "20000000000000000"
- },
- {
   "id": "bets",
   "says": "no bet was ever placed",
   "status": "ok",
@@ -70,12 +64,6 @@
   "says": "the admin that ran init, an account with nonce 970",
   "status": "ok",
   "found": "0x00000000000000000000000018559fec3da99c730b60c4dcd59151d76e9ce932"
- },
- {
-  "id": "owner",
-  "says": "the owner, who can only change the callback gas, the rates and take the marketing bucket",
-  "status": "ok",
-  "found": "0x0bbab60c495413c870f8cabf09436bee9fe3542f"
  },
  {
   "id": "s1",
@@ -154,5 +142,41 @@
   "says": "unchanged since January 2022",
   "status": "ok",
   "found": "63426"
+ },
+ {
+  "id": "resolver",
+  "says": "the mainnet Provable resolver names connector 0x3dbd...fcf6",
+  "status": "ok",
+  "found": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6"
+ },
+ {
+  "id": "unreg",
+  "says": "Provable's historical callback sender is not a registered callback address at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "s2unreg",
+  "says": "the second known sender is not registered either",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "connadmin",
+  "says": "the connector's admin is 0xa35f...61cb",
+  "status": "ok",
+  "found": "0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb"
+ },
+ {
+  "id": "admincode",
+  "says": "the admin is an account with no code, which can still register a callback sender",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "addcb",
+  "says": "the connector has addCbAddress, the admin's way to register a callback sender",
+  "status": "ok",
+  "found": "0x627fd3bb present"
  }
 ]

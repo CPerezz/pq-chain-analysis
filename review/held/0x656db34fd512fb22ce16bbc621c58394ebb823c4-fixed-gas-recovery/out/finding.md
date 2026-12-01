@@ -110,13 +110,6 @@ checks:
   says: 5 open bets in the round
   for:
   - whose
-- id: lastbet
-  call: '0x656db34fd512fb22ce16bbc621c58394ebb823c4'
-  fn: GP_lastBetTimeSec()(uint256)
-  is: 1541120827
-  says: last bet in November 2018
-  for:
-  - notes
 - id: no-proxy
   storage: '0x656db34fd512fb22ce16bbc621c58394ebb823c4'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
@@ -124,37 +117,46 @@ checks:
   says: the EIP-1967 implementation slot is empty
   for:
   - justification
-- id: o1a
-  nonce: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
-  is: 584553
-  at: 12000000
-  says: Oraclize sender nonce in 2021
+- id: resolver
+  call: '0x1d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed'
+  fn: getAddress()(address)
+  is: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  says: the mainnet Provable resolver names connector 0x3dbd...fcf6
   for:
   - what
-- id: o1b
-  nonce: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
-  is: 584553
-  says: unchanged at the block
+- id: unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
+  is: '0x0000000000000000000000000000000000000000'
+  says: Provable's historical callback sender is not a registered callback address at the block
   for:
   - what
-- id: o2a
-  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
-  is: 63418
-  at: 13000000
-  says: second sender in August 2021
+- id: s2unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x000042425e06b0b1e8e20a811c91d6864608324b'
+  is: '0x0000000000000000000000000000000000000000'
+  says: the second known sender is not registered either
   for:
   - what
-- id: o2b
-  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
-  is: 63426
-  at: 14000000
-  says: second sender in January 2022
+- id: connadmin
+  storage: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  slot: '0x3'
+  is: '0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  says: the connector's admin is 0xa35f...61cb
   for:
   - what
-- id: o2c
-  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
-  is: 63426
-  says: unchanged since January 2022
+- id: admincode
+  code: '0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  is: empty
+  says: the admin is an account with no code, which can still register a callback sender
+  for:
+  - what
+- id: addcb
+  selector: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: addCbAddress(address,bytes1)
+  says: the connector has addCbAddress, the admin's way to register a callback sender
   for:
   - what
 sources:
@@ -164,13 +166,26 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: r-656db34f, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: CRITICAL
+  note: 'kept: EtheRate Game: safer_ecrecover gives the precompile a fixed 3,000 gas, no proxy or upgrade; only
+    play(), reached from the oracle callback, pays round 1''s 0.05 ETH bank, and onlyNoBets blocks every admin exit
+    while 5 bets are open. PQ-14, CRITICAL. Refuter agreed with no objection.'
 related: []
 ---
 
 ## What happens
 
-The Game pays each round's bank only from an Oraclize callback whose proof is checked by signature recovery. That recovery gets a fixed 3,000 gas, so under EIP-8151 every proof fails and the 0.05 ETH of bets in round 1 stays locked. The oracle's known senders have sent nothing since January 2022.
+The Game's payout callback checks its Oraclize proof with a 3,000-gas recovery. Under EIP-8151 every proof fails and round 1's 0.05 ETH of bets stays locked. Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.
 
 ## Evidence
 
@@ -189,6 +204,7 @@ __callback (line 1660) requires the Oraclize callback sender, then requires orac
 - Ruled out: an admin path out while bets are open: withdrawAllWei, thisIsTheEnd and changeGameSettings require GP_amountBets == 0, which only play() sets after a verified proof; withdrawTotalBalanceDonateWei and withdrawTotalBalanceCommissionWei pay only those two counters, outside the round bank.
 - Ruled out: an update path for the gas: the contract is no proxy and the gas is a literal in safer_ecrecover; changeOraclizeAccountingSettings sets only the oracle's callback gas.
 - Ruled out: the fixed Ledger key (row fixed-signer on this address): it is checked through the same fixed-gas call, so it is covered by this card.
+- Ruled out: the path is dormant, not closed for good: the Provable connector's admin can register a callback sender again.
 
 ### History
 

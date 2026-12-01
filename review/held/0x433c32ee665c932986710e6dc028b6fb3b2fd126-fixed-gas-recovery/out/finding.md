@@ -211,37 +211,46 @@ checks:
   says: the EIP-1967 implementation slot is empty
   for:
   - justification
-- id: o1a
-  nonce: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
-  is: 584553
-  at: 12000000
-  says: Oraclize sender nonce in 2021
+- id: resolver
+  call: '0x1d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed'
+  fn: getAddress()(address)
+  is: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  says: the mainnet Provable resolver names connector 0x3dbd...fcf6
   for:
   - what
-- id: o1b
-  nonce: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
-  is: 584553
-  says: unchanged at the block
+- id: unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
+  is: '0x0000000000000000000000000000000000000000'
+  says: Provable's historical callback sender is not a registered callback address at the block
   for:
   - what
-- id: o2a
-  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
-  is: 63418
-  at: 13000000
-  says: second sender in August 2021
+- id: s2unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x000042425e06b0b1e8e20a811c91d6864608324b'
+  is: '0x0000000000000000000000000000000000000000'
+  says: the second known sender is not registered either
   for:
   - what
-- id: o2b
-  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
-  is: 63426
-  at: 14000000
-  says: second sender in January 2022
+- id: connadmin
+  storage: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  slot: '0x3'
+  is: '0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  says: the connector's admin is 0xa35f...61cb
   for:
   - what
-- id: o2c
-  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
-  is: 63426
-  says: unchanged since January 2022
+- id: admincode
+  code: '0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  is: empty
+  says: the admin is an account with no code, which can still register a callback sender
+  for:
+  - what
+- id: addcb
+  selector: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: addCbAddress(address,bytes1)
+  says: the connector has addCbAddress, the admin's way to register a callback sender
   for:
   - what
 sources:
@@ -251,13 +260,26 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: r-433c32ee, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: CRITICAL
+  note: 'kept: LuckyStrike copy: jackpot pools are paid only after the proof check that gets 3,000 gas (lines 2058,
+    1325); anyone can bet and start a jackpot play, so only the gas stops draws. Never bet on; the 0.02 ETH is the
+    deployer''s setup ticket (operator''s). PQ-14, CRITICAL. Refuter agreed with no objection.'
 related: []
 ---
 
 ## What happens
 
-LuckyStrike pays its jackpot pools only from an Oraclize callback whose proof check gets a fixed 3,000 gas. Under EIP-8151 that check always fails, so no jackpot is ever drawn; no bet was ever placed and the pools are empty. The oracle's known senders have sent nothing since January 2022.
+LuckyStrike pays jackpots only from an Oraclize callback whose proof check gets a fixed 3,000 gas. Under EIP-8151 it fails, so no jackpot is drawn; no bet was placed. Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.
 
 ## Evidence
 
@@ -276,6 +298,7 @@ __callback (line 2024) requires the Oraclize callback sender, then reverts when 
 - Ruled out: an owner or other function paying the jackpot pools: getReward pays reward[msg.sender], withdrawFromMarketingFund pays sum[marketingFund], payDividends pays sum[income]; none reads sum[1..4].
 - Ruled out: an update path for the gas: no proxy slot and no upgrade function; adjustAllocation (owner, line 1575) only changes how new bets are split, it cannot fix the draw.
 - Ruled out: the fixed Ledger key (row fixed-signer on this address): it is checked through the same fixed-gas call, so it is covered by this card.
+- Ruled out: The draw path is dormant, not closed for good: the connector's admin can register a callback sender again.
 
 ### History
 

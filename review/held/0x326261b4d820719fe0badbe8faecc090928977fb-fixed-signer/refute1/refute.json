@@ -1,0 +1,96 @@
+{
+ "cold_read": {
+  "what_is_wrong": "removal",
+  "how_bad": "removal",
+  "whose_money": "removal",
+  "what_can_the_team_do": "removal"
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "AuthorityPlanner.sol 52/60 and OZ SignatureChecker 23-27: authority per call, ECDSA only without code, else ERC-1271",
+   "checks": [
+    "auth",
+    "nocode",
+    "has1271"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "84 recoveries of 0x1225\u2026d38d seen, but that authority is taken from the call input and SignatureChecker asks ERC-1271 once it has code; no fixed key",
+   "checks": [
+    "auth",
+    "nocode",
+    "has1271"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "scan.codes: target_unknown 0, delegatecalls 0; the only other call is ERC-1271 staticcall to the authority",
+   "checks": [
+    "has1271"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "dossier dependents empty; this contract does the check itself",
+   "checks": [
+    "check"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of empty: no proxy in the study's table points here"
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "source lines read directly; the bytecode carries the 1271 selector",
+   "checks": [
+    "auth",
+    "nocode",
+    "has1271"
+   ]
+  },
+  "reopened": {
+   "result": "does-not-apply",
+   "note": "no stored signer or setter; authority is per call"
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "auth",
+   "source": "0x326261b4d820719fe0badbe8faecc090928977fb",
+   "file": "src/planners/AuthorityPlanner.sol",
+   "line": 52,
+   "has": "address authority = address(bytes20(input[:20]));",
+   "says": "authority from input"
+  },
+  {
+   "id": "check",
+   "source": "0x326261b4d820719fe0badbe8faecc090928977fb",
+   "file": "src/planners/AuthorityPlanner.sol",
+   "line": 60,
+   "has": "SignatureChecker.isValidSignatureNow(authority, d, signature)",
+   "says": "checked here"
+  },
+  {
+   "id": "nocode",
+   "source": "0x326261b4d820719fe0badbe8faecc090928977fb",
+   "file": "lib/openzeppelin-contracts/contracts/utils/cryptography/SignatureChecker.sol",
+   "line": 23,
+   "has": "if (signer.code.length == 0) {",
+   "says": "ECDSA only without code"
+  },
+  {
+   "id": "has1271",
+   "bytecode": "0x326261b4d820719fe0badbe8faecc090928977fb",
+   "has": "1626ba7e",
+   "says": "ERC-1271 call compiled in"
+  }
+ ]
+}
