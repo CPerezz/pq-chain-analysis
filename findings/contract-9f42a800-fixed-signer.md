@@ -1,0 +1,131 @@
+---
+id: contract-9f42a800-fixed-signer
+format: 2
+title: Custodian’s fixed 2-of-3 signer set has no way to replace a migrated signer
+status: confirmed
+severity: INFORMATIONAL
+justification: Two of three signers recover a valid signature in completeUnlock; the set has no setter, ever.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x9f42a800c80c18646a9e9e475e6451196e16888e'
+  code: decompiled
+  code_url: code/0x8d063c670c8bbb934e7275ad68627a24357d7bcc409365b52ac404499a3dd90c.sol
+  copies: 3
+  family: ef2d21577eb11b13fdb59c4c11cfb08f
+  upgradeable: 'no'
+value:
+  usd: 0
+  basis: held
+activity:
+  txs_90d: 33
+impact: funds-locked
+action: Move the vault funds to a custodian with a replaceable signer set before two of the three signers take real
+  code.
+evidence_level: executed
+checks:
+- id: dispatch
+  bytecode: '0x9f42a800c80c18646a9e9e475e6451196e16888e'
+  has: 6080604052600436106100955763ffffffff60e060020a6000350416631d972d41811461009a5780633b3d5b88146100cf5780635badbe4c146101015780639c36e14114610128578063a5ee79d31461013d578063a706a2e214610157578063c6dbdf6114610182578063c8ccaebc146101b3578063d4ecba4f146101c8578063da4b667214610226578063ea21d12d14610254575b
+  says: 'the full dispatcher: eleven selectors, none a signer setter'
+  for:
+  - evidence-3
+  - justification
+  - what
+- id: signerset
+  call: '0x9f42a800c80c18646a9e9e475e6451196e16888e'
+  fn: signerSet(address)(bool)
+  args:
+  - '0x7f669bfc0e8e58d7725428974e5d96d1aee59969'
+  is: true
+  says: a signer stored at construction is still in the set today
+  for:
+  - action
+  - evidence-3
+  - justification
+  - what
+- id: recoverfail
+  replay: '0x0d667b2e4db07f70321113bed69608e6ab8035686f626bf80a0403add67f38f6'
+  run: eip8151_signer_code
+  ok: false
+  says: the real completeUnlock call fails when a signer's account has real code
+  for:
+  - evidence-1
+  - what
+- id: recoverdeleg
+  replay: '0x0d667b2e4db07f70321113bed69608e6ab8035686f626bf80a0403add67f38f6'
+  run: eip8151_signer_delegated
+  ok: true
+  says: the same call still succeeds when the signer holds an EIP-7702 delegation
+  for:
+  - evidence-1
+  - what
+- id: vaultcust
+  call: '0xd69b0089d9ca950640f5dc9931a41a5965f00303'
+  fn: custodian()(address)
+  is: '0x9f42a800c80c18646a9e9e475e6451196e16888e'
+  says: the vault names this contract as its sole custodian
+  for:
+  - evidence-2
+- id: vaultbal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xd69b0089d9ca950640f5dc9931a41a5965f00303'
+  is: '10547439379024408991564'
+  says: the vault holds 10,547.4 ETH at the block
+  for:
+  - evidence-2
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: HIGH
+reviews:
+- who: reader-1, the reader who settled the row (also its author)
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Unverified Custodian (Gemini-Custodian layout; 3 copies, 34 calls in 90 days): completeUnlock
+    recovers two ECDSA signatures against a set of three signers fixed at construction, no setter; it releases funds
+    from vault 0xd69b0089 (10,547 ETH), which names it as sole custodian. Locks once two of the three signers take
+    real code. Re-rated HIGH to INFORMATIONAL, PQ-17. The refuter objected that nothing on chain shows the ETH is
+    users''; the reader set whose to not established.'
+related: []
+---
+
+## What happens
+
+completeUnlock recovers two ECDSA signatures and checks each against a set of three signers fixed at construction, with no setter. It stays live after one signer moves to real code, but locks once two of the three have real code; an EIP-7702 delegation still signs.
+
+## Evidence
+
+- A [real completeUnlock call](https://etherscan.io/tx/0x0d667b2e4db07f70321113bed69608e6ab8035686f626bf80a0403add67f38f6) fails once a signer's account has real code, and still succeeds with a delegation.
+- The [custodian releases the vault](https://etherscan.io/address/0xd69b0089d9ca950640f5dc9931a41a5965f00303), which holds 10,547 ETH.
+- [signerSet(address)](https://etherscan.io/address/0x9f42a800c80c18646a9e9e475e6451196e16888e#code) is a view; no function writes it.
+
+## Reviewer notes
+
+### Mechanism
+
+Disassembled runtime, no verified source. completeUnlock (selector 0x3b3d5b88) parses two (v, r, s) signatures from its arguments, recovers each with the ecrecover precompile, and checks the recovered address against storage_map_c[addr] (the 'signerSet' mapping, slot 1) for both, requiring they are set and distinct (around offsets 0x41e-0x4ba); it also checks the request's time lock has elapsed before paying out. The dispatcher lists eleven selectors (0x1d972d41 signerSet, 0x3b3d5b88 completeUnlock, 0x9c36e141/0xc8ccaebc the two time-lock views, 0xa5ee79d3/0xa706a2e2/0xea21d12d/0xd4ecba4f/0xda4b6672 request bookkeeping, 0x5badbe4c/0xc6dbdf61 unresolved); none of them stores into slot 1. The three signers (0x7f669bfc…, 0xcf81afeb…, 0x2bdb56ed…) were set as constructor arguments and signerSet(addr) returns true for exactly those three today; all three are accounts with no code. completeUnlock is called by a separate 'primary' relayer (0x4c2f150f…, nonce 69382), which submits the signatures but is not itself one of the three signers: once any two signers move to real code, no valid pair of recoverable signatures remains and the vault's release function can never succeed again. The vault (0xd69b0089…) names this contract as its sole custodian and has no other ETH exit; its balance is 10,547.4 ETH at the block.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Ruled out: a setter for the signer set: decompiled.sol's only reference to storage_map_c (signerSet) is the view function; the dispatcher's eleven selectors cover every entry point and none writes it.
+- Ruled out: an upgrade path for the custodian: no proxy slot, no upgrade function at this address (tool facts: not a proxy, upgradeable: no).
+- Ruled out: the vault's own code offering another exit: it names this contract as custodian and its release functions are gated by that, per the already-filed card's reading; no function here changes that.
+- Ruled out: the address 0x46b1f7ff… recovered once in the long-run trace: signerSet(0x46b1f7ff…) is false today and it is not among the constructor's three signers, so it is a mis-signed or unrelated recovery, not a fourth signer.
+- Ruled out: a fault usable today: none found; the design needs two live signers, which is the case now.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

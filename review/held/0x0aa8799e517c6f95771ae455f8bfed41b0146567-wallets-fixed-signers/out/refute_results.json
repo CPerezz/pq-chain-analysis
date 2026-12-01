@@ -1,0 +1,122 @@
+[
+ {
+  "id": "thr",
+  "says": "two signatures needed",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "nown",
+  "says": "three owners stored",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "o0",
+  "says": "owner 0",
+  "status": "ok",
+  "found": "0x0f6ab7482762c5de53ae09764c858adab025ac8c"
+ },
+ {
+  "id": "o1",
+  "says": "owner 1",
+  "status": "ok",
+  "found": "0x141ee13cd17188d55878207c0815eed575fe31b4"
+ },
+ {
+  "id": "o2",
+  "says": "owner 2",
+  "status": "ok",
+  "found": "0x20c31ba0e7b080794798e49433cbd6e624468491"
+ },
+ {
+  "id": "o3",
+  "says": "no fourth owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "c0",
+  "says": "owner 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "owner 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "exec",
+  "says": "the executor",
+  "status": "ok",
+  "found": "0x9a26f4d07d4d86fd9f6a86255ce5f0941d87767e"
+ },
+ {
+  "id": "ce",
+  "says": "executor has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "exnonce",
+  "says": "executor is a live key",
+  "status": "ok",
+  "found": "12053"
+ },
+ {
+  "id": "exnotown",
+  "says": "executor is not an owner",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "onlyexec",
+  "says": "only the executor sends execute",
+  "status": "ok",
+  "found": "contracts/SimpleMultisig.sol lines 16-18: modifier onlyExecutor() { require(msg.sender == executor); _;"
+ },
+ {
+  "id": "loop",
+  "says": "threshold recovered owners in increasing order",
+  "status": "ok",
+  "found": "contracts/SimpleMultisig.sol lines 49-52: for (uint i = 0; i < threshold; i++) { address recovered = ecrecover(txHash, sigV[i], sigR[i], sigS[i]); require(recover"
+ },
+ {
+  "id": "ctor",
+  "says": "owners, threshold and executor set only in the constructor",
+  "status": "ok",
+  "found": "contracts/SimpleMultisig.sol lines 22-35: constructor(uint threshold_, address[] memory owners_) public { require(owners_.length <= 10 && threshold_ <= owners_.le"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 call",
+  "status": "ok",
+  "found": "absent in 5,157 bytes"
+ },
+ {
+  "id": "nosig-exec",
+  "says": "the executor cannot execute without owner signatures",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Not enough threshold', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020)"
+ },
+ {
+  "id": "tx",
+  "says": "a signed execute succeeded",
+  "status": "ok",
+  "found": "block 22,865,553, to 0x0aa8799e517c6f95771ae455f8bfed41b0146567, succeeded"
+ },
+ {
+  "id": "bal",
+  "says": "dust ETH at the block",
+  "status": "ok",
+  "found": "875606567"
+ }
+]

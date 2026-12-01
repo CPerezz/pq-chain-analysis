@@ -1,0 +1,205 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The wallet's ERC-1271 answer recovers the fixed owner's signature; once the owner has real code that answer fails.",
+  "how_bad": "INFORMATIONAL migration notice; direct calls stay open.",
+  "whose_money": "The operator's own, 1 wei.",
+  "what_can_the_team_do": "Finish 1271 flows before migrating; use direct calls after."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "runtime delegates to 0x...377a; that code answers 1626ba7e via staticcall to 0x01 vs owner constant; every other call goes to 0x18e where CALLER is compared with the owner at 0x1b2",
+   "checks": [
+    "r-caller"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "JUMPI at 0x1b2 sequence jumps to 0x2da only on mismatch; byte at 0x2da is 5b (JUMPDEST) reverting Unauthorized; a match falls through to the operation, no recovery",
+   "checks": [
+    "r-caller",
+    "r-revert"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "the 1271 branch compares the recovered address with the owner constant; every other call compares CALLER with the owner and only a mismatch jumps to the revert at 0x2da",
+   "checks": [
+    "r-caller",
+    "r-revert"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "38-byte forwarder, 1 wei (author's proxy/proxysize/balance)",
+   "checks": []
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "only the 1271 answer depends on recovery",
+   "checks": []
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "owner's direct call path skips recovery",
+   "checks": [
+    "r-caller"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "breaks only if the owner moves to code: INFORMATIONAL",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-19: one signer, direct call completes every non-signature act",
+   "checks": [
+    "r-caller"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "owner live (nonce 225), delegation not real code",
+   "checks": []
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "1 wei at this address, operator's",
+   "checks": []
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "the wallet answers 1271 itself but recovers the owner by ecrecover; it never asks the owner via 1271 (no 1626ba7e call out other than its own selector compare)",
+   "checks": [
+    "r-sigrec"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "card is about the clone address, which holds 1 wei; the code it delegates to is named as such"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "owner constant 0x...e8f24f7b30aa05399dca9c0e4569 is the one compared in both paths",
+   "checks": [
+    "r-caller"
+   ]
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "card names no setter"
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "owner is live with a delegation (author's ownercode/ownernonce)",
+   "checks": [
+    "r-nonce"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "CALLER==owner falls through past JUMPI to the operation; mismatch jumps to 0x2da, a JUMPDEST (byte 0x5b read at offset 0x2da) that reverts",
+   "checks": [
+    "r-caller",
+    "r-revert"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "1271 answers are checked at use time by the caller; no stored signature here"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "already a notice"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "the forwarder delegates to exactly the code read",
+   "checks": [
+    "r-proxy"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "1 wei at this address alone (author's balance check)",
+   "checks": [
+    "r-bal"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "the wallet code has no DELEGATECALL and deploys nothing"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "staticcall to 0x01 with all gas (GAS before STATICCALL)",
+   "checks": [
+    "r-sigrec"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "recovery gets all remaining gas, no fixed amount",
+   "checks": [
+    "r-sigrec"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "r-proxy",
+   "bytecode": "0x49bf3845f50d6ae4529d300516643e526ead262e",
+   "has": "5f6d68baaef630d6e269ec8d236a377a5af4",
+   "says": "forwards by DELEGATECALL to the wallet code"
+  },
+  {
+   "id": "r-caller",
+   "bytecode": "0x00000000000068baaef630d6e269ec8d236a377a",
+   "has": "336de8f24f7b30aa05399dca9c0e4569036102da57",
+   "says": "CALLER minus owner, JUMPI to 0x2da on nonzero"
+  },
+  {
+   "id": "r-revert",
+   "bytecode": "0x00000000000068baaef630d6e269ec8d236a377a",
+   "has": "5b6282b42960e81b5f5260045ffd",
+   "says": "the Unauthorized revert block starting with JUMPDEST"
+  },
+  {
+   "id": "r-sigrec",
+   "bytecode": "0x00000000000068baaef630d6e269ec8d236a377a",
+   "has": "6020600160805f825afa",
+   "says": "STATICCALL to precompile 1 with GAS"
+  },
+  {
+   "id": "r-nonce",
+   "nonce": "0x000000000000e8f24f7b30aa05399dca9c0e4569",
+   "is": 225,
+   "says": "the owner key is live"
+  },
+  {
+   "id": "r-bal",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x49bf3845f50d6ae4529d300516643e526ead262e"
+   ],
+   "is": 1,
+   "says": "this address holds 1 wei"
+  }
+ ]
+}

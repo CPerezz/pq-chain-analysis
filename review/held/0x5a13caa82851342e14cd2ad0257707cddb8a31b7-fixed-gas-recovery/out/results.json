@@ -118,5 +118,35 @@
   "says": "the connector has addCbAddress, the admin's way to register a callback sender",
   "status": "ok",
   "found": "0x627fd3bb present"
+ },
+ {
+  "id": "snonce",
+  "says": "the first known sender's transaction count at the block",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "snonce12m",
+  "says": "the same count at block 12,000,000",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "s2nonce",
+  "says": "the second known sender's transaction count at the block",
+  "status": "ok",
+  "found": "63426"
+ },
+ {
+  "id": "s2nonce13m",
+  "says": "the second sender's count at block 13,000,000 (2021-08-10)",
+  "status": "ok",
+  "found": "63418"
+ },
+ {
+  "id": "s2nonce14m",
+  "says": "unchanged since block 14,000,000 (2022-01-13): silent since early 2022",
+  "status": "ok",
+  "found": "63426"
  }
 ]

@@ -192,6 +192,39 @@ checks:
   says: the connector has addCbAddress, the admin's way to register a callback sender
   for:
   - what
+- id: snonce
+  nonce: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
+  is: 584553
+  says: the first known sender's transaction count at the block
+  for:
+  - what
+- id: snonce12m
+  nonce: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
+  is: 584553
+  at: 12000000
+  says: the same count at block 12,000,000
+  for:
+  - what
+- id: s2nonce
+  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
+  is: 63426
+  says: the second known sender's transaction count at the block
+  for:
+  - what
+- id: s2nonce13m
+  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
+  is: 63418
+  at: 13000000
+  says: the second sender's count at block 13,000,000 (2021-08-10)
+  for:
+  - what
+- id: s2nonce14m
+  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
+  is: 63426
+  at: 14000000
+  says: 'unchanged since block 14,000,000 (2022-01-13): silent since early 2022'
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -205,7 +238,7 @@ related: []
 
 ## What happens
 
-EthereumPot pays its winner only in a callback checking a proof signature with a fixed 3,000 gas. Under EIP-8151 the check fails and the callback reverts, so a pending draw never settles. Provable's connector accepts neither known sender today, so draws are dormant; its admin can register one again.
+EthereumPot pays its winner only in a callback checking a proof signature with a fixed 3,000 gas. Under EIP-8151 the check fails and the callback reverts, so a pending draw never settles. Provable's two known senders, silent since early 2022, are unregistered; its admin can register one.
 
 ## Evidence
 

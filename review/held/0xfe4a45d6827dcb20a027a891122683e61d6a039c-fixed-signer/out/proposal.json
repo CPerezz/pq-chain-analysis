@@ -1,0 +1,67 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "The Ledger key fixed in this code is checked only through safer_ecrecover, which gives the recovery a constant 3,000 gas that has no update path; under EIP-8151 every recovery there fails, whatever account holds a key. The fixed-gas finding on this address (fixed-gas-recovery|0xfe4a45d6827dcb20a027a891122683e61d6a039c) covers it.",
+  "checks": [
+   "ledgerkey",
+   "ledgersig",
+   "sigcmp",
+   "gas",
+   "gasbyte",
+   "noproxy",
+   "noupgrade",
+   "eip"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "ledgerkey",
+   "says": "the Ledger public key is a constant in the code",
+   "status": "ok",
+   "found": "oraclizeAPI_0.4.sol lines 1067-1067: bytes memory LEDGERKEY = hex\"7fb956469c5c9b89840d55b43537e66a98dd4811ea0a27224272c2e5622911e8537a2f8e86a46baec82864e98dd"
+  },
+  {
+   "id": "ledgersig",
+   "says": "the Ledger key is checked through verifySig",
+   "status": "ok",
+   "found": "oraclizeAPI_0.4.sol lines 1076-1076: sigok = verifySig(sha256(tosign3), sig3, LEDGERKEY);"
+  },
+  {
+   "id": "sigcmp",
+   "says": "verifySig recovers through safer_ecrecover",
+   "status": "ok",
+   "found": "oraclizeAPI_0.4.sol lines 1038-1038: (sigok, signer) = safer_ecrecover(tosignh, 27, sigr, sigs);"
+  },
+  {
+   "id": "gas",
+   "says": "safer_ecrecover calls precompile 0x01 with a constant 3,000 gas",
+   "status": "ok",
+   "found": "oraclizeAPI_0.4.sol lines 1203-1203: ret := call(3000, 1, 0, size, 128, size, 32)"
+  },
+  {
+   "id": "gasbyte",
+   "says": "the deployed code calls address 1 with a constant 3,000 gas",
+   "status": "ok",
+   "found": "present in 16,627 bytes"
+  },
+  {
+   "id": "noproxy",
+   "says": "the EIP-1967 implementation slot is empty",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "id": "noupgrade",
+   "says": "the code has no upgrade function",
+   "status": "ok",
+   "found": "0x3659cfe6 absent"
+  },
+  {
+   "id": "eip",
+   "says": "EIP-8151 at the study's pinned commit: a successful recovery costs 3,200 gas (warm) or 6,100 (cold)",
+   "status": "skip",
+   "found": "a written record, not re-run"
+  }
+ ]
+}

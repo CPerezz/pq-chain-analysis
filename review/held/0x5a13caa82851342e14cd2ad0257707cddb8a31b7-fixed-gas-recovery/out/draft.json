@@ -12,7 +12,7 @@
  "what": [
   {"text": "EthereumPot pays its winner only in a callback checking a proof signature with a fixed 3,000 gas.", "checks": ["cb", "step5", "gas", "sigcmp"]},
   {"text": "Under EIP-8151 the check fails and the callback reverts, so a pending draw never settles.", "checks": ["gas", "revert", "players", "slots"]},
-  {"text": "Provable's connector accepts neither known sender today, so draws are dormant; its admin can register one again.", "checks": ["resolver", "unreg", "s2unreg", "connadmin", "admincode", "addcb"]}
+  {"text": "Provable's two known senders, silent since early 2022, are unregistered; its admin can register one.", "checks": ["resolver", "unreg", "s2unreg", "connadmin", "admincode", "addcb", "snonce", "snonce12m", "s2nonce", "s2nonce13m", "s2nonce14m"]}
  ],
  "evidence": [
   {"text": "[safer_ecrecover](https://etherscan.io/address/0x5a13caa82851342e14cd2ad0257707cddb8a31b7#code) gives the proof's signature check a fixed 3,000 gas.", "checks": ["gas"]},
@@ -46,6 +46,11 @@
   {"id": "s2unreg", "call": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "fn": "cbAddress()(address)", "from": "0x000042425e06b0b1e8e20a811c91d6864608324b", "is": "0x0000000000000000000000000000000000000000", "says": "the second known sender is not registered either"},
   {"id": "connadmin", "storage": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "slot": "0x3", "is": "0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb", "says": "the connector's admin is 0xa35f...61cb"},
   {"id": "admincode", "code": "0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb", "is": "empty", "says": "the admin is an account with no code, which can still register a callback sender"},
-  {"id": "addcb", "selector": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "fn": "addCbAddress(address,bytes1)", "says": "the connector has addCbAddress, the admin's way to register a callback sender"}
+  {"id": "addcb", "selector": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "fn": "addCbAddress(address,bytes1)", "says": "the connector has addCbAddress, the admin's way to register a callback sender"},
+  {"id": "snonce", "nonce": "0x26588a9301b0428d95e6fc3a5024fce8bec12d51", "is": 584553, "says": "the first known sender's transaction count at the block"},
+  {"id": "snonce12m", "nonce": "0x26588a9301b0428d95e6fc3a5024fce8bec12d51", "is": 584553, "at": 12000000, "says": "the same count at block 12,000,000"},
+  {"id": "s2nonce", "nonce": "0x000042425e06b0b1e8e20a811c91d6864608324b", "is": 63426, "says": "the second known sender's transaction count at the block"},
+  {"id": "s2nonce13m", "nonce": "0x000042425e06b0b1e8e20a811c91d6864608324b", "is": 63418, "at": 13000000, "says": "the second sender's count at block 13,000,000 (2021-08-10)"},
+  {"id": "s2nonce14m", "nonce": "0x000042425e06b0b1e8e20a811c91d6864608324b", "is": 63426, "at": 14000000, "says": "unchanged since block 14,000,000 (2022-01-13): silent since early 2022"}
  ]
 }

@@ -1,0 +1,104 @@
+[
+ {
+  "id": "code",
+  "says": "the address runs its own 15,967-byte code",
+  "status": "ok",
+  "found": "contract, 15,967 bytes"
+ },
+ {
+  "id": "marksstore",
+  "says": "transfer reads a per-hash guard at slot 2 before proceeding",
+  "status": "ok",
+  "found": "present in 15,967 bytes"
+ },
+ {
+  "id": "exact",
+  "says": "the signatures count must equal the immutable threshold 4 exactly",
+  "status": "ok",
+  "found": "present in 15,967 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "each signature is recovered via STATICCALL to precompile 1",
+  "status": "ok",
+  "found": "present in 15,967 bytes"
+ },
+ {
+  "id": "nocaller",
+  "says": "the match/recovery step (jump to 0x1250) runs with no CALLER opcode in transfer's own body",
+  "status": "ok",
+  "found": "present in 15,967 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271old",
+  "says": "no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "addw",
+  "says": "adding an authority pushes onto the array at slot 3",
+  "status": "ok",
+  "found": "present in 15,967 bytes"
+ },
+ {
+  "id": "remw",
+  "says": "removing an authority works on the array at slot 3",
+  "status": "ok",
+  "found": "present in 15,967 bytes"
+ },
+ {
+  "id": "authcaller",
+  "says": "the only caller comparison walks the authority array, not the signer list, and is outside transfer()",
+  "status": "ok",
+  "found": "present in 15,967 bytes"
+ },
+ {
+  "id": "nsig",
+  "says": "eight stored signers",
+  "status": "ok",
+  "found": "('0xba912a89eaf5badedeefb5d0142b9a4e0ce4d72f', '0xc6108297b1f8e48afcd1bf72f3ca90e278097617', '0x9d526d948f3ccd4af716485cc2806d5062466e61', '0x5032281fee2bbf5c1422f75cd726135aff468f23', '0x28b8221798bc"
+ },
+ {
+  "id": "thr",
+  "says": "threshold is 4",
+  "status": "ok",
+  "found": "4"
+ },
+ {
+  "id": "eth",
+  "says": "20,100.01 ETH at this address",
+  "status": "ok",
+  "found": "20100010900000000000000"
+ },
+ {
+  "id": "sig1",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "sig8",
+  "says": "signer 8 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nn1",
+  "says": "signer 1 has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "nn8",
+  "says": "signer 8 has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ }
+]

@@ -1,0 +1,58 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A 4-of-8 wallet whose signers are fixed ECDSA keys: forging four signer keys moves everything it holds; nothing replaces a signer.",
+  "how_bad": "MEDIUM: funds can be taken by a CRQC, but four signers (presumed live: none shown dead) can move the funds to a new wallet themselves.",
+  "whose_money": "The card says not established; 20,100.01 ETH plus two tokens held by this address itself.",
+  "what_can_the_team_do": "Four signers co-sign a transfer to a wallet with replaceable (post-quantum) signers, then stop using this one."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "transfer() (0x92e2d31b) checks a not-yet-run guard at slot 2, requires the signatures array length to equal the immutable threshold (4) exactly, recovers each via STATICCALL to precompile 1 (jump to 0x1250's internal ecrecover at 0x2178), matches each against the signer array at slot 1 with no repeats, marks the guard, then calls out to move value; no CALLER check gates it, so anyone holding 4 valid signatures can submit; balance 20,100.01 ETH", "checks": ["exact", "ecrec", "marksstore", "nsig", "thr", "eth", "nocaller"]},
+  {"part": "what-2", "holds": true, "why": "Of the eight selectors only transfer's own guard (slot 2), and the authority-array functions (push/remove on slot 3) write storage; nothing writes the signer array at slot 1", "checks": ["addw", "remw", "nsig"]},
+  {"part": "what-3", "holds": true, "why": "Recovery is ECDSA via the precompile only; no ERC-1271 selector in 15,967 bytes", "checks": ["no1271", "no1271old", "ecrec"]},
+  {"part": "evidence-1", "holds": true, "why": "Same reading as what-1/what-3", "checks": ["ecrec", "exact", "no1271", "no1271old"]},
+  {"part": "evidence-2", "holds": true, "why": "Authority array (slot 3) functions manage nonce-blocking only; neither touches the signer array", "checks": ["addw", "remw", "authcaller"]},
+  {"part": "evidence-3", "holds": true, "why": "All eight signers are code-less EOAs that have never sent a transaction", "checks": ["sig1", "sig8", "nn1", "nn8"]},
+  {"part": "title", "holds": true, "why": "8 fixed signers, threshold 4, ETH held", "checks": ["thr", "nsig", "eth"]},
+  {"part": "justification", "holds": true, "why": "No signer-rotation function; fix is signers moving the funds", "checks": ["addw", "remw", "thr"]},
+  {"part": "severity", "holds": true, "why": "Fixable by four signers moving funds to a new deployment: MEDIUM per the quantum-exposure table. No signer is shown dead (zero, renounced, uncallable); a key never seen sending is presumed live, so the fix can still be counted on", "checks": ["sig1", "sig8", "nn1", "nn8"]},
+  {"part": "pattern", "holds": true, "why": "Owner keys of a wallet holding its own assets: PQ-12", "checks": ["nsig"]},
+  {"part": "action", "holds": true, "why": "transfer() moves value once four signer signatures recover and match, with no destination restriction read", "checks": ["exact", "ecrec"]},
+  {"part": "whose", "holds": true, "why": "Unverified, unlabelled wallet; the card states whose funds is not established", "checks": ["eth"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "neither ERC-1271 selector is in the 15,967-byte runtime", "checks": ["no1271", "no1271old"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "the address holds the funds itself and is not a proxy"},
+  "key-state": {"result": "tried-holds", "note": "signer array has 8 entries at slot 1, threshold immutable at 4", "checks": ["nsig", "thr"]},
+  "setter": {"result": "tried-holds", "note": "the card names no signer-replacement setter; addAuthority/removeAuthority only touch the authority array at slot 3, never the signer array at slot 1", "checks": ["addw", "remw"]},
+  "path-closed": {"result": "tried-holds", "note": "no pause or kill switch read; the guard at slot 2 is per-transaction (keyed by a hash), not a global stop", "checks": ["marksstore"]},
+  "direct-path": {"result": "tried-holds", "note": "transfer() has no CALLER opcode reachable in its body: the only caller check in the whole contract gates authority add/remove, not fund movement, and that path never calls the transfer logic or moves value", "checks": ["nocaller", "authcaller"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "quantum-exposure finding on the wallet's own keys, no third party holding a signature"},
+  "taken-back": {"result": "does-not-apply", "note": "not a PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "read this address's own runtime (15,967 bytes)", "checks": ["code"]},
+  "value-whose": {"result": "tried-holds", "note": "20,100.01 ETH at this address alone, not summed across the 2 copies the dossier notes", "checks": ["eth"]},
+  "children": {"result": "tried-holds", "note": "no DELEGATECALL or CREATE/CREATE2 opcode found in the runtime; the only CALLs are the value transfer and token symbol/decimals probes for revert messages", "checks": ["code"]},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "a rated quantum-exposure finding, not a notice"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "code", "code": "0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e", "is": "contract", "bytes": 15967, "says": "the address runs its own 15,967-byte code"},
+  {"id": "marksstore", "bytecode": "0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e", "has": "5b60025f8481526020019081526020015f205f9054906101000a900460ff1615", "says": "transfer reads a per-hash guard at slot 2 before proceeding"},
+  {"id": "exact", "bytecode": "0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e", "has": "0000000000000460ff16828290501461097c57", "says": "the signatures count must equal the immutable threshold 4 exactly"},
+  {"id": "ecrec", "bytecode": "0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e", "has": "5b5f6001888888886040515f81526020016040526040516121679493929190613de6", "says": "each signature is recovered via STATICCALL to precompile 1"},
+  {"id": "nocaller", "bytecode": "0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e", "has": "5b5f610a418a8a8a8a8a8a8a61125056", "says": "the match/recovery step (jump to 0x1250) runs with no CALLER opcode in transfer's own body"},
+  {"id": "no1271", "selector": "0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "no ERC-1271 selector"},
+  {"id": "no1271old", "selector": "0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e", "fn": "isValidSignature(bytes,bytes)", "absent": true, "says": "no legacy ERC-1271 selector"},
+  {"id": "addw", "bytecode": "0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e", "has": "60038590806001815401808255", "says": "adding an authority pushes onto the array at slot 3"},
+  {"id": "remw", "bytecode": "0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e", "has": "5b6003600160038054", "says": "removing an authority works on the array at slot 3"},
+  {"id": "authcaller", "bytecode": "0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e", "has": "5b5f5f90505f5f90505b6003805490508160ff161015610f4c573373ffffffffffffffffffffffffffffffffffffffff16", "says": "the only caller comparison walks the authority array, not the signer list, and is outside transfer()"},
+  {"id": "nsig", "call": "0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e", "fn": "getSigners()(address[])", "is": ["0xba912a89eaf5badedeefb5d0142b9a4e0ce4d72f", "0xc6108297b1f8e48afcd1bf72f3ca90e278097617", "0x9d526d948f3ccd4af716485cc2806d5062466e61", "0x5032281fee2bbf5c1422f75cd726135aff468f23", "0x28b8221798bc0db33555cfc6c31aa7c3ee5a698c", "0x031fbe1a0e4dc88e1bf797355293fb217d0ff111", "0x14da72f479481e9548078800623884ce45436ed9", "0x3a4f9ec5748f095792489a65c5ddd33a3c141c18"], "says": "eight stored signers"},
+  {"id": "thr", "call": "0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e", "fn": "THRESHOLD()(uint256)", "is": 4, "says": "threshold is 4"},
+  {"id": "eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e"], "is": "20100010900000000000000", "says": "20,100.01 ETH at this address"},
+  {"id": "sig1", "code": "0xba912a89eaf5badedeefb5d0142b9a4e0ce4d72f", "is": "empty", "says": "signer 1 has no code"},
+  {"id": "sig8", "code": "0x3a4f9ec5748f095792489a65c5ddd33a3c141c18", "is": "empty", "says": "signer 8 has no code"},
+  {"id": "nn1", "nonce": "0xba912a89eaf5badedeefb5d0142b9a4e0ce4d72f", "is": 0, "says": "signer 1 has sent no transaction"},
+  {"id": "nn8", "nonce": "0x3a4f9ec5748f095792489a65c5ddd33a3c141c18", "is": 0, "says": "signer 8 has sent no transaction"}
+ ]
+}
