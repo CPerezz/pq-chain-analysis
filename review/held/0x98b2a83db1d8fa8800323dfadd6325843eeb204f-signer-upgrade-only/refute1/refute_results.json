@@ -1,0 +1,26 @@
+[
+ {
+  "id": "call114",
+  "says": "releases are checked through SignatureChecker",
+  "status": "ok",
+  "found": "src/deposit-address/DepositAddress.sol lines 114-114: if (!SignatureChecker.isValidSignatureNow(authority, d, signature)) {"
+ },
+ {
+  "id": "branch",
+  "says": "ecrecover only when the signer has no code",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/SignatureChecker.sol lines 23-23: if (signer.code.length == 0) {"
+ },
+ {
+  "id": "erc1271",
+  "says": "a signer with code is asked via ERC-1271",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/SignatureChecker.sol lines 27-27: return isValidERC1271SignatureNow(signer, hash, signature);"
+ },
+ {
+  "id": "sel1271",
+  "says": "the ERC-1271 selector is in the runtime code",
+  "status": "ok",
+  "found": "present in 4,469 bytes"
+ }
+]

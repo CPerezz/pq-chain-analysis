@@ -160,19 +160,24 @@ sources:
   verdict: reported
   rating: HIGH
 reviews:
-- who: r-bfb45549, the row's refuter
-  date: 2026-11-30
+- who: r-bfb45549-2, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
+  verdict: refuted
+  note: 'disagree: what-3: an Oraclize-dependent card must say the oracle has looked silent since early 2022; it
+    does not; action: What the team can do is empty; it should say nothing in the contract can change the check
+    and the pools have no other exit'
 - who: reader-1, the reader who settled the row
-  date: 2026-11-30
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
   rating: CRITICAL
-  note: 'kept: LuckyStrike: every recovery forwards a fixed 3,000 gas, below the new price, and nothing can upgrade
-    it, so under EIP-8151 no jackpot draw passes and the 0.4495 ETH in its pools stays locked. PQ-14, CRITICAL (gas
-    fixed in code, no update path). Action empty: nobody can fix it. Refuter agreed with no objection.'
+  note: 'kept: Oraclize-family sweep after the PR #44 verifier''s objection: the card now states, with checks, that
+    Provable''s connector accepts neither known callback sender at the block (draws dormant) and that its admin,
+    an account with no code, can register one again, so the PQ-14 card stays CRITICAL. A second refuter agreed with
+    the finding and objected that what-3 lacks the old ''senders silent since 2022'' sentence (the connector sentence
+    states more, with checks) and that the action is empty (AGENTS.md: empty when nobody can act; no function changes
+    the gas or frees the pools). Kept as written.'
 related: []
 ---
 

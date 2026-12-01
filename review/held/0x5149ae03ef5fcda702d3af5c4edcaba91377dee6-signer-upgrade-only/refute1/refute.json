@@ -1,0 +1,101 @@
+{
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "dossier scan.recovered is empty, scan.window null, no replays; one call in 90 days",
+   "checks": [
+    "bal1"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "the one unnamed-target call and one delegatecall in scan.codes are the UUPS upgrade path, gated by onlyOwner at BaseStrategy.sol:209, and the owner is zero",
+   "checks": [
+    "own1",
+    "auth1"
+   ]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "dossier dependents is empty; no contract checks signatures on its behalf"
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "dossier scan.implementation_of is empty: no proxy in the study's table points here; any proxy that does is its own row, and this implementation has no state of its own"
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "I re-read the Solady initializable slot (disabled marker), owner and collection at block 26438999",
+   "checks": [
+    "slot1",
+    "own1",
+    "col1"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "the owner is set only by _initializeOwner inside the initializer (BaseStrategy.sol:177); initializers are disabled for good, so no owner can ever be set, and the upgrade is onlyOwner",
+   "checks": [
+    "slot1",
+    "own1",
+    "auth1"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "slot1",
+   "storage": "0x5149ae03ef5fcda702d3af5c4edcaba91377dee6",
+   "slot": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffbf601132",
+   "is": "0x000000000000000000000000000000000000000000000001fffffffffffffffe",
+   "says": "initializers are disabled for good"
+  },
+  {
+   "id": "own1",
+   "call": "0x5149ae03ef5fcda702d3af5c4edcaba91377dee6",
+   "fn": "owner()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no owner"
+  },
+  {
+   "id": "col1",
+   "call": "0x5149ae03ef5fcda702d3af5c4edcaba91377dee6",
+   "fn": "collection()(address)",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "no collection"
+  },
+  {
+   "id": "auth1",
+   "source": "0x5149ae03ef5fcda702d3af5c4edcaba91377dee6",
+   "file": "src/strategies/BaseStrategy.sol",
+   "line": 209,
+   "has": "onlyOwner",
+   "says": "the upgrade needs the owner"
+  },
+  {
+   "id": "bal1",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x5149ae03ef5fcda702d3af5c4edcaba91377dee6"
+   ],
+   "is": "0",
+   "says": "the address holds no ETH"
+  }
+ ],
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "initializers disabled for good (Solady slot holds the disabled marker), owner zero, upgrade onlyOwner, no ETH: an implementation that cannot be set up",
+   "checks": [
+    "slot1",
+    "own1",
+    "auth1",
+    "bal1"
+   ]
+  }
+ ]
+}

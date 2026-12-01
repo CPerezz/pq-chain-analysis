@@ -1,0 +1,20 @@
+[
+ {
+  "id": "codesize",
+  "says": "the branch is on code size, not on a failed recovery",
+  "status": "ok",
+  "found": "lib/openzeppelin-contracts/contracts/utils/cryptography/SignatureChecker.sol lines 23-23: if (signer.code.length == 0) {"
+ },
+ {
+  "id": "signer",
+  "says": "the beacon's signer at the block",
+  "status": "ok",
+  "found": "0xbfa68b3a9456a52e010a109123742099beb5b62e"
+ },
+ {
+  "id": "eth",
+  "says": "no ETH at the implementation",
+  "status": "ok",
+  "found": "0"
+ }
+]

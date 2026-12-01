@@ -1,0 +1,55 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is the IMDReleaseStrategy implementation, not a strategy in use. Its constructor disabled initializers, so it has no owner, no collection and holds nothing; the co-signer key it checks is used by the proxies that run this code, each its own finding.",
+  "checks": [
+   "disable",
+   "initslot",
+   "owner",
+   "collection",
+   "funds",
+   "cosigner"
+  ]
+ },
+ "questions": [
+  "Which proxies point at implementation 0x5149ae03ef5fcda702d3af5c4edcaba91377dee6? Read Upgraded(address) logs (topic 0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b, topic1 = this address) so each proxy is added as its own row."
+ ],
+ "results": [
+  {
+   "id": "disable",
+   "says": "the constructor disables initializers on the implementation",
+   "status": "ok",
+   "found": "src/strategies/BaseStrategy.sol lines 150-152: constructor() { _disableInitializers(); }"
+  },
+  {
+   "id": "initslot",
+   "says": "Solady's initializable slot holds the disabled marker: initialize can never run here",
+   "status": "ok",
+   "found": "0x000000000000000000000000000000000000000000000001fffffffffffffffe"
+  },
+  {
+   "id": "owner",
+   "says": "the implementation has no owner",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "collection",
+   "says": "no NFT collection is set: no strategy runs at this address",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "funds",
+   "says": "the implementation holds no ETH",
+   "status": "ok",
+   "found": "0"
+  },
+  {
+   "id": "cosigner",
+   "says": "the co-signer is an immutable of the code, shared by every proxy that runs it",
+   "status": "ok",
+   "found": "src/strategies/IMDReleaseStrategy.sol lines 30-30: address public immutable COSIGNER;"
+  }
+ ]
+}

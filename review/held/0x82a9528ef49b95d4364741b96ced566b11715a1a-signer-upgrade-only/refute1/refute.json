@@ -1,0 +1,98 @@
+{
+ "cold_read": {
+  "what_is_wrong": "removal: no card",
+  "how_bad": "n/a",
+  "whose_money": "n/a",
+  "what_can_the_team_do": "n/a"
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "runtime code starts with PUSH20 own address, ADDRESS, EQ (library guard); slot 0 empty; 0 ETH",
+   "checks": [
+    "guard",
+    "slot0",
+    "eth"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "scan.recovered empty; the two listed replays (0xd8850b5b, 0xcea3d877) pass under EIP-8151 and run this code for a caller",
+   "checks": [
+    "rep1"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "scan.codes: target_unknown 0; one delegatecall; state changes are behind the library guard",
+   "checks": [
+    "guard"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "the callers (e.g. the carded 4cecb7f9) check signatures with their own storage; that is their finding",
+   "checks": [
+    "guard"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty: no proxy in the study's table points here; callers using it as a library are carded separately",
+   "checks": []
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "guard bytes at code start, slot 0 empty, 0 ETH at the pinned block",
+   "checks": [
+    "guard",
+    "slot0",
+    "eth"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "a library's own storage cannot be written by a direct call past the guard",
+   "checks": [
+    "guard"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "guard",
+   "bytecode": "0x82a9528ef49b95d4364741b96ced566b11715a1a",
+   "has": "7382a9528ef49b95d4364741b96ced566b11715a1a3014",
+   "says": "library call guard"
+  },
+  {
+   "id": "slot0",
+   "storage": "0x82a9528ef49b95d4364741b96ced566b11715a1a",
+   "slot": "0x0",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "no state"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x82a9528ef49b95d4364741b96ced566b11715a1a"
+   ],
+   "is": 0,
+   "says": "no ETH"
+  },
+  {
+   "id": "rep1",
+   "replay": "0xd8850b5bbfa265b7ac262cac150c03a9125cd74708841123482285477abf6252",
+   "run": "eip8151",
+   "ok": true,
+   "says": "a caller's run of this code passes under EIP-8151"
+  }
+ ]
+}

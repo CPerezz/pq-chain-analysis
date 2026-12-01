@@ -1,0 +1,20 @@
+[
+ {
+  "id": "impl",
+  "says": "the proxy runs this code",
+  "status": "ok",
+  "found": "0x000000000000000000000000a1e57dab6c025846e1a404bd6f96897248843902"
+ },
+ {
+  "id": "init",
+  "says": "initializers disabled",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "owner",
+  "says": "no owner here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ }
+]

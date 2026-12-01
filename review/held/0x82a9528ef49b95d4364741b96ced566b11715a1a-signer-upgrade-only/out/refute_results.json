@@ -1,0 +1,20 @@
+[
+ {
+  "id": "guard",
+  "says": "library call guard",
+  "status": "ok",
+  "found": "present in 4,251 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r1",
+  "says": "listed replay, a call to 0x4cecb7f9",
+  "status": "ok",
+  "found": "today: succeeded"
+ }
+]

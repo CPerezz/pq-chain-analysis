@@ -1,0 +1,38 @@
+[
+ {
+  "id": "impl",
+  "says": "the proxy runs this code",
+  "status": "ok",
+  "found": "0x000000000000000000000000a1e57dab6c025846e1a404bd6f96897248843902"
+ },
+ {
+  "id": "uuid",
+  "says": "UUPS implementation",
+  "status": "ok",
+  "found": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+ },
+ {
+  "id": "owner",
+  "says": "no owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "signer",
+  "says": "no signer",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init",
+  "says": "initializers disabled (OZ v4)",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "disable",
+  "says": "constructor locks the implementation",
+  "status": "ok",
+  "found": "contracts/paymaster/TalentSmartPaymaster.sol lines 125-125: _disableInitializers();"
+ }
+]

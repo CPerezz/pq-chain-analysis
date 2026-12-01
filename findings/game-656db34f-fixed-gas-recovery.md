@@ -1,70 +1,214 @@
 ---
 id: game-656db34f-fixed-gas-recovery
-title: "Game: fixed gas for ecrecover below EIP-8151's price"
+format: 2
+title: EtheRate Game's fixed 3,000-gas recovery stops every draw for good
 status: confirmed
-severity: HIGH
-patterns: [PQ-14]
-impact: funds-locked
-contracts:
-- address: "0x656db34fd512fb22ce16bbc621c58394ebb823c4"
-  family: "3506ea2115157e22235a163e82b13159"
+severity: CRITICAL
+justification: The 3,000 gas given to the signature check is fixed in code, with no proxy or upgrade path.
+category: breaks-at-activation
+pattern: PQ-14
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x656db34fd512fb22ce16bbc621c58394ebb823c4'
+  name: Game
+  code: verified
+  code_url: https://etherscan.io/address/0x656db34fd512fb22ce16bbc621c58394ebb823c4#code
   copies: 3
-  name: "Game"
-  upgradeable: "no"
-  rating: HIGH
-  value_usd: 90
-  value_basis: held
-  value_as_of: 2026-11-18
+  family: 3506ea2115157e22235a163e82b13159
+  upgradeable: 'no'
+value:
+  usd: 90
+  whose: users
+  basis: held
+activity:
   txs_90d: 0
-fix:
-  layer: new-deployment
-  who_acts: "operator (redeploy); players cannot act"
-evidence:
-  level: bytecode
-  block: 26438999
+impact: funds-locked
+evidence_level: source
+checks:
+- id: gas
+  source: '0x656db34fd512fb22ce16bbc621c58394ebb823c4'
+  file: Game.sol
+  line: 1175
+  has: ret := call(3000, 1, 0, size, 128, size, 32)
+  says: the precompile gets a fixed 3,000 gas
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: ver
+  source: '0x656db34fd512fb22ce16bbc621c58394ebb823c4'
+  file: Game.sol
+  line: 1014
+  has: if (address(keccak256(pubkey)) == signer) return true;
+  says: a proof signature counts only when the recovery returns the expected key
+  for:
+  - what
+- id: cb
+  source: '0x656db34fd512fb22ce16bbc621c58394ebb823c4'
+  file: Game.sol
+  line: 1660
+  has: function __callback(bytes32 _queryId, string _result, bytes _proof) public
+  says: the oracle callback runs the draw
+  for:
+  - what
+- id: revert
+  source: '0x656db34fd512fb22ce16bbc621c58394ebb823c4'
+  file: Game.sol
+  line: 1663
+  has: require (oraclize_randomDS_proofVerify__returnCode(_queryId, _result, _proof) == 0);
+  says: a failed proof reverts the whole callback
+  for:
+  - evidence-2
+  - what
+- id: pay
+  source: '0x656db34fd512fb22ce16bbc621c58394ebb823c4'
+  file: Game.sol
+  line: 1604
+  has: winnerAddress.transfer(AP_nowRoundBankBalanceWei);
+  says: play() pays the round's bank to the winner
+  for:
+  - what
+- id: reset
+  source: '0x656db34fd512fb22ce16bbc621c58394ebb823c4'
+  file: Game.sol
+  line: 1612
+  has: GP_amountBets = 0;
+  says: only play() clears the open bets
+  for:
+  - what
+- id: nobets
+  source: '0x656db34fd512fb22ce16bbc621c58394ebb823c4'
+  file: Game.sol
+  line: 1376
+  has: require(GP_amountBets == 0);
+  says: the admin withdrawals and selfdestruct need zero open bets
+  for:
+  - evidence-2
+  - what
+- id: betline
+  source: '0x656db34fd512fb22ce16bbc621c58394ebb823c4'
+  file: Game.sol
+  line: 1558
+  has: AP_nowRoundBankBalanceWei = AP_nowRoundBankBalanceWei + amountBetsSizeWei;
+  says: players' bets make up the round bank
+  for:
+  - whose
+- id: bank
+  call: '0x656db34fd512fb22ce16bbc621c58394ebb823c4'
+  fn: AP_nowRoundBankBalanceWei()(uint256)
+  is: '50000000000000000'
+  says: round bank of 0.05 ETH
+  for:
+  - what
+  - whose
+- id: bets
+  call: '0x656db34fd512fb22ce16bbc621c58394ebb823c4'
+  fn: GP_amountBets()(uint256)
+  is: 5
+  says: 5 open bets in the round
+  for:
+  - whose
+- id: no-proxy
+  storage: '0x656db34fd512fb22ce16bbc621c58394ebb823c4'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty
+  for:
+  - justification
+- id: resolver
+  call: '0x1d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed'
+  fn: getAddress()(address)
+  is: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  says: the mainnet Provable resolver names connector 0x3dbd...fcf6
+  for:
+  - what
+- id: unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
+  is: '0x0000000000000000000000000000000000000000'
+  says: Provable's historical callback sender is not a registered callback address at the block
+  for:
+  - what
+- id: s2unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x000042425e06b0b1e8e20a811c91d6864608324b'
+  is: '0x0000000000000000000000000000000000000000'
+  says: the second known sender is not registered either
+  for:
+  - what
+- id: connadmin
+  storage: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  slot: '0x3'
+  is: '0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  says: the connector's admin is 0xa35f...61cb
+  for:
+  - what
+- id: admincode
+  code: '0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  is: empty
+  says: the admin is an account with no code, which can still register a callback sender
+  for:
+  - what
+- id: addcb
+  selector: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: addCbAddress(address,bytes1)
+  says: the connector has addCbAddress, the admin's way to register a callback sender
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-fixed-gas-recovery"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: HIGH
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-656db34f, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: HIGH
-  note: "HIGH: the admin exits are blocked while bets exist, and only the callback clears bets, so players' stakes are locked. The admin-exit MEDIUM reading misses onlyNoBets."
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: CRITICAL
+  note: 'kept: Oraclize-family sweep after the PR #44 verifier''s objection: the card now states, with checks, that
+    Provable''s connector accepts neither known callback sender at the block (draws dormant today) and that its
+    admin, an account with no code, can register one again, so the path is not closed for good and the PQ-14 card
+    stays (gas fixed in code, no update path). Mechanism, rating and the refuter''s agreement unchanged; texts shortened
+    to fit.'
+related: []
 ---
 
-## Summary
+## What happens
 
-EtheRate Game: round 1 has 5 bets (0.05 ETH of players' money). The bank pays out only in play() from __callback, which requires the proof to pass. withdrawAllWei and thisIsTheEnd are onlyNoBets, and only play() resets GP_amountBets.
-
-## Mechanism
-
-PQ-14. The gas operand of the call to `0x01` is a constant: 3,000 in the Oraclize helper and its copies, 3,072 in two wallet factories. From activation day every valid signature fails, with nobody migrating. What follows decides the damage: a revert kills the function; code that ignores the call's result reads "no signer" as a fact (Fuel v1 rewards it as fraud).
+The Game's payout callback checks its Oraclize proof with a 3,000-gas recovery. Under EIP-8151 every proof fails and round 1's 0.05 ETH of bets stays locked. Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.
 
 ## Evidence
 
-- How it was placed: 3000 gas to the precompile: every valid signature fails. Scanner only (outside the reading list).
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- GP_amountBets=5, AP_nowRoundBankBalanceWei=0.05 ETH, commission/donate buckets 0, statusGame 1, balance 0.0501 ETH at block 26438999 [cast call/balance]
-- withdrawAllWei and thisIsTheEnd carry the onlyNoBets modifier (require GP_amountBets==0); GP_amountBets resets only in play() [sourcify source L1374-1393, L1611-1621]
-- __callback: require(proofVerify__returnCode==0) before play(); withdrawTotalBalanceCommission/DonateWei move only those buckets (0) [source L1660-1667, L1311-1322]
+- [safer_ecrecover](https://etherscan.io/address/0x656db34fd512fb22ce16bbc621c58394ebb823c4#code) calls the precompile with a fixed 3,000 gas.
+- [__callback](https://etherscan.io/address/0x656db34fd512fb22ce16bbc621c58394ebb823c4#code) reverts on a failed proof; withdrawAllWei and thisIsTheEnd need zero open bets.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $90 (ETH and 49 priced tokens, over 3 addresses).
-- Activity: 0 transactions called it in the 90 days before that block.
+### Mechanism
 
-## Remediation
+__callback (line 1660) requires the Oraclize callback sender, then requires oraclize_randomDS_proofVerify__returnCode to return 0 (line 1663). The proof check recovers the Ledger proof's signatures through verifySig (line 1014 compares the recovered address with the key), which calls safer_ecrecover: call(3000, 1, ...) at line 1175, a constant 3,000 gas. Under EIP-8151 a recovery costs up to 6,100 gas, so the call always fails, no proof verifies and every __callback reverts. Only play(), reached from __callback, pays the round's bank to the winner (line 1604) and resets GP_amountBets to 0 (line 1612). withdrawAllWei, thisIsTheEnd and changeGameSettings carry onlyNoBets, which requires GP_amountBets == 0 (line 1376). At block 26,438,999 round 1 holds 5 bets and a bank of 0.05 ETH, the last bet placed at 1541120827 (November 2018), GP_statusGame 1. The round is dormant, not closed: any player's bets past the threshold (line 1564) or an agent's forciblyRequest_callback ask the oracle again, and the answer cannot verify under EIP-8151.
 
-Redeploy. The 0.05 ETH round bank is unrecoverable.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Ruled out: an admin path out while bets are open: withdrawAllWei, thisIsTheEnd and changeGameSettings require GP_amountBets == 0, which only play() sets after a verified proof; withdrawTotalBalanceDonateWei and withdrawTotalBalanceCommissionWei pay only those two counters, outside the round bank.
+- Ruled out: an update path for the gas: the contract is no proxy and the gas is a literal in safer_ecrecover; changeOraclizeAccountingSettings sets only the oracle's callback gas.
+- Ruled out: the fixed Ledger key (row fixed-signer on this address): it is checked through the same fixed-gas call, so it is covered by this card.
+- Ruled out: the path is dormant, not closed for good: the Provable connector's admin can register a callback sender again.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-fixed-gas-recovery` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: HIGH. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

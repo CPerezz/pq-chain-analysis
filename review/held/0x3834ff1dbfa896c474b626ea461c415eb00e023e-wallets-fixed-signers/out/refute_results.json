@@ -1,0 +1,74 @@
+[
+ {
+  "id": "len3",
+  "says": "the signers array stores three entries",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "dispatch",
+  "says": "nine selectors, no signer setter",
+  "status": "ok",
+  "found": "present in 6,884 bytes"
+ },
+ {
+  "id": "onlysigner",
+  "says": "sendMultiSig jumps on only if isSigner(caller)",
+  "status": "ok",
+  "found": "present in 6,884 bytes"
+ },
+ {
+  "id": "ecrecover",
+  "says": "co-signer recovered via precompile with all gas",
+  "status": "ok",
+  "found": "present in 6,884 bytes"
+ },
+ {
+  "id": "notself",
+  "says": "recovered signer must differ from caller",
+  "status": "ok",
+  "found": "present in 6,884 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 6,884 bytes"
+ },
+ {
+  "id": "c0",
+  "says": "signer 1 no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "signer 2 no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "signer 3 no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "safemode",
+  "says": "safe mode off",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "lasttx",
+  "says": "last sendMultiSig succeeded",
+  "status": "ok",
+  "found": "block 25,864,023, to 0x3834ff1dbfa896c474b626ea461c415eb00e023e, succeeded"
+ },
+ {
+  "id": "eth",
+  "says": "no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

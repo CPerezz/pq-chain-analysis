@@ -1,0 +1,336 @@
+{
+ "cold_read": {
+  "what_is_wrong": "operators submit ECDSA-signed records through a delegate that never asks ERC-1271; an operator whose account takes real code can no longer submit",
+  "how_bad": "INFORMATIONAL notice, liveness only",
+  "whose_money": "$0 at the address; no money moves on this path per the card",
+  "what_can_the_team_do": "upgrade the implementation through upgradeToAndCall before an operator migrates"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "4178bf52 delegatecalls a2a849 once per call; it recovers one 65-byte signature, requires isOperator (slot 6) and writes the per-operator map at slot 0x0d; each operator sends its own call",
+   "checks": [
+    "ecrecover",
+    "isoperator",
+    "recordslot",
+    "tx-op0",
+    "tx-op1"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "no ERC-1271 in the delegate, so real code stops recovery while a 7702 delegation still recovers; with slot 0xf zero the follow-up jumps to 0xcd2 and makes no external call",
+   "checks": [
+    "no1271",
+    "followupgate",
+    "followupslot"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "threshold and quorum 2, operators(2) reverts",
+   "checks": [
+    "threshold",
+    "op2gone"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "the link is now the delegate a2a849; one precompile recovery per call, isOperator, record write, no isValidSignature",
+   "checks": [
+    "ecrecover",
+    "isoperator",
+    "recordslot",
+    "no1271"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "dd8ed530 reaches the code-size/isValidSignature routine 0x50d9 via 0x4afc and 0x4f18",
+   "checks": [
+    "dd1271",
+    "dd-route"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "as what-1/what-2",
+   "checks": [
+    "ecrecover",
+    "no1271"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "own ECDSA-signed records; the follow-up target is unset",
+   "checks": [
+    "recordslot",
+    "followupslot"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "the listed replay succeeds under EIP-8151 alone; breaks only on migration: INFORMATIONAL",
+   "checks": [
+    "replay-8151"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "no CALLER compare on the 4178bf52 path; the operator sends and must still sign: PQ-17",
+   "checks": [
+    "tx-op0",
+    "ecrecover"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": false,
+   "why": "upgradeToAndCall reverts unless its argument equals pending slot 0x19, which is zero at the block. The slot is written only at 0x26a5, inside the 0f60e014 path after a stored-record check (0x309d). The card does not name that step or who can bring it about, so the action as written cannot be done today",
+   "checks": [
+    "pendinggate",
+    "pendingslot",
+    "pending-writer"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "the delegate has no isValidSignature; ERC-1271 exists only on dd8ed530's path, which the card states",
+   "checks": [
+    "no1271",
+    "dd-route"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "a live EIP-1967 proxy; both operators sent 4178bf52 calls in the window"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "operator 0 is stored and has no code",
+   "checks": [
+    "op0",
+    "op0-eoa"
+   ]
+  },
+  "setter": {
+   "result": "refutes",
+   "note": "the named upgradeToAndCall cannot run until slot 0x19 is set, and the card does not say how or by whom that is done; I could not establish who creates the record that 0f60e014 needs",
+   "checks": [
+    "pendinggate",
+    "pendingslot",
+    "pending-writer"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "operators submitted successfully in the window",
+   "checks": [
+    "tx-op0"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "no CALLER compare on 4178bf52's path; the sending operator still has to sign",
+   "checks": [
+    "tx-op0",
+    "ecrecover"
+   ]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "each operator submits its own signature in its own tx; nobody else holds it",
+   "checks": [
+    "tx-op0",
+    "tx-op1"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "a notice, not PQ-15"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "the proxy runs fdfc25, whose 4178bf52 handler delegatecalls a2a849",
+   "checks": [
+    "proxykind",
+    "lib-push"
+   ]
+  },
+  "value-whose": {
+   "result": "does-not-apply",
+   "note": "the card states $0 at the address and no longer claims a payout; I found no transfer on this path"
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "the recovery is in the delegate, run in the proxy's storage, as the card says",
+   "checks": [
+    "ecrecover"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding; the delegate passes all gas to the precompile"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "the listed replay succeeds under EIP-8151 alone; EOA operators recover unchanged",
+   "checks": [
+    "replay-8151"
+   ]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "action: upgradeToAndCall reverts while pending slot 0x19 is zero. The slot is written only on the 0f60e014 path after a stored-record check, so the card must name that step and who can complete it (not established)"
+ ],
+ "checks": [
+  {
+   "id": "ecrecover",
+   "bytecode": "0xa2a849c2f220ee41b725d8077286b807a8e74c8a",
+   "has": "6060526020600160805f825afa",
+   "says": "delegate calls the precompile"
+  },
+  {
+   "id": "isoperator",
+   "bytecode": "0xa2a849c2f220ee41b725d8077286b807a8e74c8a",
+   "has": "825f52600660205260ff60405f205416156106eb",
+   "says": "isOperator required"
+  },
+  {
+   "id": "recordslot",
+   "bytecode": "0xa2a849c2f220ee41b725d8077286b807a8e74c8a",
+   "has": "825f52600d60205260405f2054808211156106d557505f838152600d6020526040902055",
+   "says": "per-operator record at slot 0x0d"
+  },
+  {
+   "id": "followupgate",
+   "bytecode": "0xa2a849c2f220ee41b725d8077286b807a8e74c8a",
+   "has": "600f5491936001600160a01b03909216928315610cd257",
+   "says": "follow-up gated on slot 0x0f"
+  },
+  {
+   "id": "followupslot",
+   "storage": "0xbdf5e32c9b525e7dceaada11da50037274125f16",
+   "slot": "0xf",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "follow-up target unset"
+  },
+  {
+   "id": "no1271",
+   "selector": "0xa2a849c2f220ee41b725d8077286b807a8e74c8a",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "no ERC-1271 in the delegate"
+  },
+  {
+   "id": "dd1271",
+   "bytecode": "0xfdfc25e2986d7f246fddfdd641b51238c44c4658",
+   "has": "873b156151435750936064938a80948a9b9c9460209b9a9998630b135d3f60e11b",
+   "says": "code size decides isValidSignature"
+  },
+  {
+   "id": "dd-route",
+   "bytecode": "0xfdfc25e2986d7f246fddfdd641b51238c44c4658",
+   "has": "94614b9c95614f18565b",
+   "says": "0x4afc routine calls 0x4f18"
+  },
+  {
+   "id": "tx-op0",
+   "tx": "0x489ca957b9f3d6262ffe9b2f57efdf529fb0e65559aa7f8e54f3d8f0bed001a2",
+   "to": "0xbdf5e32c9b525e7dceaada11da50037274125f16",
+   "ok": true,
+   "says": "operator 0x4319's own submission"
+  },
+  {
+   "id": "tx-op1",
+   "tx": "0xd47c49494eecd5cf8fefa5167ffb5c0e5a6dd277eae8f7047345f578ea5f7736",
+   "to": "0xbdf5e32c9b525e7dceaada11da50037274125f16",
+   "ok": true,
+   "says": "operator 0xed3e's own submission"
+  },
+  {
+   "id": "threshold",
+   "call": "0xbdf5e32c9b525e7dceaada11da50037274125f16",
+   "fn": "committeeThreshold()(uint256)",
+   "is": 2,
+   "says": "two"
+  },
+  {
+   "id": "op2gone",
+   "call": "0xbdf5e32c9b525e7dceaada11da50037274125f16",
+   "fn": "operators(uint256)(address)",
+   "args": [
+    2
+   ],
+   "reverts": true,
+   "says": "two operators"
+  },
+  {
+   "id": "op0",
+   "call": "0xbdf5e32c9b525e7dceaada11da50037274125f16",
+   "fn": "operators(uint256)(address)",
+   "args": [
+    0
+   ],
+   "is": "0x4319530784947b96f95f78e20a25d66729da39ce",
+   "says": "operator 0"
+  },
+  {
+   "id": "op0-eoa",
+   "code": "0x4319530784947b96f95f78e20a25d66729da39ce",
+   "is": "empty",
+   "says": "no code"
+  },
+  {
+   "id": "proxykind",
+   "storage": "0xbdf5e32c9b525e7dceaada11da50037274125f16",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x000000000000000000000000fdfc25e2986d7f246fddfdd641b51238c44c4658",
+   "says": "implementation"
+  },
+  {
+   "id": "lib-push",
+   "bytecode": "0xfdfc25e2986d7f246fddfdd641b51238c44c4658",
+   "has": "7f000000000000000000000000a2a849c2f220ee41b725d8077286b807a8e74c8a",
+   "says": "targets the delegate"
+  },
+  {
+   "id": "pendinggate",
+   "bytecode": "0xfdfc25e2986d7f246fddfdd641b51238c44c4658",
+   "has": "6019546001600160a01b03168015908115611e42575b50611e33",
+   "says": "upgradeToAndCall needs slot 0x19"
+  },
+  {
+   "id": "pendingslot",
+   "storage": "0xbdf5e32c9b525e7dceaada11da50037274125f16",
+   "slot": "0x19",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "pending unset"
+  },
+  {
+   "id": "pending-writer",
+   "bytecode": "0xfdfc25e2986d7f246fddfdd641b51238c44c4658",
+   "has": "5b8060043561309d565b601980",
+   "says": "slot 0x19 is written after the 0x309d stored-record check"
+  },
+  {
+   "id": "replay-8151",
+   "replay": "0xce9c94f3b4f86d5698b962f5c97df07fb4eda9717d322743ffd1e8d65345f99f",
+   "run": "eip8151",
+   "ok": true,
+   "says": "EIP-8151 alone does not break it"
+  }
+ ]
+}
