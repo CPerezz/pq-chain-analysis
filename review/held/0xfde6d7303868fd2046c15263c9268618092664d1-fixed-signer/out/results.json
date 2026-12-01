@@ -1,0 +1,50 @@
+[
+ {
+  "id": "recover",
+  "says": "execute recovers the signer and requires it to hold a privilege",
+  "status": "ok",
+  "found": "src/AmbireAccount.sol lines 159-165: } else { signerKey = SignatureValidator.recoverAddr( keccak256(abi.encode(address(this), block.chainid, currentNonce, ca"
+ },
+ {
+  "id": "ecdsa",
+  "says": "standard signatures are recovered with ecrecover",
+  "status": "ok",
+  "found": "src/libs/SignatureValidator.sol lines 103-103: signerKey = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "by-sender",
+  "says": "a privileged key can execute by calling directly, with no signature",
+  "status": "ok",
+  "found": "src/AmbireAccount.sol lines 187-189: function executeBySender(Transaction[] calldata calls) external payable { require(privileges[msg.sender] != bytes32(0), "
+ },
+ {
+  "id": "set-priv",
+  "says": "the account can change its keys' privileges by a self-call",
+  "status": "ok",
+  "found": "src/AmbireAccount.sol lines 101-104: function setAddrPrivilege(address addr, bytes32 priv) external payable { require(msg.sender == address(this), 'ONLY_ACCO"
+ },
+ {
+  "id": "clone",
+  "says": "the address is a contract (a clone of the AmbireAccount code)",
+  "status": "ok",
+  "found": "contract, 45 bytes"
+ },
+ {
+  "id": "priv-key",
+  "says": "key 0x62ebaa4d holds a privilege on this account",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000002"
+ },
+ {
+  "id": "key-code",
+  "says": "that key has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "balance",
+  "says": "the account holds about 215.7 ETH",
+  "status": "ok",
+  "found": "215666779206073995422"
+ }
+]

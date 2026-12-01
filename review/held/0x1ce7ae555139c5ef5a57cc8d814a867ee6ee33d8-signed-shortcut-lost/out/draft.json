@@ -1,0 +1,124 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Token.Store makers with real code lose signed orders; withdraw stays",
+ "justification": {
+  "text": "Breaks only for a maker who moves its own account to real code; taking and withdrawing stay.",
+  "checks": [
+   "trade",
+   "withdraw",
+   "withdraw-token"
+  ]
+ },
+ "whose": {
+  "value": "users",
+  "checks": [
+   "withdraw",
+   "withdraw-token"
+  ]
+ },
+ "action": {
+  "text": "Tell makers moving to real code that their signed orders stop filling; they can still take and withdraw.",
+  "checks": [
+   "trade",
+   "withdraw",
+   "withdraw-token"
+  ]
+ },
+ "what": [
+  {
+   "text": "Token.Store fills an order only when its ECDSA signature recovers to the maker.",
+   "checks": [
+    "trade"
+   ]
+  },
+  {
+   "text": "A maker whose account takes real code can no longer have orders filled; an EIP-7702 delegation keeps working.",
+   "checks": [
+    "trade"
+   ]
+  },
+  {
+   "text": "It still takes orders as caller and withdraws by direct call; nothing is locked.",
+   "checks": [
+    "trade-caller",
+    "withdraw",
+    "withdraw-token"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[trade](https://etherscan.io/address/0x1ce7ae555139c5ef5a57cc8d814a867ee6ee33d8#code) requires the maker's recovered ECDSA signature; the taker is the caller.",
+   "checks": [
+    "trade",
+    "trade-caller"
+   ]
+  },
+  {
+   "text": "[withdraw and withdrawToken](https://etherscan.io/address/0x1ce7ae555139c5ef5a57cc8d814a867ee6ee33d8#code) pay the caller its own balance without a signature.",
+   "checks": [
+    "withdraw",
+    "withdraw-token"
+   ]
+  }
+ ],
+ "mechanism": "trade (TokenStore.sol 215-227) recovers the order signature with ecrecover and reverts unless it equals _user, the maker (line 219); the taker is msg.sender and signs nothing (tradeBalances is called with msg.sender, line 224). availableVolume (line 273) applies the same test as a view. cancelOrder (289-297) requires the recovered signer to be msg.sender, but a maker with real code needs no cancel: its orders no longer recover. withdraw (174-181) and withdrawToken (194-201) pay msg.sender from its balance with no signature; ETH goes out by call.value with all gas. deprecated() is false at the block, so deposits are open.",
+ "ruled_out": [
+  "an ERC-1271 path for makers with code: trade compares ecrecover directly (line 219).",
+  "funds locked: withdraw and withdrawToken need no signature (lines 174-201).",
+  "the address only an implementation: it is called on its own (72 transactions in 90 days per the dossier) and holds balances itself."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "trade",
+   "source": "0x1ce7ae555139c5ef5a57cc8d814a867ee6ee33d8",
+   "file": "TokenStore.sol",
+   "line": 219,
+   "has": "_v, _r, _s) != _user ||",
+   "says": "the order signature must recover to the maker named in the call"
+  },
+  {
+   "id": "trade-caller",
+   "source": "0x1ce7ae555139c5ef5a57cc8d814a867ee6ee33d8",
+   "file": "TokenStore.sol",
+   "line": 224,
+   "has": "_user, msg.sender, _amount);",
+   "says": "the taker is the caller and signs nothing"
+  },
+  {
+   "id": "withdraw",
+   "source": "0x1ce7ae555139c5ef5a57cc8d814a867ee6ee33d8",
+   "file": "TokenStore.sol",
+   "lines": [
+    174,
+    177
+   ],
+   "has": "if (!msg.sender.call.value(_amount)()) {",
+   "says": "withdraw pays the caller its ETH balance with no signature"
+  },
+  {
+   "id": "withdraw-token",
+   "source": "0x1ce7ae555139c5ef5a57cc8d814a867ee6ee33d8",
+   "file": "TokenStore.sol",
+   "lines": [
+    194,
+    198
+   ],
+   "has": "if (!Token(_token).transfer(msg.sender, _amount)) {",
+   "says": "withdrawToken pays the caller its token balance with no signature"
+  },
+  {
+   "id": "not-deprecated",
+   "call": "0x1ce7ae555139c5ef5a57cc8d814a867ee6ee33d8",
+   "fn": "deprecated()(bool)",
+   "is": "false",
+   "says": "the exchange is not deprecated at the block"
+  }
+ ]
+}

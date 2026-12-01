@@ -1,0 +1,59 @@
+{
+ "cold_read": {
+  "what_is_wrong": "zkLink's fast pool moves funds only on ECDSA signatures from two distinct signers out of three fixed at deployment; nothing replaces them, so once two take real code the pool is locked.",
+  "how_bad": "INFORMATIONAL migration notice; funds-locked if two signers migrate unprepared.",
+  "whose_money": "The pool operator's own liquidity (about $1.42M in USDT) that it fronts to zkLink users.",
+  "what_can_the_team_do": "Keep two of the three signer keys without real code, or move the funds out first."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "ZklinkFastPool.sol 128 requires allSigners[0] != allSigners[1]; 135-137 each signature recovered by OZ ECDSA.recover, equal to the named signer and allowed; 97 stores three signers (s3 reverts)", "checks": ["distinct", "recover-eth", "recover-erc20", "fixed", "s0", "s1", "s2", "s3"]},
+  {"part": "what-2", "holds": true, "why": "signers is written only at 97 (constructor); isAllowedSigner and isValidSignature only read it (349-351, 366); all four payout functions (withdrawETH, withdrawErc20, fastTransferErc20, fastTransferETH) recover signatures, none checks msg.sender; claimFromZklink pays a zkLink pending balance to its owner, not the pool's own funds", "checks": ["fixed", "is-allowed", "recover-eth", "recover-erc20", "recover-fast-eth", "claim"]},
+  {"part": "what-3", "holds": true, "why": "OZ ECDSA.recover calls ecrecover (ECDSA.sol 139) with no ERC-1271 fallback; with one signer left no two distinct signatures can be produced", "checks": ["oz-ecrecover", "distinct"]},
+  {"part": "evidence-1", "holds": true, "why": "lines 135-137, 226", "checks": ["recover-eth", "recover-erc20"]},
+  {"part": "evidence-2", "holds": true, "why": "line 97 and the three stored signers", "checks": ["fixed", "s0", "s1", "s2", "s3"]},
+  {"part": "title", "holds": true, "why": "two distinct allowed signers out of three, fixed", "checks": ["distinct", "fixed", "s3"]},
+  {"part": "justification", "holds": true, "why": "all three signers have no code; the third (0x22c8…) has sent 592 transactions, so all three are live and the threshold of two counts all three stored keys", "checks": ["c0", "c1", "c2", "n2"]},
+  {"part": "severity", "holds": true, "why": "breaks only if two holders move their own accounts to real code: INFORMATIONAL; recovery is ecrecover with all gas, nothing fixed", "checks": ["oz-ecrecover"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: recovered address compared with a stored, unreplaceable signer set; no direct path pays on a signer's call", "checks": ["fixed", "recover-eth", "is-allowed"]},
+  {"part": "action", "holds": true, "why": "no setter exists, so keeping keys without code or moving funds out first are the only preparations", "checks": ["fixed"]},
+  {"part": "whose", "holds": true, "why": "the pool has no depositor ledger: no deposit function, its balance moves only on signer approval; it pays zkLink users from its own balance (302) as 'broker acceptor' and claims the repayment back to itself (314); the USDT is held at this address", "checks": ["fast-pay", "autoclaim", "usdt"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "signers are checked only with OZ ECDSA.recover (ecrecover); the pool's own isValidSignature (360-371) answers for the pool, it does not ask signers", "checks": ["recover-eth", "oz-ecrecover"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target (scan.implementation_of empty); the pool holds the USDT itself and was called 482 times in 90 days", "checks": ["usdt"]},
+  "key-state": {"result": "tried-holds", "note": "all three stored signers are set, distinct and without code; the third has nonce 592", "checks": ["s0", "s1", "s2", "c0", "c1", "c2", "n2"]},
+  "setter": {"result": "tried-holds", "note": "the only write to signers is the constructor (97); no owner, no upgrade (not a proxy)", "checks": ["fixed"]},
+  "path-closed": {"result": "tried-holds", "note": "signers live and recovered in the two-week window (dossier); the pool holds $1.42M USDT", "checks": ["c0", "c1", "usdt"]},
+  "direct-path": {"result": "tried-holds", "note": "no function moves the pool's funds on a caller check; claimFromZklink only withdraws a zkLink pending balance to its owner", "checks": ["recover-eth", "recover-erc20", "recover-fast-eth", "claim"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "signatures are recovered in the same call that pays"},
+  "taken-back": {"result": "does-not-apply", "note": "not a PQ-15 rated finding"},
+  "wrong-code": {"result": "tried-holds", "note": "verified source of this address; state reads are this address's own", "checks": ["s0", "usdt"]},
+  "value-whose": {"result": "tried-holds", "note": "1,424,723 USDT is this address's own balance (family of one); operator liquidity, no user ledger", "checks": ["usdt", "fast-pay"]},
+  "children": {"result": "does-not-apply", "note": "no CREATE or delegatecall; calls to ZKLINK_ADDRESS pass transfer data, the signatures are checked here"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "ecrecover gets all gas (no fixed amount in the code); senders' gas limits are a separate filed card (zklink-bdc4dd4d-sender-gas-limits); no replays listed", "checks": ["oz-ecrecover"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "distinct", "source": "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1", "file": "contracts/core/ZklinkFastPool.sol", "line": 128, "has": "require(allSigners[0] != allSigners[1],\"can not be same signer\");", "says": "two distinct signers needed"},
+  {"id": "recover-eth", "source": "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1", "file": "contracts/core/ZklinkFastPool.sol", "lines": [135, 137], "has": "require(isAllowedSigner(signer), \"not allowed signer\");", "says": "withdrawETH recovers each signature, requires an allowed signer"},
+  {"id": "recover-erc20", "source": "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1", "file": "contracts/core/ZklinkFastPool.sol", "line": 226, "has": "address signer = ECDSA.recover(operationHash, signatures[index]);", "says": "fastTransferErc20 recovers"},
+  {"id": "recover-fast-eth", "source": "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1", "file": "contracts/core/ZklinkFastPool.sol", "line": 293, "has": "address signer = ECDSA.recover(operationHash, signatures[index]);", "says": "fastTransferETH recovers"},
+  {"id": "fixed", "source": "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1", "file": "contracts/core/ZklinkFastPool.sol", "lines": [91, 97], "has": "signers = allowedSigners;", "says": "constructor stores the signers"},
+  {"id": "is-allowed", "source": "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1", "file": "contracts/core/ZklinkFastPool.sol", "lines": [349, 351], "has": "if (signers[i] == signer) {", "says": "isAllowedSigner only reads signers"},
+  {"id": "claim", "source": "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1", "file": "contracts/core/ZklinkFastPool.sol", "line": 338, "has": "IZkLink(ZKLINK_ADDRESS).withdrawPendingBalance(payable(owner), tokenId, amount);", "says": "claimFromZklink pays a zkLink pending balance to its owner"},
+  {"id": "oz-ecrecover", "source": "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1", "file": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol", "line": 139, "has": "address signer = ecrecover(hash, v, r, s);", "says": "OZ recover is plain ecrecover"},
+  {"id": "s0", "call": "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1", "fn": "signers(uint256)(address)", "args": ["0"], "is": "0xa783ac7cb07f4750cacf51757bf51e27124faf6c", "says": "first signer"},
+  {"id": "s1", "call": "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1", "fn": "signers(uint256)(address)", "args": ["1"], "is": "0x6b4c1234b4d58f014a401311aed28b4e8085f9eb", "says": "second signer"},
+  {"id": "s2", "call": "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1", "fn": "signers(uint256)(address)", "args": ["2"], "is": "0x22c89137525b593dd2a18434348b550ffa5984fe", "says": "third signer"},
+  {"id": "s3", "call": "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1", "fn": "signers(uint256)(address)", "args": ["3"], "reverts": true, "says": "only three"},
+  {"id": "c0", "code": "0xa783ac7cb07f4750cacf51757bf51e27124faf6c", "is": "empty", "says": "no code"},
+  {"id": "c1", "code": "0x6b4c1234b4d58f014a401311aed28b4e8085f9eb", "is": "empty", "says": "no code"},
+  {"id": "c2", "code": "0x22c89137525b593dd2a18434348b550ffa5984fe", "is": "empty", "says": "no code"},
+  {"id": "n2", "nonce": "0x22c89137525b593dd2a18434348b550ffa5984fe", "is": 592, "says": "third signer is a live EOA"},
+  {"id": "fast-pay", "source": "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1", "file": "contracts/core/ZklinkFastPool.sol", "line": 302, "has": "require(address(this).balance >= params.amount", "says": "pays from the pool's own balance"},
+  {"id": "autoclaim", "source": "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1", "file": "contracts/core/ZklinkFastPool.sol", "line": 314, "has": "IZkLink(to).withdrawPendingBalance(payable(address(this)), tokenId, pendingBalance);", "says": "repayment claimed back to the pool"},
+  {"id": "usdt", "call": "0xdac17f958d2ee523a2206206994597c13d831ec7", "fn": "balanceOf(address)(uint256)", "args": ["0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1"], "is": "1424723208039", "says": "1,424,723 USDT at the pool"}
+ ]
+}
