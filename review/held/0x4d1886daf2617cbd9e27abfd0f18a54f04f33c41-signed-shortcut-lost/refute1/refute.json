@@ -1,0 +1,24 @@
+{
+ "cold_read": null,
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "Own disassembly: the only ecrecover (CALL at 0x721, gas-0x646e) sits in 0x33c50420, gated at 0x56c-0x5ba on status byte (slot 15) == 1, block > slot 4, block < slot 5 and caller == owner (slot 0). Status is written at three places only: 1 at 0xbe8 (start step), 3 at 0xd55, 2 at 0xf9a; slot 5 is written only at 0xbe5 in the same start step. The start step (0xaf5) requires status == 0 and the owner, so at status 2 nothing can set status 1 or a new end block again. Status read at the block is 2, end block 4,587,234.", "checks": ["status", "endblock", "startguard", "bidgate", "start1"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier's recoveries (354 calls) are all between blocks 4,579,824 and 4,580,307, before the end block 4,587,234; scan.window and scan.recovered are empty", "checks": ["endblock"]},
+  "unnamed-call": {"result": "tried-holds", "note": "scan.codes lists one unnamed target and no delegate-call; the other CALLs (0x998, 0xbb5, 0xded, 0xe54, 0xf5d, 0x1035, 0x10a4) go to the token in storage after an EXTCODESIZE check (balanceOf 0x70a08231 and transfers), and 0x9ec/0xa7e/0x10ea are plain value sends; none recovers a signature", "checks": ["tokencall"]},
+  "other-contract": {"result": "tried-holds", "note": "dossier dependents is empty, and the only signature check is this contract's own ecrecover in 0x33c50420; the token it calls only answers balanceOf and transfers", "checks": ["bidgate"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty: no proxy in the study's table points at this address; the 16 other same-code addresses are their own rows with their own status", "checks": []},
+  "disproof-read": {"result": "tried-holds", "note": "the status call (0xf9431110) returns 2 at block 26,438,999 and the bid gate reads exactly that byte (slot 15, shifted by 160, & 0xff) against 1", "checks": ["status", "bidgate"]},
+  "reopened": {"result": "tried-holds", "note": "the only writer of status 1 and of slot 5 is the start step, and its first guard (0xaf6-0xb16) requires status == 0; statuses 2 and 3 are the only other values written; no delegate-call or selfdestruct path", "checks": ["startguard", "start1"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "status", "call": "0x4d1886daf2617cbd9e27abfd0f18a54f04f33c41", "data": "0xf9431110", "is": "0x0000000000000000000000000000000000000000000000000000000000000002", "says": "the auction status at the block is 2"},
+  {"id": "endblock", "call": "0x4d1886daf2617cbd9e27abfd0f18a54f04f33c41", "fn": "auctionEndBlock()(uint256)", "is": 4587234, "says": "the end block is 4,587,234 (2017)"},
+  {"id": "startguard", "bytecode": "0x4d1886daf2617cbd9e27abfd0f18a54f04f33c41", "has": "60005b600f5460a060020a900460ff166003811115610b1057fe5b14610b1757fe5b60005433600160a060020a03908116911614610b2f57fe", "says": "the start step stops unless the status byte equals 0 and the caller is the owner"},
+  {"id": "start1", "bytecode": "0x4d1886daf2617cbd9e27abfd0f18a54f04f33c41", "has": "600a5443016004819055600b5401600555600f80546001919074ff", "says": "the start step writes the start block, the end block (slot 5) and status 1 together"},
+  {"id": "bidgate", "bytecode": "0x4d1886daf2617cbd9e27abfd0f18a54f04f33c41", "has": "60015b600f5460a060020a900460ff16600381111561058357fe5b1461058a57fe5b6004544390111561059757fe5b60055443106105a257fe5b60005433600160a060020a039081169116146105ba57fe", "says": "the signed-bid function needs status 1, a block between slots 4 and 5, and the owner as caller"},
+  {"id": "tokencall", "bytecode": "0x4d1886daf2617cbd9e27abfd0f18a54f04f33c41", "has": "602060405180830381600087803b1515610baf57600080fd5b6102c65a03f1", "says": "one of the other CALL sites (0xbb5) is gated by an EXTCODESIZE check on the token address and forwards all but 0x2c6 gas, the shape of a token call, not the capped-gas ecrecover shape"}
+ ]
+}

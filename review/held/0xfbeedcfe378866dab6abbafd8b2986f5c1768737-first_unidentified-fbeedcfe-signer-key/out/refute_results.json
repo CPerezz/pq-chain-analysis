@@ -1,0 +1,44 @@
+[
+ {
+  "id": "const-literal",
+  "says": "the comparison target is a PUSH32 literal address, not an SLOAD",
+  "status": "ok",
+  "found": "present in 20,373 bytes"
+ },
+ {
+  "id": "no-caller-gate",
+  "says": "the isValidSignature dispatch (selector e9d94582) jumps straight into the recover-and-compare routine with no CALLER check on the path",
+  "status": "ok",
+  "found": "present in 20,373 bytes"
+ },
+ {
+  "id": "no-outcall-in-ivs",
+  "says": "the magic value is pushed as a literal return, not produced by a CALL/STATICCALL to another isValidSignature",
+  "status": "ok",
+  "found": "present in 20,373 bytes"
+ },
+ {
+  "id": "own-code",
+  "says": "the address itself holds its own 20,373 bytes of code, not a proxy",
+  "status": "ok",
+  "found": "contract, 20,373 bytes"
+ },
+ {
+  "id": "tx1-mine",
+  "says": "a real 1inch fill through the router succeeded",
+  "status": "ok",
+  "found": "block 26,344,256, to 0x3057fe9ce0785055d546e974befa47b5e9f0cccc, succeeded"
+ },
+ {
+  "id": "tx2-mine",
+  "says": "a second real 1inch fill through AggregationRouterV6 succeeded",
+  "status": "ok",
+  "found": "block 26,419,733, to 0x111111125421ca6dc452d289314280a0f8842a65, succeeded"
+ },
+ {
+  "id": "val-weth-mine",
+  "says": "the maker itself holds the WETH, not a copy",
+  "status": "ok",
+  "found": "417544857531568036581"
+ }
+]

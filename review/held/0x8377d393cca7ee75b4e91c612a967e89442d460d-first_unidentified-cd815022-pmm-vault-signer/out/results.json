@@ -1,0 +1,80 @@
+[
+ {
+  "id": "code",
+  "says": "the vault holds contract code",
+  "status": "ok",
+  "found": "contract, 11,390 bytes"
+ },
+ {
+  "id": "sel-isvalidsig",
+  "says": "the vault exposes the ERC-1271 check",
+  "status": "ok",
+  "found": "0x1626ba7e present"
+ },
+ {
+  "id": "errsig",
+  "says": "the signature check reverts with 'err sig' when the recovered signer is not an operator",
+  "status": "ok",
+  "found": "present in 11,390 bytes"
+ },
+ {
+  "id": "sel-setoperator",
+  "says": "setOperator is in the code",
+  "status": "ok",
+  "found": "0x558a7297 present"
+ },
+ {
+  "id": "sel-isoperator",
+  "says": "the vault keeps an operator list",
+  "status": "ok",
+  "found": "0x6d70f7ae present"
+ },
+ {
+  "id": "sel-multisend",
+  "says": "multiSend sends the vault's tokens out",
+  "status": "ok",
+  "found": "0x79a1c157 present"
+ },
+ {
+  "id": "ownererr",
+  "says": "owner-only functions revert with OwnableUnauthorizedAccount",
+  "status": "ok",
+  "found": "present in 11,390 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is 0x91fd0998",
+  "status": "ok",
+  "found": "0x91fd09982efff951df4ff80e7e78fee1981ac51d"
+ },
+ {
+  "id": "safecode",
+  "says": "the owner is a contract (a Safe proxy)",
+  "status": "ok",
+  "found": "contract, 171 bytes"
+ },
+ {
+  "id": "threshold",
+  "says": "two owners must sign",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "version",
+  "says": "the owner is Safe 1.4.1",
+  "status": "ok",
+  "found": "1.4.1"
+ },
+ {
+  "id": "op",
+  "says": "the key recovered in recent orders is an operator",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "opcode",
+  "says": "that operator is a plain key with no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]
