@@ -1,70 +1,163 @@
 ---
 id: agimint-b27e219a-fixed-signer
-title: "AGIMint: signer fixed in code"
+format: 2
+title: AGIMint's fixed gate signer must not move its account to real code
 status: confirmed
-severity: MEDIUM
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0xb27e219a28dcde18278355e41c5bdc8828eec459"
-  family: "0f8a21842505beec1ed6ac7be389278f"
+severity: INFORMATIONAL
+justification: Nothing breaks until the gate signer's own account takes real code; no function replaces it.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xb27e219a28dcde18278355e41c5bdc8828eec459'
+  name: AGIMint
+  code: verified
+  code_url: https://etherscan.io/address/0xb27e219a28dcde18278355e41c5bdc8828eec459#code
   copies: 2
-  name: "AGIMint"
-  upgradeable: "no"
-  rating: MEDIUM
-  txs_90d: 3447
-  last_active: 2026-11-07
-  recoveries_14d: 3428
-fix:
-  layer: new-deployment
-  who_acts: "operator"
-evidence:
-  level: source-read
-  block: 26438999
+  family: 0f8a21842505beec1ed6ac7be389278f
+  upgradeable: 'no'
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d: 3442
+impact: liveness
+action: Keep the gate signer's account free of real code (an EIP-7702 delegation keeps working) until the mint is
+  over.
+evidence_level: source
+checks:
+- id: req
+  source: '0xb27e219a28dcde18278355e41c5bdc8828eec459'
+  file: src/AGIMint.sol
+  lines:
+  - 576
+  - 579
+  has: if (err != ECDSA.RecoverError.NoError || got != who) revert BadSignature();
+  says: the voucher must recover to the expected signer, with no other route
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: mint
+  source: '0xb27e219a28dcde18278355e41c5bdc8828eec459'
+  file: src/AGIMint.sol
+  line: 334
+  has: _requireSigner(digest, sig, gateSigner);
+  says: the paid mint needs the gate signer's voucher
+  for:
+  - what
+  - whose
+- id: free
+  source: '0xb27e219a28dcde18278355e41c5bdc8828eec459'
+  file: src/AGIMint.sol
+  line: 378
+  has: _requireSigner(digest, sig, gateSigner);
+  says: the free mint needs the gate signer's voucher
+  for:
+  - what
+  - whose
+- id: imm
+  source: '0xb27e219a28dcde18278355e41c5bdc8828eec459'
+  file: src/AGIMint.sol
+  line: 68
+  has: address public immutable gateSigner;
+  says: the gate signer is fixed in the code
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: set
+  source: '0xb27e219a28dcde18278355e41c5bdc8828eec459'
+  file: src/AGIMint.sol
+  line: 172
+  has: gateSigner = c.gateSigner;
+  says: it is set once, in the constructor
+  for:
+  - justification
+- id: gate
+  call: '0xb27e219a28dcde18278355e41c5bdc8828eec459'
+  fn: gateSigner()(address)
+  is: '0x5e20fd76f74934ad46843e6018f0fa5fc71a28f1'
+  says: the gate signer
+  for:
+  - action
+- id: gatecode
+  code: '0x5e20fd76f74934ad46843e6018f0fa5fc71a28f1'
+  is: empty
+  says: the gate signer has no code today
+  for:
+  - what
+- id: paused
+  call: '0xb27e219a28dcde18278355e41c5bdc8828eec459'
+  fn: paused()(bool)
+  is: 'false'
+  says: minting is not paused
+  for:
+  - what
+- id: ren
+  call: '0xb27e219a28dcde18278355e41c5bdc8828eec459'
+  fn: renounced()(bool)
+  is: 'true'
+  says: pause was given up for good
+  for:
+  - what
+- id: minted
+  call: '0xb27e219a28dcde18278355e41c5bdc8828eec459'
+  fn: totalMinted()(uint256)
+  is: '19946'
+  says: '19,946 of 444,000 shares are minted: the sale is open'
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-fixed-signer"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: HIGH
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: RefuterB53a, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: "No update path. Nothing is held for users after open; only the operator's sale dies."
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: AGIMint: the sale is open (19,946 of 444,000) and cannot be paused (renounced); both mints need
+    a voucher from an immutable gate signer with no setter or ERC-1271 route, so they stop for good if that account
+    takes code: a migration notice. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
+related: []
 ---
 
-## Summary
+## What happens
 
-AGIMint's mint and mintFree require a voucher from the immutable gateSigner 0x5e20…28f1. If that key gets code, sales stop for good. The pool has opened, so refund is closed, and the contract holds no WETH or ETH.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code, every signed function stops. Users' funds behind it are stuck unless another path releases them; where only the operator's own money is at stake the operator withdraws and redeploys.
+AGIMint's paid mint and free mint each need a voucher signed with ECDSA by a gate signer fixed at deployment. If that account takes real code, both mints stop for good; an EIP-7702 delegation keeps working. The mint is running, and it can no longer be paused.
 
 ## Evidence
 
-- How it was placed: AGIMint: the signer must be the address the caller passes, which is gateSigner, fixed in the code. Read from source. Executed: a real transaction reverts with code at the signer.
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- AGIMint.sol:68 `address public immutable gateSigner`; cast call = 0x5e20…28f1, cast code = 0x
-- opened() = true, so refund() reverts RefundClosed; WETH balanceOf(contract) = 0
-- no setter or proxy; paused() = false
+- [_requireSigner](https://etherscan.io/address/0xb27e219a28dcde18278355e41c5bdc8828eec459#code) recovers the voucher with ECDSA and requires the immutable gateSigner.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens, over 2 addresses).
-- Activity: 3,447 transactions called it in the 90 days before that block; last on 2026-11-07.
-- 3,428 signature recoveries in the study's two-week trace window.
+### Mechanism
 
-## Remediation
+mint (line 334) and mintFree (line 378) call _requireSigner(digest, sig, gateSigner). _requireSigner (lines 576-579) recovers the signature with OpenZeppelin's ECDSA.tryRecover and reverts unless the result equals gateSigner. gateSigner is immutable (line 68), set once in the constructor (line 172). At the block 19,946 of 444,000 shares are minted, paused is false and renounced is true, so the treasury can no longer pause; the gate signer has no code.
 
-Deploy a new sale contract (the token accepts one minter).
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Ruled out: an ERC-1271 path for a gate signer with code: _requireSigner has none (lines 576-579).
+- Ruled out: a setter for gateSigner: it is immutable (line 68).
+- Ruled out: refund as a second exit: it is closed once the pool opens, and opened() is true at the block; it does not depend on the gate signer.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-fixed-signer` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: MEDIUM. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.
