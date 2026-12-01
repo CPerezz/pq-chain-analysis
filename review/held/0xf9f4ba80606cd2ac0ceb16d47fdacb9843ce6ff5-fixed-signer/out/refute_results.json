@@ -1,0 +1,80 @@
+[
+ {
+  "id": "bal",
+  "says": "5.14 ETH",
+  "status": "ok",
+  "found": "5138541762946548218"
+ },
+ {
+  "id": "proxy",
+  "says": "the pool delegatecalls a constant implementation",
+  "status": "ok",
+  "found": "present in 107 bytes"
+ },
+ {
+  "id": "signer",
+  "says": "the implementation pushes 0xaa0afc85 as a constant",
+  "status": "ok",
+  "found": "present in 21,684 bytes"
+ },
+ {
+  "id": "cosign",
+  "says": "signByAdmin marker",
+  "status": "ok",
+  "found": "present in 21,684 bytes"
+ },
+ {
+  "id": "keyeoa",
+  "says": "the key has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "keylive",
+  "says": "the key has sent transactions",
+  "status": "ok",
+  "found": "223"
+ },
+ {
+  "id": "admin",
+  "says": "the pool's admin",
+  "status": "ok",
+  "found": "0x0000000000000000000000009d074aa01645617264aa5302b7d509bab6241ac2"
+ },
+ {
+  "id": "state",
+  "says": "state 2",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000020100"
+ },
+ {
+  "id": "pay",
+  "says": "the contribution payout runs from any caller",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "keymod",
+  "says": "an `isAdmin[msg.sender] || msg.sender == key` gate (a9cc4718, c0d9e7fb, 9aae82c1): the key's direct power, not a skip of the cosignature",
+  "status": "ok",
+  "found": "present in 21,684 bytes"
+ },
+ {
+  "id": "cosigned-key",
+  "says": "the key cannot run the cosigned admin call 0x1fb75dbf itself (it stops at the admin check before any recovery)",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 21,684 bytes"
+ },
+ {
+  "id": "tokexit",
+  "says": "the token exit 2d923501(token, holders) runs for any caller with no signature (locally it transfers the holder's share)",
+  "status": "ok",
+  "found": "0x"
+ }
+]

@@ -1,0 +1,56 @@
+[
+ {
+  "id": "rec",
+  "says": "recovered address EQ maker then expiry check",
+  "status": "ok",
+  "found": "present in 3,273 bytes"
+ },
+ {
+  "id": "sel-trade",
+  "says": "EtherDelta trade selector present",
+  "status": "ok",
+  "found": "0x0a19b14a present"
+ },
+ {
+  "id": "sel-order",
+  "says": "order selector present",
+  "status": "ok",
+  "found": "0x93f0bb51 present"
+ },
+ {
+  "id": "order-body",
+  "says": "order body logs and returns, no SSTORE",
+  "status": "ok",
+  "found": "present in 3,273 bytes"
+ },
+ {
+  "id": "ethout",
+  "says": "withdraw debits then CALLs with GAS-0x8502",
+  "status": "ok",
+  "found": "present in 3,273 bytes"
+ },
+ {
+  "id": "no-stipend",
+  "says": "no PUSH2 0x08fc stipend in the code",
+  "status": "ok",
+  "found": "absent in 3,273 bytes"
+ },
+ {
+  "id": "sel-deposit",
+  "says": "deposit selector present",
+  "status": "ok",
+  "found": "0xd0e30db0 present"
+ },
+ {
+  "id": "eth-held",
+  "says": "16.84 ETH held by this address",
+  "status": "ok",
+  "found": "16836616675000000000"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 3,273 bytes"
+ }
+]

@@ -1,69 +1,159 @@
 ---
 id: woreprivatesale-e617f172-fixed-signer
-title: "WOREPrivateSale: signer fixed in code"
+format: 2
+title: WORE private sale ETH locks for good if its fixed signer takes real code
 status: confirmed
-severity: MEDIUM
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0xe617f1722955706bc487257439d9d61fd3a991a4"
-  family: "f77cc2a5e25de99290827da711f662c3"
-  name: "WOREPrivateSale"
-  upgradeable: "no"
-  rating: MEDIUM
-  value_usd: 28873
-  value_basis: held
-  value_as_of: 2026-11-18
+severity: INFORMATIONAL
+justification: Breaks only if the signer moves its own account to real code; it has no setter.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xe617f1722955706bc487257439d9d61fd3a991a4'
+  name: WOREPrivateSale
+  code: verified
+  code_url: https://etherscan.io/address/0xe617f1722955706bc487257439d9d61fd3a991a4#code
+  copies: 1
+  upgradeable: 'no'
+value:
+  usd: 28873
+  whose: operator
+  basis: held
+activity:
   txs_90d: 0
-fix:
-  layer: new-deployment
-  who_acts: "the admin ends the sale and withdraws"
-evidence:
-  level: source-read
-  block: 26438999
+impact: funds-locked
+action: Keep the presale signer key without real code until 100 are sold and withdrawn; an EIP-7702 delegation keeps
+  working.
+evidence_level: source
+checks:
+- id: chk
+  source: '0xe617f1722955706bc487257439d9d61fd3a991a4'
+  file: WOREPrivateSale.sol
+  line: 430
+  has: require(_checkHash(_hash, _signature, SIGNER)
+  says: buy requires SIGNER's ECDSA signature
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: rec
+  source: '0xe617f1722955706bc487257439d9d61fd3a991a4'
+  file: WOREPrivateSale.sol
+  line: 402
+  has: return _hash.recover(_signature) == _account;
+  says: the recovered address is compared directly
+  for:
+  - notes
+- id: set
+  source: '0xe617f1722955706bc487257439d9d61fd3a991a4'
+  file: WOREPrivateSale.sol
+  line: 350
+  has: SIGNER = _signer;
+  says: SIGNER is set in the constructor
+  for:
+  - justification
+  - what
+- id: min
+  source: '0xe617f1722955706bc487257439d9d61fd3a991a4'
+  file: WOREPrivateSale.sol
+  line: 455
+  has: require(SUPPLY >= 100, "The minimum supply to withdraw is 100.");
+  says: withdraw needs at least 100 sold
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+  - whose
+- id: proj
+  source: '0xe617f1722955706bc487257439d9d61fd3a991a4'
+  file: WOREPrivateSale.sol
+  line: 463
+  has: payable(projectAddress).call
+  says: withdraw pays the project and its partners
+  for:
+  - whose
+- id: slot
+  storage: '0xe617f1722955706bc487257439d9d61fd3a991a4'
+  slot: '0x9'
+  is: '0x00000000000000000000000082944af784309dd9ca1963e348bf625e34242f98'
+  says: SIGNER at the block
+  for:
+  - action
+  - justification
+  - what
+- id: scode
+  code: '0x82944af784309dd9ca1963e348bf625e34242f98'
+  is: empty
+  says: the signer has no code at the block
+  for:
+  - action
+- id: supply
+  call: '0xe617f1722955706bc487257439d9d61fd3a991a4'
+  fn: totalSupply()(uint256)
+  is: '32'
+  says: 32 sold at the block
+  for:
+  - what
+- id: bal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xe617f1722955706bc487257439d9d61fd3a991a4'
+  is: '16000000000000000000'
+  says: the sale holds 16 ETH
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-fixed-signer"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: HIGH
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-e617f172, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: "sale stops; nothing locked"
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: WorePrivateSale: an immutable signer gates every buy; withdraw needs 100 sold (32 are) and no
+    signature, and there is no other exit, so if the signer''s account takes real code sales freeze below the threshold
+    and the 16 ETH (the operator''s) locks for good: funds-locked. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter
+    agreed.'
+related: []
 ---
 
-## Summary
+## What happens
 
-`WOREPrivateSale` at `0xe617f1722955706bc487257439d9d61fd3a991a4`. Purchases need the presale signature of SIGNER, fixed in the constructor; a SIGNER with code ends purchases, but nothing is locked.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code, every signed function stops. Users' funds behind it are stuck unless another path releases them; where only the operator's own money is at stake the operator withdraws and redeploys.
+Each purchase needs an ECDSA signature from a signer fixed at deployment. The 16 ETH raised leaves only by an admin withdraw that needs 100 sold; 32 are sold. If the signer's account takes real code, no purchase passes, so the 16 ETH locks for good.
 
 ## Evidence
 
-- How it was placed: WORE private sale: a purchase needs the presale list signature of SIGNER, a private address set in the constructor with no setter; the ETH raised is withdrawn by an admin's direct call. A SIGNER with…. Read by hand.
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- Read by hand: buy needs SIGNER's signature (private, set in the constructor, no setter).
-- The raised ETH is withdrawn by an admin's direct call (withdraw()).
-- Dormant.
+- [buy and withdraw](https://etherscan.io/address/0xe617f1722955706bc487257439d9d61fd3a991a4#code): buy requires the signer's signature; withdraw requires 100 sold.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $28,873 (ETH and 49 priced tokens).
-- Activity: 0 transactions called it in the 90 days before that block.
+### Mechanism
 
-## Remediation
+buy (WOREPrivateSale.sol 425-436) calls _checkHash (397-403), which requires the ECDSA-recovered signer of keccak(this, msg.sender) to equal SIGNER (430). SIGNER is set only in the constructor (350); no function writes it and the contract is not upgradeable. withdraw (454-466) is admin-only and requires SUPPLY >= 100 (455); it is the only function that sends ETH. At the block SUPPLY is 32 and the contract holds 16 ETH, so withdraw cannot run until 68 more are sold, and only signed purchases raise SUPPLY. The signer account has no code and nonce 0.
 
-The admin withdraws; a new sale contract if needed.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path for a signer with code: _checkHash compares the recovered address directly (402).
+- Ruled out: another ETH exit or refund: withdraw is the only function that sends ETH (454-466).
+- Ruled out: a way to replace SIGNER: written only in the constructor (350).
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-fixed-signer` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: MEDIUM. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

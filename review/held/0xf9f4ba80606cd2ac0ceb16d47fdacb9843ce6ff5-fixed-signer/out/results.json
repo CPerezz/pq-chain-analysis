@@ -1,0 +1,56 @@
+[
+ {
+  "id": "bal",
+  "says": "the pool holds 5.14 ETH",
+  "status": "ok",
+  "found": "5138541762946548218"
+ },
+ {
+  "id": "proxy",
+  "says": "the pool delegates to a constant implementation address",
+  "status": "ok",
+  "found": "present in 107 bytes"
+ },
+ {
+  "id": "signer",
+  "says": "the implementation pushes 0xaa0afc85 as a constant",
+  "status": "ok",
+  "found": "present in 21,684 bytes"
+ },
+ {
+  "id": "cosign",
+  "says": "the implementation carries the signByAdmin cosigning marker",
+  "status": "ok",
+  "found": "present in 21,684 bytes"
+ },
+ {
+  "id": "signerlive",
+  "says": "the signing key is a live EOA",
+  "status": "ok",
+  "found": "223"
+ },
+ {
+  "id": "admin",
+  "says": "the pool's admin",
+  "status": "ok",
+  "found": "0x0000000000000000000000009d074aa01645617264aa5302b7d509bab6241ac2"
+ },
+ {
+  "id": "state",
+  "says": "the deal is in state 2",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000020100"
+ },
+ {
+  "id": "pay",
+  "says": "the investor payout runs from any caller without a signature",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "deposit",
+  "says": "an investor deposited into the pool",
+  "status": "ok",
+  "found": "block 8,518,514, to 0xf9f4ba80606cd2ac0ceb16d47fdacb9843ce6ff5, succeeded"
+ }
+]

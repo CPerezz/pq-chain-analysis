@@ -1,0 +1,50 @@
+[
+ {
+  "id": "onecall-src",
+  "says": "the one ecrecover call in this code, shared by every recovery",
+  "status": "ok",
+  "found": "EtherFlipGold.sol lines 985-985: ret := call(3000, 1, 0, size, 128, size, 32)"
+ },
+ {
+  "id": "onecall-bytes",
+  "says": "the runtime code has a single literal-3000-gas call to address 1",
+  "status": "ok",
+  "found": "present in 12,259 bytes"
+ },
+ {
+  "id": "verifysig",
+  "says": "verifySig recovers only through safer_ecrecover",
+  "status": "ok",
+  "found": "EtherFlipGold.sol lines 814-817: (sigok, signer) = safer_ecrecover(tosignh, 27, sigr, sigs); if (address(sha3(pubkey)) == signer) return true; else { (si"
+ },
+ {
+  "id": "sessionkey",
+  "says": "the fixed Ledger key is checked through the same recovery call",
+  "status": "ok",
+  "found": "EtherFlipGold.sol lines 852-852: sigok = verifySig(sha256(tosign3), sig3, LEDGERKEY);"
+ },
+ {
+  "id": "fail-branch",
+  "says": "any failed proof, including a failed Ledger-key check, takes the refund branch already covered by the gas card",
+  "status": "ok",
+  "found": "EtherFlipGold.sol lines 1109-1109: if (oraclize_randomDS_proofVerify__returnCode(_queryId, _result, _proof) != 0 || _proof.length == 0) {"
+ },
+ {
+  "id": "cb",
+  "says": "only Oraclize's own callback address may call __callback; no other contract performs this recovery",
+  "status": "ok",
+  "found": "EtherFlipGold.sol lines 1052-1052: if (msg.sender != oraclize_cbAddress()) throw;"
+ },
+ {
+  "id": "no-proxy",
+  "says": "EIP-1967 slot empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-upgrade",
+  "says": "no upgradeTo",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ }
+]

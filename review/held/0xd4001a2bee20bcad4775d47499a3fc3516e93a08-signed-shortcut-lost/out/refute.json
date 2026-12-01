@@ -1,0 +1,357 @@
+{
+ "cold_read": {
+  "what_is_wrong": "signed transfers and an admin call need key 0xaa0afc85, set by the factory",
+  "how_bad": "informational: breaks only if the key holder moves that account to code",
+  "whose_money": "1.46 ETH said to be the operator's",
+  "what_can_the_team_do": "sign needed transfers before the key migrates"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "state 2, 1.46125 ETH, slot 0x14 key; 5295dfe6 (writes slot 0x14) is factory-only and the factory calls it only inside createPool",
+   "checks": [
+    "state",
+    "eth",
+    "signer",
+    "factory",
+    "setkey-other",
+    "setkey-factory",
+    "factory-one",
+    "tsig"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "0x12d7e533, key-only by direct call, zeroes slot 0x11 and sends the 1.46125 ETH to fee contract 0xe6bd9c29 (slot 0x10) via dff90b5b; payouts fffe58a2 are unsigned. The ETH goes to the fee contract, not to the key: the card's 'moves the recorded ETH' is true but does not say where",
+   "checks": [
+    "owed",
+    "fees-key",
+    "fees-other",
+    "feeto",
+    "feeto-code",
+    "feecall",
+    "pay"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "slot 0x14 and key-only 12d7e533",
+   "checks": [
+    "signer",
+    "fees-key",
+    "fees-other"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "deposit recovered the key (dossier recoveries)",
+   "checks": []
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "factory sets the key, only at creation",
+   "checks": [
+    "factory",
+    "factory-one",
+    "setkey-other"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "no re-key path after creation",
+   "checks": [
+    "factory-one",
+    "setkey-other",
+    "keyeoa"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "migration notice; nothing locked: the ETH leaves by the key's direct call",
+   "checks": [
+    "fees-key"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17 fixed key; the signed transfer has no direct equivalent",
+   "checks": [
+    "tsig"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "sign before migrating",
+   "checks": [
+    "signer",
+    "keylive"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "slot 0x11 is the fee record (1.46125 = 0.5% of 292.25 ETH) and 12d7e533 sends it to fee contract 0xe6bd9c29; investors' contributions (slot 3, 300.5 ETH) left the pool and no token is set, so no investor balance sits here",
+   "checks": [
+    "eth",
+    "owed",
+    "feeto",
+    "token-unset"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "the library holds no ERC-1271 selector 1626ba7e; the signed path only recovers and compares with slot 0x14",
+   "checks": [
+    "no1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "a pool with its own state and ETH"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "slot 0x14 = EOA key",
+   "checks": [
+    "signer",
+    "keyeoa"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "5295dfe6 re-keys but only from the factory, which reaches it only in createPool; 12d7e533 does move the ETH (to the fee contract)",
+   "checks": [
+    "setkey-other",
+    "factory-one",
+    "fees-key",
+    "feeto"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "state 2, the key is live; c0d9e7fb reverts for the key but the card does not rely on it",
+   "checks": [
+    "state",
+    "c0d9-key"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "the key's direct 12d7e533 is stated; it sends the fee ETH, not a signed transfer",
+   "checks": [
+    "fees-key"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "no stored signature is rechecked later"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a rated PQ-15 card"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "this pool's code and its library",
+   "checks": [
+    "tsig"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "whole balance = fee record sent to the fee contract; token exit 2d923501 is closed (token unset) and only WETH dust is held",
+   "checks": [
+    "owed",
+    "feeto",
+    "token-unset",
+    "tokexit"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "logic in library 0xb380e099, which the checks read",
+   "checks": [
+    "tsig",
+    "feecall"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "the card is a migration notice about a key, not a gas finding; no fixed gas amount guards the recovery here"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "payout and fee push have no recovery",
+   "checks": [
+    "pay",
+    "fees-key"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xd4001a2bee20bcad4775d47499a3fc3516e93a08"
+   ],
+   "is": "1461250000000000000",
+   "says": "1.46125 ETH"
+  },
+  {
+   "id": "owed",
+   "storage": "0xd4001a2bee20bcad4775d47499a3fc3516e93a08",
+   "slot": "0x11",
+   "is": "0x000000000000000000000000000000000000000000000000144767220a0a2000",
+   "says": "slot 0x11 records 1.46125 ETH, the whole balance"
+  },
+  {
+   "id": "signer",
+   "storage": "0xd4001a2bee20bcad4775d47499a3fc3516e93a08",
+   "slot": "0x14",
+   "is": "0x000000000000000000000000aa0afc85bc509270345bb579e6b3f4dffe4d8777",
+   "says": "the key"
+  },
+  {
+   "id": "keyeoa",
+   "code": "0xaa0afc85bc509270345bb579e6b3f4dffe4d8777",
+   "is": "empty",
+   "says": "no code"
+  },
+  {
+   "id": "keylive",
+   "nonce": "0xaa0afc85bc509270345bb579e6b3f4dffe4d8777",
+   "min": 223,
+   "says": "live"
+  },
+  {
+   "id": "state",
+   "storage": "0xd4001a2bee20bcad4775d47499a3fc3516e93a08",
+   "slot": "0x0",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000002",
+   "says": "state 2"
+  },
+  {
+   "id": "factory",
+   "storage": "0xd4001a2bee20bcad4775d47499a3fc3516e93a08",
+   "slot": "0x17",
+   "is": "0x00000000000000000000000023c4af28b3f1e519cc6b8e981f88a74d5959ca56",
+   "says": "the factory"
+  },
+  {
+   "id": "setkey-other",
+   "call": "0xd4001a2bee20bcad4775d47499a3fc3516e93a08",
+   "data": "0x5295dfe60000000000000000000000001111111111111111111111111111111111111111",
+   "from": "0x3333333333333333333333333333333333333333",
+   "reverts": true,
+   "says": "5295dfe6, which writes slot 0x14 (local run), refuses other callers"
+  },
+  {
+   "id": "setkey-factory",
+   "call": "0xd4001a2bee20bcad4775d47499a3fc3516e93a08",
+   "data": "0x5295dfe60000000000000000000000001111111111111111111111111111111111111111",
+   "from": "0x23c4af28b3f1e519cc6b8e981f88a74d5959ca56",
+   "is": "0x",
+   "says": "the factory may call it"
+  },
+  {
+   "id": "factory-one",
+   "bytecode": "0x23c4af28b3f1e519cc6b8e981f88a74d5959ca56",
+   "has": "631bb1850e",
+   "says": "the factory's single entry createPool, inside which its one 5295dfe6 call sits (offset 0x17d); no later path re-keys a pool"
+  },
+  {
+   "id": "fees-key",
+   "call": "0xd4001a2bee20bcad4775d47499a3fc3516e93a08",
+   "data": "0x12d7e5330000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0xaa0afc85bc509270345bb579e6b3f4dffe4d8777",
+   "is": "0x",
+   "says": "the key runs 0x12d7e533 directly"
+  },
+  {
+   "id": "fees-other",
+   "call": "0xd4001a2bee20bcad4775d47499a3fc3516e93a08",
+   "data": "0x12d7e5330000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x3333333333333333333333333333333333333333",
+   "reverts": true,
+   "says": "others cannot"
+  },
+  {
+   "id": "feeto",
+   "storage": "0xd4001a2bee20bcad4775d47499a3fc3516e93a08",
+   "slot": "0x10",
+   "is": "0x000000000000000000000000e6bd9c2996e41f2ac1fa1eeff2abb25fdb6c00f6",
+   "says": "0x12d7e533 sends slot 0x11 to this fee contract (local run: CALL dff90b5b with 1.46125 ETH, slot 0x11 zeroed)"
+  },
+  {
+   "id": "feeto-code",
+   "code": "0xe6bd9c2996e41f2ac1fa1eeff2abb25fdb6c00f6",
+   "is": "contract",
+   "says": "the fee receiver is a contract"
+  },
+  {
+   "id": "feecall",
+   "bytecode": "0xb380e09911e8694d193514cabfeae4074e41b308",
+   "has": "63dff90b5b",
+   "says": "the library calls the fee contract's dff90b5b"
+  },
+  {
+   "id": "pay",
+   "call": "0xd4001a2bee20bcad4775d47499a3fc3516e93a08",
+   "data": "0xfffe58a200000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000c2c96f1d7eacca955bf628b9f554828bb412a26b",
+   "from": "0x3333333333333333333333333333333333333333",
+   "is": "0x",
+   "says": "payout runs for anyone"
+  },
+  {
+   "id": "token-unset",
+   "storage": "0xd4001a2bee20bcad4775d47499a3fc3516e93a08",
+   "slot": "0xd",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "no token is set"
+  },
+  {
+   "id": "tokexit",
+   "call": "0xd4001a2bee20bcad4775d47499a3fc3516e93a08",
+   "data": "0x2d923501000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc200000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000001000000000000000000000000c2c96f1d7eacca955bf628b9f554828bb412a26b",
+   "from": "0x3333333333333333333333333333333333333333",
+   "reverts": true,
+   "says": "2d923501 reverts: it requires the token in slot 0xd, which is unset"
+  },
+  {
+   "id": "c0d9-key",
+   "call": "0xd4001a2bee20bcad4775d47499a3fc3516e93a08",
+   "data": "0xc0d9e7fb",
+   "from": "0xaa0afc85bc509270345bb579e6b3f4dffe4d8777",
+   "reverts": true,
+   "says": "c0d9e7fb reverts for the key at the block"
+  },
+  {
+   "id": "tsig",
+   "bytecode": "0xb380e09911e8694d193514cabfeae4074e41b308",
+   "has": "6c324928",
+   "says": "signed transfer entry in the library"
+  },
+  {
+   "id": "no1271",
+   "bytecode": "0xb380e09911e8694d193514cabfeae4074e41b308",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271"
+  }
+ ]
+}
