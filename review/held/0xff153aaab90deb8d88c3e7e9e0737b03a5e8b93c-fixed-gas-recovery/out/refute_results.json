@@ -1,0 +1,44 @@
+[
+ {
+  "id": "gascall",
+  "says": "STATICCALL 0x01 with constant 3,000 gas; JUMPI to 0x01da only on success",
+  "status": "ok",
+  "found": "present in 5,767 bytes"
+ },
+ {
+  "id": "signer",
+  "says": "constant signer",
+  "status": "ok",
+  "found": "present in 5,767 bytes"
+ },
+ {
+  "id": "lock",
+  "says": "lock flag set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "cbfail",
+  "says": "the beneficiary callback reverts while slot 0 is 1",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x898477d60000000000000000000000000000000000000000000000000000000000895c11'})"
+ },
+ {
+  "id": "noproxy",
+  "says": "no proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "keycode",
+  "says": "key is a plain account",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "0.00007 ETH",
+  "status": "ok",
+  "found": "70000000000000"
+ }
+]

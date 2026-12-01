@@ -1,0 +1,38 @@
+[
+ {
+  "id": "tx",
+  "says": "the tx went to this Safe and succeeded",
+  "status": "ok",
+  "found": "block 26,351,289, to 0x29065a4c1f2f20d1e263930088890d6f49fe715a, succeeded"
+ },
+ {
+  "id": "threshold",
+  "says": "three owner recoveries per execTransaction",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "fam-1",
+  "says": "dossier replay 1 is not this Safe's tx",
+  "status": "ok",
+  "found": "block 26,394,698, to 0x40a2accbd92bca938b02010e17a5b8929b49130d, succeeded"
+ },
+ {
+  "id": "fam-2",
+  "says": "dossier replay 2 is another Safe's",
+  "status": "ok",
+  "found": "block 26,435,836, to 0x237dee529a47750becdfa8a59a1d766e3e7b5f91, succeeded"
+ },
+ {
+  "id": "fam-3",
+  "says": "dossier replay 3 is another Safe's",
+  "status": "ok",
+  "found": "block 26,436,095, to 0x61a2c600081bf0d5c4c4d7b4a9240ec0a9093cb2, succeeded"
+ },
+ {
+  "id": "gs010",
+  "says": "the only gas check is against the signed safeTxGas, not a constant",
+  "status": "ok",
+  "found": "contracts/GnosisSafe.sol lines 170-170: require(gasleft() >= ((safeTxGas * 64) / 63).max(safeTxGas + 2500) + 500, \"GS010\");"
+ }
+]

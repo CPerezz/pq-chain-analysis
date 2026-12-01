@@ -1,67 +1,130 @@
 ---
 id: yodlrouter-aedaf330-fixed-signer
-title: "YodlRouter: signer fixed in code"
+format: 2
+title: YodlRouter rejects externally priced payments once its signer takes real code
 status: confirmed
-severity: MEDIUM
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0xaedaf330ae63926937588e728d9a6c80f033fc77"
-  family: "9f17bdcacbb4bebfd9e3876a8c0699be"
+severity: INFORMATIONAL
+justification: Breaks only if the rate signer moves to real code; the signer is constant and payments hold no balance.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xaedaf330ae63926937588e728d9a6c80f033fc77'
+  name: YodlRouter
+  code: verified
+  code_url: https://etherscan.io/address/0xaedaf330ae63926937588e728d9a6c80f033fc77#code
   copies: 3
-  name: "YodlRouter"
-  upgradeable: "no"
-  rating: MEDIUM
+  family: 9f17bdcacbb4bebfd9e3876a8c0699be
+  upgradeable: 'no'
+value:
+  usd: 0
+  basis: held
+activity:
   txs_90d: 0
-fix:
-  layer: none
-  who_acts: "no deposits at risk"
-evidence:
-  level: source-read
-  block: 26438999
+impact: liveness
+action: Keep RATE_VERIFIER a plain account, or deploy a new router with a new signer first; a delegation keeps working.
+evidence_level: source
+checks:
+- id: const
+  source: '0xaedaf330ae63926937588e728d9a6c80f033fc77'
+  file: src/AbstractYodlRouter.sol
+  lines:
+  - 18
+  - 19
+  has: address public constant RATE_VERIFIER =
+  says: the rate signer is a constant
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: ext-branch
+  source: '0xaedaf330ae63926937588e728d9a6c80f033fc77'
+  file: src/AbstractYodlRouter.sol
+  lines:
+  - 161
+  - 164
+  has: revert("Invalid signature for external price feed");
+  says: an external feed reverts without a valid rate signature
+  for:
+  - justification
+  - what
+- id: verify
+  source: '0xaedaf330ae63926937588e728d9a6c80f033fc77'
+  file: src/AbstractYodlRouter.sol
+  lines:
+  - 323
+  - 325
+  has: recoverSigner(ethSignedMessageHash, priceFeed.signature) ==
+  says: the recovered address must equal RATE_VERIFIER
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: recover
+  source: '0xaedaf330ae63926937588e728d9a6c80f033fc77'
+  file: src/AbstractYodlRouter.sol
+  line: 334
+  has: return ecrecover(_ethSignedMessageHash, v, r, s);
+  says: the rate signature is recovered with ecrecover
+  for:
+  - evidence-1
+  - what
+- id: signer-eoa
+  code: '0xc71f6e1e4665d319610afa526be529202ca13bb7'
+  is: empty
+  says: the rate signer has no code
+  for:
+  - action
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-fixed-signer"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: MEDIUM
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-aedaf330, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: "No deposits held, only one payment-pricing path dies -> MEDIUM."
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: YodlRouter: the constant RATE_VERIFIER is needed only for externally-fed payments; unconverted
+    and Chainlink payments need no signature; the router holds WETH dust: a migration notice. Re-rated MEDIUM to
+    INFORMATIONAL, PQ-17. Refuter agreed.'
+related: []
 ---
 
-## Summary
+## What happens
 
-AbstractYodlRouter.verifyRateSignature checks the constant RATE_VERIFIER, no setter. Gates only one leg of inline price conversion during a same-transaction swap+pay; sweep/transferFee/withdraw exist independently for owner-collected fees. No escrowed funds depend on this check.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code, every signed function stops. Users' funds behind it are stuck unless another path releases them; where only the operator's own money is at stake the operator withdraws and redeploys.
+A payment priced by an external feed needs a rate signed with ECDSA by RATE_VERIFIER, an address fixed in the code. Once that account takes real code, such payments revert; an EIP-7702 delegation keeps working. Chainlink-priced and unconverted payments are not affected.
 
 ## Evidence
 
-- How it was placed: YodlRouter: payments priced by a rate signed by RATE_VERIFIER, fixed in the code; the router holds no deposits, so only rate-signed payments stop (MEDIUM). Read.
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- AbstractYodlRouter.sol:18,245,253: RATE_VERIFIER constant, ECDSA.recover==RATE_VERIFIER, no setter (dossier source)
-- AbstractYodlRouter.sol: verifyRateSignature used only inside inline price conversion for EXTERNAL_FEED currency pairs, not escrow release
-- identical mechanism and constant as the d89f1538 copy of this same router
+- [verifyRateSignature](https://etherscan.io/address/0xaedaf330ae63926937588e728d9a6c80f033fc77#code) compares an ecrecover result with the constant RATE_VERIFIER.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens, over 3 addresses).
-- Activity: 0 transactions called it in the 90 days before that block.
+### Mechanism
 
-## Remediation
+exchangeRate (AbstractYodlRouter.sol line 131), used by yodlWithToken, yodlWithCurve and yodlWithUniswap, reverts with 'Invalid signature for external price feed' when the first feed is EXTERNAL_FEED and verifyRateSignature returns false (lines 161-164). verifyRateSignature (lines 306-326) hashes currency, amount and deadline as an Ethereum signed message, recovers it with ecrecover (line 334) and requires the constant RATE_VERIFIER (line 18). The router has no owner and no setter.
 
-Redeploy a router with a fresh RATE_VERIFIER.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Ruled out: an ERC-1271 path for a signer with code: only the ecrecover result is compared (lines 323-325).
+- Ruled out: a setter: RATE_VERIFIER is a constant.
+- Ruled out: held deposits: sweep (line 247) sends any balance to the treasury; no user balance waits on the signature.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-fixed-signer` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: MEDIUM. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.
