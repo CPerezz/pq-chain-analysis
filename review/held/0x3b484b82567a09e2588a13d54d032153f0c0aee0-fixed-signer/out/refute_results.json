@@ -1,0 +1,80 @@
+[
+ {
+  "id": "supply",
+  "says": "total supply at the block is 1e32",
+  "status": "ok",
+  "found": "100000000000000000000000000000000"
+ },
+ {
+  "id": "slot2",
+  "says": "_totalSupply's raw slot holds 1e32",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000004ee2d6d415b85acef8100000000"
+ },
+ {
+  "id": "max",
+  "says": "the cap is 1e32",
+  "status": "ok",
+  "found": "100000000000000000000000000000000"
+ },
+ {
+  "id": "maxconst",
+  "says": "the cap is a constant",
+  "status": "ok",
+  "found": "contracts/OpenDAO.sol lines 9-9: uint256 public constant MAX_SUPPLY = uint248(1e14 ether);"
+ },
+ {
+  "id": "cap",
+  "says": "claim reverts above the cap",
+  "status": "ok",
+  "found": "contracts/OpenDAO.sol lines 41-42: uint256 total = _totalSupply + amount; require(total <= MAX_SUPPLY, \"OpenDAO: Exceed max supply\");"
+ },
+ {
+  "id": "totalset",
+  "says": "claim recovers here and only raises the supply",
+  "status": "ok",
+  "found": "contracts/OpenDAO.sol lines 48-50: require(ecrecover(digest, v, r, s) == cSigner, \"OpenDAO: Invalid signer\"); _totalSupply = total; _mint(msg.sender, amoun"
+ },
+ {
+  "id": "burnint",
+  "says": "the only supply decrease is in the internal _burn",
+  "status": "ok",
+  "found": "contracts/ERC20.sol lines 283-293: function _burn(address account, uint256 amount) internal virtual { require(account != address(0), \"ERC20: burn from the "
+ },
+ {
+  "id": "mintnosupply",
+  "says": "_mint does not change the supply",
+  "status": "ok",
+  "found": "contracts/ERC20.sol lines 264-264: // _totalSupply += amount;"
+ },
+ {
+  "id": "noburn",
+  "says": "no burn function",
+  "status": "ok",
+  "found": "0x42966c68 absent"
+ },
+ {
+  "id": "noburnfrom",
+  "says": "no burnFrom function",
+  "status": "ok",
+  "found": "0x79cc6790 absent"
+ },
+ {
+  "id": "claimsel",
+  "says": "claim is in the runtime code",
+  "status": "ok",
+  "found": "0xabf2ebd8 present"
+ },
+ {
+  "id": "signerimm",
+  "says": "the signer cannot be changed",
+  "status": "ok",
+  "found": "contracts/OpenDAO.sol lines 36-36: address public immutable cSigner;"
+ },
+ {
+  "id": "notproxy",
+  "says": "4,433-byte own code, not a delegation",
+  "status": "ok",
+  "found": "contract, 4,433 bytes"
+ }
+]

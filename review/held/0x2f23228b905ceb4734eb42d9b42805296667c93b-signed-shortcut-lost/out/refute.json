@@ -1,0 +1,49 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Orders fill only on an ECDSA signature recovering to the maker; a maker whose account gets real code can no longer have orders filled, and there is no on-chain order.",
+  "how_bad": "INFORMATIONAL migration notice; a trader moving to code whose receive needs more than 2,300 gas also strands its deposited ETH.",
+  "whose_money": "Traders' deposits, about $31.3k (17.35 ETH and one token).",
+  "what_can_the_team_do": "Tell traders to withdraw ETH before moving to real code, unless the new code takes a 2,300-gas transfer."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Coinchangex.sol 322-330: trade requires ecrecover(prefixed sha256 hash)==user, no orders mapping alternative; the function list (lines 139-510) has no order() and the EtherDelta order selector is absent", "checks": ["trade", "no-order"]},
+  {"part": "what-2", "holds": true, "why": "only the recovered address can be the maker (line 325); a 7702-delegated account still recovers under EIP-8151", "checks": ["trade"]},
+  {"part": "what-3", "holds": true, "why": "withdraw (228-233) is the only ETH send: msg.sender.transfer; withdrawToken (280-286) sends tokens only; the fallback reverts (147-149); admin functions 152-200 only set admin, feeAccount and fee rates; no selfdestruct or call.value in the source", "checks": ["ethout", "admin-only-sets", "fallback-reverts"]},
+  {"part": "evidence-1", "holds": true, "why": "line 325 text as stated", "checks": ["trade"]},
+  {"part": "evidence-2", "holds": true, "why": "line 231 transfer gives a 2,300-gas stipend", "checks": ["ethout"]},
+  {"part": "title", "holds": true, "why": "makers with real code cannot sign orders that recover to them; no on-chain order path", "checks": ["trade", "no-order"]},
+  {"part": "justification", "holds": true, "why": "nothing breaks unless a trader moves to real code; ETH exit is only transfer", "checks": ["trade", "ethout"]},
+  {"part": "severity", "holds": true, "why": "PQ-21 is a migration notice (INFORMATIONAL). impact funds-locked follows AGENTS rule: only ETH exit is a 2,300-gas transfer; selling the balance as taker needs a third party's live signed order (6 txs in 90 days), not an exit the holder controls", "checks": ["ethout", "eth-held"]},
+  {"part": "pattern", "holds": true, "why": "placing an order needs the maker's own signature and no direct call registers one", "checks": ["trade", "no-order"]},
+  {"part": "action", "holds": true, "why": "withdrawing first (or code that accepts a 2,300-gas transfer) is what avoids the lock; the admin 0xb2d2e17a (EOA, nonce 33) has no ETH-moving function, so no team rescue exists", "checks": ["ethout", "admin-only-sets", "admin-eoa"]},
+  {"part": "whose", "holds": true, "why": "ETH enters only by deposit/depositForUser crediting tokens[0][user]; the fee account's credited fees are a small share of the same ledger", "checks": ["deposit", "eth-held"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature in the source; the only signature test is ecrecover at 325/430/484", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target; holds 17.35 ETH itself and had 6 calls in 90 days"},
+  "key-state": {"result": "does-not-apply", "note": "no stored key; each maker's own account signs"},
+  "setter": {"result": "tried-holds", "note": "card names withdraw as the ETH exit; it pays with transfer and is the only ETH send; admin setters move no ETH", "checks": ["ethout", "admin-only-sets"]},
+  "path-closed": {"result": "tried-holds", "note": "trade has no pause or kill switch; open to anyone with a valid order", "checks": ["trade"]},
+  "direct-path": {"result": "tried-holds", "note": "no order() or on-chain order mapping; trade's require has no alternative to ecrecover; cancelOrder also recovers", "checks": ["trade", "no-order"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "a signed order is checked at fill time; if the maker migrates its own orders stop filling, which only harms the maker's own liquidity"},
+  "taken-back": {"result": "does-not-apply", "note": "card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "verified Coinchangex.sol is this address's code; facts sheet line numbers match", "checks": ["trade"]},
+  "value-whose": {"result": "tried-holds", "note": "ETH balance 17.3478 ETH at the block, this address only (copies 1)", "checks": ["eth-held"]},
+  "children": {"result": "does-not-apply", "note": "deploys nothing; tokens are called only for transfer/transferFrom"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "Solidity 0.4 ecrecover forwards all gas, no fixed budget; transfer stipend unaffected by EIP-8151; nothing fails with nobody migrating", "checks": ["trade", "ethout"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "trade", "source": "0x2f23228b905ceb4734eb42d9b42805296667c93b", "file": "Coinchangex.sol", "line": 325, "has": "(ecrecover(keccak256(\"\\x19Ethereum Signed Message:\\n32\", hash), v, r, s) == user) &&", "says": "trade requires the recovered address to be the maker"},
+  {"id": "no-order", "selector": "0x2f23228b905ceb4734eb42d9b42805296667c93b", "fn": "order(address,uint256,address,uint256,uint256,uint256)", "absent": true, "says": "no on-chain order function"},
+  {"id": "ethout", "source": "0x2f23228b905ceb4734eb42d9b42805296667c93b", "file": "Coinchangex.sol", "line": 231, "has": "msg.sender.transfer(amount);", "says": "ETH leaves by transfer"},
+  {"id": "admin-only-sets", "source": "0x2f23228b905ceb4734eb42d9b42805296667c93b", "file": "Coinchangex.sol", "lines": [152, 160], "has": "feeAccount = feeAccount_;", "says": "admin functions only set addresses and fees"},
+  {"id": "fallback-reverts", "source": "0x2f23228b905ceb4734eb42d9b42805296667c93b", "file": "Coinchangex.sol", "lines": [147, 149], "has": "revert();", "says": "plain ETH sends are refused"},
+  {"id": "deposit", "source": "0x2f23228b905ceb4734eb42d9b42805296667c93b", "file": "Coinchangex.sol", "line": 218, "has": "tokens[0][msg.sender] = tokens[0][msg.sender].add(msg.value);", "says": "ETH held is credited to depositors"},
+  {"id": "eth-held", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x2f23228b905ceb4734eb42d9b42805296667c93b"], "is": 17347774199424472414, "says": "17.35 ETH held at the block"},
+  {"id": "admin-eoa", "code": "0xb2d2e17addbf654f7a9e4d65975ab715d3022355", "is": "empty", "says": "the admin is an EOA"},
+  {"id": "no-1271", "bytecode": "0x2f23228b905ceb4734eb42d9b42805296667c93b", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the code"}
+ ]
+}

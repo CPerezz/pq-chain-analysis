@@ -1,0 +1,26 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card", "how_bad": "removal: no card", "whose_money": "removal: no card", "what_can_the_team_do": "removal: no card"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "OpenDAO.sol lines 38-51: claim is the only signed path and needs _totalSupply + amount <= MAX_SUPPLY; _totalSupply is written only in the constructor (line 30), in claim (line 49) and in ERC20._burn (ERC20.sol line 293), which nothing calls: no burn selector and not even _burn's revert text is in the runtime code. totalSupply equals MAX_SUPPLY at the block, so claim(1, 0, 0) reverts on the cap before any recovery.", "checks": ["supply", "max", "claim-closed", "no-burn", "no-burnfrom", "burn-not-compiled", "burn-only-lowers"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "dossier scan.window is empty and scan.recovered is []; the use record's recoveries end at block 13,991,826 (claim period, 2022); the latest traced transactions are approvals and swaps with no recovery by this address. Any claim now reverts on the cap first.", "checks": ["claim-closed"]},
+  "unnamed-call": {"result": "tried-holds", "note": "scan.codes: one ecrecover, target_unknown 0, delegatecalls 0, complete; that recovery sits in claim, which reverts on the cap before reaching it", "checks": ["claim-closed"]},
+  "other-contract": {"result": "tried-holds", "note": "dossier dependents is empty, and OpenDAO has no function that takes another contract's verdict: claim is its only own function and it recovers inline", "checks": ["onlyfn"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty: no proxy in the study's table points at this address; copies is empty too"},
+  "disproof-read": {"result": "tried-holds", "note": "totalSupply and MAX_SUPPLY both read 1e32 at block 26,438,999, and the call to claim at that block reverts with the cap message", "checks": ["supply", "max", "claim-closed"]},
+  "reopened": {"result": "tried-holds", "note": "nothing can lower the supply: no burn or burnFrom selector, _burn not compiled in (its revert text is absent), _mint does not touch _totalSupply, no owner or setter exists; MAX_SUPPLY is a constant", "checks": ["no-burn", "no-burnfrom", "burn-not-compiled", "burn-only-lowers"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "supply", "call": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "fn": "totalSupply()(uint256)", "is": "100000000000000000000000000000000", "says": "total supply at the block"},
+  {"id": "max", "call": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "fn": "MAX_SUPPLY()(uint256)", "is": "100000000000000000000000000000000", "says": "the cap"},
+  {"id": "claim-closed", "call": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "fn": "claim(uint256,bytes32,bytes32)", "args": ["1", "0x0000000000000000000000000000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000000000000000000000000000"], "reverts_with": "OpenDAO: Exceed max supply", "says": "a claim of one wei reverts on the cap before any recovery"},
+  {"id": "no-burn", "selector": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "fn": "burn(uint256)", "absent": true, "says": "no public burn"},
+  {"id": "no-burnfrom", "selector": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "fn": "burnFrom(address,uint256)", "absent": true, "says": "no public burnFrom"},
+  {"id": "burn-not-compiled", "bytecode": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "has": "6275726e20616d6f756e74", "absent": true, "says": "_burn's revert text 'burn amount' is not in the runtime code: _burn is never called"},
+  {"id": "burn-only-lowers", "source": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "file": "contracts/ERC20.sol", "line": 293, "has": "_totalSupply -= amount;", "says": "the only decrement of the supply is inside _burn"},
+  {"id": "onlyfn", "source": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "file": "contracts/OpenDAO.sol", "line": 38, "has": "function claim(uint256 amountV, bytes32 r, bytes32 s) external {", "says": "claim, OpenDAO's only own function, recovers inline"}
+ ]
+}

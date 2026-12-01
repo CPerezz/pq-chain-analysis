@@ -1,0 +1,50 @@
+[
+ {
+  "id": "supply",
+  "says": "total supply at the block",
+  "status": "ok",
+  "found": "100000000000000000000000000000000"
+ },
+ {
+  "id": "max",
+  "says": "the cap",
+  "status": "ok",
+  "found": "100000000000000000000000000000000"
+ },
+ {
+  "id": "claim-closed",
+  "says": "a claim of one wei reverts on the cap before any recovery",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: OpenDAO: Exceed max supply', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "no-burn",
+  "says": "no public burn",
+  "status": "ok",
+  "found": "0x42966c68 absent"
+ },
+ {
+  "id": "no-burnfrom",
+  "says": "no public burnFrom",
+  "status": "ok",
+  "found": "0x79cc6790 absent"
+ },
+ {
+  "id": "burn-not-compiled",
+  "says": "_burn's revert text 'burn amount' is not in the runtime code: _burn is never called",
+  "status": "ok",
+  "found": "absent in 4,433 bytes"
+ },
+ {
+  "id": "burn-only-lowers",
+  "says": "the only decrement of the supply is inside _burn",
+  "status": "ok",
+  "found": "contracts/ERC20.sol lines 293-293: _totalSupply -= amount;"
+ },
+ {
+  "id": "onlyfn",
+  "says": "claim, OpenDAO's only own function, recovers inline",
+  "status": "ok",
+  "found": "contracts/OpenDAO.sol lines 38-38: function claim(uint256 amountV, bytes32 r, bytes32 s) external {"
+ }
+]

@@ -1,0 +1,161 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "bytecode",
+ "used_decompiled": true,
+ "title": "ETH claim signer key loses signed claims if it takes real code",
+ "justification": {
+  "text": "Breaks only if key 0xd59ceaa6 takes real code; as owner it still credits claims directly.",
+  "checks": [
+   "signer",
+   "owner",
+   "ownerbatch",
+   "batchopen",
+   "nosetter"
+  ]
+ },
+ "whose": {
+  "value": "operator",
+  "checks": [
+   "owner",
+   "daoonly",
+   "setdao",
+   "bal"
+  ]
+ },
+ "action": {
+  "text": "Holder of 0xd59ceaa6: once on real code, credit claims with owner batch call 0x71ebd8f9.",
+  "checks": [
+   "owner",
+   "ownerbatch",
+   "batchopen"
+  ]
+ },
+ "what": [
+  {
+   "text": "This contract holds 7.69 ETH; users claim a share with a signature from 0xd59ceaa6, a signer fixed at deployment with no setter.",
+   "checks": [
+    "bal",
+    "signer",
+    "badsig",
+    "nosetter"
+   ]
+  },
+  {
+   "text": "If 0xd59ceaa6 takes real code its signatures stop counting (an EIP-7702 delegation keeps working); as owner it can still credit claims and withdraw directly.",
+   "checks": [
+    "owner",
+    "ownerbatch",
+    "batchopen",
+    "setdao",
+    "daoonly"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[Bytecode](https://etherscan.io/address/0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3#code): the signed claim 0x4c7a8554 rejects a bad signature with \"checkSign: invalid signature\".",
+   "checks": [
+    "badsig"
+   ]
+  },
+  {
+   "text": "[Bytecode](https://etherscan.io/address/0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3#code): owner-only 0x71ebd8f9 takes address and amount lists and runs for the owner 0xd59ceaa6.",
+   "checks": [
+    "ownerbatch",
+    "batchopen",
+    "owner"
+   ]
+  }
+ ],
+ "mechanism": "Storage slot 5 holds the signer (getter 0x437a0de9 returns 0xd59ceaa6); no SSTORE in the runtime writes slot 5 (address writes go to slot 0, owner, and slot 4, daoAdr), so it is fixed. 0x4c7a8554(address,uint256,bytes) recovers the signature (STATICCALL to the precompile with all gas), compares it with slot 5, marks the caller claimed and credits a balance; claim3 (0x7f6664f9) pays a credited balance with no signature. 0x71ebd8f9(address[],uint256[]) is owner-only; on a local fork at block 26,438,999 the owner's call set balance 12345 and claimRecord true for a test address. withdraw (0x2e1a7d4d) lets daoAdr take any amount up to the balance; daoAdr is unset at the block and setDaoAdr is owner-only. Owner and signer are the same EOA (nonce 80).",
+ "ruled_out": [
+  "a gas amount fixed in the code: the recovery STATICCALL forwards GAS (offset 4039).",
+  "funds locked: the owner sets daoAdr to any address and withdraws the whole balance without a signature; the withdraw is a 2,300-gas transfer to that chosen address, not to the key holder."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "bal",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3"
+   ],
+   "is": "7690295577700000000",
+   "says": "the contract holds 7.69 ETH"
+  },
+  {
+   "id": "signer",
+   "storage": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "slot": "0x5",
+   "is": "0x000000000000000000000000d59ceaa667cea4cd742dd634892283d09eac99be",
+   "says": "the signer is 0xd59ceaa6"
+  },
+  {
+   "id": "owner",
+   "storage": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "slot": "0x0",
+   "is": "0x000000000000000000000000d59ceaa667cea4cd742dd634892283d09eac99be",
+   "says": "the owner is the same key 0xd59ceaa6"
+  },
+  {
+   "id": "ownernonce",
+   "nonce": "0xd59ceaa667cea4cd742dd634892283d09eac99be",
+   "min": 80,
+   "says": "the owner key is a live EOA"
+  },
+  {
+   "id": "nosetter",
+   "bytecode": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "has": "6005",
+   "says": "slot 5 is read; no function writes it (runtime SSTOREs target slots 0, 1, 4 and mappings)"
+  },
+  {
+   "id": "badsig",
+   "call": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "data": "0x4c7a85540000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041e5ddc160e4c8f92de507c7db9b982d4f9b7197bfa421864aeadc586bc96b09ae0ba0c5b131650ae4994cff1839341d00f3735ef5abc62ac8fe2cf50f65208e2a1b00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x3333333333333333333333333333333333333333",
+   "reverts_with": "checkSign: invalid signature",
+   "says": "a claim whose signature does not recover the signer is refused"
+  },
+  {
+   "id": "ownerbatch",
+   "call": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "data": "0x71ebd8f9000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0x3333333333333333333333333333333333333333",
+   "reverts_with": "Ownable: caller is not the owner",
+   "says": "0x71ebd8f9 is owner-only"
+  },
+  {
+   "id": "batchopen",
+   "call": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "data": "0x71ebd8f9000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0xd59ceaa667cea4cd742dd634892283d09eac99be",
+   "is": "0x",
+   "says": "the owner's direct call of 0x71ebd8f9 with an address and amount list succeeds, with no signature"
+  },
+  {
+   "id": "daoonly",
+   "call": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "data": "0x2e1a7d4d0000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0x3333333333333333333333333333333333333333",
+   "reverts_with": "caller is not the daoAdr",
+   "says": "withdraw is for the dao address alone"
+  },
+  {
+   "id": "setdao",
+   "call": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "fn": "setDaoAdr(address)()",
+   "args": [
+    "0x2222222222222222222222222222222222222222"
+   ],
+   "from": "0xd59ceaa667cea4cd742dd634892283d09eac99be",
+   "is": "0x",
+   "says": "the owner sets the dao address directly"
+  }
+ ]
+}

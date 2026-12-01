@@ -1,0 +1,62 @@
+[
+ {
+  "id": "bal",
+  "says": "the contract holds 7.69 ETH",
+  "status": "ok",
+  "found": "7690295577700000000"
+ },
+ {
+  "id": "signer",
+  "says": "the signer is 0xd59ceaa6",
+  "status": "ok",
+  "found": "0x000000000000000000000000d59ceaa667cea4cd742dd634892283d09eac99be"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is the same key 0xd59ceaa6",
+  "status": "ok",
+  "found": "0x000000000000000000000000d59ceaa667cea4cd742dd634892283d09eac99be"
+ },
+ {
+  "id": "ownernonce",
+  "says": "the owner key is a live EOA",
+  "status": "ok",
+  "found": "80"
+ },
+ {
+  "id": "nosetter",
+  "says": "slot 5 is read; no function writes it (runtime SSTOREs target slots 0, 1, 4 and mappings)",
+  "status": "ok",
+  "found": "present in 5,462 bytes"
+ },
+ {
+  "id": "badsig",
+  "says": "a claim whose signature does not recover the signer is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: checkSign: invalid signature', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "ownerbatch",
+  "says": "0x71ebd8f9 is owner-only",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "batchopen",
+  "says": "the owner's direct call of 0x71ebd8f9 with an address and amount list succeeds, with no signature",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "daoonly",
+  "says": "withdraw is for the dao address alone",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: caller is not the daoAdr', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "setdao",
+  "says": "the owner sets the dao address directly",
+  "status": "ok",
+  "found": ""
+ }
+]

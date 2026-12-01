@@ -1,0 +1,49 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Whitelist minting needs ecrecover(digest,v,r,s) == wlSigner, a storage address set only in the constructor and never replaceable; if that key takes real code, whitelist minting stops for good",
+  "how_bad": "informational: breaks only when the signer itself migrates to real code; public mint and owner functions are untouched",
+  "whose_money": "the card says users'; the 9.78 ETH the contract holds is unwithdrawn mint proceeds the owner alone pulls to two team wallets, not money any user can claim",
+  "what_can_the_team_do": "keep the signer key without real code, or stop relying on it (whitelist sale is already closed; owner can reopen it)"
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "JurasickPets.sol line 41 sets wlSigner only in the constructor; line 176 compares ecrecover's result to it; no other assignment exists in the file", "checks": ["ctor", "wlsigner-slot"]},
+  {"part": "what-2", "holds": true, "why": "checkWL (line 163-177) calls bare ecrecover with no code-size branch or ERC-1271 path; under EIP-8151 a signer with real code makes ecrecover return 0, which can never equal a stored address, so wlMint reverts for good; a 7702 delegation is exempted by the EIP itself, not by this code", "checks": ["wlsigner-slot", "signer-nocode"]},
+  {"part": "what-3", "holds": true, "why": "getSale() reads none at the block; openWL (236-238) is onlyOwner and sets wlSale=true; owner's key has nonce 191 (live); mint() (139-151) needs only publicSale and ether value, no signature", "checks": ["sale", "openwl", "ownernonce", "pubmint"]},
+  {"part": "evidence-1", "holds": true, "why": "checkWL requires recovered == wlSigner exactly as quoted", "checks": ["wlsigner-slot"]},
+  {"part": "justification", "holds": true, "why": "the only way to break it is the signer migrating its own account", "checks": ["ctor"]},
+  {"part": "action", "holds": true, "why": "grep of the whole file shows wlSigner assigned only at line 41; no setter exists, so the team's only lever is to keep that key as an EOA (or move it) before migrating, not a software fix", "checks": ["ctor"]},
+  {"part": "whose", "holds": false, "why": "withdrawMoney (186-200) and emergencyWithdrawMoney (213-219) are onlyOwner and send the whole balance to jpWallet/jpCommunityWallet, contract addresses with Safe-proxy bytecode; no function ever returns ETH to a minter. The 9.78 ETH / $17,649 is unclaimed team mint revenue, not users' funds", "checks": ["withdraw-team", "jpwallet-is-contract", "eth-balance"]},
+  {"part": "title", "holds": true, "why": "'JurasickPets whitelist mint stops if its signer takes real code' matches what-1/what-2 exactly", "checks": ["ctor", "wlsigner-slot"]},
+  {"part": "severity", "holds": true, "why": "INFORMATIONAL matches the migration-notice rubric: breaks only if the signer itself migrates, nothing is locked", "checks": []},
+  {"part": "pattern", "holds": true, "why": "PQ-17 fits: the recovered address is compared to a stored, non-user key with no setter, not to the caller or the account's own address", "checks": ["wlsigner-slot", "ctor"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "does-not-apply", "note": "checkWL calls bare ecrecover and returns a bool comparison; no isValidSignature call or code-size branch anywhere in JurasickPets.sol"},
+  "unused-implementation": {"result": "does-not-apply", "note": "dossier scan.implementation_of is empty and copies is empty; the address itself holds the 9.78 ETH and runs wlMint"},
+  "key-state": {"result": "tried-holds", "note": "storage slot 0xa holds wlSigner=0x78733e0e...deaca with both sale-flag bytes zero (false); the signer address has empty code and nonce 0 at the block, matching the card", "checks": ["wlsigner-slot", "signer-nocode"]},
+  "setter": {"result": "tried-holds", "note": "the only occurrence of 'wlSigner =' in the whole contract is the constructor at line 41; no function reassigns it", "checks": ["ctor"]},
+  "path-closed": {"result": "tried-holds", "note": "the wl sale is off now (getSale()==none) but openWL() is onlyOwner and the owner key has nonce 191 (live): the path is not closed for good, exactly as what-3 says", "checks": ["sale", "openwl", "ownernonce"]},
+  "direct-path": {"result": "tried-holds", "note": "mint() (public tier) needs no signature but is a different, unrestricted act (any caller, different price/limits), not a direct-call equivalent of wlMint; there is no way to mint through the whitelist tier without checkWL, so PQ-17 (not PQ-19) is the right pattern", "checks": ["pubmint"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "wlMint checks the signature in the same call that uses it; nothing is checked later on a signature already relied on off chain"},
+  "taken-back": {"result": "does-not-apply", "note": "this is not a rated PQ-15 signature finding, it is a PQ-17 migration notice"},
+  "wrong-code": {"result": "does-not-apply", "note": "the lines quoted (41, 175-176, 235-238, 139-151) match the verified source at this address exactly"},
+  "value-whose": {"result": "refutes", "note": "the held ETH is mint revenue withdrawable only by the owner to jpWallet/jpCommunityWallet (team wallets); no user ever receives it back, so 'whose: users' and the header's 'users' funds' are wrong: it is the team's", "checks": ["withdraw-team", "jpwallet-is-contract", "eth-balance"]},
+  "children": {"result": "does-not-apply", "note": "checkWL and wlSigner live in JurasickPets.sol itself; ERC721A.sol (the inherited base) is only the token bookkeeping and has no signature logic"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "nothing fails without the signer itself migrating; this is a plain migration notice, not a thing that breaks at activation alone"}
+ },
+ "verdict": "disagree",
+ "objections": ["whose: the 9.78 ETH / $17,649 the contract holds is unwithdrawn team mint revenue (owner-only withdrawMoney/emergencyWithdrawMoney to jpWallet/jpCommunityWallet), not users' funds; the card should say the team's own treasury, not 'users'"],
+ "checks": [
+  {"id": "ctor", "source": "0xf061a9001fa4957e7e0bc6143b332fd76759a471", "file": "contracts/JurasickPets.sol", "line": 41, "has": "wlSigner = _wlSigner;", "says": "the constructor is the only place wlSigner is written"},
+  {"id": "wlsigner-slot", "storage": "0xf061a9001fa4957e7e0bc6143b332fd76759a471", "slot": "0xa", "is": "0x0000000000000000000078733e0eca791ad8ff810e0f62ebfdf524bdeaca0000", "says": "wlSigner is 0x78733e0e...deaca; both sale-flag bytes are 0 (false)"},
+  {"id": "signer-nocode", "code": "0x78733e0eca791ad8ff810e0f62ebfdf524bdeaca", "is": "empty", "says": "the whitelist signer address has no code at the block"},
+  {"id": "sale", "call": "0xf061a9001fa4957e7e0bc6143b332fd76759a471", "fn": "getSale()(string)", "is": "none", "says": "no sale is open at the block"},
+  {"id": "openwl", "source": "0xf061a9001fa4957e7e0bc6143b332fd76759a471", "file": "contracts/JurasickPets.sol", "lines": [235, 238], "has": "function openWL() external onlyOwner {", "says": "the owner alone can reopen the whitelist sale"},
+  {"id": "ownernonce", "nonce": "0x6f9aec78e3fa5e810386bba0ef21670202736621", "min": 191, "says": "the owner key has sent transactions: presumed live"},
+  {"id": "pubmint", "source": "0xf061a9001fa4957e7e0bc6143b332fd76759a471", "file": "contracts/JurasickPets.sol", "lines": [139, 151], "has": "function mint(uint64 quantity) external payable callerIsUser {", "says": "the public tier needs no signature and is a different act from wlMint"},
+  {"id": "withdraw-team", "source": "0xf061a9001fa4957e7e0bc6143b332fd76759a471", "file": "contracts/JurasickPets.sol", "lines": [186, 200], "has": "payable(jpWallet).transfer(balanceToWithdraw);", "says": "the only ETH exits go to the owner-controlled jpWallet/jpCommunityWallet, never back to a minter"},
+  {"id": "jpwallet-is-contract", "code": "0xdabd1c16a1037797f98d98328aa2a9220b857090", "is": "contract", "says": "jpWallet is itself a contract (Safe-style proxy bytecode), i.e. a team wallet, not a minter"},
+  {"id": "eth-balance", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0xf061a9001fa4957e7e0bc6143b332fd76759a471"], "is": "9780000000000000000", "says": "the contract holds 9.78 ETH of unwithdrawn mint proceeds"}
+ ]
+}

@@ -1,0 +1,86 @@
+[
+ {
+  "id": "signer",
+  "says": "the pool stores the operator key that its signed functions compare with",
+  "status": "ok",
+  "found": "0x000000000000000000000000aa0afc85bc509270345bb579e6b3f4dffe4d8777"
+ },
+ {
+  "id": "signereoa",
+  "says": "the operator key is a plain key account",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signernonce",
+  "says": "the operator key has sent transactions",
+  "status": "ok",
+  "found": "223"
+ },
+ {
+  "id": "factory",
+  "says": "the only caller allowed to replace the signer is the factory",
+  "status": "ok",
+  "found": "0x00000000000000000000000023c4af28b3f1e519cc6b8e981f88a74d5959ca56"
+ },
+ {
+  "id": "state",
+  "says": "the pool is in state 2",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000002"
+ },
+ {
+  "id": "eth",
+  "says": "the pool holds 1.46125 ETH",
+  "status": "ok",
+  "found": "1461250000000000000"
+ },
+ {
+  "id": "factorycode",
+  "says": "the factory's entry is createPool",
+  "status": "ok",
+  "found": "present in 6,307 bytes"
+ },
+ {
+  "id": "owed",
+  "says": "the pool records 1.46125 ETH, its whole balance, in slot 0x11",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000144767220a0a2000"
+ },
+ {
+  "id": "fees-key",
+  "says": "the key runs the fee withdrawal 0x12d7e533 by a direct call",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "fees-other",
+  "says": "another caller cannot",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "pay",
+  "says": "the investor payout runs from any caller with no signature",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "deposit",
+  "says": "an investor deposited with a call the key signed",
+  "status": "ok",
+  "found": "block 6,635,476, to 0xd4001a2bee20bcad4775d47499a3fc3516e93a08, succeeded"
+ },
+ {
+  "id": "tsig",
+  "says": "the library has the operator-signed transfer entry",
+  "status": "ok",
+  "found": "present in 18,497 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 selector in the library",
+  "status": "ok",
+  "found": "absent in 18,497 bytes"
+ }
+]

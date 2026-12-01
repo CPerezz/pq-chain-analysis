@@ -1,0 +1,128 @@
+[
+ {
+  "id": "eth",
+  "says": "1.46125 ETH",
+  "status": "ok",
+  "found": "1461250000000000000"
+ },
+ {
+  "id": "owed",
+  "says": "slot 0x11 records 1.46125 ETH, the whole balance",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000144767220a0a2000"
+ },
+ {
+  "id": "signer",
+  "says": "the key",
+  "status": "ok",
+  "found": "0x000000000000000000000000aa0afc85bc509270345bb579e6b3f4dffe4d8777"
+ },
+ {
+  "id": "keyeoa",
+  "says": "no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "keylive",
+  "says": "live",
+  "status": "ok",
+  "found": "223"
+ },
+ {
+  "id": "state",
+  "says": "state 2",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000002"
+ },
+ {
+  "id": "factory",
+  "says": "the factory",
+  "status": "ok",
+  "found": "0x00000000000000000000000023c4af28b3f1e519cc6b8e981f88a74d5959ca56"
+ },
+ {
+  "id": "setkey-other",
+  "says": "5295dfe6, which writes slot 0x14 (local run), refuses other callers",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "setkey-factory",
+  "says": "the factory may call it",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "factory-one",
+  "says": "the factory's single entry createPool, inside which its one 5295dfe6 call sits (offset 0x17d); no later path re-keys a pool",
+  "status": "ok",
+  "found": "present in 6,307 bytes"
+ },
+ {
+  "id": "fees-key",
+  "says": "the key runs 0x12d7e533 directly",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "fees-other",
+  "says": "others cannot",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "feeto",
+  "says": "0x12d7e533 sends slot 0x11 to this fee contract (local run: CALL dff90b5b with 1.46125 ETH, slot 0x11 zeroed)",
+  "status": "ok",
+  "found": "0x000000000000000000000000e6bd9c2996e41f2ac1fa1eeff2abb25fdb6c00f6"
+ },
+ {
+  "id": "feeto-code",
+  "says": "the fee receiver is a contract",
+  "status": "ok",
+  "found": "contract, 3,095 bytes"
+ },
+ {
+  "id": "feecall",
+  "says": "the library calls the fee contract's dff90b5b",
+  "status": "ok",
+  "found": "present in 18,497 bytes"
+ },
+ {
+  "id": "pay",
+  "says": "payout runs for anyone",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "token-unset",
+  "says": "no token is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "tokexit",
+  "says": "2d923501 reverts: it requires the token in slot 0xd, which is unset",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "c0d9-key",
+  "says": "c0d9e7fb reverts for the key at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "tsig",
+  "says": "signed transfer entry in the library",
+  "status": "ok",
+  "found": "present in 18,497 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "absent in 18,497 bytes"
+ }
+]

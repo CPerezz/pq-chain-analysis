@@ -1,0 +1,300 @@
+{
+ "cold_read": {
+  "what_is_wrong": "signed ETH claims need a signature from fixed key 0xd59ceaa6; it stops recovering if that key gets real code",
+  "how_bad": "informational: only the key holder migrating breaks it, and it can credit claims directly as owner",
+  "whose_money": "7.69 ETH, the operator's claim pot (the owner controls withdrawal through daoAdr)",
+  "what_can_the_team_do": "after migrating, credit claims with owner call 0x71ebd8f9; users then take them with 0x7f6664f9"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "balance 7.69 ETH; slot 5 = 0xd59ceaa6 and no runtime SSTORE writes slot 5 (local run of the deployed code: the signed claim, the batch and the setters write slots 0,1,2,3,4 only); bad signature refused",
+   "checks": [
+    "bal",
+    "signer",
+    "badsig"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "0x71ebd8f9 is the gap the author left: running the deployed bytecode locally from the owner with ([0x1111..],[5]) writes mapping slot 2 (the d1d3e6dc balance) = 5 and slot 3 (claimed flag) = 1; 0x7f6664f9 then pays that slot-2 balance with no signature; the signed claim 0x4c7a8554 (digest keccak(abi.encode(msg.sender, amount)), no prefix) sets slot 3 and pays at once. So the owner's direct credit plus the user's direct claim completes the same act. Withdraw needs daoAdr, unset at the block, which the owner sets directly",
+   "checks": [
+    "owner",
+    "batch-other",
+    "batch-owner",
+    "claim3",
+    "claim3-msg",
+    "claim3-empty",
+    "dao0",
+    "setdao",
+    "daoonly"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "revert text read on the node",
+   "checks": [
+    "badsig"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "owner-only and runs for the owner; what it writes is the balance mapping that 0x7f6664f9 pays",
+   "checks": [
+    "batch-other",
+    "batch-owner",
+    "claim3-msg"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "signed claims stop recovering for a key with real code",
+   "checks": [
+    "signer",
+    "badsig"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "breaks only if the key migrates; the owner credits by a direct call",
+   "checks": [
+    "owner",
+    "batch-owner",
+    "ownereoa"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "migration notice: INFORMATIONAL",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-19: the signer (also owner) completes the claim credit by a direct call alone; nothing locks",
+   "checks": [
+    "batch-owner",
+    "claim3-empty"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "0x71ebd8f9 credits balances paid by 0x7f6664f9",
+   "checks": [
+    "batch-owner",
+    "claim3"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "the pot is withdrawable only through the owner-set daoAdr; users hold no deposit here, only signed or credited claims",
+   "checks": [
+    "dao0",
+    "setdao",
+    "daoonly",
+    "bal"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no 1626ba7e in the code; the signed path only recovers and compares",
+   "checks": [
+    "no1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "the address holds the ETH and has its own state; not a proxy"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "slot 5 holds 0xd59ceaa6, an EOA without code",
+   "checks": [
+    "signer",
+    "ownereoa"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "the named act 0x71ebd8f9 is owner-only and writes the claim balance; setDaoAdr works for the owner",
+   "checks": [
+    "batch-owner",
+    "setdao"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "the signed claim still runs to the signature check",
+   "checks": [
+    "badsig"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "direct path exists and is stated: owner credit 0x71ebd8f9 then 0x7f6664f9",
+   "checks": [
+    "batch-owner",
+    "claim3-empty"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "the claim is checked once, when the user submits it; an unsubmitted signature gives no claim the owner cannot also credit"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a rated PQ-15 card"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "checks read this address's own runtime code",
+   "checks": [
+    "claim3"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "7.69 ETH, this address only",
+   "checks": [
+    "bal"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "no delegatecall; the claim logic is in this code"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "the card is a migration notice about a key, not a gas finding; no fixed gas amount guards the recovery here"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "no fixed gas on the recovery; with the key an EOA the claim recovers as today",
+   "checks": [
+    "ownereoa"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "bal",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3"
+   ],
+   "is": "7690295577700000000",
+   "says": "the contract holds 7.69 ETH"
+  },
+  {
+   "id": "signer",
+   "storage": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "slot": "0x5",
+   "is": "0x000000000000000000000000d59ceaa667cea4cd742dd634892283d09eac99be",
+   "says": "slot 5, the key the signed claim compares with, is 0xd59ceaa6"
+  },
+  {
+   "id": "owner",
+   "storage": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "slot": "0x0",
+   "is": "0x000000000000000000000000d59ceaa667cea4cd742dd634892283d09eac99be",
+   "says": "the owner is the same key"
+  },
+  {
+   "id": "ownereoa",
+   "code": "0xd59ceaa667cea4cd742dd634892283d09eac99be",
+   "is": "empty",
+   "says": "the key has no code at the block"
+  },
+  {
+   "id": "badsig",
+   "call": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "data": "0x4c7a85540000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041e5ddc160e4c8f92de507c7db9b982d4f9b7197bfa421864aeadc586bc96b09ae0ba0c5b131650ae4994cff1839341d00f3735ef5abc62ac8fe2cf50f65208e2a1b00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x3333333333333333333333333333333333333333",
+   "reverts_with": "checkSign: invalid signature",
+   "says": "the signed claim refuses a signature that does not recover the key"
+  },
+  {
+   "id": "batch-other",
+   "call": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "data": "0x71ebd8f9000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0x3333333333333333333333333333333333333333",
+   "reverts_with": "Ownable: caller is not the owner",
+   "says": "0x71ebd8f9 is owner-only"
+  },
+  {
+   "id": "batch-owner",
+   "call": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "data": "0x71ebd8f9000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0xd59ceaa667cea4cd742dd634892283d09eac99be",
+   "is": "0x",
+   "says": "the owner's direct 0x71ebd8f9 with an address and amount list runs with no signature"
+  },
+  {
+   "id": "claim3",
+   "bytecode": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "has": "637f6664f9",
+   "says": "the direct claim 0x7f6664f9 is in the dispatcher"
+  },
+  {
+   "id": "claim3-msg",
+   "bytecode": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "has": "75736572206e6f2062616c616e63652063616e20636c61696d",
+   "says": "0x7f6664f9 pays from the per-user balance ('user no balance can claim')"
+  },
+  {
+   "id": "claim3-empty",
+   "call": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "data": "0x7f6664f90000000000000000000000002222222222222222222222222222222222222222",
+   "from": "0x3333333333333333333333333333333333333333",
+   "reverts_with": "user no balance can claim",
+   "says": "0x7f6664f9 pays only a balance credited to the caller"
+  },
+  {
+   "id": "dao0",
+   "storage": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "slot": "0x4",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "daoAdr is unset at the block"
+  },
+  {
+   "id": "setdao",
+   "call": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "fn": "setDaoAdr(address)()",
+   "args": [
+    "0xd59ceaa667cea4cd742dd634892283d09eac99be"
+   ],
+   "from": "0xd59ceaa667cea4cd742dd634892283d09eac99be",
+   "is": "0x",
+   "says": "the owner sets the withdraw address directly"
+  },
+  {
+   "id": "daoonly",
+   "call": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "data": "0x2e1a7d4d0000000000000000000000000000000000000000000000000000000000000001",
+   "from": "0x3333333333333333333333333333333333333333",
+   "reverts_with": "caller is not the daoAdr",
+   "says": "withdraw is for daoAdr alone"
+  },
+  {
+   "id": "no1271",
+   "bytecode": "0x2e42b3af52f6ffaff822e48411a7d7b7dbac38d3",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 selector"
+  }
+ ]
+}

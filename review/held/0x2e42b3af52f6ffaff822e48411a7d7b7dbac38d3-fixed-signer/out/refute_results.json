@@ -1,0 +1,86 @@
+[
+ {
+  "id": "bal",
+  "says": "the contract holds 7.69 ETH",
+  "status": "ok",
+  "found": "7690295577700000000"
+ },
+ {
+  "id": "signer",
+  "says": "slot 5, the key the signed claim compares with, is 0xd59ceaa6",
+  "status": "ok",
+  "found": "0x000000000000000000000000d59ceaa667cea4cd742dd634892283d09eac99be"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is the same key",
+  "status": "ok",
+  "found": "0x000000000000000000000000d59ceaa667cea4cd742dd634892283d09eac99be"
+ },
+ {
+  "id": "ownereoa",
+  "says": "the key has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "badsig",
+  "says": "the signed claim refuses a signature that does not recover the key",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: checkSign: invalid signature', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "batch-other",
+  "says": "0x71ebd8f9 is owner-only",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "batch-owner",
+  "says": "the owner's direct 0x71ebd8f9 with an address and amount list runs with no signature",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "claim3",
+  "says": "the direct claim 0x7f6664f9 is in the dispatcher",
+  "status": "ok",
+  "found": "present in 5,462 bytes"
+ },
+ {
+  "id": "claim3-msg",
+  "says": "0x7f6664f9 pays from the per-user balance ('user no balance can claim')",
+  "status": "ok",
+  "found": "present in 5,462 bytes"
+ },
+ {
+  "id": "claim3-empty",
+  "says": "0x7f6664f9 pays only a balance credited to the caller",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: user no balance can claim', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "dao0",
+  "says": "daoAdr is unset at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "setdao",
+  "says": "the owner sets the withdraw address directly",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "daoonly",
+  "says": "withdraw is for daoAdr alone",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: caller is not the daoAdr', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 5,462 bytes"
+ }
+]

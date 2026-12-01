@@ -1,0 +1,31 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card", "how_bad": "removal: no card", "whose_money": "removal: no card", "what_can_the_team_do": "removal: no card"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "OpenDAO.sol 38-51: claim is the only own function and only raises _totalSupply (line 49); line 41-42 caps the new total at MAX_SUPPLY, a constant (line 9); _totalSupply (slot 2) reads 1e32 = MAX_SUPPLY at the block, so only amount 0 passes and nothing can be minted. The only code lowering _totalSupply is the internal _burn (ERC20.sol 283-297), never called; _mint does not touch the supply (264 commented). The runtime code has 23 selectors, all mapped (ERC20 views/transfers/approvals, the 10 OpenDAO constants/getters and claim), no burn/burnFrom, and the disassembly has no SELFDESTRUCT or DELEGATECALL; cSigner is immutable and there is no owner. A zero-amount claim still recovers but mints nothing.", "checks": ["supply", "slot2", "max", "maxconst", "cap", "totalset", "burnint", "mintnosupply", "noburn", "noburnfrom", "claimsel", "signerimm", "notproxy"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier's recoveries (307,004 calls) end at block 13,991,826 (the Dec 2021 claim period); scan.recovered is empty and the latest traced transactions (approve, router) recover nothing; with supply at the cap any claim now mints 0", "checks": ["supply", "cap"]},
+  "unnamed-call": {"result": "tried-holds", "note": "scan.codes: n_ec 1, target_unknown 0, ec_like_unknown 0, delegatecalls 0, complete; my disassembly of the code at the block has no DELEGATECALL or SELFDESTRUCT; the one recovery is the ecrecover at OpenDAO.sol 48", "checks": ["claimsel", "notproxy"]},
+  "other-contract": {"result": "tried-holds", "note": "dossier dependents is empty; the recovery is done here (line 48) and only gates this contract's own mint", "checks": ["totalset"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty (no proxy in the study's table points here) and copies is empty; the address is not a proxy itself", "checks": ["notproxy"]},
+  "disproof-read": {"result": "tried-holds", "note": "re-read at block 26,438,999: totalSupply() and storage slot 2 (_totalSupply, after _balances 0 and _allowances 1) are both 1e32, equal to MAX_SUPPLY", "checks": ["supply", "slot2", "max"]},
+  "reopened": {"result": "tried-holds", "note": "MAX_SUPPLY is a constant, cSigner immutable, no owner or admin; nothing external lowers _totalSupply (no burn/burnFrom selector; _burn internal and uncalled; _mint does not change the supply); no proxy, delegatecall or selfdestruct", "checks": ["maxconst", "burnint", "mintnosupply", "noburn", "noburnfrom", "signerimm"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "supply", "call": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "fn": "totalSupply()(uint256)", "is": "100000000000000000000000000000000", "says": "total supply at the block is 1e32"},
+  {"id": "slot2", "storage": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "slot": "0x2", "is": "0x00000000000000000000000000000000000004ee2d6d415b85acef8100000000", "says": "_totalSupply's raw slot holds 1e32"},
+  {"id": "max", "call": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "fn": "MAX_SUPPLY()(uint256)", "is": "100000000000000000000000000000000", "says": "the cap is 1e32"},
+  {"id": "maxconst", "source": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "file": "contracts/OpenDAO.sol", "line": 9, "has": "uint256 public constant MAX_SUPPLY = uint248(1e14 ether);", "says": "the cap is a constant"},
+  {"id": "cap", "source": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "file": "contracts/OpenDAO.sol", "lines": [41, 42], "has": "require(total <= MAX_SUPPLY, \"OpenDAO: Exceed max supply\");", "says": "claim reverts above the cap"},
+  {"id": "totalset", "source": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "file": "contracts/OpenDAO.sol", "lines": [48, 50], "has": "_totalSupply = total;", "says": "claim recovers here and only raises the supply"},
+  {"id": "burnint", "source": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "file": "contracts/ERC20.sol", "lines": [283, 293], "has": "_totalSupply -= amount;", "says": "the only supply decrease is in the internal _burn"},
+  {"id": "mintnosupply", "source": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "file": "contracts/ERC20.sol", "line": 264, "has": "// _totalSupply += amount;", "says": "_mint does not change the supply"},
+  {"id": "noburn", "selector": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "fn": "burn(uint256)", "absent": true, "says": "no burn function"},
+  {"id": "noburnfrom", "selector": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "fn": "burnFrom(address,uint256)", "absent": true, "says": "no burnFrom function"},
+  {"id": "claimsel", "selector": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "fn": "claim(uint256,bytes32,bytes32)", "says": "claim is in the runtime code"},
+  {"id": "signerimm", "source": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "file": "contracts/OpenDAO.sol", "line": 36, "has": "address public immutable cSigner;", "says": "the signer cannot be changed"},
+  {"id": "notproxy", "code": "0x3b484b82567a09e2588a13d54d032153f0c0aee0", "is": "contract", "bytes": 4433, "says": "4,433-byte own code, not a delegation"}
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "EtherFlipGold.sol has exactly one ecrecover-shaped call (dossier scan.codes: n_ec 1, ec_gas_const 3000), at line 985 inside safer_ecrecover. verifySig (814-817) reaches the Ledger key comparison only through that same call, and oraclize_randomDS_proofVerify__sessionKeyValidity (852) reaches it the same way for the fixed LEDGERKEY. Once the call fails under EIP-8151 (3,000 gas below the 3,200/6,100 floor), the output buffer is never written by the precompile, so the recovered value cannot be a forged match to any key, fixed or not: every proof takes the already-filed failed-proof branch (EtherFlipGold.sol:1109-1112), exactly the outcome the fixed-gas-recovery card describes. There is no comparison that can succeed outside that one call, so no separate signer-forging exposure exists beside it.",
+   "checks": ["onecall-src", "onecall-bytes", "verifysig", "sessionkey", "fail-branch"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "dossier: 0 calls in the 90-day window at the block; historical recoveries (230 calls to block 24.7M) all went through this one shared call (the source has exactly one `call(3000,1,...)` literal, line 985), so they support the gas card, not a second signer-specific path.",
+   "checks": ["onecall-src"]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "scan.codes shows n_ec 1 (the one named call at line 985); target_unknown 3 are the dynamic ETH/token transfers (playerAddress[...].transfer, tokenReward/bonusToken/sponsoredBonusToken.transfer), none of recovery shape; no delegatecall (delegatecalls 0).",
+   "checks": ["onecall-bytes"]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "No other contract checks this signature on EtherFlipGold's behalf; verifySig and the proof-verify chain run entirely inside this code, and Oraclize's connector only gates who may call __callback, after which this contract alone recovers the proof.",
+   "checks": ["cb"]
+  },
+  "proxies": {
+   "result": "does-not-apply",
+   "note": "scan.implementation_of is empty: no proxy in the study's table points at this address; not a proxy case."
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "gas/ver/sessionkey lines re-read from the verified source at the pinned block; the single-call fact (n_ec 1) comes from the dossier's own scan of this address's code.",
+   "checks": ["onecall-src", "onecall-bytes"]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "LEDGERKEY is a literal constant in the deployed bytecode (no storage slot, no setter); no proxy slot and no upgradeTo exist to replace safer_ecrecover's gas or add a second recovery path.",
+   "checks": ["no-proxy", "no-upgrade"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "onecall-src", "source": "0x48d8f22d45e40f34cb7c10799f31246f134e9b7f", "file": "EtherFlipGold.sol", "has": "ret := call(3000, 1, 0, size, 128, size, 32)", "line": 985, "says": "the one ecrecover call in this code, shared by every recovery"},
+  {"id": "onecall-bytes", "bytecode": "0x48d8f22d45e40f34cb7c10799f31246f134e9b7f", "has": "60006001610bb8f1", "says": "the runtime code has a single literal-3000-gas call to address 1"},
+  {"id": "verifysig", "source": "0x48d8f22d45e40f34cb7c10799f31246f134e9b7f", "file": "EtherFlipGold.sol", "has": "(sigok, signer) = safer_ecrecover(tosignh, 27, sigr, sigs);", "lines": [814, 817], "says": "verifySig recovers only through safer_ecrecover"},
+  {"id": "sessionkey", "source": "0x48d8f22d45e40f34cb7c10799f31246f134e9b7f", "file": "EtherFlipGold.sol", "has": "sigok = verifySig(sha256(tosign3), sig3, LEDGERKEY);", "line": 852, "says": "the fixed Ledger key is checked through the same recovery call"},
+  {"id": "fail-branch", "source": "0x48d8f22d45e40f34cb7c10799f31246f134e9b7f", "file": "EtherFlipGold.sol", "has": "if (oraclize_randomDS_proofVerify__returnCode(_queryId, _result, _proof) != 0 || _proof.length == 0) {", "line": 1109, "says": "any failed proof, including a failed Ledger-key check, takes the refund branch already covered by the gas card"},
+  {"id": "cb", "source": "0x48d8f22d45e40f34cb7c10799f31246f134e9b7f", "file": "EtherFlipGold.sol", "has": "if (msg.sender != oraclize_cbAddress()) throw;", "line": 1052, "says": "only Oraclize's own callback address may call __callback; no other contract performs this recovery"},
+  {"id": "no-proxy", "storage": "0x48d8f22d45e40f34cb7c10799f31246f134e9b7f", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": 0, "says": "EIP-1967 slot empty"},
+  {"id": "no-upgrade", "selector": "0x48d8f22d45e40f34cb7c10799f31246f134e9b7f", "fn": "upgradeTo(address)", "absent": true, "says": "no upgradeTo"}
+ ]
+}
