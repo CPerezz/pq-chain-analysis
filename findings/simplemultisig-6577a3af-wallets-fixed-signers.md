@@ -1,70 +1,195 @@
 ---
 id: simplemultisig-6577a3af-wallets-fixed-signers
-title: "SimpleMultiSig: wallet with signers fixed in code"
+format: 2
+title: Unused wallet with three fixed owners locks its ETH if two move to real code
 status: confirmed
-severity: HIGH
-patterns: [PQ-17]
-impact: funds-locked
-contracts:
-- address: "0x6577a3af5e29d9a08f7b754d75453d4f6a87e664"
-  family: "17da11332b2149830ead5d7e5bfba69a"
+severity: INFORMATIONAL
+justification: Breaks only if owners move to real code; two owners can first sign the ETH out to another wallet.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x6577a3af5e29d9a08f7b754d75453d4f6a87e664'
+  name: SimpleMultiSig
+  code: verified
+  code_url: https://etherscan.io/address/0x6577a3af5e29d9a08f7b754d75453d4f6a87e664#code
   copies: 11
-  name: "SimpleMultiSig"
-  upgradeable: "no"
-  rating: HIGH
-  value_usd: 113
-  value_basis: held
-  value_as_of: 2026-11-18
+  family: 17da11332b2149830ead5d7e5bfba69a
+  upgradeable: 'no'
+value:
+  usd: 80
+  basis: held
+activity:
   txs_90d: 0
-fix:
-  layer: new-deployment
-  who_acts: "the wallet signers"
-evidence:
-  level: source-read
-  block: 26438999
+impact: funds-locked
+action: Before a second owner moves its account to real code, have two owners sign a transfer of the 0.044 ETH to
+  a wallet whose owners can change.
+evidence_level: source
+checks:
+- id: set
+  source: '0x6577a3af5e29d9a08f7b754d75453d4f6a87e664'
+  file: SimpleMultiSig.sol
+  line: 19
+  has: ownersArr = owners_;
+  says: owners are stored only in the constructor
+  for:
+  - what
+- id: len
+  source: '0x6577a3af5e29d9a08f7b754d75453d4f6a87e664'
+  file: SimpleMultiSig.sol
+  line: 25
+  has: require(sigR.length == threshold);
+  says: execute needs exactly threshold signatures
+  for:
+  - what
+- id: rec
+  source: '0x6577a3af5e29d9a08f7b754d75453d4f6a87e664'
+  file: SimpleMultiSig.sol
+  lines:
+  - 33
+  - 34
+  has: require(recovered > lastAdd && isOwner[recovered]);
+  says: each signature is recovered with ecrecover and must be a distinct owner
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: thr
+  call: '0x6577a3af5e29d9a08f7b754d75453d4f6a87e664'
+  fn: threshold()(uint256)
+  is: 2
+  says: two owner signatures are needed
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: nonce
+  call: '0x6577a3af5e29d9a08f7b754d75453d4f6a87e664'
+  fn: nonce()(uint256)
+  is: 0
+  says: no execute has ever run
+  for:
+  - what
+- id: o0
+  call: '0x6577a3af5e29d9a08f7b754d75453d4f6a87e664'
+  fn: ownersArr(uint256)(address)
+  args:
+  - 0
+  is: '0x33f470ab13f868e324dcdd37f20d6636f62e71b7'
+  says: owner 0
+  for:
+  - action
+  - what
+- id: o1
+  call: '0x6577a3af5e29d9a08f7b754d75453d4f6a87e664'
+  fn: ownersArr(uint256)(address)
+  args:
+  - 1
+  is: '0x423dad5d31c8655ba3aca59efd9bdb6a25d0ab7d'
+  says: owner 1
+  for:
+  - action
+  - what
+- id: o2
+  call: '0x6577a3af5e29d9a08f7b754d75453d4f6a87e664'
+  fn: ownersArr(uint256)(address)
+  args:
+  - 2
+  is: '0xc7db6954e0ea777a06d1787ed11274da9b4005d9'
+  says: owner 2
+  for:
+  - action
+  - what
+- id: o3
+  call: '0x6577a3af5e29d9a08f7b754d75453d4f6a87e664'
+  fn: ownersArr(uint256)(address)
+  args:
+  - 3
+  reverts: true
+  says: there is no fourth owner
+  for:
+  - what
+- id: c0
+  code: '0x33f470ab13f868e324dcdd37f20d6636f62e71b7'
+  is: empty
+  says: owner 0 has no code
+  for:
+  - action
+  - justification
+- id: c1
+  code: '0x423dad5d31c8655ba3aca59efd9bdb6a25d0ab7d'
+  is: empty
+  says: owner 1 has no code
+  for:
+  - action
+  - justification
+- id: c2
+  code: '0xc7db6954e0ea777a06d1787ed11274da9b4005d9'
+  is: empty
+  says: owner 2 has no code
+  for:
+  - action
+  - justification
+- id: bal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x6577a3af5e29d9a08f7b754d75453d4f6a87e664'
+  is: '44413700000000000'
+  says: the wallet holds 0.044 ETH
+  for:
+  - action
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-wallets-fixed-signers"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: HIGH
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-6577a3af, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: HIGH
-  note: "No setter for the signer set, no ERC-1271/code check, not a proxy and no upgrade function; every outflow needs an ecrecovered signer signature, so a fixed signer with code locks the funds. Moving funds out beforehand is a migration step, not a way out."
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: SimpleMultiSig (0.044 ETH, never executed, nonce 0): 2 of 3 fixed owners sign with ECDSA; no
+    setter. Locks once two owners take real code. Re-rated HIGH to INFORMATIONAL, PQ-17. Refuter agreed with no
+    objection.'
+related: []
 ---
 
-## Summary
+## What happens
 
-SimpleMultiSig (solc 0.4, 2 of 3 owners) whose owners are set at deployment. Every execute needs 2 ecrecovered owner signatures.
-
-## Mechanism
-
-PQ-17. No function replaces a signer. Once enough signer accounts take real code, the wallet can no longer move anything.
+This wallet pays out only when two of its three fixed owners sign with ECDSA; the caller never counts. It has never paid out. An owner whose account takes real code can no longer sign; a delegation still works. Once two owners take real code, the 0.044 ETH is locked.
 
 ## Evidence
 
-- How it was placed: SimpleMultiSig execute: threshold owners, set at deployment; no function changes them. Read (function text).
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- dossier source (recovered by EthereumHistory): SimpleMultiSig execute: threshold signatures recovered by ecrecover, strictly increasing, each isOwner; owners set only in the constructor
-- threshold()=2, ownersArr = 3 owners (latest); code 1736 bytes, no proxy slot
-- Signers 0x33F470Ab13F868e324DCdD37f20d6636F62E71B7, 0x423dAD5D31C8655ba3aca59eFD9bdB6A25d0Ab7d, 0xc7db6954E0Ea777A06d1787ED11274Da9b4005d9: all EOAs, no code (latest, block ~26452917); value_usd 113, txs_90d 0, last_active None (row)
+- [The wallet's code](https://etherscan.io/address/0x6577a3af5e29d9a08f7b754d75453d4f6a87e664#code) recovers each signature with ecrecover and requires owners in increasing order, two in all.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $113 (ETH and 49 priced tokens, over 11 addresses).
-- Activity: 0 transactions called it in the 90 days before that block.
+### Mechanism
 
-## Remediation
+SimpleMultiSig (solc 0.4). The constructor (lines 10-21) stores the owners in isOwner and ownersArr and the threshold. execute (line 24) requires exactly threshold signatures (line 25), hashes the ERC-191 transaction with the nonce, and for each signature calls ecrecover (line 33), requiring the recovered address to exceed the previous one and be an owner (line 34). It then increments the nonce and calls the destination. The only other function is the payable fallback; nothing writes owners or threshold after deployment, and there is no ERC-1271 path or delegatecall.
 
-Signers move the funds to a new wallet (or PQ-ready account) before any signer key gets real code; the contract itself cannot be fixed.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999; 11 addresses run this code.
+- Ruled out: an ERC-1271 path for an owner with code: the source never calls isValidSignature.
+- Ruled out: a direct path for an owner: execute never checks msg.sender.
+- Ruled out: a way to replace owners: only the constructor writes them; execute and the fallback are the only functions.
+- Ruled out: owners already with code: all three owners are empty accounts at the block.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-wallets-fixed-signers` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: HIGH. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

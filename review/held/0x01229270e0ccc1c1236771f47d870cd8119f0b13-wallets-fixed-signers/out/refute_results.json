@@ -1,0 +1,104 @@
+[
+ {
+  "id": "rcv",
+  "says": "ecrecover is a STATICCALL that forwards all remaining gas",
+  "status": "ok",
+  "found": "present in 5,159 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 5,159 bytes"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 5,159 bytes"
+ },
+ {
+  "id": "callsite",
+  "says": "spend's only CALL (0x3b4) sends the signed value and data to the signed destination with all gas",
+  "status": "ok",
+  "found": "present in 5,159 bytes"
+ },
+ {
+  "id": "caller",
+  "says": "the code's one CALLER (0xa9) only feeds the deposit event of the receive path",
+  "status": "ok",
+  "found": "present in 5,159 bytes"
+ },
+ {
+  "id": "olen",
+  "says": "the stored owner array holds three owners",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "req",
+  "says": "three signatures are required",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "nonce",
+  "says": "two signed spends have run",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000002"
+ },
+ {
+  "id": "flag0",
+  "says": "owner 1 is flagged in the isOwner mapping (slot 0)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "flag1",
+  "says": "owner 2 is flagged in the isOwner mapping (slot 0)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "flag2",
+  "says": "owner 3 is flagged in the isOwner mapping (slot 0)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "getown",
+  "says": "getOwners lists the same three",
+  "status": "ok",
+  "found": "('0xe85ebd1541c0e48ef5fee688ecd253ea9ed6ce95', '0xf7ea3791af4fbd6501babe051b3930241a866395', '0xdc6ccd020ce65caf5436bcd8c929eef1b48b4f5b')"
+ },
+ {
+  "id": "usdt",
+  "says": "the wallet holds 1.81 USDT",
+  "status": "ok",
+  "found": "1812213"
+ },
+ {
+  "id": "eth",
+  "says": "no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "c0",
+  "says": "owner 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "owner 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

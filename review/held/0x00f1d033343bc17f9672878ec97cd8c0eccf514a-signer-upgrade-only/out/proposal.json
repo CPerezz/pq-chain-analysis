@@ -1,0 +1,60 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This Safe proxy still runs the launchpad, with a setup pending. The setup's owner signatures are checked by CheckNSignatures, which asks an owner that signs with v = 0 through ERC-1271 instead of recovering it, so an owner whose account takes real code with ERC-1271 can still sign; a validator module named in the setup data is a second path that does not recover owners.",
+  "checks": [
+   "singleton",
+   "inithash",
+   "v0",
+   "v0signer",
+   "erc1271",
+   "recover",
+   "module"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "singleton",
+   "says": "the proxy's singleton is still the Safe7579Launchpad: the Safe has not been set up",
+   "status": "ok",
+   "found": "0x0000000000000000000000007579011ab74c46090561ea277ba79d510c6c00ff"
+  },
+  {
+   "id": "inithash",
+   "says": "a setup is pending: its InitData hash (owners, threshold, validators) is stored",
+   "status": "ok",
+   "found": "0xad993e9508643ec77f94ccb405267c906e450a0dcb0bd5fb3bf1490430ee8f03"
+  },
+  {
+   "id": "recover",
+   "says": "the fallback validation checks the owners' signatures with CheckNSignatures",
+   "status": "ok",
+   "found": "node_modules/@rhinestone/safe7579/src/Safe7579Launchpad.sol lines 296-296: address[] memory signers = _hash.recoverNSignatures(signatures, safeSetupCallData.threshold);"
+  },
+  {
+   "id": "module",
+   "says": "a validator module installed by the setup data validates the operation instead, without the owner signature check",
+   "status": "ok",
+   "found": "node_modules/@rhinestone/safe7579/src/Safe7579Launchpad.sol lines 257-259: if (userOpValidatorInstalled) { // validate userOp with selected validation module. validationData = IValidator(validato"
+  },
+  {
+   "id": "v0",
+   "says": "a signature with v = 0 is a contract signature",
+   "status": "ok",
+   "found": "node_modules/@rhinestone/checknsignatures/src/CheckNSignatures.sol lines 49-49: if (v == 0) {"
+  },
+  {
+   "id": "v0signer",
+   "says": "the signer address is taken from the signature, not recovered",
+   "status": "ok",
+   "found": "node_modules/@rhinestone/checknsignatures/src/CheckNSignatures.sol lines 53-53: _signer = address(uint160(uint256(r)));"
+  },
+  {
+   "id": "erc1271",
+   "says": "that signer is asked through ERC-1271",
+   "status": "ok",
+   "found": "node_modules/@rhinestone/checknsignatures/src/CheckNSignatures.sol lines 89-89: ISignatureValidator(_signer).isValidSignature(dataHash, contractSignature)"
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+[
+ {
+  "id": "gas",
+  "says": "the precompile is called with a fixed 3,072 gas",
+  "status": "ok",
+  "found": "present in 1,041 bytes"
+ },
+ {
+  "id": "dispatch",
+  "says": "the dispatcher lists the two payouts, three owner setters and two getters",
+  "status": "ok",
+  "found": "present in 1,041 bytes"
+ },
+ {
+  "id": "owner-check",
+  "says": "the first recovered signer's storage flag must be non-zero",
+  "status": "ok",
+  "found": "present in 1,041 bytes"
+ },
+ {
+  "id": "priv-check",
+  "says": "the second recovered signer's storage flag must equal 3",
+  "status": "ok",
+  "found": "present in 1,041 bytes"
+ },
+ {
+  "id": "execute",
+  "says": "after both recoveries, the call's destination and calldata come from the signed message, forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 1,041 bytes"
+ },
+ {
+  "id": "addowner",
+  "says": "adding an owner requires the slot to be empty and the caller to be this contract",
+  "status": "ok",
+  "found": "present in 1,041 bytes"
+ },
+ {
+  "id": "rmowner",
+  "says": "removing an owner requires the flag to be 1 and the caller to be this contract",
+  "status": "ok",
+  "found": "present in 1,041 bytes"
+ },
+ {
+  "id": "selfcall",
+  "says": "the call's destination is CALLDATALOAD(0x24), not a hardcoded address, so it can be set to this contract itself",
+  "status": "ok",
+  "found": "present in 1,041 bytes"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "o1",
+  "says": "0xbb387ebb\u2026 is a stored key",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "o2",
+  "says": "0x9597b7bb\u2026 is a stored key",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "c1",
+  "says": "key 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "key 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.005 ETH",
+  "status": "ok",
+  "found": "5000000000000000"
+ }
+]

@@ -1,0 +1,390 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A BitGo-style wallet: one signer calls, a different signer's ECDSA signature approves; a signer with real code can call but its signature no longer recovers.",
+  "how_bad": "Migration notice (INFORMATIONAL): the 2 USDT locks only once all three signers have real code.",
+  "whose_money": "The signers' money held in the wallet, 2 USDT; the card leaves whose unestablished.",
+  "what_can_the_team_do": "Two signers move the USDT to a wallet with replaceable signers before the last signer account migrates."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "Both send functions gate msg.sender through isSigner, recover via precompile 1, require a signer different from the caller; 3 signers in slot 0, no fourth.",
+   "checks": [
+    "gateeth",
+    "gatetok",
+    "ecrec",
+    "issigner",
+    "notself",
+    "slen",
+    "s3"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "The caller check reads only msg.sender (no code-size or ORIGIN check); the co-signer is only recovered, no ERC-1271.",
+   "checks": [
+    "gateeth",
+    "ecrec",
+    "no1271",
+    "no1271b"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "With one code-free signer left, a coded signer calls and it signs; with none left nothing recovers. Signers cannot change: the wallet's only SSTOREs are safe mode (slot 1) and sequence ids (slots 2-11); the four undecoded selectors reach no SSTORE, CALL, CREATE, SELFDESTRUCT or LOG (my disassembly with a constant-tracking walk of every handler (no unresolved jumps)).",
+   "checks": [
+    "usdt",
+    "seqw",
+    "safew",
+    "h73",
+    "ha2",
+    "hd2",
+    "hed",
+    "slen"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "Caller gate, ecrecover, isSigner and caller-differs checks are in the code.",
+   "checks": [
+    "gateeth",
+    "ecrec",
+    "issigner",
+    "notself"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "Three fixed signers; it locks only when all three have code.",
+   "checks": [
+    "slen",
+    "s3",
+    "seqw",
+    "safew"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "A coded signer still approves by calling; recovery needed from one other code-free signer.",
+   "checks": [
+    "gateeth",
+    "notself",
+    "issigner"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "Needs all signers to move their own accounts to code: migration notice, INFORMATIONAL."
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "Every payout needs one recovered signature besides the caller, so it locks once all signers have code: PQ-17, not PQ-19.",
+   "checks": [
+    "notself",
+    "issigner"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "Two of the three listed, code-free signers can call sendMultiSigToken; safe mode is off.",
+   "checks": [
+    "s0",
+    "s1",
+    "s2",
+    "s3",
+    "slen",
+    "c0",
+    "c1",
+    "c2",
+    "usdt",
+    "safe",
+    "gatetok"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no ERC-1271 selector; the co-signer is accepted only through the precompile recovery",
+   "checks": [
+    "no1271",
+    "no1271b",
+    "ecrec"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "not a proxy target; holds its own 2 USDT and signers"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "slot 0 = 3 signers, signers(3) reverts, none has code, safe mode off",
+   "checks": [
+    "slen",
+    "s0",
+    "s1",
+    "s2",
+    "s3",
+    "c0",
+    "c1",
+    "c2",
+    "safe"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "no signer setter: I walked all 13 handlers; the only SSTOREs write slot 1 (safe mode, from 0xfc0f392d) and slots 2-11 (sequence ids, from the send functions); 0x73bb0cb5, 0xa2754259, 0xd258967b, 0xed9989c1 are non-payable and reach no SSTORE/CALL/CREATE/SELFDESTRUCT/LOG; a third SSTORE (0x255e) lies in the embedded forwarder code at 0x250e",
+   "checks": [
+    "seqw",
+    "safew",
+    "h73",
+    "ha2",
+    "hd2",
+    "hed"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "safe mode is off (and would only restrict destinations to signers); no pause",
+   "checks": [
+    "safe"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "value leaves only via sendMultiSig (CALL 0x10bf) and sendMultiSigToken (CALL 0x9eb), both needing the recovered co-signer; flushForwarderTokens' CALLs send no value from the wallet; the four undecoded selectors move nothing",
+   "checks": [
+    "notself",
+    "issigner",
+    "h73",
+    "ha2",
+    "hd2",
+    "hed"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "owners sign spends of their own wallet; no other party holds a signature that the contract checks later on chain"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a rated PQ-15 signature finding; this is a migration notice"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "checks read this address's own code and state; not a proxy",
+   "checks": [
+    "gateeth",
+    "slen"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "2 USDT and no ETH at this address alone (no copies)",
+   "checks": [
+    "usdt",
+    "eth"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "the recovery and the 2 USDT the card counts are in this contract; its CREATE (0x19a1, createForwarder) only makes deposit forwarders, whose funds the card does not count"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding; the recovery CALL forwards all remaining gas"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "recovery forwards all gas, no fixed amount; nothing fails without a migration",
+   "checks": [
+    "ecrec"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "gateeth",
+   "bytecode": "0x39ef04d18c51725de822cd325718e3b77f35fefc",
+   "has": "610d293361137a565b1515610d9d57",
+   "says": "sendMultiSig reverts unless the caller is a signer"
+  },
+  {
+   "id": "gatetok",
+   "bytecode": "0x39ef04d18c51725de822cd325718e3b77f35fefc",
+   "has": "6106d53361137a565b151561074957",
+   "says": "sendMultiSigToken does the same"
+  },
+  {
+   "id": "ecrec",
+   "bytecode": "0x39ef04d18c51725de822cd325718e3b77f35fefc",
+   "has": "6020810390808403906000865af115",
+   "says": "the recovery is a CALL forwarding all remaining gas"
+  },
+  {
+   "id": "issigner",
+   "bytecode": "0x39ef04d18c51725de822cd325718e3b77f35fefc",
+   "has": "6123c7565b90506120038161137a565b1515612077",
+   "says": "the recovered address must be a signer"
+  },
+  {
+   "id": "notself",
+   "bytecode": "0x39ef04d18c51725de822cd325718e3b77f35fefc",
+   "has": "5b3373ffffffffffffffffffffffffffffffffffffffff168173ffffffffffffffffffffffffffffffffffffffff161415612119",
+   "says": "the recovered address must differ from the caller"
+  },
+  {
+   "id": "no1271",
+   "bytecode": "0x39ef04d18c51725de822cd325718e3b77f35fefc",
+   "has": "1626ba7e",
+   "says": "no ERC-1271 selector",
+   "absent": true
+  },
+  {
+   "id": "no1271b",
+   "bytecode": "0x39ef04d18c51725de822cd325718e3b77f35fefc",
+   "has": "20c13b0b",
+   "says": "no legacy ERC-1271 selector",
+   "absent": true
+  },
+  {
+   "id": "seqw",
+   "bytecode": "0x39ef04d18c51725de822cd325718e3b77f35fefc",
+   "has": "5b82600283600a811015156123bd57fe5b01819055",
+   "says": "SSTORE 0x23c1 writes slot 2+i with i<10 (sequence ids), never slot 0 or the signer data"
+  },
+  {
+   "id": "safew",
+   "bytecode": "0x39ef04d18c51725de822cd325718e3b77f35fefc",
+   "has": "5b60018060006101000a81548160ff0219169083151502179055",
+   "says": "SSTORE 0x1e91 writes the safe-mode flag in slot 1"
+  },
+  {
+   "id": "h73",
+   "bytecode": "0x39ef04d18c51725de822cd325718e3b77f35fefc",
+   "has": "5b3480156103d257600080fd5b506103f5600480360381019080803560001916",
+   "says": "0x73bb0cb5: non-payable, decodes one bytes32 and jumps to a pure routine"
+  },
+  {
+   "id": "ha2",
+   "bytecode": "0x39ef04d18c51725de822cd325718e3b77f35fefc",
+   "has": "5b3480156104a557600080fd5b5061053e600480360381019080803573ffffff",
+   "says": "0xa2754259: non-payable, decodes its arguments, no state change"
+  },
+  {
+   "id": "hd2",
+   "bytecode": "0x39ef04d18c51725de822cd325718e3b77f35fefc",
+   "has": "5b3480156105e157600080fd5b50610654600480360381019080803573ffffff",
+   "says": "0xd258967b: non-payable, decodes its arguments, no state change"
+  },
+  {
+   "id": "hed",
+   "bytecode": "0x39ef04d18c51725de822cd325718e3b77f35fefc",
+   "has": "5b34801561067e57600080fd5b5061069d600480360381019080803590602001",
+   "says": "0xed9989c1: non-payable, decodes one word and returns one word"
+  },
+  {
+   "id": "slen",
+   "storage": "0x39ef04d18c51725de822cd325718e3b77f35fefc",
+   "slot": "0x0",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000003",
+   "says": "the signers array holds three entries"
+  },
+  {
+   "id": "safe",
+   "storage": "0x39ef04d18c51725de822cd325718e3b77f35fefc",
+   "slot": "0x1",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "safe mode is off"
+  },
+  {
+   "id": "s3",
+   "call": "0x39ef04d18c51725de822cd325718e3b77f35fefc",
+   "fn": "signers(uint256)(address)",
+   "says": "no fourth signer",
+   "args": [
+    3
+   ],
+   "reverts": true
+  },
+  {
+   "id": "s0",
+   "call": "0x39ef04d18c51725de822cd325718e3b77f35fefc",
+   "fn": "signers(uint256)(address)",
+   "says": "signer 1",
+   "args": [
+    0
+   ],
+   "is": "0xe110abb2e909e7e1d2177b59b44f5a465edf062e"
+  },
+  {
+   "id": "s1",
+   "call": "0x39ef04d18c51725de822cd325718e3b77f35fefc",
+   "fn": "signers(uint256)(address)",
+   "says": "signer 2",
+   "args": [
+    1
+   ],
+   "is": "0xd4e678e050d1840beab60ef7aef54c338f0ec23b"
+  },
+  {
+   "id": "s2",
+   "call": "0x39ef04d18c51725de822cd325718e3b77f35fefc",
+   "fn": "signers(uint256)(address)",
+   "says": "signer 3",
+   "args": [
+    2
+   ],
+   "is": "0xeda319933e36ef3dc813842b9da448d353819f9f"
+  },
+  {
+   "id": "usdt",
+   "call": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+   "fn": "balanceOf(address)(uint256)",
+   "says": "the wallet holds 2 USDT",
+   "args": [
+    "0x39ef04d18c51725de822cd325718e3b77f35fefc"
+   ],
+   "is": 2000000
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "says": "no ETH",
+   "args": [
+    "0x39ef04d18c51725de822cd325718e3b77f35fefc"
+   ],
+   "is": 0
+  },
+  {
+   "id": "c0",
+   "code": "0xe110abb2e909e7e1d2177b59b44f5a465edf062e",
+   "is": "empty",
+   "says": "signer 1 has no code"
+  },
+  {
+   "id": "c1",
+   "code": "0xd4e678e050d1840beab60ef7aef54c338f0ec23b",
+   "is": "empty",
+   "says": "signer 2 has no code"
+  },
+  {
+   "id": "c2",
+   "code": "0xeda319933e36ef3dc813842b9da448d353819f9f",
+   "is": "empty",
+   "says": "signer 3 has no code"
+  }
+ ]
+}

@@ -1,0 +1,261 @@
+{
+ "cold_read": {
+  "what_is_wrong": "both recoveries of every payout get a fixed 3,072 gas, so all fail under EIP-8151",
+  "how_bad": "CRITICAL: fixed gas with no proxy or upgrade path, per the card",
+  "whose_money": "users: the card says users' funds, 0.005 ETH at this address",
+  "what_can_the_team_do": "sign a transfer of the 0.005 ETH to a new wallet before activation"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "dispatcher and flag checks; both stored keys here have flag 3 \u2014 read at the cited bytes of this address's own code at block 26438999",
+   "checks": [
+    "r-dispatch",
+    "r-k1",
+    "r-k2"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "0x0c00 gas to STATICCALL 0x01, failure goes to INVALID \u2014 read at the cited bytes of this address's own code at block 26438999",
+   "checks": [
+    "r-gas"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "setters require caller == this, reachable only via the signed execute \u2014 read at the cited bytes of this address's own code at block 26438999",
+   "checks": [
+    "r-self"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "the STATICCALL with 0x0c00 \u2014 read at the cited bytes of this address's own code at block 26438999",
+   "checks": [
+    "r-gas"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "the dispatcher routes 9d55b53f to the two-recovery execute \u2014 read at the cited bytes of this address's own code at block 26438999",
+   "checks": [
+    "r-dispatch"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "no payout path without both recoveries \u2014 read at the cited bytes of this address's own code at block 26438999",
+   "checks": [
+    "r-dispatch",
+    "r-gas"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "no proxy slot, no gas setter among the seven functions \u2014 read at the cited bytes of this address's own code at block 26438999",
+   "checks": [
+    "r-noproxy",
+    "r-dispatch"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-14 without an update path is CRITICAL by the rubric \u2014 read at the cited bytes of this address's own code at block 26438999",
+   "checks": [
+    "r-gas",
+    "r-noproxy"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "a fixed gas amount to the precompile is PQ-14 \u2014 read at the cited bytes of this address's own code at block 26438999",
+   "checks": [
+    "r-gas"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "both stored keys (flag 3, no code, presumed live) can still sign the execute moving the 0.005 ETH out before activation",
+   "checks": [
+    "r-k1",
+    "r-k2",
+    "r-k1c",
+    "r-k2c",
+    "r-eth"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "the 0.005 ETH is held by this wallet for its key holders: users",
+   "checks": [
+    "r-eth",
+    "r-k1",
+    "r-k2"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "seven selectors, none 1626ba7e; no code-size branch",
+   "checks": [
+    "r-dispatch"
+   ]
+  },
+  "unused-implementation": {
+   "result": "tried-holds",
+   "note": "own code, own stored keys, holds ETH, not a proxy target",
+   "checks": [
+    "r-k1",
+    "r-eth"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "both keys stored with flag 3 and without code",
+   "checks": [
+    "r-k1",
+    "r-k2",
+    "r-k1c",
+    "r-k2c"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "key setters are self-only through the same recovery-gated execute",
+   "checks": [
+    "r-self"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "keys presumed live; the wallet can still be used before activation",
+   "checks": [
+    "r-k1",
+    "r-k2"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "no function moves value without the two recoveries",
+   "checks": [
+    "r-dispatch",
+    "r-gas"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "no third party holds a signature \u2014 this card is a fixed-gas (PQ-14) finding at activation; no signer migration or held signature is involved"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not PQ-15 \u2014 this card is a fixed-gas (PQ-14) finding at activation; no signer migration or held signature is involved"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "the bytes were read from this address itself",
+   "checks": [
+    "r-gas"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "0.005 ETH at this address only, the key holders', not summed across copies",
+   "checks": [
+    "r-eth"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "the recovery is inline in this wallet \u2014 this card is a fixed-gas (PQ-14) finding at activation; no signer migration or held signature is involved"
+  },
+  "gas": {
+   "result": "tried-holds",
+   "note": "3,072 is below 6,100, the target is 0x01, failure is INVALID",
+   "checks": [
+    "r-gas"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "not a notice \u2014 this card is a fixed-gas (PQ-14) finding at activation; no signer migration or held signature is involved"
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "r-gas",
+   "bytecode": "0x5ee190e83ed4f83182da958c10582d60849486af",
+   "has": "60206000608060006001610c00fa15156100d057fe",
+   "says": "STATICCALL to 0x01 with 0x0c00 gas; failure jumps to INVALID"
+  },
+  {
+   "id": "r-dispatch",
+   "bytecode": "0x5ee190e83ed4f83182da958c10582d60849486af",
+   "has": "63f063042d811461005c57639d55b53f811461006657637065cb4881146100705763173825d9811461007a57637fb372b0811461008457632f54bf6e811461008e5763c19d93fb8114610098",
+   "says": "seven functions, no other entry"
+  },
+  {
+   "id": "r-self",
+   "bytecode": "0x5ee190e83ed4f83182da958c10582d60849486af",
+   "has": "600435600081541415303314151715",
+   "says": "owner setters need msg.sender == this"
+  },
+  {
+   "id": "r-k1",
+   "storage": "0x5ee190e83ed4f83182da958c10582d60849486af",
+   "slot": "0x000000000000000000000000bb387ebbae5bcd99093351e8a353d486b0d56896",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000003",
+   "says": "key 1 stored, flag 3"
+  },
+  {
+   "id": "r-k2",
+   "storage": "0x5ee190e83ed4f83182da958c10582d60849486af",
+   "slot": "0x0000000000000000000000009597b7bbb1ec8f735226c2dd7da46aad5a556303",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000003",
+   "says": "key 2 stored, flag 3"
+  },
+  {
+   "id": "r-k1c",
+   "code": "0xbb387ebbae5bcd99093351e8a353d486b0d56896",
+   "is": "empty",
+   "says": "key 1 has no code"
+  },
+  {
+   "id": "r-k2c",
+   "code": "0x9597b7bbb1ec8f735226c2dd7da46aad5a556303",
+   "is": "empty",
+   "says": "key 2 has no code"
+  },
+  {
+   "id": "r-noproxy",
+   "storage": "0x5ee190e83ed4f83182da958c10582d60849486af",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "no EIP-1967 implementation"
+  },
+  {
+   "id": "r-eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x5ee190e83ed4f83182da958c10582d60849486af"
+   ],
+   "is": "5000000000000000",
+   "says": "wallet holds 0.005 ETH"
+  }
+ ]
+}

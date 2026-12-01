@@ -1,0 +1,290 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A relayer wallet clone checks an ECDSA signature by a stored key for relayed calls; under EIP-8151 a key with real code loses the relayed path but can still call the wallet directly.",
+  "how_bad": "INFORMATIONAL, liveness only: gasless relaying stops for a migrated key, nothing locks.",
+  "whose_money": "Not established per the card; the clone holds 0.014 ETH (and tokens) for its key holder.",
+  "what_can_the_team_do": "The key holder submits directly from the key after migrating; relayed submissions stop."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "clone 0x29451959 re-encodes the call and DELEGATECALLs the hard-coded 0x938097d8 (clone 0x8a/0xfa); the implementation reads the packed slot ad3228..fb5, recovers via STATICCALL to precompile 1 (0xb5a), compares with the stored key (0x533-0x541) and then CALLs targets with value (0x693)",
+   "checks": [
+    "delegatecall",
+    "keyslot",
+    "ecrec",
+    "payout"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "impl 0xf2-0xfc: CALLER == slot>>96 jumps to 0x617, before the TIMESTAMP deadline check (0xfe) and the recovery; 0x617 is the JUMPDEST after the nonce SSTORE (0x616), and the loop 0x619-0x6f0 only reads the calldata targets/values/datas, nothing signature-derived. DELEGATECALL keeps CALLER as the key",
+   "checks": [
+    "callerskip",
+    "skipsto",
+    "payout",
+    "delegatecall"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "same branch read in the implementation's hex: PUSH2 0x0617 JUMPI after CALLER EQ",
+   "checks": [
+    "callerskip",
+    "skipsto"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "slot holds key 0xadc9..5bb5 in the top 160 bits and nonce 2 in the low 96; the key has no code and nonce 2; balance 0.014 ETH",
+   "checks": [
+    "keyslot",
+    "keycode",
+    "keynonce",
+    "bal"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "the direct branch compares CALLER only, which a key with real code still sets when its code calls the wallet",
+   "checks": [
+    "callerskip"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "the CALLER branch bypasses the recovery; only the relayed path calls the precompile",
+   "checks": [
+    "callerskip",
+    "skipsto",
+    "ecrec"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "nothing breaks by itself and nothing locks: a migration notice, INFORMATIONAL",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "a signed shortcut (relayed call) beside a direct call for the same act: PQ-19",
+   "checks": [
+    "callerskip"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "the key is fixed (only SSTOREs at 0x57d used-hash mark and 0x616 nonce bump, key kept), so the holder's option is to call directly",
+   "checks": [
+    "keyslot",
+    "keycode",
+    "dispatch"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "not established is weak but not false; the clone holds its key holder's funds, not pooled ones",
+   "checks": [
+    "bal"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "the label 'deployed by Ethane.app: Relayer 1' is the study table's tag (dossier row.label); it decides nothing in the card, and I could not confirm the deployer through the gateway",
+   "checks": []
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "neither ERC-1271 selector nor EXTCODESIZE is in the implementation; the only signature check is the precompile",
+   "checks": [
+    "no1271a",
+    "no1271b"
+   ]
+  },
+  "unused-implementation": {
+   "result": "tried-holds",
+   "note": "the address is a clone holding its own key slot and 0.014 ETH, with 2 recoveries in its history",
+   "checks": [
+    "keyslot",
+    "bal"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "key set, no code, nonce 2: it is what CALLER and the recovery are compared with",
+   "checks": [
+    "keyslot",
+    "keycode",
+    "keynonce"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "the card names no setter; the implementation answers only two selectors, none writes the key",
+   "checks": [
+    "dispatch"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "the key is set and nonzero (0xd0-0xd8 check) and holds no code; both paths open",
+   "checks": [
+    "keyslot",
+    "keycode"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "followed CALLER EQ to 0x617: lands on the payout loop past the deadline, recovery and nonce write",
+   "checks": [
+    "callerskip",
+    "skipsto",
+    "payout"
+   ]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "a relayer holding a signed batch of the key's own wallet loses nothing the key could not already take back by calling directly",
+   "checks": [
+    "callerskip"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a rated PQ-15 finding; the card is already a notice"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "read the clone's own 614 bytes and the implementation it hard-codes",
+   "checks": [
+    "delegatecall",
+    "callerskip"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "0.014 ETH is this clone's own balance, not the 239-copy total",
+   "checks": [
+    "bal"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "the check lives in the delegate target, which the card names and the checks read",
+   "checks": [
+    "delegatecall",
+    "ecrec"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding; the precompile STATICCALL forwards all gas"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "precompile gets GAS and the key holds no code, so a relayed call works under EIP-8151 with nobody migrating",
+   "checks": [
+    "ecrec",
+    "keycode"
+   ]
+  }
+ },
+ "verdict": "unsure",
+ "objections": [
+  "facts: the label 'deployed by Ethane.app: Relayer 1' comes only from the study table; the deployer could not be checked through the gateway (needs the creation tx). Everything else holds; header nit: Upgradeable could say no (clone hard-codes 0x938097d8, no DELEGATECALL or SELFDESTRUCT in the implementation)"
+ ],
+ "checks": [
+  {
+   "id": "delegatecall",
+   "bytecode": "0xc8ad251244575bfbe7dad9475014d0e20d40cff1",
+   "has": "5f73938097d831678e93f3a1608b74d08b5a434e5d83",
+   "says": "clone hard-codes the implementation"
+  },
+  {
+   "id": "dispatch",
+   "bytecode": "0x938097d831678e93f3a1608b74d08b5a434e5d83",
+   "has": "405260043610610028575f3560e01c806329",
+   "says": "two selectors"
+  },
+  {
+   "id": "keyslot",
+   "storage": "0xc8ad251244575bfbe7dad9475014d0e20d40cff1",
+   "slot": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5",
+   "is": "0x000000000000000000000000adc961647d940c4c49ac25c8aae3b026fa055bb5000000000000000000000002",
+   "says": "key and nonce 2"
+  },
+  {
+   "id": "keycode",
+   "code": "0xadc961647d940c4c49ac25c8aae3b026fa055bb5",
+   "is": "empty",
+   "says": "key has no code"
+  },
+  {
+   "id": "keynonce",
+   "nonce": "0xadc961647d940c4c49ac25c8aae3b026fa055bb5",
+   "is": 2,
+   "says": "key sent 2 txs"
+  },
+  {
+   "id": "callerskip",
+   "bytecode": "0x938097d831678e93f3a1608b74d08b5a434e5d83",
+   "has": "33606082901c1461061757834211",
+   "says": "CALLER == key jumps to 0x617 before the deadline"
+  },
+  {
+   "id": "skipsto",
+   "bytecode": "0x938097d831678e93f3a1608b74d08b5a434e5d83",
+   "has": "b5555b5f5b",
+   "says": "0x617 is the JUMPDEST after the SSTORE, then the loop"
+  },
+  {
+   "id": "payout",
+   "bytecode": "0x938097d831678e93f3a1608b74d08b5a434e5d83",
+   "has": "5f6040518083038185875af1",
+   "says": "the loop CALLs each target with value and all gas"
+  },
+  {
+   "id": "ecrec",
+   "bytecode": "0x938097d831678e93f3a1608b74d08b5a434e5d83",
+   "has": "2081039080840390855afa15",
+   "says": "recovery STATICCALL to precompile 1"
+  },
+  {
+   "id": "no1271a",
+   "selector": "0x938097d831678e93f3a1608b74d08b5a434e5d83",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "no ERC-1271"
+  },
+  {
+   "id": "no1271b",
+   "selector": "0x938097d831678e93f3a1608b74d08b5a434e5d83",
+   "fn": "isValidSignature(bytes,bytes)",
+   "absent": true,
+   "says": "no legacy ERC-1271"
+  },
+  {
+   "id": "bal",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xc8ad251244575bfbe7dad9475014d0e20d40cff1"
+   ],
+   "is": "14000000000000000",
+   "says": "0.014 ETH"
+  }
+ ]
+}
