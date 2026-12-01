@@ -4445,3 +4445,55 @@ at	key	who	step	outcome	detail
 2026-12-01T11:14:47Z	first/unidentified-1c6ad754-signer-key|0xba418fa699622de824b258c61eb150ed7a13967b	reader-1	file	re-rated	findings/contract-ba418fa6-wallet-owner-keys.md
 2026-12-01T11:14:47Z	fixed-signer|0xe7b0ce0526fbe3969035a145c9e9691d4d9d216c	reader-1	file	re-rated	findings/clipperverifiedcaravelexchange-e7b0ce05-fixed-signer.md
 2026-12-01T11:14:47Z	signed-shortcut-lost|0xba3ed686cc32ffa8664628b1e96d8022e40543de	reader-1	file	re-rated	findings/broker-ba3ed686-signed-shortcut-lost.md
+2026-12-01T11:15:42Z	fixed-signer|0xfa14fa6958401314851a17d6c5360ca29f74b57b	reader-1	take		
+2026-12-01T11:15:42Z	fixed-signer|0xfa65bb26b28e7f923f73248a9a47a5466d9cc7ec	reader-1	take		
+2026-12-01T11:15:42Z	fixed-gas-recovery|0xe150b693404a433b1c822c113f3fa84fe8e2c255	reader-1	take		
+2026-12-01T11:15:42Z	fixed-signer|0xe150b693404a433b1c822c113f3fa84fe8e2c255	reader-1	take		
+2026-12-01T11:15:42Z	wallets-fixed-signers|0xe95b3dc78c0881dea17a69bafc6cfeb8d891e9de	reader-1	take		
+2026-12-01T11:15:42Z	fixed-signer|0xc708eae3292173aa57c78d7d5ee123aed9b6dc1a	reader-1	take		
+2026-12-01T11:15:42Z	fixed-signer|0x4826f615cdd26999d45b5f02c1be2ebff67ae57f	reader-1	take		
+2026-12-01T11:15:42Z	fixed-signer|0xb77ccaad4c9b80b8464ef46a6a794a56a77cd830	reader-1	take		
+2026-12-01T11:15:42Z	fixed-signer|0x0f282e67eeefaf7b5c860a74dc1734cdf5e31b02	reader-1	take		
+2026-12-01T11:15:42Z	fixed-signer|0x3b250290626f152a892812abf51f156198e6a359	reader-1	take		
+2026-12-01T11:16:50Z	fixed-signer|0x53a449540d792dc8f848d8a050e003ef63e348cc	r-53a44954	refuter	agree	
+2026-12-01T11:16:50Z	fixed-signer|0x64348ed96c8b9fc4a254efc2f2f5d54567a47565	r-64348ed9	refuter	disagree	what-2/title/impact: the ETH exit is a tx.origin gate EIP-8151 does not touch; a lock follows only from EIP-3607 for ordinary transactions, and an EIP-8141 SENDER frame keeps ORIGIN = the account with code; say the exit needs a transaction the account originates and rate impact liveness (precedent contract-af42fdf3), keeping the advice to withdraw first; what-1/direct-path: the same EtherDelta trades run unsigned for five operator tx.origins (353- and 188-byte calls); the card should say only re
+2026-12-01T11:16:50Z	fixed-signer|0x3459608da9ae247690e78e8562d9064a0e00418b	r-3459608d	refuter	agree	
+2026-12-01T11:17:19Z	fixed-signer|0xc708eae3292173aa57c78d7d5ee123aed9b6dc1a	a-c708eae3	author	finding	confirmed INFORMATIONAL PQ-17 as helmets2117-c708eae3-fixed-signer
+2026-12-01T11:17:19Z	fixed-signer|0x0f282e67eeefaf7b5c860a74dc1734cdf5e31b02	a-0f282e67	author	not-affected	not-affected
+2026-12-01T11:17:23Z	fixed-signer|0x64348ed96c8b9fc4a254efc2f2f5d54567a47565	reader-1	reader	redo	Two corrections from the refuter (copy its checks from refute.json in this DIR): (1) the ETH exit checks tx.origin, which EIP-8151 does not change; a lock would follow only from EIP-3607, and an EIP-8141 sender frame still makes an account with code tx.origin, so impact is liveness (as on contract-af42fdf3), and the title and what-2 must not claim a lock; (2) the same EtherDelta trades also run without a signature (calls of 353 and 188 bytes) for five operator accounts, so only signed trading stops when the key migrates: say so. Keep PQ-17 INFORMATIONAL. Submit until ACCEPTED.
+2026-12-01T11:17:32Z	fixed-signer|0x4826f615cdd26999d45b5f02c1be2ebff67ae57f	a-4826f615	author	finding	candidate INFORMATIONAL PQ-17 as contract-4826f615-fixed-signer
+2026-12-01T11:17:33Z	fixed-signer|0xb77ccaad4c9b80b8464ef46a6a794a56a77cd830	a-b77ccaad	author	finding	candidate INFORMATIONAL PQ-17 as contract-b77ccaad-fixed-signer
+2026-12-01T11:17:48Z	fixed-gas-recovery|0xe150b693404a433b1c822c113f3fa84fe8e2c255	a-e150b693	author	finding	confirmed CRITICAL PQ-14 as game-e150b693-fixed-gas-recovery
+2026-12-01T11:17:48Z	fixed-signer|0xe150b693404a433b1c822c113f3fa84fe8e2c255	a-e150b693	author	not-affected	not-affected
+2026-12-01T11:18:25Z	fixed-signer|0xfa14fa6958401314851a17d6c5360ca29f74b57b	a-fa14fa69	author	finding	confirmed INFORMATIONAL PQ-17 as saitotoken-fa14fa69-fixed-signer
+2026-12-01T11:18:26Z	fixed-signer|0xfa65bb26b28e7f923f73248a9a47a5466d9cc7ec	a-fa65bb26	author	not-affected	not-affected
+2026-12-01T11:18:26Z	wallets-fixed-signers|0xe95b3dc78c0881dea17a69bafc6cfeb8d891e9de	a-e95b3dc7	author	finding	candidate INFORMATIONAL PQ-17 as multisigpool-e95b3dc7-wallets-fixed-signers
+2026-12-01T11:18:52Z	fixed-signer|0x3b250290626f152a892812abf51f156198e6a359	a-3b250290	author	finding	candidate INFORMATIONAL PQ-17 as contract-3b250290-fixed-signer
+2026-12-01T11:19:02Z	fixed-signer|0x64348ed96c8b9fc4a254efc2f2f5d54567a47565	a-64348ed9	author	finding	candidate INFORMATIONAL PQ-17 as contract-64348ed9-fixed-signer
+2026-12-01T11:19:25Z	fixed-signer|0xc708eae3292173aa57c78d7d5ee123aed9b6dc1a	r-c708eae3	refuter	agree	
+2026-12-01T11:19:26Z	fixed-signer|0x0f282e67eeefaf7b5c860a74dc1734cdf5e31b02	r-0f282e67	refuter	agree	
+2026-12-01T11:19:50Z	fixed-signer|0x64348ed96c8b9fc4a254efc2f2f5d54567a47565	r-64348ed9-2	refuter	agree	
+2026-12-01T11:19:56Z	fixed-signer|0xc708eae3292173aa57c78d7d5ee123aed9b6dc1a	reader-1	reader	re-rated	Helmets 2117: claims and paid customizations need a signer that is a constant in code; the operator's 2.32 ETH leaves by the owner's unsigned withdraw: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T11:20:01Z	fixed-signer|0x64348ed96c8b9fc4a254efc2f2f5d54567a47565	reader-1	reader	re-rated	Unverified EtherDelta-era trading bot: two signed order paths recover a key fixed in code; five operator accounts trade unsigned, and the ETH exit checks tx.origin, which EIP-8151 does not change: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17. The first refuter's objections (no lock from tx.origin under EIP-8151; unsigned operator trades) were applied by the author; a second round agreed.
+2026-12-01T11:20:07Z	fixed-gas-recovery|0xe150b693404a433b1c822c113f3fa84fe8e2c255	r-e150b693	refuter	agree	
+2026-12-01T11:20:07Z	fixed-signer|0xe150b693404a433b1c822c113f3fa84fe8e2c255	r-e150b693	refuter	agree	
+2026-12-01T11:20:23Z	fixed-signer|0x3459608da9ae247690e78e8562d9064a0e00418b	r2-3459608d	refuter	agree	
+2026-12-01T11:20:39Z	fixed-gas-recovery|0xe150b693404a433b1c822c113f3fa84fe8e2c255	reader-1	reader	re-rated	Oraclize lottery: a winner is paid only after Provable's random proof, each signature check given a fixed 3,000 gas, no proxy or upgrade; Provable's two known senders are silent since early 2022 and unregistered (dormant). The 0.96 ETH is the operator's jackpot, taken by the owner with takeAll. Re-rated MEDIUM to CRITICAL by the PQ-14 rule. Refuter agreed.
+2026-12-01T11:20:39Z	fixed-signer|0xe150b693404a433b1c822c113f3fa84fe8e2c255	reader-1	reader	covered	by fixed-gas-recovery|0xe150b693404a433b1c822c113f3fa84fe8e2c255. The fixed Ledger, app and session keys are checked only inside the same 3,000-gas recovery; the PQ-14 card of this address carries the issue. Refuter agreed.
+2026-12-01T11:21:52Z	fixed-signer|0x0f282e67eeefaf7b5c860a74dc1734cdf5e31b02	r2-0f282e67	refuter	agree	
+2026-12-01T11:22:08Z	fixed-signer|0x3459608da9ae247690e78e8562d9064a0e00418b	reader-1	reader	removed	DeBox Guardians mint (unverified): the signature check is OpenZeppelin SignatureChecker, ECDSA first, then ERC-1271 (0x1626ba7e) when the recovery fails, so a signer whose account takes real code still authorises mints. Not affected. Two refuters agreed.
+2026-12-01T11:22:08Z	fixed-signer|0x0f282e67eeefaf7b5c860a74dc1734cdf5e31b02	reader-1	reader	removed	Naffiti launchpad: the only recovery is in mint, which always reverts at the immutable MAX_SUPPLY of 2000, already reached; ERC721A's _burn is internal and unreachable, so the signed path is closed for good; the 1.75 ETH leaves by the owner's unsigned withdraw. Not affected. Two refuters agreed.
+2026-12-01T11:22:09Z	fixed-signer|0xc708eae3292173aa57c78d7d5ee123aed9b6dc1a	reader-1	file	re-rated	findings/helmets2117-c708eae3-fixed-signer.md
+2026-12-01T11:22:09Z	fixed-signer|0x64348ed96c8b9fc4a254efc2f2f5d54567a47565	reader-1	file	re-rated	findings/contract-64348ed9-fixed-signer.md
+2026-12-01T11:22:09Z	fixed-gas-recovery|0xe150b693404a433b1c822c113f3fa84fe8e2c255	reader-1	file	re-rated	findings/game-e150b693-fixed-gas-recovery.md
+2026-12-01T11:22:09Z	fixed-signer|0x0f282e67eeefaf7b5c860a74dc1734cdf5e31b02	reader-1	file	removed	findings/naffitilaunchpadsign721-0f282e67-fixed-signer.md
+2026-12-01T11:22:09Z	fixed-signer|0x3459608da9ae247690e78e8562d9064a0e00418b	reader-1	file	removed	findings/3459608d-fixed-signer.md
+2026-12-01T11:22:09Z	fixed-signer|0xe150b693404a433b1c822c113f3fa84fe8e2c255	reader-1	file	covered	findings/game-e150b693-fixed-signer.md
+2026-12-01T11:22:15Z	fixed-signer|0xfa14fa6958401314851a17d6c5360ca29f74b57b	r-fa14fa69	refuter	disagree	action: no minter role exists, so a new minter cannot mint SAITO; say: mint needed supply before an owner migrates, keep owners code-free or 7702-delegated, or migrate to a new token
+2026-12-01T11:22:15Z	wallets-fixed-signers|0xe95b3dc78c0881dea17a69bafc6cfeb8d891e9de	r-e95b3dc7	refuter	agree	
+2026-12-01T11:22:16Z	fixed-signer|0xfa65bb26b28e7f923f73248a9a47a5466d9cc7ec	r-fa65bb26	refuter	agree	
+2026-12-01T11:22:43Z	wallets-fixed-signers|0xe95b3dc78c0881dea17a69bafc6cfeb8d891e9de	reader-1	reader	re-rated	MultiSigPool: three signers fixed at construction (none with code); every exit needs two distinct recovered signers, no direct path; the 2.36 ETH exit forwards all gas. Locks once two signers take real code: funds-locked. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T11:23:06Z	fixed-signer|0xfa14fa6958401314851a17d6c5360ca29f74b57b	reader-1	author	finding	confirmed INFORMATIONAL PQ-17 as saitotoken-fa14fa69-fixed-signer
+2026-12-01T11:23:06Z	fixed-signer|0xfa14fa6958401314851a17d6c5360ca29f74b57b	reader-1	reader	re-rated	SaitoToken: mint needs ECDSA signatures from all three owner keys, fixed in the constructor; SAITO has no other minter, so if any owner takes real code minting ends for good; transfers are unaffected: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17. The refuter's one objection (the action named a new minter, which the token cannot have) was applied by the reader.
+2026-12-01T11:23:11Z	wallets-fixed-signers|0xe95b3dc78c0881dea17a69bafc6cfeb8d891e9de	reader-1	file	re-rated	findings/multisigpool-e95b3dc7-wallets-fixed-signers.md
+2026-12-01T11:23:11Z	fixed-signer|0xfa14fa6958401314851a17d6c5360ca29f74b57b	reader-1	file	re-rated	findings/saitotoken-fa14fa69-fixed-signer.md
