@@ -3713,3 +3713,35 @@ at	key	who	step	outcome	detail
 2026-12-01T03:34:11Z	fixed-gas-recovery|0xbfb45549e5630e1f4e6bb4d3f7132563100e08c9	reader-1	file	kept	findings/luckystrike-bfb45549-fixed-gas-recovery.md
 2026-12-01T03:34:11Z	wallets-fixed-signers|0xa7e0da1fd27a14adb887cf805d27770e03581514	reader-1	file	re-rated	findings/contract-a7e0da1f-wallets-fixed-signers.md
 2026-12-01T03:34:11Z	wallets-fixed-signers|0xd3fb171ae872b574576549ef6df5d17af835b923	reader-1	file	re-rated	findings/contract-d3fb171a-wallets-fixed-signers.md
+2026-12-01T03:35:16Z	signer-upgrade-only|0xbe44d672aacc9d87c636e5eedbb7d2e957fe1e25	a-be44d672	author	not-affected	not-affected
+2026-12-01T03:35:16Z	signer-upgrade-only|0xc1fb22eae876ab8df30208caeeffd76f014424e8	a-c1fb22ea	author	not-affected	not-affected
+2026-12-01T03:35:17Z	signer-upgrade-only|0xf29427ee59b8dd9b2e900b6e33f16ccacf8fd85c	a-f29427ee	author	not-affected	not-affected
+2026-12-01T03:35:27Z	fixed-signer|0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27	r-02e60f97-2	refuter	agree	
+2026-12-01T03:35:43Z	fixed-signer|0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27	reader-1	reader	re-rated	SNPBridgeReleaseVault (31,331 SNPAD): new headers need 3 seals of 4 validators fixed in code (immutables V0 to V3); deposits under an already cached root still pay through claimCached, so only fresh proofs and the reserve lock once two validators take real code; no upgrade, ERC-1271, direct path or setter. Re-rated HIGH to INFORMATIONAL, PQ-17. The first refuter's objection (cached roots still pay) was fixed by the author; the second refuter agreed.
+2026-12-01T03:35:48Z	signer-upgrade-only|0xcaa23eb470557c73c586037cdc2e5ae618540b36	a-caa23eb4	author	not-affected	not-affected
+2026-12-01T03:35:48Z	signer-upgrade-only|0xcb7c223957da7ff75d65b502acf6be4a74c3193a	a-cb7c2239	author	not-affected	not-affected
+2026-12-01T03:35:48Z	signer-upgrade-only|0xdf3e6c90a3d88b88686bb255a244b1fff85f7a92	a-df3e6c90	author	not-affected	not-affected
+2026-12-01T03:36:43Z	signer-upgrade-only|0xd38bbb03e34c0a1c9fe503f71d05296c4fd0361c	a-d38bbb03	author	finding	candidate INFORMATIONAL PQ-17 as contract-d38bbb03-signer-upgrade-only
+2026-12-01T03:37:01Z	signer-upgrade-only|0xbe44d672aacc9d87c636e5eedbb7d2e957fe1e25	r-be44d672	refuter	agree	
+2026-12-01T03:37:01Z	signer-upgrade-only|0xc1fb22eae876ab8df30208caeeffd76f014424e8	r-c1fb22ea	refuter	agree	
+2026-12-01T03:37:01Z	signer-upgrade-only|0xf29427ee59b8dd9b2e900b6e33f16ccacf8fd85c	r-f29427ee	refuter	agree	
+2026-12-01T03:38:21Z	signer-upgrade-only|0x50a793775c5e6c89fb0ae385d9e19e5a6c38f418	r-50a79377	refuter	agree	
+2026-12-01T03:38:22Z	signer-upgrade-only|0x4b6e1a8ce2e8009d994ab66c04574a8d6aaf02fc	r-4b6e1a8c	refuter	agree	
+2026-12-01T03:38:22Z	signer-upgrade-only|0x641845a2e80abbd00306c4854e7dc08afef89294	r-641845a2	refuter	agree	
+2026-12-01T03:38:22Z	signer-upgrade-only|0x7ce54e44db8225ac16d3f77341283f3f37f37a27	r-7ce54e44	refuter	agree	
+2026-12-01T03:38:49Z	signer-upgrade-only|0xbe44d672aacc9d87c636e5eedbb7d2e957fe1e25	r-be44d672-2	refuter	agree	
+2026-12-01T03:38:49Z	signer-upgrade-only|0xc1fb22eae876ab8df30208caeeffd76f014424e8	r-c1fb22ea-2	refuter	agree	
+2026-12-01T03:38:49Z	signer-upgrade-only|0xf29427ee59b8dd9b2e900b6e33f16ccacf8fd85c	r-f29427ee-2	refuter	agree	
+2026-12-01T03:38:57Z	signer-upgrade-only|0xcaa23eb470557c73c586037cdc2e5ae618540b36	r-caa23eb4	refuter	agree	
+2026-12-01T03:38:57Z	signer-upgrade-only|0xcb7c223957da7ff75d65b502acf6be4a74c3193a	r-cb7c2239	refuter	agree	
+2026-12-01T03:38:57Z	signer-upgrade-only|0xdf3e6c90a3d88b88686bb255a244b1fff85f7a92	r-df3e6c90	refuter	agree	
+2026-12-01T03:38:58Z	wallets-fixed-signers|0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f	reader-1	file	re-rated	findings/contract-f08d4a0f-wallets-fixed-signers.md
+2026-12-01T03:38:58Z	wallets-fixed-signers|0xfa53fd95cc839363e8aacbd205ce39509be0ef0f	reader-1	file	re-rated	findings/contract-fa53fd95-wallets-fixed-signers.md
+2026-12-01T03:38:58Z	signer-upgrade-only|0x21c2fd6c68078b68e13db558ac22b66f2655591b	reader-1	file	removed	triage/eip-8151-signer-upgrade-only.md
+2026-12-01T03:38:58Z	wallets-fixed-signers|0x2d3f75cedea57c1bc223af77807fdbdfd5b7ce40	reader-1	file	re-rated	findings/contract-2d3f75ce-wallets-fixed-signers.md
+2026-12-01T03:38:58Z	wallets-fixed-signers|0x353d28177bab012a569f51e2b737b82bf1c373bc	reader-1	file	removed	
+2026-12-01T03:38:58Z	fixed-signer|0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28	reader-1	file	re-rated	findings/contract-cfea9a25-fixed-signer.md
+2026-12-01T03:38:58Z	fixed-signer|0x072aaea048994c6124a1cc9f23e27e72adbb3ba0	reader-1	file	re-rated	findings/contract-072aaea0-fixed-signer.md
+2026-12-01T03:38:58Z	fixed-signer|0xc2cb7bce682af8ad9e1e1c1dec183a0902456482	reader-1	file	moved	findings/contract-c2cb7bce-signed-shortcut-lost.md
+2026-12-01T03:38:58Z	fixed-signer|0x83fcaef2230ec6f36d84717c2222817431e9b377	reader-1	file	removed	triage/eip-8151-fixed-signer.md
+2026-12-01T03:38:58Z	wallets-fixed-signers|0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab	reader-1	file	re-rated	findings/contract-0970f44d-wallets-fixed-signers.md

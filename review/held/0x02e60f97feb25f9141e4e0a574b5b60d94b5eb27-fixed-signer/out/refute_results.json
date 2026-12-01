@@ -1,0 +1,80 @@
+[
+ {
+  "id": "quorum",
+  "says": "three seals are needed",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "seals-src",
+  "says": "a non-validator signer reverts",
+  "status": "ok",
+  "found": "contracts/eth/BridgeProofVerifier.sol lines 236-236: revert UnknownSigner(signer);"
+ },
+ {
+  "id": "zero-revert",
+  "says": "an empty recovery reverts the whole proof",
+  "status": "ok",
+  "found": "contracts/eth/BridgeProofVerifier.sol lines 222-222: if (signer == address(0)) revert ZeroSigner(i);"
+ },
+ {
+  "id": "cached-only",
+  "says": "a cached root needs only the epoch to match",
+  "status": "ok",
+  "found": "contracts/eth/SNPBridgeReleaseVault.sol lines 1077-1077: if (knownRoot[root].epoch != currentEpoch) revert UnknownRoot(root);"
+ },
+ {
+  "id": "epoch-only-conflict",
+  "says": "the epoch moves only in reportConflict",
+  "status": "ok",
+  "found": "contracts/eth/SNPBridgeReleaseVault.sol lines 534-534: currentEpoch = epoch;"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 call",
+  "status": "ok",
+  "found": "absent in 24,475 bytes"
+ },
+ {
+  "id": "v0code",
+  "says": "V0 has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "v1code",
+  "says": "V1 has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "v2code",
+  "says": "V2 has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "v3code",
+  "says": "V3 has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "noconflict",
+  "says": "the conflict stop has not fired",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "namematch",
+  "says": "the verified source declares this contract name",
+  "status": "ok",
+  "found": "contracts/eth/SNPBridgeReleaseVault.sol lines 31-31: contract SNPBridgeReleaseVault is BridgeProofVerifier {"
+ },
+ {
+  "id": "balcheck",
+  "says": "the vault holds about 31,331 SNPAD",
+  "status": "ok",
+  "found": "31331263562810323588543"
+ }
+]
