@@ -729,7 +729,7 @@ def run(n: int, dry: bool) -> int:
             return record(cid, {"verdict": "unchecked", "class": "", "notes": [], "reason": f"{type(e).__name__}: {str(e)[:200]}"})
         if stuck:
             return record(cid, {"verdict": "unchecked", "class": "", "notes": [],
-                                "reason": f"did not run on the node ({TRIES} tries, {PAUSE // 60} minutes apart): {stuck[0]}"})
+                                "reason": f"still failing after {TRIES} tries, {PAUSE // 60} minutes apart: {stuck[0]}"})
         fails = [f"{w}: {f}" for w, s, f in rows if s == verify.FAIL]
         if fails:
             return record(cid, {"verdict": "reject", "class": "unproven", "notes": [], "reason": f"fails on the node: {fails[0]}"})
