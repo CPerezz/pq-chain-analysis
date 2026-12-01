@@ -1,0 +1,111 @@
+{
+  "cold_read": {
+    "what_is_wrong": "removal: no card",
+    "how_bad": "n/a",
+    "whose_money": "n/a",
+    "what_can_the_team_do": "n/a"
+  },
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "mint (l.90-115) is the only caller of _isTrustedSigner (l.108, 351); it reverts at l.99 when the stage is ENDED, and l.187 returns ENDED once block.timestamp >= the constant 1674216000; stage is 4 at the block",
+      "checks": [
+        "end-const",
+        "stage-ended",
+        "mint-ended",
+        "stage-now",
+        "mint-reverts"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "87 recoveries all before block 16447843 (Jan 2023, during the sale); the 3 traced txs in 90 days recovered nothing; scan.window and scan.recovered are empty",
+      "checks": [
+        "stage-now"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "scan.codes: target_unknown 0, delegatecalls 0, one ecrecover, the one in ECDSA.recover",
+      "checks": [
+        "end-const"
+      ]
+    },
+    "other-contract": {
+      "result": "does-not-apply",
+      "note": "dependents is empty; the contract checks the signature itself in pure code"
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "scan.implementation_of is empty: no proxy in the study table points here; copies empty; no delegatecall"
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "getCurrentSaleStage() read at block 26438999 returns 4 (ENDED); a mint call at the block reverts",
+      "checks": [
+        "stage-now",
+        "mint-reverts"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "SALES_END_TIME is a constant, not storage; the contract is not a proxy and has no delegatecall, so no owner or manager can move it; time only grows",
+      "checks": [
+        "end-const",
+        "stage-now"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "end-const",
+      "source": "0x593d2af58aeca16d387cea55ae96c3aa132a023f",
+      "file": "contracts/SneakerHeadsxMagPark.sol",
+      "line": 60,
+      "has": "uint32 private constant SALES_END_TIME = 1674216000;",
+      "says": "the end time is a constant"
+    },
+    {
+      "id": "stage-ended",
+      "source": "0x593d2af58aeca16d387cea55ae96c3aa132a023f",
+      "file": "contracts/SneakerHeadsxMagPark.sol",
+      "line": 187,
+      "has": "if (block.timestamp >= SALES_END_TIME) return SALE_STAGE.ENDED;",
+      "says": "after it the stage is ENDED"
+    },
+    {
+      "id": "mint-ended",
+      "source": "0x593d2af58aeca16d387cea55ae96c3aa132a023f",
+      "file": "contracts/SneakerHeadsxMagPark.sol",
+      "line": 99,
+      "has": "if (saleStage == SALE_STAGE.ENDED) revert SneakerHeadsxMagPark__SalesHaveEnded();",
+      "says": "mint reverts before the signer check"
+    },
+    {
+      "id": "stage-now",
+      "call": "0x593d2af58aeca16d387cea55ae96c3aa132a023f",
+      "fn": "getCurrentSaleStage()(uint8)",
+      "is": "4",
+      "says": "ENDED at the block"
+    },
+    {
+      "id": "mint-reverts",
+      "call": "0x593d2af58aeca16d387cea55ae96c3aa132a023f",
+      "fn": "mint(bytes32,bytes,uint64,uint64,uint256)",
+      "args": [
+        "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "0x",
+        0,
+        1,
+        1
+      ],
+      "reverts": true,
+      "says": "mint reverts at the block"
+    }
+  ]
+}

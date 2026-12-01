@@ -1,0 +1,38 @@
+[
+ {
+  "id": "clone",
+  "says": "clone delegates to the forwarder",
+  "status": "ok",
+  "found": "present in 173 bytes"
+ },
+ {
+  "id": "slot",
+  "says": "no custom implementation set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "fwdslot",
+  "says": "forwarder's default code",
+  "status": "ok",
+  "found": "present in 199 bytes"
+ },
+ {
+  "id": "ecr",
+  "says": "ECDSA recovery compared with the signer",
+  "status": "ok",
+  "found": "present in 4,053 bytes"
+ },
+ {
+  "id": "erc1271",
+  "says": "on mismatch the signer is asked through ERC-1271",
+  "status": "ok",
+  "found": "present in 4,053 bytes"
+ },
+ {
+  "id": "upgsel",
+  "says": "upgradeToAndCall exists in the default code",
+  "status": "ok",
+  "found": "present in 4,053 bytes"
+ }
+]

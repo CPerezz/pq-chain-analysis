@@ -1,0 +1,53 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is the implementation code behind 13 proxies (for example 0x61d895084594df523ca7df5b4d14642c0b17dcff and 0x682350c9d4c9d7ecbd3a60deddb10f1eb20076a1), not a wallet in use. Its own owner key is unset, its initializer is spent, and its upgrade functions refuse to run except through a proxy, so no key can ever sign here. Each proxy in use is its own row.",
+  "checks": [
+   "owner0",
+   "init",
+   "upg",
+   "p1",
+   "p2",
+   "eth"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "owner0",
+   "says": "slot 0 holds only the initialized flag: the owner is zero",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  },
+  {
+   "id": "init",
+   "says": "nobody can set an owner at this address",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+  },
+  {
+   "id": "upg",
+   "says": "this address cannot be upgraded itself",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Function must be called through delegatecall', 'data': '0x08c379a00000000000000000000000000000000000000000)"
+  },
+  {
+   "id": "p1",
+   "says": "a proxy runs this code",
+   "status": "ok",
+   "found": "0x00000000000000000000000094f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc"
+  },
+  {
+   "id": "p2",
+   "says": "another proxy runs this code",
+   "status": "ok",
+   "found": "0x00000000000000000000000094f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc"
+  },
+  {
+   "id": "eth",
+   "says": "the implementation holds no ETH",
+   "status": "ok",
+   "found": "0"
+  }
+ ]
+}

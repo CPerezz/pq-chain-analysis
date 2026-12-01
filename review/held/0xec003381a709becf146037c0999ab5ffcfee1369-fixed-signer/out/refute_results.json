@@ -1,0 +1,44 @@
+[
+ {
+  "id": "recover",
+  "says": "the only recovery compares with the constant signer",
+  "status": "ok",
+  "found": "LostObjects.sol lines 104-104: return _signerAddress == ECDSA.recover(hash, signature);"
+ },
+ {
+  "id": "cap-const",
+  "says": "the cap is a constant",
+  "status": "ok",
+  "found": "LostObjects.sol lines 28-28: uint16 constant public COLLECTION_SIZE = 1000;"
+ },
+ {
+  "id": "claim-cap",
+  "says": "claimMint is capped",
+  "status": "ok",
+  "found": "LostObjects.sol lines 55-55: require(totalSupply() + quantity <= COLLECTION_SIZE, \"Reached max supply\");"
+ },
+ {
+  "id": "sale-cap",
+  "says": "saleMint is capped",
+  "status": "ok",
+  "found": "LostObjects.sol lines 73-73: require(totalSupply() + quantity <= COLLECTION_SIZE, \"Reached max supply\");"
+ },
+ {
+  "id": "zero",
+  "says": "a zero mint reverts",
+  "status": "ok",
+  "found": "ERC721A.sol lines 737-737: if (quantity == 0) revert MintZeroQuantity();"
+ },
+ {
+  "id": "supply",
+  "says": "sold out at the block",
+  "status": "ok",
+  "found": "1000"
+ },
+ {
+  "id": "size",
+  "says": "the cap is 1000",
+  "status": "ok",
+  "found": "1000"
+ }
+]

@@ -1,0 +1,62 @@
+[
+ {
+  "id": "sig",
+  "says": "the signer is a PUSH32 constant in the runtime code",
+  "status": "ok",
+  "found": "present in 7,573 bytes"
+ },
+ {
+  "id": "get",
+  "says": "the getter returns that constant",
+  "status": "ok",
+  "found": "0x0000000000000000000000007585dcb2576fe9a4999cae499c19ad0e846ff63b"
+ },
+ {
+  "id": "ep-sub",
+  "says": "caller + NOT(EntryPoint-1) = caller - EntryPoint, nonzero jumps to the revert at 0x1dc",
+  "status": "ok",
+  "found": "present in 7,573 bytes"
+ },
+ {
+  "id": "pm",
+  "says": "unlockCallback compares CALLER with the Uniswap V4 PoolManager",
+  "status": "ok",
+  "found": "present in 7,573 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the code",
+  "status": "ok",
+  "found": "absent in 7,573 bytes"
+ },
+ {
+  "id": "eoa",
+  "says": "the signer has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "dep",
+  "says": null,
+  "status": "ok",
+  "found": "206274527534025"
+ },
+ {
+  "id": "eth",
+  "says": "the account itself holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "rc",
+  "says": null,
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "rd",
+  "says": null,
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ }
+]

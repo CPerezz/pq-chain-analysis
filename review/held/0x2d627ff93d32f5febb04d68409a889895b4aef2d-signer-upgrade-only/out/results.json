@@ -1,0 +1,56 @@
+[
+ {
+  "id": "recover",
+  "says": "entries are recovered with ecrecover",
+  "status": "ok",
+  "found": "SpotLogic.sol lines 1741-1741: return (v != 27 && v != 28) ? (address(0x0)) : ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "rechecked",
+  "says": "an entry counts only if the stored operator signed it",
+  "status": "ok",
+  "found": "SpotLogic.sol lines 2105-2105: require(entry.signer == operator, \"failed to verify signature\");"
+ },
+ {
+  "id": "halt-exit",
+  "says": "the exit while halted needs an operator-signed balance entry",
+  "status": "ok",
+  "found": "SpotLogic.sol lines 2035-2039: function exitOnHalt(address account, bytes memory parameters) private whenOff returns (address asset, uint quantity) { ("
+ },
+ {
+  "id": "no-upgrade",
+  "says": "the logic can be replaced only while the app is on",
+  "status": "ok",
+  "found": "SpotLogic.sol lines 1905-1905: function upgrade() external override whenOn onlyUpgradeOperator {"
+ },
+ {
+  "id": "activate-only-logic",
+  "says": "only the current logic can install a new version",
+  "status": "ok",
+  "found": "SpotLogic.sol lines 1242-1242: function activate(uint32 appId) external override onlyCurrentLogic(appId) provisioned(appId) {"
+ },
+ {
+  "id": "off",
+  "says": "the app is switched off at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "operator",
+  "says": "the stored operator",
+  "status": "ok",
+  "found": "0x5ccaaae7bea14e8e04fb0fc7ed16df49d5678eb8"
+ },
+ {
+  "id": "operator-eoa",
+  "says": "the operator account has no code today",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "app-eth",
+  "says": "Gluon holds 6.56 ETH of users' deposits for this app",
+  "status": "ok",
+  "found": "6555736859311926002"
+ }
+]
