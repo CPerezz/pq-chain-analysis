@@ -1,0 +1,50 @@
+[
+ {
+  "id": "first",
+  "says": "ECDSA only for signers without code",
+  "status": "ok",
+  "found": "TapEthHTLC.sol lines 795-796: if (signer.code.length == 0) { return _recover(digest, signature) == signer;"
+ },
+ {
+  "id": "r1271",
+  "says": "signers with code asked via ERC-1271",
+  "status": "ok",
+  "found": "TapEthHTLC.sol lines 798-801: (bool ok, bytes memory data) = signer.staticcall( abi.encodeWithSelector(IERC1271Like.isValidSignature.selector, digest,"
+ },
+ {
+  "id": "maker",
+  "says": "maker via the check",
+  "status": "ok",
+  "found": "TapEthHTLC.sol lines 488-488: if (!_isValidSignature(order.maker, signedOrderHash(order), signature)) revert InvalidSignature();"
+ },
+ {
+  "id": "claimant",
+  "says": "claimant via the check",
+  "status": "ok",
+  "found": "TapEthHTLC.sol lines 493-493: if (!_isValidSignature(claimant, claimantAuthorizationHash(order, claimant), claimantSignature)) {"
+ },
+ {
+  "id": "has-htlc",
+  "says": "TapEthHTLC function is in the deployed code",
+  "status": "ok",
+  "found": "0x84276d81 present"
+ },
+ {
+  "id": "no-operator",
+  "says": "escrow operator getter absent",
+  "status": "ok",
+  "found": "0x570ca735 absent"
+ },
+ {
+  "id": "no-settle",
+  "says": "escrow certificate function absent",
+  "status": "ok",
+  "found": "0x38e59494 absent"
+ },
+ {
+  "id": "replay-ok",
+  "says": "the seen use still succeeds under EIP-8151 alone",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ }
+]

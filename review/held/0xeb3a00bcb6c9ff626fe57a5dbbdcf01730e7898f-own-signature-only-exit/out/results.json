@@ -1,0 +1,38 @@
+[
+ {
+  "id": "held",
+  "says": "a claim with a payout note is not credited to a withdrawable balance",
+  "status": "ok",
+  "found": "src/ZecSwap.sol lines 366-368: if (terms.payoutNote == 0) balanceOf[terms.user][terms.token] += terms.amount; emit Claimed(id, userSecret); }"
+ },
+ {
+  "id": "payout",
+  "says": "payout requires the user's signature",
+  "status": "ok",
+  "found": "src/ZecSwap.sol lines 384-384: _checkSignature(terms.user, keccak256(abi.encode(PAYOUT_TYPEHASH, id, msg.sender, fee)), signature);"
+ },
+ {
+  "id": "refundpay",
+  "says": "refundPayout requires the maker's signature",
+  "status": "ok",
+  "found": "src/ZecSwap.sol lines 337-338: _checkSignature( terms.maker, keccak256(abi.encode(REFUND_PAYOUT_TYPEHASH, id, msg.sender, fee)), signature"
+ },
+ {
+  "id": "rescue",
+  "says": "rescue requires the user's or maker's signature",
+  "status": "ok",
+  "found": "src/ZecSwap.sol lines 425-425: reverseFunding[id].refundNote == 0 ? terms.user : terms.maker,"
+ },
+ {
+  "id": "ecdsa",
+  "says": "the recovered ECDSA address must equal the signer",
+  "status": "ok",
+  "found": "src/ZecSwap.sol lines 535-537: ecrecover(digest, uint8(signature[64]), bytes32(signature[:32]), bytes32(signature[32:64])); if (recovered == address(0)"
+ },
+ {
+  "id": "noadmin",
+  "says": "no owner function",
+  "status": "ok",
+  "found": "0x8da5cb5b absent"
+ }
+]

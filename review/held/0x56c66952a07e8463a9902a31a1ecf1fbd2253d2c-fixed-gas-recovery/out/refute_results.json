@@ -1,0 +1,62 @@
+[
+ {
+  "id": "g2",
+  "says": "literal 3,000 gas to precompile 1",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 1328-1328: ret := call(3000, 1, 0, size, 128, size, 32)"
+ },
+ {
+  "id": "rv2",
+  "says": "failed proof reverts",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 2023-2025: if (oraclize_randomDS_proofVerify__returnCode(_queryId, _result, _proof) != 0) { // the proof verification has failed, d"
+ },
+ {
+  "id": "cbs2",
+  "says": "only Oraclize can call back",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 2021-2021: require(msg.sender == oraclize_cbAddress());"
+ },
+ {
+  "id": "add2",
+  "says": "allocateSum only adds to pools 1-4",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 1632-1632: sum[i] = sum[i].add(sumToAdd);"
+ },
+ {
+  "id": "zero2",
+  "says": "pools cleared only in callback success branch",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 2072-2072: sum[jackpotType] = 0;"
+ },
+ {
+  "id": "mk2",
+  "says": "owner withdraw touches marketingFund only",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 1457-1457: owner.transfer(sum[marketingFund]);"
+ },
+ {
+  "id": "dv2",
+  "says": "payDividends moves income only",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 2085-2085: luckyStrikeTokensContractAddress.transfer(sum[income]);"
+ },
+ {
+  "id": "px2",
+  "says": "no EIP-1967 implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "s1",
+  "says": "daily pool",
+  "status": "ok",
+  "found": "2500000000000000"
+ },
+ {
+  "id": "bal2",
+  "says": "holds 0.0325 ETH",
+  "status": "ok",
+  "found": "32500000000000000"
+ }
+]

@@ -1,0 +1,14 @@
+[
+ {
+  "id": "gas",
+  "says": "every recovery in this code shares this fixed-gas call",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 1325-1325: ret := call(3000, 1, 0, size, 128, size, 32)"
+ },
+ {
+  "id": "key",
+  "says": "the fixed Ledger key is checked through the same recovery call",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 1197-1197: sigok = verifySig(sha256(tosign3), sig3, LEDGERKEY);"
+ }
+]

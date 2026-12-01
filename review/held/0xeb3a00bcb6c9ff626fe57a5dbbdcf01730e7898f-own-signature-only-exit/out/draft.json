@@ -1,0 +1,126 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-16",
+ "issue": "own-signature-only-exit",
+ "severity": "INFORMATIONAL",
+ "impact": "funds-locked",
+ "evidence_level": "source",
+ "title": "ZecSwap parties must sign shielded payouts before taking real code",
+ "justification": {
+  "text": "Nothing breaks until the user or maker named in a swap moves its own account to real code; that holder can act first.",
+  "checks": [
+   "payout",
+   "ecdsa",
+   "refundpay"
+  ]
+ },
+ "whose": null,
+ "action": {
+  "text": "Tell users and makers to complete or sign pending payout, refundPayout and rescue steps before moving their accounts to real code.",
+  "checks": [
+   "payout",
+   "refundpay",
+   "rescue"
+  ]
+ },
+ "what": [
+  {
+   "text": "A claimed swap that pays into a Railgun note leaves only through payout, signed by the swap's user with ECDSA.",
+   "checks": [
+    "held",
+    "payout",
+    "ecdsa"
+   ]
+  },
+  {
+   "text": "Refund payouts and rescues need the maker's or user's ECDSA signature too.",
+   "checks": [
+    "refundpay",
+    "rescue",
+    "ecdsa"
+   ]
+  },
+  {
+   "text": "If that account has real code, the tokens stay in the contract; an EIP-7702 delegation keeps working.",
+   "checks": [
+    "ecdsa",
+    "noadmin"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[payout](https://etherscan.io/address/0xeb3a00bcb6c9ff626fe57a5dbbdcf01730e7898f#code) checks the user's signature with ecrecover and accepts only an exact match; there is no ERC-1271 or direct-call path.",
+   "checks": [
+    "payout",
+    "ecdsa"
+   ]
+  }
+ ],
+ "facts": {},
+ "mechanism": "claim (360-369) credits balanceOf only when payoutNote is zero; otherwise the amount waits for payout (373-386), which calls _checkSignature(terms.user, \u2026) and then _shieldPayout. refundPayout (325-341) does the same with terms.maker for refunded reverse swaps, and rescue (410-432) with the user or maker. _checkSignature (528-537) builds the EIP-712 digest, recovers with ecrecover and reverts unless the recovered address equals the signer. No function lets the user or maker do these steps by calling directly, and the contract has no owner or upgrade path.",
+ "ruled_out": [
+  "a direct-call alternative: payout, refundPayout and rescue take only the signature; ready is the only msg.sender == maker path and releases nothing.",
+  "an ERC-1271 path: _checkSignature has none (528-537).",
+  "a fixed gas amount: ecrecover is called through Solidity with all gas; a separate sender-gas-limits card exists on this address."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "held",
+   "source": "0xeb3a00bcb6c9ff626fe57a5dbbdcf01730e7898f",
+   "file": "src/ZecSwap.sol",
+   "has": "if (terms.payoutNote == 0) balanceOf[terms.user][terms.token] += terms.amount;",
+   "says": "a claim with a payout note is not credited to a withdrawable balance",
+   "lines": [
+    366,
+    368
+   ]
+  },
+  {
+   "id": "payout",
+   "source": "0xeb3a00bcb6c9ff626fe57a5dbbdcf01730e7898f",
+   "file": "src/ZecSwap.sol",
+   "line": 384,
+   "has": "_checkSignature(terms.user, keccak256(abi.encode(PAYOUT_TYPEHASH, id, msg.sender, fee)), signature);",
+   "says": "payout requires the user's signature"
+  },
+  {
+   "id": "refundpay",
+   "source": "0xeb3a00bcb6c9ff626fe57a5dbbdcf01730e7898f",
+   "file": "src/ZecSwap.sol",
+   "lines": [
+    337,
+    338
+   ],
+   "has": "terms.maker, keccak256(abi.encode(REFUND_PAYOUT_TYPEHASH, id, msg.sender, fee)), signature",
+   "says": "refundPayout requires the maker's signature"
+  },
+  {
+   "id": "rescue",
+   "source": "0xeb3a00bcb6c9ff626fe57a5dbbdcf01730e7898f",
+   "file": "src/ZecSwap.sol",
+   "line": 425,
+   "has": "reverseFunding[id].refundNote == 0 ? terms.user : terms.maker,",
+   "says": "rescue requires the user's or maker's signature"
+  },
+  {
+   "id": "ecdsa",
+   "source": "0xeb3a00bcb6c9ff626fe57a5dbbdcf01730e7898f",
+   "file": "src/ZecSwap.sol",
+   "has": "if (recovered == address(0) || recovered != signer) revert BadSignature();",
+   "says": "the recovered ECDSA address must equal the signer",
+   "lines": [
+    535,
+    537
+   ]
+  },
+  {
+   "id": "noadmin",
+   "selector": "0xeb3a00bcb6c9ff626fe57a5dbbdcf01730e7898f",
+   "fn": "owner()",
+   "absent": true,
+   "says": "no owner function"
+  }
+ ]
+}

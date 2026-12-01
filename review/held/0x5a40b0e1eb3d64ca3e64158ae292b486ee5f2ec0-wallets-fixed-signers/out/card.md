@@ -12,7 +12,7 @@ Why this severity: Breaks only if owners move their accounts to real code; befor
 
 What happens: This wallet pays out when its fixed executor calls with one ECDSA signature from either of its two fixed owners. An owner whose account takes real code can no longer sign; a delegation still works. Once both owners take real code, the 0.064 ETH is locked.
 
-What the team can do: Before both owners move to real code, have one owner sign and the executor send the ETH to a wallet whose owners can change.
+What the team can do: Before both owners take real code, have one owner sign and the executor send the ETH to an account that accepts a 2,300-gas transfer.
 
 Evidence:
 - [The wallet's code](https://etherscan.io/address/0x5a40b0e1eb3d64ca3e64158ae292b486ee5f2ec0#code) recovers each signature with ecrecover and requires a stored owner.

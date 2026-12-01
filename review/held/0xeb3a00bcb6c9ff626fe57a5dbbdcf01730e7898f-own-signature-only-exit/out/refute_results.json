@@ -1,0 +1,68 @@
+[
+ {
+  "id": "held",
+  "says": null,
+  "status": "ok",
+  "found": "src/ZecSwap.sol lines 366-366: if (terms.payoutNote == 0) balanceOf[terms.user][terms.token] += terms.amount;"
+ },
+ {
+  "id": "payout",
+  "says": null,
+  "status": "ok",
+  "found": "src/ZecSwap.sol lines 384-384: _checkSignature(terms.user, keccak256(abi.encode(PAYOUT_TYPEHASH, id, msg.sender, fee)), signature);"
+ },
+ {
+  "id": "refundpay",
+  "says": null,
+  "status": "ok",
+  "found": "src/ZecSwap.sol lines 337-338: _checkSignature( terms.maker, keccak256(abi.encode(REFUND_PAYOUT_TYPEHASH, id, msg.sender, fee)), signature"
+ },
+ {
+  "id": "rescue",
+  "says": null,
+  "status": "ok",
+  "found": "src/ZecSwap.sol lines 425-425: reverseFunding[id].refundNote == 0 ? terms.user : terms.maker,"
+ },
+ {
+  "id": "ecdsa",
+  "says": null,
+  "status": "ok",
+  "found": "src/ZecSwap.sol lines 536-536: if (recovered == address(0) || recovered != signer) revert BadSignature();"
+ },
+ {
+  "id": "no1271",
+  "says": null,
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "noadmin",
+  "says": null,
+  "status": "ok",
+  "found": "0x8da5cb5b absent"
+ },
+ {
+  "id": "readysig",
+  "says": null,
+  "status": "ok",
+  "found": "src/ZecSwap.sol lines 321-321: _checkSignature(terms.maker, keccak256(abi.encode(READY_TYPEHASH, id, deadline)), signature);"
+ },
+ {
+  "id": "refundable",
+  "says": null,
+  "status": "ok",
+  "found": "src/ZecSwap.sol lines 523-523: return stage == Stage.Open && (!forward || block.timestamp < terms.t0);"
+ },
+ {
+  "id": "replay8151",
+  "says": null,
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "replaycode",
+  "says": null,
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ }
+]

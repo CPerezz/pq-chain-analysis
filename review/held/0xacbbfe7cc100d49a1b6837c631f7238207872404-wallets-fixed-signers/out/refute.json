@@ -1,0 +1,57 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A 2-of-3 wallet (one signer calls, a second signer's ECDSA signature is recovered) with three signers fixed at construction; a signer whose account takes real code stops counting as a signature.",
+  "how_bad": "INFORMATIONAL migration notice: nothing breaks unless signers migrate; funds lock only once all three signer accounts have real code.",
+  "whose_money": "Not established; the card says so: no ETH, priced tokens worth $118 (same design as the first wallet).",
+  "what_can_the_team_do": "Two signers (one calling, one signing) move the funds to a wallet with replaceable signers before all three migrate."
+ },
+ "parts": [
+  {"part": "title", "holds": true, "why": "Own code (not a proxy, 2,727 bytes) with a 3-entry signer array in slot 0, all EOAs; same BitGo WalletSimple idiom as the first wallet.", "checks": ["len3", "s3rev", "noproxy"]},
+  {"part": "what-1", "holds": true, "why": "The single payable path (sendMultiSig/sendMultiSigToken, selectors 0x39125215 / 0x0dcd7a6c) requires the caller to be a stored signer (callergate), recovers a second signature via the precompile forwarding remaining gas (ecrec), and requires the recovered address to be a signer different from the caller (notself).", "checks": ["callergate", "ecrec", "notself", "len3"]},
+  {"part": "what-2", "holds": true, "why": "The caller check is a plain address comparison (code or not, the caller can still call); only ecrecover recovers the second signature, no ERC-1271 selector present.", "checks": ["callergate", "ecrec", "no1271a", "no1271b"]},
+  {"part": "evidence-1", "holds": true, "why": "callergate/ecrec/notself byte sequences are present in this address's own runtime code.", "checks": ["callergate", "ecrec", "notself"]},
+  {"part": "evidence-2", "holds": true, "why": "Tx 0x7a66… (block 7,140,357) by signer 0 (0x798c…) succeeded; all three signers (0x798c…, 0x5fc2…, 0xdea9…) hold no code; the wallet holds 0 ETH and ~$118 in the priced BNB token.", "checks": ["tx", "s0", "s1", "s2", "c0", "c1", "c2", "bal", "bnb"]},
+  {"part": "justification", "holds": true, "why": "Any one signer (code or not) can call; one other EOA signer suffices to sign, so funds lock only when all three signers have real code.", "checks": ["callergate", "notself", "len3"]},
+  {"part": "severity", "holds": true, "why": "Recovery forwards all remaining gas via a direct CALL to the precompile (no fixed gas stipend), so EIP-8151's higher recovery cost breaks nothing by itself.", "checks": ["ecrec"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: the only act that moves funds out needs a recovered signature of a fixed signer; no direct call alone pays out.", "checks": ["callergate", "ecrec", "nosetter"]},
+  {"part": "action", "holds": true, "why": "All three signers are EOAs today; no signer setter exists, so moving funds to a new wallet before all three migrate is the only remedy.", "checks": ["c0", "c1", "c2", "nosetter"]},
+  {"part": "whose", "holds": true, "why": "The card says not established; nothing at the block names a beneficiary other than the signers.", "checks": ["bal", "bnb"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "Neither ERC-1271 selector is in the code; signature path is ecrecover only.", "checks": ["no1271a", "no1271b"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "This address runs its own code directly (not a proxy; no implementation_of entry).", "checks": ["noproxy"]},
+  "key-state": {"result": "tried-holds", "note": "All three stored signers are live EOAs with no code at the block.", "checks": ["s0", "s1", "s2", "c0", "c1", "c2"]},
+  "setter": {"result": "tried-holds", "note": "No setSigners or any signer-management selector in the runtime code.", "checks": ["nosetter"]},
+  "path-closed": {"result": "tried-holds", "note": "Signed path is open: all three signers are live EOAs and the code is unchanged.", "checks": ["c0", "c1", "c2"]},
+  "direct-path": {"result": "tried-holds", "note": "The only selectors beyond the two signed send functions and views (isSigner, signers, getNextSequenceId, factory flags) are the forwarder-management calls, which move nothing out of this wallet itself.", "checks": ["callergate", "ecrec"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "Signatures are used at once by the signers' own wallet; no other party holds one."},
+  "taken-back": {"result": "does-not-apply", "note": "Not a PQ-15 finding; no party relies on a signature it holds."},
+  "wrong-code": {"result": "tried-holds", "note": "The checks read this address's own bytecode directly (not a template match or another implementation).", "checks": ["callergate", "ecrec", "notself"]},
+  "value-whose": {"result": "tried-holds", "note": "$118 is this address's own BNB balance; the row's $209 figure is the 6-address family total.", "checks": ["bnb"]},
+  "children": {"result": "does-not-apply", "note": "The signature check runs in this contract's own code, not in a child it deploys or calls."},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; ecrecover is reached by a direct CALL forwarding the remaining gas.", "checks": ["ecrec"]},
+  "breaks-by-itself": {"result": "tried-holds", "note": "No fixed gas amount at the recovery; EOA signers keep recovering under EIP-8151 with no change until a signer migrates.", "checks": ["ecrec", "c0", "c1", "c2"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "noproxy", "code": "0xacbbfe7cc100d49a1b6837c631f7238207872404", "is": "contract", "says": "the address runs its own (non-delegate) code"},
+  {"id": "callergate", "bytecode": "0xacbbfe7cc100d49a1b6837c631f7238207872404", "has": "61048d336106f5565b151561049857600080fd", "says": "the paying functions require the caller to be a stored signer"},
+  {"id": "ecrec", "bytecode": "0xacbbfe7cc100d49a1b6837c631f7238207872404", "has": "52925160019360a0808501949193601f19840193928390039091019190865af1", "says": "the second signature is recovered by a call to the precompile forwarding the remaining gas"},
+  {"id": "notself", "bytecode": "0xacbbfe7cc100d49a1b6837c631f7238207872404", "has": "600160a060020a0381163314156108ed57600080fd5b6108f6816106f5565b1515", "says": "the recovered address must be a signer and differ from the caller"},
+  {"id": "len3", "storage": "0xacbbfe7cc100d49a1b6837c631f7238207872404", "slot": "0x0", "is": "0x0000000000000000000000000000000000000000000000000000000000000003", "says": "the signer array holds 3 entries"},
+  {"id": "s3rev", "call": "0xacbbfe7cc100d49a1b6837c631f7238207872404", "fn": "signers(uint256)(address)", "args": [3], "reverts": true, "says": "there is no fourth signer"},
+  {"id": "nosetter", "selector": "0xacbbfe7cc100d49a1b6837c631f7238207872404", "fn": "setSigners(address[])", "absent": true, "says": "no signer setter"},
+  {"id": "no1271a", "selector": "0xacbbfe7cc100d49a1b6837c631f7238207872404", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "no ERC-1271 (bytes32) path"},
+  {"id": "no1271b", "selector": "0xacbbfe7cc100d49a1b6837c631f7238207872404", "fn": "isValidSignature(bytes,bytes)", "absent": true, "says": "no ERC-1271 (bytes) path"},
+  {"id": "s0", "call": "0xacbbfe7cc100d49a1b6837c631f7238207872404", "fn": "signers(uint256)(address)", "args": [0], "is": "0x798cd65c34b9071a9ec415ab501e96499b6af81b", "says": "signer 0"},
+  {"id": "s1", "call": "0xacbbfe7cc100d49a1b6837c631f7238207872404", "fn": "signers(uint256)(address)", "args": [1], "is": "0x5fc2ec092eb899a39cecb624241f1e4495f3ca13", "says": "signer 1"},
+  {"id": "s2", "call": "0xacbbfe7cc100d49a1b6837c631f7238207872404", "fn": "signers(uint256)(address)", "args": [2], "is": "0xdea911540ec9684ed83f398db5f8daefe4db7383", "says": "signer 2"},
+  {"id": "c0", "code": "0x798cd65c34b9071a9ec415ab501e96499b6af81b", "is": "empty", "says": "signer 0 has no code"},
+  {"id": "c1", "code": "0x5fc2ec092eb899a39cecb624241f1e4495f3ca13", "is": "empty", "says": "signer 1 has no code"},
+  {"id": "c2", "code": "0xdea911540ec9684ed83f398db5f8daefe4db7383", "is": "empty", "says": "signer 2 has no code"},
+  {"id": "tx", "tx": "0x7a66ec4178d18c407039270d54a9819de7cbd7ae6decc0d246031b58213342c2", "to": "0xacbbfe7cc100d49a1b6837c631f7238207872404", "ok": true, "says": "signer 0 called a token send that succeeded"},
+  {"id": "bal", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0xacbbfe7cc100d49a1b6837c631f7238207872404"], "is": "0", "says": "the wallet holds no ETH"},
+  {"id": "bnb", "call": "0xb8c77482e45f1f44de1745f52c74426c631bdd52", "fn": "balanceOf(address)(uint256)", "args": ["0xacbbfe7cc100d49a1b6837c631f7238207872404"], "is": "199999999999999969", "says": "the wallet holds the BNB priced token (the study's ~$118 figure)"}
+ ]
+}

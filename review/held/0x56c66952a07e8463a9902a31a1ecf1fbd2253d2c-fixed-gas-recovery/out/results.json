@@ -1,0 +1,104 @@
+[
+ {
+  "id": "gas",
+  "says": "the precompile gets a fixed 3,000 gas",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 1328-1328: ret := call(3000, 1, 0, size, 128, size, 32)"
+ },
+ {
+  "id": "ver",
+  "says": "a proof signature counts only when the recovery returns the expected key",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 1162-1162: if (address(sha3(pubkey)) == signer) return true;"
+ },
+ {
+  "id": "cb",
+  "says": "the oracle callback is the only path to a jackpot draw",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 2019-2019: function __callback(bytes32 _queryId, string _result, bytes _proof) public {"
+ },
+ {
+  "id": "revert",
+  "says": "a failed proof reverts the whole callback",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 2023-2025: if (oraclize_randomDS_proofVerify__returnCode(_queryId, _result, _proof) != 0) { // the proof verification has failed, d"
+ },
+ {
+  "id": "pay",
+  "says": "only the success branch pays a jackpot pool to its winner",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 2053-2053: winner.transfer(sum[jackpotType]);"
+ },
+ {
+  "id": "nootherpay",
+  "says": "the pool is cleared only in that same success branch",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 2072-2072: sum[jackpotType] = 0;"
+ },
+ {
+  "id": "play",
+  "says": "instant-game bets keep adding to the jackpot pools regardless of a pending draw",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 1917-1917: prize = allocateSum(playerBet, loser);"
+ },
+ {
+  "id": "s1",
+  "says": "daily jackpot pool",
+  "status": "ok",
+  "found": "2500000000000000"
+ },
+ {
+  "id": "s2",
+  "says": "weekly jackpot pool",
+  "status": "ok",
+  "found": "1500000000000000"
+ },
+ {
+  "id": "s3",
+  "says": "monthly jackpot pool",
+  "status": "ok",
+  "found": "500000000000000"
+ },
+ {
+  "id": "s4",
+  "says": "yearly jackpot pool, from players' bets",
+  "status": "ok",
+  "found": "500000000000000"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "o1a",
+  "says": "Oraclize sender nonce in 2021",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "o1b",
+  "says": "unchanged at the block",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "o2a",
+  "says": "second sender in August 2021",
+  "status": "ok",
+  "found": "63418"
+ },
+ {
+  "id": "o2b",
+  "says": "second sender in January 2022",
+  "status": "ok",
+  "found": "63426"
+ },
+ {
+  "id": "o2c",
+  "says": "unchanged since January 2022",
+  "status": "ok",
+  "found": "63426"
+ }
+]

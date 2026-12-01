@@ -1,0 +1,26 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card", "how_bad": "removal: no card", "whose_money": "removal: no card", "what_can_the_team_do": "removal: no card"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "TapEthHTLC.sol 793-801: ecrecover only when signer.code.length == 0, else ERC-1271 staticcall; maker (488) and claimant (493) go through it; the owner acts by msg.sender (334), not a signature. Deployed code has withdrawNative (TapEthHTLC) and lacks operator() and certificateSequenceKey (TapPerpEscrow), so this address does not run the fixed-operator escrow", "checks": ["first", "r1271", "maker", "claimant", "has-htlc", "no-operator", "no-settle"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the only trace window recovery (tx bf74a048) is an EOA signer on the code.length==0 branch, and the dossier's replay for it succeeds under EIP-8151 alone", "checks": ["replay-ok", "first"]},
+  "unnamed-call": {"result": "tried-holds", "note": "scan.codes: complete, target_unknown 0, ec_like_unknown 0, delegatecalls 0, n_ec 1; the only other external call in _isValidSignature is the named ERC-1271 staticcall", "checks": ["r1271"]},
+  "other-contract": {"result": "tried-holds", "note": "dossier dependents is empty; _isValidSignature checks the signature itself, not via another contract", "checks": ["first"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty and no proxy in the study's table points here (table_clear)"},
+  "disproof-read": {"result": "tried-holds", "note": "Sourcify's compilation target is TapEthHTLC.sol:TapEthHTLC; the deployed bytecode contains withdrawNative (TapEthHTLC) and lacks operator()/certificateSequenceKey (TapPerpEscrow), so the read file is what runs at this address", "checks": ["has-htlc", "no-operator", "no-settle"]},
+  "reopened": {"result": "tried-holds", "note": "not a proxy and not upgradeable (tool facts: upgradeable no); the code.length branch is fixed in deployed bytecode with no setter that could introduce a stored operator", "checks": ["first"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "first", "source": "0xc6df985b9a20bc7e645c1abc847f732e53d6e815", "file": "TapEthHTLC.sol", "lines": [795, 796], "has": "if (signer.code.length == 0) {", "says": "ECDSA only for signers without code"},
+  {"id": "r1271", "source": "0xc6df985b9a20bc7e645c1abc847f732e53d6e815", "file": "TapEthHTLC.sol", "lines": [798, 801], "has": "abi.decode(data, (bytes4)) == IERC1271Like.isValidSignature.selector", "says": "signers with code asked via ERC-1271"},
+  {"id": "maker", "source": "0xc6df985b9a20bc7e645c1abc847f732e53d6e815", "file": "TapEthHTLC.sol", "line": 488, "has": "_isValidSignature(order.maker, signedOrderHash(order), signature)", "says": "maker via the check"},
+  {"id": "claimant", "source": "0xc6df985b9a20bc7e645c1abc847f732e53d6e815", "file": "TapEthHTLC.sol", "line": 493, "has": "_isValidSignature(claimant, claimantAuthorizationHash(order, claimant), claimantSignature)", "says": "claimant via the check"},
+  {"id": "has-htlc", "selector": "0xc6df985b9a20bc7e645c1abc847f732e53d6e815", "fn": "withdrawNative(uint256)", "absent": false, "says": "TapEthHTLC function is in the deployed code"},
+  {"id": "no-operator", "selector": "0xc6df985b9a20bc7e645c1abc847f732e53d6e815", "fn": "operator()", "absent": true, "says": "escrow operator getter absent"},
+  {"id": "no-settle", "selector": "0xc6df985b9a20bc7e645c1abc847f732e53d6e815", "fn": "certificateSequenceKey(bytes32,bytes32)", "absent": true, "says": "escrow certificate function absent"},
+  {"id": "replay-ok", "replay": "0xbf74a048df2cdcfb14c89e9637af9a35f85372b7bb7588ec620967489f3fc76a", "run": "eip8151", "ok": true, "says": "the seen use still succeeds under EIP-8151 alone"}
+ ]
+}

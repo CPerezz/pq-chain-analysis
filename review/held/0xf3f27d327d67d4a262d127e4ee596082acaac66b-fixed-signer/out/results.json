@@ -1,0 +1,32 @@
+[
+ {
+  "id": "signer",
+  "says": "the trusted signer",
+  "status": "ok",
+  "found": "0x8b85a3af99fe99757bfcf568cbbe1f444767426c"
+ },
+ {
+  "id": "slot0",
+  "says": "the signer sits in slot 0",
+  "status": "ok",
+  "found": "0x0000000000000000000000008b85a3af99fe99757bfcf568cbbe1f444767426c"
+ },
+ {
+  "id": "ecr",
+  "says": "the signature check function is in the runtime",
+  "status": "ok",
+  "found": "present in 7,659 bytes"
+ },
+ {
+  "id": "sigcode",
+  "says": "the signer has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "usdt",
+  "says": "the contract holds 297.889272 USDT",
+  "status": "ok",
+  "found": "297889272"
+ }
+]

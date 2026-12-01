@@ -1,0 +1,158 @@
+[
+ {
+  "id": "gas",
+  "says": "the precompile gets a fixed 3,000 gas",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 1325-1325: ret := call(3000, 1, 0, size, 128, size, 32)"
+ },
+ {
+  "id": "ver",
+  "says": "a proof signature counts only when the recovery returns the expected key",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 1159-1159: if (address(sha3(pubkey)) == signer) return true;"
+ },
+ {
+  "id": "cb",
+  "says": "the oracle callback draws the jackpot",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 2026-2026: function __callback(bytes32 _queryId, string _result, bytes _proof) public {"
+ },
+ {
+  "id": "revert",
+  "says": "a failed proof reverts the whole callback",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 2030-2032: if (oraclize_randomDS_proofVerify__returnCode(_queryId, _result, _proof) != 0) { // the proof verification has failed, d"
+ },
+ {
+  "id": "pay",
+  "says": "only the success branch pays a jackpot pool to its winner",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 2060-2060: winner.transfer(sum[jackpotType]);"
+ },
+ {
+  "id": "clear",
+  "says": "the pool is cleared only in that success branch",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 2079-2079: sum[jackpotType] = 0;"
+ },
+ {
+  "id": "alloc",
+  "says": "each instant game adds part of the bet to the four jackpot pools",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 1634-1634: sum[i] = sum[i].add(sumToAdd);"
+ },
+ {
+  "id": "initdep",
+  "says": "init requires the deployer to pay at least one ticket price (0.02 ETH)",
+  "status": "ok",
+  "found": "LuckyStrike.sol lines 1501-1501: require(msg.value / ticketPriceInWei >= 1);"
+ },
+ {
+  "id": "price",
+  "says": "one ticket is 0.02 ETH",
+  "status": "ok",
+  "found": "20000000000000000"
+ },
+ {
+  "id": "bets",
+  "says": "no bet was ever placed",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "events",
+  "says": "no game event, jackpot start or withdrawal ever ran",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds 0.02 ETH",
+  "status": "ok",
+  "found": "20000000000000000"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "s1",
+  "says": "bucket 1 (daily jackpot) is empty",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "s2",
+  "says": "bucket 2 (weekly jackpot) is empty",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "s3",
+  "says": "bucket 3 (monthly jackpot) is empty",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "s4",
+  "says": "bucket 4 (yearly jackpot) is empty",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "s5",
+  "says": "bucket 5 (income) is empty",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "s6",
+  "says": "bucket 6 (marketing fund) is empty",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "s7",
+  "says": "bucket 7 (affiliate rewards) is empty",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "s8",
+  "says": "bucket 8 (players bets) is empty",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "o1a",
+  "says": "Oraclize sender nonce in 2021",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "o1b",
+  "says": "unchanged at the block",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "o2a",
+  "says": "second sender in August 2021",
+  "status": "ok",
+  "found": "63418"
+ },
+ {
+  "id": "o2b",
+  "says": "second sender in January 2022",
+  "status": "ok",
+  "found": "63426"
+ },
+ {
+  "id": "o2c",
+  "says": "unchanged since January 2022",
+  "status": "ok",
+  "found": "63426"
+ }
+]

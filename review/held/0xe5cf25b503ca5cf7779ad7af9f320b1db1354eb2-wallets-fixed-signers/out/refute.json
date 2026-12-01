@@ -1,0 +1,57 @@
+{
+ "cold_read": {
+  "what_is_wrong": "SimpleMultiSig: execute needs exactly threshold (2) ECDSA signatures recovering to stored owners; owners fixed at deployment",
+  "how_bad": "notice (INFORMATIONAL): nothing breaks unless owners move to real code; once 2 of 3 do, the 0.168 ETH locks",
+  "whose_money": "the wallet owners' own ETH held at this address",
+  "what_can_the_team_do": "two owners sign the ETH out to a new wallet before a second owner moves its account to real code"
+ },
+ "parts": [
+  {"part": "title", "holds": true, "why": "threshold() = 2, ownersArr length 3 (all owners the constructor stored), owners fixed; with 2 in code only 1 can sign", "checks": ["thrv", "len", "ctor", "rec", "order"]},
+  {"part": "what-1", "holds": true, "why": "lines 53, 63-64: exactly threshold signatures, each recovered and required to be a stored owner in ascending order; msg.sender only matters as optional executor (line 55); the 3 stored owners have no code", "checks": ["thr", "rec", "order", "exec", "thrv", "len", "own0", "own1", "own2", "code0", "code1", "code2"]},
+  {"part": "what-2", "holds": true, "why": "isOwner/ownersArr written only in the constructor (lines 31-40); the only public functions are execute and the payable fallback; no ERC-1271 path, so with 2 owners in code only 1 valid signer remains below threshold 2 and the ETH has no other exit", "checks": ["ctor", "no1271", "fallback", "bal"]},
+  {"part": "evidence-1", "holds": true, "why": "source lines 53, 63-64 and 35-40 say exactly that", "checks": ["thr", "rec", "order", "ctor"]},
+  {"part": "justification", "holds": true, "why": "breaks only on owner migration; owners fixed; 2 of 3 in code leaves 1 < threshold 2", "checks": ["ctor", "thrv", "len"]},
+  {"part": "severity", "holds": true, "why": "no gas budget around the recovery (the signed gasLimit is for the outgoing call, line 73); nothing fails without migration: INFORMATIONAL", "checks": ["outcall", "rec"]},
+  {"part": "pattern", "holds": true, "why": "every act needs recovered signatures; no direct call path for an owner with code: PQ-17, not PQ-19", "checks": ["exec", "order"]},
+  {"part": "impact", "holds": true, "why": "execute is the only outflow and needs the signatures", "checks": ["thr", "fallback"]},
+  {"part": "action", "holds": true, "why": "two plain-key owners can still execute today; moving the funds out before migration avoids the lock; a 7702 delegation keeps recovering", "checks": ["code0", "code1", "code2", "bal"]},
+  {"part": "whose", "holds": true, "why": "a private 2-of-3 wallet holding its owners' ETH; no tokens per tool facts", "checks": ["bal", "own0", "own1", "own2"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no isValidSignature selector in the runtime code; source has no extcodesize branch, only ecrecover", "checks": ["no1271", "rec"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "standalone wallet holding its own ETH; constructor-initialized (threshold 2, nonce 2 from past executes)"},
+  "key-state": {"result": "tried-holds", "note": "the three stored owners are plain keys with no code at the block", "checks": ["own0", "own1", "own2", "code0", "code1", "code2"]},
+  "setter": {"result": "tried-holds", "note": "the card names no setter; it says owners are fixed, and no function besides the constructor writes isOwner/ownersArr", "checks": ["ctor", "fallback"]},
+  "path-closed": {"result": "tried-holds", "note": "execute stays open: owners are plain keys and threshold 2 of 3 can sign", "checks": ["thrv", "code0", "code1", "code2"]},
+  "direct-path": {"result": "tried-holds", "note": "msg.sender is only compared with the optional executor field; it never counts as an approval", "checks": ["exec", "thr"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "signatures authorize the wallet's own spend at once; no third party holds them for a later on-chain check"},
+  "taken-back": {"result": "does-not-apply", "note": "not a rated signature finding (PQ-15); it is a PQ-17 notice"},
+  "wrong-code": {"result": "tried-holds", "note": "verified source matches the runtime: execute selector 0xa0ab9653 present", "checks": ["sel"]},
+  "value-whose": {"result": "tried-holds", "note": "0.16819388 ETH is this address's own balance, not a family total", "checks": ["bal"]},
+  "children": {"result": "does-not-apply", "note": "the wallet deploys nothing and calls no verifier; the recovery is inline in execute"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the recovery is not inside a fixed gas budget: the signed gasLimit applies only to the outgoing call", "checks": ["outcall"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "rec", "source": "0xe5cf25b503ca5cf7779ad7af9f320b1db1354eb2", "file": "SimpleMultiSig.sol", "line": 63, "has": "address recovered = ecrecover(totalHash, sigV[i], sigR[i], sigS[i]);", "says": "each signature is recovered with ecrecover"},
+  {"id": "order", "source": "0xe5cf25b503ca5cf7779ad7af9f320b1db1354eb2", "file": "SimpleMultiSig.sol", "line": 64, "has": "require(recovered > lastAdd && isOwner[recovered], 'order');", "says": "each recovered address must be a stored owner, ascending"},
+  {"id": "thr", "source": "0xe5cf25b503ca5cf7779ad7af9f320b1db1354eb2", "file": "SimpleMultiSig.sol", "line": 53, "has": "require(sigR.length == threshold, 'threshold');", "says": "exactly threshold signatures"},
+  {"id": "exec", "source": "0xe5cf25b503ca5cf7779ad7af9f320b1db1354eb2", "file": "SimpleMultiSig.sol", "line": 55, "has": "require(executor == msg.sender || executor == address(0), 'executor');", "says": "the caller is only checked as an optional executor"},
+  {"id": "ctor", "source": "0xe5cf25b503ca5cf7779ad7af9f320b1db1354eb2", "file": "SimpleMultiSig.sol", "lines": [31, 40], "has": "ownersArr = owners_;", "says": "owners are written only in the constructor"},
+  {"id": "fallback", "source": "0xe5cf25b503ca5cf7779ad7af9f320b1db1354eb2", "file": "SimpleMultiSig.sol", "lines": [78, 80], "has": "function () payable external {", "says": "the only other entry is the deposit fallback"},
+  {"id": "outcall", "source": "0xe5cf25b503ca5cf7779ad7af9f320b1db1354eb2", "file": "SimpleMultiSig.sol", "line": 73, "has": "call(gasLimit, destination, value", "says": "the signed gas limit bounds only the outgoing call"},
+  {"id": "thrv", "call": "0xe5cf25b503ca5cf7779ad7af9f320b1db1354eb2", "fn": "threshold()(uint256)", "is": "2", "says": "threshold is 2"},
+  {"id": "len", "storage": "0xe5cf25b503ca5cf7779ad7af9f320b1db1354eb2", "slot": "0x3", "is": "0x0000000000000000000000000000000000000000000000000000000000000003", "says": "ownersArr (slot 3) stores 3 owners"},
+  {"id": "own0", "call": "0xe5cf25b503ca5cf7779ad7af9f320b1db1354eb2", "fn": "ownersArr(uint256)(address)", "args": ["0"], "is": "0x88a622666aff6986e5a802f3f116e7e1bf883edb", "says": "owner 0"},
+  {"id": "own1", "call": "0xe5cf25b503ca5cf7779ad7af9f320b1db1354eb2", "fn": "ownersArr(uint256)(address)", "args": ["1"], "is": "0xaea5858af39c183cea15cde06aa12b8bea8ddb43", "says": "owner 1"},
+  {"id": "own2", "call": "0xe5cf25b503ca5cf7779ad7af9f320b1db1354eb2", "fn": "ownersArr(uint256)(address)", "args": ["2"], "is": "0xcb1470bd0e7122692d7e605ae986403defb25a2e", "says": "owner 2"},
+  {"id": "code0", "code": "0x88a622666aff6986e5a802f3f116e7e1bf883edb", "is": "empty", "says": "owner 0 has no code"},
+  {"id": "code1", "code": "0xaea5858af39c183cea15cde06aa12b8bea8ddb43", "is": "empty", "says": "owner 1 has no code"},
+  {"id": "code2", "code": "0xcb1470bd0e7122692d7e605ae986403defb25a2e", "is": "empty", "says": "owner 2 has no code"},
+  {"id": "bal", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xe5cf25b503ca5cf7779ad7af9f320b1db1354eb2"], "is": "168193880000000000", "says": "the wallet's own ETH"},
+  {"id": "no1271", "bytecode": "0xe5cf25b503ca5cf7779ad7af9f320b1db1354eb2", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector in the code"},
+  {"id": "sel", "selector": "0xe5cf25b503ca5cf7779ad7af9f320b1db1354eb2", "fn": "execute(uint8[],bytes32[],bytes32[],address,uint256,bytes,address,uint256)", "says": "the verified execute is the code that runs"}
+ ]
+}

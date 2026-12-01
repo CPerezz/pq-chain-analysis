@@ -1,0 +1,63 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A wallet pays out only when its fixed executor calls with one ECDSA signature from one of two stored owners; an owner whose account gets real code can no longer sign.",
+  "how_bad": "Informational migration notice: the 0.05 ETH is locked only if both owners move to real code first.",
+  "whose_money": "Not established by the card; the wallet's own 0.05 ETH.",
+  "what_can_the_team_do": "Move the ETH out before both owners migrate. The card does not say the payout is a 2,300-gas transfer, which limits where the ETH can be sent."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Runtime bytecode: execute (f12d394f) requires CALLER == slot 4 (executor), each of sigV/sigR/sigS lengths == slot 1 (threshold = 1), recovers each signature and requires a strictly ascending recovered address flagged in isOwner (slot 2); owners array (slot 3) has length 2 with both entries flagged; nonce slot 0 is 0, and the only SSTORE (nonce+1) precedes every payout, so it never paid out", "checks": ["dispatch", "execchk", "exec", "thr", "len", "own0", "own1", "flag0", "flag1", "nonce0"]},
+  {"part": "what-2", "holds": true, "why": "The ecrecover output slot is zeroed before the STATICCALL (mstore(ptr,0)), so an empty return reads as 0, which fails the 'recovered > last' and isOwner tests (revert not-by-owner); no ERC-1271 selector anywhere; balance is 0.05 ETH", "checks": ["clear0", "ecrec", "no1271", "bal"]},
+  {"part": "evidence-1", "holds": true, "why": "ecrecover precompile STATICCALL then isOwner (slot 2) lookup", "checks": ["ecrec", "isown"]},
+  {"part": "title", "holds": true, "why": "Two stored owners, no function changes them (five selectors: owners, threshold, nonce, executor, execute), only ETH exit is execute", "checks": ["dispatch", "len"]},
+  {"part": "justification", "holds": true, "why": "Owners have no code and threshold is 1: today one owner's signature plus the executor's call moves the funds", "checks": ["thr", "c0", "c1"]},
+  {"part": "severity", "holds": true, "why": "Nothing breaks unless an owner migrates its own account: migration notice, INFORMATIONAL", "checks": ["c0", "c1"]},
+  {"part": "pattern", "holds": true, "why": "Every payout needs a recovered owner signature; the executor's call alone cannot pay (sig count must equal threshold 1): PQ-17, not PQ-19", "checks": ["thr", "isown"]},
+  {"part": "action", "holds": false, "why": "The payout is CALL with gas iszero(value)*0x8fc and no calldata, i.e. destination.transfer(value) with a 2,300-gas stipend. A wallet whose owners can change (a Safe proxy: cold SLOAD of its singleton plus a cold DELEGATECALL in its fallback) cannot receive within 2,300 gas, so that payout reverts. The destination must be an account whose receive fits 2,300 gas (an EOA, or a wallet that accepts a plain transfer)", "checks": ["xfer2300"]},
+  {"part": "whose", "holds": true, "why": "Card says not established; the owners (nonce 0) and executor are the same as on another wallet with different bytecode, so the funds may belong to a service's user; no read settles it", "checks": ["n0", "n1", "execnonce"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No 1626ba7e in runtime; the ecrecover result slot is zeroed before the call, so an empty return is address 0 and is refused", "checks": ["no1271", "clear0"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy target (scan.implementation_of empty); it holds its own 0.05 ETH and stores its own owners"},
+  "key-state": {"result": "tried-holds", "note": "Owners array (slot 3) length 2: entries 0x0ae5c01e… and 0x4e94ea3e…, both flagged in isOwner; no code; never sent a transaction (presumed live); the runtime code has no owner setter", "checks": ["len", "own0", "own1", "flag0", "flag1", "c0", "c1", "n0", "n1"]},
+  "setter": {"result": "refutes", "note": "The exit the action names (execute) only moves ETH by a 2,300-gas transfer, so sending to a wallet whose owners can change (a Safe proxy) reverts; the action must name a destination that accepts a plain transfer", "checks": ["xfer2300"]},
+  "path-closed": {"result": "tried-holds", "note": "Path open: executor is a live EOA (no code, 584 txs), threshold 1, nonce 0, 0.05 ETH held", "checks": ["exec", "execcode", "execnonce", "thr", "bal"]},
+  "direct-path": {"result": "tried-holds", "note": "Only five selectors; execute requires sig array lengths == threshold 1 and a recovered owner; no other function moves ETH", "checks": ["dispatch", "thr", "isown"]},
+  "rechecked-later": {"result": "tried-holds", "note": "Signatures authorise the wallet's own payouts; none ever ran (nonce 0) and no other party is shown to hold one it acted on; a wallet notice (PQ-17), not PQ-15", "checks": ["nonce0"]},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 signature finding"},
+  "wrong-code": {"result": "tried-holds", "note": "Read the runtime code at this address (1,671 bytes, not a proxy): selectors, executor check, ecrecover loop and transfer are all here", "checks": ["codesize", "dispatch", "execchk", "ecrec", "xfer2300"]},
+  "value-whose": {"result": "tried-holds", "note": "0.05 ETH is this address's own balance; the family total ($90.23) has this address as its only holder", "checks": ["bal"]},
+  "children": {"result": "tried-holds", "note": "Runtime code calls only the ecrecover precompile (STATICCALL) and the payout CALL; no CREATE", "checks": ["ecrec", "xfer2300"]},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; the recovery STATICCALL forwards all remaining gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "Recovery gets GAS (all remaining), so the 6,100-gas price does not break it; the 2,300-gas stipend is for the payout, not the recovery; with owners as EOAs nothing fails under EIP-8151 alone", "checks": ["ecrec", "c0", "c1"]}
+ },
+ "verdict": "disagree",
+ "objections": [
+  "action: execute pays only via a 2,300-gas transfer (gas iszero(value)*0x8fc, no calldata); a Safe-style wallet cannot receive it, so the card should say to send the ETH to an account that accepts a plain 2,300-gas transfer (an EOA or a wallet whose receive fits it), and mention the stipend"
+ ],
+ "checks": [
+  {"id": "codesize", "code": "0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4", "is": "contract", "bytes": 1671, "says": "this address runs 1,671 bytes of its own code"},
+  {"id": "dispatch", "bytecode": "0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4", "has": "60806040526004361061004a5760003560e01c8063025e7c271461004c57806342cde4e814610092578063affed0e0146100b9578063c34c08e5146100ce578063f12d394f146100e3575b", "says": "the dispatcher has exactly five selectors: owners, threshold, nonce, executor, execute"},
+  {"id": "execchk", "bytecode": "0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4", "has": "6004546001600160a01b03163314", "says": "execute compares msg.sender with slot 4"},
+  {"id": "exec", "storage": "0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4", "slot": "0x4", "is": "0x000000000000000000000000e70df3d93410c662014bda80706f48fe714b76b4", "says": "the executor is 0xe70df3d9…"},
+  {"id": "execcode", "code": "0xe70df3d93410c662014bda80706f48fe714b76b4", "is": "empty", "says": "the executor has no code"},
+  {"id": "execnonce", "nonce": "0xe70df3d93410c662014bda80706f48fe714b76b4", "min": 584, "says": "the executor key is in use"},
+  {"id": "thr", "storage": "0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4", "slot": "0x1", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "threshold is 1"},
+  {"id": "len", "storage": "0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4", "slot": "0x3", "is": "0x0000000000000000000000000000000000000000000000000000000000000002", "says": "the owners array holds two entries"},
+  {"id": "own0", "storage": "0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4", "slot": "0xc2575a0e9e593c00f959f8c92f12db2869c3395a3b0502d05e2516446f71f85b", "is": "0x0000000000000000000000000ae5c01e5ef595906416038089471066667fde2b", "says": "owners[0] is 0x0ae5c01e…"},
+  {"id": "own1", "storage": "0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4", "slot": "0xc2575a0e9e593c00f959f8c92f12db2869c3395a3b0502d05e2516446f71f85c", "is": "0x0000000000000000000000004e94ea3e321a1191bcb3da144bfed9469a1fb852", "says": "owners[1] is 0x4e94ea3e…"},
+  {"id": "flag0", "storage": "0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4", "slot": "0x8ab8b1fdca78692080017768e38361e8beba57e9ba1272108dbb163f6bbb178f", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "isOwner[0x0ae5c01e…] is set"},
+  {"id": "flag1", "storage": "0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4", "slot": "0x2286d9862933e535cff4b81123a141e0394c951bea9153dd8e7c0df3b2ddeecf", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "isOwner[0x4e94ea3e…] is set"},
+  {"id": "c0", "code": "0x0ae5c01e5ef595906416038089471066667fde2b", "is": "empty", "says": "owner 0 has no code"},
+  {"id": "c1", "code": "0x4e94ea3e321a1191bcb3da144bfed9469a1fb852", "is": "empty", "says": "owner 1 has no code"},
+  {"id": "n0", "nonce": "0x0ae5c01e5ef595906416038089471066667fde2b", "is": 0, "says": "owner 0 never sent a transaction"},
+  {"id": "n1", "nonce": "0x4e94ea3e321a1191bcb3da144bfed9469a1fb852", "is": 0, "says": "owner 1 never sent a transaction"},
+  {"id": "nonce0", "storage": "0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4", "slot": "0x0", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "no payout has run"},
+  {"id": "ecrec", "bytecode": "0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4", "has": "602081039080840390855afa15801561", "says": "recovery is a STATICCALL to the precompile with all remaining gas"},
+  {"id": "clear0", "bytecode": "0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4", "has": "516000815260200160405260", "says": "the recovery output word is zeroed before the call, so an empty return reads as address 0"},
+  {"id": "isown", "bytecode": "0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4", "has": "6001600160a01b03811660009081526002602052604090205460ff16155b15", "says": "the recovered address must be flagged in isOwner (slot 2)"},
+  {"id": "no1271", "bytecode": "0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 call"},
+  {"id": "xfer2300", "bytecode": "0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4", "has": "87156108fc02918891818181858888f1", "says": "the payout CALL gets gas iszero(value)*2300 and no calldata: a 2,300-gas transfer"},
+  {"id": "bal", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4"], "is": "50000000000000000", "says": "the wallet holds 0.05 ETH"}
+ ]
+}

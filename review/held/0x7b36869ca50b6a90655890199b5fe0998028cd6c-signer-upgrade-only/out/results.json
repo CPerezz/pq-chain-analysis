@@ -1,0 +1,98 @@
+[
+ {
+  "id": "impl",
+  "says": "the wallet's execute delegates to the logic at 0xdbb60b8a stored in slot 4",
+  "status": "ok",
+  "found": "0x000000000000000000000000dbb60b8ae494bd4976ab36a601250e48cdb1bcb0"
+ },
+ {
+  "id": "dcall",
+  "says": "the wallet forwards execute to the logic's execute (0x56b16cd5)",
+  "status": "ok",
+  "found": "present in 1,072 bytes"
+ },
+ {
+  "id": "nosetup",
+  "says": "the logic's setup function is not reachable through the wallet",
+  "status": "ok",
+  "found": "absent in 1,072 bytes"
+ },
+ {
+  "id": "thr",
+  "says": "the threshold is 2",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000002"
+ },
+ {
+  "id": "n",
+  "says": "three owners are stored",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "o0",
+  "says": "owner 0 is 0x004f1f6b\u2026",
+  "status": "ok",
+  "found": "0x000000000000000000000000004f1f6bb5735b6d17268a752a181d66c2dc82ac"
+ },
+ {
+  "id": "c0",
+  "says": "owner 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "o1",
+  "says": "owner 1 is 0x3f5286b0\u2026",
+  "status": "ok",
+  "found": "0x0000000000000000000000003f5286b00986b63623c91c07fab291c4af242841"
+ },
+ {
+  "id": "c1",
+  "says": "owner 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "o2",
+  "says": "owner 2 is 0x5bd1a833\u2026",
+  "status": "ok",
+  "found": "0x0000000000000000000000005bd1a8336f2b8079e48359444adfb585c5fe8811"
+ },
+ {
+  "id": "c2",
+  "says": "owner 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "each signature is recovered with the precompile, forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 2,109 bytes"
+ },
+ {
+  "id": "isown",
+  "says": "each recovered address must be flagged as an owner (mapping in slot 2)",
+  "status": "ok",
+  "found": "present in 2,109 bytes"
+ },
+ {
+  "id": "distinct",
+  "says": "recovered addresses must be strictly increasing, so distinct",
+  "status": "ok",
+  "found": "present in 2,109 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the wallet holds 0.029 ETH",
+  "status": "ok",
+  "found": "29060872577719852"
+ },
+ {
+  "id": "tx",
+  "says": "a signed execute on this wallet succeeded",
+  "status": "ok",
+  "found": "block 6,858,836, to 0x7b36869ca50b6a90655890199b5fe0998028cd6c, succeeded"
+ }
+]

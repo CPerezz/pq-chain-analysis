@@ -1,0 +1,71 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "The pool asks for delegateSigner's signature only when antiSnipeEnabled is true. For this pool that flag is false and is read from arguments fixed in the clone's own code, so no function or key can turn the check on.",
+  "checks": [
+   "clone",
+   "off",
+   "imm",
+   "cdl",
+   "gate",
+   "rec",
+   "cmp"
+  ]
+ },
+ "ruled_out": [
+  "another recovery path: the precompile recovery routine has one caller, the anti-snipe check (disassembly).",
+  "an upgrade: the clone delegates to a constant address; the code's one delegatecall targets the constant library 0xb5d72ed6."
+ ],
+ "checks": [
+  {
+   "id": "clone",
+   "bytecode": "0xd6ebb6da725df0dc9aba945d4ca149e933c09f52",
+   "has": "df448fd61b6511f076b5afa1ab116d06c3cc57fb",
+   "says": "the pool is a clone that delegates to the fixed code at 0xdf448fd6"
+  },
+  {
+   "id": "off",
+   "call": "0xd6ebb6da725df0dc9aba945d4ca149e933c09f52",
+   "fn": "antiSnipeEnabled()(bool)",
+   "is": false,
+   "says": "the anti-snipe signature check is off"
+  },
+  {
+   "id": "imm",
+   "bytecode": "0xdf448fd61b6511f076b5afa1ab116d06c3cc57fb",
+   "has": "610e9d61010f61159956",
+   "says": "antiSnipeEnabled reads byte 0x10f of the arguments the clone appends from its own code, not storage"
+  },
+  {
+   "id": "cdl",
+   "bytecode": "0xdf448fd61b6511f076b5afa1ab116d06c3cc57fb",
+   "has": "929092013560f81c",
+   "says": "that reader takes the byte with CALLDATALOAD"
+  },
+  {
+   "id": "gate",
+   "bytecode": "0xdf448fd61b6511f076b5afa1ab116d06c3cc57fb",
+   "has": "6118ee610e90565b156118ff576118ff8587868661213b56",
+   "says": "buy calls the signature check 0x213b only when antiSnipeEnabled is true"
+  },
+  {
+   "id": "rec",
+   "bytecode": "0xdf448fd61b6511f076b5afa1ab116d06c3cc57fb",
+   "has": "61218982846125d956",
+   "says": "the check 0x213b recovers the signer"
+  },
+  {
+   "id": "cmp",
+   "bytecode": "0xdf448fd61b6511f076b5afa1ab116d06c3cc57fb",
+   "has": "612193610d6756",
+   "says": "and compares it with delegateSigner"
+  },
+  {
+   "id": "status",
+   "call": "0xd6ebb6da725df0dc9aba945d4ca149e933c09f52",
+   "fn": "status()(uint8)",
+   "is": 2,
+   "says": "the pool's status at the block"
+  }
+ ]
+}

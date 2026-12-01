@@ -1,0 +1,14 @@
+{
+ "verdict": "not-affected",
+ "disproof": {"text": "This ERC-6551 token-bound account runs Solady's ERC6551Account. Its signer is the current holder of NFT 56 of 0x3dc3…6286, not a key only an upgrade can replace: a transfer of the NFT replaces it. Its only signature check, isValidSignature, tries ECDSA and then asks the holder through ERC-1271, so a holder whose account takes real code is still asked. The holder acts on the account by direct call (execute).", "checks": ["delegate", "owner", "token", "signer-is-owner", "owner-of", "erc1271-fallback", "erc1271-signer", "execute-direct"]},
+ "checks": [
+  {"id": "delegate", "bytecode": "0xf48bad65ed74b46d622e81e5694edf9c6074dd3b", "has": "732823c188d7897f69472f003027b326c0e78ce7f65af4", "says": "the account delegates every call to the ERC6551Account code at 0x2823c188"},
+  {"id": "owner", "call": "0xf48bad65ed74b46d622e81e5694edf9c6074dd3b", "fn": "owner()(address)", "is": "0x6ad45b7ccdf884dd49d52a6ec7d768cc0b548c4a", "says": "the account's signer at the block is the NFT holder 0x6ad45b7c"},
+  {"id": "token", "call": "0xf48bad65ed74b46d622e81e5694edf9c6074dd3b", "fn": "token()(uint256,address,uint256)", "is": ["1", "0x3dc3b756ec5e4ec9a5deba49e2cbf8e21d276286", "56"], "says": "the account is bound to token 56 of 0x3dc3b756 on mainnet"},
+  {"id": "owner-of", "source": "0x2823c188d7897f69472f003027b326c0e78ce7f6", "file": "node_modules/solady/src/accounts/ERC6551.sol", "lines": [100, 120], "has": "mstore(0x20, 0x6352211e) // `ownerOf(uint256)`.", "says": "owner() is the current ownerOf the bound token"},
+  {"id": "signer-is-owner", "source": "0x2823c188d7897f69472f003027b326c0e78ce7f6", "file": "node_modules/solady/src/accounts/ERC6551.sol", "lines": [123, 125], "has": "return signer == owner();", "says": "the valid signer is the token's owner"},
+  {"id": "erc1271-signer", "source": "0x2823c188d7897f69472f003027b326c0e78ce7f6", "file": "node_modules/solady/src/accounts/ERC6551.sol", "lines": [289, 291], "has": "return owner();", "says": "isValidSignature checks signatures against the token's owner"},
+  {"id": "erc1271-fallback", "source": "0x2823c188d7897f69472f003027b326c0e78ce7f6", "file": "node_modules/solady/src/utils/SignatureCheckerLib.sol", "lines": [176, 198], "has": "let f := shl(224, 0x1626ba7e)", "says": "when ECDSA does not match, the signer is asked through ERC-1271"},
+  {"id": "execute-direct", "source": "0x2823c188d7897f69472f003027b326c0e78ce7f6", "file": "node_modules/solady/src/accounts/ERC6551.sol", "lines": [192, 197], "has": "onlyValidSigner", "says": "execute is a direct call by the token's owner, with no signature"}
+ ]
+}

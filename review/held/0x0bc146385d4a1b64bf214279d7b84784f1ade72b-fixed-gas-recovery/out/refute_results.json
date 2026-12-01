@@ -1,0 +1,92 @@
+[
+ {
+  "id": "gas",
+  "says": "fixed 3,000 gas to the precompile",
+  "status": "ok",
+  "found": "MZT1.sol lines 1186-1186: ret := call(3000, 1, 0, size, 128, size, 32)"
+ },
+ {
+  "id": "ver",
+  "says": "the recovered address must equal the expected signer",
+  "status": "ok",
+  "found": "MZT1.sol lines 1025-1025: if (address(keccak256(pubkey)) == signer) return true;"
+ },
+ {
+  "id": "nb1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 23,603 bytes"
+ },
+ {
+  "id": "bal",
+  "says": "ETH held at the block",
+  "status": "ok",
+  "found": "45000000000000000"
+ },
+ {
+  "id": "cb",
+  "says": "the oracle callback",
+  "status": "ok",
+  "found": "MZT1.sol lines 1530-1530: function __callback(bytes32 queryId, string result, bytes proof)"
+ },
+ {
+  "id": "skip",
+  "says": "failed proof takes the empty branch",
+  "status": "ok",
+  "found": "MZT1.sol lines 1546-1546: if (oraclize_randomDS_proofVerify__returnCode(queryId, result, proof) != 0) {"
+ },
+ {
+  "id": "open",
+  "says": "only the passed-proof branch calls winnerCheck",
+  "status": "ok",
+  "found": "MZT1.sol lines 1561-1561: winnerCheck(now);"
+ },
+ {
+  "id": "potopen",
+  "says": "winnerCheck opens the pot",
+  "status": "ok",
+  "found": "MZT1.sol lines 2081-2081: potOpen(_profitToDistributeTotal);"
+ },
+ {
+  "id": "feeout",
+  "says": "fees leave only inside potOpen",
+  "status": "ok",
+  "found": "MZT1.sol lines 2100-2100: _communityAddress.transfer((uint256)(payoutsTo_[_communityAddress]));"
+ },
+ {
+  "id": "wd",
+  "says": "withdraw pays dividendsOf only",
+  "status": "ok",
+  "found": "MZT1.sol lines 1716-1716: _customerAddress.transfer(_dividends);"
+ },
+ {
+  "id": "div",
+  "says": "dividends are winnings minus payoutsTo, so positive fee payoutsTo is not withdrawable",
+  "status": "ok",
+  "found": "MZT1.sol lines 1871-1871: return uint256(int256(totalProfit_) - payoutsTo_[_customerAddress]);"
+ },
+ {
+  "id": "noadm",
+  "says": "admins cannot take funds (setters only)",
+  "status": "ok",
+  "found": "MZT1.sol lines 1293-1293: // -> take funds"
+ },
+ {
+  "id": "pot",
+  "says": "pot",
+  "status": "ok",
+  "found": "40500000000000000"
+ },
+ {
+  "id": "boss",
+  "says": "MZBoss fee pending until potOpen",
+  "status": "ok",
+  "found": "2250000000000000"
+ },
+ {
+  "id": "community",
+  "says": "community fee pending until potOpen",
+  "status": "ok",
+  "found": "2250000000000000"
+ }
+]

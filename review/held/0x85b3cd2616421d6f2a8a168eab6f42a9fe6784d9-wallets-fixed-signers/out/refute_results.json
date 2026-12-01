@@ -1,0 +1,140 @@
+[
+ {
+  "id": "proxy",
+  "says": "the proxy delegatecalls the fixed implementation 0x4a94\u2026",
+  "status": "ok",
+  "found": "present in 58 bytes"
+ },
+ {
+  "id": "callergate",
+  "says": "the paying functions require the caller to be a signer",
+  "status": "ok",
+  "found": "present in 6,438 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "the signature is recovered by a call to the precompile forwarding the remaining gas",
+  "status": "ok",
+  "found": "present in 6,438 bytes"
+ },
+ {
+  "id": "notself",
+  "says": "the recovered address must be a signer and differ from the caller",
+  "status": "ok",
+  "found": "present in 6,438 bytes"
+ },
+ {
+  "id": "flushin",
+  "says": "flushForwarderTokens calls the forwarder's flushTokens(address), which sends tokens to the wallet",
+  "status": "ok",
+  "found": "present in 6,438 bytes"
+ },
+ {
+  "id": "len3",
+  "says": "the signer array holds 3 entries",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "s0",
+  "says": "signer 0",
+  "status": "ok",
+  "found": "0x33b35c665496ba8e71b22373843376740401f106"
+ },
+ {
+  "id": "s1",
+  "says": "signer 1",
+  "status": "ok",
+  "found": "0x5b8fce37cd787e8a55dfc8db87e732aab119eb2a"
+ },
+ {
+  "id": "s2",
+  "says": "signer 2",
+  "status": "ok",
+  "found": "0xe3c4e792d77066a09886e035b3e6c967bab62a36"
+ },
+ {
+  "id": "s3",
+  "says": "there is no fourth signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidJump'})"
+ },
+ {
+  "id": "c0",
+  "says": "signer 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n0",
+  "says": "signer 0 has sent 789 transactions",
+  "status": "ok",
+  "found": "789"
+ },
+ {
+  "id": "n2",
+  "says": "signer 2 has sent 1,299 transactions",
+  "status": "ok",
+  "found": "1299"
+ },
+ {
+  "id": "ca52",
+  "says": "the address the dossier saw recovered is not a signer",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "failtx",
+  "says": "the dossier's example recovery of 0xca52\u2026 was a sendMultiSig by signer 2 that reverted",
+  "status": "ok",
+  "found": "block 6,029,604, to 0x85b3cd2616421d6f2a8a168eab6f42a9fe6784d9, failed"
+ },
+ {
+  "id": "inited",
+  "says": "the wallet is initialised",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "noinit",
+  "says": "initialize cannot run again",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidJump'})"
+ },
+ {
+  "id": "nosetter",
+  "says": "no signer setter",
+  "status": "ok",
+  "found": "0xa3772662 absent"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271 (bytes32) path",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "no ERC-1271 (bytes) path",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.082 ETH",
+  "status": "ok",
+  "found": "82000000000000000"
+ }
+]

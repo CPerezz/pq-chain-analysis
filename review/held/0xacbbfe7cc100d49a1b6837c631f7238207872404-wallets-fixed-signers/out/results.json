@@ -1,0 +1,116 @@
+[
+ {
+  "id": "callergate",
+  "says": "the paying functions require the caller to be a stored signer",
+  "status": "ok",
+  "found": "present in 2,727 bytes"
+ },
+ {
+  "id": "loop",
+  "says": "the signer test loops over the signers array in slot 0 and compares plain addresses",
+  "status": "ok",
+  "found": "present in 2,727 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "the second signature is recovered by a call to the precompile forwarding the remaining gas",
+  "status": "ok",
+  "found": "present in 2,727 bytes"
+ },
+ {
+  "id": "notself",
+  "says": "the recovered address must be a signer and must differ from the caller",
+  "status": "ok",
+  "found": "present in 2,727 bytes"
+ },
+ {
+  "id": "fixedsigners",
+  "says": "the signers array holds 3 entries",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "no1271a",
+  "says": "isValidSignature(bytes32,bytes) is not in the code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "isValidSignature(bytes,bytes) is not in the code",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "nosetter",
+  "says": "setSigners(address[]) is not in the code",
+  "status": "ok",
+  "found": "0xa3772662 absent"
+ },
+ {
+  "id": "s0",
+  "says": "signer 0 at the block",
+  "status": "ok",
+  "found": "0x798cd65c34b9071a9ec415ab501e96499b6af81b"
+ },
+ {
+  "id": "c0",
+  "says": "signer 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n0",
+  "says": "signer 0 has sent 4 transactions",
+  "status": "ok",
+  "found": "4"
+ },
+ {
+  "id": "s1",
+  "says": "signer 1 at the block",
+  "status": "ok",
+  "found": "0x5fc2ec092eb899a39cecb624241f1e4495f3ca13"
+ },
+ {
+  "id": "c1",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n1",
+  "says": "signer 1 has sent 0 transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "s2",
+  "says": "signer 2 at the block",
+  "status": "ok",
+  "found": "0xdea911540ec9684ed83f398db5f8daefe4db7383"
+ },
+ {
+  "id": "c2",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n2",
+  "says": "signer 2 has sent 0 transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "tx",
+  "says": "signer 0 called a token send that succeeded",
+  "status": "ok",
+  "found": "block 7,140,357, to 0xacbbfe7cc100d49a1b6837c631f7238207872404, succeeded"
+ }
+]

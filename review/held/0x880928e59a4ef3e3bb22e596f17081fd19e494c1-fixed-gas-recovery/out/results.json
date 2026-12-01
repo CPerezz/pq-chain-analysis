@@ -1,0 +1,134 @@
+[
+ {
+  "id": "gas",
+  "says": "the precompile gets a fixed 3,000 gas",
+  "status": "ok",
+  "found": "Lottery.sol lines 1004-1004: ret := call(3000, 1, 0, size, 128, size, 32)"
+ },
+ {
+  "id": "ver",
+  "says": "a proof signature counts only when the recovery returns the expected key",
+  "status": "ok",
+  "found": "Lottery.sol lines 840-840: if (address(sha3(pubkey)) == signer) return true;"
+ },
+ {
+  "id": "cb",
+  "says": "the oracle callback draws the winner",
+  "status": "ok",
+  "found": "Lottery.sol lines 1080-1080: function __callback(bytes32 _queryId, string _result, bytes _proof)"
+ },
+ {
+  "id": "fail",
+  "says": "a failed proof closes the round without paying",
+  "status": "ok",
+  "found": "Lottery.sol lines 1084-1085: if (oraclize_randomDS_proofVerify__returnCode(_queryId, _result, _proof) != 0) { stage = 3;"
+ },
+ {
+  "id": "pay",
+  "says": "only the success branch pays the balance to the winner",
+  "status": "ok",
+  "found": "Lottery.sol lines 1091-1091: winningaddr.transfer(this.balance);"
+ },
+ {
+  "id": "fee",
+  "says": "payout sends the owner 1/150 of the balance, only at stage 1",
+  "status": "ok",
+  "found": "Lottery.sol lines 1139-1139: owner.transfer(this.balance/150);"
+ },
+ {
+  "id": "stage1",
+  "says": "payout runs only at stage 1",
+  "status": "ok",
+  "found": "Lottery.sol lines 1129-1129: if(stage == 1){"
+ },
+ {
+  "id": "timer",
+  "says": "only the oracle's timer callback sets stage 1",
+  "status": "ok",
+  "found": "Lottery.sol lines 1083-1083: if(_queryId == queryId1) {stage = 1; return;}"
+ },
+ {
+  "id": "tostage2",
+  "says": "payout leaves the round waiting on the random callback",
+  "status": "ok",
+  "found": "Lottery.sol lines 1140-1140: stage = 2;"
+ },
+ {
+  "id": "newgame",
+  "says": "a new round starts only from stage 3 and keeps the balance",
+  "status": "ok",
+  "found": "Lottery.sol lines 1098-1098: if((stage == 3)&&(msg.sender == owner)){"
+ },
+ {
+  "id": "stage",
+  "says": "the round waits on the random callback",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "n",
+  "says": "two tickets were sold",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "t1",
+  "says": "first player",
+  "status": "ok",
+  "found": "0x8c9bb9c5632309dc9bcc60e2e5a21cc6da7a1079"
+ },
+ {
+  "id": "t2",
+  "says": "second player",
+  "status": "ok",
+  "found": "0x947b1b1b9a458f7e7e247ccd363f85a53d829a9d"
+ },
+ {
+  "id": "amt",
+  "says": "each ticket cost 0.01 ETH",
+  "status": "ok",
+  "found": "10000000000000000"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds 0.0192 ETH, the players' bets less fees",
+  "status": "ok",
+  "found": "19212060000000000"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "o1a",
+  "says": "Oraclize sender nonce in 2021",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "o1b",
+  "says": "unchanged at the block",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "o2a",
+  "says": "second sender in August 2021",
+  "status": "ok",
+  "found": "63418"
+ },
+ {
+  "id": "o2b",
+  "says": "second sender in January 2022",
+  "status": "ok",
+  "found": "63426"
+ },
+ {
+  "id": "o2c",
+  "says": "unchanged since January 2022",
+  "status": "ok",
+  "found": "63426"
+ }
+]

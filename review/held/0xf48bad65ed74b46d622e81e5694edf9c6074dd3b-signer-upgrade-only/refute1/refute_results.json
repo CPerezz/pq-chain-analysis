@@ -1,0 +1,38 @@
+[
+ {
+  "id": "owner-live",
+  "says": "owner() at the pinned block is the NFT holder",
+  "status": "ok",
+  "found": "0x6ad45b7ccdf884dd49d52a6ec7d768cc0b548c4a"
+ },
+ {
+  "id": "token-live",
+  "says": "bound token is 56 of 0x3dc3b756 on mainnet",
+  "status": "ok",
+  "found": "1, 0x3dc3b756ec5e4ec9a5deba49e2cbf8e21d276286, 56"
+ },
+ {
+  "id": "ecrecover-fallthrough",
+  "says": "an ecrecover that returns nothing falls through to the ERC-1271 static call below",
+  "status": "ok",
+  "found": "node_modules/solady/src/utils/SignatureCheckerLib.sol lines 166-173: if iszero(or(iszero(returndatasize()), xor(signer, mload(t)))) { isValid := 1 mstore(0x60, 0) // Restore the zero slot. "
+ },
+ {
+  "id": "direct-signer",
+  "says": "execute is gated by a direct msg.sender==owner() check, no signature",
+  "status": "ok",
+  "found": "node_modules/solady/src/accounts/ERC6551.sol lines 147-151: /// @dev Requires that the caller is a valid signer (i.e. the owner). modifier onlyValidSigner() virtual { if (!_isValid"
+ },
+ {
+  "id": "minimal-proxy",
+  "says": "the account is a plain EIP-1167 clone hardcoding its delegatecall target",
+  "status": "ok",
+  "found": "present in 173 bytes"
+ },
+ {
+  "id": "impl-slot-zero",
+  "says": "the ERC1967 implementation slot the clone never reads is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ }
+]

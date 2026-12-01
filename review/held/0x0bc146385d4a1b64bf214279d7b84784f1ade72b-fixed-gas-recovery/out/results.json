@@ -1,0 +1,116 @@
+[
+ {
+  "id": "gas",
+  "says": "the precompile gets a fixed 3,000 gas",
+  "status": "ok",
+  "found": "MZT1.sol lines 1186-1186: ret := call(3000, 1, 0, size, 128, size, 32)"
+ },
+ {
+  "id": "ver",
+  "says": "a proof signature counts only when the recovery returns the expected key",
+  "status": "ok",
+  "found": "MZT1.sol lines 1025-1025: if (address(keccak256(pubkey)) == signer) return true;"
+ },
+ {
+  "id": "cb",
+  "says": "the oracle callback runs the draw",
+  "status": "ok",
+  "found": "MZT1.sol lines 1530-1530: function __callback(bytes32 queryId, string result, bytes proof)"
+ },
+ {
+  "id": "skip",
+  "says": "a failed proof takes the empty branch",
+  "status": "ok",
+  "found": "MZT1.sol lines 1546-1546: if (oraclize_randomDS_proofVerify__returnCode(queryId, result, proof) != 0) {"
+ },
+ {
+  "id": "open",
+  "says": "only the passed-proof branch calls winnerCheck",
+  "status": "ok",
+  "found": "MZT1.sol lines 1561-1561: winnerCheck(now);"
+ },
+ {
+  "id": "potopen",
+  "says": "winnerCheck opens the pot",
+  "status": "ok",
+  "found": "MZT1.sol lines 2081-2081: potOpen(_profitToDistributeTotal);"
+ },
+ {
+  "id": "share",
+  "says": "the winners' dividends grow only in the pot opening",
+  "status": "ok",
+  "found": "MZT1.sol lines 2429-2429: winningPerShare_[i] = SafeMath.add(winningPerShare_[i], winningPerShareNew_[i]);"
+ },
+ {
+  "id": "guessline",
+  "says": "players' color bets fill the pot",
+  "status": "ok",
+  "found": "MZT1.sol lines 2021-2021: _totalProfitPot = SafeMath.add(_totalProfitPot, _taxedEthereum);"
+ },
+ {
+  "id": "pot",
+  "says": "pot of 0.0405 ETH",
+  "status": "ok",
+  "found": "40500000000000000"
+ },
+ {
+  "id": "boss",
+  "says": "fees owed to the MZBoss address",
+  "status": "ok",
+  "found": "2250000000000000"
+ },
+ {
+  "id": "community",
+  "says": "fees owed to the community address",
+  "status": "ok",
+  "found": "2250000000000000"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds 0.045 ETH",
+  "status": "ok",
+  "found": "45000000000000000"
+ },
+ {
+  "id": "idle",
+  "says": "no oracle query is pending; the next guess sends one",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "o1a",
+  "says": "Oraclize sender nonce in 2021",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "o1b",
+  "says": "unchanged at the block",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "o2a",
+  "says": "second sender in August 2021",
+  "status": "ok",
+  "found": "63418"
+ },
+ {
+  "id": "o2b",
+  "says": "second sender in January 2022",
+  "status": "ok",
+  "found": "63426"
+ },
+ {
+  "id": "o2c",
+  "says": "unchanged since January 2022",
+  "status": "ok",
+  "found": "63426"
+ }
+]
