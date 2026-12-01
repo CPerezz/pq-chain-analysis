@@ -1,0 +1,74 @@
+[
+ {
+  "id": "ecrecover",
+  "says": "confirm/confirmMany CALL the ecrecover precompile with the relayed signature",
+  "status": "ok",
+  "found": "present in 4,259 bytes"
+ },
+ {
+  "id": "isoracle",
+  "says": "registered oracle",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "directcall",
+  "says": "selector dc9fbea2 dispatches to offset 0x0473",
+  "status": "ok",
+  "found": "present in 4,259 bytes"
+ },
+ {
+  "id": "directresult",
+  "says": "registered oracle calling directly, no signature, succeeds",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "directdenied",
+  "says": "a non-oracle caller gets false",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "dc-to-shared",
+  "says": "0x0473 (the direct-confirm body) pushes CALLER as the third argument and jumps to 0x0a3d, the same internal recorder",
+  "status": "ok",
+  "found": "present in 4,259 bytes"
+ },
+ {
+  "id": "confirm-to-shared",
+  "says": "confirm's path also jumps to 0x0a3d with the ecrecover result as the third argument",
+  "status": "ok",
+  "found": "present in 4,259 bytes"
+ },
+ {
+  "id": "shared-checks-isoracle",
+  "says": "0x0a3d, entered from either path, checks isOracle (0x0796) on whichever third argument it received, then writes the same confirmation storage either way",
+  "status": "ok",
+  "found": "present in 4,259 bytes"
+ },
+ {
+  "id": "isoracle-no-codecheck",
+  "says": "isOracle (0x0796) is a bare storage-mapping read: no EXTCODESIZE/EXTCODEHASH opcode anywhere in it, so it reads the same whether or not the address later takes code",
+  "status": "ok",
+  "found": "present in 4,259 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "registry holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "oraclenonce",
+  "says": "this oracle is still a plain account today",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "quorum",
+  "says": "three oracles registered",
+  "status": "ok",
+  "found": "3"
+ }
+]

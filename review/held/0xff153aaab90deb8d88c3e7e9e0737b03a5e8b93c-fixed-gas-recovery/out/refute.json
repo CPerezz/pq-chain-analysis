@@ -1,0 +1,225 @@
+{
+ "cold_read": {
+  "what_is_wrong": "constant-key bot gives ecrecover 3,000 gas; signed calls fail under EIP-8151",
+  "how_bad": "CRITICAL (PQ-14, no update path); funds-locked",
+  "whose_money": "the operator's own dust in the bot",
+  "what_can_the_team_do": "redeploy; card does not say whether dust can leave any other way"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "0x1c6-0x1cf: STATICCALL 0x01 gas 0xbb8, JUMPI 0x01da (JUMPDEST); constant key",
+   "checks": [
+    "gascall",
+    "signer"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "constant gas below the new price",
+   "checks": [
+    "gascall"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": false,
+   "why": "the beneficiary callback is closed while slot 0 is 1 and only a signed call rewrites slot 0, so EIP-8151 does close that exit; but the code has another unsigned branch whose reach I did not examine, so 'locked' is not established; 'locked in the unsigned callback' is also unclear wording",
+   "checks": [
+    "lock",
+    "cbfail",
+    "eth"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "runtime bytecode shows it",
+   "checks": [
+    "gascall",
+    "signer"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "stops for good holds; 'locks its dust' as for what-3",
+   "checks": [
+    "gascall"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "constants, no proxy",
+   "checks": [
+    "gascall",
+    "signer",
+    "noproxy"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-14 without update path is CRITICAL regardless of funds",
+   "checks": [
+    "gascall",
+    "noproxy"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-14: constant gas to the precompile",
+   "checks": [
+    "gascall"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "no proxy slot and no upgrade function",
+   "checks": [
+    "noproxy"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "the operator's own bot balance",
+   "checks": [
+    "eth"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "only STATICCALL to 0x01",
+   "checks": [
+    "gascall"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "not a proxy target; used (56 recoveries)"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "constant key, plain account",
+   "checks": [
+    "signer",
+    "keycode"
+   ]
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "no setter; card says so"
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "the key is presumed live (never sent a tx): signed path open today",
+   "checks": [
+    "keycode"
+   ]
+  },
+  "direct-path": {
+   "result": "could-not-check",
+   "note": "the code has an unsigned branch besides the beneficiary callback; whether it moves the held funds was not examined; needs the owner's review"
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "a gas finding, not a relied-on signature"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not PQ-15: no signature relied on by another party"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "this address's code",
+   "checks": [
+    "gascall"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "the address's own ETH",
+   "checks": [
+    "eth"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "no created or called contract does the recovery"
+  },
+  "gas": {
+   "result": "tried-holds",
+   "note": "constant 0xbb8; failure goes to the error routine",
+   "checks": [
+    "gascall"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "this is the rated finding"
+  }
+ },
+ "verdict": "unsure",
+ "objections": [
+  "what-3/impact: funds-locked is not established while another unsigned branch's reach is unexamined; reword 'locked in the unsigned callback' (the callback that pays out is closed by the lock flag only a signed call can reset)"
+ ],
+ "checks": [
+  {
+   "id": "gascall",
+   "bytecode": "0xff153aaab90deb8d88c3e7e9e0737b03a5e8b93c",
+   "has": "6000608060006001610bb8fa6101da57",
+   "says": "STATICCALL 0x01 with constant 3,000 gas; JUMPI to 0x01da only on success"
+  },
+  {
+   "id": "signer",
+   "bytecode": "0xff153aaab90deb8d88c3e7e9e0737b03a5e8b93c",
+   "has": "7f000000000000000000000000403c92fa3623a5ffbba3054a4a24a55ceec73b13",
+   "says": "constant signer"
+  },
+  {
+   "id": "lock",
+   "storage": "0xff153aaab90deb8d88c3e7e9e0737b03a5e8b93c",
+   "slot": "0x0",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "lock flag set"
+  },
+  {
+   "id": "cbfail",
+   "call": "0xff153aaab90deb8d88c3e7e9e0737b03a5e8b93c",
+   "data": "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "0x898477d60000000000000000000000000000000000000000000000000000000000895c11",
+   "says": "the beneficiary callback reverts while slot 0 is 1"
+  },
+  {
+   "id": "noproxy",
+   "storage": "0xff153aaab90deb8d88c3e7e9e0737b03a5e8b93c",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "no proxy"
+  },
+  {
+   "id": "keycode",
+   "code": "0x403c92fa3623a5ffbba3054a4a24a55ceec73b13",
+   "is": "empty",
+   "says": "key is a plain account"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xff153aaab90deb8d88c3e7e9e0737b03a5e8b93c"
+   ],
+   "is": "70000000000000",
+   "says": "0.00007 ETH"
+  }
+ ]
+}
