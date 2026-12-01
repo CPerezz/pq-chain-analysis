@@ -1,0 +1,116 @@
+[
+ {
+  "id": "ecrecover-site",
+  "says": "the sole precompile call reached by spend, spendAny and spendERC20 is a raw ecrecover-shaped call at a single offset shared by all three",
+  "status": "ok",
+  "found": "present in 6,220 bytes"
+ },
+ {
+  "id": "gas2300",
+  "says": "the ETH payout (spend only) forwards a fixed 2,300 gas stipend",
+  "status": "ok",
+  "found": "present in 6,220 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 selector anywhere in the runtime",
+  "status": "ok",
+  "found": "absent in 6,220 bytes"
+ },
+ {
+  "id": "active-no-funds",
+  "says": "selector 0x02fb0c5e (active, an owner-only activity ping) is in the dispatcher; its body only requires caller is a stored owner and writes storage, with no CALL/ecrecover reached from it",
+  "status": "ok",
+  "found": "present in 6,220 bytes"
+ },
+ {
+  "id": "active-guard-string",
+  "says": "the revert string 'Active owners updated after the call, please call active() before calling spend.' is present, matching an Ownbit-style active-owner-count guard",
+  "status": "ok",
+  "found": "present in 6,220 bytes"
+ },
+ {
+  "id": "no-setter-selectors",
+  "says": "none of addOwner(address)/removeOwner(address)/replaceOwner(address,address)/changeRequirement(uint256)/transferOwnership(address) selectors appear in the runtime",
+  "status": "ok",
+  "found": "absent in 6,220 bytes"
+ },
+ {
+  "id": "dispatch11",
+  "says": "the dispatcher lists exactly eleven selectors: spendERC20, active, getRequired, MAX_INACTIVE_BLOCKNUMBER, getOwnerBlock, spend, getOwners, spendAny, getSpendNonce, MAX_OWNER_COUNT, getRequiredWithoutInactive",
+  "status": "ok",
+  "found": "present in 6,220 bytes"
+ },
+ {
+  "id": "owners3",
+  "says": "three fixed owners",
+  "status": "ok",
+  "found": "('0x0d4814854c3168ad0a7af740d3c07fc71afd9c75', '0xdbabb0998c151d63bb4c085cdd2fe8207e26bd07', '0xb7f192ee414e3a66e1fb7a66cdd1d83ba7ab83f0')"
+ },
+ {
+  "id": "req3",
+  "says": "nominal threshold is three",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "reqinactive",
+  "says": "with inactive owners dropped, one signature is needed",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "maxinactive",
+  "says": "an owner drops out of the active count after 300 inactive blocks",
+  "status": "ok",
+  "found": "300"
+ },
+ {
+  "id": "blk0",
+  "says": "owner 1 last active block",
+  "status": "ok",
+  "found": "11547927"
+ },
+ {
+  "id": "blk1",
+  "says": "owner 2 last active block",
+  "status": "ok",
+  "found": "11547927"
+ },
+ {
+  "id": "blk2",
+  "says": "owner 3 last active block",
+  "status": "ok",
+  "found": "13285062"
+ },
+ {
+  "id": "c0",
+  "says": "owner 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "owner 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "pastspend",
+  "says": "a signed spend on this wallet succeeded in the past",
+  "status": "ok",
+  "found": "block 11,533,774, to 0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab, succeeded"
+ },
+ {
+  "id": "eth",
+  "says": "the wallet holds 0.00066 ETH",
+  "status": "ok",
+  "found": "660000000000000"
+ }
+]

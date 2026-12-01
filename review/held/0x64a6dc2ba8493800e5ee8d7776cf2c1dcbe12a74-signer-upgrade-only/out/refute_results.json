@@ -1,0 +1,38 @@
+[
+ {
+  "id": "key-caller",
+  "says": "a caller check accepts the constant key by direct call",
+  "status": "ok",
+  "found": "present in 21,473 bytes"
+ },
+ {
+  "id": "key-store",
+  "says": "the constant key is written into a storage slot",
+  "status": "ok",
+  "found": "present in 21,473 bytes"
+ },
+ {
+  "id": "owner-not-routed",
+  "says": "the owner is not in map ns+0x15 here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "ns5",
+  "says": "upgrader slot ns+5 is zero here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "owner-proxy",
+  "says": "the owner contract runs the same implementation",
+  "status": "ok",
+  "found": "0x000000000000000000000000a113d86805a4be07c25b7718cc9c182fa41ab331"
+ },
+ {
+  "id": "owner-ns5",
+  "says": "the owner contract has its own upgrader",
+  "status": "ok",
+  "found": "0x00000000000000000000000032f1c01f61521c66965c0277072c1b615dd0315f"
+ }
+]

@@ -1,0 +1,80 @@
+[
+ {
+  "id": "ecrecover-check",
+  "says": "the runtime calls the ecrecover precompile",
+  "status": "ok",
+  "found": "present in 14,888 bytes"
+ },
+ {
+  "id": "updatesel",
+  "says": "selector 0xf3bbde75 (admin-update) is in the dispatcher",
+  "status": "ok",
+  "found": "present in 14,888 bytes"
+ },
+ {
+  "id": "withdrawsel",
+  "says": "selector 0x05ebeeb0 (ETH withdrawal) is in the dispatcher",
+  "status": "ok",
+  "found": "present in 14,888 bytes"
+ },
+ {
+  "id": "updatesstore",
+  "says": "the admin-update path writes slot 2 then slot 1 and reads/increments slot 3",
+  "status": "ok",
+  "found": "present in 14,888 bytes"
+ },
+ {
+  "id": "adminupdated",
+  "says": "a log with topic keccak256('AdminUpdated(address,bool,uint256)') is emitted on that path",
+  "status": "ok",
+  "found": "present in 14,888 bytes"
+ },
+ {
+  "id": "verify-update",
+  "says": "the admin-update path copies the role template and loads the threshold before jumping into the shared ecrecover-verify routine (confirmed by control-flow tracing that this byte offset is reached only from the 0xf3bbde75 dispatch entry)",
+  "status": "ok",
+  "found": "present in 14,888 bytes"
+ },
+ {
+  "id": "verify-withdraw",
+  "says": "the withdraw path reuses the same copy-template/threshold/verify sequence before paying out (confirmed by control-flow tracing that this byte offset is reached from the 0x05ebeeb0 dispatch entry)",
+  "status": "ok",
+  "found": "present in 14,888 bytes"
+ },
+ {
+  "id": "no-1271-selector",
+  "says": "no ERC-1271 selector anywhere in the runtime",
+  "status": "ok",
+  "found": "absent in 14,888 bytes"
+ },
+ {
+  "id": "post-recover-no-codecheck",
+  "says": "immediately after the contract's one ecrecover staticcall (the only STATICCALL reached by the admin-update and withdraw selectors), execution masks and uses the returned address directly; no EXTCODESIZE or further signer check follows",
+  "status": "ok",
+  "found": "present in 14,888 bytes"
+ },
+ {
+  "id": "reentrancy-unlocked",
+  "says": "the reentrancy-style guard reads 1 (unlocked) at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "admincount",
+  "says": "six admins are stored",
+  "status": "ok",
+  "found": "6"
+ },
+ {
+  "id": "adminthresh",
+  "says": "three signatures are required",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "eth",
+  "says": "the contract holds 0.001 ETH",
+  "status": "ok",
+  "found": "1000000000000000"
+ }
+]

@@ -1,0 +1,49 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "wallets-fixed-signers",
+ "severity": "INFORMATIONAL",
+ "impact": "funds-locked",
+ "evidence_level": "bytecode",
+ "used_decompiled": true,
+ "title": "Ownbit wallet locks its ETH only once all three owners take real code",
+ "justification": {"text": "Breaks only once all three owners take real code; one owner's signature already suffices now.", "checks": ["ecrecover", "owners", "reqinactive", "blk0", "blk1", "blk2", "maxinactive"]},
+ "whose": {"value": "users", "checks": ["owners", "eth"]},
+ "action": {"text": "Before all three owners take real code, spend the ETH to an address that accepts a plain 2,300-gas transfer, like an EOA.", "checks": ["owners", "reqinactive", "transfer2300"]},
+ "what": [
+  {"text": "This wallet holds 0.00066 ETH and spends only on ECDSA signatures of its three fixed owners; anyone can relay them.", "checks": ["ecrecover", "owners", "req", "dispatch", "eth"]},
+  {"text": "No owner has been active for 300 blocks, so one signature suffices now; it locks once all three take real code, paid by a 2,300-gas transfer.", "checks": ["maxinactive", "reqinactive", "blk0", "blk1", "blk2", "transfer2300", "ecrecover", "c0", "c1", "c2", "no1271"]}
+ ],
+ "evidence": [
+  {"text": "[The wallet's code](https://etherscan.io/address/0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab#code) recovers each signature with the ecrecover precompile and accepts only the three owners fixed at deployment.", "checks": ["ecrecover", "owners", "dispatch"]},
+  {"text": "[A past signed spend](https://etherscan.io/tx/0x1f0975529f11804858f3120f990fb022ce69c3d58c495db33e2edfbe5c05b93e) recovered one of the three stored owners.", "checks": ["pastspend", "owners"]}
+ ],
+ "facts": {},
+ "mechanism": "Unverified code (heimdall decompiled.sol, used as a lead, backed by the raw bytecode). The dispatcher has 11 selectors: getOwnerBlock, getRequired, spendERC20, active, MAX_INACTIVE_BLOCKNUMBER, getOwnerBlock, spend, getOwners, spendAny, an unidentified view, MAX_OWNER_COUNT and getRequiredWithoutInactive; none adds, removes or replaces an owner, and none changes the threshold. spend (selector 0x85b2566a) loops over the signature arrays, recovers each with the standard ecrecover precompile call (bytecode '60206040516020810390808403906000865af115', matching the classic Solidity ecrecover sequence), and pays the recipient through a fixed 2,300-gas transfer (bytecode contains PUSH2 0x08fc, the .transfer() gas stipend). The number of signatures needed is getRequiredWithoutInactive: owners not active for MAX_INACTIVE_BLOCKNUMBER (300) blocks drop out of the count, down to a minimum of one. getOwners() returns three owners; getRequired() is 3 but getRequiredWithoutInactive() is 1 at the block, since all three owners were last active (via getOwnerBlock) more than 13,000,000 blocks before 26,438,999, well past the 300-block window. All three owners are empty accounts today. The wallet also holds 394 units (0.000394) of USDT, moved through spendERC20 by the same signature check, forwarding full gas to the token's transfer.",
+ "ruled_out": [
+  "PQ-19 (the same act open by a direct call): spend has no caller restriction, but every payout still needs a recovered owner signature, so the wallet locks once all three owners have real code.",
+  "an ERC-1271 path for an owner with code: neither ERC-1271 selector (0x1626ba7e, 0x20c13b0b) appears in the runtime.",
+  "a way to replace an owner or the threshold: the full 11-selector dispatcher has no addOwner, removeOwner, replaceOwner or changeRequirement selector; owners are set only at deployment.",
+  "breaks by itself today: the signature check still recovers valid ECDSA signatures; the dossier lists no replays for this address.",
+  "the four addresses recovered in past transactions beyond the three current owners: the extra address (0x1294ed4398d4ea69aa3cdb02a81a3e1dabca426f, one historical recovery) is not returned by getOwners() today and is not relied on for this card."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "dispatch", "bytecode": "0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab", "has": "63ffffffff168063011736721461012657806302fb0c5e146101db5780631398a5f6146101e55780635f43e63f146102105780636ad688261461023b57806385b2566a14610292578063a0e67e2b14610327578063b7d5e56414610393578063c6a2a9f114610440578063d74f8edd1461046b578063f3acb25814", "says": "the dispatcher lists eleven selectors; none sets or replaces an owner or the threshold"},
+  {"id": "ecrecover", "bytecode": "0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab", "has": "60206040516020810390808403906000865af115", "says": "spend recovers each signature with the ecrecover precompile"},
+  {"id": "transfer2300", "bytecode": "0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab", "has": "6108fc889081150290604051600060405180830381858888f1", "says": "the ETH payout forwards a fixed 2,300 gas (0x08fc), the .transfer() stipend"},
+  {"id": "no1271", "bytecode": "0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab", "has": "1626ba7e", "absent": true, "says": "the code never asks an owner through ERC-1271"},
+  {"id": "owners", "call": "0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab", "fn": "getOwners()(address[])", "is": ["0x0d4814854c3168ad0a7af740d3c07fc71afd9c75", "0xdbabb0998c151d63bb4c085cdd2fe8207e26bd07", "0xb7f192ee414e3a66e1fb7a66cdd1d83ba7ab83f0"], "says": "the wallet has three owners"},
+  {"id": "req", "call": "0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab", "fn": "getRequired()(uint256)", "is": 3, "says": "the nominal threshold is three"},
+  {"id": "reqinactive", "call": "0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab", "fn": "getRequiredWithoutInactive()(uint256)", "is": 1, "says": "with inactive owners dropped, one signature is needed"},
+  {"id": "maxinactive", "call": "0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab", "fn": "MAX_INACTIVE_BLOCKNUMBER()(uint256)", "is": 300, "says": "an owner drops out of the count after 300 inactive blocks"},
+  {"id": "blk0", "call": "0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab", "fn": "getOwnerBlock(address)(uint256)", "args": ["0x0d4814854c3168ad0a7af740d3c07fc71afd9c75"], "is": 11547927, "says": "owner 1 last active at block 11,547,927"},
+  {"id": "blk1", "call": "0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab", "fn": "getOwnerBlock(address)(uint256)", "args": ["0xdbabb0998c151d63bb4c085cdd2fe8207e26bd07"], "is": 11547927, "says": "owner 2 last active at block 11,547,927"},
+  {"id": "blk2", "call": "0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab", "fn": "getOwnerBlock(address)(uint256)", "args": ["0xb7f192ee414e3a66e1fb7a66cdd1d83ba7ab83f0"], "is": 13285062, "says": "owner 3 last active at block 13,285,062"},
+  {"id": "c0", "code": "0x0d4814854c3168ad0a7af740d3c07fc71afd9c75", "is": "empty", "says": "owner 1 has no code"},
+  {"id": "c1", "code": "0xdbabb0998c151d63bb4c085cdd2fe8207e26bd07", "is": "empty", "says": "owner 2 has no code"},
+  {"id": "c2", "code": "0xb7f192ee414e3a66e1fb7a66cdd1d83ba7ab83f0", "is": "empty", "says": "owner 3 has no code"},
+  {"id": "pastspend", "tx": "0x1f0975529f11804858f3120f990fb022ce69c3d58c495db33e2edfbe5c05b93e", "to": "0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab", "ok": true, "says": "a signed spend on this wallet succeeded in the past"},
+  {"id": "eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab"], "is": "660000000000000", "says": "the wallet holds 0.00066 ETH"}
+ ]
+}

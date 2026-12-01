@@ -1,0 +1,134 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "the code calls the ecrecover precompile (address 1) with all remaining gas",
+  "status": "ok",
+  "found": "present in 12,875 bytes"
+ },
+ {
+  "id": "same",
+  "says": "a recovered co-signer equal to the caller is refused (SAME_SIGNER)",
+  "status": "ok",
+  "found": "present in 12,875 bytes"
+ },
+ {
+  "id": "cosigner",
+  "says": "a recovered co-signer missing from a stored list is refused (INVALID_COSIGNER)",
+  "status": "ok",
+  "found": "present in 12,875 bytes"
+ },
+ {
+  "id": "wd",
+  "says": "the withdrawal function first requires the caller to be in the withdrawer map (storage slot 7)",
+  "status": "ok",
+  "found": "present in 12,875 bytes"
+ },
+ {
+  "id": "sel-wd",
+  "says": "the contract has setWithdrawer",
+  "status": "ok",
+  "found": "0x82c3b965 present"
+ },
+ {
+  "id": "nadmins",
+  "says": "three admins are stored",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "admin0",
+  "says": "admin 0 is 0x28acfb94d1ecf1740bc43c7bba1b28bb01345c4e",
+  "status": "ok",
+  "found": "0x00000000000000000000000028acfb94d1ecf1740bc43c7bba1b28bb01345c4e"
+ },
+ {
+  "id": "admin1",
+  "says": "admin 1 is 0xddebab8a7204b7e81e03a3caca58f49450f8eabe",
+  "status": "ok",
+  "found": "0x000000000000000000000000ddebab8a7204b7e81e03a3caca58f49450f8eabe"
+ },
+ {
+  "id": "admin2",
+  "says": "admin 2 is 0x5561f40594e6b31101dfc60836e944f2c5ca22e6",
+  "status": "ok",
+  "found": "0x0000000000000000000000005561f40594e6b31101dfc60836e944f2c5ca22e6"
+ },
+ {
+  "id": "admin3",
+  "says": "there is no fourth admin entry",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "acode0",
+  "says": "admin 0 holds an EIP-7702 delegation",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+ },
+ {
+  "id": "acode1",
+  "says": "admin 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "acode2",
+  "says": "admin 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "w0",
+  "says": "0x28acfb94d1ecf1740bc43c7bba1b28bb01345c4e is a withdrawer",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "w1",
+  "says": "0xb6248c0bfd5c1c18a7695ed4d693496053481d01 is a withdrawer",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "tx0",
+  "says": "setWithdrawer sent by admin 0x28acfb94d1ecf1740bc43c7bba1b28bb01345c4e succeeded",
+  "status": "ok",
+  "found": "block 26,426,353, to 0xdce246b9778e63714fc085c498d908295acad0e8, succeeded"
+ },
+ {
+  "id": "tx1",
+  "says": "setWithdrawer sent by admin 0xddebab8a7204b7e81e03a3caca58f49450f8eabe succeeded",
+  "status": "ok",
+  "found": "block 26,426,348, to 0xdce246b9778e63714fc085c498d908295acad0e8, succeeded"
+ },
+ {
+  "id": "impl",
+  "says": "slot 1 holds 0x03c0992e3678c158a1fe9b5f6cd508b86894b853",
+  "status": "ok",
+  "found": "0x00000000000000000000000003c0992e3678c158a1fe9b5f6cd508b86894b853"
+ },
+ {
+  "id": "fallback",
+  "says": "unknown selectors are delegated to the address in slot 1",
+  "status": "ok",
+  "found": "present in 12,875 bytes"
+ },
+ {
+  "id": "impl-cos",
+  "says": "the delegated code's signed swap checks its co-signer against map slot 7 (the withdrawers)",
+  "status": "ok",
+  "found": "present in 10,639 bytes"
+ },
+ {
+  "id": "impl-same",
+  "says": "the delegated code refuses a swap co-signer not on that list (INVALID_SWAP_COSIGNER)",
+  "status": "ok",
+  "found": "present in 10,639 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]
