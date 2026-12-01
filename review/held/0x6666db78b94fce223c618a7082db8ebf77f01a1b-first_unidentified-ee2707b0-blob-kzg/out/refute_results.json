@@ -1,0 +1,68 @@
+[
+ {
+  "id": "skip",
+  "says": "postBatch: when the openings length is zero, JUMPI goes to the JUMPDEST at 0x1df1 (byte 5b there), past the opening routine; the opening result stays 0 and no REVERT follows before the function's LOG2",
+  "status": "ok",
+  "found": "present in 18,327 bytes"
+ },
+ {
+  "id": "sv-op",
+  "says": "the operator replaces the batch verifier in one call, no delay",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "sev-op",
+  "says": "the operator replaces the exit verifier in one call, no delay",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "bv",
+  "says": "the batch verifier",
+  "status": "ok",
+  "found": "0xe4bdeb4a17892c20760e1b79deb0eafe0fb088cd"
+ },
+ {
+  "id": "ev",
+  "says": "the exit verifier",
+  "status": "ok",
+  "found": "0xbb7ebc1bcaf80713394ae1b47de276d10dcd98b0"
+ },
+ {
+  "id": "nokzg-0",
+  "says": "the verifier never compares with the BLS12-381 modulus: it does not check KZG point evaluations",
+  "status": "ok",
+  "found": "absent in 8,447 bytes"
+ },
+ {
+  "id": "nokzg-1",
+  "says": "the verifier never compares with the BLS12-381 modulus: it does not check KZG point evaluations",
+  "status": "ok",
+  "found": "absent in 8,447 bytes"
+ },
+ {
+  "id": "canfx",
+  "says": "force-exit can be triggered at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "trigfx",
+  "says": "any caller can switch the contract to force-exit mode now",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "userof",
+  "says": "the operator's user id",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "tdep",
+  "says": "one deposit in total",
+  "status": "ok",
+  "found": "1"
+ }
+]

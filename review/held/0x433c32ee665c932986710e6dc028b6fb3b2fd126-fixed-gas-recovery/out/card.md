@@ -10,7 +10,7 @@ Code: verified (https://etherscan.io/address/0x433c32ee665c932986710e6dc028b6fb3
 
 Why this severity: The 3,000 gas given to the signature check is fixed in code, with no proxy or upgrade path.
 
-What happens: LuckyStrike pays its jackpot pools only from an Oraclize callback whose proof check gets a fixed 3,000 gas. Under EIP-8151 that check always fails, so no jackpot is ever drawn; no bet was ever placed and the pools are empty. The oracle's known senders have sent nothing since January 2022.
+What happens: LuckyStrike pays jackpots only from an Oraclize callback whose proof check gets a fixed 3,000 gas. Under EIP-8151 it fails, so no jackpot is drawn; no bet was placed. Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.
 
 What the team can do: (left empty)
 

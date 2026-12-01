@@ -25,7 +25,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Trigger finishYearly, and after lowering the minimum pot, finishThreeYearly, before EIP-8151 activates.
+action: Trigger finishYearly, and after lowering the minimum pot, finishThreeYearly, before EIP-8151; draws pay
+  only if Provable answers again.
 evidence_level: source
 checks:
 - id: gas
@@ -206,37 +207,46 @@ checks:
   says: the EIP-1967 implementation slot is empty
   for:
   - justification
-- id: o1a
-  nonce: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
-  is: 584553
-  at: 12000000
-  says: Oraclize sender nonce in 2021
+- id: resolver
+  call: '0x1d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed'
+  fn: getAddress()(address)
+  is: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  says: the mainnet Provable resolver names connector 0x3dbd...fcf6
   for:
   - what
-- id: o1b
-  nonce: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
-  is: 584553
-  says: unchanged at the block
+- id: unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
+  is: '0x0000000000000000000000000000000000000000'
+  says: Provable's historical callback sender is not a registered callback address at the block
   for:
   - what
-- id: o2a
-  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
-  is: 63418
-  at: 13000000
-  says: second sender in August 2021
+- id: s2unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x000042425e06b0b1e8e20a811c91d6864608324b'
+  is: '0x0000000000000000000000000000000000000000'
+  says: the second known sender is not registered either
   for:
   - what
-- id: o2b
-  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
-  is: 63426
-  at: 14000000
-  says: second sender in January 2022
+- id: connadmin
+  storage: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  slot: '0x3'
+  is: '0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  says: the connector's admin is 0xa35f...61cb
   for:
   - what
-- id: o2c
-  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
-  is: 63426
-  says: unchanged since January 2022
+- id: admincode
+  code: '0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  is: empty
+  says: the admin is an account with no code, which can still register a callback sender
+  for:
+  - what
+- id: addcb
+  selector: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: addCbAddress(address,bytes1)
+  says: the connector has addCbAddress, the admin's way to register a callback sender
   for:
   - what
 sources:
@@ -246,13 +256,26 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: r-b9b2c647, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: CRITICAL
+  note: 'kept: HexLotto: safer_ecrecover gives the precompile a fixed 3,000 gas, no proxy or setter, and no payout
+    of the pots skips the oracle callback, so the 47,250 HEX in the yearly and three-yearly pots locks under EIP-8151;
+    the owner can still finish draws before activation. PQ-14, CRITICAL. Refuter agreed with no objection.'
 related: []
 ---
 
 ## What happens
 
-HexLotto pays its players' HEX pots only in an oracle callback that checks a proof by signature recovery. The recovery gets a fixed 3,000 gas, so under EIP-8151 the proof fails and the pots stay locked. The oracle's known senders have sent nothing since January 2022.
+HexLotto's pot callback checks its oracle proof with a 3,000-gas recovery. Under EIP-8151 every proof fails and the pots stay locked. Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.
 
 ## Evidence
 
@@ -271,6 +294,7 @@ __callback (line 2113) requires the oracle's callback sender (line 2120) and rev
 - Ruled out: another path that pays the pots: outside the callback HEX leaves only in entry (owner's and dev wallet's shares of the new tickets, lines 1791 and 1799) and through distributeToHex2 (line 1921), which hands hex2amount to the HEX2 contract; neither reads the prize pots.
 - Ruled out: an update path: the EIP-1967 slot is empty and the tool reads the contract as not upgradeable; setGasAmounts changes only the callback's gas limit, not the 3,000 given to the precompile.
 - Ruled out: the contract's 0.0073 ETH: it pays oracle fees when a draw starts and is not the players' money.
+- Ruled out: the path is dormant, not closed for good: the Provable connector's admin can register a callback sender again.
 
 ### History
 

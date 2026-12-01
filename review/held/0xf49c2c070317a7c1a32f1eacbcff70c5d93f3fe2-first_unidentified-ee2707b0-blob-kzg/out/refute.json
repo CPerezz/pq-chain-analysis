@@ -1,0 +1,262 @@
+{
+ "cold_read": {
+  "what_is_wrong": "postBatch checks EIP-4844 blob openings through the point-evaluation precompile, whose KZG setup a CRQC could break",
+  "how_bad": "LOW: only the operator posts, and it can already post without openings",
+  "whose_money": "the operator's own 1 USDT",
+  "what_can_the_team_do": "nothing needed; post without openings (already accepted)"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "nPosted 1, lastPostTime is 5 March 2026 UTC, frozen false; nextUserId is 3, addrOf(1) is zero and addrOf(2) is the operator; userOf(operator) is 2; totalDeposits 1; 1 USDT held. deposit() requires a nonzero recipient, so the only mapped address is the depositee",
+   "checks": [
+    "userof",
+    "tdep"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "bytes 0x2214-0x2231: length==0 jumps past the opening routine to 0x2230; the rest of postBatch has no REVERT and only hashes the zero result into the batch record. Beyond that, the operator alone can swap both verifiers with no delay, so the openings bind it to nothing",
+   "checks": [
+    "skip",
+    "sv-op",
+    "sev-op"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "opening routine: BLOBHASH per index (reverts c16f2d05 if missing), STATICCALL to 0x0a, compares return with the BLS modulus; gate is Unauthorized 82b42900 for non-operator",
+   "checks": []
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "PUSH0 DUP1 \u2026 GT ISZERO PUSH2 target JUMPI: skip when length is 0; target byte is JUMPDEST",
+   "checks": [
+    "skip"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "only the operator is mapped; 1 USDT and one deposit",
+   "checks": [
+    "userof",
+    "tdep"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "the zero-openings path is real and only the operator posts",
+   "checks": [
+    "skip"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "no other reader of the openings: both verifiers lack the BLS modulus, the force-exit refund and the exit proof do not read blobs, and force exit is open to anyone now",
+   "checks": [
+    "nokzg-0",
+    "canfx",
+    "trigfx"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "LOW, as the rubric's 'nothing can be taken through the check' row: a forged opening helps only the operator, which already controls both verifiers; users (only the operator) can force exit now without KZG",
+   "checks": [
+    "sv-op",
+    "sev-op",
+    "canfx"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-8: point-evaluation precompile call on the posting path",
+   "checks": []
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "postBatch accepts an empty openings field",
+   "checks": [
+    "skip"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "the operator is the only registered user",
+   "checks": [
+    "userof"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "does-not-apply",
+   "note": "no signature recovery on this path; the gate is msg.sender == operator"
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "not a proxy target (scan.implementation_of empty); the address holds its own state, one posted batch and 1 USDT"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "the operator is an EOA with a 7702 delegation (author's op-code); it calls swapVerifier and swapExitVerifier successfully",
+   "checks": [
+    "sv-op",
+    "sev-op"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "the named act, posting without openings, follows the length==0 branch to the end of postBatch",
+   "checks": [
+    "skip"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "not frozen, not in force-exit mode; the operator can still post. Force exit can be triggered now, which would close posting, but that is not closed for good at the block",
+   "checks": [
+    "canfx",
+    "trigfx"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "the zero-openings branch is the alternative path the card states",
+   "checks": [
+    "skip"
+   ]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "no other code reads the openings: the verifiers lack the BLS modulus, and the opening result is only hashed into the operator's own batch record",
+   "checks": [
+    "nokzg-0"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a PQ-15 signature finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "I read the runtime code at this address at the pinned block, not a template",
+   "checks": [
+    "skip"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "1 USDT in one deposit; the operator is the only mapped user",
+   "checks": [
+    "userof",
+    "tdep"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "the external verifiers do no KZG checks; dossier dependents empty",
+   "checks": [
+    "nokzg-0"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding"
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "quantum-exposure finding, not a notice; no ecrecover here"
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "skip",
+   "bytecode": "0xf49c2c070317a7c1a32f1eacbcff70c5d93f3fe2",
+   "has": "6122305761222d612228610100860186614914565b613ab4565b90505b5f",
+   "says": "postBatch: when the openings length is zero, JUMPI goes to the JUMPDEST at 0x2230 (byte 5b there), past the opening routine; the opening result stays 0 and no REVERT follows before the function's LOG2"
+  },
+  {
+   "id": "sv-op",
+   "call": "0xf49c2c070317a7c1a32f1eacbcff70c5d93f3fe2",
+   "data": "0x9eac9d22000000000000000000000000000000000000000000000000000000000000dead",
+   "from": "0xd5c648ba92b758220333f8cb5438f408efa86638",
+   "is": "0x",
+   "says": "the operator replaces the batch verifier in one call, no delay"
+  },
+  {
+   "id": "sev-op",
+   "call": "0xf49c2c070317a7c1a32f1eacbcff70c5d93f3fe2",
+   "data": "0x34dfe1e6000000000000000000000000000000000000000000000000000000000000dead",
+   "from": "0xd5c648ba92b758220333f8cb5438f408efa86638",
+   "is": "0x",
+   "says": "the operator replaces the exit verifier in one call, no delay"
+  },
+  {
+   "id": "bv",
+   "call": "0xf49c2c070317a7c1a32f1eacbcff70c5d93f3fe2",
+   "fn": "batchVerifier()(address)",
+   "is": "0x599c0891ECEF4A5613EBE212F1fb57ba5274AB9b",
+   "says": "the batch verifier"
+  },
+  {
+   "id": "ev",
+   "call": "0xf49c2c070317a7c1a32f1eacbcff70c5d93f3fe2",
+   "fn": "exitVerifier()(address)",
+   "is": "0x599c0891ECEF4A5613EBE212F1fb57ba5274AB9b",
+   "says": "the exit verifier"
+  },
+  {
+   "id": "nokzg-0",
+   "bytecode": "0x599c0891ECEF4A5613EBE212F1fb57ba5274AB9b",
+   "has": "73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001",
+   "absent": true,
+   "says": "the verifier never compares with the BLS12-381 modulus: it does not check KZG point evaluations"
+  },
+  {
+   "id": "canfx",
+   "call": "0xf49c2c070317a7c1a32f1eacbcff70c5d93f3fe2",
+   "fn": "canForceExit()(bool)",
+   "is": true,
+   "says": "force-exit can be triggered at the block"
+  },
+  {
+   "id": "trigfx",
+   "call": "0xf49c2c070317a7c1a32f1eacbcff70c5d93f3fe2",
+   "fn": "triggerForceExit()(bool)",
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "is": true,
+   "says": "any caller can switch the contract to force-exit mode now"
+  },
+  {
+   "id": "userof",
+   "call": "0xf49c2c070317a7c1a32f1eacbcff70c5d93f3fe2",
+   "fn": "userOf(address)(uint32)",
+   "args": [
+    "0xd5c648ba92b758220333f8cb5438f408efa86638"
+   ],
+   "is": 2,
+   "says": "the operator's user id"
+  },
+  {
+   "id": "tdep",
+   "call": "0xf49c2c070317a7c1a32f1eacbcff70c5d93f3fe2",
+   "fn": "totalDeposits()(uint64)",
+   "is": 1,
+   "says": "one deposit in total"
+  }
+ ]
+}

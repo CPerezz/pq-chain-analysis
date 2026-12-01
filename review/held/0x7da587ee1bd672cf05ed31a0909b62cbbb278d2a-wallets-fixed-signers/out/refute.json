@@ -1,0 +1,53 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A BitGo WalletSimple-style wallet with three fixed signers pays out when one signer calls and a second signer's ECDSA signature recovers; once all three signer accounts have real code no pair can complete that.",
+  "how_bad": "INFORMATIONAL migration notice; only locks once every one of the three signers has migrated.",
+  "whose_money": "The card says 'not established'; 0.0003 ETH sits in the wallet, presumably the signers' own.",
+  "what_can_the_team_do": "Move the ETH out through a normal 2-signer sendMultiSig before the third signer migrates."
+ },
+ "parts": [
+  {"part": "title", "holds": true, "why": "signers(0..2) return three live EOAs and signers(3) reverts (three fixed signers); sendMultiSig requires isSigner(CALLER) plus a second recovered isSigner address, so a signer with code can still call but cannot supply the recoverable co-signature: the wallet only locks once all three have real code.", "checks": ["s0chk", "s1chk", "s2chk", "signer-gate", "second-signer-gate"]},
+  {"part": "what-1", "holds": true, "why": "sendMultiSig (0x39125215, dispatch target 0x251) first requires isSigner(CALLER) at 0x124b->0xbfc, then recovers a second address by a CALL to precompile 1 forwarding all gas, checks that address isSigner and differs from CALLER (0x1041 CALLER EQ). No CALLER-gated branch skips the second-signature check: every reachable path to a transfer runs through both the isSigner(CALLER) gate and the ecrecover+isSigner(second) gate.", "checks": ["signer-gate", "second-signer-gate", "notself"]},
+  {"part": "what-2", "holds": true, "why": "A signer with real code can still satisfy isSigner(CALLER) (that gate is msg.sender, not ecrecover), but if that same signer's key is needed as the *second* (signed) party its signature no longer recovers; no ERC-1271 path exists.", "checks": ["no1271a", "no1271b"]},
+  {"part": "what-3", "holds": true, "why": "ETH balance 300,000,000,000,000 wei = 0.0003 ETH read at the block; three signers, slot 0 = 3.", "checks": ["bal", "slen"]},
+  {"part": "evidence-1", "holds": true, "why": "callergate (isSigner(CALLER)) and the second-signer ecrecover+isSigner+notself checks both exist and both must pass.", "checks": ["signer-gate", "second-signer-gate"]},
+  {"part": "justification", "holds": true, "why": "A signer with real code keeps calling; the wallet locks only once no two of the three signers can produce one callable msg.sender and one recoverable co-signature, i.e. all three migrated.", "checks": []},
+  {"part": "action", "holds": true, "why": "Signers fixed at slots derived off slot 0 (length 3); no setter writes signer storage, and activateSafeMode only restricts the payout recipient, not the signer set.", "checks": ["safemode-no-bypass"]},
+  {"part": "severity", "holds": true, "why": "Breaks only once all three signers migrate; before that two of three can always complete a payout. INFORMATIONAL migration notice is correct.", "checks": ["dispatch-match"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: the act (payout) still needs a recovered signature from the second party even when the caller has code; not PQ-19, since the caller-only functions (activateSafeMode, isSigner view, signers view) never move funds.", "checks": ["safemode-no-bypass"]},
+  {"part": "whose", "holds": true, "why": "Card states 'not established'; nothing read assigns the ETH to a named party beyond the three signer keys.", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "Neither ERC-1271 selector is in the runtime code.", "checks": ["no1271a", "no1271b"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy target; holds its own ETH and its own signer list."},
+  "key-state": {"result": "tried-holds", "note": "signers(0..2) return the three live EOAs the card names; signers(3) reverts; all three have empty code at the block.", "checks": ["s0chk","s1chk","s2chk"]},
+  "setter": {"result": "tried-holds", "note": "No function replaces a signer; activateSafeMode only flips a packed bool in storage slot 1, and its own revert string 'In safe mode only signer can send funds' (found literally in the runtime) shows it still gates sendMultiSig on the signer check, restricting recipients rather than removing the co-signature.", "checks": ["safemode-no-bypass"]},
+  "path-closed": {"result": "tried-holds", "note": "The signed path is live: a real call built against the current sequence id (getNextSequenceId=2) only fails for an unrecognized signer, not because the path is closed.", "checks": ["replay-wrong-signer"]},
+  "direct-path": {"result": "tried-holds", "note": "No CALLER-gated branch inside sendMultiSig skips the ecrecover+isSigner(second) check; the only CALLER uses are the isSigner(CALLER) gate itself and the deposit/activateSafeMode events. Replaying sendMultiSig from a real signer with a signature from a non-signer reverts 'not a recognized signer'.", "checks": ["replay-wrong-signer"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "Both the caller gate and the signature are checked in the same call; no later on-chain recheck of a separately held signature."},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 finding."},
+  "wrong-code": {"result": "tried-holds", "note": "My own disassembly of this address's 5,514-byte runtime matches the author's bytecode facts (dispatch selectors, callergate, ecrec sequences at the same offsets).", "checks": ["dispatch-match"]},
+  "value-whose": {"result": "tried-holds", "note": "0.0003 ETH is this address's own Multicall3 balance, not a family total (family has only this one address).", "checks": ["bal"]},
+  "children": {"result": "does-not-apply", "note": "No CREATE/CREATE2 in the runtime code."},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; both the caller gate and the recovery forward all remaining gas with no fixed budget.", "checks": ["gasall"]},
+  "breaks-by-itself": {"result": "tried-holds", "note": "The recovery call forwards all remaining gas (no fixed budget) and nothing here needs anyone to act for the contract to keep working today; it only breaks once a signer migrates, matching the INFORMATIONAL/migration-notice rating.", "checks": ["gasall"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "signer-gate", "bytecode": "0x7da587ee1bd672cf05ed31a0909b62cbbb278d2a", "has": "6107a933610bfc565b1515610843", "says": "sendMultiSig requires isSigner(CALLER) before anything else"},
+  {"id": "second-signer-gate", "bytecode": "0x7da587ee1bd672cf05ed31a0909b62cbbb278d2a", "has": "81610bfc565b1515611040", "says": "the ecrecover'd second address must also pass isSigner"},
+  {"id": "notself", "bytecode": "0x7da587ee1bd672cf05ed31a0909b62cbbb278d2a", "has": "5b3373ffffffffffffffffffffffffffffffffffffffff168173ffffffffffffffffffffffffffffffffffffffff16141561110857", "says": "the recovered signer must differ from msg.sender"},
+  {"id": "no1271a", "selector": "0x7da587ee1bd672cf05ed31a0909b62cbbb278d2a", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "no ERC-1271 bytes32 variant"},
+  {"id": "no1271b", "selector": "0x7da587ee1bd672cf05ed31a0909b62cbbb278d2a", "fn": "isValidSignature(bytes,bytes)", "absent": true, "says": "no legacy ERC-1271 variant"},
+  {"id": "bal", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x7da587ee1bd672cf05ed31a0909b62cbbb278d2a"], "is": "300000000000000", "says": "own balance, 0.0003 ETH"},
+  {"id": "slen", "storage": "0x7da587ee1bd672cf05ed31a0909b62cbbb278d2a", "slot": "0x0", "is": "0x0000000000000000000000000000000000000000000000000000000000000003", "says": "three signers stored"},
+  {"id": "gasall", "bytecode": "0x7da587ee1bd672cf05ed31a0909b62cbbb278d2a", "has": "6020810390808403906000865af115", "says": "the recovery CALL forwards all remaining gas (GAS before CALL), no fixed budget"},
+  {"id": "safemode-no-bypass", "bytecode": "0x7da587ee1bd672cf05ed31a0909b62cbbb278d2a", "has": "496e2073616665206d6f6465206f6e6c79207369676e65722063616e2073656e", "says": "the literal revert string 'In safe mode only signer can sen[d funds]' is embedded in the runtime, inside the same sendMultiSig function that also runs the signer-gate and second-signer-gate checks, confirming safe mode narrows recipients without dropping the co-signature requirement"},
+  {"id": "s0chk", "call": "0x7da587ee1bd672cf05ed31a0909b62cbbb278d2a", "fn": "signers(uint256)(address)", "args": [0], "is": "0x8fc2b3bc8da4240ef5eb817d535ff90c70e57d9d", "says": "signer 0"},
+  {"id": "s1chk", "call": "0x7da587ee1bd672cf05ed31a0909b62cbbb278d2a", "fn": "signers(uint256)(address)", "args": [1], "is": "0x8c392cddfcbf772cbe593b79002b5506b28bc164", "says": "signer 1"},
+  {"id": "s2chk", "call": "0x7da587ee1bd672cf05ed31a0909b62cbbb278d2a", "fn": "signers(uint256)(address)", "args": [2], "is": "0x7af281b9f79d3ef301b6d4dbfce3c796bf758e80", "says": "signer 2"},
+  {"id": "replay-wrong-signer", "call": "0x7da587ee1bd672cf05ed31a0909b62cbbb278d2a", "data": "0x391252150000000000000000000000008fc2b3bc8da4240ef5eb817d535ff90c70e57d9d000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000174876e7ff000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "from": "0x8fc2b3bc8da4240ef5eb817d535ff90c70e57d9d", "reverts_with": "The transaction has been signed by someone who is not a recognized signer.", "says": "a real signer calling with a zero/garbage second signature is refused for the second signer, not let through, and no CALLER-only branch exists to pay out instead"},
+  {"id": "dispatch-match", "bytecode": "0x7da587ee1bd672cf05ed31a0909b62cbbb278d2a", "has": "80630dcd7a6c1461011d5780632079fb9a146101e457806339125215146102515780637df73e271461033e578063a0b7967b14610399578063abe3219c146103c4578063fc0f392d146103f357", "says": "dispatcher matches the author's fact"}
+ ]
+}

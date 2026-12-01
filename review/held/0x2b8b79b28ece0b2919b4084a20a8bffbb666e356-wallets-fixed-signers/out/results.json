@@ -1,0 +1,98 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the dispatcher lists the owner/required getters and the spend selectors; none replaces an owner",
+  "status": "ok",
+  "found": "present in 5,385 bytes"
+ },
+ {
+  "id": "gate",
+  "says": "spend paths call the signature-check routine and revert unless it passes",
+  "status": "ok",
+  "found": "present in 5,385 bytes"
+ },
+ {
+  "id": "count",
+  "says": "the signature count must not exceed the owner count (slot 1) and must reach the required count (slot 2)",
+  "status": "ok",
+  "found": "present in 5,385 bytes"
+ },
+ {
+  "id": "precomp",
+  "says": "the recovery targets precompile 1 (ecrecover) with v = 27 + offset",
+  "status": "ok",
+  "found": "present in 5,385 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "each signature is recovered by a call forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 5,385 bytes"
+ },
+ {
+  "id": "isown",
+  "says": "each recovered address must be flagged in the owner mapping",
+  "status": "ok",
+  "found": "present in 5,385 bytes"
+ },
+ {
+  "id": "distinct",
+  "says": "the recovered owners must be distinct",
+  "status": "ok",
+  "found": "present in 5,385 bytes"
+ },
+ {
+  "id": "send",
+  "says": "the ETH payout is a transfer with a 2,300-gas stipend",
+  "status": "ok",
+  "found": "present in 5,385 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "the code never asks an owner through ERC-1271",
+  "status": "ok",
+  "found": "absent in 5,385 bytes"
+ },
+ {
+  "id": "no1271b",
+  "says": "nor through the legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 5,385 bytes"
+ },
+ {
+  "id": "owners",
+  "says": "the wallet has three stored owners",
+  "status": "ok",
+  "found": "('0x68c14b6839a9487d656d4af8a19b2c11c743ce62', '0x1478dfb64a74016d3bc63e726f68e4c0a45b83da', '0xb7f192ee414e3a66e1fb7a66cdd1d83ba7ab83f0')"
+ },
+ {
+  "id": "req",
+  "says": "two owner signatures are needed",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.0007754 ETH",
+  "status": "ok",
+  "found": "775400000000000"
+ },
+ {
+  "id": "c0",
+  "says": "owner 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "owner 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

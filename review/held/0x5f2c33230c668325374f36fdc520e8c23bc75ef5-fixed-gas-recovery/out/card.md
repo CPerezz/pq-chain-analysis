@@ -10,7 +10,7 @@ Code: decompiled (code/0x67668d9351f2b872d2fd22cb83f82ccb5244d7cd1769d1fbb452cde
 
 Why this severity: The 3,000 gas given to the signature check is a constant in the code, and the contract has no proxy or upgrade path.
 
-What happens: This LuckyStrike copy pays jackpots only through an Oraclize callback that checks a signature recovery against a Ledger proof. That recovery gets a fixed 3,000 gas, so under EIP-8151 every proof fails for good; no bet has been placed yet, so nothing is locked today.
+What happens: This LuckyStrike copy's jackpot callback checks its Oraclize proof with a 3,000-gas recovery. Under EIP-8151 every proof fails; no bet yet, so nothing is locked today. Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.
 
 What the team can do: (left empty)
 

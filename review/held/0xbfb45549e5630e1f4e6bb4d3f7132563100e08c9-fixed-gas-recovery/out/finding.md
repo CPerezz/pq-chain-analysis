@@ -1,0 +1,204 @@
+---
+id: luckystrike-bfb45549-fixed-gas-recovery
+format: 2
+title: LuckyStrike's fixed 3,000-gas recovery stops every jackpot draw
+status: confirmed
+severity: CRITICAL
+justification: A fixed gas amount in code with no upgrade path; draws fail from activation.
+category: breaks-at-activation
+pattern: PQ-14
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xbfb45549e5630e1f4e6bb4d3f7132563100e08c9'
+  name: LuckyStrike
+  code: verified
+  code_url: https://etherscan.io/address/0xbfb45549e5630e1f4e6bb4d3f7132563100e08c9#code
+  copies: 2
+  family: 1ab8a524d80fff349ff9eb286a2362cb
+  upgradeable: 'no'
+  admin: '0x0bbab60c495413c870f8cabf09436bee9fe3542f'
+value:
+  usd: 2070
+  whose: users
+  basis: held
+activity:
+  txs_90d: 0
+impact: funds-locked
+evidence_level: source
+checks:
+- id: gas
+  source: '0xbfb45549e5630e1f4e6bb4d3f7132563100e08c9'
+  file: LuckyStrike.sol
+  line: 1326
+  has: ret := call(3000, 1, 0, size, 128, size, 32)
+  says: the precompile gets a fixed 3,000 gas
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: ver
+  source: '0xbfb45549e5630e1f4e6bb4d3f7132563100e08c9'
+  file: LuckyStrike.sol
+  line: 1160
+  has: if (address(sha3(pubkey)) == signer) return true;
+  says: the proof's signatures are accepted only when the recovery returns the expected key
+  for:
+  - what
+- id: cb
+  source: '0xbfb45549e5630e1f4e6bb4d3f7132563100e08c9'
+  file: LuckyStrike.sol
+  line: 2141
+  has: require(msg.sender == oraclize_cbAddress());
+  says: only the Oraclize callback sender delivers a draw
+  for:
+  - justification
+  - what
+- id: fail
+  source: '0xbfb45549e5630e1f4e6bb4d3f7132563100e08c9'
+  file: LuckyStrike.sol
+  line: 2147
+  has: if (oraclize_randomDS_proofVerify__returnCode(_queryId, _result, _proof) != 0) {
+  says: a failed proof check takes the failure branch, which pays nothing
+  for:
+  - evidence-2
+  - justification
+  - what
+- id: zero
+  source: '0xbfb45549e5630e1f4e6bb4d3f7132563100e08c9'
+  file: LuckyStrike.sol
+  line: 2195
+  has: lastJackpotSumWon[jackpotType] = lastJackpotSumWon[jackpotType].add(sum[jackpotType]);
+  says: only the success branch moves the jackpot pool to the winner
+  for:
+  - evidence-2
+  - what
+- id: s1
+  call: '0xbfb45549e5630e1f4e6bb4d3f7132563100e08c9'
+  fn: sum(uint8)(uint256)
+  args:
+  - 1
+  is: '5500000000000000'
+  says: daily jackpot pool
+  for:
+  - whose
+- id: s2
+  call: '0xbfb45549e5630e1f4e6bb4d3f7132563100e08c9'
+  fn: sum(uint8)(uint256)
+  args:
+  - 2
+  is: '3480000000000000'
+  says: weekly jackpot pool
+  for:
+  - whose
+- id: s3
+  call: '0xbfb45549e5630e1f4e6bb4d3f7132563100e08c9'
+  fn: sum(uint8)(uint256)
+  args:
+  - 3
+  is: '58380000000000000'
+  says: monthly jackpot pool
+  for:
+  - whose
+- id: s4
+  call: '0xbfb45549e5630e1f4e6bb4d3f7132563100e08c9'
+  fn: sum(uint8)(uint256)
+  args:
+  - 4
+  is: '382320000000000000'
+  says: yearly jackpot pool, from players' tickets
+  for:
+  - whose
+- id: resolver
+  call: '0x1d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed'
+  fn: getAddress()(address)
+  is: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  says: the mainnet Provable resolver names connector 0x3dbd...fcf6
+  for:
+  - what
+- id: unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
+  is: '0x0000000000000000000000000000000000000000'
+  says: Provable's historical callback sender is not a registered callback address at the block
+  for:
+  - what
+- id: s2unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x000042425e06b0b1e8e20a811c91d6864608324b'
+  is: '0x0000000000000000000000000000000000000000'
+  says: the second known sender is not registered either
+  for:
+  - what
+- id: connadmin
+  storage: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  slot: '0x3'
+  is: '0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  says: the connector's admin is 0xa35f...61cb
+  for:
+  - what
+- id: admincode
+  code: '0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  is: empty
+  says: the admin is an account with no code, which can still register a callback sender
+  for:
+  - what
+- id: addcb
+  selector: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: addCbAddress(address,bytes1)
+  says: the connector has addCbAddress, the admin's way to register a callback sender
+  for:
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: HIGH
+reviews:
+- who: r-bfb45549, the row's refuter
+  date: 2026-11-30
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-11-30
+  by: ai-assisted
+  verdict: confirmed
+  rating: CRITICAL
+  note: 'kept: LuckyStrike: every recovery forwards a fixed 3,000 gas, below the new price, and nothing can upgrade
+    it, so under EIP-8151 no jackpot draw passes and the 0.4495 ETH in its pools stays locked. PQ-14, CRITICAL (gas
+    fixed in code, no update path). Action empty: nobody can fix it. Refuter agreed with no objection.'
+related: []
+---
+
+## What happens
+
+LuckyStrike pays jackpots only from an Oraclize callback that checks a proof by ecrecover. It gets a fixed 3,000 gas, so under EIP-8151 the pools are never paid. Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.
+
+## Evidence
+
+- [safer_ecrecover](https://etherscan.io/address/0xbfb45549e5630e1f4e6bb4d3f7132563100e08c9#code) calls the precompile with a fixed 3,000 gas.
+- [__callback](https://etherscan.io/address/0xbfb45549e5630e1f4e6bb4d3f7132563100e08c9#code) treats a failed proof as a failed draw; only a passing draw moves the jackpot pool to a winner.
+
+## Reviewer notes
+
+### Mechanism
+
+__callback (lines 2139-2222) requires the Oraclize callback sender, then oraclize_randomDS_proofVerify__returnCode verifies the Ledger proof through verifySig (lines 1139-1165), which calls safer_ecrecover; that function calls address 1 with gas 3000 (line 1326). Under EIP-8151 a successful recovery costs 3,200 to 6,100 gas, so the call fails, verifySig returns false and __callback takes the failure branch (line 2147): it counts the failure and clears jackpotPlayIsRunning, but sum[jackpotType] stays. Only the success branch moves sum[1..4] (lines 2195, 2215). At block 26,438,999 the four pools hold 0.4495 ETH of the contract's 1.1472 ETH. The contract has no proxy and no upgrade path. The Oraclize senders are dormant, so draws have not happened lately anyway.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Ruled out: an owner exit for the jackpot pools: withdrawFromMarketingFund pays only sum[6]; withdrawJackpotPrize pays prizes already won (lastJackpotSumWon), which this change does not touch.
+- Ruled out: the fixed Ledger key (row fixed-signer on this address): covered by this card, since no recovery succeeds at all once the change is live.
+- Ruled out: The draw path is dormant, not closed for good: the connector's admin can register a callback sender again.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

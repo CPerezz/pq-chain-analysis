@@ -1,0 +1,86 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the dispatcher lists seven functions; none sets owners",
+  "status": "ok",
+  "found": "present in 3,297 bytes"
+ },
+ {
+  "id": "reqc",
+  "says": "the signature count must be at most the owner count (slot 1) and at least the required count (slot 2)",
+  "status": "ok",
+  "found": "present in 3,297 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "each signature is recovered by a call forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 3,297 bytes"
+ },
+ {
+  "id": "isown",
+  "says": "each recovered address must be flagged as an owner",
+  "status": "ok",
+  "found": "present in 3,297 bytes"
+ },
+ {
+  "id": "distinct",
+  "says": "a recovered address equal to another one is rejected",
+  "status": "ok",
+  "found": "present in 3,297 bytes"
+ },
+ {
+  "id": "nonce",
+  "says": "a spend increments the nonce in slot 3",
+  "status": "ok",
+  "found": "present in 3,297 bytes"
+ },
+ {
+  "id": "xfer",
+  "says": "spend pays ETH with a 2,300-gas transfer",
+  "status": "ok",
+  "found": "present in 3,297 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "the code never asks an owner through ERC-1271",
+  "status": "ok",
+  "found": "absent in 3,297 bytes"
+ },
+ {
+  "id": "no1271b",
+  "says": "nor through the legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 3,297 bytes"
+ },
+ {
+  "id": "owners",
+  "says": "the wallet has two owners",
+  "status": "ok",
+  "found": "('0x7f516beae16135e4aa9a96e2492de23c99c4ad5d', '0x0310700b77ae39be9f576c2e394b85be4e58dce1')"
+ },
+ {
+  "id": "req",
+  "says": "two owner signatures are needed",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.0005 ETH",
+  "status": "ok",
+  "found": "500000000000000"
+ },
+ {
+  "id": "c0",
+  "says": "owner 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "owner 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

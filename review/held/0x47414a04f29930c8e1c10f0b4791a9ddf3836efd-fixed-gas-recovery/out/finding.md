@@ -139,37 +139,46 @@ checks:
   says: the EIP-1967 implementation slot is empty
   for:
   - justification
-- id: o1a
-  nonce: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
-  is: 584553
-  at: 12000000
-  says: Oraclize sender nonce in 2021
+- id: resolver
+  call: '0x1d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed'
+  fn: getAddress()(address)
+  is: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  says: the mainnet Provable resolver names connector 0x3dbd...fcf6
   for:
   - what
-- id: o1b
-  nonce: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
-  is: 584553
-  says: unchanged at the block
+- id: unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
+  is: '0x0000000000000000000000000000000000000000'
+  says: Provable's historical callback sender is not a registered callback address at the block
   for:
   - what
-- id: o2a
-  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
-  is: 63418
-  at: 13000000
-  says: second sender in August 2021
+- id: s2unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x000042425e06b0b1e8e20a811c91d6864608324b'
+  is: '0x0000000000000000000000000000000000000000'
+  says: the second known sender is not registered either
   for:
   - what
-- id: o2b
-  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
-  is: 63426
-  at: 14000000
-  says: second sender in January 2022
+- id: connadmin
+  storage: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  slot: '0x3'
+  is: '0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  says: the connector's admin is 0xa35f...61cb
   for:
   - what
-- id: o2c
-  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
-  is: 63426
-  says: unchanged since January 2022
+- id: admincode
+  code: '0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  is: empty
+  says: the admin is an account with no code, which can still register a callback sender
+  for:
+  - what
+- id: addcb
+  selector: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: addCbAddress(address,bytes1)
+  says: the connector has addCbAddress, the admin's way to register a callback sender
   for:
   - what
 sources:
@@ -179,13 +188,26 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: r-47414a04, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: CRITICAL
+  note: 'kept: EthLottery: __callback requires the same fixed 3,000-gas proof before crediting a winner; lottery
+    1 (6 of 100 tickets, 0.0276 ETH, no winner) cannot close, and initLottery cannot start a new round until it
+    has one. No upgrade path. PQ-14, CRITICAL. Refuter agreed with no objection.'
 related: []
 ---
 
 ## What happens
 
-EthLottery credits the prize only from an Oraclize callback whose proof is checked by signature recovery. That recovery gets a fixed 3,000 gas, so under EIP-8151 every proof fails and the 0.0276 ETH of lottery 1's tickets stays locked. The oracle's known senders have sent nothing since January 2022.
+EthLottery's prize callback checks its Oraclize proof with a 3,000-gas recovery. Under EIP-8151 every proof fails and lottery 1's 0.0276 ETH stays locked. Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.
 
 ## Evidence
 
@@ -203,6 +225,7 @@ purchaseTicket takes the ticket price from players and credits the owner's cut t
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an owner path out: the owner can only change owner and start a new lottery after a winner; withdraw pays pendingWithdrawals, and the owner's is 0.
 - Ruled out: an update path for the gas: the contract is no proxy, and the gas is a literal in safer_ecrecover.
+- Ruled out: the path is dormant, not closed for good: the Provable connector's admin can register a callback sender again.
 
 ### History
 

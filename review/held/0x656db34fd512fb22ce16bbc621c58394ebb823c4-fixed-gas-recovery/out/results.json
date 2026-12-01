@@ -60,45 +60,45 @@
   "found": "5"
  },
  {
-  "id": "lastbet",
-  "says": "last bet in November 2018",
-  "status": "ok",
-  "found": "1541120827"
- },
- {
   "id": "no-proxy",
   "says": "the EIP-1967 implementation slot is empty",
   "status": "ok",
   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
  },
  {
-  "id": "o1a",
-  "says": "Oraclize sender nonce in 2021",
+  "id": "resolver",
+  "says": "the mainnet Provable resolver names connector 0x3dbd...fcf6",
   "status": "ok",
-  "found": "584553"
+  "found": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6"
  },
  {
-  "id": "o1b",
-  "says": "unchanged at the block",
+  "id": "unreg",
+  "says": "Provable's historical callback sender is not a registered callback address at the block",
   "status": "ok",
-  "found": "584553"
+  "found": "0x0000000000000000000000000000000000000000"
  },
  {
-  "id": "o2a",
-  "says": "second sender in August 2021",
+  "id": "s2unreg",
+  "says": "the second known sender is not registered either",
   "status": "ok",
-  "found": "63418"
+  "found": "0x0000000000000000000000000000000000000000"
  },
  {
-  "id": "o2b",
-  "says": "second sender in January 2022",
+  "id": "connadmin",
+  "says": "the connector's admin is 0xa35f...61cb",
   "status": "ok",
-  "found": "63426"
+  "found": "0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb"
  },
  {
-  "id": "o2c",
-  "says": "unchanged since January 2022",
+  "id": "admincode",
+  "says": "the admin is an account with no code, which can still register a callback sender",
   "status": "ok",
-  "found": "63426"
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "addcb",
+  "says": "the connector has addCbAddress, the admin's way to register a callback sender",
+  "status": "ok",
+  "found": "0x627fd3bb present"
  }
 ]

@@ -1,0 +1,50 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A SimpleMultiSig-style wallet pays out only when two of its three fixed owners sign (in strictly ascending address order) with ECDSA; owners are fixed in storage, no setter.",
+  "how_bad": "INFORMATIONAL notice: nothing breaks until owners migrate; then its 0.0005 ETH is locked.",
+  "whose_money": "Not established by the card; the ETH is held by the wallet itself.",
+  "what_can_the_team_do": "Two owners sign a transfer of the ETH to a wallet with replaceable owners before a second owner migrates."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "execute() checks the executor param against CALLER (or accepts a zero executor) at 0x579, then each signature is STATICCALL-recovered at 0x6e0 and must exceed the previous recovered address and be flagged isOwner at 0x70e; threshold()=2, getOwners() returns three addresses; a direct call from an owner with no signatures still reverts", "checks": ["executor", "ecrec", "order", "thr", "owners", "direct-nosig"]},
+  {"part": "what-2", "holds": true, "why": "No ERC-1271 selector in the code; recovery via STATICCALL forwarding all remaining gas; owners have no code today", "checks": ["no1271a", "no1271b", "ecrec", "c0", "c1", "c2"]},
+  {"part": "evidence-1", "holds": true, "why": "ecrec, order and thr patterns are present and wired as described", "checks": ["ecrec", "order", "thr"]},
+  {"part": "title", "holds": true, "why": "threshold()=2 and getOwners() returns three addresses; ascending-order ecrecover checked against isOwner (slot 2)", "checks": ["thr", "owners", "order"]},
+  {"part": "severity", "holds": true, "why": "Breaks only if owners move to real code; before that any two owners can sign the ETH out: migration notice, INFORMATIONAL, impact funds-locked", "checks": ["c0", "c1", "c2"]},
+  {"part": "justification", "holds": true, "why": "Owners are EOAs today, recovery forwards all gas, threshold two of three", "checks": ["thr", "order", "ecrec", "c0", "c1", "c2"]},
+  {"part": "action", "holds": true, "why": "threshold two, three owners, 0.0005 ETH held, owners code-free", "checks": ["thr", "owners", "bal", "c0", "c1", "c2"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: execute() still needs two recovered owner signatures; an owner cannot complete it alone (direct-nosig reverts)", "checks": ["direct-nosig"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "neither ERC-1271 selector is in the 2,532-byte runtime; recovery goes to STATICCALL on the precompile only", "checks": ["no1271a", "no1271b", "ecrec"]},
+  "unused-implementation": {"result": "tried-holds", "note": "threshold()=2 and getOwners() return live, non-zero state for this address; not a proxy", "checks": ["thr", "owners"]},
+  "key-state": {"result": "tried-holds", "note": "all three stored owners have no code today", "checks": ["c0", "c1", "c2"]},
+  "setter": {"result": "tried-holds", "note": "the dispatcher's eleven functions (dispatch) include no owner or threshold setter", "checks": ["dispatch"]},
+  "path-closed": {"result": "tried-holds", "note": "execute() is not closed: a direct call from an owner with no signatures still reaches the recovery loop and fails only for lacking a second signature", "checks": ["direct-nosig"]},
+  "direct-path": {"result": "tried-holds", "note": "called execute() from owner 0 as its own executor, zero signature arrays: reverted; an owner alone cannot complete the act", "checks": ["direct-nosig"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "owners sign their own wallet's execute at call time; no third party holds a signature checked later"},
+  "taken-back": {"result": "does-not-apply", "note": "migration notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the dispatch, executor, ecrec and order patterns are all literally present in this runtime", "checks": ["dispatch", "executor", "ecrec", "order"]},
+  "value-whose": {"result": "tried-holds", "note": "0.0005 ETH held at this address; the row's $1 covers both of its two copies but this check reads this address's own balance alone", "checks": ["bal"]},
+  "children": {"result": "does-not-apply", "note": "no DELEGATECALL/CREATE gating the signature check; the wallet checks signatures itself"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "owners are EOAs today; nothing fails without an owner migrating"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "dispatch", "bytecode": "0xfa53fd95cc839363e8aacbd205ce39509be0ef0f", "has": "806342cde4e8146101855780639e4e73181461019a578063a0ab9653146101af578063a0e67e2b1461040c578063affed0e014610471578063ba9a91a5146104865761009c565b806304622c2e146100d85780631279991b146100ff5780631ed23c8c146101145780632f54bf6e146101295780633644e5151461017057", "says": "the eleven-function dispatcher includes execute() but no owner/threshold setter"},
+  {"id": "executor", "bytecode": "0xfa53fd95cc839363e8aacbd205ce39509be0ef0f", "has": "600160a01b03821633148061059457506001600160a01b038216155b61059d57600080fd", "says": "execute() only compares CALLER with the executor argument, or accepts a zero executor"},
+  {"id": "ecrec", "bytecode": "0xfa53fd95cc839363e8aacbd205ce39509be0ef0f", "has": "6020604051602081039080840390855afa15", "says": "each signature is recovered by a STATICCALL forwarding all remaining gas"},
+  {"id": "order", "bytecode": "0xfa53fd95cc839363e8aacbd205ce39509be0ef0f", "has": "826001600160a01b0316816001600160a01b031611801561074657506001600160a01b03811660009081526002602052604090205460ff165b61074f57600080fd", "says": "each recovered address must exceed the previous one and be flagged isOwner (slot 2)"},
+  {"id": "thr", "call": "0xfa53fd95cc839363e8aacbd205ce39509be0ef0f", "fn": "threshold()(uint256)", "is": 2, "says": "two owner signatures are required"},
+  {"id": "owners", "call": "0xfa53fd95cc839363e8aacbd205ce39509be0ef0f", "fn": "getOwners()(address[])", "is": ["0x354bf419e0b910cb0e79e55c097bf9d41b0b88d4", "0x4c9950b2cdf6c462f305a8758a7582d92afbfdf4", "0x91e6adeb41f1dcc5330ba19c34d4a632cddc45c1"], "says": "three owners"},
+  {"id": "bal", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xfa53fd95cc839363e8aacbd205ce39509be0ef0f"], "is": "500000000000000", "says": "the wallet holds 0.0005 ETH"},
+  {"id": "no1271a", "bytecode": "0xfa53fd95cc839363e8aacbd205ce39509be0ef0f", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector"},
+  {"id": "no1271b", "bytecode": "0xfa53fd95cc839363e8aacbd205ce39509be0ef0f", "has": "20c13b0b", "absent": true, "says": "no legacy ERC-1271 selector"},
+  {"id": "c0", "code": "0x354bf419e0b910cb0e79e55c097bf9d41b0b88d4", "is": "empty", "says": "owner 1 has no code"},
+  {"id": "c1", "code": "0x4c9950b2cdf6c462f305a8758a7582d92afbfdf4", "is": "empty", "says": "owner 2 has no code"},
+  {"id": "c2", "code": "0x91e6adeb41f1dcc5330ba19c34d4a632cddc45c1", "is": "empty", "says": "owner 3 has no code"},
+  {"id": "direct-nosig", "call": "0xfa53fd95cc839363e8aacbd205ce39509be0ef0f", "data": "0xa0ab9653000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000140000000000000000000000000354bf419e0b910cb0e79e55c097bf9d41b0b88d400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000160000000000000000000000000354bf419e0b910cb0e79e55c097bf9d41b0b88d400000000000000000000000000000000000000000000000000000000000186a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "from": "0x354bf419e0b910cb0e79e55c097bf9d41b0b88d4", "reverts": true, "says": "owner 1 calling execute as its own executor with one empty-signature slot is refused"}
+ ]
+}

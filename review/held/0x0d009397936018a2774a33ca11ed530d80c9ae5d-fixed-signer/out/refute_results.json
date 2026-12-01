@@ -1,0 +1,26 @@
+[
+ {
+  "id": "cuabsent",
+  "says": "the fixed-signer function is not in this code",
+  "status": "ok",
+  "found": "0x3b3d5b88 absent"
+ },
+ {
+  "id": "sweep",
+  "says": "the sole recovery path is sweeper-gated",
+  "status": "ok",
+  "found": "ERC20Impl.sol lines 1245-1245: function enableSweep(uint8[] memory _vs, bytes32[] memory _rs, bytes32[] memory _ss, address _to) public onlySweeper {"
+ },
+ {
+  "id": "sweepbal",
+  "says": "the recovered account's own balance is swept",
+  "status": "ok",
+  "found": "ERC20Impl.sol lines 1260-1260: uint256 fromBalance = erc20Store.balances(from);"
+ },
+ {
+  "id": "custeoa",
+  "says": "custodian/sweeper is an EOA",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

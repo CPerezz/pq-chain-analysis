@@ -1,0 +1,86 @@
+[
+ {
+  "id": "signer-gate",
+  "says": "sendMultiSig requires isSigner(CALLER) before anything else",
+  "status": "ok",
+  "found": "present in 5,514 bytes"
+ },
+ {
+  "id": "second-signer-gate",
+  "says": "the ecrecover'd second address must also pass isSigner",
+  "status": "ok",
+  "found": "present in 5,514 bytes"
+ },
+ {
+  "id": "notself",
+  "says": "the recovered signer must differ from msg.sender",
+  "status": "ok",
+  "found": "present in 5,514 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271 bytes32 variant",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271 variant",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "bal",
+  "says": "own balance, 0.0003 ETH",
+  "status": "ok",
+  "found": "300000000000000"
+ },
+ {
+  "id": "slen",
+  "says": "three signers stored",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "gasall",
+  "says": "the recovery CALL forwards all remaining gas (GAS before CALL), no fixed budget",
+  "status": "ok",
+  "found": "present in 5,514 bytes"
+ },
+ {
+  "id": "safemode-no-bypass",
+  "says": "the literal revert string 'In safe mode only signer can sen[d funds]' is embedded in the runtime, inside the same sendMultiSig function that also runs the signer-gate and second-signer-gate checks, confirming safe mode narrows recipients without dropping the co-signature requirement",
+  "status": "ok",
+  "found": "present in 5,514 bytes"
+ },
+ {
+  "id": "s0chk",
+  "says": "signer 0",
+  "status": "ok",
+  "found": "0x8fc2b3bc8da4240ef5eb817d535ff90c70e57d9d"
+ },
+ {
+  "id": "s1chk",
+  "says": "signer 1",
+  "status": "ok",
+  "found": "0x8c392cddfcbf772cbe593b79002b5506b28bc164"
+ },
+ {
+  "id": "s2chk",
+  "says": "signer 2",
+  "status": "ok",
+  "found": "0x7af281b9f79d3ef301b6d4dbfce3c796bf758e80"
+ },
+ {
+  "id": "replay-wrong-signer",
+  "says": "a real signer calling with a zero/garbage second signature is refused for the second signer, not let through, and no CALLER-only branch exists to pay out instead",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: The transaction has been signed by someone who is not a recognized signer.', 'data': '0x08c379a00000000000)"
+ },
+ {
+  "id": "dispatch-match",
+  "says": "dispatcher matches the author's fact",
+  "status": "ok",
+  "found": "present in 5,514 bytes"
+ }
+]

@@ -12,9 +12,9 @@ Code: decompiled (code/0xe0d4cbde2206cd5e8575849762f3bec50dddb4bef40bbd6b660e11a
 
 Why this severity: The 3,000 gas to the precompile is fixed in code, with no proxy or upgrade path.
 
-What happens: This HexLotto variant pays its players' HEX pots only in an oracle callback checking a signed proof. The recovery gets a fixed 3,000 gas, so under EIP-8151 every proof fails and the pots stay locked. The hourly pot clears its minimum, but the oracle's senders have been silent since January 2022.
+What happens: This HexLotto variant's pot callback checks its oracle proof with a 3,000-gas recovery. Under EIP-8151 every proof fails; the hourly pot clears its minimum. Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.
 
-What the team can do: Triggering finishHourly only queues an Oraclize request; it pays nothing unless Provable's senders resume.
+What the team can do: Triggering finishHourly only queues an Oraclize request; it pays only if Provable answers again.
 
 Evidence:
 - [Runtime bytecode](https://etherscan.io/address/0xe639a9dc33a169b53aac079436b346be86763ea2#code) calls precompile 1 with a fixed 3,000 gas, identical in layout to the verified HexLotto's safer_ecrecover.
@@ -22,16 +22,16 @@ Evidence:
 
 # Sentences of What happens
 
-- what-1: This HexLotto variant pays its players' HEX pots only in an oracle callback checking a signed proof.  (checks: cb-sel, ver-sel, pay-sel)
-- what-2: The recovery gets a fixed 3,000 gas, so under EIP-8151 every proof fails and the pots stay locked.  (checks: gas, revert-sel)
-- what-3: The hourly pot clears its minimum, but the oracle's senders have been silent since January 2022.  (checks: hourlypot, hourlytix, lasthourly, minparticipants, o1a, o1b, o2a, o2b, o2c)
+- what-1: This HexLotto variant's pot callback checks its oracle proof with a 3,000-gas recovery.  (checks: cb-sel, ver-sel, pay-sel)
+- what-2: Under EIP-8151 every proof fails; the hourly pot clears its minimum.  (checks: gas, revert-sel, hourlypot, hourlytix, lasthourly, minparticipants)
+- what-3: Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.  (checks: resolver, unreg, s2unreg, connadmin, admincode, addcb)
 
 # Other parts and their checks
 
 - evidence-1: checks gas
 - evidence-2: checks revert-sel
 - justification: checks gas, no-proxy
-- action: checks fh, minpot-sel, owner, owner-eoa, owner-nonce, hourlypot, minpot, o1a, o1b, o2a, o2b, o2c
+- action: checks fh, minpot-sel, owner, owner-eoa, owner-nonce, hourlypot, minpot
 - whose (users): checks hourlypot, hourlytix, hexbal
 - pattern PQ-14, severity CRITICAL, impact funds-locked, evidence level bytecode
 
@@ -70,21 +70,6 @@ Evidence:
 - [ok] hexbal: the contract holds 76,350 HEX
     {"call": "0x2b591e99afe9f32eaa6214f7b7629768c40eeb39", "fn": "balanceOf(address)(uint256)", "args": ["0xe639a9dc33a169b53aac079436b346be86763ea2"], "is": "7635000000003"}
     found: 7635000000003
-- [ok] o1a: Oraclize sender nonce in 2021
-    {"nonce": "0x26588a9301b0428d95e6fc3a5024fce8bec12d51", "is": 584553, "at": 12000000}
-    found: 584553
-- [ok] o1b: unchanged at the block
-    {"nonce": "0x26588a9301b0428d95e6fc3a5024fce8bec12d51", "is": 584553}
-    found: 584553
-- [ok] o2a: second sender in August 2021
-    {"nonce": "0x000042425e06b0b1e8e20a811c91d6864608324b", "is": 63418, "at": 13000000}
-    found: 63418
-- [ok] o2b: second sender in January 2022
-    {"nonce": "0x000042425e06b0b1e8e20a811c91d6864608324b", "is": 63426, "at": 14000000}
-    found: 63426
-- [ok] o2c: unchanged since January 2022
-    {"nonce": "0x000042425e06b0b1e8e20a811c91d6864608324b", "is": 63426}
-    found: 63426
 - [ok] fh: finishHourly is callable; it only checks the pot, ticket count and timer, all already satisfied
     {"bytecode": "0xe639a9dc33a169b53aac079436b346be86763ea2", "has": "f375e4e0"}
     found: present in 23,227 bytes
@@ -103,3 +88,21 @@ Evidence:
 - [ok] no-proxy: the EIP-1967 implementation slot is empty
     {"storage": "0xe639a9dc33a169b53aac079436b346be86763ea2", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": 0}
     found: 0x0000000000000000000000000000000000000000000000000000000000000000
+- [ok] resolver: the mainnet Provable resolver names connector 0x3dbd...fcf6
+    {"call": "0x1d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed", "fn": "getAddress()(address)", "is": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6"}
+    found: 0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6
+- [ok] unreg: Provable's historical callback sender is not a registered callback address at the block
+    {"call": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "fn": "cbAddress()(address)", "from": "0x26588a9301b0428d95e6fc3a5024fce8bec12d51", "is": "0x0000000000000000000000000000000000000000"}
+    found: 0x0000000000000000000000000000000000000000
+- [ok] s2unreg: the second known sender is not registered either
+    {"call": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "fn": "cbAddress()(address)", "from": "0x000042425e06b0b1e8e20a811c91d6864608324b", "is": "0x0000000000000000000000000000000000000000"}
+    found: 0x0000000000000000000000000000000000000000
+- [ok] connadmin: the connector's admin is 0xa35f...61cb
+    {"storage": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "slot": "0x3", "is": "0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb"}
+    found: 0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb
+- [ok] admincode: the admin is an account with no code, which can still register a callback sender
+    {"code": "0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb", "is": "empty"}
+    found: empty, 0 bytes
+- [ok] addcb: the connector has addCbAddress, the admin's way to register a callback sender
+    {"selector": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "fn": "addCbAddress(address,bytes1)"}
+    found: 0x627fd3bb present

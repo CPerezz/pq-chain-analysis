@@ -1,0 +1,57 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A BitGo-style wallet pays out when a fixed signer calls and a second, different fixed signer's ECDSA signature is recovered; once all three signers' accounts take real code, no second signature can recover.",
+  "how_bad": "INFORMATIONAL notice: a signer with code can still call (caller-gate only needs isSigner, not a signature); funds lock only once all three signers have code, since any one of the three could otherwise still call and recover a co-signer.",
+  "whose_money": "Not established by the card; the 1 USDT is held by the wallet itself.",
+  "what_can_the_team_do": "Two signers move the USDT to a replaceable-signer wallet before the last signer's account takes real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "sendMultiSig's callergate (0xdee) requires msg.sender to pass the isSigner routine (0x1447); its ecrec (0x2597) recovers via precompile 1 (0x253e); the recovered address must pass issigner (0x20c8, same 0x1447 routine) and notself (0x2144, recovered != CALLER); three signers are stored (slot0=3)", "checks": ["callergate", "issigner", "notself", "slen", "s0", "s1", "s2", "s3"]},
+  {"part": "what-2", "holds": true, "why": "callergate only needs isSigner (no signature from the caller itself), so a signer with code can still call; ecrec forwards all remaining gas so an EIP-7702 delegation still recovers; no ERC-1271 path exists", "checks": ["callergate", "ecrec", "no1271a", "no1271b"]},
+  {"part": "what-3", "holds": true, "why": "The wallet holds 1 USDT; it locks only once every one of the three signers has code, since any signer without code can still call and recover a remaining co-signer without code", "checks": ["usdt", "c0", "c1", "c2"]},
+  {"part": "evidence-1", "holds": true, "why": "callergate, ecrec, issigner and notself are all present and wired as described", "checks": ["callergate", "ecrec", "issigner", "notself"]},
+  {"part": "title", "holds": true, "why": "BitGo WalletSimple shape confirmed: caller-is-signer gate plus a second recovered, distinct signer; three fixed signers, no setter in the dispatch", "checks": ["slen", "s0", "s1", "s2", "s3"]},
+  {"part": "severity", "holds": true, "why": "Breaks only as signers migrate one by one; not fully locked until all three have code: migration notice, INFORMATIONAL, impact funds-locked", "checks": ["c0", "c1", "c2"]},
+  {"part": "justification", "holds": true, "why": "Signers are EOAs today; ecrec forwards all gas; direct call by a signer alone with no signature still reverts", "checks": ["c0", "c1", "c2", "ecrec", "direct-nosig"]},
+  {"part": "action", "holds": true, "why": "Three signers hold code-free keys; 1 USDT held; safe mode off", "checks": ["s0", "s1", "s2", "s3", "slen", "usdt", "c0", "c1", "c2", "safe"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: the act still needs a recovered co-signer signature; a signer cannot complete it alone (direct-nosig reverts)", "checks": ["direct-nosig"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "isValidSignature selectors are absent from the runtime; recovery is ecrecover only", "checks": ["no1271a", "no1271b"]},
+  "unused-implementation": {"result": "tried-holds", "note": "the address holds the USDT itself and its own storage has three signers (slot0=3); not a proxy", "checks": ["slen", "usdt"]},
+  "key-state": {"result": "tried-holds", "note": "all three stored signers have no code today", "checks": ["c0", "c1", "c2"]},
+  "setter": {"result": "tried-holds", "note": "the dispatcher's thirteen functions (dispatch) include activateSafeMode but no function replaces a signer or upgrades the code", "checks": ["dispatch"]},
+  "path-closed": {"result": "tried-holds", "note": "the act is not closed: a direct call from a signer still reaches the signature-length check and fails only for lack of a signature, not a disabled path", "checks": ["direct-nosig"]},
+  "direct-path": {"result": "tried-holds", "note": "called sendMultiSig from signer s0 with an empty signature: reverted 'Invalid signature length', not a success; a signer alone cannot complete the act", "checks": ["direct-nosig"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "the co-signer signs at call time for that call; no third party holds a signature checked later"},
+  "taken-back": {"result": "does-not-apply", "note": "migration notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "the dispatch, callergate, ecrec, precomp, issigner and notself patterns are all literally present in this runtime", "checks": ["dispatch", "callergate", "ecrec", "precomp", "issigner", "notself"]},
+  "value-whose": {"result": "tried-holds", "note": "1 USDT held at this address alone", "checks": ["usdt"]},
+  "children": {"result": "does-not-apply", "note": "no DELEGATECALL/CREATE gating the signature check; the wallet checks signatures itself"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "signers are EOAs today; nothing fails without a signer migrating"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "dispatch", "bytecode": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f", "has": "630dcd7a6c146101425780632079fb9a146102095780632da034091461027657806339125215146102d957806373bb0cb5146103c65780637df73e2714610413578063a0b7967b1461046e578063a275425914610499578063a68a76cc1461055c578063abe3219c146105a6578063d258967b146105d5578063ed9989c114610672578063fc0f392d146106b357", "says": "the thirteen-function dispatcher includes sendMultiSig, sendMultiSigToken and activateSafeMode but no signer setter"},
+  {"id": "callergate", "bytecode": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f", "has": "610df633611447565b1515610e6a57", "says": "sendMultiSig gates on CALLER passing the isSigner routine 0x1447"},
+  {"id": "ecrec", "bytecode": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f", "has": "6020810390808403906000865af115", "says": "the second signature is recovered forwarding all remaining gas"},
+  {"id": "precomp", "bytecode": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f", "has": "5b6001868285", "says": "the recovery call targets precompile 1 (ecrecover)"},
+  {"id": "issigner", "bytecode": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f", "has": "6120d081611447565b151561214457", "says": "the recovered address must also pass the isSigner routine 0x1447"},
+  {"id": "notself", "bytecode": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f", "has": "5b3373ffffffffffffffffffffffffffffffffffffffff168173ffffffffffffffffffffffffffffffffffffffff1614156121e6", "says": "the recovered address must differ from CALLER"},
+  {"id": "no1271a", "selector": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "no ERC-1271 selector"},
+  {"id": "no1271b", "selector": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f", "fn": "isValidSignature(bytes,bytes)", "absent": true, "says": "no legacy ERC-1271 selector"},
+  {"id": "slen", "storage": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f", "slot": "0x0", "is": "0x0000000000000000000000000000000000000000000000000000000000000003", "says": "the signers array holds three entries"},
+  {"id": "s0", "call": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f", "fn": "signers(uint256)(address)", "args": [0], "is": "0xe110abb2e909e7e1d2177b59b44f5a465edf062e", "says": "signer 0"},
+  {"id": "s1", "call": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f", "fn": "signers(uint256)(address)", "args": [1], "is": "0xd4e678e050d1840beab60ef7aef54c338f0ec23b", "says": "signer 1"},
+  {"id": "s2", "call": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f", "fn": "signers(uint256)(address)", "args": [2], "is": "0xeda319933e36ef3dc813842b9da448d353819f9f", "says": "signer 2"},
+  {"id": "s3", "call": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f", "fn": "signers(uint256)(address)", "args": [3], "reverts": true, "says": "there is no fourth signer"},
+  {"id": "safe", "call": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f", "fn": "safeMode()(bool)", "is": false, "says": "safe mode is off"},
+  {"id": "usdt", "call": "0xdac17f958d2ee523a2206206994597c13d831ec7", "fn": "balanceOf(address)(uint256)", "args": ["0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f"], "is": "1000000", "says": "the wallet holds 1 USDT"},
+  {"id": "c0", "code": "0xe110abb2e909e7e1d2177b59b44f5a465edf062e", "is": "empty", "says": "signer 0 has no code"},
+  {"id": "c1", "code": "0xd4e678e050d1840beab60ef7aef54c338f0ec23b", "is": "empty", "says": "signer 1 has no code"},
+  {"id": "c2", "code": "0xeda319933e36ef3dc813842b9da448d353819f9f", "is": "empty", "says": "signer 2 has no code"},
+  {"id": "direct-nosig", "call": "0xf08d4a0fb74d3b1e62e45a9cbc460bd48f6f763f", "data": "0x39125215000000000000000000000000e110abb2e909e7e1d2177b59b44f5a465edf062e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000174876e7ff000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "from": "0xe110abb2e909e7e1d2177b59b44f5a465edf062e", "reverts_with": "Invalid signature length", "says": "signer 0 calling sendMultiSig to itself with an empty signature is refused"}
+ ]
+}

@@ -10,7 +10,7 @@ Code: verified (https://etherscan.io/address/0x1bb9e4b787e100d4827cf94866e30ea6e
 
 Why this severity: The 3,000 gas given to the signature check is fixed in code, with no proxy or upgrade path.
 
-What happens: EthLottery credits the prize only from an Oraclize callback whose proof is checked by signature recovery. That recovery gets a fixed 3,000 gas, so under EIP-8151 every proof fails and lottery 1's 0.023 ETH stays locked. The oracle's known senders have sent nothing since January 2022.
+What happens: EthLottery pays the prize only from an Oraclize callback that checks a proof by ecrecover. It gets a fixed 3,000 gas, so under EIP-8151 lottery 1's 0.023 ETH stays locked. Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.
 
 What the team can do: (left empty)
 

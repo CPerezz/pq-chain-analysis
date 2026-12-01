@@ -12,7 +12,7 @@ Code: verified (https://etherscan.io/address/0x880928e59a4ef3e3bb22e596f17081fd1
 
 Why this severity: The 3,000 gas given to the signature check is fixed in code, with no proxy or upgrade path.
 
-What happens: Lottery pays its balance to a winner only from an Oraclize callback whose proof check recovers a signature. That recovery gets a fixed 3,000 gas, so under EIP-8151 every proof fails and no draw pays. Two players' bets await a draw; the oracle's known senders have sent nothing since January 2022.
+What happens: Lottery's payout callback checks its Oraclize proof with a 3,000-gas recovery. Under EIP-8151 every proof fails; two players' bets await a draw. Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.
 
 What the team can do: (left empty)
 
@@ -22,9 +22,9 @@ Evidence:
 
 # Sentences of What happens
 
-- what-1: Lottery pays its balance to a winner only from an Oraclize callback whose proof check recovers a signature.  (checks: cb, ver, pay)
-- what-2: That recovery gets a fixed 3,000 gas, so under EIP-8151 every proof fails and no draw pays.  (checks: gas, fail)
-- what-3: Two players' bets await a draw; the oracle's known senders have sent nothing since January 2022.  (checks: stage, n, t1, t2, bal, o1a, o1b, o2a, o2b, o2c)
+- what-1: Lottery's payout callback checks its Oraclize proof with a 3,000-gas recovery.  (checks: cb, ver, pay)
+- what-2: Under EIP-8151 every proof fails; two players' bets await a draw.  (checks: gas, fail, stage, n, t1, t2, bal)
+- what-3: Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.  (checks: resolver, unreg, s2unreg, connadmin, admincode, addcb)
 
 # Other parts and their checks
 
@@ -51,21 +51,6 @@ Evidence:
 - [ok] pay: only the success branch pays the balance to the winner
     {"source": "0x880928e59a4ef3e3bb22e596f17081fd19e494c1", "file": "Lottery.sol", "has": "winningaddr.transfer(this.balance);", "line": 1091}
     found: Lottery.sol lines 1091-1091: winningaddr.transfer(this.balance);
-- [ok] fee: payout sends the owner 1/150 of the balance, only at stage 1
-    {"source": "0x880928e59a4ef3e3bb22e596f17081fd19e494c1", "file": "Lottery.sol", "has": "owner.transfer(this.balance/150);", "line": 1139}
-    found: Lottery.sol lines 1139-1139: owner.transfer(this.balance/150);
-- [ok] stage1: payout runs only at stage 1
-    {"source": "0x880928e59a4ef3e3bb22e596f17081fd19e494c1", "file": "Lottery.sol", "has": "if(stage == 1){", "line": 1129}
-    found: Lottery.sol lines 1129-1129: if(stage == 1){
-- [ok] timer: only the oracle's timer callback sets stage 1
-    {"source": "0x880928e59a4ef3e3bb22e596f17081fd19e494c1", "file": "Lottery.sol", "has": "if(_queryId == queryId1) {stage = 1; return;}", "line": 1083}
-    found: Lottery.sol lines 1083-1083: if(_queryId == queryId1) {stage = 1; return;}
-- [ok] tostage2: payout leaves the round waiting on the random callback
-    {"source": "0x880928e59a4ef3e3bb22e596f17081fd19e494c1", "file": "Lottery.sol", "has": "stage = 2;", "line": 1140}
-    found: Lottery.sol lines 1140-1140: stage = 2;
-- [ok] newgame: a new round starts only from stage 3 and keeps the balance
-    {"source": "0x880928e59a4ef3e3bb22e596f17081fd19e494c1", "file": "Lottery.sol", "has": "if((stage == 3)&&(msg.sender == owner)){", "line": 1098}
-    found: Lottery.sol lines 1098-1098: if((stage == 3)&&(msg.sender == owner)){
 - [ok] stage: the round waits on the random callback
     {"call": "0x880928e59a4ef3e3bb22e596f17081fd19e494c1", "fn": "stage()(uint256)", "is": "2"}
     found: 2
@@ -87,18 +72,21 @@ Evidence:
 - [ok] no-proxy: the EIP-1967 implementation slot is empty
     {"storage": "0x880928e59a4ef3e3bb22e596f17081fd19e494c1", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": 0}
     found: 0x0000000000000000000000000000000000000000000000000000000000000000
-- [ok] o1a: Oraclize sender nonce in 2021
-    {"nonce": "0x26588a9301b0428d95e6fc3a5024fce8bec12d51", "is": 584553, "at": 12000000}
-    found: 584553
-- [ok] o1b: unchanged at the block
-    {"nonce": "0x26588a9301b0428d95e6fc3a5024fce8bec12d51", "is": 584553}
-    found: 584553
-- [ok] o2a: second sender in August 2021
-    {"nonce": "0x000042425e06b0b1e8e20a811c91d6864608324b", "is": 63418, "at": 13000000}
-    found: 63418
-- [ok] o2b: second sender in January 2022
-    {"nonce": "0x000042425e06b0b1e8e20a811c91d6864608324b", "is": 63426, "at": 14000000}
-    found: 63426
-- [ok] o2c: unchanged since January 2022
-    {"nonce": "0x000042425e06b0b1e8e20a811c91d6864608324b", "is": 63426}
-    found: 63426
+- [ok] resolver: the mainnet Provable resolver names connector 0x3dbd...fcf6
+    {"call": "0x1d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed", "fn": "getAddress()(address)", "is": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6"}
+    found: 0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6
+- [ok] unreg: Provable's historical callback sender is not a registered callback address at the block
+    {"call": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "fn": "cbAddress()(address)", "from": "0x26588a9301b0428d95e6fc3a5024fce8bec12d51", "is": "0x0000000000000000000000000000000000000000"}
+    found: 0x0000000000000000000000000000000000000000
+- [ok] s2unreg: the second known sender is not registered either
+    {"call": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "fn": "cbAddress()(address)", "from": "0x000042425e06b0b1e8e20a811c91d6864608324b", "is": "0x0000000000000000000000000000000000000000"}
+    found: 0x0000000000000000000000000000000000000000
+- [ok] connadmin: the connector's admin is 0xa35f...61cb
+    {"storage": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "slot": "0x3", "is": "0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb"}
+    found: 0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb
+- [ok] admincode: the admin is an account with no code, which can still register a callback sender
+    {"code": "0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb", "is": "empty"}
+    found: empty, 0 bytes
+- [ok] addcb: the connector has addCbAddress, the admin's way to register a callback sender
+    {"selector": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "fn": "addCbAddress(address,bytes1)"}
+    found: 0x627fd3bb present
