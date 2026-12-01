@@ -1,13 +1,13 @@
 ---
 id: contract-049a6f30-signer-key
 format: 2
-title: Maker wallet trusts an ECDSA key that quantum attackers can recover
+title: Maker wallet signs Permit2 transfers with one forgeable ECDSA owner key
 status: candidate
-severity: MEDIUM
-justification: The owner ECDSA key signs quotes and the code is fixed, so the maker must move funds to a new PQ-verified
-  wallet.
+severity: LOW
+justification: 'LOW: the manager can call setOwner to install an owner with real code, which no ECDSA signature
+  matches.'
 category: quantum-exposure
-pattern: PQ-4
+pattern: PQ-12
 study: top-callers-classification
 as_of: 2026-11-18
 block: 26438999
@@ -20,53 +20,130 @@ contract:
   admin: '0x595744b06ee5df7c88b65ef5894fae36f2fc4a59'
 value:
   usd: 55874
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
 impact: funds-loss
-action: Withdraw all funds to a new wallet whose isValidSignature verifies a post-quantum signer, and move Permit2
-  approvals there.
+action: Call setOwner with an owner account that has real code and a post-quantum manager; quote from a new wallet.
 evidence_level: bytecode
 checks:
-- id: b1
-  bytecode: '0x049a6f30a91cdad18473739a69f957175acb83d3'
-  has: 60015afa
-  says: the runtime code calls the ecrecover precompile
-  for:
-  - evidence-1
-  - evidence-3
-  - justification
-  - what
-- id: sel-sig
+- id: sel-1271
   selector: '0x049a6f30a91cdad18473739a69f957175acb83d3'
   fn: isValidSignature(bytes32,bytes)
-  says: the ERC-1271 isValidSignature selector is in the code
+  says: the ERC-1271 function is in the code
   for:
-  - action
+  - what
+- id: rec
+  bytecode: '0x049a6f30a91cdad18473739a69f957175acb83d3'
+  has: 60015afa15610e
+  says: the code calls the ecrecover precompile
+  for:
+  - evidence-1
+  - what
+- id: cmp
+  bytecode: '0x049a6f30a91cdad18473739a69f957175acb83d3'
+  has: 0d1a565b1603610aef57630b135d3f60e11b
+  says: the recovered address is compared with slot 0 and the magic value 0x1626ba7e is returned on a match
+  for:
   - evidence-1
   - justification
   - what
-- id: sel-owner
-  selector: '0x049a6f30a91cdad18473739a69f957175acb83d3'
-  fn: owner()
-  says: the owner() getter selector is in the code
+- id: owner
+  call: '0x049a6f30a91cdad18473739a69f957175acb83d3'
+  fn: owner()(address)
+  is: '0x595744b06ee5df7c88b65ef5894fae36f2fc4a59'
+  says: the owner key
   for:
-  - justification
+  - evidence-1
   - what
-- id: sel-withdraw
-  selector: '0x049a6f30a91cdad18473739a69f957175acb83d3'
-  fn: withdrawTokens(address[])
-  says: the withdrawTokens selector is in the code
+- id: owner-eoa
+  code: '0x595744b06ee5df7c88b65ef5894fae36f2fc4a59'
+  is: empty
+  says: the owner is an ECDSA key with no code
+  for:
+  - what
+- id: mgr
+  storage: '0x049a6f30a91cdad18473739a69f957175acb83d3'
+  slot: '0x1'
+  is: '0x000000000000000000000000da01030801473ab96af1b6121251bad6f9dcb114'
+  says: slot 1 holds the manager
   for:
   - action
-  - evidence-2
-  - what
-- id: sel-setowner
-  selector: '0x049a6f30a91cdad18473739a69f957175acb83d3'
-  fn: setOwner(address,address)
-  says: the setOwner selector is in the code
+  - justification
+- id: mgr-eoa
+  nonce: '0xda01030801473ab96af1b6121251bad6f9dcb114'
+  min: 87
+  says: the manager is a live key
+  for:
+  - justification
+- id: set-by-mgr
+  call: '0x049a6f30a91cdad18473739a69f957175acb83d3'
+  fn: setOwner(address,address)()
+  args:
+  - '0x049a6f30a91cdad18473739a69f957175acb83d3'
+  - '0x049a6f30a91cdad18473739a69f957175acb83d3'
+  from: '0xda01030801473ab96af1b6121251bad6f9dcb114'
+  is: ''
+  says: the manager can call setOwner
+  for:
+  - action
+  - evidence-3
+  - justification
+- id: set-by-other
+  call: '0x049a6f30a91cdad18473739a69f957175acb83d3'
+  fn: setOwner(address,address)()
+  args:
+  - '0x049a6f30a91cdad18473739a69f957175acb83d3'
+  - '0x049a6f30a91cdad18473739a69f957175acb83d3'
+  from: '0x0000000000000000000000000000000000000001'
+  reverts_with: '0x1f6078af'
+  says: others cannot call setOwner
   for:
   - evidence-3
+  - justification
+- id: withdraw-mgr
+  call: '0x049a6f30a91cdad18473739a69f957175acb83d3'
+  fn: withdrawETH()()
+  from: '0xda01030801473ab96af1b6121251bad6f9dcb114'
+  is: ''
+  says: the manager withdraws the wallet's ETH to itself
+  for:
+  - whose
+- id: aave-bal
+  call: '0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x049a6f30a91cdad18473739a69f957175acb83d3'
+  is: '298635418250867788858'
+  says: the wallet holds about 298.6 AAVE
+  for:
+  - evidence-2
+  - what
+  - whose
+- id: aave-p2
+  call: '0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9'
+  fn: allowance(address,address)(uint256)
+  args:
+  - '0x049a6f30a91cdad18473739a69f957175acb83d3'
+  - '0x000000000022d473030f116ddee9f6b43ac78ba3'
+  is: '115792089237316195423570985008687907853269984665640564039457584007913129639935'
+  says: Permit2 may spend all of the wallet's AAVE
+  for:
+  - evidence-2
+  - what
+- id: set-by-owner
+  call: '0x049a6f30a91cdad18473739a69f957175acb83d3'
+  fn: setOwner(address,address)()
+  args:
+  - '0x049a6f30a91cdad18473739a69f957175acb83d3'
+  - '0x049a6f30a91cdad18473739a69f957175acb83d3'
+  from: '0x595744b06ee5df7c88b65ef5894fae36f2fc4a59'
+  is: ''
+  says: the owner key can call setOwner itself
+  for:
+  - evidence-3
+  - what
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -80,33 +157,55 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: r-049a6f30, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: evidence-3/what-3: setOwner passes for the owner as well as the manager (CALLER == slot 0 or
+    slot 1); a forged owner key can install itself as manager and withdraw all tokens and ETH, not only sign Permit2
+    transfers. Severity LOW stands; the card should say owner or manager can call setOwner. (the card was edited
+    after this answer)'
+- who: reader-1, the reader who settled the row (also its author)
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: LOW
+  note: 're-rated: Quantum exposure (PQ-12): an unverified quoting wallet answers ERC-1271 by recovering its stored
+    owner''s ECDSA key, and Permit2 may spend all its AAVE; a forged owner key can also call setOwner itself. The
+    live manager can set the owner to an account with code, which no ECDSA signature matches: one known operator
+    changes a setting, LOW. Re-rated MEDIUM to LOW. The refuter objected that setOwner also accepts the owner key;
+    the reader added that with its check, and the card passed.'
 related: []
 ---
 
 ## What happens
 
-This wallet holds a market maker's inventory and answers isValidSignature by checking an ECDSA signature against its stored owner key. A quantum attacker who recovers that key can sign Permit2 transfers out of the wallet or call withdrawTokens as the owner.
+This wallet holds AAVE and lets Permit2 spend all of it. It answers ERC-1271 by recovering an ECDSA signature and comparing it with its stored owner key. Whoever recovers the owner key from its public signatures can sign Permit2 transfers of its tokens, or call setOwner to take the wallet.
 
 ## Evidence
 
-- [isValidSignature](https://etherscan.io/address/0x049a6f30a91cdad18473739a69f957175acb83d3#code) is in the code, and the code calls the ecrecover precompile.
-- [withdrawTokens](https://etherscan.io/address/0x049a6f30a91cdad18473739a69f957175acb83d3#code) is in the code and lets the owner key move the wallet's tokens.
-- [setOwner](https://etherscan.io/address/0x049a6f30a91cdad18473739a69f957175acb83d3#code) replaces the owner address, which is again checked against an ecrecover result.
+- The [wallet](https://etherscan.io/address/0x049a6f30a91cdad18473739a69f957175acb83d3#code) recovers with ECDSA in isValidSignature and returns the magic value when the result equals slot 0, the owner.
+- [Permit2](https://etherscan.io/address/0x000000000022d473030f116ddee9f6b43ac78ba3) may spend all of the wallet's AAVE.
+- setOwner succeeds from the owner key or the [manager](https://etherscan.io/address/0xda01030801473ab96af1b6121251bad6f9dcb114) and reverts for others.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified bytecode, no proxy. isValidSignature(bytes32,bytes) (0x1626ba7e) runs an ECDSA tryRecover via the ecrecover precompile (STATICCALL to 0x01 at offset 3646) and returns the magic value when the recovered address equals owner(). Permit2 permitWitnessTransferFrom calls this during 0x Settler / Relay RFQ fills, so the owner's signatures and public key appear in calldata. withdrawTokens(address[]) and withdrawETH() pay msg.sender when it is the owner or manager. setOwner(address,address) only installs another address compared against ecrecover, so rotation keeps ECDSA; the fix is a new wallet.
+Unverified, not a proxy, no DELEGATECALL upgrade path. isValidSignature (0x1626ba7e) decodes the signature, recovers it through the ecrecover precompile (PUSH1 1 GAS STATICCALL at 0xe3f), loads slot 0 (the owner, owner() = 0x595744b0..., an EOA with nonce 0) and returns 0x1626ba7e only when they are equal; there is no code check and no ERC-1271 forwarding. Slot 1 holds a manager, 0xda010308... (EOA, nonce 87). setOwner(address,address) writes slots 0 and 1 and accepts the owner or the manager as caller (eth_call from the manager succeeds; from another address it reverts with 0x1f6078af). withdrawETH and the token withdrawal pay the manager. Permit2 accepts ERC-1271 for a signer with code, so a forged owner signature moves any token the wallet approved to Permit2: its AAVE is approved for the maximum. An owner address that holds real code has no private key, so no recovered address can equal it: one setOwner call by the manager or owner removes the forgeable path, at the cost of the wallet's ERC-1271 quotes.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: No DELEGATECALL or proxy upgrade path.
-- Ruled out: No forwarding of ERC-1271 to a contract owner.
+- Ruled out: an upgrade path: no proxy slots and no DELEGATECALL found by the tool.
+- Ruled out: the deposit path: it requires the caller to equal slot 11, which is zero at the block.
+
+### Questions
+
+- The wallet received no call in the 90 days to the block and its last recovery was at block 24,394,198; is it retired by its operator?
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
-- 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

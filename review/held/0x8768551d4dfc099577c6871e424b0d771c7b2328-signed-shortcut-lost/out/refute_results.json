@@ -1,0 +1,74 @@
+[
+ {
+  "id": "onecall",
+  "says": "the recovery helper at 0x2b12 is jumped to from the admin-call gate (0x8b3), failure reverts",
+  "status": "ok",
+  "found": "present in 15,870 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the library",
+  "status": "ok",
+  "found": "absent in 15,870 bytes"
+ },
+ {
+  "id": "no-1271p",
+  "says": "no ERC-1271 selector in the pool",
+  "status": "ok",
+  "found": "absent in 4,168 bytes"
+ },
+ {
+  "id": "sig",
+  "says": "stored co-signer",
+  "status": "ok",
+  "found": "0x000000000000000000000000aa0afc85bc509270345bb579e6b3f4dffe4d8777"
+ },
+ {
+  "id": "sigcode",
+  "says": "co-signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "s18",
+  "says": "setter gate slot holds the factory",
+  "status": "ok",
+  "found": "0x000000000000000000000000d15a48f4105f68eeb116f07f8415039940a3399a"
+ },
+ {
+  "id": "wgate",
+  "says": "signer setter only from slot 0x18 address",
+  "status": "ok",
+  "found": "present in 4,168 bytes"
+ },
+ {
+  "id": "s18flag",
+  "says": "pool writes to slot 0x18 only set/clear a flag bit above the address",
+  "status": "ok",
+  "found": "present in 4,168 bytes"
+ },
+ {
+  "id": "fdisp",
+  "says": "factory has two functions",
+  "status": "ok",
+  "found": "present in 5,986 bytes"
+ },
+ {
+  "id": "fcreate",
+  "says": "factory sets signer only on the pool it just created",
+  "status": "ok",
+  "found": "present in 5,986 bytes"
+ },
+ {
+  "id": "bal",
+  "says": "7.40 ETH",
+  "status": "ok",
+  "found": "7403424165893209292"
+ },
+ {
+  "id": "st",
+  "says": "state 3",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ }
+]

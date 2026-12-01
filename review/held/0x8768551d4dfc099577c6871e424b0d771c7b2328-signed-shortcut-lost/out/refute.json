@@ -1,0 +1,141 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "library recovery helper 0x2b12 is referenced once, at 0x8b3 inside the admin-call AND chain (admin caller, signer set, nonce, deadline, signature); no caller==signer branch, deposits do not reach it",
+   "checks": [
+    "onecall",
+    "wgate"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "dossier shows no recoveries or traces",
+   "checks": [
+    "sig"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "one precompile call; its helper used only by the admin gate",
+   "checks": [
+    "onecall"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "library checks it on the pool's behalf and that use is the PQ-17 card",
+   "checks": [
+    "onecall"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of empty per facts: not a proxy; 63 copies are own rows"
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "read at pinned block: single reference to recovery helper inside the AND gate",
+   "checks": [
+    "onecall",
+    "wgate"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "no direct signer branch can be enabled; co-signer settable only by factory on fresh pools",
+   "checks": [
+    "fcreate",
+    "s18flag"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "onecall",
+   "bytecode": "0x201c56d3c78ea3c4ffb9143870e4896ece6eeaa2",
+   "has": "83612b12565b15156108c257600080fd",
+   "says": "the recovery helper at 0x2b12 is jumped to from the admin-call gate (0x8b3), failure reverts"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x201c56d3c78ea3c4ffb9143870e4896ece6eeaa2",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 selector in the library"
+  },
+  {
+   "id": "no-1271p",
+   "bytecode": "0x8768551d4dfc099577c6871e424b0d771c7b2328",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 selector in the pool"
+  },
+  {
+   "id": "sig",
+   "storage": "0x8768551d4dfc099577c6871e424b0d771c7b2328",
+   "slot": "0x14",
+   "is": "0x000000000000000000000000aa0afc85bc509270345bb579e6b3f4dffe4d8777",
+   "says": "stored co-signer"
+  },
+  {
+   "id": "sigcode",
+   "code": "0xaa0afc85bc509270345bb579e6b3f4dffe4d8777",
+   "is": "empty",
+   "says": "co-signer has no code"
+  },
+  {
+   "id": "s18",
+   "storage": "0x8768551d4dfc099577c6871e424b0d771c7b2328",
+   "slot": "0x18",
+   "is": "0x000000000000000000000000d15a48f4105f68eeb116f07f8415039940a3399a",
+   "says": "setter gate slot holds the factory"
+  },
+  {
+   "id": "wgate",
+   "bytecode": "0x8768551d4dfc099577c6871e424b0d771c7b2328",
+   "has": "5b60185433600160a060020a0390811691161461099f57600080fd5b73201c56d3c78ea3c4ffb9143870e4896ece6eeaa263a3fee64b",
+   "says": "signer setter only from slot 0x18 address"
+  },
+  {
+   "id": "s18flag",
+   "bytecode": "0x8768551d4dfc099577c6871e424b0d771c7b2328",
+   "has": "6018805460a060020a60ff02191660a060020a179055",
+   "says": "pool writes to slot 0x18 only set/clear a flag bit above the address"
+  },
+  {
+   "id": "fdisp",
+   "bytecode": "0xd15a48f4105f68eeb116f07f8415039940a3399a",
+   "has": "6060604052600436106100325763ffffffff60e060020a6000350416636b0755478114610037578063dcc6825e1461009f575b60",
+   "says": "factory has two functions"
+  },
+  {
+   "id": "fcreate",
+   "bytecode": "0xd15a48f4105f68eeb116f07f8415039940a3399a",
+   "has": "f08015156101db57600080fd5b600154909150600160a060020a03808316916356e28135911660",
+   "says": "factory sets signer only on the pool it just created"
+  },
+  {
+   "id": "bal",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x8768551d4dfc099577c6871e424b0d771c7b2328"
+   ],
+   "is": "7403424165893209292",
+   "says": "7.40 ETH"
+  },
+  {
+   "id": "st",
+   "storage": "0x8768551d4dfc099577c6871e424b0d771c7b2328",
+   "slot": "0x0",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000003",
+   "says": "state 3"
+  }
+ ]
+}
