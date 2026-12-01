@@ -253,6 +253,39 @@ checks:
   says: the connector has addCbAddress, the admin's way to register a callback sender
   for:
   - what
+- id: snonce
+  nonce: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
+  is: 584553
+  says: the first known sender's transaction count at the block
+  for:
+  - what
+- id: snonce12m
+  nonce: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
+  is: 584553
+  at: 12000000
+  says: the same count at block 12,000,000
+  for:
+  - what
+- id: s2nonce
+  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
+  is: 63426
+  says: the second known sender's transaction count at the block
+  for:
+  - what
+- id: s2nonce13m
+  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
+  is: 63418
+  at: 13000000
+  says: the second sender's count at block 13,000,000 (2021-08-10)
+  for:
+  - what
+- id: s2nonce14m
+  nonce: '0x000042425e06b0b1e8e20a811c91d6864608324b'
+  is: 63426
+  at: 14000000
+  says: 'unchanged since block 14,000,000 (2022-01-13): silent since early 2022'
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -266,22 +299,19 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: agree, no objection (the card was edited after this answer)
-- who: reader-1, the reader who settled the row
+- who: reader-1, the reader who settled the row (also its author)
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
   rating: CRITICAL
-  note: 'kept: Oraclize-family sweep after the PR #44 verifier''s objection: the card now states, with checks, that
-    Provable''s connector accepts neither known callback sender at the block (draws dormant today) and that its
-    admin, an account with no code, can register one again, so the path is not closed for good and the PQ-14 card
-    stays (gas fixed in code, no update path). Mechanism, rating and the refuter''s agreement unchanged; texts shortened
-    to fit.'
+  note: 'kept: Anon (2026-12-01): the card now also says Provable''s two known callback senders are silent since
+    early 2022 (REFUTER.md rule), backed by the sender nonce checks; nothing else changed. CRITICAL PQ-14 kept.'
 related: []
 ---
 
 ## What happens
 
-LuckyStrike pays jackpots only from an Oraclize callback whose proof check gets a fixed 3,000 gas. Under EIP-8151 it fails, so no jackpot is drawn; no bet was placed. Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.
+LuckyStrike pays jackpots only from an Oraclize callback whose proof check gets a fixed 3,000 gas. Under EIP-8151 it fails, so no jackpot is drawn; no bet was placed. Provable's two known callback senders, silent since early 2022, are not registered today; its admin can register one.
 
 ## Evidence
 
