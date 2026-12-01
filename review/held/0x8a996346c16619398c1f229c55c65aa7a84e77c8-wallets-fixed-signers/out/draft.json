@@ -1,0 +1,49 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "wallets-fixed-signers",
+ "severity": "INFORMATIONAL",
+ "impact": "funds-locked",
+ "evidence_level": "bytecode",
+ "used_decompiled": true,
+ "title": "Two-of-three spend wallet locks once two of its fixed owners take real code",
+ "justification": {"text": "Nothing replaces an owner; funds must move out before a second of its three owners takes real code.", "checks": ["spendnonce", "owner1", "owner2", "owner3", "deploy"]},
+ "whose": null,
+ "action": {"text": "Move this wallet's funds to a wallet with replaceable signers before two of its three owners' accounts take real code.", "checks": ["owner1", "owner2", "owner3", "spendnonce"]},
+ "what": [
+  {"text": "This wallet pays an ETH or token transfer once two different owners of its three fixed owners sign it with ECDSA.", "checks": ["owner1", "owner2", "owner3", "deploy", "spend", "spenderc20"]},
+  {"text": "An owner whose account takes real code stops counting (an EIP-7702 delegation still counts), so two owners taking real code lock it.", "checks": ["owner1", "owner2", "owner3"]}
+ ],
+ "evidence": [
+  {"text": "[A real spend](https://etherscan.io/tx/0x9ad622d70b68aec9c2e0c1757491beab5851c0480ec296070e5c520e9fedba3b) on this wallet recovered two of its stored owners.", "checks": ["tx1", "owner1", "owner2"]},
+  {"text": "[The wallet](https://etherscan.io/address/0x8a996346c16619398c1f229c55c65aa7a84e77c8) holds 12.5 ETH; [its deployment](https://etherscan.io/tx/0xa15fa0ec0ec2746b8db767ab70fc1e83ac14b49743a04bf6e105ce343b995d25) set three owners, none holding code.", "checks": ["bal", "deploy", "c1", "c2", "c3"]}
+ ],
+ "facts": {},
+ "mechanism": "Unverified code, read from the disassembly (the decompiler's flow is unreliable here, but its storage slots and the revert count match). spendNonce() (slot 1, 0x15f5 = 5621 at the block) is one global counter of signed spends. The spend functions recover two ECDSA signatures over a hash of the recipient, amount, token and nonce, requiring two distinct recovered addresses, each flagged in the owner mapping at slot 0, then forward all remaining gas to the recovery and to the ETH transfer or ERC20 call. The constructor (deployment 0xa15fa0ec) takes three owners and flags all three; the reader read the three flags at the block (owner 0x79b21470 was missed in the first round and found by the PR verifier). The owner flags are written once and no function in the dispatcher (spendNonce, spend, spendERC20, two hashing helpers and a version read) sets them again.",
+ "ruled_out": [
+  "a direct-call path for a signer: the dispatcher has a CALLER read only at the top (used to build the EIP-712-style domain hash, not to authorise a spend); the recovered signatures are what is checked.",
+  "an ERC-1271 path for a signer with code: neither ERC-1271 selector is in the code.",
+  "a function that replaces a signer: the only SSTOREs bump spendNonce; no owner-flag write exists outside deployment.",
+  "an upgrade: no proxy and no DELEGATECALL in the runtime.",
+  "a fixed gas amount for the recovery: all three CALLs take GAS, forwarding all remaining gas.",
+  "that this card speaks for the 18 other addresses with this code: each has its own signers and balance; the replayed spend went to this address itself."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "dispatch", "bytecode": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "has": "608060405260043610610078576000357c0100000000000000000000000000000000000000000000000000000000900463ffffffff1680630924990c146100c857806354fd4d5014610187578063843b1a09146101b25780638a64e428146101dd578063b6ef7f6514610250578063d4c4cf60146102ef575b", "says": "the dispatcher lists six functions; none writes a new owner"},
+ {"id": "spend", "bytecode": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "has": "63b6ef7f65", "says": "the dispatcher has a selector 0xb6ef7f65, the ETH spend, which takes two (v, r, s) signatures per the decompiled read"},
+ {"id": "spenderc20", "bytecode": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "has": "630924990c", "says": "the dispatcher has a selector 0x0924990c, the token spend, which also takes two signatures per the decompiled read"},
+  {"id": "spendnonce", "call": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "fn": "spendNonce()(uint256)", "is": "5621", "says": "the wallet has processed 5621 signed spends"},
+  {"id": "owner1", "storage": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "slot": "0x254d8abaabfe82bea89bb81ee4abcda55b1a276538b52eeadfd28d22ae5a3336", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "0x7f3533378208dc33c6075a44c668ae7165ecc502 (the signer seen 5621 times in real spends) is a stored owner"},
+  {"id": "owner2", "storage": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "slot": "0x112f938bc6338a03b6e1085e82233728b04362af11156208cad9901543f00a10", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "0xf4150c9cc1d4aebfaff5faa504a25fd922ed2fa9 (the other signer seen 5621 times) is a stored owner"},
+  {"id": "c1", "code": "0x7f3533378208dc33c6075a44c668ae7165ecc502", "is": "empty", "says": "signer 1 holds no code"},
+  {"id": "c2", "code": "0xf4150c9cc1d4aebfaff5faa504a25fd922ed2fa9", "is": "empty", "says": "signer 2 holds no code"},
+  {"id": "bal", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x8a996346c16619398c1f229c55c65aa7a84e77c8"], "is": "12514803568611462731", "says": "the wallet holds 12.51 ETH"},
+  {"id": "tx1", "tx": "0x9ad622d70b68aec9c2e0c1757491beab5851c0480ec296070e5c520e9fedba3b", "to": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "ok": true, "says": "a real spend on this wallet succeeded"},
+  {"id": "no1271a", "selector": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "the code never asks a signer through ERC-1271"},
+  {"id": "no1271b", "selector": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "fn": "isValidSignature(bytes,bytes)", "absent": true, "says": "nor through the legacy ERC-1271 selector"},
+  {"id": "owner3", "storage": "0x8a996346c16619398c1f229c55c65aa7a84e77c8", "slot": "0xe196998bf2a628014d1c2b6ca0475012523fa1f01a5e5371a8404ec4824f7ff2", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "0x79b214709bdae02f2c344870a8a409b2d331dfcc, the third owner the constructor took, is flagged as an owner"},
+  {"id": "c3", "code": "0x79b214709bdae02f2c344870a8a409b2d331dfcc", "is": "empty", "says": "the third owner holds no code"},
+  {"id": "deploy", "tx": "0xa15fa0ec0ec2746b8db767ab70fc1e83ac14b49743a04bf6e105ce343b995d25", "ok": true, "says": "the deployment, whose constructor arguments are the three owners, succeeded"}
+ ]
+}

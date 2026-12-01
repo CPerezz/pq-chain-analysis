@@ -1,0 +1,140 @@
+[
+ {
+  "id": "dispatch",
+  "says": "six dispatched functions; none sets signers",
+  "status": "ok",
+  "found": "present in 4,222 bytes"
+ },
+ {
+  "id": "caller-eth",
+  "says": "ETH transfer: msg.sender must be a slot-0 signer (a gate only)",
+  "status": "ok",
+  "found": "present in 4,222 bytes"
+ },
+ {
+  "id": "caller-erc",
+  "says": "ERC-20 transfer: same caller gate",
+  "status": "ok",
+  "found": "present in 4,222 bytes"
+ },
+ {
+  "id": "loop",
+  "says": "the valid-signature count starts at zero; the caller is not counted",
+  "status": "ok",
+  "found": "present in 4,222 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "recovery by STATICCALL to the precompile with all remaining gas",
+  "status": "ok",
+  "found": "present in 4,222 bytes"
+ },
+ {
+  "id": "zero-out",
+  "says": "the recovery output word is zeroed first, so an empty return reads as address 0",
+  "status": "ok",
+  "found": "present in 4,222 bytes"
+ },
+ {
+  "id": "zero-not-signer",
+  "says": "address 0 is not a signer, so a failed recovery never counts",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "recsigner",
+  "says": "each recovered address must be a slot-0 signer",
+  "status": "ok",
+  "found": "present in 4,222 bytes"
+ },
+ {
+  "id": "confirm",
+  "says": "a signer confirms a nonce once: signers are distinct",
+  "status": "ok",
+  "found": "present in 4,222 bytes"
+ },
+ {
+  "id": "count",
+  "says": "count must reach required (slot 3)",
+  "status": "ok",
+  "found": "present in 4,222 bytes"
+ },
+ {
+  "id": "req",
+  "says": "two signatures needed",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "transfer2300",
+  "says": "ETH payout is a 2,300-gas transfer",
+  "status": "ok",
+  "found": "present in 4,222 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "bal",
+  "says": "0.4233 ETH held",
+  "status": "ok",
+  "found": "423301006989983000"
+ },
+ {
+  "id": "payout",
+  "says": "a signed transfer succeeded (sender 0x079f..., signer s0)",
+  "status": "ok",
+  "found": "block 8,872,481, to 0x0b7187ea07d75009f079b1b63b2dec71ccd055bb, succeeded"
+ },
+ {
+  "id": "s0",
+  "says": "signer",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "s1",
+  "says": "signer",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "s2",
+  "says": "signer",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "c0",
+  "says": "no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n0",
+  "says": "signer 0 has sent transactions",
+  "status": "ok",
+  "found": "4"
+ }
+]

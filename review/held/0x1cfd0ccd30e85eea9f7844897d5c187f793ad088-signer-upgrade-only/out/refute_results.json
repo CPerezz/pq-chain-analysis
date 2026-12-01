@@ -1,0 +1,62 @@
+[
+ {
+  "id": "loop",
+  "says": "execute loops over every stored owner (i < owners.length)",
+  "status": "ok",
+  "found": "present in 3,438 bytes"
+ },
+ {
+  "id": "eqowner",
+  "says": "the recovered address must equal owners[i]",
+  "status": "ok",
+  "found": "present in 3,438 bytes"
+ },
+ {
+  "id": "len2",
+  "says": "two owners stored, so both signatures are needed",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000002"
+ },
+ {
+  "id": "once",
+  "says": "setup reverts once owners are set",
+  "status": "ok",
+  "found": "present in 3,438 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 selector in the implementation",
+  "status": "ok",
+  "found": "absent in 3,438 bytes"
+ },
+ {
+  "id": "c0",
+  "says": "first owner is a plain account",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "second owner is a plain account",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "slot0",
+  "says": "proxy runs 0x12194a21",
+  "status": "ok",
+  "found": "0x00000000000000000000000012194a21bca6ec9504a85ed0a27c736b27980fff"
+ },
+ {
+  "id": "bal",
+  "says": "0.559 ETH held",
+  "status": "ok",
+  "found": "559302813291286721"
+ },
+ {
+  "id": "tx",
+  "says": "a signed execute succeeded",
+  "status": "ok",
+  "found": "block 8,807,468, to 0x1cfd0ccd30e85eea9f7844897d5c187f793ad088, succeeded"
+ }
+]

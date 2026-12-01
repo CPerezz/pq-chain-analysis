@@ -1,0 +1,273 @@
+{
+ "cold_read": {
+  "what_is_wrong": "co-signer signature is checked by ecrecover; a signer with real code can no longer co-sign",
+  "how_bad": "INFORMATIONAL notice; funds lock only if all three signers take real code",
+  "whose_money": "not established (0.5 ETH + tokens in the wallet)",
+  "what_can_the_team_do": "keep one co-signing key plain/7702 or move funds first"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "slot 0 array length 3; signers read; tx 0x91ec\u2026 sent by signer 1, recovered signer 0",
+   "checks": [
+    "len",
+    "sig0",
+    "sig1",
+    "sig2",
+    "tx"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "disassembly: sender path checks isSigner(CALLER) (0x582 subroutine), recovered signer must differ from CALLER (0xc41 EQ/revert); recovery STATICCALL forwards GAS; with \u22651 EOA signer a code signer sends and it co-signs, so lock needs all three; only SSTOREs are 0x653 (safe-mode flag) and 0xe0b (sequence window) - no signer write",
+   "checks": [
+    "rec",
+    "neq",
+    "safe"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "tx succeeded to this address",
+   "checks": [
+    "tx"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "signers have no code today; nothing fails without migration",
+   "checks": [
+    "n0",
+    "n1",
+    "n2",
+    "rec"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "signers fixed; their keys are the actors",
+   "checks": [
+    "sig0",
+    "sig1",
+    "sig2"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "title matches what-2: co-sign fails, caller path stays",
+   "checks": [
+    "neq"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "migration notice per AGENTS.md",
+   "checks": [
+    "rec"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "signer can still act as caller: PQ-19 per the brief's rule",
+   "checks": [
+    "neq"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "not established; no ABI names the owners",
+   "checks": [
+    "bal"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no ERC-1271 selector, no other signature path",
+   "checks": [
+    "no1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "not a proxy; holds 0.5 ETH and own signers"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "three signers are EOAs; signer 0 is the one recovered",
+   "checks": [
+    "n0",
+    "n1",
+    "n2",
+    "tx"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "selectors: 97f6c448, 98f44b9a, a0b7967b, abe3219c, 2079fb9a, 7df73e27, 959f9114; only two SSTOREs in runtime code (safe flag, sequence ids); signers never rewritten",
+   "checks": [
+    "safe"
+   ]
+  },
+  "path-closed": {
+   "result": "does-not-apply",
+   "note": "notice; signer keys live"
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "no send without a co-signature; caller may not be its own co-signer",
+   "checks": [
+    "neq"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "signature used in the same call"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a PQ-15 rated signature finding; nothing to take back"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "read from this address's runtime code",
+   "checks": [
+    "rec",
+    "safe"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "0.5 ETH this address",
+   "checks": [
+    "bal"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "recovery in own code"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "notice; recovery forwards all gas"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "STATICCALL to recovery forwards GAS; no fixed amount",
+   "checks": [
+    "rec"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "len",
+   "storage": "0x7f0740d7ff721758303869c542379e26e5050df8",
+   "slot": "0x0",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000003",
+   "says": "three signers"
+  },
+  {
+   "id": "sig0",
+   "call": "0x7f0740d7ff721758303869c542379e26e5050df8",
+   "fn": "signers(uint256)(address)",
+   "args": [
+    0
+   ],
+   "is": "0x023d3aebc6860665b51e06e1ba888f1fe53a17f5",
+   "says": "signer 0"
+  },
+  {
+   "id": "sig1",
+   "call": "0x7f0740d7ff721758303869c542379e26e5050df8",
+   "fn": "signers(uint256)(address)",
+   "args": [
+    1
+   ],
+   "is": "0x45ff9e0498f4bd566f30925ca8ee1687fad98764",
+   "says": "signer 1"
+  },
+  {
+   "id": "sig2",
+   "call": "0x7f0740d7ff721758303869c542379e26e5050df8",
+   "fn": "signers(uint256)(address)",
+   "args": [
+    2
+   ],
+   "is": "0xf55a62335530bcc7294df088164a43a82e6750af",
+   "says": "signer 2"
+  },
+  {
+   "id": "n0",
+   "code": "0x023d3aebc6860665b51e06e1ba888f1fe53a17f5",
+   "is": "empty",
+   "says": "EOA"
+  },
+  {
+   "id": "n1",
+   "code": "0x45ff9e0498f4bd566f30925ca8ee1687fad98764",
+   "is": "empty",
+   "says": "EOA"
+  },
+  {
+   "id": "n2",
+   "code": "0xf55a62335530bcc7294df088164a43a82e6750af",
+   "is": "empty",
+   "says": "EOA"
+  },
+  {
+   "id": "tx",
+   "tx": "0x91ec09d8eff71abc8c595ae3ce9e6d58876af8b0c7023cf398c1c053f9ce1a85",
+   "to": "0x7f0740d7ff721758303869c542379e26e5050df8",
+   "ok": true,
+   "says": "co-signed transfer"
+  },
+  {
+   "id": "rec",
+   "bytecode": "0x7f0740d7ff721758303869c542379e26e5050df8",
+   "has": "855afa",
+   "says": "recovery STATICCALL forwards GAS"
+  },
+  {
+   "id": "neq",
+   "bytecode": "0x7f0740d7ff721758303869c542379e26e5050df8",
+   "has": "3373ffffffffffffffffffffffffffffffffffffffff168173ffffffffffffffffffffffffffffffffffffffff16141561",
+   "says": "recovered signer must differ from caller"
+  },
+  {
+   "id": "safe",
+   "selector": "0x7f0740d7ff721758303869c542379e26e5050df8",
+   "fn": "setSafeMode()",
+   "says": "only settable flag"
+  },
+  {
+   "id": "no1271",
+   "bytecode": "0x7f0740d7ff721758303869c542379e26e5050df8",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271"
+  },
+  {
+   "id": "bal",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x7f0740d7ff721758303869c542379e26e5050df8"
+   ],
+   "is": "500000000000000000",
+   "says": "ETH held"
+  }
+ ]
+}

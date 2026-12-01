@@ -1,0 +1,110 @@
+[
+ {
+  "id": "s1",
+  "says": "0x7e1ea6b5 is a stored signer",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "sc1",
+  "says": "signer 0x7e1ea6b5 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "s2",
+  "says": "0x4a63bb4b is a stored signer",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "sc2",
+  "says": "signer 0x4a63bb4b has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "s3",
+  "says": "0xd6335c27 is a stored signer",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "sc3",
+  "says": "signer 0xd6335c27 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "create",
+  "says": "factory call creating this wallet with three signers (7e1ea6b5, 4a63bb4b, d6335c27)",
+  "status": "ok",
+  "found": "block 22,203,802, to 0xaae00e74a58b2eed6963f72c44fba3cb13b7d0c4, succeeded"
+ },
+ {
+  "id": "gate",
+  "says": "spend checks the stored flag for the caller, reverting with the caller's address",
+  "status": "ok",
+  "found": "present in 4,742 bytes"
+ },
+ {
+  "id": "selfcheck",
+  "says": "recovered signer must be a signer and differ from the caller",
+  "status": "ok",
+  "found": "present in 4,742 bytes"
+ },
+ {
+  "id": "gateno",
+  "says": "non-signer caller reverts at the gate, named in the revert data",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x217a40d3000000000000000000000000000000000000000000000000000000000000dead'})"
+ },
+ {
+  "id": "callerpass",
+  "says": "a signer as caller passes the gate on the stored flag alone and fails only at the second signature",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: ECDSA: invalid signature', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "dispatch",
+  "says": "seven selectors; no signer setter",
+  "status": "ok",
+  "found": "present in 4,742 bytes"
+ },
+ {
+  "id": "safemode",
+  "says": "safe mode off",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "gasfwd",
+  "says": "recovery STATICCALL forwards all gas",
+  "status": "ok",
+  "found": "present in 4,742 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "usdc",
+  "says": "21,647.68 USDC",
+  "status": "ok",
+  "found": "21647681574"
+ },
+ {
+  "id": "bal",
+  "says": "no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

@@ -1,0 +1,418 @@
+{
+ "cold_read": {
+  "what_is_wrong": "An 11-of-15 multisig with fixed owners; an owner whose account takes real code can no longer sign, and no function replaces owners.",
+  "how_bad": "INFORMATIONAL migration notice; impact funds-locked if five owners migrate before moving funds.",
+  "whose_money": "Not established; 19 ETH held by the wallet, presumably its owners'.",
+  "what_can_the_team_do": "Have 11 owners sign a transfer of the funds to a wallet with replaceable owners before five owners migrate."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "decompiled 88671ad4 lines 87-111 plus bytecode: caller must be an owner (gate), signature arrays must hold >= m_required=11 entries (thr), each recovered address must be an unused owner",
+   "checks": [
+    "gate",
+    "thr",
+    "req",
+    "num",
+    "disp"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "the caller is only gated, not counted: 11 recovered signatures are still needed; no ERC-1271 path; 15-5=10 < 11 so five coded owners lock it",
+   "checks": [
+    "thr",
+    "gate",
+    "req",
+    "num",
+    "no1271",
+    "no1271b"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "m_required 11, m_numOwners 15, 19.17 ETH, all 15 owner slots 3..0x11 hold EOAs with no code",
+   "checks": [
+    "req",
+    "num",
+    "thr",
+    "bal",
+    "c0",
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "c7",
+    "c8",
+    "c9",
+    "c10",
+    "c11",
+    "c12",
+    "c13",
+    "c14"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "tx 0xd693... was sent by 0x4266905e (owner 11, slot 0xd) to selector 0x88671ad4, the signed execute, and succeeded",
+   "checks": [
+    "tx1",
+    "o10"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "19 ETH held; 15 owners fixed (no setter in dispatcher); 11 needed so five coded owners lock",
+   "checks": [
+    "bal",
+    "req",
+    "num",
+    "disp"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "only breaks if owners migrate; no function replaces owners or threshold",
+   "checks": [
+    "req",
+    "num",
+    "thr",
+    "disp"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "breaks only if key holders move to code (AGENTS.md protocol-change table: INFORMATIONAL); no gas budget fixed in code",
+   "checks": [
+    "gasfwd"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17: recovered addresses compared with a stored owner set no function writes; the caller cannot approve by calling, so not PQ-19",
+   "checks": [
+    "gate",
+    "thr",
+    "disp"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "execute with 11 owner signatures sends value via CALL to any destination, so moving funds out is the available fix",
+   "checks": [
+    "req",
+    "num",
+    "gate",
+    "thr"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "card says whose funds not established; nothing in the code or dossier names a beneficiary, so that is accurate",
+   "checks": [
+    "bal"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "neither ERC-1271 selector is in the code; only ecrecover via precompile CALL",
+   "checks": [
+    "no1271",
+    "no1271b"
+   ]
+  },
+  "unused-implementation": {
+   "result": "tried-holds",
+   "note": "not a proxy target; this address holds 19 ETH and its own owner set and threshold",
+   "checks": [
+    "bal",
+    "req"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "all 15 owner slots read; every owner is an EOA without code; 4266905e has acted as caller",
+   "checks": [
+    "c0",
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "c7",
+    "c8",
+    "c9",
+    "c10",
+    "c11",
+    "c12",
+    "c13",
+    "c14",
+    "o10"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "dispatcher has eight selectors and none writes owners or m_required; the card names no setter",
+   "checks": [
+    "disp"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "execute is open to any owner with 11 signatures; no pause or disable in the dispatcher",
+   "checks": [
+    "disp",
+    "gate"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "the caller gate only admits an owner; the caller does not count toward the 11 signatures, so no direct path replaces signatures",
+   "checks": [
+    "gate",
+    "thr"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "signatures are used once at execution by owners themselves; no third party holds a signature checked later"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a rated PQ-15 finding; it is a migration notice"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "checks run against this address's own runtime code (5,053 bytes), not a copy",
+   "checks": [
+    "disp",
+    "thr"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "19.17 ETH is this address's own balance, not summed across 62 copies",
+   "checks": [
+    "bal"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "no CREATE or DELEGATECALL in the code; the recovery and owner check are here"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding; recovery forwards all gas anyway",
+   "checks": [
+    "gasfwd"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "the precompile call forwards all gas, so 6,100-gas recovery does not fail on its own; no owner has code",
+   "checks": [
+    "gasfwd",
+    "c0",
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "c7",
+    "c8",
+    "c9",
+    "c10",
+    "c11",
+    "c12",
+    "c13",
+    "c14"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "req",
+   "call": "0xfdffb38544dc145795e9ea2b82fc3dcb3c72e59c",
+   "fn": "m_required()(uint256)",
+   "is": "11",
+   "says": "11 signatures required"
+  },
+  {
+   "id": "num",
+   "call": "0xfdffb38544dc145795e9ea2b82fc3dcb3c72e59c",
+   "fn": "m_numOwners()(uint256)",
+   "is": "15",
+   "says": "15 owners"
+  },
+  {
+   "id": "thr",
+   "bytecode": "0xfdffb38544dc145795e9ea2b82fc3dcb3c72e59c",
+   "has": "8551885114155b80610a9b57506000548851105b15610aa557600080fd",
+   "says": "reverts unless the signature arrays match and hold at least m_required (slot 0) entries"
+  },
+  {
+   "id": "gate",
+   "bytecode": "0xfdffb38544dc145795e9ea2b82fc3dcb3c72e59c",
+   "has": "6060600061067833610865565b151561068357600080fd",
+   "says": "the execute first requires the caller to be an owner; the caller is not counted as a signature"
+  },
+  {
+   "id": "disp",
+   "bytecode": "0xfdffb38544dc145795e9ea2b82fc3dcb3c72e59c",
+   "has": "6000357c0100000000000000000000000000000000000000000000000000000000900463ffffffff168063313ce567146101055780634123cb6b14610136578063472d71d114610161578063746c91711461021a578063864353541461024557806388671ad4146102fe578063aaf5eb681461044a578063bfe370d91461047557",
+   "says": "eight selectors: decimals, m_numOwners, ecrecoverDecode, m_required, a recover helper, execute, PRECISION, a pure helper; no owner or threshold setter"
+  },
+  {
+   "id": "gasfwd",
+   "bytecode": "0xfdffb38544dc145795e9ea2b82fc3dcb3c72e59c",
+   "has": "60206040516020810390808403906000865af1",
+   "says": "the recovery call forwards all gas (GAS CALL), no fixed budget"
+  },
+  {
+   "id": "no1271",
+   "selector": "0xfdffb38544dc145795e9ea2b82fc3dcb3c72e59c",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "no ERC-1271 path"
+  },
+  {
+   "id": "no1271b",
+   "selector": "0xfdffb38544dc145795e9ea2b82fc3dcb3c72e59c",
+   "fn": "isValidSignature(bytes,bytes)",
+   "absent": true,
+   "says": "no legacy ERC-1271 path"
+  },
+  {
+   "id": "bal",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xfdffb38544dc145795e9ea2b82fc3dcb3c72e59c"
+   ],
+   "is": "19172260500000000000",
+   "says": "19.17 ETH held at this address"
+  },
+  {
+   "id": "tx1",
+   "tx": "0xd6931777b73cdf1d1506b3983e69094c6f2f635a101824b4d6683d16dc4ff1b4",
+   "to": "0xfdffb38544dc145795e9ea2b82fc3dcb3c72e59c",
+   "ok": true,
+   "says": "2022 execute call (sent by owner 0x4266905e) succeeded"
+  },
+  {
+   "id": "o10",
+   "storage": "0xfdffb38544dc145795e9ea2b82fc3dcb3c72e59c",
+   "slot": "0xd",
+   "is": "0x0000000000000000000000004266905e48a31c40a682891fdd8c3284c019a377",
+   "says": "0x4266905e is owner 11"
+  },
+  {
+   "id": "c0",
+   "code": "0x422657ad4222eb2f3edfd8d4c96b5928de146f67",
+   "is": "empty",
+   "says": "owner 1 has no code"
+  },
+  {
+   "id": "c1",
+   "code": "0x067c94c00588f53fc24b34cd3760b669691ff430",
+   "is": "empty",
+   "says": "owner 2 has no code"
+  },
+  {
+   "id": "c2",
+   "code": "0x4f44c4f2a66c2c1efce4a20f45c99cd7b7f92085",
+   "is": "empty",
+   "says": "owner 3 has no code"
+  },
+  {
+   "id": "c3",
+   "code": "0xd5e7888bd7ddfe08b600c4671e3c967aadc0e973",
+   "is": "empty",
+   "says": "owner 4 has no code"
+  },
+  {
+   "id": "c4",
+   "code": "0x2b1903ebec623d1b3dd3db35598c60256f36d500",
+   "is": "empty",
+   "says": "owner 5 has no code"
+  },
+  {
+   "id": "c5",
+   "code": "0xfb9b4e8e9da6ee1aaefe87da81fb2f019dabd3cc",
+   "is": "empty",
+   "says": "owner 6 has no code"
+  },
+  {
+   "id": "c6",
+   "code": "0x2166f18612550321724862d7a8e85a556833d26b",
+   "is": "empty",
+   "says": "owner 7 has no code"
+  },
+  {
+   "id": "c7",
+   "code": "0xc5b725f0e56d457a8003b115aedd99a2e86695c2",
+   "is": "empty",
+   "says": "owner 8 has no code"
+  },
+  {
+   "id": "c8",
+   "code": "0x20acc97e9b9a073dfd7526c83e5ccc7e8fbacd2d",
+   "is": "empty",
+   "says": "owner 9 has no code"
+  },
+  {
+   "id": "c9",
+   "code": "0x37f20789d94582cd44aa933332c2d0bb36dea7e1",
+   "is": "empty",
+   "says": "owner 10 has no code"
+  },
+  {
+   "id": "c10",
+   "code": "0x4266905e48a31c40a682891fdd8c3284c019a377",
+   "is": "empty",
+   "says": "owner 11 has no code"
+  },
+  {
+   "id": "c11",
+   "code": "0xbe12270858780c741f06e4aeb628f19b7b8056a3",
+   "is": "empty",
+   "says": "owner 12 has no code"
+  },
+  {
+   "id": "c12",
+   "code": "0x8bb2472485b8b112cc166728d719d38b210c781e",
+   "is": "empty",
+   "says": "owner 13 has no code"
+  },
+  {
+   "id": "c13",
+   "code": "0x4559fdc761d9f75542a16b0aace85efe5085eb04",
+   "is": "empty",
+   "says": "owner 14 has no code"
+  },
+  {
+   "id": "c14",
+   "code": "0x819e5b3e5fa2a573880f28b341d9cb8fc2093460",
+   "is": "empty",
+   "says": "owner 15 has no code"
+  }
+ ]
+}

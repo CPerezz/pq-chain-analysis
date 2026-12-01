@@ -1,0 +1,164 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the dispatcher lists nine functions; none replaces an owner after initialisation",
+  "status": "ok",
+  "found": "present in 6,450 bytes"
+ },
+ {
+  "id": "req",
+  "says": "the relayed spend reverts unless signerNum signatures are given",
+  "status": "ok",
+  "found": "present in 6,450 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "every recovered signature must belong to a stored owner",
+  "status": "ok",
+  "found": "present in 6,450 bytes"
+ },
+ {
+  "id": "distinct",
+  "says": "a repeat signer is refused",
+  "status": "ok",
+  "found": "present in 6,450 bytes"
+ },
+ {
+  "id": "init",
+  "says": "initialize refuses a second call, so owners are set only once",
+  "status": "ok",
+  "found": "present in 6,450 bytes"
+ },
+ {
+  "id": "num",
+  "says": "two owner signatures are needed per spend",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "initcall",
+  "says": "the wallet is initialised",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "inittx",
+  "says": "the factory call that initialised this wallet with five owners and signerNum 2",
+  "status": "ok",
+  "found": "block 9,070,236, to 0x1d88a8d54785d0e36e2ec1d2635c1203da836c37, succeeded"
+ },
+ {
+  "id": "own1",
+  "says": "0x8c3e51d25516b52bb782aaa4dfd9316bbe72450b is a stored owner (owners mapping, slot 1)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "code1",
+  "says": "owner 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "own2",
+  "says": "0xb523c33122234bc88b92e0035b6adc83db4e3f17 (a signer seen in a real call) is a stored owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "code2",
+  "says": "owner 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "own3",
+  "says": "0x2f44fe97cf756e89dfb97d3dd6e02fa7fc9a7be1 (the other signer seen) is a stored owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "code3",
+  "says": "owner 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "own4",
+  "says": "0x0a3305eb193f61376a80d042013caa301d03e1c0 is a stored owner (owners mapping, slot 1)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "code4",
+  "says": "owner 4 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "own5",
+  "says": "0x9f355762f20125bb7a2fad4931d9983d8a52d62d is a stored owner (owners mapping, slot 1)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "code5",
+  "says": "owner 5 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 19.33 ETH",
+  "status": "ok",
+  "found": "19330835785892992002"
+ },
+ {
+  "id": "tx1",
+  "says": "a real spend on this address succeeded, recovering two of the five owners",
+  "status": "ok",
+  "found": "block 26,390,586, to 0x06a4ef39e077471214e4a8bfa0cbbe34e88849a2, succeeded"
+ },
+ {
+  "id": "copy-code",
+  "says": "the copy that was replayed runs byte-identical code",
+  "status": "ok",
+  "found": "present in 6,450 bytes"
+ },
+ {
+  "id": "replay-tx",
+  "says": "the replayed spend is a direct call to a copy of this wallet",
+  "status": "ok",
+  "found": "block 26,424,643, to 0xffb78b2d039dfa18edabbf93a987fc3d9094afdd, succeeded"
+ },
+ {
+  "id": "replay-today",
+  "says": "the same spend passes under EIP-8151 when nobody migrates",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "replay-code",
+  "says": "the same spend reverts under EIP-8151 once the signer has real code",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "replay-deleg",
+  "says": "it still passes when that signer only has an EIP-7702 delegation",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ },
+ {
+  "id": "no1271a",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "nor through the legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ }
+]

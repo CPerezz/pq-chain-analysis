@@ -1,0 +1,21 @@
+{
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "Both ecrecover sites in 0x7b7b32f2 (the 64- and 65-byte signature branches) use all gas and on mismatch fall through to the isValidSignature call on the same signer; the signer is owner(), the holder of token 1/0x220d87fe/401", "checks": ["ecrec-64", "ecrec-65", "erc1271-after", "token"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "does-not-apply", "note": "dossier scan.window is null, scan.recovered is empty, 0 calls in 90 days, no last_block: nothing to find a recovery in"},
+  "unnamed-call": {"result": "tried-holds", "note": "the two delegatecalls are the clone hop to 0x93a1222f and its ERC-1967 hop to 0x7b7b32f2 (author checks clone/default/slot1967); both ecrecover sites are the Solady pair followed by the 1271 call", "checks": ["ecrec-64", "ecrec-65", "erc1271-after"]},
+  "other-contract": {"result": "does-not-apply", "note": "dossier dependents is empty: no other contract is recorded checking signatures for this account"},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty: no proxy in the study's table points at this address; the 480 clones run the same code, which falls back to ERC-1271 on their own owners too", "checks": ["erc1271-after"]},
+  "disproof-read": {"result": "tried-holds", "note": "the 1271 call follows the ecrecover branches in code, so an owner with code is asked by its own code; owner() and token() read at block 26438999", "checks": ["token", "erc1271-after"]},
+  "reopened": {"result": "tried-holds", "note": "upgrading the account (ERC-1967 slot) or moving the NFT changes code or owner, but the default code always falls back to ERC-1271 on whoever owns the NFT; nothing reopens a fixed ECDSA check", "checks": ["erc1271-after"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "ecrec-64", "bytecode": "0x7b7b32f2eeb50f30782ee1dd3a53494b09e18423", "has": "606052602060016080600060015afa805188183d1517", "says": "the 64-byte branch recovers with all gas and compares with the signer"},
+  {"id": "ecrec-65", "bytecode": "0x7b7b32f2eeb50f30782ee1dd3a53494b09e18423", "has": "604084604037602060016080600060015afa805187183d1517", "says": "the 65-byte branch recovers with all gas and compares with the signer"},
+  {"id": "erc1271-after", "bytecode": "0x7b7b32f2eeb50f30782ee1dd3a53494b09e18423", "has": "631626ba7e60e01b", "says": "the routine then asks the signer through isValidSignature"},
+  {"id": "token", "call": "0x21f540367421aa58e98e8ec49a13a0ae77cd3df7", "fn": "token()(uint256,address,uint256)", "is": [1, "0x220D87Fe6cfb81C85faF921c86cB22Fb81eb5049", 401], "says": "the account is bound to token 401 of 0x220d87fe on chain 1"}
+ ]
+}

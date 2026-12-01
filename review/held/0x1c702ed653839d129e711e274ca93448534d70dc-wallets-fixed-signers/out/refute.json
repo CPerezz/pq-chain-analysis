@@ -1,0 +1,353 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A BitGo-style wallet: a signer calls and a second signer's ECDSA signature is recovered; a signer with real code can still call but cannot provide the signature; signers are fixed.",
+  "how_bad": "INFORMATIONAL migration notice, funds-locked once every signer has real code.",
+  "whose_money": "Not established; 21,647 USDC held by the wallet.",
+  "what_can_the_team_do": "Move the USDC to a wallet with changeable signers before every signer migrates."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "bytecode: caller must have the stored signer flag (gate), the recovered second signer must be a signer and differ from the caller (selfcheck); a signer caller passes the gate and fails only on the signature",
+   "checks": [
+    "gate",
+    "selfcheck",
+    "gateno",
+    "callerpass",
+    "dispatch"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "gate reads only isSigner[msg.sender], untouched by EIP-8151; the second approval is ecrecover with no ERC-1271 path; with three signers, one ECDSA signer plus any other caller still works, so it locks only when all three have code",
+   "checks": [
+    "gate",
+    "callerpass",
+    "selfcheck",
+    "no1271a",
+    "no1271b",
+    "s1",
+    "s2",
+    "s3"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "eth_call from 0xdead reverts with 0x217a40d3 naming 0xdead",
+   "checks": [
+    "gateno",
+    "gate"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "USDC balanceOf 21,647.68; ETH 0",
+   "checks": [
+    "usdc",
+    "bal"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "three stored signers, no signer setter; lock needs all of them coded; holds USDC",
+   "checks": [
+    "s1",
+    "s2",
+    "s3",
+    "dispatch",
+    "usdc"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "caller approval is a stored flag; second approval is ECDSA from a different signer; all-coded is the lock point",
+   "checks": [
+    "gate",
+    "callerpass",
+    "selfcheck"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "nothing breaks unless signers migrate (recovery forwards all gas, no signer has code): INFORMATIONAL",
+   "checks": [
+    "gasfwd",
+    "sc1",
+    "sc2",
+    "sc3"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "a signer with real code still approves by being the caller: PQ-19 per the reader's rule",
+   "checks": [
+    "callerpass",
+    "gate"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "no function changes signers; sendMultiSig with data can transfer the USDC while an ECDSA signer remains",
+   "checks": [
+    "dispatch",
+    "selfcheck"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "card says not established; nothing read names a beneficiary",
+   "checks": [
+    "usdc"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no ERC-1271 selector; recovery is a plain ecrecover STATICCALL",
+   "checks": [
+    "no1271a",
+    "no1271b",
+    "gasfwd"
+   ]
+  },
+  "unused-implementation": {
+   "result": "tried-holds",
+   "note": "created by a factory with its own three signers and holds the USDC itself",
+   "checks": [
+    "create",
+    "s1",
+    "usdc"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "three signers are stored (isSigner true), all EOAs without code; 0xdead is not a signer",
+   "checks": [
+    "s1",
+    "s2",
+    "s3",
+    "sc1",
+    "sc2",
+    "sc3"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "seven selectors; only activateSafeMode writes; no signer setter, as the card says",
+   "checks": [
+    "dispatch"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "safe mode is off and a signer caller reaches the signature check, so the path is open",
+   "checks": [
+    "safemode",
+    "callerpass"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "the direct-call half is the caller gate; it never replaces the second ECDSA signature",
+   "checks": [
+    "callerpass",
+    "selfcheck"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "signatures authorise immediate spends; nobody holds one to check later"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a rated PQ-15 finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "all bytecode and calls ran against this address",
+   "checks": [
+    "gate",
+    "dispatch"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "USDC is this address's own balance",
+   "checks": [
+    "usdc"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "no CREATE or DELEGATECALL in the 4,742-byte code; the check is here"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding; recovery forwards all gas",
+   "checks": [
+    "gasfwd"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "recovery forwards all gas and no signer has code, so nothing fails without migration",
+   "checks": [
+    "gasfwd",
+    "sc1",
+    "sc2",
+    "sc3"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "s1",
+   "call": "0x1c702ed653839d129e711e274ca93448534d70dc",
+   "fn": "isSigner(address)(bool)",
+   "args": [
+    "0x7e1ea6b5c8cebb536f3b74eaeaa6bc9e821d4b44"
+   ],
+   "is": true,
+   "says": "0x7e1ea6b5 is a stored signer"
+  },
+  {
+   "id": "sc1",
+   "code": "0x7e1ea6b5c8cebb536f3b74eaeaa6bc9e821d4b44",
+   "is": "empty",
+   "says": "signer 0x7e1ea6b5 has no code"
+  },
+  {
+   "id": "s2",
+   "call": "0x1c702ed653839d129e711e274ca93448534d70dc",
+   "fn": "isSigner(address)(bool)",
+   "args": [
+    "0x4a63bb4b10bff8a845192dc46c24e2e8dd312b97"
+   ],
+   "is": true,
+   "says": "0x4a63bb4b is a stored signer"
+  },
+  {
+   "id": "sc2",
+   "code": "0x4a63bb4b10bff8a845192dc46c24e2e8dd312b97",
+   "is": "empty",
+   "says": "signer 0x4a63bb4b has no code"
+  },
+  {
+   "id": "s3",
+   "call": "0x1c702ed653839d129e711e274ca93448534d70dc",
+   "fn": "isSigner(address)(bool)",
+   "args": [
+    "0xd6335c27f1d002f5cca2366a4a2bde289acd8810"
+   ],
+   "is": true,
+   "says": "0xd6335c27 is a stored signer"
+  },
+  {
+   "id": "sc3",
+   "code": "0xd6335c27f1d002f5cca2366a4a2bde289acd8810",
+   "is": "empty",
+   "says": "signer 0xd6335c27 has no code"
+  },
+  {
+   "id": "create",
+   "tx": "0x2cc75f90b29cff20a0600311df8f4fc209ff9883214056b48913eab2db261733",
+   "to": "0xaae00e74a58b2eed6963f72c44fba3cb13b7d0c4",
+   "ok": true,
+   "says": "factory call creating this wallet with three signers (7e1ea6b5, 4a63bb4b, d6335c27)"
+  },
+  {
+   "id": "gate",
+   "bytecode": "0x1c702ed653839d129e711e274ca93448534d70dc",
+   "has": "5b6101ce3361054c565b6101f25760405163217a40d360e01b81523360048201526024015b60405180910390fd",
+   "says": "spend checks the stored flag for the caller, reverting with the caller's address"
+  },
+  {
+   "id": "selfcheck",
+   "bytecode": "0x1c702ed653839d129e711e274ca93448534d70dc",
+   "has": "6107728161054c565b61079a5760405163bf18af4360e01b81526001600160a01b03821660048201526024016101e9565b336001600160a01b038216036107ce57604051637d72139b60e01b81526001600160a01b03821660048201526024016101e9",
+   "says": "recovered signer must be a signer and differ from the caller"
+  },
+  {
+   "id": "gateno",
+   "call": "0x1c702ed653839d129e711e274ca93448534d70dc",
+   "data": "0x39125215000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000002540be3ff000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x000000000000000000000000000000000000dEaD",
+   "reverts_with": "0x217a40d3000000000000000000000000000000000000000000000000000000000000dead",
+   "says": "non-signer caller reverts at the gate, named in the revert data"
+  },
+  {
+   "id": "callerpass",
+   "call": "0x1c702ed653839d129e711e274ca93448534d70dc",
+   "data": "0x39125215000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000002540be3ff000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x7e1ea6b5c8cebb536f3b74eaeaa6bc9e821d4b44",
+   "reverts_with": "ECDSA: invalid signature",
+   "says": "a signer as caller passes the gate on the stored flag alone and fails only at the second signature"
+  },
+  {
+   "id": "dispatch",
+   "bytecode": "0x1c702ed653839d129e711e274ca93448534d70dc",
+   "has": "60003560e01c80637df73e271161004e5780637df73e2714610153578063a0b7967b14610173578063abe3219c14610196578063fc0f392d146101b057600080fd5b806339125215146100ce57806339cd88a3146100ee578063736c0d5b1461010e57600080fd5b366100c957341561",
+   "says": "seven selectors; no signer setter"
+  },
+  {
+   "id": "safemode",
+   "call": "0x1c702ed653839d129e711e274ca93448534d70dc",
+   "fn": "safeMode()(bool)",
+   "is": false,
+   "says": "safe mode off"
+  },
+  {
+   "id": "gasfwd",
+   "bytecode": "0x1c702ed653839d129e711e274ca93448534d70dc",
+   "has": "6020604051602081039080840390855afa",
+   "says": "recovery STATICCALL forwards all gas"
+  },
+  {
+   "id": "no1271a",
+   "selector": "0x1c702ed653839d129e711e274ca93448534d70dc",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "no ERC-1271"
+  },
+  {
+   "id": "no1271b",
+   "selector": "0x1c702ed653839d129e711e274ca93448534d70dc",
+   "fn": "isValidSignature(bytes,bytes)",
+   "absent": true,
+   "says": "no legacy ERC-1271"
+  },
+  {
+   "id": "usdc",
+   "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x1c702ed653839d129e711e274ca93448534d70dc"
+   ],
+   "is": "21647681574",
+   "says": "21,647.68 USDC"
+  },
+  {
+   "id": "bal",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x1c702ed653839d129e711e274ca93448534d70dc"
+   ],
+   "is": "0",
+   "says": "no ETH"
+  }
+ ]
+}
