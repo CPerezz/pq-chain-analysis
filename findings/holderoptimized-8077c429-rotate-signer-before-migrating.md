@@ -122,7 +122,20 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: r-8077c429, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: HolderOptimized vault: setNewOwner, the only handover, needs the owner''s ECDSA signature (no transferOwnership,
+    no ERC-1271); withdraw and rescue pay owner() by full-gas call, so an owner with real code loses only the handover:
+    liveness. Moved to rotate-signer-before-migrating, PQ-17, INFORMATIONAL. Refuter agreed.'
 related: []
 ---
 
