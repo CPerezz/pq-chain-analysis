@@ -1,0 +1,74 @@
+[
+ {
+  "id": "slen-r",
+  "says": "the signers array stored at setup holds three entries",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "s3-r",
+  "says": "no fourth signer is stored",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidFEOpcode'})"
+ },
+ {
+  "id": "sstore-safe",
+  "says": "one of the two runtime SSTORE sites: sets the safe-mode flag in slot 1",
+  "status": "ok",
+  "found": "present in 4,854 bytes"
+ },
+ {
+  "id": "sstore-seq",
+  "says": "the other runtime SSTORE site: writes the sequence-id window at slot 2+i (i<10)",
+  "status": "ok",
+  "found": "present in 4,854 bytes"
+ },
+ {
+  "id": "generic-call",
+  "says": "sendMultiSig's call to the destination with value and data, only success checked",
+  "status": "ok",
+  "found": "present in 4,854 bytes"
+ },
+ {
+  "id": "safe-off",
+  "says": "safe mode is off, so sendMultiSig may call any destination",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "slot-e",
+  "says": "slot 0xe holds the contract the receive path notifies",
+  "status": "ok",
+  "found": "0x000000000000000000000000fa041e3a7e8c9cd14b620464de623f5755ac96b0"
+ },
+ {
+  "id": "fb-notify",
+  "says": "with calldata shorter than a selector or unknown, and value > 0, the code loads slot 0xe",
+  "status": "ok",
+  "found": "present in 4,854 bytes"
+ },
+ {
+  "id": "fb-call",
+  "says": "it calls b582823d(msg.sender, msg.value, msg.data) on that address",
+  "status": "ok",
+  "found": "present in 4,854 bytes"
+ },
+ {
+  "id": "fb-zero",
+  "says": "the notification is a plain CALL with value 0 (not a delegatecall), reverting the deposit if it fails",
+  "status": "ok",
+  "found": "present in 4,854 bytes"
+ },
+ {
+  "id": "e-code",
+  "says": "the notified address has code",
+  "status": "ok",
+  "found": "contract, 2,648 bytes"
+ },
+ {
+  "id": "no1271a-r",
+  "says": "no ERC-1271 call",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ }
+]

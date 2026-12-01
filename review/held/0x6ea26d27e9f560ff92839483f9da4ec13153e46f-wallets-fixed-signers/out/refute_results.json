@@ -1,0 +1,140 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the dispatcher ends after seven selectors",
+  "status": "ok",
+  "found": "present in 6,342 bytes"
+ },
+ {
+  "id": "fallback-caller",
+  "says": "the fallback logs msg.sender and msg.value (Deposit event); the only CALLER in the runtime",
+  "status": "ok",
+  "found": "present in 6,342 bytes"
+ },
+ {
+  "id": "nonce-only",
+  "says": "the SSTORE in each spend path writes slot 3 + 1 (the nonce)",
+  "status": "ok",
+  "found": "present in 6,342 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "the recovery precompile is called with all remaining gas",
+  "status": "ok",
+  "found": "present in 6,342 bytes"
+ },
+ {
+  "id": "isown",
+  "says": "a recovered address must be flagged as owner",
+  "status": "ok",
+  "found": "present in 6,342 bytes"
+ },
+ {
+  "id": "distinct",
+  "says": "a repeated recovered address is rejected",
+  "status": "ok",
+  "found": "present in 6,342 bytes"
+ },
+ {
+  "id": "reqc",
+  "says": "fewer signatures than required (slot 2) revert",
+  "status": "ok",
+  "found": "present in 6,342 bytes"
+ },
+ {
+  "id": "erc20-call",
+  "says": "the token call uses all gas and checks only success; no return-data check follows",
+  "status": "ok",
+  "found": "present in 6,342 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 6,342 bytes"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 6,342 bytes"
+ },
+ {
+  "id": "req",
+  "says": "two signatures required",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "cnt",
+  "says": "the owners array stores three owners",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "nonce0",
+  "says": "the spend nonce is 0",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "own0",
+  "says": "isOwner[0x82d74445\u2026] is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "own1",
+  "says": "isOwner[0x3b883e88\u2026] is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "own2",
+  "says": "isOwner[0xc95947e5\u2026] is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "own3-none",
+  "says": "no fourth owner entry in the array",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "c0",
+  "says": "owner 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "owner 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "usdt",
+  "says": "10 USDT",
+  "status": "ok",
+  "found": "10000000"
+ },
+ {
+  "id": "usdt-bl",
+  "says": "the wallet is not blacklisted by USDT",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "eth",
+  "says": "no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

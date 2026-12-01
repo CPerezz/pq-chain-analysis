@@ -1,0 +1,32 @@
+[
+ {
+  "id": "gas",
+  "says": "the recovery is a STATICCALL to address 1 with a fixed 3,000 gas",
+  "status": "ok",
+  "found": "present in 4,191 bytes"
+ },
+ {
+  "id": "gate",
+  "says": "the purchase gate compares the time with the end slot (base + 1)",
+  "status": "ok",
+  "found": "present in 4,191 bytes"
+ },
+ {
+  "id": "start",
+  "says": "the sale start is 2019-09-11 04:30 UTC",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000000005d787848"
+ },
+ {
+  "id": "end",
+  "says": "the sale end is 2019-09-13",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000000005d7b1440"
+ },
+ {
+  "id": "flag",
+  "says": "the sale flag is set; only the time gate closes the path",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ }
+]

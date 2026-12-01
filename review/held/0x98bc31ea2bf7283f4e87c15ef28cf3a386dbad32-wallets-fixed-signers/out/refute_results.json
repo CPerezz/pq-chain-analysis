@@ -1,0 +1,56 @@
+[
+ {
+  "id": "slen-r",
+  "says": "the signers array stored at setup holds three entries",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "s3-r",
+  "says": "no fourth signer is stored",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidFEOpcode'})"
+ },
+ {
+  "id": "sstore-safe",
+  "says": "one of the two runtime SSTORE sites: sets the safe-mode flag in slot 1",
+  "status": "ok",
+  "found": "present in 11,715 bytes"
+ },
+ {
+  "id": "sstore-seq",
+  "says": "the other runtime SSTORE site: writes the sequence-id window at slot 2+i (i<10)",
+  "status": "ok",
+  "found": "present in 11,715 bytes"
+ },
+ {
+  "id": "generic-call",
+  "says": "sendMultiSig's call to the destination with value and data, only success checked",
+  "status": "ok",
+  "found": "present in 11,715 bytes"
+ },
+ {
+  "id": "safe-off",
+  "says": "safe mode is off, so sendMultiSig may call any destination",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "tok-rds",
+  "says": "sendMultiSigToken reverts unless the token's transfer returns at least 32 bytes",
+  "status": "ok",
+  "found": "present in 11,715 bytes"
+ },
+ {
+  "id": "usdt-noret",
+  "says": "USDT's transfer returns no data, so it moves only through sendMultiSig with transfer calldata",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "no1271a-r",
+  "says": "no ERC-1271 call",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ }
+]

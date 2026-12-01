@@ -1,0 +1,89 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "bytecode reads EXTCODESIZE of the constant signer 0x7190 before choosing ecrecover; with code it staticcalls isValidSignature on the signer (decompiled 66-90); signer empty today and the eip8151 replay succeeds",
+      "checks": [
+        "sel",
+        "ext",
+        "sig",
+        "r8151",
+        "ret"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "scan.recovered shows 3 recoveries of 0x7190 in the window; the removal accepts use and rests on the code-size branch, and the today/eip8151 replay succeeds",
+      "checks": [
+        "r8151"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "scan.codes: target_unknown 0, delegatecalls 0, complete; the only other call is the staticcall to the constant signer",
+      "checks": [
+        "ext"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "dependents empty; the 1271 answer is this contract's own, asked by the caller",
+      "checks": [
+        "sel"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "scan.implementation_of is empty: no proxy in the study's table points at this address; not a proxy itself",
+      "checks": [
+        "sel"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "bytecode PUSH20 signer then EXTCODESIZE picks ECDSA only for an empty signer, else staticcall isValidSignature on the signer (decompiled lines 66-90); signer empty at the pinned block. Lead, not refutation: the dossier's eip8151_signer_code replay fails, which fits generic test code at the signer that does not implement ERC-1271. Disassembly after the STATICCALL at 0xa72: the answer is decoded and, when valid, the contract returns 0x0b135d3f<<1 = 0x1626ba7e, else 0xffffffff",
+      "checks": [
+        "ext",
+        "sig",
+        "ret"
+      ]
+    },
+    "reopened": {
+      "result": "does-not-apply",
+      "note": "the signer is a constant in code with no proxy; nothing is called closed"
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "sel",
+      "bytecode": "0xe00d101d869348ffeed8519838e015e82f7e16b6",
+      "has": "631626ba7e"
+    },
+    {
+      "id": "ext",
+      "bytecode": "0xe00d101d869348ffeed8519838e015e82f7e16b6",
+      "has": "71901a9a8fa0a82ceb72acfe1548f1d247fab37c93859190853b15"
+    },
+    {
+      "id": "sig",
+      "code": "0x71901a9a8fa0a82ceb72acfe1548f1d247fab37c",
+      "is": "empty"
+    },
+    {
+      "id": "r8151",
+      "replay": "0x8b5172fefd139103b904f1acf4f9127fc8d59f3b127a854c3985ce0898cfac29",
+      "run": "eip8151",
+      "ok": true
+    },
+    {
+      "id": "ret",
+      "bytecode": "0xe00d101d869348ffeed8519838e015e82f7e16b6",
+      "has": "630b135d3f60e11b"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "fixed-signer",
+ "severity": "INFORMATIONAL",
+ "impact": "funds-locked",
+ "evidence_level": "bytecode",
+ "used_decompiled": true,
+ "title": "Bid escrow's fixed signer must settle bids before taking real code",
+ "justification": {
+  "text": "Breaks only if the signer moves its own account to real code; the signer is fixed in the code.",
+  "checks": [
+   "sigcmp",
+   "owner",
+   "signer"
+  ]
+ },
+ "whose": {"value": "users", "checks": ["deposit", "bid0", "bid1"]},
+ "action": {
+  "text": "Sign the release of every open bid before moving the signer account to real code; an EIP-7702 delegation keeps working.",
+  "checks": [
+   "owner",
+   "signer"
+  ]
+ },
+ "what": [
+  {
+   "text": "This bid escrow pays out ETH or tokens only after an ECDSA signature that recovers to a signer address written into its code.",
+   "checks": [
+    "sigcmp",
+    "badsig"
+   ]
+  },
+  {
+   "text": "If that account takes real code, no payout is accepted and nothing else moves the funds; an EIP-7702 delegation keeps working.",
+   "checks": [
+    "sigcmp",
+    "owner"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "The [bytecode](https://etherscan.io/address/0x85107bc4d1895939a0d72b9fd557f5f88927003c#code) compares the recovered address with the constant 0x3ab9e9c755476e6b560330e732fd3457a295a04f and reverts with bad-signature.",
+   "checks": [
+    "sigcmp",
+    "badsig"
+   ]
+  }
+ ],
+ "mechanism": "Six code paths jump to one internal routine (0x1261) that calls the ecrecover precompile (STATICCALL at 0x12ce) and compares the result with the PUSH20 constant 0x3ab9\u2026a04f (0x12ec); a mismatch reverts with bad-signature. The ETH payout to the caller (CALL at 0x658) and the token transfers (helper 0x13c6, from 0x60e, 0xd96, 0xdf9) and the fee CALLs to the constant (0xe4e, 0xf0c) come after a call to that routine. Owner-only functions are setFee, renounceOwnership and transferOwnership; none moves funds. ETH calls forward all gas.",
+ "ruled_out": [
+  "An owner rescue: the owner functions only set the fee or change the owner.",
+  "Replacing the signer: it is a constant in the code and the contract is not a proxy."
+ ],
+ "questions": [
+  "Which bids are open at the block (needs the contract's bid events)."
+ ],
+ "checks": [
+  {
+   "id": "sigcmp",
+   "bytecode": "0x85107bc4d1895939a0d72b9fd557f5f88927003c",
+   "has": "733ab9e9c755476e6b560330e732fd3457a295a04f73ffffffffffffffffffffffffffffffffffffffff16",
+   "says": "the signer is a constant in the code"
+  },
+  {
+   "id": "badsig",
+   "bytecode": "0x85107bc4d1895939a0d72b9fd557f5f88927003c",
+   "has": "6261642d7369676e6174757265",
+   "says": "the code reverts with bad-signature"
+  },
+  {
+   "id": "owner",
+   "call": "0x85107bc4d1895939a0d72b9fd557f5f88927003c",
+   "fn": "owner()(address)",
+   "args": [],
+   "is": "0x3ab9e9c755476e6b560330e732fd3457a295a04f",
+   "says": "the owner is the same address as the fixed signer"
+  },
+  {
+   "id": "signer",
+   "code": "0x3ab9e9c755476e6b560330e732fd3457a295a04f",
+   "is": "empty",
+   "says": "the signer has no code at the block"
+  },
+  {
+   "id": "deposit",
+   "bytecode": "0x85107bc4d1895939a0d72b9fd557f5f88927003c",
+   "has": "3481600101819055",
+   "says": "the ETH sent with a bid (CALLVALUE) is added to that bid's stored amount: the balance is bidders' deposits"
+  },
+  {
+   "id": "bid0",
+   "storage": "0x85107bc4d1895939a0d72b9fd557f5f88927003c",
+   "slot": "0x14f494c65b48b2269e6f5785daed2174329ff45233af29f1ab57a83ec298b661",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "bid 534 is open (reserved)"
+  },
+  {
+   "id": "bid1",
+   "storage": "0x85107bc4d1895939a0d72b9fd557f5f88927003c",
+   "slot": "0x6fb82ae3a889cf4e8d2c22a8349342b87eb518f9f05e15ad60fe6991d6c420cf",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "bid 535 is open (reserved)"
+  }
+ ]
+}

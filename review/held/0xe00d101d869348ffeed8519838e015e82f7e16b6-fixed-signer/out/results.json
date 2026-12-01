@@ -1,0 +1,26 @@
+[
+ {
+  "id": "sel",
+  "says": "isValidSignature(bytes32,bytes) is in the dispatcher",
+  "status": "ok",
+  "found": "present in 3,639 bytes"
+ },
+ {
+  "id": "extcodesize",
+  "says": "the code reads the fixed signer's code size before choosing ECDSA or a call to the signer",
+  "status": "ok",
+  "found": "present in 3,639 bytes"
+ },
+ {
+  "id": "signer",
+  "says": "the fixed signer has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "replay",
+  "says": "a real transaction that checks a signature here succeeds under EIP-8151",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ }
+]

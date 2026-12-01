@@ -1,0 +1,110 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the wallet's function list; none replaces a signer or upgrades the code",
+  "status": "ok",
+  "found": "present in 11,715 bytes"
+ },
+ {
+  "id": "callergate",
+  "says": "sendMultiSig passes msg.sender to the isSigner routine and reverts unless the caller is a signer",
+  "status": "ok",
+  "found": "present in 11,715 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "the second signature is recovered by a call forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 11,715 bytes"
+ },
+ {
+  "id": "precomp",
+  "says": "the recovery call goes to precompile 1 (ecrecover)",
+  "status": "ok",
+  "found": "present in 11,715 bytes"
+ },
+ {
+  "id": "issigner",
+  "says": "the recovered address must pass the isSigner check",
+  "status": "ok",
+  "found": "present in 11,715 bytes"
+ },
+ {
+  "id": "notself",
+  "says": "the recovered address must differ from msg.sender",
+  "status": "ok",
+  "found": "present in 11,715 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "nor through the legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "slen",
+  "says": "the signers array holds three entries",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "s0",
+  "says": "signer 0",
+  "status": "ok",
+  "found": "0xe110abb2e909e7e1d2177b59b44f5a465edf062e"
+ },
+ {
+  "id": "s1",
+  "says": "signer 1",
+  "status": "ok",
+  "found": "0xd4e678e050d1840beab60ef7aef54c338f0ec23b"
+ },
+ {
+  "id": "s2",
+  "says": "signer 2",
+  "status": "ok",
+  "found": "0xeda319933e36ef3dc813842b9da448d353819f9f"
+ },
+ {
+  "id": "s3",
+  "says": "there is no fourth signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidFEOpcode'})"
+ },
+ {
+  "id": "c0",
+  "says": "signer 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "safe",
+  "says": "safe mode is off",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 17.8 USDT",
+  "status": "ok",
+  "found": "17800000"
+ }
+]

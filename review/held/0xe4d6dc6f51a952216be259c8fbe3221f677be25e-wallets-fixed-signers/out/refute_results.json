@@ -1,0 +1,80 @@
+[
+ {
+  "id": "spendsel",
+  "says": "the spend selector is in the dispatch",
+  "status": "ok",
+  "found": "present in 4,874 bytes"
+ },
+ {
+  "id": "cgate",
+  "says": "caller must be a signer",
+  "status": "ok",
+  "found": "present in 4,874 bytes"
+ },
+ {
+  "id": "other",
+  "says": "recovered must be a signer other than caller",
+  "status": "ok",
+  "found": "present in 4,874 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "absent in 4,874 bytes"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271",
+  "status": "ok",
+  "found": "absent in 4,874 bytes"
+ },
+ {
+  "id": "nosetter",
+  "says": "the only other spend entry is 0x1af70723 (token spend); dispatch has 10 selectors, none a signer setter",
+  "status": "ok",
+  "found": "present in 4,874 bytes"
+ },
+ {
+  "id": "spendtx",
+  "says": null,
+  "status": "ok",
+  "found": "block 7,585,430, to 0xe4d6dc6f51a952216be259c8fbe3221f677be25e, succeeded"
+ },
+ {
+  "id": "len",
+  "says": null,
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "c0",
+  "says": null,
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": null,
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": null,
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "safemode",
+  "says": null,
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "eth",
+  "says": null,
+  "status": "ok",
+  "found": "2640642497900000"
+ }
+]

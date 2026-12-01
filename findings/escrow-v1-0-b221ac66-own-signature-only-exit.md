@@ -1,71 +1,136 @@
 ---
 id: escrow-v1-0-b221ac66-own-signature-only-exit
-title: "Escrow_v1_0: funds released only by the party's own signature"
+format: 2
+title: OpenBazaar escrow parties must release open escrows before moving to real code
 status: confirmed
-severity: HIGH
-patterns: [PQ-16]
-impact: funds-locked
-contracts:
-- address: "0xb221ac6622ae5348375d0048dcff0049ebb97d89"
-  family: "96eb1434467e389fe616b44c345fab2d"
+severity: INFORMATIONAL
+justification: Breaks only if escrow parties move their own accounts to real code; enough of them can sign a release
+  first.
+category: migration-notice
+pattern: PQ-16
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xb221ac6622ae5348375d0048dcff0049ebb97d89'
+  name: Escrow_v1_0
+  code: verified
+  code_url: https://etherscan.io/address/0xb221ac6622ae5348375d0048dcff0049ebb97d89#code
   copies: 2
-  name: "Escrow_v1_0"
-  upgradeable: "no"
-  rating: HIGH
-  value_usd: 354
-  value_basis: held
-  value_as_of: 2026-11-18
+  family: 96eb1434467e389fe616b44c345fab2d
+  upgradeable: 'no'
+value:
+  usd: 354
+  whose: users
+  basis: held
+activity:
   txs_90d: 0
-fix:
-  layer: account-migration
-  who_acts: "escrow parties (buyer, seller, moderator)"
-evidence:
-  level: source-read
-  block: 26438999
+impact: funds-locked
+action: 'Buyers, sellers and moderators with open escrows: sign their release before moving your account to real
+  code.'
+evidence_level: source
+checks:
+- id: recover
+  source: '0xb221ac6622ae5348375d0048dcff0049ebb97d89'
+  file: Escrow_v1_0.sol
+  line: 617
+  has: address recovered = ecrecover(
+  says: each signature is recovered with ecrecover
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: owner-check
+  source: '0xb221ac6622ae5348375d0048dcff0049ebb97d89'
+  file: Escrow_v1_0.sol
+  line: 625
+  has: transactions[scriptHash].isOwner[recovered]
+  says: the recovered address must be one of the escrow's parties
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: threshold
+  source: '0xb221ac6622ae5348375d0048dcff0049ebb97d89'
+  file: Escrow_v1_0.sol
+  lines:
+  - 494
+  - 500
+  has: Min number of sigs not present and seller did not sign
+  says: below the threshold, release needs the timeout and the seller's signature
+  for:
+  - action
+  - what
+- id: transfer
+  source: '0xb221ac6622ae5348375d0048dcff0049ebb97d89'
+  file: Escrow_v1_0.sol
+  line: 542
+  has: destinations[i].transfer(amounts[i]);
+  says: ETH is sent with a 2,300-gas transfer
+  for:
+  - what
+- id: balance
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xb221ac6622ae5348375d0048dcff0049ebb97d89'
+  is: '196250688495948377'
+  says: the escrow holds 0.196 ETH
+  for:
+  - what
+  - whose
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-fixed-signer"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: HIGH
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-b221ac66, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: what-2: ''unless the new code accepts a 2,300-gas transfer'' does not unlock an escrow with too
+    few signers; the 2,300-gas transfer only decides whether a migrated party can be paid, which others avoid by
+    paying another party; justification: ''each can release first'' is false: in a 2-of-3 escrow a buyer or moderator
+    needs a second signature; only the seller after the timeout (passed for the open escrows read) releases alone
+    (the card was edited after this answer)'
+- who: reader-1, the reader who settled the row (also its author)
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: HIGH
-  note: "No update path; the users' escrowed funds lock once the needed parties' addresses have code → HIGH. Root issue is closer to parties' own-signature exit than an operator key."
+  rating: INFORMATIONAL
+  note: 're-rated: OpenBazaar escrow (0.196 ETH over 122 escrows): each escrow releases on enough of its own parties''
+    ECDSA signatures, checked in the same execute call, or the seller alone after the timeout; payouts use 2,300-gas
+    transfers. Re-rated HIGH to INFORMATIONAL, PQ-16 (not PQ-15: no signature another party relied on is re-checked
+    later). The refuter objected that a buyer or moderator cannot release alone and that the 2,300-gas clause did
+    not unlock anything; the reader corrected the justification and what-2.'
+related: []
 ---
 
-## Summary
+## What happens
 
-OpenBazaar Escrow_v1_0: escrowed ETH/tokens leave only via execute(), which needs ecrecover signatures by the escrow's own parties (at least one, and the seller's after the timeout). The parties are fixed when the escrow opens. There is no direct-call release and no ERC-1271.
-
-## Mechanism
-
-PQ-16. Once the party's account has real code the signature recovers no address, and nobody else can act for it unless an administrator can.
+This escrow holds 0.196 ETH that leaves only when enough of an escrow's own parties sign, or the seller alone after its timeout. A party whose account takes real code stops counting, so an escrow locks once too few of its signers remain without code.
 
 ## Evidence
 
-- How it was placed: OpenBazaar Escrow_v1_0 _verifySignatures: a threshold of the escrow's own parties (buyer, seller, moderator), fixed when the escrow opens. Read (function text).
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- Escrow_v1_0.sol _verifySignatures: recovered must be isOwner (buyer/seller/moderator set in _addTransaction)
-- _verifyTransaction: below threshold, release is allowed only after timeout AND the seller signed; sigV.length 0 can never pass
-- no refund, cancel or admin function; transactionCount 122; balance ≈0.196 ETH now
+- [_verifySignatures](https://etherscan.io/address/0xb221ac6622ae5348375d0048dcff0049ebb97d89#code) recovers each signature and requires an escrow party.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $354 (ETH and 49 priced tokens, over 2 addresses).
-- Activity: 0 transactions called it in the 90 days before that block.
+### Mechanism
 
-## Remediation
+execute (lines 364-404) is callable by anyone; _verifySignatures (585-634) recovers each signature with ecrecover and requires the address to be one of the escrow's parties (isOwner). _verifyTransaction (467-502) needs the threshold of signatures, or after the timeout the seller's. _transferFunds sends ETH with transfer (2,300 gas) to parties only. No caller-based release and no ERC-1271.
 
-Parties execute open escrows before their keys take code.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Ruled out: a direct-call release: execute never checks msg.sender (lines 364-404).
+- Ruled out: ERC-1271: none in the contract.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-fixed-signer` (study `eip-8151-impact`).
-- 2026-11-20: the review found that root issue `eip-8151-own-signature-only-exit` applies, not `eip-8151-fixed-signer`; filed under it.
-- 2026-11-20: reviewed and filed: HIGH. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

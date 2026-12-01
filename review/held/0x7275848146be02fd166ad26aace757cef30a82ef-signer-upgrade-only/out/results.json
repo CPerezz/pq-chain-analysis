@@ -1,0 +1,26 @@
+[
+ {
+  "id": "call",
+  "says": "bids are checked against the stored owner through SignatureCheckerLib",
+  "status": "ok",
+  "found": "src/ERC721Stash.sol lines 443-443: return SignatureCheckerLib.isValidSignatureNow(owner, hash, signature);"
+ },
+ {
+  "id": "lib-code",
+  "says": "ECDSA is used only when the signer has no code",
+  "status": "ok",
+  "found": "lib/solady/src/utils/SignatureCheckerLib.sol lines 42-42: if iszero(extcodesize(signer)) {"
+ },
+ {
+  "id": "lib-1271",
+  "says": "otherwise the signer is asked through ERC-1271 isValidSignature",
+  "status": "ok",
+  "found": "lib/solady/src/utils/SignatureCheckerLib.sol lines 62-71: let f := shl(224, 0x1626ba7e) mstore(m, f) // `bytes4(keccak256(\"isValidSignature(bytes32,bytes)\"))`. mstore(add(m, 0x04"
+ },
+ {
+  "id": "owner",
+  "says": "the stash's owner at the block",
+  "status": "ok",
+  "found": "0x516fc698fb46506aa983a14f40b30c908d86dc82"
+ }
+]
