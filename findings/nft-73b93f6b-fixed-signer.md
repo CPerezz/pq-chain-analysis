@@ -1,69 +1,225 @@
 ---
 id: nft-73b93f6b-fixed-signer
-title: "NFT: signer fixed in code"
+format: 2
+title: Women Of Future 2.0 mints need minter keys fixed in the code
 status: confirmed
-severity: MEDIUM
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c"
-  family: "bce8de826031a43ed61be098c9f35bd5"
-  name: "NFT"
-  upgradeable: "no"
-  rating: MEDIUM
-  value_usd: 361
-  value_basis: held
-  value_as_of: 2026-11-18
+severity: INFORMATIONAL
+justification: Only minting stops, after a minter takes real code; the owner still withdraws ETH.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c'
+  name: NFT
+  code: verified
+  code_url: https://etherscan.io/address/0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x7de76ad3b42205d304cc263b92b4d99b466660cb'
+value:
+  usd: 361
+  whose: operator
+  basis: held
+activity:
   txs_90d: 0
-fix:
-  layer: new-deployment
-  who_acts: "contract owner"
-evidence:
-  level: source-read
-  block: 26438999
+impact: liveness
+action: Keep the three minter accounts without real code (an EIP-7702 delegation keeps working) while minting continues,
+  or mint with adminMint.
+evidence_level: source
+checks:
+- id: wl
+  source: '0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c'
+  file: NFT.sol
+  line: 1202
+  has: require(recoverSigner(message,sig)==wlMinter);
+  says: awardItemWL needs the wlMinter signature
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: holder
+  source: '0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c'
+  file: NFT.sol
+  line: 1219
+  has: require(recoverSigner(message,sig)==holderMinter);
+  says: awardItemHolder needs the holderMinter signature
+  for:
+  - evidence-1
+  - what
+- id: pb
+  source: '0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c'
+  file: NFT.sol
+  line: 1235
+  has: require(recoverSigner(message,sig)==pbMinter);
+  says: awardItemPB needs the pbMinter signature
+  for:
+  - evidence-1
+  - what
+- id: rec
+  source: '0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c'
+  file: NFT.sol
+  line: 1289
+  has: return ecrecover(message, v, r, s);
+  says: recoverSigner is plain ecrecover
+  for:
+  - evidence-1
+  - what
+- id: decl
+  source: '0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c'
+  file: NFT.sol
+  lines:
+  - 1164
+  - 1166
+  has: address public holderMinter=0x5431B094322D0A40920FeBE18C1CF8F1C2E221E8;
+  says: the minters are set at declaration
+  for:
+  - action
+  - justification
+  - what
+- id: c-wl
+  code: '0x471bbe887544c6e56cec501abe6f6b281f3b137e'
+  is: empty
+  says: wlMinter has no code
+  for:
+  - action
+  - what
+- id: c-pb
+  code: '0x16e5ade48bfd20fc908e7674206670e318e781e5'
+  is: empty
+  says: pbMinter has no code
+  for:
+  - action
+  - what
+- id: c-h
+  code: '0x5431b094322d0a40920febe18c1cf8f1c2e221e8'
+  is: empty
+  says: holderMinter has no code
+  for:
+  - action
+  - what
+- id: total
+  call: '0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c'
+  fn: totalMint()(uint256)
+  is: '275'
+  says: 275 minted
+  for:
+  - what
+- id: max
+  call: '0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c'
+  fn: maxMint()(uint256)
+  is: '7777'
+  says: cap 7,777
+  for:
+  - what
+- id: open
+  call: '0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c'
+  fn: publicMintOpen()(bool)
+  is: 'true'
+  says: public mint is open
+  for:
+  - what
+- id: adminmint
+  source: '0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c'
+  file: NFT.sol
+  lines:
+  - 1255
+  - 1256
+  has: require(totalMint<=300);
+  says: the owner can mint directly while totalMint <= 300
+  for:
+  - action
+  - justification
+- id: claim-src
+  source: '0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c'
+  file: NFT.sol
+  lines:
+  - 1251
+  - 1253
+  has: payable(msg.sender).transfer(withdrawAmount);
+  says: the owner withdraws ETH to itself
+  for:
+  - evidence-2
+  - whose
+- id: claim-ok
+  call: '0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c'
+  fn: claimBalance(uint256)()
+  args:
+  - '1'
+  from: '0x7de76ad3b42205d304cc263b92b4d99b466660cb'
+  is: ''
+  says: a simulated claimBalance from the owner succeeds
+  for:
+  - evidence-2
+  - justification
+  - whose
+- id: claim-other
+  call: '0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c'
+  fn: claimBalance(uint256)()
+  args:
+  - '1'
+  from: '0x0000000000000000000000000000000000000001'
+  reverts: true
+  says: anyone else is refused
+  for:
+  - evidence-2
+- id: bal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c'
+  is: '200000000000000000'
+  says: the contract holds 0.2 ETH
+  for:
+  - whose
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-fixed-signer"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: MEDIUM
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-73b93f6b, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: "No update path; mint gates die, ETH stays reachable via claimBalance → MEDIUM."
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Women Of Future 2.0: mints need signatures from three minter addresses fixed at deployment, no
+    setter; the owner withdraws the 0.2 ETH without a signature: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17.
+    Refuter agreed (its answer re-run and recorded). A separate private lead is filed for the owner (file name only:
+    nft-73b93f6b-lead.md).'
+related: []
 ---
 
-## Summary
+## What happens
 
-awardItemWL, awardItemHolder and awardItemPB each require ecrecover to equal one of three minters fixed at declaration, with no setter. claimBalance and changeOwner are owner direct calls.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code, every signed function stops. Users' funds behind it are stuck unless another path releases them; where only the operator's own money is at stake the operator withdraws and redeploys.
+The WOF2 collection mints by signature only when ecrecover returns one of three minter addresses written in the code, with no setter. If a minter account takes real code, that mint route stops. Minting is open (275 of 7,777) but saw no calls in the 90 days to the block.
 
 ## Evidence
 
-- How it was placed: NFT awardItemWL/Holder/PB: three minter addresses fixed at declaration with no setter; only these mint gates stop (MEDIUM). Read.
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- NFT.sol: wlMinter 0x471b…137E, pbMinter 0x16e5…81E5, holderMinter 0x5431…21E8; no setters
-- all three minters have code 0x today; owner 0x7DE7…60cb (changeOwner exists)
-- totalMint 275, publicMintOpen true at 26438999; claimBalance(onlyOwner) moves ETH without a signature
+- [awardItemWL, awardItemHolder, awardItemPB](https://etherscan.io/address/0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c#code) each require recoverSigner to equal a fixed minter.
+- [claimBalance](https://etherscan.io/address/0x73b93f6bd45a9e5df3ae1a2996ffebcaec2f852c#code) pays the owner without any signature.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $361 (ETH and 49 priced tokens).
-- Activity: 0 transactions called it in the 90 days before that block.
+### Mechanism
 
-## Remediation
+awardItemWL (1200-1216), awardItemHolder (1218-1229) and awardItemPB (1233-1249) require recoverSigner(message, sig) (ecrecover, 1279-1289) to equal wlMinter, holderMinter or pbMinter. These are set at declaration (1164-1166) and no function writes them; the contract is not a proxy. claimBalance (1251-1253) sends ETH to the owner with transfer; adminMint (1255) lets the owner mint while totalMint <= 300. The owner 0x7de7...60cb is an account with no code.
 
-None on-chain for the gated mints; adminMint works only while totalMint ≤ 300.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: funds locked: the owner can call claimBalance (simulated) and changeOwner moves that role; a plain address is refused.
+- Ruled out: an ERC-1271 route for minters with code: recoverSigner uses ecrecover only.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-fixed-signer` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: MEDIUM. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.
