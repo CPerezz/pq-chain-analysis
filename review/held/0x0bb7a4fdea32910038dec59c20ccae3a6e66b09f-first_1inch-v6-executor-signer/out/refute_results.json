@@ -1,0 +1,56 @@
+[
+ {
+  "id": "sel-execute",
+  "says": "execute 0x4b64e492 in the code",
+  "status": "ok",
+  "found": "0x4b64e492 present"
+ },
+ {
+  "id": "signer-const",
+  "says": "the signer is a constant",
+  "status": "ok",
+  "found": "present in 19,207 bytes"
+ },
+ {
+  "id": "no-owner",
+  "says": "no owner()",
+  "status": "ok",
+  "found": "0x8da5cb5b absent"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 19,207 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "signer-no-code",
+  "says": "the signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "1 wei",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "router-swap",
+  "says": "a 1inch v6 router swap that uses this executor",
+  "status": "ok",
+  "found": "block 24,024,240, to 0x111111125421ca6dc452d289314280a0f8842a65, succeeded"
+ },
+ {
+  "id": "recent-call",
+  "says": "the latest call touching the executor (block 26,418,866) is an account calling itself with aggregate3, not a router swap",
+  "status": "ok",
+  "found": "block 26,418,866, to 0xe71e46a8dd85bb3818fbbdaf8179da50a12d7166, succeeded"
+ }
+]
