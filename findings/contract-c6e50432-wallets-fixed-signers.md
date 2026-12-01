@@ -1,5 +1,5 @@
 ---
-id: contract-c6e50432-signed-shortcut-lost
+id: contract-c6e50432-wallets-fixed-signers
 format: 2
 title: Wallet holding 623,239 USDC locks only if all three signers take real code
 status: confirmed
@@ -7,7 +7,7 @@ severity: INFORMATIONAL
 justification: A signer with real code still approves by calling; funds lock only once all three signers have real
   code.
 category: migration-notice
-pattern: PQ-19
+pattern: PQ-17
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -243,11 +243,11 @@ Unverified code (BitGo WalletSimple layout); read from the disassembly and check
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: breaks by itself: the same payout replayed under EIP-8151 alone succeeds; the recovery forwards all gas.
 - Ruled out: an ERC-1271 path for a signer with code: neither ERC-1271 selector is in the code.
-- Ruled out: PQ-17 (signers that cannot sign lock the funds): a signer with real code still approves by calling, so one migrated signer loses only its signature.
+- Ruled out: PQ-19 (the same act open by a direct call): a signer with real code can still be the caller, but every payout also needs a second signer's recovered ECDSA signature, so the wallet locks once all three signers have real code, which PQ-19 ('nothing is locked') excludes; PQ-17 by the patterns' step 3.
 - Ruled out: a way to replace signers or upgrade: the dispatcher has no setter, no delegatecall, no admin.
 - Ruled out: signers already with code: all three stored signers are empty accounts at the block; safe mode is off.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

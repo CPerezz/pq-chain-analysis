@@ -1,5 +1,5 @@
 ---
-id: contract-6e52681f-signed-shortcut-lost
+id: contract-6e52681f-fixed-signer
 format: 2
 title: BitGo wallet locks funds only once all three fixed signers get real code
 status: candidate
@@ -7,7 +7,7 @@ severity: INFORMATIONAL
 justification: A real-code signer still approves by calling the wallet; funds lock only once all three signers have
   real code.
 category: migration-notice
-pattern: PQ-19
+pattern: PQ-17
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -208,7 +208,7 @@ Unverified code in the BitGo WalletSimple layout (signers array in slot 0, safeM
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: PQ-17 (fixed signer that stops counting): a signer with real code keeps approving by being the caller, so the wallet does not refuse the act until all three have real code; PQ-19 by the patterns' step 3.
+- Ruled out: PQ-19 (the same act open by a direct call): a signer with real code can still be the caller, but every payout also needs a second signer's recovered ECDSA signature, so the wallet locks once all three signers have real code, which PQ-19 ('nothing is locked') excludes; PQ-17 by the patterns' step 3.
 - Ruled out: an ERC-1271 path for a signer with code: neither ERC-1271 selector appears in the runtime code.
 - Ruled out: a way to replace a signer or upgrade: the dispatcher's nine selectors include no signer setter; slot 0 (signers length) is 3 and signers(3) reverts; not a proxy.
 - Ruled out: breaks by itself: the recovery forwards all remaining gas, no fixed amount; the dossier lists no replays for this code.

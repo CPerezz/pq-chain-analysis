@@ -1,5 +1,5 @@
 ---
-id: contract-1874c949-signed-shortcut-lost
+id: contract-1874c949-wallets-fixed-signers
 format: 2
 title: Old BitGo-style wallet locks its ETH if all three signers move to real code
 status: candidate
@@ -7,7 +7,7 @@ severity: INFORMATIONAL
 justification: A migrated signer still approves by calling directly; funds lock only once all three signers have
   real code.
 category: migration-notice
-pattern: PQ-19
+pattern: PQ-17
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -147,14 +147,15 @@ sources:
   verdict: reported
   rating: HIGH
 reviews:
-- who: reader-1, the reader who settled the row
-  date: 2026-11-30
+- who: reader-1, the reader who settled the row (also its author)
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'moved: Unverified BitGo-style wallet (4.46 ETH): a signer approves by calling, the co-signer by ECDSA signature;
-    no setter. Moved to signed-shortcut-lost, PQ-19, INFORMATIONAL; locks only once all three signers have real
-    code. Candidate: whose money it is stays open. Refuter checked the mechanism; unsure only on whose.'
+  note: 'moved: Unverified BitGo-style wallet (4.46 ETH): a signer approves by calling, the co-signer by ECDSA signature
+    (it must differ from the caller); no setter. Moved to signed-shortcut-lost, PQ-19, INFORMATIONAL; locks only
+    once all three signers have real code (the PR #36 verifier caught reviewer notes that said two; the reader corrected
+    them). Candidate: whose money it is stays open.'
 related: []
 ---
 
@@ -176,7 +177,7 @@ The decompiled code (BitGo WalletSimple layout: signers array slot 0, safeMode f
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 50 addresses run this code.
-- Ruled out: PQ-17 (fixed signer that stops counting): a migrated signer keeps approving by being the caller, so the wallet does not refuse the act; PQ-19 by the patterns' step 3.
+- Ruled out: PQ-19 (the same act open by a direct call): a signer with real code can still be the caller, but every payout also needs a second signer's recovered ECDSA signature, so the wallet locks once all three signers have real code, which PQ-19 ('nothing is locked') excludes; PQ-17 by the patterns' step 3.
 - Ruled out: an ERC-1271 path for a signer with code: calling isValidSignature(bytes32,bytes) and the legacy isValidSignature(bytes,bytes) both return empty (no such function), and neither selector's bytes appear in the runtime code.
 - Ruled out: a way to replace or add a signer, or an upgrade: the dispatcher's 11 selectors include no signer-setting function; storage slot 0 (the signers array length) is 3 and the contract is not a proxy.
 - Ruled out: breaks by itself: the recovery is a call to the precompile forwarding remaining gas; no fixed gas amount.

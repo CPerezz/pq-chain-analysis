@@ -1,12 +1,12 @@
 ---
-id: walletsimple-78b3b8ae-signed-shortcut-lost
+id: walletsimple-78b3b8ae-wallets-fixed-signers
 format: 2
 title: 2-of-3 wallet clone locks its USDT if all its owners move to real code
 status: candidate
 severity: INFORMATIONAL
 justification: A migrated owner still approves by calling directly; funds lock only once every owner has real code.
 category: migration-notice
-pattern: PQ-19
+pattern: PQ-17
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -187,7 +187,7 @@ This address is a minimal clone of 0xdcd6f2f3 (WalletSimple, verified). sendMult
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 144 addresses run this code.
-- Ruled out: PQ-17 (fixed signer that stops counting): the migrated owner keeps approving by being the caller (line 130), so the wallet does not refuse the act; PQ-19 by the patterns' step 3.
+- Ruled out: PQ-19 (the same act open by a direct call): an owner with real code can still be the caller (line 130), but every payout also needs a second owner's recovered ECDSA signature, so the wallet locks once all three owners have real code, which PQ-19 ('nothing is locked') excludes; PQ-17 by the patterns' step 3.
 - Ruled out: an ERC-1271 path for an owner with code: neither ERC-1271 selector is in the implementation's runtime code.
 - Ruled out: a way to replace or add a signer, or an upgrade: the mapping is written only in init (line 76), which runs once; the clone points at a fixed implementation and has no admin.
 - Ruled out: breaks by itself: ecrecover is called with all remaining gas; no fixed gas amount.
@@ -201,4 +201,4 @@ This address is a minimal clone of 0xdcd6f2f3 (WalletSimple, verified). sendMult
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.
