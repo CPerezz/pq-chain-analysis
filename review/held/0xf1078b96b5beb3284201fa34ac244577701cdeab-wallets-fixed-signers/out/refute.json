@@ -1,0 +1,55 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Ownbit-style 2-of-2 multisig (unverified bytecode, same template as 0x5f003f5e…): every spend needs both fixed owners' ECDSA signatures, both distinct; nothing replaces an owner, so it locks once either takes real code.",
+  "how_bad": "INFORMATIONAL migration notice; holds 0.001 USDT at the block.",
+  "whose_money": "The two owners' (users', per the row): the wallet itself holds the USDT.",
+  "what_can_the_team_do": "Have both owners move the USDT to a wallet with replaceable owners before either account takes real code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Same signature-count/reqc/ecrec/owner-map/distinct checks as the sibling wallet, read from this address's own code; getOwners/getRequired confirm 2 owners, 2 required; USDT balanceOf returns 1000 (0.001 USDT)", "checks": ["reqc-bc", "ecrec-bc", "owner-map-bc", "distinct-bc", "owners", "req", "usdt"]},
+  {"part": "what-2", "holds": true, "why": "The dispatcher's only six functions are the two getters, getSpendNonce, MAX_OWNER_COUNT, and spend/spendERC20 which both run the signature-count, reqc and owner-map checks; no function lets a caller act without two valid owner signatures; no ERC-1271 path exists to ask a migrated owner another way", "checks": ["dispatch", "no1271a", "no1271b"]},
+  {"part": "evidence-1", "holds": true, "why": "reqc and ecrec bytecode present as the author cites", "checks": ["reqc-bc", "ecrec-bc"]},
+  {"part": "evidence-2", "holds": true, "why": "getOwners returns the same two addresses the owner-mapping slots flag", "checks": ["owners", "isowner1", "isowner2"]},
+  {"part": "title", "holds": true, "why": "Both owner accounts have no code; both signatures are required and must be distinct owners; the wallet holds USDT", "checks": ["c1", "c2", "req", "distinct-bc", "usdt"]},
+  {"part": "justification", "holds": true, "why": "reqc ties the signature count to slot1 (owner count) and slot2 (required count), both 2; each is recovered and checked", "checks": ["reqc-bc", "ecrec-bc", "owner-map-bc"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: a fixed owner set, no setter, each spend needs a recovered signature from each", "checks": ["dispatch", "owner-map-bc"]},
+  {"part": "action", "holds": true, "why": "The two runtime SSTOREs both target slot 3 (the spend nonce); the owner mapping (slot 0) and owner count (slot 1) are never written after deployment; dispatcher has no owner-replacing function", "checks": ["dispatch", "nonce-sstore"]},
+  {"part": "whose", "holds": true, "why": "getOwners names the two holders; USDT balanceOf of this address alone (not the family total) is 1000", "checks": ["owners", "usdt"]},
+  {"part": "severity", "holds": true, "why": "PQ-17 is a migration-notice category: INFORMATIONAL applies when the break needs a key holder to move its own account to code (AGENTS.md Severity table); the recovery forwards all remaining gas (no fixed amount), so nothing fails under EIP-8151 with nobody migrating", "checks": ["reqc-bc", "ecrec-bc"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "neither ERC-1271 selector present; EXTCODESIZE uses are solc's pre-call guards before an ERC20 transfer call, not a signer branch", "checks": ["no1271a", "no1271b"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy; the wallet holds the USDT itself"},
+  "key-state": {"result": "tried-holds", "note": "owner mapping flags both addresses, both owners have no code", "checks": ["isowner1", "isowner2", "c1", "c2"]},
+  "setter": {"result": "tried-holds", "note": "dispatcher lists getRequired, spend(98ad68a7), getOwners, getSpendNonce, spendERC20(d0590bad), MAX_OWNER_COUNT; the only two runtime SSTOREs both increment the slot-3 nonce, never the owner mapping or count", "checks": ["dispatch", "nonce-sstore"]},
+  "path-closed": {"result": "tried-holds", "note": "the dispatcher is reachable and USDT is not paused; nothing closes the path for good, it is open but unused (0 transactions in 90 days)", "checks": ["dispatch", "usdt-not-paused"]},
+  "direct-path": {"result": "tried-holds", "note": "the fallback dispatcher (full selector list in `dispatch`) covers every reachable function; besides the two getters, getSpendNonce and MAX_OWNER_COUNT, only spend and spendERC20 exist and both require the two-signature path above; no function moves funds without it", "checks": ["dispatch"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "both signatures are verified and consumed in the same call; nothing is held for a later check"},
+  "taken-back": {"result": "does-not-apply", "note": "not a PQ-15 rated finding"},
+  "wrong-code": {"result": "tried-holds", "note": "every bytecode pattern the card relies on (reqc, ecrec, owner-map, distinct, dispatcher selectors, nonce SSTORE) was re-read from this address's own runtime code at the pinned block, not a template match elsewhere; it differs byte-for-byte from the sibling 0x5f003f5e (different code_hash, same idiom), consistent with the row calling both 'template bd7bb1ad' copies, not one shared address", "checks": ["reqc-bc", "ecrec-bc", "owner-map-bc", "distinct-bc", "dispatch", "nonce-sstore"]},
+  "value-whose": {"result": "tried-holds", "note": "the 1000 raw USDT (0.001 USDT) read is this address's own balanceOf, not the family total ($0.00101 across 2 addresses per the dossier); the card's figure matches the per-address read", "checks": ["usdt"]},
+  "children": {"result": "does-not-apply", "note": "no CREATE, DELEGATECALL or sub-deployment in the code"},
+  "gas": {"result": "does-not-apply", "note": "a migration notice, not a gas finding"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the ecrecover call forwards all remaining gas (GAS CALL), no fixed amount; nothing here fails under EIP-8151 with nobody migrating", "checks": ["ecrec-bc"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "reqc-bc", "bytecode": "0xf1078b96b5beb3284201fa34ac244577701cdeab", "has": "60018054905087511115151561094e57600080fd5b60025487511015151561096057600080fd5b", "says": "signature count bounded by slot1 (owners) and slot2 (required)"},
+  {"id": "ecrec-bc", "bytecode": "0xf1078b96b5beb3284201fa34ac244577701cdeab", "has": "90808403906000865af1158015610a6c573d6000", "says": "recovery via a CALL forwarding all remaining gas"},
+  {"id": "owner-map-bc", "bytecode": "0xf1078b96b5beb3284201fa34ac244577701cdeab", "has": "54906101000a900460ff161515610c4b57600080fd5b", "says": "recovered address must be flagged in the owner mapping"},
+  {"id": "distinct-bc", "bytecode": "0xf1078b96b5beb3284201fa34ac244577701cdeab", "has": "161415610cbf57600080fd5b", "says": "two recovered addresses compared for equality; reverts on a match"},
+  {"id": "dispatch", "bytecode": "0xf1078b96b5beb3284201fa34ac244577701cdeab", "has": "80631398a5f6146100c857806398ad68a7146100f3578063a0e67e2b14610229578063c6a2a9f114610295578063d0590bad146102c0578063d74f8edd14610329575b", "says": "the full function list"},
+  {"id": "nonce-sstore", "bytecode": "0xf1078b96b5beb3284201fa34ac244577701cdeab", "has": "6001600354016003819055", "says": "the spend/spendERC20 nonce increment (slot 3), the only runtime SSTORE target"},
+  {"id": "no1271a", "selector": "0xf1078b96b5beb3284201fa34ac244577701cdeab", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "no ERC-1271"},
+  {"id": "no1271b", "selector": "0xf1078b96b5beb3284201fa34ac244577701cdeab", "fn": "isValidSignature(bytes,bytes)", "absent": true, "says": "no legacy ERC-1271"},
+  {"id": "owners", "call": "0xf1078b96b5beb3284201fa34ac244577701cdeab", "fn": "getOwners()(address[])", "is": ["0x02c63d0b7ef23407128ea7e7acd93377f0fd72b2", "0xa8a0802224769a61d950ee70419fad07cba27ecd"], "says": "two owners"},
+  {"id": "req", "call": "0xf1078b96b5beb3284201fa34ac244577701cdeab", "fn": "getRequired()(uint256)", "is": 2, "says": "two signatures required"},
+  {"id": "isowner1", "storage": "0xf1078b96b5beb3284201fa34ac244577701cdeab", "slot": "0x8cadd419363facf21d9e51462c063b82d7e55a443dc7694543a2d892559ca076", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "owner 1 flagged"},
+  {"id": "isowner2", "storage": "0xf1078b96b5beb3284201fa34ac244577701cdeab", "slot": "0x5864f60902030fbde48eb2421cf3ed3996fddeb6e62aa9a6df2388dd8bdc9662", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "owner 2 flagged"},
+  {"id": "c1", "code": "0x02c63d0b7ef23407128ea7e7acd93377f0fd72b2", "is": "empty", "says": "owner 1 has no code"},
+  {"id": "c2", "code": "0xa8a0802224769a61d950ee70419fad07cba27ecd", "is": "empty", "says": "owner 2 has no code"},
+  {"id": "usdt", "call": "0xdac17f958d2ee523a2206206994597c13d831ec7", "fn": "balanceOf(address)(uint256)", "args": ["0xf1078b96b5beb3284201fa34ac244577701cdeab"], "is": 1000, "says": "0.001 USDT at this address"},
+  {"id": "usdt-not-paused", "call": "0xdac17f958d2ee523a2206206994597c13d831ec7", "fn": "paused()(bool)", "is": false, "says": "USDT transfers are not paused"}
+ ]
+}

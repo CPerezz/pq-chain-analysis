@@ -3862,3 +3862,27 @@ at	key	who	step	outcome	detail
 2026-12-01T03:56:48Z	fixed-signer|0x87c3f2c6f12e68e7722cdb7bb11b1befb33f98c5	reader-1	file	removed	triage/eip-8151-fixed-signer.md
 2026-12-01T03:56:48Z	signer-upgrade-only|0x1fe638b2a72235c6a0538f7bffa42951ead9796a	reader-1	file	removed	
 2026-12-01T03:56:48Z	signer-upgrade-only|0x2ac7f0734b119d3b192cf1fb9c7db53c7af80202	reader-1	file	removed	
+2026-12-01T03:57:09Z	fixed-signer|0xfde6d7303868fd2046c15263c9268618092664d1	a-fde6d730	author	finding	candidate INFORMATIONAL PQ-19 as ambireaccount-fde6d730-signed-shortcut-lost
+2026-12-01T03:57:10Z	fixed-signer|0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1	a-bdc4dd4d	author	finding	confirmed INFORMATIONAL PQ-17 as zklinkfastpool-bdc4dd4d-fixed-signer
+2026-12-01T03:57:10Z	signed-shortcut-lost|0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208	a-2a0c0dbe	author	finding	confirmed INFORMATIONAL PQ-19 as exchange-2a0c0dbe-signed-shortcut-lost
+2026-12-01T03:57:10Z	signed-shortcut-lost|0x1ce7ae555139c5ef5a57cc8d814a867ee6ee33d8	a-1ce7ae55	author	finding	confirmed INFORMATIONAL PQ-19 as tokenstore-1ce7ae55-signed-shortcut-lost
+2026-12-01T03:57:17Z	wallets-fixed-signers|0x30b71d015f60e2f959743038ce0aaec9b4c1ea44	r-30b71d01	refuter	agree	
+2026-12-01T03:57:24Z	wallets-fixed-signers|0x5f003f5e57fa3fd73ccba385ad44b804e1e96600	r-5f003f5e	refuter	agree	
+2026-12-01T03:57:24Z	wallets-fixed-signers|0x79513c52a771830fb97b3912e47cde50f0227f53	r-79513c52	refuter	agree	
+2026-12-01T03:57:24Z	wallets-fixed-signers|0xf1078b96b5beb3284201fa34ac244577701cdeab	r-f1078b96	refuter	agree	
+2026-12-01T03:57:52Z	wallets-fixed-signers|0x30b71d015f60e2f959743038ce0aaec9b4c1ea44	reader-1	reader	re-rated	Verified BitGo-style wallet: no branch skips the co-signer's ECDSA recovery; signers fixed in the constructor; replays pass today, fail once the co-signer has code, pass with a delegation. Re-rated HIGH to INFORMATIONAL, PQ-17: locks only once all three signers have real code. Refuter agreed with no objection.
+2026-12-01T03:57:53Z	wallets-fixed-signers|0x5f003f5e57fa3fd73ccba385ad44b804e1e96600	reader-1	reader	re-rated	Unverified Ownbit 2-of-2 wallet: no caller gate; every value-moving function needs both owners' distinct signatures; the only SSTORE is the spend nonce. Locks once either owner takes real code. Re-rated HIGH to INFORMATIONAL, PQ-17. Refuter agreed with no objection.
+2026-12-01T03:57:53Z	wallets-fixed-signers|0x79513c52a771830fb97b3912e47cde50f0227f53	reader-1	reader	re-rated	Unverified BitGo-style wallet: the caller must be a signer and a different signer's ECDSA signature is recovered; a real signed send succeeded 80 days before the block. Re-rated HIGH to INFORMATIONAL, PQ-17: locks only once all three signers have real code. Refuter agreed with no objection.
+2026-12-01T03:57:53Z	wallets-fixed-signers|0xf1078b96b5beb3284201fa34ac244577701cdeab	reader-1	reader	re-rated	Unverified Ownbit 2-of-2 wallet (0.001 USDT): both owners' distinct ECDSA signatures for every spend; owners fixed. Locks once either owner takes real code. Re-rated HIGH to INFORMATIONAL, PQ-17. Refuter agreed with no objection.
+2026-12-01T03:58:14Z	fixed-gas-recovery|0xe5a04d98538231b0fab9aba60cd73ce4ff3039df	a-e5a04d98	author	finding	candidate CRITICAL PQ-14 as etherflip-e5a04d98-fixed-gas-recovery
+2026-12-01T03:58:14Z	fixed-signer|0xe5a04d98538231b0fab9aba60cd73ce4ff3039df	a-e5a04d98	author	not-affected	not-affected
+2026-12-01T04:02:18Z	signer-upgrade-only|0x3a535bf46599b70baa1143c23f1cb2a07bc1ec46	reader-1	file	removed	
+2026-12-01T04:02:18Z	signer-upgrade-only|0x47268f485a1f42e58d41b41f3ba696e18eced6ed	reader-1	file	removed	
+2026-12-01T04:02:18Z	fixed-signer|0x1fa2637b9fab0cd14290a7ee908ddc9688a15120	reader-1	file	removed	
+2026-12-01T04:02:18Z	signer-upgrade-only|0x085d652629635032732df136c4b593099ada33e8	reader-1	file	removed	
+2026-12-01T04:02:18Z	signer-upgrade-only|0x8854e133a4ebf1dbcd526471015abbceec6d841c	reader-1	file	removed	triage/eip-8151-signer-upgrade-only.md
+2026-12-01T04:02:18Z	fixed-signer|0x8f31f2d7dad5221b12143e2bfa2f32faecd97bc1	reader-1	file	removed	triage/eip-8151-fixed-signer.md
+2026-12-01T04:02:18Z	signer-upgrade-only|0x3d10294b8cebdd880afcc6d96e77cf5c5f32679d	reader-1	file	removed	
+2026-12-01T04:02:18Z	signer-upgrade-only|0xa723a9932d29907f7bc24edc2ed71f6dbeb65712	reader-1	file	removed	
+2026-12-01T04:02:18Z	fixed-signer|0x7561deaf4ecf96dc9f0d50b4136046979acdad3e	reader-1	file	moved	findings/contract-7561deaf-rotate-signer-before-migrating.md
+2026-12-01T04:02:18Z	signer-upgrade-only|0x5149ae03ef5fcda702d3af5c4edcaba91377dee6	reader-1	file	removed	
