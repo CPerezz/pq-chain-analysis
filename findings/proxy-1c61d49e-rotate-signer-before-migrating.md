@@ -1,7 +1,7 @@
 ---
-id: emissary-6d104cb9-rotate-signer-before-migrating
+id: proxy-1c61d49e-rotate-signer-before-migrating
 format: 2
-title: 'Emissary implementation: rotate an ECDSA signer before it takes real code'
+title: 'The Compact Emissary: rotate an ECDSA signer before it takes real code'
 status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a sponsor's stored signer moves its own account to real code; the sponsor can store
@@ -12,19 +12,19 @@ study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
 contract:
-  address: '0x6d104cb9ba954fcff85d8a83cf9cf35f596ab56c'
-  name: Emissary
+  address: '0x1c61d49eef44ef278d2fd8ae7d2c6806a8ac4263'
+  name: Proxy
   code: verified
   code_url: https://etherscan.io/address/0x6d104cb9ba954fcff85d8a83cf9cf35f596ab56c#code
-  copies: 4
-  family: e257736ab831dda52b05d68f2f63e28b
-  upgradeable: 'no'
+  proxy_of: '0x6d104cb9ba954fcff85d8a83cf9cf35f596ab56c'
+  copies: 1
+  upgradeable: 'yes'
+  admin: '0x61e8ac0a758afeefbd556f713ecf0a8cbd00288f'
 value:
   usd: 0
   whose: users
   basis: held
-activity:
-  txs_90d: 0
+activity: {}
 impact: liveness
 action: Tell sponsors to store a new signer with setConfig before a stored signer's account takes real code.
 evidence_level: source
@@ -94,47 +94,76 @@ checks:
   is: '0x6d104cb9ba954fcff85d8a83cf9cf35f596ab56c'
   says: the proxy runs this implementation
   for:
+  - proxy_of
   - what
 - id: nologs
-  logs: '0x6d104cb9ba954fcff85d8a83cf9cf35f596ab56c'
+  logs: '0x1c61d49eef44ef278d2fd8ae7d2c6806a8ac4263'
   topic: '0xea8685e1180d143cf8e858e730853108cb4f6b46f3ab63a29074da66ca1d9e0e'
   from: 24534681
   count: 0
-  says: no config was set on the implementation in this range
+  says: no config was set on the proxy in this range
   for:
   - evidence-2
   - what
+- id: owner
+  call: '0x1c61d49eef44ef278d2fd8ae7d2c6806a8ac4263'
+  fn: owner()(address)
+  is: '0x61e8ac0a758afeefbd556f713ecf0a8cbd00288f'
+  says: the proxy's owner
+  for:
+  - upgradeable
+- id: upgrade
+  source: '0x1c61d49eef44ef278d2fd8ae7d2c6806a8ac4263'
+  file: node_modules/solady/src/utils/UpgradeableBeacon.sol
+  line: 148
+  has: function upgradeTo(address newImplementation) public virtual onlyOwner {
+  says: the owner can replace the implementation
+  for:
+  - upgradeable
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-1c61d49e-q, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Anon (2026-12-01): the Emissary proxy in use (runs 0x6d104cb9; only its live owner can upgradeTo):
+    any sponsor can store an ECDSA signer for itself with setConfig and must rotate it before that signer''s account
+    takes real code; no config set yet. INFORMATIONAL PQ-17. New row added by the reader; refuter agreed.'
 related: []
 ---
 
 ## What happens
 
-This is the implementation behind proxy 0x1c61d49e, which has its own card. setConfig lets any sponsor store an ECDSA signer for itself. Once that signer's account takes real code its signatures fail; an EIP-7702 delegation keeps working. No config is set here yet.
+This proxy runs The Compact Emissary 0x6d104cb9, which has its own card. setConfig lets any sponsor store an ECDSA signer for itself. Once that signer's account takes real code its signatures fail; an EIP-7702 delegation keeps working. No config is set here yet.
 
 ## Evidence
 
 - [_validateSignature](https://etherscan.io/address/0x6d104cb9ba954fcff85d8a83cf9cf35f596ab56c#code) compares an ECDSA recovery with the sponsor's stored signer; [setConfig](https://etherscan.io/address/0x6d104cb9ba954fcff85d8a83cf9cf35f596ab56c#code) stores it.
-- No EmissaryConfigUpdated logs on this address from block 24,534,681 to 26,438,999 ([code](https://etherscan.io/address/0x6d104cb9ba954fcff85d8a83cf9cf35f596ab56c#code)).
+- No EmissaryConfigUpdated logs on [this proxy](https://etherscan.io/address/0x1c61d49eef44ef278d2fd8ae7d2c6806a8ac4263#code) from block 24,534,681 to 26,438,999.
 
 ## Reviewer notes
 
 ### Mechanism
 
-_validateSignature (Emissary.sol 301-303) loads the signer stored for the sponsor, config id and lock tag and compares ECDSA.recoverCalldata with it, with no ERC-1271 fallback. setConfig (114-218) stores that signer from the first 20 bytes of validatorConfig (167-168); a sponsor calling it itself needs no signature (201), and replacing a signer already stored under the same config id also needs the allocator's ERC-1271 signature (211-214), while a fresh config id does not. Every call emits EmissaryConfigUpdated (217). This address is the implementation that proxy 0x1c61d49eef44ef278d2fd8ae7d2c6806a8ac4263 delegates to; anyone can also call setConfig here directly.
+_validateSignature (Emissary.sol 301-303) loads the signer stored for the sponsor, config id and lock tag and compares ECDSA.recoverCalldata with it, with no ERC-1271 fallback. setConfig (114-218) stores that signer from the first 20 bytes of validatorConfig (167-168); a sponsor calling it itself needs no signature (201), and replacing a signer already stored under the same config id also needs the allocator's ERC-1271 signature (211-214), while a fresh config id does not. Every call emits EmissaryConfigUpdated (217). This proxy (an UpgradeableBeacon whose fallback delegates) runs implementation 0x6d104cb9ba954fcff85d8a83cf9cf35f596ab56c, and its owner 0x61e8ac0a758afeefbd556f713ecf0a8cbd00288f (an EIP-7702-delegated account) can upgrade it.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
+- Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a stored ECDSA signer: the ECDSA validator only compares the recovery with the stored address (lines 301-303).
 - Ruled out: a closed path: setConfig is open to any sponsor at any time (lines 114-218), so the empty event history does not close it.
-- Ruled out: the proxy 0x1c61d49eef44ef278d2fd8ae7d2c6806a8ac4263 that runs this code: it has its own card.
+- Ruled out: the implementation 0x6d104cb9ba954fcff85d8a83cf9cf35f596ab56c alone: it has its own card.
 
 ### History
 
