@@ -3403,3 +3403,37 @@ at	key	who	step	outcome	detail
 2026-12-01T02:57:30Z	wallets-fixed-signers|0x4dc04386fc6461ff16894d8e694ad50ccef4a7e6	reader-1	file	re-rated	findings/contract-4dc04386-wallets-fixed-signers.md
 2026-12-01T02:57:30Z	fixed-signer|0x1fc03ab8842718c3ac511f2d0a5dd1d09459384f	reader-1	file	moved	findings/fintoch-1fc03ab8-wallets-fixed-signers.md
 2026-12-01T02:57:30Z	fixed-signer|0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e	reader-1	file	re-rated	findings/contract-d1b1c2c1-fixed-signer.md
+2026-12-01T02:58:38Z	fixed-signer|0xb1d39657ca16fd08883c5fbb03e1488457a285e3	reader-1	take		
+2026-12-01T02:58:38Z	fixed-signer|0x8f31f2d7dad5221b12143e2bfa2f32faecd97bc1	reader-1	take		
+2026-12-01T02:58:38Z	signer-upgrade-only|0x64a6dc2ba8493800e5ee8d7776cf2c1dcbe12a74	reader-1	take		
+2026-12-01T02:58:38Z	fixed-signer|0x9f42a800c80c18646a9e9e475e6451196e16888e	reader-1	take		
+2026-12-01T02:58:38Z	fixed-signer|0xc2cb7bce682af8ad9e1e1c1dec183a0902456482	reader-1	take		
+2026-12-01T02:58:38Z	fixed-signer|0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28	reader-1	take		
+2026-12-01T02:58:38Z	signer-upgrade-only|0x53fe041aa9dbcba0a72ec778af83b10433559546	reader-1	take		
+2026-12-01T02:58:38Z	signer-upgrade-only|0xdce246b9778e63714fc085c498d908295acad0e8	reader-1	take		
+2026-12-01T02:58:38Z	wallets-fixed-signers|0x2d3f75cedea57c1bc223af77807fdbdfd5b7ce40	reader-1	take		
+2026-12-01T02:58:38Z	fixed-signer|0x83fcaef2230ec6f36d84717c2222817431e9b377	reader-1	take		
+2026-12-01T02:58:38Z	wallets-fixed-signers|0x353d28177bab012a569f51e2b737b82bf1c373bc	reader-1	take		
+2026-12-01T02:58:38Z	fixed-signer|0x072aaea048994c6124a1cc9f23e27e72adbb3ba0	reader-1	take		
+2026-12-01T03:00:56Z	signer-upgrade-only|0x21c2fd6c68078b68e13db558ac22b66f2655591b	r-21c2fd6c-2	refuter	agree	
+2026-12-01T03:01:13Z	signer-upgrade-only|0x21c2fd6c68078b68e13db558ac22b66f2655591b	reader-1	reader	removed	Unverified proxy: its one signature routine (signed upgrade and signed freeze) falls back to ERC-1271 for a signer with code, and the direct upgradeTo and freeze gate on CALLER == admin with no recovery; the admin holds no code and the proxy is not frozen. Not affected. Two refuters agreed (the second read the disassembly).
+2026-12-01T03:01:42Z	wallets-fixed-signers|0x2d3f75cedea57c1bc223af77807fdbdfd5b7ce40	a-2d3f75ce	author	finding	candidate INFORMATIONAL PQ-17 as contract-2d3f75ce-wallets-fixed-signers
+2026-12-01T03:01:42Z	wallets-fixed-signers|0x353d28177bab012a569f51e2b737b82bf1c373bc	a-353d2817	author	not-affected	not-affected
+2026-12-01T03:02:35Z	wallets-fixed-signers|0xc12f0a46369d29b9514375dbedc96d174030323e	r-c12f0a46	refuter	agree	
+2026-12-01T03:03:28Z	fixed-signer|0xc2cb7bce682af8ad9e1e1c1dec183a0902456482	a-c2cb7bce	author	finding	candidate INFORMATIONAL PQ-19 as contract-c2cb7bce-signed-shortcut-lost
+2026-12-01T03:03:28Z	fixed-signer|0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28	a-cfea9a25	author	finding	candidate INFORMATIONAL PQ-17 as contract-cfea9a25-fixed-signer
+2026-12-01T03:03:28Z	fixed-signer|0x83fcaef2230ec6f36d84717c2222817431e9b377	a-83fcaef2	author	not-affected	not-affected
+2026-12-01T03:03:29Z	fixed-signer|0x072aaea048994c6124a1cc9f23e27e72adbb3ba0	a-072aaea0	author	finding	candidate INFORMATIONAL PQ-17 as contract-072aaea0-fixed-signer
+2026-12-01T03:04:24Z	wallets-fixed-signers|0x2d3f75cedea57c1bc223af77807fdbdfd5b7ce40	r-2d3f75ce	refuter	agree	
+2026-12-01T03:04:24Z	wallets-fixed-signers|0x353d28177bab012a569f51e2b737b82bf1c373bc	r-353d2817	refuter	agree	
+2026-12-01T03:04:57Z	wallets-fixed-signers|0x2d3f75cedea57c1bc223af77807fdbdfd5b7ce40	reader-1	reader	re-rated	Unverified 3-of-5 wallet: five stored owners (a sixth slot empty), none with code; ECDSA only, nonce-only SSTORE, the executor check is no bypass; replays pass under EIP-8151 alone and fail only with code at a signer (a delegation works). Locks once three owners take real code. Re-rated HIGH to INFORMATIONAL, PQ-17. Refuter agreed with no objection.
+2026-12-01T03:05:05Z	signature-rechecked|0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83	reader-1	file	re-rated	findings/paymentchannels-a0fb83ad-signature-rechecked.md
+2026-12-01T03:05:05Z	fixed-gas-recovery|0xbe07ffc1f34479f38c6cc1fc04dbc665a23b25cf	reader-1	file	removed	
+2026-12-01T03:05:05Z	wallets-fixed-signers|0x3307c77fcef08bbac57e324e44ac0d7aa53bb9d3	reader-1	file	re-rated	findings/contract-3307c77f-wallets-fixed-signers.md
+2026-12-01T03:05:05Z	wallets-fixed-signers|0x097511b9af934c6acb44ba110c24783f57fb4cbb	reader-1	file	re-rated	findings/contract-097511b9-wallets-fixed-signers.md
+2026-12-01T03:05:05Z	wallets-fixed-signers|0x98bc31ea2bf7283f4e87c15ef28cf3a386dbad32	reader-1	file	re-rated	findings/contract-98bc31ea-wallets-fixed-signers.md
+2026-12-01T03:05:05Z	wallets-fixed-signers|0x9e8ecc46e68c7804e36b6522ba97aef518e3b861	reader-1	file	re-rated	findings/contract-9e8ecc46-wallets-fixed-signers.md
+2026-12-01T03:05:05Z	wallets-fixed-signers|0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c	reader-1	file	re-rated	findings/contract-60465097-wallets-fixed-signers.md
+2026-12-01T03:05:05Z	wallets-fixed-signers|0x6ea26d27e9f560ff92839483f9da4ec13153e46f	reader-1	file	re-rated	findings/contract-6ea26d27-wallets-fixed-signers.md
+2026-12-01T03:05:05Z	wallets-fixed-signers|0xe4d6dc6f51a952216be259c8fbe3221f677be25e	reader-1	file	re-rated	findings/contract-e4d6dc6f-wallets-fixed-signers.md
+2026-12-01T03:05:05Z	wallets-fixed-signers|0x7eb9e1c55d39a1180083182453a1d8b102646e1a	reader-1	file	re-rated	findings/walletsimple-7eb9e1c5-wallets-fixed-signers.md

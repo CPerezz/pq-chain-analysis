@@ -1,0 +1,56 @@
+[
+ {
+  "id": "len65",
+  "says": "a 65-byte signature goes to recovery; otherwise and after a mismatch the signer's code size is tested",
+  "status": "ok",
+  "found": "present in 3,174 bytes"
+ },
+ {
+  "id": "fallback",
+  "says": "a zero or mismatching recovered address jumps back to the code-size branch",
+  "status": "ok",
+  "found": "present in 3,174 bytes"
+ },
+ {
+  "id": "erc1271",
+  "says": "the ERC-1271 call writes selector 0x1626ba7e (pushed pre-shifted as 0x0b135d3f, SHL 0xe1 doubles it into the top 4 bytes) and the same value gates the return check",
+  "status": "ok",
+  "found": "present in 3,174 bytes"
+ },
+ {
+  "id": "one-signer",
+  "says": "the only signature check is called with the admin constant as signer",
+  "status": "ok",
+  "found": "present in 3,174 bytes"
+ },
+ {
+  "id": "admincaller",
+  "says": "the admin constant is compared with the caller in upgradeTo and freeze",
+  "status": "ok",
+  "found": "present in 3,174 bytes"
+ },
+ {
+  "id": "admin-eoa",
+  "says": "the admin has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "not-frozen",
+  "says": "frozen bit clear; implementation pointer d35dc116",
+  "status": "ok",
+  "found": "0x000000000000000000000000d35dc116220b166696431c7c6d76aa4d761faa64"
+ },
+ {
+  "id": "impl",
+  "says": "the delegatecall target is another address",
+  "status": "ok",
+  "found": "0xd35dc116220b166696431c7c6d76aa4d761faa64"
+ },
+ {
+  "id": "fallback-self-guard",
+  "says": "the forwarding fallback reverts when run at this address itself",
+  "status": "ok",
+  "found": "present in 3,174 bytes"
+ }
+]

@@ -1,0 +1,27 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card", "how_bad": "removal: no card", "whose_money": "removal: no card", "what_can_the_team_do": "removal: no card"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "own disassembly confirms the card: 0x0ab8-0x0c2f is the one signature-check routine (65-byte sig -> ecrecover at 0x0bda, equal to signer returns true at 0x0c09/0x0c00; else EXTCODESIZE of signer at 0x0ac5, if nonzero STATICCALL isValidSignature at 0x0b04 and require return == 0x1626ba7e at 0x0b16-0x0b29). Its only two callers are at 0x0397, reached from signed upgrade 0x52d04661 (typehash 324ca9ab) and signed freeze 0x69df0013 (typehash 6826d07a), both pushing the admin constant f9c41c0f as signer -- so a signer with real code still signs via ERC-1271, as the author says. Separately, upgradeTo 0x3659cfe6 (0x0176) and freeze 0x62a5af3b (0x046f) each check CALLER == admin constant directly (0x01c4-0x01f4, 0x04b0-0x04e1) and revert otherwise (0x47556579), recovering no signature; the admin f9c4 holds no code. Nothing here falls back to ERC-1271 for the admin calls, and nothing reopens an ECDSA-only path for the signer-upgrade mechanism", "checks": ["len65", "fallback", "erc1271", "one-signer", "admincaller", "admin-eoa", "not-frozen"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "dossier scan.window null, scan.recovered empty, no replays in the family; 0 calls in 90 days", "checks": ["one-signer"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the one DELEGATECALL (0x08e1) is the fallback forwarding to implementation() (0xd35dc116, its own address and row); it reverts when address(this) is 0x21c2 itself (0x087c-0x08aa). The only STATICCALLs are the precompile 1 recovery, isValidSignature, and implementation()", "checks": ["fallback-self-guard", "impl"]},
+  "other-contract": {"result": "tried-holds", "note": "dossier dependents empty; the signature is checked here, in 0x0ab8, not delegated", "checks": ["erc1271"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty; proxies running this code would only reach the fallback (every function reverts unless address(this) is 0x21c2, 0x0116 SUB/JUMPI to 0x0130), which forwards to the implementation", "checks": ["fallback-self-guard"]},
+  "disproof-read": {"result": "tried-holds", "note": "the author's reads are bytecode at this address; I re-read code, slot 10 and the admin's code at block 26438999", "checks": ["admin-eoa", "impl", "not-frozen"]},
+  "reopened": {"result": "tried-holds", "note": "the admin can only change slot 10 (implementation pointer, frozen bit); the beacon's own signature check is immutable code with the ERC-1271 fallback, so nothing reopens an ECDSA-only path here", "checks": ["erc1271", "admincaller"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "len65", "bytecode": "0x21c2fd6c68078b68e13db558ac22b66f2655591b", "has": "60418214610b5d575b803b610ad357", "says": "a 65-byte signature goes to recovery; otherwise and after a mismatch the signer's code size is tested"},
+  {"id": "fallback", "bytecode": "0x21c2fd6c68078b68e13db558ac22b66f2655591b", "has": "5f516001600160a01b03168015159081610c09575b50610c00575f80610b9856", "says": "a zero or mismatching recovered address jumps back to the code-size branch"},
+  {"id": "erc1271", "bytecode": "0x21c2fd6c68078b68e13db558ac22b66f2655591b", "has": "630b135d3f60e11b", "says": "the ERC-1271 call writes selector 0x1626ba7e (pushed pre-shifted as 0x0b135d3f, SHL 0xe1 doubles it into the top 4 bytes) and the same value gates the return check"},
+  {"id": "one-signer", "bytecode": "0x21c2fd6c68078b68e13db558ac22b66f2655591b", "has": "7f000000000000000000000000f9c41c0f456bcdfd868515705e09e03a621bce269586610ab856", "says": "the only signature check is called with the admin constant as signer"},
+  {"id": "admincaller", "bytecode": "0x21c2fd6c68078b68e13db558ac22b66f2655591b", "has": "7f000000000000000000000000f9c41c0f456bcdfd868515705e09e03a621bce26600160016" , "says": "the admin constant is compared with the caller in upgradeTo and freeze"},
+  {"id": "admin-eoa", "code": "0xf9c41c0f456bcdfd868515705e09e03a621bce26", "is": "empty", "says": "the admin has no code"},
+  {"id": "not-frozen", "storage": "0x21c2fd6c68078b68e13db558ac22b66f2655591b", "slot": "0xa", "is": "0x000000000000000000000000d35dc116220b166696431c7c6d76aa4d761faa64", "says": "frozen bit clear; implementation pointer d35dc116"},
+  {"id": "impl", "call": "0x21c2fd6c68078b68e13db558ac22b66f2655591b", "fn": "implementation()(address)", "is": "0xd35DC116220b166696431C7C6D76aA4d761Faa64", "says": "the delegatecall target is another address"},
+  {"id": "fallback-self-guard", "bytecode": "0x21c2fd6c68078b68e13db558ac22b66f2655591b", "has": "3081146107a057", "says": "the forwarding fallback reverts when run at this address itself"}
+ ]
+}
