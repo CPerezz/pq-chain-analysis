@@ -1,0 +1,104 @@
+[
+ {
+  "id": "tv-red",
+  "says": "BtcTxVerifier's redeemVerifier is this contract",
+  "status": "ok",
+  "found": "0xf3c2d0d821ec7343160adeddd5559b745bb12be2"
+ },
+ {
+  "id": "br3-tv",
+  "says": "the bridge uses BtcTxVerifier 0x1f0f891f",
+  "status": "ok",
+  "found": "0x1f0f891fb88287091dfc6225038336207374ec79"
+ },
+ {
+  "id": "prev",
+  "says": "no previous redeem verifier is accepted",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "upd-open",
+  "says": "a plain account reaches the checkpoint check",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: unknown checkpoint value', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "s-wit",
+  "says": "minerReward is a public input of the redeem proof",
+  "status": "ok",
+  "found": "contracts/verify-sign/BtcTxVerifier.sol lines 387-387: publicWitness[Redeem_Nb-1] = minerReward;"
+ },
+ {
+  "id": "s-rew",
+  "says": "updateRedeem pays the proven minerReward to the proof's zkpMiner",
+  "status": "ok",
+  "found": "contracts/deposit-redeem/zkBTCBridge.sol lines 375-375: feeAccount.splitUpdateChangeReward(minerReward, params.zkpMiner, txid);"
+ },
+ {
+  "id": "s-change",
+  "says": "updateRedeem books the redeem's change UTXO",
+  "status": "ok",
+  "found": "contracts/deposit-redeem/zkBTCBridge.sol lines 371-373: if (changeAmount > 0) { toOperator.utxoManager.updateChange(txid); }"
+ },
+ {
+  "id": "s-mint",
+  "says": "FeePool mints minerReward of its L2 token to zkpMiner",
+  "status": "ok",
+  "found": "contracts/deposit-redeem/FeePool.sol lines 362-364: function splitUpdateChangeReward(uint256 minerReward, address zkpMiner, bytes32 txid)external onlyRole(DEFAULT_ADMIN_ROL"
+ },
+ {
+  "id": "fa",
+  "says": "the bridge's fee account is FeePool 0x7be6f1ec",
+  "status": "ok",
+  "found": "0x7be6f1ecac63c8562da8ff769347c45fc4590bfb"
+ },
+ {
+  "id": "fa-admin",
+  "says": "the bridge is FeePool's admin, so splitUpdateChangeReward runs",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "tmp-bal",
+  "says": "TEMP_HOLDER_ADDRESS holds no zkBTC",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sel",
+  "says": "the gnark PLONK Verify entry point",
+  "status": "ok",
+  "found": "0x7e4f7a8a present"
+ },
+ {
+  "id": "b4",
+  "says": "the code staticcalls the modexp precompile",
+  "status": "ok",
+  "found": "present in 7,045 bytes"
+ },
+ {
+  "id": "r2-member",
+  "says": "role 2 holder",
+  "status": "ok",
+  "found": "0x23761b22d3677d374713069340b30aa9e3861c32"
+ },
+ {
+  "id": "upd-dep",
+  "says": "the role-2 key can repoint the bridge",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "dep-nonce",
+  "says": "the key has sent transactions",
+  "status": "ok",
+  "found": "112"
+ },
+ {
+  "id": "tv-admin",
+  "says": "BtcTxVerifier has no admin to swap its redeemVerifier",
+  "status": "ok",
+  "found": "0"
+ }
+]
