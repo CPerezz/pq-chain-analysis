@@ -1,0 +1,152 @@
+[
+ {
+  "id": "onlysigner",
+  "says": "the only caller test is signer membership",
+  "status": "ok",
+  "found": "contracts/WalletSimple.sol lines 129-129: require(signers[msg.sender], 'Non-signer in onlySigner method');"
+ },
+ {
+  "id": "sendtok",
+  "says": "the token payout runs verifyMultiSig",
+  "status": "ok",
+  "found": "contracts/WalletSimple.sol lines 291-314: function sendMultiSigToken( address toAddress, uint256 value, address tokenContractAddress, uint256 expireTime, uint256 "
+ },
+ {
+  "id": "recover",
+  "says": "the co-signer comes only from ecrecover",
+  "status": "ok",
+  "found": "contracts/WalletSimple.sol lines 531-531: return ecrecover(operationHash, v, r, s);"
+ },
+ {
+  "id": "issigner",
+  "says": "the recovered address must be a signer",
+  "status": "ok",
+  "found": "contracts/WalletSimple.sol lines 434-434: require(signers[otherSigner], 'Invalid signer');"
+ },
+ {
+  "id": "notself",
+  "says": "co-signer differs from the caller",
+  "status": "ok",
+  "found": "contracts/WalletSimple.sol lines 436-436: require(otherSigner != msg.sender, 'Signers cannot be equal');"
+ },
+ {
+  "id": "batch-signed",
+  "says": "the batch payout runs verifyMultiSig",
+  "status": "ok",
+  "found": "contracts/WalletSimple.sol lines 246-248: require(!safeMode, 'Batch in safe mode'); address otherSigner = verifyMultiSig( address(0x0),"
+ },
+ {
+  "id": "batch-private",
+  "says": "batchTransfer cannot be called directly",
+  "status": "ok",
+  "found": "contracts/WalletSimple.sol lines 266-269: function batchTransfer( address[] calldata recipients, uint256[] calldata values ) private {"
+ },
+ {
+  "id": "flush-desc",
+  "says": "the signature-free signer function only flushes a forwarder into the wallet",
+  "status": "ok",
+  "found": "contracts/WalletSimple.sol lines 322-328: function flushForwarderTokens( address payable forwarderAddress, address tokenContractAddress ) external onlySigner { IF"
+ },
+ {
+  "id": "init-once",
+  "says": "init has run; signers cannot be set again",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "safemode-off",
+  "says": "safe mode is off",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "sg0",
+  "says": "signer 1",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "sg1",
+  "says": "signer 2",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "sg2",
+  "says": "signer 3",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "c0",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "signer 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "stray-not-signer",
+  "says": "the other recovered address is not a signer",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "stray-tx-failed",
+  "says": "the transaction that recovered it reverted",
+  "status": "ok",
+  "found": "block 22,481,412, to 0xc12f0a46369d29b9514375dbedc96d174030323e, failed"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 selector in the implementation",
+  "status": "ok",
+  "found": "absent in 9,934 bytes"
+ },
+ {
+  "id": "clone-target",
+  "says": "the clone delegates to the verified implementation",
+  "status": "ok",
+  "found": "present in 45 bytes"
+ },
+ {
+  "id": "usdt",
+  "says": "1 USDT",
+  "status": "ok",
+  "found": "1000000"
+ },
+ {
+  "id": "eth0",
+  "says": "no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "replay-today",
+  "says": "a real payout of this implementation passes under EIP-8151 alone",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "replay-code",
+  "says": "it fails with real code at the co-signer",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "replay-deleg",
+  "says": "it passes with a delegation at the co-signer",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ }
+]

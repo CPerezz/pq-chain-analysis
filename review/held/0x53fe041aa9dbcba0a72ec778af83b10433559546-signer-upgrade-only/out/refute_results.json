@@ -1,0 +1,50 @@
+[
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 selector in the contract's code",
+  "status": "ok",
+  "found": "absent in 13,164 bytes"
+ },
+ {
+  "id": "no1271-impl",
+  "says": "no ERC-1271 selector in the delegated swap code",
+  "status": "ok",
+  "found": "absent in 10,639 bytes"
+ },
+ {
+  "id": "same",
+  "says": "a co-signer equal to the caller is refused (SAME_SIGNER)",
+  "status": "ok",
+  "found": "present in 13,164 bytes"
+ },
+ {
+  "id": "w0code",
+  "says": "withdrawer 0x3d6f93bba80fc0c205b46f815b5bfea13d602140 is empty",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "w1code",
+  "says": "withdrawer 0x0162244265f3a110d5cf0dbb0cdd7c1a4b918614 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "updimpl",
+  "says": "admins can also replace the delegated swap code (2 of 3 approvals per the decompile)",
+  "status": "ok",
+  "found": "0x025b22bc present"
+ },
+ {
+  "id": "setwd",
+  "says": "setWithdrawer exists",
+  "status": "ok",
+  "found": "0x82c3b965 present"
+ },
+ {
+  "id": "eth",
+  "says": "no ETH held",
+  "status": "ok",
+  "found": "0"
+ }
+]

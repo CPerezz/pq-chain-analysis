@@ -1,0 +1,237 @@
+{
+ "cold_read": {
+  "what_is_wrong": "withdrawals need a second withdrawer's ECDSA signature; a co-signer whose account has real code no longer recovers",
+  "how_bad": "informational: breaks only if withdrawers migrate their own accounts; admins can add a plain-key withdrawer",
+  "whose_money": "nothing held at the block ($0, no ETH); the withdrawer's operating flow",
+  "what_can_the_team_do": "admins add a withdrawer without real code via setWithdrawer before the last one migrates"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "decompiled withdraw (0x6c854ed7) requires caller in map 7 (NOT_WITHDRAWER), recovers co-signer, refuses SAME_SIGNER/INVALID_COSIGNER; Multicall3 balance 0",
+   "checks": [
+    "same",
+    "eth"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "the co-signer must be recovered by ecrecover; no 1271 or code-size branch; caller check is msg.sender so a code-account caller still works, lock needs every withdrawer coded",
+   "checks": [
+    "no1271",
+    "no1271-impl",
+    "w0code",
+    "w1code"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "SAME_SIGNER and INVALID_COSIGNER revert strings sit right after the ecrecover in the bytecode",
+   "checks": [
+    "same"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "setWithdrawer selector present; the admin calls in the dossier's traced txs (0x82c3b965) did not revert",
+   "checks": [
+    "setwd"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "co-signers are recovered withdrawers; the title matches the withdrawal path",
+   "checks": [
+    "same"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "admins (3 stored, plain keys) add withdrawers by direct calls with approvals, no signature recovery in setWithdrawer per the decompile",
+   "checks": [
+    "setwd"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "INFORMATIONAL: nothing breaks unless a withdrawer moves to code; no gas constant at the precompile call (all remaining gas)",
+   "checks": [
+    "no1271"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17: every withdrawal still needs a recovered co-signer (one calls, another signs); no direct path for the act",
+   "checks": [
+    "same"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "setWithdrawer(address,bool) gated by NOT_ADMIN and approvals from stored admins, who send direct calls",
+   "checks": [
+    "setwd"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "the address holds no ETH and the tool read no priced tokens",
+   "checks": [
+    "eth"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "selector 1626ba7e absent in the contract and in its delegated code",
+   "checks": [
+    "no1271",
+    "no1271-impl"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "the address is itself used (12 txs in 90 days, admin setWithdrawer calls); it is not an implementation"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "the known withdrawers are plain keys or an EIP-7702 delegation, so they recover today",
+   "checks": [
+    "w0code",
+    "w1code"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "setWithdrawer exists and admins (plain keys) used it shortly before the block",
+   "checks": [
+    "setwd"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "live: admin calls in the last weeks; withdrawers set; no pause seen that nobody can lift",
+   "checks": [
+    "w1code"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "the withdraw function requires a recovered co-signer distinct from the caller; no CALLER branch skips recovery in the decompile",
+   "checks": [
+    "same"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "a co-signature is used at once in the same call with a nonce; nobody holds it for later"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a rated PQ-15 card"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "checks read this address's own bytecode, and the delegated code at slot 1",
+   "checks": [
+    "same",
+    "no1271-impl"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "ETH balance 0 read at the block; the card claims $0",
+   "checks": [
+    "eth"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "the only other code is the delegated swap code at slot 1, which also needs a co-signer from map 7 and no 1271; admins can replace it with updateImplementation",
+   "checks": [
+    "no1271-impl",
+    "updimpl"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas card; the precompile is called with all remaining gas"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "no fixed gas at the recovery and no 1271 path; nothing fails unless a withdrawer gets code",
+   "checks": [
+    "no1271"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "no1271",
+   "bytecode": "0x53fe041aa9dbcba0a72ec778af83b10433559546",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 selector in the contract's code"
+  },
+  {
+   "id": "no1271-impl",
+   "bytecode": "0x03c0992e3678c158a1fe9b5f6cd508b86894b853",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 selector in the delegated swap code"
+  },
+  {
+   "id": "same",
+   "bytecode": "0x53fe041aa9dbcba0a72ec778af83b10433559546",
+   "has": "336001600160a01b03821603611a485760405162461bcd60e51b815260206004820152600b60248201526a29a0a6a2afa9a4a3a722a9",
+   "says": "a co-signer equal to the caller is refused (SAME_SIGNER)"
+  },
+  {
+   "id": "w0code",
+   "code": "0x3d6f93bba80fc0c205b46f815b5bfea13d602140",
+   "is": "empty",
+   "says": "withdrawer 0x3d6f93bba80fc0c205b46f815b5bfea13d602140 is empty"
+  },
+  {
+   "id": "w1code",
+   "code": "0x0162244265f3a110d5cf0dbb0cdd7c1a4b918614",
+   "is": "empty",
+   "says": "withdrawer 0x0162244265f3a110d5cf0dbb0cdd7c1a4b918614 has no code"
+  },
+  {
+   "id": "updimpl",
+   "selector": "0x53fe041aa9dbcba0a72ec778af83b10433559546",
+   "fn": "updateImplementation(address)",
+   "says": "admins can also replace the delegated swap code (2 of 3 approvals per the decompile)"
+  },
+  {
+   "id": "setwd",
+   "selector": "0x53fe041aa9dbcba0a72ec778af83b10433559546",
+   "fn": "setWithdrawer(address,bool)",
+   "says": "setWithdrawer exists"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x53fe041aa9dbcba0a72ec778af83b10433559546"
+   ],
+   "is": 0,
+   "says": "no ETH held"
+  }
+ ]
+}

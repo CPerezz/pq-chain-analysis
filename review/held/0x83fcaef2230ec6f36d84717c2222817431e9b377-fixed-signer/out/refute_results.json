@@ -1,0 +1,44 @@
+[
+ {
+  "id": "branch-65",
+  "says": "len 65 goes to recovery at 0x322b; else EXTCODESIZE(signer) jumps to 0x3189, else revert",
+  "status": "ok",
+  "found": "present in 14,814 bytes"
+ },
+ {
+  "id": "fail-to-fallback",
+  "says": "the recovered address is compared with the constant signer and the result goes to 0x3268",
+  "status": "ok",
+  "found": "present in 14,814 bytes"
+ },
+ {
+  "id": "jd-315f",
+  "says": "at 0x3268: a false match jumps to 0x315f, the JUMPDEST before the code-size check",
+  "status": "ok",
+  "found": "present in 14,814 bytes"
+ },
+ {
+  "id": "call-1271",
+  "says": "STATICCALL isValidSignature(bytes32,bytes) to the signer with all gas",
+  "status": "ok",
+  "found": "present in 14,814 bytes"
+ },
+ {
+  "id": "rv-1271",
+  "says": "the returned word must equal 0x1626ba7e",
+  "status": "ok",
+  "found": "present in 14,814 bytes"
+ },
+ {
+  "id": "replay-code",
+  "says": "a real transaction still succeeds with code at the signer",
+  "status": "ok",
+  "found": "eip8151_signer_code: succeeded"
+ },
+ {
+  "id": "replay-8151",
+  "says": "it succeeds under EIP-8151 alone",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ }
+]

@@ -1,0 +1,25 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card", "how_bad": "removal: no card", "whose_money": "removal: no card", "what_can_the_team_do": "removal: no card"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "bytecode 0x315f-0x3268: if len!=65 or recovery result != constant signer 0x5598..., JUMPI to 0x315f (JUMPDEST), EXTCODESIZE(signer)>0 jumps to 0x3189 STATICCALL isValidSignature to the signer, returndata must be 0x1626ba7e; a signer with no code reverts 0x5cd5d233. Under EIP-8151 ecrecover returns empty, mload(0) != signer, so the ERC-1271 branch decides", "checks": ["branch-65", "fail-to-fallback", "jd-315f", "call-1271", "rv-1271", "replay-code"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "recoveries do exist (2 in window, signer 0x5598...), but the dossier replay of tx 7a6192... succeeds under eip8151_signer_code: the ERC-1271 branch carries them", "checks": ["replay-code", "replay-8151"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the only unnamed-target call is the STATICCALL at 0x3189 to the constant signer with isValidSignature; no DELEGATECALL (scan.codes delegatecalls 0)", "checks": ["call-1271"]},
+  "other-contract": {"result": "tried-holds", "note": "dossier dependents is empty; the recovery is done here, signer constant in code", "checks": ["fail-to-fallback"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty and copies is empty: no proxy in the study's table points at this address"},
+  "disproof-read": {"result": "tried-holds", "note": "I read the jump targets myself at block 26438999: 0x315f, 0x322b, 0x3189 are JUMPDESTs with the described code; the fallback is reached after a failed match, not only for non-65-byte signatures", "checks": ["jd-315f", "fail-to-fallback", "branch-65"]},
+  "reopened": {"result": "does-not-apply", "note": "the removal does not rest on a closed path; signing keeps working via ERC-1271 whatever state is reopened"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "branch-65", "bytecode": "0x83fcaef2230ec6f36d84717c2222817431e9b377", "has": "6041821461322b575b735598aa9146215bc13eb26f2c692ad1461fd329823b613189575b635cd5d23360e01b5f5260045ffd", "says": "len 65 goes to recovery at 0x322b; else EXTCODESIZE(signer) jumps to 0x3189, else revert"},
+  {"id": "fail-to-fallback", "bytecode": "0x83fcaef2230ec6f36d84717c2222817431e9b377", "has": "5f80516001600160a01b0316735598aa9146215bc13eb26f2c692ad1461fd32982149080613268565b", "says": "the recovered address is compared with the constant signer and the result goes to 0x3268"},
+  {"id": "jd-315f", "bytecode": "0x83fcaef2230ec6f36d84717c2222817431e9b377", "has": "5b50501561315f57505050565b602092505f91608091", "says": "at 0x3268: a false match jumps to 0x315f, the JUMPDEST before the code-size check"},
+  {"id": "call-1271", "bytecode": "0x83fcaef2230ec6f36d84717c2222817431e9b377", "has": "630b135d3f60e11b88526024850152604060448501526064840191612f85565b5190735598aa9146215bc13eb26f2c692ad1461fd329825afa", "says": "STATICCALL isValidSignature(bytes32,bytes) to the signer with all gas"},
+  {"id": "rv-1271", "bytecode": "0x83fcaef2230ec6f36d84717c2222817431e9b377", "has": "51630b135d3f60e11b14", "says": "the returned word must equal 0x1626ba7e"},
+  {"id": "replay-code", "replay": "0x7a6192d57b55909e3c46f46b9d5dd62ba84423c0ed294d9db5768716b5e65077", "run": "eip8151_signer_code", "ok": true, "says": "a real transaction still succeeds with code at the signer"},
+  {"id": "replay-8151", "replay": "0x7a6192d57b55909e3c46f46b9d5dd62ba84423c0ed294d9db5768716b5e65077", "run": "eip8151", "ok": true, "says": "it succeeds under EIP-8151 alone"}
+ ]
+}

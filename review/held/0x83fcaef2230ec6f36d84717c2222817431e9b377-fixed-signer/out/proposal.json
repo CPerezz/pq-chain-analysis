@@ -1,0 +1,46 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "The contract checks the fixed oracle signer's signatures the way OpenZeppelin's SignatureChecker does: when ECDSA recovery does not return the signer, and the signer has code, it asks the signer through ERC-1271. An oracle signer whose account takes real code with ERC-1271 therefore keeps signing here.",
+  "checks": [
+   "len",
+   "ecrec",
+   "fallback",
+   "call1271",
+   "scode"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "len",
+   "says": "a 65-byte signature goes to recovery; otherwise, if the signer has code, to the ERC-1271 call, else revert",
+   "status": "ok",
+   "found": "present in 14,814 bytes"
+  },
+  {
+   "id": "ecrec",
+   "says": "the recovered address is compared with the constant signer",
+   "status": "ok",
+   "found": "present in 14,814 bytes"
+  },
+  {
+   "id": "fallback",
+   "says": "a failed match jumps back to the code-size check and the ERC-1271 call",
+   "status": "ok",
+   "found": "present in 14,814 bytes"
+  },
+  {
+   "id": "call1271",
+   "says": "the call uses selector 0x0b135d3f << 1 = 0x1626ba7e, isValidSignature(bytes32,bytes)",
+   "status": "ok",
+   "found": "present in 14,814 bytes"
+  },
+  {
+   "id": "scode",
+   "says": "the oracle signer has no code at the block",
+   "status": "ok",
+   "found": "empty, 0 bytes"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "len",
+  "says": "65 bytes -> recovery; else code at signer -> 0x3189 1271 call, else revert",
+  "status": "ok",
+  "found": "present in 14,814 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "recovered address compared with constant signer, then to 0x3268",
+  "status": "ok",
+  "found": "present in 14,814 bytes"
+ },
+ {
+  "id": "fallback",
+  "says": "at 0x3268 a non-match jumps to 0x315f (code-size check)",
+  "status": "ok",
+  "found": "present in 14,814 bytes"
+ },
+ {
+  "id": "call1271",
+  "says": "staticcall to the constant signer",
+  "status": "ok",
+  "found": "present in 14,814 bytes"
+ },
+ {
+  "id": "magic",
+  "says": "return compared with 0x1626ba7e",
+  "status": "ok",
+  "found": "present in 14,814 bytes"
+ },
+ {
+  "id": "replay-code",
+  "says": "a real attestation still succeeds with code at the signer",
+  "status": "ok",
+  "found": "eip8151_signer_code: succeeded"
+ }
+]

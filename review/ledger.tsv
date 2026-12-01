@@ -3460,3 +3460,51 @@ at	key	who	step	outcome	detail
 2026-12-01T03:10:19Z	wallets-fixed-signers|0x8a1cdd6ec236be0f6f80a1c13a9f85c29a9fbb20	reader-1	file	re-rated	findings/contract-8a1cdd6e-wallets-fixed-signers.md
 2026-12-01T03:10:19Z	wallets-fixed-signers|0x9f6f90d6553299512bdb187e44713e5bdefeb6ad	reader-1	file	re-rated	findings/contract-9f6f90d6-wallets-fixed-signers.md
 2026-12-01T03:10:19Z	first/houdini-swap-bn254-schnorr|0xc434c6f25ed88f5365465bd6ff9bf04d1d944500	reader-1	file	kept	findings/contract-c434c6f2-houdini-swap-bn254-schnorr.md
+2026-12-01T03:11:24Z	fixed-signer|0xa2b6f21d10118aac0c74f8e4df4195b6d26b4e0b	reader-1	take		
+2026-12-01T03:11:24Z	wallets-fixed-signers|0xa0cccb2b4e2b8e6377502add514c6f3be4f21776	reader-1	take		
+2026-12-01T03:11:24Z	fixed-signer|0xdca97b9a4b89f97543ffc1ecade03a3f8555ed56	reader-1	take		
+2026-12-01T03:11:24Z	fixed-signer|0xec003381a709becf146037c0999ab5ffcfee1369	reader-1	take		
+2026-12-01T03:11:24Z	signer-upgrade-only|0x94f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc	reader-1	take		
+2026-12-01T03:11:24Z	fixed-signer|0x14ebb62887a69790a55ea9733d40026e5b56b734	reader-1	take		
+2026-12-01T03:11:24Z	fixed-signer|0x5cc90256cf88c4bc8b4cfd5f01363d481508c03f	reader-1	take		
+2026-12-01T03:11:24Z	signer-upgrade-only|0x1dd7a3c16dd40b468da6aca95878869ce964c10b	reader-1	take		
+2026-12-01T03:11:24Z	fixed-signer|0x593d2af58aeca16d387cea55ae96c3aa132a023f	reader-1	take		
+2026-12-01T03:11:24Z	fixed-signer|0x87c3f2c6f12e68e7722cdb7bb11b1befb33f98c5	reader-1	take		
+2026-12-01T03:11:24Z	signer-upgrade-only|0x2d627ff93d32f5febb04d68409a889895b4aef2d	reader-1	take		
+2026-12-01T03:11:24Z	signer-upgrade-only|0x7f06281fa4738c3cc5b635d5917ec55fcf4f8ac1	reader-1	take		
+2026-12-01T03:12:06Z	fixed-signer|0x83fcaef2230ec6f36d84717c2222817431e9b377	r-83fcaef2-2	refuter	agree	
+2026-12-01T03:12:23Z	fixed-signer|0x83fcaef2230ec6f36d84717c2222817431e9b377	reader-1	reader	removed	Unverified contract: when the recovered address does not match, it asks a signer with code through ERC-1271 (the fallback branch reads isValidSignature and checks 0x1626ba7e, followed in the bytecode); the dossier's replay succeeds under eip8151 and with code at the signer. Not affected. Two refuters agreed.
+2026-12-01T03:12:44Z	signer-upgrade-only|0x53fe041aa9dbcba0a72ec778af83b10433559546	r-53fe041a	refuter	agree	
+2026-12-01T03:12:44Z	signer-upgrade-only|0xdce246b9778e63714fc085c498d908295acad0e8	r-dce246b9	refuter	agree	
+2026-12-01T03:12:44Z	signer-upgrade-only|0x64a6dc2ba8493800e5ee8d7776cf2c1dcbe12a74	r-64a6dc2b	refuter	unsure	router: the owner 0x04202d7e is not in map ns+0x15 at this address (zero), which per the decompile the router requires of the caller, and ns+5 is zero: leans fixed-signer, but the router gate is not traced in the bytecode; direct path: the implementation has a helper CALLER==X || CALLER==0xa72df45a (bytes ...3314801561401c57...73a72df45a...3314) and many functions open to the owner or the key by direct call; settle whether the signed act has a direct twin (PQ-19/notice) before choosing a lock; t
+2026-12-01T03:12:48Z	wallets-fixed-signers|0xc31d50abc481491a0b78ffb594a25322d2747792	r-c31d50ab	refuter	agree	
+2026-12-01T03:12:53Z	wallets-fixed-signers|0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab	r-0970f44d	refuter	agree	
+2026-12-01T03:13:15Z	wallets-fixed-signers|0xc12f0a46369d29b9514375dbedc96d174030323e	reader-1	reader	re-rated	Verified BitGo-style wallet (USDT): every send runs onlySigner, ecrecover, isSigner and not-self; replay passes today, fails with a co-signer with code, passes with a delegation; three signers, no setter; batchTransfer is private. Re-rated HIGH to INFORMATIONAL, PQ-17: locks only once all three signers have real code. Refuter agreed with no objection.
+2026-12-01T03:13:15Z	wallets-fixed-signers|0xc31d50abc481491a0b78ffb594a25322d2747792	reader-1	reader	moved	Unverified admin-quorum contract: withdraw and admin-update both reach the same ECDSA quorum routine (3 of 6 admins); admin-update can drop an admin and lower the threshold at once, so admins rotate before migrating; a fourth admin with code would lock it. Moved to rotate-signer-before-migrating, PQ-17, INFORMATIONAL. Candidate: the admin list needs logs. Refuter agreed with no objection (traced control flow).
+2026-12-01T03:13:15Z	wallets-fixed-signers|0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab	reader-1	reader	re-rated	Unverified Ownbit wallet with an inactivity rule: all three spend variants share one ecrecover site; none of 11 selectors sets owners or threshold; active() moves no funds; the ETH exit is a 2,300-gas transfer, as the action says. Locks only once all three owners take real code. Re-rated HIGH to INFORMATIONAL, PQ-17. Refuter agreed with no objection.
+2026-12-01T03:13:25Z	signer-upgrade-only|0x53fe041aa9dbcba0a72ec778af83b10433559546	reader-1	reader	moved	Unverified withdrawal contract: one withdrawer sends each withdrawal and a different withdrawer's ECDSA co-signature is recovered (no ERC-1271, no branch skipping it); three admin EOAs add withdrawers with setWithdrawer by direct call. Moved to rotate-signer-before-migrating, PQ-17, INFORMATIONAL: withdrawals stop only once every withdrawer has real code. Candidate: the withdrawer list needs logs. Refuter agreed with no objection.
+2026-12-01T03:13:26Z	signer-upgrade-only|0xdce246b9778e63714fc085c498d908295acad0e8	reader-1	reader	moved	Same design as 0x53fe041a (one withdrawer sends, another co-signs by ECDSA; admins add withdrawers directly); one admin and withdrawer holds an EIP-7702 delegation, which still recovers. Moved to rotate-signer-before-migrating, PQ-17, INFORMATIONAL. Refuter agreed with no objection.
+2026-12-01T03:13:26Z	signer-upgrade-only|0x64a6dc2ba8493800e5ee8d7776cf2c1dcbe12a74	reader-1	reader	question	Question for Anon (unverified proxy to 0xa113d868): only the constant key 0xa72df45a signs in practice, and it is also accepted as a direct caller; whether the signed act can be done by that direct call (PQ-19), and whether the owner contract 0x04202d7e (itself a proxy to the same code) can install new code through the selector router (signer-upgrade-only vs fixed-signer), were not settled by author or refuter. The family's only replay concerns another address.
+2026-12-01T03:14:00Z	wallets-fixed-signers|0xa0cccb2b4e2b8e6377502add514c6f3be4f21776	a-a0cccb2b	author	finding	confirmed INFORMATIONAL PQ-17 as walletsimple-a0cccb2b-wallets-fixed-signers
+2026-12-01T03:14:00Z	fixed-signer|0xec003381a709becf146037c0999ab5ffcfee1369	a-ec003381	author	not-affected	not-affected
+2026-12-01T03:14:00Z	fixed-signer|0x5cc90256cf88c4bc8b4cfd5f01363d481508c03f	a-5cc90256	author	not-affected	not-affected
+2026-12-01T03:14:24Z	signer-upgrade-only|0xbdf5e32c9b525e7dceaada11da50037274125f16	a-bdf5e32c	author	finding	candidate INFORMATIONAL PQ-17 as contract-bdf5e32c-signer-upgrade-only
+2026-12-01T03:14:24Z	fixed-signer|0x7561deaf4ecf96dc9f0d50b4136046979acdad3e	a-7561deaf	author	finding	candidate INFORMATIONAL PQ-19 as contract-7561deaf-signed-shortcut-lost
+2026-12-01T03:14:30Z	signer-upgrade-only|0x94f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc	a-94f55258	author	not-affected	not-affected
+2026-12-01T03:14:30Z	signer-upgrade-only|0x1dd7a3c16dd40b468da6aca95878869ce964c10b	a-1dd7a3c1	author	not-affected	not-affected
+2026-12-01T03:14:35Z	signer-upgrade-only|0x2d627ff93d32f5febb04d68409a889895b4aef2d	a-2d627ff9	author	finding	candidate HIGH PQ-15 as spotlogic-2d627ff9-signature-rechecked
+2026-12-01T03:14:35Z	fixed-signer|0x593d2af58aeca16d387cea55ae96c3aa132a023f	a-593d2af5	author	not-affected	not-affected
+2026-12-01T03:14:35Z	signer-upgrade-only|0x7f06281fa4738c3cc5b635d5917ec55fcf4f8ac1	a-7f06281f	author	not-affected	not-affected
+2026-12-01T03:14:55Z	fixed-signer|0xb1d39657ca16fd08883c5fbb03e1488457a285e3	a-b1d39657	author	finding	candidate INFORMATIONAL PQ-19 as contract-b1d39657-signed-shortcut-lost
+2026-12-01T03:14:59Z	fixed-signer|0x8f31f2d7dad5221b12143e2bfa2f32faecd97bc1	a-8f31f2d7	author	not-affected	not-affected
+2026-12-01T03:15:03Z	fixed-signer|0x9f42a800c80c18646a9e9e475e6451196e16888e	a-9f42a800	author	finding	confirmed INFORMATIONAL PQ-17 as contract-9f42a800-fixed-signer
+2026-12-01T03:15:19Z	fixed-gas-recovery|0x5ee190e83ed4f83182da958c10582d60849486af	reader-1	file	re-rated	findings/contract-5ee190e8-fixed-gas-recovery.md
+2026-12-01T03:15:19Z	signer-upgrade-only|0x00f1d033343bc17f9672878ec97cd8c0eccf514a	reader-1	file	removed	triage/eip-8151-signer-upgrade-only.md
+2026-12-01T03:15:19Z	wallets-fixed-signers|0x01229270e0ccc1c1236771f47d870cd8119f0b13	reader-1	file	re-rated	findings/contract-01229270-wallets-fixed-signers.md
+2026-12-01T03:15:19Z	wallets-fixed-signers|0x28a203d71d96b80b48e15d9d6e6e08998d62b180	reader-1	file	re-rated	findings/contract-28a203d7-wallets-fixed-signers.md
+2026-12-01T03:15:19Z	wallets-fixed-signers|0x39ef04d18c51725de822cd325718e3b77f35fefc	reader-1	file	re-rated	findings/contract-39ef04d1-wallets-fixed-signers.md
+2026-12-01T03:15:19Z	fixed-signer|0xc8ad251244575bfbe7dad9475014d0e20d40cff1	reader-1	file	moved	findings/contract-c8ad2512-signed-shortcut-lost.md
+2026-12-01T03:15:19Z	fixed-signer|0xeacdc2d86f9645863970bfdcbb356b1b99346ab2	reader-1	file	re-rated	findings/contract-eacdc2d8-fixed-signer.md
+2026-12-01T03:15:19Z	wallets-fixed-signers|0x21719167efe23e99c9fec8e6d72e5058a6240cc7	reader-1	file	re-rated	findings/contract-21719167-wallets-fixed-signers.md
+2026-12-01T03:15:19Z	wallets-fixed-signers|0xb607160241819210ba61f71300d52d4b8f57951e	reader-1	file	re-rated	findings/contract-b6071602-wallets-fixed-signers.md
+2026-12-01T03:15:19Z	wallets-fixed-signers|0x14d4ccf979ff98c364ca29d425716f0e2691cef5	reader-1	file	re-rated	findings/contract-14d4ccf9-wallets-fixed-signers.md
