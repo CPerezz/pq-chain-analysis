@@ -1,0 +1,56 @@
+[
+ {
+  "id": "staked",
+  "says": "ETH sent in is credited to the staker",
+  "status": "ok",
+  "found": "src/PaymentChannels.sol lines 709-709: stakedAmount[msg.sender] += msg.value;"
+ },
+ {
+  "id": "unstake-caller",
+  "says": "only the staker can call unstake",
+  "status": "ok",
+  "found": "src/PaymentChannels.sol lines 956-956: require(msg.sender == _commitment.stakerAddress, \"Invalid caller: only stakerAddress can call unstake.\");"
+ },
+ {
+  "id": "unstake-sig",
+  "says": "unstake requires the staker's recovered ECDSA signature",
+  "status": "ok",
+  "found": "src/PaymentChannels.sol lines 963-967: address recoveredStakerAddress = ECDSA.recover( getStakeCommitmentHash(_commitment), _commitment.stakerSignature ); requ"
+ },
+ {
+  "id": "timelock-caller",
+  "says": "only the staker can start the timelocked exit",
+  "status": "ok",
+  "found": "src/PaymentChannels.sol lines 844-844: require(msg.sender == _commitment.stakerAddress, \"Invalid caller: only stakerAddress can call startTimelockedUnstake for"
+ },
+ {
+  "id": "timelock-sig",
+  "says": "the timelocked exit requires the staker's recovered ECDSA signature",
+  "status": "ok",
+  "found": "src/PaymentChannels.sol lines 853-857: address recoveredStakerAddress = ECDSA.recover( getStakeCommitmentHash(_commitment), _commitment.stakerSignature ); requ"
+ },
+ {
+  "id": "eth-unrecoverable",
+  "says": "the operator's token rescue excludes ETH",
+  "status": "ok",
+  "found": "src/OperatorRecoverable.sol lines 56-56: /* ERC20 only - ETH is not recoverable */"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "absent in 16,335 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the contract holds 3.65 ETH",
+  "status": "ok",
+  "found": "3654015715019611819"
+ },
+ {
+  "id": "claimable",
+  "says": "3.39 ETH is owed to claimers; the rest is stake",
+  "status": "ok",
+  "found": "3392185098471323937"
+ }
+]

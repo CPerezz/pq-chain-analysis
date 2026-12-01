@@ -1,0 +1,62 @@
+[
+ {
+  "id": "staked",
+  "says": "stake credited to sender",
+  "status": "ok",
+  "found": "src/PaymentChannels.sol lines 709-709: stakedAmount[msg.sender] += msg.value;"
+ },
+ {
+  "id": "unstake-caller",
+  "says": "unstake caller is staker",
+  "status": "ok",
+  "found": "src/PaymentChannels.sol lines 956-956: require(msg.sender == _commitment.stakerAddress, \"Invalid caller: only stakerAddress can call unstake.\");"
+ },
+ {
+  "id": "unstake-sig",
+  "says": "staker's own ECDSA signature",
+  "status": "ok",
+  "found": "src/PaymentChannels.sol lines 963-967: address recoveredStakerAddress = ECDSA.recover( getStakeCommitmentHash(_commitment), _commitment.stakerSignature ); requ"
+ },
+ {
+  "id": "timelock-caller",
+  "says": "first timelock call by staker",
+  "status": "ok",
+  "found": "src/PaymentChannels.sol lines 844-844: require(msg.sender == _commitment.stakerAddress, \"Invalid caller: only stakerAddress can call startTimelockedUnstake for"
+ },
+ {
+  "id": "timelock-sig",
+  "says": "staker signature on timelock start",
+  "status": "ok",
+  "found": "src/PaymentChannels.sol lines 853-857: address recoveredStakerAddress = ECDSA.recover( getStakeCommitmentHash(_commitment), _commitment.stakerSignature ); requ"
+ },
+ {
+  "id": "exec-needs-start",
+  "says": "execute needs a started timelock",
+  "status": "ok",
+  "found": "src/PaymentChannels.sol lines 907-907: require(getTimelockedUnstakeTimestamp(_stakerAddress) > 0, \"Invalid timelock: must call startTimelockedUnstake first.\");"
+ },
+ {
+  "id": "eth-unrecoverable",
+  "says": "no operator ETH rescue",
+  "status": "ok",
+  "found": "src/OperatorRecoverable.sol lines 56-56: /* ERC20 only - ETH is not recoverable */"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "absent in 16,335 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "3.65 ETH",
+  "status": "ok",
+  "found": "3654015715019611819"
+ },
+ {
+  "id": "claimable",
+  "says": "3.39 ETH claimable",
+  "status": "ok",
+  "found": "3392185098471323937"
+ }
+]
