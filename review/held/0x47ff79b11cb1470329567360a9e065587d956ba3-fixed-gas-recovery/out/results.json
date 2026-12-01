@@ -1,0 +1,170 @@
+[
+ {
+  "id": "gascall",
+  "says": "safer_ecrecover forwards a constant 3,000 gas to the ecrecover precompile",
+  "status": "ok",
+  "found": "Game.sol lines 1230-1230: ret := call(3000, 1, 0, size, 128, size, 32)"
+ },
+ {
+  "id": "code2",
+  "says": "a failed proof returns code 2, it does not revert",
+  "status": "ok",
+  "found": "Game.sol lines 1126-1126: if (proofVerified == false) return 2;"
+ },
+ {
+  "id": "callback",
+  "says": "only the Provable callback sender settles bets",
+  "status": "ok",
+  "found": "Game.sol lines 1934-1935: function __callback(bytes32 myId, string result, bytes proof) public { require((msg.sender == oraclize_cbAddress()), 'Se"
+ },
+ {
+  "id": "refundbranch",
+  "says": "when the proof check fails the callback pays the bet's amount back and draws nothing",
+  "status": "ok",
+  "found": "Game.sol lines 1941-1942: if (oraclize_randomDS_proofVerify__returnCode(myId, result, proof) != 0) { sendWin(query.gamer, query.amount);"
+ },
+ {
+  "id": "lotproof",
+  "says": "the lottery branch requires the proof to pass",
+  "status": "ok",
+  "found": "Game.sol lines 1968-1968: require(oraclize_randomDS_proofVerify__returnCode(myId, result, proof) == 0);"
+ },
+ {
+  "id": "tokgame",
+  "says": "the BonusToken's game is another address, so this game cannot start a lottery",
+  "status": "ok",
+  "found": "0x75eee2b5ffea02f1e14e6a1c40bd30ca94cff975"
+ },
+ {
+  "id": "isethlot",
+  "says": "no ETH lottery round is running",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "owner",
+  "says": "the owner, also the beneficiar, at the block",
+  "status": "ok",
+  "found": "0x81c83721d1e95b10adfd373ab241d995871f4eed"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner is an account with no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "getfundok",
+  "says": "getFund of the whole balance succeeds when the owner calls it",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds 0.00186 ETH",
+  "status": "ok",
+  "found": "1863880544285533"
+ },
+ {
+  "id": "benfund",
+  "says": "the beneficiar's recorded fee fund, 176.9 ETH, exceeds the balance",
+  "status": "ok",
+  "found": "176935039999999999715"
+ },
+ {
+  "id": "wp1",
+  "says": "a player is owed 117.4 ETH of unpaid prize",
+  "status": "ok",
+  "found": "117400000000000000000"
+ },
+ {
+  "id": "refundrev",
+  "says": "even the smallest owed prize (0.048 ETH) cannot be drawn through refund() at the block's balance",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "answered",
+  "says": "a Provable callback to this game, sent by 0x00004242712d0fa9e44533f7c836b2024bcb69ab",
+  "status": "ok",
+  "found": "block 7,252,793, to 0x47ff79b11cb1470329567360a9e065587d956ba3, succeeded"
+ },
+ {
+  "id": "unreg3",
+  "says": "the sender that answered this game is not a registered callback address at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "n3a",
+  "says": "that sender's transaction count at block 13,000,000",
+  "status": "ok",
+  "found": "22237"
+ },
+ {
+  "id": "n3b",
+  "says": "unchanged at the block: silent since block 13,000,000",
+  "status": "ok",
+  "found": "22237"
+ },
+ {
+  "id": "n1a",
+  "says": "the first known sender's count at block 12,000,000",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "n1b",
+  "says": "unchanged at the block",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "n2a",
+  "says": "the second known sender's count at block 14,000,000 (January 2022)",
+  "status": "ok",
+  "found": "63426"
+ },
+ {
+  "id": "n2b",
+  "says": "unchanged at the block",
+  "status": "ok",
+  "found": "63426"
+ },
+ {
+  "id": "resolver",
+  "says": "the mainnet Provable resolver names connector 0x3dbd...fcf6",
+  "status": "ok",
+  "found": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6"
+ },
+ {
+  "id": "unreg",
+  "says": "Provable's historical callback sender is not a registered callback address at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "s2unreg",
+  "says": "the second known sender is not registered either",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "connadmin",
+  "says": "the connector's admin is 0xa35f...61cb",
+  "status": "ok",
+  "found": "0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb"
+ },
+ {
+  "id": "admincode",
+  "says": "the admin is an account with no code, which can still register a callback sender",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "addcb",
+  "says": "the connector has addCbAddress, the admin's way to register a callback sender",
+  "status": "ok",
+  "found": "0x627fd3bb present"
+ }
+]
