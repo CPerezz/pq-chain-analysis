@@ -1,8 +1,0 @@
-{"verdict":"not-affected",
- "disproof":{"text":"This address is a library. Its mint function checks the signature against a signer address the calling contract passes in, and the code refuses state-changing calls that are not delegate calls from that contract. The key and the funds belong to the callers, which are separate addresses with their own findings. Nothing called this address in the 90 days to the block.","checks":["guard","param","pass","recover"]},
- "checks":[
-  {"id":"guard","bytecode":"0xbe44d672aacc9d87c636e5eedbb7d2e957fe1e25","has":"307f000000000000000000000000be44d672aacc9d87c636e5eedbb7d2e957fe1e2514","says":"the code compares its running address with its own address: the Solidity library guard against direct calls"},
-  {"id":"param","source":"0xbe44d672aacc9d87c636e5eedbb7d2e957fe1e25","file":"src/lib/AttributeFixedSaleLib.sol","line":143,"has":"address signerAddress,","says":"mintFixedSaleToken takes the signer as an argument from the caller"},
-  {"id":"pass","source":"0xbe44d672aacc9d87c636e5eedbb7d2e957fe1e25","file":"src/lib/AttributeFixedSaleLib.sol","lines":[167,168],"has":"signerAddress, tokenId, quantity, eligibleDePunkTokenId, ticketId, totalPrice, deadline, signature","says":"that argument is the address the signature must match"},
-  {"id":"recover","source":"0xbe44d672aacc9d87c636e5eedbb7d2e957fe1e25","file":"src/lib/AttributeFixedSaleLib.sol","line":355,"has":"if (_recoverSigner(ethSignedMessageHash, signature) != signerAddress) revert InvalidFixedSaleSignature();","says":"the recovery is compared with the passed-in signer"}
- ]}

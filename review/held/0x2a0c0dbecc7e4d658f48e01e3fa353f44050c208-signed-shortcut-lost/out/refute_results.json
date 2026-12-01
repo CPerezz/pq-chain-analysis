@@ -1,0 +1,104 @@
+[
+ {
+  "id": "adminw",
+  "says": "adminWithdraw requires the user's recovered signature",
+  "status": "ok",
+  "found": "Exchange.sol lines 126-126: if (ecrecover(keccak256(\"\\x19Ethereum Signed Message:\\n32\", hash), v, r, s) != user) throw;"
+ },
+ {
+  "id": "trade-maker",
+  "says": "maker signature recovered",
+  "status": "ok",
+  "found": "Exchange.sol lines 164-164: if (ecrecover(keccak256(\"\\x19Ethereum Signed Message:\\n32\", orderHash), v[0], rs[0], rs[1]) != tradeAddresses[2]) throw;"
+ },
+ {
+  "id": "trade-taker",
+  "says": "taker signature recovered",
+  "status": "ok",
+  "found": "Exchange.sol lines 166-166: if (ecrecover(keccak256(\"\\x19Ethereum Signed Message:\\n32\", tradeHash), v[1], rs[2], rs[3]) != tradeAddresses[3]) throw;"
+ },
+ {
+  "id": "withdraw",
+  "says": "direct withdraw after the wait, no signature",
+  "status": "ok",
+  "found": "Exchange.sol lines 110-113: function withdraw(address token, uint256 amount) returns (bool success) { if (safeSub(block.number, lastActiveTransactio"
+ },
+ {
+  "id": "token-transfer",
+  "says": "token exit forwards full gas, not a stipend",
+  "status": "ok",
+  "found": "Exchange.sol lines 117-117: if (!Token(token).transfer(msg.sender, amount)) throw;"
+ },
+ {
+  "id": "send",
+  "says": "direct withdraw pays ETH by send",
+  "status": "ok",
+  "found": "Exchange.sol lines 115-115: if (!msg.sender.send(amount)) throw;"
+ },
+ {
+  "id": "adminsend",
+  "says": "signed adminWithdraw also pays ETH by send",
+  "status": "ok",
+  "found": "Exchange.sol lines 133-133: if (!user.send(amount)) throw;"
+ },
+ {
+  "id": "send-bc",
+  "says": "send to caller with the 2,300 (0x8fc) stipend",
+  "status": "ok",
+  "found": "present in 7,325 bytes"
+ },
+ {
+  "id": "adminsend-bc",
+  "says": "send to the named user with the 2,300 (0x8fc) stipend",
+  "status": "ok",
+  "found": "present in 7,325 bytes"
+ },
+ {
+  "id": "period",
+  "says": "240 blocks at the block",
+  "status": "ok",
+  "found": "240"
+ },
+ {
+  "id": "setter",
+  "says": "an admin sets the wait",
+  "status": "ok",
+  "found": "Exchange.sol lines 72-72: function setInactivityReleasePeriod(uint256 expiry) onlyAdmin returns (bool success) {"
+ },
+ {
+  "id": "cap",
+  "says": "the wait is capped at 1,000,000 blocks",
+  "status": "ok",
+  "found": "Exchange.sol lines 73-73: if (expiry > 1000000) throw;"
+ },
+ {
+  "id": "ecrec-gas",
+  "says": "precompile CALL with gas minus 25,710, no fixed amount",
+  "status": "ok",
+  "found": "present in 7,325 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "owner-code",
+  "says": "owner is an EOA",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "15,611.3 ETH at this address",
+  "status": "ok",
+  "found": "15611316561044438851751"
+ }
+]

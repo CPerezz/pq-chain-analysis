@@ -1,0 +1,56 @@
+[
+ {
+  "id": "trade-maker",
+  "says": "the maker's order signature must recover to the maker",
+  "status": "ok",
+  "found": "Exchange.sol lines 164-164: if (ecrecover(keccak256(\"\\x19Ethereum Signed Message:\\n32\", orderHash), v[0], rs[0], rs[1]) != tradeAddresses[2]) throw;"
+ },
+ {
+  "id": "trade-taker",
+  "says": "the taker's trade signature must recover to the taker",
+  "status": "ok",
+  "found": "Exchange.sol lines 166-166: if (ecrecover(keccak256(\"\\x19Ethereum Signed Message:\\n32\", tradeHash), v[1], rs[2], rs[3]) != tradeAddresses[3]) throw;"
+ },
+ {
+  "id": "adminw",
+  "says": "adminWithdraw requires the user's recovered signature",
+  "status": "ok",
+  "found": "Exchange.sol lines 126-126: if (ecrecover(keccak256(\"\\x19Ethereum Signed Message:\\n32\", hash), v, r, s) != user) throw;"
+ },
+ {
+  "id": "withdraw",
+  "says": "withdraw pays the caller from its own balance with no signature",
+  "status": "ok",
+  "found": "Exchange.sol lines 110-113: function withdraw(address token, uint256 amount) returns (bool success) { if (safeSub(block.number, lastActiveTransactio"
+ },
+ {
+  "id": "send",
+  "says": "ETH leaves by send, which forwards 2,300 gas",
+  "status": "ok",
+  "found": "Exchange.sol lines 115-115: if (!msg.sender.send(amount)) throw;"
+ },
+ {
+  "id": "period",
+  "says": "the inactivity period is 240 blocks at the block",
+  "status": "ok",
+  "found": "240"
+ },
+ {
+  "id": "setter",
+  "says": "an admin sets the idle wait",
+  "status": "ok",
+  "found": "Exchange.sol lines 72-72: function setInactivityReleasePeriod(uint256 expiry) onlyAdmin returns (bool success) {"
+ },
+ {
+  "id": "cap",
+  "says": "the idle wait is capped at 1,000,000 blocks",
+  "status": "ok",
+  "found": "Exchange.sol lines 73-73: if (expiry > 1000000) throw;"
+ },
+ {
+  "id": "adminsend",
+  "says": "adminWithdraw also pays ETH by a 2,300-gas send",
+  "status": "ok",
+  "found": "Exchange.sol lines 133-133: if (!user.send(amount)) throw;"
+ }
+]

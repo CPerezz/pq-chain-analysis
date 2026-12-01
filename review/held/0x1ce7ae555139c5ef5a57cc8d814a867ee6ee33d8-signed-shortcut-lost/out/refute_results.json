@@ -1,0 +1,74 @@
+[
+ {
+  "id": "trade",
+  "says": "maker's signature recovered",
+  "status": "ok",
+  "found": "TokenStore.sol lines 219-219: if (ecrecover(sha3(\"\\x19Ethereum Signed Message:\\n32\", hash), _v, _r, _s) != _user ||"
+ },
+ {
+  "id": "trade-caller",
+  "says": "taker is the caller",
+  "status": "ok",
+  "found": "TokenStore.sol lines 224-224: tradeBalances(_tokenGet, _amountGet, _tokenGive, _amountGive, _user, msg.sender, _amount);"
+ },
+ {
+  "id": "withdraw",
+  "says": "direct ETH withdraw by call",
+  "status": "ok",
+  "found": "TokenStore.sol lines 174-177: function withdraw(uint _amount) { require(tokens[0][msg.sender] >= _amount); tokens[0][msg.sender] = safeSub(tokens[0][m"
+ },
+ {
+  "id": "withdraw-gas",
+  "says": "ETH CALL forwards gas minus 34,710, not a 2,300 stipend",
+  "status": "ok",
+  "found": "present in 8,651 bytes"
+ },
+ {
+  "id": "withdraw-token",
+  "says": "direct token withdraw",
+  "status": "ok",
+  "found": "TokenStore.sol lines 194-198: function withdrawToken(address _token, uint _amount) { require(_token != 0); require(tokens[_token][msg.sender] >= _amou"
+ },
+ {
+  "id": "cancel",
+  "says": "cancelOrder also needs a recovered signature",
+  "status": "ok",
+  "found": "TokenStore.sol lines 292-292: if (!(ecrecover(sha3(\"\\x19Ethereum Signed Message:\\n32\", hash), _v, _r, _s) == msg.sender)) {"
+ },
+ {
+  "id": "not-deprecated",
+  "says": "live at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "owner-code",
+  "says": "owner is an EOA",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "ecrec-gas",
+  "says": "precompile CALL with gas minus 25,710",
+  "status": "ok",
+  "found": "present in 8,651 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "eth",
+  "says": "632 ETH at this address",
+  "status": "ok",
+  "found": "631990913129195380961"
+ }
+]

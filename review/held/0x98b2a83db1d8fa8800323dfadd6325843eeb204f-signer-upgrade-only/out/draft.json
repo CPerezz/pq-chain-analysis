@@ -1,8 +1,0 @@
-{"verdict":"not-affected",
- "disproof":{"text":"Releases check the beacon signer's signature with OpenZeppelin SignatureChecker: when ECDSA recovery does not match, it asks the signer through ERC-1271, so a signer that moves to real code that answers ERC-1271 keeps working.","checks":["call","checker","erc1271"]},
- "ruled_out":["The old 'a real transaction reverts' claim: the dossier lists no replay for this code, and a signer-code replay that installs code not answering ERC-1271 would not show a fault in this contract."],
- "checks":[
-  {"id":"call","source":"0x98b2a83db1d8fa8800323dfadd6325843eeb204f","file":"src/deposit-address/DepositAddress.sol","line":114,"has":"if (!SignatureChecker.isValidSignatureNow(authority, d, signature)) {","says":"the release signature is checked with SignatureChecker against BEACON.signer()"},
-  {"id":"checker","source":"0x98b2a83db1d8fa8800323dfadd6325843eeb204f","file":"lib/openzeppelin-contracts/contracts/utils/cryptography/SignatureChecker.sol","line":24,"has":"ECDSA.tryRecover(hash, signature)","says":"ECDSA recovery is tried first"},
-  {"id":"erc1271","source":"0x98b2a83db1d8fa8800323dfadd6325843eeb204f","file":"lib/openzeppelin-contracts/contracts/utils/cryptography/SignatureChecker.sol","line":27,"has":"return isValidERC1271SignatureNow(signer, hash, signature);","says":"otherwise the signer is asked through ERC-1271"}
- ]}
