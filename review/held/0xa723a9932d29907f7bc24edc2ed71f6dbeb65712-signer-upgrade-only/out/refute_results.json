@@ -1,0 +1,38 @@
+[
+ {
+  "id": "owner0",
+  "says": "the only owner is zero",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "next",
+  "says": "one owner ever added",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "initonce",
+  "says": "no re-init",
+  "status": "ok",
+  "found": "src/PulseSmartWallet.sol lines 152-152: if (nextOwnerIndex() != 0) {"
+ },
+ {
+  "id": "zeroloop",
+  "says": "a zero signer is never valid",
+  "status": "ok",
+  "found": "lib/solady/src/utils/SignatureCheckerLib.sol lines 38-40: assembly { // Clean the upper 96 bits of `signer` in case they are dirty. for { signer := shr(96, shl(96, signer)) } sig"
+ },
+ {
+  "id": "fallback",
+  "says": "ERC-1271 fallback",
+  "status": "ok",
+  "found": "lib/solady/src/utils/SignatureCheckerLib.sol lines 88-88: let f := shl(224, 0x1626ba7e)"
+ },
+ {
+  "id": "authup",
+  "says": "upgrade needs an owner",
+  "status": "ok",
+  "found": "src/PulseSmartWallet.sol lines 428-428: ) internal view virtual override(UUPSUpgradeable) onlyOwner {}"
+ }
+]

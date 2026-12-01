@@ -1,0 +1,20 @@
+[
+ {
+  "id": "noupd",
+  "says": "the updatePrice(bytes) selector is not in the runtime code",
+  "status": "ok",
+  "found": "absent in 12,766 bytes"
+ },
+ {
+  "id": "isview",
+  "says": "the RedStone serializer is a view",
+  "status": "ok",
+  "found": "contracts/serializers/oracles/RedstonePriceFeedSerializer.sol lines 10-10: function serialize(address priceFeed) external view override returns (bytes memory) {"
+ },
+ {
+  "id": "serreads",
+  "says": "it reads signers through getters",
+  "status": "ok",
+  "found": "contracts/serializers/oracles/RedstonePriceFeedSerializer.sol lines 13-24: address[10] memory signers = [ pf.signerAddress0(), pf.signerAddress1(), pf.signerAddress2(), pf.signerAddress3(), pf.si"
+ }
+]

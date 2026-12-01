@@ -154,16 +154,17 @@ reviews:
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
+  note: agree, no objection (the card was edited after this answer)
 - who: reader-1, the reader who settled the row
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
   rating: CRITICAL
-  note: 'kept: Unverified Oraclize lottery: the proof check calls precompile 1 with a constant 0x0bb8 (3,000) gas;
-    the only value-carrying CALL is the winners'' transfer from distributePrizes; no selfdestruct, delegatecall,
-    owner withdraw, proxy or kill. Under EIP-8151 no draw passes and the one bettor''s 0.1 ETH locks. PQ-14, CRITICAL;
-    action empty (nobody can act). Refuter agreed with no objection (disassembly).'
+  note: 'kept: Oraclize-family sweep after the PR #44 verifier''s objection: the card now states, with checks, that
+    Provable''s connector accepts neither known callback sender at the block (draws dormant today) and that its
+    admin, an account with no code, can register one again, so the path is not closed for good and the PQ-14 card
+    stays (gas fixed in code, no update path). Mechanism, rating and the refuter''s agreement unchanged; texts shortened
+    to fit.'
 related: []
 ---
 

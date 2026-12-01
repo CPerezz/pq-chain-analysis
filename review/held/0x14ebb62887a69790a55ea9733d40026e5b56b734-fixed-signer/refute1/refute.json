@@ -1,0 +1,86 @@
+{
+ "cold_read": {},
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "recovered address absent from code and storage slot 0; recovery at the 0x01 precompile is compared with a call parameter (the per-account nonce mapping keyed by it), and the recovered account was delegated to this code in that tx, so EIP-8151 still recovers it",
+   "checks": [
+    "absent",
+    "s0",
+    "del"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "the one recovered address in the window is the account that delegated itself to this code in that tx",
+   "checks": [
+    "tx"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "the only STATICCALL to 0x01 is the recovery; no DELEGATECALL in the code (dossier codes: delegatecalls 0)",
+   "checks": [
+    "absent"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "dossier dependents empty: no contract holds or calls this one",
+   "checks": [
+    "tx"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty; same-code copies are themselves delegate targets, same logic",
+   "checks": []
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "the recovered address is not in code, not in storage slot 0; the compared address is a call parameter (nonce mapping keyed by it)",
+   "checks": [
+    "absent",
+    "s0"
+   ]
+  },
+  "reopened": {
+   "result": "does-not-apply",
+   "note": "nothing closed or unset is claimed; no owner slot set"
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "absent",
+   "bytecode": "0x14ebb62887a69790a55ea9733d40026e5b56b734",
+   "has": "bc376f8d9ec9a5ebe24bbd2b48a9ff98847965fd",
+   "absent": true,
+   "says": "recovered address not a constant"
+  },
+  {
+   "id": "s0",
+   "storage": "0x14ebb62887a69790a55ea9733d40026e5b56b734",
+   "slot": "0",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "slot 0 empty"
+  },
+  {
+   "id": "tx",
+   "tx": "0xfb09a973676faa9a09ed938b60c0abc95137e991756a4e29a732bee9c51bace3",
+   "to": "0x14ebb62887a69790a55ea9733d40026e5b56b734",
+   "ok": true
+  },
+  {
+   "id": "del",
+   "code": "0xbc376f8d9ec9a5ebe24bbd2b48a9ff98847965fd",
+   "is": "delegation",
+   "target": "0x14ebb62887a69790a55ea9733d40026e5b56b734",
+   "says": "the recovered account is delegated to this code at the block"
+  }
+ ]
+}

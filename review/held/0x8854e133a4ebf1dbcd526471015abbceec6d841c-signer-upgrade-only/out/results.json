@@ -1,0 +1,44 @@
+[
+ {
+  "id": "pone",
+  "says": "proxy 0x31b04f91 runs this code",
+  "status": "ok",
+  "found": "0x0000000000000000000000008854e133a4ebf1dbcd526471015abbceec6d841c"
+ },
+ {
+  "id": "ptwo",
+  "says": "proxy 0x43ac9fe5 runs this code",
+  "status": "ok",
+  "found": "0x0000000000000000000000008854e133a4ebf1dbcd526471015abbceec6d841c"
+ },
+ {
+  "id": "ownerzero",
+  "says": "the owner slot that initialize writes is empty here",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "initoff",
+  "says": "the initialized counter is 255: initialize can never run here",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "initsel",
+  "says": "the owner is set by initialize(address)",
+  "status": "ok",
+  "found": "0xc4d66de8 present"
+ },
+ {
+  "id": "powner",
+  "says": "the proxy has its own owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000005b51c093c64833fd139a7ada260a2c39aa28aac6"
+ },
+ {
+  "id": "qowner",
+  "says": "the proxy has its own owner",
+  "status": "ok",
+  "found": "0x000000000000000000000000b1f40170fc97d673f0588994e22d2c98e2897704"
+ }
+]

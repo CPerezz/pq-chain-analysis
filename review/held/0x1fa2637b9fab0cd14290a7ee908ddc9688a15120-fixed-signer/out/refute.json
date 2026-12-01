@@ -1,0 +1,85 @@
+{
+ "cold_read": {
+  "what_is_wrong": "removal: no card",
+  "how_bad": "n/a",
+  "whose_money": "n/a",
+  "what_can_the_team_do": "n/a"
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "PriceFeedCompressor and RedstonePriceFeedSerializer.serialize (view, line 10) only read the feed's signer getters (lines 13-24); no ecrecover in the runtime (scan n_ec 0), no updatePrice entry point",
+   "checks": [
+    "noupd",
+    "nothresh",
+    "isview"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "scan.window null, scan.recovered empty, no replays in the family",
+   "checks": [
+    "noupd"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "22 STATICCALLs with unnamed targets are view reads of feeds passed in (serialize is view); 0 delegatecalls; RedStone signer-validation selectors absent",
+   "checks": [
+    "nothresh",
+    "isview"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "the serializer only reads the feed's state; the feed checks its own signatures and that feed is its own row; dependents list empty",
+   "checks": [
+    "isview"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty: no proxy in the study's table points here; not a proxy itself"
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "selector absence re-read in the runtime code at the pinned block",
+   "checks": [
+    "noupd"
+   ]
+  },
+  "reopened": {
+   "result": "does-not-apply",
+   "note": "not upgradeable (no proxy, no admin); no signature path to reopen"
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "noupd",
+   "selector": "0x1fa2637b9fab0cd14290a7ee908ddc9688a15120",
+   "fn": "updatePrice(bytes)",
+   "absent": true,
+   "says": "no RedStone price update entry point"
+  },
+  {
+   "id": "nothresh",
+   "selector": "0x1fa2637b9fab0cd14290a7ee908ddc9688a15120",
+   "fn": "getUniqueSignersThreshold()",
+   "absent": true,
+   "says": "no RedStone consumer logic in the compressor runtime"
+  },
+  {
+   "id": "isview",
+   "source": "0x1fa2637b9fab0cd14290a7ee908ddc9688a15120",
+   "file": "contracts/serializers/oracles/RedstonePriceFeedSerializer.sol",
+   "line": 10,
+   "has": "function serialize(address priceFeed) external view override returns (bytes memory) {",
+   "says": "the serializer is a view function"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "recover",
+  "says": "isValidSignature lays out hash, v, r, s in memory and calls the ecrecover precompile (address 1) with STATICCALL",
+  "status": "ok",
+  "found": "present in 3,079 bytes"
+ },
+ {
+  "id": "cmp",
+  "says": "the recovered address is compared with the constant 0xcfe5660d\u2026 and the mismatch path jumps to the revert helper at 0x7cc",
+  "status": "ok",
+  "found": "present in 3,079 bytes"
+ },
+ {
+  "id": "presign",
+  "says": "setPreSignature checks CALLER == 0xcfe5660d\u2026, then calls the CoW settlement with selector setPreSignature, no signature",
+  "status": "ok",
+  "found": "present in 3,079 bytes"
+ },
+ {
+  "id": "revert",
+  "says": "the shared compare helper reverts with selector 0x472511eb when the two addresses do not match",
+  "status": "ok",
+  "found": "present in 3,079 bytes"
+ },
+ {
+  "id": "keyeoa",
+  "says": "the fixed key holds no code (an EOA) at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

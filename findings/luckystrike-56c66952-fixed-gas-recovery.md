@@ -187,15 +187,17 @@ reviews:
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
+  note: agree, no objection (the card was edited after this answer)
 - who: reader-1, the reader who settled the row
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
   rating: CRITICAL
-  note: 'kept: LuckyStrike copy: the four jackpot pools (0.005 ETH, still growing from instant-game bets) are paid
-    only by an Oraclize callback whose recovery gets a fixed 3,000 gas, and no other function reads them; no upgrade
-    path, and this copy has no withdrawJackpotPrize. PQ-14, CRITICAL. Refuter agreed with no objection.'
+  note: 'kept: Oraclize-family sweep after the PR #44 verifier''s objection: the card now states, with checks, that
+    Provable''s connector accepts neither known callback sender at the block (draws dormant today) and that its
+    admin, an account with no code, can register one again, so the path is not closed for good and the PQ-14 card
+    stays (gas fixed in code, no update path). Mechanism, rating and the refuter''s agreement unchanged; texts shortened
+    to fit.'
 related: []
 ---
 

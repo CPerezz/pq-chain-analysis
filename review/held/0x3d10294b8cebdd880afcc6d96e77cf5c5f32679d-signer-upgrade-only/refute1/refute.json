@@ -1,0 +1,84 @@
+{
+  "cold_read": {
+    "what_is_wrong": "removal, no card",
+    "how_bad": "n/a",
+    "whose_money": "n/a",
+    "what_can_the_team_do": "n/a"
+  },
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "SettlementLib.sol line 20 is a library; verifyOracle (lines 303-364) takes every piece of state, trustedOracles included, as storage references, so it runs only by DELEGATECALL in a caller's storage; the runtime opens with the ADDRESS guard against its own address, which refuses direct calls to non-view functions",
+      "checks": [
+        "lib",
+        "storagearg",
+        "guard"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "dossier scan.recovered is empty, no trace window, no replays; no calls in 90 days",
+      "checks": [
+        "guard"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "scan.codes: target_unknown 0, delegatecalls 0; the source has no delegatecall",
+      "checks": [
+        "lib"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "the check is here but it runs in the caller's storage and on the caller's behalf; the callers (separate addresses, dossier dependents empty) carry any finding",
+      "checks": [
+        "storagearg"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "scan.implementation_of is empty: no proxy in the study's table points here; callers reach it by DELEGATECALL as a library, which is their own row",
+      "checks": [
+        "guard"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "the decisive facts are code (library keyword, storage parameter, guard in runtime at the pinned block), not a state read",
+      "checks": [
+        "guard"
+      ]
+    },
+    "reopened": {
+      "result": "does-not-apply",
+      "note": "a library has no state or owner; nothing can open a direct path"
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "lib",
+      "source": "0x3d10294b8cebdd880afcc6d96e77cf5c5f32679d",
+      "file": "contracts/libraries/SettlementLib.sol",
+      "line": 20,
+      "has": "library SettlementLib {"
+    },
+    {
+      "id": "storagearg",
+      "source": "0x3d10294b8cebdd880afcc6d96e77cf5c5f32679d",
+      "file": "contracts/libraries/SettlementLib.sol",
+      "line": 306,
+      "has": "mapping(address => bool) storage trustedOracles,"
+    },
+    {
+      "id": "guard",
+      "bytecode": "0x3d10294b8cebdd880afcc6d96e77cf5c5f32679d",
+      "has": "6080604052307f0000000000000000000000003d10294b8cebdd880afcc6d96e77cf5c5f32679d"
+    }
+  ]
+}

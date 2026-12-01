@@ -1,0 +1,32 @@
+[
+ {
+  "id": "absent",
+  "says": "the recovered address is not a constant in the code",
+  "status": "ok",
+  "found": "absent in 13,311 bytes"
+ },
+ {
+  "id": "tx",
+  "says": "the transaction that recovered this signer called this contract",
+  "status": "ok",
+  "found": "block 26,387,920, to 0x14ebb62887a69790a55ea9733d40026e5b56b734, succeeded"
+ },
+ {
+  "id": "n0",
+  "says": "the signer's nonce before the transaction",
+  "status": "ok",
+  "found": "14"
+ },
+ {
+  "id": "n1",
+  "says": "the signer's nonce moved by one in that block, from its authorization",
+  "status": "ok",
+  "found": "15"
+ },
+ {
+  "id": "del",
+  "says": "in that block the signer delegated its own account to this code",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x14ebb62887a69790a55ea9733d40026e5b56b734"
+ }
+]

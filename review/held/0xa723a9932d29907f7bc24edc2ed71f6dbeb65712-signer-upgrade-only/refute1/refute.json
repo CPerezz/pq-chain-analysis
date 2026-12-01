@@ -1,0 +1,106 @@
+{
+  "cold_read": {
+    "what_is_wrong": "removal, no card",
+    "how_bad": "n/a",
+    "whose_money": "n/a",
+    "what_can_the_team_do": "n/a"
+  },
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "ownerAtIndex(0) is zero and nextOwnerIndex is 1 at the block, so initialize (line 152) refuses; _checkOwner (MultiOwnable 158-160) needs msg.sender an owner or self, and a zero-address owner never signs (SignatureCheckerLib loop skips a zero signer), so nobody can act at this address; address owners go through ecrecover then ERC-1271 (lib line 88), so an owner with code still counts under EIP-8151",
+      "checks": [
+        "owner0",
+        "next",
+        "initonce",
+        "checkowner",
+        "fallback"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "dossier scan.recovered empty, no window, no replays",
+      "checks": [
+        "owner0"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "the one delegatecall is UUPS upgradeToAndCall behind onlyOwner, unreachable here; the unknown-target calls are the ERC-1271 staticcall to the owner, which is the fallback itself",
+      "checks": [
+        "checkowner",
+        "fallback"
+      ]
+    },
+    "other-contract": {
+      "result": "does-not-apply",
+      "note": "dependents empty; nothing checks signatures for it"
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "83 proxies run this code with their own owners; they are covered by their own filed row findings/pulsesmartwallet-34deddc6-signer-upgrade-only.md (0x34dedd... plus 82), and the same ERC-1271 fallback applies to them; this removal concerns only the unused implementation",
+      "checks": [
+        "fallback"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "ownerAtIndex(0) and nextOwnerIndex read at block 26438999",
+      "checks": [
+        "owner0",
+        "next"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "initialize refuses while nextOwnerIndex != 0; addOwner/upgrade need _checkOwner, which only a real owner or self passes, and self-calls need the EntryPoint after a valid owner signature, impossible for owner zero",
+      "checks": [
+        "initonce",
+        "checkowner"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "owner0",
+      "call": "0xa723a9932d29907f7bc24edc2ed71f6dbeb65712",
+      "fn": "ownerAtIndex(uint256)(bytes)",
+      "args": [
+        0
+      ],
+      "is": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "next",
+      "call": "0xa723a9932d29907f7bc24edc2ed71f6dbeb65712",
+      "fn": "nextOwnerIndex()(uint256)",
+      "is": "1"
+    },
+    {
+      "id": "initonce",
+      "source": "0xa723a9932d29907f7bc24edc2ed71f6dbeb65712",
+      "file": "src/PulseSmartWallet.sol",
+      "line": 152,
+      "has": "if (nextOwnerIndex() != 0) {"
+    },
+    {
+      "id": "checkowner",
+      "source": "0xa723a9932d29907f7bc24edc2ed71f6dbeb65712",
+      "file": "src/MultiOwnable.sol",
+      "line": 159,
+      "has": "if (isOwnerAddress(msg.sender) || (msg.sender == address(this))) {"
+    },
+    {
+      "id": "fallback",
+      "source": "0xa723a9932d29907f7bc24edc2ed71f6dbeb65712",
+      "file": "lib/solady/src/utils/SignatureCheckerLib.sol",
+      "line": 88,
+      "has": "let f := shl(224, 0x1626ba7e)"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[
+ {
+  "id": "absent",
+  "says": "recovered address not a constant",
+  "status": "ok",
+  "found": "absent in 13,311 bytes"
+ },
+ {
+  "id": "s0",
+  "says": "slot 0 empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "tx",
+  "says": null,
+  "status": "ok",
+  "found": "block 26,387,920, to 0x14ebb62887a69790a55ea9733d40026e5b56b734, succeeded"
+ },
+ {
+  "id": "del",
+  "says": "the recovered account is delegated to this code at the block",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x14ebb62887a69790a55ea9733d40026e5b56b734"
+ }
+]

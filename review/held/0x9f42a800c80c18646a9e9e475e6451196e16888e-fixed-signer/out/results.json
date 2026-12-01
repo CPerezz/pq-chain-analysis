@@ -1,0 +1,38 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the full dispatcher: eleven selectors, none a signer setter",
+  "status": "ok",
+  "found": "present in 3,490 bytes"
+ },
+ {
+  "id": "signerset",
+  "says": "a signer stored at construction is still in the set today",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "recoverfail",
+  "says": "the real completeUnlock call fails when a signer's account has real code",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "recoverdeleg",
+  "says": "the same call still succeeds when the signer holds an EIP-7702 delegation",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ },
+ {
+  "id": "vaultcust",
+  "says": "the vault names this contract as its sole custodian",
+  "status": "ok",
+  "found": "0x9f42a800c80c18646a9e9e475e6451196e16888e"
+ },
+ {
+  "id": "vaultbal",
+  "says": "the vault holds 10,547.4 ETH at the block",
+  "status": "ok",
+  "found": "10547439379024408991564"
+ }
+]

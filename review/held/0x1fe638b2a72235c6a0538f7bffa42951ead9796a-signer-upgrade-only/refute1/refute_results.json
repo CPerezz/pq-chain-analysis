@@ -1,0 +1,44 @@
+[
+ {
+  "id": "init",
+  "says": "initializers disabled for good",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "owner",
+  "says": "no owner on the implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "eth",
+  "says": "no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "self",
+  "says": "own address embedded as immutable (UUPS onlyProxy guard), so upgrade calls on the implementation itself revert",
+  "status": "ok",
+  "found": "present in 23,895 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 23,895 bytes"
+ },
+ {
+  "id": "replay-tx",
+  "says": "the only replayed use is an EntryPoint handleOps where the code runs inside an account (delegatecall), not at this address",
+  "status": "ok",
+  "found": "block 26,385,301, to 0x0000000071727de22e5e9d8baf0edac6f37da032, succeeded"
+ },
+ {
+  "id": "proxy",
+  "says": "proxy 0x8fa38b0a still runs this code; it has its own filed card",
+  "status": "ok",
+  "found": "0x0000000000000000000000001fe638b2a72235c6a0538f7bffa42951ead9796a"
+ }
+]

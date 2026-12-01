@@ -1,0 +1,50 @@
+[
+ {
+  "id": "proxyimpl",
+  "says": "the proxy runs this address as its implementation",
+  "status": "ok",
+  "found": "0x000000000000000000000000085d652629635032732df136c4b593099ada33e8"
+ },
+ {
+  "id": "initoff",
+  "says": "the initialized counter is 255: initialize can never run here",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "disable",
+  "says": "the constructor disables the initializers",
+  "status": "ok",
+  "found": "WithdrawAndDepositErc20Pbc.sol lines 2697-2699: constructor() { _disableInitializers(); }"
+ },
+ {
+  "id": "oraclesnone",
+  "says": "no oracle is stored at this address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "largenone",
+  "says": "no large oracle is set, so update calls an address without code and reverts",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "needslarge",
+  "says": "installing oracles needs the large oracle's approval",
+  "status": "ok",
+  "found": "WithdrawAndDepositErc20Pbc.sol lines 1558-1558: require(largeOracle.verifyUpdate(newLargeOracleNonce, digest, signature),"
+ },
+ {
+  "id": "recover",
+  "says": "a withdrawal recovers signatures only against stored oracles",
+  "status": "ok",
+  "found": "WithdrawAndDepositErc20Pbc.sol lines 1620-1620: require(oracles[offset] == ECDSA.recover(digest, signature),"
+ },
+ {
+  "id": "proxyoracles",
+  "says": "the proxy in use holds three oracles",
+  "status": "ok",
+  "found": "3"
+ }
+]

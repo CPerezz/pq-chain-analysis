@@ -1,0 +1,92 @@
+{
+ "cold_read": {},
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "recovered address absent from code and storage slot 0; recovery at the 0x01 precompile is compared with a call parameter (the per-account nonce mapping keyed by it), and the recovered account was delegated to this code in that tx, so EIP-8151 still recovers it",
+   "checks": [
+    "absent",
+    "s0",
+    "del"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "the one recovered address in the window is the account that delegated itself to this code in that tx",
+   "checks": [
+    "tx"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "the only STATICCALL to 0x01 is the recovery; no DELEGATECALL in the code (dossier codes: delegatecalls 0)",
+   "checks": [
+    "absent"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "dossier dependents empty: no contract holds or calls this one",
+   "checks": [
+    "tx"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty; same-code copies are themselves delegate targets, same logic",
+   "checks": []
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "the recovered address is not in code, not in storage slot 0; the compared address is a call parameter (nonce mapping keyed by it)",
+   "checks": [
+    "absent",
+    "s0"
+   ]
+  },
+  "reopened": {
+   "result": "does-not-apply",
+   "note": "nothing closed or unset is claimed; no owner slot set"
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "absent",
+   "bytecode": "0x87c3f2c6f12e68e7722cdb7bb11b1befb33f98c5",
+   "has": "6bd36310cec97dcb2499fafe285b48a6f8d0fd13",
+   "absent": true,
+   "says": "recovered address not a constant"
+  },
+  {
+   "id": "s0",
+   "storage": "0x87c3f2c6f12e68e7722cdb7bb11b1befb33f98c5",
+   "slot": "0",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "slot 0 empty"
+  },
+  {
+   "id": "tx",
+   "tx": "0x2c72856a34a43d6a090945400a7e1efd698ae13b5f90f2fd9690eb7f2c9b2f7e",
+   "to": "0x87c3f2c6f12e68e7722cdb7bb11b1befb33f98c5",
+   "ok": true
+  },
+  {
+   "id": "del",
+   "code": "0x6bd36310cec97dcb2499fafe285b48a6f8d0fd13",
+   "at": 26406501,
+   "is": "delegation",
+   "target": "0x87c3f2c6f12e68e7722cdb7bb11b1befb33f98c5"
+  },
+  {
+   "id": "rd",
+   "replay": "0x3539dde9d8202f41abeafac5cf0fad25b00defa80236b5569d5a1274c2cc049b",
+   "run": "eip8151_signer_delegated",
+   "ok": true
+  }
+ ]
+}

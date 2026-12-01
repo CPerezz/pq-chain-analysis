@@ -1,0 +1,83 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "Runtime has no updatePrice selector and, by disassembly, only STATICCALLs (no CALL/DELEGATECALL/CREATE/SSTORE); the RedStone serializer is a view reading signer getters. Nothing here recovers a signature.",
+      "checks": []
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "dossier scan.recovered is empty, scan.window null, no replays listed, n_ec 0",
+      "checks": [
+        "noupd"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "runtime disassembly at the block: 34 STATICCALL, no CALL, DELEGATECALL or CREATE; a staticcall to precompile 0x01 would still be a recovery, but scan.codes reports n_ec 0 and the source reads only getters",
+      "checks": [
+        "isview",
+        "serreads"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "the RedStone feeds it reads check signatures in their own updatePrice; that is their code and their rows, the compressor only reads them and nothing depends on it for a verdict",
+      "checks": [
+        "noupd",
+        "isview"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "scan.implementation_of is empty: no proxy in the study's table points here; copies empty"
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "the updatePrice selector is not in this address's runtime code at the block",
+      "checks": [
+        "noupd"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "not a proxy, no SSTORE or CALL in its runtime: nothing can add a signed path",
+      "checks": [
+        "noupd"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "noupd",
+      "bytecode": "0x1fa2637b9fab0cd14290a7ee908ddc9688a15120",
+      "has": "8736ec47",
+      "absent": true,
+      "says": "the updatePrice(bytes) selector is not in the runtime code"
+    },
+    {
+      "id": "isview",
+      "source": "0x1fa2637b9fab0cd14290a7ee908ddc9688a15120",
+      "file": "contracts/serializers/oracles/RedstonePriceFeedSerializer.sol",
+      "line": 10,
+      "has": "function serialize(address priceFeed) external view override returns (bytes memory) {",
+      "says": "the RedStone serializer is a view"
+    },
+    {
+      "id": "serreads",
+      "source": "0x1fa2637b9fab0cd14290a7ee908ddc9688a15120",
+      "file": "contracts/serializers/oracles/RedstonePriceFeedSerializer.sol",
+      "lines": [
+        13,
+        24
+      ],
+      "has": "pf.signerAddress0(),",
+      "says": "it reads signers through getters"
+    }
+  ]
+}

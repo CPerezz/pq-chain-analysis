@@ -1,0 +1,32 @@
+[
+ {
+  "id": "gate",
+  "says": "setup: caller must be the fixed gatekeeper, then a set slot 1 jumps to 0x40c-0x40d",
+  "status": "ok",
+  "found": "present in 3,162 bytes"
+ },
+ {
+  "id": "revert",
+  "says": "the jump target reverts with 0xe32aa608",
+  "status": "ok",
+  "found": "present in 3,162 bytes"
+ },
+ {
+  "id": "slot1",
+  "says": "the one-time slot is set",
+  "status": "ok",
+  "found": "0x000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+ },
+ {
+  "id": "signer",
+  "says": "the recovered signer is compared with a fixed address, after the gate",
+  "status": "ok",
+  "found": "present in 3,162 bytes"
+ },
+ {
+  "id": "slot1write",
+  "says": "slot 1 is written only at the end of the setup",
+  "status": "ok",
+  "found": "present in 3,162 bytes"
+ }
+]

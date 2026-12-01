@@ -1,0 +1,32 @@
+[
+ {
+  "id": "p1",
+  "says": "proxy 1 runs this code",
+  "status": "ok",
+  "found": "0x0000000000000000000000008854e133a4ebf1dbcd526471015abbceec6d841c"
+ },
+ {
+  "id": "p2",
+  "says": "proxy 2 runs this code",
+  "status": "ok",
+  "found": "0x0000000000000000000000008854e133a4ebf1dbcd526471015abbceec6d841c"
+ },
+ {
+  "id": "own0",
+  "says": "owner empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init",
+  "says": "initializer locked",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "upg",
+  "says": "upgrade cannot run on the implementation",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Function must be called through delegatecall', 'data': '0x08c379a00000000000000000000000000000000000000000)"
+ }
+]

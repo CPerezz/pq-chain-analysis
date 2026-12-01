@@ -1,0 +1,332 @@
+{
+ "cold_read": {
+  "what_is_wrong": "completeUnlock needs two distinct signatures from a signer set fixed at construction; signers that move to real code stop counting",
+  "how_bad": "INFORMATIONAL: breaks only if signers migrate; locks once two of three have code",
+  "whose_money": "the card says users'; the money is in vault 0xd69b\u2026 (10,547 ETH), whose holder the card does not show",
+  "what_can_the_team_do": "move the vault to a custodian with a replaceable signer set before two signers take code"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "construction tx 0xba170cdd\u2026 passes a 3-address signer array (0x7f66\u2026, 0xcf81\u2026, 0x2bdb\u2026), each true in signerSet today; the 11 selectors are the Gemini Custodian set (no signer writer); 0x46b1\u2026, recovered once in 2019, is not a signer",
+   "checks": [
+    "s1",
+    "s2",
+    "s3",
+    "notsigner",
+    "dispatch",
+    "ctor"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "2-of-3 with three stored signers: one signer with code leaves two; two with code leave one, below the threshold; the replays show code fails and a delegation succeeds",
+   "checks": [
+    "recoverfail",
+    "recoverdeleg",
+    "s1",
+    "s2",
+    "s3"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "listed replay of the real completeUnlock fails with signer code and succeeds with a delegation",
+   "checks": [
+    "recoverfail",
+    "recoverdeleg"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "vault custodian() is this address and it holds 10,547.4 ETH",
+   "checks": [
+    "vaultcust",
+    "vaultbal"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "signerSet is a mapping view; dispatcher has no writer for it",
+   "checks": [
+    "dispatch",
+    "s1"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "three signers fixed at construction, no setter",
+   "checks": [
+    "s1",
+    "s2",
+    "s3",
+    "dispatch"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "two distinct signers recovered in completeUnlock, set never written after construction",
+   "checks": [
+    "dispatch",
+    "s1"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "nothing breaks with nobody migrating (replay under EIP-8151 alone succeeds): migration notice",
+   "checks": [
+    "alone8151"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17: every release needs two recovered signatures; no direct path (the CALLER reads at 0x055c refund the fee and at 0x0b88 pick the primary's time lock, neither skips recovery)",
+   "checks": [
+    "refund"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "custodian change of the vault also goes through completeUnlock, so it must happen while two signers still recover",
+   "checks": [
+    "s1"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": false,
+   "why": "the vault has no per-user balances (no balanceOf) and one custodian; nothing read shows users with claims on it; whose it is cannot be read on chain",
+   "checks": [
+    "nobal"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no isValidSignature call in the custodian; only plain ecrecover",
+   "checks": [
+    "no1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "the address is named custodian by the vault and is called (33 txs in 90 days)"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "all three constructor signers are in the set and have no code",
+   "checks": [
+    "s1",
+    "s2",
+    "s3",
+    "k1",
+    "k2",
+    "k3"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "no signer setter among the 11 selectors",
+   "checks": [
+    "dispatch"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "completeUnlock used in the last two weeks",
+   "checks": [
+    "recoverdeleg"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "CALLER at 0x055c only refunds this contract's balance to the caller after a successful completion; at 0x0b88 (requestUnlock) it picks the time lock; at 0x07fb/0x08bb it gates primary functions; none releases without two signatures",
+   "checks": [
+    "refund"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "signatures are submitted by the signers' side to release; nobody else holds them"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "the card is a PQ-17 notice, not a rated PQ-15 signature finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "read this address's runtime and its own construction tx",
+   "checks": [
+    "dispatch",
+    "ctor"
+   ]
+  },
+  "value-whose": {
+   "result": "could-not-check",
+   "note": "the 10,547 ETH sit in vault 0xd69b\u2026, which has no per-user accounting; whether it is users' or the operator's money needs the operator's statement"
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "the money is in the vault, which the card names and checks",
+   "checks": [
+    "vaultcust"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "the card is a PQ-17 signer-set notice, not a gas finding; the replay under EIP-8151 alone (higher recovery price) still succeeds"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "replay under EIP-8151 alone succeeds",
+   "checks": [
+    "alone8151"
+   ]
+  }
+ },
+ "verdict": "unsure",
+ "objections": [
+  "whose: no read shows the vault's 10,547 ETH is users' money (no per-user accounting, one custodian); the card should state whose it is only with a source, else say the vault operator's"
+ ],
+ "checks": [
+  {
+   "id": "ctor",
+   "tx": "0xba170cddebaca4496ef0014ff34422877315c606d27d6e596ab13d3da18c9d17",
+   "ok": true,
+   "says": "the construction tx; its args are a 3-signer array"
+  },
+  {
+   "id": "s1",
+   "call": "0x9f42a800c80c18646a9e9e475e6451196e16888e",
+   "fn": "signerSet(address)(bool)",
+   "args": [
+    "0x7f669bfc0e8e58d7725428974e5d96d1aee59969"
+   ],
+   "is": true,
+   "says": "signer 1"
+  },
+  {
+   "id": "s2",
+   "call": "0x9f42a800c80c18646a9e9e475e6451196e16888e",
+   "fn": "signerSet(address)(bool)",
+   "args": [
+    "0xcf81afebda49f2be906efe9fb79da324ec8bf713"
+   ],
+   "is": true,
+   "says": "signer 2"
+  },
+  {
+   "id": "s3",
+   "call": "0x9f42a800c80c18646a9e9e475e6451196e16888e",
+   "fn": "signerSet(address)(bool)",
+   "args": [
+    "0x2bdb56ed15daa309036865f9972013ebe76c6c57"
+   ],
+   "is": true,
+   "says": "signer 3"
+  },
+  {
+   "id": "notsigner",
+   "call": "0x9f42a800c80c18646a9e9e475e6451196e16888e",
+   "fn": "signerSet(address)(bool)",
+   "args": [
+    "0x46b1f7ffac8183252d7a24b1507090de469cdb53"
+   ],
+   "is": false,
+   "says": "the fourth recovered address is not a signer"
+  },
+  {
+   "id": "k1",
+   "code": "0x7f669bfc0e8e58d7725428974e5d96d1aee59969",
+   "is": "empty",
+   "says": "no code"
+  },
+  {
+   "id": "k2",
+   "code": "0xcf81afebda49f2be906efe9fb79da324ec8bf713",
+   "is": "empty",
+   "says": "no code"
+  },
+  {
+   "id": "k3",
+   "code": "0x2bdb56ed15daa309036865f9972013ebe76c6c57",
+   "is": "empty",
+   "says": "no code"
+  },
+  {
+   "id": "dispatch",
+   "bytecode": "0x9f42a800c80c18646a9e9e475e6451196e16888e",
+   "has": "6080604052600436106100955763ffffffff60e060020a6000350416631d972d41811461009a5780633b3d5b88146100cf5780635badbe4c146101015780639c36e14114610128578063a5ee79d31461013d578063a706a2e214610157578063c6dbdf6114610182578063c8ccaebc146101b3578063d4ecba4f146101c8578063da4b667214610226578063ea21d12d14610254575b",
+   "says": "the full 11-selector dispatcher"
+  },
+  {
+   "id": "refund",
+   "bytecode": "0x9f42a800c80c18646a9e9e475e6451196e16888e",
+   "has": "5b60003031111561057657604051339030318015",
+   "says": "0x054e: if this contract holds ETH, send it to CALLER (fee refund), then continue"
+  },
+  {
+   "id": "no1271",
+   "bytecode": "0x9f42a800c80c18646a9e9e475e6451196e16888e",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 selector"
+  },
+  {
+   "id": "recoverfail",
+   "replay": "0x0d667b2e4db07f70321113bed69608e6ab8035686f626bf80a0403add67f38f6",
+   "run": "eip8151_signer_code",
+   "ok": false,
+   "says": "fails with signer code"
+  },
+  {
+   "id": "recoverdeleg",
+   "replay": "0x0d667b2e4db07f70321113bed69608e6ab8035686f626bf80a0403add67f38f6",
+   "run": "eip8151_signer_delegated",
+   "ok": true,
+   "says": "succeeds with a delegation"
+  },
+  {
+   "id": "alone8151",
+   "replay": "0x0d667b2e4db07f70321113bed69608e6ab8035686f626bf80a0403add67f38f6",
+   "run": "eip8151",
+   "ok": true,
+   "says": "succeeds under EIP-8151 with nobody migrating"
+  },
+  {
+   "id": "vaultcust",
+   "call": "0xd69b0089d9ca950640f5dc9931a41a5965f00303",
+   "fn": "custodian()(address)",
+   "is": "0x9f42a800c80c18646a9e9e475e6451196e16888e",
+   "says": "vault custodian"
+  },
+  {
+   "id": "vaultbal",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xd69b0089d9ca950640f5dc9931a41a5965f00303"
+   ],
+   "is": "10547439379024408991564",
+   "says": "vault ETH"
+  },
+  {
+   "id": "nobal",
+   "selector": "0xd69b0089d9ca950640f5dc9931a41a5965f00303",
+   "fn": "balanceOf(address)",
+   "absent": true,
+   "says": "the vault keeps no per-user balances"
+  }
+ ]
+}

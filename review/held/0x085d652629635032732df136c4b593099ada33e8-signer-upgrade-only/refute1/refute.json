@@ -1,0 +1,115 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "Implementation with initializers disabled (slot 0xa = 0xff), no oracles, largeOracle zero; upgradeTo is onlyProxy and oracle updates need the unset large oracle. The live state is the proxy 0x36a0e44c, which has its own card.",
+      "checks": []
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "dossier scan.recovered empty, no window, no replays; with no oracle stored a withdrawal here cannot recover against anything",
+      "checks": [
+        "noor"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "scan.codes: target_unknown 0; the one delegatecall is the UUPS upgrade, reachable only through onlyProxy upgradeTo",
+      "checks": [
+        "onlyproxy"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "the large oracle that would verify updates for this address is unset",
+      "checks": [
+        "nolarge"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "proxy 0x36a0e44c runs this code with its own state (3 oracles) and has its own filed card findings/36a0e44c-signer-upgrade-only.md",
+      "checks": [
+        "pimpl",
+        "poracles"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "initialized byte 0xff, oracle count 0, large oracle zero, all read at block 26438999",
+      "checks": [
+        "init",
+        "noor",
+        "nolarge"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "largeOracle is written only by the initializer (line 1523), which is disabled; oracles are replaced only via largeOracle.verifyUpdate, a call to the zero address that reverts; upgradeTo is onlyProxy",
+      "checks": [
+        "init",
+        "nolarge",
+        "onlyproxy",
+        "needlarge"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "pimpl",
+      "storage": "0x36a0e44c73e5a6a7727817377c0127f320a9456e",
+      "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "is": "0x000000000000000000000000085d652629635032732df136c4b593099ada33e8",
+      "says": "the proxy runs this implementation"
+    },
+    {
+      "id": "poracles",
+      "call": "0x36a0e44c73e5a6a7727817377c0127f320a9456e",
+      "fn": "getOracleSize()(uint256)",
+      "is": "3",
+      "says": "the proxy holds the live oracles"
+    },
+    {
+      "id": "init",
+      "storage": "0x085d652629635032732df136c4b593099ada33e8",
+      "slot": "0xa",
+      "is": "0x00000000000000000000000000000000000000000000000000000000000000ff",
+      "says": "initializers disabled"
+    },
+    {
+      "id": "noor",
+      "call": "0x085d652629635032732df136c4b593099ada33e8",
+      "fn": "getOracleSize()(uint256)",
+      "is": "0",
+      "says": "no oracle here"
+    },
+    {
+      "id": "nolarge",
+      "call": "0x085d652629635032732df136c4b593099ada33e8",
+      "fn": "largeOracle()(address)",
+      "is": "0x0000000000000000000000000000000000000000",
+      "says": "no large oracle here"
+    },
+    {
+      "id": "onlyproxy",
+      "source": "0x085d652629635032732df136c4b593099ada33e8",
+      "file": "WithdrawAndDepositErc20Pbc.sol",
+      "line": 1435,
+      "has": "function upgradeTo(bytes calldata signature, address newImplementation) external virtual onlyProxy {",
+      "says": "upgrade only through a proxy"
+    },
+    {
+      "id": "needlarge",
+      "source": "0x085d652629635032732df136c4b593099ada33e8",
+      "file": "WithdrawAndDepositErc20Pbc.sol",
+      "line": 1558,
+      "has": "require(largeOracle.verifyUpdate(newLargeOracleNonce, digest, signature),",
+      "says": "oracle update needs the large oracle"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "No key is fixed in the code: the address recovered is the account that delegates itself to this code with EIP-7702 in the same transaction, and EIP-8151 still recovers delegated accounts.",
+  "checks": [
+   "absent",
+   "tx",
+   "n0",
+   "n1",
+   "del"
+  ]
+ },
+ "checks": [
+  {
+   "id": "absent",
+   "bytecode": "0x14ebb62887a69790a55ea9733d40026e5b56b734",
+   "has": "bc376f8d9ec9a5ebe24bbd2b48a9ff98847965fd",
+   "absent": true,
+   "says": "the recovered address is not a constant in the code"
+  },
+  {
+   "id": "tx",
+   "tx": "0xfb09a973676faa9a09ed938b60c0abc95137e991756a4e29a732bee9c51bace3",
+   "to": "0x14ebb62887a69790a55ea9733d40026e5b56b734",
+   "ok": true,
+   "says": "the transaction that recovered this signer called this contract"
+  },
+  {
+   "id": "n0",
+   "nonce": "0xbc376f8d9ec9a5ebe24bbd2b48a9ff98847965fd",
+   "at": 26387919,
+   "is": 14,
+   "says": "the signer's nonce before the transaction"
+  },
+  {
+   "id": "n1",
+   "nonce": "0xbc376f8d9ec9a5ebe24bbd2b48a9ff98847965fd",
+   "at": 26387920,
+   "is": 15,
+   "says": "the signer's nonce moved by one in that block, from its authorization"
+  },
+  {
+   "id": "del",
+   "code": "0xbc376f8d9ec9a5ebe24bbd2b48a9ff98847965fd",
+   "at": 26387920,
+   "is": "delegation",
+   "target": "0x14ebb62887a69790a55ea9733d40026e5b56b734",
+   "says": "in that block the signer delegated its own account to this code"
+  }
+ ]
+}

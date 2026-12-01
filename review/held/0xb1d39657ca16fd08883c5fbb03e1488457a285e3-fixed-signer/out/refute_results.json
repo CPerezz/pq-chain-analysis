@@ -1,0 +1,38 @@
+[
+ {
+  "id": "cmp",
+  "says": "the recovered address is compared with the constant key, then helper 0x07cc",
+  "status": "ok",
+  "found": "present in 3,079 bytes"
+ },
+ {
+  "id": "helper",
+  "says": "0x07cc: on false jump to 0x07d4 revert 0x472511eb, on true pop and return",
+  "status": "ok",
+  "found": "present in 3,079 bytes"
+ },
+ {
+  "id": "presign",
+  "says": "0xec6cb13f: CALLER == key via helper 0x07cc, which returns to 0x0701 and calls the CoW settlement 0x9008\u2026",
+  "status": "ok",
+  "found": "present in 3,079 bytes"
+ },
+ {
+  "id": "keyeoa",
+  "says": "the key has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "today8151",
+  "says": "a real call still succeeds under EIP-8151 with nobody migrating",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "bal0",
+  "says": "the wrapper holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]
