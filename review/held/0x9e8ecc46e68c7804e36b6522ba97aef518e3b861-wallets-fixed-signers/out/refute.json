@@ -1,0 +1,265 @@
+{
+ "cold_read": {
+  "what_is_wrong": "BitGo-style 2-of-3 wallet: payouts need a signer caller plus an ecrecover'd second signer; a signer whose account takes real code can no longer sign.",
+  "how_bad": "migration notice; funds lock only if all three fixed signers take real code (no setter, no upgrade).",
+  "whose_money": "the wallet's own 0.00425 ETH.",
+  "what_can_the_team_do": "two signers move the funds out before the last signer migrates."
+ },
+ "parts": [
+  {
+   "part": "title",
+   "holds": true,
+   "why": "2-of-3 with three fixed signers; one code signer can still call, so a lock needs all three with code",
+   "checks": [
+    "slen-r",
+    "s3-r"
+   ]
+  },
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "sendMultiSig/sendMultiSigToken: isSigner(msg.sender), ecrecover, isSigner(recovered), recovered != msg.sender; three stored signers; no fourth.",
+   "checks": [
+    "slen-r",
+    "s3-r",
+    "generic-call"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "caller gate has no code check and no ORIGIN; signature path is ecrecover only, no 1271",
+   "checks": [
+    "no1271a-r"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "with one EOA signer left, a code signer calls and the EOA signs (recovered != caller holds); signers cannot be replaced: Disassembly of the runtime: the only SSTORE sites are the safe-mode flag (slot 1) and the sequence-id window (slots 2..11); no DELEGATECALL, CALLCODE, SELFDESTRUCT or CREATE2; signers (slot 0 array, length 3) are written only by the constructor. The receive path's call to the address in slot 0xe (0xfa04\u202696b0) is a value-0 CALL, not a delegatecall, so it cannot write the wallet's storage; re-entry reaches only the signer-gated functions; sendMultiSig does not read slot 0xe, so that contract can at most refuse deposits, not hold back what the wallet has.",
+   "checks": [
+    "sstore-safe",
+    "sstore-seq",
+    "safe-off",
+    "fb-zero"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "bytecode shows the caller gate, the ecrecover call, isSigner on the result and the not-caller check",
+   "checks": [
+    "generic-call"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "a signer with code still passes the caller gate (isSigner(msg.sender), no code check), and the other two can sign; only when all three stored signers have code does no signature recover",
+   "checks": [
+    "slen-r",
+    "s3-r",
+    "no1271a-r"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "breaks only if key holders move their accounts to code: migration notice, INFORMATIONAL",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "every act needs a recovered signature from a second signer: PQ-17, not PQ-19",
+   "checks": [
+    "generic-call"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "one signer calls sendMultiSig and another signs; that moves ETH or, via transfer calldata, tokens.",
+   "checks": [
+    "generic-call",
+    "safe-off"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "the wallet's own balance at this address; no holder is named on chain, so 'not established' is not false",
+   "checks": []
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no ERC-1271 selector in the code; the recovered address goes straight to isSigner, a loop over the slot-0 array",
+   "checks": [
+    "no1271a-r"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "not a proxy, holds its own balance, has recoveries in the dossier; no proxy points to it"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "three distinct stored signers, all with empty code at the block; isSigner compares against exactly these",
+   "checks": [
+    "slen-r",
+    "s3-r"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "card names no setter and none exists: Disassembly of the runtime: the only SSTORE sites are the safe-mode flag (slot 1) and the sequence-id window (slots 2..11); no DELEGATECALL, CALLCODE, SELFDESTRUCT or CREATE2; signers (slot 0 array, length 3) are written only by the constructor.",
+   "checks": [
+    "sstore-safe",
+    "sstore-seq"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "safe mode off; sendMultiSig open to any signer pair with a fresh sequence id and future expiry",
+   "checks": [
+    "safe-off",
+    "generic-call"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "every value-moving function needs a signer caller AND an ecrecover'd other signer; no approve-hash or caller-only path, so PQ-17 not PQ-19",
+   "checks": [
+    "generic-call"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "no third party holds a signature the contract checks later; signatures are used once at execution by the signers themselves"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a rated PQ-15 finding; it is already a notice"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "I disassembled the code at this address (not a template copy): caller gate, ecrecover with all gas, isSigner on the recovered address, recovered != caller, all present",
+   "checks": [
+    "generic-call"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "the 0.00425 ETH is this address's own balance, not summed over copies; it is the wallet's own funds controlled by its three signers, not pooled for others",
+   "checks": [
+    "generic-call"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "the recovery and signer check are in this code; other contracts are only called (forwarders/notifier) and none checks signatures for the wallet The receive path's call to the address in slot 0xe (0xfa04\u202696b0) is a value-0 CALL, not a delegatecall, so it cannot write the wallet's storage; re-entry reaches only the signer-gated functions; sendMultiSig does not read slot 0xe, so that contract can at most refuse deposits, not hold back what the wallet has.",
+   "checks": [
+    "generic-call",
+    "fb-zero",
+    "slot-e"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding; the ecrecover call forwards all remaining gas (GAS opcode), so 6,100 gas does not break it"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "recovery forwards all gas; with EOA signers nothing changes at activation; no replays listed in the dossier, none needed",
+   "checks": [
+    "generic-call"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "slen-r",
+   "storage": "0x9e8ecc46e68c7804e36b6522ba97aef518e3b861",
+   "slot": "0x0",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000003",
+   "says": "the signers array stored at setup holds three entries"
+  },
+  {
+   "id": "s3-r",
+   "call": "0x9e8ecc46e68c7804e36b6522ba97aef518e3b861",
+   "fn": "signers(uint256)(address)",
+   "args": [
+    3
+   ],
+   "reverts": true,
+   "says": "no fourth signer is stored"
+  },
+  {
+   "id": "sstore-safe",
+   "bytecode": "0x9e8ecc46e68c7804e36b6522ba97aef518e3b861",
+   "has": "60018060006101000a81548160ff0219169083151502179055",
+   "says": "one of the two runtime SSTORE sites: sets the safe-mode flag in slot 1"
+  },
+  {
+   "id": "sstore-seq",
+   "bytecode": "0x9e8ecc46e68c7804e36b6522ba97aef518e3b861",
+   "has": "82600283600a811015156112c057fe5b01819055",
+   "says": "the other runtime SSTORE site: writes the sequence-id window at slot 2+i (i<10)"
+  },
+  {
+   "id": "generic-call",
+   "bytecode": "0x9e8ecc46e68c7804e36b6522ba97aef518e3b861",
+   "has": "60006040518083038185875af1",
+   "says": "sendMultiSig's call to the destination with value and data, only success checked"
+  },
+  {
+   "id": "safe-off",
+   "call": "0x9e8ecc46e68c7804e36b6522ba97aef518e3b861",
+   "fn": "safeMode()(bool)",
+   "is": false,
+   "says": "safe mode is off, so sendMultiSig may call any destination"
+  },
+  {
+   "id": "slot-e",
+   "storage": "0x9e8ecc46e68c7804e36b6522ba97aef518e3b861",
+   "slot": "0xe",
+   "is": "0x000000000000000000000000fa041e3a7e8c9cd14b620464de623f5755ac96b0",
+   "says": "slot 0xe holds the contract the receive path notifies"
+  },
+  {
+   "id": "fb-notify",
+   "bytecode": "0x9e8ecc46e68c7804e36b6522ba97aef518e3b861",
+   "has": "5b60003411156101a557600e",
+   "says": "with calldata shorter than a selector or unknown, and value > 0, the code loads slot 0xe"
+  },
+  {
+   "id": "fb-call",
+   "bytecode": "0x9e8ecc46e68c7804e36b6522ba97aef518e3b861",
+   "has": "63b582823d3334",
+   "says": "it calls b582823d(msg.sender, msg.value, msg.data) on that address"
+  },
+  {
+   "id": "fb-zero",
+   "bytecode": "0x9e8ecc46e68c7804e36b6522ba97aef518e3b861",
+   "has": "600060405180830381600087803b151561019457600080fd5b5af1",
+   "says": "the notification is a plain CALL with value 0 (not a delegatecall), reverting the deposit if it fails"
+  },
+  {
+   "id": "e-code",
+   "code": "0xfa041e3a7e8c9cd14b620464de623f5755ac96b0",
+   "is": "contract",
+   "says": "the notified address has code"
+  },
+  {
+   "id": "no1271a-r",
+   "selector": "0x9e8ecc46e68c7804e36b6522ba97aef518e3b861",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "no ERC-1271 call"
+  }
+ ]
+}

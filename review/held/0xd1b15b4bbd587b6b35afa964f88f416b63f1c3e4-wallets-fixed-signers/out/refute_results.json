@@ -1,0 +1,38 @@
+[
+ {
+  "id": "owner",
+  "says": "the wallet's owner",
+  "status": "ok",
+  "found": "0xee5adad70ad82bd8274ee14817b792572a3d9de0"
+ },
+ {
+  "id": "nftowner",
+  "says": "the NFT holder is that owner",
+  "status": "ok",
+  "found": "0xee5adad70ad82bd8274ee14817b792572a3d9de0"
+ },
+ {
+  "id": "execowner",
+  "says": "the holder executes by a direct call, no signature",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "execother",
+  "says": "anyone else is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x3a7a997c000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000)"
+ },
+ {
+  "id": "pasttx",
+  "says": "the latest call, an execute, succeeded",
+  "status": "ok",
+  "found": "block 25,795,705, to 0xd1b15b4bbd587b6b35afa964f88f416b63f1c3e4, succeeded"
+ },
+ {
+  "id": "sigsel",
+  "says": "the NFT contract, the only external target, is hard-coded; the scanner swept the 2,627-byte non-proxy code completely (target_unknown 0, delegatecalls 0)",
+  "status": "ok",
+  "found": "present in 2,627 bytes"
+ }
+]

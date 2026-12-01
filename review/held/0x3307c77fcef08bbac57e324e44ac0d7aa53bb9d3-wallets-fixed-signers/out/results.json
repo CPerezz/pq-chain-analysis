@@ -1,0 +1,152 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the dispatcher lists eighteen selectors: execute, view functions and constants; none sets owners or threshold",
+  "status": "ok",
+  "found": "present in 4,008 bytes"
+ },
+ {
+  "id": "execsel",
+  "says": "execute is the paying function",
+  "status": "ok",
+  "found": "0xa0ab9653 present"
+ },
+ {
+  "id": "ecrec",
+  "says": "each signature is recovered by a static call to the precompile forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 4,008 bytes"
+ },
+ {
+  "id": "order",
+  "says": "each recovered address must exceed the previous one and be flagged in the owner mapping (slot 2)",
+  "status": "ok",
+  "found": "present in 4,008 bytes"
+ },
+ {
+  "id": "thr",
+  "says": "three owner signatures are needed",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "nonce",
+  "says": "five signed executions have run",
+  "status": "ok",
+  "found": "5"
+ },
+ {
+  "id": "cnt",
+  "says": "the owner array holds seven owners",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000007"
+ },
+ {
+  "id": "no1271a",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "nor through the legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.0066 ETH",
+  "status": "ok",
+  "found": "6556695196653000"
+ },
+ {
+  "id": "payout",
+  "says": "a signed execute on this wallet succeeded",
+  "status": "ok",
+  "found": "block 10,912,613, to 0x3307c77fcef08bbac57e324e44ac0d7aa53bb9d3, succeeded"
+ },
+ {
+  "id": "o0",
+  "says": "owner 1 of seven",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "c0",
+  "says": "owner 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "o1",
+  "says": "owner 2 of seven",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "c1",
+  "says": "owner 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "o2",
+  "says": "owner 3 of seven",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "c2",
+  "says": "owner 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "o3",
+  "says": "owner 4 of seven",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "c3",
+  "says": "owner 4 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "o4",
+  "says": "owner 5 of seven",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "c4",
+  "says": "owner 5 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "o5",
+  "says": "owner 6 of seven",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "c5",
+  "says": "owner 6 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "o6",
+  "says": "owner 7 of seven",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "c6",
+  "says": "owner 7 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

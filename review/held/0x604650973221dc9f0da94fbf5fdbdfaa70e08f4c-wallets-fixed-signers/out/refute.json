@@ -1,0 +1,62 @@
+{
+ "cold_read": {
+  "what_is_wrong": "a fixed 2-of-3 owner wallet pays ETH only on ECDSA signatures of stored owners, with a 2,300-gas transfer; owners cannot be replaced",
+  "how_bad": "INFORMATIONAL migration notice: breaks only once two owners move to real code, then 0.01 ETH is locked",
+  "whose_money": "not established; the card counts only this address's own 0.01 ETH",
+  "what_can_the_team_do": "before a second owner migrates, two owners sign the 0.01 ETH out to a no-code account"
+ },
+ "parts": [
+  {"part": "title", "holds": true, "why": "dispatcher has five selectors; only 0x85b2566a (payout) writes anything besides the nonce; its single SSTORE increments the nonce (unresolved_c6a2a9f1, slot 3) and it ends with transfer(2300 gas)", "checks": ["dispatch", "xfer", "only-nonce-sstore", "d74-is-view"]},
+  {"part": "what-1", "holds": true, "why": "the payout helper checks array lengths, requires signature count against slot1/slot2, recovers with the precompile and flags-checks/distinctness-checks each recovered owner before the nonce++ and transfer", "checks": ["owners", "cnt", "req", "reqc", "ecrec", "ecrec2", "isown", "distinct", "xfer"]},
+  {"part": "what-2", "holds": true, "why": "no ERC-1271 selector or STATICCALL anywhere; the dispatcher's five selectors are payout, a message-hash view, and three plain views, and payout's only guards are reqc/isown/distinct on recovered addresses, never on msg.sender, so a caller holding code has no bypass; with two owners' accounts holding code only one recoverable signer remains, below the 2 required", "checks": ["no1271a", "no1271b", "dispatch", "reqc", "isown", "ecrec", "req", "eth"]},
+  {"part": "evidence-1", "holds": true, "why": "signature layout, precompile call, distinctness and threshold checks are all present in the runtime code", "checks": ["ecrec", "ecrec2", "isown", "distinct", "reqc"]},
+  {"part": "evidence-2", "holds": true, "why": "tx 0x89e7fb3c… to this address succeeded at block 6,232,869, a real signed spend", "checks": ["payout"]},
+  {"part": "justification", "holds": true, "why": "owner count 3, required 2, both read from storage at the pinned block; all three owners are EOAs today", "checks": ["owners", "req", "cnt", "reqc", "c0", "c1", "c2"]},
+  {"part": "action", "holds": true, "why": "owners fixed at 3, required 2, the wallet holds 0.01 ETH, and the transfer uses a 2,300-gas stipend so a no-code recipient is paid", "checks": ["owners", "req", "eth", "xfer"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: payout requires recovered signatures of stored owners every time (reqc/isown gate only recovered addresses); no direct call bypasses it", "checks": ["dispatch", "reqc", "isown"]},
+  {"part": "severity", "holds": true, "why": "breaks only on owner migration, so INFORMATIONAL per the migration-notice rule", "checks": []},
+  {"part": "whose", "holds": true, "why": "card leaves whose unestablished and counts only this address's own 0.01 ETH, 0 tokens", "checks": ["eth"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "neither ERC-1271 selector is in the runtime code", "checks": ["no1271a", "no1271b"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target; this address holds its own owners and ETH"},
+  "key-state": {"result": "tried-holds", "note": "the three owners read by getOwners() are flagged in the owner mapping and all have no code today", "checks": ["owners", "flag0", "flag1", "flag2", "c0", "c1", "c2", "cnt"]},
+  "setter": {"result": "tried-holds", "note": "the card names no setter; the dispatcher's five selectors are one payout, one message hash helper, and three views (owner count MAX_OWNER_COUNT view, bytes view, message-hash view); the only SSTORE in the whole runtime is the payout's nonce increment", "checks": ["dispatch", "only-nonce-sstore", "d74-is-view"]},
+  "path-closed": {"result": "tried-holds", "note": "required 2 of 3, owners live, nonce unused; nothing closes the spend path", "checks": ["req", "cnt", "c0", "c1", "c2"]},
+  "direct-path": {"result": "tried-holds", "note": "payout's only guards (reqc, isown, distinct) test recovered addresses from ecrecover, never msg.sender; the other four selectors are a message-hash helper and three views that write nothing (only-nonce-sstore), so no function lets a caller spend without a recovered signature", "checks": ["dispatch", "reqc", "isown", "distinct", "only-nonce-sstore"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "the owners sign their own spend; no other party holds and later presents the signature"},
+  "taken-back": {"result": "does-not-apply", "note": "not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "all checks run against this address's own 1,800-byte runtime, matching the author's code hash", "checks": ["dispatch", "ecrec"]},
+  "value-whose": {"result": "tried-holds", "note": "this address holds 0.01 ETH and no priced tokens", "checks": ["eth"]},
+  "children": {"result": "does-not-apply", "note": "no CREATE/CREATE2 in the runtime; the apparent CREATE2 byte at the tail is inside the Solidity swarm-metadata trailer, past the code's actual end (the jump table never reaches it)", "checks": ["metadata-tail"]},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; the transfer's 2,300-gas stipend is the designed payout amount for the recipient, not a signer-side limit the recovery eats into"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the recovery precompile call uses all remaining gas, not a fixed budget; nothing here fails before a signer migrates", "checks": ["ecrec2"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "dispatch", "bytecode": "0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c", "has": "00000000000000000000000000000000000060003504166385b2566a81146100a2578063a0e67e2b1461017d578063c6a2a9f1146101e2578063d0590bad14610209578063d74f8edd1461022d57", "says": "the dispatcher lists exactly five selectors"},
+  {"id": "only-nonce-sstore", "bytecode": "0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c", "has": "61026857600080fd5b600380546001019055604051600160a060020a03861690", "says": "the payout's only SSTORE increments slot 3 (the nonce) right before the ETH transfer"},
+  {"id": "d74-is-view", "bytecode": "0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c", "has": "5b565b34801561023957600080fd5b506101f76103bd565b303184111561025057", "says": "selector d74f8edd (jumpdest 0x22d) returns the constant 0x09 via 0x1f7, a pure view, not a spend"},
+  {"id": "ecrec", "bytecode": "0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c", "has": "60ff9095168582015260608501939093526080840152", "says": "v, r, s laid out for the recovery call"},
+  {"id": "ecrec2", "bytecode": "0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c", "has": "865af11580", "says": "the recovery precompile is called with all remaining gas"},
+  {"id": "reqc", "bytecode": "0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c", "has": "02548751101561040757600080fd5b", "says": "fewer signatures than required (slot 2) revert"},
+  {"id": "isown", "bytecode": "0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c", "has": "00205460ff16151561066657600080fd", "says": "each recovered address must be flagged owner"},
+  {"id": "distinct", "bytecode": "0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c", "has": "1614156106bf57600080fd", "says": "a repeated recovered address is rejected"},
+  {"id": "xfer", "bytecode": "0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c", "has": "600380546001019055604051600160a060020a0386169085156108fc029086906000818181858888f1", "says": "after the nonce increment ETH is sent with a 2,300-gas stipend"},
+  {"id": "no1271a", "bytecode": "0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector"},
+  {"id": "no1271b", "bytecode": "0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c", "has": "20c13b0b", "absent": true, "says": "no legacy ERC-1271 selector"},
+  {"id": "metadata-tail", "bytecode": "0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c", "has": "7a7a72305820a29e19b5b2361136f57b4e719f2b25dddfe7dd6e097238273d93", "says": "the tail bytes are the Solidity swarm-metadata hash (a165627a7a7230… prefix cut by the window), after the jump table's reach, not reachable code"},
+  {"id": "owners", "call": "0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c", "fn": "getOwners()(address[])", "is": ["0x291785f92848580a7bb23458e2ba084fc120814a", "0x90368039fab760283768946674c3e6f0c641a851", "0x4db4504a834abc823bd6b1db010fd6e7f3c4ab85"], "says": "three stored owners"},
+  {"id": "req", "storage": "0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c", "slot": 2, "is": "0x0000000000000000000000000000000000000000000000000000000000000002", "says": "required signatures = 2"},
+  {"id": "cnt", "storage": "0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c", "slot": 1, "is": "0x0000000000000000000000000000000000000000000000000000000000000003", "says": "owner count = 3"},
+  {"id": "flag0", "storage": "0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c", "slot": "0x655ca858857303a37a7a0bd8b7b1019bd28a96270bab00bfb81eae1e8688b5ec", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "isOwner[0x291785f9…] is set"},
+  {"id": "flag1", "storage": "0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c", "slot": "0x0431f2335b3fda13e558912d562f069097f48ced61b41a8f7a2540df9e5bb155", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "isOwner[0x90368039…] is set"},
+  {"id": "flag2", "storage": "0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c", "slot": "0xf5a84d72a84546c178a26978f224922a82c4ffdb66b0752e457e4821f83dcaf0", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "isOwner[0x4db4504a…] is set"},
+  {"id": "c0", "code": "0x291785f92848580a7bb23458e2ba084fc120814a", "is": "empty", "says": "owner 1 has no code"},
+  {"id": "c1", "code": "0x90368039fab760283768946674c3e6f0c641a851", "is": "empty", "says": "owner 2 has no code"},
+  {"id": "c2", "code": "0x4db4504a834abc823bd6b1db010fd6e7f3c4ab85", "is": "empty", "says": "owner 3 has no code"},
+  {"id": "eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c"], "is": "10000000000000000", "says": "the wallet holds 0.01 ETH"},
+  {"id": "payout", "tx": "0x89e7fb3c76e99e005e85b84804ab4d8f592bc9d009cc89b8336ec1a41da15b70", "to": "0x604650973221dc9f0da94fbf5fdbdfaa70e08f4c", "ok": true, "says": "a signed spend on this wallet succeeded"}
+ ]
+}

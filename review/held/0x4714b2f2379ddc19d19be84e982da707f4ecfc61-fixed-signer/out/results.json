@@ -1,0 +1,68 @@
+[
+ {
+  "id": "sigcmp",
+  "says": "the recovered address is compared with a constant signer",
+  "status": "ok",
+  "found": "present in 3,794 bytes"
+ },
+ {
+  "id": "badsig",
+  "says": "the code reverts with bad-signature",
+  "status": "ok",
+  "found": "present in 3,794 bytes"
+ },
+ {
+  "id": "sel-make",
+  "says": "the function selector is in the dispatcher",
+  "status": "ok",
+  "found": "present in 3,794 bytes"
+ },
+ {
+  "id": "sel-cancel",
+  "says": "the function selector is in the dispatcher",
+  "status": "ok",
+  "found": "present in 3,794 bytes"
+ },
+ {
+  "id": "sel-claim",
+  "says": "the function selector is in the dispatcher",
+  "status": "ok",
+  "found": "present in 3,794 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is the same address as the fixed signer",
+  "status": "ok",
+  "found": "0x51d87492c2fef5a0edf6e23208d9a02c61b0d08b"
+ },
+ {
+  "id": "signer",
+  "says": "the signer has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "bid0",
+  "says": "bid 5 is open (reserved)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "bid1",
+  "says": "bid 6 is open (reserved)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "bid2",
+  "says": "bid 10 is open (reserved)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "bid3",
+  "says": "bid 11 is open (reserved)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ }
+]

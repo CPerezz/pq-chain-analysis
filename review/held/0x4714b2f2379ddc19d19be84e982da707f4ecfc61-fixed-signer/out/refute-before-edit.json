@@ -1,0 +1,322 @@
+{
+ "cold_read": {
+  "what_is_wrong": "bid escrow releases funds only with a signature of a signer fixed in code",
+  "how_bad": "informational: only if that signer migrates to real code",
+  "whose_money": "card says not established; a defect, the card does not tell whose",
+  "what_can_the_team_do": "settle open bids before migrating the signer"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "bytecode: every money path reverts with bad-signature unless the recovered address equals the PUSH20 signer; selectors in the dispatcher match the bid flows",
+   "checks": [
+    "sigcmp",
+    "badsig"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "owner functions are only setFee, renounceOwnership, transferOwnership (decompiled); no withdraw or rescue selector; no ERC-1271 branch",
+   "checks": [
+    "sigcmp",
+    "owner",
+    "nowithdraw",
+    "no1271"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "the PUSH20 constant and the bad-signature string are in the code",
+   "checks": [
+    "sigcmp",
+    "badsig"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "bid escrow with a fixed signer; the open bids are in storage",
+   "checks": [
+    "sigcmp",
+    "bid0",
+    "amt0"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "signer fixed, no setter; the signer can already refuse to sign, so only its own migration breaks it: a notice",
+   "checks": [
+    "sigcmp",
+    "owner",
+    "signer"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "INFORMATIONAL: breaks only if the signer migrates its own account",
+   "checks": [
+    "signer"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17: every release needs a fresh recovered signature of the signer; no direct path for it",
+   "checks": [
+    "sigcmp",
+    "nowithdraw"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "signing the cancel or claim of open bids before migrating releases them; a 7702 delegation still recovers",
+   "checks": [
+    "owner",
+    "signer"
+   ]
+  },
+  {
+   "part": "impact",
+   "holds": true,
+   "why": "funds-locked: no other exit for the deposits",
+   "checks": [
+    "nowithdraw",
+    "bid0",
+    "amt0",
+    "bid1",
+    "amt1",
+    "bid2",
+    "amt2",
+    "bid3",
+    "amt3",
+    "bal"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": false,
+   "why": "the card says not established; the whole ETH balance (0.004701 ETH) is the deposits of four open reserved bids (ids 5, 6, 10, 11 in mapping slot 2), so it is bidders' deposits",
+   "checks": [
+    "bid0",
+    "amt0",
+    "bid1",
+    "amt1",
+    "bid2",
+    "amt2",
+    "bid3",
+    "amt3",
+    "bal"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no 1626ba7e anywhere in the code",
+   "checks": [
+    "no1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "the address itself holds open bids; not a proxy target (implementation_of empty)"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "the PUSH20 signer is the one recovered in all dossier recoveries, has no code, and equals owner()",
+   "checks": [
+    "signer",
+    "sigcmp",
+    "owner"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "the card names no setter; there is none for the signer (constant) and no withdraw",
+   "checks": [
+    "nowithdraw"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "open reserved bids remain in storage; claim/cancel still callable with a signature",
+   "checks": [
+    "bid0",
+    "amt0"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "owner-only functions move no funds; no withdraw/rescue selector",
+   "checks": [
+    "nowithdraw"
+   ]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "cancel and claim each recover a fresh signature at that call; the bid's makeBid signature is spent at deposit, so no held signature is checked later",
+   "checks": [
+    "badsig"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "it is already a notice, not a PQ-15 rated finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "bytecode checks are read at this address",
+   "checks": [
+    "sigcmp"
+   ]
+  },
+  "value-whose": {
+   "result": "refutes",
+   "note": "the whole ETH balance (0.004701 ETH) is the deposits of four open reserved bids (ids 5, 6, 10, 11 in mapping slot 2), so it is bidders' deposits",
+   "checks": [
+    "bid0",
+    "amt0",
+    "bid1",
+    "amt1",
+    "bid2",
+    "amt2",
+    "bid3",
+    "amt3",
+    "bal"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "no deployments or verifier calls; the check is inline (PUSH20 compare)"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "with the signer an EOA, recovery works under EIP-8151; the only fixed gas is the 2,300 transfer to msg.sender, unchanged by the fork",
+   "checks": [
+    "signer"
+   ]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "whose: the whole ETH balance (0.004701 ETH) is the deposits of four open reserved bids (ids 5, 6, 10, 11 in mapping slot 2), so it is bidders' deposits"
+ ],
+ "checks": [
+  {
+   "id": "sigcmp",
+   "bytecode": "0x4714b2f2379ddc19d19be84e982da707f4ecfc61",
+   "has": "7351d87492c2fef5a0edf6e23208d9a02c61b0d08b",
+   "says": "the signer is a PUSH20 constant in the code"
+  },
+  {
+   "id": "badsig",
+   "bytecode": "0x4714b2f2379ddc19d19be84e982da707f4ecfc61",
+   "has": "6261642d7369676e6174757265",
+   "says": "bad-signature revert"
+  },
+  {
+   "id": "no1271",
+   "bytecode": "0x4714b2f2379ddc19d19be84e982da707f4ecfc61",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 call or selector"
+  },
+  {
+   "id": "owner",
+   "call": "0x4714b2f2379ddc19d19be84e982da707f4ecfc61",
+   "fn": "owner()(address)",
+   "args": [],
+   "is": "0x51d87492c2fef5a0edf6e23208d9a02c61b0d08b",
+   "says": "owner is the signer"
+  },
+  {
+   "id": "signer",
+   "code": "0x51d87492c2fef5a0edf6e23208d9a02c61b0d08b",
+   "is": "empty",
+   "says": "the signer has no code"
+  },
+  {
+   "id": "nowithdraw",
+   "bytecode": "0x4714b2f2379ddc19d19be84e982da707f4ecfc61",
+   "has": "633ccfd60b",
+   "absent": true,
+   "says": "no withdraw() selector"
+  },
+  {
+   "id": "bal",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x4714b2f2379ddc19d19be84e982da707f4ecfc61"
+   ],
+   "is": "4701489706088662",
+   "says": "ETH held"
+  },
+  {
+   "id": "bid0",
+   "storage": "0x4714b2f2379ddc19d19be84e982da707f4ecfc61",
+   "slot": "0xb98b78633099fa36ed8b8680c4f8092689e1e04080eb9cbb077ca38a14d7e384",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "an open (reserved) bid"
+  },
+  {
+   "id": "amt0",
+   "storage": "0x4714b2f2379ddc19d19be84e982da707f4ecfc61",
+   "slot": "0xb98b78633099fa36ed8b8680c4f8092689e1e04080eb9cbb077ca38a14d7e385",
+   "is": "0x0000000000000000000000000000000000000000000000000004415526e623ce",
+   "says": "its deposited amount"
+  },
+  {
+   "id": "bid1",
+   "storage": "0x4714b2f2379ddc19d19be84e982da707f4ecfc61",
+   "slot": "0x59dd4b18488d12f51eda69757a0ed42a2010c14b564330cc74a06895e60c077b",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "an open (reserved) bid"
+  },
+  {
+   "id": "amt1",
+   "storage": "0x4714b2f2379ddc19d19be84e982da707f4ecfc61",
+   "slot": "0x59dd4b18488d12f51eda69757a0ed42a2010c14b564330cc74a06895e60c077c",
+   "is": "0x00000000000000000000000000000000000000000000000000043ba5d1835c27",
+   "says": "its deposited amount"
+  },
+  {
+   "id": "bid2",
+   "storage": "0x4714b2f2379ddc19d19be84e982da707f4ecfc61",
+   "slot": "0xd3604db978f6137b0d18816b77b2ce810487a3af08a922e0b184963be5f3adfc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "an open (reserved) bid"
+  },
+  {
+   "id": "amt2",
+   "storage": "0x4714b2f2379ddc19d19be84e982da707f4ecfc61",
+   "slot": "0xd3604db978f6137b0d18816b77b2ce810487a3af08a922e0b184963be5f3adfd",
+   "is": "0x000000000000000000000000000000000000000000000000000419b1060811ba",
+   "says": "its deposited amount"
+  },
+  {
+   "id": "bid3",
+   "storage": "0x4714b2f2379ddc19d19be84e982da707f4ecfc61",
+   "slot": "0xab9952baf6478d8cfb7253ce86a6c53a7b7549582c76210b1581ae682b7e556f",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "an open (reserved) bid"
+  },
+  {
+   "id": "amt3",
+   "storage": "0x4714b2f2379ddc19d19be84e982da707f4ecfc61",
+   "slot": "0xab9952baf6478d8cfb7253ce86a6c53a7b7549582c76210b1581ae682b7e5570",
+   "is": "0x00000000000000000000000000000000000000000000000000041d4ee1672727",
+   "says": "its deposited amount"
+  }
+ ]
+}

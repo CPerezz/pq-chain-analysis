@@ -1,0 +1,43 @@
+{
+ "verdict": "not-affected",
+ "used_decompiled": true,
+ "disproof": {
+  "text": "isValidSignature uses ECDSA only while the fixed signer's account has no code; once it has code, the contract forwards the hash and signature to the signer's own isValidSignature (ERC-1271). Under EIP-8151 a real transaction still succeeds.",
+  "checks": [
+   "sel",
+   "extcodesize",
+   "signer",
+   "replay"
+  ]
+ },
+ "ruled_out": [
+  "The replays with code or a delegation at the signer revert because the fork's stand-in code does not answer ERC-1271; that is the same on today's chain and needs the signer's new code to implement isValidSignature, not an EIP-8151 effect."
+ ],
+ "checks": [
+  {
+   "id": "sel",
+   "bytecode": "0xe00d101d869348ffeed8519838e015e82f7e16b6",
+   "has": "631626ba7e",
+   "says": "isValidSignature(bytes32,bytes) is in the dispatcher"
+  },
+  {
+   "id": "extcodesize",
+   "bytecode": "0xe00d101d869348ffeed8519838e015e82f7e16b6",
+   "has": "71901a9a8fa0a82ceb72acfe1548f1d247fab37c93859190853b15",
+   "says": "the code reads the fixed signer's code size before choosing ECDSA or a call to the signer"
+  },
+  {
+   "id": "signer",
+   "code": "0x71901a9a8fa0a82ceb72acfe1548f1d247fab37c",
+   "is": "empty",
+   "says": "the fixed signer has no code at the block"
+  },
+  {
+   "id": "replay",
+   "replay": "0x8b5172fefd139103b904f1acf4f9127fc8d59f3b127a854c3985ce0898cfac29",
+   "run": "eip8151",
+   "ok": true,
+   "says": "a real transaction that checks a signature here succeeds under EIP-8151"
+  }
+ ]
+}

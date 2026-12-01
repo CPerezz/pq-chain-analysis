@@ -1,0 +1,62 @@
+{
+ "cold_read": {
+  "what_is_wrong": "a fixed 2-of-3 owner wallet accepts spends only with ECDSA signatures from stored owners; owners whose accounts take real code can no longer sign, and the owners cannot be replaced",
+  "how_bad": "INFORMATIONAL migration notice: nothing breaks unless two owners move to real code, then 10 USDT is locked",
+  "whose_money": "not established; the card says it is this address's own 10 USDT",
+  "what_can_the_team_do": "before a second owner migrates, two owners sign the 10 USDT out to a wallet whose owners can change"
+ },
+ "parts": [
+  {"part": "title", "holds": true, "why": "required 2, three stored owners (array length slot 1 = 3, isOwner flags set for all three, no fourth entry); every spend recovers signatures; the only SSTOREs bump the nonce in slot 3", "checks": ["req", "cnt", "own0", "own1", "own2", "own3-none", "nonce-only"]},
+  {"part": "what-1", "holds": true, "why": "dispatcher has seven functions; the three spend paths each recover the signatures and require flagged, distinct owners; the CALLER opcode appears only in the payable fallback (Deposit event), so no spend checks or trusts msg.sender; no SSTORE writes owners or required", "checks": ["dispatch", "fallback-caller", "nonce-only", "ecrec", "isown", "distinct", "reqc"]},
+  {"part": "what-2", "holds": true, "why": "no ERC-1271 selector, no STATICCALL; the precompile result alone decides; with two owners holding code only one recoverable owner remains, below required 2; the USDT balance is 10", "checks": ["no1271a", "no1271b", "ecrec", "req", "usdt"]},
+  {"part": "evidence-1", "holds": true, "why": "precompile call with GAS, owner-flag check and distinctness check present in the runtime code", "checks": ["ecrec", "isown", "distinct", "reqc"]},
+  {"part": "justification", "holds": true, "why": "all three owners have no code today, so two owners can still sign the funds out", "checks": ["c0", "c1", "c2", "req"]},
+  {"part": "severity", "holds": true, "why": "breaks only if owners migrate their own accounts; a migration notice is INFORMATIONAL (AGENTS.md, categories of a protocol change)", "checks": []},
+  {"part": "pattern", "holds": true, "why": "PQ-17: every act needs recovered signatures of stored owners; no direct path for an owner with code, so not PQ-19", "checks": ["fallback-caller", "dispatch"]},
+  {"part": "impact", "holds": true, "why": "once two owners have code no path moves the USDT: no owner setter, no upgrade, no SELFDESTRUCT/DELEGATECALL in the runtime", "checks": ["nonce-only", "dispatch"]},
+  {"part": "action", "holds": true, "why": "spendERC20 (0x01173672) calls the token with all gas and checks only call success, not a return value, so USDT's transfer (no bool) works; the wallet is not on USDT's blacklist", "checks": ["erc20-call", "usdt", "usdt-bl", "req"]},
+  {"part": "whose", "holds": true, "why": "card leaves whose unestablished and counts only this address's own balance (10 USDT, 0 ETH)", "checks": ["usdt", "eth"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "neither ERC-1271 selector is in the code and the runtime has no STATICCALL; the only EXTCODESIZE guards the token call, not a signer", "checks": ["no1271a", "no1271b", "erc20-call"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target (scan.implementation_of empty); the address holds its own owners in storage and its own USDT"},
+  "key-state": {"result": "tried-holds", "note": "the three owners in the array are flagged in the isOwner mapping read by the spend checks, have no code, and no fourth array entry exists", "checks": ["own0", "own1", "own2", "own3-none", "c0", "c1", "c2", "cnt"]},
+  "setter": {"result": "tried-holds", "note": "the card names no setter; the dispatcher's seven functions are three spends and four views, and each of the three SSTOREs in the code is slot 3 + 1 (the nonce)", "checks": ["dispatch", "nonce-only"]},
+  "path-closed": {"result": "tried-holds", "note": "the spend path is open: required 2 of 3 live EOAs, nonce 0, nothing in the code can close it", "checks": ["req", "cnt", "nonce0", "c0", "c1", "c2"]},
+  "direct-path": {"result": "tried-holds", "note": "own disassembly: CALLER occurs once, in the payable fallback's Deposit event; no spend function looks at msg.sender, so an owner with code has no direct path", "checks": ["fallback-caller", "dispatch"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "no signature held by another party is checked later; the owners sign their own spends"},
+  "taken-back": {"result": "does-not-apply", "note": "not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "every bytecode check runs against this address's own runtime code", "checks": ["dispatch", "ecrec"]},
+  "value-whose": {"result": "tried-holds", "note": "this address holds 10 USDT and 0 ETH; the 398 copies are not counted in the card", "checks": ["usdt", "eth"]},
+  "children": {"result": "does-not-apply", "note": "no CREATE/CREATE2 in the runtime; the recovery is in this code"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the precompile is called with all remaining gas, no fixed amount; no replay in the dossier, and nothing else depends on the price", "checks": ["ecrec"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "dispatch", "bytecode": "0x6ea26d27e9f560ff92839483f9da4ec13153e46f", "has": "0000900463ffffffff16806301173672146100fa5780631398a5f6146101af57806385b2566a146101da578063a0e67e2b1461026f578063b7d5e564146102db578063c6a2a9f114610388578063d74f8edd146103b3575b", "says": "the dispatcher ends after seven selectors"},
+  {"id": "fallback-caller", "bytecode": "0x6ea26d27e9f560ff92839483f9da4ec13153e46f", "has": "04da38ced226495548f46e0c8ff8d7d9a5243334", "says": "the fallback logs msg.sender and msg.value (Deposit event); the only CALLER in the runtime"},
+  {"id": "nonce-only", "bytecode": "0x6ea26d27e9f560ff92839483f9da4ec13153e46f", "has": "600160035401600381905550", "says": "the SSTORE in each spend path writes slot 3 + 1 (the nonce)"},
+  {"id": "ecrec", "bytecode": "0x6ea26d27e9f560ff92839483f9da4ec13153e46f", "has": "206040516020810390808403906000865af11580", "says": "the recovery precompile is called with all remaining gas"},
+  {"id": "isown", "bytecode": "0x6ea26d27e9f560ff92839483f9da4ec13153e46f", "has": "906101000a900460ff161515611376576000", "says": "a recovered address must be flagged as owner"},
+  {"id": "distinct", "bytecode": "0x6ea26d27e9f560ff92839483f9da4ec13153e46f", "has": "ffffffffffffffffffffffffffffffffffffffff1614156113ee576000", "says": "a repeated recovered address is rejected"},
+  {"id": "reqc", "bytecode": "0x6ea26d27e9f560ff92839483f9da4ec13153e46f", "has": "0254875110151515610e3257600080fd5b", "says": "fewer signatures than required (slot 2) revert"},
+  {"id": "erc20-call", "bytecode": "0x6ea26d27e9f560ff92839483f9da4ec13153e46f", "has": "600087803b1580156106b857600080fd5b505af11580156106cc573d6000803e3d6000fd5b50505050", "says": "the token call uses all gas and checks only success; no return-data check follows"},
+  {"id": "no1271a", "bytecode": "0x6ea26d27e9f560ff92839483f9da4ec13153e46f", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector"},
+  {"id": "no1271b", "bytecode": "0x6ea26d27e9f560ff92839483f9da4ec13153e46f", "has": "20c13b0b", "absent": true, "says": "no legacy ERC-1271 selector"},
+  {"id": "req", "call": "0x6ea26d27e9f560ff92839483f9da4ec13153e46f", "fn": "getRequired()(uint256)", "is": 2, "says": "two signatures required"},
+  {"id": "cnt", "storage": "0x6ea26d27e9f560ff92839483f9da4ec13153e46f", "slot": 1, "is": "0x0000000000000000000000000000000000000000000000000000000000000003", "says": "the owners array stores three owners"},
+  {"id": "nonce0", "storage": "0x6ea26d27e9f560ff92839483f9da4ec13153e46f", "slot": 3, "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the spend nonce is 0"},
+  {"id": "own0", "storage": "0x6ea26d27e9f560ff92839483f9da4ec13153e46f", "slot": "0xb651df5115a5dcee16de77fe123bc626f6465e49dd47701dc1e28f58e24238aa", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "isOwner[0x82d74445…] is set"},
+  {"id": "own1", "storage": "0x6ea26d27e9f560ff92839483f9da4ec13153e46f", "slot": "0x6635cf79ef173b290b6345609f9934793367f8fbe6390e59a1d8ab1341291bae", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "isOwner[0x3b883e88…] is set"},
+  {"id": "own2", "storage": "0x6ea26d27e9f560ff92839483f9da4ec13153e46f", "slot": "0x72aaf0cc0f8853995356e5c242ab66e0266d7ecdf1360613d529daa065fe34f6", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "isOwner[0xc95947e5…] is set"},
+  {"id": "own3-none", "storage": "0x6ea26d27e9f560ff92839483f9da4ec13153e46f", "slot": "0xb10e2d527612073b26eecdfd717e6a320cf44b4afac2b0732d9fcbe2b7fa0cf9", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "no fourth owner entry in the array"},
+  {"id": "c0", "code": "0x82d74445fdcbcb5c480db52d8c8299b6201053fd", "is": "empty", "says": "owner 1 has no code"},
+  {"id": "c1", "code": "0x3b883e88a4007cd76a4f7da8e3468ca793e3c4c9", "is": "empty", "says": "owner 2 has no code"},
+  {"id": "c2", "code": "0xc95947e552a458c3b54ef7b6658ca8e6021c18bb", "is": "empty", "says": "owner 3 has no code"},
+  {"id": "usdt", "call": "0xdac17f958d2ee523a2206206994597c13d831ec7", "fn": "balanceOf(address)(uint256)", "args": ["0x6ea26d27e9f560ff92839483f9da4ec13153e46f"], "is": 10000000, "says": "10 USDT"},
+  {"id": "usdt-bl", "call": "0xdac17f958d2ee523a2206206994597c13d831ec7", "fn": "isBlackListed(address)(bool)", "args": ["0x6ea26d27e9f560ff92839483f9da4ec13153e46f"], "is": false, "says": "the wallet is not blacklisted by USDT"},
+  {"id": "eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x6ea26d27e9f560ff92839483f9da4ec13153e46f"], "is": "0", "says": "no ETH"}
+ ]
+}

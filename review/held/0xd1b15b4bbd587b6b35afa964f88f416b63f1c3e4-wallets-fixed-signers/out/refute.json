@@ -1,0 +1,110 @@
+{
+  "cold_read": {
+    "what_is_wrong": "removal: no card",
+    "how_bad": "n/a",
+    "whose_money": "n/a",
+    "what_can_the_team_do": "n/a"
+  },
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "decompiled.sol 101-136: execute (0x51945447) staticcalls 0xed346cef.ownerOf(0x14a6=5286) and requires msg.sender equal to it (error 3a7a997c otherwise); no signature on this path; the owner follows the NFT",
+      "checks": [
+        "nftowner",
+        "execother",
+        "execowner"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "scan.recovered empty, window null; the one traced tx (0x009cb55c, execute) has recovered_by_this_address []",
+      "checks": [
+        "pasttx"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "scan.codes: n_ec 1 (the isValidSignature recovery, filed separately as b59199fb PQ-19), target_unknown 0, ec_like_unknown 0, delegatecalls 0, complete true",
+      "checks": [
+        "sigsel"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "the only external call is the staticcall to ownerOf on the NFT; nothing checks a signature for this wallet; dependents not cited by the dossier facts",
+      "checks": [
+        "nftowner"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "scan.implementation_of is empty: no proxy in the study's table points at this address; the 10,012 same-code copies are each bound to their own NFT"
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "owner() and ownerOf(5286) both read at block 26438999 give 0xee5adad7; execute from another caller reverts with the not-owner error",
+      "checks": [
+        "owner",
+        "nftowner",
+        "execother"
+      ]
+    },
+    "reopened": {
+      "result": "does-not-apply",
+      "note": "the removal does not rest on a closed or unset path; the NFT holder's control is live, and the 1271 recovery is covered by finding b59199fb, not by this fixed-signers row"
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "owner",
+      "call": "0xd1b15b4bbd587b6b35afa964f88f416b63f1c3e4",
+      "fn": "owner()(address)",
+      "is": "0xee5adad70ad82bd8274ee14817b792572a3d9de0",
+      "says": "the wallet's owner"
+    },
+    {
+      "id": "nftowner",
+      "call": "0xed346cef754407662144336fd2835d3600168d1f",
+      "fn": "ownerOf(uint256)(address)",
+      "args": [
+        "5286"
+      ],
+      "is": "0xee5adad70ad82bd8274ee14817b792572a3d9de0",
+      "says": "the NFT holder is that owner"
+    },
+    {
+      "id": "execowner",
+      "call": "0xd1b15b4bbd587b6b35afa964f88f416b63f1c3e4",
+      "data": "0x51945447000000000000000000000000ee5adad70ad82bd8274ee14817b792572a3d9de00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "from": "0xee5adad70ad82bd8274ee14817b792572a3d9de0",
+      "is": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000",
+      "says": "the holder executes by a direct call, no signature"
+    },
+    {
+      "id": "execother",
+      "call": "0xd1b15b4bbd587b6b35afa964f88f416b63f1c3e4",
+      "data": "0x51945447000000000000000000000000ee5adad70ad82bd8274ee14817b792572a3d9de00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "from": "0x000000000000000000000000000000000000dead",
+      "reverts_with": "0x3a7a997c000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000ee5adad70ad82bd8274ee14817b792572a3d9de0",
+      "says": "anyone else is refused"
+    },
+    {
+      "id": "pasttx",
+      "tx": "0x009cb55c7e77139e419f1c553645453d2c8f6c61bf3fa5ffbd650bc1bfe0ce65",
+      "to": "0xd1b15b4bbd587b6b35afa964f88f416b63f1c3e4",
+      "ok": true,
+      "says": "the latest call, an execute, succeeded"
+    },
+    {
+      "id": "sigsel",
+      "bytecode": "0xd1b15b4bbd587b6b35afa964f88f416b63f1c3e4",
+      "has": "ed346cef754407662144336fd2835d3600168d1f",
+      "says": "the NFT contract, the only external target, is hard-coded; the scanner swept the 2,627-byte non-proxy code completely (target_unknown 0, delegatecalls 0)"
+    }
+  ]
+}

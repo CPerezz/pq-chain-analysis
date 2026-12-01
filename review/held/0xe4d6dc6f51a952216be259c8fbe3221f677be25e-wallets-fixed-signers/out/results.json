@@ -1,0 +1,92 @@
+[
+ {
+  "id": "callergate",
+  "says": "the spend routine reverts unless the caller is a signer",
+  "status": "ok",
+  "found": "present in 4,874 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "the signature is recovered by the precompile with all remaining gas",
+  "status": "ok",
+  "found": "present in 4,874 bytes"
+ },
+ {
+  "id": "otherchk",
+  "says": "the recovered address must be a signer and differ from the caller",
+  "status": "ok",
+  "found": "present in 4,874 bytes"
+ },
+ {
+  "id": "len",
+  "says": "the signers array holds three entries",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "s0",
+  "says": "signer 1",
+  "status": "ok",
+  "found": "0xfa5d9530eb6e66f2ccd5299f63d969e8a4d7c4e2"
+ },
+ {
+  "id": "s1",
+  "says": "signer 2",
+  "status": "ok",
+  "found": "0x85b8fafb4eac872e9db43efca5edc74edf3ee9e0"
+ },
+ {
+  "id": "s2",
+  "says": "signer 3",
+  "status": "ok",
+  "found": "0x9a797078e4de834c06a34ca9d7304fa7d1d15330"
+ },
+ {
+  "id": "c0",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "signer 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "safemode",
+  "says": "safe mode is off",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "eth",
+  "says": "the wallet holds about 0.0026 ETH",
+  "status": "ok",
+  "found": "2640642497900000"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271 path",
+  "status": "ok",
+  "found": "absent in 4,874 bytes"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271 path",
+  "status": "ok",
+  "found": "absent in 4,874 bytes"
+ },
+ {
+  "id": "spend",
+  "says": "a signed spend on this wallet succeeded",
+  "status": "ok",
+  "found": "block 7,585,430, to 0xe4d6dc6f51a952216be259c8fbe3221f677be25e, succeeded"
+ }
+]

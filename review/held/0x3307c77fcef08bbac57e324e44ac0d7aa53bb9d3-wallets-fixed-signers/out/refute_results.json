@@ -1,0 +1,146 @@
+[
+ {
+  "id": "nonce-only-write",
+  "says": "the one SSTORE in the code section is nonce (slot 0) + 1, inside execute after the signature loop",
+  "status": "ok",
+  "found": "present in 4,008 bytes"
+ },
+ {
+  "id": "len-eq-thr",
+  "says": "execute requires the number of signatures to equal threshold (slot 1)",
+  "status": "ok",
+  "found": "present in 4,008 bytes"
+ },
+ {
+  "id": "loop",
+  "says": "the recovery loop runs while i < threshold (slot 1)",
+  "status": "ok",
+  "found": "present in 4,008 bytes"
+ },
+ {
+  "id": "order",
+  "says": "each recovered address must exceed the previous one and be flagged in the owner mapping (slot 2)",
+  "status": "ok",
+  "found": "present in 4,008 bytes"
+ },
+ {
+  "id": "order-text",
+  "says": "the revert text 'SIGNERS MUST BE IN INCREASING ORDER' is in the code",
+  "status": "ok",
+  "found": "present in 4,008 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "each signature is recovered by a static call to the precompile forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 4,008 bytes"
+ },
+ {
+  "id": "dest-codesize",
+  "says": "the code's only EXTCODESIZE helper, reached after the nonce write when the call carries data (the call destination)",
+  "status": "ok",
+  "found": "present in 4,008 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271 call",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271 call",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "execsel",
+  "says": "execute is in the dispatcher",
+  "status": "ok",
+  "found": "0xa0ab9653 present"
+ },
+ {
+  "id": "thr",
+  "says": "three signatures are needed",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "cnt",
+  "says": "the owner array holds seven entries",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000007"
+ },
+ {
+  "id": "owners-raw",
+  "says": "getOwners returns these seven distinct owners in increasing order",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000700000000000000000000000004eee06b3ba32a8761bab9eac6c66feafadfdb3300000000"
+ },
+ {
+  "id": "nonce",
+  "says": "five signed executions have run",
+  "status": "ok",
+  "found": "5"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.0066 ETH",
+  "status": "ok",
+  "found": "6556695196653000"
+ },
+ {
+  "id": "payout",
+  "says": "a signed execute on this wallet succeeded",
+  "status": "ok",
+  "found": "block 10,912,613, to 0x3307c77fcef08bbac57e324e44ac0d7aa53bb9d3, succeeded"
+ },
+ {
+  "id": "copy-tx",
+  "says": "the dossier's replayed transaction is to another address (a copy), not this one",
+  "status": "ok",
+  "found": "block 26,399,148, to 0x2cae44d68f055eada32ee3dd16c6b01bdeb74efb, succeeded"
+ },
+ {
+  "id": "c0",
+  "says": "owner 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "owner 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c3",
+  "says": "owner 4 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c4",
+  "says": "owner 5 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c5",
+  "says": "owner 6 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c6",
+  "says": "owner 7 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]
