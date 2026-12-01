@@ -1,0 +1,20 @@
+{
+ "parts": [{"part": "disproof", "holds": true, "why": "the runtime code has exactly one precompile call, the literal-3000-gas 6001610bb8f1 sequence; no STATICCALL or CALL with full gas to address 1 exists (60015afa/60015af1 absent), confirming one recovery path, already covered by the fixed-gas-recovery card", "checks": ["gas", "onegas", "nostatic", "nogascall"]}],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the dossier's use counts 25 recoveries to block 24.7M, all through the one call this code has (gas, onegas); the signer card names no separate path", "checks": ["gas", "onegas"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the bytecode has the 3,000-gas call once (onegas) and no full-gas STATICCALL/CALL to address 1 (nostatic, nogascall): no second, unnamed recovery path besides the one covered", "checks": ["onegas", "nostatic", "nogascall"]},
+  "other-contract": {"result": "does-not-apply", "note": "the proof is verified in this contract's own code"},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty; no proxy in the study's table points here", "checks": ["noproxy"]},
+  "disproof-read": {"result": "tried-holds", "note": "6001610bb8f1 and 610bb8 each match once in the runtime code; no 60015afa/60015af1 sequence exists", "checks": ["gas", "onegas", "nostatic", "nogascall"]},
+  "reopened": {"result": "tried-holds", "note": "the gas constant is immutable code; nothing reopens a second recovery path", "checks": ["gas"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "gas", "bytecode": "0xf067031675997b0a1d576bedc8fca65dc8f9353f", "has": "6001610bb8f1", "says": "the one recovery call: address 1, literal 3,000 gas, CALL"},
+  {"id": "onegas", "bytecode": "0xf067031675997b0a1d576bedc8fca65dc8f9353f", "has": "610bb8", "says": "the 3,000-gas push appears once"},
+  {"id": "nostatic", "bytecode": "0xf067031675997b0a1d576bedc8fca65dc8f9353f", "has": "60015afa", "absent": true, "says": "no full-gas STATICCALL to address 1"},
+  {"id": "nogascall", "bytecode": "0xf067031675997b0a1d576bedc8fca65dc8f9353f", "has": "60015af1", "absent": true, "says": "no full-gas CALL to address 1"},
+  {"id": "noproxy", "storage": "0xf067031675997b0a1d576bedc8fca65dc8f9353f", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": 0, "says": "no EIP-1967 implementation"}
+ ]
+}

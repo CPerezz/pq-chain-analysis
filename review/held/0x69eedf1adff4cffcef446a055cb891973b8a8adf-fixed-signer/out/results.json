@@ -1,0 +1,86 @@
+[
+ {
+  "id": "fixed",
+  "says": "the recovered signer must equal a constant in the code",
+  "status": "ok",
+  "found": "FLYDrop.sol lines 1534-1537: // Value hard coded to reduce SLOAD. require( hash.recover(signature) == 0x87A7219276164F5740302c24f5D709830f4Ed91F, \"Mi"
+ },
+ {
+  "id": "recover-gate",
+  "says": "the signed function is the lost-fly recovery",
+  "status": "ok",
+  "found": "FLYDrop.sol lines 1518-1528: function recoverLostFly(uint256 flyId, bytes memory signature) public { // Take a signed message from frenlyflyz.io serv"
+ },
+ {
+  "id": "assign",
+  "says": "a valid signature assigns the fly to the caller",
+  "status": "ok",
+  "found": "FLYDrop.sol lines 1549-1549: _owners[flyId] = msg.sender;"
+ },
+ {
+  "id": "oz-recover",
+  "says": "recovery uses the ecrecover precompile",
+  "status": "ok",
+  "found": "FLYDrop.sol lines 1287-1287: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer key has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "admin-fn",
+  "says": "adminTransfer moves a fly for the owner only while the airdrop is unfinished",
+  "status": "ok",
+  "found": "FLYDrop.sol lines 1560-1567: function adminTransfer( address from, address to, uint256 tokenId ) public onlyOwner { require(!_airdropDone, \"Can't tra"
+ },
+ {
+  "id": "finish",
+  "says": "finishAirdrop closes adminTransfer for good",
+  "status": "ok",
+  "found": "FLYDrop.sol lines 1569-1571: function finishAirdrop() public onlyOwner { _airdropDone = true; }"
+ },
+ {
+  "id": "admin-open",
+  "says": "a call from the owner goes through at the block: the airdrop is unfinished",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "owner",
+  "says": "the contract's owner",
+  "status": "ok",
+  "found": "0x665c5c08465e7c52dcd869a5998e11d8a6cde361"
+ },
+ {
+  "id": "payee0",
+  "says": "the first payee is a founding address",
+  "status": "ok",
+  "found": "0xee24c06ae9469e29fc0107048c2b4e806970ecda"
+ },
+ {
+  "id": "payee2",
+  "says": "the owner is itself a payee",
+  "status": "ok",
+  "found": "0x665c5c08465e7c52dcd869a5998e11d8a6cde361"
+ },
+ {
+  "id": "shares-owner",
+  "says": "the owner holds 15 of the 105 shares",
+  "status": "ok",
+  "found": "15"
+ },
+ {
+  "id": "release",
+  "says": "the ETH held is paid out to the founding payees by shares",
+  "status": "ok",
+  "found": "FLYDrop.sol lines 482-485: function release(address payable account) public virtual { require(_shares[account] > 0, \"PaymentSplitter: account has n"
+ }
+]

@@ -3,9 +3,9 @@ id: contract-88649f47-vault-signer
 format: 2
 title: Binance Wallet vault trusts a backend ECDSA key a quantum computer could forge
 status: candidate
-severity: MEDIUM
-justification: A forged signer key signs any swap of the vault's inventory; MEDIUM, the admin key can upgrade the
-  vault.
+severity: LOW
+justification: ROLE_ADMIN holder 0xAD1B7C3A can revoke ROLE_SIGNER from its signer with one call; the signer cannot
+  do it itself.
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -25,8 +25,7 @@ value:
 activity:
   txs_90d: 14925
 impact: funds-loss
-action: Call upgradeToAndCall (DEFAULT_ADMIN_ROLE) to require a post-quantum signer signature for swaps before the
-  signer's key is at risk.
+action: Have 0xAD1B7C3A call revokeRole on ROLE_SIGNER for 0x6fa9e206 before the signer's key is at risk.
 evidence_level: bytecode
 checks:
 - id: ecrec
@@ -113,7 +112,31 @@ checks:
   is: '0xad1b7c3a742114e9724f5dfc76221c1bfac38bcb'
   says: the ROLE_ADMIN member is 0xAD1B7C3A…
   for:
-  - notes
+  - action
+  - justification
+- id: revoke-signer
+  call: '0x88649f4743a758171077b98ee2003f1989b1615a'
+  data: '0xd547741f2aeb38be3df14d720aeb10a2de6df09b0fb3cd5c5ec256283a22d4593110ca400000000000000000000000006fa9e206217e6ce7535257e44f03d23acb3044ad'
+  from: '0xad1b7c3a742114e9724f5dfc76221c1bfac38bcb'
+  is: 0x
+  says: a call from the ROLE_ADMIN holder to revokeRole(ROLE_SIGNER, 0x6fa9e206…) succeeds at the block
+  for:
+  - action
+  - justification
+- id: signer-cannot-revoke
+  call: '0x88649f4743a758171077b98ee2003f1989b1615a'
+  data: '0xd547741f2aeb38be3df14d720aeb10a2de6df09b0fb3cd5c5ec256283a22d4593110ca400000000000000000000000006fa9e206217e6ce7535257e44f03d23acb3044ad'
+  from: '0x6fa9e206217e6ce7535257e44f03d23acb3044ad'
+  reverts_with: '0xe2517d3f0000000000000000000000006fa9e206217e6ce7535257e44f03d23acb3044addf8b4c520ffe197c5343c6f5aec59570151ef9a492f2c624fd45ddde6135ec42'
+  says: the signer itself cannot call revokeRole (ROLE_ADMIN only)
+  for:
+  - justification
+- id: admin-nonce
+  nonce: '0xad1b7c3a742114e9724f5dfc76221c1bfac38bcb'
+  min: 1
+  says: the ROLE_ADMIN holder is a live EOA that has sent transactions
+  for:
+  - action
 - id: upg-role0
   call: '0x88649f4743a758171077b98ee2003f1989b1615a'
   data: '0x4f1ef286000000000000000000000000471a8de3eec36775d230070f9704cc86bf0f360d00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
@@ -121,7 +144,6 @@ checks:
   reverts_with: '0xe2517d3f000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000'
   says: upgradeToAndCall reverts for a non-admin, naming role 0x00 (DEFAULT_ADMIN_ROLE)
   for:
-  - action
   - evidence-3
 - id: admin0-member
   call: '0x88649f4743a758171077b98ee2003f1989b1615a'
@@ -132,14 +154,13 @@ checks:
   is: '0x9fa1e9f10ba1d9ce014196626067fe4af3e237d9'
   says: the one DEFAULT_ADMIN_ROLE member is 0x9fa1E9f1…
   for:
-  - action
   - evidence-3
 - id: admin0-nonce
   nonce: '0x9fa1e9f10ba1d9ce014196626067fe4af3e237d9'
   min: 1
   says: the DEFAULT_ADMIN_ROLE holder is a live EOA that has sent transactions
   for:
-  - action
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -154,7 +175,7 @@ sources:
   verdict: confirmed
   rating: MEDIUM
 reviews:
-- who: RefuterB27d, the row's refuter
+- who: RefuterB45c, the row's refuter
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
@@ -163,10 +184,11 @@ reviews:
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: 'kept: Quantum exposure (PQ-4): relayed swaps of about 566k USDT and 57k USDC are authorised by one ROLE_SIGNER''s
-    ECDSA signature; paused today, but ROLE_ADMIN''s live key can unpause. The fix is an upgrade by DEFAULT_ADMIN_ROLE''s
-    one live EOA: MEDIUM kept. Refuter agreed.'
+  rating: LOW
+  note: 're-rated: Re-rated for consistency with sibling 0xa7323e45: relayed swaps are authorised by one ROLE_SIGNER''s
+    ECDSA key; the ROLE_ADMIN holder 0xAD1B7C3A (a live EOA) can revoke ROLE_SIGNER with one revokeRole call (checked
+    at the block), closing the forgeable path by a setting: LOW (previously settled MEDIUM because the admin upgrades).
+    Refuter agreed.'
 related: []
 ---
 
