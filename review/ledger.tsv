@@ -3929,3 +3929,37 @@ at	key	who	step	outcome	detail
 2026-12-01T04:15:03Z	signer-upgrade-only|0xcb7c223957da7ff75d65b502acf6be4a74c3193a	reader-1	file	removed	
 2026-12-01T04:15:03Z	signer-upgrade-only|0xdf3e6c90a3d88b88686bb255a244b1fff85f7a92	reader-1	file	removed	
 2026-12-01T04:15:03Z	fixed-gas-recovery|0x3b7fad72773e034a62a595fa59f53f6a5ddd1fc1	reader-1	file	re-rated	findings/contract-3b7fad72-fixed-gas-recovery.md
+2026-12-01T04:16:04Z	first/unidentified-fbeedcfe-signer-key|0xfbeedcfe378866dab6abbafd8b2986f5c1768737	a-fbeedcfe	author	finding	candidate MEDIUM PQ-4 as contract-fbeedcfe-signer-key
+2026-12-01T04:16:05Z	signed-shortcut-lost|0x4aea7cf559f67cedcad07e12ae6bc00f07e8cf65	reader-1	take		
+2026-12-01T04:16:05Z	first/unidentified-cd815022-pmm-vault-signer|0x8377d393cca7ee75b4e91c612a967e89442d460d	reader-1	take		
+2026-12-01T04:16:05Z	signed-shortcut-lost|0x7600977eb9effa627d6bd0da2e5be35e11566341	reader-1	take		
+2026-12-01T04:16:05Z	rotate-signer-before-migrating|0x6cb5fe1d0b5adf12362b0fbb203b0a7898c7ec69	reader-1	take		
+2026-12-01T04:16:05Z	signed-shortcut-lost|0xc7c9b856d33651cc2bcd9e0099efa85f59f78302	reader-1	take		
+2026-12-01T04:16:05Z	signed-shortcut-lost|0x4d1886daf2617cbd9e27abfd0f18a54f04f33c41	reader-1	take		
+2026-12-01T04:16:05Z	own-signature-only-exit|0xccb2718d633ed28bdf0639134380e2f5b05162b5	reader-1	take		
+2026-12-01T04:16:05Z	signed-shortcut-lost|0xccb2718d633ed28bdf0639134380e2f5b05162b5	reader-1	take		
+2026-12-01T04:16:05Z	signed-shortcut-lost|0x04f062809b244e37e7fdc21d9409469c989c2342	reader-1	take		
+2026-12-01T04:16:05Z	fixed-signer|0x6e653024fe23e4a7f2a1c8e14c388f71dd44668f	reader-1	take		
+2026-12-01T04:17:41Z	signed-shortcut-lost|0xc7c9b856d33651cc2bcd9e0099efa85f59f78302	a-c7c9b856	author	finding	confirmed INFORMATIONAL PQ-19 as r1exchange-c7c9b856-signed-shortcut-lost
+2026-12-01T04:18:00Z	first/unidentified-cd815022-pmm-vault-signer|0x2e104fb25676c7c3e3a5a648865cca1db15dcc71	RefuterB27d	refuter	agree	
+2026-12-01T04:18:00Z	first/binance-wallet-vault-signer|0x88649f4743a758171077b98ee2003f1989b1615a	RefuterB27d	refuter	agree	
+2026-12-01T04:18:13Z	signed-shortcut-lost|0x04f062809b244e37e7fdc21d9409469c989c2342	a-04f06280	author	finding	confirmed INFORMATIONAL PQ-19 as joyso-04f06280-signed-shortcut-lost
+2026-12-01T04:18:20Z	first/unidentified-cd815022-pmm-vault-signer|0x2e104fb25676c7c3e3a5a648865cca1db15dcc71	reader-1	reader	kept	Quantum exposure (PQ-4): the PMM vault's isValidSignature recovers an operator's ECDSA key (flag in slot 2); the order contract pulls about 471k USDC, 183k USDT and 5.5 WETH through it. A forged operator key takes them; replacing the key with another ECDSA key does not help, so the fix is an upgrade, which a live 2-of-5 Safe can make through its ProxyAdmin: MEDIUM kept. Open for the card: other operators beyond 0xdd5ceab2 (OperatorSet logs). Refuter agreed.
+2026-12-01T04:18:21Z	first/binance-wallet-vault-signer|0x88649f4743a758171077b98ee2003f1989b1615a	reader-1	reader	kept	Quantum exposure (PQ-4): relayed swaps of about 566k USDT and 57k USDC are authorised by one ROLE_SIGNER's ECDSA signature; paused today, but ROLE_ADMIN's live key can unpause. The fix is an upgrade by DEFAULT_ADMIN_ROLE's one live EOA: MEDIUM kept. Refuter agreed.
+2026-12-01T04:18:45Z	rotate-signer-before-migrating|0x6cb5fe1d0b5adf12362b0fbb203b0a7898c7ec69	a-6cb5fe1d	author	finding	confirmed INFORMATIONAL PQ-17 as relaycontract-6cb5fe1d-fixed-signer
+2026-12-01T04:19:09Z	own-signature-only-exit|0xccb2718d633ed28bdf0639134380e2f5b05162b5	a-ccb2718d	author	finding	confirmed INFORMATIONAL PQ-16 as erc20escrowv2-ccb2718d-own-signature-only-exit
+2026-12-01T04:19:09Z	signed-shortcut-lost|0xccb2718d633ed28bdf0639134380e2f5b05162b5	a-ccb2718d	author	finding	confirmed INFORMATIONAL PQ-19 as erc20escrowv2-ccb2718d-signed-shortcut-lost
+2026-12-01T04:19:27Z	first/unidentified-cd815022-pmm-vault-signer|0x8377d393cca7ee75b4e91c612a967e89442d460d	a-8377d393	author	finding	candidate LOW PQ-4 as contract-8377d393-unidentified-cd815022-pmm-vault-signer
+2026-12-01T04:19:58Z	first/unidentified-2da512ea-signer-key|0x2da512ea8cff88c046d1b402251ff37398752458	a-2da512ea	author	finding	candidate MEDIUM PQ-4 as contract-2da512ea-signer-key
+2026-12-01T04:19:59Z	signed-shortcut-lost|0x4d1886daf2617cbd9e27abfd0f18a54f04f33c41	a-4d1886da	author	not-affected	not-affected
+2026-12-01T04:20:01Z	fixed-signer|0x6e653024fe23e4a7f2a1c8e14c388f71dd44668f	a-6e653024	author	finding	candidate INFORMATIONAL PQ-17 as contract-6e653024-fixed-signer
+2026-12-01T04:20:01Z	fixed-signer|0x49bf3845f50d6ae4529d300516643e526ead262e	reader-1	file	moved	findings/contract-49bf3845-signed-shortcut-lost.md
+2026-12-01T04:20:01Z	wallets-fixed-signers|0x0aa8799e517c6f95771ae455f8bfed41b0146567	reader-1	file	re-rated	findings/simplemultisig-0aa8799e-wallets-fixed-signers.md
+2026-12-01T04:20:01Z	wallet-owner-keys|0x2cc81b80a293408a89084c77a0983de0730f731a	reader-1	file	re-rated	findings/contract-2cc81b80-wallet-owner-keys.md
+2026-12-01T04:20:01Z	wallet-owner-keys|0x40f9f920ece7cce223625c088a6c1281ef396cf2	reader-1	file	re-rated	findings/contract-40f9f920-wallet-owner-keys.md
+2026-12-01T04:20:01Z	wallets-fixed-signers|0x0f409ef5f9211576c244667a2c5d24580e4561af	reader-1	file	re-rated	findings/contract-0f409ef5-wallets-fixed-signers.md
+2026-12-01T04:20:01Z	wallet-owner-keys|0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e	reader-1	file	re-rated	findings/contract-d871c03d-wallet-owner-keys.md
+2026-12-01T04:20:01Z	wallets-fixed-signers|0x5fc5f72abf73abd13c125b7fb233af2555c48b14	reader-1	file	re-rated	findings/contract-5fc5f72a-wallets-fixed-signers.md
+2026-12-01T04:20:01Z	fixed-gas-recovery|0x5a13caa82851342e14cd2ad0257707cddb8a31b7	reader-1	file	re-rated	findings/ethereumpot-5a13caa8-fixed-gas-recovery.md
+2026-12-01T04:20:01Z	wallets-fixed-signers|0x66ce2d00293ea0c3ed53254619a61d9192e564c0	reader-1	file	re-rated	findings/contract-66ce2d00-wallets-fixed-signers.md
+2026-12-01T04:20:01Z	wallets-fixed-signers|0xa7a52f5fef1289e0d45fd278597c2a05b40c5a40	reader-1	file	re-rated	findings/contract-a7a52f5f-wallets-fixed-signers.md

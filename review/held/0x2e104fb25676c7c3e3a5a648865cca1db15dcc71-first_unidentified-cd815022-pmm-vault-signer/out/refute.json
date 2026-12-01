@@ -1,0 +1,62 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The vault's ERC-1271 isValidSignature accepts any hash signed by an ECDSA key flagged operator; an order contract that may spend the vault's USDC/USDT trusts that answer, so a forged operator key signs orders that drain the inventory.",
+  "how_bad": "MEDIUM: about $664k of the vault's own inventory can be taken, but the owner Safe can upgrade the vault.",
+  "whose_money": "The market maker's own inventory held by the vault (the operator's own).",
+  "what_can_the_team_do": "Upgrade the implementation through the ProxyAdmin owned by the 2-of-5 Safe so isValidSignature checks a post-quantum operator signature."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "balanceOf reads at the block give 471,395 USDC, 182,859 USDT, 5.5 WETH; USDC/USDT allowances to 0x9ab77220 are about 25.2M and 15.1M", "checks": ["r1-usdc", "r1-usdt", "r1-weth", "r1-allow-usdc", "r1-allow-usdt"]},
+  {"part": "what-2", "holds": true, "why": "isValidSignature (dispatch 0x1626ba7e -> 0x01b2 -> body 0x07d1) requires >=65 bytes, copies the 65-byte signature, calls OZ recover (0x1448) and returns the magic value only if operator mapping slot 2 is set for the recovered address; no CALLER, no whitelist, no second path in that body. 0xdd5ceab2 is flagged operator, has no code and nonce 83", "checks": ["r1-dispatch", "r1-1271body", "r1-isop", "r1-op-code", "r1-op-nonce"]},
+  {"part": "what-3", "holds": true, "why": "0x9ab77220 calls isValidSignature and transferFrom; its only caller restriction is an optional tx.origin field inside the order ('same sender wanted'), which the signer sets; it sends the maker token to CALLER (offset 3411). The vault's allowance lets it pull USDC/USDT", "checks": ["r1-ord-1271", "r1-ord-pull", "r1-ord-origin", "r1-allow-usdc"]},
+  {"part": "evidence-1", "holds": true, "why": "same body as what-2: recover then slot-2 operator flag gates the magic value", "checks": ["r1-1271body"]},
+  {"part": "evidence-2", "holds": true, "why": "isOperator(0xdd5ceab2) true; allowances to 0x9ab77220 nonzero", "checks": ["r1-isop", "r1-allow-usdc", "r1-allow-usdt"]},
+  {"part": "evidence-3", "holds": true, "why": "PUSH4 1626ba7e and PUSH32 transferFrom selector in 0x9ab77220", "checks": ["r1-ord-1271", "r1-ord-pull"]},
+  {"part": "title", "holds": true, "why": "the vault trusts the operator's ECDSA key for ERC-1271 approval of orders", "checks": ["r1-1271body"]},
+  {"part": "justification", "holds": true, "why": "forged operator key approves any order; EIP-1967 admin slot holds ProxyAdmin 0x88e0ab33 (has upgradeAndCall) owned by the Safe", "checks": ["r1-admin-slot", "r1-pa-upg", "r1-pa-owner"]},
+  {"part": "severity", "holds": true, "why": "fix is a contract upgrade by the team Safe (MEDIUM). No setting fixes it: the owner can only flag/unflag ECDSA-recovered operators (setOperator) or whitelist recipients, which disables but does not add a post-quantum check", "checks": ["r1-admin-slot", "r1-pa-owner", "r1-thr"]},
+  {"part": "pattern", "holds": true, "why": "one operator key gates value (PQ-4)", "checks": ["r1-1271body"]},
+  {"part": "action", "holds": true, "why": "ProxyAdmin 0x88e0ab33 is the proxy's admin, exposes upgradeAndCall, and its owner is Safe 0x91fd0998 with threshold 2 and 5 owners", "checks": ["r1-admin-slot", "r1-pa-upg", "r1-pa-owner", "r1-thr", "r1-owners"]},
+  {"part": "whose", "holds": true, "why": "vault owner is the same Safe; the inventory is the market maker's own (owner-only multiSend, operator direct transfers only to whitelisted recipients)", "checks": ["r1-owner", "r1-wl"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "the 1271 body only recovers ECDSA and reads the slot-2 operator flag; no call to the signer, no code-size branch", "checks": ["r1-1271body"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "the address is the EIP-1967 proxy that holds the funds and is called (18,980 tx in 90 days), not an implementation", "checks": ["r1-impl-slot", "r1-usdc"]},
+  "key-state": {"result": "tried-holds", "note": "0xdd5ceab2 is flagged operator, has no code and has sent 83 transactions; it is the address the two-week trace window recovered", "checks": ["r1-isop", "r1-op-code", "r1-op-nonce"]},
+  "setter": {"result": "tried-holds", "note": "the proxy admin slot holds ProxyAdmin 0x88e0ab33 which has upgradeAndCall and is owned by the live 2-of-5 Safe", "checks": ["r1-admin-slot", "r1-pa-upg", "r1-pa-owner", "r1-thr"]},
+  "path-closed": {"result": "tried-holds", "note": "no pause in the implementation; operator is flagged and the order contract's allowances are live at the block", "checks": ["r1-isop", "r1-allow-usdc"]},
+  "direct-path": {"result": "tried-holds", "note": "no CALLER comparison in the isValidSignature body. CALLER sites elsewhere gate owner functions (onlyOwner at 0x1470) or operator functions (slot 2): wrap/unwrap, an unwrap-and-send-ETH-to-caller capped by maxNum, and a token transfer that reverts 'recipient not in whitelist'; none lets a party move USDC/USDT out without a recovered signature or an owner/whitelist decision", "checks": ["r1-1271body", "r1-wl"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "quantum-exposure finding, not a migration notice about a held signature"},
+  "taken-back": {"result": "does-not-apply", "note": "not a PQ-15 signature finding"},
+  "wrong-code": {"result": "tried-holds", "note": "EIP-1967 implementation slot of this proxy is 0xbf95581001997a4ad56b741575cdf94820b2e113, the code the card cites", "checks": ["r1-impl-slot"]},
+  "value-whose": {"result": "tried-holds", "note": "balances read at this address at the block; owner is the team Safe", "checks": ["r1-usdc", "r1-usdt", "r1-weth", "r1-owner"]},
+  "children": {"result": "tried-holds", "note": "the order contract only asks this vault via ERC-1271; the approval decision is in this vault's code", "checks": ["r1-ord-1271", "r1-1271body"]},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "this is a rated finding, not a migration notice"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "r1-dispatch", "bytecode": "0xbf95581001997a4ad56b741575cdf94820b2e113", "has": "631626ba7e146101b257", "says": "selector 0x1626ba7e dispatches to 0x01b2"},
+  {"id": "r1-1271body", "bytecode": "0xbf95581001997a4ad56b741575cdf94820b2e113", "has": "5f6108758583611448565b73ffffffffffffffffffffffffffffffffffffffff81165f9081526002602052604090205490915060ff166108ca57", "says": "isValidSignature calls the recover routine 0x1448 and jumps to the magic-value return only if the recovered address's slot-2 operator flag is set"},
+  {"id": "r1-impl-slot", "storage": "0x2e104fb25676c7c3e3a5a648865cca1db15dcc71", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x000000000000000000000000bf95581001997a4ad56b741575cdf94820b2e113", "says": "the proxy runs implementation 0xbf955810"},
+  {"id": "r1-admin-slot", "storage": "0x2e104fb25676c7c3e3a5a648865cca1db15dcc71", "slot": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103", "is": "0x00000000000000000000000088e0ab3351446461f16813899fc40cce2d85aceb", "says": "the proxy's admin is 0x88e0ab33"},
+  {"id": "r1-pa-upg", "selector": "0x88e0ab3351446461f16813899fc40cce2d85aceb", "fn": "upgradeAndCall(address,address,bytes)", "says": "the admin is a ProxyAdmin with upgradeAndCall"},
+  {"id": "r1-pa-owner", "call": "0x88e0ab3351446461f16813899fc40cce2d85aceb", "fn": "owner()(address)", "is": "0x91fd09982efff951df4ff80e7e78fee1981ac51d", "says": "the ProxyAdmin is owned by Safe 0x91fd0998"},
+  {"id": "r1-thr", "call": "0x91fd09982efff951df4ff80e7e78fee1981ac51d", "fn": "getThreshold()(uint256)", "is": 2, "says": "the Safe needs 2 signatures"},
+  {"id": "r1-owners", "call": "0x91fd09982efff951df4ff80e7e78fee1981ac51d", "fn": "getOwners()(address[])", "is": ["0xf37474647197dafed67e9e8955cfd4c3488bb63d", "0xe893e2a572597115b9860a4424ec004b34af9a9c", "0x544f54b979a4631e1391ec6fad8164cd30111491", "0x2be56f64ce953c173f80c9c38cce8d41050b9bca", "0x9af1025d4496b9339f568e6725da42b3acd35f96"], "says": "the Safe has 5 owners"},
+  {"id": "r1-owner", "call": "0x2e104fb25676c7c3e3a5a648865cca1db15dcc71", "fn": "owner()(address)", "is": "0x91fd09982efff951df4ff80e7e78fee1981ac51d", "says": "the vault's owner is the same Safe"},
+  {"id": "r1-isop", "call": "0x2e104fb25676c7c3e3a5a648865cca1db15dcc71", "fn": "isOperator(address)(bool)", "args": ["0xdd5ceab2c1a491f66535ead5426032d70a846490"], "is": true, "says": "0xdd5ceab2 is flagged operator"},
+  {"id": "r1-op-code", "code": "0xdd5ceab2c1a491f66535ead5426032d70a846490", "is": "empty", "says": "the operator is a plain key"},
+  {"id": "r1-op-nonce", "nonce": "0xdd5ceab2c1a491f66535ead5426032d70a846490", "is": 83, "says": "the operator has sent 83 transactions"},
+  {"id": "r1-usdc", "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "fn": "balanceOf(address)(uint256)", "args": ["0x2e104fb25676c7c3e3a5a648865cca1db15dcc71"], "is": 471395201378, "says": "471,395 USDC held"},
+  {"id": "r1-usdt", "call": "0xdac17f958d2ee523a2206206994597c13d831ec7", "fn": "balanceOf(address)(uint256)", "args": ["0x2e104fb25676c7c3e3a5a648865cca1db15dcc71"], "is": 182859303832, "says": "182,859 USDT held"},
+  {"id": "r1-weth", "call": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "fn": "balanceOf(address)(uint256)", "args": ["0x2e104fb25676c7c3e3a5a648865cca1db15dcc71"], "is": 5495236229051355517, "says": "5.5 WETH held"},
+  {"id": "r1-allow-usdc", "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "fn": "allowance(address,address)(uint256)", "args": ["0x2e104fb25676c7c3e3a5a648865cca1db15dcc71", "0x9ab772204a845ae7192fc433b87055dc158a985e"], "is": 25174918582449, "says": "the order contract may spend the vault's USDC"},
+  {"id": "r1-allow-usdt", "call": "0xdac17f958d2ee523a2206206994597c13d831ec7", "fn": "allowance(address,address)(uint256)", "args": ["0x2e104fb25676c7c3e3a5a648865cca1db15dcc71", "0x9ab772204a845ae7192fc433b87055dc158a985e"], "is": 15059374857388, "says": "the order contract may spend the vault's USDT"},
+  {"id": "r1-ord-1271", "bytecode": "0x9ab772204a845ae7192fc433b87055dc158a985e", "has": "631626ba7e", "says": "the order contract calls isValidSignature"},
+  {"id": "r1-ord-pull", "bytecode": "0x9ab772204a845ae7192fc433b87055dc158a985e", "has": "7f23b872dd", "says": "the order contract calls transferFrom"},
+  {"id": "r1-ord-origin", "bytecode": "0x9ab772204a845ae7192fc433b87055dc158a985e", "has": "73616d652073656e6465722077616e746564", "says": "the order contract's only filler restriction is an optional tx.origin field in the order ('same sender wanted')"},
+  {"id": "r1-wl", "bytecode": "0xbf95581001997a4ad56b741575cdf94820b2e113", "has": "726563697069656e74206e6f7420696e2077686974656c697374", "says": "the operator's direct token transfer reverts unless the recipient is whitelisted"}
+ ]
+}
