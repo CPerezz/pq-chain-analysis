@@ -284,7 +284,7 @@ sources:
   verdict: confirmed
   rating: MEDIUM
 reviews:
-- who: r-572c5674, the row's refuter
+- who: r-572c5674-r, the row's refuter
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
@@ -294,11 +294,10 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-  note: 're-rated: Quantum exposure (PQ-5): an immutable Hyperlane multisig ISM clone (validators and threshold
-    in the clone code, no owner); the Mailbox''s current default ISM no longer reaches it, but the 6-of-10 owner
-    Safe could make the old tree the default again with one call (dormant, like a sale the owner can reopen); the
-    Safe is one known operator that controls the route: LOW (candidate: whether an app names it directly is open).
-    Re-rated MEDIUM to LOW. Refuter agreed.'
+  note: 're-rated: Re-settled after a requeue: the reader had briefly read a retired ISM as a retired copy (not
+    affected), but AUTHOR.md lines 163-166 keep a dormant finding when a live key could restart the path. An immutable
+    Hyperlane multisig ISM clone that no current route reaches; the 6-of-10 owner Safe could route to it again by
+    one call: dormant LOW PQ-5 (candidate). Re-rated MEDIUM to LOW. A refuter agreed again.'
 related: []
 ---
 

@@ -63,6 +63,43 @@ checks:
   says: the enabled key points to 0x14dacd53
   for:
   - justification
+- id: now-del
+  call: '0x367c1eaf14aa06b78ce76bd0243297de79d85270'
+  fn: zkVerifiers(bytes32)(address,uint256,bool)
+  args:
+  - '0x122d2ac7542fa020cbfff0836b5d0c30898330074b19869179bba49b5db69967'
+  is:
+  - '0x0000000000000000000000000000000000000000'
+  - 0
+  - false
+  says: at the block that entry is deleted
+  for:
+  - action
+  - justification
+  - what
+- id: old-key
+  call: '0x367c1eaf14aa06b78ce76bd0243297de79d85270'
+  fn: zkVerifierKeys(uint256)(bytes32)
+  args:
+  - 0
+  is: '0x122d2ac7542fa020cbfff0836b5d0c30898330074b19869179bba49b5db69967'
+  at: 25000000
+  says: at block 25,000,000 the rollup's only key was 0x122d2ac7
+  for:
+  - what
+- id: old-ver
+  call: '0x367c1eaf14aa06b78ce76bd0243297de79d85270'
+  fn: zkVerifiers(bytes32)(address,uint256,bool)
+  args:
+  - '0x122d2ac7542fa020cbfff0836b5d0c30898330074b19869179bba49b5db69967'
+  is:
+  - '0xb553c325959c8615d9018f00906aec3799b94200'
+  - 1000
+  - true
+  at: 25000000
+  says: that key pointed at this verifier, enabled
+  for:
+  - what
 - id: s-enabled
   source: '0x7d8837b547f4fea0053571cb149e845fc58e9b2d'
   file: contracts/rollup3/RollupV1.sol
@@ -111,57 +148,6 @@ checks:
   - action
   - justification
   - what
-- id: code
-  code: '0xb553c325959c8615d9018f00906aec3799b94200'
-  is: contract
-  bytes: 23661
-  says: the address holds a 23,661-byte verifier
-  for:
-  - evidence-2
-- id: sel
-  selector: '0xb553c325959c8615d9018f00906aec3799b94200'
-  fn: verify(bytes,bytes32[])
-  says: its entry point is the Honk verify function
-  for:
-  - evidence-2
-  - what
-- id: old-key
-  call: '0x367c1eaf14aa06b78ce76bd0243297de79d85270'
-  fn: zkVerifierKeys(uint256)(bytes32)
-  args:
-  - 0
-  is: '0x122d2ac7542fa020cbfff0836b5d0c30898330074b19869179bba49b5db69967'
-  at: 25000000
-  says: at block 25,000,000 the rollup's only key was 0x122d2ac7
-  for:
-  - what
-- id: old-ver
-  call: '0x367c1eaf14aa06b78ce76bd0243297de79d85270'
-  fn: zkVerifiers(bytes32)(address,uint256,bool)
-  args:
-  - '0x122d2ac7542fa020cbfff0836b5d0c30898330074b19869179bba49b5db69967'
-  is:
-  - '0xb553c325959c8615d9018f00906aec3799b94200'
-  - 1000
-  - true
-  at: 25000000
-  says: that key pointed at this verifier, enabled
-  for:
-  - what
-- id: now-del
-  call: '0x367c1eaf14aa06b78ce76bd0243297de79d85270'
-  fn: zkVerifiers(bytes32)(address,uint256,bool)
-  args:
-  - '0x122d2ac7542fa020cbfff0836b5d0c30898330074b19869179bba49b5db69967'
-  is:
-  - '0x0000000000000000000000000000000000000000'
-  - 0
-  - false
-  says: at the block that entry is deleted
-  for:
-  - action
-  - justification
-  - what
 - id: readd
   call: '0x367c1eaf14aa06b78ce76bd0243297de79d85270'
   from: '0x230dfb03f078b0d5e705f4624fcc915f3126b40f'
@@ -188,6 +174,20 @@ checks:
   says: the owner Safe needs 2 signatures
   for:
   - justification
+- id: code
+  code: '0xb553c325959c8615d9018f00906aec3799b94200'
+  is: contract
+  bytes: 23661
+  says: the address holds a 23,661-byte verifier
+  for:
+  - evidence-2
+- id: sel
+  selector: '0xb553c325959c8615d9018f00906aec3799b94200'
+  fn: verify(bytes,bytes32[])
+  says: its entry point is the Honk verify function
+  for:
+  - evidence-2
+  - what
 - id: s-prover
   source: '0x7d8837b547f4fea0053571cb149e845fc58e9b2d'
   file: contracts/rollup3/RollupV1.sol
@@ -251,7 +251,7 @@ sources:
   verdict: confirmed
   rating: LOW
 reviews:
-- who: r-b553c325-2, the row's refuter
+- who: r-b553c325-r, the row's refuter
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
@@ -261,11 +261,10 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-  note: 're-rated: Quantum exposure (PQ-7): a Honk verifier removed from Payy''s rollup 0x367c1eaf (its key deleted
-    at the block), but the owner Safe 0x230dfb03 (2 of 4) can restore it with one addZkVerifier call: dormant, not
-    closed; a forger also needs the prover''s and validators'' ECDSA keys; the rollup holds 710.76 USDC; one known
-    operator controls it: LOW (candidate). Re-rated MEDIUM to LOW. The first refuter''s objection (dormant, not
-    removed) was applied; a second round agreed.'
+  note: 're-rated: Re-settled after a requeue (as the Hyperlane clones): a Honk verifier whose key is deleted from
+    Payy''s rollup 0x367c1eaf; the owner Safe 0x230dfb03 can re-add it with one addZkVerifier call, so it is dormant,
+    not closed (AUTHOR.md lines 163-166); a forger also needs the prover''s and validators'' keys; the rollup holds
+    710.76 USDC: LOW PQ-7 (candidate). Re-rated MEDIUM to LOW. A refuter agreed again.'
 related: []
 ---
 
