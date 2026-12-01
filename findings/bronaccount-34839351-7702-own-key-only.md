@@ -1,72 +1,245 @@
 ---
 id: bronaccount-34839351-7702-own-key-only
-title: "BronAccount: 7702 logic that accepts only the account's own key"
+format: 2
+title: Bron account's funds lock if it takes its smart-account logic as real code
 status: confirmed
-severity: LOW
-patterns: [PQ-20]
-impact: liveness
-contracts:
-- address: "0x34839351adaa85caa15b38dd9973e03c9084d3db"
-  family: "b2dab712f0fbf35c5b9779df4f3d4ed4"
+severity: INFORMATIONAL
+justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
+  instead.
+category: migration-notice
+pattern: PQ-20
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x34839351adaa85caa15b38dd9973e03c9084d3db'
+  name: BronAccount
+  project: bron
+  code: verified
+  code_url: https://etherscan.io/address/0x14f01bbaa1dcff8f12bfe1cd54b58a7ebe211b29#code
   copies: 591
-  name: "BronAccount"
-  upgradeable: "no"
-  rating: LOW
-  value_usd: 23288388
-  value_basis: held
-  value_as_of: 2026-11-18
-  txs_90d: 10970
-  last_active: 2026-11-17
-  recoveries_14d: 958
-fix:
-  layer: account-migration
-  who_acts: "each account owner"
-evidence:
-  level: source-read
-  block: 26438999
+  family: b2dab712f0fbf35c5b9779df4f3d4ed4
+value:
+  usd: 7526866
+  whose: users
+  basis: held
+activity:
+  txs_90d: 26
+impact: funds-locked
+action: Tell Bron account holders to keep the EIP-7702 delegation, or move to logic with another key, before taking
+  real code.
+evidence_level: source
+checks:
+- id: deleg
+  code: '0x34839351adaa85caa15b38dd9973e03c9084d3db'
+  is: delegation
+  target: '0x14f01bbaa1dcff8f12bfe1cd54b58a7ebe211b29'
+  says: the account's code is an EIP-7702 delegation to the verified BronAccount logic
+  for:
+  - evidence-3
+  - justification
+  - name
+  - what
+  - whose
+- id: nonce
+  nonce: '0x34839351adaa85caa15b38dd9973e03c9084d3db'
+  is: 68
+  says: 'the account has sent 68 transactions: a key-held EOA in use'
+  for:
+  - evidence-3
+  - whose
+- id: bal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x34839351adaa85caa15b38dd9973e03c9084d3db'
+  is: '1916902768049302146569'
+  says: the account holds 1,916.90 ETH
+  for:
+  - evidence-3
+- id: usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x34839351adaa85caa15b38dd9973e03c9084d3db'
+  is: '2344782754700'
+  says: the account holds 2,344,782.75 USDC
+  for:
+  - evidence-3
+- id: usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x34839351adaa85caa15b38dd9973e03c9084d3db'
+  is: '1594691298911'
+  says: the account holds 1,594,691.30 USDT
+  for:
+  - evidence-3
+- id: title
+  source: '0x14f01bbaa1dcff8f12bfe1cd54b58a7ebe211b29'
+  file: project/contracts/BronAccount.sol
+  line: 14
+  has: /// @title Bron EIP-7702 smart account
+  says: the verified logic is Bron's EIP-7702 smart account
+  for:
+  - action
+  - what
+- id: cname
+  source: '0x14f01bbaa1dcff8f12bfe1cd54b58a7ebe211b29'
+  file: project/contracts/BronAccount.sol
+  line: 19
+  has: contract BronAccount is Account, SignerEIP7702, ERC7821, ERC721Holder, ERC1155Holder {
+  says: the verified logic the account delegates to is BronAccount
+  for:
+  - name
+- id: own
+  source: '0x14f01bbaa1dcff8f12bfe1cd54b58a7ebe211b29'
+  file: npm/@openzeppelin/contracts@5.6.1/utils/cryptography/signers/SignerEIP7702.sol
+  lines:
+  - 22
+  - 23
+  has: return address(this) == recovered && err == ECDSA.RecoverError.NoError;
+  says: a signature is valid only when ECDSA recovers the account's own address
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+  - whose
+- id: uop
+  source: '0x14f01bbaa1dcff8f12bfe1cd54b58a7ebe211b29'
+  file: npm/@openzeppelin/contracts@5.6.1/account/Account.sol
+  lines:
+  - 100
+  - 103
+  has: _rawSignatureValidation(_signableUserOpHash(userOp, userOpHash), signature)
+  says: user operations are validated by the own-key check
+  for:
+  - evidence-1
+  - what
+- id: epo
+  source: '0x14f01bbaa1dcff8f12bfe1cd54b58a7ebe211b29'
+  file: npm/@openzeppelin/contracts@5.6.1/account/Account.sol
+  line: 77
+  has: public virtual onlyEntryPoint returns (uint256)
+  says: validateUserOp runs only for the EntryPoint
+  for:
+  - evidence-1
+- id: exec
+  source: '0x14f01bbaa1dcff8f12bfe1cd54b58a7ebe211b29'
+  file: project/contracts/BronAccount.sol
+  line: 40
+  has: return caller == address(entryPoint()) || super._erc7821AuthorizedExecutor(caller, mode, executionData);
+  says: execute accepts the EntryPoint or the inherited executor rule
+  for:
+  - evidence-2
+  - what
+- id: execself
+  source: '0x14f01bbaa1dcff8f12bfe1cd54b58a7ebe211b29'
+  file: npm/@openzeppelin/contracts@5.6.1/account/extensions/draft-ERC7821.sol
+  line: 68
+  has: return caller == address(this);
+  says: the inherited executor rule accepts only the account itself
+  for:
+  - evidence-2
+  - what
+- id: epconst
+  source: '0x14f01bbaa1dcff8f12bfe1cd54b58a7ebe211b29'
+  file: project/contracts/BronAccount.sol
+  line: 22
+  has: return ERC4337Utils.ENTRYPOINT_V09;
+  says: the trusted EntryPoint is the v0.9 constant
+  for:
+  - evidence-2
+- id: ep
+  call: '0x34839351adaa85caa15b38dd9973e03c9084d3db'
+  fn: entryPoint()(address)
+  is: '0x433709009B8330FDa32311DF1C2AFA402eD8D009'
+  says: the EntryPoint the account trusts is EntryPoint v0.9
+  for:
+  - evidence-2
+- id: plain
+  call: '0x34839351adaa85caa15b38dd9973e03c9084d3db'
+  data: '0xe9ae5c53010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: '0x7cf8632b0000000000000000000000001111111111111111111111111111111111111111'
+  says: execute from a plain address reverts with AccountUnauthorized
+  for:
+  - evidence-2
+- id: no1271
+  selector: '0x14f01bbaa1dcff8f12bfe1cd54b58a7ebe211b29'
+  fn: isValidSignature(bytes32,bytes)
+  absent: true
+  says: the logic has no ERC-1271 isValidSignature function
+  for:
+  - evidence-2
+  - what
+- id: eip
+  ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
+  says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
+  for:
+  - action
+  - justification
+  - what
+- id: eip3607
+  ref: https://github.com/ethereum/EIPs/blob/3e56771ce1ee7ebfcbe1dac119a6b71da89c46b6/EIPS/eip-3607.md
+  says: an account with real code cannot send transactions
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-7702-own-key-only"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-34839351, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "Pure own-key check; re-delegation fixes it -> LOW."
+  note: agree, no objection
+- who: reader-2, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Live EOA (nonce 68; 1,916.9 ETH, 2.34M USDC, 1.59M USDT) delegated by EIP-7702 to the verified
+    BronAccount 0x14f0...1b29 (OpenZeppelin SignerEIP7702): the only signature check (SignerEIP7702.sol lines 22-23)
+    accepts the account''s own address; no stored key, no ERC-1271 (isValidSignature reverts); execute only for
+    EntryPoint v0.9 or the account itself; EntryPoint deposit 0. Re-rated LOW -> INFORMATIONAL PQ-20 migration notice,
+    impact funds-locked. Project bron from the verified @title. Action: keep the delegation or move to logic with
+    another key first. Refuter agreed with no objection; reader read the sheet.'
+related: []
 ---
 
-## Summary
+## What happens
 
-BronAccount (591 accounts): 7702 delegate logic whose signature check needs the recovered address to equal address(this). Delegated accounts are unaffected; only an account that later holds real code fails its own check.
-
-## Mechanism
-
-PQ-20. As a 7702 delegation they keep working: EIP-8151 exempts delegation indicators. An account that takes this logic as real code can no longer authorise anything, and with code it cannot send transactions (EIP-3607), so what it holds is locked.
+This account runs Bron's smart-account logic through an EIP-7702 delegation, which keeps working. Its user operations count only if they recover to the account itself, and it answers no ERC-1271 request. As real code, this logic could not sign, and EIP-3607 blocks it from sending: funds lock.
 
 ## Evidence
 
-- How it was placed: BronAccount: OpenZeppelin SignerEIP7702 (line read): the recovered address must be the account itself. Read by hand. Executed: a real transaction reverts once the account holds this logic as real code.
-- BronAccount: OpenZeppelin SignerEIP7702._rawSignatureValidation: tryRecoverCalldata == address(this) (per reading.first.json and the note)/source (dossier b2dab712f0fbf35c5b9779df4f3d4ed4)
-- Study note: BronAccount: OpenZeppelin SignerEIP7702 (line read): the recovered address must be the account itself. Read by hand. Executed: a real transaction reverts once the account holds this logic as real code.
-- Activity (measured): txs_90d 10,970, last_active 2026-11-17, value_usd 23288388
+- The [verified logic](https://etherscan.io/address/0x14f01bbaa1dcff8f12bfe1cd54b58a7ebe211b29#code) accepts a user operation only when ECDSA recovers the account's own address; it keeps no other key.
+- It [executes calls](https://etherscan.io/address/0x14f01bbaa1dcff8f12bfe1cd54b58a7ebe211b29#code) only for itself and EntryPoint v0.9, and has no ERC-1271 function.
+- The [account](https://etherscan.io/address/0x34839351adaa85caa15b38dd9973e03c9084d3db) delegates to this logic and holds 1,916.9 ETH, 2.34 million USDC and 1.59 million USDT.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $23.3M (ETH and 49 priced tokens, over 591 addresses).
-- Activity: 10,970 transactions called it in the 90 days before that block; last on 2026-11-17.
-- 958 signature recoveries in the study's two-week trace window.
+### Mechanism
 
-## Remediation
+The address is an EOA (nonce 68) whose code is the EIP-7702 indicator to BronAccount 0x14f0...1b29 (verified, no storage, not upgradeable). It is OpenZeppelin 5.6.1 Account + SignerEIP7702 + ERC7821 + ERC721/ERC1155 holders. _rawSignatureValidation (SignerEIP7702 lines 22-23) is true only when ECDSA.tryRecoverCalldata of the hash returns address(this). validateUserOp (Account lines 73-81, onlyEntryPoint) uses it on the raw userOpHash (line 101). execute (ERC7821 line 31) runs only when _erc7821AuthorizedExecutor allows the caller: the account itself (ERC7821 line 68) or EntryPoint v0.9 0x4337...D009 (BronAccount lines 22 and 40), which calls it only after validateUserOp. The runtime code has no isValidSignature (0x1626ba7e absent), so the account answers no ERC-1271 request. A plain caller of execute or validateUserOp reverts with AccountUnauthorized. Under EIP-8151 the delegation still recovers. If the account took this logic as real code, ecrecover would return nothing for its key, every user operation would fail validation, EIP-3607 stops it from sending transactions, and no other function moves ETH or tokens: what it holds is locked.
 
-Keep the 7702 delegation, or re-delegate to logic with a code-aware check, before or after the account gets real code; the account's own key acts.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999; 591 addresses run this code.
+- Ruled out: a stored key or ERC-1271 path: the logic keeps no owner or signer (SignerEIP7702 compares only with address(this), lines 22-23) and its runtime has no isValidSignature selector.
+- Ruled out: a direct path for others: execute from a plain address reverts with AccountUnauthorized; only the account itself or EntryPoint v0.9 after validation may call it.
+- Ruled out: unused-implementation: this address is a live account (nonce 68, 1,916.9 ETH, 2.34M USDC, 1.59M USDT), not the logic; the other 590 accounts delegating to this logic are their own rows and are not described here.
+- Ruled out: breaks-by-itself, gas: the recovery is OpenZeppelin ECDSA.tryRecoverCalldata, Solidity's ecrecover, which forwards all gas; no fixed amount.
+- Ruled out: breaks-by-itself, replay 0x0d31b1fc...a724 (account 0x9919...22f8 of this logic): succeeds under EIP-8151 alone and reverts with the logic as real code at that account; not cited because it is another account's transaction whose inner calls were not read.
+- Ruled out: the window recovery in transaction 0xf50cc9e1...81e0 (handleOps on EntryPoint v0.9, block 26,414,254, succeeded) recovered this account itself, consistent with the own-key check; not cited on the card.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-7702-own-key-only` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

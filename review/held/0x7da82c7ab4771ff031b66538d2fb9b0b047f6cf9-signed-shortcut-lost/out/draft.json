@@ -1,0 +1,62 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Multisig owners' signed confirmations stop counting once they take real code",
+ "justification": {"text": "An owner with real code loses only its signed confirmation; it still confirms by its own call, and can be replaced.", "checks": ["ecdsa", "confirm", "ownerexists", "isconf", "direct-o1", "direct-o0", "onlywallet", "addowner", "removeowner", "exec", "eip"]},
+ "whose": null,
+ "action": {"text": "Have an owner confirm by calling confirmTransaction, or replace it (removeOwner, addOwner), before its account moves to real code.", "checks": ["confirm", "direct-o1", "direct-o0", "onlywallet", "addowner", "removeowner", "exec"]},
+ "what": [
+  {"text": "This wallet holds 9,534 ETH and runs a transaction once 3 of its 7 owners confirm it, by direct call or by ECDSA signature.", "checks": ["eth", "required", "ownercount", "confirm", "ecdsa", "addconf", "isconf"]},
+  {"text": "An owner whose account takes real code can no longer sign, and a signed batch including it fails; it still confirms by its own call. An EIP-7702 delegation keeps working.", "checks": ["ecdsa", "confirm", "direct-o1", "eip"]}
+ ],
+ "evidence": [
+  {"text": "[confirmTransactionWithSignatures](https://etherscan.io/address/0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9#code) counts ECDSA signatures and throws if any does not recover to an owner.", "checks": ["ecdsa", "addconf"]},
+  {"text": "[confirmTransaction](https://etherscan.io/address/0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9#code) counts an owner's own call with no signature; owners change only by a wallet transaction.", "checks": ["confirm", "ownerexists", "isconf", "onlywallet", "addowner", "removeowner", "exec"]}
+ ],
+ "facts": {"label": "Golem: Multisig"},
+ "mechanism": "The wallet is not a proxy and has no upgrade path. A transaction is identified by sha3(destination, value, data, nonce) (line 130). Owners confirm it two ways that write the same record: confirmTransaction (168-173) accepts a caller that is a stored owner (ownerExists, 50-53) and records msg.sender; confirmTransactionWithSignatures (176-183), callable by anyone, first requires every (v, r, s) to recover to a stored owner and throws otherwise (signaturesFromOwners, 38-43), then records each recovered owner (181). Both then call executeTransaction (185-196), which runs the call once isConfirmed (226-235) counts required (3) confirmations among the 7 stored owners. Under EIP-8151 a signature from an owner whose account has real code recovers nothing, so isOwner fails and the whole signed batch throws; the other owners' signatures still work without it, and that owner still confirms with a direct call made by its account. Owners are added or removed by addOwner and removeOwner (89-114), callable only by the wallet itself (onlyWallet, 32-36), that is, through an executed wallet transaction whose destination is the wallet (192). The two recoveries pass all gas but 25,050 to the precompile.",
+ "ruled_out": [
+  "the row on this address under rotate-signer-before-migrating: removed as not-affected, since an owner with real code is not refused (it confirms by direct call); this card carries the notice and the owner-replacement action.",
+  "an ERC-1271 route for an owner with code: neither the final (0x1626ba7e) nor the legacy (0x20c13b0b) isValidSignature value appears in the bytecode; the signed batch uses ecrecover only (lines 40, 181).",
+  "a failure with nobody migrating: the recoveries forward all gas but 25,050 (gas-25050 before CALL), no fixed amount below 6,100; no replay is listed for this code.",
+  "owners already affected: all seven stored owners have empty code at the block (0x3562...12b8, 0xd962...6641, 0xb21f...1eb6, 0x375f...eb5d, 0xa298...8e3d, 0x30d0...584d, 0xa03e...5159).",
+  "dormancy: the study's data shows no call to the wallet in the 90 days to the block; the owners can still confirm (direct calls from two owners succeed at the block), so the path is open.",
+  "whose money: nothing read shows whose the 9,534.34 ETH is; whose is left empty. The explorer tag Golem: Multisig is a lead only, so no project is named.",
+  "the owners' quantum exposure (forgeable ECDSA owner keys) is a separate wallet-owner-keys issue, not judged here.",
+  "copies: the other addresses running this code keep their own owners and holdings and are their own rows."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "ecdsa", "source": "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9", "file": "MultiSigWallet.sol", "lines": [40, 41], "has": "if (!isOwner[ecrecover(transactionHash, v[i], rs[i], rs[v.length + i])])", "says": "each signature in a signed batch must recover to a stored owner, else the whole call throws"},
+  {"id": "addconf", "source": "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9", "file": "MultiSigWallet.sol", "line": 181, "has": "addConfirmation(transactionHash, ecrecover(transactionHash, v[i], rs[i], rs[i + v.length]));", "says": "a signed batch records a confirmation for each recovered owner"},
+  {"id": "confirm", "source": "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9", "file": "MultiSigWallet.sol", "lines": [168, 173], "has": "addConfirmation(transactionHash, msg.sender);", "says": "confirmTransaction records the calling owner's confirmation with no signature, then tries to execute"},
+  {"id": "ownerexists", "source": "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9", "file": "MultiSigWallet.sol", "lines": [50, 53], "has": "if (!isOwner[owner])", "says": "confirmTransaction accepts any caller that is a stored owner"},
+  {"id": "isconf", "source": "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9", "file": "MultiSigWallet.sol", "lines": [230, 234], "has": "if (confirmations[transactionHash][owners[i]])", "says": "execution counts confirmations from the one record both paths write"},
+  {"id": "direct-o1", "call": "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9", "fn": "confirmTransaction(bytes32)()", "args": ["0x1111111111111111111111111111111111111111111111111111111111111111"], "from": "0xd962eeb51c45b0585310c834fa93bcaf71bf6641", "is": "", "says": "owner 0xd962...6641 can confirm by a direct call at the block"},
+  {"id": "direct-o0", "call": "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9", "fn": "confirmTransaction(bytes32)()", "args": ["0x1111111111111111111111111111111111111111111111111111111111111111"], "from": "0x3562d3fe8595a24ce3cf10c3d0c812a9d3b312b8", "is": "", "says": "owner 0x3562...12b8 can confirm by a direct call at the block"},
+  {"id": "direct-other", "call": "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9", "fn": "confirmTransaction(bytes32)()", "args": ["0x1111111111111111111111111111111111111111111111111111111111111111"], "from": "0x000000000000000000000000000000000000dead", "reverts": true, "says": "a caller that is not an owner cannot confirm"},
+  {"id": "required", "call": "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9", "fn": "required()(uint256)", "is": "3", "says": "three owner confirmations are needed"},
+  {"id": "ownercount", "storage": "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9", "slot": "0x0000000000000000000000000000000000000000000000000000000000000003", "is": "0x0000000000000000000000000000000000000000000000000000000000000007", "says": "the owner list (slot 3) has seven entries"},
+  {"id": "onlywallet", "source": "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9", "file": "MultiSigWallet.sol", "lines": [32, 35], "has": "if (msg.sender != address(this))", "says": "owner changes are callable only by the wallet itself"},
+  {"id": "addowner", "source": "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9", "file": "MultiSigWallet.sol", "lines": [89, 92], "has": "onlyWallet", "says": "addOwner runs only as a wallet transaction"},
+  {"id": "removeowner", "source": "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9", "file": "MultiSigWallet.sol", "lines": [99, 102], "has": "onlyWallet", "says": "removeOwner runs only as a wallet transaction"},
+  {"id": "exec", "source": "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9", "file": "MultiSigWallet.sol", "line": 192, "has": "if (!tx.destination.call.value(tx.value)(tx.data))", "says": "a confirmed transaction is called from the wallet, so one addressed to the wallet itself can change owners"},
+  {"id": "addowner-direct", "call": "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9", "fn": "addOwner(address)()", "args": ["0x000000000000000000000000000000000000dEaD"], "from": "0xd962eeb51c45b0585310c834fa93bcaf71bf6641", "reverts": true, "says": "an owner cannot add an owner by calling directly; it takes a wallet transaction"},
+  {"id": "no1271", "bytecode": "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9", "has": "0x1626ba7e", "absent": true, "says": "the final ERC-1271 magic value is not in the code"},
+  {"id": "nolegacy", "bytecode": "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9", "has": "0x20c13b0b", "absent": true, "says": "the legacy ERC-1271 magic value is not in the code"},
+  {"id": "gas", "bytecode": "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9", "has": "0x61da5a03f1", "says": "the recovery calls pass all gas but 25,050, not a fixed amount"},
+  {"id": "code-o0", "code": "0x3562d3fe8595a24ce3cf10c3d0c812a9d3b312b8", "is": "empty", "says": "owner 0x3562...12b8 has no code"},
+  {"id": "code-o1", "code": "0xd962eeb51c45b0585310c834fa93bcaf71bf6641", "is": "empty", "says": "owner 0xd962...6641 has no code"},
+  {"id": "code-o2", "code": "0xb21f27b9c4137849c8a991fe1c18ab72a2f81eb6", "is": "empty", "says": "owner 0xb21f...1eb6 has no code"},
+  {"id": "code-o3", "code": "0x375f71d809995d1129ffed391a737fd9097eeb5d", "is": "empty", "says": "owner 0x375f...eb5d has no code"},
+  {"id": "code-o4", "code": "0xa2983bc3aa06b00da21bf99d37a148b45b538e3d", "is": "empty", "says": "owner 0xa298...8e3d has no code"},
+  {"id": "code-o5", "code": "0x30d07c15bda4814ac3cae97f7ed03b3d1461584d", "is": "empty", "says": "owner 0x30d0...584d has no code"},
+  {"id": "code-o6", "code": "0xa03e9590601f8ad2ad13bb23bcd362a481cf5159", "is": "empty", "says": "owner 0xa03e...5159 has no code"},
+  {"id": "eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9"], "is": "9534344346947593314476", "says": "the wallet holds 9,534.34 ETH"},
+  {"id": "eip", "ref": "https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md", "says": "ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers"}
+ ]
+}
