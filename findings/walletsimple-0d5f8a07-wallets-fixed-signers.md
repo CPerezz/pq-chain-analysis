@@ -1,5 +1,5 @@
 ---
-id: walletsimple-0d5f8a07-signed-shortcut-lost
+id: walletsimple-0d5f8a07-wallets-fixed-signers
 format: 2
 title: Old BitGo-style wallet locks its ETH if all three signers move to real code
 status: confirmed
@@ -7,7 +7,7 @@ severity: INFORMATIONAL
 justification: A migrated signer still approves by calling directly; funds lock only once all three signers have
   real code.
 category: migration-notice
-pattern: PQ-19
+pattern: PQ-17
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999

@@ -1,5 +1,5 @@
 ---
-id: walletsimple-d1560b39-signed-shortcut-lost
+id: walletsimple-d1560b39-custody-wallets-fixed-signers
 format: 2
 title: Old BitGo wallet locks its funds if all three owners move to real code
 status: confirmed
@@ -7,7 +7,7 @@ severity: INFORMATIONAL
 justification: A migrated owner still approves by calling directly; funds lock only once all three owners have real
   code.
 category: migration-notice
-pattern: PQ-19
+pattern: PQ-17
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -181,7 +181,7 @@ sendMultiSig and sendMultiSigToken (onlySigner, lines 200 and 232) require only 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: PQ-17 (a stored key a function or upgrade can replace): there is no setter for signers and no upgrade path, but the migrated owner itself keeps approving by calling directly, which is the PQ-19 shortcut-lost pattern, not a simple locked key.
+- Ruled out: PQ-19 (the same act open by a direct call): an owner with real code can still be the caller, but every payout also needs a second owner's recovered ECDSA signature, so the wallet locks once all three owners have real code, which PQ-19 ('nothing is locked') excludes; PQ-17 by the patterns' step 3.
 - Ruled out: an ERC-1271 path for a signer with code: neither ERC-1271 selector appears in the ABI; isSigner and recoverAddressFromSignature are the only comparisons.
 - Ruled out: a way to replace or add a signer, or an upgrade: the full function list (transfer, balanceOf, Forwarder, flushTokens, flush, the constructor, isSigner, createForwarder, activateSafeMode, getNextSequenceId) has no setter for signers, and the contract has no admin and is not upgradeable.
 - Ruled out: breaks by itself: the recovery is a plain ecrecover call, no gas is fixed.
@@ -191,4 +191,4 @@ sendMultiSig and sendMultiSigToken (onlySigner, lines 200 and 232) require only 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

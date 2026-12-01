@@ -1,12 +1,12 @@
 ---
-id: walletsimple-3fbe1f8f-signed-shortcut-lost
+id: walletsimple-3fbe1f8f-wallets-fixed-signers
 format: 2
 title: Old 2-of-3 wallet locks its ETH if all three owners move to real code
 status: confirmed
 severity: INFORMATIONAL
 justification: A migrated owner still approves by calling directly; funds lock only once all three have real code.
 category: migration-notice
-pattern: PQ-19
+pattern: PQ-17
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -220,7 +220,7 @@ sendMultiSig and sendMultiSigToken (onlySigner, lines 128 and 160) require msg.s
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 72 addresses run this code.
-- Ruled out: PQ-17 (fixed signer that stops counting): the migrated owner keeps approving by being the caller (line 86), so the wallet does not refuse the act; PQ-19 by the patterns' step 3.
+- Ruled out: PQ-19 (the same act open by a direct call): an owner with real code can still be the caller (line 86), but every payout also needs a second owner's recovered ECDSA signature, so the wallet locks once all three owners have real code, which PQ-19 ('nothing is locked') excludes; PQ-17 by the patterns' step 3.
 - Ruled out: an ERC-1271 path for an owner with code: neither ERC-1271 selector is in the runtime code; isSigner and ecrecover are the only comparisons.
 - Ruled out: a way to replace or add a signer, or an upgrade: signers is written only in the constructor (line 64); the contract is not a proxy and has no admin.
 - Ruled out: breaks by itself: ecrecover is called with all remaining gas; no fixed gas amount.
@@ -231,4 +231,4 @@ sendMultiSig and sendMultiSigToken (onlySigner, lines 128 and 160) require msg.s
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.
