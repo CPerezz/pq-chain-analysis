@@ -1,70 +1,183 @@
 ---
 id: multisigpool-e95b3dc7-wallets-fixed-signers
-title: "MultiSigPool: wallet with signers fixed in code"
-status: confirmed
-severity: MEDIUM
-patterns: [PQ-17]
-impact: funds-locked
-contracts:
-- address: "0xe95b3dc78c0881dea17a69bafc6cfeb8d891e9de"
-  family: "3185e14b0d003603b75578a63e7448f6"
-  name: "MultiSigPool"
-  label: "Apex: USDC Perpetual"
-  upgradeable: "no"
-  rating: MEDIUM
-  value_usd: 4269
-  value_basis: held
-  value_as_of: 2026-11-18
+format: 2
+title: ApeX MultiSigPool locks once two of its three fixed signers take real code
+status: candidate
+severity: INFORMATIONAL
+justification: Breaks only when signers move their own accounts to real code; the three are fixed.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xe95b3dc78c0881dea17a69bafc6cfeb8d891e9de'
+  name: MultiSigPool
+  code: verified
+  code_url: https://etherscan.io/address/0xe95b3dc78c0881dea17a69bafc6cfeb8d891e9de#code
+  copies: 1
+  upgradeable: 'no'
+value:
+  usd: 4269
+  basis: held
+activity:
   txs_90d: 0
-fix:
-  layer: new-deployment
-  who_acts: "pool operator (the three signers)"
-evidence:
-  level: source-read
-  block: 26438999
+impact: funds-locked
+action: Withdraw the pool's balance before a second of the three signer keys moves its account to real code.
+evidence_level: source
+checks:
+- id: recover
+  source: '0xe95b3dc78c0881dea17a69bafc6cfeb8d891e9de'
+  file: contracts/core/MultiSigPool.sol
+  lines:
+  - 193
+  - 197
+  has: address signer = ECDSA.recover(operationHash, signatures[index]);
+  says: each signature is recovered with ECDSA and must be an allowed signer
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: two
+  source: '0xe95b3dc78c0881dea17a69bafc6cfeb8d891e9de'
+  file: contracts/core/MultiSigPool.sol
+  lines:
+  - 185
+  - 187
+  has: require(allSigners[0] != allSigners[1],"can not be same signer");
+  says: a withdrawal needs at least two different signers
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: fixed
+  source: '0xe95b3dc78c0881dea17a69bafc6cfeb8d891e9de'
+  file: contracts/core/MultiSigPool.sol
+  lines:
+  - 72
+  - 79
+  has: signers = allowedSigners;
+  says: the constructor stores exactly three signers; nothing else writes them
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: s0
+  call: '0xe95b3dc78c0881dea17a69bafc6cfeb8d891e9de'
+  fn: signers(uint256)(address)
+  args:
+  - 0
+  is: '0x015155d9f7bb601fbf25084c106531c759c05379'
+  says: signer 1
+  for:
+  - action
+  - what
+- id: s1
+  call: '0xe95b3dc78c0881dea17a69bafc6cfeb8d891e9de'
+  fn: signers(uint256)(address)
+  args:
+  - 1
+  is: '0x321072f3ce95eda4cc87f42fa483a5822a8a7a92'
+  says: signer 2
+  for:
+  - action
+  - what
+- id: s2
+  call: '0xe95b3dc78c0881dea17a69bafc6cfeb8d891e9de'
+  fn: signers(uint256)(address)
+  args:
+  - 2
+  is: '0xfa85bea9b0f2d9540040118beacbad7258f45d81'
+  says: signer 3
+  for:
+  - action
+  - what
+- id: s3
+  call: '0xe95b3dc78c0881dea17a69bafc6cfeb8d891e9de'
+  fn: signers(uint256)(address)
+  args:
+  - 3
+  reverts: true
+  says: there is no fourth signer
+  for:
+  - notes
+- id: c0
+  code: '0x015155d9f7bb601fbf25084c106531c759c05379'
+  is: empty
+  says: signer 1 has no code
+  for:
+  - action
+- id: c1
+  code: '0x321072f3ce95eda4cc87f42fa483a5822a8a7a92'
+  is: empty
+  says: signer 2 has no code
+  for:
+  - action
+- id: c2
+  code: '0xfa85bea9b0f2d9540040118beacbad7258f45d81'
+  is: empty
+  says: signer 3 has no code
+  for:
+  - action
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xe95b3dc78c0881dea17a69bafc6cfeb8d891e9de'
+  is: 2360154802942677951
+  says: the pool holds 2.36 ETH
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-wallets-fixed-signers"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: HIGH
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-e95b3dc7, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: "No update path, and only the operator's own liquidity is held (users' deposits pass through to StarkEx, and users keep the normal StarkEx withdrawal): MEDIUM. Value $4269, txs_90d 0; value does not lower the rating."
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: MultiSigPool: three signers fixed at construction (none with code); every exit needs two distinct
+    recovered signers, no direct path; the 2.36 ETH exit forwards all gas. Locks once two signers take real code:
+    funds-locked. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
+related: []
 ---
 
-## Summary
+## What happens
 
-MultiSigPool (StarkEx/ApeX-style fast-withdraw pool): withdrawETH, withdrawErc20 and factTransferErc20 need ≥2 ecrecovered signatures from 3 signers fixed in the constructor. The pool holds the operator's liquidity; on mainnet, user deposits are forwarded straight to StarkEx.
-
-## Mechanism
-
-PQ-17. No function replaces a signer. Once enough signer accounts take real code, the wallet can no longer move anything.
+The pool pays ETH and tokens out only with ECDSA signatures from two of the three signers fixed at deployment; anyone may submit them. A signer with real code no longer counts; an EIP-7702 delegation keeps working. Once two of the three have real code, the 2.36 ETH it holds is locked.
 
 ## Evidence
 
-- How it was placed: MultiSigPool withdrawETH: each signature from the allowed signer it names; no function changes the signers / MultiSigPool withdrawErc20: as withdrawETH / MultiSigPool factTransferErc20: as withdrawETH. Read from source.
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- source contracts/core/MultiSigPool.sol: signers written only in the constructor (exactly 3); every outflow uses ECDSA.recover against allSigners/isAllowedSigner; no owner, no setter, no proxy (runtime identical to the dossier)
-- deposit(): on chainid 1 the USDC is approved and deposited into StarkEx 0xA1D5443F… in the same call, so user deposits are not held; the pool's balance is the fast-withdraw liquidity the operator puts there
-- signers(0..2) (latest, block ~26452937; storage with no setter): 0x015155D9… EOA n0, 0x321072F3… EOA n0, 0xfA85BEA9… EOA n10
+- [withdrawETH](https://etherscan.io/address/0xe95b3dc78c0881dea17a69bafc6cfeb8d891e9de#code) requires two or more ECDSA signatures from the stored signers; no function changes them.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $4,269 (ETH and 49 priced tokens).
-- Activity: 0 transactions called it in the 90 days before that block.
+### Mechanism
 
-## Remediation
+withdrawETH, withdrawErc20 and factTransferErc20 (MultiSigPool.sol lines 177-304) need at least two distinct entries, recover each signature with OpenZeppelin ECDSA.recover over the prefixed operation hash, and require each to equal the named signer and be in signers. The constructor stores exactly three signers (lines 71-79) and no function writes signers again. The caller is not checked, so a signer with code loses only its signature. At the block the signers are 0x0151..5379, 0x3210..7a92 and 0xfa85..5d81, all without code. Mainnet deposits go straight to StarkEx (lines 144-152), so the pool keeps no user deposits.
 
-The operator withdraws the liquidity with the current signers before any signer key gets code, and deploys a new pool.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: a direct path for a signer with code: no withdrawal checks the caller, and none asks ERC-1271 (lines 177-304).
+- Ruled out: a signer setter or upgrade: none in the source; not a proxy.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-wallets-fixed-signers` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: MEDIUM. Anon assigned the review to Claude, which also filed the triage entry.
+### Questions
+
+- Who sent the 2.36 ETH the pool holds (operator liquidity or users)? Needs the pool's incoming transfers or logs.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.
