@@ -1,0 +1,74 @@
+[
+ {
+  "id": "recover",
+  "says": "constant signer compare",
+  "status": "ok",
+  "found": "present in 6,868 bytes"
+ },
+ {
+  "id": "gate",
+  "says": "CALLER vs word at 0x1a7f",
+  "status": "ok",
+  "found": "present in 6,868 bytes"
+ },
+ {
+  "id": "epconst",
+  "says": "EP v0.8 word",
+  "status": "ok",
+  "found": "present in 6,868 bytes"
+ },
+ {
+  "id": "epgate2",
+  "says": "e93c116d: CALLER must be EP (NOT(..107)+CALLER==0)",
+  "status": "ok",
+  "found": "present in 6,868 bytes"
+ },
+ {
+  "id": "pmgate",
+  "says": "unlockCallback: CALLER must be the V4 PoolManager",
+  "status": "ok",
+  "found": "present in 6,868 bytes"
+ },
+ {
+  "id": "scode",
+  "says": "no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "snonce",
+  "says": "nonce 0",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "deposit",
+  "says": "EP deposit",
+  "status": "ok",
+  "found": "209230383655359"
+ },
+ {
+  "id": "v4eth",
+  "says": "no ETH claim held in PoolManager",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "replay-code",
+  "says": "fails with code at signer",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "replay-8151",
+  "says": "EIP-8151 alone ok",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "absent in 6,868 bytes"
+ }
+]

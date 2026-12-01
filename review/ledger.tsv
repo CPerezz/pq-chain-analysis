@@ -3437,3 +3437,26 @@ at	key	who	step	outcome	detail
 2026-12-01T03:05:05Z	wallets-fixed-signers|0x6ea26d27e9f560ff92839483f9da4ec13153e46f	reader-1	file	re-rated	findings/contract-6ea26d27-wallets-fixed-signers.md
 2026-12-01T03:05:05Z	wallets-fixed-signers|0xe4d6dc6f51a952216be259c8fbe3221f677be25e	reader-1	file	re-rated	findings/contract-e4d6dc6f-wallets-fixed-signers.md
 2026-12-01T03:05:05Z	wallets-fixed-signers|0x7eb9e1c55d39a1180083182453a1d8b102646e1a	reader-1	file	re-rated	findings/walletsimple-7eb9e1c5-wallets-fixed-signers.md
+2026-12-01T03:05:56Z	signer-upgrade-only|0x53fe041aa9dbcba0a72ec778af83b10433559546	a-53fe041a	author	finding	candidate INFORMATIONAL PQ-17 as contract-53fe041a-rotate-signer-before-migrating
+2026-12-01T03:05:56Z	signer-upgrade-only|0xdce246b9778e63714fc085c498d908295acad0e8	a-dce246b9	author	finding	candidate INFORMATIONAL PQ-17 as contract-dce246b9-rotate-signer-before-migrating
+2026-12-01T03:06:07Z	wallets-fixed-signers|0x353d28177bab012a569f51e2b737b82bf1c373bc	r-353d2817-2	refuter	agree	
+2026-12-01T03:06:36Z	wallets-fixed-signers|0x353d28177bab012a569f51e2b737b82bf1c373bc	reader-1	reader	removed	RecoverySignerFactory: guardian consent (line 65) falls back to ERC-1271 with the full signature when ECDSA recovery does not return the guardian (SignatureCheckerLib lines 176, 183); a real transaction replays ok under EIP-8151 and with a delegated guardian, failing only with test code that does not answer ERC-1271. Not affected. Two refuters agreed.
+2026-12-01T03:08:54Z	signer-upgrade-only|0x64a6dc2ba8493800e5ee8d7776cf2c1dcbe12a74	a-64a6dc2b	author	question	question
+2026-12-01T03:08:57Z	fixed-signer|0xc2cb7bce682af8ad9e1e1c1dec183a0902456482	r-c2cb7bce	refuter	agree	
+2026-12-01T03:08:58Z	fixed-signer|0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28	r-cfea9a25	refuter	disagree	action: rescue is capped at surplus (balance minus deposits net of slots 0x18-0x1a), 0 at the block; a 1-wei rescue reverts 'exceeds surplus'. The card should say the unreleased TAP can leave only through roots posted before migrating (capped per epoch by maxEpochDelta), not a rescue
+2026-12-01T03:08:58Z	fixed-signer|0x83fcaef2230ec6f36d84717c2222817431e9b377	r-83fcaef2	refuter	agree	
+2026-12-01T03:08:58Z	fixed-signer|0x072aaea048994c6124a1cc9f23e27e72adbb3ba0	r-072aaea0	refuter	agree	
+2026-12-01T03:10:07Z	fixed-signer|0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28	reader-1	author	finding	candidate INFORMATIONAL PQ-17 as contract-cfea9a25-fixed-signer
+2026-12-01T03:10:07Z	fixed-signer|0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28	reader-1	reader	re-rated	Unverified TAP pool (2,207 TAP): posting claim roots, changing the epoch cap and rescues need an ECDSA signature of a governance signer fixed in the code (no code, never sent a transaction); posted roots cover 62.4 TAP. Re-rated HIGH to INFORMATIONAL, PQ-17. The refuter showed a rescue takes only the surplus (0 at the block; a 1-wei rescue reverts), so the reader rewrote the action: post roots that release the deposits before the signer migrates. Candidate: who deposited needs the Deposit logs.
+2026-12-01T03:10:08Z	fixed-signer|0xc2cb7bce682af8ad9e1e1c1dec183a0902456482	reader-1	reader	moved	Unverified wallet: when the owner calls execute, the call runs directly with no signature check, so an owner with real code loses only its signed, relayed path; nothing locks. Moved to signed-shortcut-lost, PQ-19, INFORMATIONAL. Refuter agreed with no objection.
+2026-12-01T03:10:08Z	fixed-signer|0x072aaea048994c6124a1cc9f23e27e72adbb3ba0	reader-1	reader	re-rated	Unverified paymaster-like hook: its fixed signer's signature gates sponsorship; fund-moving functions accept only EntryPoint v0.8 and unlockCallback only the Uniswap V4 PoolManager, so the signer has no direct path; its 0.0002 ETH EntryPoint deposit locks if the signer takes real code. Re-rated HIGH to INFORMATIONAL, PQ-17. Refuter agreed with no objection.
+2026-12-01T03:10:19Z	wallets-fixed-signers|0x9543eff02a75b13734ac23d198c2e7f16c946016	reader-1	file	re-rated	findings/contract-9543eff0-wallets-fixed-signers.md
+2026-12-01T03:10:19Z	wallets-fixed-signers|0xd1b15b4bbd587b6b35afa964f88f416b63f1c3e4	reader-1	file	removed	
+2026-12-01T03:10:19Z	fixed-signer|0x4714b2f2379ddc19d19be84e982da707f4ecfc61	reader-1	file	re-rated	findings/contract-4714b2f2-fixed-signer.md
+2026-12-01T03:10:19Z	fixed-signer|0x85107bc4d1895939a0d72b9fd557f5f88927003c	reader-1	file	re-rated	findings/contract-85107bc4-fixed-signer.md
+2026-12-01T03:10:19Z	fixed-signer|0xe00d101d869348ffeed8519838e015e82f7e16b6	reader-1	file	removed	
+2026-12-01T03:10:19Z	signer-upgrade-only|0x7275848146be02fd166ad26aace757cef30a82ef	reader-1	file	removed	
+2026-12-01T03:10:19Z	wallets-fixed-signers|0xa5ba9d68890d0ba1c7d5c6d1ae9b2836a5c4f4f1	reader-1	file	moved	findings/contract-a5ba9d68-rotate-signer-before-migrating.md
+2026-12-01T03:10:19Z	wallets-fixed-signers|0x8a1cdd6ec236be0f6f80a1c13a9f85c29a9fbb20	reader-1	file	re-rated	findings/contract-8a1cdd6e-wallets-fixed-signers.md
+2026-12-01T03:10:19Z	wallets-fixed-signers|0x9f6f90d6553299512bdb187e44713e5bdefeb6ad	reader-1	file	re-rated	findings/contract-9f6f90d6-wallets-fixed-signers.md
+2026-12-01T03:10:19Z	first/houdini-swap-bn254-schnorr|0xc434c6f25ed88f5365465bd6ff9bf04d1d944500	reader-1	file	kept	findings/contract-c434c6f2-houdini-swap-bn254-schnorr.md

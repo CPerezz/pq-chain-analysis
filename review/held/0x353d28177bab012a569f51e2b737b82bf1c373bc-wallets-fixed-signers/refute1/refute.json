@@ -1,0 +1,24 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card", "how_bad": "removal: no card", "whose_money": "removal: no card", "what_can_the_team_do": "removal: no card"},
+ "parts": [{"part": "disproof", "holds": true, "why": "SignatureCheckerLib 146-199: when ecrecover does not return the guardian (or returns nothing under EIP-8151), it staticcalls guardian.isValidSignature(hash, fullSignature); the replay revert comes from test code 602a60005260206000f3 that returns 42, not 0x1626ba7e", "checks": ["consent", "ecdsa", "fallback", "fullsig", "call1271", "replay-code"]}],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "the window shows 6 recoveries, but each falls through to ERC-1271 on the guardian when ECDSA does not match. The replay revert with signer code comes from the test code (readings/replay_signer_code.py CODE = 602a60005260206000f3, which returns 42 and not the 1271 magic value), so it does not show a lock for a guardian whose code answers ERC-1271", "checks": ["consent", "fallback", "fullsig", "call1271", "replay-ok", "replay-code"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the verified source has no recovery other than solady's; the staticcall to the guardian is the ERC-1271 call", "checks": ["call1271"]},
+  "other-contract": {"result": "tried-holds", "note": "the deployed RecoverySigner clones check the guardian with the same library (ECDSA or ERC-1271)", "checks": ["clone"]},
+  "proxies": {"result": "tried-holds", "note": "the clones run RecoverySigner, not this factory's code, and RecoverySigner uses the same ERC-1271 fallback", "checks": ["clone"]},
+  "disproof-read": {"result": "tried-holds", "note": "the ERC-1271 branch is reached whenever ecrecover returns nothing or another address, and the call passes the whole signature to the guardian", "checks": ["ecdsa", "fallback", "fullsig", "call1271"]},
+  "reopened": {"result": "does-not-apply", "note": "the removal does not rest on anything being closed or unset"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "consent", "source": "0x353d28177bab012a569f51e2b737b82bf1c373bc", "file": "src/RecoverySignerFactory.sol", "line": 65, "has": "if (!SignatureCheckerLib.isValidSignatureNowCalldata(guardian, hash, guardianSignature)) {", "says": "consent via solady"},
+  {"id": "clone", "source": "0x353d28177bab012a569f51e2b737b82bf1c373bc", "file": "src/RecoverySigner.sol", "line": 96, "has": "if (!SignatureCheckerLib.isValidSignatureNowCalldata(guardian, hash, signature)) {", "says": "clones use the same check"},
+  {"id": "ecdsa", "source": "0x353d28177bab012a569f51e2b737b82bf1c373bc", "file": "lib/solady/src/utils/SignatureCheckerLib.sol", "line": 166, "has": "if iszero(or(iszero(returndatasize()), xor(signer, mload(t)))) {", "says": "ECDSA only if it matches"},
+  {"id": "fallback", "source": "0x353d28177bab012a569f51e2b737b82bf1c373bc", "file": "lib/solady/src/utils/SignatureCheckerLib.sol", "line": 176, "has": "let f := shl(224, 0x1626ba7e)", "says": "ERC-1271 fallback"},
+  {"id": "fullsig", "source": "0x353d28177bab012a569f51e2b737b82bf1c373bc", "file": "lib/solady/src/utils/SignatureCheckerLib.sol", "line": 183, "has": "calldatacopy(add(m, 0x64), signature.offset, signature.length)", "says": "full signature"},
+  {"id": "call1271", "source": "0x353d28177bab012a569f51e2b737b82bf1c373bc", "file": "lib/solady/src/utils/SignatureCheckerLib.sol", "line": 193, "has": "signer, // The `signer` address.", "says": "call to guardian"},
+  {"id": "replay-ok", "replay": "0x94d72bb756e7a5fb4a72ba0c83a85d5be8573c2930c7f4cff7e962c3e8df0116", "run": "eip8151", "ok": true, "says": "passes under EIP-8151"},
+  {"id": "replay-code", "replay": "0x94d72bb756e7a5fb4a72ba0c83a85d5be8573c2930c7f4cff7e962c3e8df0116", "run": "eip8151_signer_code", "ok": false, "says": "reverts with non-1271 test code"}
+ ]
+}

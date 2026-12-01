@@ -1,0 +1,114 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "bytecode",
+ "used_decompiled": true,
+ "title": "Account's signed operations stop if its fixed owner takes real code",
+ "justification": {
+  "text": "Breaks only if the owner moves to real code, and the owner can still run the same calls by calling execute directly.",
+  "checks": [
+   "recover",
+   "exec",
+   "owner",
+   "ocode"
+  ]
+ },
+ "whose": null,
+ "action": {
+  "text": "Before moving the owner to real code, make sure its new code can call execute here directly.",
+  "checks": [
+   "exec",
+   "execsel",
+   "owner"
+  ]
+ },
+ "what": [
+  {
+   "text": "This ERC-4337 account accepts a user operation only when its ECDSA signature recovers to the owner fixed in its code.",
+   "checks": [
+    "recover",
+    "owner"
+   ]
+  },
+  {
+   "text": "If the owner takes real code, signed operations stop (an EIP-7702 delegation keeps working); the owner can still call execute directly and reach the 0.0016 ETH deposit.",
+   "checks": [
+    "recover",
+    "exec",
+    "call",
+    "deposit"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[The account's code](https://etherscan.io/address/0xc2cb7bce682af8ad9e1e1c1dec183a0902456482#code) lets execute run when the caller is the EntryPoint or the owner, and recovers the signature in validateUserOp.",
+   "checks": [
+    "exec",
+    "recover"
+   ]
+  }
+ ],
+ "facts": {},
+ "mechanism": "Unverified code read from the runtime. validateUserOp (0x19822f7c) requires the EntryPoint v0.8 as caller, a 65-byte signature, recovers it with the precompile forwarding all gas, and returns success only when the result equals the constant 0xb451d93e...; it pays the prefund with all gas forwarded. execute (0xb61d27f6) checks caller == EntryPoint OR caller == the same constant owner (the OR branch at byte 0x461 is a JUMPDEST, 0x5b, and jumps to the call at 0x4a0), then makes a call with value and data, forwarding all gas. The runtime has no SSTORE and no DELEGATECALL, so the owner cannot be changed.",
+ "ruled_out": [
+  "an ERC-1271 path: neither ERC-1271 selector appears in the runtime.",
+  "a lock: execute accepts the owner as direct caller (bytes 0x3bd-0x466), so a direct call reaches the same act.",
+  "a 2,300-gas payout: the execute call forwards all gas.",
+  "the owner already having code: it is an empty account with nonce 30 at the block.",
+  "the five copies of this code: this card covers this address only."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "recover",
+   "bytecode": "0xc2cb7bce682af8ad9e1e1c1dec183a0902456482",
+   "has": "51602081039080840390855afa158015610280573d5f803e3d5ffd5b5050506020604051035190507f000000000000000000000000b451d93eb2d08c08cf75fc7add154d2e4347d78d73ffffffffffffffffffffffffffffffffffffffff168173ffffff",
+   "says": "the signature is recovered with the precompile and compared with the constant owner 0xb451..."
+  },
+  {
+   "id": "exec",
+   "bytecode": "0xc2cb7bce682af8ad9e1e1c1dec183a0902456482",
+   "has": "0000000000000000000000004337084d9e255ff0702461cf8895ce9e3b5ff10873ffffffffffffffffffffffffffffffffffffffff163373ffffffffffffffffffffffffffffffffffffffff16148061046157507f000000000000000000000000b451d93eb2d08c08cf75fc7add154d2e4347d78d73ffffffffffffffffffffffffffffffffffffffff163373ffffffffffffffffffffffffffffffffffffffff16145b6104a05760",
+   "says": "execute runs when the caller is EntryPoint v0.8 or the owner"
+  },
+  {
+   "id": "call",
+   "bytecode": "0xc2cb7bce682af8ad9e1e1c1dec183a0902456482",
+   "has": "5f6040518083038185875af19250",
+   "says": "execute makes the call with value and data, forwarding all gas"
+  },
+  {
+   "id": "execsel",
+   "selector": "0xc2cb7bce682af8ad9e1e1c1dec183a0902456482",
+   "fn": "execute(address,uint256,bytes)",
+   "says": "execute is in the dispatcher"
+  },
+  {
+   "id": "owner",
+   "call": "0xc2cb7bce682af8ad9e1e1c1dec183a0902456482",
+   "fn": "owner()(address)",
+   "is": "0xb451d93eb2d08c08cf75fc7add154d2e4347d78d",
+   "says": "the owner is 0xb451..."
+  },
+  {
+   "id": "ocode",
+   "code": "0xb451d93eb2d08c08cf75fc7add154d2e4347d78d",
+   "is": "empty",
+   "says": "the owner has no code at the block"
+  },
+  {
+   "id": "deposit",
+   "call": "0x4337084d9e255ff0702461cf8895ce9e3b5ff108",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xc2cb7bce682af8ad9e1e1c1dec183a0902456482"
+   ],
+   "is": "1593131600000000",
+   "says": "the account has 0.0016 ETH deposited at EntryPoint v0.8"
+  }
+ ]
+}

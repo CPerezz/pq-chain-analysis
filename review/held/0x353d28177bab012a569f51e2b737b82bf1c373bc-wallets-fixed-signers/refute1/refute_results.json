@@ -1,0 +1,50 @@
+[
+ {
+  "id": "consent",
+  "says": "consent via solady",
+  "status": "ok",
+  "found": "src/RecoverySignerFactory.sol lines 65-65: if (!SignatureCheckerLib.isValidSignatureNowCalldata(guardian, hash, guardianSignature)) {"
+ },
+ {
+  "id": "clone",
+  "says": "clones use the same check",
+  "status": "ok",
+  "found": "src/RecoverySigner.sol lines 96-96: if (!SignatureCheckerLib.isValidSignatureNowCalldata(guardian, hash, signature)) {"
+ },
+ {
+  "id": "ecdsa",
+  "says": "ECDSA only if it matches",
+  "status": "ok",
+  "found": "lib/solady/src/utils/SignatureCheckerLib.sol lines 166-166: if iszero(or(iszero(returndatasize()), xor(signer, mload(t)))) {"
+ },
+ {
+  "id": "fallback",
+  "says": "ERC-1271 fallback",
+  "status": "ok",
+  "found": "lib/solady/src/utils/SignatureCheckerLib.sol lines 176-176: let f := shl(224, 0x1626ba7e)"
+ },
+ {
+  "id": "fullsig",
+  "says": "full signature",
+  "status": "ok",
+  "found": "lib/solady/src/utils/SignatureCheckerLib.sol lines 183-183: calldatacopy(add(m, 0x64), signature.offset, signature.length)"
+ },
+ {
+  "id": "call1271",
+  "says": "call to guardian",
+  "status": "ok",
+  "found": "lib/solady/src/utils/SignatureCheckerLib.sol lines 193-193: signer, // The `signer` address."
+ },
+ {
+  "id": "replay-ok",
+  "says": "passes under EIP-8151",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "replay-code",
+  "says": "reverts with non-1271 test code",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ }
+]

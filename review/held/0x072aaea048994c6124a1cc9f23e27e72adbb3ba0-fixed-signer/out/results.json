@@ -1,0 +1,38 @@
+[
+ {
+  "id": "recover",
+  "says": "the recovered address is compared with the constant signer 0x208d1e45...",
+  "status": "ok",
+  "found": "present in 6,868 bytes"
+ },
+ {
+  "id": "gate",
+  "says": "functions compare the caller with the word stored at code offset 0x1a7f",
+  "status": "ok",
+  "found": "present in 6,868 bytes"
+ },
+ {
+  "id": "epconst",
+  "says": "that word is EntryPoint v0.8",
+  "status": "ok",
+  "found": "present in 6,868 bytes"
+ },
+ {
+  "id": "scode",
+  "says": "the signer has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "snonce",
+  "says": "the signer has sent no transaction itself",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "deposit",
+  "says": "the account has 0.0002 ETH deposited at EntryPoint v0.8",
+  "status": "ok",
+  "found": "209230383655359"
+ }
+]

@@ -1,0 +1,68 @@
+[
+ {
+  "id": "sigcmp",
+  "says": "the recovered address must equal the constant governance signer",
+  "status": "ok",
+  "found": "present in 10,378 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "the signature is recovered by the precompile with all gas",
+  "status": "ok",
+  "found": "present in 10,378 bytes"
+ },
+ {
+  "id": "owngate",
+  "says": "proposals require the owner in slot 0 as caller",
+  "status": "ok",
+  "found": "present in 10,378 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is 0x3f940484...",
+  "status": "ok",
+  "found": "0x3f9404848cc6e13bdd9a59150aa8d26481566acd"
+ },
+ {
+  "id": "gcode",
+  "says": "the governance signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "gnonce",
+  "says": "the governance signer has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bal",
+  "says": "the pool holds 2,207 TAP",
+  "status": "ok",
+  "found": "2207151915080542381752"
+ },
+ {
+  "id": "spent",
+  "says": "posted roots cover 62.4 TAP of spend",
+  "status": "ok",
+  "found": "62426713350795848086"
+ },
+ {
+  "id": "deposited",
+  "says": "2,222.8 TAP were deposited in all",
+  "status": "ok",
+  "found": "2222758593418241343774"
+ },
+ {
+  "id": "surplusfn",
+  "says": "a rescue is capped at the surplus: the balance minus what deposits are still owed",
+  "status": "ok",
+  "found": "present in 10,378 bytes"
+ },
+ {
+  "id": "rescue1",
+  "says": "the owner cannot even propose a 1-wei rescue: the surplus is 0 at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: exceeds surplus', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000)"
+ }
+]
