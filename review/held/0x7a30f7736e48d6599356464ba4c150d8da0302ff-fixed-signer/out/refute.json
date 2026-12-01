@@ -1,0 +1,275 @@
+{
+ "cold_read": {
+  "what_is_wrong": "confirm/confirmMany check a relayed signature with ecrecover, but a separate function lets the oracle record the same confirmation itself with no signature at all",
+  "how_bad": "INFORMATIONAL only: a migrated oracle just submits directly instead of relaying a signature; nothing locks",
+  "whose_money": "none; the registry holds no funds",
+  "what_can_the_team_do": "oracles whose account takes real code call the direct function themselves instead of relaying a signature"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "confirm (0x240) and confirmMany (0x1a) both build a hash and CALL 0x01 with (v,r,s) at 0x61e-0x62a, then feed the recovered address into the shared recorder at 0x0a3d",
+   "checks": [
+    "ecrecover",
+    "confirm-to-shared"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "0x0473 (selector dc9fbea2) pushes CALLDATA arg0, arg1 and CALLER itself (no signature bytes in this call's calldata at all) and jumps to the same 0x0a3d recorder; directresult shows this succeeds with a plain call",
+   "checks": [
+    "directcall",
+    "dc-to-shared",
+    "directresult"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "0x0a3d's isOracle check (0x0796) is a pure storage-mapping read with no EXTCODESIZE/EXTCODEHASH opcode, so it is unaffected by the caller's account code; the direct branch never reaches ecrecover at all, so it keeps working after the oracle migrates; eth balance is 0",
+   "checks": [
+    "isoracle-no-codecheck",
+    "shared-checks-isoracle",
+    "eth"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "CALL to 0x01 precedes the isOracle compare in confirm's path",
+   "checks": [
+    "ecrecover"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "the direct selector's own oracle (CALLER) succeeds with no signature; a non-oracle gets false",
+   "checks": [
+    "directresult",
+    "directdenied"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "both paths exist and feed the same recorder",
+   "checks": [
+    "dc-to-shared",
+    "confirm-to-shared"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "confirm ecrecovers a relayed signature; the direct function records the identical confirmation via CALLER alone",
+   "checks": [
+    "ecrecover",
+    "dc-to-shared",
+    "shared-checks-isoracle"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "migration-notice category is always INFORMATIONAL",
+   "checks": [
+    "directresult"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "patterns.md step 3: a key holder (the oracle) loses only the relayed/gasless form of the act once it migrates, and the same act (recording a confirmation) stays open by a direct call -> PQ-19, ahead of PQ-17 in the ordering",
+   "checks": [
+    "dc-to-shared",
+    "confirm-to-shared",
+    "shared-checks-isoracle"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "isOracle's bare storage check means the direct path is unaffected by the caller's own code status",
+   "checks": [
+    "isoracle-no-codecheck"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "no ETH or tokens held",
+   "checks": [
+    "eth"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "the only recovery path is a CALL to precompile 0x01; no ERC-1271 or code-size branch",
+   "checks": [
+    "ecrecover"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "used directly: 1 call in 90 days, 31,393 past recoveries, 3 oracles live"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "one of three oracles confirmed a plain account and the registry is at quorum 3; no key named by the card is unset or already code",
+   "checks": [
+    "isoracle",
+    "oraclenonce",
+    "quorum"
+   ]
+  },
+  "setter": {
+   "result": "does-not-apply",
+   "note": "the card names a direct-confirm function, not a key-replacing setter"
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "oraclesCount is 3 and the registry saw a call within 90 days; neither path is closed",
+   "checks": [
+    "quorum"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "the direct call exists and reaches the same recorder with the same effect as the signed path, as the card says",
+   "checks": [
+    "dc-to-shared",
+    "confirm-to-shared",
+    "directresult"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "the signature (or the direct caller) is checked and consumed in the same call that records it, never relied on by another party beforehand"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "this is a notice, not a rated PQ-15 finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "every check reads this address's own bytecode",
+   "checks": [
+    "dc-to-shared",
+    "ecrecover"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "the registry's own ETH balance is 0; no tokens held",
+   "checks": [
+    "eth"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "the recorder, the ecrecover call and the direct branch are all in this address's own code"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "the gas forwarded to the precompile is GAS-0x646e, not a fixed or capped amount; this is not a PQ-14 finding"
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "nothing fails here with nobody migrating: confirm, confirmMany and the direct function all work today"
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "ecrecover",
+   "bytecode": "0x7a30f7736e48d6599356464ba4c150d8da0302ff",
+   "has": "600192608080840193601f198301929081900390910190868661646e5a03f1",
+   "says": "confirm/confirmMany CALL the ecrecover precompile with the relayed signature"
+  },
+  {
+   "id": "isoracle",
+   "call": "0x7a30f7736e48d6599356464ba4c150d8da0302ff",
+   "fn": "isOracle(address)(bool)",
+   "args": [
+    "0xd4d3dc019054d1cae403f590f59b7529d56c78e5"
+   ],
+   "is": "true",
+   "says": "registered oracle"
+  },
+  {
+   "id": "directcall",
+   "bytecode": "0x7a30f7736e48d6599356464ba4c150d8da0302ff",
+   "has": "63dc9fbea21461047357",
+   "says": "selector dc9fbea2 dispatches to offset 0x0473"
+  },
+  {
+   "id": "directresult",
+   "call": "0x7a30f7736e48d6599356464ba4c150d8da0302ff",
+   "data": "0xdc9fbea2000000000000000000000000000000000000000000000000000000000000007b000000000000000000000000beefbeefbeefbeefbeefbeefbeefbeefbeefbeef",
+   "from": "0xd4d3dc019054d1cae403f590f59b7529d56c78e5",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "registered oracle calling directly, no signature, succeeds"
+  },
+  {
+   "id": "directdenied",
+   "call": "0x7a30f7736e48d6599356464ba4c150d8da0302ff",
+   "data": "0xdc9fbea2000000000000000000000000000000000000000000000000000000000000007b000000000000000000000000beefbeefbeefbeefbeefbeefbeefbeefbeefbeef",
+   "from": "0x000000000000000000000000000000000000dead",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "a non-oracle caller gets false"
+  },
+  {
+   "id": "dc-to-shared",
+   "bytecode": "0x7a30f7736e48d6599356464ba4c150d8da0302ff",
+   "has": "5b60006106ff838333610a3d565b",
+   "says": "0x0473 (the direct-confirm body) pushes CALLER as the third argument and jumps to 0x0a3d, the same internal recorder"
+  },
+  {
+   "id": "confirm-to-shared",
+   "bytecode": "0x7a30f7736e48d6599356464ba4c150d8da0302ff",
+   "has": "5b610651898983610a3d565b",
+   "says": "confirm's path also jumps to 0x0a3d with the ecrecover result as the third argument"
+  },
+  {
+   "id": "shared-checks-isoracle",
+   "bytecode": "0x7a30f7736e48d6599356464ba4c150d8da0302ff",
+   "has": "5b60006000610a4a83610796565b",
+   "says": "0x0a3d, entered from either path, checks isOracle (0x0796) on whichever third argument it received, then writes the same confirmation storage either way"
+  },
+  {
+   "id": "isoracle-no-codecheck",
+   "bytecode": "0x7a30f7736e48d6599356464ba4c150d8da0302ff",
+   "has": "5b600160a060020a038116600090815260016020526040902054600160f860020a031615155b919050565b",
+   "says": "isOracle (0x0796) is a bare storage-mapping read: no EXTCODESIZE/EXTCODEHASH opcode anywhere in it, so it reads the same whether or not the address later takes code"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x7a30f7736e48d6599356464ba4c150d8da0302ff"
+   ],
+   "is": "0",
+   "says": "registry holds no ETH"
+  },
+  {
+   "id": "oraclenonce",
+   "nonce": "0xd4d3dc019054d1cae403f590f59b7529d56c78e5",
+   "is": 0,
+   "says": "this oracle is still a plain account today"
+  },
+  {
+   "id": "quorum",
+   "call": "0x7a30f7736e48d6599356464ba4c150d8da0302ff",
+   "fn": "oraclesCount()(uint256)",
+   "is": "3",
+   "says": "three oracles registered"
+  }
+ ]
+}

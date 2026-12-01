@@ -1,0 +1,34 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "PokeRaid players can get raid credit by a direct call, no signature needed",
+ "justification": {"text": "A player can skip the signed proof entirely by calling PokeRouter.attackWithETH directly for the same credit.", "checks": ["own-sig", "direct-call", "prep-call", "trusted-match"]},
+ "whose": {"value": "users", "checks": ["credit", "trophy"]},
+ "action": null,
+ "what": [
+  {"text": "Swapping through the generic authorized router only credits raid damage if hookData carries a proof signed by that same player.", "checks": ["own-sig", "router-gate"]},
+  {"text": "PokeRouter, the trusted attack router, lets any account call attackWithETH directly for the same credit, no signature at all.", "checks": ["direct-call", "prep-call", "trusted-match"]}
+ ],
+ "evidence": [
+  {"text": "[attackWithETH](https://repo.sourcify.dev/contracts/full_match/1/0xb467ceCFdE94b40106c326f3bc6931c4D4dBF05d/) calls prepareAttackContext(msg.sender) with no signature before swapping.", "checks": ["direct-call", "prep-call"]}
+ ],
+ "mechanism": "_resolveAuthenticatedUser (MonsterRaidV4HookV2.sol lines 965-1006) credits raid damage for a swap routed through the generic authorizedRouter only if an attribution proof's ECDSA recovery equals the proof's own user field (lines 999-1002); this is the path my earlier draft on this row described as locked once a player's account takes real code. PokeRouter (the trustedAttackRouter configured on the hook) exposes attackWithETH, attackWithWETH and sellPokeForETH as plain external functions with no access control (attackWithETH signature at line 166). Each calls hook.prepareAttackContext(msg.sender, expectedPoolId, SwapKind, flag) directly (lines 196-197, mirrored at 269-270 and 341-342) when the raid is active, then performs the Uniswap v4 swap itself; prepareAttackContext (MonsterRaidV4HookV2.sol line 373) only requires msg.sender == trustedAttackRouter, which PokeRouter is (hook.trustedAttackRouter() reads PokeRouter's own address; _validatePublicAttackRoute, line 425, checks the reverse). No ECDSA recovery, and so no real-code check, happens on this path: any account, with or without real code, gets the same userDamage credit (PokeRaidCore.sol line 540) by calling PokeRouter directly. Both paths are gated the same way by hook.routerAssistedPrototypeEnabled() (true at the block) and core.isRaidActive() (false at the block, dormant; the owner, a live EIP-7702 account, can restart a raid).",
+ "ruled_out": [
+  "a fixed signer (PQ-17) or a locked right (PQ-16): a player who loses the signed hookData path still gets the identical credit through PokeRouter's direct call, so nothing locks (patterns.md step 3, PQ-19).",
+  "a restriction on PokeRouter's direct call: attackWithETH/attackWithWETH/sellPokeForETH have no onlyOwner, no role check and no tx.origin comparison in the bytecode (no ORIGIN opcode in the runtime); a contract account can call them like any other."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "own-sig", "source": "0xb1160236017bbc3fe961957a785e24efd808c0cc", "file": "contracts/MonsterRaidV4HookV2.sol", "lines": [999, 1002], "has": "if (recovered != proof.user) {", "says": "the generic router's path requires the recovered address to equal the proof's own user field"},
+  {"id": "router-gate", "source": "0xb1160236017bbc3fe961957a785e24efd808c0cc", "file": "contracts/MonsterRaidV4HookV2.sol", "lines": [491, 492], "has": "if (_isAuthorizedRouteSender(sender) && routerAssistedPrototypeEnabled) {", "says": "the authorized router's swaps run the signed attribution path"},
+  {"id": "direct-call", "source": "0xb467cecfde94b40106c326f3bc6931c4d4dbf05d", "file": "contracts/PokeRouter.sol", "line": 166, "has": "function attackWithETH(uint256 minPonkOut, uint256 deadline) external payable nonReentrant returns (BalanceDelta delta) {", "says": "attackWithETH is a plain external function, open to any caller"},
+  {"id": "prep-call", "source": "0xb467cecfde94b40106c326f3bc6931c4d4dbf05d", "file": "contracts/PokeRouter.sol", "lines": [196, 197], "has": "hook.prepareAttackContext(", "says": "PokeRouter credits msg.sender directly, with no signature"},
+  {"id": "trusted-match", "call": "0xb1160236017bbc3fe961957a785e24efd808c0cc", "fn": "trustedAttackRouter()(address)", "is": "0xb467cecfde94b40106c326f3bc6931c4d4dbf05d", "says": "PokeRouter is the configured trusted attack router"},
+  {"id": "credit", "source": "0xb1160236017bbc3fe961957a785e24efd808c0cc", "file": "contracts/PokeRaidCore.sol", "lines": [540, 541], "has": "userDamage[raidId][user] += creditedDamage;", "says": "the credited damage is recorded against the attributed user either way"},
+  {"id": "trophy", "source": "0xb1160236017bbc3fe961957a785e24efd808c0cc", "file": "contracts/PokeRaidCore.sol", "line": 280, "has": "function getTopWarriors(uint256 raidId) external view returns (TopWarrior[3] memory) {", "says": "credited damage ranks players toward a trophy"}
+ ]
+}
