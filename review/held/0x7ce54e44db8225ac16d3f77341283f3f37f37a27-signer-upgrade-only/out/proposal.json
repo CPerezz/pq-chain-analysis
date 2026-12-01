@@ -1,0 +1,39 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address is UUPS implementation code, not a contract in use: proxiableUUID returns the EIP-1967 implementation slot, its initializers are disabled for good (the initialized version is the maximum), its owner is zero and it holds no ETH. Nobody can set a signer or call a signed path here; proxies that run this code are their own findings.",
+  "checks": [
+   "uuid",
+   "init",
+   "owner",
+   "eth"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "uuid",
+   "says": "the address is a UUPS implementation",
+   "status": "ok",
+   "found": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  },
+  {
+   "id": "init",
+   "says": "initializers are disabled for good, so no owner or signer can be set here",
+   "status": "ok",
+   "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+  },
+  {
+   "id": "owner",
+   "says": "no owner is set at this address",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "eth",
+   "says": "the address holds no ETH",
+   "status": "ok",
+   "found": "0"
+  }
+ ]
+}

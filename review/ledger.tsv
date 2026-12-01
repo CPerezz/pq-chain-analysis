@@ -3745,3 +3745,58 @@ at	key	who	step	outcome	detail
 2026-12-01T03:38:58Z	fixed-signer|0xc2cb7bce682af8ad9e1e1c1dec183a0902456482	reader-1	file	moved	findings/contract-c2cb7bce-signed-shortcut-lost.md
 2026-12-01T03:38:58Z	fixed-signer|0x83fcaef2230ec6f36d84717c2222817431e9b377	reader-1	file	removed	triage/eip-8151-fixed-signer.md
 2026-12-01T03:38:58Z	wallets-fixed-signers|0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab	reader-1	file	re-rated	findings/contract-0970f44d-wallets-fixed-signers.md
+2026-12-01T03:39:47Z	signer-upgrade-only|0x4b6e1a8ce2e8009d994ab66c04574a8d6aaf02fc	r-4b6e1a8c-2	refuter	agree	
+2026-12-01T03:39:47Z	signer-upgrade-only|0x50a793775c5e6c89fb0ae385d9e19e5a6c38f418	r-50a79377-2	refuter	agree	
+2026-12-01T03:39:48Z	signer-upgrade-only|0x641845a2e80abbd00306c4854e7dc08afef89294	r-641845a2-2	refuter	agree	
+2026-12-01T03:39:48Z	signer-upgrade-only|0x7ce54e44db8225ac16d3f77341283f3f37f37a27	r-7ce54e44-2	refuter	agree	
+2026-12-01T03:40:08Z	signer-upgrade-only|0xbe44d672aacc9d87c636e5eedbb7d2e957fe1e25	reader-1	reader	removed	A library or implementation not used alone (a guard against direct calls, or initializers disabled with owner and signer zero; nothing held); the contracts or proxies that run it are their own rows (AGENTS.md). Not affected. Two refuters agreed.
+2026-12-01T03:40:08Z	signer-upgrade-only|0xc1fb22eae876ab8df30208caeeffd76f014424e8	reader-1	reader	removed	A library or implementation not used alone (a guard against direct calls, or initializers disabled with owner and signer zero; nothing held); the contracts or proxies that run it are their own rows (AGENTS.md). Not affected. Two refuters agreed.
+2026-12-01T03:40:09Z	signer-upgrade-only|0xf29427ee59b8dd9b2e900b6e33f16ccacf8fd85c	reader-1	reader	removed	A library or implementation not used alone (a guard against direct calls, or initializers disabled with owner and signer zero; nothing held); the contracts or proxies that run it are their own rows (AGENTS.md). Not affected. Two refuters agreed.
+2026-12-01T03:40:12Z	fixed-gas-recovery|0xfe4a45d6827dcb20a027a891122683e61d6a039c	reader-1	take		
+2026-12-01T03:40:12Z	fixed-signer|0x49bf3845f50d6ae4529d300516643e526ead262e	reader-1	take		
+2026-12-01T03:40:12Z	fixed-signer|0xfe4a45d6827dcb20a027a891122683e61d6a039c	reader-1	take		
+2026-12-01T03:40:12Z	wallets-fixed-signers|0x0aa8799e517c6f95771ae455f8bfed41b0146567	reader-1	take		
+2026-12-01T03:40:12Z	wallets-fixed-signers|0x0f409ef5f9211576c244667a2c5d24580e4561af	reader-1	take		
+2026-12-01T03:40:12Z	wallets-fixed-signers|0x5fc5f72abf73abd13c125b7fb233af2555c48b14	reader-1	take		
+2026-12-01T03:40:12Z	wallets-fixed-signers|0x66ce2d00293ea0c3ed53254619a61d9192e564c0	reader-1	take		
+2026-12-01T03:40:12Z	wallets-fixed-signers|0xa062a9056e358c03527bb4ceec3b2ae430cd77ec	reader-1	take		
+2026-12-01T03:40:12Z	wallets-fixed-signers|0xa7a52f5fef1289e0d45fd278597c2a05b40c5a40	reader-1	take		
+2026-12-01T03:40:12Z	wallet-owner-keys|0x40f9f920ece7cce223625c088a6c1281ef396cf2	reader-1	take		
+2026-12-01T03:40:12Z	wallet-owner-keys|0x2cc81b80a293408a89084c77a0983de0730f731a	reader-1	take		
+2026-12-01T03:40:12Z	wallet-owner-keys|0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e	reader-1	take		
+2026-12-01T03:40:29Z	signer-upgrade-only|0x4b6e1a8ce2e8009d994ab66c04574a8d6aaf02fc	reader-1	reader	removed	UUPS implementation not used alone: initializers disabled for good, owner and pending owner zero, its own EIP-1967 slot empty, no ETH; the accounts and proxies that run this code are their own rows (AGENTS.md). Not affected. Two refuters agreed.
+2026-12-01T03:40:29Z	signer-upgrade-only|0x50a793775c5e6c89fb0ae385d9e19e5a6c38f418	reader-1	reader	removed	UUPS implementation not used alone: initializers disabled for good, owner and pending owner zero, its own EIP-1967 slot empty, no ETH; the accounts and proxies that run this code are their own rows (AGENTS.md). Not affected. Two refuters agreed.
+2026-12-01T03:40:30Z	signer-upgrade-only|0x641845a2e80abbd00306c4854e7dc08afef89294	reader-1	reader	removed	UUPS implementation not used alone: initializers disabled for good, owner and pending owner zero, its own EIP-1967 slot empty, no ETH; the accounts and proxies that run this code are their own rows (AGENTS.md). Not affected. Two refuters agreed.
+2026-12-01T03:40:30Z	signer-upgrade-only|0x7ce54e44db8225ac16d3f77341283f3f37f37a27	reader-1	reader	removed	UUPS implementation not used alone: initializers disabled for good, owner and pending owner zero, its own EIP-1967 slot empty, no ETH; the accounts and proxies that run this code are their own rows (AGENTS.md). Not affected. Two refuters agreed.
+2026-12-01T03:41:11Z	signer-upgrade-only|0xcaa23eb470557c73c586037cdc2e5ae618540b36	r-caa23eb4-2	refuter	agree	
+2026-12-01T03:41:11Z	signer-upgrade-only|0xcb7c223957da7ff75d65b502acf6be4a74c3193a	r-cb7c2239-2	refuter	agree	
+2026-12-01T03:41:11Z	signer-upgrade-only|0xdf3e6c90a3d88b88686bb255a244b1fff85f7a92	r-df3e6c90-2	refuter	agree	
+2026-12-01T03:41:41Z	signer-upgrade-only|0xcaa23eb470557c73c586037cdc2e5ae618540b36	reader-1	reader	removed	Uninitialized UUPS implementation: initializers disabled for good, no owner or pending owner, no ETH, an outsider's upgradeToAndCall reverts; the proxies and accounts that run this code are their own rows (AGENTS.md). Not affected. Two refuters agreed.
+2026-12-01T03:41:41Z	signer-upgrade-only|0xcb7c223957da7ff75d65b502acf6be4a74c3193a	reader-1	reader	removed	Uninitialized UUPS implementation: initializers disabled for good, no owner or pending owner, no ETH, an outsider's upgradeToAndCall reverts; the proxies and accounts that run this code are their own rows (AGENTS.md). Not affected. Two refuters agreed.
+2026-12-01T03:41:42Z	signer-upgrade-only|0xdf3e6c90a3d88b88686bb255a244b1fff85f7a92	reader-1	reader	removed	Uninitialized UUPS implementation: initializers disabled for good, no owner or pending owner, no ETH, an outsider's upgradeToAndCall reverts; the proxies and accounts that run this code are their own rows (AGENTS.md). Not affected. Two refuters agreed.
+2026-12-01T03:42:52Z	fixed-gas-recovery|0x3b7fad72773e034a62a595fa59f53f6a5ddd1fc1	a-3b7fad72	author	finding	candidate LOW PQ-14 as contract-3b7fad72-fixed-gas-recovery
+2026-12-01T03:42:55Z	fixed-gas-recovery|0x5a13caa82851342e14cd2ad0257707cddb8a31b7	a-5a13caa8	author	finding	confirmed CRITICAL PQ-14 as ethereumpot-5a13caa8-fixed-gas-recovery
+2026-12-01T03:44:36Z	wallets-fixed-signers|0x66ce2d00293ea0c3ed53254619a61d9192e564c0	a-66ce2d00	author	finding	candidate INFORMATIONAL PQ-17 as contract-66ce2d00-wallets-fixed-signers
+2026-12-01T03:44:47Z	wallets-fixed-signers|0x30b71d015f60e2f959743038ce0aaec9b4c1ea44	a-30b71d01	author	finding	confirmed INFORMATIONAL PQ-17 as walletsimple-30b71d01-wallets-fixed-signers
+2026-12-01T03:44:47Z	wallets-fixed-signers|0x5f003f5e57fa3fd73ccba385ad44b804e1e96600	a-5f003f5e	author	finding	candidate INFORMATIONAL PQ-17 as contract-5f003f5e-wallets-fixed-signers
+2026-12-01T03:44:47Z	wallets-fixed-signers|0x79513c52a771830fb97b3912e47cde50f0227f53	a-79513c52	author	finding	candidate INFORMATIONAL PQ-17 as contract-79513c52-wallets-fixed-signers
+2026-12-01T03:44:48Z	wallets-fixed-signers|0xf1078b96b5beb3284201fa34ac244577701cdeab	a-f1078b96	author	finding	candidate INFORMATIONAL PQ-17 as contract-f1078b96-wallets-fixed-signers
+2026-12-01T03:45:30Z	wallet-owner-keys|0x40f9f920ece7cce223625c088a6c1281ef396cf2	a-40f9f920	author	finding	candidate MEDIUM PQ-12 as contract-40f9f920-wallet-owner-keys
+2026-12-01T03:45:30Z	wallet-owner-keys|0x2cc81b80a293408a89084c77a0983de0730f731a	a-2cc81b80	author	finding	candidate MEDIUM PQ-12 as contract-2cc81b80-wallet-owner-keys
+2026-12-01T03:45:30Z	wallets-fixed-signers|0xa7a52f5fef1289e0d45fd278597c2a05b40c5a40	a-a7a52f5f	author	finding	candidate INFORMATIONAL PQ-17 as contract-a7a52f5f-wallets-fixed-signers
+2026-12-01T03:45:30Z	wallet-owner-keys|0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e	a-d871c03d	author	finding	candidate MEDIUM PQ-12 as contract-d871c03d-wallet-owner-keys
+2026-12-01T03:47:11Z	fixed-gas-recovery|0x3b7fad72773e034a62a595fa59f53f6a5ddd1fc1	r-3b7fad72	refuter	agree	
+2026-12-01T03:47:11Z	fixed-gas-recovery|0x5a13caa82851342e14cd2ad0257707cddb8a31b7	r-5a13caa8	refuter	disagree	what-3: must state that the Oraclize/Provable oracle has looked silent since early 2022; action: empty; should say no contract function can fix the check, players should not fund new draws, credited balances remain withdrawable
+2026-12-01T03:47:57Z	fixed-gas-recovery|0x5a13caa82851342e14cd2ad0257707cddb8a31b7	reader-1	author	finding	confirmed CRITICAL PQ-14 as ethereumpot-5a13caa8-fixed-gas-recovery
+2026-12-01T03:47:58Z	fixed-gas-recovery|0x5a13caa82851342e14cd2ad0257707cddb8a31b7	reader-1	reader	re-rated	EthereumPot copy: the winner is paid only in a callback whose proof check gives ecrecover a fixed 3,000 gas; no proxy, upgrade, rescue or selfdestruct; an open pot with 2 players sits past its deadline. Provable's connector accepts neither known callback sender (dormant; its admin can register one). Re-rated HIGH to CRITICAL by the PQ-14 rule. The refuter asked for the oracle's silence (what-3 states the connector facts, which say more) and an action; the reader added the action (players should not join new pots; credited winnings stay withdrawable).
+2026-12-01T03:47:58Z	fixed-gas-recovery|0x3b7fad72773e034a62a595fa59f53f6a5ddd1fc1	reader-1	reader	re-rated	Unverified 249-byte wallet: its recovery loop gives the precompile a fixed 3,000 gas (fails under EIP-8151), but a CALLER branch skips the loop when the caller's stored weight meets the threshold (1); its one owner (0xf498...45ff, weight 1, no code) still executes directly. The same act stays open: re-rated HIGH to LOW, PQ-14. Refuter agreed with no objection.
+2026-12-01T03:48:15Z	wallets-fixed-signers|0xc12f0a46369d29b9514375dbedc96d174030323e	reader-1	file	re-rated	findings/walletsimple-c12f0a46-wallets-fixed-signers.md
+2026-12-01T03:48:15Z	wallets-fixed-signers|0xc31d50abc481491a0b78ffb594a25322d2747792	reader-1	file	moved	findings/contract-c31d50ab-rotate-signer-before-migrating.md
+2026-12-01T03:48:15Z	signer-upgrade-only|0x53fe041aa9dbcba0a72ec778af83b10433559546	reader-1	file	moved	findings/contract-53fe041a-rotate-signer-before-migrating.md
+2026-12-01T03:48:15Z	signer-upgrade-only|0xdce246b9778e63714fc085c498d908295acad0e8	reader-1	file	moved	findings/contract-dce246b9-rotate-signer-before-migrating.md
+2026-12-01T03:48:15Z	wallets-fixed-signers|0xa0cccb2b4e2b8e6377502add514c6f3be4f21776	reader-1	file	re-rated	findings/walletsimple-a0cccb2b-wallets-fixed-signers.md
+2026-12-01T03:48:15Z	signer-upgrade-only|0x2d627ff93d32f5febb04d68409a889895b4aef2d	reader-1	file	moved	findings/spotlogic-2d627ff9-signature-rechecked.md
+2026-12-01T03:48:15Z	fixed-signer|0x5cc90256cf88c4bc8b4cfd5f01363d481508c03f	reader-1	file	removed	
+2026-12-01T03:48:15Z	fixed-signer|0xec003381a709becf146037c0999ab5ffcfee1369	reader-1	file	removed	
+2026-12-01T03:48:15Z	signer-upgrade-only|0x94f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc	reader-1	file	removed	triage/eip-8151-signer-upgrade-only.md
+2026-12-01T03:48:15Z	signer-upgrade-only|0x1dd7a3c16dd40b468da6aca95878869ce964c10b	reader-1	file	removed	

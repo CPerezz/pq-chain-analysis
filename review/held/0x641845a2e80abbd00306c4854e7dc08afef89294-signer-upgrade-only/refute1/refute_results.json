@@ -1,0 +1,62 @@
+[
+ {
+  "id": "uuid",
+  "says": "UUPS implementation",
+  "status": "ok",
+  "found": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+ },
+ {
+  "id": "owner-call",
+  "says": "no owner stored",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "pending-call",
+  "says": "no pending owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "init-slot",
+  "says": "initializer version is max, disabled for good",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the address itself was never upgraded",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "self-addr",
+  "says": "code embeds its own address (UUPS onlyProxy immutable)",
+  "status": "ok",
+  "found": "present in 18,423 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "setter-onlyowner",
+  "says": "setAllowedCallers's dispatch runs CALLER, compares it masked against the owner slot's loaded value, and on mismatch reverts with OwnableUnauthorizedAccount (0x118cdaa7)",
+  "status": "ok",
+  "found": "present in 18,423 bytes"
+ },
+ {
+  "id": "entrypoint-not-allowed",
+  "says": "the canonical ERC-4337 EntryPoint is not an allowed caller",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "mapc0",
+  "says": "storage_map_c[address(0)], the ERC-1271 handler's always-allow flag, is unset",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ }
+]

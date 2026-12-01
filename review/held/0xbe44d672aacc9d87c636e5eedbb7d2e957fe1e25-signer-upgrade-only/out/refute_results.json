@@ -1,0 +1,26 @@
+[
+ {
+  "id": "guard",
+  "says": "ADDRESS compared with its own address: the library call guard",
+  "status": "ok",
+  "found": "present in 4,931 bytes"
+ },
+ {
+  "id": "param",
+  "says": "the signer comes from the caller",
+  "status": "ok",
+  "found": "src/lib/AttributeFixedSaleLib.sol lines 143-143: address signerAddress,"
+ },
+ {
+  "id": "ecr",
+  "says": "the only recovery is the named precompile",
+  "status": "ok",
+  "found": "src/lib/AttributeFixedSaleLib.sol lines 395-395: return ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "bal",
+  "says": "holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

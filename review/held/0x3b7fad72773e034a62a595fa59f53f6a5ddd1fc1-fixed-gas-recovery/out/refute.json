@@ -1,0 +1,296 @@
+{
+  "cold_read": {
+    "what_is_wrong": "signed executions give ecrecover a fixed 3,000 gas and revert under EIP-8151",
+    "how_bad": "LOW: the owner keeps the act by calling directly",
+    "whose_money": "the wallet owner's 10M wei",
+    "what_can_the_team_do": "owner executes by calling the wallet directly"
+  },
+  "parts": [
+    {
+      "part": "what-1",
+      "holds": true,
+      "why": "0x92-0xd5: counter=sload(CALLER), loop recovers with 3,000 gas until threshold; exit at 0xd5 runs DELEGATECALL",
+      "checks": [
+        "gas3000",
+        "loop",
+        "exit-d5"
+      ]
+    },
+    {
+      "part": "what-2",
+      "holds": true,
+      "why": "failed call leaves 0x60 at 0 -> REVERT; owner 0xf498 weight 1 = threshold so its call jumps straight to 0xd5",
+      "checks": [
+        "revert-c0",
+        "threshold",
+        "owner-weight",
+        "exit-d5"
+      ]
+    },
+    {
+      "part": "what-3",
+      "holds": true,
+      "why": "nonce slot 0, balance 1e7 wei",
+      "checks": [
+        "nonce0",
+        "bal"
+      ]
+    },
+    {
+      "part": "evidence-1",
+      "holds": true,
+      "why": "bytes at 0xa7-0xad and 0xae-0xbf",
+      "checks": [
+        "gas3000",
+        "revert-c0"
+      ]
+    },
+    {
+      "part": "evidence-2",
+      "holds": true,
+      "why": "0x91-0x9b; target 0xd5 read in hex is JUMPDEST",
+      "checks": [
+        "loop",
+        "exit-d5",
+        "threshold"
+      ]
+    },
+    {
+      "part": "title",
+      "holds": true,
+      "why": "signed path dies, direct owner call works; an owner with weight exists",
+      "checks": [
+        "owner-weight",
+        "owner-eoa"
+      ]
+    },
+    {
+      "part": "justification",
+      "holds": true,
+      "why": "no proxy, runtime fixed; direct path exists for the stored owner",
+      "checks": [
+        "noproxy",
+        "owner-weight"
+      ]
+    },
+    {
+      "part": "severity",
+      "holds": true,
+      "why": "PQ-14 rubric: same act stays open by another path -> LOW",
+      "checks": [
+        "owner-weight",
+        "exit-d5"
+      ]
+    },
+    {
+      "part": "pattern",
+      "holds": true,
+      "why": "constant gas to 0x01",
+      "checks": [
+        "gas3000"
+      ]
+    },
+    {
+      "part": "action",
+      "holds": true,
+      "why": "owner 0xf498 (EOA, presumed live) calls directly",
+      "checks": [
+        "owner-weight",
+        "owner-eoa",
+        "owner-nonce"
+      ]
+    },
+    {
+      "part": "whose",
+      "holds": true,
+      "why": "single owner's wallet",
+      "checks": [
+        "owner-weight",
+        "bal"
+      ]
+    }
+  ],
+  "attempts": {
+    "erc1271": {
+      "result": "tried-holds",
+      "note": "no 1271 selector; only CALLER-weight branch, which the card states",
+      "checks": [
+        "no-1271"
+      ]
+    },
+    "unused-implementation": {
+      "result": "does-not-apply",
+      "note": "standalone wallet created by factory with its own owner and balance",
+      "checks": [
+        "create-tx"
+      ]
+    },
+    "key-state": {
+      "result": "tried-holds",
+      "note": "stored owner 0xf498 has weight 1, no code, nonce 0 (presumed live); depositor holds no weight",
+      "checks": [
+        "owner-weight",
+        "owner-eoa",
+        "owner-nonce",
+        "depositor-weight"
+      ]
+    },
+    "setter": {
+      "result": "does-not-apply",
+      "note": "card names no setter; action is a direct call, backed by the weight branch"
+    },
+    "path-closed": {
+      "result": "tried-holds",
+      "note": "owner live, threshold 1: path open",
+      "checks": [
+        "owner-weight",
+        "threshold"
+      ]
+    },
+    "direct-path": {
+      "result": "tried-holds",
+      "note": "followed CALLER branch: JUMPI to 0xd5, hex byte 0x5b JUMPDEST then nonce++ and DELEGATECALL; card states it",
+      "checks": [
+        "loop",
+        "exit-d5"
+      ]
+    },
+    "rechecked-later": {
+      "result": "does-not-apply",
+      "note": "signatures checked in the same call that executes"
+    },
+    "taken-back": {
+      "result": "does-not-apply",
+      "note": "not a PQ-15 card"
+    },
+    "wrong-code": {
+      "result": "tried-holds",
+      "note": "bytes checked are this address's runtime code",
+      "checks": [
+        "gas3000"
+      ]
+    },
+    "value-whose": {
+      "result": "tried-holds",
+      "note": "1e7 wei at this address only",
+      "checks": [
+        "bal"
+      ]
+    },
+    "children": {
+      "result": "does-not-apply",
+      "note": "no CREATE in runtime; recovery is in this code"
+    },
+    "gas": {
+      "result": "tried-holds",
+      "note": "literal 3,000 to address 1; failure not handled (0x60 stays 0 -> revert)",
+      "checks": [
+        "gas3000",
+        "revert-c0"
+      ]
+    },
+    "breaks-by-itself": {
+      "result": "does-not-apply",
+      "note": "the card is already a rated PQ-14 finding of a fixed gas amount, not a migration notice"
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "gas3000",
+      "bytecode": "0x3b7fad72773e034a62a595fa59f53f6a5ddd1fc1",
+      "has": "6001610bb8f150",
+      "says": "precompile 0x01 is called with a constant 0x0bb8 = 3,000 gas and the success flag is popped"
+    },
+    {
+      "id": "loop",
+      "bytecode": "0x3b7fad72773e034a62a595fa59f53f6a5ddd1fc1",
+      "has": "33545b305481101560d557",
+      "says": "counter = sload(CALLER); while counter < sload(this) (threshold); exit jumps to 0xd5"
+    },
+    {
+      "id": "exit-d5",
+      "bytecode": "0x3b7fad72773e034a62a595fa59f53f6a5ddd1fc1",
+      "has": "5b6093565b505050508160010184",
+      "says": "byte 0xd5 (after the loop's back-jump to 0x93 at 0xd1-0xd4) is a JUMPDEST that increments the nonce: a caller with weight >= threshold skips every recovery"
+    },
+    {
+      "id": "revert-c0",
+      "bytecode": "0x3b7fad72773e034a62a595fa59f53f6a5ddd1fc1",
+      "has": "60605182811115813314171560c0578889fd5b",
+      "says": "the recovered word at 0x60 must exceed the previous one and differ from the caller, else REVERT; 0xc0 is the continuing JUMPDEST"
+    },
+    {
+      "id": "threshold",
+      "storage": "0x3b7fad72773e034a62a595fa59f53f6a5ddd1fc1",
+      "slot": "0x0000000000000000000000003b7fad72773e034a62a595fa59f53f6a5ddd1fc1",
+      "is": 1,
+      "says": "threshold (slot = own address) is 1"
+    },
+    {
+      "id": "owner-weight",
+      "storage": "0x3b7fad72773e034a62a595fa59f53f6a5ddd1fc1",
+      "slot": "0x000000000000000000000000f498406a8489385601bfb12b09b55b6855e545ff",
+      "is": 1,
+      "says": "0xf498...45ff, the one owner the constructor args stored (creation tx 0x395cfbf5...), holds weight 1"
+    },
+    {
+      "id": "depositor-weight",
+      "storage": "0x3b7fad72773e034a62a595fa59f53f6a5ddd1fc1",
+      "slot": "0x0000000000000000000000004f008d72757e63954b91a5e254cc61bb4cbc655e",
+      "is": 0,
+      "says": "the deployer/depositor 0x4f00...655e holds no weight"
+    },
+    {
+      "id": "create-tx",
+      "tx": "0x395cfbf5cc8937b042ec09ce791d950b1886d3992dbd6971dc9629eeb0b92171",
+      "to": "0x201d7a9b1b4dc7259b0e272943284001ff7b6a24",
+      "ok": true,
+      "says": "factory call that created the wallet (block 7797590) with args threshold 1, owners [0xf498...45ff]"
+    },
+    {
+      "id": "owner-eoa",
+      "code": "0xf498406a8489385601bfb12b09b55b6855e545ff",
+      "is": "empty",
+      "says": "the owner is a plain account; it can call the wallet directly"
+    },
+    {
+      "id": "owner-nonce",
+      "nonce": "0xf498406a8489385601bfb12b09b55b6855e545ff",
+      "is": 0,
+      "says": "the owner key never sent a transaction: presumed live"
+    },
+    {
+      "id": "no-1271",
+      "bytecode": "0x3b7fad72773e034a62a595fa59f53f6a5ddd1fc1",
+      "has": "1626ba7e",
+      "absent": true,
+      "says": "no ERC-1271 path"
+    },
+    {
+      "id": "nonce0",
+      "storage": "0x3b7fad72773e034a62a595fa59f53f6a5ddd1fc1",
+      "slot": "0x0",
+      "is": 0,
+      "says": "nonce 0: never executed"
+    },
+    {
+      "id": "bal",
+      "call": "0xca11bde05977b3631167028862be2a173976ca11",
+      "fn": "getEthBalance(address)(uint256)",
+      "args": [
+        "0x3b7fad72773e034a62a595fa59f53f6a5ddd1fc1"
+      ],
+      "is": 10000000,
+      "says": "holds 10,000,000 wei"
+    },
+    {
+      "id": "noproxy",
+      "storage": "0x3b7fad72773e034a62a595fa59f53f6a5ddd1fc1",
+      "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "is": 0,
+      "says": "no EIP-1967 slot"
+    }
+  ]
+}
