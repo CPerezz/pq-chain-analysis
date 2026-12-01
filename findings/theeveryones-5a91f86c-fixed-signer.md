@@ -1,69 +1,170 @@
 ---
 id: theeveryones-5a91f86c-fixed-signer
-title: "TheEveryones: signer fixed in code"
+format: 2
+title: The Everyones whitelist mint stops once its constant signer takes real code
 status: confirmed
-severity: MEDIUM
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0x5a91f86c4eb5f113575770f99ba8241371961c85"
-  family: "374fcbd77213f3e13bc734412a60484d"
-  name: "TheEveryones"
-  label: "The Everyones: TheEveryones Token"
-  upgradeable: "no"
-  rating: MEDIUM
+severity: INFORMATIONAL
+justification: The whitelist route needs a constant signer, but mintNFT is the same mint at the same price with
+  no signature.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x5a91f86c4eb5f113575770f99ba8241371961c85'
+  name: TheEveryones
+  code: verified
+  code_url: https://etherscan.io/address/0x5a91f86c4eb5f113575770f99ba8241371961c85#code
+  copies: 1
+  admin: '0xb2c7c59fb26932a673993a85d0fa66c6298f8f01'
+value:
+  usd: 0
+  basis: held
+activity:
   txs_90d: 15
-  last_active: 2026-10-19
-fix:
-  layer: new-deployment
-  who_acts: "owner"
-evidence:
-  level: source-read
-  block: 26438999
+impact: liveness
+action: Point whitelist buyers to mintNFT, which needs no signature, before the signer account takes real code.
+evidence_level: source
+checks:
+- id: const
+  source: '0x5a91f86c4eb5f113575770f99ba8241371961c85'
+  file: contracts/TheEveryones.sol
+  line: 47
+  has: address public constant WHITELIST_SIGNER = 0x9Ae97e577C40AE33443917828E4485C6c3894741;
+  says: the signer is a constant
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: cmp
+  source: '0x5a91f86c4eb5f113575770f99ba8241371961c85'
+  file: contracts/TheEveryones.sol
+  line: 85
+  has: return recoverSigner(ethSignedMessageHash, signature) == WHITELIST_SIGNER;
+  says: the recovered address must equal the constant
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: wl
+  source: '0x5a91f86c4eb5f113575770f99ba8241371961c85'
+  file: contracts/TheEveryones.sol
+  line: 126
+  has: require(isWhitelisted(msg.sender, signature), "Address not whitelisted");
+  says: whitelistMintNFT requires the signature
+  for:
+  - what
+- id: pub
+  source: '0x5a91f86c4eb5f113575770f99ba8241371961c85'
+  file: contracts/TheEveryones.sol
+  line: 103
+  has: function mintNFT(uint256 numberOfNfts) public payable nonReentrant {
+  says: a public mint needs no signature
+  for:
+  - action
+  - what
+- id: price-wl
+  source: '0x5a91f86c4eb5f113575770f99ba8241371961c85'
+  file: contracts/TheEveryones.sol
+  line: 124
+  has: require(msg.value >= price * numberOfNfts, "Not Enough ETH");
+  says: whitelistMintNFT prices off the shared `price` variable
+  for:
+  - justification
+  - what
+- id: price-pub
+  source: '0x5a91f86c4eb5f113575770f99ba8241371961c85'
+  file: contracts/TheEveryones.sol
+  line: 109
+  has: require(msg.value >= price * numberOfNfts, "Not Enough ETH");
+  says: mintNFT prices off the same `price` variable, same check
+  for:
+  - justification
+  - what
+- id: setmax
+  source: '0x5a91f86c4eb5f113575770f99ba8241371961c85'
+  file: contracts/TheEveryones.sol
+  line: 172
+  has: function setmaxSupply(uint256 _newMaxSupply) public onlyOwner {
+  says: the owner can change the supply cap
+  for:
+  - what
+- id: supply
+  call: '0x5a91f86c4eb5f113575770f99ba8241371961c85'
+  fn: totalSupply()(uint256)
+  is: '2500'
+  says: 2,500 tokens are minted
+  for:
+  - what
+- id: max
+  call: '0x5a91f86c4eb5f113575770f99ba8241371961c85'
+  fn: maxSupply()(uint256)
+  is: '2500'
+  says: the cap is 2,500
+  for:
+  - what
+- id: owner
+  call: '0x5a91f86c4eb5f113575770f99ba8241371961c85'
+  fn: owner()(address)
+  is: '0xb2c7c59fb26932a673993a85d0fa66c6298f8f01'
+  says: the owner
+  for:
+  - what
+- id: owner-eoa
+  nonce: '0xb2c7c59fb26932a673993a85d0fa66c6298f8f01'
+  is: '872'
+  says: the owner is a used account
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-fixed-signer"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: HIGH
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-5a91f86c-2, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: "A signed NFT mint that dies with nothing locked is MEDIUM. It is near LOW because the public sale already offers the mint at the same price, but the whitelist allowance itself is lost."
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-1, the reader who settled the row (also its author)
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: TheEveryones: whitelistMintNFT trusts a constant WHITELIST_SIGNER, so the whitelist mint stops
+    if it takes code; mintNFT is the same mint at the same price with no signature; sold out, the owner can raise
+    maxSupply (dormant). PQ-17, not PQ-19, as Toadkens after PR #94''s verifier. Re-rated MEDIUM to INFORMATIONAL.
+    Two refuter rounds agreed on the facts; the reader changed the pattern.'
+related: []
 ---
 
-## Summary
+## What happens
 
-TheEveryones: whitelistMintNFT accepts only signatures by the constant WHITELIST_SIGNER. If that key takes real code, whitelist mints die. The public mint (open since 2021-12) and owner withdraw need no signature, and the contract holds 0 ETH.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code, every signed function stops. Users' funds behind it are stuck unless another path releases them; where only the operator's own money is at stake the operator withdraws and redeploys.
+whitelistMintNFT checks an ECDSA signature by a fixed signer; code there reverts the signed path. An EIP-7702 delegation keeps working. mintNFT is the same mint at the same price with no signature, so buyers keep it. Sold out; the owner can raise maxSupply.
 
 ## Evidence
 
-- How it was placed: TheEveryones isWhitelisted: WHITELIST_SIGNER, a constant / PayToUnlock recoverSigner: returns the recovered address. Read (function text).
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- TheEveryones.sol:47: WHITELIST_SIGNER is a `constant` (0x9Ae97e57…4741); isWhitelisted compares ecrecover to it; no setter (source).
-- Signer 0x9Ae97e57…4741 has no code at block 26438999; owner 0xb2C7c59f… is an EOA (cast code).
-- Contract balance 0 ETH; withdraw() is onlyOwner and needs no signature; public mintNFT() and owner giftNFT() need no signature (source).
-- disableWhitelistTimestamp=1639591200 (past), so the public mintNFT is open now.
+- [isWhitelisted](https://etherscan.io/address/0x5a91f86c4eb5f113575770f99ba8241371961c85#code) compares the recovered address with the constant WHITELIST_SIGNER.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens).
-- Activity: 15 transactions called it in the 90 days before that block; last on 2026-10-19.
+### Mechanism
 
-## Remediation
+whitelistMintNFT (TheEveryones.sol 118-133) checks sale start, pause, maxMint, supply and price (line 124: msg.value >= price * numberOfNfts), then requires isWhitelisted(msg.sender, signature) (line 126), which recovers with ecrecover (line 90) and compares with the constant WHITELIST_SIGNER (lines 47, 85). mintNFT (103-116) runs the identical supply-cap check and the identical price check (line 109: same `price` variable) with no signature argument at all. Both routes mint from the same counter and compete for the same remaining supply, so a signer that takes real code only removes the signed shortcut; the same tokens stay mintable through mintNFT at the same price. Supply is sold out (totalSupply == maxSupply == 2500); the owner (nonce 872) can call setmaxSupply to reopen it.
 
-Nothing is required. Whitelisters can use the public mint.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path: isWhitelisted only compares the ecrecover result with the constant (line 85).
+- Ruled out: PQ-19: the signature is a constant third party's, and that signer has no direct way to make a whitelist mint; buyers keep the public mint, which is why nothing locks (PR #94's verifier).
+- Ruled out: locked funds: the contract holds 0 ETH and withdraw is onlyOwner with no signature.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-fixed-signer` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: MEDIUM. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.
