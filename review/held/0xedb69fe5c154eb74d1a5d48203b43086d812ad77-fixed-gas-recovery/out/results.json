@@ -1,0 +1,158 @@
+[
+ {
+  "id": "gascall",
+  "says": "the runtime code calls the ecrecover precompile with a constant 3,000 gas",
+  "status": "ok",
+  "found": "present in 18,866 bytes"
+ },
+ {
+  "id": "cbgate",
+  "says": "the 3-argument Oraclize proof callback is in the dispatcher",
+  "status": "ok",
+  "found": "0x38bbfa50 present"
+ },
+ {
+  "id": "notproxy",
+  "says": "the address runs its own code, not a proxy",
+  "status": "ok",
+  "found": "contract, 18,866 bytes"
+ },
+ {
+  "id": "saleend",
+  "says": "the sale's end time is 1518699600 (15 February 2018)",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000000005a858450"
+ },
+ {
+  "id": "cbtx",
+  "says": "Provable answered from 0x2658...2d51 two blocks later (block 5,036,097) and the callback failed",
+  "status": "ok",
+  "found": "block 5,036,097, to 0xedb69fe5c154eb74d1a5d48203b43086d812ad77, failed"
+ },
+ {
+  "id": "cbthen",
+  "says": "0x2658...2d51 was the registered sender then",
+  "status": "ok",
+  "found": "0x26588a9301b0428d95e6fc3a5024fce8bec12d51"
+ },
+ {
+  "id": "tsgate",
+  "says": "purchases require block.timestamp below that end time",
+  "status": "ok",
+  "found": "present in 18,866 bytes"
+ },
+ {
+  "id": "sold",
+  "says": "1,032 crates counted",
+  "status": "ok",
+  "found": "1032"
+ },
+ {
+  "id": "oldsold",
+  "says": "1,031 of them from before this contract, so one sold here",
+  "status": "ok",
+  "found": "1031"
+ },
+ {
+  "id": "buytx",
+  "says": "the crate purchase by 0x5a4d...a0d9 at block 5,036,095 succeeded and queued a Provable query",
+  "status": "ok",
+  "found": "block 5,036,095, to 0xedb69fe5c154eb74d1a5d48203b43086d812ad77, succeeded"
+ },
+ {
+  "id": "robots",
+  "says": "the buyer has no robot: the crate was never opened",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds 0.0004 ETH",
+  "status": "ok",
+  "found": "400000000000000"
+ },
+ {
+  "id": "withdraw",
+  "says": "withdraw() succeeds for the owner, sending the whole balance out",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is 0xcfe4...8b36",
+  "status": "ok",
+  "found": "0xcfe47bb8f1c6cde04e4ba73a89747e7f62f98b36"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner is an account without code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "myconn",
+  "says": "the stored Provable connector is 0x3dbd...fcf6",
+  "status": "ok",
+  "found": "0x0000000000000000000000003dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6"
+ },
+ {
+  "id": "resolver",
+  "says": "the mainnet Provable resolver names connector 0x3dbd...fcf6",
+  "status": "ok",
+  "found": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6"
+ },
+ {
+  "id": "unreg",
+  "says": "Provable's historical callback sender is not a registered callback address at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "s2unreg",
+  "says": "the second known sender is not registered either",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "n1a",
+  "says": "the first known sender's count at block 12,000,000",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "n1b",
+  "says": "unchanged at the block",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "n2a",
+  "says": "the second known sender's count at block 14,000,000 (January 2022)",
+  "status": "ok",
+  "found": "63426"
+ },
+ {
+  "id": "n2b",
+  "says": "unchanged at the block",
+  "status": "ok",
+  "found": "63426"
+ },
+ {
+  "id": "connadmin",
+  "says": "the connector's admin is 0xa35f...61cb",
+  "status": "ok",
+  "found": "0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb"
+ },
+ {
+  "id": "admincode",
+  "says": "the admin is an account with no code, which can still register a callback sender",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "addcb",
+  "says": "the connector has addCbAddress, the admin's way to register a callback sender",
+  "status": "ok",
+  "found": "0x627fd3bb present"
+ }
+]
