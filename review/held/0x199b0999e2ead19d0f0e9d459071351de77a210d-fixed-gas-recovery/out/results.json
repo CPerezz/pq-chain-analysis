@@ -1,0 +1,56 @@
+[
+ {
+  "id": "gascall",
+  "says": "the code CALLs the ecrecover precompile with a constant 3,000 gas, ignores the success flag and reads the output word at 0xc0",
+  "status": "ok",
+  "found": "present in 9,899 bytes"
+ },
+ {
+  "id": "ownercmp",
+  "says": "the recovered address is compared with the owner in storage slot 0",
+  "status": "ok",
+  "found": "present in 9,899 bytes"
+ },
+ {
+  "id": "msg",
+  "says": "a mismatch reverts with \"Signer does not match owner\"",
+  "status": "ok",
+  "found": "present in 9,899 bytes"
+ },
+ {
+  "id": "changeowner",
+  "says": "changeOwner(address) is in the dispatcher; it checks CALLER against slot 0 and writes slot 0",
+  "status": "ok",
+  "found": "present in 9,899 bytes"
+ },
+ {
+  "id": "relayed",
+  "says": "the relayed token-transfer function 0x1c54e580 is in the dispatcher",
+  "status": "ok",
+  "found": "present in 9,899 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner is 0x236e...781a",
+  "status": "ok",
+  "found": "0x000000000000000000000000236ebd377a44925a3428ed2d322014e4c0dc781a"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner is an account with no code, so it can sign today",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "dai",
+  "says": "the wallet holds 0.4786 DAI",
+  "status": "ok",
+  "found": "478637138779179502"
+ },
+ {
+  "id": "usetx",
+  "says": "a relayed call to the wallet succeeded",
+  "status": "ok",
+  "found": "block 9,505,137, to 0x199b0999e2ead19d0f0e9d459071351de77a210d, succeeded"
+ }
+]
