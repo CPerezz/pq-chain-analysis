@@ -1,0 +1,58 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A 3-of-7 wallet whose owners are fixed ECDSA keys: forging three owner keys moves everything it holds; nothing can replace the owners.",
+  "how_bad": "MEDIUM: funds can be taken by a CRQC, but the owners can fix it themselves by moving the funds to a new wallet.",
+  "whose_money": "The card says not established; 20,205.93 ETH held by this address itself.",
+  "what_can_the_team_do": "Three owners sign an execute that moves the funds to a wallet with replaceable (post-quantum) owners, then stop using this one."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Own disassembly: execute (0xa0ab9653) checks lengths, compares executor, recovers threshold signatures in ascending order against the slot-2 owner mapping, bumps the nonce and CALLs the signed destination with signed value and data; threshold 3, seven owners, balance 20,205.93 ETH", "checks": ["thr", "own", "bal", "iso1", "iso7"]},
+  {"part": "what-2", "holds": true, "why": "The runtime has a single SSTORE (0x74f, nonce at slot 0), no DELEGATECALL, CREATE or SELFDESTRUCT; the only CALL is execute's; the eleven selectors are execute plus getters", "checks": ["disp", "sst"]},
+  {"part": "what-3", "holds": true, "why": "Recovery goes to precompile 0x01 only; no ERC-1271 selector and the only EXTCODESIZE (0x948) checks the destination when data is non-empty, never an owner", "checks": ["no1271", "dstcode"]},
+  {"part": "evidence-1", "holds": true, "why": "Same reading as what-1 and what-3", "checks": ["thr", "own", "no1271", "land"]},
+  {"part": "evidence-2", "holds": true, "why": "Eleven selectors in the dispatcher; one SSTORE, to slot 0", "checks": ["disp", "sst"]},
+  {"part": "evidence-3", "holds": true, "why": "The November 2026 execute succeeded; the dossier's trace window shows three distinct recovered owners in it; owners that signed have no code", "checks": ["pay", "c1", "c7"]},
+  {"part": "title", "holds": true, "why": "7 fixed owners, threshold 3, ETH held", "checks": ["thr", "own", "bal"]},
+  {"part": "justification", "holds": true, "why": "No setter or upgrade; the fix is owners moving the funds", "checks": ["sst", "thr"]},
+  {"part": "severity", "holds": true, "why": "Quantum-exposure rubric: the fix is a new deployment the owners move to, several parties acting (MEDIUM). HIGH needs an owner nobody can reach or many independent parties; three owners co-signed an execute in November 2026, so the move can be counted on", "checks": ["pay", "nonce"]},
+  {"part": "pattern", "holds": true, "why": "Owner keys of a wallet that holds its own assets: PQ-12", "checks": ["own"]},
+  {"part": "action", "holds": true, "why": "execute can send any value to any destination with three owner signatures, as the November payout did", "checks": ["pay", "thr"]},
+  {"part": "whose", "holds": true, "why": "Unverified, unlabelled custody wallet; nothing read establishes the beneficial owner, and the card says so", "checks": ["bal"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "no 0x1626ba7e; the only EXTCODESIZE is on the destination, not an owner; recovery is ECDSA only", "checks": ["no1271", "dstcode"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "the address holds 20,205.93 ETH itself and runs its own execute; not a proxy"},
+  "key-state": {"result": "tried-holds", "note": "isOwner is true for the listed owners and false for zero; owners that signed are EOAs without code; threshold 3", "checks": ["iso1", "iso7", "iso0", "c1", "c7", "thr"]},
+  "setter": {"result": "tried-holds", "note": "the card names no setter; its action is a signed execute, which runs (nonce 16, November payout ok)", "checks": ["pay", "nonce"]},
+  "path-closed": {"result": "tried-holds", "note": "no pause or kill; execute ran in November 2026", "checks": ["pay", "sst"]},
+  "direct-path": {"result": "tried-holds", "note": "the only CALLER comparison (0x461) is the signed executor field; its passing JUMPI goes to 0x507, a JUMPDEST that pushes the EIP-712 typehash and proceeds to the recovery: no bypass", "checks": ["jmp", "land"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "quantum-exposure finding on the wallet's own keys, no third party holding a signature"},
+  "taken-back": {"result": "does-not-apply", "note": "not a PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "read this address's own runtime (5,201 bytes)", "checks": ["code"]},
+  "value-whose": {"result": "tried-holds", "note": "20,205.93 ETH at this address alone; $36.46M is that ETH, not summed across the 622 copies", "checks": ["bal"]},
+  "children": {"result": "tried-holds", "note": "no DELEGATECALL or CREATE opcode in the runtime; the dispatcher has only execute and getters", "checks": ["disp"]},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "a rated quantum-exposure finding, not a notice"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "code", "code": "0x40f9f920ece7cce223625c088a6c1281ef396cf2", "is": "contract", "bytes": 5201, "says": "the address runs its own 5,201-byte code"},
+  {"id": "disp", "bytecode": "0x40f9f920ece7cce223625c088a6c1281ef396cf2", "has": "9e4e7318116100635780639e4e731814610227578063a0ab965314610251578063a0e67e2b14610279578063affed0e0146102a3578063ba9a91a5146102cd578063f698da25146102f7576100df565b806304622c2e146101435780631279991b1461016d5780632f54bf6e1461019757806333330fe0146101d357806342cde4e8146101fd576100df56", "says": "eleven selectors, then the fallback"},
+  {"id": "sst", "bytecode": "0x40f9f920ece7cce223625c088a6c1281ef396cf2", "has": "60015f5461074b9190611293565b5f81905550", "says": "the nonce + 1 write to slot 0, the runtime's only SSTORE"},
+  {"id": "jmp", "bytecode": "0x40f9f920ece7cce223625c088a6c1281ef396cf2", "has": "5b8290610507576040517f3221267a", "says": "the executor comparison's result jumps to 0x507, else reverts"},
+  {"id": "land", "bytecode": "0x40f9f920ece7cce223625c088a6c1281ef396cf2", "has": "5b60405180910390fd5b505f7f3ee892349ae4bbe61dce18f95115b5dc02daf49204cc602458cd4c1f540d56d7", "says": "0x507 is a JUMPDEST right after the revert that starts hashing the signed message for recovery"},
+  {"id": "dstcode", "bytecode": "0x40f9f920ece7cce223625c088a6c1281ef396cf2", "has": "61076288610944565b61079857", "says": "the code-size helper is used on the destination when data is non-empty"},
+  {"id": "no1271", "bytecode": "0x40f9f920ece7cce223625c088a6c1281ef396cf2", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector"},
+  {"id": "thr", "call": "0x40f9f920ece7cce223625c088a6c1281ef396cf2", "fn": "threshold()(uint256)", "is": 3, "says": "three signatures needed"},
+  {"id": "own", "call": "0x40f9f920ece7cce223625c088a6c1281ef396cf2", "fn": "getOwners()(address[])", "is": ["0x07f08a83e8be14a51e283e293aef7b30b3e9f679", "0x166b4d6eb73d06ddeaef61f0fe3f4b1ac6c76a78", "0x23c42048ac9a3e0bef1e75cfff6c3f341824353a", "0xbe4ce2ca694f87c125aad17779ca70c93d1d75be", "0xd9c19e0a49f2f7fabb0f5a36bb5ab34762dbcfac", "0xed2be45f5819f873a8e6536ae365e0776c6a0adb", "0xfad043f5dc616af8cc5235445c4fa596a39a0678"], "says": "seven owners"},
+  {"id": "iso1", "call": "0x40f9f920ece7cce223625c088a6c1281ef396cf2", "fn": "isOwner(address)(bool)", "args": ["0x07f08a83e8be14a51e283e293aef7b30b3e9f679"], "is": true, "says": "the mapping the recovery checks marks the first listed owner"},
+  {"id": "iso7", "call": "0x40f9f920ece7cce223625c088a6c1281ef396cf2", "fn": "isOwner(address)(bool)", "args": ["0xfad043f5dc616af8cc5235445c4fa596a39a0678"], "is": true, "says": "and the last"},
+  {"id": "iso0", "call": "0x40f9f920ece7cce223625c088a6c1281ef396cf2", "fn": "isOwner(address)(bool)", "args": ["0x0000000000000000000000000000000000000000"], "is": false, "says": "a failed recovery (zero) is not an owner"},
+  {"id": "c1", "code": "0x07f08a83e8be14a51e283e293aef7b30b3e9f679", "is": "empty", "says": "an owner seen signing has no code"},
+  {"id": "c7", "code": "0xfad043f5dc616af8cc5235445c4fa596a39a0678", "is": "empty", "says": "another owner seen signing has no code"},
+  {"id": "nonce", "call": "0x40f9f920ece7cce223625c088a6c1281ef396cf2", "fn": "nonce()(uint256)", "is": 16, "says": "sixteen signed executes have run"},
+  {"id": "pay", "tx": "0xa5bca887d190eb57bb30e3a945255b44ae1f0cd12b5f3ba795706e60f22403df", "to": "0x40f9f920ece7cce223625c088a6c1281ef396cf2", "ok": true, "says": "owners co-signed a successful execute in November 2026"},
+  {"id": "bal", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x40f9f920ece7cce223625c088a6c1281ef396cf2"], "is": "20205930730000000483328", "says": "20,205.93 ETH at this address"}
+ ]
+}

@@ -1,0 +1,290 @@
+[
+ {
+  "id": "recover",
+  "says": "each signature is recovered by a call to precompile 1 with all remaining gas",
+  "status": "ok",
+  "found": "present in 4,635 bytes"
+ },
+ {
+  "id": "threshold",
+  "says": "the signatures must be exactly the number in slot 3 times 65 bytes",
+  "status": "ok",
+  "found": "present in 4,635 bytes"
+ },
+ {
+  "id": "loop",
+  "says": "one signature is recovered per unit of the number in slot 3",
+  "status": "ok",
+  "found": "present in 4,635 bytes"
+ },
+ {
+  "id": "signer-check",
+  "says": "each recovered address must pass isSigner and must not repeat, or the call reverts",
+  "status": "ok",
+  "found": "present in 4,635 bytes"
+ },
+ {
+  "id": "signer-list",
+  "says": "isSigner walks the address array in slot 0",
+  "status": "ok",
+  "found": "present in 4,635 bytes"
+ },
+ {
+  "id": "sender-check",
+  "says": "a send requires its caller to pass isSender, else it reverts; it skips nothing",
+  "status": "ok",
+  "found": "present in 4,635 bytes"
+ },
+ {
+  "id": "dispatch",
+  "says": "the code dispatches nine functions and otherwise falls to its fallback",
+  "status": "ok",
+  "found": "present in 4,635 bytes"
+ },
+ {
+  "id": "safe-store",
+  "says": "the safe-mode switch only sets the flag byte of slot 4 to one",
+  "status": "ok",
+  "found": "present in 4,635 bytes"
+ },
+ {
+  "id": "seq-store",
+  "says": "the other write stores a sequence id in one of slots 5 to 14",
+  "status": "ok",
+  "found": "present in 4,635 bytes"
+ },
+ {
+  "id": "sel-signers",
+  "says": "a read of the signer list",
+  "status": "ok",
+  "found": "0x2079fb9a present"
+ },
+ {
+  "id": "sel-senders",
+  "says": "a read of the sender list",
+  "status": "ok",
+  "found": "0x9977c78a present"
+ },
+ {
+  "id": "sel-setsafe",
+  "says": "the safe-mode switch",
+  "status": "ok",
+  "found": "0x959f9114 present"
+ },
+ {
+  "id": "no1271a",
+  "says": "the code never asks a signer's account through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "nor through the legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "n-signers",
+  "says": "the signer list holds five addresses",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000005"
+ },
+ {
+  "id": "n-senders",
+  "says": "the sender list holds eleven entries",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000000000000000b"
+ },
+ {
+  "id": "n-needed",
+  "says": "three signatures are required",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "safe-off",
+  "says": "safe mode is off",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "balance",
+  "says": "the wallet holds 26,588.05 ETH",
+  "status": "ok",
+  "found": "26588050000061000000000"
+ },
+ {
+  "id": "deposit",
+  "says": "a 2,590 ETH deposit to the wallet succeeded at block 26,404,393",
+  "status": "ok",
+  "found": "block 26,404,393, to 0x2cc81b80a293408a89084c77a0983de0730f731a, succeeded"
+ },
+ {
+  "id": "seq-7",
+  "says": "sequence id 3 is used: at least three signed sends ran",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "signer-0",
+  "says": "signer 0 of the five",
+  "status": "ok",
+  "found": "0xcac178f2fed6a02208dcf8057cf76632d8a39065"
+ },
+ {
+  "id": "plain-0",
+  "says": "signer 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nonce-0",
+  "says": "signer 0 has sent 0 transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "signer-1",
+  "says": "signer 1 of the five",
+  "status": "ok",
+  "found": "0xed90af46e440f83fff0a9270c6e09402a2a92e6c"
+ },
+ {
+  "id": "plain-1",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nonce-1",
+  "says": "signer 1 has sent 0 transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "signer-2",
+  "says": "signer 2 of the five",
+  "status": "ok",
+  "found": "0xfbe8233b91234e8ee5a5e6a793d81cc9505f08d6"
+ },
+ {
+  "id": "plain-2",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nonce-2",
+  "says": "signer 2 has sent 0 transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "signer-3",
+  "says": "signer 3 of the five",
+  "status": "ok",
+  "found": "0x7e9445753f67662d49d78d8beb37951b51cec080"
+ },
+ {
+  "id": "plain-3",
+  "says": "signer 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nonce-3",
+  "says": "signer 3 has sent 0 transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "signer-4",
+  "says": "signer 4 of the five",
+  "status": "ok",
+  "found": "0x21fa44ac18448b6f4fda577579f02e597a436929"
+ },
+ {
+  "id": "plain-4",
+  "says": "signer 4 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nonce-4",
+  "says": "signer 4 has sent 4 transactions",
+  "status": "ok",
+  "found": "4"
+ },
+ {
+  "id": "sender-0",
+  "says": "sender entry 0 is signer 0",
+  "status": "ok",
+  "found": "0xcac178f2fed6a02208dcf8057cf76632d8a39065"
+ },
+ {
+  "id": "sender-1",
+  "says": "sender entry 1 is signer 1",
+  "status": "ok",
+  "found": "0xed90af46e440f83fff0a9270c6e09402a2a92e6c"
+ },
+ {
+  "id": "sender-2",
+  "says": "sender entry 2 is signer 2",
+  "status": "ok",
+  "found": "0xfbe8233b91234e8ee5a5e6a793d81cc9505f08d6"
+ },
+ {
+  "id": "sender-3",
+  "says": "sender entry 3 is signer 3",
+  "status": "ok",
+  "found": "0x7e9445753f67662d49d78d8beb37951b51cec080"
+ },
+ {
+  "id": "sender-4",
+  "says": "sender entry 4 is signer 4",
+  "status": "ok",
+  "found": "0x21fa44ac18448b6f4fda577579f02e597a436929"
+ },
+ {
+  "id": "sender-5",
+  "says": "sender entry 5 is signer 0",
+  "status": "ok",
+  "found": "0xcac178f2fed6a02208dcf8057cf76632d8a39065"
+ },
+ {
+  "id": "sender-6",
+  "says": "sender entry 6 is signer 1",
+  "status": "ok",
+  "found": "0xed90af46e440f83fff0a9270c6e09402a2a92e6c"
+ },
+ {
+  "id": "sender-7",
+  "says": "sender entry 7 is signer 2",
+  "status": "ok",
+  "found": "0xfbe8233b91234e8ee5a5e6a793d81cc9505f08d6"
+ },
+ {
+  "id": "sender-8",
+  "says": "sender entry 8 is signer 3",
+  "status": "ok",
+  "found": "0x7e9445753f67662d49d78d8beb37951b51cec080"
+ },
+ {
+  "id": "sender-9",
+  "says": "sender entry 9 is signer 4",
+  "status": "ok",
+  "found": "0x21fa44ac18448b6f4fda577579f02e597a436929"
+ },
+ {
+  "id": "sender-10",
+  "says": "sender entry 10 is signer 4",
+  "status": "ok",
+  "found": "0x21fa44ac18448b6f4fda577579f02e597a436929"
+ }
+]

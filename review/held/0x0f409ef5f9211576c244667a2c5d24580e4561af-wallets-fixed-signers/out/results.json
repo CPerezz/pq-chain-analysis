@@ -1,0 +1,62 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the dispatcher lists exactly four functions (threshold, execute, ownersArr, nonce); none sets the owner",
+  "status": "ok",
+  "found": "present in 1,988 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "a signature is recovered by a call to the precompile forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 1,988 bytes"
+ },
+ {
+  "id": "isown",
+  "says": "the owner mapping (slot 2, keyed by the owner's address) reads true",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "owner",
+  "says": "the owners array (slot 3, one entry) holds this address",
+  "status": "ok",
+  "found": "0x000000000000000000000000b55f7af6e2e85d9515d6455d5e02b5290dd2c67c"
+ },
+ {
+  "id": "nowrite",
+  "says": "the only SSTORE in the runtime writes the nonce slot (0); the owner mapping and array are never written in the runtime",
+  "status": "ok",
+  "found": "present in 1,988 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "the code never asks the owner through ERC-1271",
+  "status": "ok",
+  "found": "absent in 1,988 bytes"
+ },
+ {
+  "id": "no1271b",
+  "says": "nor through the legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 1,988 bytes"
+ },
+ {
+  "id": "code",
+  "says": "the owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nonce",
+  "says": "the owner is a live EOA",
+  "status": "ok",
+  "found": "466"
+ },
+ {
+  "id": "tx",
+  "says": "a signed execute on this wallet succeeded",
+  "status": "ok",
+  "found": "block 7,766,987, to 0x0f409ef5f9211576c244667a2c5d24580e4561af, succeeded"
+ }
+]

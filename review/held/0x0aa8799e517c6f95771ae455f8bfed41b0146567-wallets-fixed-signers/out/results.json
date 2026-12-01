@@ -1,0 +1,110 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "each signature is recovered with ECDSA",
+  "status": "ok",
+  "found": "contracts/SimpleMultisig.sol lines 50-50: address recovered = ecrecover(txHash, sigV[i], sigR[i], sigS[i]);"
+ },
+ {
+  "id": "loop",
+  "says": "threshold recovered addresses must be distinct owners in increasing order",
+  "status": "ok",
+  "found": "contracts/SimpleMultisig.sol lines 49-52: for (uint i = 0; i < threshold; i++) { address recovered = ecrecover(txHash, sigV[i], sigR[i], sigS[i]); require(recover"
+ },
+ {
+  "id": "pay",
+  "says": "execute is the call that moves funds out",
+  "status": "ok",
+  "found": "contracts/SimpleMultisig.sol lines 57-57: (bool success,) = destination.call{value:value}(data);"
+ },
+ {
+  "id": "onlyexec",
+  "says": "only the executor may send execute",
+  "status": "ok",
+  "found": "contracts/SimpleMultisig.sol lines 16-18: modifier onlyExecutor() { require(msg.sender == executor); _;"
+ },
+ {
+  "id": "ctor",
+  "says": "the constructor sets owners, threshold and executor",
+  "status": "ok",
+  "found": "contracts/SimpleMultisig.sol lines 22-35: constructor(uint threshold_, address[] memory owners_) public { require(owners_.length <= 10 && threshold_ <= owners_.le"
+ },
+ {
+  "id": "thr",
+  "says": "two owner signatures are needed",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "nown",
+  "says": "the wallet has three owners",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "o0",
+  "says": "owner 0",
+  "status": "ok",
+  "found": "0x0f6ab7482762c5de53ae09764c858adab025ac8c"
+ },
+ {
+  "id": "o1",
+  "says": "owner 1",
+  "status": "ok",
+  "found": "0x141ee13cd17188d55878207c0815eed575fe31b4"
+ },
+ {
+  "id": "o2",
+  "says": "owner 2",
+  "status": "ok",
+  "found": "0x20c31ba0e7b080794798e49433cbd6e624468491"
+ },
+ {
+  "id": "o3",
+  "says": "there is no fourth owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "exec",
+  "says": "the executor at the block",
+  "status": "ok",
+  "found": "0x9a26f4d07d4d86fd9f6a86255ce5f0941d87767e"
+ },
+ {
+  "id": "exnotown",
+  "says": "the executor is not an owner",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "ce",
+  "says": "the executor has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c0",
+  "says": "owner 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "owner 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "tx",
+  "says": "a signed execute on this wallet succeeded",
+  "status": "ok",
+  "found": "block 22,865,553, to 0x0aa8799e517c6f95771ae455f8bfed41b0146567, succeeded"
+ }
+]

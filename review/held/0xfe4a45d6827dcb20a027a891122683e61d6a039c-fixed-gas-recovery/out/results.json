@@ -1,0 +1,176 @@
+[
+ {
+  "id": "gas",
+  "says": "safer_ecrecover calls precompile 0x01 with a constant 3,000 gas",
+  "status": "ok",
+  "found": "oraclizeAPI_0.4.sol lines 1203-1203: ret := call(3000, 1, 0, size, 128, size, 32)"
+ },
+ {
+  "id": "gasbyte",
+  "says": "the deployed code calls address 1 with a constant 3,000 gas (PUSH1 1 PUSH2 0x0bb8 CALL)",
+  "status": "ok",
+  "found": "present in 16,627 bytes"
+ },
+ {
+  "id": "sigcmp",
+  "says": "verifySig accepts only when the recovered address equals the address of the expected public key",
+  "status": "ok",
+  "found": "oraclizeAPI_0.4.sol lines 1039-1039: if (address(sha3(pubkey)) == signer) return true;"
+ },
+ {
+  "id": "step5",
+  "says": "every proof verifies the session key's signature over the result, a recovery on every callback",
+  "status": "ok",
+  "found": "oraclizeAPI_0.4.sol lines 1145-1145: if (!verifySig(sha256(tosign1), sig1, sessionPubkey)) return false;"
+ },
+ {
+  "id": "proofthrow",
+  "says": "a proof that fails verification makes the callback revert",
+  "status": "ok",
+  "found": "oraclizeAPI_0.4.sol lines 1086-1086: if (proofVerified == false) throw;"
+ },
+ {
+  "id": "callback",
+  "says": "__callback runs the proof check before anything else",
+  "status": "ok",
+  "found": "Casino.sol lines 114-114: ) oraclize_randomDS_proofVerify(_queryId, _result, _proof) onEndGame {"
+ },
+ {
+  "id": "draw",
+  "says": "the callback sets the winning number and pays out",
+  "status": "ok",
+  "found": "Casino.sol lines 119-120: numberWinner = (uint(sha3(_result))%10+1); distributePrizes();"
+ },
+ {
+  "id": "payout",
+  "says": "distributePrizes pays each winner with a 2,300-gas transfer",
+  "status": "ok",
+  "found": "Casino.sol lines 130-130: numberBetPlayers[numberWinner][i].transfer(winnerEtherAmount);"
+ },
+ {
+  "id": "divide",
+  "says": "distributePrizes divides the pot by the bettors on numberWinner",
+  "status": "ok",
+  "found": "Casino.sol lines 126-126: uint winnerEtherAmount = totalBet / numberBetPlayers[numberWinner].length; // How much each winner gets"
+ },
+ {
+  "id": "bet",
+  "says": "the bet that fills the game asks the oracle for the draw",
+  "status": "ok",
+  "found": "Casino.sol lines 92-92: if(numberOfBets >= maxAmountOfBets) generateNumberWinner();"
+ },
+ {
+  "id": "nbets",
+  "says": "four bets are open in the current game",
+  "status": "ok",
+  "found": "4"
+ },
+ {
+  "id": "maxbets",
+  "says": "a game fills at ten bets",
+  "status": "ok",
+  "found": "10"
+ },
+ {
+  "id": "nowinner",
+  "says": "no draw has ever set a winning number",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "totalbet",
+  "says": "the open bets total 0.0000121 ETH",
+  "status": "ok",
+  "found": "12100000000000"
+ },
+ {
+  "id": "balance",
+  "says": "the contract holds exactly the open bets' stakes",
+  "status": "ok",
+  "found": "12100000000000"
+ },
+ {
+  "id": "noproxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "noupgrade",
+  "says": "the code has no upgrade function",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "eip",
+  "says": "EIP-8151 at the study's pinned commit: a successful recovery costs 3,200 gas (warm) or 6,100 (cold)",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ },
+ {
+  "id": "resolver",
+  "says": "the mainnet Provable resolver names connector 0x3dbd...fcf6",
+  "status": "ok",
+  "found": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6"
+ },
+ {
+  "id": "unreg",
+  "says": "Provable's historical callback sender is not a registered callback address at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "s2unreg",
+  "says": "the second known sender is not registered either",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "connadmin",
+  "says": "the connector's admin is 0xa35f...61cb",
+  "status": "ok",
+  "found": "0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb"
+ },
+ {
+  "id": "admincode",
+  "says": "the admin is an account with no code, which can still register a callback sender",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "addcb",
+  "says": "the connector has addCbAddress, the admin's way to register a callback sender",
+  "status": "ok",
+  "found": "0x627fd3bb present"
+ },
+ {
+  "id": "snonce",
+  "says": "the first known sender's transaction count at the block",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "snonce12m",
+  "says": "the same count at block 12,000,000",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "s2nonce",
+  "says": "the second known sender's transaction count at the block",
+  "status": "ok",
+  "found": "63426"
+ },
+ {
+  "id": "s2nonce13m",
+  "says": "the second sender's count at block 13,000,000 (2021-08-10)",
+  "status": "ok",
+  "found": "63418"
+ },
+ {
+  "id": "s2nonce14m",
+  "says": "unchanged since block 14,000,000 (2022-01-13): silent since early 2022",
+  "status": "ok",
+  "found": "63426"
+ }
+]

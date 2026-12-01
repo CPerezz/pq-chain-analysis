@@ -1,0 +1,86 @@
+[
+ {
+  "id": "proxy",
+  "says": "the runtime DELEGATECALLs the constant address 0x0000...68baaef630d6e269ec8d236a377a with all gas",
+  "status": "ok",
+  "found": "present in 38 bytes"
+ },
+ {
+  "id": "proxysize",
+  "says": "the runtime is the 38-byte forwarder and nothing else",
+  "status": "ok",
+  "found": "contract, 38 bytes"
+ },
+ {
+  "id": "nodelegate",
+  "says": "the wallet code has no DELEGATECALL byte, so it cannot load other code",
+  "status": "ok",
+  "found": "absent in 897 bytes"
+ },
+ {
+  "id": "getter",
+  "says": "the wallet's owner is 0x000000000000e8f24f7b30aa05399dca9c0e4569, a constant in its code",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000e8f24f7b30aa05399dca9c0e4569"
+ },
+ {
+  "id": "erc1271",
+  "says": "the wallet code answers ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e present"
+ },
+ {
+  "id": "sigrec",
+  "says": "the signature is recovered by a STATICCALL to precompile 0x01 with all remaining gas",
+  "status": "ok",
+  "found": "present in 897 bytes"
+ },
+ {
+  "id": "magic",
+  "says": "the recovered address is compared with the owner and 0x1626ba7e is returned only when they match",
+  "status": "ok",
+  "found": "present in 897 bytes"
+ },
+ {
+  "id": "callercheck",
+  "says": "every other call checks CALLER against the owner and jumps to 0x2da only on a mismatch",
+  "status": "ok",
+  "found": "present in 897 bytes"
+ },
+ {
+  "id": "callerrevert",
+  "says": "offset 0x2da is a JUMPDEST that reverts with Unauthorized",
+  "status": "ok",
+  "found": "present in 897 bytes"
+ },
+ {
+  "id": "op4call",
+  "says": "the ETH withdrawal CALLs the owner with all remaining gas",
+  "status": "ok",
+  "found": "present in 897 bytes"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner is an account with an EIP-7702 delegation, not real code",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x303100428b84abdaac251c72c5acaea14bf81466"
+ },
+ {
+  "id": "ownernonce",
+  "says": "the owner key is live: it has sent 225 transactions",
+  "status": "ok",
+  "found": "225"
+ },
+ {
+  "id": "balance",
+  "says": "the wallet holds 1 wei",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "eip",
+  "says": "EIP-8151 at the study's pinned commit: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ }
+]

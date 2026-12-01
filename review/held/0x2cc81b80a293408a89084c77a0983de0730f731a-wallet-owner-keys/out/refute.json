@@ -1,0 +1,62 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A 3-of-5 wallet whose signers are fixed ECDSA keys: forging three signer keys moves everything it holds; nothing replaces a signer.",
+  "how_bad": "MEDIUM: funds can be taken by a CRQC, but three live signers can move the funds to a new wallet themselves.",
+  "whose_money": "The card says not established; 26,588.05 ETH held by this address itself.",
+  "what_can_the_team_do": "Three signers co-sign a send to a wallet with replaceable (post-quantum) signers, then stop using this one."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Both send functions (0x97f6c448 ETH, 0x98f44b9a token) first gate on CALLER being a listed sender (jump to 0x0bca), then jump to the verify routine at 0x0c6d, which requires exactly threshold (slot 3 = 3) signatures, each recovered (jump to 0x10a4) and checked against the signer array (jump to 0x0519) with no repeats (jump to 0x1171), before the external CALL runs; balance 26,588.05 ETH", "checks": ["sendcaller", "exact", "verify", "thr", "nsig", "bal"]},
+  {"part": "what-2", "holds": true, "why": "Dispatch has nine selectors; only setSafeMode (flag at slot 4) and the send functions' sequence-id write (slot 5-14) use SSTORE; the other four selectors (0x7df73e27, 0xa0b7967b, 0xabe3219c, 0xe3843463) are pure view getters with no SSTORE reachable from them; nothing rewrites the signer array at slot 0", "checks": ["disp", "safe", "seq", "nsig"]},
+  {"part": "what-3", "holds": true, "why": "Recovery is ECDSA only; no ERC-1271 selector in 4,635 bytes", "checks": ["no1271a", "no1271b", "verify"]},
+  {"part": "evidence-1", "holds": true, "why": "Same reading as what-1/what-3", "checks": ["verify", "exact", "no1271a", "no1271b"]},
+  {"part": "evidence-2", "holds": true, "why": "Nine selectors; writes only safe-mode flag and sequence id; senders list equals the signer set", "checks": ["disp", "safe", "seq", "nsend", "send0"]},
+  {"part": "evidence-3", "holds": true, "why": "2,590 ETH deposit succeeded; none of the five signers has code", "checks": ["dep", "sig0code", "sig4code"]},
+  {"part": "title", "holds": true, "why": "5 fixed signers, threshold 3, ETH held", "checks": ["thr", "nsig", "bal"]},
+  {"part": "justification", "holds": true, "why": "No signer-rotation function; fix is signers moving the funds", "checks": ["disp", "thr"]},
+  {"part": "severity", "holds": true, "why": "Fixable by several parties (three signers) moving funds to a new deployment: MEDIUM per the quantum-exposure table. No signer is shown dead; signer-4 has sent four transactions", "checks": ["sig4nonce"]},
+  {"part": "pattern", "holds": true, "why": "Owner keys of a wallet holding its own assets: PQ-12", "checks": ["nsig"]},
+  {"part": "action", "holds": true, "why": "A listed sender submitting three signer signatures can send any ETH or token the wallet holds", "checks": ["exact", "sendcaller"]},
+  {"part": "whose", "holds": true, "why": "Unverified, unlabelled wallet; the card states whose funds is not established", "checks": ["bal"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "neither ERC-1271 selector is in the 4,635-byte runtime", "checks": ["no1271a", "no1271b"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "the address holds the ETH itself and is not a proxy", "checks": ["noproxy"]},
+  "key-state": {"result": "tried-holds", "note": "signer array has 5 entries at slot 0, threshold 3 at slot 3, matching the card", "checks": ["nsig", "thr"]},
+  "setter": {"result": "tried-holds", "note": "the card names no signer-replacement setter; none of the nine selectors writes the signer array (only setSafeMode and the per-send sequence id write)", "checks": ["disp", "safe", "seq"]},
+  "path-closed": {"result": "tried-holds", "note": "the wallet still accepted a deposit and the storage shows at least three completed sends (seq id 3)", "checks": ["dep", "seq7"]},
+  "direct-path": {"result": "tried-holds", "note": "the only caller check (isSender) at 0x0658 gates entry but every send still falls through to the exact-length and recover/signer-check at 0x0c6d before the external CALL at 0x07fb/0x0114b: a listed sender alone, with no or wrong signatures, cannot reach the CALL", "checks": ["gate"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "quantum-exposure finding on the wallet's own keys, no third party holding a signature"},
+  "taken-back": {"result": "does-not-apply", "note": "not a PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "read this address's own runtime (4,635 bytes)", "checks": ["code"]},
+  "value-whose": {"result": "tried-holds", "note": "26,588.05 ETH at this address alone, not summed across the 31 copies the dossier notes", "checks": ["bal"]},
+  "children": {"result": "tried-holds", "note": "no DELEGATECALL or CREATE opcode in the runtime", "checks": ["disp"]},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "a rated quantum-exposure finding, not a notice"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "code", "code": "0x2cc81b80a293408a89084c77a0983de0730f731a", "is": "contract", "bytes": 4635, "says": "the address runs its own 4,635-byte code"},
+  {"id": "disp", "bytecode": "0x2cc81b80a293408a89084c77a0983de0730f731a", "has": "80632079fb9a146101335780637df73e27146101a0578063959f9114146101fb57806397f6c4481461021257806398f44b9a146102f25780639977c78a146103b9578063a0b7967b14610426578063abe3219c14610451578063e384346314610480575b", "says": "nine selectors dispatched"},
+  {"id": "safe", "bytecode": "0x2cc81b80a293408a89084c77a0983de0730f731a", "has": "6001600460006101000a81548160ff021916908315150217905550", "says": "setSafeMode only sets the flag byte of slot 4"},
+  {"id": "seq", "bytecode": "0x2cc81b80a293408a89084c77a0983de0730f731a", "has": "82600583600a8110151561109a57fe5b0181905550", "says": "the send path's other write stores a sequence id in slots 5-14"},
+  {"id": "sendcaller", "bytecode": "0x2cc81b80a293408a89084c77a0983de0730f731a", "has": "5b6000606061065d33610bca565b151561066857600080fd5b", "says": "send requires CALLER to pass the isSender check before continuing"},
+  {"id": "verify", "bytecode": "0x2cc81b80a293408a89084c77a0983de0730f731a", "has": "8015610c9c5750610c9a8c610519565b155b1561", "says": "the verify routine checks safe-mode and (if on) isSigner(caller) before the signature loop"},
+  {"id": "exact", "bytecode": "0x2cc81b80a293408a89084c77a0983de0730f731a", "has": "85600354028a51141515610cd357600080fd", "says": "the signatures blob length must equal threshold (slot 3) times 65 exactly"},
+  {"id": "gate", "bytecode": "0x2cc81b80a293408a89084c77a0983de0730f731a", "has": "6107c98483858a89610c6d565b90508373ffffffffffffffffffffffffffffffffffffffff166108fc899081150290604051600060405180830381858888f1", "says": "the ETH send jumps into the verify routine (0x0c6d) and only then reaches the external CALL that moves value"},
+  {"id": "no1271a", "selector": "0x2cc81b80a293408a89084c77a0983de0730f731a", "fn": "isValidSignature(bytes32,bytes)", "absent": true, "says": "no ERC-1271 selector"},
+  {"id": "no1271b", "selector": "0x2cc81b80a293408a89084c77a0983de0730f731a", "fn": "isValidSignature(bytes,bytes)", "absent": true, "says": "no legacy ERC-1271 selector"},
+  {"id": "noproxy", "storage": "0x2cc81b80a293408a89084c77a0983de0730f731a", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": 0, "says": "EIP-1967 implementation slot is empty"},
+  {"id": "thr", "storage": "0x2cc81b80a293408a89084c77a0983de0730f731a", "slot": 3, "is": 3, "says": "threshold is 3"},
+  {"id": "nsig", "storage": "0x2cc81b80a293408a89084c77a0983de0730f731a", "slot": 0, "is": 5, "says": "signer array has 5 entries"},
+  {"id": "nsend", "storage": "0x2cc81b80a293408a89084c77a0983de0730f731a", "slot": 1, "is": 11, "says": "sender array has 11 entries"},
+  {"id": "send0", "call": "0x2cc81b80a293408a89084c77a0983de0730f731a", "fn": "senders(uint256)(address)", "args": [0], "is": "0xcac178f2fed6a02208dcf8057cf76632d8a39065", "says": "sender entry 0 is signer 0"},
+  {"id": "seq7", "storage": "0x2cc81b80a293408a89084c77a0983de0730f731a", "slot": 7, "is": 3, "says": "sequence id 7 recorded 3, meaning at least three sends completed"},
+  {"id": "dep", "tx": "0x0ea1a66a9efdf88e1a38c124946c989f77ea33dc576bc232587ad4bef51dbb37", "to": "0x2cc81b80a293408a89084c77a0983de0730f731a", "ok": true, "says": "a 2,590 ETH deposit succeeded"},
+  {"id": "sig0code", "code": "0xcac178f2fed6a02208dcf8057cf76632d8a39065", "is": "empty", "says": "signer 0 has no code"},
+  {"id": "sig4code", "code": "0x21fa44ac18448b6f4fda577579f02e597a436929", "is": "empty", "says": "signer 4 has no code"},
+  {"id": "sig4nonce", "nonce": "0x21fa44ac18448b6f4fda577579f02e597a436929", "is": 4, "says": "signer 4 has sent four transactions and is live"},
+  {"id": "bal", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x2cc81b80a293408a89084c77a0983de0730f731a"], "is": "26588050000061000000000", "says": "26,588.05 ETH at this address"}
+ ]
+}

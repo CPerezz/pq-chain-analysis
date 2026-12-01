@@ -1,0 +1,50 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "wallets-fixed-signers",
+ "severity": "INFORMATIONAL",
+ "impact": "funds-locked",
+ "evidence_level": "source",
+ "title": "Two-of-three fixed-owner wallet locks once two owners move to real code",
+ "justification": {"text": "Breaks only if owners move their accounts to real code; before that, two owners can sign the funds out.", "checks": ["thr", "loop", "ecdsa", "c0", "c1", "c2"]},
+ "whose": null,
+ "action": {"text": "Before a second owner moves to real code, have two owners sign and the executor send funds to a wallet whose owners can change.", "checks": ["thr", "o0", "o1", "o2", "o3", "exec", "onlyexec", "c0", "c1", "c2", "ce"]},
+ "what": [
+  {"text": "This wallet runs a call only when two of its three fixed owners sign with ECDSA and its executor sends it; the sender never counts as an owner.", "checks": ["thr", "nown", "o0", "o1", "o2", "o3", "ecdsa", "loop", "onlyexec", "exec", "exnotown", "ctor"]},
+  {"text": "An owner whose account takes real code can no longer sign; an EIP-7702 delegation still works. Once two owners take real code, nothing can leave the wallet.", "checks": ["ecdsa", "loop", "thr", "pay"]}
+ ],
+ "evidence": [
+  {"text": "[execute](https://etherscan.io/address/0x0aa8799e517c6f95771ae455f8bfed41b0146567#code) recovers each signature with ecrecover and requires threshold owners in increasing order.", "checks": ["ecdsa", "loop", "thr"]},
+  {"text": "[A signed execute](https://etherscan.io/tx/0xb48e923865946b65c170025a1b5ac9d961b3a2978c8b750854bc4256ec6bd4be) succeeded; its three owners hold no code.", "checks": ["tx", "c0", "c1", "c2"]}
+ ],
+ "facts": {},
+ "mechanism": "execute (SimpleMultisig.sol lines 38-59) is onlyExecutor (line 17: msg.sender must equal the stored executor, set to the deployer in the constructor, line 34). It hashes the call with ERC-191, then for threshold signatures (2 at the block) calls ecrecover (line 50) and requires each recovered address to exceed the previous one and be flagged in isOwner (line 51), then checks the nonce window and calls the destination with the value (line 57). The constructor (lines 22-35) is the only writer of owners, threshold and executor; no other function sets them and there is no delegatecall or upgrade. ownersArr holds three owners (index 3 reverts); the executor is not one of them.",
+ "ruled_out": [
+  "a direct path for an owner: the only sender check is onlyExecutor (line 17), which never replaces a signature; the executor is not an owner.",
+  "an ERC-1271 path for an owner with code: execute uses ecrecover only (lines 49-53).",
+  "a way to replace owners, threshold or executor: only the constructor writes them (lines 22-35); the contract has no setter and no delegatecall.",
+  "owners already with code: all three owners are empty accounts at the block.",
+  "a fixed gas amount: ecrecover is the Solidity built-in, which forwards all remaining gas."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "ecdsa", "source": "0x0aa8799e517c6f95771ae455f8bfed41b0146567", "file": "contracts/SimpleMultisig.sol", "line": 50, "has": "address recovered = ecrecover(txHash, sigV[i], sigR[i], sigS[i]);", "says": "each signature is recovered with ECDSA"},
+  {"id": "loop", "source": "0x0aa8799e517c6f95771ae455f8bfed41b0146567", "file": "contracts/SimpleMultisig.sol", "lines": [49, 52], "has": "require(recovered > lastAdd && isOwner[recovered], \"Invalid signature\");", "says": "threshold recovered addresses must be distinct owners in increasing order"},
+  {"id": "pay", "source": "0x0aa8799e517c6f95771ae455f8bfed41b0146567", "file": "contracts/SimpleMultisig.sol", "line": 57, "has": "destination.call{value:value}(data);", "says": "execute is the call that moves funds out"},
+  {"id": "onlyexec", "source": "0x0aa8799e517c6f95771ae455f8bfed41b0146567", "file": "contracts/SimpleMultisig.sol", "lines": [16, 18], "has": "require(msg.sender == executor);", "says": "only the executor may send execute"},
+  {"id": "ctor", "source": "0x0aa8799e517c6f95771ae455f8bfed41b0146567", "file": "contracts/SimpleMultisig.sol", "lines": [22, 35], "has": "executor = msg.sender;", "says": "the constructor sets owners, threshold and executor"},
+  {"id": "thr", "call": "0x0aa8799e517c6f95771ae455f8bfed41b0146567", "fn": "threshold()(uint256)", "is": 2, "says": "two owner signatures are needed"},
+  {"id": "nown", "call": "0x0aa8799e517c6f95771ae455f8bfed41b0146567", "fn": "nOwners()(uint256)", "is": 3, "says": "the wallet has three owners"},
+  {"id": "o0", "call": "0x0aa8799e517c6f95771ae455f8bfed41b0146567", "fn": "ownersArr(uint256)(address)", "args": [0], "is": "0x0f6ab7482762c5de53ae09764c858adab025ac8c", "says": "owner 0"},
+  {"id": "o1", "call": "0x0aa8799e517c6f95771ae455f8bfed41b0146567", "fn": "ownersArr(uint256)(address)", "args": [1], "is": "0x141ee13cd17188d55878207c0815eed575fe31b4", "says": "owner 1"},
+  {"id": "o2", "call": "0x0aa8799e517c6f95771ae455f8bfed41b0146567", "fn": "ownersArr(uint256)(address)", "args": [2], "is": "0x20c31ba0e7b080794798e49433cbd6e624468491", "says": "owner 2"},
+  {"id": "o3", "call": "0x0aa8799e517c6f95771ae455f8bfed41b0146567", "fn": "ownersArr(uint256)(address)", "args": [3], "reverts": true, "says": "there is no fourth owner"},
+  {"id": "exec", "call": "0x0aa8799e517c6f95771ae455f8bfed41b0146567", "fn": "executor()(address)", "is": "0x9a26f4d07d4d86fd9f6a86255ce5f0941d87767e", "says": "the executor at the block"},
+  {"id": "exnotown", "call": "0x0aa8799e517c6f95771ae455f8bfed41b0146567", "fn": "isOwner(address)(bool)", "args": ["0x9a26f4d07d4d86fd9f6a86255ce5f0941d87767e"], "is": false, "says": "the executor is not an owner"},
+  {"id": "ce", "code": "0x9a26f4d07d4d86fd9f6a86255ce5f0941d87767e", "is": "empty", "says": "the executor has no code"},
+  {"id": "c0", "code": "0x0f6ab7482762c5de53ae09764c858adab025ac8c", "is": "empty", "says": "owner 0 has no code"},
+  {"id": "c1", "code": "0x141ee13cd17188d55878207c0815eed575fe31b4", "is": "empty", "says": "owner 1 has no code"},
+  {"id": "c2", "code": "0x20c31ba0e7b080794798e49433cbd6e624468491", "is": "empty", "says": "owner 2 has no code"},
+  {"id": "tx", "tx": "0xb48e923865946b65c170025a1b5ac9d961b3a2978c8b750854bc4256ec6bd4be", "to": "0x0aa8799e517c6f95771ae455f8bfed41b0146567", "ok": true, "says": "a signed execute on this wallet succeeded"}
+ ]
+}

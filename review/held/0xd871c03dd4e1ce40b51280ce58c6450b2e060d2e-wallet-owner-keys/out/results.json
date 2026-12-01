@@ -1,0 +1,200 @@
+[
+ {
+  "id": "signers",
+  "says": "the wallet's stored signer list has eight addresses",
+  "status": "ok",
+  "found": "('0xba912a89eaf5badedeefb5d0142b9a4e0ce4d72f', '0xc6108297b1f8e48afcd1bf72f3ca90e278097617', '0x9d526d948f3ccd4af716485cc2806d5062466e61', '0x5032281fee2bbf5c1422f75cd726135aff468f23', '0x28b8221798bc"
+ },
+ {
+  "id": "n-signers",
+  "says": "the signer array at slot 1 has eight entries",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000008"
+ },
+ {
+  "id": "threshold",
+  "says": "the threshold is four",
+  "status": "ok",
+  "found": "4"
+ },
+ {
+  "id": "dispatch",
+  "says": "the dispatcher has exactly eight selectors; empty calldata logs a deposit, anything else reverts",
+  "status": "ok",
+  "found": "present in 15,967 bytes"
+ },
+ {
+  "id": "exact",
+  "says": "the transfer requires the number of signatures to equal the immutable threshold 4",
+  "status": "ok",
+  "found": "present in 15,967 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "each signature is recovered by a STATICCALL to precompile 0x01 with all remaining gas",
+  "status": "ok",
+  "found": "present in 15,967 bytes"
+ },
+ {
+  "id": "recmsg",
+  "says": "revert text 'Could not recover signer for signature at index'",
+  "status": "ok",
+  "found": "present in 15,967 bytes"
+ },
+ {
+  "id": "match",
+  "says": "the recovered address is compared with each entry of the signer array at slot 1",
+  "status": "ok",
+  "found": "present in 15,967 bytes"
+ },
+ {
+  "id": "matchmsg",
+  "says": "revert text ' was not valid': a recovered address not in the list reverts",
+  "status": "ok",
+  "found": "present in 15,967 bytes"
+ },
+ {
+  "id": "twice",
+  "says": "revert text ' signed twice': the same signer cannot count twice",
+  "status": "ok",
+  "found": "present in 15,967 bytes"
+ },
+ {
+  "id": "authcaller",
+  "says": "the one caller comparison walks the authority array at slot 3, not the signer list",
+  "status": "ok",
+  "found": "present in 15,967 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "the ERC-1271 isValidSignature(bytes32,bytes) selector is not in the code",
+  "status": "ok",
+  "found": "absent in 15,967 bytes"
+ },
+ {
+  "id": "no1271old",
+  "says": "the legacy isValidSignature(bytes,bytes) selector is not in the code",
+  "status": "ok",
+  "found": "absent in 15,967 bytes"
+ },
+ {
+  "id": "addw",
+  "says": "adding an authority pushes onto the array at slot 3, not the signer list",
+  "status": "ok",
+  "found": "present in 15,967 bytes"
+ },
+ {
+  "id": "remw",
+  "says": "removing an authority works on the array at slot 3, not the signer list",
+  "status": "ok",
+  "found": "present in 15,967 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the wallet holds 20,100.0109 ETH",
+  "status": "ok",
+  "found": "20100010900000000000000"
+ },
+ {
+  "id": "dep",
+  "says": "a multisig transaction in block 26,385,048 whose execution sent 10,000 ETH to this wallet",
+  "status": "ok",
+  "found": "block 26,385,048, to 0x3262f13a39efaca789ae58390441c9ed76bc658a, succeeded"
+ },
+ {
+  "id": "sig1",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nn1",
+  "says": "signer 1 has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sig2",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nn2",
+  "says": "signer 2 has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sig3",
+  "says": "signer 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nn3",
+  "says": "signer 3 has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sig4",
+  "says": "signer 4 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nn4",
+  "says": "signer 4 has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sig5",
+  "says": "signer 5 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nn5",
+  "says": "signer 5 has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sig6",
+  "says": "signer 6 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nn6",
+  "says": "signer 6 has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sig7",
+  "says": "signer 7 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nn7",
+  "says": "signer 7 has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sig8",
+  "says": "signer 8 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "nn8",
+  "says": "signer 8 has sent no transaction",
+  "status": "ok",
+  "found": "0"
+ }
+]

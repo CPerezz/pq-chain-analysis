@@ -10,7 +10,7 @@ Code: verified (https://etherscan.io/address/0x5a13caa82851342e14cd2ad0257707cdd
 
 Why this severity: No update path: the fixed gas makes the proof check fail for good, whatever the pot holds then.
 
-What happens: EthereumPot pays its winner only in a callback checking a proof signature with a fixed 3,000 gas. Under EIP-8151 the check fails and the callback reverts, so a pending draw never settles. Provable's connector accepts neither known sender today, so draws are dormant; its admin can register one again.
+What happens: EthereumPot pays its winner only in a callback checking a proof signature with a fixed 3,000 gas. Under EIP-8151 the check fails and the callback reverts, so a pending draw never settles. Provable's two known senders, silent since early 2022, are unregistered; its admin can register one.
 
 What the team can do: Tell players not to join new pots: nothing can change the proof check; winnings already credited stay withdrawable.
 

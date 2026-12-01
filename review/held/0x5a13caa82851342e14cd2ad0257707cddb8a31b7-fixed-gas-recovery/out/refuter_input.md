@@ -12,7 +12,7 @@ Code: verified (https://etherscan.io/address/0x5a13caa82851342e14cd2ad0257707cdd
 
 Why this severity: No update path: the fixed gas makes the proof check fail for good, whatever the pot holds then.
 
-What happens: EthereumPot pays its winner only in a callback checking a proof signature with a fixed 3,000 gas. Under EIP-8151 the check fails and the callback reverts, so a pending draw never settles. Provable's connector accepts neither known sender today, so draws are dormant; its admin can register one again.
+What happens: EthereumPot pays its winner only in a callback checking a proof signature with a fixed 3,000 gas. Under EIP-8151 the check fails and the callback reverts, so a pending draw never settles. Provable's two known senders, silent since early 2022, are unregistered; its admin can register one.
 
 What the team can do: Tell players not to join new pots: nothing can change the proof check; winnings already credited stay withdrawable.
 
@@ -25,7 +25,7 @@ Evidence:
 
 - what-1: EthereumPot pays its winner only in a callback checking a proof signature with a fixed 3,000 gas.  (checks: cb, step5, gas, sigcmp)
 - what-2: Under EIP-8151 the check fails and the callback reverts, so a pending draw never settles.  (checks: gas, revert, players, slots)
-- what-3: Provable's connector accepts neither known sender today, so draws are dormant; its admin can register one again.  (checks: resolver, unreg, s2unreg, connadmin, admincode, addcb)
+- what-3: Provable's two known senders, silent since early 2022, are unregistered; its admin can register one.  (checks: resolver, unreg, s2unreg, connadmin, admincode, addcb, snonce, snonce12m, s2nonce, s2nonce13m, s2nonce14m)
 
 # Other parts and their checks
 
@@ -99,3 +99,18 @@ Evidence:
 - [ok] addcb: the connector has addCbAddress, the admin's way to register a callback sender
     {"selector": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "fn": "addCbAddress(address,bytes1)"}
     found: 0x627fd3bb present
+- [ok] snonce: the first known sender's transaction count at the block
+    {"nonce": "0x26588a9301b0428d95e6fc3a5024fce8bec12d51", "is": 584553}
+    found: 584553
+- [ok] snonce12m: the same count at block 12,000,000
+    {"nonce": "0x26588a9301b0428d95e6fc3a5024fce8bec12d51", "is": 584553, "at": 12000000}
+    found: 584553
+- [ok] s2nonce: the second known sender's transaction count at the block
+    {"nonce": "0x000042425e06b0b1e8e20a811c91d6864608324b", "is": 63426}
+    found: 63426
+- [ok] s2nonce13m: the second sender's count at block 13,000,000 (2021-08-10)
+    {"nonce": "0x000042425e06b0b1e8e20a811c91d6864608324b", "is": 63418, "at": 13000000}
+    found: 63418
+- [ok] s2nonce14m: unchanged since block 14,000,000 (2022-01-13): silent since early 2022
+    {"nonce": "0x000042425e06b0b1e8e20a811c91d6864608324b", "is": 63426, "at": 14000000}
+    found: 63426
