@@ -1,0 +1,370 @@
+{
+ "cold_read": {
+  "what_is_wrong": "a fixed 3,000-gas ecrecover in the Provable proof check fails after EIP-8151, so bet/lottery draws stop",
+  "how_bad": "CRITICAL, PQ-14 with no update path",
+  "whose_money": "the operator's 0.002 ETH",
+  "what_can_the_team_do": "getFund the 0.002 ETH out; redeploy"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": false,
+   "why": "Game.sol 1939-1940: a failed proof (code 2, line 1126, no revert) makes the callback refund the stake and end the bet, so bets still settle (as refunds); line 1966: the lottery branch checks no proof at all. 'Settles only once ... checks the proof' and 'draws stop' are false",
+   "checks": [
+    "code2",
+    "refundbranch",
+    "lotnoproof"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "tx 0xfc32 from 0x00004242712d...69ab (cast tx); not one of the five senders in the sweep notes; unregistered; nonce 22,237 at 13M, 14M and the block; admin can register",
+   "checks": [
+    "answered",
+    "unreg3",
+    "nonce13",
+    "nonce14",
+    "nonceB",
+    "connadmin",
+    "admincode",
+    "addcb"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": false,
+   "why": "draws do not stop: bets settle as refunds of the stake; the lottery callback has no proof check (and lottery() cannot start: the token's game is another address)",
+   "checks": [
+    "refundbranch",
+    "lotnoproof",
+    "tokgame",
+    "onlygame"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "Game.sol line 1230: safer_ecrecover calls address 1 with the literal 3000 gas",
+   "checks": [
+    "gascall"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "lines 1921-1923, onlyOwner, pays msg.sender",
+   "checks": [
+    "getfund",
+    "ownercode"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "literal 3000, no proxy, no setter for it",
+   "checks": [
+    "gascall"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "AGENTS.md: PQ-14 with no update path is CRITICAL whatever it holds; the bet proof check is dead for good (every bet refunds)",
+   "checks": [
+    "gascall",
+    "refundbranch"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "a gas amount fixed in code",
+   "checks": [
+    "gascall"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": false,
+   "why": "getFund pays the owner, it refunds nobody; players are owed 14.64 ETH of unpaid prizes (waitingPrizes) that refund() pays from the balance, so the action should say the 0.002 ETH backs players' owed prizes",
+   "checks": [
+    "getfund",
+    "wp1",
+    "wp2",
+    "refundfn"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": false,
+   "why": "the 0.002 ETH is less than the 14.64 ETH the contract records as owed to two players, who claim it through refund(): players' money, not the operator's own",
+   "checks": [
+    "bal",
+    "wp1",
+    "wp2",
+    "refundfn"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "does-not-apply",
+   "note": "the recovered key is Provable's ledger/session key, compared with a pubkey hash; no 1271 path in Game.sol"
+  },
+  "unused-implementation": {
+   "result": "tried-holds",
+   "note": "not a proxy; it ran 8 recoveries itself and holds its balance",
+   "checks": [
+    "answered",
+    "bal"
+   ]
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "the gas failure hits before any key comparison"
+  },
+  "setter": {
+   "result": "refutes",
+   "note": "getFund exists but pays the owner; it is no refund, and the money backs players' owed prizes",
+   "checks": [
+    "getfund",
+    "wp1"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "Provable's sender is unregistered but the connector admin, a no-code account, can register one",
+   "checks": [
+    "unreg3",
+    "connadmin",
+    "admincode",
+    "addcb"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "no function settles a bet with a random number without the callback; refundBet only returns stakes",
+   "checks": [
+    "refundbranch"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "gas finding, nothing signed by a party that can migrate"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "this is a PQ-14 gas finding, not a PQ-15 signature another party relies on; nothing to take back"
+  },
+  "wrong-code": {
+   "result": "refutes",
+   "note": "the card says lottery draws need the proof; line 1966 comments that check out",
+   "checks": [
+    "lotnoproof"
+   ]
+  },
+  "value-whose": {
+   "result": "refutes",
+   "note": "players are owed 14.64 ETH recorded in waitingPrizes, more than the 0.002 ETH held",
+   "checks": [
+    "wp1",
+    "wp2",
+    "bal"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "the check is inlined in Game.sol"
+  },
+  "gas": {
+   "result": "refutes",
+   "note": "the failure is handled: a failed proof refunds the stake instead of stopping the bet (lines 1126, 1939-1940)",
+   "checks": [
+    "code2",
+    "refundbranch"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "a rated finding, not a notice"
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "what-1/title: a failed proof refunds the stake (lines 1126, 1939-1940), so bets still settle, and the lottery callback checks no proof (line 1966); the card should say every bet only refunds",
+  "whose: the 0.002 ETH backs 14.64 ETH of unpaid prizes owed to two players (waitingPrizes), so it is players' money",
+  "action: getFund pays the owner and refunds nobody; the action should not call it a refund"
+ ],
+ "checks": [
+  {
+   "id": "gascall",
+   "source": "0x59d2dcd705da352f49798738d83035c12948f835",
+   "file": "Game.sol",
+   "line": 1230,
+   "has": "ret := call(3000, 1, 0, size, 128, size, 32)",
+   "says": "safer_ecrecover forwards a constant 3,000 gas to the precompile"
+  },
+  {
+   "id": "code2",
+   "source": "0x59d2dcd705da352f49798738d83035c12948f835",
+   "file": "Game.sol",
+   "line": 1126,
+   "has": "if (proofVerified == false) return 2;",
+   "says": "a failed proof returns code 2, it does not revert"
+  },
+  {
+   "id": "refundbranch",
+   "source": "0x59d2dcd705da352f49798738d83035c12948f835",
+   "file": "Game.sol",
+   "lines": [
+    1939,
+    1940
+   ],
+   "has": "sendWin(query.gamer, query.amount);",
+   "says": "when the proof check fails, the callback pays the gamer the stake back and ends the bet"
+  },
+  {
+   "id": "lotnoproof",
+   "source": "0x59d2dcd705da352f49798738d83035c12948f835",
+   "file": "Game.sol",
+   "line": 1966,
+   "has": "// require(oraclize_randomDS_proofVerify__returnCode(myId, result, proof) == 0);",
+   "says": "the lottery branch of the callback has its proof check commented out"
+  },
+  {
+   "id": "tokgame",
+   "call": "0x31c643c416368c988f2b8894684e419e260b174a",
+   "fn": "gameAddress()(address)",
+   "is": "0x75eee2b5ffea02f1e14e6a1c40bd30ca94cff975",
+   "says": "the BonusToken's game is another address, so this game's lottery() fails at token.startEthLottery (onlyGame)"
+  },
+  {
+   "id": "onlygame",
+   "source": "0x59d2dcd705da352f49798738d83035c12948f835",
+   "file": "Game.sol",
+   "line": 1609,
+   "has": "require(msg.sender == gameAddress);",
+   "says": "onlyGame guard of startEthLottery"
+  },
+  {
+   "id": "bank0",
+   "call": "0x31c643c416368c988f2b8894684e419e260b174a",
+   "fn": "ethLotteryBank()(uint256)",
+   "is": "0",
+   "says": "no tokens are in the ETH lottery at the block"
+  },
+  {
+   "id": "wp1",
+   "call": "0x59d2dcd705da352f49798738d83035c12948f835",
+   "fn": "waitingPrizes(address)(uint256)",
+   "args": [
+    "0x70393fa22ccbc0fad83e909770eec66c26761f98"
+   ],
+   "is": "14546391752577319587",
+   "says": "a player is owed 14.55 ETH of unpaid prize"
+  },
+  {
+   "id": "wp2",
+   "call": "0x59d2dcd705da352f49798738d83035c12948f835",
+   "fn": "waitingPrizes(address)(uint256)",
+   "args": [
+    "0x4a34a1dd33c66caf384c4ff9de756c3584fa2632"
+   ],
+   "is": "94000000000000000",
+   "says": "another player is owed 0.094 ETH"
+  },
+  {
+   "id": "refundfn",
+   "source": "0x59d2dcd705da352f49798738d83035c12948f835",
+   "file": "Game.sol",
+   "lines": [
+    1886,
+    1888
+   ],
+   "has": "require(address(this).balance >= waitingPrizes[msg.sender]);",
+   "says": "players draw their owed prizes through refund() from the balance"
+  },
+  {
+   "id": "getfund",
+   "source": "0x59d2dcd705da352f49798738d83035c12948f835",
+   "file": "Game.sol",
+   "lines": [
+    1921,
+    1923
+   ],
+   "has": "msg.sender.transfer(weiAmount);",
+   "says": "getFund pays the owner, not players"
+  },
+  {
+   "id": "bal",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x59d2dcd705da352f49798738d83035c12948f835"
+   ],
+   "is": "2000000000000000",
+   "says": "0.002 ETH held"
+  },
+  {
+   "id": "ownercode",
+   "code": "0x81c83721d1e95b10adfd373ab241d995871f4eed",
+   "is": "empty",
+   "says": "owner has no code"
+  },
+  {
+   "id": "answered",
+   "tx": "0xfc328be4a3ea4f30c0da85d44971d75f0add726665d8ed124803c50cf6712b3d",
+   "to": "0x59d2dcd705da352f49798738d83035c12948f835",
+   "ok": true,
+   "says": "a callback (0x38bbfa50) to this game succeeded; cast tx shows its sender 0x00004242712d...69ab"
+  },
+  {
+   "id": "unreg3",
+   "call": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6",
+   "fn": "cbAddress()(address)",
+   "from": "0x00004242712d0fa9e44533f7c836b2024bcb69ab",
+   "is": "0x0000000000000000000000000000000000000000",
+   "says": "that sender is unregistered at the block"
+  },
+  {
+   "id": "nonce13",
+   "nonce": "0x00004242712d0fa9e44533f7c836b2024bcb69ab",
+   "is": 22237,
+   "at": 13000000,
+   "says": "nonce at 13,000,000"
+  },
+  {
+   "id": "nonce14",
+   "nonce": "0x00004242712d0fa9e44533f7c836b2024bcb69ab",
+   "is": 22237,
+   "at": 14000000,
+   "says": "unchanged at 14,000,000"
+  },
+  {
+   "id": "nonceB",
+   "nonce": "0x00004242712d0fa9e44533f7c836b2024bcb69ab",
+   "is": 22237,
+   "says": "unchanged at the block"
+  },
+  {
+   "id": "connadmin",
+   "storage": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6",
+   "slot": "0x3",
+   "is": "0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb",
+   "says": "connector admin"
+  },
+  {
+   "id": "admincode",
+   "code": "0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb",
+   "is": "empty",
+   "says": "admin has no code"
+  },
+  {
+   "id": "addcb",
+   "selector": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6",
+   "fn": "addCbAddress(address,bytes1)",
+   "says": "admin can register a sender"
+  }
+ ]
+}
