@@ -1,0 +1,80 @@
+[
+ {
+  "id": "bal",
+  "says": "1 ETH held",
+  "status": "ok",
+  "found": "1000000000000000000"
+ },
+ {
+  "id": "deps",
+  "says": "no deposit",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "blocks",
+  "says": "no block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "slot3",
+  "says": "the block storage this plasma uses",
+  "status": "ok",
+  "found": "0x000000000000000000000000bde98bce4a4ca1f93c984388a00578b966a5bdb2"
+ },
+ {
+  "id": "bsowner",
+  "says": "the block storage's owner is this plasma, so its setOperator forwards with authority",
+  "status": "ok",
+  "found": "0x968de1a8ee18a1ec4723cb9262a0ae0c8708fe1f"
+ },
+ {
+  "id": "bsop",
+  "says": "block submission looks up the recovered signer in the operator mapping",
+  "status": "ok",
+  "found": "present in 7,540 bytes"
+ },
+ {
+  "id": "bsprefix",
+  "says": "block headers are signed as Ethereum signed messages",
+  "status": "ok",
+  "found": "present in 7,540 bytes"
+ },
+ {
+  "id": "ecgas",
+  "says": "the recovery call forwards all gas, no fixed amount",
+  "status": "ok",
+  "found": "present in 7,540 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 path in the block storage",
+  "status": "ok",
+  "found": "absent in 7,540 bytes"
+ },
+ {
+  "id": "setop",
+  "says": "the owner sets operators",
+  "status": "ok",
+  "found": "0x77754136 present"
+ },
+ {
+  "id": "slot7",
+  "says": "the owner",
+  "status": "ok",
+  "found": "0x0000000000000000000000001f8ce8d75d59c4ccceb6fcf26a7a55a7ec1505b0"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner is a plain account",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "ownernonce",
+  "says": "the owner key has sent transactions: presumed live",
+  "status": "ok",
+  "found": "16"
+ }
+]

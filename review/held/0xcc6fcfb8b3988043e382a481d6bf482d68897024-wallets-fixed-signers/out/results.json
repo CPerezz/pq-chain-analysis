@@ -1,0 +1,158 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the dispatcher lists exactly four functions (threshold, execute, ownersArr, nonce); none sets owners",
+  "status": "ok",
+  "found": "present in 1,506 bytes"
+ },
+ {
+  "id": "execsel",
+  "says": "execute is the only paying function",
+  "status": "ok",
+  "found": "0xa0ab9653 present"
+ },
+ {
+  "id": "executor",
+  "says": "execute compares msg.sender only with the executor argument (or accepts a zero executor)",
+  "status": "ok",
+  "found": "present in 1,506 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "each signature is recovered by a call forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 1,506 bytes"
+ },
+ {
+  "id": "order",
+  "says": "each recovered address must exceed the previous one and be flagged in the isOwner mapping (slot 2)",
+  "status": "ok",
+  "found": "present in 1,506 bytes"
+ },
+ {
+  "id": "thr",
+  "says": "three owner signatures are needed",
+  "status": "ok",
+  "found": "3"
+ },
+ {
+  "id": "nonce",
+  "says": "8,874 signed payouts have run",
+  "status": "ok",
+  "found": "8874"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 1.01 ETH",
+  "status": "ok",
+  "found": "1012500922093991099"
+ },
+ {
+  "id": "no1271a",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "nor through the legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "s0",
+  "says": "owner 0 at the block",
+  "status": "ok",
+  "found": "0x055e33181cfbba8a2c90cb04bd19f20a1859d806"
+ },
+ {
+  "id": "s1",
+  "says": "owner 1 at the block",
+  "status": "ok",
+  "found": "0x0ec2a3488b76b382f31b54b9da0d21d46bd458b0"
+ },
+ {
+  "id": "s2",
+  "says": "owner 2 at the block",
+  "status": "ok",
+  "found": "0xbaaef19477bc7ff55bd3a0d83d19af6769e8c624"
+ },
+ {
+  "id": "s3",
+  "says": "owner 3 at the block",
+  "status": "ok",
+  "found": "0xbb10758ad3e6ec23c48ba43297d08786a4553c0e"
+ },
+ {
+  "id": "s4",
+  "says": "owner 4 at the block",
+  "status": "ok",
+  "found": "0xce8739792e032d106d25c73f56b696d5d706093d"
+ },
+ {
+  "id": "s5",
+  "says": "there is no sixth owner: the wallet has five",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidFEOpcode'})"
+ },
+ {
+  "id": "c0",
+  "says": "owner 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "owner 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c3",
+  "says": "owner 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c4",
+  "says": "owner 4 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n0",
+  "says": "owner 0 has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "n1",
+  "says": "owner 1 has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "n2",
+  "says": "owner 2 has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "n3",
+  "says": "owner 3 has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "n4",
+  "says": "owner 4 has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ }
+]

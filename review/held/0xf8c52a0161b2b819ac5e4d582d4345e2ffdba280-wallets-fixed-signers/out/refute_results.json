@@ -1,0 +1,80 @@
+[
+ {
+  "id": "validsig",
+  "says": "every spend path recovers each signature with ecrecover before distinctness/owner checks",
+  "status": "ok",
+  "found": "OwnbitMultiSig.sol lines 214-227: function _validSignature(address erc20Contract, address destination, uint256 value, uint8[] vs, bytes32[] rs, bytes32[] "
+ },
+ {
+  "id": "distinct",
+  "says": "each recovered address must be a distinct stored owner",
+  "status": "ok",
+  "found": "OwnbitMultiSig.sol lines 230-246: function _distinctOwners(address[] addrs) private constant returns (bool) { if (addrs.length > owners.length) { return f"
+ },
+ {
+  "id": "no-1271-src",
+  "says": "the only signature check in the file is ecrecover-based; no isValidSignature exists",
+  "status": "ok",
+  "found": "OwnbitMultiSig.sol lines 1-247: pragma solidity ^0.4.21; // This is the ETH/ERC20 multisig contract for Ownbit. // // For 2-of-3 multisig, to authorize "
+ },
+ {
+  "id": "no-setowners",
+  "says": "owners/required are written only in the constructor; no other function assigns them",
+  "status": "ok",
+  "found": "OwnbitMultiSig.sol lines 77-87: constructor(address[] _owners, uint _required) public validRequirement(_owners.length, _required) { for (uint i=0; i<_ow"
+ },
+ {
+  "id": "required",
+  "says": "required signatures = 2",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "owners",
+  "says": "two fixed owners",
+  "status": "ok",
+  "found": "('0xe667d8bb594bc18ba9f8930f8885ab2a05c7dc88', '0x546732c184fba1615c0ae9c4bf7f20a3dd07d7e6')"
+ },
+ {
+  "id": "ctor",
+  "says": "constructor sets owners and required",
+  "status": "ok",
+  "found": "OwnbitMultiSig.sol lines 77-87: constructor(address[] _owners, uint _required) public validRequirement(_owners.length, _required) { for (uint i=0; i<_ow"
+ },
+ {
+  "id": "c1",
+  "says": "owner 1 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 2 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n1",
+  "says": "owner 1 never sent a tx",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "n2",
+  "says": "owner 2 never sent a tx",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "tx1",
+  "says": "a real signed spend succeeded",
+  "status": "ok",
+  "found": "block 11,216,030, to 0xf8c52a0161b2b819ac5e4d582d4345e2ffdba280, succeeded"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.2792 ETH",
+  "status": "ok",
+  "found": "279213225200572505"
+ }
+]

@@ -1,0 +1,80 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "the second approver is recovered with plain ECDSA",
+  "status": "ok",
+  "found": "browser/WalletSimple.sol lines 422-422: return ecrecover(operationHash, v, r, s);"
+ },
+ {
+  "id": "initonce",
+  "says": "init sets three non-zero signers, the only write to the signer mapping",
+  "status": "ok",
+  "found": "browser/WalletSimple.sol lines 71-79: function init(address[] calldata allowedSigners) external onlyUninitialized { require(allowedSigners.length == 3, \"Inval"
+ },
+ {
+  "id": "initdone",
+  "says": "init has run, so it cannot run again",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "callergate",
+  "says": "the caller must be a signer, checked by address only",
+  "status": "ok",
+  "found": "browser/WalletSimple.sol lines 130-130: require(isSigner(msg.sender), \"Non-signer in onlySigner method\");"
+ },
+ {
+  "id": "sendeth",
+  "says": "sendMultiSig needs a signer as caller",
+  "status": "ok",
+  "found": "browser/WalletSimple.sol lines 180-180: ) external onlySigner {"
+ },
+ {
+  "id": "sendtoken",
+  "says": "sendMultiSigToken needs a signer as caller",
+  "status": "ok",
+  "found": "browser/WalletSimple.sol lines 305-305: ) external onlySigner {"
+ },
+ {
+  "id": "notself",
+  "says": "the recovered approver must be a signer and differ from the caller",
+  "status": "ok",
+  "found": "browser/WalletSimple.sol lines 372-374: require(isSigner(otherSigner), \"Invalid signer\"); require(otherSigner != msg.sender, \"Signers cannot be equal\");"
+ },
+ {
+  "id": "no1271a",
+  "says": "no ERC-1271 path",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "no legacy ERC-1271 path",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "known",
+  "says": "0x74a6a302 is a signer of this wallet",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "oknown",
+  "says": "that signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "safemode",
+  "says": "safe mode is off",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "usdt",
+  "says": "the wallet holds 24,990 USDT",
+  "status": "ok",
+  "found": "24990000000"
+ }
+]

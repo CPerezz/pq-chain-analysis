@@ -1,0 +1,62 @@
+[
+ {
+  "id": "fixed-signers",
+  "says": "the signers are set once in the constructor",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 135-135: signers = allowedSigners;"
+ },
+ {
+  "id": "onlysigner",
+  "says": "sendMultiSig requires the caller to be a signer",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 156-161: modifier onlySigner { if (!isSigner(msg.sender)) { revert(); } _; }"
+ },
+ {
+  "id": "ecdsa",
+  "says": "the second signer is recovered with ecrecover",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 336-336: return ecrecover(operationHash, v, r, s);"
+ },
+ {
+  "id": "notself",
+  "says": "the recovered signer must differ from the caller",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 295-298: if (otherSigner == msg.sender) { // Cannot approve own transaction revert(); }"
+ },
+ {
+  "id": "signers",
+  "says": "the first of three fixed signers",
+  "status": "ok",
+  "found": "0x53f7b277ad149ca04f9ff3cc9c7560baff29ef7c"
+ },
+ {
+  "id": "s0",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "s1",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "s2",
+  "says": "signer 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "absent in 3,494 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the wallet holds 2.82 ETH",
+  "status": "ok",
+  "found": "2819829040000000000"
+ }
+]

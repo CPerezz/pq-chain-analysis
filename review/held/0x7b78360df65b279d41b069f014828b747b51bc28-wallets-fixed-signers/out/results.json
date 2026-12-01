@@ -1,0 +1,110 @@
+[
+ {
+  "id": "ctor",
+  "says": "the constructor writes the owners and the threshold",
+  "status": "ok",
+  "found": "SimpleMultiSig.sol lines 31-49: constructor(uint threshold_, address[] owners_, uint chainId) public { require(owners_.length <= 10 && threshold_ <= own"
+ },
+ {
+  "id": "exec",
+  "says": "execute is the wallet's only spending function",
+  "status": "ok",
+  "found": "SimpleMultiSig.sol lines 52-52: function execute(uint8[] sigV, bytes32[] sigR, bytes32[] sigS, address destination, uint value, bytes data, address exec"
+ },
+ {
+  "id": "len",
+  "says": "execute requires exactly threshold signatures",
+  "status": "ok",
+  "found": "SimpleMultiSig.sol lines 53-53: require(sigR.length == threshold);"
+ },
+ {
+  "id": "executor",
+  "says": "the executor only limits who submits; with zero anyone may",
+  "status": "ok",
+  "found": "SimpleMultiSig.sol lines 55-55: require(executor == msg.sender || executor == address(0));"
+ },
+ {
+  "id": "recover",
+  "says": "each signature is recovered with ecrecover and must be a stored owner",
+  "status": "ok",
+  "found": "SimpleMultiSig.sol lines 63-64: address recovered = ecrecover(totalHash, sigV[i], sigR[i], sigS[i]); require(recovered > lastAdd && isOwner[recovered]);"
+ },
+ {
+  "id": "call",
+  "says": "after the signatures pass, execute sends the value and data the owners signed",
+  "status": "ok",
+  "found": "SimpleMultiSig.sol lines 73-73: assembly { success := call(gasLimit, destination, value, add(data, 0x20), mload(data), 0, 0) }"
+ },
+ {
+  "id": "threshold",
+  "says": "two signatures are required",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "owners-len",
+  "says": "the wallet stores three owners",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "owner0",
+  "says": "owner 1",
+  "status": "ok",
+  "found": "0x5bcc3ca0ed389a70163410ed8fa6e66d06287f25"
+ },
+ {
+  "id": "owner1",
+  "says": "owner 2",
+  "status": "ok",
+  "found": "0xae161677a4d56719d024b93ec374d6761d546974"
+ },
+ {
+  "id": "owner2",
+  "says": "owner 3",
+  "status": "ok",
+  "found": "0xb7463f1847558a6bd5053231f16e55bc2e534f8c"
+ },
+ {
+  "id": "c0",
+  "says": "owner 1 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "owner 2 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "owner 3 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n0",
+  "says": "owner 1 has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "n1",
+  "says": "owner 2 has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "n2",
+  "says": "owner 3 has never sent a transaction",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.42111 ETH",
+  "status": "ok",
+  "found": "421110000000000000"
+ }
+]

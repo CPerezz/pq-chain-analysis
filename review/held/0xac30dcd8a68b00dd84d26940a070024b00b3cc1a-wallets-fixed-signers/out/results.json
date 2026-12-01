@@ -1,0 +1,134 @@
+[
+ {
+  "id": "exec",
+  "says": "execute is the wallet's spending function",
+  "status": "ok",
+  "found": "0xa0ab9653 present"
+ },
+ {
+  "id": "ecrec",
+  "says": "each signature is recovered with all remaining gas and must exceed the last and be flagged in isOwner (slot 2)",
+  "status": "ok",
+  "found": "present in 2,154 bytes"
+ },
+ {
+  "id": "executor",
+  "says": "the only caller check compares msg.sender with the executor argument",
+  "status": "ok",
+  "found": "present in 2,154 bytes"
+ },
+ {
+  "id": "store",
+  "says": "execute increments the nonce in slot 0",
+  "status": "ok",
+  "found": "present in 2,154 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "nor through the legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "thr",
+  "says": "2 owner signatures are needed",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "nonce",
+  "says": "4 signed executions have run",
+  "status": "ok",
+  "found": "4"
+ },
+ {
+  "id": "len",
+  "says": "the owner array holds 3 addresses",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "probe",
+  "says": "a call with signatures that recover to no owner is refused, whoever sends it",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.2129 ETH",
+  "status": "ok",
+  "found": "212900000000000000"
+ },
+ {
+  "id": "s0",
+  "says": "owner 0 at the block",
+  "status": "ok",
+  "found": "0x1951a09eafd91f32534692532bb6332512d59bc5"
+ },
+ {
+  "id": "s1",
+  "says": "owner 1 at the block",
+  "status": "ok",
+  "found": "0x3a563346d1ac485a3ec065f6b08504cc59c7cef0"
+ },
+ {
+  "id": "s2",
+  "says": "owner 2 at the block",
+  "status": "ok",
+  "found": "0xb55f7af6e2e85d9515d6455d5e02b5290dd2c67c"
+ },
+ {
+  "id": "s3",
+  "says": "there is no fourth owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidFEOpcode'})"
+ },
+ {
+  "id": "dispatch",
+  "says": "the dispatcher lists exactly four functions (threshold, execute, ownersArr, nonce); none sets owners",
+  "status": "ok",
+  "found": "present in 2,154 bytes"
+ },
+ {
+  "id": "c0",
+  "says": "owner 0 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n0",
+  "says": "owner 0 has sent 0 transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "c1",
+  "says": "owner 1 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n1",
+  "says": "owner 1 has sent 0 transactions",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "c2",
+  "says": "owner 2 holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "n2",
+  "says": "owner 2 has sent 466 transactions",
+  "status": "ok",
+  "found": "466"
+ }
+]

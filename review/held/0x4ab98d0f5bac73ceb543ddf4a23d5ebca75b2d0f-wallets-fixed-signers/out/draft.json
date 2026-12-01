@@ -1,0 +1,46 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "wallets-fixed-signers",
+ "severity": "INFORMATIONAL",
+ "impact": "funds-locked",
+ "evidence_level": "source",
+ "title": "Ownbit multisig wallet locks its USDT once all owners take real code",
+ "justification": {"text": "Only ECDSA signatures from three fixed owners move funds; the wallet locks once none can still sign.", "checks": ["spend", "ecrec", "noowners", "o0", "o1", "o2"]},
+ "whose": {"value": "users", "checks": ["usdt", "owners"]},
+ "action": {"text": "Because inactivity already dropped the required signatures to one, move the USDT out before all three owners take real code.", "checks": ["reqnow", "inactive0", "inactive1", "inactive2"]},
+ "what": [
+  {"text": "This wallet pays out when enough of its three fixed owners sign with ECDSA; spend() never checks who calls it.", "checks": ["spend", "ecrec", "thr", "owners"]},
+  {"text": "All three owners have been inactive over a year, so today just one signature suffices; funds lock only once all three owner accounts take real code.", "checks": ["reqnow", "inactive0", "inactive1", "inactive2", "usdt"]}
+ ],
+ "evidence": [
+  {"text": "[spend()](https://etherscan.io/address/0x4ab98d0f5bac73ceb543ddf4a23d5ebca75b2d0f#code) requires getRequiredWithoutInactive() distinct ECDSA signatures and never reads msg.sender.", "checks": ["spend", "validsig", "ecrec"]},
+  {"text": "[getRequiredWithoutInactive()](https://etherscan.io/address/0x4ab98d0f5bac73ceb543ddf4a23d5ebca75b2d0f#code) returns 1: all three owners passed MAX_INACTIVE_TIME without a fresh signature.", "checks": ["reqnow", "inactive0", "inactive1", "inactive2", "now"]}
+ ],
+ "facts": {},
+ "mechanism": "spend (lines 117-126) requires _validSignature on the destination, value and data, then calls out. _validSignature (lines 157-175) recovers each of the caller-supplied signatures with ecrecover (line 166), requires the recovered addresses to be distinct existing owners (_distinctOwners, lines 178-195), refreshes their active timestamps, then requires the count to be at least getRequiredWithoutInactive() -- computed again after the refresh. No line in spend or _validSignature reads msg.sender: a relayer can submit anyone's gathered signatures. getRequiredWithoutInactive (lines 135-153) counts owners whose active timestamp is within MAX_INACTIVE_TIME (35,942,400s) of block.timestamp; with none active it still requires 1. At this block all three owners' active timestamps are already more than MAX_INACTIVE_TIME behind the block timestamp, so only 1 signature is required right now. Under EIP-8151 an owner whose account takes real code can no longer be recovered; no function replaces an owner or lowers the active-owner floor below 1, so the wallet locks only once all three owners' accounts have real code (an EIP-7702 delegation still recovers).",
+ "ruled_out": [
+  "A direct call by an owner replacing a signature: spend() and _validSignature never reference msg.sender; only the recovered addresses are checked.",
+  "An ERC-1271 path for an owner with code: the verified source has no isValidSignature function.",
+  "A way to replace an owner or required count: getOwners and getRequired have no setter in the source; active() only refreshes an owner's own timestamp.",
+  "The other 14 addresses running this code: this card covers this address only."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "spend", "source": "0x4ab98d0f5bac73ceb543ddf4a23d5ebca75b2d0f", "file": "OwnbitMultiSig.sol", "lines": [117, 126], "has": "function spend(address destination, uint256 value, uint8[] memory vs, bytes32[] memory rs, bytes32[] memory ss, bytes calldata data) external {", "says": "spend takes signature arrays and has no caller check"},
+  {"id": "validsig", "source": "0x4ab98d0f5bac73ceb543ddf4a23d5ebca75b2d0f", "file": "OwnbitMultiSig.sol", "lines": [157, 175], "has": "function _validSignature(address destination, uint256 value, uint8[] memory vs, bytes32[] memory rs, bytes32[] memory ss, bytes memory data) private returns (bool) {", "says": "_validSignature recovers every signature and re-checks the active-owner count"},
+  {"id": "ecrec", "source": "0x4ab98d0f5bac73ceb543ddf4a23d5ebca75b2d0f", "file": "OwnbitMultiSig.sol", "line": 166, "has": "addrs[i] = ecrecover(message, vs[i]+27, rs[i], ss[i]);", "says": "each signature is recovered with ECDSA"},
+  {"id": "noowners", "source": "0x4ab98d0f5bac73ceb543ddf4a23d5ebca75b2d0f", "file": "OwnbitMultiSig.sol", "lines": [79, 94], "has": "function getOwners() public view returns (address[] memory) {", "says": "getOwners and the neighboring view functions expose owners and required with no setter among them"},
+  {"id": "reqnow", "call": "0x4ab98d0f5bac73ceb543ddf4a23d5ebca75b2d0f", "fn": "getRequiredWithoutInactive()(uint256)", "is": 1, "says": "only 1 signature is required right now"},
+  {"id": "thr", "call": "0x4ab98d0f5bac73ceb543ddf4a23d5ebca75b2d0f", "fn": "getRequired()(uint256)", "is": 2, "says": "the nominal requirement is 2 of 3 owners"},
+  {"id": "owners", "call": "0x4ab98d0f5bac73ceb543ddf4a23d5ebca75b2d0f", "fn": "getOwners()(address[])", "is": ["0x49dd9f4c0b1d45ef6af5b49f529d719e385fcf22", "0xc426d591ea383aaa92027c189ad7ef6efdd03977", "0xcf21c149ab789a4b5ab869bfb73669fe8955faaa"], "says": "the three fixed owners"},
+  {"id": "o0", "code": "0x49dd9f4c0b1d45ef6af5b49f529d719e385fcf22", "is": "empty", "says": "owner 0 has no code"},
+  {"id": "o1", "code": "0xc426d591ea383aaa92027c189ad7ef6efdd03977", "is": "empty", "says": "owner 1 has no code"},
+  {"id": "o2", "code": "0xcf21c149ab789a4b5ab869bfb73669fe8955faaa", "is": "empty", "says": "owner 2 has no code"},
+  {"id": "inactive0", "call": "0x4ab98d0f5bac73ceb543ddf4a23d5ebca75b2d0f", "fn": "getOwnerActiveTime(address)(uint256)", "args": ["0x49dd9f4c0b1d45ef6af5b49f529d719e385fcf22"], "is": 1691562347, "says": "owner 0's last active timestamp"},
+  {"id": "inactive1", "call": "0x4ab98d0f5bac73ceb543ddf4a23d5ebca75b2d0f", "fn": "getOwnerActiveTime(address)(uint256)", "args": ["0xc426d591ea383aaa92027c189ad7ef6efdd03977"], "is": 1691562347, "says": "owner 1's last active timestamp"},
+  {"id": "inactive2", "call": "0x4ab98d0f5bac73ceb543ddf4a23d5ebca75b2d0f", "fn": "getOwnerActiveTime(address)(uint256)", "args": ["0xcf21c149ab789a4b5ab869bfb73669fe8955faaa"], "is": 1691134583, "says": "owner 2's last active timestamp"},
+  {"id": "now", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getCurrentBlockTimestamp()(uint256)", "is": 1794969479, "says": "the block's timestamp, more than MAX_INACTIVE_TIME (35,942,400s) past every owner's last active time"},
+  {"id": "usdt", "call": "0xdac17f958d2ee523a2206206994597c13d831ec7", "fn": "balanceOf(address)(uint256)", "args": ["0x4ab98d0f5bac73ceb543ddf4a23d5ebca75b2d0f"], "is": "988306066", "says": "the wallet holds about 988.3 USDT"}
+ ]
+}

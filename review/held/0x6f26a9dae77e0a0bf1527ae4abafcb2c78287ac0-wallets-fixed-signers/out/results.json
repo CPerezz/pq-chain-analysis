@@ -1,0 +1,128 @@
+[
+ {
+  "id": "dispatch",
+  "says": "the dispatcher lists seven functions; none sets owners or threshold",
+  "status": "ok",
+  "found": "present in 2,455 bytes"
+ },
+ {
+  "id": "executor",
+  "says": "execute compares msg.sender only with the executor argument (or accepts a zero executor)",
+  "status": "ok",
+  "found": "present in 2,455 bytes"
+ },
+ {
+  "id": "loop",
+  "says": "the signature loop runs threshold (slot 1) times",
+  "status": "ok",
+  "found": "present in 2,455 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "each signature is recovered by a call to the precompile forwarding all remaining gas",
+  "status": "ok",
+  "found": "present in 2,455 bytes"
+ },
+ {
+  "id": "order",
+  "says": "each recovered address must exceed the previous one and be flagged in the isOwner mapping (slot 2), else bad_sig",
+  "status": "ok",
+  "found": "present in 2,455 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "the code never asks an owner through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271b",
+  "says": "nor through the legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "thr",
+  "says": "two owner signatures are needed",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "nown",
+  "says": "the owners array holds three entries",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "s3",
+  "says": "there is no fourth owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidFEOpcode'})"
+ },
+ {
+  "id": "bal",
+  "says": "the wallet holds 0.32 ETH",
+  "status": "ok",
+  "found": "320000000000000000"
+ },
+ {
+  "id": "payout",
+  "says": "a signed execute on this wallet succeeded",
+  "status": "ok",
+  "found": "block 11,020,146, to 0x6f26a9dae77e0a0bf1527ae4abafcb2c78287ac0, succeeded"
+ },
+ {
+  "id": "s0",
+  "says": "owner 0 at the block",
+  "status": "ok",
+  "found": "0x1ab13e18c2f1e9eb2e2005afd569d14f53f8a306"
+ },
+ {
+  "id": "f0",
+  "says": "owner 0 is flagged in the isOwner mapping",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "c0",
+  "says": "owner 0 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "s1",
+  "says": "owner 1 at the block",
+  "status": "ok",
+  "found": "0xea922439112147b1e9661361ac96725fad822f0a"
+ },
+ {
+  "id": "f1",
+  "says": "owner 1 is flagged in the isOwner mapping",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "c1",
+  "says": "owner 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "s2",
+  "says": "owner 2 at the block",
+  "status": "ok",
+  "found": "0xf7e657d8f7f1ed9177cef8dae1bba5d82a8145f7"
+ },
+ {
+  "id": "f2",
+  "says": "owner 2 is flagged in the isOwner mapping",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "c2",
+  "says": "owner 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

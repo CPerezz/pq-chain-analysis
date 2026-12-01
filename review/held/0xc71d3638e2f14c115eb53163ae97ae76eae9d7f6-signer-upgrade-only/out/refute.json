@@ -1,0 +1,410 @@
+{
+ "cold_read": {
+  "what_is_wrong": "a recipient's exit re-recovers the signer of the plasma transaction that paid it; if that signer takes real code, the exit cannot start",
+  "how_bad": "LOW: a live owner can install a one-time module that changes exits",
+  "whose_money": "users': 1.06 ETH from 4 deposits",
+  "what_can_the_team_do": "the owner installs a slot-5 module via 0xcb78f233 before the fork; users exit first"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "1.0625 ETH and 4 deposits read at the block (14 blocks per the author's run); part may be 0.05 ETH exit bonds, still users'",
+   "checks": [
+    "bal",
+    "deps",
+    "g158"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "startExit's only caller comparison is caller == output recipient; the parser recovers and stores the paying transaction's signer",
+   "checks": [
+    "exitcaller",
+    "recstore"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "a zero recovery makes the parser return an empty transaction; no ERC-1271 path",
+   "checks": [
+    "zerochk",
+    "no1271"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "the tx succeeded; its sender is the recovered signer, as the bullet now says",
+   "checks": [
+    "tx"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "as what-2 and what-3",
+   "checks": [
+    "exitcaller",
+    "zerochk"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "delegate chain slot 6 -> slot 4 -> slot 5 runs in the plasma's storage; slot 5 unset; 0xcb78f233 is owner-only and set-once; owner plain and live",
+   "checks": [
+    "fb6",
+    "fb4",
+    "fb5",
+    "slot5",
+    "set5own",
+    "set5body",
+    "ownercode",
+    "ownernonce"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "a live owner upgrade fixes it: LOW by the protocol-change table",
+   "checks": [
+    "set5own",
+    "set5body",
+    "ownernonce"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "the recipient relies on the payer's in-block signature, re-checked at exit; the payer cannot take it back alone (see taken-back)",
+   "checks": [
+    "exitcaller",
+    "recstore"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "code in slot 5 runs for any selector unknown to the three codes, in the plasma's storage, so it can record and pay exits; the owner can set it once",
+   "checks": [
+    "fb5",
+    "set5own",
+    "set5body"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "users' deposits (and any bonds) held here",
+   "checks": [
+    "bal",
+    "deps"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no ERC-1271 selector in the plasma or slot-4 code",
+   "checks": [
+    "no1271",
+    "no1271i"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "the address holds the ETH and recorded 4 deposits itself"
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "the card speaks of users' transaction signers, not a stored key"
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "0xcb78f233: caller must be the slot-7 owner, slot 5 must be zero, then slot 5 is written; slot 4's fallback delegate-calls slot 5",
+   "checks": [
+    "set5own",
+    "set5body",
+    "fb5",
+    "slot5",
+    "ownernonce"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "halt flag false; startExit is open",
+   "checks": [
+    "halt"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "the four selectors the author left out are getters; the other ETH outflows (own-deposit withdrawal, buyouts of started exits, bad-block reward) do not pay a transfer recipient without the re-checked signature",
+   "checks": [
+    "g158",
+    "g48b",
+    "g4a6",
+    "gffe",
+    "exitcaller",
+    "imdep",
+    "s4dw"
+   ]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "the exit is gated on caller == recipient and re-recovers the payer's signature",
+   "checks": [
+    "exitcaller",
+    "recstore"
+   ]
+  },
+  "taken-back": {
+   "result": "tried-holds",
+   "note": "no function lets the payer alone cancel a recipient's exit: exits are finalized from the queue after 7 days; the payer's other outflows are its own-deposit withdrawal (0x039aebae, challenged by the operator-signed funding transaction via 0x6a7596f2) and buyouts that need the exit owner; an exit of the payer's spent input is challenged with the spending transaction, which recovers fine without migration",
+   "checks": [
+    "s4dw",
+    "s4dwc",
+    "s4ec",
+    "g48b"
+   ]
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "the checks read this address's code and the delegates in its own slots",
+   "checks": [
+    "slot6",
+    "slot4"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "1.0625 ETH at this address, users'",
+   "checks": [
+    "bal",
+    "deps"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "the parser and recovery are in this code; delegates run in its storage",
+   "checks": [
+    "recstore",
+    "fb6"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding; the recovery forwards all gas",
+   "checks": [
+    "ecgas"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "not a notice; nothing fails with nobody migrating (the recovery forwards all gas)",
+   "checks": [
+    "ecgas"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "slot6",
+   "storage": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "slot": "0x6",
+   "is": "0x000000000000000000000000bde06754f9184f79227832d1621f57abed594a53",
+   "says": "the plasma's fallback delegate (slot 6)"
+  },
+  {
+   "id": "fb6",
+   "bytecode": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "has": "6000600660009054906101000a900473ffffffffffffffffffffffffffffffffffffffff1690506040513660008237368101806040526040813684866107d05a03f4",
+   "says": "unknown selectors are delegate-called to the address in slot 6"
+  },
+  {
+   "id": "fb4",
+   "bytecode": "0xbde06754f9184f79227832d1621f57abed594a53",
+   "has": "5b6000600460009054906101000a900473ffffffffffffffffffffffffffffffffffffffff1690506040513660008237368101806040526040813684866107d05a03f4",
+   "says": "the slot-6 code, run in the plasma's storage, delegate-calls its own unknown selectors to the address in slot 4"
+  },
+  {
+   "id": "slot4",
+   "storage": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "slot": "0x4",
+   "is": "0x00000000000000000000000006b23cce779a797feab2a2adad6840649a137728",
+   "says": "slot 4 holds the next delegate"
+  },
+  {
+   "id": "fb5",
+   "bytecode": "0x06b23cce779a797feab2a2adad6840649a137728",
+   "has": "6000600560009054906101000a900473ffffffffffffffffffffffffffffffffffffffff1690506040513660008237368101806040526040813684866107d05a03f4",
+   "says": "the slot-4 code delegate-calls its unknown selectors to the address in slot 5"
+  },
+  {
+   "id": "slot5",
+   "storage": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "slot": "0x5",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "slot 5 is still unset"
+  },
+  {
+   "id": "set5sel",
+   "bytecode": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "has": "63cb78f233",
+   "says": "selector 0xcb78f233 is dispatched"
+  },
+  {
+   "id": "set5own",
+   "bytecode": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "has": "6000600760009054906101000a900473ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff163373ffffffffffffffffffffffffffffffffffffffff1614151561354857600080fd",
+   "says": "0xcb78f233 (body at 0x34ea) requires the caller to be the owner in slot 7"
+  },
+  {
+   "id": "set5body",
+   "bytecode": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "has": "5b600073ffffffffffffffffffffffffffffffffffffffff16600560009054906101000a900473ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff161415156135e157600080fd5b81600560006101000a81548173ffffffffffffffffffffffffffffffffffffffff021916908373ffffffffffffffffffffffffffffffffffffffff1602179055",
+   "says": "it then requires slot 5 to be zero and writes the given address there"
+  },
+  {
+   "id": "slot7",
+   "storage": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "slot": "0x7",
+   "is": "0x0000000000000000000000000ee0d3f8558239fbf884d5e06bfd64c21874adc9",
+   "says": "the owner"
+  },
+  {
+   "id": "ownercode",
+   "code": "0x0ee0d3f8558239fbf884d5e06bfd64c21874adc9",
+   "is": "empty",
+   "says": "the owner is a plain account"
+  },
+  {
+   "id": "ownernonce",
+   "nonce": "0x0ee0d3f8558239fbf884d5e06bfd64c21874adc9",
+   "min": 27,
+   "says": "the owner key has sent transactions: presumed live"
+  },
+  {
+   "id": "g158",
+   "bytecode": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "has": "5b66b1a2bc2ec500008156",
+   "says": "0x158f0706 (body 0x1492) returns the constant 0.05 ETH"
+  },
+  {
+   "id": "g48b",
+   "bytecode": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "has": "5b62093a808156",
+   "says": "0x48bd9892 (body 0x1775) returns the constant 604800 (7 days)"
+  },
+  {
+   "id": "g4a6",
+   "bytecode": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "has": "5b600360009054906101000a900473ffffffffffffffffffffffffffffffffffffffff168156",
+   "says": "0x4a673e98 (body 0x177c) returns slot 3, the block storage"
+  },
+  {
+   "id": "gffe",
+   "bytecode": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "has": "5b600260009054906101000a900473ffffffffffffffffffffffffffffffffffffffff168156",
+   "says": "0xffed4bf5 (body 0x395e) returns slot 2, the exit queue"
+  },
+  {
+   "id": "exitcaller",
+   "bytecode": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "has": "3373ffffffffffffffffffffffffffffffffffffffff16836000015173ffffffffffffffffffffffffffffffffffffffff1614151561",
+   "says": "startExit requires the caller to be the output's recipient, not the transaction's signer"
+  },
+  {
+   "id": "recstore",
+   "bytecode": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "has": "602060405103518b6080019073ffffffffffffffffffffffffffffffffffffffff16",
+   "says": "the parser stores the recovered signer"
+  },
+  {
+   "id": "zerochk",
+   "bytecode": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "has": "600073ffffffffffffffffffffffffffffffffffffffff168b6080015173ffffffffffffffffffffffffffffffffffffffff16141561",
+   "says": "a zero recovered signer gives an empty transaction"
+  },
+  {
+   "id": "ecgas",
+   "bytecode": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "has": "6040516020810390808403906000865af1",
+   "says": "the recovery call forwards all gas (GAS), no fixed amount"
+  },
+  {
+   "id": "no1271",
+   "bytecode": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 selector in the plasma code"
+  },
+  {
+   "id": "no1271i",
+   "bytecode": "0x06b23cce779a797feab2a2adad6840649a137728",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 selector in the slot-4 code"
+  },
+  {
+   "id": "bal",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6"
+   ],
+   "is": "1062500000000000000",
+   "says": "ETH held"
+  },
+  {
+   "id": "deps",
+   "call": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "fn": "depositCounter()(uint256)",
+   "is": 4,
+   "says": "4 deposits"
+  },
+  {
+   "id": "halt",
+   "call": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "data": "0x2c4683c4",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the halt flag read by block submission is false"
+  },
+  {
+   "id": "tx",
+   "tx": "0x6edc6a1ce21805b7865521d6caad4c89a95bbe7bcfe9c1584327f8d709d29476",
+   "to": "0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6",
+   "ok": true,
+   "says": "a startExit that recovered a signer succeeded"
+  },
+  {
+   "id": "imdep",
+   "bytecode": "0xbde06754f9184f79227832d1621f57abed594a53",
+   "has": "63d0e30db0",
+   "says": "the slot-6 code holds deposit(); with 0x4dee4a31, 0xa92d0ebb, 0x72a609ff, 0xeed8e608 (buyouts of started exits) and 0xaa67c919 (deposit for another account)"
+  },
+  {
+   "id": "s4dw",
+   "bytecode": "0x06b23cce779a797feab2a2adad6840649a137728",
+   "has": "63039aebae",
+   "says": "the slot-4 code holds 0x039aebae (a depositor starts withdrawing its own deposit with a 0.05 ETH bond), 0x24a593bd (pays it after 3 days), 0x6a7596f2 (challenge by the funding transaction)"
+  },
+  {
+   "id": "s4ec",
+   "bytecode": "0x06b23cce779a797feab2a2adad6840649a137728",
+   "has": "6040516020810390808403906000865af1",
+   "says": "the slot-4 code (challenges) also recovers signatures"
+  },
+  {
+   "id": "s4dwc",
+   "bytecode": "0x06b23cce779a797feab2a2adad6840649a137728",
+   "has": "636a7596f2",
+   "says": "the slot-4 code dispatches 0x6a7596f2, the challenge of a deposit withdrawal by its funding transaction"
+  }
+ ]
+}

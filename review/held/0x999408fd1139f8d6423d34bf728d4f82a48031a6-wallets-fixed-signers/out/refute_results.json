@@ -1,0 +1,68 @@
+[
+ {
+  "id": "clone",
+  "says": "the account is a 45-byte minimal clone",
+  "status": "ok",
+  "found": "contract, 45 bytes"
+ },
+ {
+  "id": "clonetarget",
+  "says": "the clone delegates to 0x55b6be9e",
+  "status": "ok",
+  "found": "present in 45 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the implementation",
+  "status": "ok",
+  "found": "absent in 5,376 bytes"
+ },
+ {
+  "id": "signed",
+  "says": "reverts 'Owner did not sign this meta-transaction' unless the recovered address is the owner",
+  "status": "ok",
+  "found": "present in 5,376 bytes"
+ },
+ {
+  "id": "calltype-gate",
+  "says": "reverts 'Signer did not pick a valid call...' when callType is not 0 or 1",
+  "status": "ok",
+  "found": "present in 5,376 bytes"
+ },
+ {
+  "id": "delegatecall-path",
+  "says": "callType 1 runs a DELEGATECALL with all remaining gas, in the account's own storage context",
+  "status": "ok",
+  "found": "present in 5,376 bytes"
+ },
+ {
+  "id": "call-path",
+  "says": "callType 0 runs a plain CALL with all remaining gas",
+  "status": "ok",
+  "found": "present in 5,376 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the account's owner",
+  "status": "ok",
+  "found": "0xc522acdcdd763b6ba5e75f1d5fe93e564da74c05"
+ },
+ {
+  "id": "slot1",
+  "says": "the owner is stored in slot 1, an ordinary storage slot a delegatecall can rewrite",
+  "status": "ok",
+  "found": "0x000000000000000000000000c522acdcdd763b6ba5e75f1d5fe93e564da74c05"
+ },
+ {
+  "id": "ocode",
+  "says": "the owner is an EOA today",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "bal",
+  "says": "the account holds 0.5453 ETH",
+  "status": "ok",
+  "found": "545283030006855760"
+ }
+]

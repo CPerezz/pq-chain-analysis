@@ -1,0 +1,49 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "signer-upgrade-only",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Subscription tickets stop if the ticket signer's account takes real code",
+ "justification": {"text": "Breaks only if the ticket signer's account takes real code; that same account is the proxy admin and can upgrade first.", "checks": ["tp", "admin", "upgrade"]},
+ "whose": null,
+ "action": {"text": "Before account 0x69cf…402e takes real code, use its proxy admin role to upgrade to code that can replace the ticket signer, then replace it.", "checks": ["tp", "admin", "upgrade", "initwrite"]},
+ "what": [
+  {"text": "This subscription contract accepts a new subscription, a plan change or an extension only with a ticket signed by its ticket signer, set once at setup.", "checks": ["validate", "subscribe", "initwrite", "initializer"]},
+  {"text": "If that signer's account takes real code these calls revert until an upgrade; a 7702 delegation keeps working. Unsubscribe, withdraw need no ticket.", "checks": ["recover", "validate", "upgrade", "unsub", "withdraw"]}
+ ],
+ "evidence": [
+  {"text": "[_validateTicket](https://etherscan.io/address/0x5f92a7a57d36008fb4af2583de2cf0b4b74c5519#code) recovers the signer with ecrecover and reverts unless it is the stored ticket provider.", "checks": ["validate", "recover"]},
+  {"text": "The [ticket signer](https://etherscan.io/address/0x69cf20bc28fbc0632f95529e4410a0c2ba25402e) has no code and is also this proxy's admin, which can call upgradeTo.", "checks": ["tp", "tpcode", "tpnonce", "admin", "upgrade"]}
+ ],
+ "facts": {
+  "proxy_of": {"value": "0x5f92a7a57d36008fb4af2583de2cf0b4b74c5519", "checks": ["impl"]},
+  "upgradeable": {"value": "yes", "checks": ["impl", "admin", "upgrade"]},
+  "admin": {"value": "0x69cf20bc28fbc0632f95529e4410a0c2ba25402e", "checks": ["admin"]}
+ },
+ "mechanism": "The address is a ZeppelinOS AdminUpgradeabilityProxy: its implementation slot keccak('org.zeppelinos.proxy.implementation') holds SubscriptionETH 0x5f92…5519 and its admin slot holds 0x69cf…402e. subscribe, upgradePlan, downgradePlan and extendSubscription call _validateTicket, which requires the ticket to name this address and be unexpired, recovers the signer of the eth-signed hash of (plan, price, expiration, contract) with ecrecover (getSignerAddress, OpenZeppelin ECDSA.recover) and requires it to equal ticketProvider. ticketProvider is written only by initialize (initializer, non-zero required); no setter exists, so only an upgrade by the proxy admin replaces it. The admin is the same account as the ticket provider, an account without code, so it calls upgradeTo itself; a call by the admin works whatever code its account has. unsubscribe, withdraw and disableOldestSubsription need no ticket, so subscribers' refunds and the provider's income keep moving.",
+ "ruled_out": [
+  "an ERC-1271 path for a ticket signer with code: _validateTicket has none (SubscriptionETH.sol lines 1053-1064).",
+  "a setter for ticketProvider: it is written only at line 721 in initialize.",
+  "a signature that others relied on before it is checked: the ticket is checked in the same call that uses it, so it is a quote, not a later re-check.",
+  "a fixed gas amount: ecrecover is the Solidity builtin, which forwards all gas.",
+  "locked funds: unsubscribe (line 817) and withdraw (line 1037) need no ticket."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "impl", "storage": "0xfa120f80e619318d24d7d46f35c4723aa6bbe7f6", "slot": "0x7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3", "is": "0x5f92a7a57d36008fb4af2583de2cf0b4b74c5519", "says": "the proxy runs SubscriptionETH 0x5f92…5519"},
+  {"id": "admin", "storage": "0xfa120f80e619318d24d7d46f35c4723aa6bbe7f6", "slot": "0x10d6a54a4754c8869d6886b5f5d7fbfa5b4522237ea5c60d11bc4e7a1ff9390b", "is": "0x69cf20bc28fbc0632f95529e4410a0c2ba25402e", "says": "the proxy's admin is 0x69cf…402e"},
+  {"id": "upgrade", "source": "0xfa120f80e619318d24d7d46f35c4723aa6bbe7f6", "file": "AdminUpgradeabilityProxy.sol", "lines": [255, 256], "has": "function upgradeTo(address newImplementation) external ifAdmin {", "says": "the admin can replace the implementation"},
+  {"id": "tp", "call": "0xfa120f80e619318d24d7d46f35c4723aa6bbe7f6", "fn": "ticketProvider()(address)", "is": "0x69cf20bc28fbc0632f95529e4410a0c2ba25402e", "says": "the ticket signer is 0x69cf…402e, the same account as the admin"},
+  {"id": "tpcode", "code": "0x69cf20bc28fbc0632f95529e4410a0c2ba25402e", "is": "empty", "says": "the ticket signer has no code"},
+  {"id": "tpnonce", "nonce": "0x69cf20bc28fbc0632f95529e4410a0c2ba25402e", "is": 0, "says": "the ticket signer has never sent a transaction, so it is presumed live"},
+  {"id": "validate", "source": "0x5f92a7a57d36008fb4af2583de2cf0b4b74c5519", "file": "SubscriptionETH.sol", "lines": [1062, 1063], "has": "require(_ticketProvider == ticketProvider, \"ticket signer is invalid\");", "says": "the call reverts unless the recovered signer is the stored ticket provider"},
+  {"id": "recover", "source": "0x5f92a7a57d36008fb4af2583de2cf0b4b74c5519", "file": "SubscriptionETH.sol", "line": 259, "has": "return ecrecover(hash, v, r, s);", "says": "the ticket signer is recovered with ecrecover"},
+  {"id": "subscribe", "source": "0x5f92a7a57d36008fb4af2583de2cf0b4b74c5519", "file": "SubscriptionETH.sol", "lines": [725, 732], "has": "_validateTicket(_plan, _price, _ticketExpiration, _contractAddress, _signature);", "says": "subscribe checks a ticket first; upgradePlan, downgradePlan and extendSubscription do the same"},
+  {"id": "initwrite", "source": "0x5f92a7a57d36008fb4af2583de2cf0b4b74c5519", "file": "SubscriptionETH.sol", "line": 721, "has": "ticketProvider = _ticketProvider;", "says": "initialize is the only writer of the ticket provider"},
+  {"id": "initializer", "source": "0x5f92a7a57d36008fb4af2583de2cf0b4b74c5519", "file": "SubscriptionETH.sol", "line": 716, "has": ") public initializer {", "says": "initialize can run once"},
+  {"id": "unsub", "source": "0x5f92a7a57d36008fb4af2583de2cf0b4b74c5519", "file": "SubscriptionETH.sol", "lines": [817, 821], "has": "function unsubscribe() external {", "says": "unsubscribe takes no ticket"},
+  {"id": "withdraw", "source": "0x5f92a7a57d36008fb4af2583de2cf0b4b74c5519", "file": "SubscriptionETH.sol", "lines": [1037, 1040], "has": "function withdraw() public {", "says": "withdraw takes no ticket"}
+ ]
+}
