@@ -1,0 +1,128 @@
+[
+ {
+  "id": "gascall",
+  "says": "safer_ecrecover forwards a constant 3,000 gas to the precompile",
+  "status": "ok",
+  "found": "Game.sol lines 1230-1230: ret := call(3000, 1, 0, size, 128, size, 32)"
+ },
+ {
+  "id": "code2",
+  "says": "a failed proof returns code 2, it does not revert",
+  "status": "ok",
+  "found": "Game.sol lines 1126-1126: if (proofVerified == false) return 2;"
+ },
+ {
+  "id": "refundbranch",
+  "says": "when the proof check fails, the callback pays the gamer the stake back and ends the bet",
+  "status": "ok",
+  "found": "Game.sol lines 1939-1940: if (oraclize_randomDS_proofVerify__returnCode(myId, result, proof) != 0) { sendWin(query.gamer, query.amount);"
+ },
+ {
+  "id": "lotnoproof",
+  "says": "the lottery branch of the callback has its proof check commented out",
+  "status": "ok",
+  "found": "Game.sol lines 1966-1966: // require(oraclize_randomDS_proofVerify__returnCode(myId, result, proof) == 0);"
+ },
+ {
+  "id": "tokgame",
+  "says": "the BonusToken's game is another address, so this game's lottery() fails at token.startEthLottery (onlyGame)",
+  "status": "ok",
+  "found": "0x75eee2b5ffea02f1e14e6a1c40bd30ca94cff975"
+ },
+ {
+  "id": "onlygame",
+  "says": "onlyGame guard of startEthLottery",
+  "status": "ok",
+  "found": "Game.sol lines 1609-1609: require(msg.sender == gameAddress);"
+ },
+ {
+  "id": "bank0",
+  "says": "no tokens are in the ETH lottery at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "wp1",
+  "says": "a player is owed 14.55 ETH of unpaid prize",
+  "status": "ok",
+  "found": "14546391752577319587"
+ },
+ {
+  "id": "wp2",
+  "says": "another player is owed 0.094 ETH",
+  "status": "ok",
+  "found": "94000000000000000"
+ },
+ {
+  "id": "refundfn",
+  "says": "players draw their owed prizes through refund() from the balance",
+  "status": "ok",
+  "found": "Game.sol lines 1886-1888: function refund() external { require(waitingPrizes[msg.sender] > 0, '0'); require(address(this).balance >= waitingPrizes"
+ },
+ {
+  "id": "getfund",
+  "says": "getFund pays the owner, not players",
+  "status": "ok",
+  "found": "Game.sol lines 1921-1923: function getFund(uint weiAmount) external onlyOwner { msg.sender.transfer(weiAmount); }"
+ },
+ {
+  "id": "bal",
+  "says": "0.002 ETH held",
+  "status": "ok",
+  "found": "2000000000000000"
+ },
+ {
+  "id": "ownercode",
+  "says": "owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "answered",
+  "says": "a callback (0x38bbfa50) to this game succeeded; cast tx shows its sender 0x00004242712d...69ab",
+  "status": "ok",
+  "found": "block 7,249,189, to 0x59d2dcd705da352f49798738d83035c12948f835, succeeded"
+ },
+ {
+  "id": "unreg3",
+  "says": "that sender is unregistered at the block",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "nonce13",
+  "says": "nonce at 13,000,000",
+  "status": "ok",
+  "found": "22237"
+ },
+ {
+  "id": "nonce14",
+  "says": "unchanged at 14,000,000",
+  "status": "ok",
+  "found": "22237"
+ },
+ {
+  "id": "nonceB",
+  "says": "unchanged at the block",
+  "status": "ok",
+  "found": "22237"
+ },
+ {
+  "id": "connadmin",
+  "says": "connector admin",
+  "status": "ok",
+  "found": "0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb"
+ },
+ {
+  "id": "admincode",
+  "says": "admin has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "addcb",
+  "says": "admin can register a sender",
+  "status": "ok",
+  "found": "0x627fd3bb present"
+ }
+]
