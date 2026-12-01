@@ -1,69 +1,176 @@
 ---
 id: presale-b5f2b7d8-fixed-signer
-title: "Presale: signer fixed in code"
+format: 2
+title: 'Presale: dormant claims need a fixed signer without real code'
 status: confirmed
-severity: MEDIUM
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0xb5f2b7d8936cc1455b23b178fdb053591996af27"
-  family: "80af2596a4437a965ea2816bfe53c4a6"
-  name: "Presale"
-  upgradeable: "no"
-  rating: MEDIUM
-  value_usd: 50564
-  value_basis: held
-  value_as_of: 2026-11-18
+severity: INFORMATIONAL
+justification: Breaks only if the signer fixed in the code moves its own account to real code.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xb5f2b7d8936cc1455b23b178fdb053591996af27'
+  name: Presale
+  code: verified
+  code_url: https://etherscan.io/address/0xb5f2b7d8936cc1455b23b178fdb053591996af27#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0xff189035a74fd4e5ff710f1db96fc4126df55446'
+value:
+  usd: 50564
+  whose: users
+  basis: held
+activity:
   txs_90d: 0
-fix:
-  layer: new-deployment
-  who_acts: "the owner distributes or refunds by direct withdrawal"
-evidence:
-  level: source-read
-  block: 26438999
+impact: liveness
+action: Keep the signer 0x3033…82c2 without real code while participants may still need to deposit or claim.
+evidence_level: source
+checks:
+- id: signer
+  source: '0xb5f2b7d8936cc1455b23b178fdb053591996af27'
+  file: Presale.sol
+  line: 691
+  has: address constant SIGNER = 0x303353275c411449A92F5509766F5b8a815282C2;
+  says: the signer is a constant
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: verify
+  source: '0xb5f2b7d8936cc1455b23b178fdb053591996af27'
+  file: Presale.sol
+  line: 738
+  has: recover(signature) == SIGNER
+  says: the recovered address must equal SIGNER
+  for:
+  - evidence-1
+  - what
+- id: claim
+  source: '0xb5f2b7d8936cc1455b23b178fdb053591996af27'
+  file: Presale.sol
+  lines:
+  - 825
+  - 826
+  has: _verifySignature(abi.encode(block.chainid, address(this), "claim"), signature);
+  says: claim needs the signer's signature
+  for:
+  - action
+  - what
+- id: signer-code
+  code: '0x303353275c411449a92f5509766f5b8a815282c2'
+  is: empty
+  says: the signer has no code
+  for:
+  - action
+  - evidence-2
+  - justification
+- id: finalize-reverts
+  call: '0xb5f2b7d8936cc1455b23b178fdb053591996af27'
+  fn: finalize()()
+  from: '0xff189035a74fd4e5ff710f1db96fc4126df55446'
+  reverts: true
+  says: finalize reverts when the owner calls it
+  for:
+  - what
+- id: usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xb5f2b7d8936cc1455b23b178fdb053591996af27'
+  is: '50614013886'
+  says: the sale holds 50,614 USDT
+  for:
+  - what
+  - whose
+- id: unclaimed
+  call: '0xb5f2b7d8936cc1455b23b178fdb053591996af27'
+  fn: whitelistDeposits(address)(uint256)
+  args:
+  - '0xb5f2b7d8936cc1455b23b178fdb053591996af27'
+  is: '50614013886'
+  says: all of it is participants' unclaimed deposits
+  for:
+  - what
+  - whose
+- id: supply
+  call: '0x1fa34d9c32049f2cd775693904cfebb9cfa3927e'
+  fn: totalSupply()(uint256)
+  is: '0'
+  says: no sale token exists yet
+  for:
+  - what
+- id: tok-owner
+  call: '0x1fa34d9c32049f2cd775693904cfebb9cfa3927e'
+  fn: owner()(address)
+  is: '0xff189035a74fd4e5ff710f1db96fc4126df55446'
+  says: the sale token's owner is the Presale's owner
+  for:
+  - what
+- id: set-minter
+  selector: '0x1fa34d9c32049f2cd775693904cfebb9cfa3927e'
+  fn: setMinter(address)
+  says: the sale token has setMinter
+  for:
+  - what
+- id: no-1271
+  bytecode: '0xb5f2b7d8936cc1455b23b178fdb053591996af27'
+  has: 1626ba7e
+  absent: true
+  says: no ERC-1271 selector
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-fixed-signer"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: HIGH
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-b5f2b7d8-2, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: "claims stop; owner can move funds"
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Presale: deposits and claims need an ECDSA signature from a signer fixed in code. finalize reverts
+    even for the owner, so the 50,614 USDT is stuck today whatever the signer does; claim has no finalized gate
+    and could still pay if the token''s owner funds the presale, and then needs the signer: liveness. Re-rated MEDIUM
+    to INFORMATIONAL, PQ-17. The first refuter''s objection was applied by the author; a second refuter checked
+    the claim path and agreed.'
+related: []
 ---
 
-## Summary
+## What happens
 
-`Presale` at `0xb5f2b7d8936cc1455b23b178fdb053591996af27`. Deposits and claims need a signature of SIGNER, fixed in the code; a SIGNER with code stops them, but the owner can still move the funds.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code, every signed function stops. Users' funds behind it are stuck unless another path releases them; where only the operator's own money is at stake the operator withdraws and redeploys.
+Deposits and claims need an ECDSA signature of a signer fixed in the code; an EIP-7702 delegation keeps working. The sale is dormant: finalize reverts for the owner, and its 50,614 USDT has no exit whatever the signer does. Claims pay only if the token's owner mints sale tokens to it.
 
 ## Evidence
 
-- How it was placed: Presale: deposit and claim need a signature of SIGNER, fixed in the code. Read from source.
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- Source read: deposit and claim check SIGNER, a constant; no setter.
-- withdraw(address) and unlock are owner functions without a signature; the owner is 0xff189035a74fd4e5ff710f1db96fc4126df55446.
-- No proxy, no upgrade. Dormant.
+- [_verifySignature](https://etherscan.io/address/0xb5f2b7d8936cc1455b23b178fdb053591996af27#code) requires the recovered address to equal the constant SIGNER.
+- The signer [0x3033…82c2](https://etherscan.io/address/0x303353275c411449a92f5509766f5b8a815282c2) has no code at the block.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $50,564 (ETH and 49 priced tokens).
-- Activity: 0 transactions called it in the 90 days before that block.
+### Mechanism
 
-## Remediation
+SIGNER is a constant (Presale.sol, line 691). _verifySignature (line 738) recovers with ECDSA and requires SIGNER; deposit (749) and claim (825-826) call it. claim pays a share of the Presale's sale-token balance. At the block finalize, called by the owner, reverts, the sale token's supply is 0, and the USDT has no other exit. The sale token's owner is the Presale's owner, a live account, and the token has setMinter, so sale tokens could still reach the Presale; claims would then need SIGNER. No setter or upgrade path exists for SIGNER.
 
-The owner refunds or distributes directly.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path: the final selector is absent from the code.
+- Ruled out: a setter for SIGNER: it is a constant and the contract is not a proxy.
+- Ruled out: the signer locking the USDT: it is already without an exit because finalize reverts.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-fixed-signer` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: MEDIUM. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.
