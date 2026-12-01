@@ -1,0 +1,32 @@
+[
+ {
+  "id": "len65",
+  "says": "a 65-byte signature goes to ecrecover; otherwise, and after a mismatch, the signer's code size decides an ERC-1271 call",
+  "status": "ok",
+  "found": "present in 3,174 bytes"
+ },
+ {
+  "id": "fallback",
+  "says": "a recovered address that is zero or not the signer falls through to the ERC-1271 branch",
+  "status": "ok",
+  "found": "present in 3,174 bytes"
+ },
+ {
+  "id": "erc1271",
+  "says": "the fallback calls isValidSignature(bytes32,bytes), selector 0x1626ba7e",
+  "status": "ok",
+  "found": "present in 3,174 bytes"
+ },
+ {
+  "id": "admincaller",
+  "says": "the admin is a constant compared with the caller in upgradeTo and freeze",
+  "status": "ok",
+  "found": "present in 3,174 bytes"
+ },
+ {
+  "id": "admin-eoa",
+  "says": "the admin account holds no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

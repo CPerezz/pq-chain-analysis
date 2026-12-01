@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: MIT
+pragma solidity >=0.8.0;
+
+/// @title            Decompiled Contract
+/// @author           Jonathan Becker <jonathan@jbecker.dev>
+/// @custom:version   heimdall-rs v0.9.2
+///
+/// @notice           This contract was decompiled using the heimdall-rs decompiler.
+///                     It was generated directly by tracing the EVM opcodes from this contract.
+///                     As a result, it may not compile or even be valid solidity code.
+///                     Despite this, it should be obvious what each function does. Overall
+///                     logic should have been preserved throughout decompiling.
+///
+/// @custom:github    You can find the open-source decompiler here:
+///                       https://heimdall.rs
+
+contract DecompiledContract {
+    uint256 public constant MAX_OWNER_COUNT = 9;
+    
+    address store_b; // storage slot: 0x01
+    bytes32 store_c; // storage slot: 0x02
+    uint256 public unresolved_c6a2a9f1; // storage slot: 0x03
+    
+    mapping(address => uint8) storage_map_d; // storage slot: 0x00
+    
+    event Spent(address, uint256);
+    
+    /// @custom:selector    0xd0590bad
+    /// @custom:signature   generateMessageToSign(address arg0, uint256 arg1) public view returns (uint256)
+    /// @param              arg0 ["address", "uint160", "bytes20", "int160"]
+    /// @param              arg1 ["uint256", "bytes32", "int256"]
+    function generateMessageToSign(address arg0, uint256 arg1) public view returns (uint256) {
+        require(address(this) != arg0);
+        return keccak256(memory[var_e:var_e + (0x68 + (var_e - var_e))]);
+    }
+    
+    /// @custom:selector    0x85b2566a
+    /// @custom:signature   Unresolved_85b2566a(uint256 arg0, uint256 arg1, uint256 arg2, uint256 arg3, uint256 arg4) public
+    /// @param              arg0 ["uint256", "bytes32", "int256"]
+    /// @param              arg1 ["uint256", "bytes32", "int256"]
+    /// @param              arg2 ["uint256", "bytes32", "int256"]
+    /// @param              arg3 ["uint256", "bytes32", "int256"]
+    /// @param              arg4 ["uint256", "bytes32", "int256"]
+    function Unresolved_85b2566a(uint256 arg0, uint256 arg1, uint256 arg2, uint256 arg3, uint256 arg4) public {
+        if (!msg.value && arg1 <= address(this).balance) {
+            require(var_f <= store_b);
+            require(var_f >= store_c);
+            require(address(this) != address(arg0));
+            uint256 var_a = var_a + 0x40;
+            uint256 var_l = this.code[this.code.length:this.code.length + var_f * 0x20];
+            if (0 >= var_f) {
+                require(var_f <= store_b);
+                if (0 >= var_f) {
+                    unresolved_c6a2a9f1 += 0x01;
+                    payable(address(address(arg0))).transfer(arg1);
+                    require(success);
+                    emit Spent(address(arg0), arg1);
+                } else {
+                    if (0 < var_f) {
+                        require(storage_map_d[address(var_l)].field_0);
+                        if (0 < var_f) {
+                            require(0 >= var_f);
+                        }
+                    }
+                }
+            } else {
+                if (0 < var_f && (0 < var_f && 0 < var_f)) {
+                    uint256 var_a = 0x20 + var_a;
+                    require(memory[(memory[0x40] + 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe0)]);
+                }
+            }
+        }
+        revert();
+    }
+    
+    /// @custom:selector    0xa0e67e2b
+    /// @custom:signature   Unresolved_a0e67e2b() public view returns (bytes memory)
+    function Unresolved_a0e67e2b() public view returns (bytes memory) {
+        return abi.encodePacked(0x20, var_f);
+    }
+}
