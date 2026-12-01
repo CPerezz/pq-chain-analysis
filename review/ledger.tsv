@@ -3232,3 +3232,43 @@ at	key	who	step	outcome	detail
 2026-12-01T02:25:04Z	own-signature-only-exit|0xeb3a00bcb6c9ff626fe57a5dbbdcf01730e7898f	reader-1	file	re-rated	findings/zecswap-eb3a00bc-own-signature-only-exit.md
 2026-12-01T02:25:04Z	wallets-fixed-signers|0xf738a52a5835caa35351996d45046354271c0eb6	reader-1	file	re-rated	findings/contract-f738a52a-wallets-fixed-signers.md
 2026-12-01T02:25:04Z	wallets-fixed-signers|0x85b3cd2616421d6f2a8a168eab6f42a9fe6784d9	reader-1	file	re-rated	findings/contract-85b3cd26-wallets-fixed-signers.md
+2026-12-01T02:26:12Z	wallets-fixed-signers|0xc31d50abc481491a0b78ffb594a25322d2747792	reader-1	take		
+2026-12-01T02:26:12Z	wallets-fixed-signers|0xc12f0a46369d29b9514375dbedc96d174030323e	reader-1	take		
+2026-12-01T02:26:12Z	first/unidentified-ee2707b0-blob-kzg|0x6666db78b94fce223c618a7082db8ebf77f01a1b	reader-1	take		
+2026-12-01T02:26:12Z	first/unidentified-ee2707b0-blob-kzg|0xee2707b08f7fc89dad3a78fcaf98294e2d5acf42	reader-1	take		
+2026-12-01T02:26:12Z	first/unidentified-ee2707b0-blob-kzg|0xf49c2c070317a7c1a32f1eacbcff70c5d93f3fe2	reader-1	take		
+2026-12-01T02:26:12Z	wallets-fixed-signers|0x0970f44d2ff79ddd9a9b7e78161d0cade9e467ab	reader-1	take		
+2026-12-01T02:26:12Z	wallets-fixed-signers|0x14d4ccf979ff98c364ca29d425716f0e2691cef5	reader-1	take		
+2026-12-01T02:26:12Z	wallets-fixed-signers|0x2b8b79b28ece0b2919b4084a20a8bffbb666e356	reader-1	take		
+2026-12-01T02:26:12Z	wallets-fixed-signers|0x32fe8630c1f363b9f04a1421831eb44c4da0a9a9	reader-1	take		
+2026-12-01T02:26:12Z	wallets-fixed-signers|0x630323602efa998792ca8de47143e29d34998325	reader-1	take		
+2026-12-01T02:26:12Z	wallets-fixed-signers|0x7da587ee1bd672cf05ed31a0909b62cbbb278d2a	reader-1	take		
+2026-12-01T02:26:12Z	wallets-fixed-signers|0xa24e89ffa7de1c1810d613833864d4d83b928b77	reader-1	take		
+2026-12-01T02:26:31Z	wallets-fixed-signers|0x21719167efe23e99c9fec8e6d72e5058a6240cc7	r-21719167	refuter	agree	
+2026-12-01T02:26:34Z	wallets-fixed-signers|0xb607160241819210ba61f71300d52d4b8f57951e	r-b6071602	refuter	agree	
+2026-12-01T02:26:38Z	fixed-signer|0xeacdc2d86f9645863970bfdcbb356b1b99346ab2	r-eacdc2d8	refuter	disagree	whose: the card states the USDT's holder as not established without noting the escrow rule (AGENTS.md: a finding whose value is an escrow is about money in other contracts); bid 214's stored fields (amount 0xf1b93, token USDT, status 3) show the balance traces to bid participants' funds in transit through the contract, not the operator's own treasury; this does not change the INFORMATIONAL/PQ-17 rating but the card should say whose more precisely than 'not established'
+2026-12-01T02:27:19Z	wallets-fixed-signers|0x21719167efe23e99c9fec8e6d72e5058a6240cc7	reader-1	reader	re-rated	Unverified BitGo WalletSimple (0.00237 ETH): three fixed signers (signers(3) reverts); one calls, a different one signs with ECDSA. Re-rated HIGH to INFORMATIONAL, PQ-17: locks only once all three have real code. Refuter agreed with no objection.
+2026-12-01T02:27:19Z	wallets-fixed-signers|0xb607160241819210ba61f71300d52d4b8f57951e	reader-1	reader	re-rated	Unverified Ownbit-style wallet (3 USDT): one stored owner, getRequired() = 1; locks once that owner takes real code. Re-rated HIGH to INFORMATIONAL, PQ-17. Refuter agreed with no objection.
+2026-12-01T02:27:19Z	fixed-signer|0xeacdc2d86f9645863970bfdcbb356b1b99346ab2	reader-1	reader	re-rated	Unverified bid escrow (1.98 USDT): six money-moving selectors recover against a constant that is also owner(); no setter for it. Re-rated HIGH to INFORMATIONAL, PQ-17. The refuter argued whose is bid participants' (bid 214's token field is USDT); the reader keeps whose not established: bid 214's amount (990,099) is half the balance and its status 3 is undecoded, so no check yet shows whose all of it is.
+2026-12-01T02:30:06Z	wallets-fixed-signers|0x14d4ccf979ff98c364ca29d425716f0e2691cef5	a-14d4ccf9	author	finding	candidate INFORMATIONAL PQ-17 as contract-14d4ccf9-wallets-fixed-signers
+2026-12-01T02:30:06Z	wallets-fixed-signers|0x32fe8630c1f363b9f04a1421831eb44c4da0a9a9	a-32fe8630	author	finding	candidate INFORMATIONAL PQ-17 as contract-32fe8630-wallets-fixed-signers
+2026-12-01T02:30:07Z	wallets-fixed-signers|0x2b8b79b28ece0b2919b4084a20a8bffbb666e356	a-2b8b79b2	author	finding	candidate INFORMATIONAL PQ-17 as contract-2b8b79b2-wallets-fixed-signers
+2026-12-01T02:30:11Z	wallets-fixed-signers|0x14d4ccf979ff98c364ca29d425716f0e2691cef5	a-14d4ccf9	author	finding	candidate INFORMATIONAL PQ-17 as contract-14d4ccf9-wallets-fixed-signers
+2026-12-01T02:30:12Z	wallets-fixed-signers|0x32fe8630c1f363b9f04a1421831eb44c4da0a9a9	a-32fe8630	author	finding	candidate INFORMATIONAL PQ-17 as contract-32fe8630-wallets-fixed-signers
+2026-12-01T02:30:19Z	wallets-fixed-signers|0xc12f0a46369d29b9514375dbedc96d174030323e	a-c12f0a46	author	finding	confirmed INFORMATIONAL PQ-17 as walletsimple-c12f0a46-wallets-fixed-signers
+2026-12-01T02:30:49Z	wallets-fixed-signers|0x630323602efa998792ca8de47143e29d34998325	a-63032360	author	finding	candidate INFORMATIONAL PQ-17 as contract-63032360-wallets-fixed-signers
+2026-12-01T02:30:50Z	wallets-fixed-signers|0x7da587ee1bd672cf05ed31a0909b62cbbb278d2a	a-7da587ee	author	finding	candidate INFORMATIONAL PQ-17 as contract-7da587ee-wallets-fixed-signers
+2026-12-01T02:30:50Z	wallets-fixed-signers|0xa24e89ffa7de1c1810d613833864d4d83b928b77	a-a24e89ff	author	finding	candidate INFORMATIONAL PQ-17 as contract-a24e89ff-wallets-fixed-signers
+2026-12-01T02:34:23Z	first/unidentified-ee2707b0-blob-kzg|0xee2707b08f7fc89dad3a78fcaf98294e2d5acf42	a-ee2707b0	author	finding	candidate LOW PQ-8 as contract-ee2707b0-unidentified-ee2707b0-blob-kzg
+2026-12-01T02:34:23Z	first/unidentified-ee2707b0-blob-kzg|0x6666db78b94fce223c618a7082db8ebf77f01a1b	a-6666db78	author	finding	candidate LOW PQ-8 as contract-6666db78-unidentified-ee2707b0-blob-kzg
+2026-12-01T02:34:23Z	first/unidentified-ee2707b0-blob-kzg|0xf49c2c070317a7c1a32f1eacbcff70c5d93f3fe2	a-f49c2c07	author	finding	candidate LOW PQ-8 as contract-f49c2c07-unidentified-ee2707b0-blob-kzg
+2026-12-01T02:35:07Z	wallets-fixed-signers|0xacbbfe7cc100d49a1b6837c631f7238207872404	reader-1	file	re-rated	findings/contract-acbbfe7c-wallets-fixed-signers.md
+2026-12-01T02:35:07Z	wallets-fixed-signers|0xb96b4c37ea1b11ca02397206100f0501f975a326	reader-1	file	re-rated	findings/contract-b96b4c37-wallets-fixed-signers.md
+2026-12-01T02:35:07Z	fixed-gas-recovery|0xc797f7d82962157b4c73d43dc7723df0f82c0194	reader-1	file	kept	findings/ethereumpot-c797f7d8-fixed-gas-recovery.md
+2026-12-01T02:35:07Z	fixed-gas-recovery|0x56c66952a07e8463a9902a31a1ecf1fbd2253d2c	reader-1	file	kept	findings/luckystrike-56c66952-fixed-gas-recovery.md
+2026-12-01T02:35:07Z	fixed-signer|0xc6df985b9a20bc7e645c1abc847f732e53d6e815	reader-1	file	removed	
+2026-12-01T02:35:07Z	fixed-gas-recovery|0xca09b7f77739c9c7868d20f8e3c7965321549746	reader-1	file	kept	findings/contract-ca09b7f7-fixed-gas-recovery.md
+2026-12-01T02:35:07Z	signer-upgrade-only|0xf48bad65ed74b46d622e81e5694edf9c6074dd3b	reader-1	file	removed	
+2026-12-01T02:35:07Z	wallets-fixed-signers|0x9c91c5f24fd494487d09c42f7a81818f8f558761	reader-1	file	re-rated	findings/smartwallet-9c91c5f2-wallets-fixed-signers.md
+2026-12-01T02:35:07Z	wallets-fixed-signers|0xdcaab14b7073eec774dc1cf9e235ce656fc09bf4	reader-1	file	re-rated	findings/multisig2of3-dcaab14b-wallets-fixed-signers.md
+2026-12-01T02:35:07Z	wallets-fixed-signers|0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4	reader-1	file	re-rated	findings/contract-1e3f7ef9-wallets-fixed-signers.md

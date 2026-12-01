@@ -1,70 +1,252 @@
 ---
 id: ethereumpot-c797f7d8-fixed-gas-recovery
-title: "EthereumPot: fixed gas for ecrecover below EIP-8151's price"
-status: confirmed
-severity: HIGH
-patterns: [PQ-14]
-impact: funds-locked
-contracts:
-- address: "0xc797f7d82962157b4c73d43dc7723df0f82c0194"
-  family: "23024b640c9e2d44e336d70ba3c3e222"
-  name: "EthereumPot"
-  upgradeable: "no"
-  rating: HIGH
-  value_usd: 184
-  value_basis: held
-  value_as_of: 2026-11-18
+format: 2
+title: EthereumPot's fixed 3,000-gas recovery stops every draw, so the pot never pays
+status: candidate
+severity: CRITICAL
+justification: The 3,000 gas given to the signature check is fixed in code, with no proxy or upgrade path.
+category: breaks-at-activation
+pattern: PQ-14
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xc797f7d82962157b4c73d43dc7723df0f82c0194'
+  name: EthereumPot
+  code: verified
+  code_url: https://etherscan.io/address/0xc797f7d82962157b4c73d43dc7723df0f82c0194#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x92e539a13802f1360c44e419fda5555e12d979e7'
+value:
+  usd: 184
+  whose: users
+  basis: held
+activity:
   txs_90d: 0
-fix:
-  layer: new-deployment
-  who_acts: "none (no update path); players cannot recover"
-evidence:
-  level: bytecode
-  block: 26438999
+impact: funds-locked
+evidence_level: source
+checks:
+- id: gas
+  source: '0xc797f7d82962157b4c73d43dc7723df0f82c0194'
+  file: EthereumPot.sol
+  line: 973
+  has: ret := call(3000, 1, 0, size, 128, size, 32)
+  says: the precompile gets a fixed 3,000 gas
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: bc-gas
+  bytecode: '0xc797f7d82962157b4c73d43dc7723df0f82c0194'
+  has: 6001610bb8f1
+  says: the runtime code calls address 1 with a constant 3,000 gas
+  for:
+  - evidence-1
+- id: ver
+  source: '0xc797f7d82962157b4c73d43dc7723df0f82c0194'
+  file: EthereumPot.sol
+  line: 814
+  has: if (address(sha3(pubkey)) == signer) return true;
+  says: a proof signature counts only when the recovery returns the expected key
+  for:
+  - what
+- id: throw
+  source: '0xc797f7d82962157b4c73d43dc7723df0f82c0194'
+  file: EthereumPot.sol
+  line: 861
+  has: if (proofVerified == false) throw;
+  says: a failed proof reverts the callback
+  for:
+  - evidence-2
+  - justification
+  - what
+- id: cb
+  source: '0xc797f7d82962157b4c73d43dc7723df0f82c0194'
+  file: EthereumPot.sol
+  line: 1060
+  has: function __callback(bytes32 _queryId, string _result, bytes _proof) oraclize_randomDS_proofVerify(_queryId,
+    _result, _proof)
+  says: the oracle callback runs the proof check first
+  for:
+  - what
+- id: pay
+  source: '0xc797f7d82962157b4c73d43dc7723df0f82c0194'
+  file: EthereumPot.sol
+  lines:
+  - 1072
+  - 1077
+  has: if(winnerAddress.send(amountWon)) {
+  says: the callback sends 98% of the balance to the winner
+  for:
+  - evidence-2
+  - what
+- id: pay-owner
+  source: '0xc797f7d82962157b4c73d43dc7723df0f82c0194'
+  file: EthereumPot.sol
+  lines:
+  - 1079
+  - 1080
+  has: if(owner.send(this.balance)) {
+  says: then the rest to the owner, and reopens the pot
+  for:
+  - evidence-2
+- id: reward-lock
+  source: '0xc797f7d82962157b4c73d43dc7723df0f82c0194'
+  file: EthereumPot.sol
+  line: 1153
+  has: if(locked) throw;
+  says: rewardWinner cannot start a new draw while locked
+  for:
+  - what
+- id: join-lock
+  source: '0xc797f7d82962157b4c73d43dc7723df0f82c0194'
+  file: EthereumPot.sol
+  line: 1111
+  has: if(locked) throw;
+  says: joinPot is closed while locked
+  for:
+  - what
+- id: join
+  source: '0xc797f7d82962157b4c73d43dc7723df0f82c0194'
+  file: EthereumPot.sol
+  line: 1119
+  has: addresses.push(msg.sender);
+  says: players buy tickets with their own ETH
+  for:
+  - whose
+- id: locked
+  call: '0xc797f7d82962157b4c73d43dc7723df0f82c0194'
+  fn: locked()(bool)
+  is: true
+  says: the round is closed and waiting for a draw
+  for:
+  - what
+- id: players
+  call: '0xc797f7d82962157b4c73d43dc7723df0f82c0194'
+  data: '0x8b5b9ccc'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000014ce9458ab56fe70d228dad98a4b9a49a60558df000000000000000000000000fd97b6d9977cb009cdf95fac9dd4878b53233b94'
+  says: two players are in the closed round
+  for:
+  - whose
+- id: slots
+  call: '0xc797f7d82962157b4c73d43dc7723df0f82c0194'
+  fn: potSize()(uint256)
+  is: 11
+  says: they hold 11 tickets of 0.01 ETH
+  for:
+  - whose
+- id: bal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xc797f7d82962157b4c73d43dc7723df0f82c0194'
+  is: '101811236187340800'
+  says: the contract holds 0.1018 ETH
+  for:
+  - what
+  - whose
+- id: no-proxy
+  storage: '0xc797f7d82962157b4c73d43dc7723df0f82c0194'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty
+  for:
+  - justification
+- id: resolver
+  call: '0x1d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed'
+  fn: getAddress()(address)
+  is: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  says: the mainnet Provable resolver names connector 0x3dbd...fcf6
+  for:
+  - what
+- id: unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
+  is: '0x0000000000000000000000000000000000000000'
+  says: Provable's historical callback sender is not a registered callback address at the block
+  for:
+  - what
+- id: s2unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x000042425e06b0b1e8e20a811c91d6864608324b'
+  is: '0x0000000000000000000000000000000000000000'
+  says: the second known sender is not registered either
+  for:
+  - what
+- id: connadmin
+  storage: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  slot: '0x3'
+  is: '0x000000000000000000000000a35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  says: the connector's admin is 0xa35f...61cb
+  for:
+  - what
+- id: admincode
+  code: '0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  is: empty
+  says: the admin is an account with no code, which can still register a callback sender
+  for:
+  - what
+- id: addcb
+  selector: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: addCbAddress(address,bytes1)
+  says: the connector has addCbAddress, the admin's way to register a callback sender
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-fixed-gas-recovery"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: HIGH
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-c797f7d8, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: HIGH
-  note: "No update path and no function moves player funds without the proof check."
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: CRITICAL
+  note: 'kept: EthereumPot: its only payout runs through safer_ecrecover with a fixed 3,000 gas, below the new price;
+    no proxy, setter or upgrade; a failed proof throws, so the closed round''s 0.10 ETH (2 players) never pays under
+    EIP-8151. PQ-14, CRITICAL. Candidate: whether an Oraclize query is pending on that round needs logs. Refuter
+    agreed with no objection.'
+related: []
 ---
 
-## Summary
+## What happens
 
-EthereumPot: Oraclize randomDS game; after EIP-8151 every proof check fails, so the draw never completes and players' ETH stays in the contract.
-
-## Mechanism
-
-PQ-14. The gas operand of the call to `0x01` is a constant: 3,000 in the Oraclize helper and its copies, 3,072 in two wallet factories. From activation day every valid signature fails, with nobody migrating. What follows decides the damage: a revert kills the function; code that ignores the call's result reads "no signer" as a fact (Fuel v1 rewards it as fraud).
+EthereumPot pays its pot only from an Oraclize callback that checks a proof by ecrecover. It gets a fixed 3,000 gas, so under EIP-8151 the closed round's 0.10 ETH stays. Provable's connector accepts neither known callback sender today, so draws are dormant; its admin can register one again.
 
 ## Evidence
 
-- How it was placed: 3000 gas to the precompile: every valid signature fails. Scanner only (outside the reading list).
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- bytecode has PUSH2 0x0bb8 (3000) as gas with PUSH1 0x01 target before CALL (safer_ecrecover in Oraclize randomDS verifySig); 3000 < 3200 warm cost, so every recovery fails
-- EthereumPot: joinPot() takes players' ETH; the only payout path (0xfebdb9b8) requests Oraclize randomness and pays in the callback; no owner or refund function moves ETH
-- 0.1018 ETH held; value_usd=184; txs_90d=0; last_active=None
-- no proxy slot or upgrade function (row.upgradeable=no)
+- [safer_ecrecover](https://etherscan.io/address/0xc797f7d82962157b4c73d43dc7723df0f82c0194#code) calls the precompile with a fixed 3,000 gas.
+- [__callback](https://etherscan.io/address/0xc797f7d82962157b4c73d43dc7723df0f82c0194#code) reverts on a failed proof; only a passing one pays the winner and the owner and reopens the pot.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $184 (ETH and 49 priced tokens).
-- Activity: 0 transactions called it in the 90 days before that block.
+### Mechanism
 
-## Remediation
+__callback (line 1060) runs the oraclize_randomDS_proofVerify modifier, which throws when the Ledger proof fails (line 861). The proof check calls verifySig, which recovers through safer_ecrecover: call(3000, 1, ...) at line 973, a constant 3,000 gas. Under EIP-8151 a recovery costs up to 6,100 gas, so the call fails, verifySig returns false and the callback reverts. Only a passing callback sends 98% of the balance to the winner and the rest to the owner, then openPot clears locked (lines 1072-1080). At block 26,438,999 locked is true, with two players holding 11 tickets and 0.1018 ETH in the contract; rewardWinner and joinPot both throw while locked (lines 1111, 1153), and the owner's Kill is commented out (lines 1056-1057). No proxy slot is set and the code has no upgrade function.
 
-None on-chain; the contract cannot be fixed or drained.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an owner exit: Kill is commented out (lines 1056-1057) and no other function sends ETH.
+- Ruled out: the fixed Ledger key (row fixed-signer on this address): it is checked through the same fixed-gas call, so it is covered by this card.
+- Ruled out: The draw path is dormant, not closed for good: the connector's admin can register a callback sender again.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-fixed-gas-recovery` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: HIGH. Anon assigned the review to Claude, which also filed the triage entry.
+### Questions
+
+- Did the last rewardWinner call send an Oraclize query that is still unanswered? The connector's query log for this address after it set locked would show it; the card claims only that the closed round waits on a callback.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

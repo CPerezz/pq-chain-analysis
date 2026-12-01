@@ -1,0 +1,54 @@
+{
+ "cold_read": {
+  "what_is_wrong": "a bid escrow's six money-moving functions (cancel/upBid/makeBid/accept and two unnamed selectors) all recover an ECDSA signature and require it equal a PUSH20 constant that is also the contract's owner, with no setter for that constant",
+  "how_bad": "migration notice (INFORMATIONAL): nothing breaks until that one key's account takes real code; the owner's transferOwnership/renounceOwnership change who owner() returns but never touch the hardcoded constant the money functions compare against",
+  "whose_money": "1.98 USDT held in the escrow; bid/escrow participants' funds pending settlement, not the operator's own",
+  "what_can_the_team_do": "move the USDT out through one of the money-moving calls, signed by the key, before that account takes real code"
+ },
+ "parts": [
+  {"part": "title", "holds": true, "why": "the hardcoded signer check locks the six money-moving calls only once that one key's account takes real code; owner() is the same address but cannot change the literal", "checks": ["signercmp", "admin", "noset"]},
+  {"part": "what-1", "holds": true, "why": "of the 7 non-admin selectors, 6 (3074d407, 36c9e78d, 4835df99, 912f6e36, b58d6997, f373bffc) each unconditionally jump to the verifier at 0x1261 before touching storage or calling the token; the 7th (0x15242463) is a plain view getter of slot 1 (feep), not money-moving; 0x1261 recovers via STATICCALL to precompile 1 and EQs the result to the literal 0x3ab9e9c7...", "checks": ["dispatch", "verifycount", "ecrec", "signercmp"]},
+  {"part": "what-2", "holds": true, "why": "owner() (0x9b1) reads storage slot 0; the only SSTORE to slot 0 is the internal _transferOwnership helper (0x1454), reachable only from the Ownable-gated transferOwnership/renounceOwnership; the signer the 6 functions check is a PUSH20 literal embedded at three call sites (0xda7, 0xec7, 0x12eb), never read from storage, so no owner action can change it", "checks": ["admin", "noset", "ownerslotwrite", "no1271a", "no1271b"]},
+  {"part": "what-3", "holds": true, "why": "1.980198 USDT balanceOf; the signer/owner account has no code and a nonzero nonce (live EOA); a 7702 delegation still recovers", "checks": ["bal", "signercmp", "signercode", "signernonce"]},
+  {"part": "evidence-1", "holds": true, "why": "bytes at 0x12eb-0x132d (recover, EQ to literal) match", "checks": ["ecrec", "signercmp"]},
+  {"part": "evidence-2", "holds": true, "why": "tx 0xfc1f18c3... (block 13,996,593) succeeded on this contract and recovered the same constant address", "checks": ["use"]},
+  {"part": "justification", "holds": true, "why": "as what-1/what-2", "checks": ["signercmp", "ecrec", "noset", "admin"]},
+  {"part": "severity", "holds": true, "why": "nothing fails without migration; the recovery is a STATICCALL with GAS forwarded: INFORMATIONAL", "checks": ["signercmp", "bal"]},
+  {"part": "pattern", "holds": true, "why": "every money-moving call needs the recovered signature; owner() never bypasses it (slot 0 is read only by the view getter and written only by the two Ownable-gated functions, neither money-moving): PQ-17, not PQ-19", "checks": ["verifycount", "ownerslotwrite", "admin"]},
+  {"part": "action", "holds": true, "why": "signer/owner is a live EOA; it alone can still sign and call any of the six functions today", "checks": ["signercode", "signernonce"]},
+  {"part": "whose", "holds": false, "why": "the card leaves whose unstated; the escrow rule applies: 1.98 USDT is bid funds moving through this address (bid 214's own fields show amount 0xf1b93 and token USDT still set, status 3), not established whose specific bidder, but it is not the operator's own money the way a team treasury would be", "checks": ["bidfields", "bal"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "neither ERC-1271 selector is in the code", "checks": ["no1271a", "no1271b"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "standalone contract holding its own USDT; not a proxy target"},
+  "key-state": {"result": "tried-holds", "note": "the signer/owner account has no code and nonce 49: a live, unmigrated EOA", "checks": ["signercode", "signernonce"]},
+  "setter": {"result": "tried-holds", "note": "the signer is a PUSH20 literal at three sites, never loaded from storage; the only slot-0 (owner) write is the Ownable-gated _transferOwnership helper, which changes owner() but not the literal the money functions compare against", "checks": ["noset", "ownerslotwrite", "admin"]},
+  "path-closed": {"result": "tried-holds", "note": "the six money-moving calls stay open: the signer is a live EOA and can still sign", "checks": ["signercode", "signernonce"]},
+  "direct-path": {"result": "tried-holds", "note": "slot 0 (owner) is read only by the owner() getter (0x9b1) and written only inside _transferOwnership (0x1454), called only from transferOwnership/renounceOwnership; none of the six money-moving bodies reads slot 0 or branches on CALLER before the mandatory jump to the verifier at 0x1261, so owner has no bypass", "checks": ["ownerslotwrite", "verifycount"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "each money-moving call recovers and acts on the signature in the same transaction; no separately held signature is checked later"},
+  "taken-back": {"result": "does-not-apply", "note": "not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "checks read this address's own runtime code (10,221 bytes)", "checks": ["dispatch"]},
+  "value-whose": {"result": "tried-holds", "note": "1.980198 USDT is this address's own balance, not counted across copies", "checks": ["bal"]},
+  "children": {"result": "does-not-apply", "note": "it deploys nothing; the recovery and comparison are inline"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; the recovery STATICCALL forwards all gas"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the recovery forwards all gas and the signer is an EOA; nothing fails without migration", "checks": ["ecrec", "signercode"]}
+ },
+ "verdict": "disagree",
+ "objections": ["whose: the card states the USDT's holder as not established without noting the escrow rule (AGENTS.md: a finding whose value is an escrow is about money in other contracts); bid 214's stored fields (amount 0xf1b93, token USDT, status 3) show the balance traces to bid participants' funds in transit through the contract, not the operator's own treasury; this does not change the INFORMATIONAL/PQ-17 rating but the card should say whose more precisely than 'not established'"],
+ "checks": [
+  {"id": "dispatch", "bytecode": "0xeacdc2d86f9645863970bfdcbb356b1b99346ab2", "has": "60e01c8063715018a611610064578063715018a6146101495780638da5cb5b14610160578063912f6e361461018b578063b58d6997146101a7578063f2fde38b146101c3578063f373bffc146101ec5761009c565b806315242463146100a15780633074d407146100cc57806336c9e78d146100e85780634835df991461010457806369fe0e2d14", "says": "11 selectors: Ownable pair, owner(), setFee, feep() view, and six money-moving"},
+  {"id": "verifycount", "bytecode": "0xeacdc2d86f9645863970bfdcbb356b1b99346ab2", "has": "611261", "says": "PUSH2 0x1261 JUMP (call to the verifier) appears exactly 6 times"},
+  {"id": "ecrec", "bytecode": "0xeacdc2d86f9645863970bfdcbb356b1b99346ab2", "has": "6020604051602081039080840390855afa", "says": "the recovery STATICCALL forwards all gas"},
+  {"id": "signercmp", "bytecode": "0xeacdc2d86f9645863970bfdcbb356b1b99346ab2", "has": "733ab9e9c755476e6b560330e732fd3457a295a04f73ffffffffffffffffffffffffffffffffffffffff168173ffffffffffffffffffffffffffffffffffffffff1614", "says": "the recovered address is EQ to the hardcoded constant"},
+  {"id": "admin", "call": "0xeacdc2d86f9645863970bfdcbb356b1b99346ab2", "fn": "owner()(address)", "is": "0x3ab9e9c755476e6b560330e732fd3457a295a04f", "says": "owner equals the hardcoded signer"},
+  {"id": "noset", "bytecode": "0xeacdc2d86f9645863970bfdcbb356b1b99346ab2", "has": "3ab9e9c755476e6b560330e732fd3457a295a04f", "says": "the constant appears only as a PUSH20 literal"},
+  {"id": "ownerslotwrite", "bytecode": "0xeacdc2d86f9645863970bfdcbb356b1b99346ab2", "has": "ffffffffffffffffffffffffffffffffffffffff160217905550", "says": "the single slot-0 SSTORE site (inside _transferOwnership, 0x14b9) is distinct from the ten bid-field SSTOREs the money-moving functions use"},
+  {"id": "no1271a", "bytecode": "0xeacdc2d86f9645863970bfdcbb356b1b99346ab2", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector"},
+  {"id": "no1271b", "bytecode": "0xeacdc2d86f9645863970bfdcbb356b1b99346ab2", "has": "20c13b0b", "absent": true, "says": "no legacy ERC-1271 selector"},
+  {"id": "bal", "call": "0xdac17f958d2ee523a2206206994597c13d831ec7", "fn": "balanceOf(address)(uint256)", "args": ["0xeacdc2d86f9645863970bfdcbb356b1b99346ab2"], "is": "1980198", "says": "1.980198 USDT held"},
+  {"id": "signercode", "code": "0x3ab9e9c755476e6b560330e732fd3457a295a04f", "is": "empty", "says": "the signer/owner has no code"},
+  {"id": "signernonce", "nonce": "0x3ab9e9c755476e6b560330e732fd3457a295a04f", "min": 1, "says": "the signer/owner is a live EOA"},
+  {"id": "use", "tx": "0xfc1f18c344ad9508a359d9b89bebdff8e7b38241a9260dc8cdf052697d834662", "to": "0xeacdc2d86f9645863970bfdcbb356b1b99346ab2", "ok": true, "says": "a 2021 call on this contract succeeded"},
+  {"id": "bidfields", "storage": "0xeacdc2d86f9645863970bfdcbb356b1b99346ab2", "slot": "0x62ea79497517940eb9ca80eb84178feb240a440809ebfdb05aa2fbd8124871d", "is": "0x000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7", "says": "bid 214's token field still points at USDT, matching the contract's live balance"}
+ ]
+}
