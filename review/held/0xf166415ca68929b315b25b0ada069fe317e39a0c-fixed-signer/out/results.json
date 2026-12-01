@@ -1,0 +1,20 @@
+[
+ {
+  "id": "gas",
+  "says": "the call to the ecrecover precompile (address 1) gets a fixed 3,000 gas (PUSH1 1, PUSH2 0x0bb8, CALL)",
+  "status": "ok",
+  "found": "present in 16,477 bytes"
+ },
+ {
+  "id": "key",
+  "says": "the fixed Ledger key is in the code, checked through the proof's signature recovery",
+  "status": "ok",
+  "found": "present in 16,477 bytes"
+ },
+ {
+  "id": "proof",
+  "says": "the callback runs the proof check and jumps to 0x98f when it fails",
+  "status": "ok",
+  "found": "present in 16,477 bytes"
+ }
+]
