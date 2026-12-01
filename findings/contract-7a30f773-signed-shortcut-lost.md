@@ -89,7 +89,22 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-7a30f773-3, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Unverified oracle registry: confirm/confirmMany recover a relayed signature, but a registered oracle
+    records the same confirmation by a direct call (0xdc9fbea2, no ecrecover; the oracle check is a storage read),
+    so a migrated oracle loses only the relayed path. Moved to signed-shortcut-lost (PQ-19), INFORMATIONAL, after
+    PR #108''s verifier showed the direct confirm (superseding the rotate-signer reading). A third refuter round
+    agreed.'
 related: []
 ---
 

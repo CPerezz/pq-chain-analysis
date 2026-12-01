@@ -105,7 +105,22 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-b1160236-2, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: PokeRaidHookV2: the signed hookData path (through the generic authorized router) checks the proof''s
+    user, but the trusted PokeRouter''s unrestricted attack and sell functions credit msg.sender with the same damage
+    write and no signature, for contract callers too, so a migrated player loses only the signed path. Moved to
+    signed-shortcut-lost (PQ-19), INFORMATIONAL, after PR #108''s verifier showed the router credit (superseding
+    the PQ-16 reading). A second refuter round agreed.'
 related: []
 ---
 
