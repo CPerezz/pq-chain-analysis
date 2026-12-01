@@ -4618,3 +4618,40 @@ at	key	who	step	outcome	detail
 2026-12-01T11:56:57Z	fixed-gas-recovery|0x06e24feeaab8ff9b436dc466351852e972eef3ba	reader-1	file	re-rated	findings/etherhilo-06e24fee-fixed-gas-recovery.md
 2026-12-01T11:56:57Z	fixed-gas-recovery|0xb4b71bd698422fe8f1d3aaf694a422b45fc425d6	reader-1	file	re-rated	findings/bitruerafflenumber-b4b71bd6-fixed-gas-recovery.md
 2026-12-01T11:56:57Z	fixed-gas-recovery|0x634ab8f3f791a905b6e6ea72c33483401ed56e6b	reader-1	file	re-rated	findings/oracle-634ab8f3-fixed-gas-recovery.md
+2026-12-01T11:57:53Z	fixed-gas-recovery|0x44b173cbdfc9946963d871c3f8b680d6a7085e2c	reader-1	take		
+2026-12-01T11:57:53Z	fixed-signer|0x698192c9f0996eea12b492d6806a98d2fa928658	reader-1	take		
+2026-12-01T11:57:53Z	first/lightec-zkbtc-plonk|0x42d75517041801406dc5374f849bd766945b4d15	reader-1	take		
+2026-12-01T11:57:53Z	fixed-signer|0x259562c54c07aca61e12ee12c62016eaf3fd7852	reader-1	take		
+2026-12-01T11:57:53Z	own-signature-only-exit|0x0d7515af7a3f97f0678b0ac41a4408bbede25782	reader-1	take		
+2026-12-01T11:57:53Z	fixed-gas-recovery|0x7e2743451b1f3d2849e44cf67164bfe4538fd0f1	reader-1	take		
+2026-12-01T11:57:53Z	fixed-signer|0x46a3d1e012c83f92722f67368073d810dac6b9d6	reader-1	take		
+2026-12-01T11:57:53Z	fixed-gas-recovery|0x2c484e7f74fe49380d6ccbbb1be4f428c31c8290	reader-1	take		
+2026-12-01T11:57:53Z	fixed-gas-recovery|0xc78c9d561cd66d1ab28cc0643a1941b93915629b	reader-1	take		
+2026-12-01T11:57:53Z	fixed-signer|0x6eb7788ee4f705951d3b990897c83190f9d790df	reader-1	take		
+2026-12-01T12:00:40Z	own-signature-only-exit|0x0d7515af7a3f97f0678b0ac41a4408bbede25782	a-0d7515af	author	finding	confirmed INFORMATIONAL PQ-16 as bringtrade-0d7515af-own-signature-only-exit
+2026-12-01T12:00:40Z	fixed-signer|0x6eb7788ee4f705951d3b990897c83190f9d790df	a-6eb7788e	author	finding	confirmed INFORMATIONAL PQ-17 as zeroxzerofactory-6eb7788e-fixed-signer
+2026-12-01T12:00:40Z	first/lightec-zkbtc-plonk|0x42d75517041801406dc5374f849bd766945b4d15	a-42d75517	author	question	question
+2026-12-01T12:02:04Z	fixed-signer|0x698192c9f0996eea12b492d6806a98d2fa928658	a-698192c9	author	finding	confirmed INFORMATIONAL PQ-17 as multisigpoolv5-698192c9-fixed-signer
+2026-12-01T12:02:04Z	fixed-signer|0x259562c54c07aca61e12ee12c62016eaf3fd7852	a-259562c5	author	finding	candidate INFORMATIONAL PQ-17 as nokon-259562c5-fixed-signer
+2026-12-01T12:02:05Z	fixed-signer|0x46a3d1e012c83f92722f67368073d810dac6b9d6	a-46a3d1e0	author	finding	confirmed INFORMATIONAL PQ-17 as primarymarketplace-46a3d1e0-fixed-signer
+2026-12-01T12:02:22Z	fixed-gas-recovery|0xc78c9d561cd66d1ab28cc0643a1941b93915629b	a-c78c9d56	author	finding	candidate CRITICAL PQ-14 as junglescratch-c78c9d56-fixed-gas-recovery
+2026-12-01T12:02:22Z	fixed-gas-recovery|0x44b173cbdfc9946963d871c3f8b680d6a7085e2c	a-44b173cb	author	finding	confirmed CRITICAL PQ-14 as lottery-44b173cb-fixed-gas-recovery
+2026-12-01T12:02:22Z	fixed-gas-recovery|0x7e2743451b1f3d2849e44cf67164bfe4538fd0f1	a-7e274345	author	finding	candidate CRITICAL PQ-14 as bigfishroll-7e274345-fixed-gas-recovery
+2026-12-01T12:02:49Z	fixed-gas-recovery|0x2c484e7f74fe49380d6ccbbb1be4f428c31c8290	a-2c484e7f	author	finding	candidate CRITICAL PQ-14 as contract-2c484e7f-fixed-gas-recovery
+2026-12-01T12:04:06Z	own-signature-only-exit|0x0d7515af7a3f97f0678b0ac41a4408bbede25782	RefuterB37c	refuter	agree	
+2026-12-01T12:04:06Z	fixed-signer|0x6eb7788ee4f705951d3b990897c83190f9d790df	RefuterB37c	refuter	agree	
+2026-12-01T12:04:25Z	own-signature-only-exit|0x0d7515af7a3f97f0678b0ac41a4408bbede25782	reader-1	reader	re-rated	BringTrade: withdrawRequest and withdraw recover the user's own ECDSA key (no ERC-1271, no direct path), but the admin Safe (DEFAULT_ADMIN_ROLE and GUARD_ROLE) can remove the asset and rescue funds to a migrated user: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-16. Refuter agreed.
+2026-12-01T12:04:25Z	fixed-signer|0x6eb7788ee4f705951d3b990897c83190f9d790df	reader-1	reader	re-rated	0xZero factory: presale tickets need a fixed signerAddress (no setter, no ERC-1271); the public buy stays open at the same 0.088 ETH, and the owner can close the presale: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T12:07:26Z	fixed-signer|0x698192c9f0996eea12b492d6806a98d2fa928658	RefuterB37b	refuter	agree	
+2026-12-01T12:07:26Z	fixed-signer|0x259562c54c07aca61e12ee12c62016eaf3fd7852	RefuterB37b	refuter	disagree	what-2: with both keys on real code the ETH is locked whatever the code accepts (no key recovers); the 2,300-gas condition belongs to the omitted case where authAddress 0x44f6 alone takes code (a delegation too) that cannot receive within 2,300 gas, which locks the ETH even though the deployer key still signs; action: sweep before authAddress takes any code that cannot receive within 2,300 gas, not only before both keys take real code; the open presale keeps taking ETH that needs the same
+2026-12-01T12:07:26Z	fixed-signer|0x46a3d1e012c83f92722f67368073d810dac6b9d6	RefuterB37b	refuter	disagree	action: payForBid cannot cancel an auction (burnToken ends an item); no auction is open at the block, so the action should be to list no highest-bid auction once the owner has code and sell by buyEdition or transferEdition
+2026-12-01T12:08:04Z	fixed-signer|0x259562c54c07aca61e12ee12c62016eaf3fd7852	reader-1	author	finding	candidate INFORMATIONAL PQ-17 as nokon-259562c5-fixed-signer
+2026-12-01T12:08:05Z	fixed-signer|0x46a3d1e012c83f92722f67368073d810dac6b9d6	reader-1	author	finding	confirmed INFORMATIONAL PQ-17 as primarymarketplace-46a3d1e0-fixed-signer
+2026-12-01T12:08:12Z	fixed-signer|0x259562c54c07aca61e12ee12c62016eaf3fd7852	reader-1	reader	re-rated	Nokon presale: transferEth, its only ETH exit, needs a signature from one of two keys the constructor set, and pays the payee 0x44f6 by a 2,300-gas transfer; the 0.372 ETH locks once both keys take real code, or if the payee takes code that refuses 2,300 gas. Re-rated MEDIUM to INFORMATIONAL, PQ-17, funds-locked. The refuter's objections (the 2,300-gas clause, the action's timing) were applied by the reader.
+2026-12-01T12:08:12Z	fixed-signer|0x46a3d1e012c83f92722f67368073d810dac6b9d6	reader-1	reader	re-rated	Primary marketplace: payForBid needs the constructor-fixed owner's ECDSA signature; no auction is open at the block; withdraw and transferEdition stay direct: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17. The refuter's objection (payForBid cannot cancel; the action should avoid listing auctions) was applied by the reader.
+2026-12-01T12:08:12Z	fixed-signer|0x698192c9f0996eea12b492d6806a98d2fa928658	reader-1	reader	re-rated	MultiSigPoolV5: every exit needs 2 of 3 ECDSA signers fixed in the constructor, no setter, no direct bypass; the 0.495 ETH locks once two signers take real code: funds-locked. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
+2026-12-01T12:12:18Z	fixed-signer|0x6eb7788ee4f705951d3b990897c83190f9d790df	reader-1	file	re-rated	findings/zeroxzerofactory-6eb7788e-fixed-signer.md
+2026-12-01T12:12:18Z	own-signature-only-exit|0x0d7515af7a3f97f0678b0ac41a4408bbede25782	reader-1	file	re-rated	findings/bringtrade-0d7515af-own-signature-only-exit.md
+2026-12-01T12:12:18Z	fixed-signer|0x259562c54c07aca61e12ee12c62016eaf3fd7852	reader-1	file	re-rated	findings/nokon-259562c5-fixed-signer.md
+2026-12-01T12:12:18Z	fixed-signer|0x46a3d1e012c83f92722f67368073d810dac6b9d6	reader-1	file	re-rated	findings/primarymarketplace-46a3d1e0-fixed-signer.md
+2026-12-01T12:12:18Z	fixed-signer|0x698192c9f0996eea12b492d6806a98d2fa928658	reader-1	file	re-rated	findings/multisigpoolv5-698192c9-fixed-signer.md

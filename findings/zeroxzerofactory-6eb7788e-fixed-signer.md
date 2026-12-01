@@ -1,69 +1,160 @@
 ---
 id: zeroxzerofactory-6eb7788e-fixed-signer
-title: "ZeroXZeroFactory: signer fixed in code"
+format: 2
+title: NFTanya presale stops if its fixed ticket signer moves to real code
 status: confirmed
-severity: MEDIUM
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0x6eb7788ee4f705951d3b990897c83190f9d790df"
-  family: "aaeff6dcb880779a9ccacb258c025090"
-  name: "ZeroXZeroFactory"
-  upgradeable: "no"
-  rating: MEDIUM
-  value_usd: 476
-  value_basis: held
-  value_as_of: 2026-11-18
+severity: INFORMATIONAL
+justification: Breaks only if the ticket signer moves its own account to real code; the public sale stays open.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x6eb7788ee4f705951d3b990897c83190f9d790df'
+  name: ZeroXZeroFactory
+  code: verified
+  code_url: https://etherscan.io/address/0x6eb7788ee4f705951d3b990897c83190f9d790df#code
+  copies: 1
+  admin: '0x7fc1ee08c2576ea242b6625011e6203e2d791f13'
+value:
+  usd: 476
+  whose: operator
+  basis: held
+activity:
   txs_90d: 0
-fix:
-  layer: new-deployment
-  who_acts: "contract owner"
-evidence:
-  level: source-read
-  block: 26438999
+impact: liveness
+action: Keep the ticket signer as a plain account, or turn the presale off and sell through buy, before moving it
+  to real code.
+evidence_level: source
+checks:
+- id: auth
+  source: '0x6eb7788ee4f705951d3b990897c83190f9d790df'
+  file: contracts/ZeroXZeroFactory.sol
+  line: 151
+  has: return _signerAddress == ethSignedHash.recover(signature);
+  says: the ticket's ECDSA signer must equal signerAddress
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: signer
+  source: '0x6eb7788ee4f705951d3b990897c83190f9d790df'
+  file: contracts/ZeroXZeroFactory.sol
+  line: 23
+  has: address public signerAddress = 0x82078e077526409D7057d533bD9eb722ea8Da2F2;
+  says: the signer is set at declaration
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: noset
+  call: '0x6eb7788ee4f705951d3b990897c83190f9d790df'
+  fn: signerAddress()(address)
+  is: '0x82078e077526409d7057d533bd9eb722ea8da2f2'
+  says: the signer at the block is still the declared one
+  for:
+  - action
+  - justification
+  - what
+- id: buy
+  source: '0x6eb7788ee4f705951d3b990897c83190f9d790df'
+  file: contracts/ZeroXZeroFactory.sol
+  lines:
+  - 154
+  - 157
+  has: require(msg.value == price * qty
+  says: buy mints for payment with no signature
+  for:
+  - action
+  - justification
+  - what
+- id: sale
+  call: '0x6eb7788ee4f705951d3b990897c83190f9d790df'
+  fn: saleActive()(bool)
+  is: 'true'
+  says: the public sale is open
+  for:
+  - justification
+  - what
+- id: prices
+  call: '0x6eb7788ee4f705951d3b990897c83190f9d790df'
+  fn: price()(uint256)
+  is: '88000000000000000'
+  says: the public price is 0.088 ETH, the same as presalePrice
+  for:
+  - what
+- id: setpre
+  source: '0x6eb7788ee4f705951d3b990897c83190f9d790df'
+  file: contracts/ZeroXZeroFactory.sol
+  line: 97
+  has: function setPresaleActive(bool val) public onlyOwner
+  says: the owner can turn the presale off
+  for:
+  - action
+- id: withdraw
+  source: '0x6eb7788ee4f705951d3b990897c83190f9d790df'
+  file: contracts/ZeroXZeroFactory.sol
+  lines:
+  - 199
+  - 200
+  has: payable(_msgSender()).transfer(address(this).balance);
+  says: the owner withdraws the sale proceeds
+  for:
+  - whose
+- id: owner
+  call: '0x6eb7788ee4f705951d3b990897c83190f9d790df'
+  fn: owner()(address)
+  is: '0x7fc1ee08c2576ea242b6625011e6203e2d791f13'
+  says: the owner is set
+  for:
+  - whose
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-fixed-signer"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: MEDIUM
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: RefuterB37c, the row's refuter
+  date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
-  note: "No update path; one mint gate dies, no funds locked → MEDIUM. The owner can open buy() at its own price, which may arguably count as the same act (LOW)."
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: 0xZero factory: presale tickets need a fixed signerAddress (no setter, no ERC-1271); the public
+    buy stays open at the same 0.088 ETH, and the owner can close the presale: liveness. Re-rated MEDIUM to INFORMATIONAL,
+    PQ-17. Refuter agreed.'
+related: []
 ---
 
-## Summary
+## What happens
 
-presale() needs a ticket signed by signerAddress, which is fixed at declaration with no setter. buy, claim, giveaway and withdraw do not use it, so only the presale mint dies.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code, every signed function stops. Users' funds behind it are stuck unless another path releases them; where only the operator's own money is at stake the operator withdraws and redeploys.
+The presale mints only with a ticket whose ECDSA signature recovers to a signer address set in the code, with no setter. If that signer's account takes real code, presale tickets fail; an EIP-7702 delegation keeps working. The public sale, open at the same price, still mints.
 
 ## Evidence
 
-- How it was placed: ZeroXZeroFactory presale: tickets signed by signerAddress, set at deployment and never changed; no funds held for buyers, only the presale stops (MEDIUM). Read.
-- Update path, read at block 26,438,999: no proxy slot, no upgrade function.
-- ZeroXZeroFactory.sol l.23: signerAddress = 0x82078e07…a2F2, no setter
-- isAuthorized compares ECDSA recover with signerAddress
-- signerAddress code 0x today; withdraw/withdrawTeam are onlyOwner direct calls (owner 0x7fc1…1f13, transferable)
+- [isAuthorized](https://etherscan.io/address/0x6eb7788ee4f705951d3b990897c83190f9d790df#code) compares the recovered address with signerAddress, fixed at declaration.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $476 (ETH and 49 priced tokens).
-- Activity: 0 transactions called it in the 90 days before that block.
+### Mechanism
 
-## Remediation
+presale (ZeroXZeroFactory.sol 117-141) requires isAuthorized (143-152): keccak(ticket, sender) as an eth-signed message, ECDSA recover, equal to signerAddress, declared at line 23 with no function that writes it. buy (154-162) mints the same supply at price with no signature; saleActive is true and price equals presalePrice (0.088 ETH) at the block. The owner (an EOA) can toggle presaleActive and saleActive and withdraw the sale proceeds held here. Nothing is locked if the signer migrates: only signed presale tickets stop.
 
-Owner uses the public sale (setSaleActive) instead.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: A setter for signerAddress: none in the source.
+- Ruled out: Locked funds: the balance is sale proceeds the owner withdraws without any signature.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-fixed-signer` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: MEDIUM. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.
