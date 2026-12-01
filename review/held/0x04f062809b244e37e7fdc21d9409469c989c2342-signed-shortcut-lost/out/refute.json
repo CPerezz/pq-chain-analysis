@@ -1,0 +1,326 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Joyso's admin-relayed orders, withdrawals, cancels and migrations need the user's recovered ECDSA signature; a user that takes real code loses them and exits only by lockMe+withdraw, whose ETH goes by a 2,300-gas transfer.",
+  "how_bad": "Migration notice (INFORMATIONAL); a migrated user whose code refuses a 2,300-gas transfer has its ETH stuck (funds-locked).",
+  "whose_money": "Users' deposits held by this address ($150,192).",
+  "what_can_the_team_do": "Tell users to withdraw ETH before moving to real code or to accept a 2,300-gas transfer."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "withdrawByAdmin_Unau 328-350, matchByAdmin_TwH36 381-435 (every order verified), all onlyAdmin, via verify 690",
+   "checks": [
+    "verify",
+    "adminw",
+    "match"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "verify is plain ecrecover == user; no ERC-1271 or code-size branch",
+   "checks": [
+    "verify",
+    "no-1271"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "lockMe 247-249 and withdraw 225-233 by msg.sender, no signature; lockPeriod 30 days at the block (owner can set 1-30)",
+   "checks": [
+    "lockme",
+    "withdraw",
+    "period"
+   ]
+  },
+  {
+   "part": "what-4",
+   "holds": true,
+   "why": "for a migrated user: withdraw 230 and withdrawByAdmin 370 use transfer; the full-gas migrate call and order matching need its signature; transferForAdmin moves only the admin's balance",
+   "checks": [
+    "send",
+    "adminsend",
+    "migr",
+    "tfa"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "line 690 used by every admin path",
+   "checks": [
+    "verify",
+    "adminw",
+    "match",
+    "migr"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "Joyso.sol lines 225-230: withdraw pays msg.sender after its lock, ETH by transfer",
+   "checks": [
+    "withdraw",
+    "send"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "signed orders lost; ETH exits by transfer",
+   "checks": [
+    "match",
+    "send"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "breaks only for a user moving to code",
+   "checks": [
+    "verify",
+    "withdraw"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "migration notice: INFORMATIONAL",
+   "checks": [
+    "withdraw"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-19: the withdrawal stays open by direct lockMe/withdraw",
+   "checks": [
+    "lockme",
+    "withdraw"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "withdraw ETH before migrating or accept 2,300 gas",
+   "checks": [
+    "send",
+    "adminsend"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "ETH held is users' except the fee wallet's 0.53 ETH",
+   "checks": [
+    "fees",
+    "withdraw"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no 1626ba7e in code; verify is plain ecrecover",
+   "checks": [
+    "no-1271",
+    "verify"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "not a proxy; holds ~83 ETH itself, 10 txs in 90 days"
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "the key is each user's own"
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "lockMe/withdraw are external with no modifier beyond registration and lock",
+   "checks": [
+    "lockme",
+    "withdraw"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "admin paths live (owner contract, 10 txs in 90 days); lock 30 days",
+   "checks": [
+    "period",
+    "adminw"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "direct lockMe then withdraw exist; no msg.sender branch in match/withdrawByAdmin skips verify",
+   "checks": [
+    "lockme",
+    "withdraw",
+    "match"
+   ]
+  },
+  "rechecked-later": {
+   "result": "tried-holds",
+   "note": "orders are verified in the same admin call that settles them; the user can already exit by lockMe/withdraw without migrating",
+   "checks": [
+    "match",
+    "withdraw"
+   ]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "card is a notice, not PQ-15"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "verified Joyso.sol is this address's code",
+   "checks": [
+    "verify"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "$150,192 is this address's own; fee wallet holds 0.53 ETH of it",
+   "checks": [
+    "fees"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "recovery inline; Migratable target is chosen per call and signed"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "no fixed gas around verify; the admin chooses its gas limit",
+   "checks": [
+    "verify"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "no-1271",
+   "bytecode": "0x04f062809b244e37e7fdc21d9409469c989c2342",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271 selector in the runtime code"
+  },
+  {
+   "id": "verify",
+   "source": "0x04f062809b244e37e7fdc21d9409469c989c2342",
+   "file": "Joyso.sol",
+   "line": 690,
+   "has": "v, r, s) == sender;",
+   "says": "verify compares the recovered address with the named user"
+  },
+  {
+   "id": "adminw",
+   "source": "0x04f062809b244e37e7fdc21d9409469c989c2342",
+   "file": "Joyso.sol",
+   "lines": [
+    328,
+    350
+   ],
+   "has": "verify(",
+   "says": "withdrawByAdmin_Unau needs the user's signature"
+  },
+  {
+   "id": "match",
+   "source": "0x04f062809b244e37e7fdc21d9409469c989c2342",
+   "file": "Joyso.sol",
+   "lines": [
+    381,
+    404
+   ],
+   "has": "verify(",
+   "says": "matchByAdmin_TwH36 verifies every order, no skip for filled orders"
+  },
+  {
+   "id": "migr",
+   "source": "0x04f062809b244e37e7fdc21d9409469c989c2342",
+   "file": "Joyso.sol",
+   "lines": [
+    561,
+    583
+   ],
+   "has": "verify(",
+   "says": "migrateByAdmin_DQV (full-gas ETH call) also needs the user's signature"
+  },
+  {
+   "id": "lockme",
+   "source": "0x04f062809b244e37e7fdc21d9409469c989c2342",
+   "file": "Joyso.sol",
+   "lines": [
+    247,
+    249
+   ],
+   "has": "userLock[msg.sender] = getTime() + lockPeriod;",
+   "says": "lockMe is a direct call"
+  },
+  {
+   "id": "withdraw",
+   "source": "0x04f062809b244e37e7fdc21d9409469c989c2342",
+   "file": "Joyso.sol",
+   "lines": [
+    225,
+    227
+   ],
+   "has": "require(getTime() > userLock[msg.sender] && userLock[msg.sender] != 0);",
+   "says": "withdraw pays msg.sender after its lock, no signature"
+  },
+  {
+   "id": "send",
+   "source": "0x04f062809b244e37e7fdc21d9409469c989c2342",
+   "file": "Joyso.sol",
+   "line": 230,
+   "has": "msg.sender.transfer(amount);",
+   "says": "ETH by transfer"
+  },
+  {
+   "id": "adminsend",
+   "source": "0x04f062809b244e37e7fdc21d9409469c989c2342",
+   "file": "Joyso.sol",
+   "line": 370,
+   "has": "user.transfer(amount);",
+   "says": "admin withdrawal ETH by transfer"
+  },
+  {
+   "id": "tfa",
+   "source": "0x04f062809b244e37e7fdc21d9409469c989c2342",
+   "file": "Joyso.sol",
+   "lines": [
+    614,
+    618
+   ],
+   "has": "balances[token][msg.sender] = balances[token][msg.sender].sub(amount);",
+   "says": "transferForAdmin moves only the admin's own balance"
+  },
+  {
+   "id": "period",
+   "call": "0x04f062809b244e37e7fdc21d9409469c989c2342",
+   "fn": "lockPeriod()(uint256)",
+   "is": "2592000",
+   "says": "30-day lock at the block"
+  },
+  {
+   "id": "fees",
+   "call": "0x04f062809b244e37e7fdc21d9409469c989c2342",
+   "fn": "getBalance(address,address)(uint256)",
+   "args": [
+    "0x0000000000000000000000000000000000000000",
+    "0x3a6386e7701bf9c0d5b983d5e0bcec78331749d9"
+   ],
+   "is": "533844539982110400",
+   "says": "the fee wallet's ETH share is 0.53 ETH of ~83 ETH held: the rest is users'"
+  }
+ ]
+}

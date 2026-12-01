@@ -1,0 +1,74 @@
+[
+ {
+  "id": "recover",
+  "says": "each signature is recovered with ECDSA only",
+  "status": "ok",
+  "found": "contracts/ERC20EscrowV2.sol lines 513-513: address recovered = ECDSA.recover(digest, v, r, s);"
+ },
+ {
+  "id": "no1271",
+  "says": "the code holds no ERC-1271 selector, so a signer with code is never asked",
+  "status": "ok",
+  "found": "absent in 9,310 bytes"
+ },
+ {
+  "id": "release-direct",
+  "says": "the seller releases a trade by calling release itself",
+  "status": "ok",
+  "found": "contracts/ERC20EscrowV2.sol lines 227-227: if (msg.sender != seller) revert NotSeller();"
+ },
+ {
+  "id": "cancel-direct",
+  "says": "the buyer cancels a trade by calling buyerCancel itself",
+  "status": "ok",
+  "found": "contracts/ERC20EscrowV2.sol lines 240-240: if (msg.sender != buyer) revert NotBuyer();"
+ },
+ {
+  "id": "reserved-usdt",
+  "says": "81,438 USDT sit in open trades",
+  "status": "ok",
+  "found": "81438412422"
+ },
+ {
+  "id": "fees-usdt",
+  "says": "37,896 USDT are accrued fees of the operator",
+  "status": "ok",
+  "found": "37896025985"
+ },
+ {
+  "id": "reserved-usdc",
+  "says": "17,022 USDC sit in open trades",
+  "status": "ok",
+  "found": "17021837044"
+ },
+ {
+  "id": "fees-usdc",
+  "says": "12,386 USDC are accrued fees of the operator",
+  "status": "ok",
+  "found": "12386039326"
+ },
+ {
+  "id": "relay-recover",
+  "says": "relay recovers one signature",
+  "status": "ok",
+  "found": "contracts/ERC20EscrowV2.sol lines 265-265: address signer = _recoverInner(inner, v, r, s);"
+ },
+ {
+  "id": "relay-cancel",
+  "says": "a buyer's signature cancels the trade",
+  "status": "ok",
+  "found": "contracts/ERC20EscrowV2.sol lines 267-267: if (signer == buyer && instructionByte == BUYER_CANCELS) {"
+ },
+ {
+  "id": "relay-release",
+  "says": "a seller's signature releases the trade",
+  "status": "ok",
+  "found": "contracts/ERC20EscrowV2.sol lines 272-272: if (signer == seller && instructionByte == RELEASE_ESCROW) {"
+ },
+ {
+  "id": "paused",
+  "says": "settlement is not paused",
+  "status": "ok",
+  "found": "False"
+ }
+]

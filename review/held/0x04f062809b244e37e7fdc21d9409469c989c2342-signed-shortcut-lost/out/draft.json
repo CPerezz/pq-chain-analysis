@@ -1,0 +1,36 @@
+{
+ "verdict": "finding", "pattern": "PQ-19", "issue": "signed-shortcut-lost", "severity": "INFORMATIONAL",
+ "impact": "funds-locked", "evidence_level": "source",
+ "title": "Joyso users with real code lose signed orders; ETH exits by 2,300-gas transfer",
+ "justification": {"text": "Breaks only for a user who moves its own account to real code.", "checks": ["verify", "adminw", "match", "lockme", "withdraw"]},
+ "whose": {"value": "users", "checks": ["lockme", "withdraw"]},
+ "action": {"text": "Tell users to withdraw ETH before moving to real code, or to make sure the new code accepts a 2,300-gas transfer.", "checks": ["send", "adminsend"]},
+ "what": [
+  {"text": "Joyso settles admin-sent orders and withdrawals on users' ECDSA signatures.", "checks": ["verify", "adminw", "match"]},
+  {"text": "A user with real code loses them; EIP-7702 delegations still work.", "checks": ["verify"]},
+  {"text": "Tokens leave by direct lockMe then withdraw after a 30-day lock.", "checks": ["lockme", "withdraw", "period", "cap"]},
+  {"text": "ETH leaves only by a 2,300-gas transfer; code refusing it locks the ETH.", "checks": ["send", "adminsend"]}
+ ],
+ "evidence": [
+  {"text": "[verify](https://etherscan.io/address/0x04f062809b244e37e7fdc21d9409469c989c2342#code) compares the ECDSA-recovered address with the user, for every admin path.", "checks": ["verify", "adminw", "match"]},
+  {"text": "[withdraw](https://etherscan.io/address/0x04f062809b244e37e7fdc21d9409469c989c2342#code) pays the caller without a signature after lockMe's period; ETH by a 2,300-gas transfer.", "checks": ["lockme", "withdraw", "send"]}
+ ],
+ "mechanism": "verify (Joyso.sol 689-691) requires ecrecover of the prefixed hash to equal the named user. withdrawByAdmin_Unau (328-373), matchByAdmin_TwH36, matchTokenOrderByAdmin_k44j, cancelByAdmin and migrateByAdmin_DQV (all onlyAdmin) call verify for each user. Under EIP-8151 a user whose account has real code recovers nothing, so none of these accepts it. lockMe (247-251) lets a registered user set its own lock; withdraw (225-240) then pays msg.sender once the lock time has passed, with no signature. lockPeriod is 2,592,000 s (30 days) at the block; the owner can set 1 to 30 days (changeLockPeriod, 303-306). ETH leaves withdraw by msg.sender.transfer (line 230) and withdrawByAdmin by user.transfer (line 370), each 2,300 gas.",
+ "ruled_out": [
+  "an ERC-1271 path for users with code: verify compares ecrecover directly (line 690).",
+  "tokens locked: withdraw pays tokens by transfer with no signature (lines 225-240).",
+  "an ETH exit with more than 2,300 gas: withdraw (230) and withdrawByAdmin_Unau (370) use transfer; migrateByAdmin_DQV needs the user's signature."
+ ],
+ "questions": [],
+ "checks": [
+  {"id": "verify", "source": "0x04f062809b244e37e7fdc21d9409469c989c2342", "file": "Joyso.sol", "line": 690, "has": "v, r, s) == sender;", "says": "verify requires the recovered ECDSA address to equal the named user"},
+  {"id": "adminw", "source": "0x04f062809b244e37e7fdc21d9409469c989c2342", "file": "Joyso.sol", "lines": [328, 343], "has": "verify(", "says": "withdrawByAdmin_Unau requires the user's signature"},
+  {"id": "match", "source": "0x04f062809b244e37e7fdc21d9409469c989c2342", "file": "Joyso.sol", "lines": [381, 397], "has": "verify(", "says": "matchByAdmin_TwH36 requires the user's order signature"},
+  {"id": "lockme", "source": "0x04f062809b244e37e7fdc21d9409469c989c2342", "file": "Joyso.sol", "lines": [247, 249], "has": "userLock[msg.sender] = getTime() + lockPeriod;", "says": "a user locks itself by its own call"},
+  {"id": "withdraw", "source": "0x04f062809b244e37e7fdc21d9409469c989c2342", "file": "Joyso.sol", "lines": [225, 227], "has": "require(getTime() > userLock[msg.sender] && userLock[msg.sender] != 0);", "says": "withdraw pays the caller after its lock with no signature"},
+  {"id": "send", "source": "0x04f062809b244e37e7fdc21d9409469c989c2342", "file": "Joyso.sol", "line": 230, "has": "msg.sender.transfer(amount);", "says": "ETH leaves withdraw by transfer, which forwards 2,300 gas"},
+  {"id": "adminsend", "source": "0x04f062809b244e37e7fdc21d9409469c989c2342", "file": "Joyso.sol", "line": 370, "has": "user.transfer(amount);", "says": "withdrawByAdmin also pays ETH by a 2,300-gas transfer"},
+  {"id": "period", "call": "0x04f062809b244e37e7fdc21d9409469c989c2342", "fn": "lockPeriod()(uint256)", "is": "2592000", "says": "the lock period is 30 days at the block"},
+  {"id": "cap", "source": "0x04f062809b244e37e7fdc21d9409469c989c2342", "file": "Joyso.sol", "line": 304, "has": "require(periodInDays <= 30 && periodInDays >= 1);", "says": "the owner can set the lock to 1 to 30 days"}
+ ]
+}

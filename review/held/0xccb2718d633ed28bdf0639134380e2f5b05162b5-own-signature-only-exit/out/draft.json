@@ -1,0 +1,228 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-16",
+ "issue": "own-signature-only-exit",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "Trade parties whose accounts take real code can no longer open a dispute",
+ "justification": {
+  "text": "Breaks only if a buyer or seller moves its account to real code; either party's signature still opens a dispute.",
+  "checks": [
+   "dispute-signer",
+   "recover"
+  ]
+ },
+ "whose": {
+  "value": "mixed",
+  "checks": [
+   "reserved-usdt",
+   "fees-usdt",
+   "reserved-usdc",
+   "fees-usdc",
+   "dai-res",
+   "dai-fee"
+  ]
+ },
+ "action": {
+  "text": "Tell buyers and sellers to finish open trades or sign any dispute before moving their accounts to real code.",
+  "checks": [
+   "dispute-signer",
+   "release-direct",
+   "cancel-direct"
+  ]
+ },
+ "what": [
+  {
+   "text": "The arbitrator settles a disputed trade only with an ECDSA signature of its buyer or seller.",
+   "checks": [
+    "arb",
+    "dispute-signer",
+    "dispute-recover",
+    "recover",
+    "no1271"
+   ]
+  },
+  {
+   "text": "A party with real code cannot sign; a 7702 delegation still can. Once both have, a contested trade ends only by a direct release or cancel, or the owner's sweep after a delay it sets (180 days now).",
+   "checks": [
+    "recover",
+    "release-direct",
+    "cancel-direct",
+    "stuck-delay",
+    "stuck-to",
+    "delay",
+    "delay-setter"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[resolveDispute](https://etherscan.io/address/0xccb2718d633ed28bdf0639134380e2f5b05162b5#code) is open to the arbitrator only and requires the recovered signer to be the trade's buyer or seller.",
+   "checks": [
+    "arb",
+    "dispute-signer"
+   ]
+  },
+  {
+   "text": "[claimStuck](https://etherscan.io/address/0xccb2718d633ed28bdf0639134380e2f5b05162b5#code) lets the owner send a trade's tokens to its withdrawal address once the stuck delay, 180 days at the block, has passed.",
+   "checks": [
+    "stuck-delay",
+    "stuck-to",
+    "delay",
+    "owner"
+   ]
+  }
+ ],
+ "mechanism": "resolveDispute (lines 320-363) is callable by the arbitrator only (line 333). It recovers one personal_sign signature over the dispute message with OpenZeppelin ECDSA (_recoverInner, line 513) and requires the signer to be the trade's buyer or seller (line 341), then pays the outcome the arbitrator chose. No ERC-1271 path and no direct-call way to open a dispute. So a buyer whose account takes real code cannot sign; a dispute still opens on the seller's signature, and only when both have real code is no dispute possible. Outside disputes, the seller releases (release, line 227) and the buyer cancels (buyerCancel, line 240) by direct calls, and the owner's claimStuck (lines 372-391) sends a trade's tokens to withdrawTo after stuckDelaySeconds (180 days at the block). The owner and arbitrator is the EOA 0x8e46 (nonce 22,647).",
+ "ruled_out": [
+  "an ERC-1271 path: the code holds no 0x1626ba7e selector and recovers with ECDSA only (line 513).",
+  "funds locked for good: claimStuck lets the live owner move an open trade's tokens after the stuck delay (lines 372-391).",
+  "the relayed release and cancel in relay (lines 244-279) are a separate notice: both acts stay open by direct call.",
+  "the relayer invitation signatures (lines 501-502) check stored relayer keys the owner can replace; that is a separate notice."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "recover",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 513,
+   "has": "address recovered = ECDSA.recover(digest, v, r, s);",
+   "says": "each signature is recovered with ECDSA only"
+  },
+  {
+   "id": "no1271",
+   "bytecode": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "says": "the code holds no ERC-1271 selector, so a signer with code is never asked",
+   "has": "1626ba7e",
+   "absent": true
+  },
+  {
+   "id": "release-direct",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 227,
+   "has": "if (msg.sender != seller) revert NotSeller();",
+   "says": "the seller releases a trade by calling release itself"
+  },
+  {
+   "id": "cancel-direct",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 240,
+   "has": "if (msg.sender != buyer) revert NotBuyer();",
+   "says": "the buyer cancels a trade by calling buyerCancel itself"
+  },
+  {
+   "id": "reserved-usdt",
+   "call": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "fn": "reserved(address)(uint256)",
+   "args": [
+    "0xdac17f958d2ee523a2206206994597c13d831ec7"
+   ],
+   "is": "81438412422",
+   "says": "81,438 USDT sit in open trades"
+  },
+  {
+   "id": "fees-usdt",
+   "call": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "fn": "feesAvailableForWithdraw(address)(uint256)",
+   "args": [
+    "0xdac17f958d2ee523a2206206994597c13d831ec7"
+   ],
+   "is": "37896025985",
+   "says": "37,896 USDT are accrued fees of the operator"
+  },
+  {
+   "id": "reserved-usdc",
+   "call": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "fn": "reserved(address)(uint256)",
+   "args": [
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+   ],
+   "is": "17021837044",
+   "says": "17,022 USDC sit in open trades"
+  },
+  {
+   "id": "fees-usdc",
+   "call": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "fn": "feesAvailableForWithdraw(address)(uint256)",
+   "args": [
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+   ],
+   "is": "12386039326",
+   "says": "12,386 USDC are accrued fees of the operator"
+  },
+  {
+   "id": "arb",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 333,
+   "has": "if (msg.sender != arbitrator) revert NotArbitrator();",
+   "says": "only the arbitrator calls resolveDispute"
+  },
+  {
+   "id": "dispute-signer",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 341,
+   "has": "if (signer != buyer && signer != seller) revert InvalidDisputeSigner();",
+   "says": "the recovered signer must be the trade's buyer or seller"
+  },
+  {
+   "id": "dispute-recover",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 340,
+   "has": "address signer = _recoverInner(inner, v, r, s);",
+   "says": "resolveDispute recovers one signature"
+  },
+  {
+   "id": "stuck-delay",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 383,
+   "has": "if (block.timestamp < e.fundedAt + stuckDelaySeconds) revert StuckNotReady();",
+   "says": "claimStuck waits the stuck delay after funding"
+  },
+  {
+   "id": "stuck-to",
+   "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "file": "contracts/ERC20EscrowV2.sol",
+   "line": 389,
+   "has": "IERC20(token).safeTransfer(withdrawTo, amt);",
+   "says": "claimStuck sends the trade's tokens to the withdrawal address"
+  },
+  {
+   "id": "delay",
+   "call": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "fn": "stuckDelaySeconds()(uint256)",
+   "is": "15552000",
+   "says": "the stuck delay is 180 days"
+  },
+  {
+   "id": "owner",
+   "call": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "fn": "owner()(address)",
+   "is": "0x8e466cdd9508103c12731e9243e2926a829033c9",
+   "says": "the owner is 0x8e46"
+  },
+  {
+   "id": "arbitrator",
+   "call": "0xccb2718d633ed28bdf0639134380e2f5b05162b5",
+   "fn": "arbitrator()(address)",
+   "is": "0x8e466cdd9508103c12731e9243e2926a829033c9",
+   "says": "the arbitrator is the same account as the owner"
+  },
+  {
+   "id": "owner-live",
+   "nonce": "0x8e466cdd9508103c12731e9243e2926a829033c9",
+   "min": 22647,
+   "says": "the owner and arbitrator account has sent 22,647 transactions"
+  },
+  {"id": "dai-res", "call": "0xccb2718d633ed28bdf0639134380e2f5b05162b5", "fn": "reserved(address)(uint256)", "args": ["0x6b175474e89094c44da98b954eedeac495271d0f"], "is": "2265355004413369240000", "says": "2,265 DAI sit in open trades (users')"},
+  {"id": "dai-fee", "call": "0xccb2718d633ed28bdf0639134380e2f5b05162b5", "fn": "feesAvailableForWithdraw(address)(uint256)", "args": ["0x6b175474e89094c44da98b954eedeac495271d0f"], "is": "717611771388129761355", "says": "718 DAI are the operator's accrued fees"},
+  {"id": "delay-setter", "source": "0xccb2718d633ed28bdf0639134380e2f5b05162b5", "file": "contracts/ERC20EscrowV2.sol", "lines": [433, 435], "has": "stuckDelaySeconds = s_;", "says": "the owner sets the stuck delay"}
+ ]
+}
