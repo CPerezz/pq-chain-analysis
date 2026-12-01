@@ -1,0 +1,32 @@
+[
+ {
+  "id": "end-const",
+  "says": "the end time is a constant",
+  "status": "ok",
+  "found": "contracts/SneakerHeadsxMagPark.sol lines 60-60: uint32 private constant SALES_END_TIME = 1674216000;"
+ },
+ {
+  "id": "stage-ended",
+  "says": "after it the stage is ENDED",
+  "status": "ok",
+  "found": "contracts/SneakerHeadsxMagPark.sol lines 187-187: if (block.timestamp >= SALES_END_TIME) return SALE_STAGE.ENDED;"
+ },
+ {
+  "id": "mint-ended",
+  "says": "mint reverts before the signer check",
+  "status": "ok",
+  "found": "contracts/SneakerHeadsxMagPark.sol lines 99-99: if (saleStage == SALE_STAGE.ENDED) revert SneakerHeadsxMagPark__SalesHaveEnded();"
+ },
+ {
+  "id": "stage-now",
+  "says": "ENDED at the block",
+  "status": "ok",
+  "found": "4"
+ },
+ {
+  "id": "mint-reverts",
+  "says": "mint reverts at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x54659165'})"
+ }
+]

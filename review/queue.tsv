@@ -285,18 +285,30 @@ wallets-fixed-signers|0x2d3f75cedea57c1bc223af77807fdbdfd5b7ce40	1	282	settled	r
 fixed-signer|0x83fcaef2230ec6f36d84717c2222817431e9b377	1	283	settled	reader-1	removed	2026-12-01T03:12:23Z	Unverified contract: when the recovered address does not match, it asks a signer with code through ERC-1271 (the fallback branch reads isValidSignature and checks 0x1626ba7e, followed in the bytecode); the dossier's replay succeeds under eip8151 and with code at the signer. Not affected. Two refuters agreed.
 wallets-fixed-signers|0x353d28177bab012a569f51e2b737b82bf1c373bc	1	284	settled	reader-1	removed	2026-12-01T03:06:36Z	RecoverySignerFactory: guardian consent (line 65) falls back to ERC-1271 with the full signature when ECDSA recovery does not return the guardian (SignatureCheckerLib lines 176, 183); a real transaction replays ok under EIP-8151 and with a delegated guardian, failing only with test code that does not answer ERC-1271. Not affected. Two refuters agreed.
 fixed-signer|0x072aaea048994c6124a1cc9f23e27e72adbb3ba0	1	285	settled	reader-1	re-rated	2026-12-01T03:10:08Z	Unverified paymaster-like hook: its fixed signer's signature gates sponsorship; fund-moving functions accept only EntryPoint v0.8 and unlockCallback only the Uniswap V4 PoolManager, so the signer has no direct path; its 0.0002 ETH EntryPoint deposit locks if the signer takes real code. Re-rated HIGH to INFORMATIONAL, PQ-17. Refuter agreed with no objection.
-fixed-signer|0xa2b6f21d10118aac0c74f8e4df4195b6d26b4e0b	1	286	taken	reader-1			
-wallets-fixed-signers|0xa0cccb2b4e2b8e6377502add514c6f3be4f21776	1	287	authored	reader-1			
-fixed-signer|0xdca97b9a4b89f97543ffc1ecade03a3f8555ed56	1	288	taken	reader-1			
-fixed-signer|0xec003381a709becf146037c0999ab5ffcfee1369	1	289	authored	reader-1			
-signer-upgrade-only|0x94f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc	1	290	authored	reader-1			
-fixed-signer|0x14ebb62887a69790a55ea9733d40026e5b56b734	1	291	taken	reader-1			
-fixed-signer|0x5cc90256cf88c4bc8b4cfd5f01363d481508c03f	1	292	authored	reader-1			
-signer-upgrade-only|0x1dd7a3c16dd40b468da6aca95878869ce964c10b	1	293	authored	reader-1			
-fixed-signer|0x593d2af58aeca16d387cea55ae96c3aa132a023f	1	294	authored	reader-1			
-fixed-signer|0x87c3f2c6f12e68e7722cdb7bb11b1befb33f98c5	1	295	taken	reader-1			
-signer-upgrade-only|0x2d627ff93d32f5febb04d68409a889895b4aef2d	1	296	authored	reader-1			
-signer-upgrade-only|0x7f06281fa4738c3cc5b635d5917ec55fcf4f8ac1	1	297	authored	reader-1			
+fixed-signer|0xa2b6f21d10118aac0c74f8e4df4195b6d26b4e0b	1	286	settled	reader-1	re-rated	2026-12-01T03:20:09Z	Unverified ERC-4337 account with a signer fixed as a constant; funds move only through the EntryPoint; locks only once that signer takes real code (a delegation still recovers, per the replay). Re-rated HIGH to INFORMATIONAL, PQ-17. Refuter agreed with no objection.
+wallets-fixed-signers|0xa0cccb2b4e2b8e6377502add514c6f3be4f21776	1	287	settled	reader-1	re-rated	2026-12-01T03:16:58Z	Verified BitGo-style wallet (1,000 wei; 7 calls in 90 days): every send needs one signer to call and a second signer's recovered signature; exactly three stored signers, none with code. Re-rated HIGH to INFORMATIONAL, PQ-17: locks only once all three have real code. Refuter agreed with no objection.
+fixed-signer|0xdca97b9a4b89f97543ffc1ecade03a3f8555ed56	1	288	settled	reader-1	re-rated	2026-12-01T03:20:09Z	Same mechanism as 0xa2b6f21d (constant signer, EntryPoint-only fund paths), its own constant and deposit. Re-rated HIGH to INFORMATIONAL, PQ-17. Refuter agreed with no objection.
+fixed-signer|0xec003381a709becf146037c0999ab5ffcfee1369	1	289	settled	reader-1	removed	2026-12-01T03:18:22Z	LostObjects: the fixed signer only approves mints, and minting is closed for good: the 1,000 cap is a constant, all 1,000 are minted, nothing else mints and nothing burns publicly; not a proxy. Not affected. Two refuters agreed.
+signer-upgrade-only|0x94f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc	1	290	settled	reader-1	removed	2026-12-01T03:19:14Z	An implementation behind 13 proxies: its owner slot is zero, the initializer is spent and the upgrade functions refuse direct calls, so no key acts on it here; each proxy has its own state and its own row (AGENTS.md: an implementation never used alone is not affected there). Not affected. Two refuters agreed (the 6 direct calls in 90 days change neither the owner nor the initializer).
+fixed-signer|0x14ebb62887a69790a55ea9733d40026e5b56b734	1	291	refuted	reader-1			
+fixed-signer|0x5cc90256cf88c4bc8b4cfd5f01363d481508c03f	1	292	settled	reader-1	removed	2026-12-01T03:18:22Z	MetricScopedPayout: the one signature check is in accept, which runs once and already has (accepted is true, nothing resets it); withdraw checks no signature; no setter or upgrade. Not affected. Two refuters agreed.
+signer-upgrade-only|0x1dd7a3c16dd40b468da6aca95878869ce964c10b	1	293	settled	reader-1	removed	2026-12-01T03:19:15Z	StakingVault clone (holds nothing, no calls in 90 days): its ECDSA check falls back to asking the signer through ERC-1271, so a signer with code still gets through. Not affected. Two refuters agreed.
+fixed-signer|0x593d2af58aeca16d387cea55ae96c3aa132a023f	1	294	settled	reader-1	removed	2026-12-01T03:19:33Z	Only mint checks the fixed signer, and mint reverts before that check because the sale ended in January 2023, at a time written into the code that nothing can reopen. Closed for good: not affected. Two refuters agreed.
+fixed-signer|0x87c3f2c6f12e68e7722cdb7bb11b1befb33f98c5	1	295	refuted	reader-1			
+signer-upgrade-only|0x2d627ff93d32f5febb04d68409a889895b4aef2d	1	296	settled	reader-1	moved	2026-12-01T03:17:43Z	Gluon SpotLogic: the spot app is halted and users exit only with balance entries the operator signed before the halt, re-checked on chain at exit; no upgrade runs while the app is off, so if the operator's account takes real code app 2's 6.56 ETH stays locked and nobody gains. Moved to signature-rechecked, PQ-15, HIGH funds-locked (as the Gluon Custodian 0xce00901a). Candidate: app 2's ERC-20 balances need the Deposited logs. Refuter agreed with no objection.
+signer-upgrade-only|0x7f06281fa4738c3cc5b635d5917ec55fcf4f8ac1	1	297	settled	reader-1	removed	2026-12-01T03:19:34Z	An unused UUPS implementation: initializers disabled for good, owner zero, no ETH, and a direct upgradeToAndCall reverts; its proxies need their own rows. Not affected. Two refuters agreed.
+wallets-fixed-signers|0x3834ff1dbfa896c474b626ea461c415eb00e023e	1	298	taken	reader-1			
+signer-upgrade-only|0x3d10294b8cebdd880afcc6d96e77cf5c5f32679d	1	299	authored	reader-1			
+signer-upgrade-only|0x6d104cb9ba954fcff85d8a83cf9cf35f596ab56c	1	300	authored	reader-1			
+signer-upgrade-only|0x8854e133a4ebf1dbcd526471015abbceec6d841c	1	301	authored	reader-1			
+signer-upgrade-only|0xa723a9932d29907f7bc24edc2ed71f6dbeb65712	1	302	authored	reader-1			
+wallets-fixed-signers|0x103240cf004b3abc3eeed5fc789b9631e16fa924	1	303	taken	reader-1			
+fixed-signer|0x1fa2637b9fab0cd14290a7ee908ddc9688a15120	1	304	authored	reader-1			
+signer-upgrade-only|0x085d652629635032732df136c4b593099ada33e8	1	305	authored	reader-1			
+signer-upgrade-only|0x1fe638b2a72235c6a0538f7bffa42951ead9796a	1	306	refuted	reader-1			
+signer-upgrade-only|0x2ac7f0734b119d3b192cf1fb9c7db53c7af80202	1	307	refuted	reader-1			
+signer-upgrade-only|0x3a535bf46599b70baa1143c23f1cb2a07bc1ec46	1	308	refuted	reader-1			
+signer-upgrade-only|0x47268f485a1f42e58d41b41f3ba696e18eced6ed	1	309	refuted	reader-1			
 first/airswap-v4-maker-sig-ecdsa-only|0xd82fa167727a4dc6d6f55830a2c47abbb4b3a0f8	1	333	settled	reader-1	trusted	2026-11-22T19:53:35Z	Kev's first-study finding, taken as valid by Anon (2026-11-22): the card restates it for this contract, every check re-run at block 26,438,999; no refuter.
 first/opensea-seaport-order-sig|0x00000000000000adc04c56bf30ac9d3c0aaf14dc	1	334	settled	reader-1	trusted	2026-11-22T19:53:35Z	Kev's first-study finding, taken as valid by Anon (2026-11-22): the card restates it for this contract, every check re-run at block 26,438,999; no refuter.
 first/safe-owner-ecdsa-keys|0x8180d59b7175d4064bdfa8138a58e9babffda44a	1	349	settled	reader-1	trusted	2026-11-22T19:53:35Z	Kev's first-study finding, taken as valid by Anon (2026-11-22): the card restates it for this contract, every check re-run at block 26,438,999; no refuter.

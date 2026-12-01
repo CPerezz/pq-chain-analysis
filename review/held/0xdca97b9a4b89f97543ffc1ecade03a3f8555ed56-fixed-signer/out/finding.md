@@ -1,0 +1,130 @@
+---
+id: contract-dca97b9a-fixed-signer
+format: 2
+title: Trading account locks if its fixed signer key takes real code
+status: confirmed
+severity: INFORMATIONAL
+justification: Locks only if the signer moves its own key to real code, and the key cannot be replaced.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xdca97b9a4b89f97543ffc1ecade03a3f8555ed56'
+  code: decompiled
+  code_url: code/0xba46787405b59860e91d770e27209999eae32ebcc9e8173d66d16fc557c9ea78.sol
+  copies: 1
+  upgradeable: 'no'
+value:
+  usd: 0
+  whose: operator
+  basis: held
+activity:
+  txs_90d: 6
+impact: funds-locked
+action: Withdraw the EntryPoint deposit and any assets with a signed operation before the signer key's account takes
+  real code.
+evidence_level: executed
+checks:
+- id: signer
+  bytecode: '0xdca97b9a4b89f97543ffc1ecade03a3f8555ed56'
+  has: 7f000000000000000000000000b4d04866026baf1965529dad3460528a464b1492
+  says: the signer address is a constant in the runtime code
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+  - whose
+- id: getter
+  call: '0xdca97b9a4b89f97543ffc1ecade03a3f8555ed56'
+  data: '0x582abd12'
+  is: '0x000000000000000000000000b4d04866026baf1965529dad3460528a464b1492'
+  says: the account reports this constant as its signer
+  for:
+  - what
+- id: ep
+  bytecode: '0xdca97b9a4b89f97543ffc1ecade03a3f8555ed56'
+  has: 734337084d9e255ff0702461cf8895ce9e3b5ff108
+  says: the account's functions compare the caller with EntryPoint v0.8 and revert otherwise
+  for:
+  - evidence-2
+  - what
+- id: deposit
+  call: '0x4337084d9e255ff0702461cf8895ce9e3b5ff108'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xdca97b9a4b89f97543ffc1ecade03a3f8555ed56'
+  is: '175067529688035'
+  says: the account has a deposit at EntryPoint v0.8
+  for:
+  - action
+  - what
+  - whose
+- id: signer-eoa
+  code: '0xb4d04866026baf1965529dad3460528a464b1492'
+  is: empty
+  says: the signer is a plain key account at the block
+  for:
+  - notes
+- id: tx
+  tx: '0x180099f05238080219960b3225e62f8f6e4d37ba289a815662094cc81cd7cc7c'
+  to: '0x4337084d9e255ff0702461cf8895ce9e3b5ff108'
+  ok: true
+  says: a real operation of this account went through EntryPoint
+  for:
+  - evidence-1
+  - what
+- id: r-code
+  replay: '0x180099f05238080219960b3225e62f8f6e4d37ba289a815662094cc81cd7cc7c'
+  run: eip8151_signer_code
+  ok: false
+  says: with real code at the signer the operation reverts under EIP-8151
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: r-del
+  replay: '0x180099f05238080219960b3225e62f8f6e4d37ba289a815662094cc81cd7cc7c'
+  run: eip8151_signer_delegated
+  ok: true
+  says: with an EIP-7702 delegation at the signer it still goes through
+  for:
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: HIGH
+reviews: []
+related: []
+---
+
+## What happens
+
+This ERC-4337 account accepts an operation only if it is signed by one key fixed in its code. Its fund-moving functions answer only EntryPoint, never a direct call. If the signer's account takes real code, its deposit and holdings lock; an EIP-7702 delegation keeps working.
+
+## Evidence
+
+- [Operation](https://etherscan.io/tx/0x180099f05238080219960b3225e62f8f6e4d37ba289a815662094cc81cd7cc7c) of this account through EntryPoint; replayed with real code at the signer, it reverts.
+- [Bytecode](https://etherscan.io/address/0xdca97b9a4b89f97543ffc1ecade03a3f8555ed56#code) holds the signer as a constant and checks the caller against EntryPoint.
+
+## Reviewer notes
+
+### Mechanism
+
+Unverified code. validateUserOp (0x19822f7c) is callable only by EntryPoint v0.8; it recovers the signature with the ecrecover precompile (all gas forwarded) and compares the result with a constant pushed from code (the signer); a mismatch returns the failure value. Every other function (execute 0x0565bb67, sweep, withdraw and V4 helpers) compares CALLER with EntryPoint (or the V4 PoolManager for unlockCallback) and jumps to a revert otherwise; no CALLER comparison with the signer exists. No SSTORE of a signer, no proxy, no DELEGATECALL: the signer cannot be replaced. 0x582abd12 returns the signer.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: a direct path for the signer: every CALLER comparison in the bytecode is against EntryPoint or the V4 PoolManager, none against the signer.
+- Ruled out: a fixed gas amount to the precompile: the STATICCALL to 0x01 forwards GAS, and the eip8151 replay succeeds.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-01: reviewed again and rewritten from checks that were re-run.

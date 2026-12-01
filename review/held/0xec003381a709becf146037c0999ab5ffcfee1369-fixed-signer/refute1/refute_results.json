@@ -1,0 +1,44 @@
+[
+ {
+  "id": "l-supply",
+  "says": "supply at cap",
+  "status": "ok",
+  "found": "1000"
+ },
+ {
+  "id": "l-cap",
+  "says": "cap is constant",
+  "status": "ok",
+  "found": "LostObjects.sol lines 28-28: uint16 constant public COLLECTION_SIZE = 1000;"
+ },
+ {
+  "id": "l-noburn",
+  "says": "no burn(uint256) selector",
+  "status": "ok",
+  "found": "absent in 15,881 bytes"
+ },
+ {
+  "id": "l-zero",
+  "says": "no burn by transfer to zero",
+  "status": "ok",
+  "found": "ERC721A.sol lines 557-557: if (to == address(0)) revert TransferToZeroAddress();"
+ },
+ {
+  "id": "l-claimcap",
+  "says": "claimMint capped",
+  "status": "ok",
+  "found": "LostObjects.sol lines 55-55: require(totalSupply() + quantity <= COLLECTION_SIZE, \"Reached max supply\");"
+ },
+ {
+  "id": "l-salecap",
+  "says": "saleMint capped",
+  "status": "ok",
+  "found": "LostObjects.sol lines 73-73: require(totalSupply() + quantity <= COLLECTION_SIZE, \"Reached max supply\");"
+ },
+ {
+  "id": "l-recover",
+  "says": "only recovery, reached only from the two capped mints",
+  "status": "ok",
+  "found": "LostObjects.sol lines 104-104: return _signerAddress == ECDSA.recover(hash, signature);"
+ }
+]

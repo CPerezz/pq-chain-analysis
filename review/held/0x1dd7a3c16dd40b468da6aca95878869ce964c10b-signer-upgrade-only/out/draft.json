@@ -1,0 +1,50 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This vault runs a fixed forwarder's default code, whose signature check tries ECDSA and, when the recovered address is not the signer, asks the signer through ERC-1271. A signer whose account takes real code is therefore still asked, and nothing stops working under EIP-8151.",
+  "checks": [
+   "clone",
+   "fwd",
+   "slot",
+   "ecr",
+   "erc1271"
+  ]
+ },
+ "mechanism": "The clone delegates to 0x00000000da61ba99b626570b2ef08ead6971e6aa, which runs in the clone's context: it reads the clone's ERC-1967 slot (empty here) and otherwise delegates to 0x000000008af8949624e9b5efe71d3c37d4c06234. There, at 0xa04-0xad6, the check calls precompile 1 for 64- and 65-byte signatures; when the result is empty or differs from the signer it falls to a staticcall of isValidSignature (0x1626ba7e) on the signer with all gas.",
+ "ruled_out": [
+  "the old 'delegates to a fixed address' note: the forwarder is fixed but the vault code is reached through the clone's own ERC-1967 slot, empty at the block"
+ ],
+ "checks": [
+  {
+   "id": "clone",
+   "bytecode": "0x1dd7a3c16dd40b468da6aca95878869ce964c10b",
+   "has": "da61ba99b626570b2ef08ead6971e6aa",
+   "says": "the clone delegates to the forwarder"
+  },
+  {
+   "id": "fwd",
+   "bytecode": "0x00000000da61ba99b626570b2ef08ead6971e6aa",
+   "has": "8af8949624e9b5efe71d3c37d4c06234",
+   "says": "the forwarder's default code"
+  },
+  {
+   "id": "slot",
+   "storage": "0x1dd7a3c16dd40b468da6aca95878869ce964c10b",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the vault runs the default code"
+  },
+  {
+   "id": "ecr",
+   "bytecode": "0x000000008af8949624e9b5efe71d3c37d4c06234",
+   "has": "600160805f825afa805187183d1517",
+   "says": "ECDSA recovery compared with the signer"
+  },
+  {
+   "id": "erc1271",
+   "bytecode": "0x000000008af8949624e9b5efe71d3c37d4c06234",
+   "has": "631626ba7e60e01b80825285600483015260248201604081528460448401528486606485013760208160648701858b5afa",
+   "says": "on mismatch the signer is asked through ERC-1271"
+  }
+ ]
+}

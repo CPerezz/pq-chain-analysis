@@ -1,0 +1,128 @@
+{
+ "cold_read": {
+  "what_is_wrong": "removal",
+  "how_bad": "removal",
+  "whose_money": "removal",
+  "what_can_the_team_do": "removal"
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "totalSupply 1000 equals constant cap; both mints (only callers of the recovery) require supply+quantity<=1000 and quantity>0; no burn path; no proxy",
+   "checks": [
+    "l-supply",
+    "l-cap",
+    "l-noburn",
+    "l-zero",
+    "l-claimcap",
+    "l-salecap"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "148 recoveries all in blocks 15442065-15510210 (mint period); latest traced txs are safeTransferFrom with no recovery",
+   "checks": [
+    "l-supply",
+    "l-recover"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "scan.codes: target_unknown 0, delegatecalls 0, n_ec 1",
+   "checks": [
+    "l-recover"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "dossier dependents empty; recovery is internal to LostObjects",
+   "checks": [
+    "l-recover"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of is empty; no proxy points here"
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "totalSupply 1000 equals constant cap 1000 at block 26438999",
+   "checks": [
+    "l-supply",
+    "l-cap"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "cap is a constant; no burn function in the code (no burn selector), transfers to zero revert, owner functions are only withdrawMoney and setBaseURI; no proxy, no delegatecall",
+   "checks": [
+    "l-cap",
+    "l-noburn",
+    "l-zero",
+    "l-claimcap",
+    "l-salecap"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "l-supply",
+   "call": "0xec003381a709becf146037c0999ab5ffcfee1369",
+   "fn": "totalSupply()(uint256)",
+   "is": "1000",
+   "says": "supply at cap"
+  },
+  {
+   "id": "l-cap",
+   "source": "0xec003381a709becf146037c0999ab5ffcfee1369",
+   "file": "LostObjects.sol",
+   "has": "uint16 constant public COLLECTION_SIZE = 1000;",
+   "says": "cap is constant",
+   "line": 28
+  },
+  {
+   "id": "l-noburn",
+   "bytecode": "0xec003381a709becf146037c0999ab5ffcfee1369",
+   "has": "42966c68",
+   "absent": true,
+   "says": "no burn(uint256) selector"
+  },
+  {
+   "id": "l-zero",
+   "source": "0xec003381a709becf146037c0999ab5ffcfee1369",
+   "file": "ERC721A.sol",
+   "has": "if (to == address(0)) revert TransferToZeroAddress();",
+   "says": "no burn by transfer to zero",
+   "line": 557
+  },
+  {
+   "id": "l-claimcap",
+   "source": "0xec003381a709becf146037c0999ab5ffcfee1369",
+   "file": "LostObjects.sol",
+   "has": "require(totalSupply() + quantity <= COLLECTION_SIZE",
+   "says": "claimMint capped",
+   "line": 55
+  },
+  {
+   "id": "l-salecap",
+   "source": "0xec003381a709becf146037c0999ab5ffcfee1369",
+   "file": "LostObjects.sol",
+   "line": 73,
+   "has": "require(totalSupply() + quantity <= COLLECTION_SIZE",
+   "says": "saleMint capped"
+  },
+  {
+   "id": "l-recover",
+   "source": "0xec003381a709becf146037c0999ab5ffcfee1369",
+   "file": "LostObjects.sol",
+   "line": 104,
+   "has": "return _signerAddress == ECDSA.recover(hash, signature);",
+   "says": "only recovery, reached only from the two capped mints"
+  }
+ ]
+}

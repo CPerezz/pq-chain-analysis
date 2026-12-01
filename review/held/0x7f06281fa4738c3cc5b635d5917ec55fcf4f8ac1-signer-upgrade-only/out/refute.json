@@ -1,0 +1,108 @@
+{
+  "cold_read": {
+    "what_is_wrong": "removal: no card",
+    "how_bad": "n/a",
+    "whose_money": "n/a",
+    "what_can_the_team_do": "n/a"
+  },
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "proxiableUUID returns the EIP-1967 slot; the OZ v5 initializable slot is uint64 max (disabled); owner is 0; no ETH; no calls in 90 days",
+      "checks": [
+        "uups",
+        "init-disabled",
+        "owner-zero",
+        "eth-zero"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "dossier: recoveries null, 0 transactions in 90 days, scan.window and scan.recovered empty; the one replay listed is a proxy's transaction, not a call to this address",
+      "checks": [
+        "owner-zero"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "scan.codes shows 4 unknown targets and 1 delegatecall; the delegatecall is the UUPS upgrade-and-call path, which needs the owner (zero here) and a proxy context, so it cannot run on this address",
+      "checks": [
+        "upgrade-direct-reverts",
+        "owner-zero"
+      ]
+    },
+    "other-contract": {
+      "result": "does-not-apply",
+      "note": "dependents empty"
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "scan.implementation_of is empty: no proxy in the study table points here; the proxies running the code are their own rows/cards (findings/c67da7da-signer-upgrade-only.md)"
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "slot and owner re-read at block 26438999",
+      "checks": [
+        "init-disabled",
+        "owner-zero"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "initializers are disabled for good (version uint64 max), so the owner can't be set; a direct upgradeToAndCall reverts",
+      "checks": [
+        "init-disabled",
+        "upgrade-direct-reverts"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "uups",
+      "call": "0x7f06281fa4738c3cc5b635d5917ec55fcf4f8ac1",
+      "fn": "proxiableUUID()(bytes32)",
+      "is": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "says": "UUPS implementation"
+    },
+    {
+      "id": "init-disabled",
+      "storage": "0x7f06281fa4738c3cc5b635d5917ec55fcf4f8ac1",
+      "slot": "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00",
+      "is": "0x000000000000000000000000000000000000000000000000ffffffffffffffff",
+      "says": "initializers disabled"
+    },
+    {
+      "id": "owner-zero",
+      "call": "0x7f06281fa4738c3cc5b635d5917ec55fcf4f8ac1",
+      "fn": "owner()(address)",
+      "is": "0x0000000000000000000000000000000000000000",
+      "says": "no owner"
+    },
+    {
+      "id": "eth-zero",
+      "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+      "fn": "getEthBalance(address)(uint256)",
+      "args": [
+        "0x7f06281fa4738c3cc5b635d5917ec55fcf4f8ac1"
+      ],
+      "is": "0",
+      "says": "no ETH"
+    },
+    {
+      "id": "upgrade-direct-reverts",
+      "call": "0x7f06281fa4738c3cc5b635d5917ec55fcf4f8ac1",
+      "fn": "upgradeToAndCall(address,bytes)",
+      "args": [
+        "0x0000000000000000000000000000000000000001",
+        "0x"
+      ],
+      "reverts": true,
+      "says": "upgrade cannot be called on the implementation"
+    }
+  ]
+}

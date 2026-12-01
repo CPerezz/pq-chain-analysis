@@ -1,0 +1,80 @@
+[
+ {
+  "id": "w-eth",
+  "says": "wallet holds 1000 wei",
+  "status": "ok",
+  "found": "1000"
+ },
+ {
+  "id": "w-onlysigner",
+  "says": "caller must be a signer",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 158-158: if (!isSigner(msg.sender)) {"
+ },
+ {
+  "id": "w-ecdsa",
+  "says": "second signer recovered by ecrecover",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 337-337: return ecrecover(operationHash, v, r, s);"
+ },
+ {
+  "id": "w-notself",
+  "says": "recovered signer differs from caller",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 296-296: if (otherSigner == msg.sender) {"
+ },
+ {
+  "id": "w-three",
+  "says": "exactly 3 signers",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 132-132: if (allowedSigners.length != 3) {"
+ },
+ {
+  "id": "w-fixed",
+  "says": "signers set in constructor",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 136-136: signers = allowedSigners;"
+ },
+ {
+  "id": "w-tokenverify",
+  "says": "token sends also verify",
+  "status": "ok",
+  "found": "WalletSimple.sol lines 236-236: verifyMultiSig(toAddress, operationHash, signature, expireTime, sequenceId);"
+ },
+ {
+  "id": "w-s3",
+  "says": "no fourth signer",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidFEOpcode'})"
+ },
+ {
+  "id": "w-c0",
+  "says": "signer 1 no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "w-c1",
+  "says": "signer 2 no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "w-c2",
+  "says": "signer 3 no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "w-no1271",
+  "says": "no ERC-1271",
+  "status": "ok",
+  "found": "absent in 3,494 bytes"
+ },
+ {
+  "id": "w-safemode",
+  "says": "safe mode off",
+  "status": "ok",
+  "found": "False"
+ }
+]

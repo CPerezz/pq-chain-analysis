@@ -1,0 +1,120 @@
+{
+ "cold_read": {
+  "what_is_wrong": "removal",
+  "how_bad": "-",
+  "whose_money": "-",
+  "what_can_the_team_do": "-"
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "mint reverts at line 99 on ENDED before the signer check at 108; end time is a constant 1674216000 (Jan 2023); stage 4 at the block; no upgrade",
+   "checks": [
+    "ended",
+    "sig",
+    "const",
+    "stagecode",
+    "stage",
+    "no-upg"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "tried-holds",
+   "note": "recoveries all in Jan 2023 (last block 16447843), none in the window",
+   "checks": [
+    "const"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "scan.codes: target_unknown 0, delegatecalls 0, complete",
+   "checks": [
+    "sig"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "dependents empty; _isTrustedSigner only in mint",
+   "checks": [
+    "sig"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "scan.implementation_of empty and no upgrade function",
+   "checks": [
+    "no-upg"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "stage read at the pinned block is 4 (ENDED)",
+   "checks": [
+    "stage"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "end time is a constant compared with block.timestamp; no setter or upgrade can move it",
+   "checks": [
+    "const",
+    "stagecode",
+    "ended",
+    "no-upg"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "ended",
+   "source": "0x593d2af58aeca16d387cea55ae96c3aa132a023f",
+   "file": "contracts/SneakerHeadsxMagPark.sol",
+   "line": 99,
+   "has": "if (saleStage == SALE_STAGE.ENDED) revert SneakerHeadsxMagPark__SalesHaveEnded();",
+   "says": "mint reverts once ended"
+  },
+  {
+   "id": "sig",
+   "source": "0x593d2af58aeca16d387cea55ae96c3aa132a023f",
+   "file": "contracts/SneakerHeadsxMagPark.sol",
+   "line": 108,
+   "has": "if (!_isTrustedSigner(hash, signature)) revert SneakerHeadsxMagPark__UntrustedSigner();",
+   "says": "signer check comes after"
+  },
+  {
+   "id": "const",
+   "source": "0x593d2af58aeca16d387cea55ae96c3aa132a023f",
+   "file": "contracts/SneakerHeadsxMagPark.sol",
+   "line": 60,
+   "has": "uint32 private constant SALES_END_TIME = 1674216000;",
+   "says": "end time is constant"
+  },
+  {
+   "id": "stagecode",
+   "source": "0x593d2af58aeca16d387cea55ae96c3aa132a023f",
+   "file": "contracts/SneakerHeadsxMagPark.sol",
+   "line": 187,
+   "has": "if (block.timestamp >= SALES_END_TIME) return SALE_STAGE.ENDED;",
+   "says": "time decides ENDED"
+  },
+  {
+   "id": "stage",
+   "call": "0x593d2af58aeca16d387cea55ae96c3aa132a023f",
+   "fn": "getCurrentSaleStage()(uint8)",
+   "is": "4",
+   "says": "ENDED at the block"
+  },
+  {
+   "id": "no-upg",
+   "bytecode": "0x593d2af58aeca16d387cea55ae96c3aa132a023f",
+   "has": "4f1ef286",
+   "absent": true,
+   "says": "no upgradeToAndCall"
+  }
+ ]
+}

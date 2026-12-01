@@ -1,0 +1,109 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "decompiled.sol: initialize (c4d66de8) stores the owner in the flags slot above the initialized byte; validateUserOp and execute only from EntryPoint 0x5ff137d4, upgradeTo/upgradeToAndCall require address(this) != the implementation; slot 1 = 0xff (initializers disabled, owner bits zero), initialize reverts",
+      "checks": [
+        "s1",
+        "init",
+        "upg",
+        "upg2",
+        "eth"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "dossier scan.recovered is empty and no replays are listed; no EntryPoint log or top-level tx names this address at its last-call block 26345661, so the 6 counted calls are inner calls (most likely the proxies' delegatecalls, an inference); whatever they did, the state at the block still has owner zero and initializers spent",
+      "checks": [
+        "s1",
+        "init"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "scan.codes: target_unknown 0, ec_like_unknown 0; the one delegatecall is the UUPS upgrade call, which refuses to run at this address",
+      "checks": [
+        "upg"
+      ]
+    },
+    "other-contract": {
+      "result": "does-not-apply",
+      "note": "dossier dependents name no contract checking signatures for this address; the proxies run the code in their own storage"
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "13 proxies run this code with their own owners; each is its own row (one already filed, findings/61d89508-signer-upgrade-only.md); the removal is of the implementation address only",
+      "checks": [
+        "p1"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "the author's owner0 check reads slot 0 (value 1), but the decompiled initializer packs the owner into the Initializable slot, which reads 0xff at slot 1: owner bits zero there too, so the conclusion stands at the pinned block",
+      "checks": [
+        "s1"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "initialize reverts (initializers disabled, 0xff); upgradeTo and upgradeToAndCall revert outside a delegatecall; no other owner setter in the selector list",
+      "checks": [
+        "init",
+        "upg",
+        "upg2"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "s1",
+      "storage": "0x94f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc",
+      "slot": "0x1",
+      "is": "0x00000000000000000000000000000000000000000000000000000000000000ff",
+      "says": "initializers disabled and the packed owner bits are zero"
+    },
+    {
+      "id": "init",
+      "call": "0x94f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc",
+      "data": "0xc4d66de80000000000000000000000000000000000000000000000000000000000000001",
+      "reverts_with": "Initializable: contract is already initialized",
+      "says": "nobody can set an owner here"
+    },
+    {
+      "id": "upg",
+      "call": "0x94f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc",
+      "data": "0x3659cfe60000000000000000000000000000000000000000000000000000000000000001",
+      "reverts_with": "Function must be called through delegatecall",
+      "says": "upgradeTo refuses a direct call"
+    },
+    {
+      "id": "upg2",
+      "call": "0x94f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc",
+      "data": "0x4f1ef286000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000",
+      "reverts_with": "Function must be called through delegatecall",
+      "says": "upgradeToAndCall refuses a direct call"
+    },
+    {
+      "id": "p1",
+      "storage": "0x61d895084594df523ca7df5b4d14642c0b17dcff",
+      "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "is": "0x00000000000000000000000094f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc",
+      "says": "a proxy runs this code"
+    },
+    {
+      "id": "eth",
+      "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+      "fn": "getEthBalance(address)(uint256)",
+      "args": [
+        "0x94f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc"
+      ],
+      "is": "0",
+      "says": "the implementation holds no ETH"
+    }
+  ]
+}

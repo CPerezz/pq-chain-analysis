@@ -1,0 +1,156 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-15",
+ "issue": "signature-rechecked",
+ "severity": "HIGH",
+ "impact": "funds-locked",
+ "evidence_level": "source",
+ "title": "Gluon spot exits stop if the operator's account takes real code",
+ "justification": {
+  "text": "Halted-app exits recheck old operator signatures; no upgrade runs while off, so funds lock.",
+  "checks": [
+   "rechecked",
+   "off",
+   "halt-exit",
+   "no-upgrade",
+   "activate-only-logic"
+  ]
+ },
+ "whose": {
+  "value": "users",
+  "checks": [
+   "app-eth",
+   "halt-exit"
+  ]
+ },
+ "action": {
+  "text": "Keep the operator account 0x5ccaaae7bea14e8e04fb0fc7ed16df49d5678eb8 free of real code until every user has exited the halted app.",
+  "checks": [
+   "operator",
+   "operator-eoa",
+   "rechecked"
+  ]
+ },
+ "what": [
+  {
+   "text": "Gluon's spot app is switched off; users take their funds back by showing a balance entry the operator signed before the halt.",
+   "checks": [
+    "off",
+    "halt-exit",
+    "rechecked"
+   ]
+  },
+  {
+   "text": "If the operator account takes real code, those signatures no longer recover and the app's 6.56 ETH stays locked.",
+   "checks": [
+    "rechecked",
+    "app-eth",
+    "no-upgrade"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[exitOnHalt](https://etherscan.io/address/0x2d627ff93d32f5febb04d68409a889895b4aef2d#code) accepts only an entry whose recovered signer is the stored operator.",
+   "checks": [
+    "halt-exit",
+    "rechecked",
+    "recover"
+   ]
+  },
+  {
+   "text": "[upgrade](https://etherscan.io/address/0x2d627ff93d32f5febb04d68409a889895b4aef2d#code) runs only while the app is on, and the app is off at the block.",
+   "checks": [
+    "no-upgrade",
+    "off"
+   ]
+  }
+ ],
+ "facts": {
+  "project": "gluon"
+ },
+ "mechanism": "Gluon.withdraw(appId 2) calls SpotLogic.debit; with the app OFF (state 0, isOn false) the live path is EXIT_ON_HALT -> exitOnHalt (lines 2035-2043), which calls parseAndValidateEntry: parseEntry recovers the signer with ecrecover (lines 1741, 1812) and requires entry.signer == operator (line 2105), then proves the entry in the last confirmed balances root. operator is set in the constructor (line 1893) and no function writes it. Replacing the logic needs upgrade(), which is whenOn (line 1905); Gluon.activate is callable only by the current logic (line 1242), so with the app off no new logic can be installed. The operator cannot submit new roots while off (submit is whenOn, line 2075), so it cannot void users' entries without migrating. The app's ETH balance in Gluon is 6.56 ETH.",
+ "ruled_out": [
+  "an upgrade path: upgrade is whenOn and upgradeOperator is zero; Gluon.activate needs the current logic as caller.",
+  "the replay of 0x06751d741f6d9bfeff3982352049ccc3e72afe0e87d5421c8c8229dea656335a fails under EIP-8151 with no code at the signer; that transaction calls Gluon 0x75ace7a086ea0fb1a79e43cc6331ad053d8c67cb, so a sender-gas-limit notice belongs there."
+ ],
+ "questions": [
+  "Which ERC-20 balances does Gluon hold for app 2 at the block (getBalance(2, token) for each deposited token, from the Deposited logs of 0x2d627ff93d32f5febb04d68409a889895b4aef2d)?"
+ ],
+ "checks": [
+  {
+   "id": "recover",
+   "source": "0x2d627ff93d32f5febb04d68409a889895b4aef2d",
+   "file": "SpotLogic.sol",
+   "line": 1741,
+   "has": "ecrecover(hash, v, r, s);",
+   "says": "entries are recovered with ecrecover"
+  },
+  {
+   "id": "rechecked",
+   "source": "0x2d627ff93d32f5febb04d68409a889895b4aef2d",
+   "file": "SpotLogic.sol",
+   "line": 2105,
+   "has": "require(entry.signer == operator, \"failed to verify signature\");",
+   "says": "an entry counts only if the stored operator signed it"
+  },
+  {
+   "id": "halt-exit",
+   "source": "0x2d627ff93d32f5febb04d68409a889895b4aef2d",
+   "file": "SpotLogic.sol",
+   "lines": [
+    2035,
+    2039
+   ],
+   "has": "Entry memory entry = parseAndValidateEntry(entry_, signature, account);",
+   "says": "the exit while halted needs an operator-signed balance entry"
+  },
+  {
+   "id": "no-upgrade",
+   "source": "0x2d627ff93d32f5febb04d68409a889895b4aef2d",
+   "file": "SpotLogic.sol",
+   "line": 1905,
+   "has": "function upgrade() external override whenOn onlyUpgradeOperator {",
+   "says": "the logic can be replaced only while the app is on"
+  },
+  {
+   "id": "activate-only-logic",
+   "source": "0x2d627ff93d32f5febb04d68409a889895b4aef2d",
+   "file": "SpotLogic.sol",
+   "line": 1242,
+   "has": "function activate(uint32 appId) external override onlyCurrentLogic(appId) provisioned(appId) {",
+   "says": "only the current logic can install a new version"
+  },
+  {
+   "id": "off",
+   "call": "0x2d627ff93d32f5febb04d68409a889895b4aef2d",
+   "fn": "isOn()(bool)",
+   "is": "false",
+   "says": "the app is switched off at the block"
+  },
+  {
+   "id": "operator",
+   "call": "0x2d627ff93d32f5febb04d68409a889895b4aef2d",
+   "fn": "operator()(address)",
+   "is": "0x5ccaaae7bea14e8e04fb0fc7ed16df49d5678eb8",
+   "says": "the stored operator"
+  },
+  {
+   "id": "operator-eoa",
+   "code": "0x5ccaaae7bea14e8e04fb0fc7ed16df49d5678eb8",
+   "is": "empty",
+   "says": "the operator account has no code today"
+  },
+  {
+   "id": "app-eth",
+   "call": "0x75ace7a086ea0fb1a79e43cc6331ad053d8c67cb",
+   "fn": "getBalance(uint32,address)(uint256)",
+   "args": [
+    "2",
+    "0x0000000000000000000000000000000000000000"
+   ],
+   "is": "6555736859311926002",
+   "says": "Gluon holds 6.56 ETH of users' deposits for this app"
+  }
+ ]
+}

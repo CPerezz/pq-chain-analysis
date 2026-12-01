@@ -1,0 +1,14 @@
+{
+ "verdict": "not-affected",
+ "disproof": {"text": "The only signature check is in accept, which runs once: it reverts once accepted is set, accepted is already true at the block, and nothing ever clears it. The payout path, withdraw, recovers no signature.", "checks": ["once", "accepted", "set", "recover", "withdraw"]},
+ "mechanism": "_recover (lines 239-252) is called only from accept (line 162), which compares the result with the immutable owner. accept reverts with AlreadyAccepted when accepted is true (line 158) and sets accepted = true (line 179); no other line writes accepted, and the contract has no setter or upgrade path. accepted() is true at the block (accepted at 1794655727). withdraw (lines 191-230) checks the Safe's owner set and windows, with no recovery.",
+ "ruled_out": ["A reset of accepted: the only assignment is accepted = true at line 179.", "The Safe owner set: the module reads getOwners only, it recovers nothing in withdraw."],
+ "questions": [],
+ "checks": [
+  {"id": "recover", "source": "0x5cc90256cf88c4bc8b4cfd5f01363d481508c03f", "file": "src/MetricScopedPayout.sol", "line": 162, "has": "if (_recover(digest, signature) != owner) revert InvalidSignature();", "says": "accept is where the signature is recovered"},
+  {"id": "once", "source": "0x5cc90256cf88c4bc8b4cfd5f01363d481508c03f", "file": "src/MetricScopedPayout.sol", "line": 158, "has": "if (accepted) revert AlreadyAccepted();", "says": "accept runs only once"},
+  {"id": "set", "source": "0x5cc90256cf88c4bc8b4cfd5f01363d481508c03f", "file": "src/MetricScopedPayout.sol", "line": 179, "has": "accepted = true;", "says": "accept sets the flag"},
+  {"id": "withdraw", "source": "0x5cc90256cf88c4bc8b4cfd5f01363d481508c03f", "file": "src/MetricScopedPayout.sol", "lines": [191, 197], "has": "function withdraw() external {", "says": "withdraw checks the Safe state, not a signature"},
+  {"id": "accepted", "call": "0x5cc90256cf88c4bc8b4cfd5f01363d481508c03f", "fn": "accepted()(bool)", "is": "true", "says": "the permission is already accepted at the block"}
+ ]
+}

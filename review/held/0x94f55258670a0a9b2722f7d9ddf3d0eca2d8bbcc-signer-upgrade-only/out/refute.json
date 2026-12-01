@@ -1,0 +1,115 @@
+{
+  "cold_read": {
+    "what_is_wrong": "removal: no card",
+    "how_bad": "removal: no card",
+    "whose_money": "removal: no card",
+    "what_can_the_team_do": "removal: no card"
+  },
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "decompiled.sol 61-65 and 157-163: upgradeTo/upgradeToAndCall require address(this) != the implementation; 236-239: initialize refuses once set; slot 0 holds only the initialized flag, so the owner here is zero and no key signs at this address; 963bfbd4/c5b1ed12 (212, 254) only take self-calls, reachable only via EntryPoint execute after validateUserOp (115)",
+      "checks": [
+        "owner0",
+        "init",
+        "upg",
+        "selfonly",
+        "ep"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "dossier scan.recovered is empty and scan.window is null; signers seen: none",
+      "checks": [
+        "owner0"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "scan.codes: target_unknown 0, ec_like_unknown 0; the one delegatecall is the UUPS upgrade call, which refuses to run outside a proxy",
+      "checks": [
+        "upg"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "dossier dependents is empty; the only external verifier caller is the EntryPoint, gated per account",
+      "checks": [
+        "ep"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "13 proxies run this code with their own owner storage (e.g. 0x61d89508, already filed as findings/61d89508-signer-upgrade-only.md); each is its own row, so the removal covers only this bare implementation",
+      "checks": [
+        "p1"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "slot 0 and the initialize/upgrade reverts were read at 26438999 by the tool and re-run here",
+      "checks": [
+        "owner0",
+        "init",
+        "upg"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "initialize is spent, upgrades refuse direct calls, owner-setting functions only accept self-calls that need the (zero) owner's userOp signature; nothing reopens a key here",
+      "checks": [
+        "init",
+        "upg",
+        "selfonly"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "owner0",
+      "storage": "0x94f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc",
+      "slot": "0x0",
+      "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "says": "owner zero, initialized flag set"
+    },
+    {
+      "id": "init",
+      "call": "0x94f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc",
+      "data": "0xc4d66de80000000000000000000000000000000000000000000000000000000000000001",
+      "reverts_with": "Initializable: contract is already initialized",
+      "says": "initializer spent"
+    },
+    {
+      "id": "upg",
+      "call": "0x94f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc",
+      "data": "0x3659cfe60000000000000000000000000000000000000000000000000000000000000001",
+      "reverts_with": "Function must be called through delegatecall",
+      "says": "no direct upgrade"
+    },
+    {
+      "id": "selfonly",
+      "call": "0x94f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc",
+      "data": "0xc5b1ed120000000000000000000000000000000000000000000000000000000000000001",
+      "reverts": true,
+      "says": "the setter refuses outside callers"
+    },
+    {
+      "id": "ep",
+      "bytecode": "0x94f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc",
+      "has": "5ff137d4b0fdcd49dca30c7cf57e578a026d2789",
+      "says": "calls are gated on the EntryPoint"
+    },
+    {
+      "id": "p1",
+      "storage": "0x61d895084594df523ca7df5b4d14642c0b17dcff",
+      "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "is": "0x00000000000000000000000094f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc",
+      "says": "a proxy with its own state runs this code"
+    }
+  ]
+}
