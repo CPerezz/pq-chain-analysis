@@ -120,9 +120,12 @@ def save() -> str:
         for r in c.execute("SELECT at, key, who, step, outcome, detail FROM ledger ORDER BY at, rowid"):
             f.write("\t".join(flat(x) for x in r) + "\n")
     shutil.rmtree(HELD, ignore_errors=True)
+    # a question is never filed, and a question held for a private lead must never reach this public repository: only
+    # rows that will be filed keep their work in held/
     waiting = [k for (k,) in c.execute("""
         WITH last AS (SELECT key, step, row_number() OVER (PARTITION BY key ORDER BY at DESC, rowid DESC) AS n FROM ledger)
-        SELECT r.key FROM rows r JOIN last l ON l.key = r.key AND l.n = 1 WHERE r.state = 'settled' AND l.step != 'file'""")]
+        SELECT r.key FROM rows r JOIN last l ON l.key = r.key AND l.n = 1
+        WHERE r.state = 'settled' AND l.step != 'file' AND COALESCE(r.outcome, '') != 'question'""")]
     for k in waiting:
         for sub in ("out", "refute1"):
             src = WORK / sub / key_dir(k)
