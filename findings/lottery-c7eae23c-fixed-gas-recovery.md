@@ -318,7 +318,7 @@ reviews:
   note: 're-rated: Lottery: safer_ecrecover gives the precompile a fixed 3,000 gas; the proof type is set only in
     the constructor, no proxy, so every draw refunds under EIP-8151; Provable dormant; sales open; the owner can
     pause and kill; the held ETH is the owner''s private room. Re-rated MEDIUM to CRITICAL by the PQ-14 rule. Refuter
-    agreed. A separate private lead is filed for the owner (file name only: lottery-c7eae23c-lead.md).'
+    agreed.'
 related: []
 ---
 

@@ -319,9 +319,8 @@ reviews:
     guard; 27,027 ETH at the block. MEDIUM, PQ-12: two forged owner keys move everything; the owners can replace
     a key with swapOwner by a signer contract answering isValidSignature(bytes32,bytes), and a real swapOwner shows
     that path in use. Author A-2bf916f8. Refuter R-2bf916f8 found every statement, the rating and the action to
-    hold, and disagreed on two points the reader settles without changing the card: (1) a fault usable today that
-    it met on the way, unrelated to this review: not this review''s output, kept out of the card and recorded by
-    pointer in disclosures/safe-2bf916f8-refuter-lead.md for Anon; (2) whose funds are not established: true, and
+    hold, and disagreed on two points the reader settles without changing the card: (1) a separate matter it met on
+    the way, unrelated to this review, kept out of the card; (2) whose funds are not established: true, and
     the header says so, as on the other Safe cards. The enabled AllowanceModule is named in ruled_out and has its
     own rows.'
 related: []
