@@ -1,13 +1,12 @@
 ---
-id: proxy-e53a6ed8-own-signature-only-exit
+id: proxy-e53a6ed8-fixed-signer
 format: 2
-title: 'ApeX USDT StarkEx: forced trades need party B''s ECDSA signature'
-status: candidate
+title: 'ApeX USDT StarkEx: party B''s registered key can never be replaced'
+status: confirmed
 severity: INFORMATIONAL
-justification: A user who moves its own account to real code loses this; pending funds can still be withdrawn without
-  a signature.
+justification: Breaks once party B's account takes real code; B's registered Ethereum key can never be replaced.
 category: migration-notice
-pattern: PQ-16
+pattern: PQ-17
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -22,7 +21,8 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: Tell users who move their accounts to real code that they can no longer sign as party B of a forced trade.
+action: Keep this Stark key's registered account an EOA, or behind an EIP-7702 delegation, since it cannot register
+  a replacement.
 evidence_level: source
 checks:
 - id: ecdsa
@@ -34,7 +34,6 @@ checks:
   has: require(signer == starkKeyBOwner, "INVALID_SIGNATURE");
   says: a forced trade recovers party B's signature with ecrecover and requires B's registered Ethereum key
   for:
-  - action
   - evidence-1
   - justification
   - what
@@ -53,7 +52,7 @@ checks:
   has: external notFrozen onlyKeyOwner(starkKey)
   says: a forced withdrawal is a direct call by the key owner, with no signature
   for:
-  - what
+  - notes
 - id: withdraw
   source: '0x3f3a131cab7eb5b4eae9497bebb9e06be80f2809'
   file: Withdrawals.sol
@@ -61,7 +60,6 @@ checks:
   has: function withdraw(uint256 ownerKey, uint256 assetType) external {
   says: withdraw pays out pending funds with no signature
   for:
-  - justification
   - what
 - id: sub4
   storage: '0xe53a6ed882eb3f90cce0390ddb04c876c5482e6b'
@@ -95,6 +93,16 @@ checks:
   says: escape is routed and needs only a proof, no signature, to move funds to pending
   for:
   - what
+- id: noreplace
+  source: '0x229bbdf97ebc4993efe1433c0ae4a0be79a4fe21'
+  file: Users.sol
+  line: 81
+  has: require(ethKeys[starkKey] == ZERO_ADDRESS, "STARK_KEY_UNAVAILABLE");
+  says: a Stark key's registered Ethereum address can only ever be set once
+  for:
+  - action
+  - justification
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -102,27 +110,30 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews:
-- who: r-e53a6ed8-3, the row's refuter
+- who: r-e53a6ed8-4, the row's refuter
   date: 2026-12-02
   by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-1, the reader who settled the row
+  verdict: refuted
+  note: 'disagree: what-3/dormancy: the ApeX USDT exchange is frozen at the block and forcedTradeRequest is notFrozen
+    (line 60), so no forced trade can be made by anyone today; the path reopens only if governance unfreezes (unFreeze
+    is governance-only), and the card must say the forced-trade path is dormant rather than imply it works until
+    B migrates (the card was edited after this answer)'
+- who: reader-1, the reader who settled the row (also its author)
   date: 2026-12-02
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'moved: StarkEx StarkPerpetual (ApeX/edgeX), frozen at the block: a forced trade needs party B''s own ECDSA
-    signature from its registered Ethereum address, so a user whose account takes code cannot be party B; forced
-    trades and forced withdrawals already revert while frozen, and users exit by escape (a proof, no signature)
-    and then withdraw. Moved to own-signature-only-exit, INFORMATIONAL PQ-16 (candidate: whether a live governor
-    can unfreeze is open). Corrected per the refuter twice (frozen state; escape); the third round agreed.'
+  note: 'moved: StarkEx StarkPerpetual (ApeX/edgeX): a forced trade needs party B''s ECDSA signature from the Ethereum
+    key B registered once for its Stark key, which nothing can replace; if B''s account takes real code, A can no
+    longer force a trade with B. The exchange is frozen at the block, so forced trades already revert (dormant);
+    B exits by escape then withdraw. INFORMATIONAL PQ-17, fixed-signer (moved from PQ-16 after PR #117''s verifier).
+    The reader corrected the last What sentence per the refuter''s latest objection (the dormant forced-trade path).'
 related: []
 ---
 
 ## What happens
 
-A forced trade needs party B's ECDSA signature from B's registered Ethereum address. A user with real code cannot sign; forced trades and forced withdrawals already revert while frozen. While frozen, a user exits by escape (a proof, no signature) and then withdraw, not a forced withdrawal.
+A forced trade needs party B's ECDSA signature from the Ethereum key B registered for its Stark key. That key can never be replaced; if B's account takes real code, A can no longer force a trade with B. The exchange is frozen, so forced trades revert today (dormant); B exits by escape then withdraw.
 
 ## Evidence
 
@@ -132,7 +143,7 @@ A forced trade needs party B's ECDSA signature from B's registered Ethereum addr
 
 ### Mechanism
 
-The proxy delegates to a dispatcher; subcontract 4 (ForcedTrades.sol) has forcedTradeRequest, sent by party A (notFrozen onlyKeyOwner(starkKeyA), line 60), which calls validatePartyBSignature: ecrecover over the action hash and expiry, compared with getEthKey(starkKeyB) (lines 191-195). forcedWithdrawalRequest (line 37) and withdraw in subcontract 2 need no signature. The exchange is frozen at the block.
+The proxy delegates to a dispatcher; subcontract 4 (ForcedTrades.sol) has forcedTradeRequest, sent by party A (notFrozen onlyKeyOwner(starkKeyA), line 60), which calls validatePartyBSignature: ecrecover over the action hash and expiry, compared with getEthKey(starkKeyB) (lines 191-195). registerEthAddress sets ethKeys[starkKey] only once (require ZERO_ADDRESS, line 81); no function overwrites it. The exchange is frozen at the block.
 
 ### Checks
 
@@ -140,10 +151,6 @@ The proxy delegates to a dispatcher; subcontract 4 (ForcedTrades.sol) has forced
 - Ruled out: registration: registerEthAddress checks a Stark-curve signature, not ecrecover.
 - Ruled out: an ERC-1271 path for party B: none.
 - Ruled out: forced withdrawal as a current exit: notFrozen, reverts while frozen (fw check).
-
-### Questions
-
-- Who are the governors at the block (governance logs), and is any a live key that could unfreeze the exchange?
 
 ### History
 

@@ -434,8 +434,6 @@ contracts:
 - {address: "0x0fd04a68d3c3a692d6fa30384d1a87ef93554ee6", label: "L2BEAT: TokenImplementation of wormhole", rating: INFORMATIONAL, note: "its code recovers a signer and it had no entry; the pattern is set from its L2BEAT role. Added in area S, 2026-11-25; not read"}
 - {address: "0x36f274c1c197f277ea3c57859729398fcc8a3763", label: "L2BEAT: BridgedToken of linea", rating: INFORMATIONAL, note: "its code recovers a signer and it had no entry; the pattern is set from its L2BEAT role. Added in area S, 2026-11-25; not read"}
 - {address: "0xb28478319b64f8d47e19a120209a211d902f8b8f", label: "L2BEAT: TokenDeployer of axelar", rating: INFORMATIONAL, note: "its code recovers a signer and it had no entry; the pattern is set from its L2BEAT role. Added in area S, 2026-11-25; not read"}
-- {address: "0xb66bbf236ce102a1de692f2a034b9db245986671", label: "L2BEAT: TokenBridge of zkfair", rating: INFORMATIONAL, note: "its code recovers a signer and it had no entry; the pattern is set from its L2BEAT role. Added in area S, 2026-11-25; not read"}
-- {address: "0xcacebe8c354b70fa6e3107f3f6f699e4fbb3a98b", label: "L2BEAT: DeBridgeToken of debridge", rating: INFORMATIONAL, note: "its code recovers a signer and it had no entry; the pattern is set from its L2BEAT role. Added in area S, 2026-11-25; not read"}
 evidence: {level: executed, block: 26438999}
 sources:
 - by: ai-assisted
