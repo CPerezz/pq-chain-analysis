@@ -305,13 +305,13 @@ reviews:
   rating: INFORMATIONAL
   note: 're-rated: AnyswapV5ERC20 anySCLP (wraps SCLP; not upgradeable; vault 0x7652...9c61). permit and transferWithPermit
     accept only an ecrecover equal to the named holder, no ERC-1271; approve, transfer and withdraw work directly.
-    Re-rated LOW -> INFORMATIONAL PQ-19 notice, impact liveness, whose operator: the whole 1,000,000 supply is held
-    by the SCLP owner''s 2-of-4 Safe 0x0938...7674 (deposit at block 13,980,525), which already has code; the notice
-    applies to a future key holder (the Safe can transfer; anyone can deposit). Reader correction after the refuter''s
-    objection: the reader had answered the author''s holder question as ''users'' from 278 mints, but those are
-    router bridge-ins minted and burned in the same transaction; whose is now operator, what-1 and evidence-2 name
-    the Safe as sole holder (refuter''s checks added), and the wrong ruled_out line and mint check were removed.
-    Resubmitted ACCEPTED. The richest copy 0x8dfd...8f59 is left to review.rows copies.'
+    Re-rated LOW -> INFORMATIONAL PQ-19 notice, impact liveness, whose operator: the whole 1,000,000 supply was
+    minted by the deposit of the SCLP owner''s 2-of-4 Safe 0x0938...7674 at block 13,980,525 and is held by it;
+    it already has code; the notice applies to a future key holder. Reader corrections: (1) after the refuter, the
+    reader''s mistaken ''users'' answer (the 278 mints are router bridge-ins minted and burned at once) was replaced
+    by operator and the Safe named as sole holder; (2) after PR #124''s verifier, the author''s mechanism sentence
+    ''most of the supply was minted by the minter, not by deposit'' was replaced by ''the whole supply was minted
+    to the Safe by its deposit at block 13,980,525''. Resubmitted ACCEPTED.'
 related: []
 ---
 
@@ -328,7 +328,7 @@ This token wraps SCLP; one Safe that deposited SCLP holds its whole 1,000,000 su
 
 ### Mechanism
 
-permit (AnyswapV5ERC20.sol lines 461-478) and transferWithPermit (lines 480-504) require verifyEIP712 or verifyPersonalSign (lines 506-520): each calls ecrecover and requires a non-zero result equal to the target named in the call, then sets the allowance or moves the target's balance. Under EIP-8151 both revert for a target whose account has real code; an EIP-7702 delegation still recovers. approve (431-437), transfer (533-543) and withdraw (370-380, burns the caller's anySCLP and pays SCLP) act for msg.sender unsigned. The token is anySCLP (ScallopX) over SCLP 0x3f6d1649a1366b0e82173d33e365953f9f1cc84c; its vault and only minter 0x765277eebeca2e31912c9946eae1021199b39c61 is a contract that can change minters and the vault, not the permit check. Most of the supply was minted by the minter (mint or Swapin, lines 260-275), not by deposit.
+permit (AnyswapV5ERC20.sol lines 461-478) and transferWithPermit (lines 480-504) require verifyEIP712 or verifyPersonalSign (lines 506-520): each calls ecrecover and requires a non-zero result equal to the target named in the call, then sets the allowance or moves the target's balance. Under EIP-8151 both revert for a target whose account has real code; an EIP-7702 delegation still recovers. approve (431-437), transfer (533-543) and withdraw (370-380, burns the caller's anySCLP and pays SCLP) act for msg.sender unsigned. The token is anySCLP (ScallopX) over SCLP 0x3f6d1649a1366b0e82173d33e365953f9f1cc84c; its vault and only minter 0x765277eebeca2e31912c9946eae1021199b39c61 is a contract that can change minters and the vault, not the permit check. The whole supply was minted to the Safe by its deposit at block 13,980,525.
 
 ### Checks
 
