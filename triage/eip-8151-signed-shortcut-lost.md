@@ -6,7 +6,6 @@ severity: LOW
 patterns: [PQ-19]
 impact: liveness
 contracts:
-- {address: "0xf3347c1feca81e9e42c263458ec8d6fea3662ea2", family: "783e1802c31241de99e6809648988858", copies: 281, upgradeable: "no", rating: LOW, value_usd: 121266, value_basis: "held", value_as_of: 2026-11-18, note: "a later version of the same wallets with more than one signature (281 addresses, 67 ETH); signers come from storage that owner-guarded functions rewrite. Bytecode and names."}
 - {address: "0xb0813fadbb418503fe6b23f410cf27572e74948b", family: "fd568f63de97a4b5e0aba1caf3c51028", copies: 152, upgradeable: "no", rating: LOW, value_usd: 55761, value_basis: "held", value_as_of: 2026-11-18, note: "an earlier or later version of the b26359b4 wallets (152 addresses, 31 ETH); same verdict by structure. Bytecode and names."}
 - {address: "0xa3726a81004ba90786f71ec9b4c3a39054cb6b00", family: "ea28b258bc17308c08acba8a71eb389b", upgradeable: "no", rating: LOW, value_usd: 19850, value_basis: "held", value_as_of: 2026-11-18, note: "prediction markets (11 ETH, dormant): a party named in the call must sign. Inferred, not traced: that party also has direct entries (claimPayout, claimReward by caller). Bytecode and names."}
 - {address: "0x813892bc85940aa8d4ff2817650d58557df8774d", family: "55c90e0716824cdbc1d82a0a0f33a360", copies: 59, upgradeable: "no", rating: LOW, value_usd: 13173, value_basis: "held", value_as_of: 2026-11-18, note: "a version of the b26359b4 wallets (59 addresses, 7.3 ETH); same verdict by structure. Bytecode and names."}
