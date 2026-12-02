@@ -1,72 +1,214 @@
 ---
 id: simple7702account-eb1bbeac-7702-own-key-only
-title: "Simple7702Account: 7702 logic that accepts only the account's own key"
+format: 2
+title: Account's funds lock if it takes its Simple7702Account logic as real code
 status: confirmed
-severity: LOW
-patterns: [PQ-20]
-impact: liveness
-contracts:
-- address: "0xeb1bbeac022198f930a2a678c8916ce89338d3ea"
-  family: "579f3dc243fb7f0f0b308d60ca2b8c9b"
+severity: INFORMATIONAL
+justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
+  instead.
+category: migration-notice
+pattern: PQ-20
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xeb1bbeac022198f930a2a678c8916ce89338d3ea'
+  name: Simple7702Account
+  code: verified
+  code_url: https://etherscan.io/address/0x487db2fd20522c4a3ed542249483d9a12de66b1f#code
   copies: 464
-  name: "Simple7702Account"
-  upgradeable: "no"
-  rating: LOW
-  value_usd: 1740859
-  value_basis: held
-  value_as_of: 2026-11-18
-  txs_90d: 436
-  last_active: 2026-11-17
-  recoveries_14d: 15
-fix:
-  layer: account-migration
-  who_acts: "each account owner"
-evidence:
-  level: source-read
-  block: 26438999
+  family: 579f3dc243fb7f0f0b308d60ca2b8c9b
+value:
+  usd: 5209
+  whose: users
+  basis: held
+activity:
+  txs_90d: 16
+impact: funds-locked
+action: Tell Simple7702Account holders to keep the EIP-7702 delegation, or move to logic with another key, before
+  taking real code.
+evidence_level: source
+checks:
+- id: deleg
+  code: '0xeb1bbeac022198f930a2a678c8916ce89338d3ea'
+  is: delegation
+  target: '0x487db2fd20522c4a3ed542249483d9a12de66b1f'
+  says: the account's code is an EIP-7702 delegation to the verified Simple7702Account logic
+  for:
+  - evidence-3
+  - justification
+  - name
+  - what
+  - whose
+- id: nonce
+  nonce: '0xeb1bbeac022198f930a2a678c8916ce89338d3ea'
+  is: 179
+  says: 'the account has a nonce of 179: it is an EOA in use'
+  for:
+  - evidence-3
+  - whose
+- id: bal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xeb1bbeac022198f930a2a678c8916ce89338d3ea'
+  is: '2886473084031022398'
+  says: the account holds 2.89 ETH
+  for:
+  - evidence-3
+- id: name
+  source: '0x487db2fd20522c4a3ed542249483d9a12de66b1f'
+  file: lib/account-abstraction/contracts/accounts/Simple7702Account.sol
+  line: 16
+  has: contract Simple7702Account is BaseAccount, IERC165, IERC1271, ERC1155Holder, ERC721Holder {
+  says: the verified logic is Simple7702Account
+  for:
+  - action
+  - name
+  - what
+- id: own
+  source: '0x487db2fd20522c4a3ed542249483d9a12de66b1f'
+  file: lib/account-abstraction/contracts/accounts/Simple7702Account.sol
+  line: 40
+  has: return ECDSA.recover(hash, signature) == address(this);
+  says: a signature is valid only when ECDSA recovers the account's own address
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+  - whose
+- id: uop
+  source: '0x487db2fd20522c4a3ed542249483d9a12de66b1f'
+  file: lib/account-abstraction/contracts/accounts/Simple7702Account.sol
+  line: 32
+  has: 'return _checkSignature(userOpHash, userOp.signature) ? SIG_VALIDATION_SUCCESS : SIG_VALIDATION_FAILED;'
+  says: user operations are validated by the own-key check
+  for:
+  - evidence-1
+  - what
+- id: erc1271
+  source: '0x487db2fd20522c4a3ed542249483d9a12de66b1f'
+  file: lib/account-abstraction/contracts/accounts/Simple7702Account.sol
+  line: 36
+  has: 'return _checkSignature(hash, signature) ? this.isValidSignature.selector : bytes4(0xffffffff);'
+  says: ERC-1271 replies come from the own-key check
+  for:
+  - evidence-1
+  - what
+- id: self
+  source: '0x487db2fd20522c4a3ed542249483d9a12de66b1f'
+  file: lib/account-abstraction/contracts/accounts/Simple7702Account.sol
+  lines:
+  - 43
+  - 48
+  has: msg.sender == address(entryPoint()),
+  says: execute and executeBatch accept only calls from the account itself or the EntryPoint
+  for:
+  - evidence-2
+  - what
+- id: ep
+  call: '0xeb1bbeac022198f930a2a678c8916ce89338d3ea'
+  fn: entryPoint()(address)
+  is: '0x4337084d9e255ff0702461cf8895ce9e3b5ff108'
+  says: the EntryPoint the account trusts is EntryPoint v0.8
+  for:
+  - evidence-2
+- id: plain
+  call: '0xeb1bbeac022198f930a2a678c8916ce89338d3ea'
+  fn: execute(address,uint256,bytes)
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  - '1'
+  - 0x
+  from: '0x000000000000000000000000000000000000bEEF'
+  reverts_with: not from self or EntryPoint
+  says: a plain address cannot run calls through the account
+  for:
+  - evidence-2
+- id: uoptx
+  tx: '0x8cbe6bed152fd6eadd206cadadc3b827d9001b5e2a2425fee3d29d4277809465'
+  to: '0x4337084d9e255ff0702461cf8895ce9e3b5ff108'
+  ok: true
+  says: a handleOps transaction to EntryPoint v0.8 succeeded
+  for:
+  - evidence-3
+- id: uoplog
+  logs: '0x4337084d9e255ff0702461cf8895ce9e3b5ff108'
+  topic: '0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f'
+  from: 26275204
+  to: 26275204
+  topics:
+  - null
+  - '0x000000000000000000000000eb1bbeac022198f930a2a678c8916ce89338d3ea'
+  count: 1
+  says: in that block EntryPoint v0.8 logged one user operation whose sender is this account
+  for:
+  - evidence-3
+- id: eip
+  ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
+  says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
+  for:
+  - action
+  - justification
+  - what
+- id: eip3607
+  ref: https://github.com/ethereum/EIPs/blob/3e56771ce1ee7ebfcbe1dac119a6b71da89c46b6/EIPS/eip-3607.md
+  says: an account with real code cannot send transactions
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-7702-own-key-only"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-eb1bbeac, the row's refuter
+  date: 2026-12-02
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "Pure own-key check; re-delegation fixes it -> LOW."
+  note: agree, no objection
+- who: reader-2, the reader who settled the row
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: EIP-7702 account (nonce 179, 2.89 ETH) delegated to the verified Simple7702Account 0x487d...6b1f.
+    User operations and ERC-1271 both accept only ECDSA.recover(hash) == address(this), with no stored key; execute/executeBatch
+    run only for the account itself or the EntryPoint (v0.8; no deposit). Re-rated LOW -> INFORMATIONAL PQ-20 notice,
+    impact funds-locked: as real code it could neither sign nor send (EIP-3607). Fix: keep the delegation. Consistent
+    with the 0x03ba854b card on the same code. Refuter agreed with no objection.'
+related: []
 ---
 
-## Summary
+## What happens
 
-Simple7702Account (464 accounts): 7702 delegate logic whose signature check needs the recovered address to equal address(this). Delegated accounts are unaffected; only an account that later holds real code fails its own check.
-
-## Mechanism
-
-PQ-20. As a 7702 delegation they keep working: EIP-8151 exempts delegation indicators. An account that takes this logic as real code can no longer authorise anything, and with code it cannot send transactions (EIP-3607), so what it holds is locked.
+This account runs Simple7702Account logic through an EIP-7702 delegation, which keeps working. User operations and ERC-1271 replies count only if the signature recovers to the account itself. As real code, this logic could not sign, and EIP-3607 blocks it from sending: funds lock.
 
 ## Evidence
 
-- How it was placed: the recovered address must be the address the code runs at: the account's own key signs. Read from source.
-- Simple7702Account (variant): reading.first.json says _checkSignature recovers and compares with the account itself/source (dossier 579f3dc243fb7f0f0b308d60ca2b8c9b)
-- Study note: the recovered address must be the address the code runs at: the account's own key signs. Read from source.
-- Activity (measured): txs_90d 436, last_active 2026-11-17, value_usd 1740859
+- The [verified logic](https://etherscan.io/address/0x487db2fd20522c4a3ed542249483d9a12de66b1f#code) accepts a signature only when ECDSA recovers the account's own address; no stored key stands beside it.
+- Its [execute functions](https://etherscan.io/address/0x487db2fd20522c4a3ed542249483d9a12de66b1f#code) run calls only for the account itself or the EntryPoint; a plain caller is refused.
+- The [account](https://etherscan.io/address/0xeb1bbeac022198f930a2a678c8916ce89338d3ea) delegates to this logic, holds 2.89 ETH, and [ran a user operation](https://etherscan.io/tx/0x8cbe6bed152fd6eadd206cadadc3b827d9001b5e2a2425fee3d29d4277809465).
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $1.7M (ETH and 49 priced tokens, over 464 addresses).
-- Activity: 436 transactions called it in the 90 days before that block; last on 2026-11-17.
-- 15 signature recoveries in the study's two-week trace window.
+### Mechanism
 
-## Remediation
+The address is an EOA (nonce 179) whose code is the EIP-7702 indicator to eth-infinitism's Simple7702Account 0x487d...6b1f (verified, not upgradeable, no storage, no admin). _checkSignature (line 40) is true only when ECDSA.recover of the hash equals address(this). _validateSignature uses it for user operations (line 32; validateUserOp runs only for EntryPoint v0.8 0x4337...f108, a pure constant, line 20), and isValidSignature answers from it (line 36). execute and executeBatch (BaseAccount 47-77) pass _requireForExecute (lines 43-48): a call from the account itself or the EntryPoint; a plain caller reverts with 'not from self or EntryPoint'. The fallback and receive functions only accept value. As a delegation the account keeps signing under EIP-8151 (delegation indicators still recover). If the account took this logic as real code, ECDSA.recover would return nothing for its own key, every user operation and ERC-1271 reply would fail, and EIP-3607 would stop the account sending, so its ETH and tokens could not leave. It has no EntryPoint deposit to withdraw separately (balanceOf 0).
 
-Keep the 7702 delegation, or re-delegate to logic with a code-aware check, before or after the account gets real code; the account's own key acts.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999; 464 addresses run this code.
+- Ruled out: a stored key or an ERC-1271 fallback in the logic: _checkSignature (line 40) compares only with address(this), and the logic keeps no owner or signer.
+- Ruled out: a direct path for another party: execute and executeBatch accept only the account itself or EntryPoint v0.8 (lines 43-48); a call from a plain address reverts at the block.
+- Ruled out: breaks-by-itself, gas: the recovery is OpenZeppelin ECDSA.recover, a precompile call that forwards all gas; the family replay 0xb6157472 (another account's handleOps) passes under EIP-8151 alone: not cited.
+- Ruled out: unused-implementation: a live account (nonce 179, 2.89 ETH; 16 transactions calling it in 90 days, user operation at block 26,275,204), not the logic; the other ~463 accounts delegating to 0x487d...6b1f are their own rows.
+- Ruled out: conflict: the earlier card for this address (simple7702account-eb1bbeac, LOW, impact liveness) is re-rated INFORMATIONAL, funds-locked, as the reader's ruling on own-key-only EIP-7702 accounts and the accepted Simple7702Account card for 0x03ba854b direct.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-7702-own-key-only` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-02: reviewed again and rewritten from checks that were re-run.
