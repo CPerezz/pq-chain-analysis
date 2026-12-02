@@ -1,0 +1,202 @@
+---
+id: notuspaymaster-11070565-rotate-signer-before-migrating
+format: 2
+title: A paymaster's signer must be replaced before that key takes real code
+status: confirmed
+severity: INFORMATIONAL
+justification: Works until signer 0x18d5...8294 moves to real code; that same owner can set another signer first.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x1107056553878474d7206e8a9a48780d215eec9c'
+  name: NotusPaymaster
+  code: verified
+  code_url: https://etherscan.io/address/0x4443e09a19c5fda8d09f797821b322358e5bcf90#code
+  proxy_of: '0x4443e09a19c5fda8d09f797821b322358e5bcf90'
+  copies: 1
+  upgradeable: 'yes'
+  admin: '0x18d53b8a3b31a247604ab8aec13980688e8d8294'
+value:
+  usd: 0
+  whose: operator
+  basis: held
+activity: {}
+impact: liveness
+action: Install a new signer with setSigner before 0x18d5...8294 moves its account to real code.
+evidence_level: source
+checks:
+- id: recover
+  source: '0x4443e09a19c5fda8d09f797821b322358e5bcf90'
+  file: src/Paymaster.sol
+  has: address signedBy = ECDSA.recover(MessageHashUtils.toEthSignedMessageHash(msgHash), signature);
+  says: the paymaster signature is recovered with ECDSA and compared with the stored signer
+  lines:
+  - 111
+  - 113
+  for:
+  - evidence-1
+  - what
+- id: setter
+  source: '0x4443e09a19c5fda8d09f797821b322358e5bcf90'
+  file: src/Paymaster.sol
+  has: function setSigner(address newSigner) external onlyOwner {
+  says: the owner replaces the signer
+  lines:
+  - 366
+  - 371
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: signer
+  call: '0x1107056553878474d7206e8a9a48780d215eec9c'
+  fn: signer()(address)
+  is: '0x18d53b8a3b31a247604ab8aec13980688e8d8294'
+  says: the signer is the owner's own account 0x18d5...8294
+  for:
+  - justification
+  - what
+- id: owner
+  call: '0x1107056553878474d7206e8a9a48780d215eec9c'
+  fn: owner()(address)
+  is: '0x18d53b8a3b31a247604ab8aec13980688e8d8294'
+  says: the owner at the block
+  for:
+  - action
+  - justification
+- id: ownernonce
+  nonce: '0x18d53b8a3b31a247604ab8aec13980688e8d8294'
+  is: 1
+  says: the owner is a live account
+  for:
+  - action
+  - justification
+- id: ownercode
+  code: '0x18d53b8a3b31a247604ab8aec13980688e8d8294'
+  is: empty
+  says: the owner/signer has no code
+  for:
+  - notes
+- id: setowner
+  call: '0x1107056553878474d7206e8a9a48780d215eec9c'
+  fn: setSigner(address)()
+  args:
+  - '0x18d53b8a3b31a247604ab8aec13980688e8d8294'
+  from: '0x18d53b8a3b31a247604ab8aec13980688e8d8294'
+  is: ''
+  says: the owner can call the setter
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: setother
+  call: '0x1107056553878474d7206e8a9a48780d215eec9c'
+  fn: setSigner(address)()
+  args:
+  - '0x18d53b8a3b31a247604ab8aec13980688e8d8294'
+  from: '0x0000000000000000000000000000000000000001'
+  reverts: true
+  says: anyone else is refused
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: dep6
+  call: '0x1107056553878474d7206e8a9a48780d215eec9c'
+  fn: getDepositBalance()(uint256)
+  is: '299043984830032336'
+  says: 0.30 ETH deposit at EntryPoint v0.6
+  for:
+  - whose
+- id: dep7
+  call: '0x1107056553878474d7206e8a9a48780d215eec9c'
+  fn: getDepositBalanceV7()(uint256)
+  is: '19233987696709053'
+  says: 0.019 ETH deposit at EntryPoint v0.7
+  for:
+  - whose
+- id: wd6
+  call: '0x1107056553878474d7206e8a9a48780d215eec9c'
+  fn: withdrawTo(address,uint256)()
+  args:
+  - '0x18d53b8a3b31a247604ab8aec13980688e8d8294'
+  - '299043984830032336'
+  from: '0x18d53b8a3b31a247604ab8aec13980688e8d8294'
+  is: ''
+  says: the owner withdraws the v0.6 deposit without a signature
+  for:
+  - whose
+- id: wd7
+  call: '0x1107056553878474d7206e8a9a48780d215eec9c'
+  fn: withdrawV7To(address,uint256)()
+  args:
+  - '0x18d53b8a3b31a247604ab8aec13980688e8d8294'
+  - '19233987696709053'
+  from: '0x18d53b8a3b31a247604ab8aec13980688e8d8294'
+  is: ''
+  says: the owner withdraws the v0.7 deposit without a signature
+  for:
+  - whose
+- id: no1271
+  bytecode: '0x4443e09a19c5fda8d09f797821b322358e5bcf90'
+  has: 1626ba7e
+  absent: true
+  says: no ERC-1271 selector in the code
+  for:
+  - evidence-1
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r-11070565, the row's refuter
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: A paymaster''s signer must be replaced before that key takes real code. This ERC-4337 paymaster sponsors
+    user operations only when their paymaster signature recovers to an approved signer, today 0x18d5...8294. If
+    that account takes real code, sponsored operations fail (an EIP-7702 delegation keeps working). Install a new
+    signer with setSigner before 0x18d5...8294 moves its account to real code. INFORMATIONAL PQ-17 (confirmed),
+    kept from the old INFORMATIONAL entry. Refuter agreed.'
+related: []
+---
+
+## What happens
+
+This ERC-4337 paymaster sponsors user operations only when their paymaster signature recovers to an approved signer, today 0x18d5...8294. If that account takes real code, sponsored operations fail (an EIP-7702 delegation keeps working).
+
+## Evidence
+
+- [The code](https://etherscan.io/address/0x4443e09a19c5fda8d09f797821b322358e5bcf90#code) compares the ECDSA-recovered address with signer for both EntryPoints; owner-only setSigner replaces it.
+
+## Reviewer notes
+
+### Mechanism
+
+A proxy to NotusPaymaster. validatePaymasterUserOp for EntryPoint v0.6 and v0.7 (lines 111-113, 139-141) recovers the paymaster signature with ECDSA and fails validation unless it equals signer. initialize sets signer to the owner (line 75); at the block both are 0x18d5...8294, an account with no code and nonce 1, which is also the proxy admin. setSigner (lines 366-371) is owner-only. The EntryPoint deposits (0.30 ETH at v0.6, 0.019 ETH at v0.7) are the operator's: owner-only withdrawals need no signature.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: An ERC-1271 route for a signer with code: no 0x1626ba7e selector in the implementation.
+- Ruled out: Locked funds: the owner withdraws both deposits by direct call (simulated), also after its own account takes real code.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-02: reviewed again and rewritten from checks that were re-run.
