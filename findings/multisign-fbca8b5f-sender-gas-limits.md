@@ -1,11 +1,11 @@
 ---
 id: multisign-fbca8b5f-sender-gas-limits
 format: 2
-title: Ripple MultiSign transfers sent with tight gas limits fail under EIP-8151
+title: Ripple MultiSign RLUSD transfers estimated before EIP-8151 run out of gas
 status: candidate
 severity: LOW
-justification: Real transfers run out of gas at their sender's own limit under the change; the wallet forwards all
-  gas to the recovery.
+justification: Calls estimated before activation and mined after it run out of gas; later estimates carry the new
+  cost.
 category: breaks-at-activation
 pattern: PQ-18
 study: eip-8151-impact
@@ -24,7 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: Have the sender that submits this wallet's calls re-estimate its gas limits under EIP-8151 before the fork.
+action: Have the executor 0xa00e...e4af re-estimate each call after activation and resend any that ran out of gas.
 evidence_level: executed
 checks:
 - id: recover
@@ -312,25 +312,23 @@ reviews:
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-2, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-2, the reader who settled the row (also its author)
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-  note: 'kept: Row added in this review (the family''s failing replays call this copy, not the unused 0xb60f...aca2a).
-    Ripple MultiSign (32 signers of weight 1, quorum 2): two real RLUSD transfers sent straight to execute by non-signer
-    0xa00e...e4af (0x4800...5e3a, limit 85,263; 0xc9f9...a6a8, limit 84,853) succeed today and run out of gas at
-    those limits under EIP-8151; the recovery gets all gas and the signed gasLimit caps only the RLUSD call. LOW
-    PQ-18, action for the sender who sets the limit; candidate (no eip8151_more_gas run, no figure). The reader
-    copied the study''s replay records for these two transactions from the family dossier into this added row''s
-    dossier. Refuter agreed with no objection.'
+  note: 'kept:  Reader''s later correction (on the refuter of the sibling 0x97e9 gas row, who read 43 mints): the
+    executor''s limits track each call''s own gas use, so it estimates each call; title, justification, second sentence
+    and action narrowed to calls whose limit was estimated before activation and mined after it (as on rootchainproxy-86e4dc95),
+    action now: re-estimate after activation, never send a pre-activation estimate, resend any that ran out of gas.
+    Rating unchanged. Resubmitted ACCEPTED.'
 related: []
 ---
 
 ## What happens
 
-This wallet runs a call when two of its 32 signers sign it with ECDSA; a sender that is not a signer submits it and sets its gas limit. Under EIP-8151 each recovery costs more, and two real RLUSD transfers that succeed today run out of gas at that limit.
+This wallet runs a call when two of its 32 signers sign it with ECDSA; a sender that is not a signer submits it and sets its gas limit. Under EIP-8151 each recovery costs more: RLUSD transfers estimated before activation and mined after it run out of gas (replays show it).
 
 ## Evidence
 
@@ -352,6 +350,7 @@ execute (MultiSign.sol 149-191) requires the sender to be the executor named in 
 - Ruled out: a bundled step failing instead: both transactions call this wallet's execute directly, and the inner step is a plain RLUSD transfer that checks no signature.
 - Ruled out: the signers' own migration notice on this wallet is a separate rotate-signer-before-migrating row, not folded here.
 - Ruled out: whose money: the wallet holds no ETH and no RLUSD at the block; nothing read shows whose the RLUSD it moves is, so whose is left empty.
+- Ruled out: a lasting stop: limits sit a near-constant margin above each call's own use (0x97e9: 43 mints, 932-1,000 above), so the executor estimates each call.
 
 ### Questions
 
@@ -360,4 +359,4 @@ execute (MultiSign.sol 149-191) requires the sender to be the executor named in 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-02: reviewed again and rewritten from checks that were re-run.

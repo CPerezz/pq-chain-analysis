@@ -1,11 +1,11 @@
 ---
 id: multisign-f8a1c5c0-sender-gas-limits
 format: 2
-title: Ripple MultiSign transfers sent with tight gas limits fail under EIP-8151
+title: Ripple MultiSign RLUSD transfers estimated before EIP-8151 run out of gas
 status: candidate
 severity: LOW
-justification: A real transfer runs out of gas at its sender's own limit under the change; the wallet gives the
-  recovery all gas.
+justification: Calls estimated before activation and mined after it run out of gas; later estimates carry the new
+  cost.
 category: breaks-at-activation
 pattern: PQ-18
 study: eip-8151-impact
@@ -24,8 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: Have the executor that sends this wallet's execute calls re-estimate their gas limits under EIP-8151 before
-  the fork.
+action: Have the executor 0xa00e...e4af re-estimate each call after activation and resend any that ran out of gas.
 evidence_level: executed
 checks:
 - id: tx
@@ -244,25 +243,23 @@ reviews:
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-2, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-2, the reader who settled the row (also its author)
   date: 2026-12-01
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-  note: 'kept: Row added in this review (the family''s failing replay calls this copy, not the unused 0xc2a2...d8ac).
-    Ripple MultiSign holding 5,000,000 RLUSD: real transfer 0x073b...640e sent straight to execute by a non-signer
-    executor, with two weight-1 signatures meeting quorum 2, succeeds today (83,442 of 84,356 gas) and runs out
-    of gas under EIP-8151; the recovery gets all gas and the signed 46,930 caps only the RLUSD call. LOW PQ-18,
-    action for the executor that sets the limit (no new signatures needed); candidate (no eip8151_more_gas run).
-    The reader copied the study''s replay record from the family dossier into this added row''s dossier. Refuter
-    agreed with no objection.'
+  note: 'kept:  Reader''s later correction (on the refuter of the sibling 0x97e9 gas row, who read 43 mints): the
+    executor''s limits track each call''s own gas use, so it estimates each call; title, justification, second sentence
+    and action narrowed to calls whose limit was estimated before activation and mined after it (as on rootchainproxy-86e4dc95),
+    action now: re-estimate after activation, never send a pre-activation estimate, resend any that ran out of gas.
+    Rating unchanged. Resubmitted ACCEPTED.'
 related: []
 ---
 
 ## What happens
 
-This Ripple wallet runs a call when signers of total weight 2 sign it with ECDSA; an executor named in the signed message sends it and sets its gas limit. Under EIP-8151 each recovery costs more, and a real 5,000,000 RLUSD transfer that succeeds today runs out of gas at its sender's limit.
+This Ripple wallet runs a call when signers of total weight 2 sign it with ECDSA; an executor named in the signed message sends it and sets its gas limit. Under EIP-8151 each recovery costs more: RLUSD transfers estimated before activation and mined after it run out of gas (replays show it).
 
 ## Evidence
 
@@ -283,6 +280,7 @@ execute (MultiSign.sol 148-190) requires msg.sender to be the executor named in 
 - Ruled out: code at a signer: the replay's signer 0x7458...e955 has no code at the block; the delegated-signer run fails like the plain EIP-8151 run. The run with real code at the signer reverts by construction and is not cited.
 - Ruled out: the signers' migration notice on this wallet (ECDSA signers with no ERC-1271 path, replaceable by setSigners) is a separate card, not folded here.
 - Ruled out: whose money: nothing read shows whether the RLUSD this wallet moves is Ripple's or its customers'; whose is left empty.
+- Ruled out: a lasting stop: limits sit a near-constant margin above each call's own use (0x97e9: 43 mints, 932-1,000 above), so the executor estimates each call.
 
 ### Questions
 
@@ -291,4 +289,4 @@ execute (MultiSign.sol 148-190) requires msg.sender to be the executor named in 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-02: reviewed again and rewritten from checks that were re-run.
