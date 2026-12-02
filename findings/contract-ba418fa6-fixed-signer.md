@@ -1,0 +1,161 @@
+---
+id: contract-ba418fa6-fixed-signer
+format: 2
+title: Account module stops once its fixed co-signer key takes real code
+status: candidate
+severity: INFORMATIONAL
+justification: Breaks only if the operator moves key 0x5e028b8c to real code; neither contract can change it.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xba418fa699622de824b258c61eb150ed7a13967b'
+  code: bytecode
+  code_url: https://etherscan.io/address/0xba418fa699622de824b258c61eb150ed7a13967b#code
+  copies: 1
+  upgradeable: 'no'
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity: {}
+impact: liveness
+action: Keep key 0x5e028b8c off real code, or move accounts to a module with a replaceable co-signer first.
+evidence_level: bytecode
+checks:
+- id: code
+  code: '0xba418fa699622de824b258c61eb150ed7a13967b'
+  is: contract
+  bytes: 4128
+  says: the module is plain contract code
+  for:
+  - justification
+- id: ecrec
+  bytecode: '0xba418fa699622de824b258c61eb150ed7a13967b'
+  has: 60015afa
+  says: the module calls the ecrecover precompile
+  for:
+  - what
+- id: co-const
+  bytecode: '0xba418fa699622de824b258c61eb150ed7a13967b'
+  has: 82eace5d23ef8fc5e825a05e8eacd908289ee4dc165afa
+  says: the module static-calls the constant co-signer 0x82eace5d
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: mod-cosign-required
+  bytecode: '0xba418fa699622de824b258c61eb150ed7a13967b'
+  has: 82eace5d23ef8fc5e825a05e8eacd908289ee4dc165afa908115610a05576000916109d8575b5015
+  says: after the co-signer call a false result jumps to the failure return
+  for:
+  - evidence-1
+  - what
+- id: acct-owner
+  call: '0xba418fa699622de824b258c61eb150ed7a13967b'
+  fn: getOwner(address)(address)
+  args:
+  - '0x3571aab86a72f65ca27b12a6997b23f23372b256'
+  is: '0xd23ed73ce22fd6794ef5b16a3262127e8ad33c26'
+  says: account 0x3571aab8 has an EOA owner stored here
+  for:
+  - what
+  - whose
+- id: acct-enabled
+  call: '0x3571aab86a72f65ca27b12a6997b23f23372b256'
+  fn: isModuleEnabled(address)(bool)
+  args:
+  - '0xba418fa699622de824b258c61eb150ed7a13967b'
+  is: true
+  says: that account has this module enabled
+  for:
+  - what
+  - whose
+- id: signer
+  call: '0x82eace5d23ef8fc5e825a05e8eacd908289ee4dc'
+  fn: getVerifyingSigner()(address)
+  is: '0x5e028b8ce6397e8a81f94d80931ee02a8a854cdd'
+  says: the stored verifying signer is 0x5e028b8c
+  for:
+  - action
+  - what
+- id: signereoa
+  code: '0x5e028b8ce6397e8a81f94d80931ee02a8a854cdd'
+  is: empty
+  says: the signer key's account has no code
+  for:
+  - what
+- id: owner0
+  call: '0x82eace5d23ef8fc5e825a05e8eacd908289ee4dc'
+  fn: owner()(address)
+  is: '0x0000000000000000000000000000000000000000'
+  says: the co-signer's owner is renounced, so its owner-only setters cannot run
+  for:
+  - action
+  - justification
+  - what
+- id: mode0
+  call: '0x82eace5d23ef8fc5e825a05e8eacd908289ee4dc'
+  fn: getMode()(uint8)
+  is: '0'
+  says: mode 0, the ECDSA check, is active
+  for:
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r-ba418fa6, the row's refuter
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Account module stops once its fixed co-signer key takes real code. This module validates each
+    smart account''s operations with the account owner''s ECDSA signature and a fixed co-signer that trusts one
+    ECDSA key. The co-signer''s owner is renounced and the module has no setter, so if key 0x5e028b8c… takes real
+    code, every account using the module fails validation. Keep key 0x5e028b8c off real code, or move accounts to
+    a module with a replaceable co-signer first. INFORMATIONAL PQ-17 (candidate), re-rated from the old unrated
+    entry. Refuter agreed.'
+related: []
+---
+
+## What happens
+
+This module validates each smart account's operations with the account owner's ECDSA signature and a fixed co-signer that trusts one ECDSA key. The co-signer's owner is renounced and the module has no setter, so if key 0x5e028b8c… takes real code, every account using the module fails validation.
+
+## Evidence
+
+- [The module](https://etherscan.io/address/0xba418fa699622de824b258c61eb150ed7a13967b#code) static-calls the constant co-signer 0x82eace5d and fails when it answers false.
+
+## Reviewer notes
+
+### Mechanism
+
+Unverified, non-proxy module (fork of Biconomy Smart Account v2's ECDSA ownership module). validateUserOp recovers the account owner's signature with ecrecover and static-calls the constant co-signer 0x82eace5d; a false answer jumps to the failure return. The co-signer recovers against its stored signer 0x5e028b8c in mode 0 (active); its owner() is zero, so neither signer nor mode can change. Account 0x3571aab8 has this module enabled with owner 0xd23ed73c.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path for the key: the co-signer recovers it with ecrecover and compares it with the stored address.
+- Ruled out: breaks by itself (gas): the recovery forwards all gas; no fixed amount.
+- Ruled out: each account owner's own key: an owner moving its own account loses only its own access; it is not the fixed key here.
+
+### Questions
+
+- Can an account that enabled module 0xba418fa6 still act (disable the module, move funds) when the co-signer refuses every signature, for example through another enabled module? This decides whether the accounts' funds lock (impact) or only this module stops.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-02: reviewed again and rewritten from checks that were re-run.

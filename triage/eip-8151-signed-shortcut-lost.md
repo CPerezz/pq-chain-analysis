@@ -431,9 +431,6 @@ contracts:
 - {address: "0xfe2786d7d1ccab8b015f6ef7392f67d778f8d8d7", family: "091e3ae0fa2376d9f382956e7e91118a", name: "ParsiqToken", label: "PARSIQ: Old PRQ Token", upgradeable: "no", rating: LOW, note: "ParsiqToken.transferPreSigned: the same gasless pre-signed transfer pattern as ERC677BridgeToken/BTTSLib; plain transfer() stays open. Placed by contract type, not checked in source."}
 - {address: "0xffdc7c357363bcf0c4a142dfb61359322028523f", family: "0ec61de95de57adbac1f4f86b9dfce21", name: "StakingMessageHelper", upgradeable: "no", rating: LOW, note: "as its template 0f94f29e: SyntheticPunks claimOther: the address claimed for must have signed / SyntheticPunks.recoverSigner: returns the signer. Template."}
 - {address: "0xfff07f6d3def6156d82e1839e7c78868c46b08a0", family: "e76c0ba85218b5d5dd1c947e8fa2975b", copies: 2, upgradeable: "no", rating: LOW, note: "Swap executor (unverified; selector names): executeSigned is the signed route; execute stays a direct call. Placed by contract type, not checked in source."}
-- {address: "0x0fd04a68d3c3a692d6fa30384d1a87ef93554ee6", label: "L2BEAT: TokenImplementation of wormhole", rating: INFORMATIONAL, note: "its code recovers a signer and it had no entry; the pattern is set from its L2BEAT role. Added in area S, 2026-11-25; not read"}
-- {address: "0x36f274c1c197f277ea3c57859729398fcc8a3763", label: "L2BEAT: BridgedToken of linea", rating: INFORMATIONAL, note: "its code recovers a signer and it had no entry; the pattern is set from its L2BEAT role. Added in area S, 2026-11-25; not read"}
-- {address: "0xb28478319b64f8d47e19a120209a211d902f8b8f", label: "L2BEAT: TokenDeployer of axelar", rating: INFORMATIONAL, note: "its code recovers a signer and it had no entry; the pattern is set from its L2BEAT role. Added in area S, 2026-11-25; not read"}
 evidence: {level: executed, block: 26438999}
 sources:
 - by: ai-assisted
