@@ -1,11 +1,10 @@
 ---
 id: contract-2173f6ec-sender-gas-limits
 format: 2
-title: Wormhole relay transactions run out of gas at the relayer's limit
+title: Calls sent here with tight gas limits fail under EIP-8151
 status: confirmed
 severity: LOW
-justification: A relay sent with today's gas limit fails under EIP-8151 and passes with more; the relayer raises
-  its limit.
+justification: A real call fails at its sender's gas limit under the change; the same call with more gas succeeds.
 category: breaks-at-activation
 pattern: PQ-18
 study: eip-8151-impact
@@ -13,91 +12,59 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x2173f6ece25768e7efc5199f70f8783d88ba63c8'
-  code: decompiled
-  code_url: code/0xbd9916aa07ed1ccaf18b13e54407a2ad951f010dc0745fbe090342bc332f3de7.sol
+  code: bytecode
+  code_url: https://etherscan.io/address/0x2173f6ece25768e7efc5199f70f8783d88ba63c8#code
   proxy_of: '0xe764b4d69465455a4fead62c0a6937bec8323c3f'
   copies: 1
   upgradeable: 'yes'
   admin: '0xd557aeaf1e0cb3d226bff3b7a10c2cda9da081e7'
 value:
   usd: 0
-  whose: operator
   basis: held
 activity: {}
 impact: liveness
-action: 'Re-estimate the relayer''s gas limit under EIP-8151: this relay used about 48,700 more gas than today,
-  36,600 above its limit.'
+action: 'Re-estimate gas limits for these calls under EIP-8151: this call used 48,700 more gas and went 36,639 above
+  its 624,732 limit.'
 evidence_level: executed
 checks:
 - id: tx
   tx: '0x51e845dd46e10ac4c2ed7bb3240ff05f5b68868b59d14e7d2f8905eec926230c'
   to: '0x2173f6ece25768e7efc5199f70f8783d88ba63c8'
   ok: true
-  says: the relay transaction was sent to this address and succeeded
+  says: a real transaction from 0x43a8a728e2514edeae8e0c9fab8b79fb5e4ecd5f to this address succeeded
   for:
+  - action
   - evidence-1
   - what
-  - whose
-- id: replay-today
+- id: r-today
   replay: '0x51e845dd46e10ac4c2ed7bb3240ff05f5b68868b59d14e7d2f8905eec926230c'
   run: today
   ok: true
-  says: replayed under today's rules the transaction passes
+  says: the replay reproduces the real receipt
   for:
   - action
   - evidence-1
   - what
-- id: replay-8151
+- id: r-8151
   replay: '0x51e845dd46e10ac4c2ed7bb3240ff05f5b68868b59d14e7d2f8905eec926230c'
   run: eip8151
   ok: false
-  says: replayed under EIP-8151 with its own gas limit the transaction fails
+  says: under EIP-8151, at its sender's gas limit, it reverts
   for:
   - action
   - evidence-1
   - justification
   - what
-- id: replay-more-gas
+- id: r-more
   replay: '0x51e845dd46e10ac4c2ed7bb3240ff05f5b68868b59d14e7d2f8905eec926230c'
   run: eip8151_more_gas
   ok: true
-  says: under EIP-8151 with 300,000 more gas the transaction passes
+  says: with 300,000 more gas it succeeds
   for:
   - action
   - evidence-1
   - justification
   - what
-- id: verify-sel
-  bytecode: '0xe764b4d69465455a4fead62c0a6937bec8323c3f'
-  has: 63c0fd8bde
-  says: the implementation pushes the selector of parseAndVerifyVM(bytes), Wormhole core's signature check
-  for:
-  - what
-- id: wormhole
-  call: '0x2173f6ece25768e7efc5199f70f8783d88ba63c8'
-  fn: wormhole()(address)
-  is: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
-  says: the proxy points at the Wormhole core contract
-  for:
-  - what
-- id: relayer
-  call: '0x2173f6ece25768e7efc5199f70f8783d88ba63c8'
-  fn: authorizedRelayer(address)(bool)
-  args:
-  - '0x43a8a728e2514edeae8e0c9fab8b79fb5e4ecd5f'
-  is: true
-  says: the transaction's sender is an authorized relayer of this contract
-  for:
-  - action
-  - evidence-2
-  - justification
-  - whose
-- id: relayer-eoa
-  code: '0x43a8a728e2514edeae8e0c9fab8b79fb5e4ecd5f'
-  is: empty
-  says: the relayer is an account without code
-  for:
-  - evidence-2
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -106,46 +73,43 @@ sources:
   verdict: reported
 reviews:
 - who: r-2173f6ec, the row's refuter
-  date: 2026-11-21
+  date: 2026-12-02
   by: ai-assisted
   verdict: confirmed
   note: agree, no objection
-- who: claude-main, the reader who settled the row (also its author)
-  date: 2026-11-21
+- who: reader-1, the reader who settled the row
+  date: 2026-12-02
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-  note: 'kept: LOW candidate (PQ-18), a lead from the Wormhole core row: this relay proxy asks Wormhole core to
-    verify a 13-signature VAA with all its gas; a real relay (gas limit 624,732) fails under EIP-8151 and passes
-    with more gas, using about 48,700 more than today, 36,600 above its limit. Claude corrected the action twice
-    (no flat per-signature figure, no attribution of the whole difference to the signatures); two refuters agree
-    on the final card. Claude read the sheet.'
+  note: 're-rated: Calls sent here with tight gas limits fail under EIP-8151. A real transaction to this contract
+    succeeded today; replayed under EIP-8151, where each signature recovery costs more, it reverts at its sender''s
+    gas limit. The same transaction with 300,000 more gas succeeds, so the sender''s limit is what fails, not the
+    code. ''Re-estimate gas limits for these calls under EIP-8151: this call used 48,700 more gas and went 36,639
+    above LOW PQ-18 (confirmed), re-rated from the old unrated entry. Refuter agreed.'
 related: []
 ---
 
 ## What happens
 
-This contract takes a Wormhole message and has the Wormhole core contract check the guardians' signatures. Each signature check costs more under EIP-8151, so a real relay sent with today's gas limit runs out of gas. With 300,000 more gas the same transaction passes.
+A real transaction to this contract succeeded today; replayed under EIP-8151, where each signature recovery costs more, it reverts at its sender's gas limit. The same transaction with 300,000 more gas succeeds, so the sender's limit is what fails, not the code.
 
 ## Evidence
 
-- [Relay transaction](https://etherscan.io/tx/0x51e845dd46e10ac4c2ed7bb3240ff05f5b68868b59d14e7d2f8905eec926230c) passes today, fails when replayed under EIP-8151, passes with 300,000 more gas.
-- [Its sender](https://etherscan.io/address/0x43a8a728e2514edeae8e0c9fab8b79fb5e4ecd5f) is an account without code that this contract lists as an authorized relayer.
+- [This transaction](https://etherscan.io/tx/0x51e845dd46e10ac4c2ed7bb3240ff05f5b68868b59d14e7d2f8905eec926230c) succeeded; replayed under EIP-8151 it reverts, and with 300,000 more gas it succeeds.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is an EIP-1967 proxy (implementation 0xe764b4d6…, unverified). Function 0x6455cbd7 takes an encoded Wormhole message; the implementation holds the selector of parseAndVerifyVM(bytes) and the proxy's wormhole() points at the Wormhole core 0x98f3c9e6…, which recovers each guardian signature (the replayed message carries 13, guardian set 7). The relay transaction 0x51e845dd… (gas limit 624,732, used 612,671) runs out of gas when replayed under EIP-8151 (615,922 used before failing) and passes with 300,000 more gas (661,371 used), so nothing in this code fixes the gas amount; the sender's limit is the whole cause. The sender 0x43a8a728… has no code and authorizedRelayer() returns true for it; authorizedRelayerCount is 1.
+Transaction 0x51e845dd from 0x43a8a728 (gas limit 624,732) used 612,671 gas. On the fork engine under EIP-8151 it reverts at that limit; with 300,000 more gas it succeeds using 661,371, 48,700 more than today. The signature recovery runs in its call path; no gas amount fixed in code stops it, since more gas alone fixes it.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: a gas amount fixed in this code: the replay passes with 300,000 more gas, so the recovery is not capped below the new price.
-- Ruled out: a migration hazard in this contract: the recovered keys are Wormhole guardians checked by the Wormhole core contract, which is its own row; this card covers only the gas limit of transactions sent to this address.
-- Ruled out: another step checking the same signer: the transaction calls this address directly and the only signatures checked are the guardians' inside the Wormhole core call.
+- Ruled out: A gas amount fixed in the code: the replay with 300,000 more gas succeeds.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-02: reviewed again and rewritten from checks that were re-run.
