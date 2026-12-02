@@ -296,6 +296,42 @@ checks:
   says: no fee shares are minted on reports
   for:
   - what
+- id: fee-set
+  call: '0x8041ba598f0e656ebe80c67289efb42c09e86ae3'
+  data: '0xaa290e6d00000000000000000000000000000000000000000000000000000000000003e8'
+  from: '0x20fdf47509c5efc0e1101e3ce443691781c17f90'
+  is: 0x
+  says: management can set a 10% performance fee
+  for:
+  - what
+- id: fee-to
+  call: '0x8041ba598f0e656ebe80c67289efb42c09e86ae3'
+  data: '0x6a5f1aa2000000000000000000000000000000000000000000000000000000000000dead'
+  from: '0x20fdf47509c5efc0e1101e3ce443691781c17f90'
+  is: 0x
+  says: management can send fee shares to any address, here 0x...dead
+  for:
+  - what
+- id: fee-to-other
+  call: '0x8041ba598f0e656ebe80c67289efb42c09e86ae3'
+  fn: setPerformanceFeeRecipient(address)
+  args:
+  - '0x000000000000000000000000000000000000dead'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: '!management'
+  says: no one else can set the fee recipient
+  for:
+  - what
+- id: fee-mint
+  source: '0x975304c676eb3dc86cd336138328e107a95eaa50'
+  file: src/tokenisedStrategy/TokenizedStrategy.sol
+  lines:
+  - 1133
+  - 1135
+  has: S.performanceFeeRecipient,
+  says: a report mints the fee shares to the fee recipient
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -317,19 +353,19 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'kept: Row added in this review: Aera Strategy (ysWBTC), a Yearn V3 strategy delegatecalling TokenizedStrategy
-    0x9753...aa50 (a constant; not upgradeable). permit requires ecrecover == owner, no ERC-1271; approve sets the
-    same allowance directly; shutdown stops only deposits. INFORMATIONAL PQ-19 notice, impact liveness, whose users
-    (swBTC is held by unrelated accounts). Holds 5.756 WBTC = share supply. Refuter agreed with everything but objected
-    that the card omitted that no key holder holds or can get shares (only the swBTC vault can deposit; fee shares
-    are 0); the reader added that to what-3 with the refuter''s checks (shortening the other two sentences to fit)
-    and resubmitted ACCEPTED. Consistent with the filed TokenizedStrategy card 470e0e04.'
+  note: 'kept: Row added in this review: Aera Strategy (ysWBTC), a Yearn V3 strategy on TokenizedStrategy 0x9753...aa50
+    (constant; not upgradeable). permit requires ecrecover == owner, no ERC-1271; approve does the same act. INFORMATIONAL
+    PQ-19, liveness. Only the swBTC vault holds shares or can deposit and the performance fee is 0, so no key holder
+    holds shares today; reopened after the PR #128 verifier judged this not-affected: management 0x20fd...7f90 can
+    set a performance fee and send its shares to any address (both simulated; others revert !management; report
+    mints to the recipient, lines 1133-1135), so key holders can come to hold shares. The card now states that route.
+    Refuter agreed except the missing who-holds sentence, added earlier.'
 related: []
 ---
 
 ## What happens
 
-This Yearn strategy's shares are approved by an ECDSA-signed permit or by calling approve. A holder with real code loses permit; approve still works, and an EIP-7702 delegation keeps permit. The swBTC vault, a contract, holds all shares and alone can deposit; no key holder holds any today.
+Its shares are approved by an ECDSA-signed permit or by calling approve. A holder with real code loses permit; approve still works, and an EIP-7702 delegation keeps permit. Only the swBTC vault, a contract, holds shares or can deposit; management can turn on fee shares to any address.
 
 ## Evidence
 
