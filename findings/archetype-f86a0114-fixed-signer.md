@@ -17,13 +17,12 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x6aad73c8ca98b8e34f314f74875f88f9bdbee339#code
   proxy_of: '0x6aad73c8ca98b8e34f314f74875f88f9bdbee339'
-  copies: 4
-  family: 16b829f05172c402e45a80881f981b85
+  copies: 1
   upgradeable: 'no'
   admin: '0x9d263c49920ff75501bb675a12b944595c4fd96c'
 value:
   usd: 1101
-  whose: mixed
+  whose: operator
   basis: held
 activity:
   txs_90d: 2
@@ -96,12 +95,22 @@ checks:
   says: the collection has 71 tokens minted
   for:
   - notes
-- id: credit
-  source: '0x6aad73c8ca98b8e34f314f74875f88f9bdbee339'
-  file: contracts/ArchetypeLogic.sol
-  line: 312
-  has: _affiliateBalance[affiliate][tokenAddress] += affiliateWad;
-  says: referral commissions are credited to the referrer's own balance
+- id: obal
+  call: '0xf86a01143eedecd880aa2cbf4b3c7b125b583189'
+  fn: ownerBalance()(uint128,uint128)
+  is:
+  - 579500000000000000
+  - 30500000000000000
+  says: the owner's and platform's withdrawable ETH shares are 579500000000000000 and 30500000000000000 wei
+  for:
+  - whose
+- id: ethbal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xf86a01143eedecd880aa2cbf4b3c7b125b583189'
+  is: 610000000000000000
+  says: the contract's ETH equals those two shares together, so none of it is a referrer's
   for:
   - whose
 sources:
@@ -111,20 +120,21 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews:
-- who: r-f86a0114, the row's refuter
-  date: 2026-12-01
+- who: r-f86a0114-2, the row's refuter
+  date: 2026-12-02
   by: ai-assisted
   verdict: confirmed
   note: agree, no objection
 - who: reader-1, the reader who settled the row
-  date: 2026-12-01
+  date: 2026-12-02
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'moved: Archetype NFT clone (EIP-1167, not upgradeable): a referral commission is paid only if the affiliate
-    signer, fixed at deployment, signed the referrer; plain mints and withdrawals need no signature. Moved to fixed-signer,
-    PQ-17, INFORMATIONAL, liveness: referral mints stop if that signer takes real code, nothing locks. Refuter agreed
-    with no objection.'
+  note: 're-rated: NFT referral mints stop if the affiliate signer''s account takes real code. This NFT clone pays
+    a referral commission on a mint only if its affiliate signer, fixed at deployment, signed the referrer. If that
+    signer''s account takes real code, referral mints revert until it is redeployed; plain mints and withdrawals
+    keep working. ''None in the contract: mint without naming a referrer; referrers withdraw their commissions by
+    their own INFORMATIONAL PQ-17 (confirmed), re-rated from the old unrated entry. Refuter agreed.'
 related: []
 ---
 
@@ -145,7 +155,7 @@ This NFT clone pays a referral commission on a mint only if its affiliate signer
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
+- Header facts: this address alone, at block 26,438,999.
 - Ruled out: an upgrade path: no ERC-1967 or admin slot exists on this clone (bytecode is the standard EIP-1167 stub); only the sibling proxy 0x750ee352…af3 of the same family can be upgraded, and is its own row.
 - Ruled out: a setter for affiliateSigner: it is written only once, in initialize; no other function in Archetype.sol or ArchetypeLogic.sol assigns config.affiliateSigner.
 - Ruled out: locked funds: a mint without a referrer needs no signature (totalSupply 71 at the block), and referrers withdraw their own balance directly.
@@ -154,4 +164,4 @@ This NFT clone pays a referral commission on a mint only if its affiliate signer
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-02: reviewed again and rewritten from checks that were re-run.
