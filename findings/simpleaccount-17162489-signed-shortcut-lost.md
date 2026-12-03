@@ -1,72 +1,263 @@
 ---
 id: simpleaccount-17162489-signed-shortcut-lost
-title: "SimpleAccount: signed shortcut lost by users with code"
+format: 2
+title: SimpleAccount owner loses user operations if its account takes real code
 status: confirmed
-severity: LOW
-patterns: [PQ-19]
-impact: none
-contracts:
-- address: "0x17162489643970027c6c8a91015ef752b30eb7f3"
-  family: "64d06ec8096a703f7c70ce05b6c2e02b"
+severity: INFORMATIONAL
+justification: Breaks only if the owner moves its account to real code; it can still call execute directly.
+category: migration-notice
+pattern: PQ-19
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x17162489643970027c6c8a91015ef752b30eb7f3'
+  name: SimpleAccount
+  code: verified
+  code_url: https://etherscan.io/address/0x68641de71cfea5a5d0d29712449ee254bb1400c2#code
+  proxy_of: '0x68641de71cfea5a5d0d29712449ee254bb1400c2'
   copies: 3776
-  name: "SimpleAccount"
-  upgradeable: "yes"
-  rating: LOW
-  value_usd: 8662
-  value_basis: held
-  value_as_of: 2026-11-18
-  txs_90d: 6867
-  last_active: 2026-11-17
-  recoveries_14d: 588
-fix:
-  layer: account-migration
-  who_acts: "account owner with code"
-evidence:
-  level: source-read
-  block: 26438999
+  family: 64d06ec8096a703f7c70ce05b6c2e02b
+  upgradeable: 'yes'
+  admin: '0x505d1798b1aaf2430d5021dd4349788b0d7d15f5'
+value:
+  usd: 153
+  whose: users
+  basis: held
+activity:
+  txs_90d: 0
+impact: liveness
+action: Use execute directly, or upgrade to logic with another signer, before the owner's account takes real code.
+evidence_level: source
+checks:
+- id: impl
+  storage: '0x17162489643970027c6c8a91015ef752b30eb7f3'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x00000000000000000000000068641de71cfea5a5d0d29712449ee254bb1400c2'
+  says: the proxy runs the verified SimpleAccount implementation
+  for:
+  - notes
+- id: ep
+  call: '0x17162489643970027c6c8a91015ef752b30eb7f3'
+  fn: entryPoint()(address)
+  is: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  says: the EntryPoint the wallet trusts
+  for:
+  - notes
+- id: recover
+  source: '0x68641de71cfea5a5d0d29712449ee254bb1400c2'
+  file: contracts/samples/SimpleAccount.sol
+  lines:
+  - 105
+  - 111
+  has: if (owner != ECDSA.recover(hash, userOp.signature))
+  says: a user operation passes only if ECDSA recovers the stored owner
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: no1271
+  selector: '0x68641de71cfea5a5d0d29712449ee254bb1400c2'
+  fn: isValidSignature(bytes32,bytes)
+  absent: true
+  says: the implementation has no ERC-1271 isValidSignature
+  for:
+  - evidence-1
+  - what
+- id: exec-src
+  source: '0x68641de71cfea5a5d0d29712449ee254bb1400c2'
+  file: contracts/samples/SimpleAccount.sol
+  lines:
+  - 100
+  - 102
+  has: 'require(msg.sender == address(entryPoint()) || msg.sender == owner, "account: not Owner or EntryPoint");'
+  says: execute and executeBatch accept the EntryPoint or the owner
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: upg-src
+  source: '0x68641de71cfea5a5d0d29712449ee254bb1400c2'
+  file: contracts/samples/SimpleAccount.sol
+  lines:
+  - 145
+  - 148
+  has: _onlyOwner();
+  says: an upgrade needs the owner or the wallet itself as caller
+  for:
+  - action
+  - evidence-2
+  - what
+- id: owner
+  call: '0x17162489643970027c6c8a91015ef752b30eb7f3'
+  fn: owner()(address)
+  is: '0x505d1798b1aaf2430d5021dd4349788b0d7d15f5'
+  says: the wallet's owner
+  for:
+  - justification
+  - what
+  - whose
+- id: owner-code
+  code: '0x505d1798b1aaf2430d5021dd4349788b0d7d15f5'
+  is: empty
+  says: the owner is a plain address
+  for:
+  - justification
+  - what
+- id: owner-nonce
+  nonce: '0x505d1798b1aaf2430d5021dd4349788b0d7d15f5'
+  is: 0
+  says: the owner has nonce 0
+  for:
+  - notes
+- id: exec-owner
+  call: '0x17162489643970027c6c8a91015ef752b30eb7f3'
+  data: '0xb61d27f6000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x505d1798b1aaf2430d5021dd4349788b0d7d15f5'
+  is: 0x
+  says: the owner can call execute directly and send the wallet's ETH
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+  - whose
+- id: exec-other
+  call: '0x17162489643970027c6c8a91015ef752b30eb7f3'
+  data: '0xb61d27f6000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: 'account: not Owner or EntryPoint'
+  says: another address cannot call execute
+  for:
+  - evidence-2
+- id: upg-owner
+  call: '0x17162489643970027c6c8a91015ef752b30eb7f3'
+  data: '0x4f1ef28600000000000000000000000068641de71cfea5a5d0d29712449ee254bb1400c200000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x505d1798b1aaf2430d5021dd4349788b0d7d15f5'
+  is: 0x
+  says: the owner can call upgradeToAndCall directly
+  for:
+  - action
+  - evidence-2
+  - what
+- id: upg-other
+  call: '0x17162489643970027c6c8a91015ef752b30eb7f3'
+  data: '0x4f1ef28600000000000000000000000068641de71cfea5a5d0d29712449ee254bb1400c200000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: only owner
+  says: another address cannot upgrade the wallet
+  for:
+  - evidence-2
+- id: init
+  call: '0x17162489643970027c6c8a91015ef752b30eb7f3'
+  data: '0xc4d66de8000000000000000000000000000000000000000000000000000000000000dead'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: '0xf92ee8a9'
+  says: initialize cannot set another owner
+  for:
+  - notes
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x17162489643970027c6c8a91015ef752b30eb7f3'
+  is: '85000000000000000'
+  says: the wallet holds 0.085 ETH
+  for:
+  - evidence-3
+  - whose
+- id: deposit
+  call: '0x17162489643970027c6c8a91015ef752b30eb7f3'
+  fn: getDeposit()(uint256)
+  is: '0'
+  says: the wallet has no deposit at the EntryPoint
+  for:
+  - notes
+- id: aa-nonce
+  call: '0x17162489643970027c6c8a91015ef752b30eb7f3'
+  fn: getNonce()(uint256)
+  is: '1'
+  says: the wallet's key-0 user operation nonce is 1
+  for:
+  - notes
+- id: op-tx
+  tx: '0x7990a4b93785f7e9163cd5bab97e671352b919e506d19d527447fd51607be8b1'
+  to: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  ok: true
+  says: a bundle sent to the EntryPoint succeeded
+  for:
+  - evidence-3
+- id: op-log
+  logs: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  topic: '0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f'
+  topics:
+  - '0xe80e6a8e9719e4b8fb9090e945ebf3ec08f073de5f06419179e86bdf14f75c6c'
+  - '0x00000000000000000000000017162489643970027c6c8a91015ef752b30eb7f3'
+  from: 21272358
+  to: 21272358
+  count: 1
+  says: in that bundle the EntryPoint ran a user operation of this wallet
+  for:
+  - evidence-3
+- id: eip
+  ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
+  says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-signed-shortcut-lost"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-17162489, the row's refuter
+  date: 2026-12-03
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "Direct path, same party. Value $8662, txs_90d 6867 (not rating inputs)."
+  note: agree, no objection
+- who: reader-2, the reader who settled the row
+  date: 2026-12-03
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: ERC-4337 SimpleAccount proxy (3,776 addresses): user operations need the stored owner''s ECDSA
+    signature (no ERC-1271); the owner 0x505d...15f5 (no code) can call execute and upgradeToAndCall directly, and
+    an owner with code still can, so only the signed route is lost. 0.085 ETH; last user operation found at 21,272,358.
+    LOW -> INFORMATIONAL PQ-19, liveness. Refuter agreed with no objection.'
+related: []
 ---
 
-## Summary
+## What happens
 
-ERC-4337 SimpleAccount: user operations need the owner's ECDSA signature. If the owner address gets code, the owner can still call execute/executeBatch directly and can upgrade the account.
-
-## Mechanism
-
-PQ-19. A user whose account has real code loses the signed path only; gasless and relayed flows stop for that user.
+This SimpleAccount wallet runs user operations signed with ECDSA by its owner, a plain address; the owner can also call execute or upgrade the wallet directly. If the owner's account takes real code, its user operations stop; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
-- How it was placed: SimpleAccount: user operations need the owner's ECDSA signature and the owner has no setter; execute also accepts a direct call from the owner (read), and the owner may upgrade the code. Read (same text as a family read). Executed: a real transaction reverts with code at the signer.
-- source SimpleAccount.sol:58 execute → _requireFromEntryPointOrOwner(): msg.sender == entryPoint
-- msg.sender == owner
-- row: upgradeable yes (UUPS by owner)
+- [_validateSignature](https://etherscan.io/address/0x68641de71cfea5a5d0d29712449ee254bb1400c2#code) accepts a user operation only if ECDSA recovers the owner; there is no ERC-1271 branch.
+- [execute](https://etherscan.io/address/0x68641de71cfea5a5d0d29712449ee254bb1400c2#code) accepts the EntryPoint or a direct call from the owner; only the owner can upgrade the wallet.
+- The wallet holds 0.085 ETH; its last user operation found ran in a [bundle](https://etherscan.io/tx/0x7990a4b93785f7e9163cd5bab97e671352b919e506d19d527447fd51607be8b1) at block 21,272,358.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $8,662 (ETH and 49 priced tokens, over 3,776 addresses).
-- Activity: 6,867 transactions called it in the 90 days before that block; last on 2026-11-17.
-- 588 signature recoveries in the study's two-week trace window.
+### Mechanism
 
-## Remediation
+The address is an ERC-1967 proxy of SimpleAccount 0x68641de71cfea5a5d0d29712449ee254bb1400c2 (EntryPoint 0x0000000071727de22e5e9d8baf0edac6f37da032). validateUserOp (BaseAccount, lines 35-44) calls _validateSignature (SimpleAccount, lines 105-111), which compares the stored owner with ECDSA.recover of the user operation hash; OpenZeppelin's recover calls ecrecover with no code check and no fixed gas. owner is written only by initialize (lines 90-97), which reverts as already initialized. execute and executeBatch (lines 58-82) accept the EntryPoint or a direct call from the owner (line 101), and _authorizeUpgrade (lines 145-148) lets the owner, or the wallet itself, upgrade through upgradeToAndCall. An owner whose account takes real code no longer passes _validateSignature, but its own code can still call execute, executeBatch, withdrawDepositTo and upgradeToAndCall, so it keeps every act and loses only the signed user-operation route.
 
-The owner calls execute directly or upgrades the account to a 1271-aware validator.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999; 3,776 addresses run this code.
+- Ruled out: an ERC-1271 path: the implementation has no isValidSignature selector, and _validateSignature asks no account.
+- Ruled out: a setter for the owner: none; initialize reverts with InvalidInitialization at the block.
+- Ruled out: a stored-key rotation notice: the owner keeps every act by direct call (execute, executeBatch, upgradeToAndCall), so this is a lost signed shortcut, not a key the wallet refuses.
+- Ruled out: a break with nobody migrating: recovery gets no fixed gas; the family replay 0xe1e8fa78388562ae73482d0d65741e8237c1b57acb961be299fede225adcc94a (another copy's bundle) succeeds under EIP-8151 and with a delegated signer and fails only with real code at the signer.
+- Ruled out: an unused copy: the wallet holds 0.085 ETH; its EntryPoint deposit is 0 and its key-0 nonce is 1.
+- Ruled out: the family: 3,776 addresses run this code, each its own wallet with its own owner; the richest, 0x2c2f1906886acc06fe4efac89169bc216315457d, is its own row.
+- Ruled out: the old card for this address (LOW) is this row; the rating becomes INFORMATIONAL under the migration-notice rule.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-signed-shortcut-lost` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-03: reviewed again and rewritten from checks that were re-run.
