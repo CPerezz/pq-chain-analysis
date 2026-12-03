@@ -1,0 +1,53 @@
+{
+ "cold_read": {
+  "what_is_wrong": "a BitGo-style wallet spends only when one of three fixed signers calls and a different fixed signer's ECDSA signature is recovered; signers cannot be replaced",
+  "how_bad": "INFORMATIONAL migration notice: a signer with real code can still be the caller, so funds lock only once all three signers have real code",
+  "whose_money": "not established; the card counts only this address's own 0.01 ETH",
+  "what_can_the_team_do": "before all three signers migrate, one signer sends the ETH with another's signature to a wallet with changeable signers"
+ },
+ "parts": [
+  {"part": "title", "holds": true, "why": "the dispatcher has nine selectors; the caller-check and ecrecover-check bytecode patterns (onlysigner/onlysigner2, ecrec, notself) gate both value-moving spend selectors; signers is a fixed 3-entry array with no setter", "checks": ["dispatch", "s3", "onlysigner", "onlysigner2", "ecrec", "notself"]},
+  {"part": "what-1", "holds": true, "why": "the spend path requires the caller to be one of the three stored signers and a second, different signer's signature recovered by ecrecover; the wallet holds 0.01 ETH", "checks": ["onlysigner", "ecrec", "notself", "s0", "s1", "s2", "s3", "eth"]},
+  {"part": "what-2", "holds": true, "why": "onlysigner checks msg.sender (CALLER) against the signer mapping, not the signer's account code, so a signer with real code still passes it and can still call; only the ecrecover of the second signature can fail once that signer's account has real code; with two of three signers migrated only one recoverable signer remains, below needing a caller plus a different recovered signer, so the spend needs all three to have code before it truly locks", "checks": ["onlysigner", "ecrec", "notself", "no1271a", "no1271b", "c0", "c1", "c2"]},
+  {"part": "evidence-1", "holds": true, "why": "onlysigner, notself and ecrec bytecode patterns are all present; onlysigner2 shows the token-spend path shares the same caller check", "checks": ["onlysigner", "ecrec", "notself", "onlysigner2"]},
+  {"part": "justification", "holds": true, "why": "onlysigner gates the caller, ecrec+notself gate a different recovered signer, and all three signers are live EOAs today", "checks": ["onlysigner", "ecrec", "notself", "s0", "s1", "s2"]},
+  {"part": "action", "holds": true, "why": "one live signer can still call while a second live signer signs, moving the 0.01 ETH before all three migrate", "checks": ["onlysigner", "notself", "s0", "s1", "s2", "eth"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: the trusted signer set is fixed with no setter; a caller with real code still passes onlysigner by itself, so the direct call does not complete the act alone (it still needs a distinct recovered signature), keeping this PQ-17 rather than PQ-19", "checks": ["onlysigner", "ecrec", "notself", "dispatch"]},
+  {"part": "severity", "holds": true, "why": "breaks only once every signer migrates, a migration notice, INFORMATIONAL", "checks": []},
+  {"part": "whose", "holds": true, "why": "card leaves whose unestablished and counts only this address's own 0.01 ETH", "checks": ["eth"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "neither ERC-1271 selector is in the runtime code", "checks": ["no1271a", "no1271b"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "not a proxy target; this address holds its own signers and ETH"},
+  "key-state": {"result": "tried-holds", "note": "all three signers read from the array have no code today, and the array holds exactly three entries", "checks": ["s0", "s1", "s2", "s3", "c0", "c1", "c2"]},
+  "setter": {"result": "tried-holds", "note": "the card names no setter; of the nine selectors, two are the signer-gated spends, four are views, and the remaining two make only zero-value external calls that never touch the wallet's ETH balance (every value-bearing CALL in the runtime sits inside the two gated spend paths, each preceded by the same onlysigner/ecrec pattern)", "checks": ["dispatch", "onlysigner", "onlysigner2", "ecrec"]},
+  "path-closed": {"result": "tried-holds", "note": "all three signers live, nothing closes the spend path", "checks": ["s0", "s1", "s2", "c0", "c1", "c2"]},
+  "direct-path": {"result": "tried-holds", "note": "onlysigner alone does not move funds: both spend selectors additionally require ecrecover of a second, different signer (notself) before any value-bearing CALL runs; a signer with real code can be the caller but still needs a live co-signer's recoverable signature", "checks": ["onlysigner", "onlysigner2", "ecrec", "notself"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "the signers approve their own spend in the same transaction; no other party holds and later presents the signature"},
+  "taken-back": {"result": "does-not-apply", "note": "not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "all checks run against this address's own 4,322-byte runtime, matching the author's code hash", "checks": ["dispatch", "ecrec"]},
+  "value-whose": {"result": "tried-holds", "note": "this address holds 0.01 ETH and no priced tokens", "checks": ["eth"]},
+  "children": {"result": "tried-holds", "note": "every CALL in the runtime outside the two gated spend paths carries a hardcoded zero value (PUSH1 0x00 as the value argument immediately before the call); none can move the wallet's own ETH", "checks": ["dispatch", "eth"]},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "ecrecover runs with all remaining gas, not a fixed budget; nothing here fails before a signer migrates", "checks": ["ecrec"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "dispatch", "bytecode": "0x7d101587fb69750db9c3d1e9aa84918aa0ada8fe", "has": "63ffffffff1680630dcd7a6c146101335780632079fb9a146101e95780632da034091461024c57806339125215146102a45780637df73e271461037e578063a0b7967b146103cf578063a68a76cc146103f8578063abe3219c1461044d578063fc0f392d1461047a575b", "says": "the dispatcher lists exactly nine selectors"},
+  {"id": "onlysigner", "bytecode": "0x7d101587fb69750db9c3d1e9aa84918aa0ada8fe", "has": "076e33610a5d565b151561077957600080fd5b", "says": "the spend reverts unless the caller is a signer"},
+  {"id": "onlysigner2", "bytecode": "0x7d101587fb69750db9c3d1e9aa84918aa0ada8fe", "has": "049b33610a5d565b15156104a657600080fd5b", "says": "the token spend also reverts unless the caller is a signer"},
+  {"id": "ecrec", "bytecode": "0x7d101587fb69750db9c3d1e9aa84918aa0ada8fe", "has": "206040516020810390808403906000865af11515", "says": "the second signature is recovered by a precompile call with all remaining gas"},
+  {"id": "notself", "bytecode": "0x7d101587fb69750db9c3d1e9aa84918aa0ada8fe", "has": "3373ffffffffffffffffffffffffffffffffffffffff168173ffffffffffffffffffffffffffffffffffffffff161415610f0c57600080fd", "says": "a recovered signer equal to the caller is rejected"},
+  {"id": "no1271a", "bytecode": "0x7d101587fb69750db9c3d1e9aa84918aa0ada8fe", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector"},
+  {"id": "no1271b", "bytecode": "0x7d101587fb69750db9c3d1e9aa84918aa0ada8fe", "has": "20c13b0b", "absent": true, "says": "no legacy ERC-1271 selector"},
+  {"id": "s0", "call": "0x7d101587fb69750db9c3d1e9aa84918aa0ada8fe", "fn": "signers(uint256)(address)", "args": [0], "is": "0x30b9fe24fa7b1d0dbd7d205a4d560bf624bfca15", "says": "signer 1"},
+  {"id": "s1", "call": "0x7d101587fb69750db9c3d1e9aa84918aa0ada8fe", "fn": "signers(uint256)(address)", "args": [1], "is": "0x5effc6eb47d9848a56a6eb4ff5c7edfe30488f22", "says": "signer 2"},
+  {"id": "s2", "call": "0x7d101587fb69750db9c3d1e9aa84918aa0ada8fe", "fn": "signers(uint256)(address)", "args": [2], "is": "0xc3944407e287cf1a5bb5c67116606da9a019a5be", "says": "signer 3"},
+  {"id": "s3", "storage": "0x7d101587fb69750db9c3d1e9aa84918aa0ada8fe", "slot": 0, "is": "0x0000000000000000000000000000000000000000000000000000000000000003", "says": "the signers array has three entries"},
+  {"id": "c0", "code": "0x30b9fe24fa7b1d0dbd7d205a4d560bf624bfca15", "is": "empty", "says": "signer 1 has no code"},
+  {"id": "c1", "code": "0x5effc6eb47d9848a56a6eb4ff5c7edfe30488f22", "is": "empty", "says": "signer 2 has no code"},
+  {"id": "c2", "code": "0xc3944407e287cf1a5bb5c67116606da9a019a5be", "is": "empty", "says": "signer 3 has no code"},
+  {"id": "eth", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x7d101587fb69750db9c3d1e9aa84918aa0ada8fe"], "is": "10000000000000000", "says": "the wallet holds 0.01 ETH"}
+ ]
+}

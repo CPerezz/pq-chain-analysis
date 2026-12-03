@@ -1,0 +1,276 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The bot recovers its fixed signer 0x403c...3b13 with a 3,000-gas STATICCALL and reverts if it fails; under EIP-8151 every signed order reverts.",
+  "how_bad": "CRITICAL by the PQ-14 rule: constant gas and constant key in non-proxy code.",
+  "whose_money": "the operator's own dust (7.44e-6 ETH, 487 USDC units).",
+  "what_can_the_team_do": "deploy a new bot; nothing in this one can change."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "runtime 0x195-0x1f0: hash of CALLER+calldata, STATICCALL(0x0bb8, 0x01), result compared with the PUSH32 key; 201,137 recoveries all of 0x403c...3b13",
+   "checks": [
+    "key2",
+    "sc3000",
+    "otx"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "0x1cc STATICCALL; JUMPI to 0x1da on success, else 0x006c, which stores 0x898477d6 and REVERTs; a zero-length return also jumps there (0x1e1 EQ MUL)",
+   "checks": [
+    "frev",
+    "erev"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "runtime 0x1c9-0x1d7: PUSH2 0x0bb8 STATICCALL to address 1, then JUMPI on success else jump to the 0x898477d6 revert at 0x006c",
+   "checks": [
+    "sc3000",
+    "frev",
+    "erev"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "tx at 17,727,457 succeeded",
+   "checks": [
+    "otx"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "every call with calldata word 0x44 != 0x60 goes through the recovery (0x91-0x9b)",
+   "checks": [
+    "route"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "PUSH2 0x0bb8 and PUSH32 key are code constants; no proxy",
+   "checks": [
+    "sc3000",
+    "key2",
+    "np"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-14, no update path: CRITICAL whatever is held",
+   "checks": [
+    "sc3000",
+    "np"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "fixed gas to precompile 1",
+   "checks": [
+    "sc3000"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "no setter, no SSTORE but slot 0 flag; a new bot is the only fix",
+   "checks": [
+    "sc3000",
+    "np"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "dust balances; the unsigned branches are swap callbacks (calldata 0x84 and 0xa4 with word 0x44 = 0x60), not an operator exit; slot 0 is 1 so the 0x84 one reverts at the block",
+   "checks": [
+    "bal3",
+    "usdc3",
+    "slot0",
+    "route"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "no isValidSignature selector in the runtime; the key is compared directly",
+   "checks": [
+    "no1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "own code, 201,137 recoveries at this address; scan.implementation_of empty",
+   "checks": [
+    "np",
+    "otx"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "the PUSH32 key is the one compared; it has no code",
+   "checks": [
+    "key2",
+    "kc"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "no setter: key and gas are PUSH constants; no CALLER comparison anywhere (CALLER only feeds the hash and the callbacks)",
+   "checks": [
+    "key2",
+    "sc3000"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "the signer is an EOA that signed 201,137 orders; nothing closes the signed path",
+   "checks": [
+    "kc",
+    "otx"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "no CALLER comparison: the operator has no unsigned order path; the two unsigned branches are swap callbacks",
+   "checks": [
+    "route"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "gas finding, not a signature others hold"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a PQ-15 finding"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "read the runtime at the address at the block",
+   "checks": [
+    "sc3000"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "7.44e-6 ETH and 487 USDC units, the operator's working dust",
+   "checks": [
+    "bal3",
+    "usdc3"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "the recovery is in this runtime"
+  },
+  "gas": {
+   "result": "tried-holds",
+   "note": "PUSH2 0x0bb8 STATICCALL to 0x01; failure reverts",
+   "checks": [
+    "sc3000",
+    "frev"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "does-not-apply",
+   "note": "the card is already a rated PQ-14 finding, not a notice"
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "key2",
+   "bytecode": "0x767c8bb1574bee5d4fe35e27e0003c89d43c5121",
+   "has": "7f000000000000000000000000403c92fa3623a5ffbba3054a4a24a55ceec73b13",
+   "says": "fixed key"
+  },
+  {
+   "id": "kc",
+   "code": "0x403c92fa3623a5ffbba3054a4a24a55ceec73b13",
+   "is": "empty",
+   "says": "key has no code"
+  },
+  {
+   "id": "sc3000",
+   "bytecode": "0x767c8bb1574bee5d4fe35e27e0003c89d43c5121",
+   "has": "60206000608060006001610bb8fa",
+   "says": "STATICCALL to 0x01 with 3,000 gas"
+  },
+  {
+   "id": "frev",
+   "bytecode": "0x767c8bb1574bee5d4fe35e27e0003c89d43c5121",
+   "has": "fa6101da576101da61032061006c56",
+   "says": "failure jumps to the revert"
+  },
+  {
+   "id": "erev",
+   "bytecode": "0x767c8bb1574bee5d4fe35e27e0003c89d43c5121",
+   "has": "5b63898477d6600052",
+   "says": "revert target"
+  },
+  {
+   "id": "route",
+   "bytecode": "0x767c8bb1574bee5d4fe35e27e0003c89d43c5121",
+   "has": "60443560600361019457366084811461",
+   "says": "word 0x44 != 0x60 goes to the signed path; else calldata 0x84/0xa4 only"
+  },
+  {
+   "id": "np",
+   "code": "0x767c8bb1574bee5d4fe35e27e0003c89d43c5121",
+   "is": "contract",
+   "says": "own code"
+  },
+  {
+   "id": "otx",
+   "tx": "0x28c9dcd7ac7f82a7cfef35d85df9639c0e86a1b68842c2ce5bc63169251f6397",
+   "to": "0x767c8bb1574bee5d4fe35e27e0003c89d43c5121",
+   "ok": true,
+   "says": "signed order ran"
+  },
+  {
+   "id": "no1271",
+   "bytecode": "0x767c8bb1574bee5d4fe35e27e0003c89d43c5121",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "no ERC-1271"
+  },
+  {
+   "id": "slot0",
+   "storage": "0x767c8bb1574bee5d4fe35e27e0003c89d43c5121",
+   "slot": "0x0",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "says": "slot 0 flag is 1"
+  },
+  {
+   "id": "bal3",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x767c8bb1574bee5d4fe35e27e0003c89d43c5121"
+   ],
+   "is": "7440000000000",
+   "says": "ETH dust"
+  },
+  {
+   "id": "usdc3",
+   "call": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0x767c8bb1574bee5d4fe35e27e0003c89d43c5121"
+   ],
+   "is": "487",
+   "says": "USDC dust"
+  }
+ ]
+}

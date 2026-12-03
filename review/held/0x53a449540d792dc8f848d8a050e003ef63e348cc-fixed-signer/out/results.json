@@ -1,0 +1,50 @@
+[
+ {
+  "id": "cmp",
+  "says": "the recovered address is compared with the constant 0x0000db5c8b030ae20308ac975898e09741e70000",
+  "status": "ok",
+  "found": "present in 1,603 bytes"
+ },
+ {
+  "id": "prefix",
+  "says": "the signed hash uses the eth_signed_message prefix",
+  "status": "ok",
+  "found": "present in 1,603 bytes"
+ },
+ {
+  "id": "pay",
+  "says": "a valid signature pays the caller the amount plus msg.value with a full-gas call",
+  "status": "ok",
+  "found": "present in 1,603 bytes"
+ },
+ {
+  "id": "wd",
+  "says": "withdraw() requires the caller to be the same constant",
+  "status": "ok",
+  "found": "present in 1,603 bytes"
+ },
+ {
+  "id": "wdok",
+  "says": "the key's address withdraws the balance by a direct call",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "wdno",
+  "says": "any other caller is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: invalid owner', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000)"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds 4.07456 ETH",
+  "status": "ok",
+  "found": "4074560000000000000"
+ },
+ {
+  "id": "key",
+  "says": "the key's account is live",
+  "status": "ok",
+  "found": "119893"
+ }
+]
