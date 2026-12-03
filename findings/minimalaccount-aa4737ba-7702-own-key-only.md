@@ -1,71 +1,237 @@
 ---
 id: minimalaccount-aa4737ba-7702-own-key-only
-title: "MinimalAccount: 7702 logic that accepts only the account's own key"
+format: 2
+title: Account's funds lock if it takes its MinimalAccount logic as real code
 status: confirmed
-severity: LOW
-patterns: [PQ-20]
-impact: liveness
-contracts:
-- address: "0xaa4737ba58625f442d0ca6018ea04e3830537984"
-  family: "dd54c4b3de594bdb9369d883d373309f"
+severity: INFORMATIONAL
+justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
+  instead.
+category: migration-notice
+pattern: PQ-20
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xaa4737ba58625f442d0ca6018ea04e3830537984'
+  name: MinimalAccount
+  code: verified
+  code_url: https://etherscan.io/address/0x3e515544f8d8293b0a353e10ff3b7ca03b52f35b#code
   copies: 2473
-  name: "MinimalAccount"
-  upgradeable: "no"
-  rating: LOW
-  value_usd: 21474
-  value_basis: held
-  value_as_of: 2026-11-18
-  txs_90d: 55792
-  last_active: 2026-11-18
-  recoveries_14d: 17780
-fix:
-  layer: account-migration
-  who_acts: "account holder (re-delegate or keep the 7702 delegation)"
-evidence:
-  level: source-read
-  block: 26438999
+  family: dd54c4b3de594bdb9369d883d373309f
+value:
+  usd: 180
+  whose: users
+  basis: held
+activity:
+  txs_90d: 0
+impact: funds-locked
+action: Keep this account's EIP-7702 delegation, or move to logic with another key, before the account takes real
+  code.
+evidence_level: source
+checks:
+- id: deleg
+  code: '0xaa4737ba58625f442d0ca6018ea04e3830537984'
+  is: delegation
+  target: '0x3e515544f8d8293b0a353e10ff3b7ca03b52f35b'
+  says: the account's code is an EIP-7702 delegation to the verified MinimalAccount logic
+  for:
+  - evidence-3
+  - justification
+  - name
+  - what
+  - whose
+- id: nonce
+  nonce: '0xaa4737ba58625f442d0ca6018ea04e3830537984'
+  is: 1
+  says: 'the account has nonce 1: an EOA that signed its delegation'
+  for:
+  - whose
+- id: bal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xaa4737ba58625f442d0ca6018ea04e3830537984'
+  is: '100000000000000000'
+  says: the account holds 0.1 ETH
+  for:
+  - evidence-3
+- id: name
+  source: '0x3e515544f8d8293b0a353e10ff3b7ca03b52f35b'
+  file: MinimalAccount.sol
+  line: 53
+  has: contract MinimalAccount is EIP712, IERC721Receiver, IERC1155Receiver {
+  says: the verified logic is MinimalAccount
+  for:
+  - action
+  - name
+  - what
+- id: rec
+  source: '0x3e515544f8d8293b0a353e10ff3b7ca03b52f35b'
+  file: MinimalAccount.sol
+  line: 236
+  has: address recovered = digest.recover(signature);
+  says: the signed batch recovers its signer with ECDSA
+  for:
+  - evidence-1
+  - what
+- id: own
+  source: '0x3e515544f8d8293b0a353e10ff3b7ca03b52f35b'
+  file: MinimalAccount.sol
+  lines:
+  - 233
+  - 240
+  has: if (recovered != eoa) {
+  says: a signer other than the account itself must pass the session-key checks
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+  - whose
+- id: sessown
+  source: '0x3e515544f8d8293b0a353e10ff3b7ca03b52f35b'
+  file: MinimalAccount.sol
+  lines:
+  - 219
+  - 225
+  has: revert InvalidSignature(msg.sender, eoa);
+  says: a session key is created only on a signature recovering to the account
+  for:
+  - evidence-2
+  - what
+- id: self
+  source: '0x3e515544f8d8293b0a353e10ff3b7ca03b52f35b'
+  file: MinimalAccount.sol
+  lines:
+  - 80
+  - 83
+  has: if (msg.sender != address(this)) {
+  says: the unsigned batch skips the session checks only for the account itself
+  for:
+  - action
+  - evidence-2
+  - what
+  - whose
+- id: nosess
+  storage: '0xaa4737ba58625f442d0ca6018ea04e3830537984'
+  slot: '0xfb37eb07b0ad1fa079d7d2d6f6888e94e2ca37e485fb19204392e14b0f04d05f'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the account's session signer set is empty
+  for:
+  - action
+  - evidence-1
+  - what
+- id: badsig
+  call: '0xaa4737ba58625f442d0ca6018ea04e3830537984'
+  data: '0xba61557d000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041f90fb87b31bcf5c53de2772eaba96967b26e1c05974913965bbc4dbe4f1e59032cf55eb1ad64e4fc4fab06d892f3a300dff36aa3392a9a1f71dc7bfa740bc5151b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a'
+  reverts_with: '0x1fd05a4a'
+  says: a signed batch whose signature recovers to another address reverts SessionExpired
+  for:
+  - evidence-1
+  - what
+- id: selfno
+  call: '0xaa4737ba58625f442d0ca6018ea04e3830537984'
+  data: '0x3f707e6b000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a'
+  reverts_with: '0x1fd05a4a'
+  says: the unsigned batch reverts SessionExpired for another caller
+  for:
+  - evidence-2
+  - what
+- id: selfok
+  call: '0xaa4737ba58625f442d0ca6018ea04e3830537984'
+  data: '0x3f707e6b000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xaa4737ba58625f442d0ca6018ea04e3830537984'
+  is: 0x
+  says: the unsigned batch succeeds when the account calls itself
+  for:
+  - evidence-2
+  - what
+- id: btx
+  tx: '0x81158915c0233a66276782cdceb29fde2b0a57890b2aa2e1ea24c739cd47a7ad'
+  to: '0xaa4737ba58625f442d0ca6018ea04e3830537984'
+  ok: true
+  says: a relayer's transaction to the account succeeded
+  for:
+  - evidence-3
+- id: blog
+  logs: '0xaa4737ba58625f442d0ca6018ea04e3830537984'
+  topic: '0xe26fcec4ab1e98d1d33faa5211c038088ae0266201cceb05f6585062df0678b6'
+  from: 24683704
+  to: 24683704
+  topics:
+  - '0x000000000000000000000000aa4737ba58625f442d0ca6018ea04e3830537984'
+  - '0x000000000000000000000000aa4737ba58625f442d0ca6018ea04e3830537984'
+  count: 1
+  says: in that block the account logged one Executed with itself as signer
+  for:
+  - evidence-3
+- id: eip
+  ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
+  says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
+  for:
+  - action
+  - justification
+  - what
+- id: eip3607
+  ref: https://github.com/ethereum/EIPs/blob/3e56771ce1ee7ebfcbe1dac119a6b71da89c46b6/EIPS/eip-3607.md
+  says: an account with real code cannot send transactions
+  for:
+  - action
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-7702-own-key-only"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-aa4737ba-own, the row's refuter
+  date: 2026-12-03
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "Own-key-only check confirmed. A delegated account is unaffected, and the fix is to keep or redo the 7702 delegation. value $21,474 (held), txs_90d 55792"
+  note: agree, no objection
+- who: reader-2, the reader who settled the row (also its author)
+  date: 2026-12-03
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: EIP-7702 accounts on MinimalAccount 0x3e51...f35b (verified; 2,473 addresses): signed batches
+    skip session checks only when the recovery is the account itself, execute only on a self-call; no session key
+    exists (only the account''s own signature adds one); no ERC-1271. As real code the 0.1 ETH here has no exit.
+    Last relayed batch found at 24,683,704. LOW -> INFORMATIONAL PQ-20, funds-locked, users. The reader corrected
+    ''neither sign nor send'' before refutation; the refuter agreed with no objection.'
+related: []
 ---
 
-## Summary
+## What happens
 
-MinimalAccount: EIP-7702 delegate logic whose signed path accepts only the account's own key (recovered == address(this)). Under EIP-8151 it fails only if the account later holds real code.
-
-## Mechanism
-
-PQ-20. As a 7702 delegation they keep working: EIP-8151 exempts delegation indicators. An account that takes this logic as real code can no longer authorise anything, and with code it cannot send transactions (EIP-3607), so what it holds is locked.
+This account runs MinimalAccount logic by EIP-7702 delegation, which keeps working. Its batches run on a signature recovering to the account itself, or on a self-call; it has no session keys. As real code its signatures would recover nothing and it could not send transactions: its funds lock.
 
 ## Evidence
 
-- How it was placed: MinimalAccount: the account's own key, or a session key whose policies the account set. Read by hand. Executed: a real transaction reverts once the account holds this logic as real code.
-- verified source: MinimalAccount.sol isValidSignature: recovered == address(this), else a session signer the account itself registered (createSessionWithSig needs the own key)
-- cast code at 26438999: 0xef0100; the target code hash equals facts.representative_code.h; delegations are exempt from EIP-8151
+- The [verified logic](https://etherscan.io/address/0x3e515544f8d8293b0a353e10ff3b7ca03b52f35b#code) runs a signed batch without a session key only when ECDSA recovers the account's own address.
+- Its [unsigned batch](https://etherscan.io/address/0x3e515544f8d8293b0a353e10ff3b7ca03b52f35b#code) runs for the account itself or a session key, and session keys are added only on the account's own signature.
+- The [account](https://etherscan.io/address/0xaa4737ba58625f442d0ca6018ea04e3830537984) holds 0.1 ETH; the last relayed batch found is [this one](https://etherscan.io/tx/0x81158915c0233a66276782cdceb29fde2b0a57890b2aa2e1ea24c739cd47a7ad).
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $21,474 (ETH and 49 priced tokens, over 2,473 addresses).
-- Activity: 55,792 transactions called it in the 90 days before that block; last on 2026-11-18.
-- 17,780 signature recoveries in the study's two-week trace window.
+### Mechanism
 
-## Remediation
+The address is an EOA (nonce 1, from its EIP-7702 authorization) whose code is the delegation indicator to MinimalAccount 0x3e515544f8d8293b0a353e10ff3b7ca03b52f35b (verified, no owner, not upgradeable). executeWithSig (lines 90-98, 228-243) recovers the EIP-712 digest with Solady ECDSA.recover, which forwards all gas and reverts on a failed recovery; a signer other than address(this) must hold an unexpired session (lines 245-258), else SessionExpired. execute (lines 80-88) runs for address(this) or a session key. createSessionWithSig (lines 211-226) adds a session key only when the signature recovers to address(this). isValidSignature (lines 110-134) answers for the own key or a wildcard session key. The account's session signer set is empty at the block (its root slot is zero), so the own key is the only key. As a delegation the account keeps signing under EIP-8151; as real code ecrecover returns nothing for it and EIP-3607 stops it sending, so its 0.1 ETH has no exit. Relayer 0xa4daacd3f28dc60e4c37e9c04b5bed5c8e0c3ff8 sent the last batch found (block 24,683,704), which logged Executed with the account as signer.
 
-Keep the 7702 delegation, or re-delegate to logic that accepts the account's key while it has code / ERC-1271.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999; 2,473 addresses run this code.
+- Ruled out: stored key to rotate: the session signer set is empty at the block, and session keys can only be added with the account's own signature; the rotate-signer row on this address is not affected and points here.
+- Ruled out: erc1271 for signers with code: executeWithSig and createSessionWithSig recover with ECDSA only and never ask a signer's code.
+- Ruled out: breaks-by-itself: Solady ECDSA.recover forwards all gas; the family's replay 0xab62e10ca6d9ff6cf8a09f1fd62b79ad2f11ae7d16ee1faf2b56fd4171f0c468 (another account of this code) succeeds under EIP-8151 with the delegation in place.
+- Ruled out: unused: the account holds 0.1 ETH; it had no calls in the 90-day window, its last relayed batch found is at block 24,683,704; EIP-7702 accounts get no per-copy rows; the dossier counts 2,473 accounts with this code, of which 0x7850bfe5b2295be4842b24c821385284c85f787f is the richest.
+- Ruled out: old card: filed LOW; an own-key notice is INFORMATIONAL and, with no exit but the own key, funds-locked.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-7702-own-key-only` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-03: reviewed again and rewritten from checks that were re-run.
