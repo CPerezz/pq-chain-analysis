@@ -1,0 +1,44 @@
+[
+ {
+  "id": "constbc",
+  "says": "the runtime code pushes the fixed signer address as a literal, not a storage read",
+  "status": "ok",
+  "found": "present in 22,882 bytes"
+ },
+ {
+  "id": "gasall",
+  "says": "the ecrecover call forwards all remaining gas (GAS then STATICCALL), not a fixed amount",
+  "status": "ok",
+  "found": "present in 22,882 bytes"
+ },
+ {
+  "id": "recoveries",
+  "says": "a real relayed call to this contract succeeded",
+  "status": "ok",
+  "found": "block 21,329,211, to 0x80eabd6df366b62fbb970029363c3e52eff00953, succeeded"
+ },
+ {
+  "id": "relaytx",
+  "says": "same transaction, cited as evidence of a signed relay reaching this contract",
+  "status": "ok",
+  "found": "block 21,329,211, to 0x80eabd6df366b62fbb970029363c3e52eff00953, succeeded"
+ },
+ {
+  "id": "directwithdraw",
+  "says": "msg.sender == 0xf61df1...4bd37 is checked directly (CALLER, not a recovery) before the WETH withdraw/deposit and ETH transfer branch",
+  "status": "ok",
+  "found": "present in 22,882 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the contract holds 0.00014 ETH",
+  "status": "ok",
+  "found": "139654741694148"
+ },
+ {
+  "id": "weth",
+  "says": "the contract holds about 0.002 WETH",
+  "status": "ok",
+  "found": "1999762005999747"
+ }
+]

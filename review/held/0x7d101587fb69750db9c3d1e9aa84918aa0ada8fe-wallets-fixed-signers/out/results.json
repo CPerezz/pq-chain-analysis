@@ -1,0 +1,86 @@
+[
+ {
+  "id": "onlysigner",
+  "says": "the spend reverts unless the caller is a signer",
+  "status": "ok",
+  "found": "present in 4,322 bytes"
+ },
+ {
+  "id": "ecrec",
+  "says": "the second signature is recovered by a precompile call with all remaining gas",
+  "status": "ok",
+  "found": "present in 4,322 bytes"
+ },
+ {
+  "id": "notself",
+  "says": "a recovered signer equal to the caller is rejected",
+  "status": "ok",
+  "found": "present in 4,322 bytes"
+ },
+ {
+  "id": "s0",
+  "says": "signer 1",
+  "status": "ok",
+  "found": "0x30b9fe24fa7b1d0dbd7d205a4d560bf624bfca15"
+ },
+ {
+  "id": "s1",
+  "says": "signer 2",
+  "status": "ok",
+  "found": "0x5effc6eb47d9848a56a6eb4ff5c7edfe30488f22"
+ },
+ {
+  "id": "s2",
+  "says": "signer 3",
+  "status": "ok",
+  "found": "0xc3944407e287cf1a5bb5c67116606da9a019a5be"
+ },
+ {
+  "id": "s3",
+  "says": "the signers array has three entries",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000003"
+ },
+ {
+  "id": "c0",
+  "says": "signer 1 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c1",
+  "says": "signer 2 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "c2",
+  "says": "signer 3 has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the wallet holds 0.01 ETH",
+  "status": "ok",
+  "found": "10000000000000000"
+ },
+ {
+  "id": "no1271a",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "absent in 4,322 bytes"
+ },
+ {
+  "id": "no1271b",
+  "says": "nor through the legacy ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 4,322 bytes"
+ },
+ {
+  "id": "onlysigner2",
+  "says": "the token spend also reverts unless the caller is a signer",
+  "status": "ok",
+  "found": "present in 4,322 bytes"
+ }
+]
