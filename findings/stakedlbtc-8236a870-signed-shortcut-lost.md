@@ -1,72 +1,179 @@
 ---
 id: stakedlbtc-8236a870-signed-shortcut-lost
-title: "StakedLBTC: signed shortcut lost by users with code"
+format: 2
+title: Lombard LBTC permit stops for holders whose accounts take real code
 status: confirmed
-severity: LOW
-patterns: [PQ-19]
-impact: liveness
-contracts:
-- address: "0x8236a87084f8b84306f72007f36f2618a5634494"
-  family: "e836eb6b79e108b5f72a8b1409a12f9e"
+severity: INFORMATIONAL
+justification: Only a holder that moves its account to real code loses permit, and approve stays open to it.
+category: migration-notice
+pattern: PQ-19
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x8236a87084f8b84306f72007f36f2618a5634494'
+  name: StakedLBTC
+  project: lombard-finance
+  code: verified
+  code_url: https://etherscan.io/address/0xe15382bc6968a50c5ff5af193d03de6be4d0270f#code
+  proxy_of: '0xe15382bc6968a50c5ff5af193d03de6be4d0270f'
   copies: 2
-  name: "StakedLBTC"
-  label: "Lombard: LBTC Token"
-  upgradeable: "yes"
-  rating: LOW
-  value_usd: 1263
-  value_basis: held
-  value_as_of: 2026-11-18
+  family: e836eb6b79e108b5f72a8b1409a12f9e
+  upgradeable: 'yes'
+  admin: '0xbae061c73876952aa2c5e483b74dfa785425f879'
+value:
+  usd: 1305
+  whose: users
+  basis: held
+activity:
   txs_90d: 16047
-  last_active: 2026-11-18
-  recoveries_14d: 34
-fix:
-  layer: offchain
-  who_acts: "token holder (calls approve itself)"
-evidence:
-  level: source-read
-  block: 26438999
+impact: liveness
+action: Tell LBTC holders whose accounts take real code to call approve directly; permit stops for them, an EIP-7702
+  delegation keeps it.
+evidence_level: source
+checks:
+- id: impl
+  storage: '0x8236a87084f8b84306f72007f36f2618a5634494'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x000000000000000000000000e15382bc6968a50c5ff5af193d03de6be4d0270f'
+  says: the proxy runs the StakedLBTC code at 0xe15382bc
+  for:
+  - what
+- id: name
+  call: '0x8236a87084f8b84306f72007f36f2618a5634494'
+  fn: name()(string)
+  is: Lombard Staked Bitcoin
+  says: the token is Lombard Staked Bitcoin
+  for:
+  - what
+- id: symbol
+  call: '0x8236a87084f8b84306f72007f36f2618a5634494'
+  fn: symbol()(string)
+  is: LBTC
+  says: its symbol is LBTC
+  for:
+  - notes
+- id: permit-recover
+  source: '0xe15382bc6968a50c5ff5af193d03de6be4d0270f'
+  file: '@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol'
+  lines:
+  - 66
+  - 69
+  has: address signer = ECDSA.recover(hash, v, r, s);
+  says: permit requires the ECDSA-recovered address to equal the owner named in the call
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: permit-approve
+  source: '0xe15382bc6968a50c5ff5af193d03de6be4d0270f'
+  file: '@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol'
+  line: 71
+  has: _approve(owner, spender, value);
+  says: a valid permit sets the owner's allowance for the spender
+  for:
+  - evidence-1
+  - what
+- id: approve-direct
+  source: '0xe15382bc6968a50c5ff5af193d03de6be4d0270f'
+  file: '@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol'
+  lines:
+  - 155
+  - 158
+  has: _approve(owner, spender, value);
+  says: approve sets the caller's own allowance with no signature
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: not-paused
+  call: '0x8236a87084f8b84306f72007f36f2618a5634494'
+  fn: paused()(bool)
+  is: 'false'
+  says: the token is not paused at the block
+  for:
+  - notes
+- id: supply
+  call: '0x8236a87084f8b84306f72007f36f2618a5634494'
+  fn: totalSupply()(uint256)
+  is: '603454640072'
+  says: 6,034.5 LBTC (8 decimals) are outstanding at the block
+  for:
+  - whose
+- id: morpho-bal
+  call: '0x8236a87084f8b84306f72007f36f2618a5634494'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb'
+  is: '6119834289'
+  says: Morpho Blue holds 61.2 LBTC deposited by its users
+  for:
+  - whose
+- id: permit-tx
+  tx: '0x2362cbe458556979f78525e60bc45347a4e7cee23aa323b57ab9cb564ec22caa'
+  to: '0x38b0c12ab81976e9417d4ebfe2a34db6df22e6ad'
+  ok: true
+  says: a holder's transaction used an LBTC permit to supply 0.38 LBTC to Morpho Blue
+  for:
+  - evidence-2
+  - whose
+- id: permit-holder-eoa
+  code: '0xdedb0ab71921049e48cb75d0390d40e5b0e5fff5'
+  is: empty
+  says: the holder that signed that permit has no code at the block
+  for:
+  - evidence-2
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-signed-shortcut-lost"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-8236a870, the row's refuter
+  date: 2026-12-04
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "signed shortcut lost, approve stays open to the same holder → LOW."
+  note: agree, no objection
+- who: reader-2, the reader who settled the row
+  date: 2026-12-04
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Lombard LBTC proxy (StakedLBTC; 2 addresses): OZ permit ECDSA only (no ERC-1271) beside approve
+    (not blocked by pause); signed mints are checked in the asset router, not here; 6,034.5 LBTC held by users;
+    a real permit supplied LBTC to Morpho. LOW -> INFORMATIONAL PQ-19, liveness. Refuter agreed with no objection.'
+related: []
 ---
 
-## Summary
+## What happens
 
-StakedLBTC: permit needs the holder's ECDSA signature; under EIP-8151 a holder whose address has code can no longer use it, but keeps approve.
-
-## Mechanism
-
-PQ-19. A user whose account has real code loses the signed path only; gasless and relayed flows stop for that user.
+Lombard's LBTC token lets a holder approve a spender by an ECDSA-signed permit or by calling approve. A holder whose account takes real code loses permit; approve still works, and an EIP-7702 delegation keeps permit.
 
 ## Evidence
 
-- How it was placed: OpenZeppelin 5 permit: ECDSA.recover must equal the owner named in the call / Lombard checkSignature: a signer with code is asked through ERC-1271, otherwise ECDSA.recover must equal it. Read from source. Executed: a real transaction reverts with code at the signer.
-- permit(v,r,s) called at block 26438999 with an owner whose code answers ERC-1271 (state override) reverts: recovery-only, no ERC-1271 fallback
-- bytecode at block 26438999 (proxy + implementation) holds direct selectors approve 0x095ea7b3, transfer 0xa9059cbb
+- [permit](https://etherscan.io/address/0xe15382bc6968a50c5ff5af193d03de6be4d0270f#code) requires ECDSA.recover to return the named owner; approve sets the caller's allowance with no signature.
+- [A holder's permit](https://etherscan.io/tx/0x2362cbe458556979f78525e60bc45347a4e7cee23aa323b57ab9cb564ec22caa) let a contract move 0.38 LBTC into Morpho in one transaction.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $1,263 (ETH and 49 priced tokens, over 2 addresses).
-- Activity: 16,047 transactions called it in the 90 days before that block; last on 2026-11-18.
-- 34 signature recoveries in the study's two-week trace window.
+### Mechanism
 
-## Remediation
+The proxy runs StakedLBTC at 0xe15382bc (EIP-1967 slot). permit is OpenZeppelin's ERC20PermitUpgradeable (lines 49-72): it checks the deadline, hashes the EIP-712 Permit struct with the owner's nonce, requires ECDSA.recover(hash, v, r, s) to equal the owner named in the call, then calls _approve(owner, spender, value). Under EIP-8151 the recovery returns nothing for an owner whose account has real code, so permit reverts for that owner; an EIP-7702 delegation still recovers. approve (ERC20Upgradeable lines 155-159, not overridden) sets the caller's own allowance with no signature, so the same act stays open by a direct call. Neither permit nor approve checks the transfer pause, and the token is not paused at the block. The supply of 6,034.5 LBTC is held by users; Morpho Blue alone holds 61.2 LBTC, and a real permit in the window (tx 0x2362cbe4) approved Morpho's bundler for a holder's EOA.
 
-holder calls approve directly instead of signing
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Ruled out: an ERC-1271 path for a permit owner with code: permit calls only ECDSA.recover (ERC20PermitUpgradeable line 66).
+- Ruled out: the user fee approvals of mintWithFee: StakedLBTC forwards them to the asset router (lines 465-481) and checks no signature itself; the Lombard checkSignature library asks a signer with real code through ERC-1271 (EIP1271SignatureUtils lines 29-35).
+- Ruled out: a fixed gas amount on the recovery: OpenZeppelin's ECDSA.recover uses Solidity's ecrecover, which forwards no fixed gas amount.
+- Ruled out: a pause closing the path: paused() is false at the block, and permit and approve do not check it.
+- Ruled out: the implementation 0xe15382bc: used only behind this proxy, not on its own.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-signed-shortcut-lost` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-04: reviewed again and rewritten from checks that were re-run.
