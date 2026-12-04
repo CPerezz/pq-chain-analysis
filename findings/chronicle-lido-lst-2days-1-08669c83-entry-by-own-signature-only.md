@@ -1,12 +1,12 @@
 ---
-id: chronicle-lido-lst-2days-1-08669c83-rotate-signer-before-migrating
+id: chronicle-lido-lst-2days-1-08669c83-entry-by-own-signature-only
 format: 2
 title: Chronicle_LIDO_LST_2DAYS_1 cannot lift a feed key whose account has real code
 status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a feed key's account takes real code; the authed timelock can lift another key instead.
 category: migration-notice
-pattern: PQ-17
+pattern: PQ-21
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -241,18 +241,17 @@ reviews:
   date: 2026-12-04
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-2, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-2, the reader who settled the row (also its author)
   date: 2026-12-04
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: Chronicle Scribe LIDO_LST/2DAYS: lift (authed only) accepts a feed key only with its own ECDSA
-    registration signature, so a key whose account takes real code cannot be lifted or re-lifted; lifted feeds keep
-    signing poke (Schnorr vs nonce commitment), and opPoke (last found 2026-02-02) is only a shortcut of poke, open
-    to anyone; the 7-day timelock can lift other keys. LOW -> INFORMATIONAL PQ-17, liveness. Refuters showed opPoke
-    is a shortcut (removal drafted) and then that lift keeps a notice; final card agreed by the refuter with no
-    objection. Owner item: chronicle-cbbtc-weth-1-ce701340 rests on opPoke, filed before the automation ruling.'
+  note: 're-rated: Chronicle Scribe LIDO_LST/2DAYS, re-filed under entry-by-own-signature-only after the verifier
+    on #149: lift (authed only) registers a feed key only with that key''s own ECDSA signature (the key named in
+    the call), so a key whose account takes real code cannot be lifted or re-lifted; lifted feeds keep signing poke,
+    and opPoke is only a shortcut of poke. LOW -> INFORMATIONAL PQ-21, liveness. The refuter''s last answer (agree)
+    had offered PQ-21 as the alternative; card text unchanged.'
 related: []
 ---
 
