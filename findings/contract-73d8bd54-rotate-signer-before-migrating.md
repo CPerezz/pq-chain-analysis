@@ -331,6 +331,59 @@ checks:
   says: a key that has never sent a transaction, presumed live
   for:
   - what
+- id: r-out-3e76
+  call: '0x6aba0315493b7e6989041c91181337b662fb1b90'
+  data: '0x4de165c300000000000000000000000000000000000000000000000049cf3532b210ffff0000000000000000000000000000000000000000000000000000000005ebffff000000000000000000000000e76c5b78f93909d34404e9eb4c1f19e7582a5de10000000000000000000000000000000000000000000000000de0b6b3a76400000000000000000000000000003e76dd57e649a263a532cc9bcc58b32a065fb2a4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000713fb30000000000000000000000000000000000000000000000000000000000713fb30000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xbaa4b25bb43bda98ea17af3e4430f63efc7898e1'
+  reverts_with: '0xd334e6bd0000000000000000000000003e76dd57e649a263a532cc9bcc58b32a065fb2a4'
+  says: 'a router relayer cannot end with token 0x3e76… (paid by the signed path) as output: it is not on the router''s
+    output list'
+  for:
+  - notes
+- id: r-out-e0f6
+  call: '0x6aba0315493b7e6989041c91181337b662fb1b90'
+  data: '0x4de165c300000000000000000000000000000000000000000000000049cf3532b210ffff0000000000000000000000000000000000000000000000000000000005ebffff000000000000000000000000e76c5b78f93909d34404e9eb4c1f19e7582a5de10000000000000000000000000000000000000000000000000de0b6b3a7640000000000000000000000000000e0f63a424a4439cbe457d80e4f4b51ad25b2c56c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000713fb30000000000000000000000000000000000000000000000000000000000713fb30000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xbaa4b25bb43bda98ea17af3e4430f63efc7898e1'
+  reverts_with: '0xd334e6bd000000000000000000000000e0f63a424a4439cbe457d80e4f4b51ad25b2c56c'
+  says: nor token 0xe0f6…, the other token the signed path paid in the window
+  for:
+  - notes
+- id: r-out-3e76-today
+  call: '0x6aba0315493b7e6989041c91181337b662fb1b90'
+  data: '0x4de165c300000000000000000000000000000000000000000000000049cf3532b210ffff0000000000000000000000000000000000000000000000000000000005ebffff000000000000000000000000e76c5b78f93909d34404e9eb4c1f19e7582a5de10000000000000000000000000000000000000000000000000de0b6b3a76400000000000000000000000000003e76dd57e649a263a532cc9bcc58b32a065fb2a4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000713fb30000000000000000000000000000000000000000000000000000000000713fb30000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xbaa4b25bb43bda98ea17af3e4430f63efc7898e1'
+  reverts_with: '0xd334e6bd0000000000000000000000003e76dd57e649a263a532cc9bcc58b32a065fb2a4'
+  at: 26538999
+  says: still so at block 26,538,999, after the router's upgrade
+  for:
+  - notes
+- id: r-no-swap
+  call: '0x6aba0315493b7e6989041c91181337b662fb1b90'
+  data: '0x4de165c300000000000000000000000000000000000000000000000049cf3532b210ffff0000000000000000000000000000000000000000000000000000000005ebffff000000000000000000000000e76c5b78f93909d34404e9eb4c1f19e7582a5de10000000000000000000000000000000000000000000000000de0b6b3a7640000000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000713fb30000000000000000000000000000000000000000000000000000000000713fb30000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xbaa4b25bb43bda98ea17af3e4430f63efc7898e1'
+  reverts_with: '0x824aff42'
+  says: 'a router draw whose swap spends none of the drawn tokens reverts 0x824aff42(spent 0, amount): the relayer
+    cannot just park vault tokens ...'
+  for:
+  - notes
+- id: r-spend-err
+  bytecode: '0x6c2708dca4d553998b2c86724ec24312456baf88'
+  has: 6341257fa160e11b
+  says: the router itself raises 0x824aff42 (0x41257fa1 << 1), its check that the swap spent the drawn amount
+  for:
+  - notes
+- id: r-zero-err
+  bytecode: '0x6c2708dca4d553998b2c86724ec24312456baf88'
+  has: 63861c9e8560e01b
+  says: and reverts 0x861c9e85 when the swap returns no output
+  for:
+  - notes
+- id: r-one-call
+  bytecode: '0x6c2708dca4d553998b2c86724ec24312456baf88'
+  has: 604051635d7208c360e01b8152600481018790526001600160a01b0389166024820152604481018a9052306064820152
+  says: the router's only 0x5d7208c3 call puts ADDRESS (the router) as recipient (5d7208c3 occurs once in its code)
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -338,25 +391,26 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews:
-- who: r-73d8bd54, the row's refuter
+- who: r-73d8bd54-na1, the row's refuter
   date: 2026-12-05
   by: ai-assisted
   verdict: refuted
-  note: 'disagree: title / what / action: the code running today (0x9fc7bda4, since block 26,504,692) also trusts
-    ECDSA key 0x731c9948b1ee7eba492439fb64bd224ed9af6cf2, the single holder of role 0x2aeb38be (no code, nonce 0),
-    whose signatures make the vault''s isValidSignature return 0x1626ba7e; the new code also adds approve(address,address,uint256).
-    Add a sentence: ''Since the upgrade at block 26,504,692 the vault also answers ERC-1271 signature checks only
-    for key 0x731c9948…6cf2; if that account takes real code,  (the card was edited after this answer)'
+  note: 'disagree: disproof: not the same act. Router 0x6aba…1b90''s 0x4de165c3 draws vault tokens only to the router
+    and must swap (nearly) all of them through executor 0xb300…028d into a listed output token. Tokens 0x3e76… and
+    0xe0f6…, which the signed path paid, are not on the list (reverts 0xd334e6bd, also at 26,538,999), and an unspent
+    swap reverts 0x824aff42. The manager''s router sweep therefore pays only USDC proceeds, while the signed 0x5b848082
+    pays the user''s own token to the user''s address (e.g. 0xefc5…a (the card was edited after this answer)'
 - who: reader-2, the reader who settled the row (also its author)
   date: 2026-12-05
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: Row added in this review (ERC-1967 vault proxy, unverified impl 0x239a at the block): withdrawals
-    from 203 allowlisted relayers need an ECDSA signature of the one signer-role key (no ERC-1271); the direct payout
-    is only for router 0x6aba0315''s role, so not the automation ruling; the upgrade at 26,504,692 keeps that and
-    adds ERC-1271 answers trusting one more ECDSA key 0x731c. LOW -> INFORMATIONAL PQ-17, liveness, candidate. Refuter''s
-    upgrade and action fixes applied by the reader with its checks; resubmitted ACCEPTED.'
+  note: 're-rated: Reopened on the verifier''s rejection on #155 (router''s unsigned path). Router 0x6aba0315 draws
+    vault tokens only to itself and must swap them into its output-list tokens in the same call (the tokens the
+    signed path paid are refused), so its draws are conversions, not the signed withdrawal to a user''s chosen recipient;
+    the manager could pay any token to anyone unsigned only after granting itself role 0x66c4652d (a setting change).
+    Not the automation ruling: the INFORMATIONAL PQ-17 notice is restored with that ruled_out line and the refuter''s
+    checks; resubmitted ACCEPTED. A redraft as not affected was refuted by r-73d8bd54-na1.'
 related: []
 ---
 
@@ -380,11 +434,11 @@ Unverified; read from bytecode of 0x239a2cfc (the 0x0e49 copy's decompile as a l
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 route for the signer: neither 0x1626ba7e nor 0x20c13b0b is in 0x239a's code; the recovery result is looked up only in the signer role.
-- Ruled out: A direct path for the same act from the signer or the relayers: the signer holds no relayer role; withdrawal 0x5d7208c3 pays out unsigned only for role 0x66c4652d, whose one holder 0x6aba0315...1b90 is another contract (proxy of 0x6c2708dc), driven by its own relayer allowlist; it is not the signer's act, so this stays a notice and not the automation case.
 - Ruled out: A gas failure under EIP-8151 alone: relayers send 0x5b848082 with a fixed 207,128 limit; the three read (0xa988de63, 0xdb67b2f1, 0xaafd61d6) used 108,491-154,101, far more than the 3,100 a cold signer adds.
 - Ruled out: The upgrade at block 26,504,692 (for the reader): 0x9fc7bda4 keeps this withdrawal check unchanged and adds two more ECDSA-only key paths: isValidSignature, which vouches for the vault when the recovered key holds role 0x2aeb38be (0x731c9948...6cf2), and a new signed function checked against role 0xd8ada963 (0x08837136...f864). Its 0x1626ba7e is the vault answering for itself, not a question to a signer with code.
 - Ruled out: The old LOW rating: the signer must move its own account to real code first, so this is a migration notice.
 - Ruled out: The row's '58.8M H' holding is not used: value is the tool's figure; whose is left unset (payouts go to any recipient a signature names; not established whose the vault's tokens are).
+- Ruled out: The router path is not the same act: router 0x6aba0315 draws vault tokens with 0x5d7208c3 only to itself and must swap them in the same call into a token on its output list (the tokens the signed path paid are refused), so its draws are conversions; the manager's router sweep can hand over only those proceeds, and paying any token to any recipient unsigned needs the manager to grant itself role 0x66c4652d first, a setting change.
 
 ### History
 
