@@ -1,72 +1,274 @@
 ---
 id: bfhprimev1-e0236724-sender-gas-limits
-title: "BFHPrimeV1: transactions fail with the sender's gas limit"
-status: confirmed
+format: 2
+title: BFH Prime purchases sent with tight gas limits run out of gas under EIP-8151
+status: candidate
 severity: LOW
-patterns: [PQ-18]
-impact: liveness
-contracts:
-- address: "0xe02367242b348caca4bf39fd1249b212a88adcec"
-  family: "d1002346468f0dcc12c56435e90fd39a"
-  name: "BFHPrimeV1"
-  label: "BFH: Prime V1"
-  upgradeable: "no"
-  rating: LOW
-  value_usd: 361
-  value_basis: held
-  value_as_of: 2026-11-18
+justification: 1 of 8 recent purchases had 2,069 gas spare, under the 3,100 more its one recovery costs; the sender
+  can raise it.
+category: breaks-at-activation
+pattern: PQ-18
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  name: BFHPrimeV1
+  code: verified
+  code_url: https://etherscan.io/address/0xe02367242b348caca4bf39fd1249b212a88adcec#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x56a5496e1c702c85d3fa599aeee04be96ba7a074'
+value:
+  usd: 290
+  basis: held
+activity:
   txs_90d: 10
-  last_active: 2026-11-15
-  recoveries_14d: 1
-fix:
-  layer: offchain
-  who_acts: "whoever sends the transactions raises the gas limit"
-evidence:
-  level: executed
-  block: 26438999
+impact: liveness
+action: Raise the fixed 60,000 gas limit the purchase front end sends with buyPrimeRight, or have it estimate the
+  limit under EIP-8151 rules.
+evidence_level: executed
+checks:
+- id: buy
+  source: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  file: BFHPrimeV1.sol
+  lines:
+  - 277
+  - 279
+  has: require(validateSig(msg.sender, _hash, _blockNum, msg.value, _signature), "invalid signature");
+  says: a purchase needs a valid signature over the buyer, block and price
+  for:
+  - what
+- id: store
+  source: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  file: BFHPrimeV1.sol
+  line: 280
+  has: lastSignedBlock[msg.sender] = _blockNum;
+  says: each purchase stores the buyer's signed block
+  for:
+  - evidence-2
+- id: recover
+  source: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  file: BFHPrimeV1.sol
+  line: 286
+  has: address signer = recover(ethSignedMessageHash(encodeData(_from, _hash, _blockNum, _priceWei)), _signature);
+  says: validateSig recovers the signer
+  for:
+  - evidence-3
+  - what
+- id: match
+  source: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  file: BFHPrimeV1.sol
+  line: 287
+  has: return (signer == validator);
+  says: the signer must be the stored validator
+  for:
+  - evidence-3
+  - what
+- id: ecr
+  source: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  file: BFHPrimeV1.sol
+  line: 105
+  has: return ecrecover(hash, v, r, s);
+  says: the recovery is the plain ecrecover builtin
+  for:
+  - action
+  - evidence-3
+  - what
+- id: gas-all
+  bytecode: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  has: 855afa15
+  says: 'the code''s one STATICCALL takes GAS: no fixed gas amount'
+  for:
+  - evidence-3
+  - what
+- id: validator
+  call: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  fn: validator()(address)
+  is: '0xa3833d8bf7f7b7166c07f3309f70459477a1a746'
+  says: the stored validator is 0xa3833d8b
+  for:
+  - what
+- id: validator-code
+  code: '0xa3833d8bf7f7b7166c07f3309f70459477a1a746'
+  is: empty
+  says: the validator has no code and is not otherwise touched, so its recovery is cold
+  for:
+  - what
+- id: paused
+  call: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  fn: paused()(bool)
+  is: false
+  says: purchases are not paused at the block
+  for:
+  - what
+- id: buyer-code
+  code: '0xcadf27e9346996ee87dbe1f0459b772e543d283d'
+  is: empty
+  says: the tight purchase's buyer is a plain account whose wallet set the limit
+  for:
+  - action
+- id: first-buy
+  call: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  fn: lastSignedBlock(address)(uint256)
+  args:
+  - '0xcadf27e9346996ee87dbe1f0459b772e543d283d'
+  is: 0
+  at: 26422371
+  says: the buyer had no purchase before 0xf982ca3f
+  for:
+  - evidence-2
+- id: p1
+  tx: '0x7442cbe918cf845526feeaa8b520e4fc54108cca3638dd516e25972fccf6a2c0'
+  to: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  ok: true
+  says: 'purchase from 0x943af184: limit 60,000, least that passes 43,553 (eth_call bisect)'
+  for:
+  - justification
+  - what
+- id: p2
+  tx: '0xb298d0dc2ab631c59c7e08b57ad6cb74c23d68e7e41f078ac619e137e8a971d0'
+  to: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  ok: true
+  says: 'purchase from 0xcada38b3: limit 65,895, least that passes 43,553 (eth_call bisect)'
+  for:
+  - justification
+  - what
+- id: p3
+  tx: '0x4d3845c18a0cc540099db7e00179a97e988e8c3687f100a3b9922bd4ec545c4d'
+  to: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  ok: true
+  says: 'purchase from 0x3c325dae: limit 60,000, least that passes 43,541 (eth_call bisect)'
+  for:
+  - justification
+  - what
+- id: p4
+  tx: '0x10c89572d7dc857d69eba86a848c7ebccef1d54847fa1d297db0c60f965d62a3'
+  to: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  ok: true
+  says: 'purchase from 0x3c325dae: limit 60,000, least that passes 43,533 (eth_call bisect)'
+  for:
+  - justification
+  - what
+- id: p5
+  tx: '0xf29f6089ab3643a2a1b5f441357f274e647cafd97b5cf364871d67bbbcb462f0'
+  to: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  ok: true
+  says: 'purchase from 0x943af184: limit 60,000, least that passes 43,553 (eth_call bisect)'
+  for:
+  - justification
+  - what
+- id: p6
+  tx: '0xa85f39b8e1b6130f99ae97b02237242cea895f15066e7631e65e716f33642e67'
+  to: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  ok: true
+  says: 'purchase from 0xcada38b3: limit 65,865, least that passes 43,533 (eth_call bisect)'
+  for:
+  - justification
+  - what
+- id: p7
+  tx: '0x42f2d1cef129bfae4c205fbef3d35de98b15e1d71973c6caaad545e78b286510'
+  to: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  ok: true
+  says: 'purchase from 0x3c325dae: limit 60,000, least that passes 43,529 (eth_call bisect)'
+  for:
+  - evidence-2
+  - justification
+  - what
+- id: p8
+  tx: '0xf982ca3f6547efd69ff8d0a4e48a7f4e5ab7bcd204c6af57997fc2db4e56d8bf'
+  to: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  ok: true
+  says: 'purchase from 0xcadf27e9: limit 60,000, least that passes 57,931 (eth_call bisect)'
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: r-today
+  replay: '0xf982ca3f6547efd69ff8d0a4e48a7f4e5ab7bcd204c6af57997fc2db4e56d8bf'
+  run: today
+  ok: true
+  says: the purchase succeeds as sent today
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: r-eip
+  replay: '0xf982ca3f6547efd69ff8d0a4e48a7f4e5ab7bcd204c6af57997fc2db4e56d8bf'
+  run: eip8151
+  ok: false
+  says: under EIP-8151 it runs out of gas at its 60,000 limit
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: eip
+  ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
+  says: a recovery costs 3,100 more when the recovered address is cold
+  for:
+  - justification
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-sender-gas-limits"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-e0236724, the row's refuter
+  date: 2026-12-05
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: action: the tight limit is a fixed 60,000. Three unrelated buyers, both tx types, used exactly
+    60,000 for every purchase whether it needed 43,529 or 57,931; only 0xcada38b3''s wallet estimates. The action
+    should read: "Raise the fixed 60,000 gas limit the purchase front end sends with buyPrimeRight, or have it estimate
+    the limit under EIP-8151 rules".; evidence-2: every purchase stores a new signed block (line 280), so that is
+    not why a first purchase costs more. Say instead: "It was that buyer''s (the card was edited after this answer)'
+- who: reader-2, the reader who settled the row (also its author)
+  date: 2026-12-05
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-  note: "reviewed through the root issue's mechanism and a random sample"
+  note: 'kept: BFHPrimeV1: buyPrimeRight recovers the stored validator (cold, +3,100) with no fixed gas; 1 of 8
+    purchases (a buyer''s first, 2026-11-15) had a limit 2,069 above the least that passes (author''s and refuter''s
+    bisects) under the front end''s fixed 60,000 limit; the replay runs out of gas under EIP-8151. LOW PQ-18, liveness,
+    candidate (no more-gas run). Refuter''s action and evidence-2 fixes applied by the reader; resubmitted ACCEPTED.'
+related: []
 ---
 
-## Summary
+## What happens
 
-`BFHPrimeV1` at `0xe02367242b348caca4bf39fd1249b212a88adcec` (Etherscan tag: BFH: Prime V1). A real transaction to it fails under EIP-8151 with its sender's gas limit and succeeds with more gas.
-
-## Mechanism
-
-PQ-18. The contracts are unchanged: whoever sets the gas limit (sender, relayer, keeper) gives up to 3,100 gas less than each recovery now needs.
+BFHPrimeV1 sells a prime right for ETH when its stored validator signed the purchase, recovered with ecrecover and no fixed gas amount. 1 of 8 purchases found in 90 days, the last on 2026-11-15, had a limit 2,069 above the least that passes, under the 3,100 more the cold validator costs; it fails.
 
 ## Evidence
 
-- How it was placed: a real transaction fails with the gas its sender gave and passes with more: 0xf982ca3f6547efd69ff8d0a4e48a7f4e5ab7bcd204c6af57997fc2db4e56d8bf (block 26422372). The sender's limit was tight, not the…. Executed.
-- Reviewed through the root issue's mechanism: a real transaction to this contract failed under EIP-8151 with its sender's gas limit and passed when replayed with more gas; the contract forwards all remaining gas to the precompile, so senders raising their gas limit fixes it (LOW)
-- A random sample of 25 of the 270 rows below Anon's thresholds was checked one by one: all 25 hold at LOW
-- The 132 rows over the thresholds were checked one by one: all LOW
+- [The last purchase found](https://etherscan.io/tx/0xf982ca3f6547efd69ff8d0a4e48a7f4e5ab7bcd204c6af57997fc2db4e56d8bf), on 2026-11-15, set a limit 2,069 above the least that passes; replayed under EIP-8151 it runs out of gas.
+- It was that buyer's first purchase, which writes its empty lastSignedBlock slot; [a repeat purchase](https://etherscan.io/tx/0x42f2d1cef129bfae4c205fbef3d35de98b15e1d71973c6caaad545e78b286510) with the same limit left 16,471.
+- [validateSig](https://etherscan.io/address/0xe02367242b348caca4bf39fd1249b212a88adcec#code) recovers the signer with the plain ecrecover, which gets no fixed gas amount, and requires the stored validator.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $361 (ETH and 49 priced tokens).
-- Activity: 10 transactions called it in the 90 days before that block; last on 2026-11-15.
-- 1 signature recoveries in the study's two-week trace window.
+### Mechanism
 
-## Remediation
+buyPrimeRight (lines 277-282, payable, not paused) checks the block window (isApplicable), then validateSig (284-288): it recovers the prefixed hash of buyer, hash, block and price through ECDSA.recover, which calls the plain ecrecover (line 105; the code's one STATICCALL takes GAS), and requires the result to be validator(), 0xa3833d8b (no code, nonce 0). It then stores lastSignedBlock for the buyer. BuyPrimeRight logs, blocks 25,790,999-26,438,999 (2,000-block eth_getLogs), give 8 purchases from 4 buyers, all plain accounts. Bisecting eth_call at the block before, from the buyer with the same calldata and value: the least that passes equals the gas used for all 8. The seven others used about 43,550 with limits 60,000 or about 65,900 (16,447 to 22,342 spare). 0xf982ca3f (block 26,422,372), the buyer's first purchase (lastSignedBlock was 0), used 57,931 of 60,000: 2,069 spare. The validator is not touched before the recovery, so EIP-8151 adds 3,100; the study's replay of 0xf982ca3f succeeds today and runs out of gas under EIP-8151.
 
-Whoever sends the transactions adds margin before activation.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: a gas amount fixed in the code: ecrecover is Solidity's builtin, given all but 1/64 of the gas left; the sender's limit decides.
+- Ruled out: a closed sale: paused() is false at the block, and purchases continue to 2026-11-15.
+- Ruled out: other signed steps in 0xf982ca3f: it calls only this contract, whose one recovery is the validator's.
+- Ruled out: the validator's migration notice is the separate card bfhprimev1-e0236724-rotate-signer-before-migrating; not folded here.
+- Ruled out: whose: the 0.16 ETH held is purchase payments that withdrawEther sends to an operator; as on the rotate card, whose is left unset.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-sender-gas-limits` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### Questions
+
+- The dossier lists no eip8151_more_gas run for 0xf982ca3f, so that a higher limit lets the purchase pass rests on the code giving the recovery all but 1/64 of the remaining gas, and gives no figure for the action.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-05: reviewed again and rewritten from checks that were re-run.
