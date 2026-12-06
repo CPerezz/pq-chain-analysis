@@ -490,7 +490,7 @@ def load_registry(repo: str, n: int) -> tuple[int | None, dict]:
     return None, {}
 
 
-def wait_checks(repo: str, head: str, names=("check", "board"), minutes: int = 90) -> str | None:
+def wait_checks(repo: str, head: str, names=("check", "site"), minutes: int = 90) -> str | None:
     """None once each required job has passed on the head commit, else what is wrong."""
     for _ in range(minutes * 2):
         out = gh("api", f"repos/{repo}/commits/{head}/check-runs", "--paginate", "--jq", ".check_runs[] | [.name, .status, .conclusion] | @json")
@@ -602,7 +602,7 @@ def run(n: int, dry: bool) -> int:
             return 0
         # only removals and bookkeeping, opened by a maintainer: nothing for Claude to check
         body = (f"{MARK}\n**Verifier:** no card to review: this pull request only removes entries or edits bookkeeping. "
-                + ("Not merged: it is labeled `no-merge`." if held else "Approved; merging once the `check` and `board` jobs pass."))
+                + ("Not merged: it is labeled `no-merge`." if held else "Approved; merging once the `check` and `site` jobs pass."))
         if dry:
             print(body)
             return 0
@@ -798,7 +798,7 @@ def run(n: int, dry: bool) -> int:
         state = f"**{many(len(unchecked), 'card')} not checked yet.** Comment `/verify` to try again."
     elif not (rejected or blocked or orphans or loose) and trusted:
         state = ("**Every card holds.** Not merged: the pull request is labeled `no-merge`." if held else
-                 "**Every card holds.** Approved; merging once the `check` and `board` jobs pass.")
+                 "**Every card holds.** Approved; merging once the `check` and `site` jobs pass.")
     else:
         state = "**A maintainer decides:** " + ", ".join(x for x in [
             f"{many(len(rejected), 'card')} rejected" if rejected else "", f"{many(len(blocked), 'file')} outside the cards" if blocked else "",
@@ -831,7 +831,7 @@ def run(n: int, dry: bool) -> int:
 
 
 def merge(repo: str, n: int, head: str, review: str) -> str | None:
-    """Approve, wait for the check and board jobs, merge, publish the site; None once merged, else why not."""
+    """Approve, wait for the check and site jobs, merge, publish the site; None once merged, else why not."""
     gh("pr", "review", str(n), "-R", repo, "--approve", "--body", review)
     why = wait_checks(repo, head)
     if why:

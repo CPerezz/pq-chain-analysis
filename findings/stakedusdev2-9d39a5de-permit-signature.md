@@ -142,7 +142,7 @@ reviews:
     asks the owner''s account, so a holder that moves to post-quantum authorisation at the same address stays forgeable
     through permit and transferFrom; the permit path cannot change (no proxy, no upgrade), though a live admin holds
     other roles (Claude''s justification fix after the first refuter). Token supply affected (upper bound) about
-    $1.18B. Two refuters agree on the final card; Claude read the sheet. Waits for Anon''s sign-off.'
+    $1.18B. Two refuters agree on the final card; Claude read the sheet. Waits for the study lead''s sign-off.'
 related: []
 ---
 

@@ -118,7 +118,7 @@ reviews:
   verdict: confirmed
   rating: INFORMATIONAL
   note: 'kept: Wording pass (''real code'', title shortened to fit); a fresh refuter agrees on every part; Claude
-    read the changed sentences. Kept as before. Remarks for Anon''s EtherDelta lead: the card does not say none
+    read the changed sentences. Kept as before. Remarks for the study lead''s EtherDelta lead: the card does not say none
     of the $4.47M held is at risk; only the admin can set accountMap[user], which decides where a user''s ETH withdrawals
     are paid (outside this card).'
 related: []

@@ -823,7 +823,7 @@ reviews:
     Groth16 verifier accepts, its key fixed in code, and no pool can switch verifier (updateVerifier is operator-only,
     operator gone); a quantum computer that computes the discrete logs behind the verifying key can forge withdrawal
     proofs; the four ETH pools hold 306,226.2 ETH, owned by depositors who cannot all move (2,780 unspent 100 ETH
-    notes). Two refuters agree; Claude read the sheet. Waits for Anon''s sign-off.'
+    notes). Two refuters agree; Claude read the sheet. Waits for the study lead''s sign-off.'
 related: []
 ---
 

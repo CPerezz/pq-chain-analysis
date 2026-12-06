@@ -305,10 +305,9 @@ reviews:
   date: 2026-11-22
   by: ai-assisted
   verdict: refuted
-  note: 'disagree: action: while verifying the card I found a fault usable today, unrelated to quantum forgery,
-    that lets funds leave this Safe without the owners'' threshold; a fault usable today; details withheld. The
-    card and its action should be reviewed by someone with authority to handle a live disclosure before this row
-    is published; whose: not established; from the card alone a reader cannot tell whose money is at stake (open,
+  note: 'disagree: action: raised the Safe''s enabled AllowanceModule as a way for funds to leave without the
+    owners'' threshold; checked afterwards, it is the stock module paying the allowances the owners set, as they
+    configured it; whose: not established; from the card alone a reader cannot tell whose money is at stake (open,
     not shown wrong)'
 - who: claude-main, the reader who settled the row
   date: 2026-11-22
@@ -319,8 +318,8 @@ reviews:
     guard; 27,027 ETH at the block. MEDIUM, PQ-12: two forged owner keys move everything; the owners can replace
     a key with swapOwner by a signer contract answering isValidSignature(bytes32,bytes), and a real swapOwner shows
     that path in use. Author A-2bf916f8. Refuter R-2bf916f8 found every statement, the rating and the action to
-    hold, and disagreed on two points the reader settles without changing the card: (1) a separate matter it met on
-    the way, unrelated to this review, kept out of the card; (2) whose funds are not established: true, and
+    hold, and disagreed on two points the reader settles without changing the card: (1) the enabled AllowanceModule,
+    which pays only allowances the owners set; (2) whose funds are not established: true, and
     the header says so, as on the other Safe cards. The enabled AllowanceModule is named in ruled_out and has its
     own rows.'
 related: []

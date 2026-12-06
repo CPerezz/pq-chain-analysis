@@ -174,7 +174,7 @@ reviews:
   rating: HIGH
   note: 'kept: Kev''s first-study finding, HIGH (PQ-1): DAI''s permit accepts only the holder''s ECDSA signature,
     sets an unlimited allowance, and the token cannot change (no proxy or upgrade; wards only rely, deny and mint).
-    Token supply affected (upper bound) $4.43B. Both refuters agree; Claude read the sheet. Waits for Anon''s sign-off
+    Token supply affected (upper bound) $4.43B. Both refuters agree; Claude read the sheet. Waits for the study lead''s sign-off
     before filing.'
 related: []
 ---

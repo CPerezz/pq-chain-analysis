@@ -154,7 +154,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: Anon (2026-12-01): PQ-17 INFORMATIONAL (the PR #38 verifier''s reading), not PQ-15. Connext Indra
+  note: 're-rated: the study lead (2026-12-01): PQ-17 INFORMATIONAL (the PR #38 verifier''s reading), not PQ-15. Connext Indra
     MinimumViableMultisig proxy: every payout needs both owners'' ECDSA signatures; no admin, no owner setter, no
     ERC-1271, no direct path; once either owner''s account has real code, the 0.76 ETH and 110.59 USDT lock: funds-locked;
     the action has both owners sign them out first. Refuter agreed.'

@@ -89,7 +89,7 @@ Refuted: the contract is not affected; delete the file from `triage/` and file i
 | `contract.code` | `verified`, `decompiled`, `bytecode` | Where a reader sees the code (see "Code") |
 | `contract.code_url` | link | `verified` and `bytecode`: the Etherscan or Sourcify page; `decompiled`: `code/<code hash>.sol` (`code/README.md`) |
 | `contract.proxy_of` | address | The implementation, when the address is a proxy |
-| `contract.copies` | integer | Addresses running the same code; above 1 with `contract.family`. The site and the board show what the family holds beside `value.usd` |
+| `contract.copies` | integer | Addresses running the same code; above 1 with `contract.family`. The site shows what the family holds beside `value.usd` |
 | `contract.upgradeable` | `yes`, `no`, `config-only` | The card shows only yes or no |
 | `contract.admin` | address or `none` | Who can upgrade or reconfigure. Not shown |
 | `value.usd` | integer | What this address holds, its copies not included: ETH and the priced tokens of `tools/tokens.json`, on-chain prices |
@@ -207,7 +207,7 @@ never rated as a whole.
 
 ### Categories of a protocol change (`breaks-at-activation`, `voided-by-migration`, `migration-notice`)
 
-Decided by Anon for the EIP-8151 study. First question: does the change break it by itself? A consequence that needs
+Decided by the study lead for the EIP-8151 study. First question: does the change break it by itself? A consequence that needs
 a key holder to move its own account to code is the same as that holder no longer signing, which any holder can
 already do; it is a migration notice, `INFORMATIONAL`, whatever it would lock. The ratings below apply to what the
 change breaks with nobody acting (a gas cost), and to a signature another party already holds and acted on, which the
@@ -229,7 +229,7 @@ today: nobody can know whether value arrives later, and the function is dead for
 `LOW`. The `HIGH` and `MEDIUM` rows above do not apply to it.
 
 A simple update is a change to the contract itself, or to the contracts that trust it: an upgrade or a setting
-(Anon, 2026-11-25). When the fix needs new software from the team first, such as a new proof program and prestate,
+(study lead, 2026-11-25). When the fix needs new software from the team first, such as a new proof program and prestate,
 it is not a simple update. The card does not judge how hard that is, and the fix must ship before the fork. A wrong
 verdict that loses others' funds is then `HIGH` while the team can still switch what it trusts, and `CRITICAL` when
 nobody can. When only the system's own permissioned actors can bring that verdict about (a permissioned dispute game,
