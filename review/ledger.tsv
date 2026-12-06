@@ -15501,3 +15501,4 @@ at	key	who	step	outcome	detail
 2026-12-06T22:31:03Z	own-signature-only-exit|0xaeb12b5ab62a49c14e72fb3ad2c0e809a9b446b3	reader-1	file	re-rated	findings/piratelottery-aeb12b5a-own-signature-only-exit.md
 2026-12-06T22:31:03Z	wallets-fixed-signers|0xcfa5259e112862ed986dea483d6b1ac530fd0b7b	reader-1	file	re-rated	findings/contract-cfa5259e-wallets-fixed-signers.md
 2026-12-06T22:31:03Z	signer-upgrade-only|0xd38bbb03e34c0a1c9fe503f71d05296c4fd0361c	reader-1	file	removed	triage/eip-8151-signer-upgrade-only.md
+2026-12-06T23:01:50Z	own-signature-only-exit|0xaeb12b5ab62a49c14e72fb3ad2c0e809a9b446b3	reader-1	reopen		PR #169's verifier held this card back (sensitive). Held for the owner.; deleted findings/piratelottery-aeb12b5a-own-signature-only-exit.md
