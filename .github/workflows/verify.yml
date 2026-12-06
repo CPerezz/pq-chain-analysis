@@ -26,9 +26,11 @@ permissions:
   statuses: write
   actions: write
 
+# a finished check of a push (a branch made before check.yml ran on main pushes only) gets a group of its own and
+# is skipped: it must not cancel a pull request's review
 concurrency:
-  group: verify-${{ github.event.issue.number || inputs.pr || github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_sha || 'resume' }}
-  cancel-in-progress: ${{ github.event_name == 'workflow_run' }}
+  group: verify-${{ (github.event_name == 'workflow_run' && github.event.workflow_run.event != 'pull_request') && github.run_id || github.event.issue.number || inputs.pr || github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_sha || 'resume' }}
+  cancel-in-progress: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' }}
 
 env:
   GH_TOKEN: ${{ github.token }}
