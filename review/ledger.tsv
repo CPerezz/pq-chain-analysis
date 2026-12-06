@@ -14243,6 +14243,16 @@ at	key	who	step	outcome	detail
 2026-12-06T16:19:31Z	fixed-signer|0x53a449540d792dc8f848d8a050e003ef63e348cc	reader-1	file	re-rated	findings/contract-53a44954-fixed-signer.md
 2026-12-06T16:19:31Z	fixed-signer|0xe2f011b751bc2421ce0618bff526ad3de582ce7d	reader-1	file	re-rated	findings/contract-e2f011b7-fixed-signer.md
 2026-12-06T16:19:31Z	wallets-fixed-signers|0x7d101587fb69750db9c3d1e9aa84918aa0ada8fe	reader-1	file	re-rated	findings/contract-7d101587-wallets-fixed-signers.md
+2026-12-06T16:58:41Z	7702-own-key-only|0xb824534a00af0d9fa1d2defbb2dd44b0435ba4bb	reader-3	take		
+2026-12-06T16:58:41Z	rotate-signer-before-migrating|0xf5ae0e27cf423b1ed6513c3ca35cc14c22ee66fd	reader-3	take		
+2026-12-06T16:58:41Z	sender-gas-limits|0x253008ba4ae2f3e6488dc998a5321d4eb1a0c905	reader-3	take		
+2026-12-06T16:58:41Z	signer-upgrade-only|0x0cd51906e6eaf59ccbd115c93170b4442b98a7ea	reader-3	take		
+2026-12-06T16:58:41Z	rotate-signer-before-migrating|0xfbd49c66061ee40c6733f53a0c9ca03052cc1c09	reader-3	take		
+2026-12-06T16:58:41Z	rotate-signer-before-migrating|0xf0a4b79f6d846ecead7f327d944eb5d1f3c9045b	reader-3	take		
+2026-12-06T16:58:41Z	rotate-signer-before-migrating|0xdf011f5cff95818ef48501a9b0757831756a1490	reader-3	take		
+2026-12-06T16:58:41Z	rotate-signer-before-migrating|0xdaf0925aca005ab00c2f9d286dedb6c507f8117b	reader-3	take		
+2026-12-06T16:58:41Z	rotate-signer-before-migrating|0xd7c09dad4a304fec72655584e26a10dc0e901924	reader-3	take		
+2026-12-06T16:58:41Z	rotate-signer-before-migrating|0xd786e7e7f6cfee69ea994f560c09ff9f23822958	reader-3	take		
 2026-12-06T16:59:05Z	signed-shortcut-lost|0x000025b3816630ad283267d4eb3a5fc8b0200000	reader-1	author	finding	confirmed INFORMATIONAL PQ-19 as mtxtokenv1-000025b3-signed-shortcut-lost
 2026-12-06T16:59:06Z	signed-shortcut-lost|0x000025b3816630ad283267d4eb3a5fc8b0200000	reader-1	reader	trusted	Written by the shortcut recipe: INFORMATIONAL (PQ-19), MTX holders whose accounts take real code lose permit. The reasoning is that of the reviewed cards of this shape; this contract's facts were read here and all 10 checks hold. No agent read this contract.
 2026-12-06T16:59:06Z	signed-shortcut-lost|0x5e762475d50de4ca240db4488e68a2ac38bec87e	reader-1	author	finding	confirmed INFORMATIONAL PQ-19 as steosttoken-5e762475-signed-shortcut-lost
@@ -14573,6 +14583,7 @@ at	key	who	step	outcome	detail
 2026-12-06T17:01:32Z	signed-shortcut-lost|0xa8862d45a16e9cb6d6807a0165dd625c7b42e670	reader-1	reader	trusted	Written by the shortcut recipe: INFORMATIONAL (PQ-19), NOOP holders whose accounts take real code lose permit. The reasoning is that of the reviewed cards of this shape; this contract's facts were read here and all 10 checks hold. No agent read this contract.
 2026-12-06T17:01:32Z	signed-shortcut-lost|0xec8d60e53083339e41ec69b03cb3d8d6f157cab7	reader-1	author	finding	confirmed INFORMATIONAL PQ-19 as nulltoken-ec8d60e5-signed-shortcut-lost
 2026-12-06T17:01:32Z	signed-shortcut-lost|0xec8d60e53083339e41ec69b03cb3d8d6f157cab7	reader-1	reader	trusted	Written by the shortcut recipe: INFORMATIONAL (PQ-19), NULL holders whose accounts take real code lose permit. The reasoning is that of the reviewed cards of this shape; this contract's facts were read here and all 10 checks hold. No agent read this contract.
+2026-12-06T17:01:44Z	sender-gas-limits|0x253008ba4ae2f3e6488dc998a5321d4eb1a0c905	a-253008ba	author	question	question
 2026-12-06T17:01:44Z	signed-shortcut-lost|0x8cc6dfd77a5bdb9098d90d8beccf9f7ec145e8ba	reader-1	author	finding	confirmed INFORMATIONAL PQ-19 as gretvault-8cc6dfd7-signed-shortcut-lost
 2026-12-06T17:01:45Z	signed-shortcut-lost|0x8cc6dfd77a5bdb9098d90d8beccf9f7ec145e8ba	reader-1	reader	trusted	Written by the shortcut recipe: INFORMATIONAL (PQ-19), GRET holders whose accounts take real code lose permit. The reasoning is that of the reviewed cards of this shape; this contract's facts were read here and all 10 checks hold. No agent read this contract.
 2026-12-06T17:01:54Z	signed-shortcut-lost|0x37311712c6a0b9f157f2349a5de050e4395158d1	reader-1	author	finding	confirmed INFORMATIONAL PQ-19 as insidetoken-37311712-signed-shortcut-lost
@@ -14618,6 +14629,7 @@ at	key	who	step	outcome	detail
 2026-12-06T17:02:07Z	signed-shortcut-lost|0xf890b39d2bcaf55a6ac4a96b6b36e8f65f21af8f	reader-1	author	finding	confirmed INFORMATIONAL PQ-19 as puciket-f890b39d-signed-shortcut-lost
 2026-12-06T17:02:07Z	signed-shortcut-lost|0xf890b39d2bcaf55a6ac4a96b6b36e8f65f21af8f	reader-1	reader	trusted	Written by the shortcut recipe: INFORMATIONAL (PQ-19), PUCI holders whose accounts take real code lose permit. The reasoning is that of the reviewed cards of this shape; this contract's facts were read here and all 10 checks hold. No agent read this contract.
 2026-12-06T17:02:07Z	signed-shortcut-lost|0x018ea8d2f38f696b2d201a01e5cd04f6272742b7	reader-1	author	finding	confirmed INFORMATIONAL PQ-19 as snbltoken-018ea8d2-signed-shortcut-lost
+2026-12-06T17:02:08Z	signer-upgrade-only|0x0cd51906e6eaf59ccbd115c93170b4442b98a7ea	a-0cd51906	author	finding	confirmed INFORMATIONAL PQ-19 as paypangeaaccount-0cd51906-signed-shortcut-lost
 2026-12-06T17:02:08Z	signed-shortcut-lost|0x018ea8d2f38f696b2d201a01e5cd04f6272742b7	reader-1	reader	trusted	Written by the shortcut recipe: INFORMATIONAL (PQ-19), SNBL holders whose accounts take real code lose permit. The reasoning is that of the reviewed cards of this shape; this contract's facts were read here and all 10 checks hold. No agent read this contract.
 2026-12-06T17:02:08Z	signed-shortcut-lost|0x1d040b7df77f5c78951e0c423f299ea297f27a41	reader-1	author	finding	confirmed INFORMATIONAL PQ-19 as reciprocaltoken-1d040b7d-signed-shortcut-lost
 2026-12-06T17:02:08Z	signed-shortcut-lost|0x34714f6050b36f3bd2970a4312ac5f46a4c1ff00	reader-1	author	finding	confirmed INFORMATIONAL PQ-19 as love-34714f60-signed-shortcut-lost
@@ -14723,6 +14735,7 @@ at	key	who	step	outcome	detail
 2026-12-06T17:02:53Z	signed-shortcut-lost|0xec4c260199adb35c6f89e101bb2e14c4a2e65c0a	reader-1	reader	trusted	Written by the shortcut recipe: INFORMATIONAL (PQ-19), BOB holders whose accounts take real code lose signed vote delegation. The reasoning is that of the reviewed cards of this shape; this contract's facts were read here and all 10 checks hold. No agent read this contract.
 2026-12-06T17:02:54Z	signed-shortcut-lost|0x009b20ee023f7e59f048a00cc19880b91b81e4ed	reader-1	author	finding	confirmed INFORMATIONAL PQ-19 as baccengine-009b20ee-signed-shortcut-lost
 2026-12-06T17:02:55Z	signed-shortcut-lost|0x009b20ee023f7e59f048a00cc19880b91b81e4ed	reader-1	reader	trusted	Written by the shortcut recipe: INFORMATIONAL (PQ-19), BACC holders whose accounts take real code lose permit. The reasoning is that of the reviewed cards of this shape; this contract's facts were read here and all 10 checks hold. No agent read this contract.
+2026-12-06T17:02:57Z	7702-own-key-only|0xb824534a00af0d9fa1d2defbb2dd44b0435ba4bb	a-b824534a	author	finding	candidate INFORMATIONAL PQ-20 as contract-b824534a-7702-own-key-only
 2026-12-06T17:02:58Z	signed-shortcut-lost|0x10a798b04add8b0badba72fc38c6f9d12bcbafa2	reader-1	author	finding	confirmed INFORMATIONAL PQ-19 as mainnettoken-10a798b0-signed-shortcut-lost
 2026-12-06T17:02:58Z	signed-shortcut-lost|0x1192f0ea9637c596630d5e946981fd6f329cc2f7	reader-1	author	finding	confirmed INFORMATIONAL PQ-19 as fwa-1192f0ea-signed-shortcut-lost
 2026-12-06T17:02:58Z	signed-shortcut-lost|0x10a798b04add8b0badba72fc38c6f9d12bcbafa2	reader-1	reader	trusted	Written by the shortcut recipe: INFORMATIONAL (PQ-19), EUR holders whose accounts take real code lose permit. The reasoning is that of the reviewed cards of this shape; this contract's facts were read here and all 10 checks hold. No agent read this contract.
@@ -14747,6 +14760,7 @@ at	key	who	step	outcome	detail
 2026-12-06T17:03:05Z	signed-shortcut-lost|0x2e56129b806824b3c83da32fde29c5041f539157	reader-1	reader	trusted	Written by the shortcut recipe: INFORMATIONAL (PQ-19), USDT holders whose accounts take real code lose permit. The reasoning is that of the reviewed cards of this shape; this contract's facts were read here and all 10 checks hold. No agent read this contract.
 2026-12-06T17:03:06Z	signed-shortcut-lost|0x3370e67bdcc42f0fafba2c5be008f12f492cc700	reader-1	author	finding	confirmed INFORMATIONAL PQ-19 as sterlingwallet-3370e67b-signed-shortcut-lost
 2026-12-06T17:03:06Z	signed-shortcut-lost|0x3370e67bdcc42f0fafba2c5be008f12f492cc700	reader-1	reader	trusted	Written by the shortcut recipe: INFORMATIONAL (PQ-19), SGW holders whose accounts take real code lose permit. The reasoning is that of the reviewed cards of this shape; this contract's facts were read here and all 10 checks hold. No agent read this contract.
+2026-12-06T17:03:07Z	7702-own-key-only|0xb824534a00af0d9fa1d2defbb2dd44b0435ba4bb	a-b824534a	author	finding	candidate INFORMATIONAL PQ-20 as contract-b824534a-7702-own-key-only
 2026-12-06T17:03:07Z	signed-shortcut-lost|0x36cc334b2605b3e3ef66ebc1e16b17bb23e98eee	reader-1	author	finding	confirmed INFORMATIONAL PQ-19 as psd-36cc334b-signed-shortcut-lost
 2026-12-06T17:03:07Z	signed-shortcut-lost|0x36cc334b2605b3e3ef66ebc1e16b17bb23e98eee	reader-1	reader	trusted	Written by the shortcut recipe: INFORMATIONAL (PQ-19), PSD holders whose accounts take real code lose permit. The reasoning is that of the reviewed cards of this shape; this contract's facts were read here and all 10 checks hold. No agent read this contract.
 2026-12-06T17:03:12Z	signed-shortcut-lost|0x516fde6afd4e1e3482d7e3ff63fa52ac7f8deb60	reader-1	author	finding	confirmed INFORMATIONAL PQ-19 as daloracoin-516fde6a-signed-shortcut-lost
@@ -14777,6 +14791,7 @@ at	key	who	step	outcome	detail
 2026-12-06T17:03:31Z	signed-shortcut-lost|0xb7f00c47a03e3603262b2c9085c49e492e60ee24	reader-1	reader	trusted	Written by the shortcut recipe: INFORMATIONAL (PQ-19), BERG holders whose accounts take real code lose permit. The reasoning is that of the reviewed cards of this shape; this contract's facts were read here and all 10 checks hold. No agent read this contract.
 2026-12-06T17:03:33Z	signed-shortcut-lost|0xbf7164f16b454a8c8d26cfe446f1b996f7f6cc60	reader-1	author	finding	confirmed INFORMATIONAL PQ-19 as vpay-bf7164f1-signed-shortcut-lost
 2026-12-06T17:03:33Z	signed-shortcut-lost|0xbf7164f16b454a8c8d26cfe446f1b996f7f6cc60	reader-1	reader	trusted	Written by the shortcut recipe: INFORMATIONAL (PQ-19), VPAY holders whose accounts take real code lose permit. The reasoning is that of the reviewed cards of this shape; this contract's facts were read here and all 10 checks hold. No agent read this contract.
+2026-12-06T17:03:34Z	signer-upgrade-only|0x0cd51906e6eaf59ccbd115c93170b4442b98a7ea	reader-3	author	finding	confirmed INFORMATIONAL PQ-19 as paypangeaaccount-0cd51906-signed-shortcut-lost
 2026-12-06T17:03:35Z	signed-shortcut-lost|0xcf43d87b67782648a06590962e5da56b302fb5b8	reader-1	author	finding	confirmed INFORMATIONAL PQ-19 as blufftoken-cf43d87b-signed-shortcut-lost
 2026-12-06T17:03:35Z	signed-shortcut-lost|0xcf43d87b67782648a06590962e5da56b302fb5b8	reader-1	reader	trusted	Written by the shortcut recipe: INFORMATIONAL (PQ-19), BLUFF holders whose accounts take real code lose permit. The reasoning is that of the reviewed cards of this shape; this contract's facts were read here and all 10 checks hold. No agent read this contract.
 2026-12-06T17:03:40Z	signed-shortcut-lost|0xf5cf0a89de830a7df9ef349b812242e9902067aa	reader-1	author	finding	confirmed INFORMATIONAL PQ-19 as meitoken-f5cf0a89-signed-shortcut-lost
@@ -14812,6 +14827,9 @@ at	key	who	step	outcome	detail
 2026-12-06T17:04:04Z	signed-shortcut-lost|0xe2a0bfe759e2a4444442da5064ec549616fff101	reader-1	reader	unused	holds nothing and nothing called it in the 90 days before the block
 2026-12-06T17:04:04Z	signed-shortcut-lost|0xeab64b2320a1fc1e65f4c7253385ec18e4b4313b	reader-1	reader	unused	holds nothing and nothing called it in the 90 days before the block
 2026-12-06T17:04:04Z	signed-shortcut-lost|0xf6a94dfd0e6ea9ddfdffe4762ad4236576136613	reader-1	reader	unused	holds nothing and nothing called it in the 90 days before the block
+2026-12-06T17:04:39Z	signer-upgrade-only|0x0cd51906e6eaf59ccbd115c93170b4442b98a7ea	reader-3	author	not-affected	not-affected
+2026-12-06T17:04:44Z	sender-gas-limits|0x253008ba4ae2f3e6488dc998a5321d4eb1a0c905	r-253008ba	refuter	unsure	breaks-by-itself/gas: the replay of the lead tx and the 90-day permit callers could not be checked, so whether this breaks by itself is open; keep as a question
+2026-12-06T17:04:51Z	sender-gas-limits|0x253008ba4ae2f3e6488dc998a5321d4eb1a0c905	r-253008ba	refuter	unsure	breaks-by-itself/gas: the replay of the lead tx and the 90-day permit callers could not be checked, so whether this breaks by itself is open; keep as a question
 2026-12-06T17:05:02Z	signed-shortcut-lost|0x007e0b8e99c6134e81a1eaae754460e3202cb671	reader-1	file	trusted	findings/vaultv2-007e0b8e-signed-shortcut-lost.md
 2026-12-06T17:05:02Z	signed-shortcut-lost|0xe595309a6c0119b0690063a91c5572851a662c67	reader-1	file	trusted	findings/valinitygovernancecommittee-e595309a-signed-shortcut-lost.md
 2026-12-06T17:05:02Z	signed-shortcut-lost|0x77f5aeccd17c3905966adf784d4b3247abd18888	reader-1	file	trusted	findings/dividendtoken-77f5aecc-signed-shortcut-lost.md
@@ -15092,6 +15110,8 @@ at	key	who	step	outcome	detail
 2026-12-06T17:05:02Z	signed-shortcut-lost|0xe2a0bfe759e2a4444442da5064ec549616fff101	reader-1	file	unused	triage/eip-8151-signed-shortcut-lost.md
 2026-12-06T17:05:02Z	signed-shortcut-lost|0xeab64b2320a1fc1e65f4c7253385ec18e4b4313b	reader-1	file	unused	triage/eip-8151-signed-shortcut-lost.md
 2026-12-06T17:05:02Z	signed-shortcut-lost|0xf6a94dfd0e6ea9ddfdffe4762ad4236576136613	reader-1	file	unused	triage/eip-8151-signed-shortcut-lost.md
+2026-12-06T17:05:07Z	rotate-signer-before-migrating|0xf5ae0e27cf423b1ed6513c3ca35cc14c22ee66fd	a-f5ae0e27	author	finding	candidate INFORMATIONAL PQ-17 as rebuiltproxy-f5ae0e27-rotate-signer-before-migrating
+2026-12-06T17:05:23Z	sender-gas-limits|0x253008ba4ae2f3e6488dc998a5321d4eb1a0c905	reader-3	reader	question	Pendle PufWETH SY proxy (supply 338 SY, $2 held, live admin, permit recovers with plain ecrecover). The PQ-18 lead is a 2024 direct permit call with 850 gas to spare against up to 3,100 more under EIP-8151, but no replay of it exists in the dossier and the 90-day permit callers need an Approval-log read: author and refuter both leave it open. Not filed; needs the study's fork engine run on tx 0x55d91476...9aec (eip8151 and eip8151_more_gas), and the owner's call on whether a $2 token is worth it.
 2026-12-06T17:05:23Z	signed-shortcut-lost|0x000025b3816630ad283267d4eb3a5fc8b0200000	reader-1	file	trusted	findings/mtxtokenv1-000025b3-signed-shortcut-lost.md
 2026-12-06T17:05:23Z	signed-shortcut-lost|0x5e762475d50de4ca240db4488e68a2ac38bec87e	reader-1	file	trusted	findings/steosttoken-5e762475-signed-shortcut-lost.md
 2026-12-06T17:05:23Z	signed-shortcut-lost|0x041de28a57ca96cb7ab3dde012b54729177266e4	reader-1	file	trusted	findings/bdefitoken-041de28a-signed-shortcut-lost.md
@@ -15109,26 +15129,6 @@ at	key	who	step	outcome	detail
 2026-12-06T17:05:23Z	signed-shortcut-lost|0xa24c70209c857cb5a5a0ff0758a6f50000233d2f	reader-1	file	trusted	findings/xsollagasv2-a24c7020-signed-shortcut-lost.md
 2026-12-06T17:05:23Z	signed-shortcut-lost|0x0f8b43fcdf0d9d01f3dcd6230fe7a6fca889958a	reader-1	file	trusted	findings/t0wer-0f8b43fc-signed-shortcut-lost.md
 2026-12-06T17:05:23Z	signed-shortcut-lost|0x406f0eaf1df7ca8bf4081068eeea4f99872f4046	reader-1	file	trusted	findings/ema007-406f0eaf-signed-shortcut-lost.md
-2026-12-06T16:58:41Z	7702-own-key-only|0xb824534a00af0d9fa1d2defbb2dd44b0435ba4bb	reader-3	take		
-2026-12-06T16:58:41Z	rotate-signer-before-migrating|0xf5ae0e27cf423b1ed6513c3ca35cc14c22ee66fd	reader-3	take		
-2026-12-06T16:58:41Z	sender-gas-limits|0x253008ba4ae2f3e6488dc998a5321d4eb1a0c905	reader-3	take		
-2026-12-06T16:58:41Z	signer-upgrade-only|0x0cd51906e6eaf59ccbd115c93170b4442b98a7ea	reader-3	take		
-2026-12-06T16:58:41Z	rotate-signer-before-migrating|0xfbd49c66061ee40c6733f53a0c9ca03052cc1c09	reader-3	take		
-2026-12-06T16:58:41Z	rotate-signer-before-migrating|0xf0a4b79f6d846ecead7f327d944eb5d1f3c9045b	reader-3	take		
-2026-12-06T16:58:41Z	rotate-signer-before-migrating|0xdf011f5cff95818ef48501a9b0757831756a1490	reader-3	take		
-2026-12-06T16:58:41Z	rotate-signer-before-migrating|0xdaf0925aca005ab00c2f9d286dedb6c507f8117b	reader-3	take		
-2026-12-06T16:58:41Z	rotate-signer-before-migrating|0xd7c09dad4a304fec72655584e26a10dc0e901924	reader-3	take		
-2026-12-06T16:58:41Z	rotate-signer-before-migrating|0xd786e7e7f6cfee69ea994f560c09ff9f23822958	reader-3	take		
-2026-12-06T17:01:44Z	sender-gas-limits|0x253008ba4ae2f3e6488dc998a5321d4eb1a0c905	a-253008ba	author	question	question
-2026-12-06T17:02:08Z	signer-upgrade-only|0x0cd51906e6eaf59ccbd115c93170b4442b98a7ea	a-0cd51906	author	finding	confirmed INFORMATIONAL PQ-19 as paypangeaaccount-0cd51906-signed-shortcut-lost
-2026-12-06T17:02:57Z	7702-own-key-only|0xb824534a00af0d9fa1d2defbb2dd44b0435ba4bb	a-b824534a	author	finding	candidate INFORMATIONAL PQ-20 as contract-b824534a-7702-own-key-only
-2026-12-06T17:03:07Z	7702-own-key-only|0xb824534a00af0d9fa1d2defbb2dd44b0435ba4bb	a-b824534a	author	finding	candidate INFORMATIONAL PQ-20 as contract-b824534a-7702-own-key-only
-2026-12-06T17:03:34Z	signer-upgrade-only|0x0cd51906e6eaf59ccbd115c93170b4442b98a7ea	reader-3	author	finding	confirmed INFORMATIONAL PQ-19 as paypangeaaccount-0cd51906-signed-shortcut-lost
-2026-12-06T17:04:39Z	signer-upgrade-only|0x0cd51906e6eaf59ccbd115c93170b4442b98a7ea	reader-3	author	not-affected	not-affected
-2026-12-06T17:04:44Z	sender-gas-limits|0x253008ba4ae2f3e6488dc998a5321d4eb1a0c905	r-253008ba	refuter	unsure	breaks-by-itself/gas: the replay of the lead tx and the 90-day permit callers could not be checked, so whether this breaks by itself is open; keep as a question
-2026-12-06T17:04:51Z	sender-gas-limits|0x253008ba4ae2f3e6488dc998a5321d4eb1a0c905	r-253008ba	refuter	unsure	breaks-by-itself/gas: the replay of the lead tx and the 90-day permit callers could not be checked, so whether this breaks by itself is open; keep as a question
-2026-12-06T17:05:07Z	rotate-signer-before-migrating|0xf5ae0e27cf423b1ed6513c3ca35cc14c22ee66fd	a-f5ae0e27	author	finding	candidate INFORMATIONAL PQ-17 as rebuiltproxy-f5ae0e27-rotate-signer-before-migrating
-2026-12-06T17:05:23Z	sender-gas-limits|0x253008ba4ae2f3e6488dc998a5321d4eb1a0c905	reader-3	reader	question	Pendle PufWETH SY proxy (supply 338 SY, $2 held, live admin, permit recovers with plain ecrecover). The PQ-18 lead is a 2024 direct permit call with 850 gas to spare against up to 3,100 more under EIP-8151, but no replay of it exists in the dossier and the 90-day permit callers need an Approval-log read: author and refuter both leave it open. Not filed; needs the study's fork engine run on tx 0x55d91476...9aec (eip8151 and eip8151_more_gas), and the owner's call on whether a $2 token is worth it.
 2026-12-06T17:05:33Z	7702-own-key-only|0xb824534a00af0d9fa1d2defbb2dd44b0435ba4bb	r-b824534a	refuter	agree	
 2026-12-06T17:05:35Z	rotate-signer-before-migrating|0xf5ae0e27cf423b1ed6513c3ca35cc14c22ee66fd	a-f5ae0e27	author	finding	candidate INFORMATIONAL PQ-17 as rebuiltproxy-f5ae0e27-rotate-signer-before-migrating
 2026-12-06T17:05:50Z	rotate-signer-before-migrating|0xfbd49c66061ee40c6733f53a0c9ca03052cc1c09	a-fbd49c66	author	finding	candidate INFORMATIONAL PQ-17 as contract-fbd49c66-rotate-signer-before-migrating
