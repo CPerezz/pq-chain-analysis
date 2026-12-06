@@ -71,6 +71,7 @@ jobs:
           NODE_SSH: bot_pq-ci:gas-repricing-rpc@eu.gate.ethdevops.io
           NODE_SSH_KEY_FILE: ${{ runner.temp }}/node_key
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CLAUDE_CODE_OAUTH_TOKEN_2: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN_2 }}
           COMMENT: ${{ github.event.comment.body }}
           COMMENT_BY: ${{ github.event.comment.user.login }}
           COMMENT_ID: ${{ github.event.comment.id }}

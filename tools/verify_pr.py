@@ -31,7 +31,9 @@ request is approved and merged when every card is accepted, its author is a main
 removed without a new card for its contract, and it touches only cards, triage entries, decompiled code and the
 queue's files. Otherwise the maintainers are asked. A pull request labeled `no-merge` is reviewed the same way and
 never merged by the verifier. A node that does not answer (3 tries, 5 minutes apart) or a failed Claude login stops
-the review with a comment; a Claude usage limit pauses it until the limit resets.
+the review with a comment. Each secret CLAUDE_CODE_OAUTH_TOKEN, CLAUDE_CODE_OAUTH_TOKEN_2 is one Claude login: when one
+reaches its usage limit or fails to log in, the review goes on with the next, and pauses only until the first limit
+ends once every login is limited.
 """
 
 import argparse
@@ -61,6 +63,7 @@ import verify  # noqa: E402
 
 WORK = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()) / "pq-verify"  # outside the checkout: no CLAUDE.md
 MODEL, EFFORT = "claude-sonnet-5-5", "xhigh"
+TOKENS = [t for t in (os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"), os.environ.get("CLAUDE_CODE_OAUTH_TOKEN_2")) if t]
 PARALLEL, MAX_CARDS, CARD_SECONDS = 10, 60, 2400
 TRIES, PAUSE = 3, 300  # a node that does not answer: 3 tries, 5 minutes apart
 DEADLINE = time.time() + 330 * 60  # verify.yml stops the job at 350 minutes
@@ -402,14 +405,17 @@ def prepare(cid: str, path: str, text: str, code: dict[str, str], idx: dict) -> 
     return ev, rows
 
 
-def ask(ev: Path, block: int) -> dict:
-    """Claude's verdict on a prepared card; raises Limit, LoginFailed, or RuntimeError for anything else."""
+def ask(ev: Path, block: int, token: str | None = None) -> dict:
+    """Claude's verdict on a prepared card, as the login of `token` (else the local one); raises Limit, LoginFailed,
+    or RuntimeError for anything else."""
     server = {"mcpServers": {"node": {"command": sys.executable, "args": [str(Path(__file__).resolve()), "--mcp", str(block)]}}}
     cmd = ["claude", "-p", PROMPT, "--model", MODEL, "--effort", EFFORT, "--permission-mode", "dontAsk", "--restricted",
            "--strict-mcp-config", "--mcp-config", json.dumps(server), "--allowedTools", "Read,Grep,Glob,mcp__node__run",
            "--disallowedTools", "Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Task",
            "--output-format", "json", "--json-schema", json.dumps(SCHEMA)]
-    env = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR", "LANG", "DENO_DIR", "CLAUDE_CODE_OAUTH_TOKEN") if k in os.environ}
+    env = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR", "LANG", "DENO_DIR") if k in os.environ}
+    if token:
+        env["CLAUDE_CODE_OAUTH_TOKEN"] = token
     r = subprocess.run(cmd, cwd=ev, env=env, capture_output=True, text=True, timeout=CARD_SECONDS)
     try:
         out = json.loads(r.stdout)
@@ -526,7 +532,7 @@ def render(cards: dict, reg: dict, extra: list[str], state: str, link) -> str:
         out.append("Fix a card or answer here, then comment `/verify`: only the cards not accepted are checked again.")
     out.append(f"<!-- registry {base64.b64encode(zlib.compress(json.dumps(reg, separators=(',', ':')).encode(), 9)).decode()} -->")
     body = "\n".join(out)
-    for name in ("GH_TOKEN", "GITHUB_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"):  # a secret never reaches a public comment
+    for name in ("GH_TOKEN", "GITHUB_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN_2"):  # a secret never reaches a public comment
         if len(os.environ.get(name, "")) > 8:
             body = body.replace(os.environ[name], "[redacted]")
     return body
@@ -707,6 +713,7 @@ def run(n: int, dry: bool) -> int:
     idx = view(changed, gone)
     pause = {"until": 0.0}
     stop = {"login": None}
+    ends = [0.0] * max(len(TOKENS), 1)  # per Claude login: when its usage limit ends; inf once its login failed
 
     def wait_limit() -> None:
         while (left := pause["until"] - time.time()) > 0:
@@ -751,18 +758,31 @@ def run(n: int, dry: bool) -> int:
             wait_limit()
             if stop["login"]:
                 return
+            with lock:  # the first login whose limit has ended; none: wait for the first that ends
+                now = time.time()
+                i = next((k for k, end in enumerate(ends) if end <= now), None)
+                if i is None:
+                    pause["until"] = max(pause["until"], min(ends))
+            if i is None:
+                continue
             try:
-                return record(cid, ask(ev, block))
+                return record(cid, ask(ev, block, TOKENS[i] if TOKENS else None))
             except Limit as e:
                 with lock:
-                    pause["until"] = max(pause["until"], e.until or time.time() + 900)
-                    if not pinged.is_set():
+                    ends[i] = max(ends[i], e.until or time.time() + 900)
+                    print(f"  login {i + 1}: usage limit until {dt.datetime.fromtimestamp(ends[i], dt.timezone.utc):%Y-%m-%d %H:%M} UTC", flush=True)
+                    if all(end > time.time() for end in ends) and not pinged.is_set():
                         pinged.set()
-                        ping(f"Claude's usage limit is reached; this review waits until "
-                             f"{dt.datetime.fromtimestamp(pause['until'], dt.timezone.utc):%Y-%m-%d %H:%M} UTC and then continues.")
+                        ping(f"Claude's usage limit is reached on every login; this review waits until "
+                             f"{dt.datetime.fromtimestamp(min(ends), dt.timezone.utc):%Y-%m-%d %H:%M} UTC and then continues.")
             except LoginFailed as e:
-                stop["login"] = str(e)
-                return
+                with lock:
+                    ends[i] = float("inf")
+                    print(f"  login {i + 1}: login failed: {str(e)[:120]}", flush=True)
+                    if all(end == float("inf") for end in ends):
+                        stop["login"] = str(e)
+                if stop["login"]:
+                    return
             except (RuntimeError, subprocess.TimeoutExpired) as e:
                 errors += 1
                 print(f"  {cid}: no verdict ({errors}): {str(e)[:200]}", flush=True)
