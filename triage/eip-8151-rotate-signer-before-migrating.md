@@ -445,7 +445,6 @@ contracts:
 - {address: "0xef9e3414339a236cbfc8bf84c7fac24c2513b317", family: "0af797da5d1cbddbef3e4c40b30ce767", name: "EyesofFashionNFT", upgradeable: "no", rating: LOW, note: "Whitelisted isValidWhitelistSignature: the stored _signer must sign / Whitelisted recoveredAddress: returns the recovered address / Whitelisted recover: returns the recovered address. Read (function text)."}
 - {address: "0xf7016313b51c73092450a226fa7c4b3bb9da0dbe", family: "6bcd21ef393175bf4c069530b2904bcb", copies: 2, name: "NFTPersonalNameSignatureCollection17", upgradeable: "no", rating: LOW, note: "thirdweb SignatureMintERC20.verify: the signer must be allowed to sign mint requests / thirdweb SignatureMint: returns the signer of a mint request to verify(). Rule: same text up to names."}
 - {address: "0xfec266a3b8aed9ebe97400a7e4e3fa907ed4d8b0", family: "6804d8782770450edbf64692c48de82d", copies: 739, upgradeable: "no", rating: LOW, note: "7702 account logic (738 accounts): the account's own key, session signers and a recovery signer. Bytecode and names."}
-- {address: "0xf5c9f957705bea56a7e806943f98f7777b995826", label: "L2BEAT: StarkExchange of sorare", rating: INFORMATIONAL, note: "its code recovers a signer and it had no entry; the pattern is set from its L2BEAT role. Added in area S, 2026-11-25; not read"}
 evidence: {level: executed, block: 26438999}
 sources:
 - by: ai-assisted
