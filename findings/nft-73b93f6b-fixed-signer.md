@@ -193,8 +193,7 @@ reviews:
   rating: INFORMATIONAL
   note: 're-rated: Women Of Future 2.0: mints need signatures from three minter addresses fixed at deployment, no
     setter; the owner withdraws the 0.2 ETH without a signature: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17.
-    Refuter agreed (its answer re-run and recorded). A separate private lead is filed for the owner (file name only:
-    nft-73b93f6b-lead.md).'
+    Refuter agreed (its answer re-run and recorded).'
 related: []
 ---
 
