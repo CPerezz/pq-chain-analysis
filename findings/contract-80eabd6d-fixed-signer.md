@@ -89,7 +89,22 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-80eabd6d, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: A relay bot accepts signed instructions only from one hardcoded key. This bot''s fallback lets
+    anyone relay an instruction signed by one fixed key, matched by ecrecover against a bytecode constant. Under
+    EIP-8151 that match fails once the key''s account takes real code; a separate key can still pull the ETH and
+    WETH held here directly. Deploy a successor relay with a key that can rotate before moving 0x1440...c961''s
+    account to real code; INFORMATIONAL PQ-17 (candidate), re-rated from the old MEDIUM entry. Refuter agreed.'
 related: []
 ---
 
@@ -117,4 +132,4 @@ Unverified code (disassembly). The contract has no function selectors, only a fa
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-06: reviewed again and rewritten from checks that were re-run.

@@ -110,7 +110,22 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: r-767c8bb1, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  rating: CRITICAL
+  note: 're-rated: An unnamed trading bot''s fixed ecrecover gas reverts every signed order. This trading bot runs
+    an order only when the key 0x403c...3b13, fixed in its code, signed it, and recovers that key with a 3,000-gas
+    call. EIP-8151 makes the call fail, and the bot then reverts every order. Move order flow to a new bot that
+    gives ecrecover all its gas; this one''s 3,000 is fixed in its code. CRITICAL PQ-14 (candidate), re-rated from
+    the old MEDIUM entry. Refuter agreed.'
 related: []
 ---
 
@@ -138,4 +153,4 @@ Unverified code, read from the disassembly (offsets corrected by one) and the de
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-06: reviewed again and rewritten from checks that were re-run.

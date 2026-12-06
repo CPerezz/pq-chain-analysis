@@ -86,7 +86,22 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-e44a2179, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: A trading bot runs relayed instructions only if one fixed key signed. When 0x0feb...4b9d calls
+    this bot, it runs the instruction only if ecrecover returns the key 0x1440...c961, fixed in the code. If that
+    key''s account takes real code, these calls revert; an EIP-7702 delegation keeps working, and 0xf61d...bd37
+    still moves ETH and WETH directly. Deploy a successor bot with a replaceable signer before moving 0x1440...c961''s
+    account to real code; this INFORMATIONAL PQ-17 (candidate), re-rated from the old MEDIUM entry. Refuter agreed.'
 related: []
 ---
 
@@ -115,4 +130,4 @@ Unverified code, no selectors: one fallback branches on raw calldata. After bran
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-06: reviewed again and rewritten from checks that were re-run.

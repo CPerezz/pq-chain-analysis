@@ -102,7 +102,22 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: r-53a44954, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Signed ETH payouts stop if the fixed signing key moves to real code. This contract pays a caller
+    the ETH amount in a message signed by one key fixed in its code, before a deadline block. If that key''s account
+    takes real code, signed payouts stop; an EIP-7702 delegation keeps working. The same key withdraws the 4.07
+    ETH by a direct call. Deploy a payout contract with a replaceable signer before moving 0x0000db5c…0000 to real
+    code; it can withdraw INFORMATIONAL PQ-17 (candidate), re-rated from the old MEDIUM entry. Refuter agreed.'
 related: []
 ---
 
@@ -131,4 +146,4 @@ Unverified code, read from the disassembly. Calldata other than withdraw() (0x3c
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-06: reviewed again and rewritten from checks that were re-run.

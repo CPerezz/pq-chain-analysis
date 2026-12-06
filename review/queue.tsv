@@ -845,7 +845,6 @@ fixed-signer|0xf552fde932b17fa11b6b33d93175fe3e495b4a58	1	842	settled	reader-1	r
 fixed-signer|0xf74928c22132e904302d71a70666500b88031e6a	1	843	settled	reader-1	re-rated	2026-12-01T20:22:58Z	TapPerpEscrow: the operator is fixed at deployment and each certificate is checked in the same call that uses it (not PQ-15); if the operator takes code, users still get their collateral (2,005 USDT units) out after the deadlines: liveness, a migration notice. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.
 signer-upgrade-only|0x4b60dcea1e23a46a4c371c0a982e11236ad13259	1	844	settled	reader-1	removed	2026-12-01T20:33:50Z	Unverified UUPS implementation not in use: its initializer is disabled, operatorSigner is zero, it holds no ETH, direct upgrades revert, and its admin's two proxies run 0x4164a3dd and 0x18864afa at the block. Not affected here. Two refuters agreed.
 signer-upgrade-only|0xe0e294ba477c9a08e8fdf4062a232dc90b0054a9	1	845	settled	reader-1	moved	2026-12-01T20:28:39Z	Unverified contract: its ERC-1271 check accepts either of two owner keys written in the code (0x55dcad91, 0x315b47a8), so signing stops only once both take code; another contract consumes the signatures and no function lets an owner do that act directly (PQ-17, not PQ-19); the owners sweep directly, so nothing locks. Moved to fixed-signer, INFORMATIONAL PQ-17 (candidate). The first refuter's objection was applied; a second round agreed.
-first/1inch-v6-executor-signer|0x27934db9cd07e6368900d99047c0b39e2a6664ce	1	846	taken	reader-1			
 first/adi-chain-zk-verifiers|0x08513a4646d1bc8c348c67a3680bb19626e7f13f	1	847	settled	reader-1	trusted	2026-11-22T19:53:54Z	Kev's first-study finding, taken as valid by Anon (2026-11-22): the card restates it for this contract, every check re-run at block 26,438,999; no refuter.
 first/adi-chain-zk-verifiers|0x8f870cf6621aeaf6026dffc77f484fdab370c4ba	1	848	settled	reader-1	trusted	2026-11-22T19:53:54Z	Kev's first-study finding, taken as valid by Anon (2026-11-22): the card restates it for this contract, every check re-run at block 26,438,999; no refuter.
 first/adi-chain-zk-verifiers|0xc1288a84c5b2c93ed4bf712ff4bb96d862b32aa9	1	849	settled	reader-1	trusted	2026-11-22T19:53:54Z	Kev's first-study finding, taken as valid by Anon (2026-11-22): the card restates it for this contract, every check re-run at block 26,438,999; no refuter.
@@ -1584,322 +1583,58 @@ signer-upgrade-only|0x74c0a1946d10faf9048e9ac59d1401bbbfc54ca4	2	2556	settled	re
 rotate-signer-before-migrating|0x54d75052225f16765cd9baaac24f5ca616852046	2	2614	settled	reader-2	removed	2026-12-02T23:01:54Z	0xSplits PullSplit clone (splitWallet 2.1; impl 0xf9c2...0c97; 218 clones): the only signature check is isValidSignature via OpenZeppelin 4.9 SignatureChecker against the owner (0x77b3...cc7d, no code), with ERC-1271 fallback taking the full signature; every new owner is checked the same way. Not affected for any clone, as PullSplit 0x73ac in #134. Overturns the pre-review card pullsplit-54d75052-rotate-signer-before-migrating (LOW). Two refuters agreed with no objection.
 signer-upgrade-only|0x067965bcd6c7fa1c57a330028f3a8f26110eba95	3	3549	settled	reader-1	removed	2026-12-01T00:25:25Z	AccountImplementation account (same template as the removed 0x21f54036): when ECDSA fails it asks its owner through ERC-1271, so an owner with real code is still asked through its own code, and execute and upgrade take the owner as direct caller. Not affected; the filed LOW card was wrong. Two refuters agreed.
 rotate-signer-before-migrating|0xd8617d31f93cfb98e9520d3b85d4b8c45eb4089e	4	5902	settled	reader-2	removed	2026-12-02T20:20:00Z	ThresholdCustody (second code family): quorum operations (setThreshold, addSigners, removeSigners) check each signer's signature through OpenZeppelin SignatureChecker, code first (ECDSA only for signers without code, ERC-1271 with all gas otherwise); signers are stored as 20-byte addresses; withdrawals are direct signer calls. 4 signers, threshold 3, signerNonce 0, 0.093 ETH. Not affected, as 0x3a96...7cde in #131. Overturns the pre-review card thresholdcustody-d8617d31-rotate-signer-before-migrating (LOW). Two refuters agreed with no objection.
-signed-shortcut-lost|0xd14cb56763ef92a17d1d26303acb35683ac467d8	4	9494	taken	reader-1			
-signed-shortcut-lost|0xd1525341bde6de73490554b5b6b76db7e3207b7e	4	9495	taken	reader-1			
-signed-shortcut-lost|0xd21657f8c821bc08877e3c7414fcf1a23883e04b	4	9496	taken	reader-1			
-signed-shortcut-lost|0xd257c69e5fd2e286e312d05bd50dee74feec916c	4	9497	taken	reader-1			
-signed-shortcut-lost|0xd34a24006b862f4e9936c506691539d6433ad297	4	9498	taken	reader-1			
-signed-shortcut-lost|0xd35ac451ff9aa12a723c969ef5cb506fa8ab31bb	4	9499	taken	reader-1			
-signed-shortcut-lost|0xd3797c5da2cf2db453b995fb8f7a9199f4106ad9	4	9500	taken	reader-1			
-signed-shortcut-lost|0xd3b7a89b4c0ffe71952f6a0ea72551f635b86d5f	4	9501	taken	reader-1			
-signed-shortcut-lost|0xd5e56807dfa48a411e2bfa335c63a07b6f04eddf	4	9502	taken	reader-1			
-signed-shortcut-lost|0xd5f1c79d6bcc8a882f4ddfcc6ba8f396791bc7a2	4	9503	taken	reader-1			
-signed-shortcut-lost|0xd62dacb743e275073d753fa1225e1ea233731c2b	4	9504	taken	reader-1			
-signed-shortcut-lost|0xd6891003c66371606d85a33f694768b0e7738291	4	9505	taken	reader-1			
-signed-shortcut-lost|0xd745cbf75f83815d3bead29745953c43aa37761d	4	9506	taken	reader-1			
-signed-shortcut-lost|0xd84d18e0bdc7026b63388aada8898cbd288f2d2a	4	9507	taken	reader-1			
-signed-shortcut-lost|0xd9a4b85f90dcad8793e1c5241e3c4a08c96705e1	4	9508	taken	reader-1			
-signed-shortcut-lost|0xda38ec48b5b1d186b02ba99f297e95153bee33a9	4	9509	taken	reader-1			
-signed-shortcut-lost|0xda6c8c9272480909a97d646da849a0261f1161b5	4	9510	taken	reader-1			
-signed-shortcut-lost|0xdaa161e1244edba24e7cc13b2649c69a6e05ad18	4	9511	taken	reader-1			
-signed-shortcut-lost|0xdab95213c08fff4f3232ea8d0c8fe42027e430f3	4	9512	taken	reader-1			
-signed-shortcut-lost|0xdac65f689a207a197e1f1556be72555662779371	4	9513	taken	reader-1			
-signed-shortcut-lost|0xdca0128417cee1e30468296f5c1c80c02c558e06	4	9514	taken	reader-1			
-signed-shortcut-lost|0xdd21c76187d305d06a6e26e84339a18e4e4c409d	4	9515	taken	reader-1			
-signed-shortcut-lost|0xdd2d0d32dcae80e4cbd87a609cc72f5b1a042548	4	9516	taken	reader-1			
-signed-shortcut-lost|0xdd6b8c4a3b0dce4b5b554d9b0cbfd6dfae83e86f	4	9517	taken	reader-1			
-signed-shortcut-lost|0xde09d1d2e31b3a234697001edd40a148b8f2a1ef	4	9518	taken	reader-1			
-signed-shortcut-lost|0xde2181f8d766d5b50775827c446f27fd5a92c0ae	4	9519	taken	reader-1			
-signed-shortcut-lost|0xde58e8020c0c6009721f52cf2c874cbf5fe0391c	4	9520	taken	reader-1			
-signed-shortcut-lost|0xde73e407efc75edbafc5bcd62ebb1e7a9b38ebcd	4	9521	taken	reader-1			
-signed-shortcut-lost|0xdebe51afd4cb84cf442593518aa52976a953c5ac	4	9522	taken	reader-1			
-signed-shortcut-lost|0xdedfc13ff77c9b8f28dce5eddaebdd99bad62ca6	4	9523	taken	reader-1			
-signed-shortcut-lost|0xdf103acc4826c169b5e3ff874548cb82123e9f51	4	9524	taken	reader-1			
-signed-shortcut-lost|0xdf4774faf5a2625c9613b70e31019f90a2b186bf	4	9525	taken	reader-1			
-signed-shortcut-lost|0xdff276ffa07af762f4c34829a27d52961b502cce	4	9526	taken	reader-1			
-signed-shortcut-lost|0xdffdbee20967942487ac2527fe5bdf7963f7ce76	4	9527	taken	reader-1			
-signed-shortcut-lost|0xe059699aa2baf7a4bc862f85bb36535cf2872e51	4	9528	taken	reader-1			
-signed-shortcut-lost|0xe064b521c282c988cce7bb74c6836b63afa602ea	4	9529	taken	reader-1			
-signed-shortcut-lost|0xe0af2594a60e5324a06cf1ccd80ca0d1badb1783	4	9530	taken	reader-1			
-signed-shortcut-lost|0xe25befb211252edd4eeb57276a2f044368a2da82	4	9531	taken	reader-1			
-signed-shortcut-lost|0xe27a2daa63b45d32353375c8cdd2b0d7d46f2987	4	9532	taken	reader-1			
-signed-shortcut-lost|0xe2a6590e59da3733858129cc8a23bbcf0dea3d99	4	9533	taken	reader-1			
-signed-shortcut-lost|0xe2c422d954db416a69fb29137fe552cce0e160e9	4	9534	taken	reader-1			
-signed-shortcut-lost|0xe47ba0240470771389b9b14a06f8a5f2f8595647	4	9535	taken	reader-1			
-signed-shortcut-lost|0xe51f022488246fdb6a93a27a4a43b85ffe49de03	4	9536	taken	reader-1			
-signed-shortcut-lost|0xe52b0cce837f5de2d4d984a667a8117af47d4fb7	4	9537	taken	reader-1			
-signed-shortcut-lost|0xe70252f4bc0b476d2fb70a7b8a67705daaad5990	4	9538	taken	reader-1			
-signed-shortcut-lost|0xe744cee18486fb669a5e608f241db2c88e942ee0	4	9539	taken	reader-1			
-signed-shortcut-lost|0xe7f35256d3ac4bcf743f2b81054b3f3130c52998	4	9540	taken	reader-1			
-signed-shortcut-lost|0xe85bcc25f69326e772177e2a142c0994769bc58f	4	9541	taken	reader-1			
-signed-shortcut-lost|0xe8f553aa7161b3d0bdf37cc57db367e989996544	4	9542	taken	reader-1			
-signed-shortcut-lost|0xe9327a32476a86f96eabe123ca321a4b8d21c66e	4	9543	taken	reader-1			
-signed-shortcut-lost|0xe9ca32785e192abd1bcf4e9fa0160dc47e93ed89	4	9544	taken	reader-1			
-signed-shortcut-lost|0xe9cb5654c8f64b36959e406d91cee593a12b25ad	4	9545	taken	reader-1			
-signed-shortcut-lost|0xeb15909cba81c1c1e052ac23d12276bb493d7807	4	9546	taken	reader-1			
-signed-shortcut-lost|0xeb4bcdc983ddf056619ff648dbcc8b17a3f70794	4	9547	taken	reader-1			
-signed-shortcut-lost|0xec85299bc6d9b84bfdae5194c7a166054d929929	4	9548	taken	reader-1			
-signed-shortcut-lost|0xecacd099234e70d8cd5ee1591ae9246b1bba9a89	4	9549	taken	reader-1			
-signed-shortcut-lost|0xecc4131676001614c27d480bbcb7a013356346a0	4	9550	taken	reader-1			
-signed-shortcut-lost|0xeccd936eb5494e59e879eee8d207c58dfdabce14	4	9551	taken	reader-1			
-signed-shortcut-lost|0xed1f798fc58099ee9b61eb86b985fc4daf83711c	4	9552	taken	reader-1			
-signed-shortcut-lost|0xed46408e8f904ff2b132a9bae3aec5f009165cc6	4	9553	taken	reader-1			
-signed-shortcut-lost|0xed708e4ea54a525142db0a991c5b0112727541a0	4	9554	taken	reader-1			
-signed-shortcut-lost|0xeef48df5f1c509cd9730774b4e8a4464626ef8d5	4	9555	taken	reader-1			
-signed-shortcut-lost|0xf03a896c67e2600a80c81019f7200a1bfcdbb198	4	9556	taken	reader-1			
-signed-shortcut-lost|0xf056374dd1201fdddc00a54ad92f68e48580c83c	4	9557	taken	reader-1			
-signed-shortcut-lost|0xf235c1b8fd0d7f8b52a80a6e3e5906f26fb32ae7	4	9558	taken	reader-1			
-signed-shortcut-lost|0xf26546ee9562ed60f680c747f28a6ae67a805c90	4	9559	taken	reader-1			
-signed-shortcut-lost|0xf2f3bd7ca5746c5fac518f67d1be87805a2be82a	4	9560	taken	reader-1			
-signed-shortcut-lost|0xf350c42c5f078f83641ebfdb3ac51c50635a7c87	4	9561	taken	reader-1			
-signed-shortcut-lost|0xf431263dd7bc0a5b49a43b2fbbc77129e7220349	4	9562	taken	reader-1			
-signed-shortcut-lost|0xf54342d2aa95f6f6afd2535bfafe98a233e201ab	4	9563	taken	reader-1			
-signed-shortcut-lost|0xf55883dd469847c8f2be3f9270ccbf94ed2c6750	4	9564	taken	reader-1			
-signed-shortcut-lost|0xf5cf0a89de830a7df9ef349b812242e9902067aa	4	9565	taken	reader-1			
-signed-shortcut-lost|0xf5e3077173e4c21df78d8712c41c8daea9040481	4	9566	taken	reader-1			
-signed-shortcut-lost|0xf7990a93d7053183da8edd4b8ed44693a3ae5872	4	9567	taken	reader-1			
-signed-shortcut-lost|0xf7f9ef1ce4f496413a490e3925ac4a5f3570503b	4	9568	taken	reader-1			
-signed-shortcut-lost|0xf844b65cda0630b8aba4d092ebfec0a82b317384	4	9569	taken	reader-1			
-signed-shortcut-lost|0xf9162a5e5587872e10f7d93fdcef43741eb39a34	4	9570	taken	reader-1			
-signed-shortcut-lost|0xf92a583ae0241c1924cf5a039555d18ec9082d5c	4	9571	taken	reader-1			
-signed-shortcut-lost|0xfa55129abc65a3ca0649d91f00df0a954fd722b4	4	9572	taken	reader-1			
-signed-shortcut-lost|0xfb2e7b73e28f48cfd27a6bb0d8ea633c581cd739	4	9573	taken	reader-1			
-signed-shortcut-lost|0xfb483696e9885de7a4d205fb8faf6ab972af4181	4	9574	taken	reader-1			
-signed-shortcut-lost|0xfb54c0898a88bfec70f7c113c121296f4a959feb	4	9575	taken	reader-1			
-signed-shortcut-lost|0xfc04710c3f310f6ed84b441cf897a05807312358	4	9576	taken	reader-1			
-signed-shortcut-lost|0xfc31d6227e8b9341bdbf781b58c87c1ccff7ff2b	4	9577	taken	reader-1			
-signed-shortcut-lost|0xfd1c0e6f02f71842b6fff7cdc7a017ee1fd3cdac	4	9578	taken	reader-1			
-signed-shortcut-lost|0xfd8dae8824a5c056a02a03226f23a8faa40be5c9	4	9579	taken	reader-1			
-signed-shortcut-lost|0xfddf84526f61be13660521cfa2e02fbc0708fc11	4	9580	taken	reader-1			
-signed-shortcut-lost|0xfe00627b8e2319202ff4531eac8b6a6393e6a64c	4	9581	taken	reader-1			
-signed-shortcut-lost|0xfe55fd115cc33af63afcc22b8ce7029b9d59dc98	4	9582	taken	reader-1			
-signed-shortcut-lost|0xfe72397935d0ac9687d3a1375d2280403e85250f	4	9583	taken	reader-1			
-signed-shortcut-lost|0xff4245b8fd43f75476608a94768ebb29bb678c2c	4	9584	taken	reader-1			
-signed-shortcut-lost|0xffcd93de1c257d15173c0409028becf5c060980f	4	9585	taken	reader-1			
-signer-upgrade-only|0x3803158fcb1022e2623d6627fd0423c6a79f6be1	4	9586	taken	reader-1			
-signer-upgrade-only|0x5e014b9a97b9d373b5443ff6626a6446a26122b0	4	9587	taken	reader-1			
-signer-upgrade-only|0x6046bec873c98c862086d8e682e4e5b02d37b285	4	9588	taken	reader-1			
-signer-upgrade-only|0x747ce76883a518b3ea28513b4031c40954f16cbb	4	9589	taken	reader-1			
-signer-upgrade-only|0xc67da7daac1adf5099fef0a02a0aff7561b70fa0	4	9590	taken	reader-1			
-signer-upgrade-only|0xdc86a042e7a49b60ec1022ec2169b62cc2750457	4	9591	taken	reader-1			
-signer-upgrade-only|0xed1c9cedd5172101717c36e407965e20afbe603c	4	9592	taken	reader-1			
-7702-own-key-only|0x01335ff366d423610ad3eb758a115953ce716ecd	4	9593	taken	reader-1			
-7702-own-key-only|0x08413bbcbce56c11fd1d5b531b8f17b92f9b34b4	4	9594	taken	reader-1			
-7702-own-key-only|0x0d7132267b8e7a7c05127bcc47cd488a663d01d0	4	9595	taken	reader-1			
-7702-own-key-only|0x10b2b622cf8ed5a09a9fffaa731d769f681f4921	4	9596	taken	reader-1			
-7702-own-key-only|0x12bd37646d8d0096765c5d9fbe52f281e78ba560	4	9597	taken	reader-1			
-7702-own-key-only|0x12e092c6a76a8213b37184cbd6ea74ca0b362bb4	4	9598	taken	reader-1			
-7702-own-key-only|0x173fe4bfa8df9c892f81e12ac20cee4f9e6f53f1	4	9599	taken	reader-1			
-7702-own-key-only|0x1c70048513352ebef7c3127c15e66075b3ca0adb	4	9600	taken	reader-1			
-7702-own-key-only|0x1d2994391fba1563111ebb94727f6c988274bd56	4	9601	taken	reader-1			
-7702-own-key-only|0x2739986db387fd2d1f4651dbd74d4b5e73ebb435	4	9602	taken	reader-1			
-7702-own-key-only|0x30c8b1fea3a7778c8700c407b719602b09686844	4	9603	taken	reader-1			
-7702-own-key-only|0x3f59a29cea08b3e08e5d6eee4c2e0e55ab77a107	4	9604	taken	reader-1			
-7702-own-key-only|0x43417516e73eb7ed2f907d95a404ccc41ae4a819	4	9605	taken	reader-1			
-7702-own-key-only|0x49ebee5df8a09c6b25007b0da68c7a830082a289	4	9606	taken	reader-1			
-7702-own-key-only|0x4f402c3a601d8ff9722bba3927291ea81666ec00	4	9607	taken	reader-1			
-7702-own-key-only|0x81a3c5f7aed0aa75f53a1d4f504da779257c4856	4	9608	taken	reader-1			
-7702-own-key-only|0x8aa24a9998ba0a178dcc4122b50c599266676c5e	4	9609	taken	reader-1			
-7702-own-key-only|0xc98828972a4ddcb525ca381b4a4583459c1b8d8b	4	9610	taken	reader-1			
-7702-own-key-only|0xd1006642fd2e35355e58f5ae077964c5a72b7d00	4	9611	taken	reader-1			
-rotate-signer-before-migrating|0x01535d60ae2f82ea32eb00b9350e6e752ccaca5c	4	9612	taken	reader-1			
-rotate-signer-before-migrating|0x019fe7d9a69e3b2ee8a55ef89430a4311c300cd1	4	9613	taken	reader-1			
-rotate-signer-before-migrating|0x02b55f59b2ba20a7fc3b149fe0ca68a807b6ec35	4	9614	taken	reader-1			
-rotate-signer-before-migrating|0x0451af6fd3ec59d88696160e395fd4af44c3a14d	4	9615	taken	reader-1			
-rotate-signer-before-migrating|0x065a845e15e808f21ea353698741ad3c49025537	4	9616	taken	reader-1			
-rotate-signer-before-migrating|0x0a615fca29792affea7984d88f43ec8005f6591a	4	9617	taken	reader-1			
-rotate-signer-before-migrating|0x0b71a4f0f8206978241c7a4c1495a7932cd5cf08	4	9618	taken	reader-1			
-rotate-signer-before-migrating|0x0b98368ac3f6c226a200eec0ac384305cbab50b2	4	9619	taken	reader-1			
-rotate-signer-before-migrating|0x0cace321dfc4c4be961b9b486f0b03f6285b68a2	4	9620	taken	reader-1			
-rotate-signer-before-migrating|0x0ec0702d4ba4862acf206c803b0991a89de539e1	4	9621	taken	reader-1			
-rotate-signer-before-migrating|0x0f23e1494e8c8888087229a007a3fbc7efe1aa98	4	9622	taken	reader-1			
-rotate-signer-before-migrating|0x0ffcd9ab2826f2f708da6af6d873fa50b05d66a7	4	9623	taken	reader-1			
-rotate-signer-before-migrating|0x106dd49336f91722c4212e68c0743b6d88a1b3d0	4	9624	taken	reader-1			
-rotate-signer-before-migrating|0x10c785db70114d17a3cb694b2bb8170c87684342	4	9625	taken	reader-1			
-rotate-signer-before-migrating|0x11bb50da1ff33cac58844bd13d1d966428c207b0	4	9626	taken	reader-1			
-rotate-signer-before-migrating|0x11c831e116b3d9b1b014e64151e29931ece60b10	4	9627	taken	reader-1			
-rotate-signer-before-migrating|0x11fe3643df62f6cc4f90cd38d7e74edc800e9a69	4	9628	taken	reader-1			
-rotate-signer-before-migrating|0x15392211222b46a0ea85a9a800830486d144848d	4	9629	taken	reader-1			
-rotate-signer-before-migrating|0x15563ab67e2360bdfe7bd549b06f635c684e202e	4	9630	taken	reader-1			
-rotate-signer-before-migrating|0x1a73a9f690bf7f37171b45c6e36a72a6484442bf	4	9631	taken	reader-1			
-rotate-signer-before-migrating|0x1af3b55bbd1a92651d07a8eed73c45a0e6a19c5f	4	9632	taken	reader-1			
-rotate-signer-before-migrating|0x1ccc3e2026bb25ad944130e4f7abf7a69a1607f4	4	9633	taken	reader-1			
-rotate-signer-before-migrating|0x201f06030a86d463bf4b2ce64cb7bc006f483d4d	4	9634	taken	reader-1			
-rotate-signer-before-migrating|0x207171899a0613f4757115097e34c194be51b3e9	4	9635	taken	reader-1			
-rotate-signer-before-migrating|0x247366c5fd6bfc55793600cebfa600fde884e155	4	9636	taken	reader-1			
-rotate-signer-before-migrating|0x263f75532c6995323e232fa87e19791dfb232cf3	4	9637	taken	reader-1			
-rotate-signer-before-migrating|0x2a1f2d53ea762b598a6a1c87c638a964358977a9	4	9638	taken	reader-1			
-rotate-signer-before-migrating|0x2b7d68526fc9b5b11481c73c85670fc00a5c7503	4	9639	taken	reader-1			
-rotate-signer-before-migrating|0x2c4207df459ff83edfb9720d2e6610b3928011d3	4	9640	taken	reader-1			
-rotate-signer-before-migrating|0x3026fb13925d812ff62034a7660d1a4aedf0bec8	4	9641	taken	reader-1			
-rotate-signer-before-migrating|0x31c4a5181f2aefab3e9c3c26f60956779e3d5797	4	9642	taken	reader-1			
-rotate-signer-before-migrating|0x3567e2a6e161f3623307aa4e59ceab6deff6291f	4	9643	taken	reader-1			
-rotate-signer-before-migrating|0x3883ad1d2a5a22b77d855eaf1d614b3cdfe7eb26	4	9644	taken	reader-1			
-rotate-signer-before-migrating|0x39238182004a22ab471e17306ecc198ae06cd3f7	4	9645	taken	reader-1			
-rotate-signer-before-migrating|0x3a00f40dfc3f9bb919b486132f4f0876a64322b9	4	9646	taken	reader-1			
-rotate-signer-before-migrating|0x3bfe113fe756a66c96a8945e00474b1b2377bfb1	4	9647	taken	reader-1			
-rotate-signer-before-migrating|0x3f691fd7780e0d1d5cde5dc8ffbd2ff7fd05a8fe	4	9648	taken	reader-1			
-rotate-signer-before-migrating|0x40138d542f23503429ea7ab9630545d628912446	4	9649	taken	reader-1			
-rotate-signer-before-migrating|0x41049c6be960e676269e858c3881eb66a168206e	4	9650	taken	reader-1			
-rotate-signer-before-migrating|0x46b96e2d84cd2467b8b0b9e9baf94c259ddbe414	4	9651	taken	reader-1			
-rotate-signer-before-migrating|0x482632631c68b589140fdd255dde9659368949ba	4	9652	taken	reader-1			
-rotate-signer-before-migrating|0x4d1a1ba6400a84db4b7c8a25c24f9bc24695be97	4	9653	taken	reader-1			
-rotate-signer-before-migrating|0x4d6c8a8f1209ffe3b0ac348f1db6a3c4082cd192	4	9654	taken	reader-1			
-rotate-signer-before-migrating|0x5241a1fa3ac0c73991a88b506b531b0e1536bf78	4	9655	taken	reader-1			
-rotate-signer-before-migrating|0x52c1200c948a9702df0b202fa9ba1e9c303eabc9	4	9656	taken	reader-1			
-rotate-signer-before-migrating|0x540356ad23cf863f42f991a452eb734f4559e635	4	9657	taken	reader-1			
-rotate-signer-before-migrating|0x564bea2fcaed693f1fd40817ca6c9cbb4b7e4ff1	4	9658	taken	reader-1			
-rotate-signer-before-migrating|0x58050d82a0448617e419302223796b2307156741	4	9659	taken	reader-1			
-rotate-signer-before-migrating|0x5c7ba5c752e9e570ecb485064745804922c34459	4	9660	taken	reader-1			
-rotate-signer-before-migrating|0x5cc529b415c11ded3647c53e9240f9b4733bc51e	4	9661	taken	reader-1			
-rotate-signer-before-migrating|0x608e61ea277bcfd2f19dc8f6586a5f89fbb5b4a4	4	9662	taken	reader-1			
-rotate-signer-before-migrating|0x60f87bf632db1abef2694659c2a73795e715a957	4	9663	taken	reader-1			
-rotate-signer-before-migrating|0x650056604f2a252f4f2043f3c4ccccb71fbe1124	4	9664	taken	reader-1			
-rotate-signer-before-migrating|0x69088d25a635d22dcbe7c4a5c7707b9cc64bd114	4	9665	taken	reader-1			
-rotate-signer-before-migrating|0x6cc1ace12eaafbbedb41560cc48856f3f4fcd6b9	4	9666	taken	reader-1			
-rotate-signer-before-migrating|0x75462291e6fcf7250cd7c6feaea678b59ec7c0fc	4	9667	taken	reader-1			
-rotate-signer-before-migrating|0x75f8440c2d6ef129571feaf51bdbe9c774f5dba8	4	9668	taken	reader-1			
-rotate-signer-before-migrating|0x7636a5bfd763cefec2da9858c459f2a9b0fe8a6c	4	9669	taken	reader-1			
-rotate-signer-before-migrating|0x7ae248812eb2d9267563d60e13fc04b16b7d2746	4	9670	taken	reader-1			
-rotate-signer-before-migrating|0x7c332fea58056d1ef6ab2b2016ce4900773dc399	4	9671	taken	reader-1			
-rotate-signer-before-migrating|0x7de8c9fd07c89bca6415f442fd32f6e0dd5fb4f7	4	9672	taken	reader-1			
-rotate-signer-before-migrating|0x8407b5048824f2d80863857cce0ef47aa429077d	4	9673	taken	reader-1			
-rotate-signer-before-migrating|0x86350a98802c71a143644ca740d40e00aaa2f3be	4	9674	taken	reader-1			
-rotate-signer-before-migrating|0x86b525ab8c5c9b8852f3a1bc79376335bcd2f962	4	9675	taken	reader-1			
-rotate-signer-before-migrating|0x8a9b2d5343b714cfec8ae024b2c261fd81f1b4f7	4	9676	taken	reader-1			
-rotate-signer-before-migrating|0x8ada332ea4a16c08c033b1f17682a8c0d8bb275d	4	9677	taken	reader-1			
-rotate-signer-before-migrating|0x8cdf95fbd7cff3400ab2eced32848df32ae1f5cd	4	9678	taken	reader-1			
-rotate-signer-before-migrating|0x8dc745d9acab28ce2b0ee232ac818fb7ed9937b7	4	9679	taken	reader-1			
-rotate-signer-before-migrating|0x93ee5c97052beb348a0e08184c4859f9bfad731a	4	9680	taken	reader-1			
-rotate-signer-before-migrating|0x947e882261c881f4fc64ed97f44061a129dd7ced	4	9681	taken	reader-1			
-rotate-signer-before-migrating|0x985f3f7d918464c135b926791c31438dcc0a1cfe	4	9682	taken	reader-1			
-rotate-signer-before-migrating|0x98a7af3950c2bfaca4af6f18b4b209310c63bf59	4	9683	taken	reader-1			
-rotate-signer-before-migrating|0x9c637a9b66c533277a75ee0c8fed713e4e4ab176	4	9684	taken	reader-1			
-rotate-signer-before-migrating|0x9dcc816786aa0d6f6fc5ce7c61884211eb9f191a	4	9685	taken	reader-1			
-rotate-signer-before-migrating|0xa43f9da6d516c79ffcc793119283ca7bf682022a	4	9686	taken	reader-1			
-rotate-signer-before-migrating|0xae01b474db9788d2f4c0c180564ff28724ac8c9f	4	9687	taken	reader-1			
-rotate-signer-before-migrating|0xb851597106f13504e5c1d4f0bdf132ce52cc344f	4	9688	taken	reader-1			
-rotate-signer-before-migrating|0xbd0de3c284d6a218c4e8015f7a53e740317d0507	4	9689	taken	reader-1			
-rotate-signer-before-migrating|0xbe86a6f3f271bcc0cc946dfe98ecfefb28e29570	4	9690	taken	reader-1			
-rotate-signer-before-migrating|0xc00edd135596da2b535ba64506f199bef9796bea	4	9691	taken	reader-1			
-rotate-signer-before-migrating|0xc1af6f33498692e230b3e6f31a73aeaf0ad0ca3c	4	9692	taken	reader-1			
-rotate-signer-before-migrating|0xc2c2b6ccf519063d9f1b40b8a2b92b95f05a4fba	4	9693	taken	reader-1			
-rotate-signer-before-migrating|0xc65f344e8e36c9eb7ec7a3c2a6fc2995df670266	4	9694	taken	reader-1			
-rotate-signer-before-migrating|0xccdea2974cf7648e9cb96a22c5e6d0ea7323646e	4	9695	taken	reader-1			
-rotate-signer-before-migrating|0xd1006642fd2e35355e58f5ae077964c5a72b7d00	4	9696	taken	reader-1			
-rotate-signer-before-migrating|0xd3045ed5f97d9e2cbdd0d33787a7cd7e4744e62a	4	9697	taken	reader-1			
-rotate-signer-before-migrating|0xd786e7e7f6cfee69ea994f560c09ff9f23822958	4	9698	taken	reader-1			
-rotate-signer-before-migrating|0xd7c09dad4a304fec72655584e26a10dc0e901924	4	9699	taken	reader-1			
-rotate-signer-before-migrating|0xdaf0925aca005ab00c2f9d286dedb6c507f8117b	4	9700	taken	reader-1			
-rotate-signer-before-migrating|0xdf011f5cff95818ef48501a9b0757831756a1490	4	9701	taken	reader-1			
-rotate-signer-before-migrating|0xf0a4b79f6d846ecead7f327d944eb5d1f3c9045b	4	9702	taken	reader-1			
-rotate-signer-before-migrating|0xfbd49c66061ee40c6733f53a0c9ca03052cc1c09	4	9703	taken	reader-1			
 signed-shortcut-lost|0x0000e7680559c9e9e1693d9f1de451d20a4f0000	4	9704	settled	reader-1	unused	2026-12-02T22:12:14Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x00480b0abbd14f2d61aa2e801d483132e917c18b	4	9705	taken	reader-1			
 signed-shortcut-lost|0x019b16fe5395965a3a17833b05000a9cd3c32e95	4	9706	settled	reader-1	unused	2026-12-02T22:12:12Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x0261041394fd962d125d8e49d516ca6832027b86	4	9707	settled	reader-1	unused	2026-12-02T22:12:10Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x049c74d1985490e39e75fb9610745ecf904dedb2	4	9708	taken	reader-1			
-signed-shortcut-lost|0x056c0aef6f45a76c4a3da82bec566f3cbfea8805	4	9709	taken	reader-1			
-signed-shortcut-lost|0x05edff9c8a684934708d35495080cb10e7be5cdc	4	9710	taken	reader-1			
-signed-shortcut-lost|0x09cc9fb4d2f592b537caec844b270fd2b34d1191	4	9711	taken	reader-1			
 signed-shortcut-lost|0x0aedebf012847dfe8b87054cbe2154b0488a9068	4	9712	settled	reader-1	unused	2026-12-02T22:12:03Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x0af742ad59a82863da582fc9c6d730d72e7c06ee	4	9713	taken	reader-1			
-signed-shortcut-lost|0x0b291dd62c58dcaa04358057da30d2bc067d679d	4	9714	taken	reader-1			
-signed-shortcut-lost|0x0bce608dce5b99aa7cd89de09447a33b347aa294	4	9715	taken	reader-1			
-signed-shortcut-lost|0x0d74cab64fa714eb05f4bd160df3fd7da0207cec	4	9716	taken	reader-1			
 signed-shortcut-lost|0x0e47559add4a837336fbf64f97cfab9ee6634e79	4	9717	settled	reader-1	unused	2026-12-02T22:11:57Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x0e5416a49804bee4118e567ef41b8149284003a7	4	9718	settled	reader-1	unused	2026-12-02T22:11:56Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x0ebb7b413e55f6b56a457dc2e939f2815baf8aae	4	9719	taken	reader-1			
-signed-shortcut-lost|0x0f12420f55a6cb6bd375feeb9a81d2e60ed6c317	4	9720	taken	reader-1			
-signed-shortcut-lost|0x0f2332c34fb0f0d94bb2fd10526c4f55f6e7d2a6	4	9721	taken	reader-1			
 signed-shortcut-lost|0x0f93ba871d56f112e533d62119aa64af4b07ec32	4	9722	settled	reader-1	unused	2026-12-02T22:11:51Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x10a4293985ec8c452170abc197c9314a1f5ebc19	4	9723	taken	reader-1			
 signed-shortcut-lost|0x10ca9ee7ad26a2963e87cb4c6d236bfb06152e1e	4	9724	settled	reader-1	unused	2026-12-02T22:11:48Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x10e2630dc0bafc93f3194012406f1bd2f21d62d2	4	9725	taken	reader-1			
 signed-shortcut-lost|0x112521d4eb0bcfb48869ce60a2d1045021e72afd	4	9726	settled	reader-1	unused	2026-12-02T22:11:45Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x1232a44ce5f092becd1022a5b394063658f5eb9b	4	9727	settled	reader-1	unused	2026-12-02T22:11:44Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x125b1f77ef927eff08edd362c00bf059ffd9d3e6	4	9728	taken	reader-1			
 signed-shortcut-lost|0x135eeb81d2c1fedd263f45e349f818c27d163fa1	4	9729	settled	reader-1	unused	2026-12-02T22:11:41Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x138eae4dc1759a3bca7549e17fa6da7566ab7dcc	4	9730	taken	reader-1			
-signed-shortcut-lost|0x13f387cc27021397ced4b7aca4666628a4f55474	4	9731	taken	reader-1			
-signed-shortcut-lost|0x15b9c47524d3211772ce47b85f350787b2f13c1a	4	9732	taken	reader-1			
-signed-shortcut-lost|0x17c728289dc722647900277172688ec7b9164e9b	4	9733	taken	reader-1			
 signed-shortcut-lost|0x18041dfa61031024179fb448ba91fbd2cbe07c33	4	9734	settled	reader-1	unused	2026-12-02T22:11:35Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x196b2a633362c126622f4c60e6a4003ff6915c90	4	9735	settled	reader-1	unused	2026-12-02T22:11:35Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x19ed039252f4c0842061f2cde6f7bd84c1068a0b	4	9736	settled	reader-1	unused	2026-12-02T22:11:34Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x1b27ed834ee2e0849b915f4d934693e7297dbf71	4	9737	settled	reader-1	unused	2026-12-02T22:11:33Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x1b7288a2fd231b35b693d616c3440c5d775bf02a	4	9738	settled	reader-1	unused	2026-12-02T22:11:32Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x1bb2546466e304b78437e722e6598fc99f9c8163	4	9739	taken	reader-1			
-signed-shortcut-lost|0x1cddd402c6caeebca5889bc1a2e633579361cfdd	4	9740	taken	reader-1			
-signed-shortcut-lost|0x1ee99b36528c1ff95980185f31e7e9d9cfd6126c	4	9741	taken	reader-1			
 signed-shortcut-lost|0x1eeaae657590bd8008427589490a5d8c63b3ee20	4	9742	settled	reader-1	unused	2026-12-02T22:11:28Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x1f9a68cbda029201b131ae54aad6484927eca0fa	4	9743	settled	reader-1	unused	2026-12-02T22:11:28Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x20b0e3d3043ca11106f90f4d65eed16a894a5dc8	4	9744	settled	reader-1	unused	2026-12-02T22:11:27Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x21602190e9698e59a930b66d9eca6c82f83087cc	4	9745	taken	reader-1			
-signed-shortcut-lost|0x226fb6ef0e10046b83c0847c0a7682137c3e2a1b	4	9746	taken	reader-1			
-signed-shortcut-lost|0x25a0ce3d53ad866c5566b0d7fe776e80060afac2	4	9747	taken	reader-1			
 signed-shortcut-lost|0x264afce1d4bb6ae67dbb17771e11c28fdcd65fcb	4	9748	settled	reader-1	unused	2026-12-02T22:11:22Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x266d1020a84b9e8b0ed320831838152075f8c4ca	4	9749	taken	reader-1			
 signed-shortcut-lost|0x26e245d19b59e97d769e1dd2609fccda9b41d6d9	4	9750	settled	reader-1	unused	2026-12-02T22:11:20Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x270601e42fa6a9075ca0c858a13512b113a8eb57	4	9751	settled	reader-1	unused	2026-12-02T22:11:19Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x27d87c679400805f29eb6df5d7ed4e06d90bb94b	4	9752	taken	reader-1			
-signed-shortcut-lost|0x29bd15f2c80f2807c29d2428aa835f2be1098a62	4	9753	taken	reader-1			
-signed-shortcut-lost|0x2b4b5587e288ac3ef19483e2a06b6031b6afbaa0	4	9754	taken	reader-1			
 signed-shortcut-lost|0x2bd1e23a2cd5c52334501b6a1f188009290d84a5	4	9755	settled	reader-1	unused	2026-12-02T22:11:14Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x2c89cb2c8a9c2b4bc1c70308511fe5b76871d744	4	9756	taken	reader-1			
 signed-shortcut-lost|0x2cc9d4000d7ad23e288a2e56b67ceb746a081a1c	4	9757	settled	reader-1	unused	2026-12-02T22:11:12Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x2d590d39671324b05960f293fc8643ba004a3e0a	4	9758	settled	reader-1	unused	2026-12-02T22:11:11Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x2da2e2202833e35440f900857fbf2d4f77df9c7f	4	9759	taken	reader-1			
-signed-shortcut-lost|0x2f13dccbfdaebc380c7c765c680b1b9f0797bede	4	9760	taken	reader-1			
-signed-shortcut-lost|0x2f3d7cde994500e41e75a514ea718ced7b2baac6	4	9761	taken	reader-1			
-signed-shortcut-lost|0x30c724216b890c034e0a1c299ae641565f85355e	4	9762	taken	reader-1			
-signed-shortcut-lost|0x30f53a144c22f897caa58b219b148d44488817b1	4	9763	taken	reader-1			
-signed-shortcut-lost|0x313e90190639be0a4acf9ca1404b96e0a1e050af	4	9764	taken	reader-1			
 signed-shortcut-lost|0x3167074cbe0baf0e6980b9198a14b518166cbaa9	4	9765	settled	reader-1	unused	2026-12-02T22:11:03Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x31c6a21792cf279adf0c1543308b66e46a855423	4	9766	settled	reader-1	unused	2026-12-02T22:11:02Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x3201a7d5183f5c7dc9e07b7af27d32cf630bf5c9	4	9767	settled	reader-1	unused	2026-12-02T22:11:01Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x325441fdb3bd45a8093994303cf9b67f3689ac11	4	9768	settled	reader-1	unused	2026-12-02T22:11:00Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x33a269066457e5e3dc9b6dd1c7d854a7df714b6d	4	9769	settled	reader-1	unused	2026-12-02T22:10:58Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x347833e602e9793671a2b9ea4d3aa02cdaeb66f7	4	9770	settled	reader-1	unused	2026-12-02T22:10:57Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x3612afb4212ff467deb324c970146efaf369b1f3	4	9771	taken	reader-1			
 signed-shortcut-lost|0x38d38751a8cf3c219d00578119fe0d4b73613808	4	9772	settled	reader-1	unused	2026-12-02T22:10:55Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x39b2535b2d86c453e3dd8d81519458624bb38289	4	9773	settled	reader-1	unused	2026-12-02T22:10:54Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x39c06e5630455166aeae0bdedd07eddca765e7ea	4	9774	settled	reader-1	unused	2026-12-02T22:10:52Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x3a9217d148dba292aa6e9fd35cd62814ab035e04	4	9775	settled	reader-1	unused	2026-12-02T22:10:51Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x3d7889c00db0169f502d43addf7aee1d4dd7ff08	4	9776	taken	reader-1			
 signed-shortcut-lost|0x3dd57775a96d14e4f407a41f26d463da778b4088	4	9777	settled	reader-1	unused	2026-12-02T22:10:48Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x3f088a1d26ebc273dc0eb22ab619a7d26e3caf39	4	9778	taken	reader-1			
-signed-shortcut-lost|0x43c64fc395fa68118ba6d20d31dcd3963b938312	4	9779	taken	reader-1			
 signed-shortcut-lost|0x449e1f00abeb3a9ba87945041b31e8ac9e1110b6	4	9780	settled	reader-1	unused	2026-12-02T22:10:44Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x46cf29dc3472f2eadc17f01152adea1f068ef20f	4	9781	settled	reader-1	unused	2026-12-02T22:10:43Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x47ef067043b42a46eabec12a2531b7e6e58adb8e	4	9782	settled	reader-1	unused	2026-12-02T22:10:41Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x47fe82c60cdc848afad0d331eb6c7a4611d69229	4	9783	settled	reader-1	unused	2026-12-02T22:10:40Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x48baebfa0d125a315cc9c5f40d1aa5a1a667e222	4	9784	taken	reader-1			
-signed-shortcut-lost|0x4a1f7d1e8845d88af1fa16a37a8776c0b2a38b05	4	9785	taken	reader-1			
-signed-shortcut-lost|0x4a745dff39bbea970da28dba2ba94db81938ac39	4	9786	taken	reader-1			
-signed-shortcut-lost|0x4ad20016b4ba0361c7966e5ec498d33894a8246d	4	9787	taken	reader-1			
 signed-shortcut-lost|0x51c2341b06aabc03e447e72a5c2201ddc6c13600	4	9788	settled	reader-1	unused	2026-12-02T22:10:23Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x529053e5e639c545ccca485a744213cd979cc9d1	4	9789	settled	reader-1	unused	2026-12-02T22:10:20Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x52bc3aa9d3b1b778c5efcad9c6a21ab19667199d	4	9790	taken	reader-1			
-signed-shortcut-lost|0x52c648fec29ebcc3fe1f553f1fe165897dda5b7f	4	9791	taken	reader-1			
-signed-shortcut-lost|0x55e721fdf54326190153a790ba80a4ebf2f6b21d	4	9792	taken	reader-1			
-signed-shortcut-lost|0x56874b50c6cd46a6c28c880770dfc90db5922f49	4	9793	taken	reader-1			
 signed-shortcut-lost|0x56bdb6b91df6f31d952f418431a2fe5c32b1ab18	4	9794	settled	reader-1	unused	2026-12-02T22:10:05Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x56e21a2c443dce05260dfe71b8129ef3264ff1d0	4	9795	settled	reader-1	unused	2026-12-02T22:10:03Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x5843c018260437068d2218477118e70d6489e589	4	9796	taken	reader-1			
-signed-shortcut-lost|0x5948fe697586f307643bc63be36ceb9c4ae65f32	4	9797	taken	reader-1			
 signed-shortcut-lost|0x5955f80f7def9bd076cf099299790eb32b7983dc	4	9798	settled	reader-1	unused	2026-12-02T22:09:56Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x5968edcdc807817dc92df5bdaff6db147471f7b6	4	9799	settled	reader-1	unused	2026-12-02T22:09:53Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x596c515e8137f8e436bed2750e9b31617ec71701	4	9800	taken	reader-1			
 signed-shortcut-lost|0x59a5e7c08be8356193cd9f92ca8ac95c42ab0bdd	4	9801	settled	reader-1	unused	2026-12-02T22:09:48Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x5a43589fe110bb355ba4a90a9c01476d87e68de8	4	9802	settled	reader-1	unused	2026-12-02T22:09:46Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x5b63655e93e1d805f770aa0f98a99d20c091a9fc	4	9803	settled	reader-1	unused	2026-12-02T22:09:44Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x5bb786160ad709acc3d19301d7102ec428f6e8c3	4	9804	settled	reader-1	unused	2026-12-02T22:09:42Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x5c37a2db518af03c86cf67199975916031810ae7	4	9805	settled	reader-1	unused	2026-12-02T22:09:40Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x5f351e4ed93b49171af68004532ab13eb6873e13	4	9806	taken	reader-1			
-signed-shortcut-lost|0x60104672760d267c013f2346bcc1969438eca697	4	9807	taken	reader-1			
 signed-shortcut-lost|0x6122dcdb838f450dced022398d77f87eb66abd8d	4	9808	settled	reader-1	unused	2026-12-02T22:09:34Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x633d74e10ff1f2f88e879ce054cbd1339b75b73c	4	9809	taken	reader-1			
 signed-shortcut-lost|0x6385dfccd98c658d818436923a5e30d2c8932115	4	9810	settled	reader-1	unused	2026-12-02T22:09:31Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x63b48feb174bab265e0a93f91c4f23d45de4acba	4	9811	settled	reader-1	unused	2026-12-02T22:09:30Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x64196531f8f446716c9e1dbdab516b0989be4d82	4	9812	settled	reader-1	unused	2026-12-02T22:09:29Z	holds nothing and nothing called it in the 90 days before the block
@@ -1909,53 +1644,36 @@ signed-shortcut-lost|0x6b4d5e87cad16579141ecab7fa19929f0c774088	4	9815	settled	r
 signed-shortcut-lost|0x6b6cde165a6cbedc227b0c447fe16ce85b56669a	4	9816	settled	reader-1	unused	2026-12-02T22:09:24Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x6c57f51f88b1898967734d8117c854c15810ff40	4	9817	settled	reader-1	unused	2026-12-02T22:09:23Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x6c58f2fb2faead30ecd53b91a653a3d28eb3ced8	4	9818	settled	reader-1	unused	2026-12-02T22:09:21Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x6d0d8af1e57ddfa11b26b269e7436f720bc8d712	4	9819	taken	reader-1			
 signed-shortcut-lost|0x6d5a92daa0507a034c1e7c73d96a0bfdc6f3bc94	4	9820	settled	reader-1	unused	2026-12-02T22:09:19Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x6e301e140402baa8310d303a57999f8003fee251	4	9821	settled	reader-1	unused	2026-12-02T22:09:18Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x7342f2eca03a976cb7be56e6685d372f2938fd5e	4	9822	settled	reader-1	unused	2026-12-02T22:09:17Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x735751f6f44977b77c13860b353a9637e3c87df2	4	9823	settled	reader-1	unused	2026-12-02T22:09:16Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x759704b23a25bc8cdb90859d9d99fe45a58031a4	4	9824	settled	reader-1	unused	2026-12-02T22:09:14Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x75bd4bdb50925b2e3ff5748cb2a629463338e82d	4	9825	taken	reader-1			
 signed-shortcut-lost|0x75ce7ee80b47b21cb43ec1f0bc4a614590bb6898	4	9826	settled	reader-1	unused	2026-12-02T22:09:11Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x761bf6ac0e833fcf3e7e4d74fee3f32d8aa22b8e	4	9827	settled	reader-1	unused	2026-12-02T22:09:10Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x7683c1acda6a5275c3caba090c2ec79d6200279a	4	9828	taken	reader-1			
 signed-shortcut-lost|0x78de6e443ac2701ae943b734b1519574aa05548e	4	9829	settled	reader-1	unused	2026-12-02T22:09:06Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x79760fd298807ba2cae40cda6a054f7ae54e4642	4	9830	taken	reader-1			
-signed-shortcut-lost|0x79906a5a94cc4a2e1281ba61f1b69b927cea49c6	4	9831	taken	reader-1			
 signed-shortcut-lost|0x799f8eca11edea0c71e2a88e0197a048de07cba1	4	9832	settled	reader-1	unused	2026-12-02T22:09:02Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x7a6bbe7fdd793cc9ab7e0fc33605fcd2d19371e8	4	9833	settled	reader-1	unused	2026-12-02T22:09:00Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x7c6ef45542cab51faa3aeac431ab08a61ca5df4e	4	9834	settled	reader-1	unused	2026-12-02T22:08:59Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x7cbe20e28c77f7b1aeaaddace9b950dbe71e7c26	4	9835	taken	reader-1			
 signed-shortcut-lost|0x7d648a11ae84487526b7474b6a2bc0be3a299bbb	4	9836	settled	reader-1	unused	2026-12-02T22:08:57Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x7e564a95c03d97a8074a24e90c1125a45e9af5f7	4	9837	taken	reader-1			
 signed-shortcut-lost|0x7ed4e8280a93e5c25bdfcb8b494ae9b2bac310cb	4	9838	settled	reader-1	unused	2026-12-02T22:08:55Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x7f6954002ba2e582dac80659b6112293c33e2c76	4	9839	settled	reader-1	unused	2026-12-02T22:08:54Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x8032f6504e5035be92fe0af5540d541fc216e746	4	9840	settled	reader-1	unused	2026-12-02T22:08:53Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x816c9eb9cbdc58fecf3f0f14913b515fddab8fbd	4	9841	taken	reader-1			
 signed-shortcut-lost|0x81dade312d00a029d9646ef10450b46424676811	4	9842	settled	reader-1	unused	2026-12-02T22:08:51Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x8379416f53582f09385b9456f82d3c0d39645d41	4	9843	taken	reader-1			
 signed-shortcut-lost|0x845d6a6f27d34f989c2b31fb8e1a9b2f07459bdd	4	9844	settled	reader-1	unused	2026-12-02T22:08:50Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x85d8fedc47e4c1423a0b06a2eb870ef038355c77	4	9845	settled	reader-1	unused	2026-12-02T22:08:49Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x86ae2fbb51a87752e300077b4fdf18a4917279e6	4	9846	settled	reader-1	unused	2026-12-02T22:08:48Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x896f4d49916ac5cfc36d7a260a7039ba4ea317b6	4	9847	settled	reader-1	unused	2026-12-02T22:08:47Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x8b9481468b7ea2abe4ac6db15567e00a215a2603	4	9848	taken	reader-1			
 signed-shortcut-lost|0x8cc5cbc63c6225892b85ad3d45438fdb7d3031e8	4	9849	settled	reader-1	unused	2026-12-02T22:08:45Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x8d8e541895bb4651cc4e0cb735c87b3ff6035f3b	4	9850	settled	reader-1	unused	2026-12-02T22:08:44Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x8dad5cfdc2df2f5311e21e4dbb988dbbd5154040	4	9851	settled	reader-1	unused	2026-12-02T22:08:44Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x8dc7cb384a7118536dda3ff8f29f505b39032cfa	4	9852	settled	reader-1	unused	2026-12-02T22:08:43Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x8dd2e52ef27c5c5cc97e525073aaf09999a5a3a0	4	9853	taken	reader-1			
-signed-shortcut-lost|0x8e23f55e54a49ccdb4c1215beec54759580299c4	4	9854	taken	reader-1			
 signed-shortcut-lost|0x8f249cda053070fdb135d87e25a89dfbc8785f1d	4	9855	settled	reader-1	unused	2026-12-02T22:08:40Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x90caa74502c2d2362f361279cc21d0e95004786b	4	9856	taken	reader-1			
 signed-shortcut-lost|0x94a1b52369b9409f958105eda441af3c3eca50d3	4	9857	settled	reader-1	unused	2026-12-02T22:08:38Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x95fba41008f1fdd363fd5fd739970064cdaa3c87	4	9858	settled	reader-1	unused	2026-12-02T22:08:37Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x969dfe84ac318531f13b731c7f21af9918802b94	4	9859	taken	reader-1			
 signed-shortcut-lost|0x96e65fbe37af1f3a9f4cae93f8c0058bfef80cdf	4	9860	settled	reader-1	unused	2026-12-02T22:08:35Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x980c680a90631c8ea49fa37b47abc3154219ec1a	4	9861	settled	reader-1	unused	2026-12-02T22:08:34Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x98149f976e90aa35013844d985eb24d462ebb947	4	9862	settled	reader-1	unused	2026-12-02T22:08:32Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0x989e8f547fbca65f4fb0af41e50e4058e6c68166	4	9863	taken	reader-1			
-signed-shortcut-lost|0x99d52b1ca7eb9e122105bfafa8dfa87f51ce8964	4	9864	taken	reader-1			
-signed-shortcut-lost|0x99f08a67f1e1bd08b71c90763534a0c0e35c8c8c	4	9865	taken	reader-1			
 signed-shortcut-lost|0x9a6e41653d95f6d3d8f2a56be7ccc3e130da6441	4	9866	settled	reader-1	unused	2026-12-02T22:08:29Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0x9e7e1b53bc84e38d69bc73e1d56ce25f43160088	4	9867	settled	reader-1	unused	2026-12-02T22:08:28Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0xa164fba87d3d7a2b3b760cd15c72600eead8a319	4	9868	settled	reader-1	unused	2026-12-02T22:08:27Z	holds nothing and nothing called it in the 90 days before the block
@@ -1964,23 +1682,17 @@ signed-shortcut-lost|0xa35b2aa0be02d1d934aeb137b2bb9cf5cdd39c87	4	9870	settled	r
 signed-shortcut-lost|0xa4f500267994f063efba4d8c170ae5ba770eb40d	4	9871	settled	reader-1	unused	2026-12-02T22:08:25Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0xa56a8d406145907e5b147f389360d88532ad968b	4	9872	settled	reader-1	unused	2026-12-02T22:08:24Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0xa7354c2ef027f52c66f6ec766b9bfa0fa32d3a39	4	9873	settled	reader-1	unused	2026-12-02T22:08:23Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0xae00fa7de0a4b1becaefc096dc7f9cbcab70a265	4	9874	taken	reader-1			
 signed-shortcut-lost|0xb080e93a4df61928ed840c713cd5e5a013c96964	4	9875	settled	reader-1	unused	2026-12-02T22:08:21Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0xb131e60200fd30c740f7ffea270b28aa8f26a35a	4	9876	settled	reader-1	unused	2026-12-02T22:08:20Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0xb4ee266d39de1f72849eef84b57214a06bdc4151	4	9877	settled	reader-1	unused	2026-12-02T22:08:19Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0xb50b6393005e6c95f7b8f77034377efa054c595f	4	9878	settled	reader-1	unused	2026-12-02T22:08:19Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0xb5f69901da8dda077ac724622fc079733d978eb4	4	9879	taken	reader-1			
 signed-shortcut-lost|0xb6b1970b936bf8f99a3117c2cc45c2913963da2c	4	9880	settled	reader-1	unused	2026-12-02T22:08:17Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0xb983e01458529665007ff7e0cddecdb74b967eb6	4	9881	taken	reader-1			
-signed-shortcut-lost|0xb9e7dc325642eb7bf58beac473b178a3eb07d37b	4	9882	taken	reader-1			
 signed-shortcut-lost|0xbb49cff629f9c956464211b59a438e8748edc3b4	4	9883	settled	reader-1	unused	2026-12-02T22:08:14Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0xbb68703200fd365ee8f8d12f3dce6cde8a89d983	4	9884	settled	reader-1	unused	2026-12-02T22:08:13Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0xbe18428a15f95cff7b5dd2a75e259e2101c18061	4	9885	settled	reader-1	unused	2026-12-02T22:08:12Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0xbf2c05997fb1a3f82950326adf0e2b16419a4358	4	9886	settled	reader-1	unused	2026-12-02T22:08:11Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0xc022e75e6b69f5283dae373fa16cefbbec027360	4	9887	taken	reader-1			
 signed-shortcut-lost|0xc0dbe0666070f18e4ecfbed7bb2cfeefa4857ce3	4	9888	settled	reader-1	unused	2026-12-02T22:08:09Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0xc1d0e99d92e8f32d28255b8e546f7fe6f03d410f	4	9889	settled	reader-1	unused	2026-12-02T22:08:08Z	holds nothing and nothing called it in the 90 days before the block
-signed-shortcut-lost|0xc1e8bd89726d145aab0471ab6c3528c411626d96	4	9890	taken	reader-1			
 signed-shortcut-lost|0xc23baf1bbd6fb7942da64ea42f662007ebe504cf	4	9891	settled	reader-1	unused	2026-12-02T22:08:06Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0xc2c0c018b15d89f4d280d57aafd71a1826b1c4af	4	9892	settled	reader-1	unused	2026-12-02T22:08:00Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0xc396e955425ffccdbfbe61759aa40f6b4aa8491e	4	9893	settled	reader-1	unused	2026-12-02T22:07:59Z	holds nothing and nothing called it in the 90 days before the block
@@ -2019,7 +1731,6 @@ signed-shortcut-lost|0xf5ae5851288365cab81283716575ea6685fd0545	4	9925	settled	r
 signed-shortcut-lost|0xf89da81a58bc0e6db8d03dc656716d177a0176f8	4	9926	settled	reader-1	unused	2026-12-02T22:07:22Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0xfc1bbe75c631175c43c6864b61c176a243fd8863	4	9927	settled	reader-1	unused	2026-12-02T22:07:22Z	holds nothing and nothing called it in the 90 days before the block
 signed-shortcut-lost|0xfc85db895e070017ab9c84cb65b911d56b729ee9	4	9928	settled	reader-1	unused	2026-12-02T22:07:22Z	holds nothing and nothing called it in the 90 days before the block
-signer-upgrade-only|0x0cd51906e6eaf59ccbd115c93170b4442b98a7ea	4	9929	taken	reader-1			
 signer-upgrade-only|0x9d28e66f07c603d5caf4701447bd7f86d5b1d324	4	9930	settled	reader-1	question	2026-12-02T22:11:01Z	Question: unverified implementation; whether its functions can replace the signer set (rotate-signer, PQ-17) or only an upgrade can (signer-upgrade-only) needs a decompile. The refuter agreed it stays open.
 signer-upgrade-only|0xa229ea24563a02ee7e02a6da9e24bd3c6ced8e73	4	9931	settled	reader-1	moved	2026-12-02T22:11:00Z	Smart account owner with real code loses signed operations, keeps direct execute. This ERC-4337 smart account runs a user operation when owner 0xa6f63815 signs it with ECDSA, or when the owner calls execute itself. If the owner's account takes real code, signed operations stop and direct calls still work; an EIP-7702 delegation keeps both. Owner 0xa6f63815 should call execute directly, or upgrade the account, before moving its own account to INFORMATIONAL PQ-19 (candidate), moved from the old LOW entry. Refuter agreed.
 signer-upgrade-only|0xb6ec4fbea1db4a226004e4ad4ff1268bc48dd0be	4	9932	settled	reader-1	moved	2026-12-02T22:10:59Z	Smart account owner with real code loses signed operations, keeps direct execute. This ERC-4337 smart account runs a user operation when owner 0x7f569a5b signs it with ECDSA, or when the owner calls execute itself. If the owner's account takes real code, signed operations stop and direct calls still work; an EIP-7702 delegation keeps both. Owner 0x7f569a5b should call execute directly, or upgrade the account, before moving its own account to INFORMATIONAL PQ-19 (candidate), moved from the old LOW entry. Refuter agreed.
@@ -2586,8 +2297,3 @@ signed-shortcut-lost|0x0d07033f478f3b585397b854df4a7163cbe8986f	1	10492	settled	
 signed-shortcut-lost|0x60d3d7ebbc44dc810a743703184f062d00e6db7e	1	10493	settled	reader-2	re-rated	2026-12-06T08:54:28Z	Copy row added in this review (Curve crvCRVUSDTBTCWSTETH LiquidityGaugeV6; family row 0x23376482 removed): permit ECDSA only (no ERC-1271 call despite the doc comment) beside approve; 2,037 gauge tokens deposited, mostly by lockers. INFORMATIONAL PQ-19, liveness, whose users. Refuter agreed.
 signed-shortcut-lost|0xb22c05cedbf879a661fcc566b5a759d005cf7b4c	1	10494	settled	reader-2	re-rated	2026-12-06T10:07:39Z	Copy row added in this review (Love/LOVE token in use; family row 0x05b143a0 removed): OZ permit ECDSA only beside approve; 1.58B LOVE, in use. INFORMATIONAL PQ-19, liveness. Refuter agreed; whose unset by the reader under the ruling for money stuck at a token's own address (the $10 is USDT sent to the token).
 signed-shortcut-lost|0x61fac5f038515572d6f42d4bcb6b581642753d50	1	10495	settled	reader-2	re-rated	2026-12-06T10:07:11Z	Proxy row added in this review (INFINIT IN OFT proxy, implementation 0x3fe162dd removed): permit ECDSA only beside approve and send; 855M IN, 14 transfers in the last 2,000 blocks. INFORMATIONAL PQ-19, liveness, whose users. Refuter agreed.
-wallets-fixed-signers|0x532d02c903e6ee2465527bb5d684162f64ebfd6c	1	10394	taken	reader-1			
-rotate-signer-before-migrating|0xe3ff2ebd2d7cb6417ddf9630f5dda72f4e676235	1	10395	taken	reader-1			
-rotate-signer-before-migrating|0x7794c95e435cf6d64b6da4f57d4d3df2058c353d	1	10396	taken	reader-1			
-rotate-signer-before-migrating|0x3c38ca0ecd80f847000d3dc11a186fdd23aa29b1	1	10397	taken	reader-1			
-rotate-signer-before-migrating|0xa9dc8f83230ca42e0f0fe3d25804c55d1127256c	1	10398	taken	reader-1			

@@ -148,7 +148,23 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: r-7d101587, the row's refuter
+  date: 2026-12-01
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Old BitGo-style wallet locks its ETH only if all three signers move to real code. This wallet
+    holds 0.01 ETH and pays out when one of three fixed signers calls and a different signer''s ECDSA signature
+    approves. A signer with real code can still be the caller, so funds lock only once all three signers take real
+    code. An EIP-7702 delegation still works. Before all three signers take real code, have one signer send the
+    ETH, with another''s signature, to a wallet INFORMATIONAL PQ-17 (candidate), re-rated from the old HIGH entry.
+    Refuter agreed.'
 related: []
 ---
 
@@ -178,4 +194,4 @@ Unverified code with BitGo WalletSimple's selectors, read from the disassembly. 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-06: reviewed again and rewritten from checks that were re-run.
