@@ -1,10 +1,12 @@
 name: check
 
-# Every push and pull request: the registry's rules, and the proof that they reject what they should; then every card
-# of the commit imported into SQLite and checked against its file (tools/ingest.py, as the outreach board's server
-# does when main moves), and the public site's data built from that import.
+# Every pull request and every push to main: the registry's rules, and the proof that they reject what they should;
+# then every card of the commit imported into SQLite and checked against its file (tools/ingest.py, as the outreach
+# board's server does when main moves), and the public site's data built from that import. A pull request's finished
+# run starts the verifier (verify.yml), which is why a branch push does not run it twice.
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
