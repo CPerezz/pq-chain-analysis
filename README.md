@@ -27,10 +27,10 @@ flowchart LR
    checks on an archive node.
 3. Someone other than the author reviews it and moves it to `findings/`. Its card is what readers see; its Reviewer
    notes are never shown.
-4. Every push and pull request runs `.github/workflows/check.yml`: the rules and their self-test, then every card
+4. Every pull request and every push to `main` runs `.github/workflows/check.yml`: the rules and their self-test, then every card
    imported into SQLite (`tools/ingest.py`, checked against the files) and the public site's data built from that
    import. `main` takes only pull requests whose `check` and `site` jobs pass.
-5. A pull request that adds cards or changes what one claims is also reviewed by `verify.yml` (`tools/verify_pr.py`):
+5. A pull request that adds cards or changes what one claims is also reviewed by `verify.yml` (`tools/verify_pr.py`) once its `check` run ends:
    Claude checks every such card against an archive node (its facts, checks, source, transaction traces and the other
    findings for its contract), and the pull request is merged when every card holds. Otherwise its comment gives the
    reason for each card it rejects; after a fix or a reply, a `/verify` comment reviews those cards again.
