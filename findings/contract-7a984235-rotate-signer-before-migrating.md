@@ -656,7 +656,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'moved: Anon (2026-12-01): INFORMATIONAL, and he overrides the PR verifier (which wants PQ-15) for this
+  note: 'moved: the study lead (2026-12-01): INFORMATIONAL, and he overrides the PR verifier (which wants PQ-15) for this
     card: no secp256k1 producer signature, the only kind that goes through ecrecover, is in use (all 58 stored are
     ed25519). NEAR light-client bridge filed under rotate-signer-before-migrating, PQ-17 (the tool takes INFORMATIONAL
     only for a migration-notice pattern). Refuter agreed.'

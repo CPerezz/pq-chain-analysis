@@ -80,7 +80,7 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews:
-- who: Claude, reviewer assigned by Anon
+- who: Claude, reviewer assigned by the study lead
   date: 2026-11-20
   by: ai-assisted
   verdict: confirmed

@@ -118,7 +118,7 @@ reviews:
   note: 're-rated: Unverified Vyper meta-transaction wallet: its relayed functions check the owner''s signature
     through a call to the ecrecover precompile with a fixed 3,000 gas and no update path, so under EIP-8151 every
     relayed call fails. Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). Author and refuter agreed; filed
-    at Anon''s word (2026-12-02: the private notes are closed).'
+    at the study lead''s word (2026-12-02).'
 related: []
 ---
 

@@ -118,7 +118,7 @@ reviews:
   verdict: confirmed
   rating: INFORMATIONAL
   note: 'kept: Author and refuter agree; sheet read by Claude. The card is true for both copies and says this address
-    has no supply while 0x3bbaf639…1538 holds the 386M FAIR. Depending on Anon''s question 1, the card may move
+    has no supply while 0x3bbaf639…1538 holds the 386M FAIR. Depending on the study lead''s question 1, the card may move
     to the live copy; its text stays true either way.'
 related: []
 ---

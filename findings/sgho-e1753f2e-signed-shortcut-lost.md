@@ -157,7 +157,7 @@ reviews:
     no longer use share permit, and its depositWithPermit reverts unless it approved GHO earlier (GHO''s permit
     is ECDSA-only and the failure is swallowed before the pull); approve and deposit stay open; an EIP-7702 delegation
     keeps both working. Second version after the first refuter found the deposit path; the fresh refuter agrees.
-    Claude read the sheet. sGHO''s own PQ-1 exposure is parked for Anon.'
+    Claude read the sheet. sGHO''s own PQ-1 exposure is parked for the study lead.'
 related: []
 ---
 

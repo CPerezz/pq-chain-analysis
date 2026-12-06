@@ -450,8 +450,8 @@ reviews:
   rating: CRITICAL
   note: 're-rated: CRITICAL (PQ-14): Bitlagio dice bets can no longer settle once EIP-8151 raises the signature
     cost. No update path: the fixed gas makes the check fail for good under EIP-8151, whatever the contract holds
-    then. Re-rated MEDIUM -> CRITICAL by Anon''s rule (D-029): a gas amount fixed in the code with no update path
-    is CRITICAL whatever the contract holds today. The facts are those the refuters checked. Waits for Anon''s sign-off.
+    then. Re-rated MEDIUM -> CRITICAL by the study lead''s rule (D-029): a gas amount fixed in the code with no update path
+    is CRITICAL whatever the contract holds today. The facts are those the refuters checked. Waits for the study lead''s sign-off.
     Claude read the card and the answers.'
 related: []
 ---
@@ -480,7 +480,7 @@ A non-owner's ETH to the fallback calls makeBet, which records the bet and asks 
 - Ruled out: open bets whose stakes would be players' money: betsKeys has six entries and every bet has numberRolled > 0, so the 2.65 ETH is the house pot.
 - Ruled out: a closed path: bets are still accepted at the block (an eth_call from an unrelated address to the fallback succeeded, paid from the pot); not a card check, the check kinds cannot send value.
 - Ruled out: an owner that cannot act: owner() is an account without code that has sent 6 transactions.
-- Ruled out: Rating: Anon's rule: a gas amount fixed in the code with no update path is CRITICAL whatever the contract holds or locks today. It was MEDIUM under the older rubric row for nothing locked or the operator's own money.
+- Ruled out: Rating: the study lead's rule: a gas amount fixed in the code with no update path is CRITICAL whatever the contract holds or locks today. It was MEDIUM under the older rubric row for nothing locked or the operator's own money.
 
 ### Questions
 

@@ -137,7 +137,7 @@ reviews:
     with ecrecover, all gas forwarded) passes today, reverts under EIP-8151 at its sender''s limit, still reverts
     with 300,000 more gas (an inner call then gets too little gas), and passes with 1,000,000 more (the reader''s
     run with the study''s engine, 2026-12-02; 3,000,000 more in the study''s readings). The sender''s gas limit,
-    which the sender raises: LOW PQ-18 (Anon asked for CRITICAL or HIGH only if more gas could not fix it). The
+    which the sender raises: LOW PQ-18 (the study lead asked for CRITICAL or HIGH only if more gas could not fix it). The
     reader changed the action per the refuter''s objection (raise by up to 1,000,000, the amount replayed, not 600,000).'
 related: []
 ---

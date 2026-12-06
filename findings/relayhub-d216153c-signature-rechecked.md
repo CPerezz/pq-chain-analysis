@@ -203,7 +203,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-  note: 're-rated: Anon (2026-12-01): MEDIUM PQ-15, liveness. GSN v1 RelayHub: penalizeRepeatedNonce and penalizeIllegalTransaction
+  note: 're-rated: the study lead (2026-12-01): MEDIUM PQ-15, liveness. GSN v1 RelayHub: penalizeRepeatedNonce and penalizeIllegalTransaction
     recover a relay from its own signed transactions; a cheating relay with real code escapes the slash (''Unstaked
     relay'') and the reporter gets nothing; withdraw and unstake still work, nothing is locked; no upgrade path;
     the hub holds 10.169 ETH of deposits and stakes together. Whether any relay is staked now stays a question on

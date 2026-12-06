@@ -205,7 +205,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: CRITICAL
-  note: 'kept: Anon (2026-12-01): the card now also says Provable''s two known callback senders are silent since
+  note: 'kept: the study lead (2026-12-01): the card now also says Provable''s two known callback senders are silent since
     early 2022 (REFUTER.md rule), backed by the sender nonce checks; nothing else changed. CRITICAL PQ-14 kept.'
 related: []
 ---

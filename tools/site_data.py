@@ -4,7 +4,7 @@
 # ///
 """Build the site's data from the studies' result tables and the registry's cards.
 
-  uv run --with pyyaml python board/ingest.py . DB    the cards in SQLite, checked against the files
+  uv run --with pyyaml python tools/ingest.py . DB    the cards in SQLite, checked against the files
   uv run tools/site_data.py DB [OUT]                  OUT/data.json, OUT/cards/<xx>.json and OUT/copies/<xx>.json;
                                                       OUT defaults to docs
 
@@ -14,7 +14,7 @@ cards/<xx>.json holds the cards themselves, by the first two hex digits of their
 lets a reader see: never `admin`, `activity.last`, `primitive`, `checks` or the Reviewer notes. A card with copies
 also gets `family_value`, what its whole code family holds: [addresses, addresses holding something, USD, date].
 copies/<xx>.json maps a code hash to the cards of its code family, by the hash's first two hex digits: the lookup
-finds the cards of the code an address runs. Both come from the EIP-8151 study's results (board/value.py export).
+finds the cards of the code an address runs. Both come from the EIP-8151 study's results (the board's value.py export).
 """
 
 import csv
@@ -28,9 +28,9 @@ from pathlib import Path
 import pandas as pd
 
 TABLES = [
-    "t1_categories", "t1_meta", "t2_roles_mutability", "t3_value_by_role", "eth_held_by_role",
-    "curated_coverage", "curated_by_function", "curated_by_reliance", "curated_by_upgradeability",
-    "curated_by_ecdsa_order", "curated_by_signer", "curated_by_crypto_role", "curated_reliance_x_upgradeability",
+    "t1_categories", "t2_roles_mutability", "t3_value_by_role",
+    "curated_coverage", "curated_by_function", "curated_by_reliance",
+    "curated_by_ecdsa_order", "curated_reliance_x_upgradeability",
     "permit_tokens_market_cap", "lattice_contracts", "l2_tvs_by_state_validation",
 ]
 CONTRACT_COLS = ["address", "protocol", "contract_name", "is_account", "function", "signer", "reliance", "ecdsa_order",
@@ -83,7 +83,7 @@ def main():
     of_family: dict[str, list[str]] = {}
     for c in cs:
         whole = families.get(c.get("family")) if c["copies"] > 1 else None
-        if whole and whole[0] <= c["copies"]:  # its whole family, not a part of it (board/ingest.py, Values.of)
+        if whole and whole[0] <= c["copies"]:  # its whole family, not a part of it (tools/ingest.py, Values.of)
             c["family_value"] = whole
         if c.get("family"):
             of_family.setdefault(c["family"], []).append(c["id"])

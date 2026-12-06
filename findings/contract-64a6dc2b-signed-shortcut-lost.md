@@ -241,7 +241,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'moved: Anon (2026-12-01): one more focused pass. Unverified proxy: the fixed key 0xa72df45a can make by
+  note: 'moved: the study lead (2026-12-01): one more focused pass. Unverified proxy: the fixed key 0xa72df45a can make by
     direct call 0x8550c6ad the same executor call (0x406e) as the signed 0x4348352c, so a key with real code loses
     only the signed path; the owner contract or the key can install modules (0xaa4ee5a6) that run as this contract
     and could replace the key. Moved to signed-shortcut-lost, PQ-19, INFORMATIONAL. Refuter agreed.'

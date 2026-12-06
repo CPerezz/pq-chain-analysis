@@ -160,7 +160,7 @@ reviews:
     the owner, no ERC-1271, no upgrade or owner path, so a holder that migrates stays forgeable and a forged permit''s
     spender moves its wstETH (4,682,948 stETH back 3,747,979 wstETH). The first refuter''s only objection was the
     header''s last-activity date (the study''s datum was stale; new cards no longer show it); its second run and
-    the second refuter agree. Claude read the sheet. Waits for Anon''s sign-off.'
+    the second refuter agree. Claude read the sheet. Waits for the study lead''s sign-off.'
 related: []
 ---
 

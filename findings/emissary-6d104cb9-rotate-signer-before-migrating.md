@@ -121,7 +121,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'moved: Anon (2026-12-01): a rotate-signer notice on both the implementation and the proxy (overrides, for
+  note: 'moved: the study lead (2026-12-01): a rotate-signer notice on both the implementation and the proxy (overrides, for
     this contract, the rule that an implementation not used alone has no finding). The Compact Emissary implementation:
     setConfig lets any sponsor store an ECDSA signer for itself; no config set (no EmissaryConfigUpdated logs, blocks
     24,534,681 to 26,438,999); the card names the proxy''s own card. Moved to rotate-signer-before-migrating, PQ-17,

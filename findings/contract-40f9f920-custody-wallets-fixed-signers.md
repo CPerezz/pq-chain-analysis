@@ -313,7 +313,7 @@ reviews:
     Evidence is bytecode, one real payout of November 2026 and the replays of a same-code wallet (works today and
     under EIP-8151, fails with code at a signer, works with a delegation there). Author A-40f9f920; refuter R-40f9f920
     disassembled the code itself and agreed with no objection; the reader changed nothing. Not this row''s card:
-    three forged owner keys would move the ETH (PQ-12); no row carries that for this wallet, parked for Anon.'
+    three forged owner keys would move the ETH (PQ-12); no row carries that for this wallet, parked for the study lead.'
 related: []
 ---
 

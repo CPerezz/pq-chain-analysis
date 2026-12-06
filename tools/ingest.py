@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Copy the reviewed findings of a pq-chain-analysis checkout into SQLite, for the outreach board.
+"""Copy the reviewed findings of a pq-chain-analysis checkout into SQLite, for the public site (tools/site_data.py) and
+the team's private outreach board.
 
   python3 ingest.py REPO DB [VALUES]             rebuild DB from REPO/findings/ (VALUES: value.py's values.db)
   python3 ingest.py --current REPO DB [VALUES]   exit 0 if DB was built from what REPO holds now, else 1

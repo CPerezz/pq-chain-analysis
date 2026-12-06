@@ -203,7 +203,7 @@ reviews:
     through ecrecover alone, the recovered manager can withdraw, borrow and withdraw collateral for the user, and
     the contract cannot change; a holder that migrates without real code stays forgeable (the dossier''s delegated
     replay). Named ''Morpho'' as its verified source does (the second refuter''s only objection, fixed by Claude).
-    Refuters agree on the final card; Claude read the sheet. Waits for Anon''s sign-off before filing.'
+    Refuters agree on the final card; Claude read the sheet. Waits for the study lead''s sign-off before filing.'
 related: []
 ---
 
