@@ -76,7 +76,7 @@ def sheet(key: str) -> str:
     d, out = dossier(key), out_dir(key)
     r, f = d["row"], d["facts"]
     L = [f"=== {key}", f"state {state} ({who}) · wave {r['wave']} · from {r['src']} · was {r.get('old_sev')} · {money(r.get('value_usd'))} · {r.get('txs') or 0} txs "
-         f"· placed by {r['placed']} · {r['reviewed']} · copies {r.get('copies') or 1}",
+         f"· placed by {r.get('placed') or '-'} · {r.get('reviewed') or '-'} · copies {r.get('copies') or 1}",
          f"tool facts: {f['code_bytes']:,} bytes, {'verified ' + f['name'] if f['verified'] else 'not verified'}, proxy_of {f['proxy_of'] or '-'} ({f['proxy_kind'] or 'none'}), "
          f"upgradeable {f['upgradeable'] or 'empty'}, admin {f['admin'] or '-'}, own value {money(f['value_usd'])}",
          f"OLD CLAIM (untrusted): {r.get('old_note') or ''}"[:700], "LEADS:"] + [f"  - {x}" for x in leads(d)]
