@@ -12842,3 +12842,23 @@ at	key	who	step	outcome	detail
 2026-12-06T04:52:30Z	rotate-signer-before-migrating|0x946dc10e5d56a3d7619859be53f99d3e4e3c4cef	reader-2	file	removed	
 2026-12-06T04:52:30Z	signed-shortcut-lost|0xdeadc0de0000e54725ad1bf220324717043e02bf	reader-2	file	removed	
 2026-12-06T04:52:30Z	rotate-signer-before-migrating|0xc287d78327d1f528c090c5215a3e28e651c47303	reader-2	file	removed	
+2026-12-06T04:54:13Z	rotate-signer-before-migrating|0x77c62e8f384d4999ac75706327bcbecc1b9eb048	reader-2	take		
+2026-12-06T04:54:13Z	signed-shortcut-lost|0xaec1f783b29aab2727d7c374aa55483fe299fefa	reader-2	take		
+2026-12-06T04:54:13Z	sender-gas-limits|0x7704ccbfb5e9791a9639bcdfe13366964f4599f2	reader-2	take		
+2026-12-06T04:54:13Z	signed-shortcut-lost|0x2c815eabfff3836806b6b8c22771c7fb7272f59f	reader-2	take		
+2026-12-06T04:54:13Z	signed-shortcut-lost|0x60e69429544e9434f826179f3f86a15436cb7d11	reader-2	take		
+2026-12-06T04:54:13Z	signed-shortcut-lost|0x3e76dd57e649a263a532cc9bcc58b32a065fb2a4	reader-2	take		
+2026-12-06T04:54:13Z	signed-shortcut-lost|0x947a111bcc4b07facd27c8ae049fa4d9b989e230	reader-2	take		
+2026-12-06T04:54:13Z	fixed-gas-recovery|0x6b0f51c63b1b7d0c2246fe24a653f2c0eb74dd60	reader-2	take		
+2026-12-06T04:54:13Z	signed-shortcut-lost|0x0009a92f5b355cbb75a57d8a97bb6e7718a02a44	reader-2	take		
+2026-12-06T04:54:13Z	signed-shortcut-lost|0x23376482abc1403e24306d6d09da10df7f9c570f	reader-2	take		
+2026-12-06T04:54:13Z	signed-shortcut-lost|0x4f380192c76a959b0dd271d2bf6b8fecebe74479	reader-2	take		
+2026-12-06T04:54:13Z	signed-shortcut-lost|0x834343366bcdf2db4ed4cef8ca9e0c1152c1af78	reader-2	take		
+2026-12-06T04:54:13Z	7702-own-key-only|0x4e9077fb0a09b8dea7fafc93895ed76828e5276a	reader-2	take		
+2026-12-06T04:54:13Z	rotate-signer-before-migrating|0x63ff95c79bf61486c600eb8af4cce4c0a9a4068b	reader-2	take		
+2026-12-06T04:56:19Z	signed-shortcut-lost|0x947a111bcc4b07facd27c8ae049fa4d9b989e230	a-947a111b	author	not-affected	not-affected
+2026-12-06T04:57:24Z	signed-shortcut-lost|0x2c815eabfff3836806b6b8c22771c7fb7272f59f	a-2c815eab	author	not-affected	not-affected
+2026-12-06T05:02:26Z	signed-shortcut-lost|0xda892c989d07a18b5dd3f392d949f00df15c5736	reader-2	reopen		Verifier on #159: PQ-16 needs funds or rights that stay locked; withdraw (Vault.sol:155) frees the balance by direct call, and the fee receiver's own signature only admits it to fees, which is PQ-21 entry-by-own-signature-only. Reader agrees (same as the Chronicle lift ruling).; deleted findings/tychorouter-da892c98-own-signature-only-exit.md
+2026-12-06T05:03:56Z	signed-shortcut-lost|0xda892c989d07a18b5dd3f392d949f00df15c5736	reader-2	author	finding	confirmed INFORMATIONAL PQ-21 as tychorouter-da892c98-entry-by-own-signature-only
+2026-12-06T05:03:57Z	signed-shortcut-lost|0xda892c989d07a18b5dd3f392d949f00df15c5736	reader-2	reader	moved	Reopened on the verifier's rejection on #159 and refiled as entry-by-own-signature-only INFORMATIONAL PQ-21: the fee receiver named in a call must ECDSA-sign the fee terms to be admitted to client fees; withdraw frees vault balances by direct call, so nothing is locked (not PQ-16). Paused since 2026-09-16. whose operator. Ruled_out records the PQ-16 exclusion.
+2026-12-06T05:04:52Z	signed-shortcut-lost|0xda892c989d07a18b5dd3f392d949f00df15c5736	reader-2	file	moved	findings/tychorouter-da892c98-entry-by-own-signature-only.md

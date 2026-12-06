@@ -1,12 +1,12 @@
 ---
-id: tychorouter-da892c98-own-signature-only-exit
+id: tychorouter-da892c98-entry-by-own-signature-only
 format: 2
 title: TychoRouter fee clients whose accounts take real code lose signed client fees
 status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a fee client moves its account to real code; its vault balance stays withdrawable.
 category: migration-notice
-pattern: PQ-16
+pattern: PQ-21
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -291,11 +291,10 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'moved: TychoRouter: the fee receiver named in a call must ECDSA-sign the fee terms for the router to pay
-    its fee and top-up from the client''s vault; no signature-free route does the same, and the key is the one named
-    in the call, so own-signature-only-exit INFORMATIONAL PQ-16, liveness (was LOW signed-shortcut-lost); paused
-    since 2026-09-16, unpauser Safe. whose operator: the holdings are the router''s own fee-receiver vault balance
-    (refuter''s fix with its checks), applied by the reader; resubmitted ACCEPTED.'
+  note: 'moved: Reopened on the verifier''s rejection on #159 and refiled as entry-by-own-signature-only INFORMATIONAL
+    PQ-21: the fee receiver named in a call must ECDSA-sign the fee terms to be admitted to client fees; withdraw
+    frees vault balances by direct call, so nothing is locked (not PQ-16). Paused since 2026-09-16. whose operator.
+    Ruled_out records the PQ-16 exclusion.'
 related: []
 ---
 
@@ -323,6 +322,7 @@ Every swap entry (splitSwap, sequentialSwap, singleSwap and their vault and Perm
 - Ruled out: a stored signer: the recovered address is compared with the fee receiver named in each call, not a stored key.
 - Ruled out: a fixed gas budget: OpenZeppelin ECDSA.recover uses Solidity ecrecover with all but 1/64 of the gas; the dossier lists no replays and no recoveries in the trace window.
 - Ruled out: locked funds: a client's vault balance leaves by withdraw (msg.sender, no pause check, Address.sendValue); swaps without a client fee skip the signature.
+- Ruled out: PQ-16 (own-signature-only exit): withdraw frees a client's vault balance by direct call with no signature, so nothing is locked; the fee receiver's own signature only admits it to client fees, which is PQ-21 (verifier on #159).
 
 ### History
 
