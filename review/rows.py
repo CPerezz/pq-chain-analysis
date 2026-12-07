@@ -375,7 +375,7 @@ def cmd_lanes(_):
         for first, last in spans:
             for state, k in c.execute("SELECT state, count(*) FROM rows WHERE ord BETWEEN ? AND ? GROUP BY state", (first, last)):
                 n[state] = n.get(state, 0) + k
-        print(f"{who:>10}  {', '.join(f'{a}-{b}' for a, b in spans):<24}" + "  ".join(f"{s} {n.get(s, 0):,}" for s in STATES))
+        print(f"{who:>10}  " + "  ".join(f"{s} {n.get(s, 0):>6,}" for s in STATES) + f"   ords {', '.join(f'{a}-{b}' for a, b in spans)}")
 
 
 def cmd_sync(args):

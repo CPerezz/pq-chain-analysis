@@ -4,6 +4,13 @@ Every row is one contract under one root issue that the EIP-8151 study filed in 
 before anyone read the contract. Each row ends as a reviewed format-2 card in `findings/`, a removal, or a question
 for the owner. Rows already settled are in `findings/` (format 2) and are not in this queue.
 
+**Returned on 2026-12-07:** the 27,323 rows that the idle rule (an address that held nothing and got no call "has no
+finding") had dropped before the hand-over, without review. The owner withdrew the rule ("file everything we find"),
+so they are open rows again, from queue position 20,000: 36 the study rated CRITICAL, 453 HIGH, 519 MEDIUM, the rest
+LOW. Whole code families were dealt to the eight lanes. They have no dossier in `data/`: `review.dossier` builds one
+from the node when a row is first opened, without the study's scan and use leads, so the shortcut recipe leaves them
+to readers. Two dropped rows stay with the owner.
+
 ## State at the hand-over (2026-11-22)
 
 9,557 rows are open, every one `todo`, ordered CRITICAL first. By issue and by the rating the old registry gave them
@@ -272,7 +279,7 @@ What you refute: `review/work/out/DIR/refuter_input.md`. Dossier: `review/work/d
 | Path | What | Committed |
 |---|---|---|
 | `AUTHOR.md`, `REFUTER.md` | The two agents' instructions | yes |
-| `data/rows.jsonl.gz` | The open rows at the hand-over: each row's old claim (untrusted), old rating, value, family | yes |
+| `data/rows.jsonl.gz` | The open rows at the hand-over, and from position 20,000 the rows returned on 2026-12-07: each row's old claim (untrusted), old rating, value, family | yes |
 | `data/dossiers.jsonl.gz`, `data/decompiled.jsonl.gz` | Their dossiers, built from the study's tables at block 26,438,999, and decompiled code by code hash | yes |
 | `data/copies.tsv.gz` | The copies that get a card of their own (`review.rows copies`): address, code family, USD held on 2026-11-20 (`board/value.py export`) | yes |
 | `added.jsonl` | Rows added in review | yes |
