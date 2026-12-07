@@ -13,13 +13,14 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x45804880de22913dafe09f4980848ece6ecbaf78'
-  name: AdminUpgradeabilityProxy
+  name: PAXG
   code: verified
   code_url: https://etherscan.io/address/0x7da4c5d9eca180a03765a6d27196f2a0380fa543#code
   proxy_of: '0x7da4c5d9eca180a03765a6d27196f2a0380fa543'
   copies: 2
   family: 9c1bb3eae284208dab791960560236e1
-  admin: '0x6d8b8f7ebd9860e80694665f05033df06ddc3acc'
+  upgradeable: 'yes'
+  admin: '0x4a515afe11581fd87ba90d6459dc93db6591f5e3'
 value:
   usd: 115458
   basis: held
@@ -224,3 +225,4 @@ permit (both overloads) and the EIP-3009 transfer, receive and cancel authorizat
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-07: header facts re-read after the tool learned the ZeppelinOS proxy slots: name is the implementation's (was the proxy's), upgradeable yes and admin from the proxy's admin slot (admin was owner()).

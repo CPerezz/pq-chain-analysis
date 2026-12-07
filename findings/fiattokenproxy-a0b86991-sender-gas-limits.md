@@ -13,14 +13,14 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
-  name: FiatTokenProxy
+  name: FiatTokenV2_2
   code: verified
   code_url: https://etherscan.io/address/0x43506849d7c04f9138d1a2050bbf3a0c054402dd#code
   proxy_of: '0x43506849d7c04f9138d1a2050bbf3a0c054402dd'
   copies: 126
   family: 0e8d4075ae67416750b494f3e00dbd8b
   upgradeable: 'yes'
-  admin: '0xfcb19e6a322b27c06842a71e8c725399f049ae3a'
+  admin: '0x807a96288a1a408dbc13de2b1d087d10356395d2'
 value:
   usd: 276417
   basis: held
@@ -273,3 +273,4 @@ The proxy delegates every call with all gas to the implementation in the zeppeli
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-07: header facts re-read after the tool learned the ZeppelinOS proxy slots: name is the implementation's (was the proxy's), admin is the proxy's admin slot, as the adminslot check reads (was owner()).
