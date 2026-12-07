@@ -1,6 +1,6 @@
 # Patterns
 
-A finding names one pattern id (`pattern` in format 2; `patterns` in format 1). Its category is the pattern's
+A finding names one pattern id (`pattern`). Its category is the pattern's
 category, and the card shows the pattern's **In words** line, never its id. To add a pattern or a category, add it
 here in the same pull request as the finding that needs it. Ids are never renumbered or reused; new patterns continue
 the numbering.
@@ -11,7 +11,7 @@ When more than one pattern could fit a contract, "Choosing between patterns" bel
 
 ## Categories
 
-What a reader sees instead of a class. The card shows the name in quotes; `<change>` is the change the study examines.
+What a reader sees. The card shows the name in quotes; `<change>` is the change the study examines.
 
 - **quantum-exposure** ("Forgeable by a quantum computer"): someone with a quantum computer could forge a signature
   or proof this contract trusts, on today's chain.
@@ -69,21 +69,10 @@ for others: one key that authorises value (quotes, claims, sponsorship, vouchers
 threshold that attests a message, a price or a report is PQ-5; the owner keys of a wallet that holds its own assets
 are PQ-12, whatever its threshold.
 
-## Classes (format 1, until every finding is converted)
-
-- **exposure**: something a quantum attacker can do through a contract, or that post-quantum users cannot do, as the
-  chain is today.
-- **regression**: something that works today and breaks for everyone when a protocol change activates.
-- **migration-hazard**: something an account loses by migrating once a protocol change is live.
-- **protection-gap**: a path a protocol change is meant to protect and does not reach.
-- **spec-issue**: a defect or an ambiguity in the text of a specification.
-
-Each pattern has a **Category**, an **In words** line for readers, a **Class** (format 1) and **Detection** notes (how
-a study finds it). Exposure patterns also have a **Trigger** (what a quantum attacker must break).
+Each pattern has a **Category**, an **In words** line for readers and **Detection** notes (how a study finds it).
+Exposure patterns also have a **Trigger** (what a quantum attacker must break).
 
 ## PQ-1: User signature checked with ECDSA only
-
-**Class:** exposure
 
 **Category:** quantum-exposure
 
@@ -101,8 +90,6 @@ the funds to a fresh address stops that.
 
 ## PQ-2: ECDSA tried before ERC-1271, or the signer chooses the scheme
 
-**Class:** exposure
-
 **Category:** quantum-exposure
 
 **In words:** Accepts newer signatures but still also accepts today's (ECDSA) ones, which a quantum computer could forge.
@@ -117,8 +104,6 @@ ECDSA. A migrated address stays forgeable with its old key.
 
 ## PQ-3: ERC-1271 path limited to 65-byte signatures
 
-**Class:** exposure
-
 **Category:** quantum-exposure
 
 **In words:** Passes only short, old-style signatures to smart accounts, so accounts with post-quantum keys cannot use it.
@@ -131,8 +116,6 @@ account. Post-quantum users are locked out of the path; nothing is forgeable bey
 **Detection:** verified source; interfaces taking `uint8 v, bytes32 r, bytes32 s`.
 
 ## PQ-4: One operator ECDSA key authorises value
-
-**Class:** exposure
 
 **Category:** quantum-exposure
 
@@ -148,8 +131,6 @@ does not help; the contract must verify a different scheme.
 
 ## PQ-5: Committee of ECDSA signers attests a fact
 
-**Class:** exposure
-
 **Category:** quantum-exposure
 
 **In words:** Trusts a group of signers, such as a bridge or oracle committee; forging enough of their keys fakes its messages.
@@ -163,8 +144,6 @@ LayerZero DVNs, oracle networks). Forging m keys releases or mints whatever the 
 
 ## PQ-6: BLS aggregate signatures
 
-**Class:** exposure
-
 **Category:** quantum-exposure
 
 **In words:** Trusts a committee's combined (BLS) signature, which a quantum computer could forge.
@@ -177,8 +156,6 @@ from public keys, so any quorum can be forged.
 **Detection:** pairing precompile calls with aggregate-key checks; EigenLayer `BLSSignatureChecker` and similar.
 
 ## PQ-7: SNARK verification over a pairing curve
-
-**Class:** exposure
 
 **Category:** quantum-exposure
 
@@ -195,8 +172,6 @@ hash-based (STARK/FRI or WHIR) verifier at several times the gas.
 
 ## PQ-8: KZG blob commitment opening
 
-**Class:** exposure
-
 **Category:** quantum-exposure
 
 **In words:** Relies on blob data commitments (KZG) whose setup a quantum computer could break.
@@ -211,8 +186,6 @@ fall back to calldata data availability (switchable by its admin) can leave KZG 
 
 ## PQ-9: P-256 passkeys
 
-**Class:** exposure
-
 **Category:** quantum-exposure
 
 **In words:** Accepts passkey (P-256) signatures, which a quantum computer could forge.
@@ -225,8 +198,6 @@ WebAuthn / passkey signatures on secp256r1, through the 0x100 precompile or a So
 **Detection:** `p256verify` calls; P-256 modulus in `modexp` calls; P-256 constants in bytecode.
 
 ## PQ-10: RSA identity signatures
-
-**Class:** exposure
 
 **Category:** quantum-exposure
 
@@ -241,8 +212,6 @@ must move to post-quantum keys before the contract can.
 
 ## PQ-11: secp256k1 algebra (VRF, Schnorr)
 
-**Class:** exposure
-
 **Category:** quantum-exposure
 
 **In words:** Uses elliptic-curve maths for randomness or group signatures; a quantum computer could pick the result or sign for the group.
@@ -255,8 +224,6 @@ threshold signatures. Forging the key lets an attacker choose randomness or sign
 **Detection:** `ecrecover` plus secp256k1-field `modexp` in one contract.
 
 ## PQ-12: Wallet owners are ECDSA keys
-
-**Class:** exposure
 
 **Category:** quantum-exposure
 
@@ -271,8 +238,6 @@ owners or modules, by moving funds where the signer set is fixed.
 **Detection:** Safe and ERC-4337 selectors; `ecrecover` over an owner set.
 
 ## PQ-13: Account code checked before ECDSA (not affected)
-
-**Class:** exposure
 
 **Category:** quantum-exposure
 
@@ -291,8 +256,6 @@ passed to ERC-1271 (only `(v, r, s)` makes it PQ-3).
 
 ## PQ-14: Fixed or capped gas on the way to `ecrecover`
 
-**Class:** regression
-
 **Category:** breaks-at-activation
 
 **In words:** Gives the signature check a fixed amount of gas; once the check costs more, every signature fails.
@@ -307,8 +270,6 @@ account has to migrate for this: it starts on the day the change is active.
 same gas forwarded to `0x01` in unrelated transactions. Confirmed by replaying a real transaction with the new price.
 
 ## PQ-15: A signature checked again after others relied on it
-
-**Class:** migration-hazard
 
 **Category:** voided-by-migration
 
@@ -333,8 +294,6 @@ signer.
 
 ## PQ-16: One's own ECDSA signature is the only way out
 
-**Class:** migration-hazard
-
 **Category:** migration-notice
 
 **In words:** Only the account's own signature releases its funds or rights; if the account moves to real code first, they stay locked.
@@ -352,8 +311,6 @@ replaying a real call with code at the user.
 
 ## PQ-17: A trusted signer key its holder must rotate, or a new deployment replace, before migrating
 
-**Class:** migration-hazard
-
 **Category:** migration-notice
 
 **In words:** Trusts one signing key, or a set of them; if a holder moves that account to real code, the contract refuses it until the key is replaced.
@@ -369,8 +326,6 @@ immutable, or a constant. Confirmed by replaying a real call with code at the si
 
 ## PQ-18: Gas limits chosen before the price changes
 
-**Class:** regression
-
 **Category:** breaks-at-activation
 
 **In words:** A transaction or signed operation with a tight gas limit runs out of gas once each signature check costs more.
@@ -384,8 +339,6 @@ limit needs a new signature.
 
 ## PQ-19: A signed shortcut that a migrated signer loses
 
-**Class:** migration-hazard
-
 **Category:** migration-notice
 
 **In words:** A signed shortcut (a permit, a signed order, a relayed call) stops working for an account with real code; the direct call still works.
@@ -398,8 +351,6 @@ is locked; gasless and relayed flows stop for that user.
 act.
 
 ## PQ-20: Account logic that accepts only the account's own key
-
-**Class:** migration-hazard
 
 **Category:** migration-notice
 
@@ -417,8 +368,6 @@ path stands beside it. Confirmed by replaying a real transaction with the delega
 
 ## PQ-21: Entry only by one's own signature
 
-**Class:** migration-hazard
-
 **Category:** migration-notice
 
 **In words:** Joining or registering needs the account's own signature; an account with real code can no longer join.
@@ -429,8 +378,6 @@ Under EIP-8151 an account with real code can no longer enter. Nothing it already
 **Detection:** a function whose recovered address becomes the participant, with no function that registers the caller.
 
 ## PQ-22: Another chain's recovery answered by this chain's precompile
-
-**Class:** regression
 
 **Category:** voided-by-migration
 
@@ -456,8 +403,6 @@ registered implementations, `vm()`, `oracle()`). Confirmed by loading one recove
 signer: the kept answer is the address, then empty.
 
 ## PQ-23: Validations a bundler relied on, voided for many operations at once
-
-**Class:** regression
 
 **Category:** voided-by-migration
 

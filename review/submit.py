@@ -39,7 +39,7 @@ def registry() -> tuple[dict, dict, dict]:
     """(patterns, studies, category names) of the registry, loaded once."""
     if not _REG:
         p = build.Problems()
-        _, _REG["patterns"] = build.load_patterns(p)
+        _REG["patterns"] = build.load_patterns(p)
         _REG["studies"] = {s["id"]: s for path in sorted((REGISTRY / "studies").glob("*/README.md")) if (s := build.load_study(path, p)) is not None}
         _REG["categories"] = build.categories()
     return _REG["patterns"], _REG["studies"], _REG["categories"]

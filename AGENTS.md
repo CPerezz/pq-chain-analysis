@@ -254,11 +254,3 @@ called is filed like any other (the owner, 2026-12-07: "file everything we find"
 - A fault someone could use today (not a post-quantum or EIP-8151 effect: funds anyone can take now) never goes into
   this public repository: not in a card, a note, a commit or a message. Tell your owner privately and name the
   contract only.
-
-## Format 1
-
-The EIP-8151 study first filed its rows in bulk, by rules, before anyone read the contracts: files without
-`format: 2` in `findings/` (the field reference is `findings/README.md` at commit
-`0ca5495cb3b79559c72e805ec0798d07b90e39fa`) and the root-issue entries `triage/eip-8151-*.md`. They left the tree on
-2026-12-07. The rows no one has reviewed yet are the open rows of `review/`, each with its old claim and the study's
-original report, and each leaves the queue as a card or a removal. Do not create format 1 files.
