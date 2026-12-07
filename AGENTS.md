@@ -240,10 +240,9 @@ dead address, renounced, a contract with no way to call). For a migration notice
 is a 2,300-gas transfer (`transfer`, `send`) and every other path needs its signature, `impact` is `funds-locked`.
 
 One finding describes one address in use. A row whose address is not in use (an implementation never used alone, a
-retired copy) is not affected there; each copy in use is its own finding. An address that held nothing (ETH and the
-priced tokens) at the block and received no call in the study's 30- or 90-day window has no finding: it is dropped
-without review, whatever its code would do. A finding whose value is an escrow or a token supply is about money in
-other contracts and is not dropped that way.
+retired copy) is not affected there; each copy in use is its own finding. What an address holds and whether anything
+calls it decide neither whether it has a finding nor its rating: an address that holds nothing and that nothing
+called is filed like any other (the owner, 2026-12-07: "file everything we find").
 
 ## Working
 

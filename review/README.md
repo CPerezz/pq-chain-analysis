@@ -198,22 +198,20 @@ gh pr create --repo CPerezz/pq-chain-analysis --base main --head review-batch-N 
 
 - **Severity** follows `AGENTS.md`. A key holder that must move its own account to code before anything
   breaks is a migration notice (INFORMATIONAL), whatever it would lock; value and activity never change a rating.
-- **Unused does not matter, value does.** An address that held nothing at the block (ETH and the priced tokens) and
-  that nothing called in the 90 days before it has no finding. When a row stands for one address and its dossier
-  shows both (`facts.value_usd` 0, `use.calls_in_90_days.transactions` 0), settle it without an agent:
-  `$R review.sheet settle 'KEY' --as unused --who reader-1`. Not for first-study rows (`first/…`: their money often
-  sits in another contract, as with a proof verifier) nor for `fixed-gas-recovery` and `signature-rechecked` rows,
-  which are rated whatever they hold. Anything that holds value gets a full review.
+- **Every row gets a review, whatever it holds** (the owner, 2026-12-07: "file everything we find"). An address that
+  holds nothing and that nothing called is reviewed and filed like any other; value and activity decide neither
+  whether a row gets a card nor its rating. Only an address not in use (an implementation never used alone, a retired
+  copy) is not affected there: its copies in use get the cards (step 5 of the loop).
 - **A recipe writes the cards of one reviewed shape.** `$R review.recipes shortcut --dry --who reader-1` reads every
   open `signed-shortcut-lost` row and says which would be written; without `--dry` it writes each one's draft,
   `review.submit` re-runs every check, and the row is settled as `trusted` with `stamped.json` naming the recipe.
   It writes only a token in use (something called it in the 90 days, a supply, not code proxies run) whose verified
   source recovers the holder's ECDSA signature in permit or delegateBySig, beside a direct approve or delegate,
-  with no ERC-1271 path and no other function that recovers a signature; anything else stays for a reader. Checked
-  on 2026-12-06 against every settled row of the issue: it wrote no card where reviewers removed, moved, re-rated
-  or dropped the row, and of the earlier recipe's 3,410 cards it rewrote 2,715 word for word (two more now name the
-  token's symbol; 693 it now leaves to a reader, 691 of them for no call in the 90 days). It claims only rows of your
-  lane.
+  with no ERC-1271 path and no other function that recovers a signature; anything else stays for a reader. A token
+  nothing called goes to a reader, who files it like any other: only a reader can tell it from code that proxies or a
+  beacon run, or that no key holder can use. Checked on 2026-12-06 against every settled row of the issue: it wrote
+  no card where reviewers removed, moved or re-rated the row, and of the earlier recipe's 3,410 cards it rewrote 2,715
+  word for word (two more now name the token's symbol). It claims only rows of your lane.
 - **Faults usable today** (anyone could take funds now, a signature that replays across wallets) are not this
   review's output. Write nothing about how they work in any file, card, commit or message of this repository; do not
   investigate them further, and open nothing outside your clone: name the row and the kind of fault in one line of
@@ -284,5 +282,5 @@ What you refute: `review/work/out/DIR/refuter_input.md`. Dossier: `review/work/d
 | `*.py` | `rows` (the queue), `dossier`, `submit` (author), `refute` (refuter), `sheet` (reader), `file` (filer), `gateway` | yes |
 
 A row's states: `todo`, `taken`, `authored` (the author's draft is accepted), `refuted`, `settled`. The outcomes of
-a settled row: `kept`, `re-rated`, `moved`, `removed`, `covered`, `unused`, `trusted` (a first-study row the owner
+a settled row: `kept`, `re-rated`, `moved`, `removed`, `covered`, `trusted` (a first-study row the owner
 took as valid, or a copy of a filed card, without a refuter), `question`.

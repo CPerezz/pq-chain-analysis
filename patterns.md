@@ -408,7 +408,9 @@ act.
 EIP-7702 delegate code that authorises an action only when the recovered address is the account itself. As a 7702
 delegation it keeps working: EIP-8151 exempts delegation indicators. An account that takes this logic as real code
 can no longer authorise anything through it, and an account with code cannot send transactions (EIP-3607), so what it
-holds is locked. The account avoids it by keeping the delegation, or by moving to logic with another key.
+holds is locked. The account avoids it by keeping the delegation, or by moving to logic with another key. A card's
+`impact` is what the holder loses by migrating unprepared: `funds-locked` when the account holds value, even where
+EIP-3607 alone would already stop its transactions (the owner, 2026-12-07).
 
 **Detection:** the recovered address is compared with the address the code runs at, and no stored key or ERC-1271
 path stands beside it. Confirmed by replaying a real transaction with the delegate's code placed at the account.

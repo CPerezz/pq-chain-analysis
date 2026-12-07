@@ -44,14 +44,14 @@ def due(c, who: str) -> list[tuple[str, str]]:
     return c.execute("""
         WITH last AS (SELECT key, step, row_number() OVER (PARTITION BY key ORDER BY at DESC, rowid DESC) AS n FROM ledger)
         SELECT r.key, r.outcome FROM rows r JOIN last l ON l.key = r.key AND l.n = 1
-        WHERE r.state = 'settled' AND r.who = ? AND r.outcome IN ('kept', 're-rated', 'moved', 'trusted', 'removed', 'covered', 'unused')
+        WHERE r.state = 'settled' AND r.who = ? AND r.outcome IN ('kept', 're-rated', 'moved', 'trusted', 'removed', 'covered')
         AND l.step != 'file' ORDER BY r.settled_at""", (who,)).fetchall()
 
 
 def ready(key: str, outcome: str, head: dict | None, now: set = frozenset()) -> str | None:
     """Why this row waits, or None."""
     out = WORK / "out" / key_dir(key)
-    if outcome == "unused" or (outcome == "removed" and R.row(key).get("copy_of")):  # the owner's rules: no agent to wait for, or a copy's one author
+    if outcome == "removed" and R.row(key).get("copy_of"):  # the owner's rule: a copy's removal has one author and no refuter
         return None
     if outcome == "covered":  # its card is another row's (sheet settle --by); it goes once that row is filed, this run included
         by = R.db().execute("SELECT reason FROM rows WHERE key = ?", (key,)).fetchone()[0].split(". ", 1)[0].removeprefix("by ")

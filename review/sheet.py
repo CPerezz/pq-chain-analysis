@@ -10,8 +10,7 @@
 Outcomes: kept (a finding of the row's issue), re-rated, moved (another root issue), removed (not affected: needs the
 author's disproof, and the refuter's agreement or a note saying how the reader resolved each objection), question
 (stays open for the owner, never filed), redo (back to the author with the note), covered (--by: another row of the
-same address carries the card; this row is filed with it, like a removal), unused (no agent: a row for one address
-that holds nothing and that nothing called in the 90 days before the block; the tool checks the dossier), trusted
+same address carries the card; this row is filed with it, like a removal), trusted
 (a first-study row whose finding the owner takes as valid, a copy of a filed card (review.rows copies), or a card
 written by a recipe (review.recipes): the draft is accepted with every check re-run, and no refuter is sent). A copy
 the author finds not affected is removed on the author's disproof and the reader's note, also without a refuter.
@@ -29,7 +28,7 @@ from . import REGISTRY
 from . import rows as R
 from .submit import dossier, out_dir
 
-OUTCOMES = ("kept", "re-rated", "moved", "removed", "question", "redo", "covered", "unused", "trusted")
+OUTCOMES = ("kept", "re-rated", "moved", "removed", "question", "redo", "covered", "trusted")
 
 
 def reopen(key: str, who: str, note: str) -> str:
@@ -162,19 +161,6 @@ def main():
                 + ("\n".join(f"- {p['part']}: {p.get('why')}" for p in ref.get("parts") or [] if p.get("holds") is False) or "(none)") + "\n")
             R.advance(args.key, "taken", args.who, "reader", "redo", args.note)
             return print("back to the author")
-        if args.outcome == "unused":
-            # the owner's rule: an address that held nothing and that nothing called has no finding; no agent is spent on it. Not for a
-            # first-study row (its money often sits in another contract: a verifier) nor for a change that breaks the contract by itself
-            # (fixed gas, a re-checked signature), which is rated whatever it holds
-            d = dossier(args.key)
-            calls = ((d.get("use") or {}).get("calls_in_90_days") or {}).get("transactions")
-            if args.key.startswith(("first/", "fixed-gas-recovery|", "signature-rechecked|")) or not (
-                    d["facts"].get("value_usd") == 0 and not d["row"].get("value_usd") and calls == 0 and (d["row"].get("copies") or 1) == 1):
-                sys.exit("unused needs a row for one address that holds nothing (facts.value_usd 0) and that nothing called in the 90 days"
-                         " before the block (use.calls_in_90_days.transactions 0), outside the first study, fixed-gas-recovery and"
-                         " signature-rechecked; review it instead")
-            R.advance(args.key, "settled", args.who, "reader", "unused", args.note or "holds nothing and nothing called it in the 90 days before the block")
-            return print("settled as unused")
         if args.outcome == "covered":
             # another row of the same address carries a card for this row's fault: moved to this row's issue by its
             # author, or the same fault under the issue that fits it (the note says why)
