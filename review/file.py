@@ -97,6 +97,8 @@ def host_code(key: str, head: dict) -> list[str]:
 
 def drop_from_old(path, address: str) -> list[str]:
     """Take one contract out of an old multi-contract finding (block or flow style), leaving the rest pending."""
+    if not path.exists():  # the study's unreviewed files left the tree on 2026-12-07: nothing to take out
+        return []
     lines = path.read_text().split("\n")
     end = lines.index("---", 1) if "---" in lines[1:] else len(lines)
     at = [i for i in range(1, end) if lines[i].startswith("- ") and f'address: "{address}"' in lines[i]]
