@@ -311,6 +311,7 @@ The same runtime code as 0x2948002e609e5b5e286b91f1d47bb924c4274b69 (code hash 0
 - Not carried over from the card of 0x2948002e609e5b5e286b91f1d47bb924c4274b69, because this address answers differently: the reviewed address's own state in What happens, the action, whose money it is. What holds here in their place?
 - There: 237 raffle entries wait for a draw. Here the same read gives 0.
 - There: the owner can still start a draw (simulated). Here the same read gives reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}).
+- There: ETH held at the block. Here the same read gives 0.
 
 ### History
 

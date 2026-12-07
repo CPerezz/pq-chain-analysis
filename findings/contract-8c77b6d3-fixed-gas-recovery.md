@@ -240,15 +240,14 @@ The same code family as 0x635d75967707f968101cdc3259461deff3ff0bbe: the code dif
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code family.
-- Asked here: every check of the reviewed card, with this address in place of that card's, and its own owner and balance where the card reads them. Kept: the checks that give the reviewed card's answer here.
+- Asked here: every check of the reviewed card, with this address in place of that card's, and its own owner and balance where the card reads them. Kept: the checks that give the reviewed card's answer here. Not asked: that card's 1 check of its own past transactions.
 - Calls to it (transactions with a call, static call or call code to this address): 0 in the 90 days to the block (blocks 25,791,000 to 26,438,999); none since block 18,664,000 (2023-11-27), where the traces read begin.
 - Written by script from the reviewed card of the same code: the reasoning is that card's; a sentence, a bullet, the action or whose money it is was dropped wherever a check it rests on answers differently here. No author or refuter read this address.
 
 ### Questions
 
 - Not carried over from the card of 0x635d75967707f968101cdc3259461deff3ff0bbe, because this address answers differently: Evidence bullet 2. What holds here in their place?
-- There: a proof callback to this contract, sent by Provable's second known sender 0x0000...324b. Here the same read gives block 8,986,101, to 0x635d75967707f968101cdc3259461deff3ff0bbe, succeeded.
-- The questions open on the card of 0x635d75967707f968101cdc3259461deff3ff0bbe are open here too.
+- There: ETH held at the block. Here the same read gives 0.
 
 ### History
 

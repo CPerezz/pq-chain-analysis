@@ -234,7 +234,6 @@ The same code family as 0xe639a9dc33a169b53aac079436b346be86763ea2: the code dif
 - There: 18 tickets bought, above the minimum of 3. Here the same read gives 0.
 - There: last hourly draw: 2020-03-07, long past the one-hour interval. Here the same read gives 1583607122.
 - There: the contract holds 76,350 HEX. Here the same read gives 0.
-- The questions open on the card of 0xe639a9dc33a169b53aac079436b346be86763ea2 are open here too.
 
 ### History
 

@@ -244,14 +244,14 @@ The same runtime code as 0xd768bca1ca5e5deff16274be27e24552ac08d2f2 (code hash 0
 ### Questions
 
 - Not carried over from the card of 0xd768bca1ca5e5deff16274be27e24552ac08d2f2, because this address answers differently: the reviewed address's own state in What happens, the action, whose money it is. What holds here in their place?
+- There: ETH held at the block. Here the same read gives 13622472375081600.
 - There: the pot has three entries. Here the same read gives 0x0000000000000000000000000000000000000000000000000000000000000000.
 - There: entry 0 is the owner. Here the same read gives reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidFEOpcode'}).
 - There: entry 1 is the owner. Here the same read gives reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidFEOpcode'}).
 - There: entry 2 is the owner. Here the same read gives reverted (eth_call: {'code': -32003, 'message': 'EVM error: InvalidFEOpcode'}).
 - There: five slots in the pot, 0.05 ETH, the whole balance. Here the same read gives 0.
 - There: the pot closed for entries in June 2017. Here the same read gives 1497140078.
-- There: no winner has been drawn. Here the same read gives 0x14ce9458ab56fe70d228dad98a4b9a49a60558df.
-- The questions open on the card of 0xd768bca1ca5e5deff16274be27e24552ac08d2f2 are open here too.
+- And 1 more reads of that card answer differently here.
 
 ### History
 

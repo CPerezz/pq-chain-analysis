@@ -164,10 +164,6 @@ The same runtime code as 0x59c10dff7cf241836a341898d3bf8f3130985fbe (code hash 0
 - Calls to it (transactions with a call, static call or call code to this address): 0 in the 90 days to the block (blocks 25,791,000 to 26,438,999); none since block 18,664,000 (2023-11-27), where the traces read begin.
 - Written by script from the reviewed card of the same code: the reasoning is that card's; a sentence, a bullet, the action or whose money it is was dropped wherever a check it rests on answers differently here. No author or refuter read this address.
 
-### Questions
-
-- The questions open on the card of 0x59c10dff7cf241836a341898d3bf8f3130985fbe are open here too.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact, as one of the 4 addresses that run this code.

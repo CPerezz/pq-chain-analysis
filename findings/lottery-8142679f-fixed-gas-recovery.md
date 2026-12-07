@@ -307,6 +307,7 @@ The same code family as 0xc7eae23c737b5c53ea661a2110e6c60402036445: the code dif
 
 - Not carried over from the card of 0xc7eae23c737b5c53ea661a2110e6c60402036445, because this address answers differently: whose money it is. What holds here in their place?
 - There: a ticket costs 0.057 ETH. Here the same read gives 211000000000000000.
+- There: ETH held at the block: one ticket plus 0.00017 ETH. Here the same read gives 0.
 - There: one private room has ever been created. Here the same read gives 0x0000000000000000000000000000000000000000000000000000000000000000.
 - There: that room's only player is the owner, still waiting for a second player. Here the same read gives 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000, 0x….
 

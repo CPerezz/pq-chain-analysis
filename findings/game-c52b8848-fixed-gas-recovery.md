@@ -264,6 +264,7 @@ The same runtime code as 0xe150b693404a433b1c822c113f3fa84fe8e2c255 (code hash 0
 ### Questions
 
 - Not carried over from the card of 0xe150b693404a433b1c822c113f3fa84fe8e2c255, because this address answers differently: the action, whose money it is. What holds here in their place?
+- There: the game holds 0.96 ETH. Here the same read gives 0.
 
 ### History
 

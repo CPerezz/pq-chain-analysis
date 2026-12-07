@@ -268,6 +268,7 @@ The same runtime code as 0x67df3e4661ab79ec8570aa7af86d5bc4de687490 (code hash 0
 ### Questions
 
 - Not carried over from the card of 0x67df3e4661ab79ec8570aa7af86d5bc4de687490, because this address answers differently: whose money it is. What holds here in their place?
+- There: ETH held at the block. Here the same read gives 0.
 
 ### History
 

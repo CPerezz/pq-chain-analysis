@@ -79,12 +79,6 @@ checks:
     selector
   for:
   - notes
-- id: s6code
-  code: '0x9f06aef97bebb55394e0ce87a308b0d8c7292ce8'
-  is: contract
-  says: the payer contract has its own code, distinct from this address
-  for:
-  - notes
 - id: ownersetgas
   call: '0x0c1eda8289f2ffcaf8fde2e4c1338716326b3caf'
   data: '0x71c82c140000000000000000000000000000000000000000000000000000000000000001'
@@ -197,21 +191,20 @@ A Provable randomDS proof must pass a 3,000-gas ecrecover before this dice game 
 
 ### Mechanism
 
-The same runtime code as 0xaf0283b517d2a31235eab54cf2cd0430e32d7795 (code hash 0xe0176b31cd3758e3612e42c7a0139be26e129ec53195b370f9a8d739923678c7), whose card (contract-af0283b5-fixed-gas-recovery) gives the path through the code. 20 of that card's 22 checks are kept here.
+The same runtime code as 0xaf0283b517d2a31235eab54cf2cd0430e32d7795 (code hash 0xe0176b31cd3758e3612e42c7a0139be26e129ec53195b370f9a8d739923678c7), whose card (contract-af0283b5-fixed-gas-recovery) gives the path through the code. 19 of that card's 22 checks are kept here.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
-- Asked here: every check of the reviewed card, with this address in place of that card's, and its own owner and balance where the card reads them. Kept: the checks that give the reviewed card's answer here.
+- Asked here: every check of the reviewed card, with this address in place of that card's, and its own owner and balance where the card reads them. Kept: the checks that give the reviewed card's answer here. Not asked: that card's 1 check of its own past transactions.
 - Calls to it (transactions with a call, static call or call code to this address): 0 in the 90 days to the block (blocks 25,791,000 to 26,438,999); none since block 18,664,000 (2023-11-27), where the traces read begin.
 - Written by script from the reviewed card of the same code: the reasoning is that card's; a sentence, a bullet, the action or whose money it is was dropped wherever a check it rests on answers differently here. No author or refuter read this address.
 
 ### Questions
 
 - Not carried over from the card of 0xaf0283b517d2a31235eab54cf2cd0430e32d7795, because this address answers differently: whose money it is. What holds here in their place?
-- There: the proof-checked callback from 0x2658...2d51 succeeded at block 5,358,402, this game's one answered draw. Here the same read gives block 5,358,402, to 0xaf0283b517d2a31235eab54cf2cd0430e32d7795, succeeded.
 - There: withdraw's payer is contract 0x9f06...2ce8, not this address. Here the same read gives 0x0000000000000000000000012e35d4e27f2977602178663818b5048dc9426317.
-- The questions open on the card of 0xaf0283b517d2a31235eab54cf2cd0430e32d7795 are open here too.
+- There: this address holds 0.0059 ETH, separate from the slot-6 payout contract. Here the same read gives 0.
 
 ### History
 

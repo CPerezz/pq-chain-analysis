@@ -303,7 +303,7 @@ The same runtime code as 0x436f46e5704121bfb0f98e01b30e84eb5969720b (code hash 0
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Asked here: every check of the reviewed card, with this address in place of that card's, and its own owner and balance where the card reads them. Kept: the checks that give the reviewed card's answer here.
+- Asked here: every check of the reviewed card, with this address in place of that card's, and its own owner and balance where the card reads them. Kept: the checks that give the reviewed card's answer here. Not asked: that card's 1 check of its own past transactions.
 - Calls to it (transactions with a call, static call or call code to this address): 0 in the 90 days to the block (blocks 25,791,000 to 26,438,999); none since block 18,664,000 (2023-11-27), where the traces read begin.
 - Written by script from the reviewed card of the same code: the reasoning is that card's; a sentence, a bullet, the action or whose money it is was dropped wherever a check it rests on answers differently here. No author or refuter read this address.
 
@@ -314,7 +314,7 @@ The same runtime code as 0x436f46e5704121bfb0f98e01b30e84eb5969720b (code hash 0
 - There: 0.001 ETH is entered in the current round. Here the same read gives 0.
 - There: the entry is player 0x802e...8dd3's. Here the same read gives 0.
 - There: the owner's booked funds for oracle fees. Here the same read gives 1460000000000000.
-- There: a past Provable callback to this raffle. Here the same read gives block 5,297,015, to 0x436f46e5704121bfb0f98e01b30e84eb5969720b, succeeded.
+- There: ETH held at the block. Here the same read gives 1260247347200.
 
 ### History
 

@@ -313,9 +313,9 @@ The same runtime code as 0x5f2c33230c668325374f36fdc520e8c23bc75ef5 (code hash 0
 ### Questions
 
 - Not carried over from the card of 0x5f2c33230c668325374f36fdc520e8c23bc75ef5, because this address answers differently: whose money it is. What holds here in their place?
+- There: the contract holds 0.02 ETH. Here the same read gives 0.
 - There: only the opening ticket the admin bought at init exists. Here the same read gives 0.
 - There: the opening ticket's holder is the admin. Here the same read gives 0x0000000000000000000000000000000000000000.
-- The questions open on the card of 0x5f2c33230c668325374f36fdc520e8c23bc75ef5 are open here too.
 
 ### History
 

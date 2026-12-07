@@ -257,6 +257,7 @@ The same code family as 0xe150b693404a433b1c822c113f3fa84fe8e2c255: the code dif
 ### Questions
 
 - Not carried over from the card of 0xe150b693404a433b1c822c113f3fa84fe8e2c255, because this address answers differently: the action, whose money it is. What holds here in their place?
+- There: the game holds 0.96 ETH. Here the same read gives 0.
 - There: the whole balance is the jackpot. Here the same read gives 1960000000000000000.
 
 ### History

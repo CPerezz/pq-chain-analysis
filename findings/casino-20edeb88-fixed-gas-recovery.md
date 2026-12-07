@@ -282,6 +282,7 @@ The same runtime code as 0xfe4a45d6827dcb20a027a891122683e61d6a039c (code hash 0
 - Not carried over from the card of 0xfe4a45d6827dcb20a027a891122683e61d6a039c, because this address answers differently: the reviewed address's own state in What happens, Evidence bullet 2, the action, whose money it is, the impact. What holds here in their place?
 - There: four bets are open in the current game. Here the same read gives 0.
 - There: the open bets total 0.0000121 ETH. Here the same read gives 0.
+- There: the contract holds exactly the open bets' stakes. Here the same read gives 0.
 
 ### History
 

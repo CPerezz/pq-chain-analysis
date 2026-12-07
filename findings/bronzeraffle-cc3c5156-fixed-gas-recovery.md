@@ -283,6 +283,7 @@ The same code family as 0x21594a9ce1c290915242e6aa9c8d29c34eb7f9eb: the code dif
 - Not carried over from the card of 0x21594a9ce1c290915242e6aa9c8d29c34eb7f9eb, because this address answers differently: the action, whose money it is. What holds here in their place?
 - There: three tickets are sold in the current game. Here the same read gives 1.
 - There: a ticket costs 0.05 ETH. Here the same read gives 20000000000000000.
+- There: ETH held at the block. Here the same read gives 25000000000000000.
 
 ### History
 

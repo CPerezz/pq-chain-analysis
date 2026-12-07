@@ -264,18 +264,17 @@ The same code family as 0x2a7f996cb706031cc2784d9d14c1ab05bc85a88b: the code dif
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code family.
-- Asked here: every check of the reviewed card, with this address in place of that card's, and its own owner and balance where the card reads them. Kept: the checks that give the reviewed card's answer here.
+- Asked here: every check of the reviewed card, with this address in place of that card's, and its own owner and balance where the card reads them. Kept: the checks that give the reviewed card's answer here. Not asked: that card's 2 checks of its own past transactions.
 - Calls to it (transactions with a call, static call or call code to this address): 0 in the 90 days to the block (blocks 25,791,000 to 26,438,999); none since block 18,664,000 (2023-11-27), where the traces read begin.
 - Written by script from the reviewed card of the same code: the reasoning is that card's; a sentence, a bullet, the action or whose money it is was dropped wherever a check it rests on answers differently here. No author or refuter read this address.
 
 ### Questions
 
 - Not carried over from the card of 0x2a7f996cb706031cc2784d9d14c1ab05bc85a88b, because this address answers differently: the reviewed address's own state in What happens, Evidence bullet 3, the action, whose money it is. What holds here in their place?
+- There: about 0.0063 ETH held at the block. Here the same read gives 0.
 - There: the player list has two entries after the empty first slot. Here the same read gives 0x0000000000000000000000000000000000000000000000000000000000000001.
 - There: the first player's (the owner's) latest spin has its result. Here the same read gives 0.
 - There: the second player's latest spin has its result. Here the same read gives 0.
-- There: a proof callback (0x38bbfa50) to this contract in 2019, sent by 0x000042425e06b0b1e8e20a811c91d6864608324b. Here the same read gives block 7,263,209, to 0x2a7f996cb706031cc2784d9d14c1ab05bc85a88b, succeeded.
-- There: the proof callback (0x38bbfa50) for the second spin, block 7,265,428, sent by 0x00004242f4449d49ec9c64ad6f9385a56b2a6297. Here the same read gives block 7,265,428, to 0x2a7f996cb706031cc2784d9d14c1ab05bc85a88b, succeeded.
 
 ### History
 

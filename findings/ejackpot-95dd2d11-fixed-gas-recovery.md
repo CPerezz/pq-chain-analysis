@@ -280,7 +280,7 @@ The same code family as 0x442c5fda097715dd2dd3a026157dbc76d97fd8dd: the code dif
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code family.
-- Asked here: every check of the reviewed card, with this address in place of that card's, and its own owner and balance where the card reads them. Kept: the checks that give the reviewed card's answer here.
+- Asked here: every check of the reviewed card, with this address in place of that card's, and its own owner and balance where the card reads them. Kept: the checks that give the reviewed card's answer here. Not asked: that card's 1 check of its own past transactions.
 - Calls to it (transactions with a call, static call or call code to this address): 0 in the 90 days to the block (blocks 25,791,000 to 26,438,999); none since block 18,664,000 (2023-11-27), where the traces read begin.
 - Written by script from the reviewed card of the same code: the reasoning is that card's; a sentence, a bullet, the action or whose money it is was dropped wherever a check it rests on answers differently here. No author or refuter read this address.
 
@@ -288,12 +288,12 @@ The same code family as 0x442c5fda097715dd2dd3a026157dbc76d97fd8dd: the code dif
 
 - Not carried over from the card of 0x442c5fda097715dd2dd3a026157dbc76d97fd8dd, because this address answers differently: the reviewed address's own state in What happens, the action, whose money it is. What holds here in their place?
 - There: a simulated withdraw of the whole balance from the owner succeeds. Here the same read gives reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}).
+- There: ETH held at the block. Here the same read gives 0.
 - There: two cases were ever opened. Here the same read gives 0.
 - There: one 0.05 ETH case was settled. Here the same read gives 0.
 - There: valueReserved (slot 44) still holds 0.25 ETH, the top prize of one unsettled 0.05 ETH case. Here the same read gives 0x0000000000000000000000000000000000000000000000000000000000000000.
 - There: the top prize of a 0.05 ETH case is 2,500 x 0.0001 ETH = 0.25 ETH. Here the same read gives 0.
 - There: the smallest prize of a 0.05 ETH case is 0.0065 ETH, so an empty balance cannot pay any draw. Here the same read gives 0.
-- There: the one settled case's callback. Here the same read gives block 8,595,652, to 0x442c5fda097715dd2dd3a026157dbc76d97fd8dd, succeeded.
 - And 1 more reads of that card answer differently here.
 
 ### History
