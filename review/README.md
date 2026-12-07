@@ -212,13 +212,14 @@ gh pr create --repo CPerezz/pq-chain-analysis --base main --head review-batch-N 
 - **A recipe writes the cards of one reviewed shape.** `$R review.recipes shortcut --dry --who reader-1` reads every
   open `signed-shortcut-lost` row and says which would be written; without `--dry` it writes each one's draft,
   `review.submit` re-runs every check, and the row is settled as `trusted` with `stamped.json` naming the recipe.
-  It writes only a token in use (something called it in the 90 days, a supply, not code proxies run) whose verified
-  source recovers the holder's ECDSA signature in permit or delegateBySig, beside a direct approve or delegate,
-  with no ERC-1271 path and no other function that recovers a signature; anything else stays for a reader. A token
-  nothing called goes to a reader, who files it like any other: only a reader can tell it from code that proxies or a
-  beacon run, or that no key holder can use. Checked on 2026-12-06 against every settled row of the issue: it wrote
-  no card where reviewers removed, moved or re-rated the row, and of the earlier recipe's 3,410 cards it rewrote 2,715
-  word for word (two more now name the token's symbol). It claims only rows of your lane.
+  It writes a token with a supply at this address whose verified source recovers the holder's ECDSA signature in
+  permit or delegateBySig, beside a direct approve or delegate, with no ERC-1271 path and no other function that
+  recovers a signature; anything else stays for a reader. What the token holds and whether anything called it do not
+  matter; whether it is a token used on its own goes to a reader when the recipe cannot tell: code that proxies run,
+  upgradeable code at its own address (it declares an initializer, which a beacon or a proxy may run), vault shares
+  (ERC-4626), and an idle copy of code other addresses run (it may be a retired copy). Back-tested against every
+  settled row of the issue: it writes no card where reviewers removed, moved, re-rated or held the row. It claims only
+  rows of your lane.
 - **Faults usable today** (anyone could take funds now, a signature that replays across wallets) are not this
   review's output. Write nothing about how they work in any file, card, commit or message of this repository; do not
   investigate them further, and open nothing outside your clone: name the row and the kind of fault in one line of
