@@ -5,11 +5,10 @@ the team's private outreach board.
   python3 ingest.py REPO DB [VALUES]             rebuild DB from REPO/findings/ (VALUES: value.py's values.db)
   python3 ingest.py --current REPO DB [VALUES]   exit 0 if DB was built from what REPO holds now, else 1
 
-Only format 2 findings are copied: the cards review has filed (REPO/AGENTS.md). Format 1 files are the bulk
-rows review has not reached; each one arrives here when review files its card. The checkout is read with the
-registry's own checker, REPO/tools/build.py, so a field means here what it means there, and the problems it reports
-are kept per finding. A finding is one card: one contract, what a reader sees, and what the card keeps but never shows
-(`admin`, `activity.last`, `primitive`, `checks`, the Reviewer notes), which the board never sends. With VALUES
+This copies every finding under REPO/findings/: the format-2 cards review has filed (REPO/AGENTS.md). The checkout
+is read with the registry's own checker, REPO/tools/build.py, so a field means here what it means there, and the
+problems it reports are kept per finding. A finding is one card: one contract, what a reader sees, and what the card
+keeps but never shows (`admin`, `activity.last`, `primitive`, `checks`, the Reviewer notes), which the board never sends. With VALUES
 (value.py's output) a finding also gets what its address holds now, in ETH and every priced token, beside the card's
 own figure, and for a card with copies what its whole code family holds.
 
@@ -218,9 +217,9 @@ def main(repo: Path, db: Path, values_path: Path | None = None) -> None:
 
     build.split = keep_body
     p = build.Problems()
-    _, patterns = build.load_patterns(p, repo / "patterns.md")
+    patterns = build.load_patterns(p, repo / "patterns.md")
     studies, findings, _ = build.load_tree(repo, patterns, p)
-    cards = [f for f in findings if f.get("format") == 2]
+    cards = findings  # load_tree already drops anything that is not a format-2 card
     ids = {f["id"] for f in cards}
     problems: dict[str, list[str]] = {}
     for msg in p:
@@ -267,8 +266,7 @@ def main(repo: Path, db: Path, values_path: Path | None = None) -> None:
         tmp.unlink()
         sys.exit(f"{db.name} not replaced: {len(wrong)} differences with findings/ at {meta['commit'][:7]}\n" + "\n".join(wrong[:20]))
     os.replace(tmp, db)
-    print(f"{db.name}: {len(cards)} cards at {meta['commit'][:7]} ({meta['branch']}), {meta['problems']} problems; "
-          f"{len(findings) - len(cards)} format 1 files left for review")
+    print(f"{db.name}: {len(cards)} cards at {meta['commit'][:7]} ({meta['branch']}), {meta['problems']} problems")
 
 
 if __name__ == "__main__":

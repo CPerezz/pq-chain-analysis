@@ -26,26 +26,13 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = ROOT / "templates" / "examples"
 
-LEVELS = ("reproduced", "confirmed", "candidate")  # live findings, strongest first
-STATUS = LEVELS + ("not-affected", "duplicate", "discarded")  # discarded: only in triage/
 SEVERITY = ("CRITICAL", "HIGH", "MEDIUM", "LOW", "INFORMATIONAL", "NONE", "UNRATED")
-IMPACT = ("funds-loss", "funds-locked", "liveness", "none", "unknown")
-UPGRADEABLE = ("yes", "no", "config-only", "unknown")
 VALUE_BASIS = ("held", "market-cap", "escrow")
-FIX_LAYER = ("contract-upgrade", "onchain-config", "new-deployment", "account-migration", "offchain", "protocol", "none",
-             "unknown")
-EVIDENCE = ("onchain-read", "source-read", "bytecode", "trace", "executed")
 SOURCE_BY = ("ai-assisted", "project-team", "other")
 VERDICT = ("reported", "confirmed", "refuted")
 REVIEW_VERDICT = ("confirmed", "refuted")
-BODY_HEADINGS = ("Summary", "Mechanism", "Evidence", "Impact and exposure", "Remediation", "History")
-# required only for findings whose first pattern is in class `exposure`
 PRIMITIVES = ("ecrecover", "bn254", "kzg", "bls12381", "p256", "sw_p256", "sw_secp256k1", "sw_bn254", "sw_ed25519",
               "sw_bls12381", "rsa")
-TRIGGER = ("user-key", "operator-key", "committee-keys", "trusted-setup", "owner-keys", "issuer-key", "none")
-ALTERNATIVE = ("sole", "key-rotation-only", "alternative-exists", "configurable-verifier")
-ROLE = ("core", "auxiliary")
-PROTOCOL_CHANGE = ("required", "helps", "not-needed")
 
 STUDY_STATUS = ("planned", "running", "published")
 STUDY_SECTIONS = ("Goal", "Setup", "Procedure", "Reproduce", "Results", "Limits")
@@ -54,10 +41,7 @@ SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 ADDRESS = re.compile(r"^0x[0-9a-f]{40}$")
 TX = re.compile(r"^0x[0-9a-f]{64}$")
 COMMIT = re.compile(r"[0-9a-f]{40}")
-CLASS_ITEM = re.compile(r"^- \*\*([a-z][a-z-]*)\*\*:", re.M)
 PATTERN_HEADING = re.compile(r"^## (PQ-\d+): (.+)$", re.M)
-CLASS_LINE = re.compile(r"^\*\*Class:\*\* *([a-z-]+)", re.M)
-DATED = re.compile(r"^- \d{4}-\d{2}-\d{2}", re.M)
 CATEGORY_ITEM = re.compile(r'^- \*\*([a-z][a-z-]*)\*\* \("([^"]+)"\):', re.M)
 CATEGORY_LINE = re.compile(r"^\*\*Category:\*\* *([a-z-]+)", re.M)
 WORDS_LINE = re.compile(r"^\*\*In words:\*\* *(\S.*)$", re.M)
@@ -154,13 +138,6 @@ def addr(p, where, v, key, optional=False):
     return v
 
 
-def number(p, where, d, key):
-    v = d.get(key)
-    if v is not None and not isinstance(v, (int, float)):
-        p.add(where, f"{key}={v!r} is not a number")
-    return v
-
-
 def date(p, where, d, key, required=False):
     v = d.get(key)
     if v is None and not required:
@@ -174,26 +151,23 @@ def pinned(url) -> bool:
     return isinstance(url, str) and url.startswith("http") and bool(COMMIT.search(url))
 
 
-def load_patterns(p: Problems, path: Path = ROOT / "patterns.md") -> tuple[list[str], dict[str, dict]]:
-    """Classes in file order, and pattern id -> {title, class, category, words}. Categories are checked against the
-    `## Categories` list; `categories()` gives the names a card shows."""
+def load_patterns(p: Problems, path: Path = ROOT / "patterns.md") -> dict[str, dict]:
+    """Pattern id -> {title, category, words}. Categories are checked against the `## Categories` list;
+    `categories()` gives the names a card shows."""
     text = path.read_text(encoding="utf-8")
     parts = PATTERN_HEADING.split(text)
-    classes, cats = CLASS_ITEM.findall(parts[0]), dict(CATEGORY_ITEM.findall(parts[0]))
+    cats = dict(CATEGORY_ITEM.findall(parts[0]))
     if not cats:
         p.add("patterns.md", "no `## Categories` list")
     patterns = {}
     for pid, title, body in zip(parts[1::3], parts[2::3], parts[3::3]):
-        m, c, words = CLASS_LINE.search(body), CATEGORY_LINE.search(body), WORDS_LINE.search(body)
-        if not m or m.group(1) not in classes:
-            p.add("patterns.md", f"{pid} needs a `**Class:**` line naming one of {classes}")
+        c, words = CATEGORY_LINE.search(body), WORDS_LINE.search(body)
         if not c or c.group(1) not in cats:
             p.add("patterns.md", f"{pid} needs a `**Category:**` line naming one of {list(cats)}")
         if not words or len(words.group(1)) > 160:
             p.add("patterns.md", f"{pid} needs an `**In words:**` line of up to 160 characters, for readers")
-        patterns[pid] = {"title": title, "class": m.group(1) if m else None, "category": c.group(1) if c else None,
-                         "words": words.group(1) if words else ""}
-    return classes, patterns
+        patterns[pid] = {"title": title, "category": c.group(1) if c else None, "words": words.group(1) if words else ""}
+    return patterns
 
 
 def categories(path: Path = ROOT / "patterns.md") -> dict[str, str]:
@@ -242,112 +216,10 @@ def load_finding(path: Path, patterns: dict[str, dict], studies: dict[str, dict]
     head, body = split(path, p)
     if head is None:
         return None
-    if head.get("format") == 2:
-        return load_finding2(path, head, body, patterns, studies, p, pool, root or path.parent.parent)
-    w, f = (path.name if pool == "findings" else f"{pool}/{path.name}"), dict(head)
-    if f.get("id") != path.stem or not SLUG.match(str(f.get("id"))):
-        p.add(w, f"id {f.get('id')!r} must be a slug equal to the file name {path.stem!r}")
-        f["id"] = path.stem
-    if not isinstance(f.get("title"), str) or len(f["title"]) < 10:
-        p.add(w, "title missing")
-        f["title"] = str(f.get("title"))
-    status = enum(p, w, f, "status", STATUS)
-    light = status in ("candidate", "discarded")  # a candidate needs a title, a pattern, a place, an explanation and a reporter
-    pats = f.get("patterns") if isinstance(f.get("patterns"), list) else []
-    for pid in pats:
-        if pid not in patterns:
-            p.add(w, f"unknown pattern {pid}")
-    if not pats and status in LEVELS:
-        p.add(w, "patterns empty")
-    if len(pats) > 1:
-        p.add(w, f"one pattern per entry, found {pats}: another issue is an entry of its own (a merged entry loses it on conversion)")
-    f["patterns"] = pats
-    f["_class"] = patterns.get(pats[0], {}).get("class") if pats else None
-    exposure_class = f["_class"] == "exposure"
-    sev = enum(p, w, f, "severity", SEVERITY, required=not light) or "UNRATED"
-    f["severity"] = sev if sev in SEVERITY else "UNRATED"
-    if status in ("confirmed", "reproduced") and sev == "UNRATED":
-        p.add(w, f"{status} findings need a rating")
-    if status == "not-affected" and sev != "NONE":
-        p.add(w, "not-affected needs severity NONE")
-    if status == "duplicate" and not f.get("duplicate_of"):
-        p.add(w, "duplicate needs duplicate_of")
-
-    contracts = f.get("contracts") if isinstance(f.get("contracts"), list) else []
-    families = f.get("families") if isinstance(f.get("families"), list) else []
-    f["contracts"], f["families"] = contracts, families
-    if not contracts and not families and not f.get("offchain") and f["_class"] != "spec-issue":
-        p.add(w, "no place: needs a contract, a family or an `offchain` entry")
-    for i, c in enumerate(contracts):
-        cw = f"{w} contracts[{i}]"
-        addr(p, cw, c.get("address"), "address")
-        addr(p, cw, c.get("implementation"), "implementation", optional=True)
-        enum(p, cw, c, "upgradeable", UPGRADEABLE, required=not light)
-        enum(p, cw, c, "value_basis", VALUE_BASIS, required=False)
-        for k in ("value_usd", "txs_30d", "txs_90d"):
-            number(p, cw, c, k)
-        if c.get("value_usd") is not None and (c.get("value_basis") is None or c.get("value_as_of") is None):
-            p.add(cw, "value_usd needs value_basis and value_as_of")
-        date(p, cw, c, "value_as_of")
-        date(p, cw, c, "last_active")
-        if c.get("project") is not None and not SLUG.match(str(c["project"])):
-            p.add(cw, "project must be a slug")
-        if c.get("copies") is not None and (not isinstance(c["copies"], int) or c["copies"] < 1):
-            p.add(cw, "copies must be an integer >= 1")
-        enum(p, cw, c, "rating", SEVERITY, required=False)
-        number(p, cw, c, "recoveries_14d")
-        for k in ("family", "label", "note", "name"):
-            if c.get(k) is not None and not isinstance(c[k], str):
-                p.add(cw, f"{k} must be text")
-    rated = [c.get("rating") for c in contracts if c.get("rating") in SEVERITY]
-    if rated and status in LEVELS and f["severity"] != min(rated, key=SEVERITY.index):
-        p.add(w, f"severity {f['severity']} must be the worst row rating, {min(rated, key=SEVERITY.index)}")
-    for i, fam in enumerate(families):
-        cw = f"{w} families[{i}]"
-        addr(p, cw, fam.get("code"), "code")
-        enum(p, cw, fam, "upgradeable", UPGRADEABLE, required=not light)
-        if not isinstance(fam.get("instances"), int) or fam["instances"] < 2:
-            p.add(cw, "instances must be an integer >= 2")
-        number(p, cw, fam, "value_usd")
-    if f.get("project") is not None and not SLUG.match(str(f["project"])):
-        p.add(w, "project must be a slug")
-    if pool == "triage" and isinstance(f.get("project"), str) and not f["id"].startswith(f["project"] + "-"):
-        p.add(w, f"id must be <project>-<mechanism>: start it with {f['project']}-")
-    f["_projects"] = sorted({x for x in [f.get("project")] + [c.get("project") for c in contracts] if isinstance(x, str)})
-    if pool == "triage" and any(x.startswith("unidentified") for x in f["_projects"]):
-        p.add(w, "no `unidentified-*` project: leave `project` out and give the row a `label` where one is known")
-
-    fix = f.get("fix") if isinstance(f.get("fix"), dict) else {}
-    ev = f.get("evidence") if isinstance(f.get("evidence"), dict) else {}
-    f["fix"], f["evidence"] = fix, ev
-    if "links" in ev:
-        p.add(w, "evidence.links is gone: a finding has no side files (quote in the text, or link with evidence.raw)")
-    if not light:
-        enum(p, w, f, "impact", IMPACT)
-        enum(p, w + " fix", fix, "layer", FIX_LAYER)
-        if not fix.get("who_acts"):
-            p.add(w, "fix.who_acts missing")
-        enum(p, w + " evidence", ev, "level", EVIDENCE)
-        if exposure_class:
-            for key, allowed in (("trigger", TRIGGER), ("alternative", ALTERNATIVE), ("role", ROLE)):
-                enum(p, w, f, key, allowed)
-            enum(p, w + " fix", fix, "protocol_change", PROTOCOL_CHANGE)
-            for prim in f.get("primitives") or []:
-                if prim not in PRIMITIVES:
-                    p.add(w, f"unknown primitive {prim}")
-    if status in ("confirmed", "reproduced") and not isinstance(ev.get("block"), int):
-        p.add(w, "evidence.block is required from confirmed up: the block at which state was read")
-    if status == "reproduced":
-        check_repro(p, w, f)
-    check_people(p, w, f, studies, pool, status, light)
-
-    heads = sections(body)
-    missing = [h for h in (("Summary",) if light else BODY_HEADINGS) if h not in heads]
-    if missing:
-        p.add(w, f"body is missing sections {missing}")
-    if not light and not DATED.search(body.split("## History", 1)[-1]):
-        p.add(w, "History needs at least one dated entry")
-    return f
+    if head.get("format") != 2:
+        p.add(path.name if pool == "findings" else f"{pool}/{path.name}", "needs `format: 2`: format 1 is no longer accepted")
+        return None
+    return load_finding2(path, head, body, patterns, studies, p, pool, root or path.parent.parent)
 
 
 def check_repro(p: Problems, w: str, f: dict) -> None:
@@ -366,7 +238,7 @@ def check_repro(p: Problems, w: str, f: dict) -> None:
 
 
 def check_people(p: Problems, w: str, f: dict, studies: dict[str, dict], pool: str, status, light: bool) -> None:
-    """`sources` and `reviews`, in both formats; sets `_studies`, `_pool`."""
+    """`sources` and `reviews`; sets `_studies`, `_pool`."""
     sources = f.get("sources") if isinstance(f.get("sources"), list) else []
     f["sources"] = sources
     if not sources:
@@ -396,11 +268,6 @@ def check_people(p: Problems, w: str, f: dict, studies: dict[str, dict], pool: s
         enum(p, rw, r, "verdict", REVIEW_VERDICT)
         if r.get("rating") not in (None, "", *SEVERITY):
             p.add(rw, f"rating={r['rating']!r} not in {list(SEVERITY)}")
-    if status == "discarded":
-        if pool != "triage":
-            p.add(w, "discarded entries stay in triage/")
-        if not any(isinstance(r, dict) and r.get("verdict") == "refuted" for r in reviews):
-            p.add(w, "discarded needs a review with verdict refuted: who, when and why")
 
 
 def shown(p: Problems, w: str, where: str, text: str) -> None:
@@ -507,7 +374,7 @@ def check_checks(p: Problems, w: str, checks, final: bool, parts: list[str]) -> 
 
 def load_finding2(path: Path, head: dict, body: str, patterns: dict[str, dict], studies: dict[str, dict], p: Problems,
                   pool: str, root: Path):
-    """A format-2 finding (AGENTS.md), with `patterns` and `contracts` as format 1 has them, for cross_check."""
+    """A format-2 finding (AGENTS.md); sets `patterns` and `contracts` to the list shape `cross_check` reads."""
     w, f = (path.name if pool == "findings" else f"{pool}/{path.name}"), dict(head)
     if set(f) - KEYS2:
         p.add(w, f"unknown fields {sorted(set(f) - KEYS2)}")
@@ -676,7 +543,7 @@ def cross_check(findings: list[dict], p: Problems) -> None:
                 p.add(f["id"], f"related {r} does not exist")
         if f.get("duplicate_of") and f["duplicate_of"] not in by_id:
             p.add(f["id"], f"duplicate_of {f['duplicate_of']} does not exist")
-        if f.get("status") in ("duplicate", "discarded"):
+        if f.get("status") == "duplicate":
             continue
         for key in {(c.get("address"), pid) for c in f["contracts"] for pid in f["patterns"] if c.get("address")}:
             first = owner.setdefault(key, f["id"])
@@ -779,32 +646,6 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
         ("a study without Limits", {"change": (study, "## Limits", "## Caveats")}, "sections must be"),
         ("a study whose code link has no commit", {"change": (study, "/tree/0123456789abcdef0123456789abcdef01234567", "/tree/main")},
          "full commit hash"),
-        # format 1, accepted until every finding is converted
-        ("format 1: a candidate with only the minimum", {"extra": {"findings/example-minimal.md": MINIMAL}}, None),
-        ("format 1: one situation across projects", {"extra": {"findings/example-situation.md": SITUATION}}, None),
-        ("format 1: a finding with side files",
-         {"extra": {"findings/example-minimal.md": MINIMAL.replace("sources:", "evidence:\n  links: [x.json]\nsources:")}}, "evidence.links is gone"),
-        ("format 1: the same contract and pattern as a format 2 finding",
-         {"extra": {"findings/example-minimal.md": MINIMAL.replace("0x" + "3" * 40, ed_addr).replace("PQ-4", "PQ-2")}}, "that is a duplicate"),
-        ("format 1: a triage entry with only the minimum", {"extra": {"triage/example-project-pending.md": PENDING}}, None),
-        ("format 1: a triage entry whose id does not start with its project",
-         {"extra": {"triage/example-pending.md": PENDING.replace("id: example-project-pending", "id: example-pending")}},
-         "id must be <project>-<mechanism>"),
-        ("format 1: discarded without a refuting review",
-         {"extra": {"triage/example-project-pending.md": PENDING.replace("status: candidate", "status: discarded")}}, "discarded needs a review"),
-        ("format 1: discarded with a refuting review", {"extra": {"triage/example-project-pending.md": DISCARDED}}, None),
-        ("format 1: discarded in findings/",
-         {"extra": {"findings/example-minimal.md": MINIMAL.replace("status: candidate", "status: discarded")}}, "discarded entries stay in triage/"),
-        ("format 1: a root-issue entry whose rows have no project", {"extra": {"triage/example-root-issue.md": ROOT_ISSUE}}, None),
-        ("format 1: a root-issue entry rated below its worst row",
-         {"extra": {"triage/example-root-issue.md": ROOT_ISSUE.replace("severity: CRITICAL", "severity: HIGH")}}, "must be the worst row rating"),
-        ("format 1: a row with a rating that does not exist",
-         {"extra": {"triage/example-root-issue.md": ROOT_ISSUE.replace("rating: LOW", "rating: SEVERE")}}, "rating='SEVERE' not in"),
-        ("format 1: an unidentified project in triage",
-         {"extra": {"triage/example-root-issue.md": ROOT_ISSUE.replace('label: "Some Exchange: Deposit"', "project: unidentified-1234")}},
-         "no `unidentified-*` project"),
-        ("format 1: two patterns in one entry", {"extra": {"findings/example-minimal.md": MINIMAL.replace("patterns: [PQ-4]", "patterns: [PQ-4, PQ-17]")}},
-         "one pattern per entry"),
         ("a card whose study is not its first source", {"change": (ed, "\nstudy: top-callers-classification\n", "\nstudy: eip-8151-impact\n")},
          "the first source is its study"),
         ("another study's source about another issue",
@@ -828,108 +669,18 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
     if got or set(found[ed_id]["_studies"]) != {"top-callers-classification", "eip-8151-impact"}:
         wrong.append(f"found by two studies: {got or found[ed_id]['_studies']}")
 
-    # a pull request can add a class and a pattern together with the finding that needs them
+    # a pull request can add a pattern together with the finding that needs it
     with tempfile.TemporaryDirectory() as tmp:
         extended, p = Path(tmp) / "patterns.md", Problems()
         text = (ROOT / "patterns.md").read_text(encoding="utf-8")
-        extended.write_text(text.replace("\n## PQ-1:", "\n- **example-class**: added with its finding.\n\n## PQ-1:", 1)
-                            + "\n## PQ-999: A pattern added with its finding\n\n**Class:** example-class\n\n**Category:** quantum-exposure\n\n"
+        extended.write_text(text + "\n## PQ-999: A pattern added with its finding\n\n**Category:** quantum-exposure\n\n"
                             "**In words:** A pattern added together with the finding that needs it.\n", encoding="utf-8")
-        classes2, patterns2 = load_patterns(p, extended)
-    got, found = run(extra={"findings/example-minimal.md": MINIMAL.replace("PQ-4", "PQ-999")}, pats=patterns2)
-    if p or got or "example-class" not in classes2 or found["example-minimal"]["_class"] != "example-class":
-        wrong.append(f"a new class and pattern: {list(p) + list(got)}")
+        patterns2 = load_patterns(p, extended)
+    got, found = run(extra={"findings/etherdelta-twin.md": twin.replace("pattern: PQ-2", "pattern: PQ-999")}, pats=patterns2)
+    if p or got or found["etherdelta-twin"]["patterns"] != ["PQ-999"]:
+        wrong.append(f"a new pattern: {list(p) + list(got)}")
     return wrong
 
-
-MINIMAL = """---
-id: example-minimal
-title: "A claim that somebody still has to check"
-status: candidate
-patterns: [PQ-4]
-project: example-project
-contracts:
-- address: "0x3333333333333333333333333333333333333333"
-sources:
-- study: example-study
-  who: someone
-  date: 2026-11-17
----
-
-## Summary
-
-One paragraph saying what the issue is and why the reporter thinks so.
-"""
-
-SITUATION = """---
-id: example-situation
-title: "One situation that holds across the contracts of several projects"
-status: candidate
-patterns: [PQ-4]
-contracts:
-- address: "0x7777777777777777777777777777777777777777"
-  project: example-project
-- address: "0x8888888888888888888888888888888888888888"
-  project: another-project
-sources:
-- study: example-study
-  who: someone
-  date: 2026-11-17
----
-
-## Summary
-
-The same issue in two contracts that belong to two projects.
-"""
-
-PENDING = """---
-id: example-project-pending
-title: "A claim in the triage pool that nobody but its reporter has checked"
-status: candidate
-patterns: [PQ-4]
-project: example-project
-contracts:
-- address: "0x9999999999999999999999999999999999999999"
-sources:
-- study: example-study
-  who: someone
-  date: 2026-11-17
----
-
-## Summary
-
-One to three sentences: what, where, why it matters.
-"""
-
-DISCARDED = PENDING.replace("status: candidate", "status: discarded").replace("---\n\n## Summary", """reviews:
-- who: someone-else
-  date: 2026-11-18
-  by: other
-  verdict: refuted
-  note: "the signer check sits behind a code-length test"
----
-
-## Summary""")
-
-ROOT_ISSUE = """---
-id: example-root-issue
-title: "One root issue across many contracts, one row per code family"
-status: candidate
-severity: CRITICAL
-patterns: [PQ-4]
-contracts:
-- {address: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", family: "aa11", copies: 12, label: "Some Exchange: Deposit", rating: CRITICAL, value_usd: 1000, value_basis: held, value_as_of: 2026-11-18, recoveries_14d: 3, note: "a signer fixed in the code"}
-- {address: "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", family: "bb22", rating: LOW, note: "the key can be replaced"}
-sources:
-- study: example-study
-  who: someone
-  date: 2026-11-17
----
-
-## Summary
-
-One sentence on the root issue; the rows say where.
-"""
 
 SCAFFOLD = """---
 id: contract-66666666-example
@@ -1004,7 +755,7 @@ def main() -> int:
     ap.add_argument("--selftest", action="store_true", help="also prove the rules reject what they should")
     args = ap.parse_args()
     p = Problems()
-    _, patterns = load_patterns(p)
+    patterns = load_patterns(p)
     studies, findings, triage = load_tree(ROOT, patterns, p)
     examples = Problems()  # filled examples: real contracts, so they may name the repo's studies
     load_tree(EXAMPLES, patterns, examples, more_studies=studies)

@@ -295,8 +295,7 @@ def view(changed: dict[str, str], gone: set[str]) -> dict[str, list[tuple[str, s
 
 def others(path: str, text: str, idx: dict) -> list[str]:
     """One line per other card filed for this address, then up to 3 cards of the proxies that run its code or of the
-    code it runs. Format 1 entries are left out: they were filed in bulk before any review, and the review's cards
-    replace them."""
+    code it runs."""
     c = split(text)[0].get("contract") or {}
     a, impl = str(c.get("address") or "").lower(), str(c.get("proxy_of") or "").lower()
     seen, same, near = {path}, [], []
@@ -598,8 +597,8 @@ def run(n: int, dry: bool) -> int:
             if CARD.search(text.split("\n---", 1)[0]):
                 if not old or essence(old) != essence(text):
                     cards[Path(path).stem] = (path, text)
-            elif status == "added":
-                blocked.append(f"{path} (a new format 1 file)")
+            else:
+                blocked.append(f"{path} (not a format-2 card)")
     addresses = {str((split(t)[0].get("contract") or {}).get("address") or "").lower() for _, t in cards.values()}
     orphans = [(p, a) for p, a in removed if a not in addresses]
     if not cards:
