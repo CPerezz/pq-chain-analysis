@@ -70,9 +70,24 @@ $R review.rows status                                                  # first r
 
 The gateway passes one request at a time to the node, refuses `latest`, traces and wide log scans, and caches every
 answer (a read at a past block never changes). Every tool and agent talks to `http://127.0.0.1:8546/<its name>` and to
-no other node address; the name is for the gateway's log (`review/work/gateway/log/`). Name yourself `reader-…`:
-only that name may read one event topic over up to 10,000 blocks, which is how you answer an author's question
-about logs.
+no other node address; the name is for the gateway's log (`review/work/gateway/log/`). Your own name is the one the
+owner gave you (`reader-N`, next section): only a `reader-…` name may read one event topic over up to 10,000 blocks,
+which is how you answer an author's question about logs.
+
+## Your name and your lane
+
+Every reader has one name, `reader-N`, given by the owner, and uses it everywhere: `--who`, the gateway path, commit
+messages. `lanes.tsv` gives each reader ranges of queue positions (`ord`). `take` and the recipes claim only `todo`
+rows of your lane, and rows you added in review once the pull request that adds them is merged and you have run
+`review.rows sync` (main keeps the first addition of a row and names its reader; two readers who add the same row
+claim neither before that). A row another reader holds stays theirs in every clone, and only a row's holder settles,
+releases, files, reopens or requeues it. So no row is ever claimed by two readers, in one clone or in many, as long as
+no two sessions share a name; `review.rows sync` stops when main holds steps under your name that your clone never
+took. `$R review.rows lanes` shows every lane and the state of its rows; when yours has no `todo` row left, stop and
+tell the owner. Only the owner changes `lanes.tsv`, by pull request.
+
+In a fresh clone, rows you held before come back as yours without their folders: `$R review.rows status` lists them.
+Give back each one that has no folder here with `$R review.rows release 'KEY' --who reader-N`: it returns to your lane.
 
 ## Roles
 
@@ -86,9 +101,11 @@ about logs.
 ## The loop
 
 ```
-$R review.rows take --who reader-1 --n 5          # CRITICAL first, then HIGH, MEDIUM, LOW, then the rest
+$R review.rows take --who reader-1 --n 5          # your lane's rows: CRITICAL first, then HIGH, MEDIUM, LOW, the rest
 $R review.dossier 'KEY'                           # unpack the row's dossier and fetch its sources (prints the folder)
 ```
+
+The examples in this file say `reader-1`: write your own name.
 
 For each row you hold:
 
@@ -119,8 +136,8 @@ For each row you hold:
    - `covered`: another row of the same address carries the card (`--by KEY`).
    - `redo`: only when the draft is beyond correcting; the next author reads `feedback.md`.
 5. **Copies in use.** When an author shows this address is not in use but other addresses running its code are, add
-   each such address as a row (`$R review.rows add 'ISSUE|0xADDRESS' --from 'KEY' --note "..."`) and settle this one
-   `removed`. Add a row the same way for a second issue an author finds on an address.
+   each such address as a row (`$R review.rows add 'ISSUE|0xADDRESS' --from 'KEY' --who reader-1 --note "..."`) and
+   settle this one `removed`. Add a row the same way for a second issue an author finds on an address.
 
 Run at most as many agents at once as your budget allows (the previous reader ran five). One row per agent; agents
 never start agents and never open another row's folder.
@@ -144,6 +161,8 @@ comment gives the reason for each card it rejects: fix the card and push, or ans
 merged the same way once its jobs pass.
 
 ```
+git switch main && git pull                       # main as it is now
+$R review.rows sync --who reader-1                # the other readers' rows and steps from main; yours as they are here
 $R review.file --who reader-1                     # writes findings/, removes the old entries, saves the queue's state
 uv run tools/build.py
 git switch -c review-batch-N                      # from an up-to-date main
@@ -156,6 +175,13 @@ gh pr create --repo CPerezz/pq-chain-analysis --base main --head review-batch-N 
 - **One open pull request at a time.** Each carries the queue's state, so two would conflict: start the next batch's
   branch from `main` after the previous one is merged (`git switch main && git pull`). Keep reviewing meanwhile; only
   filing waits.
+- **Run `review.rows sync` after every pull or merge of main, before `review.file` and `review.rows save`.** Your
+  database knows only what you did and what it last read; saving without it would drop or revert other readers' lines.
+- **Your pull request conflicts with main** (another reader's batch merged first): `git fetch origin && git merge
+  origin/main`; keep your side of the queue files (`git checkout --ours -- review/queue.tsv review/ledger.tsv
+  review/added.jsonl`), run `$R review.rows sync --who reader-1` (it takes main's state of every other reader's rows,
+  adds main's new rows and steps, and saves), resolve any other file by hand, then `git add -A findings triage code
+  review`, commit and push. Never merge the queue files as text: a text merge duplicates rows.
 - Commit `queue.tsv`, `ledger.tsv` and `held/` with every filing: they are the queue's state (`held/` keeps the
   work of rows settled but not filed yet, such as a removal waiting for its second refuter), and a fresh clone
   continues from them.
@@ -186,8 +212,8 @@ gh pr create --repo CPerezz/pq-chain-analysis --base main --head review-batch-N 
   with no ERC-1271 path and no other function that recovers a signature; anything else stays for a reader. Checked
   on 2026-12-06 against every settled row of the issue: it wrote no card where reviewers removed, moved, re-rated
   or dropped the row, and of the earlier recipe's 3,410 cards it rewrote 2,715 word for word (two more now name the
-  token's symbol; 693 it now leaves to a reader, 691 of them for no call in the 90 days). `--min-ord` keeps it clear
-  of the rows another reader is near.
+  token's symbol; 693 it now leaves to a reader, 691 of them for no call in the 90 days). It claims only rows of your
+  lane.
 - **Faults usable today** (anyone could take funds now, a signature that replays across wallets) are not this
   review's output. Write nothing about how they work in any file, card, commit or message of this repository; do not
   investigate them further, and open nothing outside your clone: name the row and the kind of fault in one line of
@@ -252,6 +278,7 @@ What you refute: `review/work/out/DIR/refuter_input.md`. Dossier: `review/work/d
 | `data/dossiers.jsonl.gz`, `data/decompiled.jsonl.gz` | Their dossiers, built from the study's tables at block 26,438,999, and decompiled code by code hash | yes |
 | `data/copies.tsv.gz` | The copies that get a card of their own (`review.rows copies`): address, code family, USD held on 2026-11-20 (`board/value.py export`) | yes |
 | `added.jsonl` | Rows added in review | yes |
+| `lanes.tsv` | Each reader's queue positions (`who`, `first`, `last`: an inclusive `ord` range per line); changed only by the owner | yes |
 | `queue.tsv`, `ledger.tsv`, `held/` | The state of every row that left `todo`, every step taken, and the work of rows settled but not filed yet (written by `review.file` and `review.rows save`) | yes |
 | `work/` | `state.db`, `dossier/`, `out/` (each row's draft, card, refutation, results), `refute1/`, `sources/`, `gateway/` | no |
 | `*.py` | `rows` (the queue), `dossier`, `submit` (author), `refute` (refuter), `sheet` (reader), `file` (filer), `gateway` | yes |

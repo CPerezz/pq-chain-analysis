@@ -34,8 +34,8 @@ OUTCOMES = ("kept", "re-rated", "moved", "removed", "question", "redo", "covered
 
 def reopen(key: str, who: str, note: str) -> str:
     c = R.db()
-    if c.execute("SELECT state FROM rows WHERE key = ?", (key,)).fetchone() != ("settled",):
-        sys.exit(f"{key} is not settled")
+    if c.execute("SELECT state, who FROM rows WHERE key = ?", (key,)).fetchone() != ("settled", who):
+        sys.exit(f"{key} is not a row {who} settled: only the reader who settled a row reopens it; list another's for the owner")
     filed = c.execute("SELECT detail FROM ledger WHERE key = ? AND step = 'file' ORDER BY at DESC, rowid DESC", (key,)).fetchone()
     gone = ""
     if filed and filed[0] and filed[0].startswith("findings/") and (REGISTRY / filed[0]).exists():
@@ -151,6 +151,8 @@ def main():
         for line in R.db().execute(q + " ORDER BY ord", params):
             print("\t".join(str(x) for x in line))
     else:
+        if not R.hold(R.db(), args.key, args.who):
+            sys.exit(f"{args.key} is not a row {args.who} holds or may claim (review/lanes.tsv): only a row's holder settles it")
         out = out_dir(args.key)
         if args.outcome == "redo":
             ref = json.loads((out / "refute.json").read_text()) if (out / "refute.json").exists() else {}

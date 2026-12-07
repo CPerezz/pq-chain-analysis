@@ -1,22 +1,28 @@
 """The queue: the open rows, who holds which, and every step taken on them.
 
     ... -m review.rows status                          counts by old rating and state, and who holds what
-    ... -m review.rows take --who NAME [--n 5] [--wave N]   claim the next rows: CRITICAL first, then HIGH, MEDIUM, LOW;
-                                                       copies (wave 5) only with --wave 5
-    ... -m review.rows take --who NAME --keys KEY,KEY  claim these rows
-    ... -m review.rows release KEY --who NAME          give back a claimed row that has no draft yet
+    ... -m review.rows lanes                           each reader's lane (lanes.tsv) and the state of its rows
+    ... -m review.rows take --who NAME [--n 5] [--wave N]   claim the next rows of your lane: CRITICAL first, then HIGH,
+                                                       MEDIUM, LOW; copies (wave 5) only with --wave 5
+    ... -m review.rows take --who NAME --keys KEY,KEY  claim these rows, if they are yours to claim
+    ... -m review.rows release KEY --who NAME          give back a row you hold that has no draft in this clone
     ... -m review.rows requeue KEY[,KEY] --who NAME --note TEXT   a settled row back to todo for a full review; its
                                                        filed card stays until the review files the row again
     ... -m review.rows show KEY                        the row (its old claim), its state and its steps
-    ... -m review.rows add KEY --note TEXT [--from KEY] a row found in review: a copy in use, or another issue of an address
+    ... -m review.rows add KEY --who NAME --note TEXT [--from KEY]   a row found in review: a copy in use, or another
+                                                       issue of an address; NAME claims it once the addition is on main
     ... -m review.rows copies --who NAME [--dry]       rows for the copies of filed cards in data/copies.tsv.gz (wave 5)
+    ... -m review.rows sync --who NAME [--ref origin/main]   after merging main: the other readers' rows and steps from
+                                                       REF, yours as this clone has them; then save
     ... -m review.rows save                            write queue.tsv and ledger.tsv (run before every commit)
 
 A row is one contract under one root issue; its key is <issue>|<address> (for a first-study row, first/<finding id>).
 The rows are in data/rows.jsonl.gz (the open rows when the review was handed over) and added.jsonl (rows added since).
 The working database is work/state.db. It is built from those files, queue.tsv and ledger.tsv when it is missing, so
 that a fresh clone continues where the last commit left off: commit queue.tsv and ledger.tsv with every filing.
-A claim runs in one database transaction, so a row is never handed to two reviewers.
+No row can be claimed by two readers, in one clone or in several: lanes.tsv gives each queue position (`ord`) to at
+most one reader, a reader claims only todo rows of its own lane and rows it added in review, and a row another reader
+holds stays theirs in every clone.
 """
 
 import argparse
@@ -26,6 +32,7 @@ import json
 import re
 import shutil
 import sqlite3
+import subprocess
 import sys
 from datetime import datetime, timezone
 
@@ -37,8 +44,9 @@ COPY_WAVE = 5  # the copies' wave: `take --wave 5` takes only them
 SCHEMA = """CREATE TABLE IF NOT EXISTS rows (key TEXT PRIMARY KEY, src TEXT, issue TEXT, address TEXT, wave INT, ord INT,
     state TEXT DEFAULT 'todo', who TEXT, taken_at TEXT, settled_at TEXT, outcome TEXT, reason TEXT, rank INT);
 CREATE TABLE IF NOT EXISTS ledger (key TEXT, at TEXT, who TEXT, step TEXT, outcome TEXT, detail TEXT);
-CREATE INDEX IF NOT EXISTS ledger_key ON ledger (key);"""
-QUEUE, LEDGER, ADDED, HELD = HERE / "queue.tsv", HERE / "ledger.tsv", HERE / "added.jsonl", HERE / "held"
+CREATE INDEX IF NOT EXISTS ledger_key ON ledger (key);
+CREATE TABLE IF NOT EXISTS adders (key TEXT PRIMARY KEY, who TEXT);"""
+QUEUE, LEDGER, ADDED, HELD, LANES = HERE / "queue.tsv", HERE / "ledger.tsv", HERE / "added.jsonl", HERE / "held", HERE / "lanes.tsv"
 _ROWS: dict = {}
 
 
@@ -87,8 +95,8 @@ def load(c: sqlite3.Connection) -> None:
     if QUEUE.exists():
         lines = QUEUE.read_text().splitlines()[1:]
         for key, wave, ord_, state, who, outcome, settled_at, reason in (x.split("\t") for x in lines if x):
-            if state in ("taken", "authored", "refuted") and not (WORK / "out" / key_dir(key) / "draft.json").exists():
-                state, who = "todo", ""  # its agents' work is not in this clone: the row starts again
+            # a row another reader holds stays theirs here too; a row of yours whose work is not in this clone comes back
+            # as yours, and `release` gives it back to your lane
             c.execute("UPDATE rows SET wave = ?, ord = ?, state = ?, who = ?, outcome = ?, settled_at = ?, reason = ? WHERE key = ?",
                       (int(wave), int(ord_), state, who or None, outcome or None, settled_at or None, reason or None, key))
     if LEDGER.exists():
@@ -172,6 +180,41 @@ def log(c: sqlite3.Connection, key: str, who: str, step: str, outcome: str | Non
     c.execute("INSERT INTO ledger VALUES (?, ?, ?, ?, ?, ?)", (key, now(), who, step, outcome, detail))
 
 
+def lanes() -> dict[str, list[tuple[int, int]]]:
+    """Each reader's queue positions, from lanes.tsv: one inclusive `ord` range per line (who, first, last). A file
+    that gives one position to two readers stops every claim."""
+    out, spans = {}, []
+    for line in LANES.read_text().splitlines()[1:] if LANES.exists() else []:
+        if not line.strip():
+            continue
+        who, first, last = line.split("\t")
+        first, last = int(first), int(last)
+        clash = next((s for s in spans if s[0] != who and first <= s[2] and s[1] <= last), None)
+        if first > last or clash:
+            sys.exit(f"lanes.tsv: {who} {first}-{last} " + (f"overlaps {clash[0]} {clash[1]}-{clash[2]}" if clash else "is empty")
+                     + ": no position may belong to two readers; nobody claims until the file is fixed")
+        spans.append((who, first, last))
+        out.setdefault(who, []).append((first, last))
+    return out
+
+
+def claimable(who: str) -> tuple[str, list]:
+    """The SQL condition, with its parameters, for the rows WHO may claim: todo rows of its lane, and rows it added whose
+    addition reached main (`adders`, written by sync): two readers who add the same row in their clones claim neither until
+    one of the two additions is merged, and then only its adder does."""
+    spans = lanes().get(who, [])
+    return (f"state = 'todo' AND ({'ord BETWEEN ? AND ? OR ' * len(spans)}key IN (SELECT key FROM adders WHERE who = ?))",
+            [x for span in spans for x in span] + [who])
+
+
+def hold(c: sqlite3.Connection, key: str, who: str) -> bool:
+    """Whether WHO holds KEY (claimed and not settled), claiming it first when it is a todo row WHO may claim."""
+    where, params = claimable(who)
+    if c.execute(f"UPDATE rows SET state = 'taken', who = ?, taken_at = ? WHERE key = ? AND {where}", [who, now(), key] + params).rowcount:
+        log(c, key, who, "take")
+    return c.execute("SELECT 1 FROM rows WHERE key = ? AND who = ? AND state != 'settled'", (key, who)).fetchone() is not None
+
+
 def advance(key: str, state: str, who: str, step: str, outcome: str | None = None, detail: str | None = None) -> None:
     """Move a row forward and write its step. Called by the submit, refute and sheet tools."""
     c = db()
@@ -196,26 +239,33 @@ def cmd_status(_):
 
 
 def cmd_take(args):
+    where, params = claimable(args.who)
     c = db()
     c.execute("BEGIN IMMEDIATE")
     if args.keys:
-        keys = [k for k in args.keys.split(",") if c.execute("SELECT 1 FROM rows WHERE key = ? AND state = 'todo'", (k,)).fetchone()]
+        asked = args.keys.split(",")
+        keys = [k for k in asked if c.execute(f"SELECT 1 FROM rows WHERE key = ? AND {where}", [k] + params).fetchone()]
+        for k in sorted(set(asked) - set(keys)):
+            print(f"not taken: {k} is not a todo row of your lane or one you added", file=sys.stderr)
     else:
         wave = " AND wave = ?" if args.wave else f" AND wave != {COPY_WAVE}"  # copies get one author: their own run
-        q = "SELECT key FROM rows WHERE state = 'todo'" + wave + " ORDER BY rank, ord LIMIT ?"
-        keys = [k for (k,) in c.execute(q, ((args.wave,) if args.wave else ()) + (args.n,))]
+        keys = [k for (k,) in c.execute(f"SELECT key FROM rows WHERE {where}{wave} ORDER BY rank, ord LIMIT ?",
+                                        params + ([args.wave] if args.wave else []) + [args.n])]
     for k in keys:
         c.execute("UPDATE rows SET state = 'taken', who = ?, taken_at = ? WHERE key = ?", (args.who, now(), k))
         log(c, k, args.who, "take")
     c.execute("COMMIT")
-    print("\n".join(keys))
+    print("\n".join(keys) if keys else f"nothing to take: {args.who} has no todo row in its lane (review/lanes.tsv) or among the rows it added")
 
 
 def cmd_release(args):
     if (WORK / "out" / key_dir(args.key) / "draft.json").exists():
         sys.exit("it has a draft: settle it, or send it back with sheet settle --as redo")
     c = db()
-    c.execute("UPDATE rows SET state = 'todo', who = NULL, taken_at = NULL WHERE key = ? AND state = 'taken'", (args.key,))
+    # only its holder gives a row back: one claimed in this clone, or one whose work is not here (a fresh clone)
+    if not c.execute("UPDATE rows SET state = 'todo', who = NULL, taken_at = NULL WHERE key = ? AND who = ? AND state IN ('taken', 'authored', 'refuted')",
+                     (args.key, args.who)).rowcount:
+        sys.exit(f"{args.key} is not a row {args.who} holds")
     log(c, args.key, args.who, "release")
     print(f"released {args.key}")
 
@@ -223,9 +273,9 @@ def cmd_requeue(args):
     c = db()
     for key in args.keys.split(","):
         n = c.execute("UPDATE rows SET state = 'todo', who = NULL, taken_at = NULL, outcome = NULL, reason = NULL, settled_at = NULL"
-                      " WHERE key = ? AND state = 'settled'", (key,)).rowcount
+                      " WHERE key = ? AND state = 'settled' AND who = ?", (key, args.who)).rowcount
         if not n:
-            sys.exit(f"{key} is not a settled row")
+            sys.exit(f"{key} is not a row {args.who} settled: only the reader who settled a row requeues it")
         log(c, key, args.who, "requeue", None, args.note[:500])
         print(f"requeued {key}")
 
@@ -253,7 +303,7 @@ def cmd_add(args):
     r = {"key": args.key, "src": "review", "issue": issue, "pattern": ISSUES.get(issue) or parent.get("pattern"), "address": address,
          "study": (parent.get("study") if copy else None) or "eip-8151-impact", "family": parent.get("family") if copy else None,
          "copies": 1, "old_sev": parent.get("old_sev"), "sources": parent.get("sources") if copy else None, "old_note": f"Added in review: {args.note}",
-         "wave": parent.get("wave") or 1, "ord": last + 1}
+         "wave": parent.get("wave") or 1, "ord": last + 1, "who": args.who}
     c.execute("INSERT INTO rows (key, src, issue, address, wave, ord, rank) VALUES (?, ?, ?, ?, ?, ?, ?)",
               (args.key, "review", issue, address, r["wave"], last + 1, RANK.get(r["old_sev"], 4)))
     log(c, args.key, args.who, "add", None, args.note[:500])
@@ -300,7 +350,7 @@ def cmd_copies(args):
                 copies = head["contract"].get("copies") or 1
                 new.append({"key": key, "src": "review", "issue": key.split("|")[0], "pattern": head.get("pattern"), "address": address,
                             "study": head.get("study"), "family": family, "copies": copies, "old_sev": head.get("severity"),
-                            "sources": head.get("sources"), "copy_of": cid, "wave": COPY_WAVE, "ord": last + len(new) + 1,
+                            "sources": head.get("sources"), "copy_of": cid, "wave": COPY_WAVE, "ord": last + len(new) + 1, "who": args.who,
                             "old_note": f"Copy of findings/{cid}.md: this address runs the same code, one of {copies:,}, and holds "
                                         f"${usd:,} (board/value.py, 2026-11-20). Read that card first: it describes the code's fault; "
                                         "this card is this address's own."})
@@ -316,10 +366,72 @@ def cmd_copies(args):
     _ROWS.clear()
 
 
+def cmd_lanes(_):
+    c = db()
+    for who, spans in lanes().items():
+        n = {}
+        for first, last in spans:
+            for state, k in c.execute("SELECT state, count(*) FROM rows WHERE ord BETWEEN ? AND ? GROUP BY state", (first, last)):
+                n[state] = n.get(state, 0) + k
+        print(f"{who:>10}  {', '.join(f'{a}-{b}' for a, b in spans):<24}" + "  ".join(f"{s} {n.get(s, 0):,}" for s in STATES))
+
+
+def cmd_sync(args):
+    """After pulling or merging main: what other clones did, from REF. A row's state follows whichever side took its latest
+    step (the ledger's times), so a reader's own work stays and another's arrives; a row added on both sides keeps REF's
+    record, the one that reached main first, and belongs to the reader named there (`adders`). Then save. Run it after every
+    pull or merge of main, before review.file, so that saving neither drops nor reverts another reader's lines."""
+    def show(name):
+        return subprocess.run(["git", "-C", str(REGISTRY), "show", f"{args.ref}:review/{name}"], capture_output=True, text=True,
+                              check=True).stdout.splitlines()
+    c = db()
+    ref_ledger = [x.split("\t") for x in show("ledger.tsv")[1:] if x]
+    seen = set(c.execute("SELECT at, key, who, step FROM ledger"))
+    new = [x for x in ref_ledger if tuple(x[:4]) not in seen]
+    foreign = [x for x in new if x[2] == args.who]
+    if foreign and not args.adopt:
+        sys.exit(f"{args.ref} has {len(foreign)} steps under {args.who} that this clone never took (first: {foreign[0][1]}, "
+                 f"{foreign[0][3]} at {foreign[0][0]}): another session uses your name. Stop and tell the owner. (A database "
+                 "rebuilt from an older commit than your last merged pull request does this too: then run sync --adopt.)")
+    ref_added = {json.loads(x)["key"]: x for x in show("added.jsonl") if x.strip()}
+    ours = [x for x in (ADDED.read_text().splitlines() if ADDED.exists() else []) if x.strip()]
+    ADDED.write_text("".join(x + "\n" for x in list(ref_added.values()) + [x for x in ours if json.loads(x)["key"] not in ref_added]))
+    _ROWS.clear()
+    known = {k for (k,) in c.execute("SELECT key FROM rows")}
+    missing = [r for k, r in rows().items() if k not in known]
+    last = dict(c.execute("SELECT key, MAX(at) FROM ledger GROUP BY key"))
+    theirs = {}
+    for at, k, *_ in new:
+        theirs[k] = max(theirs.get(k, ""), at)
+    later = {k for k, at in theirs.items() if at > (last.get(k) or "")}  # REF took this row's latest step
+    ref_queue = {x.split("\t")[0]: x.split("\t") for x in show("queue.tsv")[1:] if x}
+    c.execute("BEGIN IMMEDIATE")
+    c.executemany("INSERT INTO rows (key, src, issue, address, wave, ord, rank) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                  [(r["key"], r["src"], r["issue"], r["address"], r["wave"], r["ord"], RANK.get(r.get("old_sev"), 4)) for r in missing])
+    c.executemany("INSERT INTO ledger VALUES (?, ?, ?, ?, ?, ?)", [(k, at, who, step, o or None, d or None) for at, k, who, step, o, d in new])
+    for k in later:
+        if k in ref_queue:
+            _, wave, ord_, state, who, outcome, settled_at, reason = ref_queue[k]
+            c.execute("UPDATE rows SET wave = ?, ord = ?, state = ?, who = ?, outcome = ?, settled_at = ?, reason = ? WHERE key = ?",
+                      (int(wave), int(ord_), state, who or None, outcome or None, settled_at or None, reason or None, k))
+        else:  # released or requeued there
+            c.execute("UPDATE rows SET state = 'todo', who = NULL, taken_at = NULL, outcome = NULL, reason = NULL, settled_at = NULL WHERE key = ?", (k,))
+    c.execute("DELETE FROM adders")
+    c.executemany("INSERT INTO adders VALUES (?, ?)", [(k, json.loads(x)["who"]) for k, x in ref_added.items() if json.loads(x).get("who")])
+    c.execute("COMMIT")
+    # save() rewrites held/ from this clone's work folders: bring in the held work of other readers' rows first
+    for d in HELD.iterdir() if HELD.exists() else []:
+        for sub in ("out", "refute1"):
+            if (d / sub).is_dir() and not (WORK / sub / d.name).exists():
+                shutil.copytree(d / sub, WORK / sub / d.name)
+    print(f"from {args.ref}: {len(missing)} added rows, {len(new)} steps, {len(later)} rows whose latest step is there; {save()}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status")
+    sub.add_parser("lanes")
     t = sub.add_parser("take")
     t.add_argument("--who", required=True)
     t.add_argument("--n", type=int, default=5)
@@ -338,16 +450,20 @@ def main():
     a.add_argument("key")
     a.add_argument("--note", required=True)
     a.add_argument("--from", dest="src")
-    a.add_argument("--who", default="reader")
+    a.add_argument("--who", required=True)
     sub.add_parser("save")
     cp = sub.add_parser("copies")
     cp.add_argument("--who", required=True)
     cp.add_argument("--dry", action="store_true")
+    sy = sub.add_parser("sync")
+    sy.add_argument("--who", required=True)
+    sy.add_argument("--ref", default="origin/main")
+    sy.add_argument("--adopt", action="store_true", help="take REF's steps under your name: only for a database rebuilt from an older commit")
     args = ap.parse_args()
     if args.cmd == "save":
         return print(save())
-    {"status": cmd_status, "take": cmd_take, "release": cmd_release, "requeue": cmd_requeue, "show": cmd_show, "add": cmd_add,
-     "copies": cmd_copies}[args.cmd](args)
+    {"status": cmd_status, "lanes": cmd_lanes, "take": cmd_take, "release": cmd_release, "requeue": cmd_requeue, "show": cmd_show,
+     "add": cmd_add, "copies": cmd_copies, "sync": cmd_sync}[args.cmd](args)
 
 
 if __name__ == "__main__":
