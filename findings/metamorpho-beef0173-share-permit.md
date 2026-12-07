@@ -165,7 +165,7 @@ reviews:
   note: 'kept: Split from Kev''s bundled Morpho card, HIGH (PQ-1): the Steakhouse USDC MetaMorpho vault''s share
     permit accepts only an ECDSA-recovered owner (no ERC-1271), the vault cannot be upgraded, and it holds $71.79M
     of depositors'' assets; a holder that migrates stays forgeable. Two refuters agree; Claude read the sheet. Waits
-    for Anon''s sign-off.'
+    for the study lead''s sign-off.'
 related: []
 ---
 

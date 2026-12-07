@@ -1,10 +1,12 @@
 name: check
 
-# Every push and pull request: the registry's rules, and the proof that they reject what they should; then the
-# outreach board's own check, every card of the commit imported into SQLite and checked against its file, as the
-# board's server does when main moves (board/README.md), and the public site's data built from that import.
+# Every pull request and every push to main: the registry's rules, and the proof that they reject what they should;
+# then every card of the commit imported into SQLite and checked against its file (tools/ingest.py, as the outreach
+# board's server does when main moves), and the public site's data built from that import. A pull request's finished
+# run starts the verifier (verify.yml), which is why a branch push does not run it twice.
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
@@ -15,11 +17,10 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv run tools/build.py --selftest
 
-  board:
+  site:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - run: uv run --with pyyaml python board/check.py .
-      - run: uv run --with pyyaml python board/ingest.py . "$RUNNER_TEMP/registry.db"
+      - run: uv run --with pyyaml python tools/ingest.py . "$RUNNER_TEMP/registry.db"
       - run: uv run tools/site_data.py "$RUNNER_TEMP/registry.db" "$RUNNER_TEMP/site"

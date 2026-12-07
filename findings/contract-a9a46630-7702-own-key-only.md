@@ -1,0 +1,120 @@
+---
+id: contract-a9a46630-7702-own-key-only
+format: 2
+title: Delegated account's signed paths stop if the account takes real code
+status: candidate
+severity: INFORMATIONAL
+justification: Only a holder moving the account to real code breaks it; the current EIP-7702 delegation keeps working.
+category: migration-notice
+pattern: PQ-20
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xa9a46630b51abb8fb33de9c9cf4d04b537154e75'
+  code: bytecode
+  code_url: https://etherscan.io/address/0xa9a46630b51abb8fb33de9c9cf4d04b537154e75#code
+  copies: 280
+  family: bb602f2e398c19dae79ea9812f0c7fb0
+value:
+  usd: 16
+  basis: held
+activity:
+  txs_90d: 0
+impact: liveness
+action: Keep the EIP-7702 delegation, or move the funds out and use logic with another key, before the account takes
+  real code.
+evidence_level: bytecode
+checks:
+- id: deleg
+  code: '0xa9a46630b51abb8fb33de9c9cf4d04b537154e75'
+  is: delegation
+  target: '0xeb96daa7a587ea46ead1a2c2ed596cddd279ce54'
+  says: the account holds only an EIP-7702 delegation to the delegate code
+  for:
+  - action
+  - justification
+  - what
+- id: ecr
+  bytecode: '0xeb96daa7a587ea46ead1a2c2ed596cddd279ce54'
+  has: 5f600187876040516020016109f6
+  says: the delegate code encodes a hash, v, r and s and sends them to precompile 1 (ECDSA recovery)
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: self
+  bytecode: '0xeb96daa7a587ea46ead1a2c2ed596cddd279ce54'
+  has: 163073ffffffffffffffffffffffffffffffffffffffff1614
+  says: the delegate code compares the recovered address with its own address (the account), three times
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: no-1271
+  bytecode: '0xeb96daa7a587ea46ead1a2c2ed596cddd279ce54'
+  has: 1626ba7e
+  absent: true
+  says: the delegate code holds no ERC-1271 isValidSignature selector
+  for:
+  - what
+- id: no-1271-legacy
+  bytecode: '0xeb96daa7a587ea46ead1a2c2ed596cddd279ce54'
+  has: 20c13b0b
+  absent: true
+  says: the delegate code holds no legacy isValidSignature selector
+  for:
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: LOW
+reviews:
+- who: r-a9a46630, the row's refuter
+  date: 2026-12-07
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-3, the reader who settled the row
+  date: 2026-12-07
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Delegated account''s signed paths stop if the account takes real code. This account runs EIP-7702
+    delegate code whose signed paths recover an ECDSA signature and check that the signer is the account itself.
+    If the holder''s account takes real code, those paths stop working; the delegation keeps working. Keep the EIP-7702
+    delegation, or move the funds out and use logic with another key, before the account takes INFORMATIONAL PQ-20
+    (candidate), kept from the old entry. Refuter agree.'
+related: []
+---
+
+## What happens
+
+This account runs EIP-7702 delegate code whose signed paths recover an ECDSA signature and check that the signer is the account itself. If the holder's account takes real code, those paths stop working; the delegation keeps working.
+
+## Evidence
+
+- [The delegate code](https://etherscan.io/address/0xeb96daa7a587ea46ead1a2c2ed596cddd279ce54#code) recovers a signer and compares it with its own address; its bytecode is unverified.
+
+## Reviewer notes
+
+### Mechanism
+
+The account holds only an EIP-7702 delegation to 0xeb96...ce54 (unverified, 8,706 bytes). Read from its disassembly: three sites encode (hash, v, r, s) and call precompile 1, then compare the recovered address with ADDRESS (the account itself); the first site reverts on mismatch. Under EIP-8151 ecrecover returns nothing for an account with real code, so those paths would revert; a delegation still recovers. The one recovery in the study's trace for this address (tx 0xca81...c28a) is the protocol's EIP-7702 authorisation signature, not this code.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999; 280 addresses run this code.
+- Ruled out: an ERC-1271 path: neither isValidSignature selector is in the delegate code.
+- Ruled out: a fixed-gas or rated issue: no gas amount is fixed for the recovery site read (GAS is forwarded); the other functions (token swaps and transfers) were not read for signatures.
+- Ruled out: calls in the last 90 days: the dossier lists none; the account is delegated but dormant.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-07: reviewed again and rewritten from checks that were re-run.

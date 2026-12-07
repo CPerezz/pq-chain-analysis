@@ -184,7 +184,7 @@ reviews:
   note: 'kept: Second refuter (D-028) agrees on every part: closeChannel and updateNonClosingBalanceProof recover
     a balance-proof signature taken as payment earlier; no ERC-1271, no proxy or upgrade; the only privileged key
     flips a deprecation switch that does not gate close or settle; channels 1, 142, 159 and 168 open and 58 closed
-    but unsettled at the block. Both refuters agree; Claude read the sheet. CRITICAL, kept; waits for Anon''s sign-off
+    but unsettled at the block. Both refuters agree; Claude read the sheet. CRITICAL, kept; waits for the study lead''s sign-off
     before filing.'
 related: []
 ---

@@ -138,7 +138,7 @@ the pull request adds.
 
 After every batch of settled rows (any size), one pull request against `main` of `CPerezz/pq-chain-analysis`.
 `main` takes nothing else. The verifier (`verify.yml`) reviews every card the pull request adds or changes against an
-archive node, and merges the pull request when every card holds and the `check` and `board` jobs pass. Otherwise its
+archive node, and merges the pull request when every card holds and the `check` and `site` jobs pass. Otherwise its
 comment gives the reason for each card it rejects: fix the card and push, or answer in the pull request, then comment
 `/verify`; only the cards not accepted are reviewed again. A batch with no new or changed card (only removals) is
 merged the same way once its jobs pass.
@@ -178,6 +178,16 @@ gh pr create --repo CPerezz/pq-chain-analysis --base main --head review-batch-N 
   `$R review.sheet settle 'KEY' --as unused --who reader-1`. Not for first-study rows (`first/…`: their money often
   sits in another contract, as with a proof verifier) nor for `fixed-gas-recovery` and `signature-rechecked` rows,
   which are rated whatever they hold. Anything that holds value gets a full review.
+- **A recipe writes the cards of one reviewed shape.** `$R review.recipes shortcut --dry --who reader-1` reads every
+  open `signed-shortcut-lost` row and says which would be written; without `--dry` it writes each one's draft,
+  `review.submit` re-runs every check, and the row is settled as `trusted` with `stamped.json` naming the recipe.
+  It writes only a token in use (something called it in the 90 days, a supply, not code proxies run) whose verified
+  source recovers the holder's ECDSA signature in permit or delegateBySig, beside a direct approve or delegate,
+  with no ERC-1271 path and no other function that recovers a signature; anything else stays for a reader. Checked
+  on 2026-12-06 against every settled row of the issue: it wrote no card where reviewers removed, moved, re-rated
+  or dropped the row, and of the earlier recipe's 3,410 cards it rewrote 2,715 word for word (two more now name the
+  token's symbol; 693 it now leaves to a reader, 691 of them for no call in the 90 days). `--min-ord` keeps it clear
+  of the rows another reader is near.
 - **Faults usable today** (anyone could take funds now, a signature that replays across wallets) are not this
   review's output. Write nothing about how they work in any file, card, commit or message of this repository; do not
   investigate them further, and open nothing outside your clone: name the row and the kind of fault in one line of

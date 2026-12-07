@@ -137,7 +137,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'kept: Anon (2026-12-01): the Emissary proxy in use (runs 0x6d104cb9; only its live owner can upgradeTo):
+  note: 'kept: the study lead (2026-12-01): the Emissary proxy in use (runs 0x6d104cb9; only its live owner can upgradeTo):
     any sponsor can store an ECDSA signer for itself with setConfig and must rotate it before that signer''s account
     takes real code; no config set yet. INFORMATIONAL PQ-17. New row added by the reader; refuter agreed.'
 related: []

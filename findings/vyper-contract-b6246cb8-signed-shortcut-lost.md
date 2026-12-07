@@ -117,7 +117,7 @@ reviews:
   rating: INFORMATIONAL
   note: 'kept: Author and refuter agree; sheet read by Claude. Yearn vault (Vyper): permit ECDSA-only (line 802),
     approve direct. The card says this vault has no shares and its copies do (258 copies, $2,271 held across them):
-    one way to word Anon''s question 1. INFORMATIONAL (was LOW).'
+    one way to word the study lead''s question 1. INFORMATIONAL (was LOW).'
 related: []
 ---
 

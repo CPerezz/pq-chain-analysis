@@ -1,70 +1,161 @@
 ---
 id: berezkawithdraw-ce90d38b-rotate-signer-before-migrating
-title: "BerezkaWithdraw: signer key to rotate before its account takes code"
+format: 2
+title: Berezka withdrawals stop if the oracle's account takes real code
 status: confirmed
-severity: LOW
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0xce90d38b084aad57bc26c5c66f377d6df7882846"
-  family: "ba0c8aa0074783dc4d5b42abefa7ea3b"
-  name: "BerezkaWithdraw"
-  label: "deployed by TheMosqueNFT: Deployer"
-  upgradeable: "no"
-  rating: LOW
+severity: INFORMATIONAL
+justification: Nothing breaks unless the oracle's account takes real code, and the owner can replace its key first.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xce90d38b084aad57bc26c5c66f377d6df7882846'
+  name: BerezkaWithdraw
+  code: verified
+  code_url: https://etherscan.io/address/0xce90d38b084aad57bc26c5c66f377d6df7882846#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0xb268f5751f51c462907addd4814eb8305664cf59'
+value:
+  usd: 0
+  basis: held
+activity:
   txs_90d: 1
-  last_active: 2026-11-17
-  recoveries_14d: 1
-fix:
-  layer: onchain-config
-  who_acts: "the key holder or owner rotates the key"
-evidence:
-  level: executed
-  block: 26438999
+impact: liveness
+action: Call setOracleAddress with a new key before the oracle's account takes real code.
+evidence_level: source
+checks:
+- id: gate
+  source: '0xce90d38b084aad57bc26c5c66f377d6df7882846'
+  file: contracts/Withdraw.sol
+  line: 51
+  has: withValidOracleData(
+  says: withdraw runs the oracle-signature modifier before paying out
+  for:
+  - what
+- id: ecdsa
+  source: '0xce90d38b084aad57bc26c5c66f377d6df7882846'
+  file: contracts/common/BerezkaOracleClient.sol
+  line: 95
+  has: address signer = ecrecover(signedMessageHash, v, r, s);
+  says: the signer is recovered with ecrecover
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: compare
+  source: '0xce90d38b084aad57bc26c5c66f377d6df7882846'
+  file: contracts/common/BerezkaOracleClient.sol
+  line: 77
+  has: return recover(_price, _timestamp, _token, _signature) == oracleAddress;
+  says: the recovered address must equal the stored oracle address
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: rotate
+  source: '0xce90d38b084aad57bc26c5c66f377d6df7882846'
+  file: contracts/common/BerezkaOracleClient.sol
+  lines:
+  - 145
+  - 147
+  has: function setOracleAddress(address _oracleAddres) public onlyOwner {
+  says: the owner can replace the stored oracle address
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: owner
+  call: '0xce90d38b084aad57bc26c5c66f377d6df7882846'
+  fn: owner()(address)
+  is: '0xb268f5751f51c462907addd4814eb8305664cf59'
+  says: the owner who can call setOracleAddress
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: ownerplain
+  code: '0xb268f5751f51c462907addd4814eb8305664cf59'
+  is: empty
+  says: the owner is a plain account, not a contract
+  for:
+  - action
+  - evidence-2
+- id: oracle
+  call: '0xce90d38b084aad57bc26c5c66f377d6df7882846'
+  fn: oracleAddress()(address)
+  is: '0x3abdb13b060cd4259a5ae63ffeb689f7bd799cde'
+  says: the stored oracle key
+  for:
+  - evidence-3
+  - what
+- id: oracleplain
+  code: '0x3abdb13b060cd4259a5ae63ffeb689f7bd799cde'
+  is: empty
+  says: the oracle key has no code
+  for:
+  - evidence-3
+- id: oraclenonce
+  nonce: '0x3abdb13b060cd4259a5ae63ffeb689f7bd799cde'
+  is: 0
+  says: the oracle key has sent no transaction
+  for:
+  - evidence-3
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-rotate-signer-before-migrating"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-ce90d38b, the row's refuter
+  date: 2026-12-07
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "reviewed through the root issue's mechanism, a random sample and mechanical checks"
+  note: agree, no objection
+- who: reader-3, the reader who settled the row
+  date: 2026-12-07
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Berezka withdrawals stop if the oracle''s account takes real code. BerezkaWithdraw swaps DAO tokens
+    for stable coins at a price that the oracle''s key signs with ECDSA. If the oracle''s account takes real code,
+    its signatures stop counting and withdrawals stop; an EIP-7702 delegation keeps working. The owner can set a
+    new oracle key. Call setOracleAddress with a new key before the oracle''s account takes real code. INFORMATIONAL
+    PQ-17 (confirmed), kept from the old entry. Refuter agree.'
+related: []
 ---
 
-## Summary
+## What happens
 
-`BerezkaWithdraw` at `0xce90d38b084aad57bc26c5c66f377d6df7882846` (Etherscan tag: deployed by TheMosqueNFT: Deployer). It accepts signatures from a key that a function can replace; the holder rotates it before the account takes code.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code its signatures stop counting; its holder rotates first, or the owner afterwards.
+BerezkaWithdraw swaps DAO tokens for stable coins at a price that the oracle's key signs with ECDSA. If the oracle's account takes real code, its signatures stop counting and withdrawals stop; an EIP-7702 delegation keeps working. The owner can set a new oracle key.
 
 ## Evidence
 
-- How it was placed: Berezka oracle: signed by oracleAddress, a stored address with a setter / Berezka recover: returns the signer. Read from source. Executed: a real transaction reverts with code at the signer.
-- Reviewed through the root issue's mechanism: the reading for this address names how the checked key or key set is replaced (a setter, a role grant, an owner hand-over or an edit of the signer set), so it can rotate before the key's account takes code: LOW
-- Not checked per row: whether the party allowed to call that function is live at block 26,438,999
-- Mechanical check: the scanner finds an ecrecover call in this address's code
-- A random sample of 25 of the 18,615 rows below Anon's thresholds: 15 held at LOW, 5 were unused implementations (not affected), 1 had owners that cannot be replaced (MEDIUM), 4 could not be settled while the node was down
+- [isValidSignature](https://etherscan.io/address/0xce90d38b084aad57bc26c5c66f377d6df7882846#code) compares the ecrecover result with the stored oracle address.
+- [setOracleAddress](https://etherscan.io/address/0xce90d38b084aad57bc26c5c66f377d6df7882846#code) lets the owner, a plain account, replace the oracle key.
+- The [oracle key](https://etherscan.io/address/0x3abdb13b060cd4259a5ae63ffeb689f7bd799cde) is a plain account today and has never sent a transaction.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens).
-- Activity: 1 transactions called it in the 90 days before that block; last on 2026-11-17.
-- 1 signature recoveries in the study's two-week trace window.
+### Mechanism
 
-## Remediation
+withdraw (Withdraw.sol line 51) runs the modifier withValidOracleData, which requires isValidSignature. isValidSignature (BerezkaOracleClient.sol line 77) calls recover, which uses ecrecover (line 95) on the price, timestamp and token, and compares the result with the stored oracleAddress. There is no ERC-1271 branch and no other way to pass. setOracleAddress (line 145) is onlyOwner and replaces oracleAddress. Under EIP-8151, ecrecover returns nothing for an oracle account with real code, so the comparison fails and withdraw reverts until the owner sets a new key.
 
-Rotate the key before its account takes code.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 or code-size branch for a signer with real code: the source has none (no isValidSignature call on the signer, no code.length).
+- Ruled out: a withdraw path without the oracle signature: withdraw is the only function that pays out and it carries the modifier (line 51).
+- Ruled out: a rated issue: the replay of the last real call (tx 0x8e17...1b44) still succeeds under EIP-8151 alone, so nothing here breaks without the oracle moving to real code; the oracle key has sent no transaction (nonce 0) and the owner is a plain account that has sent transactions.
+- Ruled out: copies: the family has one address.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-rotate-signer-before-migrating` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-07: reviewed again and rewritten from checks that were re-run.

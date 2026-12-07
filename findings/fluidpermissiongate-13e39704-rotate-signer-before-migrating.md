@@ -1,68 +1,165 @@
 ---
 id: fluidpermissiongate-13e39704-rotate-signer-before-migrating
-title: "FluidPermissionGate: signer key to rotate before its account takes code"
-status: confirmed
-severity: LOW
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0x13e397048395a25573b5096c7e5aca7f9fe12970"
-  family: "2e1be90fd0f1662004539d3b980f7d8f"
+format: 2
+title: Permission gate bot signers must rotate keys before moving to real code
+status: candidate
+severity: INFORMATIONAL
+justification: Works until a bot signer's account takes real code; the owner can replace that signer first.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x13e397048395a25573b5096c7e5aca7f9fe12970'
+  name: FluidPermissionGate
+  project: fluid
+  code: verified
+  code_url: https://etherscan.io/address/0x46f6b38d219e1c08a4283aad0c5b5ef1a4869637#code
+  proxy_of: '0x46f6b38d219e1c08a4283aad0c5b5ef1a4869637'
   copies: 2
-  name: "FluidPermissionGate"
-  upgradeable: "yes"
-  rating: LOW
+  family: 2e1be90fd0f1662004539d3b980f7d8f
+  upgradeable: 'yes'
+  admin: '0x0ed35b1609ec45c7079e80d11149a52717e4859a'
+value:
+  usd: 0
+  basis: held
+activity:
   txs_90d: 1
-  last_active: 2026-09-09
-fix:
-  layer: contract-upgrade
-  who_acts: "the admin upgrades the code"
-evidence:
-  level: bytecode
-  block: 26438999
+impact: liveness
+action: Add a replacement with setBotSigner and remove the old signer before a bot signer's account takes real code.
+evidence_level: source
+checks:
+- id: recover
+  source: '0x46f6b38d219e1c08a4283aad0c5b5ef1a4869637'
+  file: contracts/permissioned/permissionGate/main.sol
+  line: 73
+  has: ECDSAUpgradeable.recover(digest_, sig_)
+  says: the bot signature is recovered with ECDSA
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: botset
+  source: '0x46f6b38d219e1c08a4283aad0c5b5ef1a4869637'
+  file: contracts/permissioned/permissionGate/main.sol
+  line: 74
+  has: _botSigners[signer_] != 1
+  says: the recovered address must be in the stored bot signer set
+  for:
+  - evidence-1
+  - what
+- id: class12
+  source: '0x46f6b38d219e1c08a4283aad0c5b5ef1a4869637'
+  file: contracts/permissioned/permissionGate/main.sol
+  lines:
+  - 197
+  - 199
+  has: if (class_ == 1 || class_ == 2) {
+  says: the bot signature is checked for class 1 and 2 users
+  for:
+  - justification
+  - what
+- id: ecrecover
+  source: '0x46f6b38d219e1c08a4283aad0c5b5ef1a4869637'
+  file: '@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol'
+  line: 152
+  has: address signer = ecrecover(hash, v, r, s);
+  says: the library recovers with the ecrecover precompile
+  for:
+  - what
+- id: throws
+  source: '0x46f6b38d219e1c08a4283aad0c5b5ef1a4869637'
+  file: '@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol'
+  line: 90
+  has: _throwError(error);
+  says: recover reverts when no signer comes back
+  for:
+  - what
+- id: setbot
+  source: '0x46f6b38d219e1c08a4283aad0c5b5ef1a4869637'
+  file: contracts/permissioned/permissionGate/main.sol
+  lines:
+  - 378
+  - 384
+  has: function setBotSigner(address signer_, bool allowed_) external onlyOwner {
+  says: the owner can approve or remove a bot signer
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: owner
+  call: '0x13e397048395a25573b5096c7e5aca7f9fe12970'
+  fn: owner()(address)
+  is: '0x0ed35b1609ec45c7079e80d11149a52717e4859a'
+  says: the owner of the gate at the block
+  for:
+  - action
+  - justification
+  - what
+- id: ownerplain
+  code: '0x0ed35b1609ec45c7079e80d11149a52717e4859a'
+  is: empty
+  says: the owner is an ordinary account with no code, so it can call setBotSigner
+  for:
+  - action
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-rotate-signer-before-migrating"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-13e39704, the row's refuter
+  date: 2026-12-07
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "reviewed through the root issue's mechanism, a random sample and mechanical checks"
+  note: agree, no objection
+- who: reader-3, the reader who settled the row
+  date: 2026-12-07
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Permission gate bot signers must rotate keys before moving to real code. The gate needs an ECDSA
+    signature from an owner-approved bot signer to verify a class 1 or 2 user''s action. A bot signer whose account
+    takes real code stops counting; an EIP-7702 delegation keeps working. The owner, an ordinary account, replaces
+    signers with setBotSigner. Add a replacement with setBotSigner and remove the old signer before a bot signer''s
+    account takes real code. INFORMATIONAL PQ-17 (candidate), kept from the old entry. Refuter agree.'
+related: []
 ---
 
-## Summary
+## What happens
 
-`FluidPermissionGate` at `0x13e397048395a25573b5096c7e5aca7f9fe12970`, with 1 more addresses running its code. It accepts signatures from a key that a function can replace; the holder rotates it before the account takes code.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code its signatures stop counting; its holder rotates first, or the owner afterwards.
+The gate needs an ECDSA signature from an owner-approved bot signer to verify a class 1 or 2 user's action. A bot signer whose account takes real code stops counting; an EIP-7702 delegation keeps working. The owner, an ordinary account, replaces signers with setBotSigner.
 
 ## Evidence
 
-- How it was placed: the signer is a set of keys kept in storage; functions replace it (setBotSigner, setSwapTokenRole). Whoever holds it must replace it before that account takes code. Rule: stored-key.
-- Reviewed through the root issue's mechanism: the reading for this address names a function that replaces the checked key (a setter, a role grant or an owner hand-over), so its holder can rotate before the key's account takes code: LOW
-- Not checked per row: whether the party allowed to call that function is live at block 26,438,999
-- Mechanical check: the scanner finds an ecrecover call in this address's code
-- A random sample of 25 of the 18,615 rows below Anon's thresholds: 15 held at LOW, 5 were unused implementations (not affected), 1 had owners that cannot be replaced (MEDIUM), 4 could not be settled while the node was down
+- [The signature check](https://etherscan.io/address/0x46f6b38d219e1c08a4283aad0c5b5ef1a4869637#code) recovers the signer with ECDSA and rejects one the owner has not approved.
+- [setBotSigner](https://etherscan.io/address/0x46f6b38d219e1c08a4283aad0c5b5ef1a4869637#code) lets the owner approve or remove a bot signer.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens, over 2 addresses).
-- Activity: 1 transactions called it in the 90 days before that block; last on 2026-09-09.
+### Mechanism
 
-## Remediation
+_verifyUserAction (main.sol 183-204) resolves the user, then for class 1 or 2 calls _validateBotSignature (69-77): ECDSAUpgradeable.recover on the EIP-712 digest, then requires _botSigners[signer] == 1. Class 3 skips the signature (197-199). previewVerify uses tryRecover and the same mapping (132-134). recover reverts on a zero result (ECDSAUpgradeable 88-92, 152-155), so a signer whose recovery returns nothing is refused. setBotSigner (378-384) is onlyOwner and sets or clears the mapping entry. The owner at the block is 0x0ed35b16..., a plain account with no code. The user_ argument is a typed-data field, never recovered; _effectiveUser treats an EIP-7702 delegation as the account itself.
 
-Rotate the key before its account takes code.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Ruled out: an ERC-1271 path for bot signers with code: _validateBotSignature and _previewValidateAction have none (main.sol 69-77, 132-134).
+- Ruled out: a direct path without a signature: class 3 users need no bot signature (main.sol 197-199), but a class 1 or 2 user does; auth accounts can reclassify users with allowUser.
+- Ruled out: a recovery in real use: the one call to this address in the last 90 days is allowUser (tx 0xb8227ef5...), which recovers nothing; the dossier shows no recoveries by this address.
+- Ruled out: a fixed gas amount: the recovery is an ordinary ecrecover in a library with no gas argument, so no rated gas issue here.
+- Ruled out: a second address runs the same code (family of 2); its state was not read here.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-rotate-signer-before-migrating` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### Questions
+
+- Is any bot signer approved at block 26,438,999, and is any of them an account that could take real code? The mapping cannot be listed; the LogSetBotSigner logs of this address (and who holds that key) are needed.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-07: reviewed again and rewritten from checks that were re-run.

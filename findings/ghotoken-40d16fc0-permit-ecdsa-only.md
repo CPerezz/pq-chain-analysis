@@ -126,7 +126,7 @@ reviews:
     a holder that moves to post-quantum authorisation at the same address stays forgeable; no proxy or upgrade,
     and the admin roles manage facilitators only. Token supply affected (upper bound) at 699M GHO. Claude fixed
     the title (no drain is under way: holders stay forgeable). Two refuters agree on the final card; Claude read
-    the sheet. Waits for Anon''s sign-off.'
+    the sheet. Waits for the study lead''s sign-off.'
 related: []
 ---
 

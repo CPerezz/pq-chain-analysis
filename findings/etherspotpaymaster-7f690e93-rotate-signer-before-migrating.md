@@ -1,0 +1,122 @@
+---
+id: etherspotpaymaster-7f690e93-rotate-signer-before-migrating
+format: 2
+title: Gas sponsor stops sponsoring if its account takes real code
+status: confirmed
+severity: INFORMATIONAL
+justification: Sponsoring stops only for a sponsor that moves to real code; it can still withdraw its deposit by
+  a direct call.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x7f690e93cecfca5a31e6e1df50a33f6d3059048c'
+  name: EtherspotPaymaster
+  code: verified
+  code_url: https://etherscan.io/address/0x7f690e93cecfca5a31e6e1df50a33f6d3059048c#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x09fd4f6088f2025427ab1e89257a44747081ed59'
+value:
+  usd: 0
+  basis: held
+activity:
+  txs_90d: 1
+impact: liveness
+action: Tell sponsors to withdraw and whitelist from a new key before moving their account to real code.
+evidence_level: source
+checks:
+- id: recover
+  source: '0x7f690e93cecfca5a31e6e1df50a33f6d3059048c'
+  file: src/paymaster/EtherspotPaymaster.sol
+  line: 137
+  has: address sponsorSig = ECDSA.recover(hash, signature);
+  says: the sponsor is the address recovered from the ECDSA signature
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: gate
+  source: '0x7f690e93cecfca5a31e6e1df50a33f6d3059048c'
+  file: src/paymaster/EtherspotPaymaster.sol
+  line: 140
+  has: if (!_check(sponsorSig, sig)) {
+  says: the operation is refused unless that sponsor whitelisted the sender
+  for:
+  - evidence-1
+  - what
+- id: withdraw
+  source: '0x7f690e93cecfca5a31e6e1df50a33f6d3059048c'
+  file: src/paymaster/EtherspotPaymaster.sol
+  lines:
+  - 40
+  - 47
+  has: entryPoint.withdrawTo(payable(msg.sender), _amount);
+  says: a sponsor withdraws its deposit by calling, to its own address
+  for:
+  - action
+  - evidence-2
+  - justification
+- id: whitelist
+  source: '0x7f690e93cecfca5a31e6e1df50a33f6d3059048c'
+  file: src/paymaster/Whitelist.sol
+  line: 52
+  has: whitelist[msg.sender][_account] = true;
+  says: a sponsor whitelists accounts by a direct call, under its own address
+  for:
+  - action
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: LOW
+reviews:
+- who: r-7f690e93, the row's refuter
+  date: 2026-12-07
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-3, the reader who settled the row
+  date: 2026-12-07
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Gas sponsor stops sponsoring if its account takes real code. Etherspot''s paymaster pays gas for
+    accounts a sponsor whitelisted, when that sponsor signs the operation with ECDSA. A sponsor whose account takes
+    real code can no longer sign, so its sponsorship stops; an EIP-7702 delegation keeps working. Tell sponsors
+    to withdraw and whitelist from a new key before moving their account to real code. INFORMATIONAL PQ-17 (confirmed),
+    moved from the old entry. Refuter agree.'
+related: []
+---
+
+## What happens
+
+Etherspot's paymaster pays gas for accounts a sponsor whitelisted, when that sponsor signs the operation with ECDSA. A sponsor whose account takes real code can no longer sign, so its sponsorship stops; an EIP-7702 delegation keeps working.
+
+## Evidence
+
+- [Validation](https://etherscan.io/address/0x7f690e93cecfca5a31e6e1df50a33f6d3059048c#code) recovers the sponsor from the signature and needs it to have whitelisted the sender.
+- [withdrawFunds](https://etherscan.io/address/0x7f690e93cecfca5a31e6e1df50a33f6d3059048c#code) pays a sponsor's deposit to the caller, with no signature.
+
+## Reviewer notes
+
+### Mechanism
+
+_validatePaymasterUserOp (EtherspotPaymaster.sol, lines 113-162) recovers sponsorSig from the signature in paymasterAndData with ECDSA.recover and returns SIG_VALIDATION_FAILED unless Whitelist.check(sponsorSig, sender) holds. The sponsor's deposit is keyed by that recovered address. A sponsor that is a contract cannot produce a signature that recovers to its own address. Deposits and whitelist entries are made by direct call (msg.sender), and withdrawFunds pays the caller.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: ERC-1271: the validation has no code-size branch or second path (lines 113-162).
+- Ruled out: Direct path for sponsoring: none; only the signature authorises a sponsorship, but the deposit leaves by withdrawFunds without a signature (lines 40-47).
+- Ruled out: Nothing here fails with nobody migrating: no fixed gas amount, the recovery is a library call.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-07: reviewed again and rewritten from checks that were re-run.

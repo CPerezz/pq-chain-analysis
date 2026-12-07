@@ -113,7 +113,7 @@ reviews:
   note: 'kept: Kev''s first-study finding, HIGH (PQ-1): osETH''s permit (OZ ERC20Permit) checks only an ECDSA signature
     against the holder, so a holder that moves to post-quantum authorisation at the same address stays forgeable;
     no proxy, no upgrade, owner and pending owner renounced. Holders should move their osETH to a fresh address
-    before switching. Two refuters agree; Claude read the sheet. Waits for Anon''s sign-off.'
+    before switching. Two refuters agree; Claude read the sheet. Waits for the study lead''s sign-off.'
 related: []
 ---
 

@@ -241,8 +241,8 @@ reviews:
   rating: CRITICAL
   note: 're-rated: CRITICAL (PQ-14): Random-number contract rejects every oracle answer once EIP-8151 is live. No
     update path: the fixed gas makes the check fail for good under EIP-8151, whatever the contract holds then. Re-rated
-    MEDIUM -> CRITICAL by Anon''s rule (D-029): a gas amount fixed in the code with no update path is CRITICAL whatever
-    the contract holds today. The facts are those the refuters checked. Waits for Anon''s sign-off. Claude read
+    MEDIUM -> CRITICAL by the study lead''s rule (D-029): a gas amount fixed in the code with no update path is CRITICAL whatever
+    the contract holds today. The facts are those the refuters checked. Waits for the study lead''s sign-off. Claude read
     the card and the answers.'
 related: []
 ---

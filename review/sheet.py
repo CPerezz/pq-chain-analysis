@@ -12,9 +12,10 @@ author's disproof, and the refuter's agreement or a note saying how the reader r
 (stays open for the owner, never filed), redo (back to the author with the note), covered (--by: another row of the
 same address carries the card; this row is filed with it, like a removal), unused (no agent: a row for one address
 that holds nothing and that nothing called in the 90 days before the block; the tool checks the dossier), trusted
-(a first-study row whose finding the owner takes as valid, or a copy of a filed card (review.rows copies): the author's
-draft is accepted with every check re-run, and no refuter is sent). A copy the author finds not affected is removed on
-the author's disproof and the reader's note, also without a refuter. Nothing is filed into the registry here.
+(a first-study row whose finding the owner takes as valid, a copy of a filed card (review.rows copies), or a card
+written by a recipe (review.recipes): the draft is accepted with every check re-run, and no refuter is sent). A copy
+the author finds not affected is removed on the author's disproof and the reader's note, also without a refuter.
+Nothing is filed into the registry here.
 
 A card the reader corrected after its refuter answered keeps that answer as refute-before-edit.json and is settled
 with --note saying how each objection was resolved; no second refuter is sent.
@@ -76,7 +77,7 @@ def sheet(key: str) -> str:
     d, out = dossier(key), out_dir(key)
     r, f = d["row"], d["facts"]
     L = [f"=== {key}", f"state {state} ({who}) · wave {r['wave']} · from {r['src']} · was {r.get('old_sev')} · {money(r.get('value_usd'))} · {r.get('txs') or 0} txs "
-         f"· placed by {r['placed']} · {r['reviewed']} · copies {r.get('copies') or 1}",
+         f"· placed by {r.get('placed') or '-'} · {r.get('reviewed') or '-'} · copies {r.get('copies') or 1}",
          f"tool facts: {f['code_bytes']:,} bytes, {'verified ' + f['name'] if f['verified'] else 'not verified'}, proxy_of {f['proxy_of'] or '-'} ({f['proxy_kind'] or 'none'}), "
          f"upgradeable {f['upgradeable'] or 'empty'}, admin {f['admin'] or '-'}, own value {money(f['value_usd'])}",
          f"OLD CLAIM (untrusted): {r.get('old_note') or ''}"[:700], "LEADS:"] + [f"  - {x}" for x in leads(d)]
@@ -183,10 +184,11 @@ def main():
             return print("settled as covered")
         copy = R.row(args.key).get("copy_of")
         if args.outcome == "trusted":
-            # the owner's rules: the first study's findings are taken as valid, and a copy of a filed card gets one author
-            # (2026-11-24); the card is the author's accepted draft, its checks re-run by review.submit, and no refuter is sent
-            if not (args.key.startswith("first/") or copy):
-                sys.exit("trusted is only for first-study rows (first/…) and copies (review.rows copies)")
+            # the owner's rules: the first study's findings are taken as valid, a copy of a filed card gets one author
+            # (2026-11-24), and a recipe writes the cards of one reviewed shape (stamped.json); the card is the accepted
+            # draft, its checks re-run by review.submit, and no refuter is sent
+            if not (args.key.startswith("first/") or copy or (out / "stamped.json").exists()):
+                sys.exit("trusted is only for first-study rows (first/…), copies (review.rows copies) and recipe cards (review.recipes)")
             if not ((out / "finding.md").exists() and json.loads((out / "draft.json").read_text()).get("verdict") == "finding" and args.note):
                 sys.exit("trusted needs an accepted finding (review.submit printed ACCEPTED) and --note")
             R.advance(args.key, "settled", args.who, "reader", "trusted", args.note)

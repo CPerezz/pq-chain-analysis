@@ -1,4 +1,4 @@
-# After every merge to main: the site in docs/, with its data built from that commit's cards (board/ingest.py, then
+# After every merge to main: the site in docs/, with its data built from that commit's cards (tools/ingest.py, then
 # tools/site_data.py), published on GitHub Pages. The repository's Pages source is "GitHub Actions".
 name: pages
 
@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - run: uv run --with pyyaml python board/ingest.py . "$RUNNER_TEMP/registry.db"
+      - run: uv run --with pyyaml python tools/ingest.py . "$RUNNER_TEMP/registry.db"
       - run: uv run tools/site_data.py "$RUNNER_TEMP/registry.db" docs
       - uses: actions/upload-pages-artifact@v3
         with:

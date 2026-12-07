@@ -228,7 +228,7 @@ reviews:
     path. Under EIP-8151 any block holding a key-signed transaction can be proved invalid within its 93,046-block
     window. Corrected after the first refuter (whose: depositors'' $18; action covers the 13 days before activation;
     Caller and Producer witnesses recover nothing). Block 8 is final (committed 26,332,442; bond left at 26,425,638):
-    both later refuters'' summaries called it open but agreed with the card. Two refuters agree; waits for Anon''s
+    both later refuters'' summaries called it open but agreed with the card. Two refuters agree; waits for the study lead''s
     sign-off.'
 related: []
 ---

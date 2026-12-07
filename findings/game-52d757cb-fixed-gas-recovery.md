@@ -202,8 +202,8 @@ reviews:
   rating: CRITICAL
   note: 're-rated: CRITICAL (PQ-14): Dice game refunds every bet instead of playing it once EIP-8151 is live. No
     update path: the fixed gas makes the check fail for good under EIP-8151, whatever the contract holds then. Re-rated
-    MEDIUM -> CRITICAL by Anon''s rule (D-029): a gas amount fixed in the code with no update path is CRITICAL whatever
-    the contract holds today. The facts are those the refuters checked. Waits for Anon''s sign-off. Claude read
+    MEDIUM -> CRITICAL by the study lead''s rule (D-029): a gas amount fixed in the code with no update path is CRITICAL whatever
+    the contract holds today. The facts are those the refuters checked. Waits for the study lead''s sign-off. Claude read
     the card and the answers.'
 related: []
 ---
@@ -232,7 +232,7 @@ placeBet asks Oraclize for a random number (oraclize_newRandomDSQuery). __callba
 - Ruled out: lottery: no lottery can start at the block, since bonusToken() is zero and ethLottery calls it first (line 2299); if the owner set one, a draw would revert on a failed proof (line 2462).
 - Ruled out: funds-locked: owner getFund (lines 2403-2405) withdraws any ETH; the owner is an EOA with 17 transactions.
 - Ruled out: funds-loss: a failed proof refunds the player's own stake (query.amount); it cannot pay a prize.
-- Ruled out: Rating: Anon's rule: a gas amount fixed in the code with no update path is CRITICAL whatever the contract holds or locks today. It was MEDIUM under the older rubric row for nothing locked or the operator's own money.
+- Ruled out: Rating: the study lead's rule: a gas amount fixed in the code with no update path is CRITICAL whatever the contract holds or locks today. It was MEDIUM under the older rubric row for nothing locked or the operator's own money.
 
 ### Questions
 
