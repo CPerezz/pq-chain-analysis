@@ -16,8 +16,8 @@ since; `/verify all` (a maintainer) reviews every card afresh; `/accept CARD REA
 
 A card is reviewed when the pull request adds it to findings/ or changes what it claims: an edit of `related`,
 `reviews`, `sources` or History alone changes no claim. A pull request with no such card is merged without review when
-a maintainer opened it and it only removes entries or edits bookkeeping (no new file outside review/held/, no card
-removed without a new card for its contract); any other gets no comment. Per card:
+it only removes entries or edits bookkeeping (no new file outside review/held/, no card removed without a new card for
+its contract); any other gets no comment. Per card:
 - tools/build.py (this checkout's) checks the pull request's files: a card it refuses is rejected as `format`;
 - tools/verify.py re-runs its facts and checks on the archive node (ETH_RPC_URL): one the node contradicts rejects it
   as `unproven`; one that could not run is tried 3 times, 5 minutes apart, then the card is left not checked;
@@ -27,9 +27,10 @@ removed without a new card for its contract); any other gets no comment. Per car
 The pull request's files are data: nothing from them runs, and Claude works in a folder outside the checkout.
 
 The bot's comment carries the registry of verdicts (SHA-256 of each card, verdict, class, reason, commit). The pull
-request is approved and merged when every card is accepted, its author is a maintainer (MAINTAINERS), no card is
-removed without a new card for its contract, and it touches only cards, triage entries, decompiled code and the
-queue's files. Otherwise the maintainers are asked. A pull request labeled `no-merge` is reviewed the same way and
+request is approved and merged when every card is accepted, no card is removed without a new card for its contract,
+and it touches only cards, triage entries, decompiled code and the queue's files, whoever opened it (the owner,
+2026-12-07: GitHub's approval of a first-time contributor's workflows is the gate). Otherwise the maintainers
+(MAINTAINERS) are asked. A pull request labeled `no-merge` is reviewed the same way and
 never merged by the verifier. A node that does not answer (3 tries, 5 minutes apart) or a failed Claude login stops
 the review with a comment. Each secret CLAUDE_CODE_OAUTH_TOKEN, CLAUDE_CODE_OAUTH_TOKEN_2 is one Claude login: when one
 reaches its usage limit or fails to log in, the review goes on with the next, and pauses only until the first limit
@@ -603,10 +604,10 @@ def run(n: int, dry: bool) -> int:
     orphans = [(p, a) for p, a in removed if a not in addresses]
     if not cards:
         added = [f["filename"] for f in files if f["status"] in ("added", "copied") and not f["filename"].startswith("review/held/")]
-        if blocked or orphans or added or author not in MAINTAINERS:
+        if blocked or orphans or added:
             print(f"pull request {n}: no card added or changed in what it claims")
             return 0
-        # only removals and bookkeeping, opened by a maintainer: nothing for Claude to check
+        # only removals and bookkeeping: nothing for Claude to check
         body = (f"{MARK}\n**Verifier:** no card to review: this pull request only removes entries or edits bookkeeping. "
                 + ("Not merged: it is labeled `no-merge`." if held else "Approved; merging once the `check` and `site` jobs pass."))
         if dry:
@@ -811,19 +812,18 @@ def run(n: int, dry: bool) -> int:
 
     rejected = [c for c in cards if reg.get(c, {}).get("verdict") == "reject"]
     unchecked = [c for c in cards if reg.get(c, {}).get("verdict") == "unchecked"]
-    trusted = author in MAINTAINERS
     if len(waiting) > len(todo):
         state = f"**{many(len(waiting) - len(todo), 'card')} left for the next run**, which starts by itself."
     elif unchecked:
         state = f"**{many(len(unchecked), 'card')} not checked yet.** Comment `/verify` to try again."
-    elif not (rejected or blocked or orphans or loose) and trusted:
+    elif not (rejected or blocked or orphans or loose):
         state = ("**Every card holds.** Not merged: the pull request is labeled `no-merge`." if held else
                  "**Every card holds.** Approved; merging once the `check` and `site` jobs pass.")
     else:
         state = "**A maintainer decides:** " + ", ".join(x for x in [
             f"{many(len(rejected), 'card')} rejected" if rejected else "", f"{many(len(blocked), 'file')} outside the cards" if blocked else "",
-            f"{many(len(orphans), 'card')} removed without a new card" if orphans else "", "other files fail tools/build.py" if loose else "",
-            f"@{author} is not a maintainer" if not trusted else ""] if x) + "."
+            f"{many(len(orphans), 'card')} removed without a new card" if orphans else "",
+            "other files fail tools/build.py" if loose else ""] if x) + "."
     publish(state, extra)
     if dry:
         print(render(cards, reg, extra, state, link))
