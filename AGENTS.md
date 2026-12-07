@@ -258,11 +258,8 @@ other contracts and is not dropped that way.
 
 ## Format 1
 
-Files without `format: 2` are format 1 (the field reference is `findings/README.md` at commit
-`0ca5495cb3b79559c72e805ec0798d07b90e39fa`): the EIP-8151 study's bulk entries, not yet reviewed. `review/` converts
-them, one contract at a time; a format-1 file leaves when the last of its contracts
-is filed or removed. The build accepts them until then. Do not create new format 1 files.
-
-The EIP-8151 root-issue entries, `triage/eip-8151-*.md`, list one row per contract. Each row has its own `rating`, by
-the rubric for a protocol change, and the entry's `severity` is its highest row. A family whose addresses differ is
-one row per answer: its proxies with a live admin are one row, its copies with no update path another.
+The EIP-8151 study first filed its rows in bulk, by rules, before anyone read the contracts: files without
+`format: 2` in `findings/` (the field reference is `findings/README.md` at commit
+`0ca5495cb3b79559c72e805ec0798d07b90e39fa`) and the root-issue entries `triage/eip-8151-*.md`. They left the tree on
+2026-12-07. The rows no one has reviewed yet are the open rows of `review/`, each with its old claim and the study's
+original report, and each leaves the queue as a card or a removal. Do not create format 1 files.

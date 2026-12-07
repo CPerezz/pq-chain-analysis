@@ -37,18 +37,18 @@ flowchart LR
 6. After a merge to `main`, `pages.yml` publishes the site with that commit's cards, and the team's private outreach
    board pulls them and rebuilds its database within a minute.
 
-Format-1 files in `findings/` (from the EIP-8151 study) and the root-issue entries
-`triage/eip-8151-*.md` were filed in bulk, by rules, before anyone read the contracts. `review/` turns them into cards,
-one contract at a time.
+The EIP-8151 study first filed its rows in bulk, by rules, before anyone read the contracts. The rows no one has
+reviewed yet are not in `findings/`: they are the open rows of `review/`, each with its old claim, and each leaves the
+queue as a card or a removal. A contract that is not in `findings/` is not cleared.
 
 ## Layout
 
 | Path | What it holds | Its rules |
 |---|---|---|
 | `studies/<id>/` | One folder per study | [`studies/README.md`](studies/README.md) |
-| `triage/` | New entries until someone else has reviewed them; the EIP-8151 root-issue entries | [`AGENTS.md`](AGENTS.md) |
-| `findings/` | One file per contract and issue: format 2 (the reviewed cards) and format 1 (bulk entries waiting for review) | [`AGENTS.md`](AGENTS.md) |
-| `review/` | The EIP-8151 review: the open rows, their dossiers, its tools and its agents' instructions | [`review/README.md`](review/README.md) |
+| `triage/` | New entries until someone else has reviewed them | [`AGENTS.md`](AGENTS.md) |
+| `findings/` | One reviewed card per contract and issue | [`AGENTS.md`](AGENTS.md) |
+| `review/` | The EIP-8151 review: the rows no one has reviewed yet, their dossiers, its tools and its agents' instructions | [`review/README.md`](review/README.md) |
 | `patterns.md` | The patterns (`PQ-n`) findings are grouped by, each with its category and the words a card shows | |
 | `code/` | Decompiled code that findings link, for contracts without verified source | [`code/README.md`](code/README.md) |
 | `templates/` | Blank forms; `examples/` holds filled ones, which the rules are tested against | |

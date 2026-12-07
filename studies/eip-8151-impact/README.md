@@ -45,7 +45,7 @@ Find every deployed contract whose behaviour EIP-8151 changes, as specified at t
    Families without source are judged from bytecode, function names, decompiled code and their own traces. Measured
    rules place the rest.
 7. **Rating.** By shape and by who can fix it (`AGENTS.md`, "Severity"). Value and activity never lower a rating.
-   Entries go to `triage/`.
+   The entries were filed in bulk, by these rules, before anyone read the contracts.
 8. **Review.** Every entry is read again, one contract under one issue at a time (`review/README.md`): an author
    agent writes the card from checks that re-run, a second agent tries to break it, and a reader settles it. Notices
    whose shape a reviewed card fixes (a token permit, a stored or fixed signer) are written by script from the
@@ -71,8 +71,8 @@ Not yet possible: the code will be linked at a commit when it is published.
 
 ## Results
 
-Filed in `findings/` (format 2: reviewed cards) and, until the review reaches them, in `findings/` (format 1) and
-`triage/`. The open rows are in `review/`.
+Filed in `findings/` as reviewed cards. The rows no one has reviewed yet are the open rows of `review/`; a contract that
+is not in `findings/` is not cleared.
 
 `results/` holds what the site needs of the scan's code families, from the outreach board's valuation (`value.py
 export`, kept with the private board): what each family of more than one address behind a card or a review row holds
@@ -95,8 +95,8 @@ whatever code an address runs.
   cut are placed by rules or left unread.
 - In the cut, 376 families without source are not settled: decompiling did not show what their recovery authorizes.
 - Value is ETH plus 49 tokens at the pinned block.
-- Format-1 entries are AI-assisted and unreviewed. Format-2 cards written by script were read by no agent; each
-  says so in its Reviewer notes.
+- The rows still open in `review/` are unreviewed. Cards written by script were read by no agent; each says so in its
+  Reviewer notes.
 - Area S calls each function once with one filling. A function behind access control is reached only through its
   `owner()`, and tuple arguments are not filled. Selectors that no signature database decodes get six fixed argument
   layouts. Consumers are found for dispute games only. Other systems that answer another chain's computation with an
