@@ -1,67 +1,156 @@
 ---
 id: martiantown-674c7375-rotate-signer-before-migrating
-title: "MartianTown: signer key to rotate before its account takes code"
+format: 2
+title: MartianTown mint signer must be replaced before its account takes real code
 status: confirmed
-severity: LOW
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0x674c73756a1076588374241a3d5dd0d05dfc3251"
-  family: "4afa4dd5d198a924f4659a7c72e71d13"
-  name: "MartianTown"
-  upgradeable: "no"
-  rating: LOW
+severity: INFORMATIONAL
+justification: Mints work until the signer's account takes real code; the owner can then set a new signer.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x674c73756a1076588374241a3d5dd0d05dfc3251'
+  name: MartianTown
+  code: verified
+  code_url: https://etherscan.io/address/0x674c73756a1076588374241a3d5dd0d05dfc3251#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0xb55cef2f4d7a408484b40bbd4c3f1e4cf8fb56ff'
+value:
+  usd: 0
+  basis: held
+activity:
   txs_90d: 1
-  last_active: 2026-09-29
-fix:
-  layer: onchain-config
-  who_acts: "the key holder or owner rotates the key"
-evidence:
-  level: bytecode
-  block: 26438999
+impact: liveness
+action: Call setSignerAddress with a new key before moving the signer's account to real code.
+evidence_level: source
+checks:
+- id: recover
+  source: '0x674c73756a1076588374241a3d5dd0d05dfc3251'
+  file: src/MartianTown.sol
+  lines:
+  - 128
+  - 129
+  has: _signerAddress ==
+  says: the stored signer is compared with the address recovered from the signature
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: setter
+  source: '0x674c73756a1076588374241a3d5dd0d05dfc3251'
+  file: src/MartianTown.sol
+  lines:
+  - 189
+  - 191
+  has: function setSignerAddress(address signerAddress_) external onlyOwner
+  says: the owner can replace the signer
+  for:
+  - action
+  - justification
+  - what
+- id: flip
+  source: '0x674c73756a1076588374241a3d5dd0d05dfc3251'
+  file: src/MartianTown.sol
+  lines:
+  - 147
+  - 148
+  has: function flipSaleState() external onlyOwner
+  says: only the owner flips the public sale state
+  for:
+  - what
+- id: sale
+  call: '0x674c73756a1076588374241a3d5dd0d05dfc3251'
+  fn: saleIsActive()(bool)
+  is: 'false'
+  says: the public sale is closed at the block
+  for:
+  - what
+- id: wl
+  call: '0x674c73756a1076588374241a3d5dd0d05dfc3251'
+  fn: whitelistIsActive()(bool)
+  is: 'false'
+  says: the whitelist sale is closed at the block
+  for:
+  - what
+- id: signer
+  storage: '0x674c73756a1076588374241a3d5dd0d05dfc3251'
+  slot: '0x9'
+  is: '0x000000000000000000000000b55cef2f4d7a408484b40bbd4c3f1e4cf8fb56ff'
+  says: the stored signer is 0xb55c...56ff
+  for:
+  - action
+  - evidence-2
+  - what
+- id: owner
+  call: '0x674c73756a1076588374241a3d5dd0d05dfc3251'
+  fn: owner()(address)
+  is: '0xb55cef2f4d7a408484b40bbd4c3f1e4cf8fb56ff'
+  says: the owner is 0xb55c...56ff
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: ownercode
+  code: '0xb55cef2f4d7a408484b40bbd4c3f1e4cf8fb56ff'
+  is: empty
+  says: that account holds no code at the block
+  for:
+  - evidence-2
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-rotate-signer-before-migrating"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-674c7375, the row's refuter
+  date: 2026-12-07
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "reviewed through the root issue's mechanism, a random sample and mechanical checks"
+  note: agree, no objection
+- who: reader-3, the reader who settled the row
+  date: 2026-12-07
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: MartianTown mint signer must be replaced before its account takes real code. MartianTown mints an
+    NFT only when its stored signer has signed for the buyer. If that account takes real code, its signatures stop
+    counting and mints fail until a new signer is set; an EIP-7702 delegation keeps working. Both sales are closed
+    at this block; the owner can reopen them. Call setSignerAddress with a new key before moving the signer''s account
+    to real code. INFORMATIONAL PQ-17 (confirmed), kept from the old entry. Refuter agree.'
+related: []
 ---
 
-## Summary
+## What happens
 
-`MartianTown` at `0x674c73756a1076588374241a3d5dd0d05dfc3251`. It accepts signatures from a key that a function can replace; the holder rotates it before the account takes code.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code its signatures stop counting; its holder rotates first, or the owner afterwards.
+MartianTown mints an NFT only when its stored signer has signed for the buyer. If that account takes real code, its signatures stop counting and mints fail until a new signer is set; an EIP-7702 delegation keeps working. Both sales are closed at this block; the owner can reopen them.
 
 ## Evidence
 
-- How it was placed: the signer is one key kept in storage; functions replace it (setSignerAddress). Whoever holds it must replace it before that account takes code. Rule: stored-key.
-- Reviewed through the root issue's mechanism: the reading for this address names a function that replaces the checked key (a setter, a role grant or an owner hand-over), so its holder can rotate before the key's account takes code: LOW
-- Not checked per row: whether the party allowed to call that function is live at block 26,438,999
-- Mechanical check: the scanner finds an ecrecover call in this address's code
-- A random sample of 25 of the 18,615 rows below Anon's thresholds: 15 held at LOW, 5 were unused implementations (not affected), 1 had owners that cannot be replaced (MEDIUM), 4 could not be settled while the node was down
+- [_verifySig](https://etherscan.io/address/0x674c73756a1076588374241a3d5dd0d05dfc3251#code) compares the stored signer with the address recovered from the signature.
+- The stored signer and the owner are the same [account](https://etherscan.io/address/0xb55cef2f4d7a408484b40bbd4c3f1e4cf8fb56ff), which holds no code.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens).
-- Activity: 1 transactions called it in the 90 days before that block; last on 2026-09-29.
+### Mechanism
 
-## Remediation
+mint (lines 64-80) calls _verifySig, which hashes sender, value sent, quantity and sale type, and requires the stored _signerAddress to equal the recovered address (lines 117-130). setSignerAddress (onlyOwner, lines 189-192) replaces the key. Storage slot 9 holds the signer and slot 8 the owner; both are 0xb55c...56ff, an account with no code and 31 transactions. A recovery of 0xb55c...56ff appears in the table of recoveries to March 2026.
 
-Rotate the key before its account takes code.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path: _verifySig has none (lines 117-130).
+- Ruled out: a direct mint without a signature: mint always calls _verifySig; the owner's airdop (line 139) is a separate owner path.
+- Ruled out: closed for good: flipSaleState and flipWhitelistSaleState are owner-only and the owner is a live account, so the sale can reopen.
+- Ruled out: holdings: the contract holds no ETH and no priced token at the block.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-rotate-signer-before-migrating` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-07: reviewed again and rewritten from checks that were re-run.
