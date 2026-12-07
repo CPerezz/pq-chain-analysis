@@ -1,67 +1,167 @@
 ---
 id: silverdollar-dba8e802-rotate-signer-before-migrating
-title: "SilverDollar: signer key to rotate before its account takes code"
+format: 2
+title: SilverDollar buying and converting stop if its owner moves to real code
 status: confirmed
-severity: LOW
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0xdba8e8021fe321af91fc3a08e223ef15908cb2bb"
-  family: "e56d68603fc4fa57afdb82dfece2e7e5"
-  name: "SilverDollar"
-  upgradeable: "no"
-  rating: LOW
+severity: INFORMATIONAL
+justification: Nothing breaks unless the owner's account takes real code; the owner can first pass ownership to
+  another key.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xdba8e8021fe321af91fc3a08e223ef15908cb2bb'
+  name: SilverDollar
+  code: verified
+  code_url: https://etherscan.io/address/0xdba8e8021fe321af91fc3a08e223ef15908cb2bb#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x1b836160caba8c75b5808c662d49c68a6580d12f'
+value:
+  usd: 0
+  basis: held
+activity:
   txs_90d: 1
-  last_active: 2026-10-08
-fix:
-  layer: onchain-config
-  who_acts: "the key holder or owner rotates the key"
-evidence:
-  level: bytecode
-  block: 26438999
+impact: liveness
+action: Call transferOwnership to a plain key before the owner's account takes real code; signed purchases and conversions
+  need one.
+evidence_level: source
+checks:
+- id: buy
+  source: '0xdba8e8021fe321af91fc3a08e223ef15908cb2bb'
+  file: SilverDollar.sol
+  line: 1251
+  has: return hash.toEthSignedMessageHash().recover(signature) == owner;
+  says: the purchase signature is valid only if the recovered address is the owner
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: convert
+  source: '0xdba8e8021fe321af91fc3a08e223ef15908cb2bb'
+  file: SilverDollar.sol
+  line: 1269
+  has: return hash.toEthSignedMessageHash().recover(signature) == owner;
+  says: the conversion signature is valid only if the recovered address is the owner
+  for:
+  - evidence-1
+  - what
+- id: ecdsa
+  source: '0xdba8e8021fe321af91fc3a08e223ef15908cb2bb'
+  file: SilverDollar.sol
+  line: 861
+  has: return ecrecover(_hash, v, r, s);
+  says: the signature is recovered with the ecrecover precompile and nothing asks the owner's code
+  for:
+  - evidence-1
+  - what
+- id: transfer
+  source: '0xdba8e8021fe321af91fc3a08e223ef15908cb2bb'
+  file: SilverDollar.sol
+  line: 327
+  has: function transferOwnership(address _newOwner) public onlyOwner {
+  says: the owner can hand ownership to a new address
+  for:
+  - action
+  - evidence-2
+  - justification
+- id: owner
+  call: '0xdba8e8021fe321af91fc3a08e223ef15908cb2bb'
+  fn: owner()(address)
+  is: '0x1b836160caba8c75b5808c662d49c68a6580d12f'
+  says: the owner the signatures are compared with
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: owner-plain
+  code: '0x1b836160caba8c75b5808c662d49c68a6580d12f'
+  is: empty
+  says: the owner has no code at the block
+  for:
+  - action
+  - justification
+  - what
+- id: can-purchase
+  call: '0xdba8e8021fe321af91fc3a08e223ef15908cb2bb'
+  fn: canPurchase()(bool)
+  is: true
+  says: purchases are enabled
+  for:
+  - what
+- id: can-convert
+  call: '0xdba8e8021fe321af91fc3a08e223ef15908cb2bb'
+  fn: canConvert()(bool)
+  is: true
+  says: conversions are enabled
+  for:
+  - what
+- id: paused
+  call: '0xdba8e8021fe321af91fc3a08e223ef15908cb2bb'
+  fn: paused()(bool)
+  is: false
+  says: the contract is not paused
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-rotate-signer-before-migrating"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-dba8e802, the row's refuter
+  date: 2026-12-07
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: what-2: the card says sales and conversion are open but not that they look dormant: the only
+    call in the 90 days to the block was a plain transfer, no signed purchase or conversion; a notice about a dormant
+    contract must state the dormancy'
+- who: reader-3, the reader who settled the row
+  date: 2026-12-07
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "reviewed through the root issue's mechanism, a random sample and mechanical checks"
+  rating: INFORMATIONAL
+  note: 'kept: SilverDollar buying and converting stop if its owner moves to real code. SilverDollar sells and converts
+    tokens only with a signature from its owner, checked with ECDSA. The owner is an account without code, and sales
+    and conversion are open. If it takes real code, its signatures stop counting; an EIP-7702 delegation keeps working.
+    Call transferOwnership to a plain key before the owner''s account takes real code; signed purchases and conversions
+    INFORMATIONAL PQ-17 (confirmed), kept from the old entry. Refuter disagree, objections kept as the reader''s
+    notes, none a failing part: what-2: the card says sales and conversion are open but not that they look dormant:
+    the only call in the 90 days to the block was a plain transfer, no signed purchase or conversion; a notice about
+    a dormant contract must state the dormancy.'
+related: []
 ---
 
-## Summary
+## What happens
 
-`SilverDollar` at `0xdba8e8021fe321af91fc3a08e223ef15908cb2bb`. It accepts signatures from a key that a function can replace; the holder rotates it before the account takes code.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code its signatures stop counting; its holder rotates first, or the owner afterwards.
+SilverDollar sells and converts tokens only with a signature from its owner, checked with ECDSA. The owner is an account without code, and sales and conversion are open. If it takes real code, its signatures stop counting; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
-- How it was placed: as its template 8f0881d3: the recovered address must be one stored signer of the contract (an affiliate, system, consensus, updater, admin or whitelist key). Template.
-- Reviewed through the root issue's mechanism: the reading for this address names a function that replaces the checked key (a setter, a role grant or an owner hand-over), so its holder can rotate before the key's account takes code: LOW
-- Not checked per row: whether the party allowed to call that function is live at block 26,438,999
-- Mechanical check: the scanner finds an ecrecover call in this address's code
-- A random sample of 25 of the 18,615 rows below Anon's thresholds: 15 held at LOW, 5 were unused implementations (not affected), 1 had owners that cannot be replaced (MEDIUM), 4 could not be settled while the node was down
+- [purchase and convertToSLVT](https://etherscan.io/address/0xdba8e8021fe321af91fc3a08e223ef15908cb2bb#code) need an ECDSA signature that recovers the owner.
+- [transferOwnership](https://etherscan.io/address/0xdba8e8021fe321af91fc3a08e223ef15908cb2bb#code) lets the owner hand ownership, and signing, to another key.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens).
-- Activity: 1 transactions called it in the 90 days before that block; last on 2026-10-08.
+### Mechanism
 
-## Remediation
+purchase (line 1171) and convertToSLVT (line 1205) call isSignatureValidBuy and isSignatureValidConvert, which hash the call and return recover(signature) == owner (lines 1251, 1269). ECRecovery.recover (line 861) calls ecrecover and returns the zero address on failure, so if the owner account holds real code the comparison fails. owner is set by the constructor and replaced by transferOwnership (line 327, onlyOwner), so the owner is also the only signing key. The owner is a code-less account with nonce 107 at the block. The contract holds no ETH or priced tokens: purchase forwards msg.value to the fee address. The dossier lists one call in the last 90 days (a token transfer) and 64 earlier recoveries that returned the owner.
 
-Rotate the key before its account takes code.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path for an owner with code: none, recover is plain ecrecover (lines 827-863).
+- Ruled out: a fixed gas amount for the recovery: not found; the runtime code has no PUSH2 0x0bb8 (3,000) and the scanner records none (not a re-runnable check).
+- Ruled out: a signed message another party already holds and acts on later: each signature is checked in the transaction that uses it, within 10 minutes of its timestamp.
+- Ruled out: an unsigned path: purchase and convertToSLVT have none (lines 1171-1220); the owner can still mint directly with mint, which sells nothing and converts nothing.
+- Ruled out: the SilverToken contract this one converts with has its own owner-signed paths; it is a separate deployment and not judged here.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-rotate-signer-before-migrating` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-07: reviewed again and rewritten from checks that were re-run.
