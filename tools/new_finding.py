@@ -48,6 +48,8 @@ def sel(sig: str) -> str:
 slot_1967 = lambda name: (int.from_bytes(k256(f"eip1967.proxy.{name}".encode()), "big") - 1).to_bytes(32, "big").hex()
 SLOT_1967_IMPL, SLOT_1967_ADMIN, SLOT_1967_BEACON = slot_1967("implementation"), slot_1967("admin"), slot_1967("beacon")
 SLOT_1822 = k256(b"PROXIABLE").hex()
+# ZeppelinOS's AdminUpgradeabilityProxy, which Circle's FiatTokenProxy and its copies use: the plain hash of the name
+SLOT_ZOS_IMPL, SLOT_ZOS_ADMIN = k256(b"org.zeppelinos.proxy.implementation").hex(), k256(b"org.zeppelinos.proxy.admin").hex()
 UPGRADE_SELECTORS = {bytes.fromhex(sel(s)) for s in ("upgradeTo(address)", "upgradeToAndCall(address,bytes)", "upgrade(address,address)")}
 CLONE = re.compile(r"363d3d373d3d3d363d73([0-9a-f]{40})5af43d82803e903d91602b57fd5bf3")  # EIP-1167, the whole runtime code
 SAFE_PROXY = "7fa619486e" + "00" * 28  # PUSH32 masterCopy(): the Safe proxy (1.x) answers it from slot 0
@@ -277,7 +279,7 @@ def read_facts(address: str, block_no: int, names: bool = True, valuer: Value | 
     code_bytes, code_hash, delegation (the target of an EIP-7702 account), proxy_of, proxy_kind, upgradeable
     ("yes", "no" or ""), admin, verified (None when `names` is off), name, value_usd, eth, tokens_held (None without a
     `valuer`). Rules for `upgradeable`, all conservative:
-      a proxy with the EIP-1967 admin slot set                                      yes, admin = that address
+      a proxy with the EIP-1967 admin slot set (ZeppelinOS's for its proxies)        yes, admin = that address
       a proxy without it whose implementation has an upgrade function               yes, admin = owner() if it answers
       a beacon proxy whose beacon answers owner()                                   yes, admin = that owner
       a fixed clone (EIP-1167), or no proxy: the code that runs has no DELEGATECALL
@@ -309,6 +311,10 @@ def read_facts(address: str, block_no: int, names: bool = True, valuer: Value | 
     elif any(uups):
         f["proxy_of"], f["proxy_kind"] = addr_from_slot(uups), "eip1822"
         log.append(f"EIP-1822 slot at block {block_no:,}: {f['proxy_of']}")
+    elif any(zos := storage(address, SLOT_ZOS_IMPL, at)):
+        f["proxy_of"], f["proxy_kind"] = addr_from_slot(zos), "zeppelinos"
+        admin_slot = storage(address, SLOT_ZOS_ADMIN, at)
+        log.append(f"ZeppelinOS implementation slot at block {block_no:,}: {f['proxy_of']}")
     elif clone:
         f["proxy_of"], f["proxy_kind"] = "0x" + clone.group(1), "clone"
         log.append(f"EIP-1167 clone of {f['proxy_of']} (fixed in the code)")
@@ -318,7 +324,7 @@ def read_facts(address: str, block_no: int, names: bool = True, valuer: Value | 
         f["proxy_of"], f["proxy_kind"] = addr_from_slot(slot0), "safe"
         log.append(f"Safe proxy: slot 0 at block {block_no:,} holds the singleton {f['proxy_of']}")
     else:
-        log.append("EIP-1967, EIP-1822 and beacon slots empty; not an EIP-1167 clone")
+        log.append("EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone")
 
     def fixed(runs: bytes, what: str) -> bool:
         push4, delegatecall = opcode_scan(runs)
@@ -329,10 +335,10 @@ def read_facts(address: str, block_no: int, names: bool = True, valuer: Value | 
         return False
 
     owner = addr_from_call(call(address, sel("owner()"), at))
-    if f["proxy_kind"] in ("eip1967", "eip1822"):
+    if f["proxy_kind"] in ("eip1967", "eip1822", "zeppelinos"):
         if any(admin_slot):
             f["upgradeable"], f["admin"] = "yes", addr_from_slot(admin_slot)
-            log.append(f"EIP-1967 admin slot at block {block_no:,}: {f['admin']}")
+            log.append(f"{'ZeppelinOS' if f['proxy_kind'] == 'zeppelinos' else 'EIP-1967'} admin slot at block {block_no:,}: {f['admin']}")
         elif f["proxy_of"]:
             icode = bytes.fromhex(rpc("eth_getCode", [f["proxy_of"], at])[2:])
             if opcode_scan(icode)[0] & UPGRADE_SELECTORS:
@@ -395,6 +401,8 @@ def selftest() -> int:
     want("EIP-1967 admin slot", SLOT_1967_ADMIN, "b53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103")
     want("EIP-1967 beacon slot", SLOT_1967_BEACON, "a3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50")
     want("EIP-1822 slot", SLOT_1822, "c5f16f0fcc639fa48a6947836d9850f504798523bf8c9a3a87d5876cf622bcf7")
+    want("ZeppelinOS implementation slot", SLOT_ZOS_IMPL, "7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3")
+    want("ZeppelinOS admin slot", SLOT_ZOS_ADMIN, "10d6a54a4754c8869d6886b5f5d7fbfa5b4522237ea5c60d11bc4e7a1ff9390b")
     want("selector of transfer(address,uint256)", sel("transfer(address,uint256)"), "a9059cbb")
     for name, address, expected in SELFTEST:
         f, _ = read_facts(address, block, names=False)
@@ -412,6 +420,9 @@ SELFTEST = [
       "admin": "0x7affa05f726d293eb1193807a91617318292008e"}),
     ("an EIP-1822 proxy", "0xddf58ae26b751c6a3f0b04670e10d6c66a69ce72",
      {"proxy_kind": "eip1822", "proxy_of": "0x802fcf40c7b8dbfa9dc6e52f05c2a47916341833"}),
+    ("USDC, a ZeppelinOS proxy (FiatTokenProxy)", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+     {"proxy_kind": "zeppelinos", "proxy_of": "0x43506849d7c04f9138d1a2050bbf3a0c054402dd", "upgradeable": "yes",
+      "admin": "0x807a96288a1a408dbc13de2b1d087d10356395d2"}),
     ("an EIP-1167 clone of code that cannot change", "0x095af1ebbd5006f1a61a010e9c1f2b72f95d8143",
      {"code_bytes": 45, "proxy_kind": "clone", "proxy_of": "0xd5fe1c1f216b775dfd30638fa7164d41321ef79b", "upgradeable": "no"}),
     ("an EIP-7702 account", "0x235c1b67c56280e0904b244204e0897537033b63",
