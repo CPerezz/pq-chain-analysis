@@ -37,14 +37,15 @@ from . import submit as S
 RATED = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
 
 
-def due(c) -> list[tuple[str, str]]:
-    """(key, outcome) of settled rows whose last ledger line is not a filing, oldest settle first.
-    One query, read at once: a cursor left open over 30,000 rows held the database's read lock for minutes and stalled every agent's submit."""
+def due(c, who: str) -> list[tuple[str, str]]:
+    """(key, outcome) of WHO's settled rows whose last ledger line is not a filing, oldest settle first: a reader files only
+    its own rows. One query, read at once: a cursor left open over 30,000 rows held the database's read lock for minutes and
+    stalled every agent's submit."""
     return c.execute("""
         WITH last AS (SELECT key, step, row_number() OVER (PARTITION BY key ORDER BY at DESC, rowid DESC) AS n FROM ledger)
         SELECT r.key, r.outcome FROM rows r JOIN last l ON l.key = r.key AND l.n = 1
-        WHERE r.state = 'settled' AND r.outcome IN ('kept', 're-rated', 'moved', 'trusted', 'removed', 'covered', 'unused') AND l.step != 'file'
-        ORDER BY r.settled_at""").fetchall()
+        WHERE r.state = 'settled' AND r.who = ? AND r.outcome IN ('kept', 're-rated', 'moved', 'trusted', 'removed', 'covered', 'unused')
+        AND l.step != 'file' ORDER BY r.settled_at""", (who,)).fetchall()
 
 
 def ready(key: str, outcome: str, head: dict | None, now: set = frozenset()) -> str | None:
@@ -213,7 +214,7 @@ def main():
         if r.get("old_path"):
             by_old.setdefault(r["old_path"], []).append(r["key"])
     filed, waiting, problems = [], {}, []
-    for key, outcome in sorted(due(c), key=lambda ko: ko[1] == "covered"):  # covered rows last: their covering card may be filed in this run
+    for key, outcome in sorted(due(c, args.who), key=lambda ko: ko[1] == "covered"):  # covered rows last: their covering card may be filed in this run
         if len(filed) >= args.batch:
             break
         head = text = None

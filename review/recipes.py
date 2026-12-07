@@ -354,9 +354,10 @@ def one(name: str, key: str, who: str, dry: bool = False) -> str:
         problems = S.shape(draft)[0] or S.run_checks(draft, d)[0]
         return f"rejected: checks fail: {problems[0][:120]}" if problems else f"fits: {draft['issue']}: {draft['title']}"
     c = R.db()
-    c.execute("UPDATE rows SET state = 'taken', who = ?, taken_at = ? WHERE key = ? AND state = 'todo'", (who, R.now(), key))
+    where, params = R.claimable(who)
+    c.execute(f"UPDATE rows SET state = 'taken', who = ?, taken_at = ? WHERE key = ? AND {where}", [who, R.now(), key] + params)
     if c.execute("SELECT who FROM rows WHERE key = ?", (key,)).fetchone() != (who,):
-        return "rejected: another reader holds the row"
+        return "rejected: not a todo row of this reader's lane, or another reader holds it"
     out.mkdir(parents=True, exist_ok=True)
     (out / "draft.json").write_text(json.dumps(draft, indent=1))
     env = dict(os.environ, ETH_RPC_URL=f"{GATEWAY}/{who}")
@@ -379,15 +380,16 @@ def main():
     ap.add_argument("--one")
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--limit", type=int)
-    ap.add_argument("--min-ord", type=int, default=0, help="only rows from this queue position on: leave the rows another reader is near")
+    ap.add_argument("--min-ord", type=int, default=0, help="only rows of your lane from this queue position on")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--who", required=True)
     args = ap.parse_args()
     os.environ["ETH_RPC_URL"] = f"{GATEWAY}/{args.who}"
     if args.one:
         return print(one(args.recipe, args.one, args.who, args.dry))
-    keys = [k for (k,) in R.db().execute("SELECT key FROM rows WHERE issue = ? AND state = 'todo' AND ord >= ? ORDER BY ord",
-                                         (RECIPES[args.recipe][0], args.min_ord))][:args.limit]
+    where, params = R.claimable(args.who)
+    keys = [k for (k,) in R.db().execute(f"SELECT key FROM rows WHERE issue = ? AND {where} AND ord >= ? ORDER BY ord",
+                                         [RECIPES[args.recipe][0]] + params + [args.min_ord])][:args.limit]
 
     def work(key):
         p = subprocess.run([sys.executable, "-m", "review.recipes", args.recipe, "--one", key, "--who", args.who] + ["--dry"] * args.dry,
