@@ -1,67 +1,145 @@
 ---
 id: peepsclub-383a7b04-rotate-signer-before-migrating
-title: "PeepsClub: signer key to rotate before its account takes code"
+format: 2
+title: Peeps Club passport mints stop if the signer account takes real code
 status: confirmed
-severity: LOW
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0x383a7b0488756b5618f4ce2bcbc608ad48f09a57"
-  family: "12b0163f3e602ea9917941545c09541c"
-  name: "PeepsClub"
-  upgradeable: "no"
-  rating: LOW
+severity: INFORMATIONAL
+justification: Passport mints stop if the signer account takes real code; the owner can replace the key first.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x383a7b0488756b5618f4ce2bcbc608ad48f09a57'
+  name: PeepsClub
+  code: verified
+  code_url: https://etherscan.io/address/0x383a7b0488756b5618f4ce2bcbc608ad48f09a57#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x00fdf663b8fd151a5c3c8d528dc8a3f65cd5eb7c'
+value:
+  usd: 0
+  basis: held
+activity:
   txs_90d: 1
-  last_active: 2026-09-25
-fix:
-  layer: onchain-config
-  who_acts: "the key holder or owner rotates the key"
-evidence:
-  level: bytecode
-  block: 26438999
+impact: liveness
+action: Replace the signer with setSigner before the signing account moves to real code.
+evidence_level: source
+checks:
+- id: ecdsa
+  source: '0x383a7b0488756b5618f4ce2bcbc608ad48f09a57'
+  file: contracts/Signable.sol
+  line: 46
+  has: return keccak256(data).toEthSignedMessageHash().recover(signature) == account;
+  says: the signature is recovered with ECDSA and compared with the signer address
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: mint
+  source: '0x383a7b0488756b5618f4ce2bcbc608ad48f09a57'
+  file: contracts/PeepsClub.sol
+  lines:
+  - 54
+  - 56
+  has: signed(abi.encodePacked(msg.sender, nonce, uri), signature)
+  says: passportMint requires the signature, burns the caller's passport and mints the Peep
+  for:
+  - what
+- id: rotate
+  source: '0x383a7b0488756b5618f4ce2bcbc608ad48f09a57'
+  file: contracts/Signable.sol
+  lines:
+  - 31
+  - 33
+  has: function setSigner(address _signer) external onlyOwner {
+  says: setSigner replaces the stored signer and only the owner can call it
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: owner
+  call: '0x383a7b0488756b5618f4ce2bcbc608ad48f09a57'
+  fn: owner()(address)
+  is: '0x00FDf663b8fD151A5c3c8D528DC8a3f65Cd5eb7c'
+  says: the owner at the block
+  for:
+  - action
+  - justification
+  - what
+- id: signer
+  call: '0x383a7b0488756b5618f4ce2bcbc608ad48f09a57'
+  fn: signer()(address)
+  is: '0x94f3cac88e23A9A816c39bD48F588e0423838238'
+  says: a signer key is set
+  for:
+  - evidence-2
+  - what
+- id: signercode
+  code: '0x94f3cac88e23a9a816c39bd48f588e0423838238'
+  is: empty
+  says: the signer account has no code
+  for:
+  - evidence-2
+- id: signernonce
+  nonce: '0x94f3cac88e23a9a816c39bd48f588e0423838238'
+  is: 0
+  says: the signer account has sent no transaction
+  for:
+  - evidence-2
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-rotate-signer-before-migrating"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-383a7b04, the row's refuter
+  date: 2026-12-07
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "reviewed through the root issue's mechanism, a random sample and mechanical checks"
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-3, the reader who settled the row (also its author)
+  date: 2026-12-07
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Peeps Club passport mints stop if the signer account takes real code. PeepsClub mints a Peep for
+    a passport holder when the stored signer key signs the request with ECDSA. If that key''s account takes real
+    code, passport mints fail; the owner can set a new key, and an EIP-7702 delegation keeps working. Replace the
+    signer with setSigner before the signing account moves to real code. INFORMATIONAL PQ-17 (confirmed), kept from
+    the old entry. Refuter agree. Reader (overnight rule): whose set to null (no check shows whose money it is).'
+related: []
 ---
 
-## Summary
+## What happens
 
-`PeepsClub` at `0x383a7b0488756b5618f4ce2bcbc608ad48f09a57`. It accepts signatures from a key that a function can replace; the holder rotates it before the account takes code.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code its signatures stop counting; its holder rotates first, or the owner afterwards.
+PeepsClub mints a Peep for a passport holder when the stored signer key signs the request with ECDSA. If that key's account takes real code, passport mints fail; the owner can set a new key, and an EIP-7702 delegation keeps working.
 
 ## Evidence
 
-- How it was placed: the signer is one key kept in storage; functions replace it (setSigner). Whoever holds it must replace it before that account takes code. Rule: stored-key.
-- Reviewed through the root issue's mechanism: the reading for this address names a function that replaces the checked key (a setter, a role grant or an owner hand-over), so its holder can rotate before the key's account takes code: LOW
-- Not checked per row: whether the party allowed to call that function is live at block 26,438,999
-- Mechanical check: the scanner finds an ecrecover call in this address's code
-- A random sample of 25 of the 18,615 rows below Anon's thresholds: 15 held at LOW, 5 were unused implementations (not affected), 1 had owners that cannot be replaced (MEDIUM), 4 could not be settled while the node was down
+- [Signable](https://etherscan.io/address/0x383a7b0488756b5618f4ce2bcbc608ad48f09a57#code) recovers the mint signature with ECDSA and compares it with the stored signer, which setSigner changes.
+- [The stored signer](https://etherscan.io/address/0x94f3cac88e23a9a816c39bd48f588e0423838238) is an account with no code that has never sent a transaction.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens).
-- Activity: 1 transactions called it in the 90 days before that block; last on 2026-09-25.
+### Mechanism
 
-## Remediation
+passportMint (PeepsClub.sol, lines 50-56) carries the signed modifier, which calls _verify with the stored signer (Signable.sol, lines 22-25). _verify recovers the address from the signature with ECDSA and compares it with that signer (line 46). There is no ERC-1271 path. setSigner (lines 31-33) replaces the signer and is onlyOwner; the owner at the block is an account with no code that has sent 42 transactions.
 
-Rotate the key before its account takes code.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path for a signer with real code: _verify only recovers and compares (Signable.sol, line 46).
+- Ruled out: a second mint path: PeepsClub.sol has passportMint as its only external mint function (grep of the verified source).
+- Ruled out: an unreachable setter: the owner is a live account with no code, so setSigner can be called.
+- Ruled out: the signer is a key held off chain: it has no code and has sent nothing. Whether any passports are still unburned is not read; the study's table shows the last recovery in January 2023 and the only call in 90 days is a setApprovalForAll.
+- Ruled out: a path closed for good: the owner can point passportAddr at a new passport with setPassportAddr (PeepsClub.sol, lines 68-70), so the mint path can be reopened; the ECDSA call is the library's, with no fixed gas amount.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-rotate-signer-before-migrating` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-07: reviewed again and rewritten from checks that were re-run.

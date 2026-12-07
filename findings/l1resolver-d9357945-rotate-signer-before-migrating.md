@@ -1,67 +1,177 @@
 ---
 id: l1resolver-d9357945-rotate-signer-before-migrating
-title: "L1Resolver: signer key to rotate before its account takes code"
+format: 2
+title: ENS resolver stops verifying answers if its signer key moves to real code
 status: confirmed
-severity: LOW
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0xd9357945e2fc3ba586cbc1cdc2f79f0e512cffd7"
-  family: "087e64966299f533c259415f46b20afa"
-  name: "L1Resolver"
-  upgradeable: "no"
-  rating: LOW
+severity: INFORMATIONAL
+justification: Works until the signer takes real code; the owner can then replace it with setSigner.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xd9357945e2fc3ba586cbc1cdc2f79f0e512cffd7'
+  name: L1Resolver
+  project: woco
+  code: verified
+  code_url: https://etherscan.io/address/0xd9357945e2fc3ba586cbc1cdc2f79f0e512cffd7#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0xd26abfb5fbd37efbd876e87cb169286ef0f14ba2'
+value:
+  usd: 0
+  basis: held
+activity:
   txs_90d: 2
-  last_active: 2026-10-23
-fix:
-  layer: onchain-config
-  who_acts: "the key holder or owner rotates the key"
-evidence:
-  level: bytecode
-  block: 26438999
+impact: liveness
+action: Call setSigner with a new key before the gateway signer's account moves to real code.
+evidence_level: source
+checks:
+- id: ecdsalib
+  source: '0xd9357945e2fc3ba586cbc1cdc2f79f0e512cffd7'
+  file: lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol
+  line: 190
+  has: address signer = ecrecover(hash, v, r, s);
+  says: ECDSA recovery uses the ecrecover precompile
+  for:
+  - what
+- id: verifyrec
+  source: '0xd9357945e2fc3ba586cbc1cdc2f79f0e512cffd7'
+  file: src/durin/lib/SignatureVerifier.sol
+  line: 60
+  has: address signer = ECDSA.recover(
+  says: the gateway answer's signature is recovered with ECDSA
+  for:
+  - evidence-1
+- id: compare
+  source: '0xd9357945e2fc3ba586cbc1cdc2f79f0e512cffd7'
+  file: src/durin/L1Resolver.sol
+  line: 260
+  has: if (recovered != signer) revert InvalidSignature();
+  says: an answer is refused unless the recovered address is the stored signer
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: route
+  source: '0xd9357945e2fc3ba586cbc1cdc2f79f0e512cffd7'
+  file: src/durin/L1Resolver.sol
+  line: 435
+  has: if (module == address(0)) {
+  says: with no module, the lookup goes to the off-chain gateway and its signer
+  for:
+  - what
+- id: dm
+  call: '0xd9357945e2fc3ba586cbc1cdc2f79f0e512cffd7'
+  fn: defaultModule()(address)
+  is: '0x0000000000000000000000000000000000000000'
+  says: no default module is set
+  for:
+  - what
+- id: setter
+  source: '0xd9357945e2fc3ba586cbc1cdc2f79f0e512cffd7'
+  file: src/durin/L1Resolver.sol
+  lines:
+  - 314
+  - 317
+  has: function setSigner(address _signer) external onlyOwner {
+  says: the owner replaces the signer
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: owner
+  call: '0xd9357945e2fc3ba586cbc1cdc2f79f0e512cffd7'
+  fn: owner()(address)
+  is: '0xd26abfb5fbd37efbd876e87cb169286ef0f14ba2'
+  says: the owner address
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: ownerc
+  code: '0xd26abfb5fbd37efbd876e87cb169286ef0f14ba2'
+  is: contract
+  says: the owner is a contract (a Safe proxy), not a dead address
+  for:
+  - action
+  - evidence-2
+  - what
+- id: signerv
+  call: '0xd9357945e2fc3ba586cbc1cdc2f79f0e512cffd7'
+  fn: signer()(address)
+  is: '0xc45a8feb398c742cd4d574f39b69920e3e7dece6'
+  says: the stored signer
+  for:
+  - what
+- id: signerc
+  code: '0xc45a8feb398c742cd4d574f39b69920e3e7dece6'
+  is: empty
+  says: the signer account has no code at the block
+  for:
+  - what
+- id: configure
+  source: '0xd9357945e2fc3ba586cbc1cdc2f79f0e512cffd7'
+  file: src/durin/L1Resolver.sol
+  line: 198
+  has: function configure(bytes32 node, address forOwner, Settings calldata s) external {
+  says: name owners route their own names through this resolver
+  for:
+  - notes
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-rotate-signer-before-migrating"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-d9357945, the row's refuter
+  date: 2026-12-07
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "reviewed through the root issue's mechanism, a random sample and mechanical checks"
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-3, the reader who settled the row (also its author)
+  date: 2026-12-07
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: ENS resolver stops verifying answers if its signer key moves to real code. Names without their own
+    answer module are resolved off-chain; an answer counts only if ECDSA recovers it to the stored signer. If that
+    signer''s account takes real code, answers stop verifying; an EIP-7702 delegation keeps working. The owner Safe
+    can replace the signer. Call setSigner with a new key before the gateway signer''s account moves to real code.
+    INFORMATIONAL PQ-17 (confirmed), kept from the old entry. Refuter agree. Reader (overnight rule): whose set
+    to null (no check shows whose money it is).'
+related: []
 ---
 
-## Summary
+## What happens
 
-`L1Resolver` at `0xd9357945e2fc3ba586cbc1cdc2f79f0e512cffd7`. It accepts signatures from a key that a function can replace; the holder rotates it before the account takes code.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code its signatures stop counting; its holder rotates first, or the owner afterwards.
+Names without their own answer module are resolved off-chain; an answer counts only if ECDSA recovers it to the stored signer. If that signer's account takes real code, answers stop verifying; an EIP-7702 delegation keeps working. The owner Safe can replace the signer.
 
 ## Evidence
 
-- How it was placed: the signer is one key kept in storage; functions replace it (setSigner). Whoever holds it must replace it before that account takes code. Rule: stored-key.
-- Reviewed through the root issue's mechanism: the reading for this address names a function that replaces the checked key (a setter, a role grant or an owner hand-over), so its holder can rotate before the key's account takes code: LOW
-- Not checked per row: whether the party allowed to call that function is live at block 26,438,999
-- Mechanical check: the scanner finds an ecrecover call in this address's code
-- A random sample of 25 of the 18,615 rows below Anon's thresholds: 15 held at LOW, 5 were unused implementations (not affected), 1 had owners that cannot be replaced (MEDIUM), 4 could not be settled while the node was down
+- [resolveWithProof](https://etherscan.io/address/0xd9357945e2fc3ba586cbc1cdc2f79f0e512cffd7#code) rejects an answer whose recovered address is not the stored signer.
+- [setSigner](https://etherscan.io/address/0xd9357945e2fc3ba586cbc1cdc2f79f0e512cffd7#code) lets the owner, a Safe, replace the signer.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens).
-- Activity: 2 transactions called it in the 90 days before that block; last on 2026-10-23.
+### Mechanism
 
-## Remediation
+resolveWithProof (L1Resolver.sol 249-264): when the module in extraData is zero, SignatureVerifier.verify (lines 51-65) recovers the signature with OpenZeppelin ECDSA.recover, which calls ecrecover, and the function reverts InvalidSignature unless the recovered address equals the stored signer (line 260). resolve() uses the built-in signer path when neither the name's settings nor defaultModule (zero at the block) name a module. setSigner (lines 314-317) is onlyOwner; the owner is a Safe 1.4.1 proxy. The signer is a plain account (no code, nonce 0) at the block.
 
-Rotate the key before its account takes code.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: ERC-1271 path: SignatureVerifier.verify has none (lines 51-65); a signer with real code would not count.
+- Ruled out: Owner path closed: renounceOwnership always reverts (lines 336-338) and pendingOwner is zero, so setSigner stays callable by the Safe.
+- Ruled out: Gateway answers from a module are outside this check: they are judged by the name owner's module, not by the stored signer.
+- Ruled out: Replays and recoveries: the dossier lists none for this address; no replay is cited.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-rotate-signer-before-migrating` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-07: reviewed again and rewritten from checks that were re-run.

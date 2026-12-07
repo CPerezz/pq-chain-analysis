@@ -1,0 +1,134 @@
+// SPDX-License-Identifier: MIT
+pragma solidity >=0.8.0;
+
+/// @title            Decompiled Contract
+/// @author           Jonathan Becker <jonathan@jbecker.dev>
+/// @custom:version   heimdall-rs v0.9.2
+///
+/// @notice           This contract was decompiled using the heimdall-rs decompiler.
+///                     It was generated directly by tracing the EVM opcodes from this contract.
+///                     As a result, it may not compile or even be valid solidity code.
+///                     Despite this, it should be obvious what each function does. Overall
+///                     logic should have been preserved throughout decompiling.
+///
+/// @custom:github    You can find the open-source decompiler here:
+///                       https://heimdall.rs
+
+contract DecompiledContract {
+    uint256 public unresolved_affed0e0; // storage slot: 0x00
+    
+    error CustomError_00000000();
+    event BatchExecuted(uint256, (address,uint256,bytes)[]);
+    
+    /// @custom:selector    0x143ca9b0
+    /// @custom:signature   Unresolved_143ca9b0(uint256 arg0, uint256 arg1, uint256 arg2, uint256 arg3) public payable
+    /// @param              arg0 ["uint256", "bytes32", "int256"]
+    /// @param              arg1 ["uint256", "bytes32", "int256"]
+    /// @param              arg2 ["uint256", "bytes32", "int256"]
+    /// @param              arg3 ["uint256", "bytes32", "int256"]
+    function Unresolved_143ca9b0(uint256 arg0, uint256 arg1, uint256 arg2, uint256 arg3) public payable {
+        require(arg0 <= 0xffffffffffffffff);
+        require(msg.data[0x04 + arg0] <= 0xffffffffffffffff);
+        require(arg2 <= 0xffffffffffffffff);
+        require(msg.data.length > 0x04 + arg2 + 0x1f);
+        require(msg.data[0x04 + arg2] <= 0xffffffffffffffff);
+        require(block.timestamp <= arg1, "Signature expired");
+        if (0 >= msg.data[0x04 + arg0]) {
+            uint256 var_d = 0x40 + (0x20 + var_d + (msg.data[0x04 + arg0] << 0x05));
+            uint256 var_d = 0xe0 + (0x40 + (0x20 + var_d + (msg.data[0x04 + arg0] << 0x05)));
+            if (var_r <= 0x7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a0) {
+                uint256 var_d = var_d + 0x20;
+                require(memory[0x20]);
+            } else {
+                if (0x03 <= 0x03) {
+                    if (0x03 <= 0x03) {
+                        if (0x03 <= 0x03) {
+                            require(0x03 > 0x03, CustomError_d78bce0c());
+                            revert CustomError_fce698f7();
+                        }
+                        revert CustomError_f645eedf();
+                    }
+                    require(address(this) == 0, "Invalid signature");
+                    if (unresolved_affed0e0 + 0x01) {
+                        unresolved_affed0e0 += 0x01;
+                        if (0 < msg.data[0x04 + arg0]) {
+                            require(msg.data[0x04 + arg0 + 0x20] < msg.data.length - (0x04 + arg0 + 0x20) + 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffa1);
+                            require(msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20) + 0x20 - (msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20)) >= 0x20);
+                        }
+                    }
+                }
+            }
+        } else {
+            require(msg.data[0x04 + arg0 + 0x20] < msg.data.length - (0x04 + arg0 + 0x20) + 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffa1);
+            require(msg.data[0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20]] == address(msg.data[0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20]]));
+            require(msg.data[0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20] + 0x40] < 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe1 + (msg.data.length - (0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20])));
+            require(msg.data[msg.data[0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20] + 0x40] + (0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20])] <= 0xffffffffffffffff);
+            require(msg.data[0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20] + 0x40] + (0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20]) + 0x20 <= msg.data.length - msg.data[msg.data[0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20] + 0x40] + (0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20])]);
+        }
+    }
+    
+    /// @custom:selector    0x3f707e6b
+    /// @custom:signature   Unresolved_3f707e6b(uint256 arg0, uint256 arg1, uint256 arg2, uint256 arg3) public payable
+    /// @param              arg0 ["uint256", "bytes32", "int256"]
+    /// @param              arg1 ["uint256", "bytes32", "int256"]
+    /// @param              arg2 ["uint256", "bytes32", "int256"]
+    /// @param              arg3 ["uint256", "bytes32", "int256"]
+    function Unresolved_3f707e6b(uint256 arg0, uint256 arg1, uint256 arg2, uint256 arg3) public payable {
+        require(arg0 <= 0xffffffffffffffff);
+        require(msg.data[0x04 + arg0] <= 0xffffffffffffffff);
+        require(address(this) == msg.sender, "Invalid authority");
+        if (unresolved_affed0e0 + 0x01) {
+            unresolved_affed0e0 += 0x01;
+            if (0 >= msg.data[0x04 + arg0]) {
+                if (0 >= msg.data[0x04 + arg0]) {
+                    emit BatchExecuted(unresolved_affed0e0, 0x20, msg.data[0x04 + arg0]);
+                } else {
+                    require(msg.data[0x04 + arg0 + 0x20] < msg.data.length - (0x04 + arg0 + 0x20) + 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffa1);
+                    require(msg.data[0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20]] == address(msg.data[0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20]]));
+                    require(msg.data[0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20] + 0x40] < 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe1 + (msg.data.length - (0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20])));
+                    require(msg.data[msg.data[0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20] + 0x40] + (0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20])] <= 0xffffffffffffffff);
+                    require(msg.data[0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20] + 0x40] + (0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20]) + 0x20 <= msg.data.length - msg.data[msg.data[0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20] + 0x40] + (0x04 + arg0 + 0x20 + msg.data[0x04 + arg0 + 0x20])]);
+                }
+            } else {
+                if (0 < msg.data[0x04 + arg0]) {
+                    require(msg.data[0x04 + arg0 + 0x20] < msg.data.length - (0x04 + arg0 + 0x20) + 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffa1);
+                    require(msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20) + 0x20 - (msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20)) >= 0x20);
+                    require(msg.data[msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20)] == address(msg.data[msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20)]));
+                    require(msg.data[msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20) + 0x40] < msg.data.length - (msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20)) + 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe1);
+                    require(msg.data[msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20) + msg.data[msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20) + 0x40]] <= 0xffffffffffffffff);
+                    require(0x20 + (msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20) + msg.data[msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20) + 0x40]) <= msg.data.length - msg.data[msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20) + msg.data[msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20) + 0x40]]);
+                    payable(address(address(msg.data[msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20)]))).transfer(msg.data[msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20) + 0x20]);
+                    require(success, "Call reverted");
+                    require(msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20) + 0x20 - (msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20)) >= 0x20);
+                    require(msg.data[msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20)] == address(msg.data[msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20)]));
+                    require(msg.data[msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20) + 0x40] < msg.data.length - (msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20)) + 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe1);
+                    require(msg.data[msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20) + msg.data[msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20) + 0x40]] <= 0xffffffffffffffff);
+                    require(0x20 + (msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20) + msg.data[msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20) + 0x40]) <= msg.data.length - msg.data[msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20) + msg.data[msg.data[0x04 + arg0 + 0x20] + (0x04 + arg0 + 0x20) + 0x40]]);
+                }
+            }
+        }
+    }
+    
+    /// @custom:selector    0xe39059ae
+    /// @custom:signature   Unresolved_e39059ae(address arg0, uint256 arg1, uint256 arg2, uint256 arg3) public view returns (uint256)
+    /// @param              arg0 ["address", "uint160", "bytes20", "int160"]
+    /// @param              arg1 ["uint256", "bytes32", "int256"]
+    /// @param              arg2 ["uint256", "bytes32", "int256"]
+    /// @param              arg3 ["uint256", "bytes32", "int256"]
+    function Unresolved_e39059ae(address arg0, uint256 arg1, uint256 arg2, uint256 arg3) public view returns (uint256) {
+        require(true);
+        require(arg3 <= 0xffffffffffffffff);
+        require(msg.data[0x04 + arg3] <= 0xffffffffffffffff);
+        if (0 >= msg.data[0x04 + arg3]) {
+            uint256 var_d = 0x40 + (0x20 + var_d + (msg.data[0x04 + arg3] << 0x05));
+            uint256 var_d = 0xe0 + (0x40 + (0x20 + var_d + (msg.data[0x04 + arg3] << 0x05)));
+            return keccak256(memory[0x20 + var_d:0x20 + var_d + var_k]);
+        } else {
+            require(msg.data[0x04 + arg3 + 0x20] < msg.data.length - (0x04 + arg3 + 0x20) + 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffa1);
+            require(msg.data[0x04 + arg3 + 0x20 + msg.data[0x04 + arg3 + 0x20]] == address(msg.data[0x04 + arg3 + 0x20 + msg.data[0x04 + arg3 + 0x20]]));
+            require(msg.data[0x04 + arg3 + 0x20 + msg.data[0x04 + arg3 + 0x20] + 0x40] < 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe1 + (msg.data.length - (0x04 + arg3 + 0x20 + msg.data[0x04 + arg3 + 0x20])));
+            require(msg.data[msg.data[0x04 + arg3 + 0x20 + msg.data[0x04 + arg3 + 0x20] + 0x40] + (0x04 + arg3 + 0x20 + msg.data[0x04 + arg3 + 0x20])] <= 0xffffffffffffffff);
+            require(msg.data[0x04 + arg3 + 0x20 + msg.data[0x04 + arg3 + 0x20] + 0x40] + (0x04 + arg3 + 0x20 + msg.data[0x04 + arg3 + 0x20]) + 0x20 <= msg.data.length - msg.data[msg.data[0x04 + arg3 + 0x20 + msg.data[0x04 + arg3 + 0x20] + 0x40] + (0x04 + arg3 + 0x20 + msg.data[0x04 + arg3 + 0x20])]);
+        }
+    }
+}

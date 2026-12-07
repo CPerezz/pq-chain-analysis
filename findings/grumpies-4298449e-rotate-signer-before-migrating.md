@@ -1,68 +1,155 @@
 ---
 id: grumpies-4298449e-rotate-signer-before-migrating
-title: "Grumpies: signer key to rotate before its account takes code"
+format: 2
+title: Grumpies mint signer must rotate its key before its account takes real code
 status: confirmed
-severity: LOW
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0x4298449e248acdcb9da49bd452624b596ed56097"
-  family: "89862818a90ce022e61d6acac30f8b3e"
+severity: INFORMATIONAL
+justification: Allowances stop counting if the signer's account takes real code; the owner can replace the key first.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x4298449e248acdcb9da49bd452624b596ed56097'
+  name: Grumpies
+  code: verified
+  code_url: https://etherscan.io/address/0xf04c3d441f3bb880adc5a73cb4c1b4a4048cbfa1#code
+  proxy_of: '0xf04c3d441f3bb880adc5a73cb4c1b4a4048cbfa1'
   copies: 2
-  name: "Grumpies"
-  upgradeable: "yes"
-  rating: LOW
+  family: 89862818a90ce022e61d6acac30f8b3e
+  upgradeable: 'yes'
+  admin: '0xe262aec27f9d6218c8def938faa56280f1e65b85'
+value:
+  usd: 0
+  basis: held
+activity:
   txs_90d: 2
-  last_active: 2026-11-16
-fix:
-  layer: contract-upgrade
-  who_acts: "the admin upgrades the code"
-evidence:
-  level: bytecode
-  block: 26438999
+impact: liveness
+action: Replace the allowance signer with setAllowancesSigner before its account takes real code.
+evidence_level: source
+checks:
+- id: recover
+  source: '0xf04c3d441f3bb880adc5a73cb4c1b4a4048cbfa1'
+  file: contracts/SignedAllowance.sol
+  line: 86
+  has: require(message.recover(signature) == signer, "!INVALID_SIGNATURE!");
+  says: the recovered address must equal the signer, with no other path for a signer with real code
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: stored
+  source: '0xf04c3d441f3bb880adc5a73cb4c1b4a4048cbfa1'
+  file: contracts/SignedAllowance.sol
+  lines:
+  - 65
+  - 66
+  has: _validateSignature(account, nonce, signature, allowancesSigner());
+  says: the signer compared with is the stored allowances signer
+  for:
+  - evidence-1
+  - what
+- id: use
+  source: '0xf04c3d441f3bb880adc5a73cb4c1b4a4048cbfa1'
+  file: contracts/Grumpies.sol
+  line: 219
+  has: _useAllowance(_msgSender(), tokenId, signature);
+  says: publicMint spends an allowance through the signature check
+  for:
+  - what
+- id: setter
+  source: '0xf04c3d441f3bb880adc5a73cb4c1b4a4048cbfa1'
+  file: contracts/Grumpies.sol
+  line: 86
+  has: function setAllowancesSigner(address newSigner) external onlyOwner {
+  says: the owner can replace the allowance signer
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: signer
+  call: '0x4298449e248acdcb9da49bd452624b596ed56097'
+  fn: allowancesSigner()(address)
+  is: '0xE262aEC27F9d6218C8dEf938FAA56280F1E65b85'
+  says: the stored signer is this account
+  for:
+  - what
+- id: owner
+  call: '0x4298449e248acdcb9da49bd452624b596ed56097'
+  fn: owner()(address)
+  is: '0xE262aEC27F9d6218C8dEf938FAA56280F1E65b85'
+  says: the owner, who can call the setter, is the same account
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: plain
+  code: '0xe262aec27f9d6218c8def938faa56280f1e65b85'
+  is: empty
+  says: the signer account has no code today
+  for:
+  - what
+- id: paused
+  call: '0x4298449e248acdcb9da49bd452624b596ed56097'
+  fn: saleState()(uint8)
+  is: '0'
+  says: the sale state is Paused (0)
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-rotate-signer-before-migrating"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-4298449e, the row's refuter
+  date: 2026-12-07
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "reviewed through the root issue's mechanism, a random sample and mechanical checks"
+  note: agree, no objection
+- who: reader-3, the reader who settled the row
+  date: 2026-12-07
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Grumpies mint signer must rotate its key before its account takes real code. Grumpies mints NFTs
+    against ECDSA allowances signed by one stored key. Today that key is also the owner, a plain account. If that
+    account takes real code, its allowances stop counting until a new signer is set; an EIP-7702 delegation keeps
+    working. The sale is paused. Replace the allowance signer with setAllowancesSigner before its account takes
+    real code. INFORMATIONAL PQ-17 (confirmed), kept from the old entry. Refuter agree.'
+related: []
 ---
 
-## Summary
+## What happens
 
-`Grumpies` at `0x4298449e248acdcb9da49bd452624b596ed56097`, with 1 more addresses running its code. It accepts signatures from a key that a function can replace; the holder rotates it before the account takes code.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code its signatures stop counting; its holder rotates first, or the owner afterwards.
+Grumpies mints NFTs against ECDSA allowances signed by one stored key. Today that key is also the owner, a plain account. If that account takes real code, its allowances stop counting until a new signer is set; an EIP-7702 delegation keeps working. The sale is paused.
 
 ## Evidence
 
-- How it was placed: the signer is one key kept in storage; functions replace it (setAllowancesSigner, setMintConfig, setOperatorFilteringEnabled). Whoever holds it must replace it before that account takes code. Rule: stored-key.
-- Reviewed through the root issue's mechanism: the reading for this address names a function that replaces the checked key (a setter, a role grant or an owner hand-over), so its holder can rotate before the key's account takes code: LOW
-- Not checked per row: whether the party allowed to call that function is live at block 26,438,999
-- Mechanical check: the scanner finds an ecrecover call in this address's code
-- A random sample of 25 of the 18,615 rows below Anon's thresholds: 15 held at LOW, 5 were unused implementations (not affected), 1 had owners that cannot be replaced (MEDIUM), 4 could not be settled while the node was down
+- [validateSignature](https://etherscan.io/address/0xf04c3d441f3bb880adc5a73cb4c1b4a4048cbfa1#code) recovers each allowance's signer with ECDSA and compares it with the stored signer.
+- [setAllowancesSigner](https://etherscan.io/address/0xf04c3d441f3bb880adc5a73cb4c1b4a4048cbfa1#code) lets the owner replace that key.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens, over 2 addresses).
-- Activity: 2 transactions called it in the 90 days before that block; last on 2026-11-16.
+### Mechanism
 
-## Remediation
+SignedAllowance._validateSignature (SignedAllowance.sol line 86) requires ECDSA recover of the allowance hash to equal the stored _allowancesSigner, with no ERC-1271 path. presaleMintStep (line 202) and publicMint (line 219) call it through _useAllowance. setAllowancesSigner (Grumpies.sol line 86) is onlyOwner and sets the key. At the block the signer and the owner are the same plain account, and the sale state is Paused, so both signed paths revert with SaleNotActive until the owner calls setSaleState.
 
-Rotate the key before its account takes code.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Ruled out: ERC-1271 path for a signer with real code: _validateSignature has none (SignedAllowance.sol lines 76-92).
+- Ruled out: Setter unreachable: owner() is the signer's own account, a live plain account (nonce 17); it also keeps setSaleState and the upgrade right.
+- Ruled out: Direct path: presaleMint(tokenId) mints for an account with a commit and needs no signature (Grumpies.sol lines 207-214), so mints that were committed to do not depend on the key.
+- Ruled out: Another address runs the same code (the study counts 2); its state is its own and is not described here.
+- Ruled out: Recoveries by this address: the dossier shows none in its two latest transactions (setApprovalForAll and another call).
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-rotate-signer-before-migrating` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-07: reviewed again and rewritten from checks that were re-run.

@@ -1,67 +1,165 @@
 ---
 id: strange-5180b83f-rotate-signer-before-migrating
-title: "Strange: signer key to rotate before its account takes code"
+format: 2
+title: Strange Hands presale signer must rotate its key before taking real code
 status: confirmed
-severity: LOW
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0x5180b83f2ff1ed7a78250edbe36864df630e0756"
-  family: "f62e61f82c94f29746611c3f4a743d7f"
-  name: "Strange"
-  upgradeable: "no"
-  rating: LOW
+severity: INFORMATIONAL
+justification: Presale signing stops if the signer's account takes real code; the owner can set a new signer.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x5180b83f2ff1ed7a78250edbe36864df630e0756'
+  name: Strange
+  code: verified
+  code_url: https://etherscan.io/address/0x5180b83f2ff1ed7a78250edbe36864df630e0756#code
+  copies: 1
+  admin: '0x74ddf28e6cbd75757890487e4fab33eb249956e0'
+value:
+  usd: 0
+  basis: held
+activity:
   txs_90d: 1
-  last_active: 2026-11-02
-fix:
-  layer: onchain-config
-  who_acts: "the key holder or owner rotates the key"
-evidence:
-  level: bytecode
-  block: 26438999
+impact: liveness
+action: Call setSigner with another key before the owner moves its account to real code.
+evidence_level: source
+checks:
+- id: presale
+  source: '0x5180b83f2ff1ed7a78250edbe36864df630e0756'
+  file: contracts/Strange.sol
+  lines:
+  - 144
+  - 147
+  has: checkHash(_hash, _signature, _SIGNER)
+  says: a presale mint requires checkHash against the stored signer
+  for:
+  - evidence-1
+  - what
+- id: recover
+  source: '0x5180b83f2ff1ed7a78250edbe36864df630e0756'
+  file: contracts/Strange.sol
+  line: 221
+  has: return _hash.recover(signature) == _account;
+  says: the signature is recovered with ECDSA and compared with the stored signer
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: setsigner
+  source: '0x5180b83f2ff1ed7a78250edbe36864df630e0756'
+  file: contracts/Strange.sol
+  lines:
+  - 228
+  - 230
+  has: function setSigner(address _address) external override onlyOwner
+  says: only the owner can replace the signer key
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: signer
+  storage: '0x5180b83f2ff1ed7a78250edbe36864df630e0756'
+  slot: '0x18'
+  is: '0x00000000000000000000000074ddf28e6cbd75757890487e4fab33eb249956e0'
+  says: the stored signer slot holds the owner's address
+  for:
+  - justification
+  - what
+- id: owner
+  call: '0x5180b83f2ff1ed7a78250edbe36864df630e0756'
+  fn: owner()(address)
+  is: '0x74dDf28E6Cbd75757890487e4faB33Eb249956E0'
+  says: the owner is this account
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: ownerlive
+  nonce: '0x74ddf28e6cbd75757890487e4fab33eb249956e0'
+  min: 124
+  says: the owner account has sent at least 124 transactions
+  for:
+  - action
+  - what
+- id: paused
+  call: '0x5180b83f2ff1ed7a78250edbe36864df630e0756'
+  fn: paused()(bool)
+  is: true
+  says: the sale is paused
+  for:
+  - what
+- id: ispresale
+  call: '0x5180b83f2ff1ed7a78250edbe36864df630e0756'
+  fn: isPresale()(bool)
+  is: true
+  says: the sale is in presale mode
+  for:
+  - what
+- id: ownercode
+  code: '0x74ddf28e6cbd75757890487e4fab33eb249956e0'
+  is: empty
+  says: the owner account has no code
+  for:
+  - action
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-rotate-signer-before-migrating"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-5180b83f, the row's refuter
+  date: 2026-12-07
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "reviewed through the root issue's mechanism, a random sample and mechanical checks"
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-3, the reader who settled the row (also its author)
+  date: 2026-12-07
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Strange Hands presale signer must rotate its key before taking real code. Presale mints need a signature
+    from the stored signer key, which is the owner''s address. If that account takes real code, its signatures stop
+    counting; an EIP-7702 delegation keeps working. The sale is paused and in presale mode; the owner can replace
+    the key with setSigner. Call setSigner with another key before the owner moves its account to real code. INFORMATIONAL
+    PQ-17 (confirmed), kept from the old entry. Refuter agree. Reader (overnight rule): whose set to null (no check
+    shows whose money it is).'
+related: []
 ---
 
-## Summary
+## What happens
 
-`Strange` at `0x5180b83f2ff1ed7a78250edbe36864df630e0756`. It accepts signatures from a key that a function can replace; the holder rotates it before the account takes code.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code its signatures stop counting; its holder rotates first, or the owner afterwards.
+Presale mints need a signature from the stored signer key, which is the owner's address. If that account takes real code, its signatures stop counting; an EIP-7702 delegation keeps working. The sale is paused and in presale mode; the owner can replace the key with setSigner.
 
 ## Evidence
 
-- How it was placed: as its template d9019d16: meta-transaction relay (NativeMetaTransaction): the user named in the call must have signed; the relayed functions are open to the user's own call / the recovered address…. Template.
-- Reviewed through the root issue's mechanism: the checked signers are a committee or validator set that its own quorum replaces by a signed update, so while enough keys are still EOAs the set rotates before migrating: LOW, as for wallets their own signers can upgrade
-- Not checked per row: whether the party allowed to call that function is live at block 26,438,999
-- Mechanical check: the scanner finds an ecrecover call in this address's code
-- A random sample of 25 of the 18,615 rows below Anon's thresholds: 15 held at LOW, 5 were unused implementations (not affected), 1 had owners that cannot be replaced (MEDIUM), 4 could not be settled while the node was down
+- [checkHash](https://etherscan.io/address/0x5180b83f2ff1ed7a78250edbe36864df630e0756#code) recovers the presale signature with ECDSA and compares it with the stored signer.
+- [setSigner](https://etherscan.io/address/0x5180b83f2ff1ed7a78250edbe36864df630e0756#code) lets the owner replace the signer key.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens).
-- Activity: 1 transactions called it in the 90 days before that block; last on 2026-11-02.
+### Mechanism
 
-## Remediation
+presalePurchase (Strange.sol 139-147) calls checkHash(_hash, _signature, _SIGNER). checkHash (212-222) requires the hash to equal the keccak of this contract and msg.sender, then recovers the signature with ECDSA and compares it with _SIGNER (no ERC-1271 branch). _SIGNER is the last state variable (line 82); its slot 24 holds the owner's address, and the slots before it match the declared order (slot 18 PRICE, slot 23 payees length 4). setSigner (228-230) writes it, onlyOwner. The owner is an account with no code and a live nonce. At the block the contract is paused and isPresale is true; setPaused and setPresale (246-252) are onlyOwner, so the sale is dormant, not closed.
 
-Rotate the key before its account takes code.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: erc1271: checkHash has no code-size or ERC-1271 branch (lines 212-222).
+- Ruled out: key-state: _SIGNER is set, and is an account with no code (nonce 124), not unset.
+- Ruled out: setter: setSigner is onlyOwner and the owner is the live account above, not zero or dead.
+- Ruled out: path-closed: paused and presale are both on, but the owner's setPaused and setPresale can change them; the card states the dormancy.
+- Ruled out: direct-path: purchase (lines 117-137) mints without a signature once isPresale is false; the owner sets that. It does not replace the presale signature path while isPresale is true.
+- Ruled out: breaks-by-itself: the recovery goes through the ECDSA library with no gas amount of its own; the dossier lists no fixed gas for this code.
+- Ruled out: other path: executeMetaTransaction (NativeMetaTransaction.sol 34-68) recovers the user named in the call. It is a separate relay path of its own; I did not judge what a relayed call can do, and the card does not cover it.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-rotate-signer-before-migrating` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-07: reviewed again and rewritten from checks that were re-run.

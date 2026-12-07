@@ -1,67 +1,156 @@
 ---
 id: pixelhero-9d280dd2-rotate-signer-before-migrating
-title: "PixelHero: signer key to rotate before its account takes code"
+format: 2
+title: PixelHero coupon signer must be rotated before its account moves to real code
 status: confirmed
-severity: LOW
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0x9d280dd20e2250a3ded05b759915c335d88dd771"
-  family: "77ac8834bce30f432d9f99d97315d6e1"
-  name: "PixelHero"
-  upgradeable: "no"
-  rating: LOW
+severity: INFORMATIONAL
+justification: The owner can replace the stored signer key, so rotating it before the account takes real code avoids
+  any break.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x9d280dd20e2250a3ded05b759915c335d88dd771'
+  name: PixelHero
+  code: verified
+  code_url: https://etherscan.io/address/0x9d280dd20e2250a3ded05b759915c335d88dd771#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0xc2f98011e1ed26b728d7915a54a77c16043d91c3'
+value:
+  usd: 0
+  basis: held
+activity:
   txs_90d: 1
-  last_active: 2026-09-07
-fix:
-  layer: onchain-config
-  who_acts: "the key holder or owner rotates the key"
-evidence:
-  level: bytecode
-  block: 26438999
+impact: liveness
+action: Call setSigner with a new key before the current coupon signer's account moves to real code.
+evidence_level: source
+checks:
+- id: ecdsa
+  source: '0x9d280dd20e2250a3ded05b759915c335d88dd771'
+  file: src/PixelHero.sol
+  lines:
+  - 152
+  - 153
+  has: hashed.tryRecover(_coupon.signature)
+  says: the coupon signature is recovered with ECDSA and the result must equal the stored signer
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: setter
+  source: '0x9d280dd20e2250a3ded05b759915c335d88dd771'
+  file: src/PixelHero.sol
+  lines:
+  - 80
+  - 83
+  has: function setSigner(address _signer) public onlyOwner
+  says: setSigner lets the owner replace the stored signer
+  for:
+  - action
+  - evidence-2
+  - justification
+- id: public
+  source: '0x9d280dd20e2250a3ded05b759915c335d88dd771'
+  file: src/PixelHero.sol
+  lines:
+  - 187
+  - 188
+  has: function mintPublic(uint256 amount) public payable nonReentrant
+  says: mintPublic mints without a signature when public minting is open
+  for:
+  - what
+- id: signer
+  call: '0x9d280dd20e2250a3ded05b759915c335d88dd771'
+  fn: config()(address)
+  is: '0x26d30d136158fdffe69387c6508d8cd1584947cb'
+  says: the stored signer is 0x26d3...47cb
+  for:
+  - evidence-1
+  - what
+- id: owner
+  call: '0x9d280dd20e2250a3ded05b759915c335d88dd771'
+  fn: owner()(address)
+  is: '0xc2f98011e1eD26b728d7915A54a77c16043D91c3'
+  says: the owner who can call setSigner
+  for:
+  - action
+  - evidence-2
+  - justification
+- id: ownercode
+  code: '0xc2f98011e1ed26b728d7915a54a77c16043d91c3'
+  is: empty
+  says: the owner account has no code
+  for:
+  - evidence-2
+- id: pubcfg
+  call: '0x9d280dd20e2250a3ded05b759915c335d88dd771'
+  fn: publicMintConfig()(bool,uint256,uint256)
+  is:
+  - true
+  - 90000000000000000
+  - 5
+  says: public minting is open at 0.09 ETH with 5 per wallet
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-rotate-signer-before-migrating"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-9d280dd2, the row's refuter
+  date: 2026-12-07
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: what-2/what-3: the card does not state dormancy: the dossier''s traces show the coupon signer
+    last recovered at block 18,472,936 (710 recoveries in 2023) and no recovery to block 24.7M; its one 90-day call
+    is a transfer. Rules say a dormant contract a live owner could restart stays a notice that states the dormancy.'
+- who: reader-3, the reader who settled the row
+  date: 2026-12-07
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "reviewed through the root issue's mechanism, a random sample and mechanical checks"
+  rating: INFORMATIONAL
+  note: 'kept: PixelHero coupon signer must be rotated before its account moves to real code. PixelHero mints for
+    buyers who present a coupon signed by one stored signer key. If that signer''s account takes real code, its
+    coupons stop working; an EIP-7702 delegation keeps working. Public minting is open at 0.09 ETH, up to 5 per
+    wallet. Call setSigner with a new key before the current coupon signer''s account moves to real code. INFORMATIONAL
+    PQ-17 (confirmed), kept from the old entry. Refuter disagree, objections kept as the reader''s notes, none a
+    failing part: what-2/what-3: the card does not state dormancy: the dossier''s traces show the coupon signer
+    last recovered at block 18,472,936 (710 recoveries in 2023) and no recovery to block 24.7M; its one 90-day call
+    is a transfer. Rules say a dormant contract a live owner could restart stays a notice that states the dormancy..'
+related: []
 ---
 
-## Summary
+## What happens
 
-`PixelHero` at `0x9d280dd20e2250a3ded05b759915c335d88dd771`. It accepts signatures from a key that a function can replace; the holder rotates it before the account takes code.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code its signatures stop counting; its holder rotates first, or the owner afterwards.
+PixelHero mints for buyers who present a coupon signed by one stored signer key. If that signer's account takes real code, its coupons stop working; an EIP-7702 delegation keeps working. Public minting is open at 0.09 ETH, up to 5 per wallet.
 
 ## Evidence
 
-- How it was placed: the signer is one key kept in storage; functions replace it (setSigner). Whoever holds it must replace it before that account takes code. Rule: stored-key.
-- Reviewed through the root issue's mechanism: the reading for this address names a function that replaces the checked key (a setter, a role grant or an owner hand-over), so its holder can rotate before the key's account takes code: LOW
-- Not checked per row: whether the party allowed to call that function is live at block 26,438,999
-- Mechanical check: the scanner finds an ecrecover call in this address's code
-- A random sample of 25 of the 18,615 rows below Anon's thresholds: 15 held at LOW, 5 were unused implementations (not affected), 1 had owners that cannot be replaced (MEDIUM), 4 could not be settled while the node was down
+- [mintFromCoupon](https://etherscan.io/address/0x9d280dd20e2250a3ded05b759915c335d88dd771#code) recovers the coupon signature with ECDSA and requires it to equal the stored signer.
+- [setSigner](https://etherscan.io/address/0x9d280dd20e2250a3ded05b759915c335d88dd771#code) lets the owner replace the signer; the owner is an account without code.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens).
-- Activity: 1 transactions called it in the 90 days before that block; last on 2026-09-07.
+### Mechanism
 
-## Remediation
+mintFromCoupon calls validateCouponSignature (PixelHero.sol, lines 126-154), which hashes the coupon with the buyer and tryRecover-s the signature, then requires the recovered address to equal config.signer. Under EIP-8151 tryRecover returns the zero address for a signer account with real code, which differs from the non-zero stored signer, so the call reverts with Signature mismatch. setSigner (lines 80-83) replaces config.signer and is onlyOwner. mintPublic (lines 187-201) needs no signature.
 
-Rotate the key before its account takes code.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path for a signer with code: validateCouponSignature only calls tryRecover (lines 152-153).
+- Ruled out: a fixed gas amount: the library does the recovery and the scanner found no constant gas (ec_gas_const null), so nothing breaks without the signer moving.
+- Ruled out: the signer is an account with no code that has never sent a transaction (nonce 0), presumed live; the owner has no code and has sent 9 transactions.
+- Ruled out: the contract holds no ETH at the block; mint proceeds go straight to the sales wallet (chargeEth).
+- Ruled out: an alternative path exists: mintPublic needs no signature and is open at the block.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-rotate-signer-before-migrating` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-07: reviewed again and rewritten from checks that were re-run.

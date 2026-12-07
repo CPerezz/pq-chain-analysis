@@ -1,67 +1,188 @@
 ---
 id: otsea-6e8b67b3-rotate-signer-before-migrating
-title: "OTSea: signer key to rotate before its account takes code"
+format: 2
+title: OTSea fee signer must rotate its key before its account takes real code
 status: confirmed
-severity: LOW
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0x6e8b67b315b44519f8c2befdbbe11097c45353b4"
-  family: "950e560bf965e33ae82d053690467089"
-  name: "OTSea"
-  upgradeable: "no"
-  rating: LOW
+severity: INFORMATIONAL
+justification: Breaks only if the fee signer moves its account to real code; the owner can replace the signer first.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x6e8b67b315b44519f8c2befdbbe11097c45353b4'
+  name: OTSea
+  project: otsea
+  code: verified
+  code_url: https://etherscan.io/address/0x6e8b67b315b44519f8c2befdbbe11097c45353b4#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x0adedc7487c59ece60178cf69b8df7e3c4730d90'
+value:
+  usd: 0
+  basis: held
+activity:
   txs_90d: 1
-  last_active: 2026-11-03
-fix:
-  layer: onchain-config
-  who_acts: "the key holder or owner rotates the key"
-evidence:
-  level: bytecode
-  block: 26438999
+impact: liveness
+action: Have the owner replace the signer with setSigner before the signer's account moves to real code.
+evidence_level: source
+checks:
+- id: fee
+  source: '0x6e8b67b315b44519f8c2befdbbe11097c45353b4'
+  file: contracts/otc/OTSea.sol
+  line: 1142
+  has: if (_feeDetailsSignature.signature.length == 0) {
+  says: with no signature the caller gets the default fee type; otherwise the signature is checked
+  for:
+  - what
+- id: rate
+  source: '0x6e8b67b315b44519f8c2befdbbe11097c45353b4'
+  file: contracts/otc/OTSea.sol
+  line: 1105
+  has: '(_amount * (_feeType == OTSeaLibrary.FeeType.Fish ? _fishFee : _whaleFee)) /'
+  says: the fee type picks the fish or the whale fee on a seller's proceeds
+  for:
+  - what
+- id: signer
+  call: '0x6e8b67b315b44519f8c2befdbbe11097c45353b4'
+  fn: signer()(address)
+  is: '0x84cf61259efb32244258c0ab910ab4f11e13842b'
+  says: the stored signer is set
+  for:
+  - what
+- id: checksig
+  source: '0x6e8b67b315b44519f8c2befdbbe11097c45353b4'
+  file: contracts/helpers/SignatureHelper.sol
+  lines:
+  - 68
+  - 74
+  has: SignatureChecker.isValidSignatureNow(
+  says: the fee signature is checked against the stored signer with isValidSignatureNow
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: erc1271
+  source: '0x6e8b67b315b44519f8c2befdbbe11097c45353b4'
+  file: '@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol'
+  line: 26
+  has: isValidERC1271SignatureNow(signer, hash, signature);
+  says: when ECDSA does not match, the signer is asked through ERC-1271
+  for:
+  - evidence-1
+  - what
+- id: zero
+  source: '0x6e8b67b315b44519f8c2befdbbe11097c45353b4'
+  file: '@openzeppelin/contracts/utils/cryptography/ECDSA.sol'
+  lines:
+  - 142
+  - 143
+  has: address signer = ecrecover(hash, v, r, s);
+  says: an ecrecover that returns address 0 is an invalid ECDSA result
+  for:
+  - what
+- id: setter
+  source: '0x6e8b67b315b44519f8c2befdbbe11097c45353b4'
+  file: contracts/helpers/SignatureHelper.sol
+  lines:
+  - 51
+  - 55
+  has: function setSigner(address _signer) external onlyOwner {
+  says: the owner can replace the signer
+  for:
+  - action
+  - evidence-2
+  - justification
+- id: owner
+  call: '0x6e8b67b315b44519f8c2befdbbe11097c45353b4'
+  fn: owner()(address)
+  is: '0x0adedc7487c59ece60178cf69b8df7e3c4730d90'
+  says: the owner is a Safe contract
+  for:
+  - action
+  - evidence-2
+  - justification
+- id: threshold
+  call: '0x0adedc7487c59ece60178cf69b8df7e3c4730d90'
+  fn: getThreshold()(uint256)
+  is: '2'
+  says: the owner Safe needs 2 signatures
+  for:
+  - action
+  - evidence-2
+- id: paused
+  call: '0x6e8b67b315b44519f8c2befdbbe11097c45353b4'
+  fn: paused()(bool)
+  is: 'false'
+  says: the contract is not paused at the block
+  for:
+  - notes
+- id: signer-code
+  code: '0x84cf61259efb32244258c0ab910ab4f11e13842b'
+  is: empty
+  says: the signer is an account with no code at the block
+  for:
+  - notes
+- id: signer-nonce
+  nonce: '0x84cf61259efb32244258c0ab910ab4f11e13842b'
+  is: 0
+  says: the signer has sent no transaction, so it is presumed live
+  for:
+  - notes
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-rotate-signer-before-migrating"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-6e8b67b3, the row's refuter
+  date: 2026-12-07
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "reviewed through the root issue's mechanism, a random sample and mechanical checks"
+  note: 'agree: what-1 (nit, not a defect): the signed feeType picks the tier, so whale only if the signer signed
+    Whale (the card was edited after this answer)'
+- who: reader-3, the reader who settled the row (also its author)
+  date: 2026-12-07
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: OTSea fee signer must rotate its key before its account takes real code. OTSea charges the whale
+    fee to a seller who presents a signature from its stored signer, and the fish fee to a seller with none. If
+    that signer''s account takes real code that does not answer ERC-1271, signed calls revert; an EIP-7702 delegation
+    keeps working. Have the owner replace the signer with setSigner before the signer''s account moves to real code.
+    INFORMATIONAL PQ-17 (confirmed), kept from the old entry. Refuter agree. Reader (overnight rule): whose set
+    to null (no check shows whose money it is).'
+related: []
 ---
 
-## Summary
+## What happens
 
-`OTSea` at `0x6e8b67b315b44519f8c2befdbbe11097c45353b4`. It accepts signatures from a key that a function can replace; the holder rotates it before the account takes code.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code its signatures stop counting; its holder rotates first, or the owner afterwards.
+OTSea charges the whale fee to a seller who presents a signature from its stored signer, and the fish fee to a seller with none. If that signer's account takes real code that does not answer ERC-1271, signed calls revert; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
-- How it was placed: the signer is one key kept in storage; functions replace it (setSigner). Whoever holds it must replace it before that account takes code. Rule: stored-key.
-- Reviewed through the root issue's mechanism: the reading for this address names a function that replaces the checked key (a setter, a role grant or an owner hand-over), so its holder can rotate before the key's account takes code: LOW
-- Not checked per row: whether the party allowed to call that function is live at block 26,438,999
-- Mechanical check: the scanner finds an ecrecover call in this address's code
-- A random sample of 25 of the 18,615 rows below Anon's thresholds: 15 held at LOW, 5 were unused implementations (not affected), 1 had owners that cannot be replaced (MEDIUM), 4 could not be settled while the node was down
+- [_checkSignature](https://etherscan.io/address/0x6e8b67b315b44519f8c2befdbbe11097c45353b4#code) accepts a fee signature from the stored signer by ECDSA, or else by asking the signer through ERC-1271.
+- [setSigner](https://etherscan.io/address/0x6e8b67b315b44519f8c2befdbbe11097c45353b4#code) lets the owner replace the signer; the owner is a Safe with two owners and threshold 2.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens).
-- Activity: 1 transactions called it in the 90 days before that block; last on 2026-11-03.
+### Mechanism
 
-## Remediation
+createSellOrder and swapTokensForETH call _retrieveFeeDetails (OTSea.sol 1142-1154): with an empty signature the caller is a fish; otherwise _checkSignature (SignatureHelper.sol 62-75) runs SignatureChecker.isValidSignatureNow against the stored signer. That tries ECDSA.tryRecover, which returns an error when ecrecover gives address 0 (ECDSA.sol 142-143), then asks the signer through ERC-1271 (SignatureChecker.sol 22-27). The fee type then selects _fishFee or _whaleFee (OTSea.sol 1105). Under EIP-8151 a signer account with real code recovers nothing; the signature counts only if that code answers ERC-1271 with the magic value. setSigner (SignatureHelper.sol 51-55) is onlyOwner; the owner is a 2-of-2 Safe. At the block the signer is an account with no code that has sent no transaction, and the contract is not paused.
 
-Rotate the key before its account takes code.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path: there is one, but it answers only if the signer's new real code implements it; the card says so.
+- Ruled out: a direct path: a seller can call with no signature and pay the fish fee, so trading itself stays open; only the whale-fee signature fails.
+- Ruled out: closed path or unset key: the signer is set (not zero) and the contract is not paused at the block.
+- Ruled out: the dossier's one call in 90 days (block 26332016) is a helper that reads orders; it recovers nothing and is not cited.
+- Ruled out: other copies: the code has no other address.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-rotate-signer-before-migrating` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-07: reviewed again and rewritten from checks that were re-run.
