@@ -13,7 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf'
-  name: FiatTokenProxy
+  name: FiatTokenV2_1
   project: coinbase
   code: verified
   code_url: https://etherscan.io/address/0x7458bfdc30034eb860b265e6068121d18fa5aa72#code
@@ -301,3 +301,4 @@ The address is a FiatTokenProxy whose implementation slot (0x7050c9e0...f8c3) ho
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-07: name from the implementation.

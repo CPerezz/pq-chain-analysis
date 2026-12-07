@@ -13,7 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x4fabb145d64652a948d72533023f6e7a623c7c53'
-  name: AdminUpgradeabilityProxy
+  name: BUSDImplementation
   code: verified
   code_url: https://etherscan.io/address/0x2a3f1a37c04f82aa274f5353834b2d002db91015#code
   proxy_of: '0x2a3f1a37c04f82aa274f5353834b2d002db91015'
@@ -244,3 +244,4 @@ The address is a zeppelinos AdminUpgradeabilityProxy whose implementation slot h
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-07: header facts re-read after the tool learned the ZeppelinOS proxy slots: name is the implementation's (was the proxy's).

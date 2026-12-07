@@ -13,7 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xfa120f80e619318d24d7d46f35c4723aa6bbe7f6'
-  name: AdminUpgradeabilityProxy
+  name: SubscriptionETH
   code: verified
   code_url: https://etherscan.io/address/0x5f92a7a57d36008fb4af2583de2cf0b4b74c5519#code
   proxy_of: '0x5f92a7a57d36008fb4af2583de2cf0b4b74c5519'
@@ -203,3 +203,4 @@ The address is a ZeppelinOS AdminUpgradeabilityProxy: its implementation slot ke
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-07: header facts re-read after the tool learned the ZeppelinOS proxy slots: name is the implementation's (was the proxy's).

@@ -13,7 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xa2e3356610840701bdf5611a53974510ae27e2e1'
-  name: FiatTokenProxy
+  name: WrapTokenV3ETH
   code: verified
   code_url: https://etherscan.io/address/0x9e021c9607bd3adb7424d3b25a2d35763ff180bb#code
   proxy_of: '0x9e021c9607bd3adb7424d3b25a2d35763ff180bb'
@@ -297,3 +297,4 @@ The proxy keeps its implementation in the zeppelinos slot (0x7050c9e0...), which
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-07: header facts re-read after the tool learned the ZeppelinOS proxy slots: name is the implementation's (was the proxy's).
