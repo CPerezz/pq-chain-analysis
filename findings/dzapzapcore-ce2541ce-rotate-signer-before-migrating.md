@@ -1,67 +1,178 @@
 ---
 id: dzapzapcore-ce2541ce-rotate-signer-before-migrating
-title: "DZapZapCore: signer key to rotate before its account takes code"
+format: 2
+title: DZap zaps stop if the verifier key moves to real code before it is rotated
 status: confirmed
-severity: LOW
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0xce2541ce645a1b232ff2fead53dcd9f369e86ba4"
-  family: "a0f660423ec247b240e06d41b958c22e"
-  name: "DZapZapCore"
-  upgradeable: "no"
-  rating: LOW
+severity: INFORMATIONAL
+justification: Zaps stop when the verifier key's account takes real code; the owner can then replace the key.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xce2541ce645a1b232ff2fead53dcd9f369e86ba4'
+  name: DZapZapCore
+  project: dzap
+  code: verified
+  code_url: https://etherscan.io/address/0xce2541ce645a1b232ff2fead53dcd9f369e86ba4#code
+  copies: 1
+  admin: '0x45679cdf728abdcdfce0f03a8f1d22ba49babc72'
+value:
+  usd: 0
+  basis: held
+activity:
   txs_90d: 2
-  last_active: 2026-09-19
-fix:
-  layer: onchain-config
-  who_acts: "the key holder or owner rotates the key"
-evidence:
-  level: bytecode
-  block: 26438999
+impact: liveness
+action: Replace the verifier key with setVerifier before its account takes real code.
+evidence_level: source
+checks:
+- id: ecdsa
+  source: '0xce2541ce645a1b232ff2fead53dcd9f369e86ba4'
+  file: contracts/zap/DZapVerification.sol
+  line: 21
+  has: require(ECDSA.recover(digest, _signature) == _verifier, UnauthorizedSigner());
+  says: the signature is recovered with ECDSA and must equal the expected signer
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: stored
+  source: '0xce2541ce645a1b232ff2fead53dcd9f369e86ba4'
+  file: contracts/zap/DZapVerification.sol
+  line: 45
+  has: _verifySignature(zapVerifier, msgHash, _signature);
+  says: the expected signer of a zap is the stored zapVerifier
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: zap
+  source: '0xce2541ce645a1b232ff2fead53dcd9f369e86ba4'
+  file: contracts/zap/DZapZapCore.sol
+  line: 81
+  has: _handleZapVerification(_transactionId, zapDataHash, feeDataHash, msg.sender, _deadline, _zapVerificationSignature);
+  says: zap asks for the verifier's signature
+  for:
+  - what
+- id: gasless
+  source: '0xce2541ce645a1b232ff2fead53dcd9f369e86ba4'
+  file: contracts/zap/DZapZapCore.sol
+  line: 148
+  has: _handleZapVerification(_transactionId, zapDataHash, feeDataHash, _user, _zapDeadline, _zapVerificationSignature);
+  says: executeZap asks for the verifier's signature too
+  for:
+  - what
+- id: set
+  source: '0xce2541ce645a1b232ff2fead53dcd9f369e86ba4'
+  file: contracts/zap/DZapAdmin.sol
+  lines:
+  - 29
+  - 33
+  has: function setVerifier(address _verifier) external onlyOwner {
+  says: the owner can replace the verifier key
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: deposit
+  source: '0xce2541ce645a1b232ff2fead53dcd9f369e86ba4'
+  file: contracts/zap/DZapZapCore.sol
+  line: 83
+  has: LibAsset.depositBatch(permit2, msg.sender, _inputTokens);
+  says: a zap moves the caller's own tokens
+  for:
+  - notes
+- id: verifier
+  call: '0xce2541ce645a1b232ff2fead53dcd9f369e86ba4'
+  fn: zapVerifier()(address)
+  is: '0x92e5d0beef9793c49051481630db2392fed55c89'
+  says: the stored verifier key
+  for:
+  - what
+- id: verifiercode
+  code: '0x92e5d0beef9793c49051481630db2392fed55c89'
+  is: empty
+  says: the verifier key is an account without code
+  for:
+  - what
+- id: owner
+  call: '0xce2541ce645a1b232ff2fead53dcd9f369e86ba4'
+  fn: owner()(address)
+  is: '0x45679cdf728abdcdfce0f03a8f1d22ba49babc72'
+  says: the owner who can call setVerifier
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: ownercode
+  code: '0x45679cdf728abdcdfce0f03a8f1d22ba49babc72'
+  is: empty
+  says: the owner is an account without code, so it can sign
+  for:
+  - evidence-2
+  - justification
+  - what
+- id: paused
+  call: '0xce2541ce645a1b232ff2fead53dcd9f369e86ba4'
+  fn: paused()(bool)
+  is: false
+  says: the contract is not paused
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-rotate-signer-before-migrating"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-ce2541ce, the row's refuter
+  date: 2026-12-07
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "reviewed through the root issue's mechanism, a random sample and mechanical checks"
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-3, the reader who settled the row (also its author)
+  date: 2026-12-07
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: DZap zaps stop if the verifier key moves to real code before it is rotated. DZap''s zap contract
+    needs an ECDSA signature from one stored verifier key, an ordinary account today, on every zap; it is not paused.
+    If that key''s account takes real code, zaps fail until the owner calls setVerifier; an EIP-7702 delegation
+    keeps working. Replace the verifier key with setVerifier before its account takes real code. INFORMATIONAL PQ-17
+    (confirmed), kept from the old entry. Refuter agree. Reader (overnight rule): whose set to null (no check shows
+    whose money it is).'
+related: []
 ---
 
-## Summary
+## What happens
 
-`DZapZapCore` at `0xce2541ce645a1b232ff2fead53dcd9f369e86ba4`. It accepts signatures from a key that a function can replace; the holder rotates it before the account takes code.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code its signatures stop counting; its holder rotates first, or the owner afterwards.
+DZap's zap contract needs an ECDSA signature from one stored verifier key, an ordinary account today, on every zap; it is not paused. If that key's account takes real code, zaps fail until the owner calls setVerifier; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
-- How it was placed: the signer is one key kept in storage; functions replace it (setVerifier). Whoever holds it must replace it before that account takes code. Rule: stored-key.
-- Reviewed through the root issue's mechanism: the reading for this address names a function that replaces the checked key (a setter, a role grant or an owner hand-over), so its holder can rotate before the key's account takes code: LOW
-- Not checked per row: whether the party allowed to call that function is live at block 26,438,999
-- Mechanical check: the scanner finds an ecrecover call in this address's code
-- A random sample of 25 of the 18,615 rows below Anon's thresholds: 15 held at LOW, 5 were unused implementations (not affected), 1 had owners that cannot be replaced (MEDIUM), 4 could not be settled while the node was down
+- [The verification code](https://etherscan.io/address/0xce2541ce645a1b232ff2fead53dcd9f369e86ba4#code) recovers the signature with ECDSA and compares it with the stored verifier.
+- [setVerifier](https://etherscan.io/address/0xce2541ce645a1b232ff2fead53dcd9f369e86ba4#code) lets the [owner](https://etherscan.io/address/0x45679cdf728abdcdfce0f03a8f1d22ba49babc72), an ordinary account, replace the key.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens).
-- Activity: 2 transactions called it in the 90 days before that block; last on 2026-09-19.
+### Mechanism
 
-## Remediation
+_verifySignature (DZapVerification.sol line 21) requires ECDSA.recover(digest, signature) to equal the expected signer. _handleZapVerification passes the stored zapVerifier (line 45) and is called by zap and zapWithBatchDeposit (msg.sender) and executeZap and executeZapWithWitness (_user), so every zap path needs the verifier's signature. setVerifier (DZapAdmin.sol lines 29-33) is onlyOwner and replaces zapVerifier. At the block the verifier 0x92e5...c55 and the owner 0x4567...bc72 are accounts without code; the contract holds nothing and is not paused.
 
-Rotate the key before its account takes code.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path for a verifier with code: _verifySignature only compares the ECDSA recovery (DZapVerification.sol line 21).
+- Ruled out: the owner is unreachable: the owner is an account with 177 sent transactions, so setVerifier is callable.
+- Ruled out: the gasless paths executeZap and executeZapWithWitness also need the user's own ECDSA intent signature (line 93 of DZapVerification.sol for executeZap); a user whose account takes real code loses those paths but can call zap directly. That is a separate notice on the signed shortcut, not this card.
+- Ruled out: the recovery in the verifier path is not a fixed-gas call: it is OpenZeppelin ECDSA.recover.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-rotate-signer-before-migrating` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-07: reviewed again and rewritten from checks that were re-run.

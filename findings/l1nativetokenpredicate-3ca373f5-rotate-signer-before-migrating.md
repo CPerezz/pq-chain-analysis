@@ -1,68 +1,232 @@
 ---
 id: l1nativetokenpredicate-3ca373f5-rotate-signer-before-migrating
-title: "L1NativeTokenPredicate: signer key to rotate before its account takes code"
+format: 2
+title: LightLink ETH bridge validators must swap keys before moving to real code
 status: confirmed
-severity: LOW
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0x3ca373f5ecb92ac762f9876f6e773082a4589995"
-  family: "773d9925f40b961b68dace546d3283ae"
+severity: INFORMATIONAL
+justification: A validator on real code stops counting; the registry's multisig can swap that validator out first.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x3ca373f5ecb92ac762f9876f6e773082a4589995'
+  name: L1NativeTokenPredicate
+  project: lightlink
+  code: verified
+  code_url: https://etherscan.io/address/0x468b89d930ca7974196d7195033600b658011756#code
+  proxy_of: '0x468b89d930ca7974196d7195033600b658011756'
   copies: 2
-  name: "L1NativeTokenPredicate"
-  upgradeable: "yes"
-  rating: LOW
-  txs_90d: 1
-  last_active: 2026-09-22
-fix:
-  layer: contract-upgrade
-  who_acts: "the admin upgrades the code"
-evidence:
-  level: bytecode
-  block: 26438999
+  family: 773d9925f40b961b68dace546d3283ae
+  upgradeable: 'yes'
+value:
+  usd: 0
+  basis: held
+activity:
+  txs_90d: 0
+impact: liveness
+action: Replace a validator in the registry (modifyValidators, removeValidators) before its account takes real code.
+evidence_level: source
+checks:
+- id: ecdsa
+  source: '0x468b89d930ca7974196d7195033600b658011756'
+  file: contracts/bridge/v2/core/L1/predicates/L1NativeTokenPredicate.sol
+  line: 163
+  has: address signer = _messageHash.toEthSignedMessageHash().recover(_signatures[i]);
+  says: each signature is recovered with ECDSA
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: listed
+  source: '0x468b89d930ca7974196d7195033600b658011756'
+  file: contracts/bridge/v2/core/L1/predicates/L1NativeTokenPredicate.sol
+  lines:
+  - 164
+  - 165
+  has: validValidator(signer)
+  says: the recovered address must match the listed validator and be registered
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: power
+  source: '0x468b89d930ca7974196d7195033600b658011756'
+  file: contracts/bridge/v2/core/L1/predicates/L1NativeTokenPredicate.sol
+  line: 181
+  has: require(cumulativePower >= _powerThreshold
+  says: the summed power must reach the threshold
+  for:
+  - what
+- id: threshold
+  call: '0x624631881655a310adcf0d1336658cc977609b72'
+  fn: consensusPowerThreshold()(uint256)
+  is: 80
+  says: the registry's threshold is 80
+  for:
+  - what
+- id: validators
+  call: '0x624631881655a310adcf0d1336658cc977609b72'
+  fn: getValidators()((address,uint256)[])
+  is:
+  - - '0x12ece4aa73ee8ea958be327dae41dd785c997118'
+    - 40
+  - - '0x6f933814903561f79137099587737dfb24c6e86d'
+    - 20
+  - - '0xb44c32dd1ec374224eed43fd827ebe64db16b0df'
+    - 20
+  - - '0xab0ddc4b1fc1f24d4f7f67ab87b5dd8e5e0c5ac9'
+    - 40
+  - - '0xc8225ca10f570d4d7ad6cdb6f0bfeb683dc7c938'
+    - 40
+  says: five validators hold 40, 20, 20, 40 and 40 power, 160 in all
+  for:
+  - what
+- id: val1
+  code: '0x12ece4aa73ee8ea958be327dae41dd785c997118'
+  is: empty
+  says: validator 1 has no code
+  for:
+  - what
+- id: val2
+  code: '0x6f933814903561f79137099587737dfb24c6e86d'
+  is: empty
+  says: validator 2 has no code
+  for:
+  - what
+- id: val3
+  code: '0xb44c32dd1ec374224eed43fd827ebe64db16b0df'
+  is: empty
+  says: validator 3 has no code
+  for:
+  - what
+- id: val4
+  code: '0xab0ddc4b1fc1f24d4f7f67ab87b5dd8e5e0c5ac9'
+  is: empty
+  says: validator 4 has no code
+  for:
+  - what
+- id: val5
+  code: '0xc8225ca10f570d4d7ad6cdb6f0bfeb683dc7c938'
+  is: empty
+  says: validator 5 has no code
+  for:
+  - what
+- id: paused
+  call: '0x3ca373f5ecb92ac762f9876f6e773082a4589995'
+  fn: isPaused()(bool)
+  is: true
+  says: the bridge is paused
+  for:
+  - evidence-3
+  - what
+- id: balance
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x3ca373f5ecb92ac762f9876f6e773082a4589995'
+  is: 0
+  says: the bridge holds no ETH
+  for:
+  - what
+- id: rotate-modify
+  source: '0xc48f0e7c3c4e385ae84b4f678a0482e00208cf3e'
+  file: contracts/bridge/v2/core/L1/L1BridgeRegistry.sol
+  lines:
+  - 56
+  - 59
+  has: function modifyValidators(address[] memory _validators, uint256[] memory _powers) public requireMultisig
+  says: modifyValidators adds a validator or changes its power, for the multisig
+  for:
+  - action
+  - evidence-2
+  - justification
+- id: rotate-remove
+  source: '0xc48f0e7c3c4e385ae84b4f678a0482e00208cf3e'
+  file: contracts/bridge/v2/core/L1/L1BridgeRegistry.sol
+  lines:
+  - 65
+  - 68
+  has: function removeValidators(address[] memory _accounts) public requireMultisig
+  says: removeValidators removes validators, for the multisig
+  for:
+  - action
+  - evidence-2
+  - justification
+- id: gate
+  call: '0x624631881655a310adcf0d1336658cc977609b72'
+  fn: removeValidators(address[])()
+  args:
+  - []
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: Multisig required
+  says: another caller is refused
+  for:
+  - action
+  - evidence-2
+  - justification
+- id: multisig-ok
+  call: '0x624631881655a310adcf0d1336658cc977609b72'
+  data: '0x761c91c10000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x3345702fea1669efa1e085610a62f89d159bc0c8'
+  is: 0x
+  says: a call to modifyValidators from the registry's multisig is accepted
+  for:
+  - action
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-rotate-signer-before-migrating"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: reader-3, the reader who settled the row
+  date: 2026-12-07
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "reviewed through the root issue's mechanism, a random sample and mechanical checks"
+  rating: INFORMATIONAL
+  note: 'kept: LightLink ETH bridge validators must swap keys before moving to real code. The bridge releases ETH
+    when registered validators holding 80 of 160 power sign with ECDSA. A validator whose account moves to real
+    code stops counting; an EIP-7702 delegation keeps working. All five validators are plain accounts, and the bridge
+    is paused with no ETH. Replace a validator in the registry (modifyValidators, removeValidators) before its account
+    takes real code. INFORMATIONAL PQ-17 (confirmed), kept from the old entry. Refuter unsure, objections kept as
+    the reader''s notes, none a failing part: activity: the card shows $0 held and 0 transactions in 90 days, which
+    by AGENTS.md means no finding; the study''s row says 1 call on 2026-09-22 (the multisig''s pause or sweep, internal
+    calls). Dossier and row disagree and I could not date the call with a pinned read (multisig emits no logs in
+    blocks 26.022M-26.048M); a person must settle whether the card exists; what-3: true, but could add that the
+    registry''s multisig itself paused the bridge and swept its ETH (its transactions 20 and 21); not a defect.'
+related: []
 ---
 
-## Summary
+## What happens
 
-`L1NativeTokenPredicate` at `0x3ca373f5ecb92ac762f9876f6e773082a4589995`, with 1 more addresses running its code. It accepts signatures from a key that a function can replace; the holder rotates it before the account takes code.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code its signatures stop counting; its holder rotates first, or the owner afterwards.
+The bridge releases ETH when registered validators holding 80 of 160 power sign with ECDSA. A validator whose account moves to real code stops counting; an EIP-7702 delegation keeps working. All five validators are plain accounts, and the bridge is paused with no ETH.
 
 ## Evidence
 
-- How it was placed: as its template 0e843f24: L1ERC20Predicate: each signature must come from the validator at its place in the list given, a valid validator of the bridge registry; power is summed. Template.
-- Reviewed through the root issue's mechanism: the checked signers are a committee or validator set that its own quorum replaces by a signed update, so while enough keys are still EOAs the set rotates before migrating: LOW, as for wallets their own signers can upgrade
-- Not checked per row: whether the party allowed to call that function is live at block 26,438,999
-- Mechanical check: the scanner finds an ecrecover call in this address's code
-- A random sample of 25 of the 18,615 rows below Anon's thresholds: 15 held at LOW, 5 were unused implementations (not affected), 1 had owners that cannot be replaced (MEDIUM), 4 could not be settled while the node was down
+- [The signature check](https://etherscan.io/address/0x468b89d930ca7974196d7195033600b658011756#code) recovers each signer with ECDSA and requires a registered validator.
+- [The registry](https://etherscan.io/address/0xc48f0e7c3c4e385ae84b4f678a0482e00208cf3e#code) lets its multisig replace validators with modifyValidators and removeValidators.
+- [The bridge](https://etherscan.io/address/0x3ca373f5ecb92ac762f9876f6e773082a4589995#readProxyContract) reports isPaused as true at the block.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens, over 2 addresses).
-- Activity: 1 transactions called it in the 90 days before that block; last on 2026-09-22.
+### Mechanism
 
-## Remediation
+syncWithdraw (L1NativeTokenPredicate.sol, lines 65-96) calls _checkValidatorSignatures (151-183): each signature is recovered with ECDSA (line 163), must equal the validator given at the same place in the list (164) and be registered in the bridge registry (165); power from the registry is summed and must reach consensusPowerThreshold (181, threshold read from the registry at line 87). The registry (L1BridgeRegistry.sol) stores the validator set; modifyValidators (56-62) adds a validator or changes its power and removeValidators (65-71) removes one, both only for its multisig. The bridge is paused (isPaused true); toggleIsPaused (107-109) is multisig-only. Owner of the paused flag, upgrades and recovery() is the same multisig.
 
-Rotate the key before its account takes code.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Ruled out: an ERC-1271 path for validators with code: _checkValidatorSignatures (lines 151-183) only recovers and compares; no branch on the signer's code.
+- Ruled out: a gas amount fixed in the code: the source gives the recovery no gas figure, so no PQ-14 or PQ-18 issue was found here.
+- Ruled out: an unused implementation: this address is the proxy; its own state (registry, L2 predicate, paused flag) is set.
+- Ruled out: a way to withdraw without validator signatures: the only other ETH exit, recovery() (lines 49-53), needs the multisig.
+- Ruled out: the study counts one more address running this code; this card is about this address only.
+- Ruled out: who holds the multisig's keys and the validators' keys is not read here; the card does not say.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-rotate-signer-before-migrating` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-07: reviewed again and rewritten from checks that were re-run.

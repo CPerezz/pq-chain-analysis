@@ -1,67 +1,181 @@
 ---
 id: noteminer-c8f97a27-rotate-signer-before-migrating
-title: "NoteMiner: signer key to rotate before its account takes code"
+format: 2
+title: NoteMiner's signing key must be replaced before its account takes real code
 status: confirmed
-severity: LOW
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0xc8f97a279bf5064349f43117980a33eecaa8474f"
-  family: "7a5ab5a337169926568bc3fbb43b2d64"
-  name: "NoteMiner"
-  upgradeable: "no"
-  rating: LOW
+severity: INFORMATIONAL
+justification: Batches stop at the stored signer if its account takes real code; the authority account can install
+  another.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xc8f97a279bf5064349f43117980a33eecaa8474f'
+  name: NoteMiner
+  project: fuyu
+  code: verified
+  code_url: https://etherscan.io/address/0xc8f97a279bf5064349f43117980a33eecaa8474f#code
+  copies: 1
+  upgradeable: 'no'
+value:
+  usd: 0
+  basis: held
+activity:
   txs_90d: 1
-  last_active: 2026-10-18
-fix:
-  layer: onchain-config
-  who_acts: "the key holder or owner rotates the key"
-evidence:
-  level: bytecode
-  block: 26438999
+impact: liveness
+action: Have the authority account replace the telemetry signer with rotateTelemetrySigner before the signer's account
+  takes real code.
+evidence_level: source
+checks:
+- id: ecdsa
+  source: '0xc8f97a279bf5064349f43117980a33eecaa8474f'
+  file: src/NoteMiner.sol
+  line: 257
+  has: address recovered = ECDSA.recover(digest, signature);
+  says: submitBatch recovers the signer of the batch digest with ECDSA
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: compare
+  source: '0xc8f97a279bf5064349f43117980a33eecaa8474f'
+  file: src/NoteMiner.sol
+  line: 259
+  has: if (recovered != signer) revert InvalidSignature(recovered, signer);
+  says: the batch is rejected unless the recovered address is the stored signer
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: rotate
+  source: '0xc8f97a279bf5064349f43117980a33eecaa8474f'
+  file: src/NoteMiner.sol
+  lines:
+  - 345
+  - 352
+  has: function rotateTelemetrySigner(
+  says: rotateTelemetrySigner replaces the stored signer and needs no signature from the old one
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: guard
+  source: '0xc8f97a279bf5064349f43117980a33eecaa8474f'
+  file: src/NoteMiner.sol
+  lines:
+  - 694
+  - 698
+  has: if (pauseAuthority == address(0)) pauseAuthority = authority;
+  says: with no guardian set, the authority is the caller that passes the guardian check
+  for:
+  - action
+  - evidence-2
+- id: guardian
+  call: '0xc8f97a279bf5064349f43117980a33eecaa8474f'
+  fn: guardian()(address)
+  is: '0x0000000000000000000000000000000000000000'
+  says: no guardian is set at the block
+  for:
+  - action
+  - evidence-2
+- id: authority
+  call: '0xc8f97a279bf5064349f43117980a33eecaa8474f'
+  fn: authority()(address)
+  is: '0x6430c48aeeaf41a346b97262a591fed1162d097b'
+  says: the authority is this address
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: authority-empty
+  code: '0x6430c48aeeaf41a346b97262a591fed1162d097b'
+  is: empty
+  says: the authority account has no code
+  for:
+  - action
+  - evidence-2
+- id: active
+  call: '0xc8f97a279bf5064349f43117980a33eecaa8474f'
+  fn: isActive()(bool)
+  is: true
+  says: the token names this contract as its mining contract, which rotation requires
+  for:
+  - evidence-2
+- id: signer
+  call: '0xc8f97a279bf5064349f43117980a33eecaa8474f'
+  fn: telemetrySigner()(address)
+  is: '0x6beee4e8d4d13d7e07ad38511fae871d24b10536'
+  says: the stored telemetry signer at the block
+  for:
+  - what
+- id: paused
+  call: '0xc8f97a279bf5064349f43117980a33eecaa8474f'
+  fn: paused()(bool)
+  is: true
+  says: the contract is paused at the block
+  for:
+  - what
+- id: round
+  call: '0xc8f97a279bf5064349f43117980a33eecaa8474f'
+  fn: latestRound()(uint64)
+  is: 0
+  says: no round has been recorded
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-rotate-signer-before-migrating"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-c8f97a27, the row's refuter
+  date: 2026-12-07
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "reviewed through the root issue's mechanism, a random sample and mechanical checks"
+  note: agree, no objection
+- who: reader-3, the reader who settled the row
+  date: 2026-12-07
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: NoteMiner''s signing key must be replaced before its account takes real code. NoteMiner takes a batch
+    of mining rounds only if the stored telemetry signer signs it with ECDSA. If that signer''s account takes real
+    code, batches stop until a new signer is set; an EIP-7702 delegation keeps working. It is paused and has recorded
+    no round yet. Have the authority account replace the telemetry signer with rotateTelemetrySigner before the
+    signer''s account INFORMATIONAL PQ-17 (confirmed), kept from the old entry. Refuter agree.'
+related: []
 ---
 
-## Summary
+## What happens
 
-`NoteMiner` at `0xc8f97a279bf5064349f43117980a33eecaa8474f`. It accepts signatures from a key that a function can replace; the holder rotates it before the account takes code.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code its signatures stop counting; its holder rotates first, or the owner afterwards.
+NoteMiner takes a batch of mining rounds only if the stored telemetry signer signs it with ECDSA. If that signer's account takes real code, batches stop until a new signer is set; an EIP-7702 delegation keeps working. It is paused and has recorded no round yet.
 
 ## Evidence
 
-- How it was placed: the signer is one key kept in storage; functions replace it (rotateTelemetrySigner, setGuardian). Whoever holds it must replace it before that account takes code. Rule: stored-key.
-- Reviewed through the root issue's mechanism: the reading for this address names a function that replaces the checked key (a setter, a role grant or an owner hand-over), so its holder can rotate before the key's account takes code: LOW
-- Not checked per row: whether the party allowed to call that function is live at block 26,438,999
-- Mechanical check: the scanner finds an ecrecover call in this address's code
-- A random sample of 25 of the 18,615 rows below Anon's thresholds: 15 held at LOW, 5 were unused implementations (not affected), 1 had owners that cannot be replaced (MEDIUM), 4 could not be settled while the node was down
+- [submitBatch](https://etherscan.io/address/0xc8f97a279bf5064349f43117980a33eecaa8474f#code) recovers the signer with ECDSA and rejects any other address.
+- [rotateTelemetrySigner](https://etherscan.io/address/0xc8f97a279bf5064349f43117980a33eecaa8474f#code) lets the authority, an account with no code, replace the signer.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens).
-- Activity: 1 transactions called it in the 90 days before that block; last on 2026-10-18.
+### Mechanism
 
-## Remediation
+submitBatch (src/NoteMiner.sol, lines 246-259) recovers the signer of the batch digest with OpenZeppelin ECDSA.recover and reverts unless it equals the stored telemetrySigner. There is no ERC-1271 branch and no other signature path. rotateTelemetrySigner (lines 345-352) replaces telemetrySigner; it requires the mining contract to be active and the caller to be the guardian, or the authority when no guardian is set (_onlyGuardian, lines 694-698). At the block the guardian is the zero address, so the authority, an account with no code, is the caller; the signer also has no code and has sent no transaction. Under EIP-8151 ecrecover returns nothing for a signer that took real code, ECDSA.recover then reverts, and submitBatch fails until the authority rotates the signer. Rotation needs no signature from the old signer.
 
-Rotate the key before its account takes code.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path for a signer with code: submitBatch has none (lines 246-259).
+- Ruled out: a fixed gas amount for the recovery: it is OpenZeppelin's ECDSA.recover, which uses the ecrecover builtin.
+- Ruled out: a second path that mints without the signature: submitBatch is the only function that calls mint; the setters need the authority or guardian.
+- Ruled out: other copies of this code: the dossier lists none.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-rotate-signer-before-migrating` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-07: reviewed again and rewritten from checks that were re-run.

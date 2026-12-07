@@ -1,67 +1,125 @@
 ---
 id: marfamarks-98712e44-rotate-signer-before-migrating
-title: "MarfaMarks: signer key to rotate before its account takes code"
+format: 2
+title: Marfa Marks mint signer must rotate its key before moving to real code
 status: confirmed
-severity: LOW
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0x98712e44c91d2948aaa00900734637c7ec2ff994"
-  family: "e47a2bca97474ca23fac84170ee18d0e"
-  name: "MarfaMarks"
-  upgradeable: "no"
-  rating: LOW
+severity: INFORMATIONAL
+justification: Mint approval stops once the signer's account takes real code; the owner can replace the key first.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x98712e44c91d2948aaa00900734637c7ec2ff994'
+  name: MarfaMarks
+  code: verified
+  code_url: https://etherscan.io/address/0x98712e44c91d2948aaa00900734637c7ec2ff994#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x192af4a188aa9edc8afd67fa759d1b6072811384'
+value:
+  usd: 0
+  basis: held
+activity:
   txs_90d: 2
-  last_active: 2026-10-11
-fix:
-  layer: onchain-config
-  who_acts: "the key holder or owner rotates the key"
-evidence:
-  level: bytecode
-  block: 26438999
+impact: liveness
+action: Call setSignVerifier with a new key before the signer key's account takes real code.
+evidence_level: source
+checks:
+- id: ecdsa
+  source: '0x98712e44c91d2948aaa00900734637c7ec2ff994'
+  file: MarfaMarks.sol
+  line: 2579
+  has: ECDSA.recover(message, sig) == signVerifier,
+  says: the signature is recovered with ECDSA and compared to the stored signer
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: setter
+  source: '0x98712e44c91d2948aaa00900734637c7ec2ff994'
+  file: MarfaMarks.sol
+  lines:
+  - 2514
+  - 2516
+  has: function setSignVerifier(address verifier) external onlyOwner
+  says: the owner can replace the stored signer
+  for:
+  - action
+  - justification
+  - what
+- id: owner
+  call: '0x98712e44c91d2948aaa00900734637c7ec2ff994'
+  fn: owner()(address)
+  is: '0x192AF4a188AA9edC8afd67fA759d1b6072811384'
+  says: the owner at the block
+  for:
+  - action
+  - justification
+  - what
+- id: signer
+  storage: '0x98712e44c91d2948aaa00900734637c7ec2ff994'
+  slot: '0xc'
+  is: '0x000000000000000000000000b9793d25a3dcbde7d09e57b3830a169497217019'
+  says: the stored signer is 0xb979...7019
+  for:
+  - what
+- id: pm
+  call: '0x98712e44c91d2948aaa00900734637c7ec2ff994'
+  fn: publicMinting()(bool)
+  is: 'false'
+  says: public minting is off at the block
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-rotate-signer-before-migrating"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-98712e44, the row's refuter
+  date: 2026-12-07
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "reviewed through the root issue's mechanism, a random sample and mechanical checks"
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-3, the reader who settled the row (also its author)
+  date: 2026-12-07
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Marfa Marks mint signer must rotate its key before moving to real code. Marfa Marks mints an NFT
+    when the buyer shows a signature from one stored key, checked with ECDSA. If that key''s account takes real
+    code, minting stops; an EIP-7702 delegation keeps working. Public minting is switched off now; the owner can
+    switch it on and replace the key. Call setSignVerifier with a new key before the signer key''s account takes
+    real code. INFORMATIONAL PQ-17 (confirmed), kept from the old entry. Refuter agree. Reader (overnight rule):
+    whose set to null (no check shows whose money it is).'
+related: []
 ---
 
-## Summary
+## What happens
 
-`MarfaMarks` at `0x98712e44c91d2948aaa00900734637c7ec2ff994`. It accepts signatures from a key that a function can replace; the holder rotates it before the account takes code.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code its signatures stop counting; its holder rotates first, or the owner afterwards.
+Marfa Marks mints an NFT when the buyer shows a signature from one stored key, checked with ECDSA. If that key's account takes real code, minting stops; an EIP-7702 delegation keeps working. Public minting is switched off now; the owner can switch it on and replace the key.
 
 ## Evidence
 
-- How it was placed: the signer is one key kept in storage; functions replace it (setSignVerifier). Whoever holds it must replace it before that account takes code. Rule: stored-key.
-- Reviewed through the root issue's mechanism: the reading for this address names a function that replaces the checked key (a setter, a role grant or an owner hand-over), so its holder can rotate before the key's account takes code: LOW
-- Not checked per row: whether the party allowed to call that function is live at block 26,438,999
-- Mechanical check: the scanner finds an ecrecover call in this address's code
-- A random sample of 25 of the 18,615 rows below Anon's thresholds: 15 held at LOW, 5 were unused implementations (not affected), 1 had owners that cannot be replaced (MEDIUM), 4 could not be settled while the node was down
+- [mint](https://etherscan.io/address/0x98712e44c91d2948aaa00900734637c7ec2ff994#code) requires the ECDSA-recovered address to equal the stored signer.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens).
-- Activity: 2 transactions called it in the 90 days before that block; last on 2026-10-11.
+### Mechanism
 
-## Remediation
+mint (lines 2557-2600) hashes msg.sender, recovers the signer of sig with ECDSA.recover and requires it to equal signVerifier, set in the constructor to 0xb979...7019 (storage slot 12). It has no ERC-1271 path. setSignVerifier (line 2514) replaces it and is onlyOwner. The signer is a plain account with nonce 0 at the block. publicMinting is false at the block, so mint reverts today. ownerMintTo needs no signature.
 
-Rotate the key before its account takes code.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path for a signer with real code: mint has none (lines 2557-2600).
+- Ruled out: owner path without signature: ownerMintTo mints with no signature, so minting does not depend on the signer.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-rotate-signer-before-migrating` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-07: reviewed again and rewritten from checks that were re-run.

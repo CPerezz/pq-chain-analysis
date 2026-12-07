@@ -1,68 +1,139 @@
 ---
 id: mintwrapperfactory-acd9bd4c-rotate-signer-before-migrating
-title: "MintWrapperFactory: signer key to rotate before its account takes code"
+format: 2
+title: Mint wrapper factory attestations stop if the attester moves to real code
 status: confirmed
-severity: LOW
-patterns: [PQ-17]
-impact: liveness
-contracts:
-- address: "0xacd9bd4c0e80f3169c30723ec21f6026fd7ec165"
-  family: "1729d266791eb0553928bb0b0dc6bd64"
+severity: INFORMATIONAL
+justification: The signed path stops if the attester's account takes real code; the live owner can replace the key.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xacd9bd4c0e80f3169c30723ec21f6026fd7ec165'
+  name: MintWrapperFactory
+  code: verified
+  code_url: https://etherscan.io/address/0xacd9bd4c0e80f3169c30723ec21f6026fd7ec165#code
   copies: 2
-  name: "MintWrapperFactory"
-  upgradeable: "no"
-  rating: LOW
-  txs_90d: 2
-  last_active: 2026-10-03
-fix:
-  layer: onchain-config
-  who_acts: "the key holder or owner rotates the key"
-evidence:
-  level: bytecode
-  block: 26438999
+  family: 1729d266791eb0553928bb0b0dc6bd64
+  upgradeable: 'no'
+  admin: '0x0f94325dcc0e118fb3454bceff6bcd814ad2b58f'
+value:
+  usd: 0
+  basis: held
+activity:
+  txs_90d: 1
+impact: liveness
+action: Replace the attester with setCreatorCoreAttester before its account moves to real code.
+evidence_level: source
+checks:
+- id: recover
+  source: '0xacd9bd4c0e80f3169c30723ec21f6026fd7ec165'
+  file: contracts/MintWrapperFactory.sol
+  line: 387
+  has: recovered = ecrecover(digest, v, r, s);
+  says: the signature is recovered with ecrecover
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: compare
+  source: '0xacd9bd4c0e80f3169c30723ec21f6026fd7ec165'
+  file: contracts/MintWrapperFactory.sol
+  line: 346
+  has: ) == creatorCoreAttester;
+  says: the recovered address must equal the stored attester
+  for:
+  - evidence-1
+  - what
+- id: setter
+  source: '0xacd9bd4c0e80f3169c30723ec21f6026fd7ec165'
+  file: contracts/MintWrapperFactory.sol
+  line: 170
+  has: function setCreatorCoreAttester(address attester_) external onlyOwner {
+  says: the owner replaces the attester
+  for:
+  - action
+  - justification
+- id: attester
+  call: '0xacd9bd4c0e80f3169c30723ec21f6026fd7ec165'
+  fn: creatorCoreAttester()(address)
+  is: '0xc8C0e35B7aecE482Fffc486FfD9A6067593c6D2E'
+  says: one stored attester key
+  for:
+  - what
+- id: owner
+  call: '0xacd9bd4c0e80f3169c30723ec21f6026fd7ec165'
+  fn: owner()(address)
+  is: '0x0f94325DCc0e118fb3454Bceff6bcd814aD2b58f'
+  says: the owner at the block
+  for:
+  - action
+  - justification
+- id: owner-live
+  nonce: '0x0f94325dcc0e118fb3454bceff6bcd814ad2b58f'
+  min: 7043
+  says: the owner account has sent transactions
+  for:
+  - action
+  - justification
+- id: wrappers
+  call: '0xacd9bd4c0e80f3169c30723ec21f6026fd7ec165'
+  fn: allWrappersLength()(uint256)
+  is: '0'
+  says: no wrapper has been created
+  for:
+  - what
 sources:
-- by: ai-assisted
-  study: eip-8151-impact
-  who: "Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)"
-  ref: "triage entry eip-8151-rotate-signer-before-migrating"
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
   date: 2026-11-19
+  by: ai-assisted
   verdict: reported
   rating: LOW
 reviews:
-- who: "Claude, reviewer assigned by Anon (also the reporter of the triage entry)"
-  date: 2026-11-20
+- who: r-acd9bd4c, the row's refuter
+  date: 2026-12-07
   by: ai-assisted
   verdict: confirmed
-  rating: LOW
-  note: "reviewed through the root issue's mechanism, a random sample and mechanical checks"
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-3, the reader who settled the row (also its author)
+  date: 2026-12-07
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Mint wrapper factory attestations stop if the attester moves to real code. The factory deploys a
+    mint wrapper on a signed attestation from one stored attester key. If the attester''s account takes real code,
+    its signatures stop counting; an EIP-7702 delegation keeps working. No wrapper exists yet. Replace the attester
+    with setCreatorCoreAttester before its account moves to real code. INFORMATIONAL PQ-17 (confirmed), kept from
+    the old entry. Refuter agree. Reader (overnight rule): whose set to null (no check shows whose money it is).'
+related: []
 ---
 
-## Summary
+## What happens
 
-`MintWrapperFactory` at `0xacd9bd4c0e80f3169c30723ec21f6026fd7ec165`, with 1 more addresses running its code. It accepts signatures from a key that a function can replace; the holder rotates it before the account takes code.
-
-## Mechanism
-
-PQ-17. Once that key's account has real code its signatures stop counting; its holder rotates first, or the owner afterwards.
+The factory deploys a mint wrapper on a signed attestation from one stored attester key. If the attester's account takes real code, its signatures stop counting; an EIP-7702 delegation keeps working. No wrapper exists yet.
 
 ## Evidence
 
-- How it was placed: the signer is one key kept in storage; functions replace it (setCreatorCoreAttester). Whoever holds it must replace it before that account takes code. Rule: stored-key.
-- Reviewed through the root issue's mechanism: the reading for this address names a function that replaces the checked key (a setter, a role grant or an owner hand-over), so its holder can rotate before the key's account takes code: LOW
-- Not checked per row: whether the party allowed to call that function is live at block 26,438,999
-- Mechanical check: the scanner finds an ecrecover call in this address's code
-- A random sample of 25 of the 18,615 rows below Anon's thresholds: 15 held at LOW, 5 were unused implementations (not affected), 1 had owners that cannot be replaced (MEDIUM), 4 could not be settled while the node was down
+- [The attestation check](https://etherscan.io/address/0xacd9bd4c0e80f3169c30723ec21f6026fd7ec165#code) recovers the signer with ecrecover and compares it with the stored attester.
 
-## Impact and exposure
+## Reviewer notes
 
-- Value held at block 26,438,999: $0 (ETH and 49 priced tokens, over 2 addresses).
-- Activity: 2 transactions called it in the 90 days before that block; last on 2026-10-03.
+### Mechanism
 
-## Remediation
+createWrapperWithCoreAttestation calls _requireCreatorCoreAttestation, which calls _isCreatorCoreAttestationValid (lines 320-347). That recovers the signature with ecrecover (_recover, line 387) and requires the result to equal creatorCoreAttester. setCreatorCoreAttester (lines 170-174) is onlyOwner and replaces it. The owner is a live account.
 
-Rotate the key before its account takes code.
+### Checks
 
-## History
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Ruled out: direct path: createWrapper (lines 98-121) needs no signature, only an approved creator codehash and that the caller owns the creator contract, so wrapper creation stays open if the attester stops counting.
+- Ruled out: key state: the attester has no code and has never sent a transaction at the block, so it is presumed live; its holder is not shown by the chain or source.
+- Ruled out: no ERC-1271 path: _recover (lines 375-388) only calls ecrecover.
+- Ruled out: other copy: one more address runs the same code; not read here.
 
-- 2026-11-19: reported as a row of triage entry `eip-8151-rotate-signer-before-migrating` (study `eip-8151-impact`).
-- 2026-11-20: reviewed and filed: LOW. Anon assigned the review to Claude, which also filed the triage entry.
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-07: reviewed again and rewritten from checks that were re-run.
