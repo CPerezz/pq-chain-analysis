@@ -108,17 +108,51 @@ def db() -> sqlite3.Connection:
     return c
 
 
+# What the committed queue never says, whatever a reader's database still holds: where a private lead was written, or the
+# owner's name. Both were scrubbed from main on 2026-12-06; a database built before that still has the old text, and save
+# writes the whole ledger from it. The patterns match the old notes as they were written.
+PRIVATE = [(re.compile(a), b) for a, b in (
+    (r"Held for the owner: see review/work/disclosures/[\w.-]+-lead\.md(?: and review/work/disclosures/[\w.-]+-lead\.md)* \(reader-2's clone\)\.",
+     "Held for the owner (reader-2's clone)."),
+    (r"Held with its PQ-14 row for a private lead ;", "Held with its PQ-14 row;"),
+    (r"Held (?:with its PQ-14 row )?for a private lead[^.]*\.\s*", "Held. "),
+    (r"Held for the owner: the same address is held under the private lead file a private note; ", "Held for the owner; "),
+    (r"PR #59's verifier withheld this card \(sensitive\)\.", "PR #59's verifier held this card back."),
+    (r"\s*A separate private lead is filed for the owner \.", ""),
+    (r";?\s*a fault usable today needs the owner's attention; not investigated or described[^;.]*", ""),
+    (r"\s*Author of 0x83434336 wrote review/work/disclosures/[\w.-]+-lead\.md about it: hold as a question if it applies\.", ""),
+    (r"; lead noted in review/work/disclosures/[\w.-]+-lead\.md, reader-2's clone, attacker infrastructure", ": attacker infrastructure"),
+    (r" \(a refuter's disclosure lead on it is in review/work/disclosures/[\w.-]+-lead\.md\)", ""),
+    (r"review/work/disclosures/\S+", "a private note"),
+    (r"\bAnon's\b", "the study lead's"))]
+# a note that described a wallet's fault, published for a few hours on 2026-12-06: its line keeps only the step
+REWORDED = {("2026-12-02T22:25:05Z", "wallets-fixed-signers|0xa062a9056e358c03527bb4ceec3b2ae430cd77ec", "reader-1", "reader"):
+            "Sent back to the author (2026-12-02)."}
+
+
+def clean(note: str | None) -> str | None:
+    """A note as the committed queue may carry it (PRIVATE)."""
+    if not note:
+        return note
+    out = note
+    for rx, sub in PRIVATE:
+        out = rx.sub(sub, out)
+    out = re.sub(r"(^|[.:;!?]\s+|\()Anon\b", lambda m: m.group(1) + ("The study lead" if m.group(1).strip() in ("", ".", "!", "?") else "the study lead"), out)
+    out = re.sub(r"\bAnon\b", "the study lead", out)
+    return out.rstrip() if out != note else note
+
+
 def save() -> str:
     """queue.tsv, ledger.tsv, and in held/ the files a settled row needs to be filed from another clone."""
     c = db()
     with open(QUEUE, "w") as f:
         f.write("key\twave\tord\tstate\twho\toutcome\tsettled_at\treason\n")
         for r in c.execute("SELECT key, wave, ord, state, who, outcome, settled_at, reason FROM rows WHERE state != 'todo' ORDER BY ord"):
-            f.write("\t".join(flat(x) for x in r) + "\n")
+            f.write("\t".join(flat(x) for x in r[:7] + (clean(r[7]),)) + "\n")
     with open(LEDGER, "w") as f:
         f.write("at\tkey\twho\tstep\toutcome\tdetail\n")
         for r in c.execute("SELECT at, key, who, step, outcome, detail FROM ledger ORDER BY at, rowid"):
-            f.write("\t".join(flat(x) for x in r) + "\n")
+            f.write("\t".join(flat(x) for x in r[:5] + (REWORDED.get(r[:4], clean(r[5])),)) + "\n")
     shutil.rmtree(HELD, ignore_errors=True)
     # a question is never filed, and a question held for a private lead must never reach this public repository: only
     # rows that will be filed keep their work in held/
