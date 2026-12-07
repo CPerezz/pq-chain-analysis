@@ -80,6 +80,22 @@ export`, kept with the private board): what each family of more than one address
 (`code_family.csv.gz`). The site shows a card's family total beside the card's own figure, and finds the cards of
 whatever code an address runs.
 
+`results/copies/<family>.txt` lists every address that runs the code of a fixed-gas card (pattern PQ-14) that has
+copies: one file per code family, named by the card's `contract.family`, one address per line, the reviewed card's
+own among them. A card's `copies` is the number of lines: 29 families, 19,749 addresses. They are the addresses that
+hold one of the family's code hashes (`code_family.csv.gz`) at block 26,579,537 (2026-12-07). The count per code hash
+is the archive node's own, from its account table, and every address was read back at that block.
+
+One card per family was reviewed. Every other listed address has a card of its own, written by script from the
+reviewed one (19,703 cards): its Reviewer notes say so, and `related` names the reviewed card. Such a card never says
+more than the reviewed card. Its header facts, its value and its keys are read at the copy. Every check of the
+reviewed card is asked of the copy, with the copy's own owner and balance. A sentence, an Evidence bullet, the action,
+`whose` or a funds impact stays only while the checks behind it give the reviewed card's answer there; a card that
+lost one is a `candidate` and lists what the copy answers differently. Its `activity` counts transactions under this
+study's rule (a call, static call or call code to the address), read from the node's call traces of every block
+that touched the address since block 18,664,000 (2023-11-27); on the 115 reviewed fixed-gas cards that reading gives
+the study's own 90-day counts. `results/copies/no-card.tsv` lists the 17 copies without a card, each with the reason.
+
 ## Limits
 
 - Code at a signer is simulated: no account can take real code before the fork.
