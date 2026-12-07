@@ -155,11 +155,13 @@ def save() -> str:
     c = db()
     with open(QUEUE, "w") as f:
         f.write("key\twave\tord\tstate\twho\toutcome\tsettled_at\treason\n")
-        for r in c.execute("SELECT key, wave, ord, state, who, outcome, settled_at, reason FROM rows WHERE state != 'todo' ORDER BY ord"):
+        # ties broken by key, and the ledger's by key then insertion (one row's steps come from one clone): every clone
+        # writes the same lines in the same order, so readers' pull requests differ only by their own lines
+        for r in c.execute("SELECT key, wave, ord, state, who, outcome, settled_at, reason FROM rows WHERE state != 'todo' ORDER BY ord, key"):
             f.write("\t".join(flat(x) for x in r[:7] + (clean(r[7]),)) + "\n")
     with open(LEDGER, "w") as f:
         f.write("at\tkey\twho\tstep\toutcome\tdetail\n")
-        for r in c.execute("SELECT at, key, who, step, outcome, detail FROM ledger ORDER BY at, rowid"):
+        for r in c.execute("SELECT at, key, who, step, outcome, detail FROM ledger ORDER BY at, key, rowid"):
             f.write("\t".join(flat(x) for x in r[:5] + (REWORDED.get(r[:4], clean(r[5])),)) + "\n")
     shutil.rmtree(HELD, ignore_errors=True)
     # a question is never filed, and a question held for a private lead must never reach this public repository: only
