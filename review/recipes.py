@@ -13,10 +13,13 @@ fail, is written with the reason to work/recipes/rejected.jsonl and stays open.
 
 shortcut  issue signed-shortcut-lost: a token whose permit and/or delegateBySig accept only an ECDSA signature of the
           holder, with the direct approve and delegate beside them (INFORMATIONAL, PQ-19). Needs verified source, a
-          supply at the address, a call to it in the 90 days before the block, code that proxies do not run, and no
-          other function outside the ECDSA library that recovers a signature. A row nothing called goes to a reader:
-          only a reader tells an idle token, which gets a card like any other (the owner, 2026-12-07: file everything
-          we find), from code that proxies or a beacon run, or one that no key holder can use.
+          supply at the address, and no other function outside the ECDSA library that recovers a signature; what the
+          address holds and whether anything called it do not matter (the owner, 2026-12-07: file everything we find).
+          It leaves to a reader what only a reader can tell, whether the address is a token used on its own: code that
+          proxies run (the study's list), upgradeable code at its own address (it declares an initializer: a beacon or
+          a proxy may run it, as with Wormhole's token implementation), vault shares (ERC-4626: who may hold them is
+          set in code, as with a Yearn strategy only its vault holds), and an idle copy of code other addresses run
+          (nothing called it in the 90 days: it may be a retired copy, as with a PandaAi token beside its live twin).
 
 Ported from the study's scan repository (review2.recipes, which wrote the first recipe cards before the hand-over);
 one change: a function counts as the ECDSA library's by the file that declares it (`library ECDSA` in ECDSA.sol), so
@@ -209,15 +212,20 @@ def plain(s) -> str | None:
 def shortcut(key: str, d: dict, folder) -> tuple[dict | None, str]:
     a = d["row"]["address"]
     logic = (d.get("implementation") or {}).get("address") or a
-    calls = ((d.get("use") or {}).get("calls_in_90_days") or {}).get("transactions")
-    if not calls:  # a call frame to it (not a delegate call): an implementation run only through proxies has none
-        return None, ("its use is not on record" if calls is None else "nothing called it in the 90 days before the block") + ": a reader"
-    if (d.get("scan") or {}).get("implementation_of"):
+    if (d.get("scan") or {}).get("implementation_of") or d["row"].get("implementation_of"):
         return None, "proxies run this code: whether the address is in use alone is for a reader"
+    calls = ((d.get("use") or {}).get("calls_in_90_days") or {}).get("transactions")
+    copies = int(d["row"].get("copies") or 1) if d["row"].get("src") != "review" else None  # a row added in review has no count of its own
+    if not calls and (copies is None or copies > 1):  # PandaAi: an idle copy beside the same owner's copy in use
+        return None, "an idle copy of code other addresses may run (no call in the 90 days, or none on record): whether it is retired is for a reader"
     files = files_of(folder, logic)
     if not files:
         return None, "no verified source for the code that runs"
     code = nf.rpc("eth_getCode", [logic, PIN])[2:]
+    if logic == a and any(re.search(r"\b(?:function|def)\s+initialize\s*\(", line) for _, lines in files for line in lines):
+        return None, "upgradeable code at its own address (it declares initialize): whether a proxy or beacon runs it is for a reader"
+    if nf.sel("asset()") in code and nf.sel("totalAssets()") in code:
+        return None, "vault shares (ERC-4626): who may hold them is set in code, for a reader"
     sig = next((p for p in PERMITS if nf.sel(p) in code), None)
     votes = nf.sel(DELEGATE_BY_SIG) in code
     if not sig and not votes:
@@ -285,7 +293,7 @@ def shortcut(key: str, d: dict, folder) -> tuple[dict | None, str]:
     supply = int.from_bytes(raw[:32], "big") if raw else 0
     if not supply:
         return None, "totalSupply() is zero or unreadable at this address: not a token in use here"
-    checks.append({"id": "supply", "call": a, "fn": "totalSupply()(uint256)", "is": supply, "says": "the token has a supply at this address: it is in use here"})
+    checks.append({"id": "supply", "call": a, "fn": "totalSupply()(uint256)", "is": supply, "says": "the token has a supply at this address"})
     symbol, name = text_of(a, "symbol()"), text_of(a, "name()")
     if plain(symbol):
         checks.append({"id": "symbol", "call": a, "fn": "symbol()(string)", "is": symbol, "says": f"the token's symbol is {symbol}"})
