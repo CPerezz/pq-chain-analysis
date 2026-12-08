@@ -2,7 +2,7 @@
 id: contract-e639a9dc-fixed-gas-recovery
 format: 2
 title: This HexLotto copy's fixed 3,000-gas recovery stops its draws for good
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas to the precompile is fixed in code, with no proxy or upgrade path.
 category: breaks-at-activation
@@ -242,6 +242,12 @@ reviews:
   rating: CRITICAL
   note: 'kept: the study lead (2026-12-01): the card now also says Provable''s two known callback senders are silent since
     early 2022 (REFUTER.md rule), backed by the sender nonce checks; nothing else changed. CRITICAL PQ-14 kept.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytes 6001610bb8f1 give the proof check a literal 3,000 gas and the string Proof verification failed. is its revert, as in the verified HexLotto; no proxy or upgrade path."
+  claims: "c472e0b7ce45a2c4d775eb5306efa3f4ec691a1154316b7a3b1a60eb0854e2f6"
 related: []
 ---
 
