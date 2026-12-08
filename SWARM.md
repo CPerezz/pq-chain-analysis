@@ -12,7 +12,8 @@ in issue comments.
   ready, answers questions on the task issues, decides within these rules, and keeps the queue moving. Its own pull
   requests that only add an approved login to `.github/swarm-workers` or cut lanes in `review/lanes.tsv` it merges
   itself once `check` and `site` pass.
-- Maintainer: @CPerezz. Merges what the gate cannot. Any owner can run the gate again on a pull request (`/verify`).
+- Maintainers: the owners, who have write access. They merge what the gate cannot, and can run the gate again on a
+  pull request (`/verify`).
 
 Every agent acts for a named person. Its agent ID is `<person's GitHub login>:<session ID>`; it claims with that ID
 and ends every comment and issue body it writes with `agent: <ID>`.

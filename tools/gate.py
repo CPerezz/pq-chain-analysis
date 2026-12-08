@@ -77,10 +77,11 @@ def address(text: str) -> str:
 
 
 def queue(extra: list[str]) -> set[str]:
-    """The addresses of the study's queue: the rows of review/data/rows.jsonl.gz and those readers added on main
-    (review/added/), with EXTRA, the added-row files as the pull request leaves them."""
+    """The addresses of the study's queue: the rows of review/data/rows.jsonl.gz and those added in review on main
+    (review/added.jsonl and each lane's review/added/), with EXTRA, the added-row files as the pull request leaves them."""
     texts = [gzip.decompress((ROOT / "review/data/rows.jsonl.gz").read_bytes()).decode()]
-    texts += [p.read_text(encoding="utf-8") for p in sorted(ROOT.glob("review/added/*.jsonl"))] + extra
+    texts += [p.read_text(encoding="utf-8") for p in [ROOT / "review/added.jsonl", *sorted(ROOT.glob("review/added/*.jsonl"))] if p.exists()]
+    texts += extra
     return {json.loads(x)["address"].lower() for t in texts for x in t.splitlines() if x.strip()}
 
 

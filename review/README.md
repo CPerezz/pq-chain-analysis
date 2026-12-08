@@ -192,11 +192,13 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head review-batch-N
   (`git switch main && git pull`). Keep reviewing meanwhile; only filing waits.
 - **Run `review.rows sync` after every pull or merge of main, before `review.file` and `review.rows save`.** Your
   database knows only what you did and what it last read; saving without it would drop or revert other readers' lines.
-- **Pull requests of different readers never conflict, and nobody rebases**: each reader's state, steps and
-  additions are its own files (`state/<who>.tsv`, `ledger/<who>.tsv`, `added/<who>.jsonl`), so two readers' filings
-  never touch the same line. The only queue files that can still conflict are your own, across two pull requests of
-  yours open at once; the rule above (one open pull request at a time) already rules that out.
-- Commit `state/`, `ledger/`, `added/` and `held/` with every filing: they are the queue's state (`held/` keeps the
+- **Pull requests of different readers never conflict, and nobody rebases**: a reader with a lane writes its state,
+  steps and additions to its own files (`state/<lane>.tsv`, `ledger/<lane>.tsv`, `added/<lane>.jsonl`), so two readers'
+  filings never touch the same line. `queue.tsv`, `ledger.tsv` and `added.jsonl` keep everything done before the swarm
+  (and the work of anyone without a lane); a lane never changes them. The only queue files that can still conflict are
+  your own, across two pull requests of yours open at once; the rule above (one open pull request at a time) already
+  rules that out.
+- Commit the queue's files and `held/` with every filing: they are the queue's state (`held/` keeps the
   work of rows settled but not filed yet, such as a removal waiting for its second refuter), and a fresh clone
   continues from them.
   Run `$R review.rows save` before any other commit. Never commit `review/work/` (it is ignored): it holds the
@@ -300,7 +302,9 @@ What you refute: `review/work/out/DIR/refuter_input.md`. Dossier: `review/work/d
 | `data/dossiers.jsonl.gz`, `data/decompiled.jsonl.gz` | Their dossiers, built from the study's tables at block 26,438,999, and decompiled code by code hash | yes |
 | `data/copies.tsv.gz` | The copies that get a card of their own (`review.rows copies`): address, code family, USD held on 2026-11-20 (`board/value.py export`) | yes |
 | `lanes.tsv` | Each lane's queue positions (`who`, `first`, `last`: an inclusive `ord` range per line; `pool` holds the rest); lanes come from lane issues claimed with `/claim` (SWARM.md), cut from `pool` by the lead | yes |
-| `state/`, `ledger/`, `added/`, `held/` | The state of every row that left `todo`, every step taken, the rows added in review (one file per reader in each), and the work of rows settled but not filed yet (written by `review.file` and `review.rows save`) | yes |
+| `queue.tsv`, `ledger.tsv`, `added.jsonl` | Everything done before the swarm (2026-12-08), and the work of anyone without a lane: the state of every row that left `todo`, every step taken, the rows added in review | yes |
+| `state/`, `ledger/`, `added/` | The same for each reader with a lane, one file per lane (`<lane>.tsv`, `<lane>.jsonl`) | yes |
+| `held/` | The work of rows settled but not filed yet (written by `review.file` and `review.rows save`) | yes |
 | `work/` | `state.db`, `dossier/`, `out/` (each row's draft, card, refutation, results), `refute1/`, `sources/`, `gateway/` | no |
 | `*.py` | `rows` (the queue), `dossier`, `submit` (author), `refute` (refuter), `sheet` (reader), `file` (filer), `gateway` | yes |
 

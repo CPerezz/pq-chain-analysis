@@ -19,7 +19,8 @@ verdict for its text (`review/work/out/<DIR>/verify.json`). Questions are never 
 Then the old entry goes: a triage row's line leaves its triage file; an old finding file is deleted once every row
 that came from it is filed (a first-study file shared by several contracts waits for its last row). Then every
 `related` entry that names a deleted old finding is pointed at the cards filed from its rows (dropped when none
-was), and state/ and ledger/ are written. Writes only findings/, triage/, code/, review/state/ and review/ledger/.
+was), and the queue's state and steps are written (review.rows save). Writes only findings/, triage/, code/ and the
+queue's files.
 Run tools/build.py afterwards.
 """
 

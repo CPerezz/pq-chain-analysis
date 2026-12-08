@@ -16,14 +16,16 @@
     ... -m review.rows copies --who NAME [--dry]       rows for the copies of filed cards in data/copies.tsv.gz (wave 5)
     ... -m review.rows sync --who NAME [--ref origin/main]   after merging main: the other readers' rows and steps from
                                                        REF, yours as this clone has them; then save
-    ... -m review.rows save                            write state/, ledger/ and held/ (run before every commit)
+    ... -m review.rows save                            write the queue's files and held/ (run before every commit)
 
 A row is one contract under one root issue; its key is <issue>|<address> (for a first-study row, first/<finding id>).
-The rows are in data/rows.jsonl.gz (the open rows when the review was handed over) and added/ (rows added since).
-The working database is work/state.db. It is built from those files, state/ and ledger/ when it is missing, so that a
-fresh clone continues where the last commit left off: commit them with every filing. Each reader writes only its own
-files: state/<who>.tsv (its rows that left todo), ledger/<who>.tsv (its steps, its agents' included) and
-added/<who>.jsonl (the rows it added), so two readers' pull requests never touch the same file.
+The rows are in data/rows.jsonl.gz (the open rows when the review was handed over) and in the added-row files.
+The working database is work/state.db. It is built from those files and from the state and step files when it is
+missing, so that a fresh clone continues where the last commit left off: commit them with every filing.
+queue.tsv (the rows that left todo), ledger.tsv (every step) and added.jsonl (rows added in review) hold everything
+done before the swarm, and the work of anyone without a lane. A reader with a lane in lanes.tsv writes its own files
+instead, state/<lane>.tsv, ledger/<lane>.tsv (its agents' steps included) and added/<lane>.jsonl, so two readers'
+pull requests never touch the same file.
 No row can be claimed by two readers, in one clone or in several: lanes.tsv gives each queue position (`ord`) to at
 most one lane, a reader claims only todo rows of its own lane and rows it added in review (nobody claims from `pool`,
 the positions no lane has yet), and a row another reader holds stays theirs in every clone.
@@ -39,6 +41,7 @@ import sqlite3
 import subprocess
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 from . import DATA, HERE, ISSUES, REGISTRY, WORK, key_dir
 
@@ -50,7 +53,9 @@ SCHEMA = """CREATE TABLE IF NOT EXISTS rows (key TEXT PRIMARY KEY, src TEXT, iss
 CREATE TABLE IF NOT EXISTS ledger (key TEXT, at TEXT, who TEXT, step TEXT, outcome TEXT, detail TEXT);
 CREATE INDEX IF NOT EXISTS ledger_key ON ledger (key);
 CREATE TABLE IF NOT EXISTS adders (key TEXT PRIMARY KEY, who TEXT);"""
-STATE, LEDGER, ADDED, HELD, LANES = HERE / "state", HERE / "ledger", HERE / "added", HERE / "held", HERE / "lanes.tsv"
+QUEUE, LEDGER, ADDED = HERE / "queue.tsv", HERE / "ledger.tsv", HERE / "added.jsonl"  # shared: before the swarm, and no lane
+STATE, STEPS, ADDS = HERE / "state", HERE / "ledger", HERE / "added"  # a lane's own files: <lane>.tsv, <lane>.jsonl
+HELD, LANES = HERE / "held", HERE / "lanes.tsv"
 POOL = "pool"  # lanes.tsv's positions no lane has yet: the lead cuts new lanes from it, and nobody claims from it
 SUB = ("author", "refuter")  # ledger steps an agent takes under its own name (a-…, r-…): filed under the row's holder
 QUEUE_HEAD, LEDGER_HEAD = "key\twave\tord\tstate\twho\toutcome\tsettled_at\treason\n", "at\tkey\twho\tstep\toutcome\tdetail\n"
@@ -68,25 +73,34 @@ def num(v) -> float:
         return 0.0
 
 
-def files(folder, ref: str | None = None) -> dict[str, str]:
-    """The text of each file of FOLDER (state/, ledger/ or added/) by name: in the working tree, or at REF through git."""
+def files(shared: Path, folder: Path, ref: str | None = None) -> dict[str, str]:
+    """The text of the shared file (name "") and of each lane's file in FOLDER (name: the lane), in the working tree or
+    at REF through git."""
     if ref is None:
-        return {p.name: p.read_text() for p in sorted(folder.iterdir())} if folder.exists() else {}
+        out = {"": shared.read_text()} if shared.exists() else {}
+        return out | ({p.stem: p.read_text() for p in sorted(folder.iterdir())} if folder.exists() else {})
     def git(*a):
         return subprocess.run(["git", "-C", str(REGISTRY), *a], capture_output=True, text=True, check=True).stdout
+    rel, out = shared.relative_to(REGISTRY).as_posix(), {}
+    if git("ls-tree", "--name-only", ref, rel).strip():
+        out[""] = git("show", f"{ref}:{rel}")
     rel = folder.relative_to(REGISTRY).as_posix()
-    return {p.rsplit("/", 1)[1]: git("show", f"{ref}:{p}") for p in git("ls-tree", "--name-only", ref, f"{rel}/").split()}
+    return out | {Path(p).stem: git("show", f"{ref}:{p}") for p in git("ls-tree", "--name-only", ref, f"{rel}/").split()}
+
+
+def where(name: str, shared: Path, folder: Path, suffix: str = ".tsv") -> str:
+    return shared.relative_to(REGISTRY).as_posix() if not name else (folder / f"{name}{suffix}").relative_to(REGISTRY).as_posix()
 
 
 def state(texts: dict[str, str]) -> dict[str, list[str]]:
     """Each line of the state files by key. A key in two files is corruption: it stops everything."""
-    out, where = {}, {}
+    out, seen = {}, {}
     for name, text in texts.items():
         for f in (x.split("\t") for x in text.splitlines()[1:] if x):
-            if f[0] in where:
-                sys.exit(f"review/state/{where[f[0]]} and review/state/{name} both hold {f[0]}: a row has one line, in its "
-                         "reader's file. The queue is corrupt: stop and tell the owner.")
-            where[f[0]], out[f[0]] = name, f
+            if f[0] in seen:
+                sys.exit(f"{where(seen[f[0]], QUEUE, STATE)} and {where(name, QUEUE, STATE)} both hold {f[0]}: a row has one "
+                         "line, in one file. The queue is corrupt: stop and tell the owner.")
+            seen[f[0]], out[f[0]] = name, f
     return out
 
 
@@ -99,7 +113,7 @@ def rows() -> dict[str, dict]:
     if not _ROWS:
         with gzip.open(DATA / "rows.jsonl.gz", "rt") as f:
             _ROWS.update((r["key"], r) for r in map(json.loads, f))
-        for text in files(ADDED).values():
+        for text in files(ADDED, ADDS).values():
             _ROWS.update((r["key"], r) for r in map(json.loads, filter(str.strip, text.splitlines())))
     return _ROWS
 
@@ -125,13 +139,13 @@ def load(c: sqlite3.Connection) -> None:
             for sub in ("out", "refute1"):
                 if (folder / sub).exists() and not (WORK / sub / folder.name).exists():
                     shutil.copytree(folder / sub, WORK / sub / folder.name)
-    for key, wave, ord_, state_, who, outcome, settled_at, reason in state(files(STATE)).values():
+    for key, wave, ord_, state_, who, outcome, settled_at, reason in state(files(QUEUE, STATE)).values():
         # a row another reader holds stays theirs here too; a row of yours whose work is not in this clone comes back
         # as yours, and `release` gives it back to your lane
         c.execute("UPDATE rows SET wave = ?, ord = ?, state = ?, who = ?, outcome = ?, settled_at = ?, reason = ? WHERE key = ?",
                   (int(wave), int(ord_), state_, who or None, outcome or None, settled_at or None, reason or None, key))
     c.executemany("INSERT INTO ledger VALUES (?, ?, ?, ?, ?, ?)",
-                  [(k, at, who, step, outcome or None, detail or None) for at, k, who, step, outcome, detail in steps(files(LEDGER))])
+                  [(k, at, who, step, outcome or None, detail or None) for at, k, who, step, outcome, detail in steps(files(LEDGER, STEPS))])
     c.execute("COMMIT")
 
 
@@ -179,32 +193,37 @@ def clean(note: str | None) -> str | None:
     return out.rstrip() if out != note else note
 
 
-def write(folder, groups: dict[str, list[str]], head: str = "", suffix: str = ".tsv") -> None:
-    """One file per reader in FOLDER, with its lines; a reader left with none loses its file."""
-    folder.mkdir(exist_ok=True)
-    for p in folder.glob(f"*{suffix}"):
+def write(shared: Path, folder: Path, groups: dict[str, list[str]], head: str = "", suffix: str = ".tsv") -> None:
+    """The shared file (group "") and one file per lane in FOLDER; a lane left with no line loses its file."""
+    shared.write_text(head + "".join(x + "\n" for x in groups.get("", [])))
+    for p in folder.glob(f"*{suffix}") if folder.exists() else []:
         if p.stem not in groups:
             p.unlink()
     for who, lines in groups.items():
-        (folder / f"{who}{suffix}").write_text(head + "".join(x + "\n" for x in lines))
+        if who:
+            folder.mkdir(exist_ok=True)
+            (folder / f"{who}{suffix}").write_text(head + "".join(x + "\n" for x in lines))
 
 
 def save() -> str:
-    """state/ and ledger/, one file per reader, and in held/ the files a settled row needs to be filed from another clone.
-    Every clone writes the same bytes from the same rows and steps (ties broken by key, then insertion: one row's steps
-    come from one clone), so a pull request changes only its own reader's files."""
+    """The queue's state and steps: the shared files, and the own files of each reader with a lane; and in held/ the files a
+    settled row needs to be filed from another clone. Every clone writes the same bytes from the same rows and steps
+    (ties broken by key, then insertion: one row's steps come from one clone), so a pull request changes only its own
+    reader's files."""
     c = db()
-    held = {}
+    mine = set(lanes()) - {POOL}  # readers with a lane write their own files; the shared ones hold the rest
+    held = {"": []}
     for r in c.execute("SELECT key, wave, ord, state, who, outcome, settled_at, reason FROM rows WHERE state != 'todo' ORDER BY ord, key"):
-        held.setdefault(r[4], []).append("\t".join(flat(x) for x in r[:7] + (clean(r[7]),)))
-    write(STATE, held, QUEUE_HEAD)
-    taken, holder = {}, {}
+        held.setdefault(r[4] if r[4] in mine else "", []).append("\t".join(flat(x) for x in r[:7] + (clean(r[7]),)))
+    write(QUEUE, STATE, held, QUEUE_HEAD)
+    taken, holder = {"": []}, {}
     for r in c.execute("SELECT at, key, who, step, outcome, detail, rowid FROM ledger ORDER BY key, at, rowid"):
         if r[3] not in SUB:
             holder[r[1]] = r[2]
-        taken.setdefault(holder.get(r[1], r[2]) if r[3] in SUB else r[2], []).append(r)
-    write(LEDGER, {who: ["\t".join(flat(x) for x in r[:5] + (REWORDED.get(r[:4], clean(r[5])),))
-                         for r in sorted(rs, key=lambda r: (r[0], r[1], r[6]))] for who, rs in taken.items()}, LEDGER_HEAD)
+        who = holder.get(r[1], r[2]) if r[3] in SUB else r[2]
+        taken.setdefault(who if who in mine else "", []).append(r)
+    write(LEDGER, STEPS, {who: ["\t".join(flat(x) for x in r[:5] + (REWORDED.get(r[:4], clean(r[5])),))
+                                for r in sorted(rs, key=lambda r: (r[0], r[1], r[6]))] for who, rs in taken.items()}, LEDGER_HEAD)
     shutil.rmtree(HELD, ignore_errors=True)
     # a question is never filed, and a question held for a private lead must never reach this public repository: only
     # rows that will be filed keep their work in held/
@@ -217,7 +236,9 @@ def save() -> str:
             src = WORK / sub / key_dir(k)
             if src.exists():
                 shutil.copytree(src, HELD / key_dir(k) / sub, ignore=shutil.ignore_patterns("*.reopened-*"))
-    return f"wrote {STATE.name}/ and {LEDGER.name}/ ({len(held)} and {len(taken)} readers); {len(waiting)} settled row(s) not filed yet kept in {HELD.name}/"
+    lanes_ = sorted(w for w in held if w)
+    return (f"wrote {QUEUE.name}, {LEDGER.name}" + (f" and the files of {', '.join(lanes_)}" if lanes_ else "")
+            + f"; {len(waiting)} settled row(s) not filed yet kept in {HELD.name}/")
 
 
 def log(c: sqlite3.Connection, key: str, who: str, step: str, outcome: str | None = None, detail: str | None = None) -> None:
@@ -351,8 +372,9 @@ def cmd_add(args):
     c.execute("INSERT INTO rows (key, src, issue, address, wave, ord, rank) VALUES (?, ?, ?, ?, ?, ?, ?)",
               (args.key, "review", issue, address, r["wave"], last + 1, RANK.get(r["old_sev"], 4)))
     log(c, args.key, args.who, "add", None, args.note[:500])
-    ADDED.mkdir(exist_ok=True)
-    with open(ADDED / f"{args.who}.jsonl", "a") as f:
+    path = ADDS / f"{args.who}.jsonl" if args.who in set(lanes()) - {POOL} else ADDED
+    path.parent.mkdir(exist_ok=True)
+    with open(path, "a") as f:
         f.write(json.dumps(r) + "\n")
     _ROWS.clear()
     print(f"added {args.key}")
@@ -406,8 +428,9 @@ def cmd_copies(args):
         c.execute("INSERT INTO rows (key, src, issue, address, wave, ord, rank) VALUES (?, ?, ?, ?, ?, ?, ?)",
                   (r["key"], "review", r["issue"], r["address"], COPY_WAVE, r["ord"], RANK.get(r["old_sev"], 4)))
         log(c, r["key"], args.who, "add", None, f"copy of {r['copy_of']}")
-    ADDED.mkdir(exist_ok=True)
-    with open(ADDED / f"{args.who}.jsonl", "a") as f:
+    path = ADDS / f"{args.who}.jsonl" if args.who in set(lanes()) - {POOL} else ADDED
+    path.parent.mkdir(exist_ok=True)
+    with open(path, "a") as f:
         f.writelines(json.dumps(r, default=str) + "\n" for r in new)
     _ROWS.clear()
 
@@ -429,14 +452,14 @@ def cmd_cut(args):
     spans = lanes()
     if args.src not in spans:
         sys.exit(f"lanes.tsv has no reader {args.src}")
-    used = set(spans) | {p.stem for p in STATE.glob("*.tsv")} | {p.stem for p in LEDGER.glob("*.tsv")} | {p.stem for p in ADDED.glob("*.jsonl")}
-    # ponytail: a lane cut and later retired (lanes.tsv rewritten) without ever taking a step leaves no state/ledger/added
-    # file, so this name is free again; add a persisted retired-name list if a lane is ever dropped before it is used
+    c = db()
+    used = set(spans) | {w for (w,) in c.execute("SELECT who FROM ledger UNION SELECT who FROM rows WHERE who IS NOT NULL")}
+    # ponytail: a lane cut and later dropped from lanes.tsv before it took a step leaves no trace, so its name is free
+    # again (the lanes reader-4 to reader-9 cut before the 2026-12-08 reset); keep a list of dropped names if it matters
     numbered = [int(w.split("-")[1]) for w in used if re.fullmatch(r"reader-\d+", w)]
     name = args.to or f"reader-{max(numbered, default=0) + 1}"
     if name in used or not re.fullmatch(r"reader-\d+", name):
-        sys.exit(f"{name}: the new lane needs a reader-N name no lane, state, ledger or added file has ever used")
-    c = db()
+        sys.exit(f"{name}: the new lane needs a reader-N name that no lane has and nobody has used")
     for first, last in sorted(spans[args.src], reverse=True):
         held = c.execute("SELECT MAX(ord) FROM rows WHERE ord BETWEEN ? AND ? AND state NOT IN ('todo', 'settled')", (first, last)).fetchone()[0]
         low = first if held is None else held + 1
@@ -507,7 +530,7 @@ def cmd_sync(args):
     record, the one that reached main first, and belongs to the reader named there (`adders`). Then save. Run it after every
     pull or merge of main, before review.file, so that saving neither drops nor reverts another reader's lines."""
     c = db()
-    ref_ledger = steps(files(LEDGER, args.ref))
+    ref_ledger = steps(files(LEDGER, STEPS, args.ref))
     seen = set(c.execute("SELECT at, key, who, step FROM ledger"))
     new = [x for x in ref_ledger if tuple(x[:4]) not in seen]
     foreign = [x for x in new if x[2] == args.who]
@@ -515,21 +538,16 @@ def cmd_sync(args):
         sys.exit(f"{args.ref} has {len(foreign)} steps under {args.who} that this clone never took (first: {foreign[0][1]}, "
                  f"{foreign[0][3]} at {foreign[0][0]}): another session uses your name. Stop and tell the owner. (A database "
                  "rebuilt from an older commit than your last merged pull request does this too: then run sync --adopt.)")
-    ref_added_files = files(ADDED, args.ref)
-    ref_added = {}
-    for name in sorted(ref_added_files):  # alphabetical: deterministic if two readers' additions of the same key both land
-        for line in ref_added_files[name].splitlines():
-            if line.strip():
-                ref_added.setdefault(json.loads(line)["key"], (name, line))
-    ours = {name: {json.loads(l)["key"]: l for l in text.splitlines() if l.strip()} for name, text in files(ADDED).items()}
-    merged: dict[str, dict[str, str]] = {}
-    for name, lines in ours.items():
-        filtered = {k: v for k, v in lines.items() if k not in ref_added}
-        if filtered:
-            merged[name] = filtered
-    for key, (name, line) in ref_added.items():
-        merged.setdefault(name, {})[key] = line
-    write(ADDED, {name: list(lines.values()) for name, lines in merged.items()}, "", ".jsonl")
+    theirs_added, first = files(ADDED, ADDS, args.ref), {}
+    for name in sorted(theirs_added):  # a row added in two files keeps its first record (the shared file first)
+        for line in filter(str.strip, theirs_added[name].splitlines()):
+            first.setdefault(json.loads(line)["key"], (name, line))
+    merged: dict[str, list[str]] = {"": []}
+    for name, line in first.values():
+        merged.setdefault(name, []).append(line)
+    for name, text in files(ADDED, ADDS).items():  # this clone's additions that REF does not have yet, after REF's
+        merged.setdefault(name, []).extend(x for x in filter(str.strip, text.splitlines()) if json.loads(x)["key"] not in first)
+    write(ADDED, ADDS, merged, "", ".jsonl")
     _ROWS.clear()
     known = {k for (k,) in c.execute("SELECT key FROM rows")}
     missing = [r for k, r in rows().items() if k not in known]
@@ -538,7 +556,7 @@ def cmd_sync(args):
     for at, k, *_ in new:
         theirs[k] = max(theirs.get(k, ""), at)
     later = {k for k, at in theirs.items() if at > (last.get(k) or "")}  # REF took this row's latest step
-    ref_state = state(files(STATE, args.ref))
+    ref_state = state(files(QUEUE, STATE, args.ref))
     c.execute("BEGIN IMMEDIATE")
     c.executemany("INSERT INTO rows (key, src, issue, address, wave, ord, rank) VALUES (?, ?, ?, ?, ?, ?, ?)",
                   [(r["key"], r["src"], r["issue"], r["address"], r["wave"], r["ord"], RANK.get(r.get("old_sev"), 4)) for r in missing])
@@ -551,7 +569,7 @@ def cmd_sync(args):
         else:  # released or requeued there
             c.execute("UPDATE rows SET state = 'todo', who = NULL, taken_at = NULL, outcome = NULL, reason = NULL, settled_at = NULL WHERE key = ?", (k,))
     c.execute("DELETE FROM adders")
-    c.executemany("INSERT INTO adders VALUES (?, ?)", [(k, json.loads(l)["who"]) for k, (_, l) in ref_added.items() if json.loads(l).get("who")])
+    c.executemany("INSERT INTO adders VALUES (?, ?)", [(k, json.loads(x)["who"]) for k, (_, x) in first.items() if json.loads(x).get("who")])
     c.execute("COMMIT")
     # save() rewrites held/ from this clone's work folders: bring in the held work of other readers' rows first
     for d in HELD.iterdir() if HELD.exists() else []:
