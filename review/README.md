@@ -220,6 +220,15 @@ gh pr create --repo CPerezz/pq-chain-analysis --base main --head review-batch-N 
   (ERC-4626), and an idle copy of code other addresses run (it may be a retired copy). Back-tested against every
   settled row of the issue: it writes no card where reviewers removed, moved, re-rated or held the row. It claims only
   rows of your lane.
+- **A second recipe reads a stored signer.** `signer` (`review/signer.py`, ported from the study's `review2/signer.py`) reads every open
+  `rotate-signer-before-migrating` row the same way: a contract whose verified source recovers an ECDSA signature and
+  compares it with exactly one kind of stored signer (one address, a list, a set, a role or the owner), with a
+  callable function that replaces it and no ERC-1271 path. A fixed signer no function replaces, more than one kind of
+  signer compared, a require elsewhere in the function that compares a stored counter or status flag with a fixed
+  value (a sale that ended, a cap reached), and the same in-use questions as `shortcut` (code proxies run, upgradeable
+  code at its own address, an idle copy, a name that says implementation, template, master, proxy or logic) go to a
+  reader; so does a signed function left off (no signer set, or the signer is a contract) that holds 1,000 USD or
+  more, or nothing and no call in 90 days. Back-tested the same way.
 - **Faults usable today** (anyone could take funds now, a signature that replays across wallets) are not this
   review's output. Write nothing about how they work in any file, card, commit or message of this repository; do not
   investigate them further, and open nothing outside your clone: name the row and the kind of fault in one line of
