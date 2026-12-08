@@ -35,12 +35,15 @@ a contract's team.
 
 Every half hour while the swarm runs:
 
-1. `uv run tools/lead.py --post`: who waits (join requests, decisions, pull requests, workflow runs held for
-   approval, lapsed leases), the state of `main`, the gate's answers by kind, the lanes, cards changed after they were
-   filed, the teams cards newly name, and the list of what is **due**. Work that list top to bottom. `--post` also
-   keeps the report in the issue labeled `swarm:health`, where the owners and participants read it, and comments
-   there when something new is due. No scheduled job does this: a report needs someone who acts on it, and you can
-   check what a job cannot (the node, the outreach board, why a card changed).
+1. `uv run tools/lead.py --post --agent <your agent id>`: who waits (join requests, decisions, pull requests, workflow
+   runs held for approval, lapsed leases), the state of `main`, the gate's answers by kind, the lanes, cards changed
+   after they were filed, the teams cards newly name, the open process improvements, and the list of what is **due**.
+   Work that list top to bottom. `--post` also keeps the report in the issue labeled `swarm:health`, where the owners
+   and participants read it, and comments there when something new is due; `--agent` signs that body and comment so
+   its own watcher does not wake on the lead's own report. A due item you have already dealt with but that stays
+   listed because it waits on someone else: a comment `done: <its exact text>` on the health issue hides it from Due
+   until the text changes. No scheduled job does this: a report needs someone who acts on it, and you can check what
+   a job cannot (the node, the outreach board, why a card changed).
 2. **Join requests** (`swarm:join`). Approve as the table says: a pull request that adds the login to
    `.github/swarm-workers` and links the issue; merge it once `check` and `site` pass; answer on the issue with a first
    task that fits what the person has (SWARM.md, "What you need"), and close it. Anyone else: ask an owner on the issue.
@@ -122,7 +125,9 @@ below it merges itself.
 ## Improving the process
 
 The correction loop answers a miss once it shows. This one looks for what costs the swarm time, money or quality
-before anyone reports it, and fixes it by pull request.
+before anyone reports it, and fixes it by pull request. So no finding goes stale: the report's "Improvements" makes
+each open improvement due again, daily, until its fix is on main, and names a pull request still waiting on an owner
+on the health issue once a day, so the owners are asked again.
 
 **The daily review** (about 15 minutes, once a day, from the report and the day's issues and pull requests):
 
@@ -191,6 +196,18 @@ check the gate can run, not a reader.
 ## Log of corrections and improvements
 
 Newest first: the miss or the inefficiency, what changed, what was swept.
+
+- 2026-12-09: three misses the lead found in its own report, and a step so the next one does not go stale on its own:
+  - The "about ten tasks ready" count was due at every round, though SWARM.md only asks for *about* ten: due now only
+    below eight; the count itself always shows under "The queue" (#211).
+  - A due item the lead had already dealt with (team names confirmed, a lane sampled) stayed due for the whole
+    window: a comment `done: <its exact text>` on the health issue now hides it, until the text changes (#212).
+  - `--sample`'s author came from a merge commit's subject, crediting every pull request from a branch of this
+    repository to `ethereum`: it now asks GitHub for the pull request's own login (#221).
+  - So no process-improvement finding goes stale: a new "Improvements" section lists every open `stream:tools` issue
+    and makes it due again, daily, until its fix is on main; a pull request still waiting on an owner is named on the
+    health issue once a day the same way. `--post --agent <id>` signs the report so the lead's own watcher does not
+    wake on it.
 
 - 2026-12-08, night: the owner asked that the lead keep improving the process on its own: "Improving the process",
   and the report's "Flow" (merge time and gate rounds) and lanes' pace, which it reads.

@@ -38,7 +38,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import gate  # noqa: E402
 from review import rows as R  # noqa: E402
 
-LEASE_DAYS, READY_TARGET = 3, 10  # SWARM.md: "Lease: three days"; "about ten tasks ready"
+LEASE_DAYS, READY_TARGET, READY_DUE_BELOW = 3, 10, 8  # SWARM.md: "Lease: three days"; "about ten tasks ready" (#211: due only below 8)
 REPEATS, PEOPLE = 3, 2  # the same refusal this many times, by this many authors: the rule is unclear, not the authors
 MIN_SETTLED, KEPT_SHARE, QUESTION_SHARE = 20, 0.6, 0.3  # a lane worth a look: far from the review's base rates (LESSONS.md: 24 % kept)
 BENIGN = {"moved", "main-moved", "draft", "no-merge"}  # answers that are no mistake of the author
@@ -133,20 +133,25 @@ def flow(prs: dict, said: list[dict], window: str, now: str) -> tuple[list[str],
     return lines or ["- nothing merged or open"], due
 
 
-def merges(days: int) -> list[dict]:
-    """main's merges of the last DAYS days, newest first: {sha, pr, author, added, changed, removed} (cards of findings/)."""
-    log = subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "-m", f"--since={days}.days", "--name-status", "--format=@%H\t%s",
-                          "--", "findings"], capture_output=True, text=True, check=True).stdout
+def merges(days: int, repo: str, prs: dict | None = None) -> list[dict]:
+    """main's merges of the last DAYS days, newest first: {sha, pr, author, added, changed, removed} (cards of
+    findings/). AUTHOR comes from merge_author: PRS when the pull request is already listed, else one `gh api` call,
+    or the commit's own author for a direct commit (#221)."""
+    prs = prs or {}
+    log = subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "-m", f"--since={days}.days", "--name-status",
+                          "--format=@%H\t%an\t%s", "--", "findings"], capture_output=True, text=True, check=True).stdout
     out = []
     for block in log.split("\n@")[0 if log.startswith("@") else 1:]:
         head, *files = block.lstrip("@").splitlines()
-        sha, subject = head.split("\t", 1)
+        sha, commit_author, subject = head.split("\t", 2)
         m = re.match(r"Merge pull request #(\d+) from ([^/\s]+)/", subject)
+        pr = int(m.group(1)) if m else None
         kinds = collections.defaultdict(list)
         for f in filter(None, files):
             kinds[f[0]].append(f.split("\t")[-1])
-        out.append({"sha": sha, "pr": int(m.group(1)) if m else None, "author": m.group(2) if m else "?", "added": kinds["A"],
-                    "changed": kinds["M"], "removed": kinds["D"]})
+        out.append({"sha": sha, "pr": pr, "author": merge_author(pr, commit_author, prs,
+                    lambda n: json.loads(gate.gh("api", f"repos/{repo}/pulls/{n}"))["user"]["login"]),
+                    "added": kinds["A"], "changed": kinds["M"], "removed": kinds["D"]})
     return out
 
 
@@ -186,6 +191,59 @@ def sample(by_author: dict[str, list[str]], n: int, seed: int) -> list[tuple[str
     return out
 
 
+def ready_lines(n: int) -> tuple[str, str | None]:
+    """(the queue's line on ready tasks, what is due about them or None): due only below READY_DUE_BELOW, so a count
+    that is always there stops teaching the reader to skip the list (#211)."""
+    due = (f"{n} tasks are ready (about {READY_TARGET} wanted): open the next ones, the first rows of the pool first"
+           if n < READY_DUE_BELOW else None)
+    return f"- {n} tasks are ready", due
+
+
+def owner_wait(line: str, days: float) -> str:
+    """LINE (a Waiting bullet on something only an owner can do) with " (waiting D days)" appended once D is a whole
+    day or more, so its text changes daily and a stale `done:` mark on it lapses, asking the owners again (#5)."""
+    d = int(days)
+    return f"{line} (waiting {d} days)" if d >= 1 else line
+
+
+def done_marks(bodies) -> set[str]:
+    """The exact due texts a `done: <text>` line marks, across BODIES (comments on the health issue the report reads)
+    (#212)."""
+    out = set()
+    for body in bodies:
+        for line in (body or "").splitlines():
+            if line.startswith("done: "):
+                out.add(line[len("done: "):].strip())
+    return out
+
+
+def sign(text: str, agent: str | None) -> str:
+    """TEXT with "\n\nagent: AGENT" appended, so the lead's own watcher (which skips a body holding that line for its
+    own id) is not woken by its own report; unchanged when AGENT is empty."""
+    return f"{text}\n\nagent: {agent}" if agent else text
+
+
+def merge_author(pr: int | None, commit_author: str, prs: dict, fetch) -> str:
+    """The login that merged one commit: COMMIT_AUTHOR for a direct commit (no pull request), else the pull request's
+    GitHub login, from PRS when its number is already listed, else FETCH(pr) (one `gh api .../pulls/{pr}` call)
+    (#221: a merge commit's subject names the head repository's owner, not the pull request's author)."""
+    if pr is None:
+        return commit_author
+    return prs[pr]["author"] if pr in prs else fetch(pr)
+
+
+def improvement_lines(issues: list[dict], now: dt.datetime) -> tuple[list[str], list[str]]:
+    """(the Improvements section's lines, what is due) from open issues labeled stream:tools: each a day old or more
+    is due, so no finding goes stale (#5; LEAD.md, "Improving the process")."""
+    age = lambda t: (now - dt.datetime.fromisoformat(t.replace("Z", "+00:00"))).total_seconds() / 86400
+    tools = [i for i in issues if "stream:tools" in i["labels"]]
+    lines = [f"- #{i['number']} ({int(age(i['created_at']))} days): {i['title']}" for i in tools] or ["- none open"]
+    due = [f"improvement #{i['number']} open {int(age(i['created_at']))} days: its pull request, a decision issue or a task; "
+           "close it only when the fix is on main, or with the reason it was dropped (LEAD.md, \"Improving the process\")"
+           for i in tools if age(i["created_at"]) >= 1]
+    return lines, due
+
+
 def report(repo: str, days: int) -> tuple[str, list[str]]:
     """(the report as Markdown, what is due)."""
     now = dt.datetime.now(dt.timezone.utc)
@@ -195,7 +253,7 @@ def report(repo: str, days: int) -> tuple[str, list[str]]:
     prs = {p["number"]: p for p in gate.gh_list(f"repos/{repo}/pulls", "{number, title, author: .user.login, state, draft, created_at, merged_at, "
                                                 "labels: [.labels[].name]}", "state=all", "sort=updated", "direction=desc", "per_page=100")}
     issues = gate.gh_list(f"repos/{repo}/issues", "select(.pull_request | not) | {number, title, labels: [.labels[].name], assignees: "
-                          "[.assignees[].login], updated_at}", "state=open", "per_page=100")
+                          "[.assignees[].login], updated_at, created_at}", "state=open", "per_page=100")
     comments = gate.gh_list(f"repos/{repo}/issues/comments", "{issue: (.issue_url | split(\"/\") | last | tonumber), login: .user.login, "
                             "at: .created_at, body}", f"since={since}", "sort=created", "per_page=100")
     listed = gate.workers((ROOT / ".github" / "swarm-workers").read_text(encoding="utf-8"))
@@ -211,26 +269,28 @@ def report(repo: str, days: int) -> tuple[str, list[str]]:
             continue
         last = [a for a in said if a["issue"] == n][-1:]
         if p["author"].lower() not in listed:
-            waiting.append(f"- #{n} by @{p['author']}, who is not listed: an owner's to merge ({p['title']})")
+            waiting.append(owner_wait(f"- #{n} by @{p['author']}, who is not listed: an owner's to merge ({p['title']})", age(p["created_at"])))
         elif last and not last[0]["merged"] and set(last[0]["kinds"]) & {"owner-files", "removal", "too-big", "own-discovery", "other"}:
-            waiting.append(f"- #{n} by @{p['author']}: the gate cannot merge it ({', '.join(sorted(set(last[0]['kinds'])))}): an owner's or yours")
+            waiting.append(owner_wait(f"- #{n} by @{p['author']}: the gate cannot merge it ({', '.join(sorted(set(last[0]['kinds'])))}): "
+                           "an owner's or yours", age(p["created_at"])))
         elif not last and age(p["created_at"]) > 1 / 12:
             paths = gate.gh("api", f"repos/{repo}/pulls/{n}/files", "--paginate", "--jq", ".[].filename").split()
-            waiting.append(f"- #{n} by @{p['author']}: " + ("no answer of the gate after two hours: its checks may wait for an owner's approval "
-                           "(a first pull request)" if any(gate.ALLOWED.match(x) for x in paths) else
-                           f"it changes no card and no queue file: an owner's to merge ({p['title']})"))
+            waiting.append(owner_wait(f"- #{n} by @{p['author']}: " + ("no answer of the gate after two hours: its checks may wait for an "
+                           "owner's approval (a first pull request)" if any(gate.ALLOWED.match(x) for x in paths) else
+                           f"it changes no card and no queue file: an owner's to merge ({p['title']})"), age(p["created_at"])))
     held = json.loads(gate.gh("api", "-X", "GET", f"repos/{repo}/actions/runs", "-f", "status=action_required", "-f", "per_page=30"))["workflow_runs"]
     waiting += [f"- run {r['id']} (`{r['name']}`, branch `{r['head_branch']}`, by @{r['actor']['login']}) waits for approval: when its author is "
                 f"listed and it changes only cards and queue files, `gh api -X POST repos/{repo}/actions/runs/{r['id']}/approve`" for r in held]
     ready = [i for i in issues if "swarm:ready" in i["labels"]]
+    ready_line, ready_due = ready_lines(len(ready))
     for i in issues:
         if "swarm:claimed" in i["labels"] and "swarm:stale" not in i["labels"]:
             theirs = [c["at"] for c in comments if c["issue"] == i["number"] and c["login"] in i["assignees"]]
             if age(max(theirs, default=i["updated_at"])) > LEASE_DAYS:
                 waiting.append(f"- task #{i['number']} ({', '.join('@' + a for a in i['assignees'])}): no word for {LEASE_DAYS} days: label it "
                                "`swarm:stale` and ask its person before any release")
-    if len(ready) < READY_TARGET:
-        waiting.append(f"- {len(ready)} tasks are ready (about {READY_TARGET} wanted): open the next ones, the first rows of the pool first")
+    if ready_due:
+        waiting.append(f"- {ready_due}")
     out += waiting or ["- nothing"]
     due += [w[2:] for w in waiting]
 
@@ -256,10 +316,11 @@ def report(repo: str, days: int) -> tuple[str, list[str]]:
     due += flags
 
     lines, flags = lanes(window)
-    out += ["", "## The queue", "", f"| Lane | Rows | Todo | In work | Settled | Settled in {days} days | Outcomes |", "|---|---|---|---|---|---|---|", *lines]
+    out += ["", "## The queue", "", f"| Lane | Rows | Todo | In work | Settled | Settled in {days} days | Outcomes |",
+            "|---|---|---|---|---|---|---|", *lines, ready_line]
     due += flags
 
-    late = [(m, len(m["changed"]), len(m["removed"])) for m in merges(days) if m["changed"] or m["removed"]]
+    late = [(m, len(m["changed"]), len(m["removed"])) for m in merges(days, repo, prs) if m["changed"] or m["removed"]]
     out += ["", "## Cards changed after they were filed", ""]
     out += [f"- #{m['pr'] or m['sha'][:9]} by @{m['author']}: {c} changed, {r} removed" + (f" (e.g. `{(m['changed'] + m['removed'])[0]}`)")
             for m, c, r in late[:15]] or ["- none"]
@@ -273,13 +334,26 @@ def report(repo: str, days: int) -> tuple[str, list[str]]:
     if told:
         due.append(f"{len(told)} cards newly name a team ({', '.join(sorted({w for w, _, _ in told}))}): no tool re-reads it; confirm each from "
                    "verified source, the chain or the team itself (LEAD.md, \"Team names\")")
-    out += ["", "## Due", ""] + ([f"- {d}" for d in due] or ["- nothing"]) + ["", f"<!-- due: {json.dumps(sorted(due))} -->"]
+
+    lines, flags = improvement_lines(issues, now)
+    out += ["", "## Improvements", "", *lines]
+    due += flags
+
+    health_number = next((i["number"] for i in issues if HEALTH in i["labels"]), None)
+    marks = done_marks(c["body"] for c in comments if c["issue"] == health_number) if health_number is not None else set()
+    hidden, due = [d for d in due if d in marks], [d for d in due if d not in marks]
+    out += ["", "## Due", ""] + ([f"- {d}" for d in due] or ["- nothing"])
+    if hidden:
+        out.append(f"({len(hidden)} items the lead marked done are hidden)")
+    out += ["", f"<!-- due: {json.dumps(sorted(due))} -->"]
     return "\n".join(out), due
 
 
-def post(repo: str, body: str, due: list[str]) -> None:
-    """The report as the body of the one open issue labeled swarm:health (opened when missing), with a comment for what
-    is due now and was not at the last run."""
+def post(repo: str, body: str, due: list[str], agent: str | None = None) -> None:
+    """The report as the body of the one open issue labeled swarm:health (opened when missing), with a comment for
+    what is due now and was not at the last run. AGENT signs both, so the lead's own watcher is not woken by its
+    own report (#3)."""
+    body = sign(body, agent)
     found = gate.gh_list(f"repos/{repo}/issues", "select(.pull_request | not) | {number, body}", "state=open", f"labels={HEALTH}", "per_page=10")
     if not found:
         gate.gh("api", "-X", "POST", f"repos/{repo}/issues", body={"title": "Swarm health", "body": body, "labels": [HEALTH]})
@@ -288,7 +362,8 @@ def post(repo: str, body: str, due: list[str]) -> None:
     new = sorted(set(due) - set(json.loads(m.group(1)) if m else []))
     gate.gh("api", "-X", "PATCH", f"repos/{repo}/issues/{found[0]['number']}", body={"body": body})
     if new:
-        gate.gh("api", "-X", "POST", f"repos/{repo}/issues/{found[0]['number']}/comments", body={"body": "Newly due:\n\n" + "\n".join(f"- {d}" for d in new)})
+        gate.gh("api", "-X", "POST", f"repos/{repo}/issues/{found[0]['number']}/comments",
+                body={"body": sign("Newly due:\n\n" + "\n".join(f"- {d}" for d in new), agent)})
 
 
 def selftest() -> int:
@@ -326,6 +401,22 @@ def selftest() -> int:
     assert lines[1:] == ["- #5 open for 24 h"], "the open ones, drafts left out"
     assert len(due) == 1 and "rounds with the gate" in due[0], "two refusals per merge at the median ask for work; ten hours does not"
     assert flow({}, [], day(1, 0), day(1, 0)) == (["- nothing merged or open"], [])
+    assert ready_lines(9) == ("- 9 tasks are ready", None), "8 or more ready: the count shows, nothing is due (#211)"
+    assert ready_lines(5) == ("- 5 tasks are ready", "5 tasks are ready (about 10 wanted): open the next ones, the first rows of the pool first")
+    assert owner_wait("- #9 waits", 0.5) == "- #9 waits", "under a day: no suffix"
+    assert owner_wait("- #9 waits", 1.9) == "- #9 waits (waiting 1 days)", "a whole day or more: a suffix that changes daily (#5)"
+    assert done_marks(["done: x\nother", "done: y", None]) == {"x", "y"}, "a done: line per comment body, blanks ignored (#212)"
+    assert sign("body", None) == "body" and sign("body", "") == "body", "no agent: unchanged (self-wake off)"
+    assert sign("body", "lead-1") == "body\n\nagent: lead-1", "an agent id is appended so the watcher skips its own report (#3)"
+    assert merge_author(None, "jane", {}, lambda n: 1 / 0) == "jane", "a direct commit keeps the commit's author"
+    assert merge_author(7, "jane", {7: {"author": "alice"}}, lambda n: 1 / 0) == "alice", "a listed pull request: its login, no call"
+    assert merge_author(9, "jane", {}, lambda n: "bob") == "bob", "an unlisted pull request: one fetch call (#221)"
+    tools_issues = [{"number": 301, "title": "t1", "labels": ["stream:tools"], "created_at": day(1, 0)},
+                    {"number": 302, "title": "t2", "labels": ["stream:tools"], "created_at": day(2, 23)},
+                    {"number": 303, "title": "t3", "labels": ["swarm:ready"], "created_at": day(1, 0)}]
+    lines, idue = improvement_lines(tools_issues, dt.datetime.fromisoformat(day(3, 0).replace("Z", "+00:00")))
+    assert len(lines) == 2 and lines[0].startswith("- #301 (2 days)"), "only stream:tools issues, with their age (#5)"
+    assert len(idue) == 1 and idue[0].startswith("improvement #301 open 2 days:"), "only a day old or more is due (#5)"
     print("selftest passed")
     return 0
 
@@ -334,24 +425,25 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--days", type=int, default=2)
     ap.add_argument("--post", action="store_true", help="keep the report in the issue labeled swarm:health")
+    ap.add_argument("--agent", help="sign the posted body and comment, so the lead's own watcher is not woken by its own report")
     ap.add_argument("--sample", type=int, metavar="N", help="N cards the gate merged in the last --days days, for a second reading")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
+    repo = os.environ.get("GITHUB_REPOSITORY") or re.search(r"github\.com[:/](.+?)(?:\.git)?$", gate.git(
+        "remote", "get-url", "upstream" if "upstream" in gate.git("remote").split() else "origin").strip()).group(1)
     if args.sample:
         by_author = collections.defaultdict(list)
-        for m in merges(args.days):
+        for m in merges(args.days, repo):
             by_author[m["author"]] += [p for p in m["added"] if (ROOT / p).exists()]
         for author, path in sample(by_author, args.sample, args.seed):
             print(f"{path}\t@{author}")
         return 0
-    repo = os.environ.get("GITHUB_REPOSITORY") or re.search(r"github\.com[:/](.+?)(?:\.git)?$", gate.git(
-        "remote", "get-url", "upstream" if "upstream" in gate.git("remote").split() else "origin").strip()).group(1)
     body, due = report(repo, args.days)
     if args.post:
-        post(repo, body, due)
+        post(repo, body, due, args.agent)
     else:
         print(body)
     return 0
