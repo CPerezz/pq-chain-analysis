@@ -83,9 +83,10 @@ which is how you answer an author's question about logs.
 
 ## Your name and your lane
 
-Every reader has one name, `reader-N`, given by the owner or by claiming its lane issue (`SWARM.md`), and uses it
-everywhere: `--who`, the gateway path, commit messages. `lanes.tsv` gives each reader ranges of queue positions
-(`ord`). `take` and the recipes claim only `todo`
+Every reader has one name, `reader-N`, given by the owner or by claiming a lane issue with `/claim` (`SWARM.md`); the
+lead cuts each lane from `pool` (`$R review.rows cut --from pool`), and a name is never reused. Use your name
+everywhere: `--who`, the gateway path, commit messages. `lanes.tsv` gives each lane a range of queue positions
+(`ord`); the rest sit in `pool`, which nobody claims. `take` and the recipes claim only `todo`
 rows of your lane, and rows you added in review once the pull request that adds them is merged and you have run
 `review.rows sync` (main keeps the first addition of a row and names its reader; two readers who add the same row
 claim neither before that). A row another reader holds stays theirs in every clone, and only a row's holder settles,
@@ -144,6 +145,11 @@ For each row you hold:
    - `question`: you cannot settle it with a check. It stays open for the owner and is never filed.
    - `covered`: another row of the same address carries the card (`--by KEY`).
    - `redo`: only when the draft is beyond correcting; the next author reads `feedback.md`.
+   - **Check it like CI will**, before filing: `uv run tools/verify_card.py --card review/work/out/DIR/finding.md
+     --save review/work/out/DIR/verify.json` (needs `ETH_RPC_URL`; SWARM.md, `tools/verify_card.md`). A rejection is
+     yours to resolve: correct `draft.json`, run `$R review.submit` until `ACCEPTED` again (it rewrites
+     `finding.md`), and check again; or settle the row otherwise. `review.file` refuses to write a card with no
+     accepted verdict for its current text.
 5. **Copies in use.** When an author shows this address is not in use but other addresses running its code are, add
    each such address as a row (`$R review.rows add 'ISSUE|0xADDRESS' --from 'KEY' --who reader-1 --note "..."`) and
    settle this one `removed`. Add a row the same way for a second issue an author finds on an address.
@@ -157,17 +163,18 @@ its forks never do (the site's lookup shows them their family's card). `$R revie
 row per copy and card from `data/copies.tsv.gz` (`board/value.py export`), in wave 5; copies whose family has no card
 yet wait, so run it again after filing. `take` leaves wave 5 alone unless asked: `$R review.rows take --who reader-1
 --n 5 --wave 5`. Start one author per row with the AUTHOR brief (it reads the card named in `copy_of` first), read the
-sheet, and settle `trusted` with a note, or `removed` on the author's disproof. The verifier still reviews every card
+sheet, and settle `trusted` with a note, or `removed` on the author's disproof. CI still checks every card
 the pull request adds.
 
 ## Filing and committing
 
-After every batch of settled rows (any size), one pull request against `main` of `ethereum/pq-chain-analysis`.
-`main` takes nothing else. The verifier (`verify.yml`) reviews every card the pull request adds or changes against an
-archive node, and merges the pull request when every card holds and the `check` and `site` jobs pass. Otherwise its
-comment gives the reason for each card it rejects: fix the card and push, or answer in the pull request, then comment
-`/verify`; only the cards not accepted are reviewed again. A batch with no new or changed card (only removals) is
-merged the same way once its jobs pass.
+After every batch of settled rows (any size), one pull request against `main` of `ethereum/pq-chain-analysis`,
+checked locally first: `uv run tools/verify_card.py --card review/work/out/DIR/finding.md --save
+review/work/out/DIR/verify.json` for every card it adds or changes (SWARM.md, "Acceptance rules"). CI runs no model:
+the `check` job runs the format rules, and the gate (`gate.yml`) re-reads every card's facts and checks on the
+project's node and merges an approved participant's pull request by itself once `check` and `site` pass. When the
+gate does not merge, its comment says why: fix the card and push (or comment `/verify` once the cause is gone), or
+settle the row otherwise.
 
 ```
 git switch main && git pull                       # main as it is now
@@ -181,23 +188,21 @@ git push -u origin review-batch-N                 # without write access to the 
 gh pr create --repo ethereum/pq-chain-analysis --base main --head review-batch-N --fill
 ```
 
-- **One open pull request at a time.** Each carries the queue's state, so two would conflict: start the next batch's
-  branch from `main` after the previous one is merged (`git switch main && git pull`). Keep reviewing meanwhile; only
-  filing waits.
+- **One open pull request at a time.** Start the next batch's branch from `main` after the previous one is merged
+  (`git switch main && git pull`). Keep reviewing meanwhile; only filing waits.
 - **Run `review.rows sync` after every pull or merge of main, before `review.file` and `review.rows save`.** Your
   database knows only what you did and what it last read; saving without it would drop or revert other readers' lines.
-- **Your pull request conflicts with main** (another reader's batch merged first): `git fetch origin && git merge
-  origin/main`; keep your side of the queue files (`git checkout --ours -- review/queue.tsv review/ledger.tsv
-  review/added.jsonl`), run `$R review.rows sync --who reader-1` (it takes main's state of every other reader's rows,
-  adds main's new rows and steps, and saves), resolve any other file by hand, then `git add -A findings triage code
-  review`, commit and push. Never merge the queue files as text: a text merge duplicates rows.
-- Commit `queue.tsv`, `ledger.tsv` and `held/` with every filing: they are the queue's state (`held/` keeps the
+- **Pull requests of different readers never conflict, and nobody rebases**: each reader's state, steps and
+  additions are its own files (`state/<who>.tsv`, `ledger/<who>.tsv`, `added/<who>.jsonl`), so two readers' filings
+  never touch the same line. The only queue files that can still conflict are your own, across two pull requests of
+  yours open at once; the rule above (one open pull request at a time) already rules that out.
+- Commit `state/`, `ledger/`, `added/` and `held/` with every filing: they are the queue's state (`held/` keeps the
   work of rows settled but not filed yet, such as a removal waiting for its second refuter), and a fresh clone
   continues from them.
   Run `$R review.rows save` before any other commit. Never commit `review/work/` (it is ignored): it holds the
   database, the dossiers in use, the agents' folders and the caches.
 - `review.sheet reopen 'KEY' --who reader-1 --note "..."` takes back a row settled in this review whose card turns
-  out wrong (a verifier's rejection you agree with, or your own finding): its card leaves `findings/`, and the row
+  out wrong (CI's rejection you agree with, or your own finding): its card leaves `findings/`, and the row
   comes back to you with its folder as it was. Correct `draft.json` (keep the refuter's answer as
   `refute-before-edit.json`), run `$R review.submit` until `ACCEPTED`, settle with a note, and file again; settle
   `--as redo` instead to send it to a fresh author. A card filed before the hand-over that you believe wrong: do not
@@ -294,9 +299,8 @@ What you refute: `review/work/out/DIR/refuter_input.md`. Dossier: `review/work/d
 | `data/rows.jsonl.gz` | The open rows at the hand-over, and from position 20,000 the rows returned on 2026-12-07: each row's old claim (untrusted), old rating, value, family | yes |
 | `data/dossiers.jsonl.gz`, `data/decompiled.jsonl.gz` | Their dossiers, built from the study's tables at block 26,438,999, and decompiled code by code hash | yes |
 | `data/copies.tsv.gz` | The copies that get a card of their own (`review.rows copies`): address, code family, USD held on 2026-11-20 (`board/value.py export`) | yes |
-| `added.jsonl` | Rows added in review | yes |
-| `lanes.tsv` | Each reader's queue positions (`who`, `first`, `last`: an inclusive `ord` range per line); changed only by the owner | yes |
-| `queue.tsv`, `ledger.tsv`, `held/` | The state of every row that left `todo`, every step taken, and the work of rows settled but not filed yet (written by `review.file` and `review.rows save`) | yes |
+| `lanes.tsv` | Each lane's queue positions (`who`, `first`, `last`: an inclusive `ord` range per line; `pool` holds the rest); lanes come from lane issues claimed with `/claim` (SWARM.md), cut from `pool` by the lead | yes |
+| `state/`, `ledger/`, `added/`, `held/` | The state of every row that left `todo`, every step taken, the rows added in review (one file per reader in each), and the work of rows settled but not filed yet (written by `review.file` and `review.rows save`) | yes |
 | `work/` | `state.db`, `dossier/`, `out/` (each row's draft, card, refutation, results), `refute1/`, `sources/`, `gateway/` | no |
 | `*.py` | `rows` (the queue), `dossier`, `submit` (author), `refute` (refuter), `sheet` (reader), `file` (filer), `gateway` | yes |
 
