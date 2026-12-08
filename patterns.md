@@ -5,6 +5,12 @@ category, and the card shows the pattern's **In words** line, never its id. To a
 here in the same pull request as the finding that needs it. Ids are never renumbered or reused; new patterns continue
 the numbering.
 
+A new pattern is checked before the owner merges it (`tools/verify_pr.py`): a card of the same pull request must be
+filed under it, and a reviewer reads it against every pattern here (`tools/verify_pattern.md`) and refuses it when an
+existing pattern already covers that card. The same break in another kind of contract is a variant: it goes into
+the existing pattern's description. A new pattern's description says what tells it from its nearest neighbours, as
+PQ-14 and PQ-15 do. Changes to a category, to an existing pattern or to "Choosing between patterns" are the owner's.
+
 A pattern is defined by its **In words** line and its description. Its **Detection** notes say how a study finds and
 confirms it (a scan, a replay); they are not conditions, and a finding may rest on source or bytecode without them.
 When more than one pattern could fit a contract, "Choosing between patterns" below decides.

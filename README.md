@@ -34,7 +34,9 @@ flowchart LR
 5. A pull request that adds cards or changes what one claims is also reviewed by `verify.yml` (`tools/verify_pr.py`) once its `check` run ends:
    Claude checks every such card against an archive node (its facts, checks, source, transaction traces and the other
    findings for its contract), and the pull request is merged when every card holds. Otherwise its comment gives the
-   reason for each card it rejects; after a fix or a reply, a `/verify` comment reviews those cards again.
+   reason for each card it rejects; after a fix or a reply, a `/verify` comment reviews those cards again. A pattern
+   the pull request adds to `patterns.md` is reviewed too (does an existing pattern already cover its cards?), and
+   such a pull request is merged by the owner.
 6. After a merge to `main`, `pages.yml` publishes the site with that commit's cards, and the team's private outreach
    board pulls them and rebuilds its database within a minute.
 

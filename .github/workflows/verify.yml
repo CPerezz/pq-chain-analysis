@@ -1,5 +1,6 @@
-# Claude reviews every card a pull request adds or changes against the archive node; the pull request is merged when
-# every card holds, otherwise a maintainer decides (tools/verify_pr.py). It starts when the `check` workflow of a pull
+# Claude reviews every card a pull request adds or changes against the archive node, and every pattern it adds to
+# patterns.md against the patterns there; the pull request is merged when every card holds and it touches only cards,
+# otherwise a maintainer decides (tools/verify_pr.py). It starts when the `check` workflow of a pull
 # request finishes; comments `/verify`, `/verify all` and `/accept CARD REASON` start a review again; every hour a
 # review paused by Claude's usage limit is resumed. workflow_run and issue_comment run this file from main, with the
 # secrets: the pull request's files are read as data, and nothing from them runs. (pull_request_target, used until
@@ -55,9 +56,9 @@ jobs:
           if [ -z "$N" ]; then  # a finished check of a pull request: the open pull request at that commit, unless a draft
             N=$(gh pr list -R "$GITHUB_REPOSITORY" --state open --search "$SHA" --json number,isDraft \
                 -q '[.[] | select(.isDraft | not)][0].number // empty')
-            # only a pull request that touches cards, triage entries or the queue's state (the old path filter)
+            # only a pull request that touches cards, triage entries, the patterns or the queue's state
             if [ -n "$N" ] && ! gh pr view "$N" -R "$GITHUB_REPOSITORY" --json files -q '.files[].path' \
-                | grep -q -E '^(findings/|triage/|review/queue\.tsv$|review/ledger\.tsv$)'; then
+                | grep -q -E '^(findings/|triage/|patterns\.md$|review/queue\.tsv$|review/ledger\.tsv$)'; then
               N=""
             fi
           fi

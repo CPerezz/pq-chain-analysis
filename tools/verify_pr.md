@@ -35,7 +35,7 @@ one class:
 - duplicate: a card in brief.md for this address covers the same issue (the same check failing the same way),
   whatever its pattern or wording. A different issue at the same address is not a duplicate, nor is a card for
   another address that runs the same code: each address gets its own card.
-- sensitive: it describes a fault usable today, unrelated to quantum computers or EIP-8151. Give no detail.
+- sensitive: it describes a fault usable today, unrelated to quantum computers or a protocol change. Give no detail.
 Never reject over severity, rating, relevance, wording or missing optional information: those are notes. A
 candidate may leave fields empty and keep open questions: judge what it states.
 

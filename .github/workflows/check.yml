@@ -16,6 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv run tools/build.py --selftest
+      - run: uv run tools/verify_pr.py --selftest
 
   site:
     runs-on: ubuntu-latest

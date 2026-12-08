@@ -7,6 +7,8 @@
     uv run tools/verify_pr.py PR            review the pull request, then merge it or ask the maintainers
     uv run tools/verify_pr.py PR --dry      review and print the comment; posts and merges nothing
     uv run tools/verify_pr.py --card FILE   review one card file and print the verdict
+    uv run tools/verify_pr.py --pattern PQ-n  review one pattern of this checkout as if a pull request added it
+    uv run tools/verify_pr.py --selftest    the rule for added patterns, on made-up files
     uv run tools/verify_pr.py --resume      restart the reviews a Claude usage limit paused (hourly, from CI)
     uv run tools/verify_pr.py --mcp BLOCK   the node tool Claude calls: an MCP server on stdin and stdout
 
@@ -25,6 +27,13 @@ its contract); any other gets no comment. Per card:
   findings for its contract, its cited transactions), its source, decompiled code and traces, may query the node
   through `--mcp`, and accepts it or rejects it with a class and a reason (tools/verify_pr.md). Severity is not judged.
 The pull request's files are data: nothing from them runs, and Claude works in a folder outside the checkout.
+
+A pattern the pull request adds to patterns.md is reviewed like a card, under its id. The pull request must file a
+card under it in findings/, else it is rejected as `format`. Claude then reads the pattern, the patterns without it,
+the rating rules and up to 5 of those cards (tools/verify_pattern.md), and rejects it when an existing pattern
+already covers the cards (`duplicate`), when it contradicts them or its category (`false`), or when no card shows it
+(`unproven`). The pull request's cards are judged against the pull request's patterns.md. Any other edit of
+patterns.md is not judged, and a pull request that changes patterns.md is never merged here: a maintainer merges it.
 
 The bot's comment carries the registry of verdicts (SHA-256 of each card, verdict, class, reason, commit). The pull
 request is approved and merged when every card is accepted, no card is removed without a new card for its contract,
@@ -72,6 +81,8 @@ MAINTAINERS = [m for m in os.environ.get("MAINTAINERS", "").split(",") if m]
 NODE = "127.0.0.1:8545"  # the archive node, through verify.yml's SSH forward
 VIEM = "npm:viem@2.21.0"  # cached by verify.yml before any card is read
 PROMPT = (ROOT / "tools" / "verify_pr.md").read_text(encoding="utf-8")
+PATTERN_PROMPT = (ROOT / "tools" / "verify_pattern.md").read_text(encoding="utf-8")
+SECTION = re.compile(r"^## (PQ-\d+): .*?(?=^## |\Z)", re.M | re.S)  # one pattern of patterns.md, heading to next heading
 # what a pull request may touch and still merge on its own: cards, triage entries, decompiled code, the queue's state
 AUTO = re.compile(r"^(findings/|triage/|code/|review/held/|review/(queue\.tsv|ledger\.tsv|added\.jsonl)$)")
 BOOKKEEPING = ("related", "reviews", "sources")
@@ -312,10 +323,11 @@ def others(path: str, text: str, idx: dict) -> list[str]:
     return same + near[:3] + ([f"- and {len(near) - 3} more cards of proxies that run this code"] if len(near) > 3 else [])
 
 
-def rules(pattern: str) -> str:
+def rules(pattern: str, text: str | None = None) -> str:
     """The card's pattern in full (its Detection notes marked as hints), the category rule of AGENTS.md for its
-    category, the categories, and every pattern in one line (patterns.md)."""
-    text = (ROOT / "patterns.md").read_text(encoding="utf-8")
+    category, the categories, and every pattern in one line (`text`: the pull request's patterns.md when it changes
+    it, else this checkout's)."""
+    text = text or (ROOT / "patterns.md").read_text(encoding="utf-8")
     own, mine, every = f"{pattern}: not in patterns.md", "", []
     for m in re.finditer(r"^## (PQ-\d+): (.+?)\n(.*?)(?=^## |\Z)", text, re.M | re.S):
         cat, words = re.search(r"\*\*Category:\*\* (\S+)", m.group(3)), re.search(r"\*\*In words:\*\* (.+)", m.group(3))
@@ -371,7 +383,7 @@ def brief(text: str, rows: list, other: list[str], txs: list[str]) -> str:
     return "\n".join(out) + "\n"
 
 
-def prepare(cid: str, path: str, text: str, code: dict[str, str], idx: dict) -> tuple[Path, list]:
+def prepare(cid: str, path: str, text: str, code: dict[str, str], idx: dict, patterns: str | None = None) -> tuple[Path, list]:
     """The evidence folder of one card (card, brief, rules, sources, decompiled code, traces) and the node's re-run of
     its facts and checks."""
     ev = WORK / "cards" / cid
@@ -401,15 +413,41 @@ def prepare(cid: str, path: str, text: str, code: dict[str, str], idx: dict) -> 
         (ev / "traces" / f"{tx}.json").write_text(json.dumps(frame, indent=1))
         lines.append(summary(tx, frame))
     (ev / "brief.md").write_text(brief(text, rows, others(path, text, idx), lines), encoding="utf-8")
-    (ev / "rules.md").write_text(rules(str(head.get("pattern") or "")), encoding="utf-8")
+    (ev / "rules.md").write_text(rules(str(head.get("pattern") or ""), patterns), encoding="utf-8")
     return ev, rows
 
 
-def ask(ev: Path, block: int, token: str | None = None) -> dict:
-    """Claude's verdict on a prepared card, as the login of `token` (else the local one); raises Limit, LoginFailed,
-    or RuntimeError for anything else."""
+def new_patterns(base: str, head: str, filed: set[str]) -> tuple[dict[str, str], dict[str, str]]:
+    """The patterns a pull request adds to patterns.md (id -> its section; `base` is main's file, `head` the pull
+    request's), and those refused before any review (id -> why): the pull request files no card under them (`filed`:
+    the patterns its cards name). An edit of a pattern main already has adds none."""
+    old = {m.group(1) for m in SECTION.finditer(base)}
+    new = {m.group(1): m.group(0).strip() for m in SECTION.finditer(head) if m.group(1) not in old}
+    return new, {p: "no card of this pull request is filed under it: a pattern is added with the finding that needs it"
+                 for p in new if p not in filed}
+
+
+def prepare_pattern(pid: str, section: str, base: str, diff: str, mine: list[str]) -> Path:
+    """The evidence folder of one new pattern: the pattern (and the pull request's whole change to patterns.md), the
+    patterns without it, the rating rules of AGENTS.md, and up to 5 cards the pull request files under it."""
+    ev = WORK / "cards" / pid
+    shutil.rmtree(ev, ignore_errors=True)
+    (ev / "cards").mkdir(parents=True)
+    (ev / "new.md").write_text(section + (f"\n\n# Every change the pull request makes to patterns.md\n\n```diff\n{diff}```\n" if diff else "\n"),
+                               encoding="utf-8")
+    (ev / "patterns.md").write_text(base, encoding="utf-8")
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    (ev / "rules.md").write_text(agents[agents.find("\n## Severity\n"):agents.find("\n## Working\n")].strip() + "\n", encoding="utf-8")
+    for i, text in enumerate(mine[:5], 1):
+        (ev / "cards" / f"{i}.md").write_text(text, encoding="utf-8")
+    return ev
+
+
+def ask(ev: Path, block: int, token: str | None = None, prompt: str = PROMPT) -> dict:
+    """Claude's verdict on a prepared card or pattern, as the login of `token` (else the local one); raises Limit,
+    LoginFailed, or RuntimeError for anything else."""
     server = {"mcpServers": {"node": {"command": sys.executable, "args": [str(Path(__file__).resolve()), "--mcp", str(block)]}}}
-    cmd = ["claude", "-p", PROMPT, "--model", MODEL, "--effort", EFFORT, "--permission-mode", "dontAsk", "--restricted",
+    cmd = ["claude", "-p", prompt, "--model", MODEL, "--effort", EFFORT, "--permission-mode", "dontAsk", "--restricted",
            "--strict-mcp-config", "--mcp-config", json.dumps(server), "--allowedTools", "Read,Grep,Glob,mcp__node__run",
            "--disallowedTools", "Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Task",
            "--output-format", "json", "--json-schema", json.dumps(SCHEMA)]
@@ -516,9 +554,10 @@ def render(cards: dict, reg: dict, extra: list[str], state: str, link) -> str:
         return s if len(s) <= n else s[:n] + "…"
     by = {k: [c for c in sorted(cards) if reg.get(c, {}).get("verdict") == k] for k in ("accept", "reject", "unchecked")}
     left = [c for c in cards if c not in reg]
+    pats = sum(c.startswith("PQ-") for c in cards)  # a card's id is a lowercase slug, a new pattern's is PQ-n
     out = [MARK, f"**Verifier:** {len(by['accept'])} accepted · {len(by['reject'])} rejected"
            + (f" · {len(by['unchecked'])} not checked" if by["unchecked"] else "") + (f" · {len(left)} to check" if left else "")
-           + f", of {many(len(cards), 'card')}"]
+           + f", of {many(len(cards) - pats, 'card')}" + (f" and {many(pats, 'new pattern')}" if pats else "")]
     rows = [f"- ❌ [`{c}`]({link(cards[c][0])}) {reg[c]['class']}: {cut(reg[c]['reason'])}" for c in by["reject"]] + [
         f"- ⏳ [`{c}`]({link(cards[c][0])}) not checked: {cut(reg[c]['reason'])}" for c in by["unchecked"]]
     out += ([""] + rows if rows else []) + extra + ["", state, ""]
@@ -601,6 +640,12 @@ def run(n: int, dry: bool) -> int:
                 blocked.append(f"{path} (not a format-2 card)")
     addresses = {str((split(t)[0].get("contract") or {}).get("address") or "").lower() for _, t in cards.values()}
     orphans = [(p, a) for p, a in removed if a not in addresses]
+    # a pattern the pull request adds to patterns.md is reviewed like a card, under its id
+    patterns, base, pdiff, new, unfiled = None, "", "", {}, {}
+    if any(f["filename"] == "patterns.md" and f["status"] != "removed" for f in files):
+        patterns, base, pdiff = show(head, "patterns.md"), show("HEAD", "patterns.md"), git("diff", "HEAD", head, "--", "patterns.md")
+        new, unfiled = new_patterns(base, patterns, {str(split(t)[0].get("pattern")) for _, t in cards.values()})
+        cards.update({p: ("patterns.md", s) for p, s in new.items()})
     if not cards:
         added = [f["filename"] for f in files if f["status"] in ("added", "copied") and not f["filename"].startswith("review/held/")]
         if blocked or orphans or added:
@@ -685,16 +730,19 @@ def run(n: int, dry: bool) -> int:
         mine = [p.split(": ", 1)[1] for p in problems if owner(p) == c]
         if mine:
             reg[c] = {"sha": shas[c], "verdict": "reject", "class": "format", "reason": "; ".join(mine)[:240], "notes": [], "commit": head, "at": now()}
+    for c, why in unfiled.items():
+        reg[c] = {"sha": shas[c], "verdict": "reject", "class": "format", "reason": why, "notes": [], "commit": head, "at": now()}
     waiting = sorted(c for c in cards if c not in reg)
     todo = waiting[:MAX_CARDS]
     print(f"pull request {n}: {len(cards)} cards, {len(cards) - len(waiting)} with a verdict, {len(todo)} to review", flush=True)
 
-    if todo:
-        blocks = [int(split(cards[c][1])[0].get("block") or 0) for c in todo]
+    real = [c for c in todo if c not in new]  # a new pattern needs no node
+    if real:
+        blocks = [int(split(cards[c][1])[0].get("block") or 0) for c in real]
         why = None
         for attempt in range(TRIES):
             forward()
-            why = health(blocks, str((split(cards[todo[0]][1])[0].get("contract") or {}).get("address")))
+            why = health(blocks, str((split(cards[real[0]][1])[0].get("contract") or {}).get("address")))
             if not why or attempt + 1 == TRIES:
                 break
             print(f"node: {why}; trying again in {PAUSE // 60} minutes", flush=True)
@@ -726,7 +774,11 @@ def run(n: int, dry: bool) -> int:
         block = int(split(text)[0].get("block") or 0)
         try:
             for attempt in range(TRIES):
-                ev, rows = prepare(cid, path, text, code, idx)
+                if cid in new:  # a new pattern: nothing to re-run on the node
+                    mine = [t for c, (_, t) in sorted(cards.items()) if c not in new and split(t)[0].get("pattern") == cid]
+                    ev, rows = prepare_pattern(cid, text, base, pdiff, mine), []
+                else:
+                    ev, rows = prepare(cid, path, text, code, idx, patterns)
                 stuck = [f"{w}: {f}" for w, s, f in rows if s == verify.FAIL and (TRANSIENT.search(f) or w in FLAKY)]
                 if not stuck or attempt + 1 == TRIES:
                     break
@@ -766,7 +818,7 @@ def run(n: int, dry: bool) -> int:
             if i is None:
                 continue
             try:
-                return record(cid, ask(ev, block, TOKENS[i] if TOKENS else None))
+                return record(cid, ask(ev, block, TOKENS[i] if TOKENS else None, PATTERN_PROMPT if cid in new else PROMPT))
             except Limit as e:
                 with lock:
                     ends[i] = max(ends[i], e.until or time.time() + 900)
@@ -875,6 +927,21 @@ def resume() -> int:
     return 0
 
 
+def selftest() -> int:
+    """`new_patterns` on made-up files: what a pull request adds, what is refused before a review, and that the
+    verifier never merges a change of patterns.md."""
+    base = "# Patterns\n\n## PQ-1: One\n\n**Category:** quantum-exposure\n\n## PQ-2: Two\n\ntext\n"
+    add = "## PQ-3: Three\n\n**Category:** quantum-exposure\n\nmore\n"
+    assert new_patterns(base, base, set()) == ({}, {})
+    assert new_patterns(base, base.replace("text", "changed"), {"PQ-2"}) == ({}, {}), "an edit of a pattern adds none"
+    assert new_patterns(base, base + "\n" + add, {"PQ-3"}) == ({"PQ-3": add.strip()}, {}), "added with a card under it"
+    new, refused = new_patterns(base, base + "\n" + add + "\n" + add.replace("PQ-3", "PQ-4"), {"PQ-2", "PQ-4"})
+    assert list(new) == ["PQ-3", "PQ-4"] and list(refused) == ["PQ-3"], "every added pattern is an item; one without a card is refused"
+    assert not AUTO.match("patterns.md"), "a change of patterns.md is merged by a maintainer"
+    print("selftest passed")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("pr", nargs="?", type=int)
@@ -882,7 +949,11 @@ def main() -> int:
     ap.add_argument("--card", type=Path)
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--mcp", type=int, metavar="BLOCK")
+    ap.add_argument("--pattern", metavar="PQ-n")
+    ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
+    if args.selftest:
+        return selftest()
     if args.mcp is not None:
         mcp(args.mcp)
         return 0
@@ -898,8 +969,19 @@ def main() -> int:
         fails = [f"{w}: {s}: {f}" for w, s, f in rows if s == verify.FAIL]
         print("\n".join(fails) if fails else json.dumps(ask(ev, int(split(text)[0].get("block") or 0)), indent=1))
         return 0
+    if args.pattern:
+        text = (ROOT / "patterns.md").read_text(encoding="utf-8")
+        m = next((m for m in SECTION.finditer(text) if m.group(1) == args.pattern), None)
+        if not m:
+            ap.error(f"{args.pattern} is not in patterns.md")
+        mine = [t for p in sorted((ROOT / "findings").glob("*.md"))
+                if re.search(rf"^pattern: {args.pattern}$", (t := p.read_text(encoding="utf-8"))[:2000], re.M)]
+        ev = prepare_pattern(args.pattern, m.group(0).strip(), text.replace(m.group(0), ""), "", mine)
+        print(f"evidence: {ev}")
+        print(json.dumps(ask(ev, 0, prompt=PATTERN_PROMPT), indent=1))
+        return 0
     if args.pr is None:
-        ap.error("give a pull request number, --card FILE, --resume or --mcp BLOCK")
+        ap.error("give a pull request number, --card FILE, --pattern PQ-n, --resume or --mcp BLOCK")
     return run(args.pr, args.dry)
 
 

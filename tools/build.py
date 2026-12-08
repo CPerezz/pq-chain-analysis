@@ -153,7 +153,7 @@ def pinned(url) -> bool:
 
 def load_patterns(p: Problems, path: Path = ROOT / "patterns.md") -> dict[str, dict]:
     """Pattern id -> {title, category, words}. Categories are checked against the `## Categories` list;
-    `categories()` gives the names a card shows."""
+    `categories()` gives the names a card shows. Ids run PQ-1, PQ-2, ... in the order of the file."""
     text = path.read_text(encoding="utf-8")
     parts = PATTERN_HEADING.split(text)
     cats = dict(CATEGORY_ITEM.findall(parts[0]))
@@ -161,6 +161,8 @@ def load_patterns(p: Problems, path: Path = ROOT / "patterns.md") -> dict[str, d
         p.add("patterns.md", "no `## Categories` list")
     patterns = {}
     for pid, title, body in zip(parts[1::3], parts[2::3], parts[3::3]):
+        if pid != f"PQ-{len(patterns) + 1}":
+            p.add("patterns.md", f"{pid} should be PQ-{len(patterns) + 1}: ids continue the numbering, and none is reused or skipped")
         c, words = CATEGORY_LINE.search(body), WORDS_LINE.search(body)
         if not c or c.group(1) not in cats:
             p.add("patterns.md", f"{pid} needs a `**Category:**` line naming one of {list(cats)}")
@@ -678,16 +680,21 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
     if got or set(found[ed_id]["_studies"]) != {"top-callers-classification", "eip-8151-impact"}:
         wrong.append(f"found by two studies: {got or found[ed_id]['_studies']}")
 
-    # a pull request can add a pattern together with the finding that needs it
+    # a pull request can add a pattern together with the finding that needs it, under the next id
+    nxt = f"PQ-{len(patterns) + 1}"
+    added = "\n## {}: A pattern added with its finding\n\n**Category:** quantum-exposure\n\n**In words:** A pattern added together with the finding that needs it.\n"
     with tempfile.TemporaryDirectory() as tmp:
-        extended, p = Path(tmp) / "patterns.md", Problems()
+        extended, p, skipped = Path(tmp) / "patterns.md", Problems(), Problems()
         text = (ROOT / "patterns.md").read_text(encoding="utf-8")
-        extended.write_text(text + "\n## PQ-999: A pattern added with its finding\n\n**Category:** quantum-exposure\n\n"
-                            "**In words:** A pattern added together with the finding that needs it.\n", encoding="utf-8")
+        extended.write_text(text + added.format(nxt), encoding="utf-8")
         patterns2 = load_patterns(p, extended)
-    got, found = run(extra={"findings/etherdelta-twin.md": twin.replace("pattern: PQ-2", "pattern: PQ-999")}, pats=patterns2)
-    if p or got or found["etherdelta-twin"]["patterns"] != ["PQ-999"]:
-        wrong.append(f"a new pattern: {list(p) + list(got)}")
+        for pid in ("PQ-999", "PQ-1"):  # an id that skips numbers, an id used again
+            extended.write_text(text + added.format(pid), encoding="utf-8")
+            load_patterns(bad := Problems(), extended)
+            skipped += [] if any("ids continue the numbering" in x for x in bad) else [f"{pid} was taken as the next pattern"]
+    got, found = run(extra={"findings/etherdelta-twin.md": twin.replace("pattern: PQ-2", f"pattern: {nxt}")}, pats=patterns2)
+    if p or skipped or got or found["etherdelta-twin"]["patterns"] != [nxt]:
+        wrong.append(f"a new pattern: {list(p) + list(skipped) + list(got)}")
     return wrong
 
 
