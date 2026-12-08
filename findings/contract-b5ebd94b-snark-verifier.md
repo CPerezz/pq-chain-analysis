@@ -6,7 +6,7 @@ status: candidate
 severity: LOW
 justification: BN254 proofs are forgeable with the trapdoor; the 2-of-3 Safe can set each pool's withdraw maximum
   to 0.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Pairing-based proof check breaks with the setup trapdoor; ZKsync governance can repoint chains to
   a new verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Quantum attack recovers the setup trapdoor; MEDIUM since RISC Zero can route to a new verifier and
   stop this one.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

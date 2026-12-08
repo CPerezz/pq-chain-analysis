@@ -6,7 +6,7 @@ status: confirmed
 severity: LOW
 justification: P-256 TEE quotes alone finalize Jovay state; the owner can also require ZK proofs, and the escrow
   is small, so LOW
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-9
 study: top-callers-classification
 as_of: 2026-11-18

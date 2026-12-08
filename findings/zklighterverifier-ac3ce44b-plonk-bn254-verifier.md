@@ -6,7 +6,7 @@ status: candidate
 severity: MEDIUM
 justification: False proofs would pass; the fix is a new verifier installed by an upgrade through a gatekeeper run
   by a 3-of-5 Safe.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

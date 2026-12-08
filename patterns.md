@@ -23,6 +23,11 @@ What a reader sees. The card shows the name in quotes; `<change>` is the change 
 
 - **quantum-exposure** ("Forgeable by a quantum computer"): someone with a quantum computer could forge a signature
   or proof this contract trusts, on today's chain.
+- **classical-exposure** ("At risk without a quantum computer"): what this contract trusts rests on a curve or key
+  size that gives less security than Ethereum's own account keys even without a quantum computer, or that the
+  December 2026 advisories single out: pairing curves (BN254, which the Ethereum Foundation advised on 2026-12-06 to
+  treat as insecure against classical attackers, and BLS12-381 with the KZG ceremony), P-256 and RSA. Large classical
+  computing may be enough to forge it; a quantum computer would be.
 - **breaks-at-activation** ("Breaks when <change> goes live"): works today and fails for everyone the day the change
   activates, with nobody doing anything.
 - **voided-by-migration** ("Breaks when another party migrates"): a signature someone already relies on stops
@@ -152,7 +157,7 @@ LayerZero DVNs, oracle networks). Forging m keys releases or mints whatever the 
 
 ## PQ-6: BLS aggregate signatures
 
-**Category:** quantum-exposure
+**Category:** classical-exposure
 
 **In words:** Trusts a committee's combined (BLS) signature, which a quantum computer could forge.
 
@@ -165,7 +170,7 @@ from public keys, so any quorum can be forged.
 
 ## PQ-7: SNARK verification over a pairing curve
 
-**Category:** quantum-exposure
+**Category:** classical-exposure
 
 **In words:** Trusts zero-knowledge proofs whose setup a quantum computer could break, so false proofs would pass.
 
@@ -180,7 +185,7 @@ hash-based (STARK/FRI or WHIR) verifier at several times the gas.
 
 ## PQ-8: KZG blob commitment opening
 
-**Category:** quantum-exposure
+**Category:** classical-exposure
 
 **In words:** Relies on blob data commitments (KZG) whose setup a quantum computer could break.
 
@@ -194,7 +199,7 @@ fall back to calldata data availability (switchable by its admin) can leave KZG 
 
 ## PQ-9: P-256 passkeys
 
-**Category:** quantum-exposure
+**Category:** classical-exposure
 
 **In words:** Accepts passkey (P-256) signatures, which a quantum computer could forge.
 
@@ -207,7 +212,7 @@ WebAuthn / passkey signatures on secp256r1, through the 0x100 precompile or a So
 
 ## PQ-10: RSA identity signatures
 
-**Category:** quantum-exposure
+**Category:** classical-exposure
 
 **In words:** Trusts RSA signatures from an outside issuer (email, passport, identity), which a quantum computer could forge.
 

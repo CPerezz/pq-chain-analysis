@@ -5,7 +5,7 @@ title: ARPA Randcast outputs can be predicted by a quantum attacker
 status: confirmed
 severity: MEDIUM
 justification: BN254 BLS keys fall to a quantum attacker; ARPA's owner can fix it only by a UUPS upgrade, so MEDIUM.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study: top-callers-classification
 as_of: 2026-11-18

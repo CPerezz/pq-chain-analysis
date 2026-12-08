@@ -6,7 +6,7 @@ status: candidate
 severity: LOW
 justification: A forged proof passes any update; the host manager's Safe or governance points the host at a new
   client, a setting.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

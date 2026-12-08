@@ -6,7 +6,7 @@ status: confirmed
 severity: CRITICAL
 justification: Forged proofs pass this fixed BN254 Groth16 check and release pool funds; only new pools with new
   verifiers fix it.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

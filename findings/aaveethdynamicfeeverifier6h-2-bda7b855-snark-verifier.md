@@ -6,7 +6,7 @@ status: confirmed
 severity: LOW
 justification: A forged proof only sets a pool swap fee, nothing can be taken; the FeeManager owner can repoint
   the verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

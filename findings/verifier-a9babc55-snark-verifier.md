@@ -6,7 +6,7 @@ status: confirmed
 severity: CRITICAL
 justification: 'Critical: a recovered setup trapdoor forges proofs for pooled funds; the key is hard-coded, so only
   new pools fix it.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

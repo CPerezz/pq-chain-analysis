@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Registered rollup verifier relies on a BN254 KZG setup a CRQC breaks; Rarimo's admin can unset it.
   Small escrow.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

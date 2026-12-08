@@ -6,7 +6,7 @@ status: confirmed
 severity: LOW
 justification: Calldata data availability already exists and nothing can be taken through this check; it can only
   freeze exits.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-8
 study: top-callers-classification
 as_of: 2026-11-18

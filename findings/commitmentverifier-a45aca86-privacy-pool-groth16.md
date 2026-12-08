@@ -6,7 +6,7 @@ status: confirmed
 severity: CRITICAL
 justification: Fixed BN254 Groth16 key backs pool ragequits; only 0xbow can replace it, via new pools users must
   move to.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

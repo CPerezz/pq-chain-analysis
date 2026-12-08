@@ -6,7 +6,7 @@ status: confirmed
 severity: LOW
 justification: Forged RSA credentials bypass KYC gates without taking funds; Keyring's admin can swap the checker
   by one setting.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-10
 study: top-callers-classification
 as_of: 2026-11-18

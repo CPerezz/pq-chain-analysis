@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Proofs rest on a BN254 trusted setup a CRQC can break; only Aztec Governance can fix it, via a new
   rollup version.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

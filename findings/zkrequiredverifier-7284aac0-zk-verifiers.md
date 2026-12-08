@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Forged pairing proofs finalize a false L2 state; MEDIUM because the Taiko DAO can upgrade the inbox's
   verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

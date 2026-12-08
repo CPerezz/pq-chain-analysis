@@ -6,7 +6,7 @@ status: candidate
 severity: MEDIUM
 justification: Proofs on BN254 are forgeable with the setup trapdoor; the fix is an upgrade of the pool that a 2-of-3
   Safe can make.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

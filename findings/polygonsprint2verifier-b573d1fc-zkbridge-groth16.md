@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: A recovered setup trapdoor forges proofs; MEDIUM as Polyhedra's Safe can repoint updaters to a post-quantum
   verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

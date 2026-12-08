@@ -197,7 +197,7 @@ line; decompiled code that someone used to judge the finding, added under `code/
 `patterns.md` gives each pattern's category. `INFORMATIONAL` is used only by the migration notices; the other ratings
 follow one of two rubrics, by category. Value and activity never change a rating: they order the findings.
 
-### Category `quantum-exposure`
+### Categories `quantum-exposure` and `classical-exposure`
 
 A finding answers: **if someone has a cryptographically relevant quantum computer (CRQC), what can they do through
 this contract, and what can the people who run it change without a protocol change?**
@@ -210,6 +210,13 @@ this contract, and what can the people who run it change without a protocol chan
   accounts with PQ signers). Protocol changes that would protect contracts without their cooperation (EIP-8151, which
   makes `ecrecover` fail for accounts with real code) are not assumed.
 - No CRQC exists today. Severity ranks what to fix first so that nothing depends on a protocol rescue, not how soon.
+- `classical-exposure` holds the patterns whose primitive gives less security than Ethereum's own account keys
+  (secp256k1, 128 bits) on published estimates even without a quantum computer, or that the December 2026 advisories
+  single out: BN254 pairings (published estimates from about 78 to 100 bits; the Ethereum Foundation advised on
+  2026-12-06 to treat BN254 as insecure against classical attackers), BLS12-381 pairings and the KZG ceremony (below
+  128 bits since exTNFS), RSA up to 2048 bits (112 bits or fewer) and P-256 (flagged by the NSA's advisory of
+  2026-12-02; Chrome stops trusting P-256 certificate authority keys from 2027-03-15). Its findings use the same
+  table: read "an attacker with that classical computing" wherever it says a CRQC. A post-quantum scheme fixes both.
 
 Scope: Ethereum mainnet contracts that verify pre-quantum cryptography on a path that moves, releases or locks value,
 or gates a user action. User EOAs themselves are out of scope; wallet contracts whose owners are ECDSA keys are in

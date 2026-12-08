@@ -5,7 +5,7 @@ title: ZKsync DualVerifier accepts BN254 SNARK proofs a quantum attacker could f
 status: confirmed
 severity: MEDIUM
 justification: BN254 proofs are forgeable with the setup trapdoor; MEDIUM since ZKsync governance can repoint chains.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

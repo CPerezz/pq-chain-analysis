@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Groth16 on BN254 breaks with a quantum computer; Union's admin can fix it by upgrading the client,
   so MEDIUM.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

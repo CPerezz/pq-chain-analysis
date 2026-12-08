@@ -6,7 +6,7 @@ status: confirmed
 severity: LOW
 justification: Forgeable BN254 proofs, but rollup is in exodus mode so proofs release nothing; no fix needed while
   that holds.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

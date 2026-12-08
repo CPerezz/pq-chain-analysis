@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: SP1 Plonk on BN254 has a trusted setup a quantum attacker can break; the Taiko DAO can fix it by
   upgrade, so MEDIUM.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

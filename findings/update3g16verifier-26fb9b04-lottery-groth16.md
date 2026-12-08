@@ -6,7 +6,7 @@ status: confirmed
 severity: CRITICAL
 justification: 'Fixed BN254 Groth16 key: the setup trapdoor forges proofs; the code can''t change, so FOOM must
   deploy anew.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

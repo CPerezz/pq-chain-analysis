@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Forged KZG proofs pass one rollup gate; MEDIUM since Payy's owner Safe can swap in a post-quantum
   verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

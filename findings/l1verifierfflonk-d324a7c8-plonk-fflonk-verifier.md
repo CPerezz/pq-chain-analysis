@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: A forged batch proof releases chain funds from the vault; ZKsync governance can repoint the verifier
   by upgrade.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

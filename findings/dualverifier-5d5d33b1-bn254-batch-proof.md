@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: A forged proof could release a chain's bridged funds; a governance protocol upgrade can swap the
   verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

@@ -275,7 +275,8 @@ def rules(pattern: str, text: str | None = None) -> str:
             mine = cat.group(1) if cat else ""
     cats = text[text.find("## Categories"):text.find("## Classes")].strip()
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    head = "### Category `quantum-exposure`" if mine == "quantum-exposure" else "### Categories of a protocol change"
+    exposure = mine in ("quantum-exposure", "classical-exposure")
+    head = "### Categories `quantum-exposure` and `classical-exposure`" if exposure else "### Categories of a protocol change"
     start = agents.find(head)
     end = re.search(r"\n#{2,3} ", agents[start + len(head):]) if start >= 0 else None
     rule = agents[start:start + len(head) + end.start()].strip() if end else agents[start:].strip() if start >= 0 else ""

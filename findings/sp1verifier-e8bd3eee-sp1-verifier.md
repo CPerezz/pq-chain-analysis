@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Groth16 on BN254 falls to quantum trapdoor recovery; MEDIUM as Hyperbridge's host manager Safe can
   swap the verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

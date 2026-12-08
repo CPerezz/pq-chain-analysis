@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: BN254 BLS quorum signatures fall to a quantum attacker; MEDIUM because the owner Safe can upgrade
   the verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study: top-callers-classification
 as_of: 2026-11-18

@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: BN254 BLS keys fall to a quantum computer; SKALE's Safe can fix it by upgrading the verifier behind
   its proxy.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study: top-callers-classification
 as_of: 2026-11-18

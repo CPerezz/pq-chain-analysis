@@ -6,7 +6,7 @@ status: confirmed
 severity: CRITICAL
 justification: Hard-coded BN254 setup; its trapdoor forges lottery tree updates. Only a new deployment by the FOOM
   team fixes it.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18
