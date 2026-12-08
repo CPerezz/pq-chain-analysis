@@ -3,26 +3,40 @@
 # dependencies = ["pyyaml", "eth-abi", "pycryptodome"]
 # ///
 """Merge an approved participant's pull request once its files are sound: the gate CI runs after the `check` job
-(.github/workflows/gate.yml). No model judges here: whoever files a card has checked it first (SWARM.md, "Acceptance
-rules"; tools/verify_card.py).
+(.github/workflows/gate.yml). No model judges here: whoever files a card has checked it first, and the card records
+that check (SWARM.md, "Acceptance rules"; tools/verify_card.py).
 
-    uv run tools/gate.py PR [--dry]     check the pull request, then merge it or say why not (--dry: print, change nothing)
-    uv run tools/gate.py --selftest     the merge rules on made-up pull requests
+    uv run tools/gate.py --local [--as LOGIN] [--ref REF]   before you push: the same rules on this clone's commits
+                                                            since main (REF: upstream/main, else origin/main)
+    uv run tools/gate.py PR [--dry]       CI: check the pull request, and say on it what stops it (--dry: print only)
+    uv run tools/gate.py PR --merge SHA   CI, one pull request at a time: main's rules on the merge, then the merge
+    uv run tools/gate.py --selftest       the merge rules on made-up pull requests
 
-A pull request is merged when all of these hold; otherwise its comment says what does not, and the owner decides:
+A pull request is merged when all of these hold; otherwise a comment says what does not, and an owner decides:
 - it is open, not a draft, and not labeled `no-merge`;
 - its author is listed in .github/swarm-workers on main;
 - it changes only cards (findings/), the queue (triage/, review/state/, review/ledger/, review/added/, review/held/)
-  and decompiled code (code/*.sol);
-- it removes no card from findings/ without a new card for the same contract;
-- every card it adds to findings/ comes from the queue: it replaces a triage entry that is on main, or its contract is
-  a row of the study's queue (review/data/rows.jsonl.gz, review/added/); a discovery reaches findings/ only via triage/;
+  and decompiled code (code/*.sol): plain files, at most 400, with at most 100 cards;
+- the lane files it changes are those of a lane its author holds: an open task labeled `swarm:claimed`, opened by an
+  owner and assigned to the author, whose title names the lane;
+- it removes no card and no triage entry without a card for the same contract;
+- every card it adds to findings/ comes from the queue: it replaces a triage entry for the same contract that is on
+  main, under the same file name, or its contract is a row of the study's queue on main (review/data/rows.jsonl.gz,
+  review/added/); a discovery reaches findings/ only via triage/;
+- every card it adds to findings/, and every card whose claims it changes, records a check of those claims as they
+  are now (a `reviews` entry written by tools/verify_card.py); a card that enters findings/ needs one made with a node;
+- a discovery (a card that came through triage/: its contract is no row of review/) is `confirmed` or `reproduced`
+  only by a pull request of someone other than the participant whose pull request filed it; its finder may move it
+  into findings/ as a `candidate`, which the site shows as not yet confirmed;
 - every card and triage entry it adds or changes passes tools/verify.py on the archive node (its facts and checks
-  re-read at its block); a check that could not run is tried 3 times, 5 minutes apart;
-- main's tools/build.py passes on main as it is now with the pull request merged in (GitHub's test merge);
-- the `check` and `site` jobs passed on its head commit.
+  re-read at its block); a read that could not run is tried 3 times, 5 minutes apart;
+- the `check` and `site` jobs passed on its head commit;
+- main's tools/build.py and the queue's own check (review.rows check) pass on main as it is at that moment with the
+  pull request merged in (GitHub's test merge). Merges take turns, so no two are judged against the same main.
 Then it is approved and merged, and the site is published (pages.yml); check.yml runs on the new main. The pull
-request's files are data: nothing from them runs. A comment `/verify` by its author or a maintainer runs the gate again.
+request's files are data: nothing from them runs. A comment `/verify` by its author or an owner runs the gate again.
+Each distinct answer of the gate is a comment of its own, so a pull request keeps its history (tools/lead.py counts
+the refusals by kind: what the swarm keeps getting wrong becomes a rule, a check or a lesson).
 """
 
 import argparse
@@ -41,16 +55,34 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import new_finding as nf  # noqa: E402
 import verify  # noqa: E402
-from verify_card import FLAKY, TRANSIENT, split  # noqa: E402
+from verify_card import FLAKY, TRANSIENT, checked, claims, split, stamped  # noqa: E402
 
 WORK = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()) / "pq-gate"
-# what a pull request may change and still merge without the owner: cards, the queue, decompiled code
+# what a pull request may change and still merge without an owner: cards, the queue, decompiled code
 ALLOWED = re.compile(r"^(findings/[^/]+\.md|triage/[^/]+\.md|code/[^/]+\.sol|review/(state|ledger)/[^/]+\.tsv|review/added/[^/]+\.jsonl"
                      r"|review/held/.+)$")
+LANE_FILE = re.compile(r"^review/(?:state|ledger|added)/([^/]+)\.(?:tsv|jsonl)$")  # a lane's own queue file -> the lane
+MAX_FILES, MAX_CARDS = 400, 100  # one pull request: 100 cards (SWARM.md) with their code and queue files
+MAX_LOG_WINDOWS = 2000  # eth_getLogs requests the gate makes for one pull request's `logs` checks
 TRIES, PAUSE = 3, 300  # a node or a site that does not answer: 3 tries, 5 minutes apart
 NODE = "127.0.0.1:8545"  # the archive node, through gate.yml's SSH forward
 MAINTAINERS = [m for m in os.environ.get("MAINTAINERS", "").split(",") if m]
 MARK = "<!-- pq-gate -->"
+KINDS = [  # a refusal's line -> its kind, the first that matches (kind): what tools/lead.py counts
+    ("draft", r"^it is a draft"), ("no-merge", r"labeled `no-merge`"), ("not-listed", r"is not in `\.github/swarm-workers`"),
+    ("too-big", r"more than the gate reads|at most \d+ in one pull request|requests to the node"),
+    ("owner-files", r"only an owner merges"), ("not-plain-files", r"plain files"), ("lane-not-held", r"holds no|does not hold"),
+    ("removal", r"^it removes"), ("not-from-queue", r"only from the queue"), ("no-check-record", r"records no check"),
+    ("ci-failed", r"jobs? failed|did not finish|no `check` run"), ("node-down", r"archive node did not answer"),
+    ("block-ahead", r"has not reached"), ("not-checked", r"not checked after"), ("fact-or-check", r"^`(findings|triage)/"),
+    ("conflict", r"conflicts with main"), ("moved", r"pull request moved"), ("main-moved", r"main moved|no merge of it"),
+    ("build", r"tools/build\.py on main"), ("queue-files", r"the queue's files"), ("merge-refused", r"GitHub refused the merge"),
+    ("own-discovery", r"someone other than"),
+]
+
+
+def kind(line: str) -> str:
+    return next((k for k, rx in KINDS if re.search(rx, line)), "other")
 
 
 def gh(*args: str, body: dict | None = None) -> str:
@@ -58,13 +90,14 @@ def gh(*args: str, body: dict | None = None) -> str:
                           text=True, input=json.dumps(body) if body is not None else None).stdout
 
 
-def gh_list(path: str, jq: str) -> list:
-    """Every item of a paginated list, through a jq projection."""
-    return [json.loads(x) for x in gh("api", path, "--paginate", "--jq", f".[] | {jq} | @json").splitlines() if x]
+def gh_list(path: str, jq: str, *fields: str) -> list:
+    """Every item of a paginated list, through a jq projection. FIELDS: query parameters, as key=value."""
+    args = [x for f in fields for x in ("-f", f)]
+    return [json.loads(x) for x in gh("api", "-X", "GET", path, *args, "--paginate", "--jq", f".[] | {jq} | @json").splitlines() if x]
 
 
 def git(*args: str) -> str:
-    return subprocess.run(["git", "-C", str(ROOT), *args], check=True, capture_output=True, text=True).stdout
+    return subprocess.run(["git", "-C", str(ROOT), *args], check=True, capture_output=True, text=True, errors="replace").stdout
 
 
 def workers(text: str) -> set[str]:
@@ -76,21 +109,60 @@ def address(text: str) -> str:
     return str((split(text)[0].get("contract") or {}).get("address") or "").lower()
 
 
-def queue(extra: list[str]) -> set[str]:
-    """The addresses of the study's queue: the rows of review/data/rows.jsonl.gz and those added in review on main
-    (review/added.jsonl and each lane's review/added/), with EXTRA, the added-row files as the pull request leaves them."""
-    texts = [gzip.decompress((ROOT / "review/data/rows.jsonl.gz").read_bytes()).decode()]
-    texts += [p.read_text(encoding="utf-8") for p in [ROOT / "review/added.jsonl", *sorted(ROOT.glob("review/added/*.jsonl"))] if p.exists()]
-    texts += extra
+def level(text: str) -> str:
+    """A card's `status`: candidate, confirmed, reproduced, duplicate."""
+    return str(split(text)[0].get("status") or "")
+
+
+def first_author(repo: str, path: str) -> str:
+    """The login whose pull request first put PATH on main; "" when that cannot be told."""
+    shas = gh("api", "-X", "GET", f"repos/{repo}/commits", "-f", "sha=main", "-f", f"path={path}", "-f", "per_page=100", "--paginate",
+              "--jq", ".[].sha").split()
+    pulls = json.loads(gh("api", f"repos/{repo}/commits/{shas[-1]}/pulls")) if shas else []
+    return pulls[0]["user"]["login"] if pulls else ""
+
+
+def queue(ref: str = "HEAD") -> set[str]:
+    """The addresses of the study's queue as REF (main) has it: the rows of review/data/rows.jsonl.gz and those added in
+    review (review/added.jsonl and each lane's review/added/). A row the pull request itself adds is no row yet."""
+    rows = subprocess.run(["git", "-C", str(ROOT), "show", f"{ref}:review/data/rows.jsonl.gz"], check=True, capture_output=True).stdout
+    texts = [gzip.decompress(rows).decode()]
+    texts += [git("show", f"{ref}:{p}") for p in git("ls-tree", "-r", "--name-only", ref, "review/added.jsonl", "review/added/").split()]
     return {json.loads(x)["address"].lower() for t in texts for x in t.splitlines() if x.strip()}
 
 
+def lanes_held(repo: str, login: str) -> set[str]:
+    """The lanes whose task LOGIN holds: the open issues labeled `swarm:claimed` and assigned to them that an owner
+    opened (every owner, when MAINTAINERS is not given: a clone's preflight), by the lane their title names."""
+    tasks = gh_list(f"repos/{repo}/issues", "select(.pull_request | not) | {title, by: .user.login}", "state=open", f"assignee={login}",
+                    "labels=swarm:claimed", "per_page=100")
+    return {x for t in tasks if not MAINTAINERS or t["by"] in MAINTAINERS for x in re.findall(r"\breader-\d+\b", t["title"])}
+
+
+def recorded(text: str) -> str | None:
+    """verify_card.checked, for a text that may be no card at all."""
+    try:
+        return checked(text)
+    except Exception:
+        return None
+
+
+def same_claims(a: str, b: str) -> bool:
+    try:
+        return claims(a) == claims(b)
+    except Exception:
+        return False
+
+
 def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new: dict[str, str], old: dict[str, str],
-             allowed: set[str], rows: set[str]) -> list[str]:
+             allowed: set[str], rows: set[str], held: set[str] | None = None, count: int | None = None, finder=None) -> list[str]:
     """Why the gate must not merge, from the pull request's files alone. FILES as GitHub lists them (status, filename,
     previous_filename); NEW: path -> text as the pull request leaves it, for every card and triage entry it adds or
     changes; OLD: path -> text on main, for every card and triage entry it removes, renames or changes; ROWS: the
-    addresses of the study's queue (queue())."""
+    addresses of the study's queue on main (queue()); HELD: the lanes whose task the author holds (lanes_held(); None:
+    not asked, and the lane rule is not applied); COUNT: how many files GitHub says the pull request changes; FINDER:
+    a path on main -> the login whose pull request first put it there (first_author; None: the discovery rule is not
+    applied)."""
     why = []
     if draft:
         why.append("it is a draft")
@@ -98,107 +170,204 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
         why.append("it is labeled `no-merge`")
     if author.lower() not in allowed:
         why.append(f"@{author} is not in `.github/swarm-workers` (SWARM.md, \"Joining\")")
-    outside = sorted({p for f in files for p in (f["filename"], f.get("previous_filename")) if p and not ALLOWED.match(p)})
+    if (count is not None and count != len(files)) or len(files) > MAX_FILES:
+        why.append(f"it changes {max(count or 0, len(files)):,} files, more than the gate reads ({MAX_FILES}): split it")
+    paths = sorted({p for f in files for p in (f["filename"], f.get("previous_filename")) if p})
+    outside = [p for p in paths if not ALLOWED.match(p)]
     if outside:
-        why.append("it changes files only the owner merges: " + ", ".join(f"`{p}`" for p in outside[:10]) + (" and more" if len(outside) > 10 else ""))
+        why.append("it changes files only an owner merges: " + ", ".join(f"`{p}`" for p in outside[:10]) + (" and more" if len(outside) > 10 else ""))
     cards = {p: t for p, t in new.items() if p.startswith("findings/")}
-    kept = {address(t) for t in cards.values()}
-    gone = {f.get("previous_filename") or f["filename"] for f in files if f["status"] in ("removed", "renamed")}
-    orphans = sorted(p for p in gone if p.startswith("findings/") and address(old.get(p, "")) not in kept)
+    if len(cards) > MAX_CARDS:
+        why.append(f"it adds or changes {len(cards)} cards: at most {MAX_CARDS} in one pull request (SWARM.md); split it")
+    if held is not None:
+        lanes = {m.group(1) for p in paths if (m := LANE_FILE.match(p))}
+        if lanes - held:
+            why.append(f"it changes the queue files of {', '.join(sorted(lanes - held))}, a lane @{author} does not hold: a lane's files change "
+                       "only in the pull requests of whoever holds its task (open, labeled `swarm:claimed`, assigned to them)")
+        elif not held and any(p.startswith("review/held/") for p in paths):
+            why.append(f"it changes `review/held/`, and @{author} holds no lane (an open task labeled `swarm:claimed`, assigned to them)")
+    # the path each changed file had on main (changed in place, or renamed inside its folder), and its text there
+    was = {p: p for p in new if p in old}
+    was.update({f["filename"]: f["previous_filename"] for f in files
+                if f["status"] == "renamed" and f["filename"] in new and f.get("previous_filename") in old
+                and f["previous_filename"].split("/")[0] == f["filename"].split("/")[0]})
+    before = {p: old[q] for p, q in was.items()}
+    moved = {p for p, t in before.items() if address(t) != address(new[p])}  # the file is now about another contract
+    kept, anywhere = {address(t) for t in cards.values()}, {address(t) for t in new.values()}
+    gone = {f.get("previous_filename") or f["filename"] for f in files if f["status"] in ("removed", "renamed")} | moved
+    orphans = sorted(p for p in gone if (p.startswith("findings/") and address(old.get(p, "")) not in kept)
+                     or (p.startswith("triage/") and address(old.get(p, "")) not in anywhere))
     if orphans:
-        why.append("it removes cards with no new card for their contract: " + ", ".join(f"`{p}`" for p in orphans[:10]))
-    from_triage = {Path(p).stem for p in gone if p.startswith("triage/") and p in old}
-    direct = sorted(p for p, t in cards.items() if p not in old and Path(p).stem not in from_triage and address(t) not in rows)
+        why.append("it removes cards or triage entries and leaves their contract without one (a removal waits for an owner): "
+                   + ", ".join(f"`{p}`" for p in orphans[:10]))
+    from_triage = {(Path(p).stem, address(old[p])) for p in gone if p.startswith("triage/") and p in old}
+    entering = {p for p in cards if p not in before or p in moved}  # not this contract's card on main
+    direct = sorted(p for p in entering if (Path(p).stem, address(cards[p])) not in from_triage and address(cards[p]) not in rows)
     if direct:
-        why.append("a card enters findings/ only from the queue (a triage entry already on main, or a row of review/): "
-                   + ", ".join(f"`{p}`" for p in direct[:10]))
+        why.append("a card enters findings/ only from the queue (a triage entry for its contract already on main, under the same file "
+                   "name, or a row of review/ on main): " + ", ".join(f"`{p}`" for p in direct[:10]))
+    unchecked = sorted(p for p, t in cards.items() if (recorded(t) != "node" if p in entering else
+                                                         not same_claims(before[p], t) and not recorded(t)))
+    if unchecked:
+        why.append("a card that enters findings/ (checked with a node), or whose claims change, records no check of its claims as they "
+                   "are now: run `uv run tools/verify_card.py --card FILE --stamp WHO` on each (SWARM.md, \"Acceptance rules\"): "
+                   + ", ".join(f"`{p}`" for p in unchecked[:10]))
+    if finder is not None:
+        # a discovery this pull request confirms: where it stood on main (its triage entry, or its card while a candidate)
+        origins = {p: f"triage/{Path(p).stem}.md" if p in entering else was[p] for p, t in cards.items()
+                   if level(t) in ("confirmed", "reproduced") and address(t) not in rows and (p in entering or level(before[p]) == "candidate")}
+        own = sorted(p for p, origin in origins.items() if finder(origin).lower() in ("", author.lower()))
+        if own:
+            why.append("a discovery is `confirmed` only by a pull request of someone other than the participant who filed it: move your "
+                       "own as `status: candidate` (the site shows it as not yet confirmed) and leave the confirmation to another "
+                       "participant's check (SWARM.md, \"Acceptance rules\"): " + ", ".join(f"`{p}`" for p in own[:10]))
     return why
+
+
+def texts(files: list[dict], new_ref: str, old_ref: str) -> tuple[dict[str, str], dict[str, str]]:
+    """(NEW, OLD) for blockers(): every card and triage entry FILES add or change as NEW_REF has it, and every one they
+    remove, rename or change as OLD_REF (main) has it."""
+    new, old = {}, {}
+    for f in files:
+        path, prev = f["filename"], f.get("previous_filename")
+        for p in (prev, path) if f["status"] != "added" else ():
+            if p and p.startswith(("findings/", "triage/")):
+                try:
+                    old[p] = git("show", f"{old_ref}:{p}")
+                except subprocess.CalledProcessError:
+                    pass
+        if f["status"] != "removed" and path.startswith(("findings/", "triage/")) and path.endswith(".md"):
+            new[path] = git("show", f"{new_ref}:{path}")
+    return new, old
+
+
+def odd_modes(ref: str, files: list[dict]) -> list[str]:
+    """The files of FILES that REF does not hold as plain files: a symlink, an executable, a submodule."""
+    paths = [f["filename"] for f in files if f["status"] != "removed"][:MAX_FILES]
+    return sorted(x.split("\t", 1)[1] for x in git("ls-tree", "-r", ref, "--", *paths).splitlines() if not x.startswith("100644 ")) if paths else []
+
+
+def log_windows(new: dict[str, str]) -> int:
+    """How many eth_getLogs requests the `logs` checks of these files take: one per verify.LOG_WINDOW blocks."""
+    n = 0
+    for t in new.values():
+        head = split(t)[0]
+        for c in head.get("checks") or []:
+            last = c.get("to") or head.get("block") if isinstance(c, dict) else None
+            if isinstance(last, int) and "logs" in c and isinstance(c.get("from"), int):
+                n += max(0, last - c["from"]) // verify.LOG_WINDOW + 1
+    return n
 
 
 def forward() -> None:
     """Open the SSH forward to the archive node through devops' Warpgate bastion (gate.yml leaves the key in
     NODE_SSH_KEY_FILE); a no-op when open. Only that key is offered: failed logins can lock the bastion's CI user."""
     if os.environ.get("NODE_SSH_KEY_FILE"):
-        subprocess.run(["ssh", "-i", os.environ["NODE_SSH_KEY_FILE"], "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes",
-                        "-o", "ExitOnForwardFailure=yes", "-o", "ServerAliveInterval=30", "-f", "-N", "-L",
-                        f"{NODE}:127.0.0.1:8545", os.environ["NODE_SSH"]],
-                       capture_output=True, timeout=60)
+        try:
+            subprocess.run(["ssh", "-i", os.environ["NODE_SSH_KEY_FILE"], "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes",
+                            "-o", "ExitOnForwardFailure=yes", "-o", "ServerAliveInterval=30", "-f", "-N", "-L",
+                            f"{NODE}:127.0.0.1:8545", os.environ["NODE_SSH"]],
+                           capture_output=True, timeout=60)
+        except subprocess.TimeoutExpired:
+            pass  # the bastion did not answer: health() says so
 
 
-def health(blocks: list[int], address_: str) -> str | None:
-    """None when the node is mainnet, synced, past every file's block and keeps state at the oldest; else what failed."""
+def health(blocks: list[int], address_: str) -> tuple[str | None, bool]:
+    """(what failed, worth another try): None when the node is mainnet, synced, past every file's block and keeps state
+    at the oldest. A block the chain has not reached is the file's mistake: no other try."""
     try:
         if nf.rpc("eth_chainId", []) != "0x1":
-            return "the node is not on mainnet"
-        if nf.rpc("eth_syncing", []) is not False:
-            return "the node is syncing"
+            return "the node is not on mainnet", True
+        try:
+            syncing = nf.rpc("eth_syncing", [])
+        except RuntimeError:  # a gateway that does not pass the question on: the head and the old balance below still tell
+            syncing = False
+        if syncing is not False:
+            return "the node is syncing", True
         head = int(nf.rpc("eth_blockNumber", []), 16)
         if head < max(blocks):
-            return f"the node is at block {head:,}, behind block {max(blocks):,}"
+            return f"a file is pinned to block {max(blocks):,}, which the chain has not reached (the node is at {head:,})", False
         nf.rpc("eth_getBalance", [address_, hex(min(blocks))])
     except BaseException as e:  # new_finding.rpc exits on a node it cannot reach
-        return f"{type(e).__name__}: {str(e)[:200]}"
-    return None
+        return f"{type(e).__name__}: {str(e)[:200]}", True
+    return None, False
 
 
-def facts(new: dict[str, str]) -> dict[str, str]:
+def facts(new: dict[str, str], tries: int = TRIES) -> dict[str, str]:
     """Path -> why, for every card and triage entry whose facts or checks the node contradicts, or that could still not
-    be checked after TRIES tries (the reason then starts with "not checked")."""
+    be read after TRIES rounds (the reason then starts with "not checked"). Each round reads again only the files whose
+    reads could not run, after one pause for all of them."""
     folder = WORK / "files"
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     ctx = {"value": False, "names": True, "no_facts": False, "sources": WORK / "sources", "replays": {}}
-    out = {}
-    for path, text in sorted(new.items()):
-        f = folder / Path(path).name
-        f.write_text(text, encoding="utf-8")
-        for attempt in range(TRIES):
-            rows = verify.verify_file(f, ctx)
-            fails = [f"{w}: {x}" for w, s, x in rows if s == verify.FAIL]
-            stuck = [x for x in fails if TRANSIENT.search(x.split(": ", 1)[1]) or x.split(": ", 1)[0] in FLAKY]
-            if not stuck or attempt + 1 == TRIES:
-                break
-            print(f"{path}: {stuck[0]}; trying again in {PAUSE // 60} minutes", flush=True)
-            time.sleep(PAUSE)
-            forward()
-        if stuck:
-            out[path] = f"not checked after {TRIES} tries, {PAUSE // 60} minutes apart: {stuck[0]}"
-        elif fails:
-            out[path] = fails[0]
+    out, todo = {}, sorted(new)
+    for attempt in range(tries):
+        again = []
+        for path in todo:
+            f = folder / Path(path).name
+            f.write_text(new[path], encoding="utf-8")
+            try:
+                rows = verify.verify_file(f, ctx)
+            except Exception as e:  # the node did not answer while the file's facts were read
+                rows = [("its facts", verify.FAIL, f"could not run: {type(e).__name__}: {str(e)[:100]}")]
+            fails = [(w, x) for w, s, x in rows if s == verify.FAIL]
+            stuck = [(w, x) for w, x in fails if TRANSIENT.search(x) or w in FLAKY]
+            out.pop(path, None)
+            if stuck:
+                again.append(path)
+                out[path] = f"not checked after {tries} tries, {PAUSE // 60} minutes apart: {stuck[0][0]}: {stuck[0][1]}"
+            elif fails:
+                out[path] = f"{fails[0][0]}: {fails[0][1]}"
+        todo = again
+        if not todo or attempt + 1 == tries:
+            break
+        print(f"{len(todo)} files with a read that could not run (first: {todo[0]}: {out[todo[0]]}); trying again in {PAUSE // 60} minutes", flush=True)
+        time.sleep(PAUSE)
+        forward()
     return out
 
 
-def merged(repo: str, n: int, head: str) -> tuple[str | None, list[str]]:
-    """(why not, problems): what main's tools/build.py finds in GitHub's test merge of the pull request into main as it
-    is now. `why not` when GitHub has no such merge: it conflicts, or main moved and the merge is not ready yet."""
+def merged(repo: str, n: int, head: str) -> tuple[str | None, list[str], str]:
+    """(why not, problems, main): what main's tools/build.py and the queue's check find in GitHub's test merge of the
+    pull request into main as it is now (commit MAIN). `why not` when GitHub has no such merge: it conflicts, the pull
+    request moved, or main moved and the merge is not ready yet."""
     for _ in range(20):
         pr = json.loads(gh("api", f"repos/{repo}/pulls/{n}"))
         main = gh("api", f"repos/{repo}/branches/main", "--jq", ".commit.sha").strip()
+        if pr["head"]["sha"] != head or pr["state"] != "open":
+            return "the pull request moved while the gate ran: the gate runs again on its new commit", [], main
         if pr["mergeable"] is False:
-            return "it conflicts with main", []
-        if pr["mergeable"] and pr["head"]["sha"] == head and pr.get("merge_commit_sha"):
+            return "it conflicts with main: merge main into your branch (never rebase), run `review.rows sync`, and push", [], main
+        if pr["mergeable"] and pr.get("merge_commit_sha"):
             git("fetch", "--quiet", "--no-tags", "--depth", "1", "origin", f"refs/pull/{n}/merge")
             sha = git("rev-parse", "FETCH_HEAD").strip()
-            parents = re.findall(r"^parent (\w+)$", git("cat-file", "-p", sha), re.M)
-            if parents[:1] == [main]:
+            if re.findall(r"^parent (\w+)$", git("cat-file", "-p", sha), re.M) == [main, head]:
                 break
         time.sleep(15)
     else:
-        return "GitHub has no merge of it into the current main yet: comment `/verify` in a few minutes", []
+        return "GitHub has no merge of it into the current main yet: comment `/verify` in a few minutes", [], main
     tree = WORK / "tree"
     shutil.rmtree(tree, ignore_errors=True)
     tree.mkdir(parents=True)
-    tar = subprocess.run(["git", "-C", str(ROOT), "archive", sha, "findings", "triage", "studies", "code", "patterns.md", "templates"],
+    tar = subprocess.run(["git", "-C", str(ROOT), "archive", sha, "findings", "triage", "studies", "code", "patterns.md", "templates", "review"],
                          check=True, capture_output=True).stdout
     subprocess.run(["tar", "-x", "-C", str(tree)], input=tar, check=True)
-    shutil.copytree(ROOT / "tools", tree / "tools")
-    r = subprocess.run([sys.executable, str(tree / "tools" / "build.py")], cwd=tree, capture_output=True, text=True, timeout=1200)
-    return None, ([x for x in r.stdout.splitlines() if ": " in x] or [r.stdout.strip()[-300:] or r.stderr.strip()[-300:]]) if r.returncode else []
+    shutil.copytree(ROOT / "tools", tree / "tools")  # the rules are this checkout's (main's), whatever the merge holds
+    for p in (ROOT / "review").glob("*.py"):
+        shutil.copy(p, tree / "review" / p.name)
+    b = subprocess.run([sys.executable, str(tree / "tools" / "build.py")], cwd=tree, capture_output=True, text=True, timeout=1200)
+    q = subprocess.run([sys.executable, "-m", "review.rows", "check"], cwd=tree, capture_output=True, text=True, timeout=600)
+    problems = [f"tools/build.py on main with this merged in: {x[:300]}" for x in
+                ([x for x in b.stdout.splitlines() if ": " in x] or [b.stdout.strip()[-300:] or b.stderr.strip()[-300:]])[:10]] if b.returncode else []
+    problems += [f"the queue's files on main with this merged in: {x[:300]}" for x in
+                 (q.stdout.strip().splitlines() or [q.stderr.strip()[-300:]])[:10]] if q.returncode else []
+    return None, problems, main
 
 
-def wait_checks(repo: str, head: str, names=("check", "site"), minutes: int = 90) -> str | None:
+def wait_checks(repo: str, head: str, names=("check", "site"), minutes: int = 90, absent: int = 10) -> str | None:
     """None once each required job has passed on the head commit, else what is wrong."""
-    for _ in range(minutes * 2):
+    for i in range(minutes * 2):
         out = gh("api", f"repos/{repo}/commits/{head}/check-runs", "--paginate", "--jq", ".check_runs[] | [.name, .status, .conclusion] | @json")
         runs = [json.loads(x) for x in out.splitlines() if x]
         if all(any(nm == x and c == "success" for nm, _, c in runs) for x in names):
@@ -206,11 +375,54 @@ def wait_checks(repo: str, head: str, names=("check", "site"), minutes: int = 90
         bad = [x for x in names if any(nm == x for nm, _, _ in runs) and all(nm != x or (st == "completed" and c != "success") for nm, st, c in runs)]
         if bad:
             return f"the {', '.join(bad)} job failed"
+        if i >= absent * 2 and not any(nm in names for nm, _, _ in runs):
+            return (f"no `check` run on this commit after {absent} minutes: the workflows of a first pull request wait for an owner's "
+                    "approval; comment `/verify` once they have run")
         time.sleep(30)
     return f"the {', '.join(names)} jobs did not finish within {minutes} minutes"
 
 
+def comment(repo: str, n: int, text: str) -> None:
+    """A comment of the gate on the pull request, unless its last one says the same."""
+    body = f"{MARK}\n{text}"
+    last = [c["body"] for c in gh_list(f"repos/{repo}/issues/{n}/comments", "{login: .user.login, body}", "per_page=100")
+            if c["login"] == "github-actions[bot]" and MARK in c["body"]][-1:]
+    if last != [body]:
+        gh("api", "-X", "POST", f"repos/{repo}/issues/{n}/comments", body={"body": body})
+
+
+def status(repo: str, head: str, state: str, text: str) -> None:
+    gh("api", "-X", "POST", f"repos/{repo}/statuses/{head}", body={"state": state, "context": "gate", "description": text[:140]})
+
+
+def refuse(repo: str, n: int, head: str, why: list[str]) -> None:
+    comment(repo, n, "\n".join(["**Gate:** not merged.", ""] + [f"- {x}" for x in why] +
+                               ["", "Fix it and push, or comment `/verify` to run the gate again. `uv run tools/gate.py --local` says "
+                                "before a push what the gate would refuse. What the gate cannot merge waits for an owner."]))
+    status(repo, head, "failure", why[0])
+
+
+def node_checks(new: dict[str, str], tries: int = TRIES) -> list[str]:
+    """What the archive node contradicts in these cards and triage entries, or why it could not be asked."""
+    if log_windows(new) > MAX_LOG_WINDOWS:
+        return [f"its `logs` checks take {log_windows(new):,} requests to the node, more than the gate makes for one pull request "
+                f"({MAX_LOG_WINDOWS:,}): narrow their ranges, or an owner merges it"]
+    blocks = [b for b in (split(t)[0].get("block") for t in new.values()) if isinstance(b, int)] or [0]
+    for attempt in range(tries):
+        forward()
+        down, again = health(blocks, address(next(iter(new.values()))) or "0x" + "0" * 40)
+        if not down or not again or attempt + 1 == tries:
+            break
+        time.sleep(PAUSE)
+    if down:
+        return [down if not again else f"the archive node did not answer ({tries} tries, {PAUSE // 60} minutes apart): {down}; "
+                "comment `/verify` once it is back"]
+    return [f"`{p}`: {x}" for p, x in sorted(facts(new, tries).items())]
+
+
 def run(n: int, dry: bool) -> int:
+    """The checks of one pull request (gate.yml's `gate` job): a refusal is said on the pull request; a pull request that
+    passes is handed to the `merge` job (its head commit, in the job's `head` output)."""
     repo = os.environ.get("GITHUB_REPOSITORY") or gh("repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner").strip()
     pr = json.loads(gh("api", f"repos/{repo}/pulls/{n}"))
     author, head = pr["user"]["login"], pr["head"]["sha"]
@@ -219,96 +431,140 @@ def run(n: int, dry: bool) -> int:
         return 0
     if pr["state"] != "open":
         return 0
-    if said and os.environ.get("COMMENT_ID"):
+    if said and os.environ.get("COMMENT_ID") and not dry:
         subprocess.run(["gh", "api", "-X", "POST", f"repos/{repo}/issues/comments/{os.environ['COMMENT_ID']}/reactions",
                         "-f", "content=eyes"], capture_output=True)
-    files = gh_list(f"repos/{repo}/pulls/{n}/files", "{status, filename, previous_filename}")
+    if not dry:
+        status(repo, head, "pending", "checking")  # a run that dies leaves this, not an older answer
+    files = gh_list(f"repos/{repo}/pulls/{n}/files", "{status, filename, previous_filename}", "per_page=100")
     git("fetch", "--quiet", "--no-tags", "--depth", "1", "origin", f"pull/{n}/head")
-    show = lambda ref, p: git("show", f"{ref}:{p}")
-    new, old = {}, {}
-    for f in files:
-        path, prev = f["filename"], f.get("previous_filename")
-        for p in (prev, path) if f["status"] in ("removed", "renamed", "modified") else ():
-            if p and p.startswith(("findings/", "triage/")):
-                try:
-                    old[p] = show("HEAD", p)
-                except subprocess.CalledProcessError:
-                    pass
-        if f["status"] != "removed" and path.startswith(("findings/", "triage/")) and path.endswith(".md"):
-            new[path] = show("FETCH_HEAD", path)
-    added = [show("FETCH_HEAD", f["filename"]) for f in files if f["status"] != "removed" and f["filename"].startswith("review/added/")]
-    labels = {x["name"] for x in pr.get("labels") or []}
-    why = blockers(author, pr["draft"], labels, files, new, old, workers((ROOT / ".github" / "swarm-workers").read_text(encoding="utf-8")),
-                   queue(added))
+    if git("rev-parse", "FETCH_HEAD").strip() != head:
+        return 0  # a push since this run started: the gate runs again on the new commit
+    new, old = texts(files, "FETCH_HEAD", "HEAD")
+    why = blockers(author, pr["draft"], {x["name"] for x in pr.get("labels") or []}, files, new, old,
+                   workers((ROOT / ".github" / "swarm-workers").read_text(encoding="utf-8")), queue(), lanes_held(repo, author), pr["changed_files"],
+                   lambda p: first_author(repo, p))
+    if len(files) <= MAX_FILES and (odd := odd_modes("FETCH_HEAD", files)):
+        why.append("it holds files that are not plain files (a symlink, an executable): " + ", ".join(f"`{p}`" for p in odd[:10]))
     if not why:
         late = wait_checks(repo, head)  # gate.yml starts when the check workflow ends: both jobs have a result by then
         why += [late] if late else []
     if not why and new:
-        blocks = [b for b in (split(t)[0].get("block") for t in new.values()) if isinstance(b, int)] or [0]
-        for attempt in range(TRIES):
-            forward()
-            down = health(blocks, address(next(iter(new.values()))) or "0x" + "0" * 40)
-            if not down or attempt + 1 == TRIES:
-                break
-            time.sleep(PAUSE)
-        if down:
-            why.append(f"the archive node did not answer ({TRIES} tries, {PAUSE // 60} minutes apart): {down}; comment `/verify` once it is back")
-        else:
-            why += [f"`{p}`: {x}" for p, x in sorted(facts(new).items())]
-    if not why:
-        conflict, problems = merged(repo, n, head)
-        why += [conflict] if conflict else [f"tools/build.py on main with this merged in: {x[:300]}" for x in problems[:10]]
-    checked = f"{len(new)} card{'s' if len(new) != 1 else ''} or triage entr{'ies' if len(new) != 1 else 'y'}"
-    body = (f"{MARK}\n**Gate:** {checked}: every fact and check holds on the node, and tools/build.py passes on main with this "
-            "merged in. Merging." if not why else
-            "\n".join([MARK, "**Gate:** not merged.", ""] + [f"- {x}" for x in why] +
-                      ["", "Fix it and push, or comment `/verify` to run the gate again. What the gate cannot merge waits for the owner."]))
+        why += node_checks(new)
     if dry:
-        print(body)
+        print("\n".join(f"- {x}" for x in why) or "every check holds: the merge step would judge it against main")
         return 0
-    ids = [c["id"] for c in gh_list(f"repos/{repo}/issues/{n}/comments", "{id, login: .user.login, body}")
-           if c["login"] == "github-actions[bot]" and MARK in c["body"]][:1]
-
-    def post(text: str) -> None:  # one comment of the gate per pull request, updated on every run
-        if ids:
-            gh("api", "-X", "PATCH", f"repos/{repo}/issues/comments/{ids[0]}", body={"body": text})
-        else:
-            ids.append(json.loads(gh("api", "-X", "POST", f"repos/{repo}/issues/{n}/comments", body={"body": text}))["id"])
-
-    post(body)
-    gh("api", "-X", "POST", f"repos/{repo}/statuses/{head}", body={"state": "failure" if why else "success", "context": "gate",
-                                                                    "description": (why[0] if why else "merging")[:140]})
     if why:
+        refuse(repo, n, head, why)
+        return 0
+    status(repo, head, "pending", "every check holds: waiting for its turn to merge")
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write(f"head={head}\n")
+    return 0
+
+
+def merge(n: int, head: str) -> int:
+    """The merge of a pull request whose checks hold at HEAD (gate.yml's `merge` job, which runs one at a time): main's
+    rules on GitHub's test merge into main as it is now, then the merge, unless main moved meanwhile (an owner's merge):
+    then once more."""
+    repo = os.environ.get("GITHUB_REPOSITORY") or gh("repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner").strip()
+    allowed = workers((ROOT / ".github" / "swarm-workers").read_text(encoding="utf-8"))
+    for _ in range(3):
+        pr = json.loads(gh("api", f"repos/{repo}/pulls/{n}"))
+        if pr["state"] != "open" or pr["head"]["sha"] != head:
+            return 0  # closed, or pushed to since its checks: the gate runs again on the new commit
+        why = blockers(pr["user"]["login"], pr["draft"], {x["name"] for x in pr.get("labels") or []}, [], {}, {}, allowed, set())
+        if not why:
+            conflict, problems, main = merged(repo, n, head)
+            why = [conflict] if conflict else problems
+        if why:
+            refuse(repo, n, head, why)
+            return 0
+        if gh("api", f"repos/{repo}/branches/main", "--jq", ".commit.sha").strip() == main:
+            break
+    else:
+        refuse(repo, n, head, ["main moved three times while this was judged against it: comment `/verify` to try again"])
         return 0
     gh("pr", "review", str(n), "-R", repo, "--approve", "--body", "The gate's checks hold: see its comment.")
     try:
         gh("pr", "merge", str(n), "-R", repo, "--merge", "--match-head-commit", head)
     except subprocess.CalledProcessError as e:
-        post(f"{MARK}\n**Gate:** every check holds, but GitHub refused the merge: {e.stderr.strip()[:300]}. "
-             "Comment `/verify` to try again.")
+        refuse(repo, n, head, [f"every check holds, but GitHub refused the merge: {e.stderr.strip()[:300]}"])
         return 1
     for wf in ("pages.yml", "check.yml"):  # a merge by the workflow's token starts no workflow
         gh("workflow", "run", wf, "-R", repo, "--ref", "main")
+    comment(repo, n, "**Gate:** merged. Every fact and check held on the node, and main's rules pass with this merged in.")
+    status(repo, head, "success", "merged")
     return 0
+
+
+def local(login: str | None, ref: str | None) -> int:
+    """Before a push: the gate's rules on this clone's commits since REF, as far as a clone can tell. Prints what would
+    stop the merge and what it could not judge; exit 1 when something would stop it."""
+    ref = ref or ("upstream/main" if "upstream" in git("remote").split() else "origin/main")
+    files = []
+    for line in git("diff", "--name-status", "-M", git("merge-base", ref, "HEAD").strip(), "HEAD").splitlines():
+        st, *paths = line.split("\t")
+        files.append({"status": {"A": "added", "D": "removed", "M": "modified", "R": "renamed", "C": "copied"}.get(st[0], "changed"),
+                      "filename": paths[-1], "previous_filename": paths[0] if len(paths) > 1 else None})
+    new, old = texts(files, "HEAD", ref)
+    skipped, held, finder = [], None, None
+    try:
+        login = login or gh("api", "user", "--jq", ".login").strip()
+        repo = re.search(r"github\.com[:/](.+?)(?:\.git)?$", git("remote", "get-url", ref.split("/")[0]).strip()).group(1)
+        held, finder = lanes_held(repo, login), lambda p: first_author(repo, p)
+    except (OSError, subprocess.CalledProcessError, AttributeError):
+        skipped.append("whether you hold the lane whose files you change, and who filed the discoveries you confirm (needs `gh`, logged in)"
+                       + ("" if login else "; whether you are listed (--as LOGIN)"))
+    why = blockers(login or "", False, set(), files, new, old, workers(git("show", f"{ref}:.github/swarm-workers")) if login else {""},
+                   queue(ref), held, finder=finder)
+    if odd := odd_modes("HEAD", files):
+        why.append("it holds files that are not plain files (a symlink, an executable): " + ", ".join(f"`{p}`" for p in odd[:10]))
+    for what, cmd in (("tools/build.py", [sys.executable, str(ROOT / "tools" / "build.py")]),
+                      ("the queue's files (review.rows check)", [sys.executable, "-m", "review.rows", "check"])):
+        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+        why += [f"{what}: {x[:300]}" for x in (r.stdout.strip().splitlines() or [r.stderr.strip()[-300:]])[:10]] if r.returncode else []
+    if new and os.environ.get("ETH_RPC_URL"):
+        why += node_checks(new, tries=1)
+    elif new:
+        skipped.append(f"the facts and checks of {len(new)} cards or triage entries on a node (no ETH_RPC_URL): the gate reads them all again")
+    if dirty := git("status", "--porcelain", "--", "findings", "triage", "code", "review").strip().splitlines():
+        skipped.append(f"{len(dirty)} uncommitted changes under findings/, triage/, code/ or review/: the rules read your commits (and "
+                       "tools/build.py your files as they are)")
+    skipped += ["the `check` and `site` jobs, and main as it is when your turn to merge comes: GitHub's side"]
+    print(f"{len(files)} files changed since {ref}, {len(new)} cards or triage entries" + (f", as @{login}" if login else ""))
+    print("\n".join(["would stop the merge:"] + [f"- {x}" for x in why]) if why else "nothing here would stop the merge")
+    print("\n".join(["not judged here:"] + [f"- {x}" for x in skipped]))
+    return 1 if why else 0
 
 
 def selftest() -> int:
     """The merge rules (blockers) on made-up pull requests."""
-    card = (ROOT / "templates/examples/findings/etherdelta-8d12a197-order-signature.md").read_text(encoding="utf-8")
+    example = (ROOT / "templates/examples/findings/etherdelta-8d12a197-order-signature.md").read_text(encoding="utf-8")
     row = "0x8d12a197cb00d4747a1fe03395095ce2a5cc6819"  # the example card's contract, a row of the queue here
-    other = card.replace(row, "0x" + "1" * 40)  # a card of a study, for a contract that is no row
-    alone = other.replace("\nstudy: top-callers-classification\n", "\nstudy:\n")  # a discovery
+    ok_ = {"reason": "every claim holds"}
+    card = stamped(example, "someone", ok_, "test")
+    files_only = stamped(example, "someone", ok_, "test", node=False)
+    other = stamped(example.replace(row, "0x" + "1" * 40), "someone", ok_, "test")  # a study's card for a contract that is no row
+    found = example.replace(row, "0x" + "1" * 40).replace("\nstudy: top-callers-classification\n", "\nstudy:\n")  # a discovery, unchecked
+    alone = stamped(found, "someone", ok_, "test")
+    waiting = stamped(found.replace("status: confirmed", "status: candidate"), "someone", ok_, "test")  # checked by its own finder
+    rerated = card.replace("severity: HIGH", "severity: MEDIUM")
+    booked = card.replace("\nrelated: []\n", "\nrelated: [some-other-card]\n")
+    assert rerated != card and booked != card, "selftest is out of date: the example card's severity and related lines"
     ok = {"someone"}
     f = lambda status, path, prev=None: {"status": status, "filename": path, "previous_filename": prev}
+    lane = [f("modified", "review/state/reader-10.tsv"), f("modified", "review/ledger/reader-10.tsv")]
     cases = [
-        ("a lane's filing", [f("added", "findings/a.md"), f("modified", "review/state/reader-10.tsv"), f("modified", "review/ledger/reader-10.tsv")],
-         {"findings/a.md": card}, {}, None),
+        ("a lane's filing", [f("added", "findings/a.md"), *lane], {"findings/a.md": card}, {}, None),
         ("an author not in the list", [f("added", "findings/a.md")], {"findings/a.md": card}, {}, "not in `.github/swarm-workers`"),
-        ("a change of the tools", [f("modified", "tools/build.py")], {}, {}, "only the owner merges"),
-        ("a change of patterns.md", [f("modified", "patterns.md"), f("added", "triage/x.md")], {"triage/x.md": alone}, {}, "only the owner merges"),
-        ("the allowlist itself", [f("modified", ".github/swarm-workers")], {}, {}, "only the owner merges"),
-        ("the lanes", [f("modified", "review/lanes.tsv")], {}, {}, "only the owner merges"),
-        ("a discovery filed in the queue", [f("added", "triage/x.md")], {"triage/x.md": alone}, {}, None),
+        ("a change of the tools", [f("modified", "tools/build.py")], {}, {}, "only an owner merges"),
+        ("a change of patterns.md", [f("modified", "patterns.md"), f("added", "triage/x.md")], {"triage/x.md": alone}, {}, "only an owner merges"),
+        ("the allowlist itself", [f("modified", ".github/swarm-workers")], {}, {}, "only an owner merges"),
+        ("the lanes", [f("modified", "review/lanes.tsv")], {}, {}, "only an owner merges"),
+        ("another lane's files", [f("added", "findings/a.md"), f("modified", "review/state/reader-11.tsv")], {"findings/a.md": card}, {}, "does not hold"),
+        ("a discovery filed in the queue", [f("added", "triage/x.md")], {"triage/x.md": example.replace(row, "0x" + "1" * 40)}, {}, None),
         ("a discovery moved from the queue", [f("renamed", "findings/x.md", "triage/x.md")], {"findings/x.md": alone}, {"triage/x.md": alone}, None),
         ("a discovery moved and rewritten", [f("removed", "triage/x.md"), f("added", "findings/x.md")],
          {"findings/x.md": alone}, {"triage/x.md": alone}, None),
@@ -316,25 +572,62 @@ def selftest() -> int:
         ("a study's card for a contract that is no row", [f("added", "findings/y.md")], {"findings/y.md": other}, {}, "only from the queue"),
         ("a discovery from a triage entry not on main", [f("added", "triage/x.md"), f("added", "findings/x.md")],
          {"triage/x.md": alone, "findings/x.md": alone}, {}, "only from the queue"),
-        ("a card removed, its contract left without one", [f("removed", "findings/a.md")], {}, {"findings/a.md": card}, "removes cards"),
+        ("a triage entry replaced by a card for another contract", [f("removed", "triage/x.md"), f("added", "findings/x.md")],
+         {"findings/x.md": alone}, {"triage/x.md": card}, "only from the queue"),
+        ("a triage entry removed alone", [f("removed", "triage/x.md")], {}, {"triage/x.md": alone}, "it removes"),
+        ("a triage entry renamed", [f("renamed", "triage/y.md", "triage/x.md")], {"triage/y.md": alone}, {"triage/x.md": alone}, None),
+        ("a card removed, its contract left without one", [f("removed", "findings/a.md")], {}, {"findings/a.md": card}, "it removes"),
         ("a card replaced by one for the same contract", [f("removed", "findings/a.md"), f("added", "findings/b.md")],
          {"findings/b.md": card}, {"findings/a.md": card}, None),
+        ("a card renamed", [f("renamed", "findings/b.md", "findings/a.md")], {"findings/b.md": example}, {"findings/a.md": example}, None),
         ("a card replaced by one for another contract", [f("removed", "findings/a.md"), f("added", "findings/b.md")],
-         {"findings/b.md": other}, {"findings/a.md": card}, "removes cards"),
-        ("decompiled code and a held row's work", [f("added", "code/abc.sol"), f("added", "review/held/0xab-x/out/draft.json")], {}, {}, None),
+         {"findings/b.md": other}, {"findings/a.md": card}, "it removes"),
+        ("a card rewritten for another contract", [f("modified", "findings/a.md")], {"findings/a.md": other}, {"findings/a.md": card}, "it removes"),
+        ("a card that enters with no recorded check", [f("added", "findings/a.md"), *lane], {"findings/a.md": example}, {}, "records no check"),
+        ("a card that enters with a check made without a node", [f("added", "findings/a.md"), *lane], {"findings/a.md": files_only}, {}, "records no check"),
+        ("a card whose claims changed after its check", [f("modified", "findings/a.md")], {"findings/a.md": rerated}, {"findings/a.md": card}, "records no check"),
+        ("a card whose claims changed, checked again without a node", [f("modified", "findings/a.md")],
+         {"findings/a.md": stamped(example.replace("severity: HIGH", "severity: MEDIUM"), "someone", ok_, "test", node=False)}, {"findings/a.md": example}, None),
+        ("a card whose bookkeeping changed", [f("modified", "findings/a.md")], {"findings/a.md": booked}, {"findings/a.md": example}, None),
+        ("decompiled code and a held row's work", [f("added", "code/abc.sol"), f("added", "review/held/0xab-x/out/draft.json"), *lane], {}, {}, None),
+        ("a held row's work without a lane", [f("added", "review/held/0xab-x/out/draft.json")], {}, {}, "holds no lane"),
+        ("more cards than one pull request takes", [f("added", f"findings/c{i}.md") for i in range(MAX_CARDS + 1)],
+         {f"findings/c{i}.md": card for i in range(MAX_CARDS + 1)}, {}, "at most"),
     ]
     wrong = []
     for name, files, new, old, expect in cases:
-        why = blockers("someone" if "not in the list" not in name else "stranger", False, set(), files, new, old, ok, {row})
+        why = blockers("someone" if "not in the list" not in name else "stranger", False, set(), files, new, old, ok, {row},
+                       {"reader-10"} if "without a lane" not in name else set(), finder=lambda p: "its-finder")
+        if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
+            wrong.append(f"{name}: {why}")
+        wrong += [f"{name}: a refusal of no kind: {w}" for w in why if kind(w) == "other"]
+    move = [f("renamed", "findings/x.md", "triage/x.md")]
+    for name, files, new, old, finder, expect in [
+        ("its finder confirms a discovery", move, {"findings/x.md": alone}, {"triage/x.md": found}, "Someone", "someone other than"),
+        ("its finder files a discovery as a candidate", move, {"findings/x.md": waiting}, {"triage/x.md": found}, "someone", None),
+        ("its finder confirms it later", [f("modified", "findings/x.md")], {"findings/x.md": alone}, {"findings/x.md": waiting}, "someone", "someone other than"),
+        ("someone else confirms it later", [f("modified", "findings/x.md")], {"findings/x.md": alone}, {"findings/x.md": waiting}, "its-finder", None),
+        ("a discovery nobody is known to have filed", move, {"findings/x.md": alone}, {"triage/x.md": found}, "", "someone other than"),
+        ("a lane's card confirmed by whoever filed it as a candidate", [f("modified", "findings/a.md")],
+         {"findings/a.md": card}, {"findings/a.md": stamped(example.replace("status: confirmed", "status: candidate"), "someone", ok_, "test")}, "someone", None),
+    ]:
+        why = blockers("someone", False, set(), files, new, old, ok, {row}, set(), finder=lambda p: finder)
         if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
             wrong.append(f"{name}: {why}")
     if not blockers("someone", True, set(), [], {}, {}, ok, set()) or not blockers("someone", False, {"no-merge"}, [], {}, {}, ok, set()):
         wrong.append("a draft or a no-merge pull request is not stopped")
+    if not blockers("someone", False, set(), [f("added", "code/a.sol")], {}, {}, ok, set(), count=2):
+        wrong.append("a pull request with files GitHub did not list is not stopped")
+    if not blockers("someone", False, set(), [f("added", f"code/{i}.sol") for i in range(MAX_FILES + 1)], {}, {}, ok, set()):
+        wrong.append("a pull request with more files than the gate reads is not stopped")
     if workers("# who\nAlice  # first\n\nbob\n") != {"alice", "bob"}:
         wrong.append("workers() misreads the list")
     first = json.loads(gzip.decompress((ROOT / "review/data/rows.jsonl.gz").read_bytes()).split(b"\n", 1)[0])["address"]
-    if first not in queue([]) or "0x" + "1" * 40 in queue([]) or "0x" + "2" * 40 not in queue(['{"address": "0x' + "2" * 40 + '"}']):
+    if first not in queue() or "0x" + "1" * 40 in queue():
         wrong.append("queue() misreads the study's rows")
+    wide = example.replace("\nchecks:\n", "\nchecks:\n- id: wide\n  logs: \"0x" + "1" * 40 + "\"\n  topic: \"0x" + "2" * 64 + "\"\n  from: 1\n  to: 30001\n  min: 1\n", 1)
+    if wide == example or log_windows({"a": wide}) - log_windows({"a": example}) != 4:
+        wrong.append("log_windows() miscounts a `logs` check's requests")
     print("\n".join(wrong) if wrong else "selftest passed")
     return 1 if wrong else 0
 
@@ -342,14 +635,20 @@ def selftest() -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("pr", nargs="?", type=int)
-    ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--dry", action="store_true", help="with PR: print the answer, change nothing")
+    ap.add_argument("--merge", metavar="SHA", help="with PR: the merge step, for the head commit whose checks hold")
+    ap.add_argument("--local", action="store_true", help="the rules on this clone's commits since main")
+    ap.add_argument("--as", dest="login", metavar="LOGIN", help="with --local: your GitHub login (default: gh's)")
+    ap.add_argument("--ref", help="with --local: main as you last fetched it (default: upstream/main, else origin/main)")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
+    if args.local:
+        return local(args.login, args.ref)
     if args.pr is None:
-        ap.error("give a pull request number, or --selftest")
-    return run(args.pr, args.dry)
+        ap.error("give a pull request number, --local or --selftest")
+    return merge(args.pr, args.merge) if args.merge else run(args.pr, args.dry)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,11 @@
 # The gate: merges an approved participant's pull request once its files are sound (tools/gate.py). No model judges
 # here: whoever files a card has checked it first (SWARM.md, "Acceptance rules"). It starts when the `check` workflow of
-# a pull request finishes, and again on a `/verify` comment. workflow_run and issue_comment run this file from main,
-# with the archive node's key: the pull request's files are read as data, and nothing from them runs.
+# a pull request finishes, and again on a `/verify` comment. workflow_run and issue_comment run this file from main:
+# the pull request's files are read as data, and nothing from them runs.
+#
+# Three jobs. `pr` finds the pull request. `gate` checks it, any number of pull requests at once: it holds the archive
+# node's key and cannot write to the repository. `merge` judges it against main as it is at that moment and merges
+# it, one pull request at a time and in the order they arrive: it can write, and holds no key.
 name: gate
 
 on:
@@ -16,16 +20,7 @@ on:
         description: Pull request number
         required: true
 
-permissions:
-  contents: write
-  pull-requests: write
-  statuses: write
-  actions: write
-
-# a finished check of a push to main gets a group of its own and is skipped: it must not cancel a pull request's gate
-concurrency:
-  group: gate-${{ (github.event_name == 'workflow_run' && github.event.workflow_run.event != 'pull_request') && github.run_id || github.event.issue.number || inputs.pr || github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_sha }}
-  cancel-in-progress: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' }}
+permissions: {}
 
 env:
   GH_TOKEN: ${{ github.token }}
@@ -33,11 +28,17 @@ env:
 
 jobs:
   pr:
+    # a /verify comment starts anything only from the pull request's author or an owner (the logins of MAINTAINERS):
+    # nobody else's comment starts a job, replaces a run in progress, or comes near the node's key
     if: >-
       (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request') ||
       github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, '/verify'))
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, '/verify') &&
+      (github.event.comment.user.login == github.event.issue.user.login ||
+      contains(fromJSON('["CPerezz", "parithosh", "kevaundray", "jochem-brouwer"]'), github.event.comment.user.login)))
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
     outputs:
       n: ${{ steps.pr.outputs.n }}
     steps:
@@ -45,14 +46,15 @@ jobs:
         env:
           N: ${{ github.event.issue.number || inputs.pr }}
           SHA: ${{ github.event.workflow_run.head_sha }}
+          BRANCH: ${{ github.event.workflow_run.head_repository.owner.login }}:${{ github.event.workflow_run.head_branch }}
         run: |
-          if [ -z "$N" ]; then  # a finished check of a pull request: the open pull request at that commit, unless a draft
-            N=$(gh pr list -R "$GITHUB_REPOSITORY" --state open --search "$SHA" --json number,isDraft \
-                -q '[.[] | select(.isDraft | not)][0].number // empty')
+          if [ -z "$N" ]; then  # a finished check: the open pull request of that branch at that commit, unless a draft
+            N=$(gh api -X GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f head="$BRANCH" \
+                --jq '[.[] | select(.head.sha == env.SHA and (.draft | not))][0].number // empty')
             # only a pull request that touches cards, triage entries or the queue
-            if [ -n "$N" ] && ! gh pr view "$N" -R "$GITHUB_REPOSITORY" --json files -q '.files[].path' \
-                | grep -q -E '^(findings/|triage/|review/(state|ledger|added|held)/)'; then
-              N=""
+            if [ -n "$N" ]; then
+              FILES=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$N/files" --paginate --jq '.[].filename')
+              grep -q -E '^(findings/|triage/|review/(state|ledger|added|held)/)' <<<"$FILES" || N=""
             fi
           fi
           echo "n=$N" >> "$GITHUB_OUTPUT"
@@ -62,6 +64,17 @@ jobs:
     if: needs.pr.outputs.n != ''
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: write
+      statuses: write
+    # one run per pull request: a new push or /verify replaces the run in progress (this job merges nothing)
+    concurrency:
+      group: gate-${{ needs.pr.outputs.n }}
+      cancel-in-progress: true
+    outputs:
+      head: ${{ steps.gate.outputs.head }}
     env:
       PR: ${{ needs.pr.outputs.n }}
     steps:
@@ -77,7 +90,8 @@ jobs:
           echo "eu.gate.ethdevops.io ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOgaG25a9sVNhSnRuuXmWpuXTyH6e1AUkPYqc5NH7qm0" > ~/.ssh/known_hosts
           printf '%s\n' "$NODE_SSH_KEY" > "$RUNNER_TEMP/node_key"
           chmod 600 "$RUNNER_TEMP/node_key"
-      - run: uv run tools/gate.py "$PR"
+      - id: gate
+        run: uv run tools/gate.py "$PR"
         env:
           ETH_RPC_URL: http://127.0.0.1:8545
           NODE_SSH: bot_pq-ci:gas-repricing-rpc@eu.gate.ethdevops.io
@@ -85,3 +99,28 @@ jobs:
           COMMENT: ${{ github.event.comment.body }}
           COMMENT_BY: ${{ github.event.comment.user.login }}
           COMMENT_ID: ${{ github.event.comment.id }}
+
+  merge:
+    needs: [pr, gate]
+    if: needs.gate.outputs.head != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      pull-requests: write
+      statuses: write
+      actions: write
+    # merges take turns, every one of them: each is judged against main as the merge before left it
+    concurrency:
+      group: gate-merge
+      queue: max
+    env:
+      PR: ${{ needs.pr.outputs.n }}
+      HEAD: ${{ needs.gate.outputs.head }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run tools/gate.py "$PR" --merge "$HEAD"

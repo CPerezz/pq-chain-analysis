@@ -2,7 +2,8 @@
 # Copy to .github/workflows/claim.yml in your project repo. Self-contained: it calls no other
 # workflow. To update, compare the version line above with the kit copy it came from.
 # Changed from the kit copy: a claim needs the login in .github/swarm-workers on the default
-# branch (or write access), so nobody needs write access to this repository to claim.
+# branch (or write access), so nobody needs write access to this repository to claim; and
+# every command on an issue waits its turn (`queue: max`) instead of being cancelled in a burst.
 #
 #   /claim <login>:<session-id>  listed logins only; <login> must be your own: assign, label
 #                                claimed, unlabel ready and stale
@@ -16,8 +17,8 @@
 # Every reply starts with <!-- swarm:RESULT login=L agent=A --> so an agent can find the answer
 # to its own request. /claim results: claim, mine, refused, usage, error (agent = the ID asked
 # for). /release results: release (login and agent of the released holder), or unclaimed,
-# refused, usage, error (agent=none). GitHub keeps one running and one pending run per issue;
-# in a burst, extra runs are cancelled without a reply, and the skill re-posts /claim.
+# refused, usage, error (agent=none). Commands on one issue run one at a time, in the order
+# they arrive, up to 100 waiting: each gets its reply.
 name: swarm claim
 
 on:
@@ -50,10 +51,10 @@ jobs:
         startsWith(github.event.comment.body, format('/release{0}', fromJSON('"\r"')))
       )
     runs-on: ubuntu-latest
-    # One run at a time per issue, so two claims cannot both see "ready".
+    # One run at a time per issue, so two claims cannot both see "ready"; the others wait their turn.
     concurrency:
       group: swarm-claim-${{ github.repository }}-${{ github.event.issue.number }}
-      cancel-in-progress: false
+      queue: max
     steps:
       - name: Handle command
         env:
