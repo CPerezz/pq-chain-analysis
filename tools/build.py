@@ -20,6 +20,7 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import yaml
 
@@ -149,6 +150,13 @@ def date(p, where, d, key, required=False):
 
 def pinned(url) -> bool:
     return isinstance(url, str) and url.startswith("http") and bool(COMMIT.search(url))
+
+
+def public(url: str) -> bool:
+    """An https link to a named public host: CI opens a `ref` from a runner that also reaches the archive node."""
+    host = (urlsplit(url).hostname or "").lower()
+    return (url.startswith("https://") and "." in host and not re.fullmatch(r"[\d.]+", host) and ":" not in host
+            and not host.endswith(("localhost", ".local", ".internal")))
 
 
 def load_patterns(p: Problems, path: Path = ROOT / "patterns.md") -> dict[str, dict]:
@@ -330,6 +338,8 @@ def check_checks(p: Problems, w: str, checks, final: bool, parts: list[str]) -> 
         elif kind == "ref":
             if not pinned(target):
                 p.add(cw, "ref must be a link that carries a full commit hash")
+            elif not public(target):
+                p.add(cw, "ref must be an https link to a public site")
         elif not isinstance(target, str) or not ADDRESS.match(target):
             p.add(cw, f"{kind} must be a lowercase 0x address, quoted")
         if kind == "code" and c.get("is") not in CODE_IS:
@@ -657,6 +667,10 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
         ("a study without Limits", {"change": (study, "## Limits", "## Caveats")}, "sections must be"),
         ("a study whose code link has no commit", {"change": (study, "/tree/0123456789abcdef0123456789abcdef01234567", "/tree/main")},
          "full commit hash"),
+        *[(f"a ref check that opens {what}", {"change": (ed, "checks:\n- id: signed-order", f"checks:\n- id: a-record\n  ref: \"{url}/x/"
+           "0123456789abcdef0123456789abcdef01234567\"\n  says: a written record of a run\n  for: [notes]\n- id: signed-order")}, expect)
+          for what, url, expect in (("a public site", "https://github.com", None), ("this machine", "https://127.0.0.1:8545", "public site"),
+                                    ("a host by its name alone", "https://localhost", "public site"), ("a site without TLS", "http://github.com", "public site"))],
         ("a card whose study is not its first source", {"change": (ed, "\nstudy: top-callers-classification\n", "\nstudy: eip-8151-impact\n")},
          "the first source is its study"),
         ("another study's source about another issue",

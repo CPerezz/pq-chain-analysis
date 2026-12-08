@@ -42,7 +42,7 @@ sources:
   date: 2026-11-18
   by: ai-assisted                  # ai-assisted | project-team | other
   verdict: reported                # reported | confirmed | refuted
-reviews: []                        # added by reviewers: who, date, by, verdict (confirmed | refuted), note
+reviews: []                        # added by reviewers: who, date, by, verdict (confirmed | refuted), note; tools/verify_card.py adds the record of its check (claims)
 related: []                        # other findings on the same contract
 ---
 

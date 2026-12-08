@@ -4,13 +4,16 @@
 # ///
 """Check one card the way CI's verifier used to, before it enters findings/ (SWARM.md, "Acceptance rules").
 
-    uv run tools/verify_card.py --card FILE [--save PATH]     prepare the evidence, ask Claude (your own login), print the
-                                                             verdict; --save writes it where review.file looks for it
+    uv run tools/verify_card.py --card FILE --stamp WHO       prepare the evidence, ask Claude (your own login), print the
+                                                             verdict; on an accept, record the check in the card's
+                                                             `reviews` under WHO (your agent ID and model family)
+    uv run tools/verify_card.py --card FILE --save PATH       the same for a row of review/: the verdict goes where
+                                                             review.file looks for it, which records it when it files
     uv run tools/verify_card.py --prepare FILE                prepare the evidence only, for another model: it follows
                                                              tools/verify_card.md in the printed folder, writes answer.json
-    uv run tools/verify_card.py --card FILE --answer JSON [--save PATH]   take that answer instead of asking Claude
-    uv run tools/verify_card.py --pattern PQ-n                review one pattern of this checkout against the others
-                                                             (tools/verify_pattern.md)
+    uv run tools/verify_card.py --card FILE --answer JSON [--stamp WHO | --save PATH]   take that answer instead
+    uv run tools/verify_card.py --pattern PQ-n [--prepare]    review one pattern of this checkout against the others
+                                                             (tools/verify_pattern.md); --prepare: for another model
     uv run tools/verify_card.py --mcp BLOCK                   the node tool Claude calls: an MCP server on stdin and stdout
     uv run tools/verify_card.py --selftest
 
@@ -26,8 +29,10 @@ Without a node, `--no-node` (with --card or --prepare) runs only the source and 
 the files: enough to complete a card already filed or queued, not to move one into findings/ (SWARM.md, "Acceptance
 rules"). The gate re-reads the rest on every pull request.
 
-A saved verdict carries the SHA-256 of what the card claims (`essence_sha`: all of it but `related`, `reviews`,
-`sources` and History), so a card edited after its check needs a new one (`saved`).
+A check is recorded as a `reviews` entry whose `claims` is the SHA-256 of what the card claims (`claims`: all of it
+but its id, `related`, `reviews`, `sources` and History; a check made without a node gives another value). The gate
+merges a card that enters findings/, or whose claims change, only with an entry that matches: a card edited after
+its check needs a new one.
 """
 
 import argparse
@@ -58,7 +63,16 @@ VIEM = "npm:viem@2.21.0"  # cached once by viem(): the node tool runs with --cac
 PROMPT = (ROOT / "tools" / "verify_card.md").read_text(encoding="utf-8")
 PATTERN_PROMPT = (ROOT / "tools" / "verify_pattern.md").read_text(encoding="utf-8")
 SECTION = re.compile(r"^## (PQ-\d+): .*?(?=^## |\Z)", re.M | re.S)  # one pattern of patterns.md, heading to next heading
-BOOKKEEPING = ("related", "reviews", "sources")
+BOOKKEEPING = ("id", "related", "reviews", "sources")  # the id is the file's name, the rest is who found and checked it
+NEXT = {  # what a rejection asks of whoever ran the check (AGENTS.md, "Checking an entry")
+    "false": "a claim is wrong: correct it, and check again",
+    "unproven": "nothing backs a claim: add the check that shows it, or move the sentence to ### Questions (the card stays a candidate)",
+    "not-affected": "the contract is not affected: do not file it (a row of review/: settle it as removed, with its disproof; an entry "
+                    "of triage/: delete it and say why on your task)",
+    "duplicate": "another card covers this issue: do not file it; what is new goes into that card as a `sources` entry",
+    "sensitive": "a fault usable today: write nothing about it in this repository; report it through the Security tab and say only "
+                 "that on your task",
+}
 CARD = re.compile(r"^format:\s*2\s*$", re.M)
 ADDRESS = re.compile(r"^\s*(?:-\s+)?(?:address|proxy_of):\s*['\"]?(0x[0-9a-fA-F]{40})", re.M)
 TX_LINK = re.compile(r"/tx/(0x[0-9a-fA-F]{64})")
@@ -138,16 +152,44 @@ def sections(body: str) -> dict[str, str]:
 
 
 def essence(text: str) -> str:
-    """What a card claims: all of it but `related`, `reviews`, `sources` and History."""
+    """What a card claims: all of it but its id, `related`, `reviews`, `sources` and History."""
     head, body = split(text)
     sec = sections(body)
     sec.pop("History", None)
     return json.dumps([{k: v for k, v in head.items() if k not in BOOKKEEPING}, sec], sort_keys=True, default=str)
 
 
-def essence_sha(text: str) -> str:
-    """The SHA-256 of what a card claims (essence): the claims a saved verdict is good for."""
-    return hashlib.sha256(essence(text).encode()).hexdigest()
+def claims(text: str, node: bool = True) -> str:
+    """The SHA-256 of what a card claims (essence): what a check is good for. A check made without a node gives another
+    value, so that the two are told apart."""
+    return hashlib.sha256((essence(text) + ("" if node else "\nno node")).encode()).hexdigest()
+
+
+def checked(text: str) -> str | None:
+    """How a card's claims, as they are now, were checked: "node", "files" (without a node), or None when no `reviews`
+    entry records a check of them."""
+    got = {str(r.get("claims")) for r in split(text)[0].get("reviews") or [] if isinstance(r, dict) and r.get("verdict") == "confirmed"}
+    return "node" if claims(text) in got else "files" if claims(text, False) in got else None
+
+
+def stamped(text: str, who: str, verdict: dict, model: str, node: bool = True) -> str:
+    """TEXT with an accepted check recorded as a `reviews` entry: who ran it, with which model, and the claims it is
+    good for."""
+    end = text.find("\n---\n", 4)
+    head, rest = text[:end + 1], text[end + 1:]
+    entry = (f"- who: {json.dumps(who)}\n  date: {dt.date.today().isoformat()}\n  by: ai-assisted\n  verdict: confirmed\n"
+             f"  note: {json.dumps(f'tools/verify_card.py, {model}: ' + verdict['reason'])}\n  claims: \"{claims(text, node)}\"\n")
+    m = re.search(r"^reviews:[ \t]*(?:\[\s*\])?[ \t]*\n((?:(?:- |  ).*\n)*)", head, re.M)
+    if m:
+        head = head[:m.start()] + "reviews:\n" + m.group(1) + entry + head[m.end():]
+    elif re.search(r"^reviews:", head, re.M):
+        raise ValueError("the card's `reviews` is not a block list: write one entry per `- who:` line")
+    else:
+        head += "reviews:\n" + entry
+    out = head + rest
+    if claims(out, node) != claims(text, node) or checked(out) != ("node" if node else "files"):
+        raise ValueError("the check could not be recorded in this card's header")
+    return out
 
 
 def safe(path: str) -> Path:
@@ -427,30 +469,44 @@ def mcp(block: int) -> None:
             reply(i, error={"code": -32601, "message": f"no method {method}"})
 
 
-def save(path: Path, text: str, verdict: dict, model: str) -> None:
-    """The verdict where review.file looks for it, good only for the card's claims as they are now (essence_sha)."""
-    path.write_text(json.dumps({**verdict, "essence": essence_sha(text), "model": model,
+def save(path: Path, text: str, verdict: dict, model: str, node: bool = True) -> None:
+    """The verdict where review.file looks for it, good only for the card's claims as they are now (claims)."""
+    path.write_text(json.dumps({**verdict, "claims": claims(text, node), "model": model,
                                 "at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}, indent=1) + "\n")
 
 
 def saved(path: Path, text: str) -> str | None:
-    """None when PATH holds an accepting verdict for TEXT's claims as they are now, else why not."""
+    """None when PATH holds an accepting verdict, made with a node, for TEXT's claims as they are now; else why not."""
     try:
         v = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return "no verdict of tools/verify_card.py --save"
-    if v.get("essence") != essence_sha(text):
+    if v.get("claims") == claims(text, False):
+        return "its check ran without a node: run it again with one"
+    if v.get("claims") != claims(text):
         return "the card changed since its verdict: check it again"
     return None if v.get("verdict") == "accept" else f"its verdict is a rejection ({v.get('class')}): {v.get('reason')}"
 
 
 def selftest() -> int:
-    """essence_sha sees claims and ignores bookkeeping; answer() and saved() refuse what they should."""
+    """claims sees claims and ignores bookkeeping; a check is recorded and found again; answer() and saved() refuse
+    what they should."""
     card = (ROOT / "templates/examples/findings/etherdelta-8d12a197-order-signature.md").read_text(encoding="utf-8")
     booked = card.replace("reviews:\n", "reviews:\n- who: someone\n  date: 2026-12-08\n  by: ai-assisted\n  verdict: confirmed\n", 1)
     claimed = card.replace("severity: HIGH", "severity: MEDIUM")
-    assert booked != card and essence_sha(booked) == essence_sha(card), "a review entry changes no claim"
-    assert claimed != card and essence_sha(claimed) != essence_sha(card), "a changed claim changes the essence"
+    assert booked != card and claims(booked) == claims(card), "a review entry changes no claim"
+    assert claimed != card and claims(claimed) != claims(card), "a changed claim changes the claims"
+    assert claims(card.replace("id: etherdelta-8d12a197", "id: etherdelta-8d12a1970000", 1)) == claims(card), "the id is the file's name"
+    ok = answer({"verdict": "accept", "reason": "every claim holds"})
+    bare = re.sub(r"^reviews:\n(?:(?:- |  ).*\n)*", "reviews: []\n", card, flags=re.M)
+    assert bare != card and not split(bare)[0]["reviews"], "the example card has a review to take out"
+    for text in (card, booked, bare, bare.replace("reviews: []\n", "", 1)):
+        assert checked(text) is None, "no check recorded yet"
+        done = stamped(text, "someone:session, a model", ok, "test")
+        assert checked(done) == "node" and split(done)[0]["reviews"][-1]["who"] == "someone:session, a model", "a recorded check is found"
+        assert len(split(done)[0]["reviews"]) == len(split(text)[0].get("reviews") or []) + 1, "the entries already there stay"
+        assert checked(done.replace("severity: HIGH", "severity: MEDIUM")) is None, "a claim changed after the check"
+        assert checked(stamped(text, "someone", ok, "test", node=False)) == "files", "a check without a node is told apart"
     for bad in ({"verdict": "maybe", "reason": "x"}, {"verdict": "reject", "class": "", "reason": "x"},
                 {"verdict": "reject", "class": "wrong", "reason": "x"}, {"verdict": "accept", "reason": " "}):
         try:
@@ -462,9 +518,11 @@ def selftest() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         p = Path(tmp) / "verify.json"
         assert saved(p, card), "no verdict saved yet"
-        save(p, card, answer({"verdict": "accept", "reason": "every claim holds"}), "test")
+        save(p, card, ok, "test")
         assert saved(p, card) is None and saved(p, booked) is None, "an accepting verdict for these claims"
         assert saved(p, claimed), "the claims changed since the verdict"
+        save(p, card, ok, "test", node=False)
+        assert saved(p, card), "a check without a node files nothing"
         save(p, card, answer({"verdict": "reject", "class": "false", "reason": "no"}), "test")
         assert saved(p, card), "a rejection files nothing"
     assert urlsplit("http://127.0.0.1:8546/reader-10").netloc == "127.0.0.1:8546"
@@ -475,9 +533,10 @@ def selftest() -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--card", type=Path, metavar="FILE", help="a card: in findings/, in triage/, or a review row's finding.md")
-    ap.add_argument("--prepare", type=Path, metavar="FILE", help="prepare the evidence folder only, for another model")
+    ap.add_argument("--prepare", nargs="?", const=True, metavar="FILE", help="prepare the evidence folder only, for another model")
     ap.add_argument("--answer", type=Path, metavar="JSON", help="with --card: that model's answer instead of Claude's")
     ap.add_argument("--save", type=Path, metavar="PATH", help="with --card: write the verdict (a review row's verify.json)")
+    ap.add_argument("--stamp", metavar="WHO", help="with --card: on an accept, record the check in the card's `reviews` under WHO")
     ap.add_argument("--pattern", metavar="PQ-n")
     ap.add_argument("--mcp", type=int, metavar="BLOCK")
     ap.add_argument("--no-node", action="store_true", help="with --card or --prepare: no node; the source and link checks only")
@@ -497,10 +556,13 @@ def main() -> int:
                 if re.search(rf"^pattern: {args.pattern}$", (t := p.read_text(encoding="utf-8"))[:2000], re.M)]
         ev = prepare_pattern(args.pattern, m.group(0).strip(), text.replace(m.group(0), ""), mine)
         print(f"evidence: {ev}")
+        if args.prepare:
+            print(f"Have your model follow {ROOT / 'tools' / 'verify_pattern.md'} in that folder, and post its verdict on the pull request.")
+            return 0
         viem()
         print(json.dumps(ask(ev, 0, PATTERN_PROMPT), indent=1))
         return 0
-    path = args.card or args.prepare
+    path = args.card or (Path(args.prepare) if isinstance(args.prepare, str) else None)
     if not path or (args.answer and not args.card):
         ap.error("give --card FILE (with --answer JSON for another model's answer), --prepare FILE, --pattern PQ-n or --selftest")
     text = path.read_text(encoding="utf-8")
@@ -523,16 +585,21 @@ def main() -> int:
         elif args.prepare:
             print(f"Have your model follow {ROOT / 'tools' / 'verify_card.md'} in that folder and write its answer, "
                   f"{{\"verdict\", \"class\", \"reason\", \"notes\"}}, to {ev / 'answer.json'}; then run "
-                  f"--card {path} --answer {ev / 'answer.json'} --save PATH")
+                  f"--card {path} --answer {ev / 'answer.json'}" + (" --no-node" if args.no_node else "") + " with --stamp WHO, or --save PATH in a lane")
             return 0
         else:
             if not args.no_node:
                 viem()
             verdict, model = ask(ev, int(head.get("block") or 0), node=not args.no_node), MODEL + (" (no node)" if args.no_node else "")
     print(json.dumps(verdict, indent=1))
+    if verdict["verdict"] != "accept":
+        print(f"next: {NEXT[verdict['class']]}")
     if args.save:
-        save(args.save, text, verdict, model)
+        save(args.save, text, verdict, model, node=not args.no_node)
         print(f"saved: {args.save}")
+    if args.stamp and verdict["verdict"] == "accept":
+        path.write_text(stamped(text, args.stamp, verdict, model, node=not args.no_node), encoding="utf-8")
+        print(f"recorded in {path}: its `reviews` now carries this check")
     return 0 if verdict["verdict"] == "accept" else 1
 
 

@@ -93,6 +93,8 @@ def split_fn(fn: str) -> tuple[str, str, str | None]:
 
 def sources_of(address: str, cache: Path | None) -> dict[str, str]:
     """Verified source files of ADDRESS, path -> text: Sourcify, else Blockscout. {} when it is not verified."""
+    if not re.fullmatch(r"0x[0-9a-fA-F]{40}", str(address)):  # it becomes a file name and part of a URL
+        return {}
     hit = cache / f"{address}.json" if cache else None
     if hit and hit.exists():
         return json.loads(hit.read_text())
@@ -277,7 +279,9 @@ def verify_file(path: Path, ctx: dict) -> list[tuple[str, str, str]]:
         try:
             status, found = run_check(c, head["block"], ctx)
         except Exception as e:  # a check that cannot run has not passed
-            status, found = FAIL, f"could not run: {type(e).__name__}: {str(e)[:100]}"
+            # the check itself is wrong (a signature that does not parse, arguments that do not fit): asking again changes nothing
+            wrong = isinstance(e, (KeyError, TypeError, IndexError, AttributeError, ValueError)) and not isinstance(e, json.JSONDecodeError)
+            status, found = FAIL, f"{'the check is malformed' if wrong else 'could not run'}: {type(e).__name__}: {str(e)[:100]}"
         out.append((f"check {c.get('id')} ({c.get('says')})", status, found))
     return out
 
