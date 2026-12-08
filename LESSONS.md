@@ -1,8 +1,10 @@
 # LESSONS.md: what we tried
 
-Read this before taking a task. Add an entry whenever an approach is dropped, and whenever an attempt finds nothing: a
-zero over a known scope is evidence. Newest first. Link evidence (pull request, branch and SHA, CI run, issue); never
-paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality and disclosure").
+Read this before taking a task. An entry is added whenever an approach is dropped, and whenever an attempt finds
+nothing: a zero over a known scope is evidence. Say it on your task, in the template's shape; the lead files it here
+(SWARM.md, "Lessons, and what to do when something goes wrong"). Newest first. Link evidence (pull request, branch and
+SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
+and disclosure").
 
 ## 2026-12-08: a model reviewing every card in CI
 

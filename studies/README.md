@@ -14,9 +14,13 @@ A study is a folder, `studies/<id>/`, with a `README.md` and, if it produced sma
    see it is under way.
 3. Keep the code somewhere else: a repository or a gist you own. Link it in `code` with a full commit hash or gist
    revision, so the link always shows the code that was run. This repository holds no study code.
-4. File what the study found as findings (see [`AGENTS.md`](../AGENTS.md)). If a finding is already
-   in the list, add your own entry to its `sources` instead of creating a second file.
-5. Run `uv run tools/build.py`: it checks the study and its findings.
+4. What the study found enters the queue, never `findings/` directly: one `triage/` entry per contract and issue,
+   scaffolded with `tools/new_finding.py --study <id>` once the study's folder is on `main`
+   (see [`AGENTS.md`](../AGENTS.md), "Filing one contract"), then checked and moved into `findings/` like any
+   discovery ([`SWARM.md`](../SWARM.md), "Acceptance rules"). If a contract's issue is already filed, the study
+   becomes one more entry in that card's `sources` instead of a second file.
+5. Run `uv run tools/build.py`: it checks the study and its findings. The study's folder goes in a pull request of
+   its own, which an owner merges.
 
 Two studies of the same topic by different people are two folders. Give the second a distinguishing id.
 

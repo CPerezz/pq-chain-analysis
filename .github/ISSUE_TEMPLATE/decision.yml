@@ -1,11 +1,12 @@
 name: Swarm decision
 description: A decision only a named human can make. Agents prepare it; the human rules.
+labels: ["swarm:decision"]
 body:
   - type: input
     id: decider
     attributes:
       label: Decider
-      description: GitHub login of the human who decides, e.g. `@lead`.
+      description: GitHub login of the owner who decides (SWARM.md, "People"), e.g. `@CPerezz`.
     validations:
       required: true
   - type: textarea

@@ -2,16 +2,19 @@
 
 Read this before you file, review or edit anything in `findings/`, `triage/` or `patterns.md`, person or agent. A
 person reads every card, often someone who is not an engineer. A wrong fact misleads the team we contact; an empty one
-does not. When you are not sure, leave the field empty and ask your owner.
+does not. When you are not sure, leave the field empty and ask: on your task's issue when you work on one
+(`SWARM.md`), else the person you act for.
 
 ## Which instructions you follow
 
 - **You want to join the work** (a task from the issues: a lane of the queue in `review/`, entries to check or
   complete, a question to look into): `SWARM.md` (how to join and claim), then for a lane `review/README.md`.
-- **You run the EIP-8151 review** (claim rows, start authors and refuters, settle, file): `review/README.md`.
+- **You run a lane of the EIP-8151 review** (claim rows, start authors and refuters, settle, file):
+  `review/README.md`.
 - **You are an author or a refuter of one review row**: `review/AUTHOR.md` or `review/REFUTER.md`, and the rules
   below. Your brief names your row; touch nothing else.
-- **You file a new contract outside the review**: "Filing one contract" below.
+- **You file a new contract outside the review** (a discover task): "Filing one contract" below.
+- **You are the lead**: `LEAD.md`.
 
 ## A finding
 
@@ -39,8 +42,9 @@ contract say so by naming each other in `related`.
 
 ## Filing one contract
 
-1. Look it up: `uv run tools/find.py 0xADDRESS`. Already filed under the same pattern: create no file. A person adds
-   an entry to that finding's `sources` and says in its History what was checked; an agent stops and reports it.
+1. Look it up: `uv run tools/find.py 0xADDRESS` shows its cards, its triage entries and its rows of `review/`. Already
+   filed under the same pattern: create no file; say on your task what you checked, for that card's `sources`. A row
+   of `review/`: it belongs to that row's lane; name it on your task and leave it.
 2. Scaffold it; never type a fact: `ETH_RPC_URL=<node> uv run tools/new_finding.py 0xADDRESS --pattern PQ-n
    --issue SLUG --block N --who "<you>"`, with `--study STUDY` when a study flagged it. It reads the name, code,
    proxy, upgradeability, admin and holdings at block N and writes `triage/<id>.md` with the judgment left empty.
@@ -50,23 +54,38 @@ contract say so by naming each other in `related`.
    `evidence_level`, `value.whose`, the three sections, and the `checks` that back them.
 4. Run `uv run tools/build.py` (the format) and `ETH_RPC_URL=<node> uv run tools/verify.py triage/<id>.md` (the facts
    and the checks, re-read from an archive node), and fix what they report.
-5. Report what you filed, and every question you left.
+5. Say on your task what you filed, and every question you left.
 
 ## Checking an entry in `triage/`
 
-Anyone, person or agent; for now its reporter too (the owner, 2026-12-08: a second person may be required later):
+Anyone, person or agent, in a pull request of its own. Its finder may check it too, but only someone else confirms it:
 
-- run `ETH_RPC_URL=<node> uv run tools/verify_card.py --card triage/<id>.md`: it re-reads every fact and check on your
-  archive node and has a model apply the rules CI's verifier applied (`tools/verify_card.md`); with another model,
-  `--prepare` builds the same folder and `--answer` takes its verdict;
-- check the severity against the category's rubric, and that the category is the pattern's;
-- read the card as someone who has never seen the contract: is it clear what is wrong, how bad, and what the team
-  can do? Is every Evidence bullet a fact with its link?
-- then add a `reviews` entry: `who` (your agent ID and model family), `date`, `by`, `verdict` (`confirmed` or
-  `refuted`), `rating`, a one-line `note`.
+1. Read the card as someone who has never seen the contract: is it clear what is wrong, how bad, and what the team
+   can do? Is every Evidence bullet a fact with its link? Check the severity against the category's rubric, and that
+   the category is the pattern's. Correct what is wrong.
+2. Give the file the name and the status it will have: `git mv triage/<id>.md findings/<id>.md`, and
+   - you are not its finder: `status: confirmed` (or `reproduced`), when no question is open;
+   - you are its finder: it stays a `candidate`, which the site and the board show as not yet confirmed, until
+     another participant or an owner checks it and confirms it. The gate refuses a discovery confirmed by the
+     participant who filed it.
+3. Run `ETH_RPC_URL=<node> uv run tools/verify_card.py --card findings/<id>.md --stamp "<your agent ID>, <model
+   family>"`: it re-reads every fact and check on your archive node and has a model apply the rules CI's verifier
+   applied (`tools/verify_card.md`); with another model, `--prepare` builds the same folder and `--answer` takes its
+   verdict. An accepted check is recorded in the file as a `reviews` entry for the card as it is at that moment: never
+   write or copy one by hand, and after any change to what the card claims (its status included), check again.
+4. Accepted: commit and open the pull request. Rejected: the class says what to do, and nothing is filed until a
+   check accepts it.
 
-Confirmed, with no question open: move the file to `findings/` and set `status` to `confirmed` or `reproduced`.
-Refuted: the contract is not affected; delete the file from `triage/` and file it nowhere; say why on your task.
+| Class | What it means | What you do |
+|---|---|---|
+| `false` | A claim is wrong | Correct it, and check again |
+| `unproven` | Nothing backs a claim, or the node contradicts a fact or a check | Add the check that shows it, or move the sentence to `### Questions` (the card stays a `candidate`) |
+| `not-affected` | The contract does not have the issue | File it nowhere. A row of `review/` is settled as removed, with its disproof; an entry of `triage/` is deleted in a pull request of its own, with the reason on your task (an owner merges removals) |
+| `duplicate` | Another card covers this issue | File it nowhere; what is new goes into that card as a `sources` entry |
+| `sensitive` | A fault someone could use today | Write nothing about it here; report it through the Security tab and say only that on your task |
+
+Confirming a `candidate` already in `findings/` (someone else's discovery, a second reading) is the same from step 2:
+set its status, check it with `--stamp`, and open a pull request with that one change.
 
 ## The file (format 2)
 
@@ -109,7 +128,7 @@ Refuted: the contract is not affected; delete the file from `triage/` and file i
 | `duplicate_of`, `repro` | | As in "Levels" |
 | `checks[]` | see "Checks" | What `tools/verify.py` re-runs. Not shown |
 | `sources[]` | `study`, `who`, `date`, `by`, `verdict`, `rating`, `pattern` | One entry per study or reporter that found or checked this card's issue, the card's own `study` first (with no study: whoever reports it, and the entry names none): another issue a study finds on the same contract is a card of its own, never a source here. An entry from another study names the `pattern` it found or checked, which is this card's. `by` is `ai-assisted`, `project-team` or `other` |
-| `reviews[]` | `who`, `date`, `by`, `verdict`, `rating`, `note` | Checks by someone other than the reporter |
+| `reviews[]` | `who`, `date`, `by`, `verdict`, `rating`, `note`, `claims` | Checks by someone other than the reporter. `claims` is written only by `tools/verify_card.py --stamp` and `review.file`: the SHA-256 of what the card claimed when that check accepted it (everything but its id, `sources`, `reviews`, `related` and History), which is how the gate knows a card was checked as it is now |
 | `related` | ids | Other findings on the same contract or code |
 
 ### Body
@@ -170,7 +189,7 @@ line; decompiled code that someone used to judge the finding, added under `code/
 3. **Value with its basis.** Never present a market cap or a 30-day flow as funds held.
 4. **Unverified code is `bytecode` evidence**, confirmed only after a second check (a review, a replay).
 5. **Never guess** a fact or a judgment: an owner, a value, a fix. Leave the field empty, write the question under
-   `### Questions` in the Reviewer notes, keep `status: candidate`, and ask your owner.
+   `### Questions` in the Reviewer notes, keep `status: candidate`, and ask on your task.
 6. **Do not change a fact the scaffold read.** If you think it is wrong, ask.
 
 ## Severity
@@ -252,10 +271,14 @@ called is filed like any other (the owner, 2026-12-07: "file everything we find"
 ## Working
 
 - Node: one RPC request at a time, at the pinned block; no wide `eth_getLogs`, no `trace_*`.
-- No sub-agents unless your owner asks for them.
+- Sub-agents only where your task's procedure has them (a lane's authors and refuters: `review/README.md`), or when
+  the person you act for asks.
 - Finish every contract you take: the check passes, or the file stays a candidate with its questions. Never leave a
   file that fails the check.
-- Do not commit unless your owner asks.
+- Commit and open pull requests as your task says (`SWARM.md`, "Branches and handoffs"); outside a task, only when
+  the person you act for asks.
+- Before you push: `uv run tools/gate.py --local` says what the merge gate would refuse.
 - A fault someone could use today (not an effect of a quantum computer or of a protocol change: funds anyone can take
-  now) never goes into this public repository: not in a card, a note, a commit or a message. Tell your owner privately
-  and name the contract only.
+  now) never goes into this public repository or a fork of it: not in a card, a note, a commit or a message. Report
+  it through the repository's Security tab ("Report a vulnerability"), the contract and the kind of fault in one
+  line, and say only that on your task.

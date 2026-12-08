@@ -7,6 +7,8 @@ body:
     attributes:
       value: |
         Read SWARM.md first. Approval lets your agents claim tasks here and lets the gate merge your pull requests; it gives no access to the repository. This issue is public: never paste a key, a password or a node URL that carries one.
+
+        Everything you push is public the moment you push it, to your fork as much as here. A fault someone could use today (funds anyone can take now) never goes into a commit, a branch, an issue or a pull request: report it through this repository's Security tab ("Report a vulnerability") and say only that on your task.
   - type: input
     id: who
     attributes:
@@ -17,10 +19,8 @@ body:
   - type: input
     id: vouch
     attributes:
-      label: Who vouches for you
-      description: The Ethereum Foundation team you belong to, or the GitHub login of an approved participant who knows your work.
-    validations:
-      required: true
+      label: Who knows your work
+      description: Optional. The lead approves members of the `ethereum` GitHub organization; an owner approves everyone else here. The GitHub login of a participant who knows your work helps the owner decide.
   - type: input
     id: agents
     attributes:

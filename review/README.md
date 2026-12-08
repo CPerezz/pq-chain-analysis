@@ -7,9 +7,8 @@ for the owner. Rows already settled are in `findings/` (format 2) and are not in
 **Returned on 2026-12-07:** the 27,323 rows that the idle rule (an address that held nothing and got no call "has no
 finding") had dropped before the hand-over, without review. The owner withdrew the rule ("file everything we find"),
 so they are open rows again, from queue position 20,000: 36 the study rated CRITICAL, 453 HIGH, 519 MEDIUM, the rest
-LOW. Whole code families were dealt to the eight lanes. They have no dossier in `data/`: `review.dossier` builds one
-from the node when a row is first opened, without the study's scan and use leads, so the shortcut recipe leaves them
-to readers. Two dropped rows stay with the owner.
+LOW. They have no dossier in `data/`: `review.dossier` builds one from the node when a row is first opened, without
+the study's scan and use leads, so the shortcut recipe leaves them to readers. Two dropped rows stay with the owner.
 
 ## State at the hand-over (2026-11-22)
 
@@ -43,8 +42,8 @@ What the review has learned about these rows:
   fixed at deployment). Each scripted card says in its Reviewer notes that no agent read the contract. The rest were
   dropped as unused (nothing held, nothing called) or removed as not affected. The first study's 457 open rows were
   filed as cards on the owner's word that its findings hold (outcome `trusted`): each restates the study's finding for
-  one contract, with checks re-run at the block, and no refuter read it. The 75 of them whose code is unverified are
-  back in this queue (`review.rows requeue`): their cards stay filed as candidates until the review files them again.
+  one contract, with checks re-run at the block, and no refuter read it. Those whose code is unverified are back in
+  this queue (`review.rows requeue`): their cards stay filed as candidates until the review files them again.
 - **The scripts already read every open `rotate-signer-before-migrating`, `fixed-signer`, `signer-upgrade-only` and
   `signed-shortcut-lost` row and could not write it**: no verified source, a comparison a pattern cannot follow, an
   ERC-1271 path, several kinds of signer, a signer nobody can replace, 1,000 USD or more held with the signed path
@@ -65,6 +64,7 @@ What the review has learned about these rows:
   `eth_getTransactionCount`, `eth_getTransactionByHash`, `eth_getTransactionReceipt`, `eth_getBlockByNumber`, and
   `eth_getLogs` (one address, a narrow block range). No traces.
 - Your harness's sub-agents: one for each author and each refuter, each with a fresh context.
+- Claude Code and Deno for `tools/verify_card.py`, or another model through its `--prepare` and `--answer`.
 
 ## Setup (once)
 
@@ -77,27 +77,35 @@ $R review.rows status                                                  # first r
 
 The gateway passes one request at a time to the node, refuses `latest`, traces and wide log scans, and caches every
 answer (a read at a past block never changes). Every tool and agent talks to `http://127.0.0.1:8546/<its name>` and to
-no other node address; the name is for the gateway's log (`review/work/gateway/log/`). Your own name is the one the
-owner gave you (`reader-N`, next section): only a `reader-…` name may read one event topic over up to 10,000 blocks,
-which is how you answer an author's question about logs.
+no other node address; the name is for the gateway's log (`review/work/gateway/log/`). Your own name is your lane's
+(`reader-N`, next section): only a `reader-…` name may read one event topic over up to 10,000 blocks, which is how
+you answer an author's question about logs.
 
 ## Your name and your lane
 
-Every reader has one name, `reader-N`, given by the owner or by claiming a lane issue with `/claim` (`SWARM.md`); the
-lead cuts each lane from `pool` (`$R review.rows cut --from pool`), and a name is never reused. Use your name
-everywhere: `--who`, the gateway path, commit messages. `lanes.tsv` gives each lane a range of queue positions
-(`ord`); the rest sit in `pool`, which nobody claims. `take` and the recipes claim only `todo`
-rows of your lane, and rows you added in review once the pull request that adds them is merged and you have run
-`review.rows sync` (main keeps the first addition of a row and names its reader; two readers who add the same row
-claim neither before that). A row another reader holds stays theirs in every clone, and only a row's holder settles,
-releases, files, reopens or requeues it. So no row is ever claimed by two readers, in one clone or in many, as long as
-no two sessions share a name; `review.rows sync` stops when main holds steps under your name that your clone never
-took. `$R review.rows lanes` shows every lane and the state of its rows; when yours has no `todo` row left, stop and
-tell the owner (on your lane issue, if it has one). Only the owner changes `lanes.tsv`, by pull request; `$R
-review.rows cut` writes the change for a new lane.
+Every reader has one name, `reader-N`: the lane whose task you claimed with `/claim` (`SWARM.md`). Use it everywhere:
+`--who`, the gateway path, commit messages. A name is never given twice, and a lane given up keeps its name and its
+rows for its next holder.
 
-In a fresh clone, rows you held before come back as yours without their folders: `$R review.rows status` lists them.
-Give back each one that has no folder here with `$R review.rows release 'KEY' --who reader-N`: it returns to your lane.
+`lanes.tsv` gives each lane its queue positions (`ord`), several ranges per lane. The lead cuts a lane from the pool,
+the open rows no lane has yet, the first by priority: the study's rating (CRITICAL, HIGH, MEDIUM, LOW), then what the
+address holds, then how much it is called; the rows of one address, one code family and one card name always land in
+the same lane. Only the lead changes `lanes.tsv` (`$R review.rows cut`, by pull request).
+
+`take` and the recipes claim only `todo` rows of your lane, and rows you added in review once the pull request that
+adds them is merged and you have run `review.rows sync` (main keeps the first addition of a row and names its reader;
+two readers who add the same row claim neither before that). A row another reader holds stays theirs in every clone,
+and only a row's holder settles, releases, files, reopens or requeues it. Your clone writes only your lane's files
+(`state/<lane>.tsv`, `ledger/<lane>.tsv`, `added/<lane>.jsonl`, and `held/` for your rows), CI refuses a lane file that
+speaks for another lane's row, and the gate refuses a pull request that changes the files of a lane its author does
+not hold. So no row is ever claimed by two readers, in one clone or in many, as long as no two sessions share a name;
+`review.rows sync` stops when main holds steps under your name that your clone never took: stop and say so on your
+task (`sync --adopt` only when the lead tells you to). `$R review.rows lanes` shows every lane and the state of its
+rows; when yours has no open row left and your last pull request is merged, hand off on your task.
+
+In a fresh clone, rows held under your lane's name come back as yours without their folders (your own from an earlier
+clone, or the previous holder's): `$R review.rows status` lists them. Give back each one that has no folder here
+with `$R review.rows release 'KEY' --who reader-N`: it returns to your lane.
 
 ## Roles
 
@@ -111,7 +119,7 @@ Give back each one that has no folder here with `$R review.rows release 'KEY' --
 ## The loop
 
 ```
-$R review.rows take --who reader-1 --n 5          # your lane's rows: CRITICAL first, then HIGH, MEDIUM, LOW, the rest
+$R review.rows take --who reader-1 --n 5          # your lane's next rows: by the study's rating, then value held, then calls
 $R review.dossier 'KEY'                           # unpack the row's dossier and fetch its sources (prints the folder)
 ```
 
@@ -145,11 +153,15 @@ For each row you hold:
    - `question`: you cannot settle it with a check. It stays open for the owner and is never filed.
    - `covered`: another row of the same address carries the card (`--by KEY`).
    - `redo`: only when the draft is beyond correcting; the next author reads `feedback.md`.
-   - **Check it like CI will**, before filing: `uv run tools/verify_card.py --card review/work/out/DIR/finding.md
-     --save review/work/out/DIR/verify.json` (needs `ETH_RPC_URL`; SWARM.md, `tools/verify_card.md`). A rejection is
-     yours to resolve: correct `draft.json`, run `$R review.submit` until `ACCEPTED` again (it rewrites
-     `finding.md`), and check again; or settle the row otherwise. `review.file` refuses to write a card with no
-     accepted verdict for its current text.
+   - **Check it as CI used to**, before filing: `ETH_RPC_URL=http://127.0.0.1:8546/reader-1 uv run
+     tools/verify_card.py --card review/work/out/DIR/finding.md --save review/work/out/DIR/verify.json` (through the
+     gateway, like every read of a lane: it refuses traces, which the check then does without; SWARM.md,
+     `tools/verify_card.md`). A rejection is yours to resolve, by its class: `false` or `unproven`, correct
+     `draft.json`, run `$R review.submit` until `ACCEPTED` again (it rewrites `finding.md`), and check again;
+     `not-affected` or `duplicate`, settle `redo` with the verdict in `feedback.md` (a removal needs an author's
+     disproof), or `covered --by` the row that carries the card; `sensitive`, settle `question` with a note that says
+     nothing of the fault, and report it as SWARM.md says. `review.file` refuses to write a card with no accepted
+     verdict for its current text, and records the accepted check in the card it files, which the gate asks for.
 5. **Copies in use.** When an author shows this address is not in use but other addresses running its code are, add
    each such address as a row (`$R review.rows add 'ISSUE|0xADDRESS' --from 'KEY' --who reader-1 --note "..."`) and
    settle this one `removed`. Add a row the same way for a second issue an author finds on an address.
@@ -159,50 +171,53 @@ never start agents and never open another row's folder.
 
 **Copies of filed cards** (the owner's rule of 2026-11-24). A copy that holds over $1,000 and has no card or row of
 its own gets a card written by one author, with no refuter; Safes, EIP-7702 accounts and the pairs of Uniswap V2 and
-its forks never do (the site's lookup shows them their family's card). `$R review.rows copies --who reader-1` adds a
-row per copy and card from `data/copies.tsv.gz` (`board/value.py export`), in wave 5; copies whose family has no card
-yet wait, so run it again after filing. `take` leaves wave 5 alone unless asked: `$R review.rows take --who reader-1
---n 5 --wave 5`. Start one author per row with the AUTHOR brief (it reads the card named in `copy_of` first), read the
-sheet, and settle `trusted` with a note, or `removed` on the author's disproof. CI still checks every card
-the pull request adds.
+its forks never do (the site's lookup shows them their family's card). The lead adds a row per copy and card from
+`data/copies.tsv.gz` (`$R review.rows copies`, the lead's command: it reads every filed card), in wave 5, the wave of
+copies; they reach the lanes through `cut` like any open row. `take` leaves wave 5 alone unless asked: `$R
+review.rows take --who reader-1 --n 5 --wave 5`. Start one author per row with the AUTHOR brief (it reads the card
+named in `copy_of` first), read the sheet, and settle `trusted` with a note, or `removed` on the author's disproof.
+Each such card is checked with `tools/verify_card.py` like any other before it is filed.
 
 ## Filing and committing
 
-After every batch of settled rows (any size), one pull request against `main` of `ethereum/pq-chain-analysis`,
-checked locally first: `uv run tools/verify_card.py --card review/work/out/DIR/finding.md --save
-review/work/out/DIR/verify.json` for every card it adds or changes (SWARM.md, "Acceptance rules"). CI runs no model:
-the `check` job runs the format rules, and the gate (`gate.yml`) re-reads every card's facts and checks on the
-project's node and merges an approved participant's pull request by itself once `check` and `site` pass. When the
-gate does not merge, its comment says why: fix the card and push (or comment `/verify` once the cause is gone), or
-settle the row otherwise.
+After every batch of settled rows (up to 100 cards), one pull request from your fork against `main` of
+`ethereum/pq-chain-analysis`, each card checked first (step 4 of the loop; SWARM.md, "Acceptance rules"). CI runs no
+model: the `check` job runs the format rules and the queue's own check, and the gate re-reads every card's facts and
+checks on the project's node and merges your pull request by itself (SWARM.md, "The gate", lists what it asks and
+what to do when it refuses). When it does not merge, its comment says why: fix the card and push (or comment
+`/verify` once the cause is gone), or settle the row otherwise.
 
 ```
-git switch main && git pull                       # main as it is now
+git fetch upstream && git switch -c work/<issue number>-batch-N upstream/main    # every batch on a new branch from main as it is now
 $R review.rows sync --who reader-1                # the other readers' rows and steps from main; yours as they are here
-$R review.file --who reader-1                     # writes findings/, removes the old entries, saves the queue's state
+$R review.file --who reader-1                     # writes findings/, and your own queue files and held/
 uv run tools/build.py
-git switch -c review-batch-N                      # from an up-to-date main
-git add -A findings triage code review                # review/work is ignored
+git add -A findings code review                   # review/work is ignored
 git commit -m "review: N rows settled (kept K, re-rated R, moved M, removed X)"
-git push -u origin review-batch-N                 # without write access to the repository: push to your fork
-gh pr create --repo ethereum/pq-chain-analysis --base main --head review-batch-N --fill
+uv run tools/gate.py --local                      # what the gate would refuse, before you push
+git push -u origin HEAD                           # origin: your fork (gh repo fork ethereum/pq-chain-analysis --clone)
+gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:work/<issue number>-batch-N --fill
 ```
 
-- **One open pull request at a time.** Start the next batch's branch from `main` after the previous one is merged
-  (`git switch main && git pull`). Keep reviewing meanwhile; only filing waits.
-- **Run `review.rows sync` after every pull or merge of main, before `review.file` and `review.rows save`.** Your
-  database knows only what you did and what it last read; saving without it would drop or revert other readers' lines.
-- **Pull requests of different readers never conflict, and nobody rebases**: a reader with a lane writes its state,
-  steps and additions to its own files (`state/<lane>.tsv`, `ledger/<lane>.tsv`, `added/<lane>.jsonl`), so two readers'
-  filings never touch the same line. `queue.tsv`, `ledger.tsv` and `added.jsonl` keep everything done before the swarm
-  (and the work of anyone without a lane); a lane never changes them. The only queue files that can still conflict are
-  your own, across two pull requests of yours open at once; the rule above (one open pull request at a time) already
-  rules that out.
+- **One open pull request at a time.** Start the next batch's branch after the previous one is merged. Keep reviewing
+  meanwhile; only filing waits.
+- **Merge main, then `review.rows sync`, before `review.file` and `review.rows save`.** `sync` refuses a clone that
+  has not merged main (`git merge upstream/main`; never rebase), and `save` refuses while your tree holds steps under
+  your name that your database never read. Your clone writes only your own lane's files, so nothing you save can
+  change another reader's rows; what you do not sync you simply do not see.
+- **Pull requests of different readers never conflict, and nobody rebases**: a reader writes its state, steps and
+  additions to its own files (`state/<lane>.tsv`, `ledger/<lane>.tsv`, `added/<lane>.jsonl`). `queue.tsv`,
+  `ledger.tsv` and `added.jsonl` keep everything done before the swarm (and the lead's own steps); a lane never
+  changes them. The only queue files that can still conflict are your own, across two pull requests of yours open at
+  once; the rule above already rules that out.
+- **A batch that deletes a card without a new one for its contract waits for an owner** (the removal of a row whose
+  old card is still filed, a reopened row not filed again yet): the gate's comment names the cards; say on your task
+  why each goes. Rows that never had a card are removed without that wait.
 - Commit the queue's files and `held/` with every filing: they are the queue's state (`held/` keeps the
   work of rows settled but not filed yet, such as a removal waiting for its second refuter), and a fresh clone
   continues from them.
-  Run `$R review.rows save` before any other commit. Never commit `review/work/` (it is ignored): it holds the
-  database, the dossiers in use, the agents' folders and the caches.
+  Run `$R review.rows save --who reader-1` before any other commit. Never commit `review/work/` (it is ignored): it
+  holds the database, the dossiers in use, the agents' folders and the caches.
 - `review.sheet reopen 'KEY' --who reader-1 --note "..."` takes back a row settled in this review whose card turns
   out wrong (CI's rejection you agree with, or your own finding): its card leaves `findings/`, and the row
   comes back to you with its folder as it was. Correct `draft.json` (keep the refuter's answer as
@@ -239,9 +254,10 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head review-batch-N
   reader; so does a signed function left off (no signer set, or the signer is a contract) that holds 1,000 USD or
   more, or nothing and no call in 90 days. Back-tested the same way.
 - **Faults usable today** (anyone could take funds now, a signature that replays across wallets) are not this
-  review's output. Write nothing about how they work in any file, card, commit or message of this repository; do not
-  investigate them further, and open nothing outside your clone: name the row and the kind of fault in one line of
-  your report to the owner, then go on.
+  review's output. Write nothing about how they work in any file, card, commit or message of this repository or your
+  fork; do not investigate them further: report the contract and the kind of fault in one line through the
+  repository's Security tab (SWARM.md, "Confidentiality and disclosure"), settle the row as a question with a note
+  that says nothing of the fault, then go on.
 - **Facts come from the tools.** An agent never types an address, an owner or an amount it did not read through the
   gateway; `review.submit` re-runs every check and refuses what does not hold.
 
@@ -301,10 +317,10 @@ What you refute: `review/work/out/DIR/refuter_input.md`. Dossier: `review/work/d
 | `data/rows.jsonl.gz` | The open rows at the hand-over, and from position 20,000 the rows returned on 2026-12-07: each row's old claim (untrusted), old rating, value, family | yes |
 | `data/dossiers.jsonl.gz`, `data/decompiled.jsonl.gz` | Their dossiers, built from the study's tables at block 26,438,999, and decompiled code by code hash | yes |
 | `data/copies.tsv.gz` | The copies that get a card of their own (`review.rows copies`): address, code family, USD held on 2026-11-20 (`board/value.py export`) | yes |
-| `lanes.tsv` | Each lane's queue positions (`who`, `first`, `last`: an inclusive `ord` range per line; `pool` holds the rest); lanes come from lane issues claimed with `/claim` (SWARM.md), cut from `pool` by the lead | yes |
+| `lanes.tsv` | Each lane's queue positions (`who`, `first`, `last`: one inclusive `ord` range per line, several lines per lane). The open rows in no lane are the pool; the lead cuts lanes from it by priority (`review.rows cut`), one per lane task (SWARM.md) | yes |
 | `queue.tsv`, `ledger.tsv`, `added.jsonl` | Everything done before the swarm (2026-12-08), and the work of anyone without a lane: the state of every row that left `todo`, every step taken, the rows added in review | yes |
-| `state/`, `ledger/`, `added/` | The same for each reader with a lane, one file per lane (`<lane>.tsv`, `<lane>.jsonl`) | yes |
-| `held/` | The work of rows settled but not filed yet (written by `review.file` and `review.rows save`) | yes |
+| `state/`, `ledger/`, `added/` | The same for each reader with a lane, one file per lane (`<lane>.tsv`, `<lane>.jsonl`), written only by that lane's reader (`review.rows check`, in CI, refuses anything else) | yes |
+| `held/` | The work of rows settled but not filed yet (written by `review.file` and `review.rows save`, each reader for its own rows) | yes |
 | `work/` | `state.db`, `dossier/`, `out/` (each row's draft, card, refutation, results), `refute1/`, `sources/`, `gateway/` | no |
 | `*.py` | `rows` (the queue), `dossier`, `submit` (author), `refute` (refuter), `sheet` (reader), `file` (filer), `gateway` | yes |
 

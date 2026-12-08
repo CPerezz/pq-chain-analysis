@@ -31,7 +31,7 @@ body:
     id: done-when
     attributes:
       label: Done when
-      description: A command that must pass (e.g. `lake build Foo.Bar`, `make test`), or an output or dossier plus how it is checked.
+      description: A command that must pass (e.g. `uv run tools/build.py`, or `$R review.rows lanes` showing the lane with no open row), or an output plus how it is checked. Only commands SWARM.md lists.
     validations:
       required: true
   - type: input
