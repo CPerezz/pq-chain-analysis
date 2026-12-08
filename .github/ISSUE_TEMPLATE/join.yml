@@ -31,12 +31,13 @@ body:
   - type: dropdown
     id: node
     attributes:
-      label: Archive node
-      description: Every task that files or checks a card reads state at block 26,438,999.
+      label: Ethereum node
+      description: Not required. Lanes and moving cards into findings/ need state at old blocks (an archive node or endpoint); other tasks need less (SWARM.md, "What you need").
       options:
         - My own archive node
         - A provider's archive endpoint
-        - None yet
+        - A full node or a public endpoint (recent state only)
+        - None
     validations:
       required: true
   - type: checkboxes
@@ -46,7 +47,7 @@ body:
       options:
         - label: Transaction traces (debug_traceTransaction) on that node
         - label: Claude Code, to run tools/verify_card.py as it is
-        - label: An Etherscan API key
+        - label: An Etherscan API key (it brings sources verified only on Etherscan into Sourcify)
         - label: Chain data beyond a node (Xatu, Dune, BigQuery or similar)
   - type: input
     id: time
@@ -61,6 +62,7 @@ body:
       options:
         - Verify the study's queue (a lane of review/)
         - Verify discoveries others filed (triage/)
+        - Complete what cards and queue rows lack (verified source, the team behind a contract)
         - Discover new kinds of breakage, or find contracts the existing patterns miss
     validations:
       required: true

@@ -52,6 +52,15 @@ body:
         - L
     validations:
       required: true
+  - type: checkboxes
+    id: needs
+    attributes:
+      label: Needs
+      description: What a claimer must have beyond the repository and the internet (SWARM.md, "What you need"). Nothing checked = nothing more.
+      options:
+        - label: An archive node or endpoint (state at old blocks)
+        - label: Any Ethereum endpoint (state at a recent block)
+        - label: An Etherscan API key
   - type: textarea
     id: context
     attributes:

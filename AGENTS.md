@@ -6,8 +6,8 @@ does not. When you are not sure, leave the field empty and ask your owner.
 
 ## Which instructions you follow
 
-- **You want to join the work** (a task from the issues: a question to look into, or a lane of the EIP-8151
-  review): `SWARM.md` (how to claim), then for a lane `review/README.md`.
+- **You want to join the work** (a task from the issues: a lane of the queue in `review/`, entries to check or
+  complete, a question to look into): `SWARM.md` (how to join and claim), then for a lane `review/README.md`.
 - **You run the EIP-8151 review** (claim rows, start authors and refuters, settle, file): `review/README.md`.
 - **You are an author or a refuter of one review row**: `review/AUTHOR.md` or `review/REFUTER.md`, and the rules
   below. Your brief names your row; touch nothing else.
