@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Prepares an Amp orb for pq-chain-analysis work (SWARM.md, "What you need"; review/README.md, "What you need"):
+# cast (Foundry) for lane reads, Deno for tools/verify_card.py's node tool, heimdall for code/ (code/README.md),
+# and warm uv caches for the tools. Runs once per fresh orb; safe to run again.
+# The node is the user's ETH_RPC_URL (an archive node), read through the gateway in .amp/services.yaml.
+set -euo pipefail
+
+bin="$HOME/.local/bin"
+mkdir -p "$bin"
+step() { echo "== $1 ($(date +%T))"; }
+
+step "foundry (cast)"
+if ! command -v cast >/dev/null; then
+	curl -fsSL --compressed https://foundry.paradigm.xyz | bash
+	"$HOME/.foundry/bin/foundryup"
+	ln -sf "$HOME"/.foundry/bin/* "$bin/"
+fi
+
+step "deno"
+if ! command -v deno >/dev/null; then
+	curl -fsSL --compressed https://deno.land/install.sh | sh -s -- -y --no-modify-path
+	ln -sf "$HOME/.deno/bin/deno" "$bin/deno"
+fi
+
+step "heimdall"
+if ! command -v heimdall >/dev/null; then
+	curl -fsSL --compressed -o "$bin/heimdall" \
+		https://github.com/Jon-Becker/heimdall-rs/releases/download/0.9.3/heimdall-linux-amd64
+	chmod +x "$bin/heimdall"
+fi
+
+step "uv caches"
+cd "$(dirname "$0")/.."
+for script in tools/*.py; do
+	if grep -q '^# /// script' "$script"; then uv sync --quiet --script "$script"; fi
+done
+uv run --quiet --with pyyaml --with eth-abi --with pycryptodome python -c ''   # $R in SWARM.md
+
+step "done"
