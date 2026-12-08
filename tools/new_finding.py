@@ -4,13 +4,13 @@
 # ///
 """Scaffold one finding at one pinned block: facts read by tools, judgment left for a person or agent to write.
 
-    uv run tools/new_finding.py ADDRESS --pattern PQ-n --study STUDY --issue SLUG --who TEXT [--block N] [--out DIR]
+    uv run tools/new_finding.py ADDRESS --pattern PQ-n --issue SLUG --who TEXT [--study STUDY] [--block N] [--out DIR]
                                  [--txs-90d N] [--last YYYY-MM-DD]
     uv run tools/new_finding.py --selftest      known answers read from the node; run it before trusting a batch
 
 Never hand-type a fact: every value this tool can read, it reads itself, at one block. Node (`ETH_RPC_URL`): one
 request at a time, 60 s timeout, one retry; never eth_getLogs, never trace_*. Refuses to run if the address is
-already filed under the same pattern, or the study/pattern do not exist. `read_facts` is what `tools/verify.py`
+already filed under the same pattern, or the pattern or a named study does not exist. `read_facts` is what `tools/verify.py`
 re-runs on a finished file.
 """
 
@@ -440,7 +440,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("address")
     p.add_argument("--pattern", required=True)
-    p.add_argument("--study", required=True)
+    p.add_argument("--study", help="the study that flagged it, when one did: a folder in studies/")
     p.add_argument("--issue", required=True)
     p.add_argument("--block", type=int)
     p.add_argument("--who", required=True)
@@ -452,7 +452,7 @@ def main():
     address = args.address.lower()
     if not re.fullmatch(r"0x[0-9a-f]{40}", address):
         sys.exit(f"not an address: {args.address}")
-    if not (ROOT / "studies" / args.study).is_dir():
+    if args.study and not (ROOT / "studies" / args.study).is_dir():
         sys.exit(f"no such study: studies/{args.study}/")
     if not re.search(rf"^## {re.escape(args.pattern)}:", (ROOT / "patterns.md").read_text(), re.M):
         sys.exit(f"no such pattern: {args.pattern} (patterns.md)")
@@ -491,6 +491,7 @@ def main():
             empty_fields.append(label)
 
     checks_md = "\n".join(f"- {c}" for c in checks)
+    reporter = (f"- study: {args.study}\n  who: " if args.study else "- who: ") + q(args.who)
     body = f"""---
 id: {file_id}
 format: 2
@@ -500,7 +501,7 @@ severity:
 justification:
 category:
 pattern: {args.pattern}
-study: {args.study}
+study: {args.study or ""}
 as_of: {as_of}
 block: {block_no}
 contract:
@@ -526,8 +527,7 @@ impact:
 action:
 evidence_level:
 sources:
-- study: {args.study}
-  who: {q(args.who)}
+{reporter}
   date: {today}
   by: ai-assisted
   verdict: reported

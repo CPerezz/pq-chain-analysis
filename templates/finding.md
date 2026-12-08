@@ -10,7 +10,7 @@ severity:                          # CRITICAL | HIGH | MEDIUM | LOW | INFORMATIO
 justification:                     # up to 120 characters: why it is an issue, and why at this level
 category:                          # the pattern's: quantum-exposure | breaks-at-activation | voided-by-migration | migration-notice
 pattern: PQ-0                      # one id from patterns.md
-study: study-id                    # the study that flagged it: a folder in studies/
+study: study-id                    # the study that flagged it, a folder in studies/; leave empty when none did
 as_of: 2026-11-18                  # the date of `block`
 block: 0                           # every state read in this file is at this block
 contract:
@@ -37,7 +37,7 @@ action:                            # up to 140 characters, for the contract's te
 evidence_level:                    # source | bytecode | onchain | trace | executed
 checks: []                         # not shown: what tools/verify.py re-runs; every part of the card needs one (AGENTS.md)
 sources:
-- study: study-id
+- study: study-id                  # only when a study flagged it
   who:                             # person or agent
   date: 2026-11-18
   by: ai-assisted                  # ai-assisted | project-team | other

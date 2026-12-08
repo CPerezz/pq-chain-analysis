@@ -23,7 +23,7 @@ keep what someone re-checking the finding needs, and are never displayed. A new 
 
 | Level | What it takes |
 |---|---|
-| `candidate` | A claim: the pattern, the contract, who reports it from which study. Judgment fields may be empty; open questions are listed under `### Questions` |
+| `candidate` | A claim: the pattern, the contract, who reports it, and from which study when one flagged it. Judgment fields may be empty; open questions are listed under `### Questions` |
 | `confirmed` | Every judgment field filled, the state read at `block`, the three sections complete, every part of the card backed by a check, no open question |
 | `reproduced` | Confirmed, and executed: `repro` carries the command, the code at a full commit hash, the inputs and the result the command must give |
 | `duplicate` | The same issue filed twice; `duplicate_of` names the other file |
@@ -41,9 +41,9 @@ contract say so by naming each other in `related`.
 1. Look it up: `uv run tools/find.py 0xADDRESS`. Already filed under the same pattern: create no file. A person adds
    an entry to that finding's `sources` and says in its History what was checked; an agent stops and reports it.
 2. Scaffold it; never type a fact: `ETH_RPC_URL=<node> uv run tools/new_finding.py 0xADDRESS --pattern PQ-n
-   --study STUDY --issue SLUG --block N --who "<you>"`. It reads the name, code, proxy, upgradeability, admin and
-   holdings at block N and writes `triage/<id>.md` with the judgment left empty. Activity comes from the study's data
-   (`--txs-90d`, `--last`), or stays empty.
+   --issue SLUG --block N --who "<you>"`, with `--study STUDY` when a study flagged it. It reads the name, code,
+   proxy, upgradeability, admin and holdings at block N and writes `triage/<id>.md` with the judgment left empty.
+   Activity comes from a study's data (`--txs-90d`, `--last`), or stays empty.
 3. Write only the judgment, in the style of the filled examples in `templates/examples/findings/`: `title`,
    `severity` (the reporter's proposal), `justification`, `category` (the pattern's), `impact`, `action`,
    `evidence_level`, `value.whose`, the three sections, and the `checks` that back them.
@@ -80,7 +80,7 @@ Refuted: the contract is not affected; delete the file from `triage/` and file i
 | `justification` | text | Up to 120 characters: why it is an issue, and why at this level |
 | `category` | from `patterns.md` | The pattern's category |
 | `pattern` | `PQ-n` | One pattern from `patterns.md`; the card shows its "In words" line, not its code |
-| `study` | slug | The study that flagged it (a folder in `studies/`); later studies go in `sources` |
+| `study` | slug | The study that flagged it (a folder in `studies/`); later studies go in `sources`. Empty when no study did: the first source then says who reports it |
 | `as_of` | date | The date of `block`. Every amount and count on the card is as of it, and no other date is shown |
 | `block` | integer | The block every state read in the file is pinned to |
 | `contract.address` | address | Lowercase `0x` and 40 hex: the address users call (a proxy, not its implementation) |
@@ -104,7 +104,7 @@ Refuted: the contract is not affected; delete the file from `triage/` and file i
 | `primitive` | `ecrecover`, `bn254`, `kzg`, `bls12381`, `p256`, `sw_*`, `rsa` | For search; not shown |
 | `duplicate_of`, `repro` | | As in "Levels" |
 | `checks[]` | see "Checks" | What `tools/verify.py` re-runs. Not shown |
-| `sources[]` | `study`, `who`, `date`, `by`, `verdict`, `rating`, `pattern` | One entry per study that found or checked this card's issue, the card's own `study` first: another issue a study finds on the same contract is a card of its own, never a source here. An entry from another study names the `pattern` it found or checked, which is this card's. `by` is `ai-assisted`, `project-team` or `other` |
+| `sources[]` | `study`, `who`, `date`, `by`, `verdict`, `rating`, `pattern` | One entry per study or reporter that found or checked this card's issue, the card's own `study` first (with no study: whoever reports it, and the entry names none): another issue a study finds on the same contract is a card of its own, never a source here. An entry from another study names the `pattern` it found or checked, which is this card's. `by` is `ai-assisted`, `project-team` or `other` |
 | `reviews[]` | `who`, `date`, `by`, `verdict`, `rating`, `note` | Checks by someone other than the reporter |
 | `related` | ids | Other findings on the same contract or code |
 

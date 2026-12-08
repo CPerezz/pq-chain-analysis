@@ -242,10 +242,10 @@ def check_people(p: Problems, w: str, f: dict, studies: dict[str, dict], pool: s
     sources = f.get("sources") if isinstance(f.get("sources"), list) else []
     f["sources"] = sources
     if not sources:
-        p.add(w, "no sources: who reports it, from which study, when")
+        p.add(w, "no sources: who reports it, when, and from which study if one flagged it")
     for i, s in enumerate(sources):
         sw = f"{w} sources[{i}]"
-        if s.get("study") not in studies:
+        if s.get("study") is not None and s["study"] not in studies:
             p.add(sw, f"study {s.get('study')!r} is not a folder in studies/")
         if not s.get("who"):
             p.add(sw, "who missing")
@@ -395,7 +395,7 @@ def load_finding2(path: Path, head: dict, body: str, patterns: dict[str, dict], 
     if sev in SEVERITY2 and cat and (sev == "INFORMATIONAL") != (cat == "migration-notice"):
         p.add(w, "severity INFORMATIONAL if and only if the category is migration-notice")
     text2(p, w, f, "justification", 10, 120, final)
-    if f.get("study") not in studies:
+    if f.get("study") is not None and f["study"] not in studies:
         p.add(w, f"study {f.get('study')!r} is not a folder in studies/")
     date(p, w, f, "as_of", required=final)
     if (final or f.get("block") is not None) and not isinstance(f.get("block"), int):
@@ -594,6 +594,9 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
            .replace("related: []", "related: []\nrepro:\n  code: https://github.com/example/repro/tree/0123456789abcdef0123456789abcdef01234567\n"
                     "  command: uv run repro.py\n  inputs: {block: 26431214}\n  expect: {trade: accepted}"))
     verified = f"code: verified\n  code_url: https://etherscan.io/address/{ed_addr}#code"
+    alone = (text.replace(f"id: {ed_id}", "id: example-no-study").replace(ed_addr, other)  # a card no study flagged
+             .replace("\nstudy: top-callers-classification\n", "\nstudy:\n").replace("- study: top-callers-classification\n  who:", "- who:"))
+    assert "\nstudy:\n" in alone and "- who: hand" in alone, "selftest is out of date: the example's study lines"
     repro = lambda old="", new="": {"extra": {"findings/example-reproduced.md": rep.replace(old, new)}}
     cases = [
         ("examples as they are", {}, None),
@@ -605,6 +608,12 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
         ("confirmed without a block", {"change": (ed, "block: 26431214", "blok: 26431214")}, "block must be the block"),
         ("a source naming an unknown study", {"change": (ed, "- study: top-callers-classification", "- study: nowhere")},
          "is not a folder in studies/"),
+        ("a card no study flagged, reported by its author", {"extra": {"findings/example-no-study.md": alone}}, None),
+        ("a card no study flagged whose source names nobody", {"extra": {"findings/example-no-study.md": alone.replace("- who: hand", "- whom: hand")}},
+         "who missing"),
+        ("a candidate from the scaffold with no study",
+         {"extra": {"triage/contract-66666666-example.md": SCAFFOLD.replace("\nstudy: example-study\n", "\nstudy:\n")
+                    .replace("- study: example-study\n  who:", "- who:")}}, None),
         ("same contract and same pattern in two findings", {"extra": {"findings/etherdelta-twin.md": twin}}, "that is a duplicate"),
         ("same contract under another pattern", {"extra": {"findings/etherdelta-twin.md": twin.replace("pattern: PQ-2", "pattern: PQ-1")}}, None),
         ("two issues of one pattern on one contract, naming each other",
