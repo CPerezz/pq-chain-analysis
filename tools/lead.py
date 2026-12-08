@@ -203,7 +203,7 @@ def owner_wait(line: str, days: float) -> str:
     """LINE (a Waiting bullet on something only an owner can do) with " (waiting D days)" appended once D is a whole
     day or more, so its text changes daily and a stale `done:` mark on it lapses, asking the owners again (#5)."""
     d = int(days)
-    return f"{line} (waiting {d} days)" if d >= 1 else line
+    return f"{line} (waiting {d} day{'s' * (d != 1)})" if d >= 1 else line
 
 
 def done_marks(bodies) -> set[str]:
@@ -237,8 +237,9 @@ def improvement_lines(issues: list[dict], now: dt.datetime) -> tuple[list[str], 
     is due, so no finding goes stale (#5; LEAD.md, "Improving the process")."""
     age = lambda t: (now - dt.datetime.fromisoformat(t.replace("Z", "+00:00"))).total_seconds() / 86400
     tools = [i for i in issues if "stream:tools" in i["labels"]]
-    lines = [f"- #{i['number']} ({int(age(i['created_at']))} days): {i['title']}" for i in tools] or ["- none open"]
-    due = [f"improvement #{i['number']} open {int(age(i['created_at']))} days: its pull request, a decision issue or a task; "
+    n = lambda i: f"{int(age(i['created_at']))} day{'s' * (int(age(i['created_at'])) != 1)}"
+    lines = [f"- #{i['number']} ({n(i)}): {i['title']}" for i in tools] or ["- none open"]
+    due = [f"improvement #{i['number']} open {n(i)}: its pull request, a decision issue or a task; "
            "close it only when the fix is on main, or with the reason it was dropped (LEAD.md, \"Improving the process\")"
            for i in tools if age(i["created_at"]) >= 1]
     return lines, due
@@ -404,7 +405,7 @@ def selftest() -> int:
     assert ready_lines(9) == ("- 9 tasks are ready", None), "8 or more ready: the count shows, nothing is due (#211)"
     assert ready_lines(5) == ("- 5 tasks are ready", "5 tasks are ready (about 10 wanted): open the next ones, the first rows of the pool first")
     assert owner_wait("- #9 waits", 0.5) == "- #9 waits", "under a day: no suffix"
-    assert owner_wait("- #9 waits", 1.9) == "- #9 waits (waiting 1 days)", "a whole day or more: a suffix that changes daily (#5)"
+    assert owner_wait("- #9 waits", 1.9) == "- #9 waits (waiting 1 day)", "a whole day or more: a suffix that changes daily (#5)"
     assert done_marks(["done: x\nother", "done: y", None]) == {"x", "y"}, "a done: line per comment body, blanks ignored (#212)"
     assert sign("body", None) == "body" and sign("body", "") == "body", "no agent: unchanged (self-wake off)"
     assert sign("body", "lead-1") == "body\n\nagent: lead-1", "an agent id is appended so the watcher skips its own report (#3)"
