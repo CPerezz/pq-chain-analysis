@@ -6,7 +6,7 @@ status: candidate
 severity: INFORMATIONAL
 justification: Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it.
 category: migration-notice
-pattern: PQ-24
+pattern: PQ-26
 study:
 as_of: 2026-12-08
 block: 26588000
