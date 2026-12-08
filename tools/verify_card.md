@@ -21,6 +21,10 @@ The tool `run` executes TypeScript against the archive node (see its description
 do not settle. Put every read a question needs in one script, in parallel and with follow-up reads in the same
 script, and return only the values you need.
 
+When brief.md starts with "No node in this run", there is no `run` tool, and the checks that need the chain show as
+not run. CI re-runs them before anything merges: take each such check as stating what it says, judge everything else
+from the files, and never reject a claim only because its check was not run here.
+
 ## Decide
 Accept when every claim holds for this contract and no other finding covers the same issue. Otherwise reject with
 one class:

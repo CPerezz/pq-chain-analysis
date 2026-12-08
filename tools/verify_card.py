@@ -22,6 +22,10 @@ accepts the card or rejects it with a class and a reason (tools/verify_card.md).
 data: nothing in it runs, and the model works in a folder outside the checkout. With Claude Code: `claude` logged in,
 and Deno for the node tool.
 
+Without a node, `--no-node` (with --card or --prepare) runs only the source and link checks and the model judges from
+the files: enough to complete a card already filed or queued, not to move one into findings/ (SWARM.md, "Acceptance
+rules"). The gate re-reads the rest on every pull request.
+
 A saved verdict carries the SHA-256 of what the card claims (`essence_sha`: all of it but `related`, `reviews`,
 `sources` and History), so a card edited after its check needs a new one (`saved`).
 """
@@ -275,14 +279,16 @@ def brief(text: str, rows: list, other: list[str], txs: list[str]) -> str:
     return "\n".join(out) + "\n"
 
 
-def prepare(cid: str, path: str, text: str, code: dict[str, str], idx: dict, patterns: str | None = None) -> tuple[Path, list]:
+def prepare(cid: str, path: str, text: str, code: dict[str, str], idx: dict, patterns: str | None = None,
+            node: bool = True) -> tuple[Path, list]:
     """The evidence folder of one card (card, brief, rules, sources, decompiled code, traces) and the node's re-run of
-    its facts and checks."""
+    its facts and checks; without a node, its source and link checks only, and no traces."""
     ev = WORK / "cards" / cid
     shutil.rmtree(ev, ignore_errors=True)
     ev.mkdir(parents=True)
     (ev / "card.md").write_text(text, encoding="utf-8")
-    rows = verify.verify_file(ev / "card.md", {"value": False, "names": True, "no_facts": False, "sources": WORK / "sources", "replays": {}})
+    rows = verify.verify_file(ev / "card.md", {"value": False, "names": True, "no_facts": False, "no_node": not node,
+                                               "sources": WORK / "sources", "replays": {}})
     head = split(text)[0]
     c = head.get("contract") or {}
     checks = [x for x in head.get("checks") or [] if isinstance(x, dict)]
@@ -296,7 +302,7 @@ def prepare(cid: str, path: str, text: str, code: dict[str, str], idx: dict, pat
         (ev / "code" / Path(c["code_url"]).name).write_text(code[c["code_url"]], encoding="utf-8")
     txs = {str(x.get(k)).lower() for x in checks for k in ("tx", "replay") if x.get(k)} | {t.lower() for t in TX_LINK.findall(text)}
     lines = []
-    for tx in sorted(t for t in txs if TX_HASH.fullmatch(t)):
+    for tx in sorted(t for t in txs if TX_HASH.fullmatch(t) and node):
         try:
             frame = compact(nf.rpc("debug_traceTransaction", [tx, {"tracer": "callTracer"}]))
         except BaseException as e:  # new_finding.rpc exits on a node it cannot reach
@@ -304,7 +310,9 @@ def prepare(cid: str, path: str, text: str, code: dict[str, str], idx: dict, pat
         (ev / "traces").mkdir(exist_ok=True)
         (ev / "traces" / f"{tx}.json").write_text(json.dumps(frame, indent=1))
         lines.append(summary(tx, frame))
-    (ev / "brief.md").write_text(brief(text, rows, others(path, text, idx), lines), encoding="utf-8")
+    (ev / "brief.md").write_text(("" if node else "No node in this run: the checks that need the chain were not run here; CI "
+                                  "re-runs them before anything merges, and there is no `run` tool.\n\n")
+                                 + brief(text, rows, others(path, text, idx), lines), encoding="utf-8")
     (ev / "rules.md").write_text(rules(str(head.get("pattern") or ""), patterns), encoding="utf-8")
     return ev, rows
 
@@ -338,13 +346,14 @@ def answer(v: dict) -> dict:
             "notes": [str(x) for x in v.get("notes") or []][:2]}
 
 
-def ask(ev: Path, block: int, prompt: str = PROMPT) -> dict:
+def ask(ev: Path, block: int, prompt: str = PROMPT, node: bool = True) -> dict:
     """Claude's verdict on a prepared card or pattern, with the local login; RuntimeError with Claude's message
     otherwise (no login, a usage limit, no answer)."""
     server = {"mcpServers": {"node": {"command": sys.executable, "args": [str(Path(__file__).resolve()), "--mcp", str(block)],
                                       "env": {"ETH_RPC_URL": NODE}}}}
     cmd = ["claude", "-p", prompt, "--model", MODEL, "--effort", EFFORT, "--permission-mode", "dontAsk", "--restricted",
-           "--strict-mcp-config", "--mcp-config", json.dumps(server), "--allowedTools", "Read,Grep,Glob,mcp__node__run",
+           "--strict-mcp-config", *(["--mcp-config", json.dumps(server)] if node else []),
+           "--allowedTools", "Read,Grep,Glob" + (",mcp__node__run" if node else ""),
            "--disallowedTools", "Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Task",
            "--output-format", "json", "--json-schema", json.dumps(SCHEMA)]
     env = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR", "LANG", "DENO_DIR", "CLAUDE_CODE_OAUTH_TOKEN") if k in os.environ}
@@ -471,6 +480,7 @@ def main() -> int:
     ap.add_argument("--save", type=Path, metavar="PATH", help="with --card: write the verdict (a review row's verify.json)")
     ap.add_argument("--pattern", metavar="PQ-n")
     ap.add_argument("--mcp", type=int, metavar="BLOCK")
+    ap.add_argument("--no-node", action="store_true", help="with --card or --prepare: no node; the source and link checks only")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
@@ -501,7 +511,7 @@ def main() -> int:
     else:
         url = str((head.get("contract") or {}).get("code_url") or "")
         code = {url: (ROOT / url).read_text()} if url.startswith("code/") and (ROOT / url).exists() else {}
-        ev, rows = prepare(cid, f"findings/{cid}.md", text, code, view())
+        ev, rows = prepare(cid, f"findings/{cid}.md", text, code, view(), node=not args.no_node)
         print(f"evidence: {ev}")
         fails = [f"{w}: {f}" for w, s, f in rows if s == verify.FAIL]
         stuck = [x for x in fails if TRANSIENT.search(x.split(": ", 1)[1]) or x.split(": ", 1)[0] in FLAKY]
@@ -516,8 +526,9 @@ def main() -> int:
                   f"--card {path} --answer {ev / 'answer.json'} --save PATH")
             return 0
         else:
-            viem()
-            verdict, model = ask(ev, int(head.get("block") or 0)), MODEL
+            if not args.no_node:
+                viem()
+            verdict, model = ask(ev, int(head.get("block") or 0), node=not args.no_node), MODEL + (" (no node)" if args.no_node else "")
     print(json.dumps(verdict, indent=1))
     if args.save:
         save(args.save, text, verdict, model)
