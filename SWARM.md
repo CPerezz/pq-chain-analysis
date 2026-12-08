@@ -91,7 +91,7 @@ grep -i 0xADDRESS` shows an address's rows).
   The new lane takes about 100 todo rows from the end of one span of the named lane, and never a row some reader
   holds. Land the `lanes.tsv` change on `main`, then open the issue with the body the command wrote:
   ```
-  gh issue create -R CPerezz/pq-chain-analysis --title "Lane reader-N: positions A-B" \
+  gh issue create -R ethereum/pq-chain-analysis --title "Lane reader-N: positions A-B" \
     --body-file review/work/lanes/reader-N.md --label swarm:ready --label stream:review
   ```
   Cut only from lanes nobody is working; ask the lane's reader first.

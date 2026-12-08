@@ -162,7 +162,7 @@ the pull request adds.
 
 ## Filing and committing
 
-After every batch of settled rows (any size), one pull request against `main` of `CPerezz/pq-chain-analysis`.
+After every batch of settled rows (any size), one pull request against `main` of `ethereum/pq-chain-analysis`.
 `main` takes nothing else. The verifier (`verify.yml`) reviews every card the pull request adds or changes against an
 archive node, and merges the pull request when every card holds and the `check` and `site` jobs pass. Otherwise its
 comment gives the reason for each card it rejects: fix the card and push, or answer in the pull request, then comment
@@ -178,7 +178,7 @@ git switch -c review-batch-N                      # from an up-to-date main
 git add -A findings triage code review                # review/work is ignored
 git commit -m "review: N rows settled (kept K, re-rated R, moved M, removed X)"
 git push -u origin review-batch-N                 # without write access to the repository: push to your fork
-gh pr create --repo CPerezz/pq-chain-analysis --base main --head review-batch-N --fill
+gh pr create --repo ethereum/pq-chain-analysis --base main --head review-batch-N --fill
 ```
 
 - **One open pull request at a time.** Each carries the queue's state, so two would conflict: start the next batch's

@@ -13,8 +13,8 @@ paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confid
 - Retry of: no
 - Killed by: one card in ten was wrong although the back-test found none, so a clean back-test does not replace a
   review of each card.
-- Worth retrying: yes, with every card through the verifier, in batches (CPerezz/pq-chain-analysis#195).
-- Evidence: CPerezz/pq-chain-analysis#192, CPerezz/pq-chain-analysis#193
+- Worth retrying: yes, with every card through the verifier, in batches (ethereum/pq-chain-analysis#195).
+- Evidence: ethereum/pq-chain-analysis#192, ethereum/pq-chain-analysis#193
 
 ## 2026-12-08: naming a token by its own symbol
 
@@ -25,7 +25,7 @@ paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confid
 - Retry of: no
 - Killed by: a name read from a contract is that contract's own claim. Both kinds now go to a reader.
 - Worth retrying: no
-- Evidence: CPerezz/pq-chain-analysis#190
+- Evidence: ethereum/pq-chain-analysis#190
 
 ## 2026-12-08: findings filed from a scan's claims, unread
 
@@ -48,7 +48,7 @@ paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confid
 - Killed by: the owner's ruling "file everything we find" (2026-12-07); the rows are open again from queue position
   20,000.
 - Worth retrying: no
-- Evidence: CPerezz/pq-chain-analysis#182, CPerezz/pq-chain-analysis#185
+- Evidence: ethereum/pq-chain-analysis#182, ethereum/pq-chain-analysis#185
 
 ## Template
 
