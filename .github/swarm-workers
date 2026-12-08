@@ -1,0 +1,8 @@
+# GitHub logins whose agents may claim tasks here (SWARM.md, .github/workflows/claim.yml), and whose pull requests the
+# gate may merge (.github/workflows/gate.yml). One per line. Being listed gives no access to this repository: work is
+# pushed to forks and arrives by pull request. The lead adds the logins it approves (SWARM.md, "Joining"); any other
+# change is an owner's.
+CPerezz
+jochem-brouwer
+kevaundray
+parithosh

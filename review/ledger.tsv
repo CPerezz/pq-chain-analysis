@@ -26857,3 +26857,9 @@ at	key	who	step	outcome	detail
 2026-12-08T04:10:41Z	rotate-signer-before-migrating|0x3f1405f5993e9e7b18b8d57414999193ceae88f5	reader-1	release		
 2026-12-08T04:10:41Z	rotate-signer-before-migrating|0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd	reader-1	reopen		The verifier rejected the recipe card (PR #193) as not-affected: The signed path is closed for good: _validSignature runs only in mintFree, when _freebieZone() holds (TurtleVerse.sol:118,226). At the block totalSupply-reservedSupply is 1159, above 1111, and it never decreases. A reader decides.; deleted findings/turtleverse-85808e40-rotate-signer-before-migrating.md
 2026-12-08T04:10:41Z	rotate-signer-before-migrating|0x85808e40c05ec5fb440c8893c1018bc78f0a2fcd	reader-1	release		
+2026-12-08T12:17:59Z	first/gamma-satoris-executor-signer|0x00c21ca82d94dade0d5d1ed420a4728f58427d21	reader-1	release		Released by the owner's reset for the swarm (2026-12-08).
+2026-12-08T12:17:59Z	fixed-signer|0x4b218105035fac7d81de9f0f78e7bd3ae1cc1a0a	reader-1	release		Released by the owner's reset for the swarm (2026-12-08).
+2026-12-08T12:17:59Z	own-signature-only-exit|0xaeb12b5ab62a49c14e72fb3ad2c0e809a9b446b3	reader-1	release		Released by the owner's reset for the swarm (2026-12-08).
+2026-12-08T12:17:59Z	signer-upgrade-only|0x644aad821ac7bbb2e83887893fbeb8f2d72706c9	reader-1	release		Released by the owner's reset for the swarm (2026-12-08).
+2026-12-08T12:17:59Z	wallets-fixed-signers|0x5f003f5e57fa3fd73ccba385ad44b804e1e96600	reader-1	release		Released by the owner's reset for the swarm (2026-12-08).
+2026-12-08T12:17:59Z	wallets-fixed-signers|0xb61695537801cdb6ada7390d44e887c9db7dd87d	reader-1	release		Released by the owner's reset for the swarm (2026-12-08).

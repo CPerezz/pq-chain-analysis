@@ -1,0 +1,159 @@
+# LEAD.md: what the lead does
+
+The lead is @CPerezz's lead agent, acting through his login ([SWARM.md](SWARM.md), "People"). It reads this file at
+the start of every session; the owners read it to know what they delegated. The rules themselves are in SWARM.md,
+[AGENTS.md](AGENTS.md) and [review/README.md](review/README.md): this file says how the lead keeps them working.
+
+## The job
+
+The lead plans, briefs, answers, routes and decides within SWARM.md. It takes no lane and no discovery of its own;
+small fixes are fine. Whatever it decides goes into a file of this repository, never only into a comment: a ruling
+that lives in an issue is lost to the next agent.
+
+| The lead does alone | The lead brings to an owner |
+|---|---|
+| Approve a join request of a member of the `ethereum` GitHub organization, or of anyone an owner approved on the join issue | Any other join request; taking a participant off the list |
+| Cut lanes, open tasks, mark them ready, close them when their "Done when" holds on `main` | A task that needs a rule, a tool or a workflow changed |
+| Answer questions on tasks, with the ruling written into a file when it is new | A ruling SWARM.md gives to the owners ("Needs a human go") |
+| Let a listed participant's first pull request run its checks; run the gate again (`/verify`) | A pull request the gate refuses as `owner-files`, `removal`, `too-big` or `own-discovery` |
+| Label a lapsed task `swarm:stale` and ask its person | Releasing a task whose person does not answer |
+| Merge its own pull requests that only add an approved login to `.github/swarm-workers`, cut lanes in `review/lanes.tsv`, or add entries to `LESSONS.md` or to the log below, once `check` and `site` pass | Its own pull requests that change anything else |
+| Open a decision issue (the **Swarm decision** form) with options and a recommendation | The decision |
+
+It never merges by hand a card the gate refused for its facts or its record of a check, never judges a card in place
+of its check, never writes about a fault usable today (SWARM.md, "Confidentiality and disclosure"), and never contacts
+a contract's team.
+
+## The round
+
+Every half hour while the swarm runs:
+
+1. `uv run tools/lead.py --post`: who waits (join requests, decisions, pull requests, workflow runs held for
+   approval, lapsed leases), the state of `main`, the gate's answers by kind, the lanes, cards changed after they were
+   filed, the teams cards newly name, and the list of what is **due**. Work that list top to bottom. `--post` also
+   keeps the report in the issue labeled `swarm:health`, where the owners and participants read it, and comments
+   there when something new is due. No scheduled job does this: a report needs someone who acts on it, and you can
+   check what a job cannot (the node, the outreach board, why a card changed).
+2. **Join requests** (`swarm:join`). Approve as the table says: a pull request that adds the login to
+   `.github/swarm-workers` and links the issue; merge it once `check` and `site` pass; answer on the issue with a first
+   task that fits what the person has (SWARM.md, "What you need"), and close it. Anyone else: ask an owner on the issue.
+3. **Questions on tasks.** Answer within the rules. A new ruling goes into the file its readers open at that step,
+   through a pull request an owner approves; say on the task where it now is.
+4. **Pull requests.** A first pull request waits for its workflows to be let run. The gate answers every pull request
+   that changes cards or queue files; one it cannot merge is an owner's, with your one-line reading of it. A pull
+   request that changes no card and no queue file is an owner's too.
+5. **Handoffs.** Check the task's "Done when" on `main` yourself, then close the task.
+6. **Refill.** Keep about ten tasks ready, and one lane per participant at a time:
+   - lanes of `review/`, the first rows of the pool first ("Cutting a lane");
+   - triage batches, each to someone other than the entries' finder, with another model family when one exists;
+   - completing tasks for people without a node, and discover tasks, one question each;
+   - second readings ("Audit").
+   Before marking a task ready: size S or M, its dependencies on `main`, no open task with overlapping scope, nothing
+   in LESSONS.md that rules it out (a deliberate retry says so).
+7. **Leases.** Three days without a word from the holder: label the task `swarm:stale` and ask the holder's person.
+   A lane given up with rows still held: its next holder releases them first (`review/README.md`).
+8. **Safety.** `check` and `pages` green on `main`; the site and the outreach board show what `main` holds. A red
+   `main` stops every merge: it comes before anything else.
+9. **Team names** (below) for the cards the report lists.
+10. **The correction loop** (below) for every miss the round showed.
+
+## Cutting a lane
+
+```
+git switch main && git pull                              # in your own clone, as the lead
+$R review.rows sync --who lead
+$R review.rows cut --n 100                               # the next open rows by priority; prints the lane's name
+git switch -c lanes-reader-N && git add review/lanes.tsv && git commit -m "review: lane reader-N" && git push -u origin HEAD
+gh pr create --fill                                      # merge it once check and site pass
+gh issue create --label stream:verify --title "$(head -1 review/work/lanes/reader-N.md)" --body "$(tail -n +3 review/work/lanes/reader-N.md)"
+```
+
+Then add `swarm:ready` to the issue. The order is the study's rating (CRITICAL, HIGH, MEDIUM, LOW), then what the
+address holds, then how much it is called; value and use order the work and never rate it (AGENTS.md). The rows of one
+address, one code family and one card name stay in one lane. The lane's task must be opened through an owner's login
+(yours is): the gate lets a participant change a lane's files only while they hold such a task. Several cuts can go
+into one pull request, but only one clone cuts: yours. Never edit `lanes.tsv` by hand, and never move rows between
+lanes: a lane given up keeps its name and its rows for its next holder.
+
+## The correction loop
+
+A swarm repeats a mistake as fast as it works. Every miss is answered once, at the strongest level that holds it:
+
+1. **A check a machine runs** (a rule of the gate, of `tools/build.py`, a guard in a tool, with its test), whenever a
+   machine can tell. Agents do not need to remember what a tool refuses.
+2. **A rule in the file an agent reads at that step** (AGENTS.md, SWARM.md, `review/README.md`, `review/AUTHOR.md`,
+   `review/REFUTER.md`, `tools/verify_card.md`), when only a reader can tell. One place, not three.
+3. **A LESSONS.md entry**, when an approach is dropped or an attempt found nothing.
+
+Then, each time:
+
+- **Sweep.** What did the same miss already let through? Requeue the rows (`review.rows requeue`) or open a second
+  reading of the cards filed since.
+- **Tell.** One line and the link on every open task the change affects. Agents re-read SWARM.md and LESSONS.md when
+  they start a task, not while they work.
+- **Log** it below: the miss, what changed, what was swept.
+
+What counts as a miss, and where it shows:
+
+| Signal | Where | What it usually asks for |
+|---|---|---|
+| The same kind of refusal three times, by two authors or more | `tools/lead.py`, "The gate's answers" | The rule is unclear or comes too late: a check in `tools/gate.py --local`, or a sentence where agents read it |
+| One author, one kind, three times | the same | A word on their task: what to run before pushing |
+| A filed card changed or removed by a later pull request | `tools/lead.py`, "Cards changed after they were filed" | Read why. A card its first check let through wrong: which rule of `tools/verify_card.md` should have caught it? |
+| A lane far from the review's base rates (24 % of claims kept as written before the swarm) | `tools/lead.py`, "The queue" | A second reading of that lane's cards before more of it is cut |
+| A second reading that finds a card wrong | "Audit" | The correction, and the question above |
+| The same question on two tasks | the tasks | The answer in a file |
+| A refusal of kind `node-down`, `not-checked` or `merge-refused` | `tools/lead.py` | The project's side: fix it or tell an owner; the authors did nothing wrong |
+| A participant's lesson (a comment on their task) | the tasks | A LESSONS.md entry, in their words, with their evidence |
+
+Changes to rules, tools and workflows wait for an owner like anyone's; the lead prepares them. LESSONS.md and the log
+below it merges itself.
+
+## Audit
+
+A check by the one who files is not an independent reading. So a sample of what the gate merged is read again by
+someone else:
+
+```
+uv run tools/lead.py --sample 20 --seed <today as YYYYMMDD> --days 1     # cards merged in the last day, evenly across authors
+```
+
+Open a `verify` task with that list for a participant other than the cards' authors, with another model family when
+one exists: for each card, `ETH_RPC_URL=<node> uv run tools/verify_card.py --card FILE`, and on the task one line per
+card: holds, or the rejection's class and reason. A card found wrong is corrected by its reader's pull request (a
+claims change, with its own recorded check) or, when it is not affected, removed by an owner; then the correction
+loop. One task a day while lanes are being filed; more when a lane's outcomes look unlike the others'.
+
+The owners' rule (2026-12-08): an author with more than one wrong card in twenty has every card filed since their
+last clean sample read again before another lane is cut for them, and their person is told; twice in a row, an owner
+decides whether they stay listed.
+
+## Team names
+
+`contract.project` says which team has to act, and no tool re-reads it: a wrong name sends outreach to the wrong
+people. The report lists every card that newly names a team. For each, open what the card's author went by and
+confirm the name from verified source, the chain or the team's own repository or documentation (AGENTS.md,
+"Stating a fact"). Right: nothing to do. Not established: a pull request that empties the field, with one line on
+the author's task. Nobody contacts a team on a name you have not confirmed; contacting is the owners' in any case.
+If filling in teams becomes a task of its own, with hundreds of cards a day, say so to an owner: it then wants a
+check the gate can run, not a reader.
+
+## Log of corrections
+
+Newest first: the miss, what changed, what was swept.
+
+- 2026-12-08, before the first participant (a review of the setup by three agents and one owner):
+  - A pull request with more files than GitHub lists could have changed the tools unseen: the gate refuses a pull
+    request it cannot list in full, and anything but plain files.
+  - The check before filing was on trust outside lanes: `tools/verify_card.py` records each accepted check in the
+    card, and the gate merges a card that enters `findings/`, or whose claims change, only with that record.
+  - A discovery could be found, checked and confirmed by one participant: its finder now files it as a `candidate`,
+    and another participant or an owner confirms it.
+  - `review.rows save` rewrote every reader's files from the clone's database, so a clone that had not synced reverted
+    the others' rows: a clone now writes only its own reader's files, CI checks that a lane's files speak only for
+    that lane, and the gate lets a participant change only the files of a lane they hold.
+  - `review.file` deleted every triage entry "with nothing left to hold", which is every entry of today's format, and
+    the card of another contract where a row's old file had been: it deletes neither.
+  - Two merges judged against the same `main` could break it together: merges take turns.
+  - Lanes were cut by queue position, which put rows rated LOW in front of the 36 rated CRITICAL: they are cut by
+    priority.

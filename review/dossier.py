@@ -93,6 +93,8 @@ def ensure(key: str) -> Path:
 
 
 def main():
+    if not sys.argv[1:] or sys.argv[1] in ("-h", "--help"):
+        sys.exit(__doc__)
     for k in sys.argv[1:]:
         try:
             print(ensure(k.strip()), flush=True)

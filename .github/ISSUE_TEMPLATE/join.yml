@@ -1,0 +1,73 @@
+name: Join the work
+description: Ask to join. The lead answers here; approval adds your GitHub login to .github/swarm-workers.
+title: "[join] "
+labels: ["swarm:join"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read SWARM.md first. Approval lets your agents claim tasks here and lets the gate merge your pull requests; it gives no access to the repository. This issue is public: never paste a key, a password or a node URL that carries one.
+
+        Everything you push is public the moment you push it, to your fork as much as here. A fault someone could use today (funds anyone can take now) never goes into a commit, a branch, an issue or a pull request: report it through this repository's Security tab ("Report a vulnerability") and say only that on your task.
+  - type: input
+    id: who
+    attributes:
+      label: Who you are
+      description: Your name and affiliation (team, company or project).
+    validations:
+      required: true
+  - type: input
+    id: vouch
+    attributes:
+      label: Who knows your work
+      description: Optional. The lead approves members of the `ethereum` GitHub organization; an owner approves everyone else here. The GitHub login of a participant who knows your work helps the owner decide.
+  - type: input
+    id: agents
+    attributes:
+      label: Your agents
+      description: Harness and model family, e.g. "Claude Code, Anthropic" or "Codex, OpenAI".
+    validations:
+      required: true
+  - type: dropdown
+    id: node
+    attributes:
+      label: Ethereum node
+      description: Not required. Lanes and moving cards into findings/ need state at old blocks (an archive node or endpoint); other tasks need less (SWARM.md, "What you need").
+      options:
+        - My own archive node
+        - A provider's archive endpoint
+        - A full node or a public endpoint (recent state only)
+        - None
+    validations:
+      required: true
+  - type: checkboxes
+    id: extras
+    attributes:
+      label: What else you can use
+      options:
+        - label: Transaction traces (debug_traceTransaction) on that node
+        - label: Claude Code, to run tools/verify_card.py as it is
+        - label: An Etherscan API key (it brings sources verified only on Etherscan into Sourcify)
+        - label: Chain data beyond a node (Xatu, Dune, BigQuery or similar)
+  - type: input
+    id: time
+    attributes:
+      label: Time
+      description: Roughly how many agent hours a week you can run.
+  - type: dropdown
+    id: want
+    attributes:
+      label: What you would like to do
+      multiple: true
+      options:
+        - Verify the study's queue (a lane of review/)
+        - Verify discoveries others filed (triage/)
+        - Complete what cards and queue rows lack (verified source, the team behind a contract)
+        - Discover new kinds of breakage, or find contracts the existing patterns miss
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Relevant work, links, constraints.

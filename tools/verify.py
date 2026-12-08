@@ -4,7 +4,10 @@
 # ///
 """Re-run what a format 2 finding states, on an archive node (`ETH_RPC_URL`).
 
-    uv run tools/verify.py FILE [FILE ...] [--value] [--no-names] [--replays FILE] [--sources DIR] [--json]
+    uv run tools/verify.py FILE [FILE ...] [--value] [--no-names] [--no-node] [--replays FILE] [--sources DIR] [--json]
+
+Without a node (--no-node) only the checks that need none run (`source`, `ref`); the facts and every other check are
+reported as not run, for whoever has a node to re-read (the gate does, on every pull request).
 
 Two things are re-run for each file:
 
@@ -90,6 +93,8 @@ def split_fn(fn: str) -> tuple[str, str, str | None]:
 
 def sources_of(address: str, cache: Path | None) -> dict[str, str]:
     """Verified source files of ADDRESS, path -> text: Sourcify, else Blockscout. {} when it is not verified."""
+    if not re.fullmatch(r"0x[0-9a-fA-F]{40}", str(address)):  # it becomes a file name and part of a URL
+        return {}
     hit = cache / f"{address}.json" if cache else None
     if hit and hit.exists():
         return json.loads(hit.read_text())
@@ -215,7 +220,7 @@ def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
         except urllib.error.HTTPError as e:
             if e.code < 500:
                 return FAIL, f"the link does not open: HTTP {e.code}"
-            raise  # the site is down, not the link wrong: verify_file reports "could not run", which the verifier retries
+            raise  # the site is down, not the link wrong: verify_file reports "could not run", which the gate retries
         return (SKIP if status == 200 else FAIL), "a written record, not re-run" if status == 200 else f"HTTP {status}"
     return FAIL, "unknown kind"
 
@@ -266,12 +271,17 @@ def verify_file(path: Path, ctx: dict) -> list[tuple[str, str, str]]:
         return [("format", FAIL, "not a format 2 finding")]
     if not isinstance(head.get("block"), int) or not isinstance((head.get("contract") or {}).get("address"), str):
         return [("header", FAIL, "needs block and contract.address")]
-    out = [] if ctx.get("no_facts") else check_facts(head, ctx)
+    out = [] if ctx.get("no_facts") or ctx.get("no_node") else check_facts(head, ctx)
     for c in head.get("checks") or []:
+        if ctx.get("no_node") and next((k for k in build.CHECK_KINDS if k in c), None) not in ("source", "ref"):
+            out.append((f"check {c.get('id')} ({c.get('says')})", SKIP, "not run: no node (the gate re-runs it)"))
+            continue
         try:
             status, found = run_check(c, head["block"], ctx)
         except Exception as e:  # a check that cannot run has not passed
-            status, found = FAIL, f"could not run: {type(e).__name__}: {str(e)[:100]}"
+            # the check itself is wrong (a signature that does not parse, arguments that do not fit): asking again changes nothing
+            wrong = isinstance(e, (KeyError, TypeError, IndexError, AttributeError, ValueError)) and not isinstance(e, json.JSONDecodeError)
+            status, found = FAIL, f"{'the check is malformed' if wrong else 'could not run'}: {type(e).__name__}: {str(e)[:100]}"
         out.append((f"check {c.get('id')} ({c.get('says')})", status, found))
     return out
 
@@ -282,11 +292,13 @@ def main() -> int:
     ap.add_argument("--value", action="store_true", help="also recompute what the address holds (about 150 reads)")
     ap.add_argument("--no-names", action="store_true", help="skip Sourcify and Blockscout: name and verified are not re-read")
     ap.add_argument("--no-facts", action="store_true", help="run the checks only")
+    ap.add_argument("--no-node", action="store_true", help="no node: run only the source and ref checks")
     ap.add_argument("--replays", type=Path, help="results of the fork engine, one JSON object per line")
     ap.add_argument("--sources", type=Path, help="a folder to keep fetched source files in")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
-    ctx = {"value": args.value, "names": not args.no_names, "no_facts": args.no_facts, "sources": args.sources, "replays": {}}
+    ctx = {"value": args.value, "names": not args.no_names, "no_facts": args.no_facts, "no_node": args.no_node,
+           "sources": args.sources, "replays": {}}
     if args.replays:
         ctx["replays"] = {d["tx"].lower(): d["runs"] for d in map(json.loads, args.replays.read_text().splitlines()) if d}
     bad = 0

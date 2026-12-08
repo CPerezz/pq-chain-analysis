@@ -8,17 +8,19 @@
                                                    for it); the row's draft keeps the link for a later re-file
 Takes settled rows that are not filed since they were last settled, in settle order, up to --batch:
 - kept, re-rated, moved or trusted: the card is rendered again from its draft (no check is re-run, the row's state does not
-  change), with a `reviews` entry for its refuter and one for its reader (none for a trusted card), validated, and written
-  to findings/<id>.md;
+  change), with a `reviews` entry for its refuter, one for its reader (none for a trusted card) and one for the check of
+  tools/verify_card.py that let it in (the gate asks for that one), validated, and written to findings/<id>.md;
 - removed: nothing new is written.
 A row waits when it is not ready: any card but a trusted one or a copy's (review.rows copies) needs its refuter's
 results; a removal whose refuter agreed needs a second refuter's answer (work/refute1/ holds the first), except a copy's,
-which has no refuter. Questions are never filed.
+which has no refuter; and every card (not a removal) waits until `tools/verify_card.py --save` holds an accepting
+verdict for its text (`review/work/out/<DIR>/verify.json`). Questions are never filed.
 
-Then the old entry goes: a triage row's line leaves its triage file; an old finding file is deleted once every row
-that came from it is filed (a first-study file shared by several contracts waits for its last row). Then every
-`related` entry that names a deleted old finding is pointed at the cards filed from its rows (dropped when none
-was), and queue.tsv and ledger.tsv are written. Writes only findings/, triage/, code/ and those two files.
+Then the row's old card goes, when it was filed under another name before (never a file that holds another
+contract's card). Then every `related` entry that names a deleted finding is pointed at the cards filed from its
+rows (dropped when none was), and this reader's queue files are written (review.rows save). Writes only findings/,
+code/ and the reader's own queue files: an entry of triage/ or a file of code/ that nothing links any more is never
+deleted here (it may be another participant's work in progress).
 Run tools/build.py afterwards.
 """
 
@@ -33,6 +35,7 @@ import yaml
 from . import REGISTRY, WORK, key_dir
 from . import rows as R
 from . import submit as S
+import verify_card
 
 RATED = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
 
@@ -48,7 +51,7 @@ def due(c, who: str) -> list[tuple[str, str]]:
         AND l.step != 'file' ORDER BY r.settled_at""", (who,)).fetchall()
 
 
-def ready(key: str, outcome: str, head: dict | None, now: set = frozenset()) -> str | None:
+def ready(key: str, outcome: str, head: dict | None, text: str | None, now: set = frozenset()) -> str | None:
     """Why this row waits, or None."""
     out = WORK / "out" / key_dir(key)
     if outcome == "removed" and R.row(key).get("copy_of"):  # the owner's rule: a copy's removal has one author and no refuter
@@ -61,6 +64,10 @@ def ready(key: str, outcome: str, head: dict | None, now: set = frozenset()) -> 
     if (outcome == "removed" and not (WORK / "refute1" / key_dir(key) / "refute.json").exists()
             and (out / "refute.json").exists() and json.loads((out / "refute.json").read_text()).get("verdict") == "agree"):
         return "waits for its second refuter"
+    if head is not None:  # a card about to be written: CI's check must already accept it (tools/verify_card.py --save)
+        reason = verify_card.saved(out / "verify.json", text)
+        if reason:
+            return reason
     return None
 
 
@@ -171,27 +178,9 @@ def link(key: str, other: str) -> str:
     return f"{mine} <-> {other}"
 
 
-def sweep_triage() -> list[str]:
-    """Triage entries with nothing left to hold (every row filed or removed) go, as an emptied old finding does."""
-    gone = []
-    for p in sorted((REGISTRY / "triage").glob("*.md")):
-        text = p.read_text()
-        end = text.find("\n---\n", 4)
-        head = (yaml.safe_load(text[4:end]) or {}) if text.startswith("---\n") and end > 0 else {}
-        if "id" in head and not (head.get("contracts") or head.get("families") or head.get("offchain")):
-            p.unlink()
-            gone.append(p.name)
-    return gone
-
-
-def sweep_code() -> list[str]:
-    """Decompiled code that no finding or triage entry links any more (its card was removed) goes."""
-    linked = {m for p in list((REGISTRY / "findings").glob("*.md")) + list((REGISTRY / "triage").glob("*.md"))
-              for m in re.findall(r"code/(0x[0-9a-f]{64}\.sol)", p.read_text())}
-    gone = [p.name for p in (REGISTRY / "code").glob("0x*.sol") if p.name not in linked]
-    for name in gone:
-        (REGISTRY / "code" / name).unlink()
-    return gone
+def about(path: Path, address: str) -> bool:
+    """The file is a card of this contract."""
+    return bool(re.search(rf"^  address: ['\"]?{address}['\"]?$", path.read_text(), re.M))
 
 
 def main():
@@ -231,7 +220,7 @@ def main():
             if shape_problems:
                 problems.append(f"{key}: {'; '.join(shape_problems)[:300]}")
                 continue
-        why = ready(key, outcome, head, {f[0] for f in filed})
+        why = ready(key, outcome, head, text, {f[0] for f in filed})
         if why:
             waiting[why] = waiting.get(why, 0) + 1
             continue
@@ -240,12 +229,9 @@ def main():
         taken = {f[2] for f in filed if f[2]}
 
         def other(t: Path) -> bool:
-            """The file holds another contract's card, or another row of this run takes it."""
-            if t in taken:
-                return True
-            if not t.exists() or f"findings/{t.name}" == r.get("old_path"):
-                return False
-            return not re.search(rf"^  address: ['\"]?{r['address']}['\"]?$", t.read_text(), re.M)
+            """The file holds another contract's card (also where this row's old file was: a card filed since for a contract
+            of the same name and first eight digits), or another row of this run takes it."""
+            return t in taken or (t.exists() and not about(t, r["address"]))
         if target and other(target):
             # another contract of the same name whose address starts with the same eight digits (vanity addresses): this card's id
             # takes as many as it needs, as the old registry's did (afeth-00000000fbaa-…)
@@ -258,6 +244,9 @@ def main():
                 continue
             text, head = text.replace(f"id: {head['id']}\n", f"id: {longer}\n", 1), dict(head, id=longer)
             target = REGISTRY / "findings" / f"{longer}.md"
+        if target:  # the check that let it in is recorded in the card: who ran it, with which model, on these claims
+            v = json.loads((WORK / "out" / key_dir(key) / "verify.json").read_text())
+            text = verify_card.stamped(text, args.who, v, v["model"])
         filed.append((key, outcome, target, text, head, r))
     gone = set()
     filing = {f[0] for f in filed}
@@ -279,16 +268,7 @@ def main():
             if not args.dry:
                 (REGISTRY / was[0]).unlink()
             what += f"; deleted its card {was[0]}"
-        if r["src"] == "triage" and old and (REGISTRY / old).exists():
-            p = REGISTRY / old
-            lines = p.read_text().split("\n")
-            keep = [x for x in lines if f'address: "{r["address"]}"' not in x]
-            if len(keep) != len(lines) - 1:
-                problems.append(f"{key}: {old} has {len(lines) - len(keep)} lines for {r['address']} (expected 1); left as it is")
-            elif not args.dry:
-                p.write_text("\n".join(keep))
-            what += f"; its line left {old}"
-        elif r["src"] == "finding" and old and (not target or f"findings/{target.name}" != old):
+        if r["src"] == "finding" and old and (not target or f"findings/{target.name}" != old):
             sharers = by_old.get(old, [key])
             open_rows = [k for k in sharers if k != key and k not in filing and not c.execute(
                 "SELECT 1 FROM ledger WHERE key = ? AND step = 'file'", (k,)).fetchone()]
@@ -297,7 +277,7 @@ def main():
                 if not args.dry and not again:  # filed before: its entry already left the old file
                     problems += drop_from_old(REGISTRY / old, r["address"])
                 what += f"; left {old}, which stays for its other {len(open_rows)} row(s)"
-            elif (REGISTRY / old).exists() and old not in gone:
+            elif (REGISTRY / old).exists() and old not in gone and about(REGISTRY / old, r["address"]):  # never another contract's card
                 gone.add(old)
                 if not args.dry:
                     (REGISTRY / old).unlink()
@@ -305,13 +285,9 @@ def main():
         if not args.dry:
             R.log(c, key, args.who, "file", outcome, f"findings/{target.name}" if target else old)
         print(f"{'would file' if args.dry else 'filed'} {key}: {what}")
-    if not args.dry and filed:  # the sweeps read the whole registry: only after something changed
-        for name in sweep_triage():
-            print(f"triage/{name}: no row left; deleted")
-        for name in sweep_code():
-            print(f"code/{name}: no finding links it; deleted")
+    if not args.dry and filed:
         print(f"related lists pointed at the new cards: {relink(c, rows)} file(s)")
-        print(R.save())
+        print(R.save(args.who))
     print(f"{len(filed)} {'to file' if args.dry else 'filed'}; waiting: {waiting or 'none'}; problems: {len(problems)}")
     for x in problems:
         print(" -", x)

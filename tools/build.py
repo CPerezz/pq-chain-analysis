@@ -20,6 +20,7 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import yaml
 
@@ -151,9 +152,16 @@ def pinned(url) -> bool:
     return isinstance(url, str) and url.startswith("http") and bool(COMMIT.search(url))
 
 
+def public(url: str) -> bool:
+    """An https link to a named public host: CI opens a `ref` from a runner that also reaches the archive node."""
+    host = (urlsplit(url).hostname or "").lower()
+    return (url.startswith("https://") and "." in host and not re.fullmatch(r"[\d.]+", host) and ":" not in host
+            and not host.endswith(("localhost", ".local", ".internal")))
+
+
 def load_patterns(p: Problems, path: Path = ROOT / "patterns.md") -> dict[str, dict]:
     """Pattern id -> {title, category, words}. Categories are checked against the `## Categories` list;
-    `categories()` gives the names a card shows."""
+    `categories()` gives the names a card shows. Ids run PQ-1, PQ-2, ... in the order of the file."""
     text = path.read_text(encoding="utf-8")
     parts = PATTERN_HEADING.split(text)
     cats = dict(CATEGORY_ITEM.findall(parts[0]))
@@ -161,6 +169,8 @@ def load_patterns(p: Problems, path: Path = ROOT / "patterns.md") -> dict[str, d
         p.add("patterns.md", "no `## Categories` list")
     patterns = {}
     for pid, title, body in zip(parts[1::3], parts[2::3], parts[3::3]):
+        if pid != f"PQ-{len(patterns) + 1}":
+            p.add("patterns.md", f"{pid} should be PQ-{len(patterns) + 1}: ids continue the numbering, and none is reused or skipped")
         c, words = CATEGORY_LINE.search(body), WORDS_LINE.search(body)
         if not c or c.group(1) not in cats:
             p.add("patterns.md", f"{pid} needs a `**Category:**` line naming one of {list(cats)}")
@@ -242,10 +252,10 @@ def check_people(p: Problems, w: str, f: dict, studies: dict[str, dict], pool: s
     sources = f.get("sources") if isinstance(f.get("sources"), list) else []
     f["sources"] = sources
     if not sources:
-        p.add(w, "no sources: who reports it, from which study, when")
+        p.add(w, "no sources: who reports it, when, and from which study if one flagged it")
     for i, s in enumerate(sources):
         sw = f"{w} sources[{i}]"
-        if s.get("study") not in studies:
+        if s.get("study") is not None and s["study"] not in studies:
             p.add(sw, f"study {s.get('study')!r} is not a folder in studies/")
         if not s.get("who"):
             p.add(sw, "who missing")
@@ -328,6 +338,8 @@ def check_checks(p: Problems, w: str, checks, final: bool, parts: list[str]) -> 
         elif kind == "ref":
             if not pinned(target):
                 p.add(cw, "ref must be a link that carries a full commit hash")
+            elif not public(target):
+                p.add(cw, "ref must be an https link to a public site")
         elif not isinstance(target, str) or not ADDRESS.match(target):
             p.add(cw, f"{kind} must be a lowercase 0x address, quoted")
         if kind == "code" and c.get("is") not in CODE_IS:
@@ -395,7 +407,7 @@ def load_finding2(path: Path, head: dict, body: str, patterns: dict[str, dict], 
     if sev in SEVERITY2 and cat and (sev == "INFORMATIONAL") != (cat == "migration-notice"):
         p.add(w, "severity INFORMATIONAL if and only if the category is migration-notice")
     text2(p, w, f, "justification", 10, 120, final)
-    if f.get("study") not in studies:
+    if f.get("study") is not None and f["study"] not in studies:
         p.add(w, f"study {f.get('study')!r} is not a folder in studies/")
     date(p, w, f, "as_of", required=final)
     if (final or f.get("block") is not None) and not isinstance(f.get("block"), int):
@@ -594,6 +606,9 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
            .replace("related: []", "related: []\nrepro:\n  code: https://github.com/example/repro/tree/0123456789abcdef0123456789abcdef01234567\n"
                     "  command: uv run repro.py\n  inputs: {block: 26431214}\n  expect: {trade: accepted}"))
     verified = f"code: verified\n  code_url: https://etherscan.io/address/{ed_addr}#code"
+    alone = (text.replace(f"id: {ed_id}", "id: example-no-study").replace(ed_addr, other)  # a card no study flagged
+             .replace("\nstudy: top-callers-classification\n", "\nstudy:\n").replace("- study: top-callers-classification\n  who:", "- who:"))
+    assert "\nstudy:\n" in alone and "- who: hand" in alone, "selftest is out of date: the example's study lines"
     repro = lambda old="", new="": {"extra": {"findings/example-reproduced.md": rep.replace(old, new)}}
     cases = [
         ("examples as they are", {}, None),
@@ -605,6 +620,12 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
         ("confirmed without a block", {"change": (ed, "block: 26431214", "blok: 26431214")}, "block must be the block"),
         ("a source naming an unknown study", {"change": (ed, "- study: top-callers-classification", "- study: nowhere")},
          "is not a folder in studies/"),
+        ("a card no study flagged, reported by its author", {"extra": {"findings/example-no-study.md": alone}}, None),
+        ("a card no study flagged whose source names nobody", {"extra": {"findings/example-no-study.md": alone.replace("- who: hand", "- whom: hand")}},
+         "who missing"),
+        ("a candidate from the scaffold with no study",
+         {"extra": {"triage/contract-66666666-example.md": SCAFFOLD.replace("\nstudy: example-study\n", "\nstudy:\n")
+                    .replace("- study: example-study\n  who:", "- who:")}}, None),
         ("same contract and same pattern in two findings", {"extra": {"findings/etherdelta-twin.md": twin}}, "that is a duplicate"),
         ("same contract under another pattern", {"extra": {"findings/etherdelta-twin.md": twin.replace("pattern: PQ-2", "pattern: PQ-1")}}, None),
         ("two issues of one pattern on one contract, naming each other",
@@ -646,6 +667,10 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
         ("a study without Limits", {"change": (study, "## Limits", "## Caveats")}, "sections must be"),
         ("a study whose code link has no commit", {"change": (study, "/tree/0123456789abcdef0123456789abcdef01234567", "/tree/main")},
          "full commit hash"),
+        *[(f"a ref check that opens {what}", {"change": (ed, "checks:\n- id: signed-order", f"checks:\n- id: a-record\n  ref: \"{url}/x/"
+           "0123456789abcdef0123456789abcdef01234567\"\n  says: a written record of a run\n  for: [notes]\n- id: signed-order")}, expect)
+          for what, url, expect in (("a public site", "https://github.com", None), ("this machine", "https://127.0.0.1:8545", "public site"),
+                                    ("a host by its name alone", "https://localhost", "public site"), ("a site without TLS", "http://github.com", "public site"))],
         ("a card whose study is not its first source", {"change": (ed, "\nstudy: top-callers-classification\n", "\nstudy: eip-8151-impact\n")},
          "the first source is its study"),
         ("another study's source about another issue",
@@ -669,16 +694,21 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
     if got or set(found[ed_id]["_studies"]) != {"top-callers-classification", "eip-8151-impact"}:
         wrong.append(f"found by two studies: {got or found[ed_id]['_studies']}")
 
-    # a pull request can add a pattern together with the finding that needs it
+    # a pull request can add a pattern together with the finding that needs it, under the next id
+    nxt = f"PQ-{len(patterns) + 1}"
+    added = "\n## {}: A pattern added with its finding\n\n**Category:** quantum-exposure\n\n**In words:** A pattern added together with the finding that needs it.\n"
     with tempfile.TemporaryDirectory() as tmp:
-        extended, p = Path(tmp) / "patterns.md", Problems()
+        extended, p, skipped = Path(tmp) / "patterns.md", Problems(), Problems()
         text = (ROOT / "patterns.md").read_text(encoding="utf-8")
-        extended.write_text(text + "\n## PQ-999: A pattern added with its finding\n\n**Category:** quantum-exposure\n\n"
-                            "**In words:** A pattern added together with the finding that needs it.\n", encoding="utf-8")
+        extended.write_text(text + added.format(nxt), encoding="utf-8")
         patterns2 = load_patterns(p, extended)
-    got, found = run(extra={"findings/etherdelta-twin.md": twin.replace("pattern: PQ-2", "pattern: PQ-999")}, pats=patterns2)
-    if p or got or found["etherdelta-twin"]["patterns"] != ["PQ-999"]:
-        wrong.append(f"a new pattern: {list(p) + list(got)}")
+        for pid in ("PQ-999", "PQ-1"):  # an id that skips numbers, an id used again
+            extended.write_text(text + added.format(pid), encoding="utf-8")
+            load_patterns(bad := Problems(), extended)
+            skipped += [] if any("ids continue the numbering" in x for x in bad) else [f"{pid} was taken as the next pattern"]
+    got, found = run(extra={"findings/etherdelta-twin.md": twin.replace("pattern: PQ-2", f"pattern: {nxt}")}, pats=patterns2)
+    if p or skipped or got or found["etherdelta-twin"]["patterns"] != [nxt]:
+        wrong.append(f"a new pattern: {list(p) + list(skipped) + list(got)}")
     return wrong
 
 
