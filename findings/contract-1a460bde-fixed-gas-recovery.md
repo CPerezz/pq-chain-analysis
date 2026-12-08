@@ -2,7 +2,7 @@
 id: contract-1a460bde-fixed-gas-recovery
 format: 2
 title: A dice game's fixed 3,000-gas proof check stops every roll from paying for good
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas is a constant; no proxy, and the owner's gas setter touches a separate field, not this
   one.
@@ -181,6 +181,12 @@ reviews:
   note: 're-rated: Unverified Dice2Win-style game: the Provable proof recovers with a fixed 3,000 gas, no update
     path; the owner''s ownerTransferEther is a direct exit (named in the action), not an update path; answered by
     a known sender (dormant). Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). Refuter agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runtime 0x3a30: CALL(3000, 0x01) in the Oraclize callback's proof check; the DELEGATECALL bytes are in metadata, not code; node checks hold"
+  claims: "d0ef9a92f7c3c580020e7062ff140484a4329ea1e13da40e8250e3935853aa87"
 related: []
 ---
 
@@ -209,3 +215,4 @@ Unverified code; function names from the matching selectors (ownerkill, ownerSet
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: confirmed by a second check of the runtime and every check.

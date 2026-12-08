@@ -2,7 +2,7 @@
 id: contract-5ee190e8-fixed-gas-recovery
 format: 2
 title: A 1,168-copy wallet's two-signature payout fails for good under EIP-8151
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The STATICCALL to the precompile gets a fixed 3,072 gas; no proxy or upgrade path exists.
 category: breaks-at-activation
@@ -150,6 +150,12 @@ reviews:
     run only through a self-call that needs the same recovery, so nothing survives activation. Re-rated HIGH to
     CRITICAL by the PQ-14 rule. The refuter asked for the action (the two keys sign the ETH out before activation)
     and whose (users); the author added both and a second refuter round agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runtime 0xc8: STATICCALL(3072, 0x01), then INVALID when it fails; 3,072 is below 3,200; no DELEGATECALL; node checks hold"
+  claims: "decf6234ee782ac6e68c8212c6b55051bf546c103671ba77c66bca43a82ba25f"
 related: []
 ---
 
@@ -179,3 +185,4 @@ Unverified code (heimdall decompile, checked against the raw runtime bytes). The
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: confirmed by a second check of the runtime and every check.

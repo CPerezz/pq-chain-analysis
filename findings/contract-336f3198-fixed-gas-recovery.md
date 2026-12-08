@@ -2,7 +2,7 @@
 id: contract-336f3198-fixed-gas-recovery
 format: 2
 title: An unnamed Provable game's fixed 3,000-gas proof check stops its draws for good
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The gas given to the proof's recovery is a literal in code that is no proxy and has no setter for
   it.
@@ -203,6 +203,12 @@ reviews:
     ETH with 0x41c0e1b5. The owner-only payout 0x324556ab pays tickets the owner picks without a proof; it brings
     no draw back, so it is not an update path. Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). Refuter
     agreed (it noted the action could also name that payout).'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runtime 0x5ae9: CALL(3000, 0x01) in the proof check; one SELFDESTRUCT behind the owner (0x41c0e1b5), as the card says; node checks hold"
+  claims: "453c5a4c7b6272343b69d2e5a1e1764bff2033a1314715a69dfb769cd003cf29"
 related: []
 ---
 
@@ -233,3 +239,4 @@ Unverified, read from decompiled code and bytecode. The owner (slot 0, also draw
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: confirmed by a second check of the runtime and every check.

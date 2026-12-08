@@ -2,7 +2,7 @@
 id: contract-343eadbd-fixed-gas-recovery
 format: 2
 title: Unused plasma chain will reject every transfer signature under EIP-8151
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The signature check gets a fixed 3,000 gas and the code cannot change, so it fails for good.
 category: breaks-at-activation
@@ -121,6 +121,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode shows CALL to 0x01 with 0x0bb8 gas, success popped, output compared to sender with revert; no proxy or upgradeTo, and setup is still open to anyone"
   claims: "99f884d0d6d2936253b0986427feb32ece00d02a048b1649ccff80ae48e3940a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runtime 0x108f: CALL(3000, 0x01), POP, then MLOAD(0xc0) EQ MLOAD(0x4580) else REVERT, as the card says; node checks hold (not set up)"
+  claims: "498dc5a8fcf005c3fd045a6d7fdda30c864bd32e186318e246442f42604f1688"
 related: []
 ---
 
@@ -150,3 +156,4 @@ Unverified Vyper code. At 0x1073-0x10a1 the transaction check calls precompile 0
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: confirmed by a second check of the runtime and every check.

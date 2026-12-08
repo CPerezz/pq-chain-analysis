@@ -2,7 +2,7 @@
 id: contract-5f2c3323-fixed-gas-recovery
 format: 2
 title: 'LuckyStrike copy: fixed 3,000-gas recovery stops every jackpot draw for good'
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas given to the signature check is a constant in the code, and the contract has no proxy
   or upgrade path.
@@ -316,6 +316,12 @@ reviews:
   rating: CRITICAL
   note: 'kept: the study lead (2026-12-01): the card now also says Provable''s two known callback senders are silent since
     early 2022 (REFUTER.md rule), backed by the sender nonce checks; nothing else changed. CRITICAL PQ-14 kept.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runtime 0x4976: CALL(3000, 0x01) in the proof check; no SELFDESTRUCT or DELEGATECALL; node checks hold (betCounter 0, sums 0)"
+  claims: "3ad1bac6ba6753981dc9696963a99f46d1801298ef47b10c8fda0a2d7d834779"
 related: []
 ---
 
@@ -348,3 +354,4 @@ Unverified code, judged from the bytecode and the decompiler. The Oraclize helpe
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: confirmed by a second check of the runtime and every check.
