@@ -81,7 +81,9 @@ address holds, then how much it is called; value and use order the work and neve
 address, one code family and one card name stay in one lane. The lane's task must be opened through an owner's login
 (yours is): the gate lets a participant change a lane's files only while they hold such a task. Several cuts can go
 into one pull request, but only one clone cuts: yours. Never edit `lanes.tsv` by hand, and never move rows between
-lanes: a lane given up keeps its name and its rows for its next holder.
+lanes: a lane given up keeps its name and its rows for its next holder. A recipe's cards are cut by name instead:
+`$R review.rows cut --keys FILE` takes the open rows FILE lists (cards a check already accepted), each with the rows
+that belong with it, and refuses any row a lane already has.
 
 ## The correction loop
 
