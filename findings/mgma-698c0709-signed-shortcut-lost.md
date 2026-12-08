@@ -82,12 +82,22 @@ checks:
 - id: approve-body
   source: '0x698c070917b1ea40c33c59efaae542b3eeed0ab0'
   file: src/MgmaToken.sol
-  line: 2155
+  line: 3278
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-sets
+  source: '0x698c070917b1ea40c33c59efaae542b3eeed0ab0'
+  file: src/MgmaToken.sol
+  line: 3282
+  has: _allowedFragments[msg.sender][spender] = value;
+  says: the token's own approve sets the caller's allowance in the mapping permit writes
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: supply
   call: '0x698c070917b1ea40c33c59efaae542b3eeed0ab0'
   fn: totalSupply()(uint256)
@@ -110,7 +120,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MGMA.approve (src/MgmaToken.sol:3278) overrides ERC20.approve and sets _allowedFragments (line 3282), the mapping permit writes after requiring owner == ecrecover (line 3365)"
+  claims: "87b88cacb7993dbf1a217b75580626fa734c5af27b172f70346be775a19f5c53"
 related: []
 ---
 
@@ -127,7 +143,7 @@ The MGMA token lets a holder approve a spender with an ECDSA-signed permit or wi
 
 ### Mechanism
 
-permit (src/MgmaToken.sol, line 3336) builds its digest and recovers the signer on line 3365; the recovered address must equal the holder (line 3365) before the allowance is set. approve (src/MgmaToken.sol, line 2155) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (src/MgmaToken.sol, line 3336) builds its digest and recovers the signer on line 3365; the recovered address must equal the holder (line 3365) before the allowance is set. approve (src/MgmaToken.sol, line 3278), which overrides the base ERC20 approve, sets the caller's own allowance on line 3282, in the mapping permit writes on line 3366. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -141,3 +157,4 @@ permit (src/MgmaToken.sol, line 3336) builds its digest and recovers the signer 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the token's own function, not the base ERC20 one it overrides.
