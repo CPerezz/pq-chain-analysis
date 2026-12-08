@@ -430,3 +430,31 @@ fix that needs new software ("Severity" in `AGENTS.md`).
 **Detection:** traced validation frames of an entry point that call `0x01`, grouped by the address recovered;
 confirmed by replaying a real bundle with code at a signer that several of its operations recover: today and with a
 7702 delegation the bundle passes, with code it reverts.
+
+## PQ-24: Only an account without code may withdraw
+
+**Category:** migration-notice
+
+**In words:** Only an account without code can withdraw here; once the account has real code, what it left in the contract stays locked.
+
+A contract keeps a user's own funds or rights (winnings, dividends, a deposit, a vault) and pays them out only to a
+caller that has no code: it checks `extcodesize(msg.sender) == 0`, `msg.sender.code.length == 0` or OpenZeppelin's
+`isContract`. No signature is involved, so the scheme the account signs with does not matter: the check reads the
+caller's code. An account that moves to post-quantum authorisation gets code. Adoption under EIP-8298 writes regular
+code that the account cannot remove, and an EIP-7702 delegation already reads as 23 bytes of code. From then on the
+check refuses the account for good, and what the contract keeps for it is out of reach unless an administrator can
+pay it out. The holder avoids it by withdrawing before migrating; a holder that only delegated with EIP-7702 can still
+clear the delegation with its key and withdraw. A card's `impact` is `funds-locked` when the contract keeps value for
+the account.
+
+What tells it apart: PQ-16 and PQ-21 rest on the account's own ECDSA signature, which stops counting only under
+EIP-8151; here the gate is the code itself, with or without EIP-8151, and a post-quantum signature does not open it.
+PQ-20 is the account's own logic; here the logic is another contract's. A gate on `msg.sender == tx.origin` is not this
+pattern: under EIP-8141, `ORIGIN` returns a SENDER frame's caller, `tx.sender`, at every call depth, so a migrated
+account that sends frame transactions passes it, directly or through its own code. Such a gate refuses only an account
+that acts through a relay, such as an ERC-4337 bundler.
+
+**Detection:** a function that pays out a user's own balance behind a check of the caller's code size, with no other
+function that reaches the same balance; found from revert strings such as "sorry humans only" or `CALLER EXTCODESIZE`
+in runtime code. Confirmed by calling that function from an address with code, which reverts at the check, and from
+an address without code, which does not.
