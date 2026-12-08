@@ -6,7 +6,7 @@ status: candidate
 severity: LOW
 justification: New validators cannot be verified after the fork; the strategy is an upgradeable proxy its governor controls.
 category: breaks-at-activation
-pattern: PQ-24
+pattern: PQ-25
 study:
 as_of: 2026-12-08
 block: 26588000

@@ -6,7 +6,7 @@ status: candidate
 severity: LOW
 justification: 'Top-ups of Lido validators stop at the fork; the gateway is an upgradeable proxy Lido''s Agent controls.'
 category: breaks-at-activation
-pattern: PQ-24
+pattern: PQ-25
 study:
 as_of: 2026-12-08
 block: 26588000

@@ -6,7 +6,7 @@ status: candidate
 severity: LOW
 justification: 'Consolidation requests stop at the fork; the DAO can point Lido''s locator at a fixed gateway.'
 category: breaks-at-activation
-pattern: PQ-24
+pattern: PQ-25
 study:
 as_of: 2026-12-08
 block: 26588000

@@ -431,7 +431,7 @@ fix that needs new software ("Severity" in `AGENTS.md`).
 confirmed by replaying a real bundle with code at a signer that several of its operations recover: today and with a
 7702 delegation the bundle passes, with code it reverts.
 
-## PQ-24: Validator data checked against today's BLS-era format
+## PQ-25: Validator data checked against today's BLS-era format
 
 **Category:** breaks-at-activation
 

@@ -6,7 +6,7 @@ status: candidate
 severity: LOW
 justification: 'Slashing and withdrawal reports stop at the fork; Lido''s Agent can grant the role to a fixed verifier.'
 category: breaks-at-activation
-pattern: PQ-24
+pattern: PQ-25
 study:
 as_of: 2026-12-08
 block: 26588000
