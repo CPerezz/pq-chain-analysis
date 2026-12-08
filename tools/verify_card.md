@@ -34,8 +34,9 @@ one class:
   pattern that fits less well than another but is not excluded is a note.
 - unproven: nothing in the files or on the node backs a claim the card relies on.
 - not-affected: another path does the same act (ERC-1271, a direct call from the key's own account, an owner
-  function), the signed path is closed for good (no function and no live key can open it again), or the code is not
-  in use at this address.
+  function, a timed exit that pays once its timer runs without a new signature, including a timer started before
+  the migration), the signed path is closed for good (no function and no live key can open it again), or the code is
+  not in use at this address. A card that only overstates (funds stay locked when a timed exit pays them) is false.
 - duplicate: a card in brief.md for this address covers the same issue (the same check failing the same way),
   whatever its pattern or wording. A different issue at the same address is not a duplicate, nor is a card for
   another address that runs the same code: each address gets its own card.
@@ -49,8 +50,8 @@ candidate may leave fields empty and keep open questions: judge what it states.
 3. Each claim: the line text in brief.md first; if not enough, Read the cited file around the cited line (at most 40
    lines); a function the card names without a check: Grep its name once over source/.
 4. What would void it: one Grep per term over source/ (isValidSignature, 1626ba7e, 20c13b0b, the function's direct
-   msg.sender twin, an owner or admin function doing the same act, a pause or end flag). Libraries only when a claim
-   depends on them.
+   msg.sender twin, an owner or admin function doing the same act, a pause or end flag, a timed exit: timelock,
+   delay, unstake, expiry, challenge period). Libraries only when a claim depends on them.
 5. A claim about state or a transaction the files do not settle: one `run` script.
 Stop at the first false or unproven claim. To accept, every claim must be settled.
 
