@@ -1,0 +1,35 @@
+# The swarm's health, every six hours: who waits for the lead or an owner, the state of main, the gate's answers by
+# kind, the lanes, cards changed after they were filed, and what is due (tools/lead.py; LEAD.md, "The correction
+# loop"). It keeps the report in one issue labeled swarm:health and comments there when something new is due. It reads
+# the repository and changes nothing else: the lead and the owners act on what it says.
+name: health
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+  actions: read
+
+concurrency:
+  group: health
+  cancel-in-progress: true
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the history of findings/: which filed cards later pull requests changed
+          filter: blob:none
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run tools/lead.py --post
+        env:
+          GH_TOKEN: ${{ github.token }}

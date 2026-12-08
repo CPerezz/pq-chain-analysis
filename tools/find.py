@@ -2,13 +2,15 @@
 # requires-python = ">=3.10"
 # dependencies = []
 # ///
-"""Where an address already stands in the registry: findings/ and triage/.
+"""Where an address already stands in the registry: findings/, triage/ and the study's queue (review/).
 
     uv run tools/find.py ADDRESS [ADDRESS ...]
 
 Scans the YAML header of every findings/*.md and triage/*.md as raw text (no YAML parsing). One line per hit:
 address, folder, id, status, severity (a flow row's own `rating` in a root-issue entry), pattern(s), title.
-Exit 1 if an address has no hit.
+Then one line per row of review/ for the address: its key, its state (with its outcome once settled), who holds it
+or the lane that has it (`pool`: no lane yet), and the rating the study gave it, which no one has reviewed.
+Exit 1 if an address has no hit at all.
 """
 
 import re
@@ -55,15 +57,31 @@ def scan(addresses: list[str]) -> dict[str, list[dict]]:
     return hits
 
 
+def rows(addresses: list[str]) -> dict[str, list[tuple]]:
+    """{address: [(key, state, holder or lane, the study's rating)]} from the queue's files; addresses lowercase."""
+    sys.path.insert(0, str(ROOT))
+    from review import rows as R  # the standard library only
+    left, spans, added = R.state(R.files(R.QUEUE, R.STATE)), R.lanes(), R.added_by()
+    out = {a.lower(): [] for a in addresses}
+    for r in R.rows().values():
+        if r["address"] in out:
+            s = left.get(r["key"])
+            lane = added.get(r["key"]) or next((w for w, ss in spans.items() if any(a <= r["ord"] <= b for a, b in ss)), "pool")
+            out[r["address"]].append((r["key"], f"{s[3]} {s[5]}".strip() if s else "todo", s[4] if s and s[4] else lane, r.get("old_sev") or ""))
+    return out
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     if not args or any(not re.fullmatch(r"0x[0-9a-fA-F]{40}", a) for a in args):
         sys.exit("usage: find.py 0xADDRESS [0xADDRESS ...]")
-    missing = False
+    missing, queue = False, rows(args)
     for a, hs in scan(args).items():
-        if not hs:
+        if not hs and not queue[a]:
             print(f"{a}\t(no hit)")
             missing = True
         for h in hs:
             print("\t".join([a, h["folder"] + "/", h["id"], h["status"], h["severity"], ",".join(h["patterns"]), h["title"]]))
+        for key, state, who, sev in queue[a]:
+            print("\t".join([a, "review/", key, state, who, f"the study's rating: {sev or 'none'}"]))
     sys.exit(1 if missing else 0)
