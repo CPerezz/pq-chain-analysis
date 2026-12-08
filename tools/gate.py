@@ -32,7 +32,8 @@ A pull request is merged when all of these hold; otherwise a comment says what d
   re-read at its block); a read that could not run is tried 3 times, 5 minutes apart;
 - the `check` and `site` jobs passed on its head commit;
 - main's tools/build.py and the queue's own check (review.rows check) pass on main as it is at that moment with the
-  pull request merged in (GitHub's test merge). Merges take turns, so no two are judged against the same main.
+  pull request merged in (built locally with `git merge-tree`, not GitHub's own test merge, which can stay stale
+  when main moves). Merges take turns, so no two are judged against the same main.
 Then it is approved and merged, and the site is published (pages.yml); check.yml runs on the new main. The pull
 request's files are data: nothing from them runs. A comment `/verify` by its author or an owner runs the gate again.
 Each distinct answer of the gate is a comment of its own, so a pull request keeps its history (tools/lead.py counts
@@ -85,9 +86,18 @@ def kind(line: str) -> str:
     return next((k for k, rx in KINDS if re.search(rx, line)), "other")
 
 
+class GhError(RuntimeError):
+    """A `gh` call failed; str() is the command and the last lines of its stderr, so a failure shows GitHub's own
+    reason in the job log and in tools/lead.py's traceback (#210)."""
+
+
 def gh(*args: str, body: dict | None = None) -> str:
-    return subprocess.run(["gh", *args] + (["--input", "-"] if body is not None else []), check=True, capture_output=True,
-                          text=True, input=json.dumps(body) if body is not None else None).stdout
+    try:
+        return subprocess.run(["gh", *args] + (["--input", "-"] if body is not None else []), check=True, capture_output=True,
+                              text=True, input=json.dumps(body) if body is not None else None).stdout
+    except subprocess.CalledProcessError as e:
+        tail = "\n".join((e.stderr or "").strip().splitlines()[-5:])
+        raise GhError(f"gh {' '.join(args)}: {tail or f'exit {e.returncode}'}") from e
 
 
 def gh_list(path: str, jq: str, *fields: str) -> list:
@@ -336,35 +346,36 @@ def facts(new: dict[str, str], tries: int = TRIES) -> dict[str, str]:
     return out
 
 
+def merge_tree(repo_root: Path, base: str, head: str) -> tuple[bool, str | None]:
+    """(conflict, tree id): the result of merging HEAD into BASE in REPO_ROOT's git directory, computed locally with
+    `git merge-tree --write-tree` (git 2.38+): no wait on GitHub's own test merge, which can stay stale when main
+    moves (issue #237). A conflict gives no tree id."""
+    r = subprocess.run(["git", "-C", str(repo_root), "merge-tree", "--write-tree", base, head], capture_output=True, text=True)
+    return r.returncode != 0, (r.stdout.strip().splitlines()[0] if r.returncode == 0 else None)
+
+
 def merged(repo: str, n: int, head: str) -> tuple[str | None, list[str], str]:
-    """(why not, problems, main): what main's tools/build.py and the queue's check find in GitHub's test merge of the
-    pull request into main as it is now (commit MAIN). `why not` when GitHub has no such merge: it conflicts, the pull
-    request moved, or main moved and the merge is not ready yet."""
-    for _ in range(20):
-        pr = json.loads(gh("api", f"repos/{repo}/pulls/{n}"))
-        main = gh("api", f"repos/{repo}/branches/main", "--jq", ".commit.sha").strip()
-        if pr["head"]["sha"] != head or pr["state"] != "open":
-            return "the pull request moved while the gate ran: the gate runs again on its new commit", [], main
-        if pr["mergeable"] is False:
-            return "it conflicts with main: merge main into your branch (never rebase), run `review.rows sync`, and push", [], main
-        if pr["mergeable"] and pr.get("merge_commit_sha"):
-            sha = fetch(f"refs/pull/{n}/merge")
-            if re.findall(r"^parent (\w+)$", git("cat-file", "-p", sha), re.M) == [main, head]:
-                break
-        time.sleep(15)
-    else:
-        return "GitHub has no merge of it into the current main yet: comment `/verify` in a few minutes", [], main
-    tree = WORK / "tree"
-    shutil.rmtree(tree, ignore_errors=True)
-    tree.mkdir(parents=True)
-    tar = subprocess.run(["git", "-C", str(ROOT), "archive", sha, "findings", "triage", "studies", "code", "patterns.md", "templates", "review"],
+    """(why not, problems, main): what main's tools/build.py and the queue's check find in a local merge of the pull
+    request's head into main as it is now (commit MAIN), built with merge_tree(). `why not` when the pull request
+    moved since its checks, or the merge conflicts."""
+    pr = json.loads(gh("api", f"repos/{repo}/pulls/{n}"))
+    main = git("rev-parse", "HEAD").strip()
+    if pr["head"]["sha"] != head or pr["state"] != "open" or fetch(f"pull/{n}/head") != head:
+        return "the pull request moved while the gate ran: the gate runs again on its new commit", [], main
+    conflict, tree = merge_tree(ROOT, main, head)
+    if conflict:
+        return "it conflicts with main: merge main into your branch (never rebase), run `review.rows sync`, and push", [], main
+    tree_dir = WORK / "tree"
+    shutil.rmtree(tree_dir, ignore_errors=True)
+    tree_dir.mkdir(parents=True)
+    tar = subprocess.run(["git", "-C", str(ROOT), "archive", tree, "findings", "triage", "studies", "code", "patterns.md", "templates", "review"],
                          check=True, capture_output=True).stdout
-    subprocess.run(["tar", "-x", "-C", str(tree)], input=tar, check=True)
-    shutil.copytree(ROOT / "tools", tree / "tools")  # the rules are this checkout's (main's), whatever the merge holds
+    subprocess.run(["tar", "-x", "-C", str(tree_dir)], input=tar, check=True)
+    shutil.copytree(ROOT / "tools", tree_dir / "tools")  # the rules are this checkout's (main's), whatever the merge holds
     for p in (ROOT / "review").glob("*.py"):
-        shutil.copy(p, tree / "review" / p.name)
-    b = subprocess.run([sys.executable, str(tree / "tools" / "build.py")], cwd=tree, capture_output=True, text=True, timeout=1200)
-    q = subprocess.run([sys.executable, "-m", "review.rows", "check"], cwd=tree, capture_output=True, text=True, timeout=600)
+        shutil.copy(p, tree_dir / "review" / p.name)
+    b = subprocess.run([sys.executable, str(tree_dir / "tools" / "build.py")], cwd=tree_dir, capture_output=True, text=True, timeout=1200)
+    q = subprocess.run([sys.executable, "-m", "review.rows", "check"], cwd=tree_dir, capture_output=True, text=True, timeout=600)
     problems = [f"tools/build.py on main with this merged in: {x[:300]}" for x in
                 ([x for x in b.stdout.splitlines() if ": " in x] or [b.stdout.strip()[-300:] or b.stderr.strip()[-300:]])[:10]] if b.returncode else []
     problems += [f"the queue's files on main with this merged in: {x[:300]}" for x in
@@ -389,23 +400,26 @@ def wait_checks(repo: str, head: str, names=("check", "site"), minutes: int = 90
     return f"the {', '.join(names)} jobs did not finish within {minutes} minutes"
 
 
-def comment(repo: str, n: int, text: str) -> None:
-    """A comment of the gate on the pull request, unless its last one says the same."""
+def comment(repo: str, n: int, text: str, force: bool = False) -> None:
+    """A comment of the gate on the pull request, unless its last one says the same (FORCE: post it anyway, so an
+    explicit `/verify` always gets an answer, even one the gate already gave: issue #237)."""
     body = f"{MARK}\n{text}"
-    last = [c["body"] for c in gh_list(f"repos/{repo}/issues/{n}/comments", "{login: .user.login, body}", "per_page=100")
-            if c["login"] == "github-actions[bot]" and MARK in c["body"]][-1:]
-    if last != [body]:
-        gh("api", "-X", "POST", f"repos/{repo}/issues/{n}/comments", body={"body": body})
+    if not force:
+        last = [c["body"] for c in gh_list(f"repos/{repo}/issues/{n}/comments", "{login: .user.login, body}", "per_page=100")
+                if c["login"] == "github-actions[bot]" and MARK in c["body"]][-1:]
+        if last == [body]:
+            return
+    gh("api", "-X", "POST", f"repos/{repo}/issues/{n}/comments", body={"body": body})
 
 
 def status(repo: str, head: str, state: str, text: str) -> None:
     gh("api", "-X", "POST", f"repos/{repo}/statuses/{head}", body={"state": state, "context": "gate", "description": text[:140]})
 
 
-def refuse(repo: str, n: int, head: str, why: list[str]) -> None:
+def refuse(repo: str, n: int, head: str, why: list[str], force: bool = False) -> None:
     comment(repo, n, "\n".join(["**Gate:** not merged.", ""] + [f"- {x}" for x in why] +
                                ["", "Fix it and push, or comment `/verify` to run the gate again. `uv run tools/gate.py --local` says "
-                                "before a push what the gate would refuse. What the gate cannot merge waits for an owner."]))
+                                "before a push what the gate would refuse. What the gate cannot merge waits for an owner."]), force=force)
     status(repo, head, "failure", why[0])
 
 
@@ -461,7 +475,7 @@ def run(n: int, dry: bool) -> int:
         print("\n".join(f"- {x}" for x in why) or "every check holds: the merge step would judge it against main")
         return 0
     if why:
-        refuse(repo, n, head, why)
+        refuse(repo, n, head, why, force=bool(said))
         return 0
     status(repo, head, "pending", "every check holds: waiting for its turn to merge")
     if os.environ.get("GITHUB_OUTPUT"):
@@ -472,10 +486,11 @@ def run(n: int, dry: bool) -> int:
 
 def merge(n: int, head: str) -> int:
     """The merge of a pull request whose checks hold at HEAD (gate.yml's `merge` job, which runs one at a time): main's
-    rules on GitHub's test merge into main as it is now, then the merge, unless main moved meanwhile (an owner's merge):
+    rules on a local merge into main as it is now, then the merge, unless main moved meanwhile (an owner's merge):
     then once more."""
     repo = os.environ.get("GITHUB_REPOSITORY") or gh("repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner").strip()
     allowed = workers((ROOT / ".github" / "swarm-workers").read_text(encoding="utf-8"))
+    verify = os.environ.get("COMMENT", "").split()[:1] == ["/verify"]  # always answer an explicit `/verify` (#237)
     for _ in range(3):
         pr = json.loads(gh("api", f"repos/{repo}/pulls/{n}"))
         if pr["state"] != "open" or pr["head"]["sha"] != head:
@@ -485,18 +500,18 @@ def merge(n: int, head: str) -> int:
             conflict, problems, main = merged(repo, n, head)
             why = [conflict] if conflict else problems
         if why:
-            refuse(repo, n, head, why)
+            refuse(repo, n, head, why, force=verify)
             return 0
         if gh("api", f"repos/{repo}/branches/main", "--jq", ".commit.sha").strip() == main:
             break
     else:
-        refuse(repo, n, head, ["main moved three times while this was judged against it: comment `/verify` to try again"])
+        refuse(repo, n, head, ["main moved three times while this was judged against it: comment `/verify` to try again"], force=verify)
         return 0
     gh("pr", "review", str(n), "-R", repo, "--approve", "--body", "The gate's checks hold: see its comment.")
     try:
         gh("pr", "merge", str(n), "-R", repo, "--merge", "--match-head-commit", head)
-    except subprocess.CalledProcessError as e:
-        refuse(repo, n, head, [f"every check holds, but GitHub refused the merge: {e.stderr.strip()[:300]}"])
+    except GhError as e:
+        refuse(repo, n, head, [f"every check holds, but GitHub refused the merge: {str(e)[:300]}"], force=verify)
         return 1
     for wf in ("pages.yml", "check.yml"):  # a merge by the workflow's token starts no workflow
         gh("workflow", "run", wf, "-R", repo, "--ref", "main")
@@ -520,7 +535,7 @@ def local(login: str | None, ref: str | None) -> int:
         login = login or gh("api", "user", "--jq", ".login").strip()
         repo = re.search(r"github\.com[:/](.+?)(?:\.git)?$", git("remote", "get-url", ref.split("/")[0]).strip()).group(1)
         held, finder = lanes_held(repo, login), lambda p: first_author(repo, p)
-    except (OSError, subprocess.CalledProcessError, AttributeError):
+    except (OSError, subprocess.CalledProcessError, GhError, AttributeError):
         skipped.append("whether you hold the lane whose files you change, and who filed the discoveries you confirm (needs `gh`, logged in)"
                        + ("" if login else "; whether you are listed (--as LOGIN)"))
     why = blockers(login or "", False, set(), files, new, old, workers(git("show", f"{ref}:.github/swarm-workers")) if login else {""},
@@ -634,6 +649,51 @@ def selftest() -> int:
     wide = example.replace("\nchecks:\n", "\nchecks:\n- id: wide\n  logs: \"0x" + "1" * 40 + "\"\n  topic: \"0x" + "2" * 64 + "\"\n  from: 1\n  to: 30001\n  min: 1\n", 1)
     if wide == example or log_windows({"a": wide}) - log_windows({"a": example}) != 4:
         wrong.append("log_windows() miscounts a `logs` check's requests")
+    d = Path(tempfile.mkdtemp(prefix="pq-gate-merge-tree-"))
+    try:
+        def g(*a):
+            subprocess.run(["git", "-C", str(d), *a], check=True, capture_output=True, text=True)
+        def sha():
+            return subprocess.run(["git", "-C", str(d), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        g("init", "-q", "-b", "main")
+        g("config", "user.email", "a@example.com")
+        g("config", "user.name", "a")
+        (d / "f.txt").write_text("base\n")
+        g("add", "f.txt")
+        g("commit", "-q", "-m", "base")
+        base = sha()
+        (d / "f.txt").write_text("main change\n")
+        g("commit", "-q", "-am", "main change")
+        main_sha = sha()
+        g("switch", "-q", "-c", "clean", base)
+        (d / "g.txt").write_text("clean change\n")
+        g("add", "g.txt")
+        g("commit", "-q", "-m", "clean change")
+        clean_sha = sha()
+        g("switch", "-q", "-c", "conflict", base)
+        (d / "f.txt").write_text("conflicting change\n")
+        g("commit", "-q", "-am", "conflicting change")
+        conflict_sha = sha()
+        c, tree = merge_tree(d, main_sha, clean_sha)
+        if c or not tree or len(tree) != 40:
+            wrong.append(f"merge_tree() on a clean merge: {(c, tree)}")
+        c2, tree2 = merge_tree(d, main_sha, conflict_sha)
+        if not c2 or tree2 is not None:
+            wrong.append(f"merge_tree() on a conflict: {(c2, tree2)}")
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    real_run = subprocess.run
+    def fail_run(*a, **k):
+        raise subprocess.CalledProcessError(1, a[0], output="", stderr="one\ntwo\nTHREE\nfour\nfive\nsix\nHTTP 503: rate limited")
+    subprocess.run = fail_run
+    try:
+        gh("api", "whatever")
+        wrong.append("gh() did not raise on a failed call")
+    except GhError as e:
+        if "rate limited" not in str(e) or "one" in str(e) or "two" in str(e):
+            wrong.append(f"gh() error message does not carry the last lines of stderr: {e}")
+    finally:
+        subprocess.run = real_run
     print("\n".join(wrong) if wrong else "selftest passed")
     return 1 if wrong else 0
 
