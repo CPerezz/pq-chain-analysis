@@ -242,17 +242,21 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:w
   permit or delegateBySig, beside a direct approve or delegate, with no ERC-1271 path and no other function that
   recovers a signature; anything else stays for a reader. What the token holds and whether anything called it do not
   matter; whether it is a token used on its own goes to a reader when the recipe cannot tell: code that proxies run,
-  upgradeable code at its own address (it declares an initializer, which a beacon or a proxy may run), vault shares
-  (ERC-4626), and an idle copy of code other addresses run (it may be a retired copy). Back-tested against every
-  settled row of the issue: it writes no card where reviewers removed, moved, re-rated or held the row. It claims only
-  rows of your lane.
+  upgradeable code at its own address that something else also runs (it declares an initializer, which a beacon or a
+  proxy may run), vault shares (ERC-4626), an idle copy of code other addresses run (it may be a retired copy) unless
+  its other copies are only other deployers' own deployments, and a token whose whole supply sits at the zero address
+  (a pair whose liquidity left). What else runs a row's code comes from the study's scan at the block
+  (`data/runs.tsv.gz`). Back-tested against every settled row of the issue: it writes no card where reviewers removed,
+  moved, re-rated or held the row. It claims only rows of your lane, and every card it writes is checked like any other
+  (`tools/verify_card.py`) before it is filed.
 - **A second recipe reads a stored signer.** `signer` (`review/signer.py`, ported from the study's `review2/signer.py`) reads every open
   `rotate-signer-before-migrating` row the same way: a contract whose verified source recovers an ECDSA signature and
   compares it with exactly one kind of stored signer (one address, a list, a set, a role or the owner), with a
   callable function that replaces it and no ERC-1271 path. A fixed signer no function replaces, more than one kind of
   signer compared, a require elsewhere in the function that compares a stored counter or status flag with a fixed
   value (a sale that ended, a cap reached), and the same in-use questions as `shortcut` (code proxies run, upgradeable
-  code at its own address, an idle copy, a name that says implementation, template, master, proxy or logic) go to a
+  code at its own address that something else runs, an idle copy that may be a retired one, a name that says
+  implementation, template, master, proxy or logic) go to a
   reader; so does a signed function left off (no signer set, or the signer is a contract) that holds 1,000 USD or
   more, or nothing and no call in 90 days. Back-tested the same way.
 - **Faults usable today** (anyone could take funds now, a signature that replays across wallets) are not this
@@ -319,6 +323,7 @@ What you refute: `review/work/out/DIR/refuter_input.md`. Dossier: `review/work/d
 | `data/rows.jsonl.gz` | The open rows at the hand-over, and from position 20,000 the rows returned on 2026-12-07: each row's old claim (untrusted), old rating, value, family | yes |
 | `data/dossiers.jsonl.gz`, `data/decompiled.jsonl.gz` | Their dossiers, built from the study's tables at block 26,438,999, and decompiled code by code hash | yes |
 | `data/copies.tsv.gz` | The copies that get a card of their own (`review.rows copies`): address, code family, USD held on 2026-11-20 (`board/value.py export`) | yes |
+| `data/runs.tsv.gz` | For every row address of both reviews, what else runs its code at block 26,438,999, from the study's scan (`scan.join` tables and the creations table): proxies pointing at it; of its code family, the other direct copies and those its own deployer made, and the proxies, clones and EIP-7702 accounts that run it; whether its deployer is known. The recipes' in-use questions read it (`review.recipes.run_by`) | yes |
 | `lanes.tsv` | Each lane's queue positions (`who`, `first`, `last`: one inclusive `ord` range per line, several lines per lane). The open rows in no lane are the pool; the lead cuts lanes from it by priority (`review.rows cut`), one per lane task (SWARM.md) | yes |
 | `queue.tsv`, `ledger.tsv`, `added.jsonl` | Everything done before the swarm (2026-12-08), and the work of anyone without a lane: the state of every row that left `todo`, every step taken, the rows added in review | yes |
 | `state/`, `ledger/`, `added/` | The same for each reader with a lane, one file per lane (`<lane>.tsv`, `<lane>.jsonl`), written only by that lane's reader (`review.rows check`, in CI, refuses anything else) | yes |
