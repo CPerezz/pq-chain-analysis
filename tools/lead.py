@@ -5,8 +5,9 @@
 """What the lead looks at on every round, and what the swarm keeps getting wrong (LEAD.md).
 
     uv run tools/lead.py [--days 2]                 the report: who waits for the lead or an owner, main, the gate's
-                                                    answers by kind, the lanes, cards changed after they were filed,
-                                                    the teams cards newly name, and what is due
+                                                    answers by kind, how fast pull requests merge, the lanes and their
+                                                    pace, cards changed after they were filed, the teams cards newly
+                                                    name, and what is due
     uv run tools/lead.py --post                     the lead, every round: the same, also kept in one issue labeled
                                                     swarm:health for the owners, with a comment when something new is due
     uv run tools/lead.py --sample 20 --seed 7 [--days 7]   cards the gate merged, drawn evenly across their authors,
@@ -26,6 +27,7 @@ import json
 import os
 import random
 import re
+import statistics
 import subprocess
 import sys
 from pathlib import Path
@@ -41,6 +43,7 @@ REPEATS, PEOPLE = 3, 2  # the same refusal this many times, by this many authors
 MIN_SETTLED, KEPT_SHARE, QUESTION_SHARE = 20, 0.6, 0.3  # a lane worth a look: far from the review's base rates (LESSONS.md: 24 % kept)
 BENIGN = {"moved", "main-moved", "draft", "no-merge"}  # answers that are no mistake of the author
 INFRA = {"node-down", "not-checked", "merge-refused"}  # the project's side: the lead fixes it or tells an owner
+ROUNDS, SLOW_HOURS = 2, 24  # merges that take this many refusals, or this many hours, at the median: a process to improve
 HEALTH, DUE = "swarm:health", re.compile(r"<!-- due: (.*?) -->")
 
 
@@ -85,8 +88,9 @@ def lane_flags(name: str, outcomes: collections.Counter, open_rows: int) -> list
     return due
 
 
-def lanes() -> tuple[list[str], list[str]]:
-    """(one line per lane and one for the pool, what is due), from the queue's files in this checkout."""
+def lanes(window: str = "") -> tuple[list[str], list[str]]:
+    """(one line per lane and one for the pool, what is due), from the queue's files in this checkout. WINDOW: the
+    rows settled since then are counted apart, as the lane's pace."""
     spans, added, left, rows = R.lanes(), R.added_by(), R.state(R.files(R.QUEUE, R.STATE)), R.rows()
     of = {}
     for r in rows.values():
@@ -96,12 +100,37 @@ def lanes() -> tuple[list[str], list[str]]:
     for name in spans:
         states = collections.Counter(left[k][3] if k in left else "todo" for k in of.get(name, []))
         outcomes = collections.Counter(left[k][5] for k in of.get(name, []) if k in left and left[k][3] == "settled")
+        pace = sum(1 for k in of.get(name, []) if k in left and left[k][3] == "settled" and (left[k][6] or "") >= window)
         lines.append(f"| {name} | {sum(states.values())} | {states['todo']} | {states['taken'] + states['authored'] + states['refuted']} | "
-                     f"{states['settled']} | {', '.join(f'{o} {n}' for o, n in outcomes.most_common()) or '-'} |")
+                     f"{states['settled']} | {pace} | {', '.join(f'{o} {n}' for o, n in outcomes.most_common()) or '-'} |")
         due += lane_flags(name, outcomes, sum(states.values()) - states["settled"])
     pool = sum(1 for k in of.get(None, []) if k not in left)
-    lines.append(f"| pool | {pool:,} | {pool:,} | | | open rows no lane has (`review.rows cut` deals the first by priority) |")
+    lines.append(f"| pool | {pool:,} | {pool:,} | | | | open rows no lane has (`review.rows cut` deals the first by priority) |")
     return lines, due
+
+
+def flow(prs: dict, said: list[dict], window: str, now: str) -> tuple[list[str], list[str]]:
+    """(lines, due) on how work moves: the pull requests merged since WINDOW, with the hours from opening to merge and
+    the gate's refusals before it, and the open ones that have waited longest at NOW. The lead's daily review starts
+    here (LEAD.md, "Improving the process"). Refusals older than the comments read are not counted."""
+    at = lambda t: dt.datetime.fromisoformat(t.replace("Z", "+00:00"))
+    done = [(n, (at(p["merged_at"]) - at(p["created_at"])).total_seconds() / 3600, sum(1 for a in said if a["issue"] == n and not a["merged"]))
+            for n, p in prs.items() if p.get("merged_at") and p["merged_at"] >= window]
+    lines, due = [], []
+    if done:
+        hours, rounds = statistics.median(h for _, h, _ in done), statistics.median(r for _, _, r in done)
+        n, longest, _ = max(done, key=lambda d: d[1])
+        lines.append(f"- {len(done)} pull requests merged: a median {hours:.1f} h from opening to merge (the longest #{n}, {longest:.0f} h), "
+                     f"after a median {rounds:g} refusals of the gate")
+        if len(done) >= 3 and rounds >= ROUNDS:
+            due.append(f"merges take a median {rounds:g} rounds with the gate: authors learn its rules by trial; make `tools/gate.py --local` "
+                       "or the file they read catch what it refuses most (LEAD.md, \"Improving the process\")")
+        if len(done) >= 3 and hours > SLOW_HOURS:
+            due.append(f"merges take a median {hours:.0f} h: find where they wait (an owner, the node, a first-time approval, the author) "
+                       "(LEAD.md, \"Improving the process\")")
+    open_ = sorted(((at(now) - at(p["created_at"])).total_seconds() / 3600, n) for n, p in prs.items() if p["state"] == "open" and not p["draft"])
+    lines += [f"- #{n} open for {h:.0f} h" for h, n in open_[::-1][:3]]
+    return lines or ["- nothing merged or open"], due
 
 
 def merges(days: int) -> list[dict]:
@@ -163,7 +192,7 @@ def report(repo: str, days: int) -> tuple[str, list[str]]:
     since = (now - dt.timedelta(days=max(days, LEASE_DAYS + 1))).strftime("%Y-%m-%dT%H:%M:%SZ")
     window = (now - dt.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
     age = lambda t: (now - dt.datetime.fromisoformat(t.replace("Z", "+00:00"))).total_seconds() / 86400
-    prs = {p["number"]: p for p in gate.gh_list(f"repos/{repo}/pulls", "{number, title, author: .user.login, state, draft, created_at, "
+    prs = {p["number"]: p for p in gate.gh_list(f"repos/{repo}/pulls", "{number, title, author: .user.login, state, draft, created_at, merged_at, "
                                                 "labels: [.labels[].name]}", "state=all", "sort=updated", "direction=desc", "per_page=100")}
     issues = gate.gh_list(f"repos/{repo}/issues", "select(.pull_request | not) | {number, title, labels: [.labels[].name], assignees: "
                           "[.assignees[].login], updated_at}", "state=open", "per_page=100")
@@ -171,7 +200,8 @@ def report(repo: str, days: int) -> tuple[str, list[str]]:
                             "at: .created_at, body}", f"since={since}", "sort=created", "per_page=100")
     listed = gate.workers((ROOT / ".github" / "swarm-workers").read_text(encoding="utf-8"))
     said = answers(comments)
-    due, out = [], [f"# Swarm health, {now:%Y-%m-%d %H:%M} UTC", "", f"The last {days} days. `uv run tools/lead.py` gives this at any time (LEAD.md)."]
+    due, out = [], [f"# Swarm health, {now:%Y-%m-%d %H:%M} UTC", "", f"The last {days} days. `uv run tools/lead.py` gives this at any time (LEAD.md). "
+                    "The time above is when the lead last ran it: more than an hour old while the swarm works means the lead is down."]
 
     out += ["", "## Waiting for the lead or an owner", ""]
     waiting = [f"- join request #{i['number']}: {i['title']}" for i in issues if "swarm:join" in i["labels"]]
@@ -221,8 +251,12 @@ def report(repo: str, days: int) -> tuple[str, list[str]]:
         out += [f"| `{k}` | {n} | {', '.join(sorted({a for a, x in refusals if x == k}))} |" for k, n in kinds.most_common()]
     due += repeated(refusals)
 
-    lines, flags = lanes()
-    out += ["", "## The queue", "", "| Lane | Rows | Todo | In work | Settled | Outcomes |", "|---|---|---|---|---|---|", *lines]
+    lines, flags = flow(prs, said, window, now.strftime("%Y-%m-%dT%H:%M:%SZ"))
+    out += ["", "## Flow", "", *lines]
+    due += flags
+
+    lines, flags = lanes(window)
+    out += ["", "## The queue", "", f"| Lane | Rows | Todo | In work | Settled | Settled in {days} days | Outcomes |", "|---|---|---|---|---|---|---|", *lines]
     due += flags
 
     late = [(m, len(m["changed"]), len(m["removed"])) for m in merges(days) if m["changed"] or m["removed"]]
@@ -279,6 +313,19 @@ def selftest() -> int:
     log = ("@abc1234567890\tMerge pull request #7 from x/y\n\n+++ b/findings/a.md\n+  project: uniswap\n+++ b/findings/b.md\n-  project: old\n"
            "+  project: \"aave-v3\"\n+++ b/findings/c.md\n+  project:\n+  projects: none\n@def\ta direct commit\n+++ b/findings/d.md\n+  project: lido\n")
     assert named(log) == [("#7", "findings/a.md", "uniswap"), ("#7", "findings/b.md", "aave-v3"), ("def", "findings/d.md", "lido")], named(log)
+    day = lambda d, h: f"2026-12-0{d}T{h:02d}:00:00Z"
+    prs = {1: {"created_at": day(1, 0), "merged_at": day(1, 10), "state": "closed", "draft": False},
+           2: {"created_at": day(1, 0), "merged_at": day(2, 6), "state": "closed", "draft": False},
+           3: {"created_at": day(2, 0), "merged_at": day(2, 2), "state": "closed", "draft": False},
+           4: {"created_at": day(1, 0), "merged_at": day(1, 1), "state": "closed", "draft": False},  # merged before the window
+           5: {"created_at": day(2, 0), "merged_at": None, "state": "open", "draft": False},
+           6: {"created_at": day(1, 0), "merged_at": None, "state": "open", "draft": True}}
+    refused = [{"issue": n, "merged": False} for n in (1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 4)] + [{"issue": 2, "merged": True}]
+    lines, due = flow(prs, refused, day(1, 2), day(3, 0))
+    assert "3 pull requests merged: a median 10.0 h" in lines[0] and "#2, 30 h" in lines[0] and "median 2 refusals" in lines[0], lines
+    assert lines[1:] == ["- #5 open for 24 h"], "the open ones, drafts left out"
+    assert len(due) == 1 and "rounds with the gate" in due[0], "two refusals per merge at the median ask for work; ten hours does not"
+    assert flow({}, [], day(1, 0), day(1, 0)) == (["- nothing merged or open"], [])
     print("selftest passed")
     return 0
 

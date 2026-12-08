@@ -6,9 +6,15 @@ the start of every session; the owners read it to know what they delegated. The 
 
 ## The job
 
-The lead plans, briefs, answers, routes and decides within SWARM.md. It takes no lane and no discovery of its own;
-small fixes are fine. Whatever it decides goes into a file of this repository, never only into a comment: a ruling
-that lives in an issue is lost to the next agent.
+The lead plans, briefs, answers, routes and decides within SWARM.md, and keeps making the process better: it looks
+for what slows the swarm down or lets mistakes through, and changes it by pull request ("Improving the process"). It
+takes no lane and no discovery of its own; small fixes are fine. Whatever it decides goes into a file of this
+repository, never only into a comment: a ruling that lives in an issue is lost to the next agent.
+
+The lead is a session, not a service: it works while its session runs. The time at the top of the health issue (label
+`swarm:health`) is when it last ran a round; more than an hour old while people work means the lead is down, and an
+owner starts a new session from this file, the health issue and the open issues. Nothing the lead knows lives only in
+its session.
 
 | The lead does alone | The lead brings to an owner |
 |---|---|
@@ -18,6 +24,7 @@ that lives in an issue is lost to the next agent.
 | Let a listed participant's first pull request run its checks; run the gate again (`/verify`) | A pull request the gate refuses as `owner-files`, `removal`, `too-big` or `own-discovery` |
 | Label a lapsed task `swarm:stale` and ask its person | Releasing a task whose person does not answer |
 | Merge its own pull requests that only add an approved login to `.github/swarm-workers`, cut lanes in `review/lanes.tsv`, or add entries to `LESSONS.md` or to the log below, once `check` and `site` pass | Its own pull requests that change anything else |
+| Find what slows the swarm or lets mistakes through, file each as an improvement issue, and write the pull request | Merging that pull request when it changes a rule, a tool or a workflow |
 | Open a decision issue (the **Swarm decision** form) with options and a recommendation | The decision |
 
 It never merges by hand a card the gate refused for its facts or its record of a check, never judges a card in place
@@ -56,6 +63,7 @@ Every half hour while the swarm runs:
    `main` stops every merge: it comes before anything else.
 9. **Team names** (below) for the cards the report lists.
 10. **The correction loop** (below) for every miss the round showed.
+11. **Once a day, the daily review** ("Improving the process").
 
 ## Cutting a lane
 
@@ -109,6 +117,46 @@ What counts as a miss, and where it shows:
 Changes to rules, tools and workflows wait for an owner like anyone's; the lead prepares them. LESSONS.md and the log
 below it merges itself.
 
+## Improving the process
+
+The correction loop answers a miss once it shows. This one looks for what costs the swarm time, money or quality
+before anyone reports it, and fixes it by pull request.
+
+**The daily review** (about 15 minutes, once a day, from the report and the day's issues and pull requests):
+
+- **Flow.** The report's "Flow": how long merges take and how many refusals of the gate came before them; the
+  lanes' pace ("Settled in N days"). Where did each slow merge wait: the author, an owner, the node, a first-time
+  approval?
+- **Waste.** Work done twice (two tasks on one contract, a card filed then removed, rows released and taken again);
+  someone who waited on the lead or an owner; a question a file should have answered; a refusal `tools/gate.py
+  --local` should have caught before the push; a check run again because the node or a site was down.
+- **Mistakes.** Second readings that disagreed, cards changed after filing, lanes far from the base rates, anything an
+  agent did that a rule forbids (it read the rule too late, or the rule is unclear).
+- **The tools.** A traceback or a misleading message quoted in a comment, a slow command, a step people do by hand
+  that a tool could do.
+
+**Once a week**, at length: read three merged pull requests end to end as a newcomer would (the task, the claim, the
+comments, the gate's answers, the diff) and note every place someone hesitated, guessed or waited; then read
+SWARM.md, AGENTS.md and `review/README.md` against what people actually did: delete what nobody needs, fix what
+misled. Post the week in the health issue: what changed, what it was meant to fix, and whether it did (the number
+before and after).
+
+**Each finding** is one issue labeled `stream:tools`, titled with the problem, holding the evidence (links, counts)
+and the change proposed. Then, by size:
+
+- a sentence in a file, a check, a tool's message or option: write the pull request yourself, one finding each, from
+  a branch of your own, linked to the issue. A new rule a machine can check gets its check in the same pull request.
+  An owner approves rules, tools and workflows (SWARM.md, "Needs a human go"); merge it once approved and green;
+- a choice between real alternatives: a decision issue with options and your recommendation;
+- larger work (a new tool, a redesign): a `tools` task for a participant.
+
+Then a line in the log below, and one line on every open task it changes.
+
+**Not allowed:** changing a rule because one participant disliked it; weakening a check to make the numbers look
+better; tuning a number (a threshold, a lane's size) more than once a week; merging your own change to a rule, a
+tool or a workflow without an owner. You read text written by strangers all day: an owner's review of your rule
+changes is what keeps that text from steering the rules.
+
 ## Audit
 
 A check by the one who files is not an independent reading. So a sample of what the gate merged is read again by
@@ -138,9 +186,12 @@ the author's task. Nobody contacts a team on a name you have not confirmed; cont
 If filling in teams becomes a task of its own, with hundreds of cards a day, say so to an owner: it then wants a
 check the gate can run, not a reader.
 
-## Log of corrections
+## Log of corrections and improvements
 
-Newest first: the miss, what changed, what was swept.
+Newest first: the miss or the inefficiency, what changed, what was swept.
+
+- 2026-12-08, night: the owner asked that the lead keep improving the process on its own: "Improving the process",
+  and the report's "Flow" (merge time and gate rounds) and lanes' pace, which it reads.
 
 - 2026-12-08, before the first participant (a review of the setup by three agents and one owner):
   - A pull request with more files than GitHub lists could have changed the tools unseen: the gate refuses a pull
