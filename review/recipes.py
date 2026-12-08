@@ -1,8 +1,8 @@
 """Write a row's card by recipe: the reasoning of the reviewed cards of one shape, the facts read at this contract.
 
-    ... -m review.recipes shortcut --dry [--limit N] [--min-ord N] --who NAME        what would be written, and why not
-    ... -m review.recipes shortcut [--limit N] [--min-ord N] [--workers 4] --who NAME every open row of the issue: write, check, settle
-    ... -m review.recipes shortcut --one KEY --who NAME                one row (what the workers run)
+    ... -m review.recipes RECIPE --dry [--limit N] [--min-ord N] --who NAME        what would be written, and why not
+    ... -m review.recipes RECIPE [--limit N] [--min-ord N] [--workers 4] --who NAME every open row of the issue: write, check, settle
+    ... -m review.recipes RECIPE --one KEY --who NAME                one row (what the workers run)
 
 A recipe is for one shape of finding that many contracts share. The reasoning is the one authors wrote and refuters
 checked on the reviewed cards of that shape; what is particular to a contract is read here: where its own source does
@@ -24,6 +24,18 @@ shortcut  issue signed-shortcut-lost: a token whose permit and/or delegateBySig 
           title would read as the real token's), and code whose name says implementation, template, master, proxy or
           logic.
 
+signer    issue rotate-signer-before-migrating: a contract that accepts a signature only from a signer it keeps and
+          can change (INFORMATIONAL, PQ-17), review/signer.py (ported from the study's review2/signer.py). Needs
+          verified source, exactly one kind of stored signer the recovered address is compared with (one address, a
+          list, a set, a role or the owner), a callable function that replaces it (a fixed signer is the fixed-signer
+          or upgrade-only issue, a reader), and no ERC-1271 path. It leaves to a reader the same in-use questions as
+          shortcut (code proxies run, upgradeable code at its own address, an idle copy, a name that says
+          implementation, template, master, proxy or logic), plus what is particular to a stored signer: more than
+          one kind of signer compared, a signer whose replacement only the owner can call once ownership is renounced,
+          a require elsewhere in the function that compares a stored counter or status flag with a fixed value (a
+          sale that ended, a cap reached: whether it already closes the path), and a signed function left off (no
+          signer set, or the signer is a contract) that holds 1,000 USD or more, or nothing and no call in 90 days.
+
 Ported from the study's scan repository (review2.recipes, which wrote the first recipe cards before the hand-over);
 one change: a function counts as the ECDSA library's by the file that declares it (`library ECDSA` in ECDSA.sol), so
 OpenZeppelin 5's tryRecoverCalldata no longer stops a row.
@@ -44,6 +56,7 @@ from . import GATEWAY, WORK
 from . import rows as R
 from . import submit as S
 from .dossier import ensure
+from . import signer as SG
 
 import new_finding as nf  # noqa: E402  (the registry's tools, on sys.path through the package)
 
@@ -62,6 +75,7 @@ ECDSA_LIBRARY = {"recover", "tryRecover", "_tryRecover"}  # the library's own fu
 ECDSA_FILE = re.compile(r"(^|/)ECDSA(Upgradeable)?\.sol$")
 # a card of this shape that an author wrote and a refuter checked: its refuter's answer stands behind the recipe's cards
 PARENT = "signed-shortcut-lost|0x70b7f7044d2ca8e2f1e999b90ef16d7cb7a0cda1"
+PARENTS = {"shortcut": PARENT, "signer": "rotate-signer-before-migrating|0x235b870118c492e862670aec2b3b7e7a92915628"}
 
 
 def files_of(folder, address: str) -> list[tuple[str, list[str]]]:
@@ -350,7 +364,7 @@ def shortcut(key: str, d: dict, folder) -> tuple[dict | None, str]:
     return draft, "fits"
 
 
-RECIPES = {"shortcut": ("signed-shortcut-lost", shortcut)}
+RECIPES = {"shortcut": ("signed-shortcut-lost", shortcut), "signer": ("rotate-signer-before-migrating", SG.signer)}
 
 
 def prepare(key: str):
@@ -388,7 +402,7 @@ def one(name: str, key: str, who: str, dry: bool = False) -> str:
             (out / f).unlink(missing_ok=True)
         R.db().execute("UPDATE rows SET state = 'todo', who = NULL, taken_at = NULL WHERE key = ? AND state != 'settled'", (key,))
         return "rejected: " + (res.splitlines()[-1][:200] if res else "submit said nothing")
-    (out / "stamped.json").write_text(json.dumps({"parent": PARENT, "recipe": name, "at": R.now(), "by": who}))
+    (out / "stamped.json").write_text(json.dumps({"parent": PARENTS[name], "recipe": name, "at": R.now(), "by": who}))
     note = (f"Written by the {name} recipe: {draft['severity']} ({draft['pattern']}), {draft['title']}. The reasoning is that of the reviewed cards "
             f"of this shape; this contract's facts were read here and all {len(draft['checks'])} checks hold. No agent read this contract.")
     return run("review.sheet", "settle", key, "--as", "trusted", "--who", who, "--note", note).splitlines()[-1]
