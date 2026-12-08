@@ -100,6 +100,14 @@ def git(*args: str) -> str:
     return subprocess.run(["git", "-C", str(ROOT), *args], check=True, capture_output=True, text=True, errors="replace").stdout
 
 
+def fetch(ref: str) -> str:
+    """Fetch REF from origin and give its commit (also FETCH_HEAD): at depth 1 in CI's shallow checkout, whole in a full
+    clone, whose history a shallow fetch would cut off at that commit."""
+    shallow = git("rev-parse", "--is-shallow-repository").strip() == "true"
+    git("fetch", "--quiet", "--no-tags", *(["--depth", "1"] if shallow else []), "origin", ref)
+    return git("rev-parse", "FETCH_HEAD").strip()
+
+
 def workers(text: str) -> set[str]:
     """The logins of .github/swarm-workers, lowercased: one per line, `#` starts a comment."""
     return {re.sub(r"#.*", "", x).strip().lower() for x in text.splitlines()} - {""}
@@ -340,8 +348,7 @@ def merged(repo: str, n: int, head: str) -> tuple[str | None, list[str], str]:
         if pr["mergeable"] is False:
             return "it conflicts with main: merge main into your branch (never rebase), run `review.rows sync`, and push", [], main
         if pr["mergeable"] and pr.get("merge_commit_sha"):
-            git("fetch", "--quiet", "--no-tags", "--depth", "1", "origin", f"refs/pull/{n}/merge")
-            sha = git("rev-parse", "FETCH_HEAD").strip()
+            sha = fetch(f"refs/pull/{n}/merge")
             if re.findall(r"^parent (\w+)$", git("cat-file", "-p", sha), re.M) == [main, head]:
                 break
         time.sleep(15)
@@ -437,8 +444,7 @@ def run(n: int, dry: bool) -> int:
     if not dry:
         status(repo, head, "pending", "checking")  # a run that dies leaves this, not an older answer
     files = gh_list(f"repos/{repo}/pulls/{n}/files", "{status, filename, previous_filename}", "per_page=100")
-    git("fetch", "--quiet", "--no-tags", "--depth", "1", "origin", f"pull/{n}/head")
-    if git("rev-parse", "FETCH_HEAD").strip() != head:
+    if fetch(f"pull/{n}/head") != head:
         return 0  # a push since this run started: the gate runs again on the new commit
     new, old = texts(files, "FETCH_HEAD", "HEAD")
     why = blockers(author, pr["draft"], {x["name"] for x in pr.get("labels") or []}, files, new, old,
