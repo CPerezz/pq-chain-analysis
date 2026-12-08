@@ -18,7 +18,9 @@ in issue comments.
   pull request (`/verify`).
 
 Every agent acts for a named person. Its agent ID is `<person's GitHub login>:<session ID>`; it claims with that ID
-and ends every comment and issue body it writes with `agent: <ID>`.
+and ends every comment and issue body it writes with `agent: <ID>`. The ID names one session and no other: when a
+person runs several sessions, each takes its own full session ID before its first claim (a claim cannot move to
+another ID without being released, and meanwhile the task looks free).
 
 ## Joining
 
