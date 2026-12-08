@@ -18,8 +18,11 @@ shortcut  issue signed-shortcut-lost: a token whose permit and/or delegateBySig 
           It leaves to a reader what only a reader can tell, whether the address is a token used on its own: code that
           proxies run (the study's list), upgradeable code at its own address (it declares an initializer: a beacon or
           a proxy may run it, as with Wormhole's token implementation), vault shares (ERC-4626: who may hold them is
-          set in code, as with a Yearn strategy only its vault holds), and an idle copy of code other addresses run
-          (nothing called it in the 90 days: it may be a retired copy, as with a PandaAi token beside its live twin).
+          set in code, as with a Yearn strategy only its vault holds), an idle copy of code other addresses run
+          (nothing called it in the 90 days: it may be a retired copy, as with a PandaAi token beside its live twin),
+          a token whose symbol or name is one of the registry's priced tokens at another address (a fake: its card's
+          title would read as the real token's), and code whose name says implementation, template, master, proxy or
+          logic.
 
 Ported from the study's scan repository (review2.recipes, which wrote the first recipe cards before the hand-over);
 one change: a function counts as the ECDSA library's by the file that declares it (`library ECDSA` in ECDSA.sol), so
@@ -51,6 +54,8 @@ DELEGATE_BY_SIG = "delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)"
 ASKS_CODE = re.compile(r"isValidSignature|SignatureChecker|1271|is_contract|\.code\.length|extcodesize|isContract\s*\(", re.I)
 RECOVERS = re.compile(r"\becrecover\s*\(|\.recover\s*\(|\btryRecover\s*\(|\brecover\s*\(")
 ASM_RECOVERS = re.compile(r"staticcall\(\s*[^,]+,\s*(?:0x0*)?1\s*,")  # the precompile called in assembly
+# the registry's priced tokens, symbol -> address: another address with one of these symbols or names gets no recipe card
+MAJOR = {re.sub(r"[^a-z0-9]", "", t["symbol"].lower()): t["address"].lower() for t in nf.TOKENS["tokens"]}
 ACTS_FOR_CALLER = re.compile(r"msg\.sender|[mM]sgSender\(\)|caller\(\)")
 WORD = r"[A-Za-z_]\w*"
 ECDSA_LIBRARY = {"recover", "tryRecover", "_tryRecover"}  # the library's own functions, which permit and delegateBySig call
@@ -295,6 +300,11 @@ def shortcut(key: str, d: dict, folder) -> tuple[dict | None, str]:
         return None, "totalSupply() is zero or unreadable at this address: not a token in use here"
     checks.append({"id": "supply", "call": a, "fn": "totalSupply()(uint256)", "is": supply, "says": "the token has a supply at this address"})
     symbol, name = text_of(a, "symbol()"), text_of(a, "name()")
+    fake = next((s for s in (symbol, name) if s and MAJOR.get(re.sub(r"[^a-z0-9]", "", s.lower()), a) != a), None)
+    if fake:  # a card titled with a major token's symbol would read as that token's: the reader judges a fake
+        return None, f"it takes the symbol or name of a major token ({fake}) at another address: whether it is a fake is for a reader"
+    if re.search(r"implement|placeholder|template|master|proxy|logic", f"{d['facts'].get('name') or ''} {name or ''}", re.I):
+        return None, "its name says implementation, template, master, proxy or logic: whether it is used on its own is for a reader"
     if plain(symbol):
         checks.append({"id": "symbol", "call": a, "fn": "symbol()(string)", "is": symbol, "says": f"the token's symbol is {symbol}"})
     shown = plain(symbol) or plain(name)
