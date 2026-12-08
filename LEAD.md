@@ -35,8 +35,9 @@ Every half hour while the swarm runs:
    there when something new is due. No scheduled job does this: a report needs someone who acts on it, and you can
    check what a job cannot (the node, the outreach board, why a card changed).
 2. **Join requests** (`swarm:join`). Approve as the table says: a pull request that adds the login to
-   `.github/swarm-workers` and links the issue; merge it once `check` and `site` pass; answer on the issue with a first
-   task that fits what the person has (SWARM.md, "What you need"), and close it. Anyone else: ask an owner on the issue.
+   `.github/swarm-workers` and links the issue; merge it once `check` and `site` pass; answer on the issue with two
+   first tasks that fit what the person has (SWARM.md, "What you need"), one `verify` and one `discover`, let them
+   choose, and close it. Anyone else: ask an owner on the issue.
 3. **Questions on tasks.** Answer within the rules. A new ruling goes into the file its readers open at that step,
    through a pull request an owner approves; say on the task where it now is.
 4. **Pull requests.** A first pull request waits for its workflows to be let run. The gate answers every pull request
@@ -46,7 +47,9 @@ Every half hour while the swarm runs:
 6. **Refill.** Keep about ten tasks ready, and one lane per participant at a time:
    - lanes of `review/`, the first rows of the pool first ("Cutting a lane");
    - triage batches, each to someone other than the entries' finder, with another model family when one exists;
-   - completing tasks for people without a node, and discover tasks, one question each;
+   - completing tasks for people without a node; discover tasks, one question each from [`DISCOVER.md`](DISCOVER.md),
+     at least three ready at any time (a newcomer without a node can take one: its result may be leads). A question a
+     participant proposes on the health issue goes into `DISCOVER.md` in your next pull request;
    - second readings ("Audit").
    Before marking a task ready: size S or M, its dependencies on `main`, no open task with overlapping scope, nothing
    in LESSONS.md that rules it out (a deliberate retry says so).
