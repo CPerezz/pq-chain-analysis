@@ -18,8 +18,9 @@ near the recovery, a comparison it cannot follow, more than one kind of signer, 
 (the fixed-signer and upgrade-only issues), a signer whose replacement is closed, a require elsewhere in the function
 that compares a stored counter or status flag with a fixed value (a sale that ended, a cap reached: whether it already
 closes the signed path), and, as the shortcut recipe does, whether the address is a contract in use on its own: code
-that proxies run, upgradeable code at its own address, an idle copy of code other addresses run, and a name that says
-implementation, template, master, proxy or logic.
+that proxies run, upgradeable code at its own address that something else also runs, an idle copy of code other
+addresses run unless its other copies are only other deployers' own deployments (review.recipes.run_by), and a name
+that says implementation, template, master, proxy or logic.
 Not read, and said so on every card: whether the signed function can still run (a sale that ended, a cap reached).
 """
 
@@ -167,25 +168,26 @@ def verify_code(address: str) -> tuple[str, str | None]:
 
 
 def signer(key: str, d: dict, folder) -> tuple[dict | None, str]:
-    from .recipes import files_of, plain  # here, not at the top: review.recipes imports this module
+    from .recipes import alone, files_of, independent, plain, run_by  # here, not at the top: review.recipes imports this module
     r, facts = d["row"], d.get("facts") or {}
     a = r["address"]
     if r.get("old_sev") == "CRITICAL":
         return None, "the old registry rated it CRITICAL: a reader"
     logic = (d.get("implementation") or {}).get("address") or a
-    if (d.get("scan") or {}).get("implementation_of") or r.get("implementation_of"):
+    run = run_by(a)
+    if (d.get("scan") or {}).get("implementation_of") or r.get("implementation_of") or (run or {}).get("proxies_here"):
         return None, "proxies run this code: whether the address is in use alone is for a reader"
     use = d.get("use") or {}
     calls = (use.get("calls_in_90_days") or {}).get("transactions")
     copies = int(r.get("copies") or 1) if r.get("src") != "review" else None  # a row added in review has no count of its own
-    if not calls and (copies is None or copies > 1):
+    if not calls and (copies is None or (copies > 1 and not independent(run))):
         return None, "an idle copy of code other addresses may run (no call in the 90 days, or none on record): whether it is retired is for a reader"
     if NOT_ALONE.search(f"{facts.get('name') or ''} {((d.get('implementation') or {}).get('facts') or {}).get('name') or ''} {r.get('name') or ''}"):
         return None, "its name says implementation, template, master, proxy or logic: whether it is used on its own is for a reader"
     files = files_of(folder, logic)
     if not files:
         return None, "no verified source for the code that runs"
-    if logic == a and any(re.search(r"\b(?:function|def)\s+initialize\s*\(", line) for _, lines in files for line in lines):
+    if logic == a and not alone(run) and any(re.search(r"\b(?:function|def)\s+initialize\s*\(", line) for _, lines in files for line in lines):
         return None, "upgradeable code at its own address (it declares initialize): whether a proxy or beacon runs it is for a reader"
     code = nf.rpc("eth_getCode", [logic, hex(PIN)])[2:]
     if "1626ba7e" in code or "20c13b0b" in code:
