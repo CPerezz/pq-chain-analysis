@@ -6,6 +6,20 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-09: passkey accounts with a weaker fallback (#264)
+
+- Tried: smart accounts whose strongest signer is a P-256 passkey, for an ECDSA owner, guardian or session key that
+  acts alone beside it.
+- Scope: the Coinbase Smart Wallet implementation and its factory `0x0BA5ED0c6AA8c49038F819E587E2633c4A9F428a`; the
+  post-quantum signers through #207's lattice-verifier callers.
+- Yield: no entries. A P-256 passkey is itself a pre-quantum key whose public key the account stores on chain, so an
+  ECDSA path beside it adds no exposure for a quantum attacker (AGENTS.md, "Category quantum-exposure").
+- Retry of: no
+- Killed by: the question. "A weaker fallback" means something only when the strongest signer is post-quantum: those
+  accounts are #207's (lattice verifiers) and #260's (hash-based wallets).
+- Worth retrying: no.
+- Evidence: ethereum/pq-chain-analysis#264
+
 ## 2026-12-08: contracts that check validator data in the BLS-era format (#206)
 
 - Tried: the contracts that read EIP-4788 beacon roots (XATU traces, the last ~690,000 blocks), read for proofs of
