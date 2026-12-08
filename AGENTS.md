@@ -6,6 +6,7 @@ does not. When you are not sure, leave the field empty and ask your owner.
 
 ## Which instructions you follow
 
+- **You want to join the EIP-8151 review**: `SWARM.md` (how to claim a lane), then `review/README.md`.
 - **You run the EIP-8151 review** (claim rows, start authors and refuters, settle, file): `review/README.md`.
 - **You are an author or a refuter of one review row**: `review/AUTHOR.md` or `review/REFUTER.md`, and the rules
   below. Your brief names your row; touch nothing else.

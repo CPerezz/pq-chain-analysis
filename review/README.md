@@ -83,15 +83,17 @@ which is how you answer an author's question about logs.
 
 ## Your name and your lane
 
-Every reader has one name, `reader-N`, given by the owner, and uses it everywhere: `--who`, the gateway path, commit
-messages. `lanes.tsv` gives each reader ranges of queue positions (`ord`). `take` and the recipes claim only `todo`
+Every reader has one name, `reader-N`, given by the owner or by claiming its lane issue (`SWARM.md`), and uses it
+everywhere: `--who`, the gateway path, commit messages. `lanes.tsv` gives each reader ranges of queue positions
+(`ord`). `take` and the recipes claim only `todo`
 rows of your lane, and rows you added in review once the pull request that adds them is merged and you have run
 `review.rows sync` (main keeps the first addition of a row and names its reader; two readers who add the same row
 claim neither before that). A row another reader holds stays theirs in every clone, and only a row's holder settles,
 releases, files, reopens or requeues it. So no row is ever claimed by two readers, in one clone or in many, as long as
 no two sessions share a name; `review.rows sync` stops when main holds steps under your name that your clone never
 took. `$R review.rows lanes` shows every lane and the state of its rows; when yours has no `todo` row left, stop and
-tell the owner. Only the owner changes `lanes.tsv`, by pull request.
+tell the owner (on your lane issue, if it has one). Only the owner changes `lanes.tsv`, by pull request; `$R
+review.rows cut` writes the change for a new lane.
 
 In a fresh clone, rows you held before come back as yours without their folders: `$R review.rows status` lists them.
 Give back each one that has no folder here with `$R review.rows release 'KEY' --who reader-N`: it returns to your lane.

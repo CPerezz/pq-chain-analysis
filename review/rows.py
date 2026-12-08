@@ -2,6 +2,8 @@
 
     ... -m review.rows status                          counts by old rating and state, and who holds what
     ... -m review.rows lanes                           each reader's lane (lanes.tsv) and the state of its rows
+    ... -m review.rows cut --from NAME [--n 100] [--to reader-N]   the lead: a new lane of N todo rows from the end of
+                                                       NAME's lane, and its lane issue's body (SWARM.md)
     ... -m review.rows take --who NAME [--n 5] [--wave N]   claim the next rows of your lane: CRITICAL first, then HIGH,
                                                        MEDIUM, LOW; copies (wave 5) only with --wave 5
     ... -m review.rows take --who NAME --keys KEY,KEY  claim these rows, if they are yours to claim
@@ -378,6 +380,79 @@ def cmd_lanes(_):
         print(f"{who:>10}  " + "  ".join(f"{s} {n.get(s, 0):>6,}" for s in STATES) + f"   ords {', '.join(f'{a}-{b}' for a, b in spans)}")
 
 
+def cmd_cut(args):
+    """A new lane of about N todo rows, cut from the end of one span of FROM's lane: the lead's step before opening a lane
+    issue (SWARM.md). The new lane holds only todo and settled rows, so its holder can settle every row in it; a row some
+    reader holds stops the cut below it. Rewrites lanes.tsv and writes the lane issue's body to work/lanes/<name>.md."""
+    spans = lanes()
+    if args.src not in spans:
+        sys.exit(f"lanes.tsv has no reader {args.src}")
+    numbered = [int(w.split("-")[1]) for w in spans if re.fullmatch(r"reader-\d+", w)]
+    name = args.to or f"reader-{max(numbered, default=0) + 1}"
+    if name in spans or not re.fullmatch(r"reader-\d+", name):
+        sys.exit(f"{name}: the new lane needs a reader-N name that lanes.tsv does not use")
+    c = db()
+    for first, last in sorted(spans[args.src], reverse=True):
+        held = c.execute("SELECT MAX(ord) FROM rows WHERE ord BETWEEN ? AND ? AND state NOT IN ('todo', 'settled')", (first, last)).fetchone()[0]
+        low = first if held is None else held + 1
+        todo = [o for (o,) in c.execute("SELECT ord FROM rows WHERE ord BETWEEN ? AND ? AND state = 'todo' ORDER BY ord DESC LIMIT ?",
+                                        (low, last, args.n))]
+        if todo:
+            break
+    else:
+        sys.exit(f"{args.src} has no todo row that no reader holds below it in a span")
+    cut = todo[-1] if len(todo) == args.n else low
+    lines = [ln for ln in LANES.read_text().splitlines()[1:] if ln.strip() and ln != f"{args.src}\t{first}\t{last}"]
+    lines += ([f"{args.src}\t{first}\t{cut - 1}"] if cut > first else []) + [f"{name}\t{cut}\t{last}"]
+    LANES.write_text("who\tfirst\tlast\n" + "".join(ln + "\n" for ln in lines))
+    lanes()  # refuse a file that gives a position to two readers
+    n = dict(c.execute("SELECT state, count(*) FROM rows WHERE ord BETWEEN ? AND ? GROUP BY state", (cut, last)).fetchall())
+    ranks = dict(c.execute("SELECT rank, count(*) FROM rows WHERE ord BETWEEN ? AND ? AND state = 'todo' GROUP BY rank", (cut, last)).fetchall())
+    mix = ", ".join(f"{ranks[r]:,} {label}" for r, label in sorted({**{v: k for k, v in RANK.items()}, 4: "other"}.items()) if ranks.get(r))
+    out = WORK / "lanes" / f"{name}.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(f"""### Goal
+
+Every row of lane `{name}` (queue positions {cut}-{last}) is settled and filed: {n.get('todo', 0):,} todo rows ({mix}), \
+each a reviewed card, a removal, or a question for the owner, as `review/README.md` says.
+
+### Scope owned
+
+```text
+review rows at queue positions {cut}-{last} (lane {name} in review/lanes.tsv)
+rows added in review under {name}
+```
+
+### Out of scope
+
+```text
+every other lane's rows
+cards filed before the hand-over (list any you believe wrong for the owner)
+tools/, review/*.py, AGENTS.md, patterns.md, lanes.tsv
+```
+
+### Done when
+
+On `main`, after `$R review.rows sync --who {name}`: `$R review.rows lanes` shows `{name}` with todo, taken, authored and \
+refuted all 0, and `$R review.rows status` lists no row held by `{name}`.
+
+### Base branch or SHA
+
+main
+
+### Size
+
+M
+
+### Context and links
+
+Work as `{name}` (your `--who` and gateway name) in `review/README.md`; file in batches, one open pull request at a time. \
+Needs an Ethereum mainnet archive node. Before starting, read SWARM.md and LESSONS.md.
+""")
+    print(f"{args.src} {first}-{last} -> {name} {cut}-{last}: {n.get('todo', 0):,} todo, {n.get('settled', 0):,} settled; "
+          f"lanes.tsv rewritten, issue body in {out.relative_to(REGISTRY)}")
+
+
 def cmd_sync(args):
     """After pulling or merging main: what other clones did, from REF. A row's state follows whichever side took its latest
     step (the ledger's times), so a reader's own work stays and another's arrives; a row added on both sides keeps REF's
@@ -454,6 +529,10 @@ def main():
     a.add_argument("--from", dest="src")
     a.add_argument("--who", required=True)
     sub.add_parser("save")
+    cu = sub.add_parser("cut")
+    cu.add_argument("--from", dest="src", required=True)
+    cu.add_argument("--n", type=int, default=100)
+    cu.add_argument("--to")
     cp = sub.add_parser("copies")
     cp.add_argument("--who", required=True)
     cp.add_argument("--dry", action="store_true")
@@ -464,8 +543,8 @@ def main():
     args = ap.parse_args()
     if args.cmd == "save":
         return print(save())
-    {"status": cmd_status, "lanes": cmd_lanes, "take": cmd_take, "release": cmd_release, "requeue": cmd_requeue, "show": cmd_show,
-     "add": cmd_add, "copies": cmd_copies, "sync": cmd_sync}[args.cmd](args)
+    {"status": cmd_status, "lanes": cmd_lanes, "cut": cmd_cut, "take": cmd_take, "release": cmd_release, "requeue": cmd_requeue,
+     "show": cmd_show, "add": cmd_add, "copies": cmd_copies, "sync": cmd_sync}[args.cmd](args)
 
 
 if __name__ == "__main__":
