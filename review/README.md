@@ -78,8 +78,9 @@ $R review.rows status                                                  # first r
 The gateway passes one request at a time to the node, refuses `latest`, traces and wide log scans, and caches every
 answer (a read at a past block never changes). Every tool and agent talks to `http://127.0.0.1:8546/<its name>` and to
 no other node address; the name is for the gateway's log (`review/work/gateway/log/`). Your own name is your lane's
-(`reader-N`, next section): only a `reader-…` name may read one event topic over up to 10,000 blocks, which is how
-you answer an author's question about logs.
+(`reader-N`, next section). Every name but an agent's (`a-…`, `r-…`) may read one event topic over up to 10,000
+blocks, which is how you answer an author's question about logs, and how `tools/verify.py` runs a card's `logs`
+checks; agents get 2,000 blocks and the answers you already read.
 
 ## Your name and your lane
 
