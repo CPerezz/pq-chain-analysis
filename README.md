@@ -5,8 +5,8 @@ looked, and what they found, one file per contract and issue. A fork of
 [kevaundray/pq-chain-analysis](https://github.com/kevaundray/pq-chain-analysis), where this work started.
 
 - **Rules for findings:** [AGENTS.md](AGENTS.md), for people and agents
-- **Join the work:** [SWARM.md](SWARM.md): claim a task, either a question nobody has looked into or a lane, an open
-  range of the EIP-8151 review's rows
+- **Join the work:** [SWARM.md](SWARM.md): register, then claim a task: a lane of the study's queue, discoveries to
+  check, or a question nobody has looked into
 - **Report:** [REPORT.md](REPORT.md), the census of pre-quantum cryptography in mainnet contracts (November 2026)
 - **Check a contract:** <https://ethereum.github.io/pq-chain-analysis/>, the census and every finding of an address
 
@@ -14,30 +14,29 @@ looked, and what they found, one file per contract and issue. A fork of
 
 ```mermaid
 flowchart LR
-  S["studies/&lt;id&gt;/"] --> T["triage/&lt;id&gt;.md"]
-  T -->|reviewed| F["findings/&lt;id&gt;.md"]
-  F -->|"pull request: check.yml, verify.yml"| M[(main)]
-  M -->|"the outreach board's server pulls"| B["private outreach board"]
-  M -->|pages.yml| P["docs/: the public site"]
+  S["studies/&lt;id&gt;/"] --> Q["the queue: review/ and triage/"]
+  D[discoveries] --> Q
+  Q -->|"checked by whoever moves it, then a pull request"| G{"check.yml, gate.yml"}
+  G -->|merged| F["findings/&lt;id&gt;.md on main"]
+  F -->|"the outreach board's server pulls"| B["private outreach board"]
+  F -->|pages.yml| P["docs/: the public site"]
 ```
 
 1. A **study** says how something was investigated: goal, setup, procedure, how to reproduce, results, limits. Its
    code lives in another repository, linked at a commit; small result tables sit in its `results/`.
-2. A **finding** is one contract and one issue. It starts in `triage/`: `tools/find.py` looks the address up,
-   `tools/new_finding.py` writes the facts it reads from the chain at one block, and the author writes the judgment
-   and the `checks` that back it. `tools/build.py` checks the format; `tools/verify.py` re-runs the facts and the
-   checks on an archive node.
-3. Someone other than the author reviews it and moves it to `findings/`. Its card is what readers see; its Reviewer
-   notes are never shown.
-4. Every pull request and every push to `main` runs `.github/workflows/check.yml`: the rules and their self-test, then every card
-   imported into SQLite (`tools/ingest.py`, checked against the files) and the public site's data built from that
-   import. `main` takes only pull requests whose `check` and `site` jobs pass.
-5. A pull request that adds cards or changes what one claims is also reviewed by `verify.yml` (`tools/verify_pr.py`) once its `check` run ends:
-   Claude checks every such card against an archive node (its facts, checks, source, transaction traces and the other
-   findings for its contract), and the pull request is merged when every card holds. Otherwise its comment gives the
-   reason for each card it rejects; after a fix or a reply, a `/verify` comment reviews those cards again. A pattern
-   the pull request adds to `patterns.md` is reviewed too (does an existing pattern already cover its cards?), and
-   such a pull request is merged by the owner.
+2. **The queue** holds claims nobody has verified yet: `review/` the EIP-8151 study's open rows, `triage/` candidate
+   cards for new findings (`tools/find.py` looks an address up, `tools/new_finding.py` writes the facts it reads from
+   the chain at one block, and the finder writes the judgment and the `checks` that back it).
+3. Whoever moves a claim into `findings/` checks it first, as CI's verifier used to: `tools/build.py` (the format),
+   `tools/verify.py` (the facts and checks, re-read on an archive node) and `tools/verify_card.py` (a model applies the
+   verifier's rules). A finding is one contract and one issue; its card is what readers see, its Reviewer notes are
+   never shown.
+4. Every pull request and every push to `main` runs `.github/workflows/check.yml`: the rules and their self-test, then
+   every card imported into SQLite (`tools/ingest.py`, checked against the files) and the public site's data built from
+   that import. `main` takes only pull requests whose `check` and `site` jobs pass.
+5. Then the gate (`gate.yml`, `tools/gate.py`, no model) merges a pull request by itself when its author is an approved
+   participant, it changes only cards, the queue and decompiled code, and its cards' facts and checks hold on the
+   project's archive node. Anything else waits for the owner. [SWARM.md](SWARM.md) has the rules.
 6. After a merge to `main`, `pages.yml` publishes the site with that commit's cards, and the team's private outreach
    board pulls them and rebuilds its database within a minute.
 
@@ -50,23 +49,26 @@ queue as a card or a removal. A contract that is not in `findings/` is not clear
 | Path | What it holds | Its rules |
 |---|---|---|
 | `studies/<id>/` | One folder per study | [`studies/README.md`](studies/README.md) |
-| `triage/` | New entries until someone else has reviewed them | [`AGENTS.md`](AGENTS.md) |
-| `findings/` | One reviewed card per contract and issue | [`AGENTS.md`](AGENTS.md) |
-| `review/` | The EIP-8151 review: the rows no one has reviewed yet, their dossiers, its tools and its agents' instructions | [`review/README.md`](review/README.md) |
+| `triage/` | The queue of new findings: candidate cards until someone has checked them | [`AGENTS.md`](AGENTS.md) |
+| `findings/` | One checked card per contract and issue: the source of truth | [`AGENTS.md`](AGENTS.md) |
+| `review/` | The queue of the EIP-8151 study: the rows no one has reviewed yet, their dossiers, its tools and its agents' instructions | [`review/README.md`](review/README.md) |
 | `patterns.md` | The patterns (`PQ-n`) findings are grouped by, each with its category and the words a card shows | |
 | `code/` | Decompiled code that findings link, for contracts without verified source | [`code/README.md`](code/README.md) |
 | `templates/` | Blank forms; `examples/` holds filled ones, which the rules are tested against | |
-| `tools/` | `build.py` (the rules and their self-test), `find.py`, `new_finding.py`, `verify.py`, `verify_pr.py` (the pull request verifier), `ingest.py` (every card in SQLite, checked against the files), `site_data.py` (the site's data), `tokens.json` (the tokens a value counts) | Each file's docstring |
+| `tools/` | `build.py` (the rules and their self-test), `find.py`, `new_finding.py`, `verify.py`, `verify_card.py` (the check whoever files a card runs first, with a model: what CI's verifier did), `gate.py` (CI's merge gate, no model), `ingest.py` (every card in SQLite, checked against the files), `site_data.py` (the site's data), `tokens.json` (the tokens a value counts) | Each file's docstring |
 | `docs/` | The public site: `index.html`, and `lookup/`, the census per address (a snapshot built outside this repository); CI adds the cards a reader may see | `tools/site_data.py` |
 | `REPORT.md` | The census report | |
 | `AGENTS.md` | The rules for findings: levels, the file, checks, severity, filing and reviewing | |
+| `SWARM.md`, `LESSONS.md` | How to join and work here, and what was tried | |
 
 ## Checking a change
 
 ```
 uv run tools/build.py --selftest                     # the rules, and proof that they reject what they should
+uv run tools/gate.py --selftest && uv run tools/verify_card.py --selftest   # the gate's rules; the saved verdicts
 uv run --with pyyaml python tools/ingest.py . /tmp/registry.db && uv run tools/site_data.py /tmp/registry.db /tmp/site
-ETH_RPC_URL=<archive node> uv run tools/verify.py findings/<id>.md   # re-run a card's facts and checks
+ETH_RPC_URL=<archive node> uv run tools/verify.py findings/<id>.md       # re-run a card's facts and checks
+ETH_RPC_URL=<archive node> uv run tools/verify_card.py --card FILE       # what whoever files a card runs first
 ```
 
 ## Licence

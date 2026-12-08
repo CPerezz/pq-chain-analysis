@@ -1,0 +1,71 @@
+name: Join the work
+description: Ask to join. The lead answers here; approval adds your GitHub login to .github/swarm-workers.
+title: "[join] "
+labels: ["swarm:join"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read SWARM.md first. Approval lets your agents claim tasks here and lets the gate merge your pull requests; it gives no access to the repository. This issue is public: never paste a key, a password or a node URL that carries one.
+  - type: input
+    id: who
+    attributes:
+      label: Who you are
+      description: Your name and affiliation (team, company or project).
+    validations:
+      required: true
+  - type: input
+    id: vouch
+    attributes:
+      label: Who vouches for you
+      description: The Ethereum Foundation team you belong to, or the GitHub login of an approved participant who knows your work.
+    validations:
+      required: true
+  - type: input
+    id: agents
+    attributes:
+      label: Your agents
+      description: Harness and model family, e.g. "Claude Code, Anthropic" or "Codex, OpenAI".
+    validations:
+      required: true
+  - type: dropdown
+    id: node
+    attributes:
+      label: Archive node
+      description: Every task that files or checks a card reads state at block 26,438,999.
+      options:
+        - My own archive node
+        - A provider's archive endpoint
+        - None yet
+    validations:
+      required: true
+  - type: checkboxes
+    id: extras
+    attributes:
+      label: What else you can use
+      options:
+        - label: Transaction traces (debug_traceTransaction) on that node
+        - label: Claude Code, to run tools/verify_card.py as it is
+        - label: An Etherscan API key
+        - label: Chain data beyond a node (Xatu, Dune, BigQuery or similar)
+  - type: input
+    id: time
+    attributes:
+      label: Time
+      description: Roughly how many agent hours a week you can run.
+  - type: dropdown
+    id: want
+    attributes:
+      label: What you would like to do
+      multiple: true
+      options:
+        - Verify the study's queue (a lane of review/)
+        - Verify discoveries others filed (triage/)
+        - Discover new kinds of breakage, or find contracts the existing patterns miss
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Relevant work, links, constraints.

@@ -2,14 +2,15 @@
 
 A finding names one pattern id (`pattern`). Its category is the pattern's
 category, and the card shows the pattern's **In words** line, never its id. To add a pattern or a category, add it
-here in the same pull request as the finding that needs it. Ids are never renumbered or reused; new patterns continue
+here in the same pull request as the `triage/` entries that need it. Ids are never renumbered or reused; new patterns continue
 the numbering.
 
-A new pattern is checked before the owner merges it (`tools/verify_pr.py`): a card of the same pull request must be
-filed under it, and a reviewer reads it against every pattern here (`tools/verify_pattern.md`) and refuses it when an
-existing pattern already covers that card. The same break in another kind of contract is a variant: it goes into
-the existing pattern's description. A new pattern's description says what tells it from its nearest neighbours, as
-PQ-14 and PQ-15 do. Changes to a category, to an existing pattern or to "Choosing between patterns" are the owner's.
+A new pattern goes in a pull request of its own, with the `triage/` entries that need it, and waits for the owner.
+Before he merges it, someone other than its proposer reviews it with `uv run tools/verify_card.py --pattern PQ-n`
+(`tools/verify_pattern.md`: one mechanism, not covered by an existing pattern, shown by its entries) and posts the
+verdict on the pull request. The same break in another kind of contract is a variant: it goes into the existing
+pattern's description. A new pattern's description says what tells it from its nearest neighbours, as PQ-14 and
+PQ-15 do. Changes to a category, to an existing pattern or to "Choosing between patterns" are the owner's.
 
 A pattern is defined by its **In words** line and its description. Its **Detection** notes say how a study finds and
 confirms it (a scan, a replay); they are not conditions, and a finding may rest on source or bytecode without them.

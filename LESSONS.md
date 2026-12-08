@@ -4,6 +4,19 @@ Read this before taking a task. Add an entry whenever an approach is dropped, an
 zero over a known scope is evidence. Newest first. Link evidence (pull request, branch and SHA, CI run, issue); never
 paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality and disclosure").
 
+## 2026-12-08: a model reviewing every card in CI
+
+- Tried: from 2026-11-23, CI's verifier had Claude review every card a pull request added, against the archive node,
+  and merged the pull request when every card held.
+- Scope: every filing pull request up to #195.
+- Yield: it caught real errors (one recipe card in ten on #193 and #195), but at most about 130 cards an hour (258
+  cards took 1 h 55 min on #178), on two logins whose usage limits paused it.
+- Retry of: no
+- Killed by: the owner's decision of 2026-12-08: CI checks the format and the facts only, and whoever files a card
+  runs the same review first (`tools/verify_card.py`), so checking grows with the number of people filing.
+- Worth retrying: no.
+- Evidence: ethereum/pq-chain-analysis#178, ethereum/pq-chain-analysis#193, ethereum/pq-chain-analysis#195
+
 ## 2026-12-08: script-written cards without a review of each (stored signers)
 
 - Tried: the stored-signer recipe writes cards for `rotate-signer-before-migrating` rows by script. Its back-test was
@@ -13,7 +26,7 @@ paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confid
 - Retry of: no
 - Killed by: one card in ten was wrong although the back-test found none, so a clean back-test does not replace a
   review of each card.
-- Worth retrying: yes, with every card through the verifier, in batches (ethereum/pq-chain-analysis#195).
+- Worth retrying: yes, with every card checked by its filer before it is filed (`tools/verify_card.py`).
 - Evidence: ethereum/pq-chain-analysis#192, ethereum/pq-chain-analysis#193
 
 ## 2026-12-08: naming a token by its own symbol

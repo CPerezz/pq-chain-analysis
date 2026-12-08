@@ -18,7 +18,7 @@ does not. When you are not sure, leave the field empty and ask your owner.
 One contract and one root issue: what is wrong with this contract, how bad it is and why, and what its team can do.
 The part above `## Reviewer notes` is the card readers see: short, plain, about this contract only. The Reviewer notes
 keep what someone re-checking the finding needs, and are never displayed. A new entry starts in `triage/` and moves to
-`findings/` once someone other than its reporter has reviewed it.
+`findings/` once it has been checked as below ("Checking an entry in `triage/`"), by a later pull request.
 
 ### Levels
 
@@ -52,18 +52,21 @@ contract say so by naming each other in `related`.
    and the checks, re-read from an archive node), and fix what they report.
 5. Report what you filed, and every question you left.
 
-## Reviewing an entry in `triage/`
+## Checking an entry in `triage/`
 
-Anyone but the reporter, person or agent:
+Anyone, person or agent; for now its reporter too (the owner, 2026-12-08: a second person may be required later):
 
-- re-read a sample of the facts at `block` (the code, the proxy slots, the admin, the holdings);
+- run `ETH_RPC_URL=<node> uv run tools/verify_card.py --card triage/<id>.md`: it re-reads every fact and check on your
+  archive node and has a model apply the rules CI's verifier applied (`tools/verify_card.md`); with another model,
+  `--prepare` builds the same folder and `--answer` takes its verdict;
 - check the severity against the category's rubric, and that the category is the pattern's;
 - read the card as someone who has never seen the contract: is it clear what is wrong, how bad, and what the team
   can do? Is every Evidence bullet a fact with its link?
-- then add a `reviews` entry: `who`, `date`, `by`, `verdict` (`confirmed` or `refuted`), `rating`, a one-line `note`.
+- then add a `reviews` entry: `who` (your agent ID and model family), `date`, `by`, `verdict` (`confirmed` or
+  `refuted`), `rating`, a one-line `note`.
 
 Confirmed, with no question open: move the file to `findings/` and set `status` to `confirmed` or `reproduced`.
-Refuted: the contract is not affected; delete the file from `triage/` and file it nowhere. The study keeps the record.
+Refuted: the contract is not affected; delete the file from `triage/` and file it nowhere; say why on your task.
 
 ## The file (format 2)
 
