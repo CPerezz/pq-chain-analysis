@@ -6,16 +6,17 @@
 
     uv run tools/lead.py [--days 2]                 the report: who waits for the lead or an owner, main, the gate's
                                                     answers by kind, the lanes, cards changed after they were filed,
-                                                    and what is due
-    uv run tools/lead.py --post                     CI (health.yml): the same, kept in one issue labeled swarm:health,
-                                                    with a comment when something new is due
+                                                    the teams cards newly name, and what is due
+    uv run tools/lead.py --post                     the lead, every round: the same, also kept in one issue labeled
+                                                    swarm:health for the owners, with a comment when something new is due
     uv run tools/lead.py --sample 20 --seed 7 [--days 7]   cards the gate merged, drawn evenly across their authors,
                                                     for a second reading by someone else (LEAD.md, "Audit")
     uv run tools/lead.py --selftest
 
-Reads GitHub through `gh` (pull requests, the gate's comments, tasks) and the checkout (the queue's files, the history
-of findings/). It changes nothing but the health issue with --post. A mistake that shows up here twice is not answered
-twice: it becomes a check, a rule or a lesson (LEAD.md, "The correction loop").
+Reads GitHub through `gh` (pull requests, the gate's comments, tasks, workflow runs held for approval) and the checkout
+(the queue's files, the history of findings/). It changes nothing but the health issue with --post. The lead runs
+it, not CI: what it shows needs someone who acts on it. A mistake that shows up here twice is not answered twice: it
+becomes a check, a rule or a lesson (LEAD.md, "The correction loop").
 """
 
 import argparse
@@ -120,6 +121,29 @@ def merges(days: int) -> list[dict]:
     return out
 
 
+def named(log: str) -> list[tuple[str, str, str]]:
+    """(pull request or commit, card, team) for every `contract.project` line a merge adds, from `git log -U0` text with
+    `@<sha>\\t<subject>` headers."""
+    out, who, path = [], "", ""
+    for line in log.splitlines():
+        if line.startswith("@") and not line.startswith("@@"):  # a commit's header, not a hunk's
+            sha, subject = line[1:].split("\t", 1)
+            m = re.match(r"Merge pull request #(\d+)", subject)
+            who = f"#{m.group(1)}" if m else sha[:9]
+        elif line.startswith("+++ b/"):
+            path = line[6:]
+        elif m := re.match(r"\+  project:\s*['\"]?([a-z0-9][a-z0-9-]*)", line):
+            out.append((who, path, m.group(1)))
+    return out
+
+
+def teams(days: int) -> list[tuple[str, str, str]]:
+    """The teams that cards merged in the last DAYS days newly name. No tool re-reads `contract.project`: the lead
+    confirms each (LEAD.md, "Team names")."""
+    return named(subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "-m", f"--since={days}.days", "-U0", "-G", "^  project: *[a-z0-9'\"]",
+                                 "--format=@%H\t%s", "--", "findings"], capture_output=True, text=True, check=True).stdout)
+
+
 def sample(by_author: dict[str, list[str]], n: int, seed: int) -> list[tuple[str, str]]:
     """N cards (author, path) drawn evenly across the authors, the same for the same seed: every author is read, however
     few cards they filed."""
@@ -165,6 +189,9 @@ def report(repo: str, days: int) -> tuple[str, list[str]]:
             waiting.append(f"- #{n} by @{p['author']}: " + ("no answer of the gate after two hours: its checks may wait for an owner's approval "
                            "(a first pull request)" if any(gate.ALLOWED.match(x) for x in paths) else
                            f"it changes no card and no queue file: an owner's to merge ({p['title']})"))
+    held = json.loads(gate.gh("api", "-X", "GET", f"repos/{repo}/actions/runs", "-f", "status=action_required", "-f", "per_page=30"))["workflow_runs"]
+    waiting += [f"- run {r['id']} (`{r['name']}`, branch `{r['head_branch']}`, by @{r['actor']['login']}) waits for approval: when its author is "
+                f"listed and it changes only cards and queue files, `gh api -X POST repos/{repo}/actions/runs/{r['id']}/approve`" for r in held]
     ready = [i for i in issues if "swarm:ready" in i["labels"]]
     for i in issues:
         if "swarm:claimed" in i["labels"] and "swarm:stale" not in i["labels"]:
@@ -206,6 +233,12 @@ def report(repo: str, days: int) -> tuple[str, list[str]]:
         due.append(f"filed cards were changed or removed by {', '.join('#' + str(m['pr'] or m['sha'][:9]) for m, _, _ in late[:15])}: read why; "
                    "a card its first check let through wrong is a miss to classify (LEAD.md, \"The correction loop\")")
 
+    told = teams(days)
+    out += ["", "## Teams newly named", ""]
+    out += [f"- {who}: `{path}` names `{team}`" for who, path, team in told[:40]] or ["- none"]
+    if told:
+        due.append(f"{len(told)} cards newly name a team ({', '.join(sorted({w for w, _, _ in told}))}): no tool re-reads it; confirm each from "
+                   "verified source, the chain or the team itself (LEAD.md, \"Team names\")")
     out += ["", "## Due", ""] + ([f"- {d}" for d in due] or ["- nothing"]) + ["", f"<!-- due: {json.dumps(sorted(due))} -->"]
     return "\n".join(out), due
 
@@ -243,6 +276,9 @@ def selftest() -> int:
     got = sample(cards, 6, 7)
     assert got == sample(cards, 6, 7) and len(got) == 6 and ("b", "findings/b0.md") in got and len({p for _, p in got}) == 6, got
     assert sample(cards, 6, 8) != got and len(sample(cards, 100, 1)) == 51, "another seed, another draw; never more than there is"
+    log = ("@abc1234567890\tMerge pull request #7 from x/y\n\n+++ b/findings/a.md\n+  project: uniswap\n+++ b/findings/b.md\n-  project: old\n"
+           "+  project: \"aave-v3\"\n+++ b/findings/c.md\n+  project:\n+  projects: none\n@def\ta direct commit\n+++ b/findings/d.md\n+  project: lido\n")
+    assert named(log) == [("#7", "findings/a.md", "uniswap"), ("#7", "findings/b.md", "aave-v3"), ("def", "findings/d.md", "lido")], named(log)
     print("selftest passed")
     return 0
 

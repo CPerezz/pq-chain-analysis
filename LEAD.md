@@ -26,10 +26,14 @@ a contract's team.
 
 ## The round
 
-Every half hour while the swarm runs, and whenever the health issue (label `swarm:health`) gets a comment:
+Every half hour while the swarm runs:
 
-1. `uv run tools/lead.py`: who waits, the state of `main`, the gate's answers by kind, the lanes, cards changed after
-   they were filed, and the list of what is **due**. Work that list top to bottom.
+1. `uv run tools/lead.py --post`: who waits (join requests, decisions, pull requests, workflow runs held for
+   approval, lapsed leases), the state of `main`, the gate's answers by kind, the lanes, cards changed after they were
+   filed, the teams cards newly name, and the list of what is **due**. Work that list top to bottom. `--post` also
+   keeps the report in the issue labeled `swarm:health`, where the owners and participants read it, and comments
+   there when something new is due. No scheduled job does this: a report needs someone who acts on it, and you can
+   check what a job cannot (the node, the outreach board, why a card changed).
 2. **Join requests** (`swarm:join`). Approve as the table says: a pull request that adds the login to
    `.github/swarm-workers` and links the issue; merge it once `check` and `site` pass; answer on the issue with a first
    task that fits what the person has (SWARM.md, "What you need"), and close it. Anyone else: ask an owner on the issue.
@@ -50,7 +54,8 @@ Every half hour while the swarm runs, and whenever the health issue (label `swar
    A lane given up with rows still held: its next holder releases them first (`review/README.md`).
 8. **Safety.** `check` and `pages` green on `main`; the site and the outreach board show what `main` holds. A red
    `main` stops every merge: it comes before anything else.
-9. **The correction loop** (below) for every miss the round showed.
+9. **Team names** (below) for the cards the report lists.
+10. **The correction loop** (below) for every miss the round showed.
 
 ## Cutting a lane
 
@@ -119,9 +124,19 @@ card: holds, or the rejection's class and reason. A card found wrong is correcte
 claims change, with its own recorded check) or, when it is not affected, removed by an owner; then the correction
 loop. One task a day while lanes are being filed; more when a lane's outcomes look unlike the others'.
 
-Proposed, for the owners to confirm: an author with more than one wrong card in twenty has every card filed since
-their last clean sample read again before another lane is cut for them, and their person is told; twice in a row, an
-owner decides whether they stay listed.
+The owners' rule (2026-12-08): an author with more than one wrong card in twenty has every card filed since their
+last clean sample read again before another lane is cut for them, and their person is told; twice in a row, an owner
+decides whether they stay listed.
+
+## Team names
+
+`contract.project` says which team has to act, and no tool re-reads it: a wrong name sends outreach to the wrong
+people. The report lists every card that newly names a team. For each, open what the card's author went by and
+confirm the name from verified source, the chain or the team's own repository or documentation (AGENTS.md,
+"Stating a fact"). Right: nothing to do. Not established: a pull request that empties the field, with one line on
+the author's task. Nobody contacts a team on a name you have not confirmed; contacting is the owners' in any case.
+If filling in teams becomes a task of its own, with hundreds of cards a day, say so to an owner: it then wants a
+check the gate can run, not a reader.
 
 ## Log of corrections
 

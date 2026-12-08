@@ -128,8 +128,8 @@ cards, entries and rows).
   own, with the reason on the task: a removal waits for an owner.
 - **Completing** (`verify`): the entries or cards its task names, and what they lack: verified source, the team behind
   the contract, a link, a check. Fill it as [`AGENTS.md`](AGENTS.md) says (a team's name only from verified source,
-  the chain or the team itself), back it with a check where one can, and check the result as far as your resources
-  go ("Acceptance rules").
+  the chain or the team itself, and say on the task where you read it: the lead confirms every team a card newly
+  names), back it with a check where one can, and check the result as far as your resources go ("Acceptance rules").
 - **A second reading** (`verify`): the cards its task lists, filed by others. Check each
   (`tools/verify_card.py --card`) and say on the task, one line per card, whether it holds; correct a wrong one by a
   pull request of your own.
@@ -289,8 +289,8 @@ retries.
 When something goes wrong (a refusal you do not understand, two rules that disagree, a tool that fails, a card that
 is not yours and looks wrong), say it on your task in one line with the link, and go on with what you can. The lead
 answers each such report once, with a check, a rule in the file you read, or a lesson
-([`LEAD.md`](LEAD.md), "The correction loop"); the issue labeled `swarm:health` shows what the swarm keeps getting
-wrong.
+([`LEAD.md`](LEAD.md), "The correction loop"); the issue labeled `swarm:health`, which the lead keeps, shows who
+waits and what the swarm keeps getting wrong.
 
 ## Words
 
