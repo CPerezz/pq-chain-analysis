@@ -356,10 +356,10 @@ def merge_tree(repo_root: Path, base: str, head: str) -> tuple[bool, str | None]
 
 def merged(repo: str, n: int, head: str) -> tuple[str | None, list[str], str]:
     """(why not, problems, main): what main's tools/build.py and the queue's check find in a local merge of the pull
-    request's head into main as it is now (commit MAIN), built with merge_tree(). `why not` when the pull request
-    moved since its checks, or the merge conflicts."""
+    request's head into main as it is now (commit MAIN, fetched fresh so a concurrent merge is never judged stale),
+    built with merge_tree(). `why not` when the pull request moved since its checks, or the merge conflicts."""
     pr = json.loads(gh("api", f"repos/{repo}/pulls/{n}"))
-    main = git("rev-parse", "HEAD").strip()
+    main = fetch("main")
     if pr["head"]["sha"] != head or pr["state"] != "open" or fetch(f"pull/{n}/head") != head:
         return "the pull request moved while the gate ran: the gate runs again on its new commit", [], main
     conflict, tree = merge_tree(ROOT, main, head)
@@ -694,6 +694,20 @@ def selftest() -> int:
             wrong.append(f"gh() error message does not carry the last lines of stderr: {e}")
     finally:
         subprocess.run = real_run
+    calls, fresh_main = {}, "d" * 40
+    real_fetch, real_gh2, real_merge_tree = fetch, gh, merge_tree
+    globals()["fetch"] = lambda ref: {"main": fresh_main, "pull/7/head": "c" * 40}[ref]
+    globals()["gh"] = lambda *a, **k: json.dumps({"head": {"sha": "c" * 40}, "state": "open"})
+    def fake_merge_tree(repo_root, base, head):
+        calls["merge_tree"] = (base, head)
+        return True, None  # a conflict: merged() returns before touching the archive
+    globals()["merge_tree"] = fake_merge_tree
+    try:
+        _, _, main_seen = merged("o/r", 7, "c" * 40)
+        if main_seen != fresh_main or calls.get("merge_tree", (None,))[0] != fresh_main:
+            wrong.append(f"merged() merges against a main fetched once at job start, not fresh each call: {main_seen}, {calls}")
+    finally:
+        globals()["fetch"], globals()["gh"], globals()["merge_tree"] = real_fetch, real_gh2, real_merge_tree
     print("\n".join(wrong) if wrong else "selftest passed")
     return 1 if wrong else 0
 
