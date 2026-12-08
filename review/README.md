@@ -245,7 +245,8 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:w
   upgradeable code at its own address that something else also runs (it declares an initializer, which a beacon or a
   proxy may run), vault shares (ERC-4626), an idle copy of code other addresses run (it may be a retired copy) unless
   its other copies are only other deployers' own deployments, and a token whose whole supply sits at the zero address
-  (a pair whose liquidity left). What else runs a row's code comes from the study's scan at the block
+  (a pair whose liquidity left). So does a token with more than one `approve` or `delegate` body in its source: a card
+  cites the function that runs, the most derived override (#200). What else runs a row's code comes from the study's scan at the block
   (`data/runs.tsv.gz`). Back-tested against every settled row of the issue: it writes no card where reviewers removed,
   moved, re-rated or held the row. It claims only rows of your lane, and every card it writes is checked like any other
   (`tools/verify_card.py`) before it is filed.

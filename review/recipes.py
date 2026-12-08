@@ -23,8 +23,10 @@ shortcut  issue signed-shortcut-lost: a token whose permit and/or delegateBySig 
           it may be a retired copy, as with a PandaAi token beside its live twin) unless its other copies are
           only other deployers' own deployments, a token whose whole supply sits at the zero address (a pair whose
           liquidity left, which reviewers removed as retired), a token whose symbol or name is one of the registry's
-          priced tokens at another address (a fake: its card's title would read as the real token's), and code whose
-          name says implementation, template, master, proxy or logic.
+          priced tokens at another address (a fake: its card's title would read as the real token's), code whose
+          name says implementation, template, master, proxy or logic, and an approve or delegate with more than one
+          body in the source (a card must cite the one that runs, the most derived override: two of #200's sampled
+          cards cited the base approve).
 
           What else runs a row's code at the block comes from the study's scan (data/runs.tsv.gz, run_by()): the
           proxies that point at the address; of its code family, the other direct copies and how many its own
@@ -307,6 +309,8 @@ def shortcut(key: str, d: dict, folder) -> tuple[dict | None, str]:
         P, why = read_permit(files)
         if not P:
             return None, why
+        if len(bodies(files, "approve")) > 1:  # #200: two cards cited the base approve the token overrides
+            return None, "approve has more than one body in the source (an override, or another contract's): which one runs is for a reader"
         appr = direct(files, "approve")
         if not appr:
             return None, "no approve body that acts for the caller in the source"
@@ -331,6 +335,8 @@ def shortcut(key: str, d: dict, folder) -> tuple[dict | None, str]:
         V, why = read_delegation(files)
         if not V:
             return None, why
+        if len(bodies(files, "delegate")) > 1:
+            return None, "delegate has more than one body in the source (an override, or another contract's): which one runs is for a reader"
         dele = direct(files, "delegate")
         if not dele:
             return None, "no delegate body that acts for the caller in the source"
