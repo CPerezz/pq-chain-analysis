@@ -81,12 +81,22 @@ checks:
 - id: approve-body
   source: '0xe77dfbc7dd3645287c6c860024868aa4af5b15dc'
   file: TOBTC.sol
-  line: 465
+  line: 3724
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-sets
+  source: '0xe77dfbc7dd3645287c6c860024868aa4af5b15dc'
+  file: TOBTC.sol
+  line: 3750
+  has: '_allowances[owner][spender] = amount;'
+  says: the token's own approve sets the caller's allowance where permit sets it
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: match
   source: '0xe77dfbc7dd3645287c6c860024868aa4af5b15dc'
   file: TOBTC.sol
@@ -119,7 +129,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: TOBTC does not inherit the ERC20 at TOBTC.sol:465; its own approve (line 3724) calls _approve, which writes _allowances (line 3750), as permit does (line 3830)"
+  claims: "de86cfd5590bbd79a568c1594a2c47279ebf6b5c1243f2212b18afa7dfca91c0"
 related: []
 ---
 
@@ -136,7 +152,7 @@ The TOBTC token lets a holder approve a spender with an ECDSA-signed permit or w
 
 ### Mechanism
 
-permit (TOBTC.sol, line 3799) builds its digest and recovers the signer on line 3825; the recovered address must equal the holder (line 3826) before the allowance is set. approve (TOBTC.sol, line 465) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (TOBTC.sol, line 3799) builds its digest and recovers the signer on line 3825; the recovered address must equal the holder (line 3826) before the allowance is set. approve (TOBTC.sol, line 3724), the token's own approve, sets the caller's allowance on line 3750, the allowance permit sets. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -150,3 +166,4 @@ permit (TOBTC.sol, line 3799) builds its digest and recovers the signer on line 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the function that runs at this address, not another body of it in the source.

@@ -82,12 +82,22 @@ checks:
 - id: approve-body
   source: '0x0a1725a93ceb5396215cdea8c8631276cee1a2f3'
   file: OHM.sol
-  line: 2212
+  line: 3351
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-sets
+  source: '0x0a1725a93ceb5396215cdea8c8631276cee1a2f3'
+  file: OHM.sol
+  line: 3356
+  has: '_allowedFragments[msg.sender][spender] = value;'
+  says: the token's own approve sets the caller's allowance where permit sets it
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: supply
   call: '0x0a1725a93ceb5396215cdea8c8631276cee1a2f3'
   fn: totalSupply()(uint256)
@@ -110,7 +120,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: OHM.approve (OHM.sol:3351) overrides ERC20.approve and writes _allowedFragments (line 3356), which permit writes (line 3442)"
+  claims: "94b7e80cc05b2ad016af1583de7eb7d80ad339f5ddf9a364f3b5593f0d3382ab"
 related: []
 ---
 
@@ -127,7 +143,7 @@ The LIGHT token lets a holder approve a spender with an ECDSA-signed permit or w
 
 ### Mechanism
 
-permit (OHM.sol, line 3412) builds its digest and recovers the signer on line 3441; the recovered address must equal the holder (line 3441) before the allowance is set. approve (OHM.sol, line 2212) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (OHM.sol, line 3412) builds its digest and recovers the signer on line 3441; the recovered address must equal the holder (line 3441) before the allowance is set. approve (OHM.sol, line 3351), the token's own approve, sets the caller's allowance on line 3356, the allowance permit sets. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -141,3 +157,4 @@ permit (OHM.sol, line 3412) builds its digest and recovers the signer on line 34
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the function that runs at this address, not another body of it in the source.
