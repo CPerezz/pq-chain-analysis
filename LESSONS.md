@@ -6,6 +6,20 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-08: the permit recipe's cards, sampled one by one
+
+- Tried: a reading of 100 of the 2,167 cards the permit recipe filed by script (#191), drawn with seed 8151, each
+  through `tools/verify_card.py --prepare` and `tools/verify_card.md`.
+- Scope: 100 cards, by @parithosh's agent (model family Claude).
+- Yield: 98 hold. 2 cite the base ERC20 `approve` that the token overrides; the override writes the same allowance
+  that `permit` writes, so verdict and rating stand and only the line was wrong (#228). A sweep of all 2,167 cards for
+  a cited `approve` or `delegate` with a second body in the source flagged 53 more, which #231 and #232 read.
+- Retry of: the stored-signer recipe's check, which found one card in ten wrong (entry below).
+- Killed by: nothing; the recipe's cards stand. A recipe that cites a function must cite the one that runs: the
+  most derived override.
+- Worth retrying: no.
+- Evidence: ethereum/pq-chain-analysis#200, ethereum/pq-chain-analysis#228, ethereum/pq-chain-analysis#231
+
 ## 2026-12-08: a model reviewing every card in CI
 
 - Tried: from 2026-11-23, CI's verifier had Claude review every card a pull request added, against the archive node,
