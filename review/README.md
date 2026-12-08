@@ -90,7 +90,9 @@ rows for its next holder.
 `lanes.tsv` gives each lane its queue positions (`ord`), several ranges per lane. The lead cuts a lane from the pool,
 the open rows no lane has yet, the first by priority: the study's rating (CRITICAL, HIGH, MEDIUM, LOW), then what the
 address holds, then how much it is called; the rows of one address, one code family and one card name always land in
-the same lane. Only the lead changes `lanes.tsv` (`$R review.rows cut`, by pull request).
+the same lane. Only the lead changes `lanes.tsv` (`$R review.rows cut`, by pull request). A recipe's cards are the one
+exception to the order: their rows are drafted and checked before any lane holds them, and `cut --keys FILE` gives a
+lane exactly the rows whose cards a check accepted, so that it holds nothing but what will be filed.
 
 `take` and the recipes claim only `todo` rows of your lane, and rows you added in review once the pull request that
 adds them is merged and you have run `review.rows sync` (main keeps the first addition of a row and names its reader;

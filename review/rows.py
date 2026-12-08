@@ -4,6 +4,8 @@
     ... -m review.rows lanes                           each lane (lanes.tsv) and the state of its rows; the rows no lane has
     ... -m review.rows cut [--n 100] [--to reader-N]   the lead: a new lane of the N open rows that come first, and its
                                                        lane issue's title and body (SWARM.md)
+    ... -m review.rows cut --keys FILE [--to reader-N] the lead: a new lane of the open rows FILE names (one key a line:
+                                                       a recipe's cards that a check accepted), each with its group
     ... -m review.rows take --who NAME [--n 5] [--wave N]   claim the next rows of your lane, the first by the same
                                                        order; copies (wave 5) only with --wave 5
     ... -m review.rows take --who NAME --keys KEY,KEY  claim these rows, if they are yours to claim
@@ -521,7 +523,13 @@ def cmd_cut(args):
     if name in used or not re.fullmatch(r"reader-\d+", name) or int(name.split("-")[1]) < FIRST_LANE:
         sys.exit(f"{name}: the new lane needs a name reader-N, N from {FIRST_LANE}, that no lane has and nobody has used")
     picked: list[dict] = []
-    for g in sorted(groups(pool(c)), key=lambda g: min(map(priority, g))):
+    if args.keys:  # named rows, each with the rows that belong with it; never a row a lane already has
+        want = set(filter(None, map(str.strip, Path(args.keys).read_text().splitlines())))
+        picked = [r for g in groups(pool(c)) if want & {x["key"] for x in g} for r in g]
+        missing = sorted(want - {r["key"] for r in picked})
+        if missing:
+            sys.exit(f"{len(missing):,} of the keys are not open rows outside the lanes, e.g. {missing[0]}")
+    for g in sorted(groups(pool(c)), key=lambda g: min(map(priority, g))) if not args.keys else []:
         if len(picked) >= args.n:
             break
         picked += g
@@ -708,6 +716,7 @@ def main():
     cu = sub.add_parser("cut")
     cu.add_argument("--n", type=int, default=100)
     cu.add_argument("--to")
+    cu.add_argument("--keys", help="a file of row keys, one a line: a lane of those open rows instead of the first --n")
     sub.add_parser("check")
     cp = sub.add_parser("copies")
     cp.add_argument("--who", required=True)
