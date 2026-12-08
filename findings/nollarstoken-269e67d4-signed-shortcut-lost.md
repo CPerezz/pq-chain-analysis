@@ -147,13 +147,23 @@ checks:
   - what
 - id: delegate-body
   source: '0x269e67d4bca85d71240355065b05d9fd1bf3217b'
-  file: '@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol'
-  line: 139
+  file: contracts/NollarsToken.sol
+  line: 187
   has: delegate
   says: delegate is a direct call of the holder
   for:
   - action
   - evidence-3
+- id: delegate-sets
+  source: '0x269e67d4bca85d71240355065b05d9fd1bf3217b'
+  file: '@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol'
+  line: 214
+  has: '_delegates[delegator] = delegatee;'
+  says: the token's own delegate sets the caller's delegate where delegateBySig sets it
+  for:
+  - action
+  - evidence-3
+  - notes
 - id: supply
   call: '0x269e67d4bca85d71240355065b05d9fd1bf3217b'
   fn: totalSupply()(uint256)
@@ -176,7 +186,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: NollarsToken.delegate (contracts/NollarsToken.sol:187) only adds a wrong-chain event, then super.delegate reaches _delegate, which writes _delegates (ERC20Votes.sol:214) as delegateBySig does. dele..."
+  claims: "b65993ead9d592501468640abfec5c723e62bb20ace22bbec2ffcfdff594cbb7"
 related: []
 ---
 
@@ -194,7 +210,7 @@ The NOLA token lets a holder approve a spender and delegate its votes with an EC
 
 ### Mechanism
 
-permit (@openzeppelin/contracts/token/ERC20/extensions/draft-ERC20Permit.sol, line 49) builds its digest and recovers the signer on line 64; the recovered address must equal the holder (line 65) before the allowance is set. approve (@openzeppelin/contracts/token/ERC20/ERC20.sol, line 136) sets the caller's own allowance. delegateBySig (@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol, line 146) recovers the signer on line 155 and delegates that signer's votes on line 162. delegate (@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol, line 139) delegates the caller's own votes. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (@openzeppelin/contracts/token/ERC20/extensions/draft-ERC20Permit.sol, line 49) builds its digest and recovers the signer on line 64; the recovered address must equal the holder (line 65) before the allowance is set. approve (@openzeppelin/contracts/token/ERC20/ERC20.sol, line 136) sets the caller's own allowance. delegateBySig (@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol, line 146) recovers the signer on line 155 and delegates that signer's votes on line 162. delegate (contracts/NollarsToken.sol, line 187), the token's own delegate, sets the caller's delegate on line 214 of @openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol, the delegate delegateBySig sets. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -208,3 +224,4 @@ permit (@openzeppelin/contracts/token/ERC20/extensions/draft-ERC20Permit.sol, li
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: delegate now cites the function that runs at this address, not another body of it in the source.

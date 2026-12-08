@@ -82,12 +82,22 @@ checks:
 - id: approve-body
   source: '0x12f1b45eb39b334173a2772c57b9ffa28d7840dd'
   file: Milk.sol
-  line: 2238
+  line: 3370
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-sets
+  source: '0x12f1b45eb39b334173a2772c57b9ffa28d7840dd'
+  file: Milk.sol
+  line: 3375
+  has: '_allowedFragments[msg.sender][spender] = value;'
+  says: the token's own approve sets the caller's allowance where permit sets it
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: supply
   call: '0x12f1b45eb39b334173a2772c57b9ffa28d7840dd'
   fn: totalSupply()(uint256)
@@ -110,7 +120,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Milk.approve (Milk.sol:3370) overrides ERC20.approve and writes _allowedFragments (line 3375), which permit writes (line 3461)"
+  claims: "cf4a344d94e36ab0a06bafe3c44f824ec94892ed03745cf4998198fee2720d88"
 related: []
 ---
 
@@ -127,7 +143,7 @@ The MILK token lets a holder approve a spender with an ECDSA-signed permit or wi
 
 ### Mechanism
 
-permit (Milk.sol, line 3431) builds its digest and recovers the signer on line 3460; the recovered address must equal the holder (line 3460) before the allowance is set. approve (Milk.sol, line 2238) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (Milk.sol, line 3431) builds its digest and recovers the signer on line 3460; the recovered address must equal the holder (line 3460) before the allowance is set. approve (Milk.sol, line 3370), the token's own approve, sets the caller's allowance on line 3375, the allowance permit sets. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -141,3 +157,4 @@ permit (Milk.sol, line 3431) builds its digest and recovers the signer on line 3
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the function that runs at this address, not another body of it in the source.
