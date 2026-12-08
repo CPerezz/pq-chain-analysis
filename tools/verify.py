@@ -215,7 +215,7 @@ def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
         except urllib.error.HTTPError as e:
             if e.code < 500:
                 return FAIL, f"the link does not open: HTTP {e.code}"
-            raise  # the site is down, not the link wrong: verify_file reports "could not run", which the verifier retries
+            raise  # the site is down, not the link wrong: verify_file reports "could not run", which the gate retries
         return (SKIP if status == 200 else FAIL), "a written record, not re-run" if status == 200 else f"HTTP {status}"
     return FAIL, "unknown kind"
 

@@ -13,12 +13,13 @@ Takes settled rows that are not filed since they were last settled, in settle or
 - removed: nothing new is written.
 A row waits when it is not ready: any card but a trusted one or a copy's (review.rows copies) needs its refuter's
 results; a removal whose refuter agreed needs a second refuter's answer (work/refute1/ holds the first), except a copy's,
-which has no refuter. Questions are never filed.
+which has no refuter; and every card (not a removal) waits until `tools/verify_card.py --save` holds an accepting
+verdict for its text (`review/work/out/<DIR>/verify.json`). Questions are never filed.
 
 Then the old entry goes: a triage row's line leaves its triage file; an old finding file is deleted once every row
 that came from it is filed (a first-study file shared by several contracts waits for its last row). Then every
 `related` entry that names a deleted old finding is pointed at the cards filed from its rows (dropped when none
-was), and queue.tsv and ledger.tsv are written. Writes only findings/, triage/, code/ and those two files.
+was), and state/ and ledger/ are written. Writes only findings/, triage/, code/, review/state/ and review/ledger/.
 Run tools/build.py afterwards.
 """
 
@@ -33,6 +34,7 @@ import yaml
 from . import REGISTRY, WORK, key_dir
 from . import rows as R
 from . import submit as S
+import verify_card
 
 RATED = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
 
@@ -48,7 +50,7 @@ def due(c, who: str) -> list[tuple[str, str]]:
         AND l.step != 'file' ORDER BY r.settled_at""", (who,)).fetchall()
 
 
-def ready(key: str, outcome: str, head: dict | None, now: set = frozenset()) -> str | None:
+def ready(key: str, outcome: str, head: dict | None, text: str | None, now: set = frozenset()) -> str | None:
     """Why this row waits, or None."""
     out = WORK / "out" / key_dir(key)
     if outcome == "removed" and R.row(key).get("copy_of"):  # the owner's rule: a copy's removal has one author and no refuter
@@ -61,6 +63,10 @@ def ready(key: str, outcome: str, head: dict | None, now: set = frozenset()) -> 
     if (outcome == "removed" and not (WORK / "refute1" / key_dir(key) / "refute.json").exists()
             and (out / "refute.json").exists() and json.loads((out / "refute.json").read_text()).get("verdict") == "agree"):
         return "waits for its second refuter"
+    if head is not None:  # a card about to be written: CI's check must already accept it (tools/verify_card.py --save)
+        reason = verify_card.saved(out / "verify.json", text)
+        if reason:
+            return reason
     return None
 
 
@@ -231,7 +237,7 @@ def main():
             if shape_problems:
                 problems.append(f"{key}: {'; '.join(shape_problems)[:300]}")
                 continue
-        why = ready(key, outcome, head, {f[0] for f in filed})
+        why = ready(key, outcome, head, text, {f[0] for f in filed})
         if why:
             waiting[why] = waiting.get(why, 0) + 1
             continue
