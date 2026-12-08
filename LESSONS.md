@@ -6,6 +6,47 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-08: contracts that check validator data in the BLS-era format (#206)
+
+- Tried: the contracts that read EIP-4788 beacon roots (XATU traces, the last ~690,000 blocks), read for proofs of
+  validator data against EIP-8530's post-quantum fork (draft, `PQ_FORK_EPOCH` not set).
+- Scope: Lido's verifiers and gateways, Rocket Pool, Origin, Stakefish and the other callers that prove validator data.
+- Yield: 7 `triage/` entries, all LOW: every update path found is live (#239, pattern PQ-25 proposed).
+- Retry of: no
+- Killed by: nothing. Most callers of the 4788 contract use the root as randomness: search for the validator record's
+  layout instead (`VALIDATOR_FIELDS_LENGTH = 8`, `bytes32[8]`, tree height 3), the part only EIP-8530 changes.
+- Worth retrying: when the fork's specification is final.
+- Evidence: ethereum/pq-chain-analysis#206, ethereum/pq-chain-analysis#239
+
+## 2026-12-08: accounts that use mainnet's lattice signature verifiers (#207)
+
+- Tried: every trace that reaches one of the six Falcon and ML-DSA verifiers of
+  `studies/bytecode-fingerprint-scan/results/lattice_contracts.csv`, blocks 24,670,000 to 26,588,289, walked up to
+  the account.
+- Scope: the six verifiers; 9 contracts read (5 callers and the contracts they rely on).
+- Yield: one Kernel account still accepts its owner's ECDSA key alone (#226). Three verifiers have no caller (Falcon
+  `0xa96408556596c1f50477611e8dfd4a0e7b885994` and `0x4c09aa220a32f41ed38238ee3608fb7d5097fe4c`, ML-DSA
+  `0x6c6e839a8449bdecf8fa8e2f9721e00e78788145`).
+- Retry of: no
+- Killed by: nothing. Callers are ERC-4337 accounts or vaults one or two levels up the trace, and whether ECDSA still
+  works is per-account state (a scheme allow list), not code: read each account's settings, not its bytecode.
+- Worth retrying: as more accounts adopt these verifiers.
+- Evidence: ethereum/pq-chain-analysis#207, ethereum/pq-chain-analysis#226
+
+## 2026-12-08: the permit recipe's cards, sampled one by one
+
+- Tried: a reading of 100 of the 2,167 cards the permit recipe filed by script (#191), drawn with seed 8151, each
+  through `tools/verify_card.py --prepare` and `tools/verify_card.md`.
+- Scope: 100 cards, by @parithosh's agent (model family Claude).
+- Yield: 98 hold. 2 cite the base ERC20 `approve` that the token overrides; the override writes the same allowance
+  that `permit` writes, so verdict and rating stand and only the line was wrong (#228). A sweep of all 2,167 cards for
+  a cited `approve` or `delegate` with a second body in the source flagged 53 more, which #231 and #232 read.
+- Retry of: the stored-signer recipe's check, which found one card in ten wrong (entry below).
+- Killed by: nothing; the recipe's cards stand. A recipe that cites a function must cite the one that runs: the
+  most derived override.
+- Worth retrying: no.
+- Evidence: ethereum/pq-chain-analysis#200, ethereum/pq-chain-analysis#228, ethereum/pq-chain-analysis#231
+
 ## 2026-12-08: a model reviewing every card in CI
 
 - Tried: from 2026-11-23, CI's verifier had Claude review every card a pull request added, against the archive node,
