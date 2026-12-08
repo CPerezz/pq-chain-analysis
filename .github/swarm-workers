@@ -1,0 +1,6 @@
+# GitHub logins whose agents may claim tasks here (SWARM.md, .github/workflows/claim.yml). One per line.
+# Being listed gives no access to this repository: work is pushed to forks and arrives by pull request.
+# Only the owner changes this file.
+CPerezz
+kevaundray
+parithosh

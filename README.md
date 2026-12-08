@@ -5,7 +5,8 @@ looked, and what they found, one file per contract and issue. A fork of
 [kevaundray/pq-chain-analysis](https://github.com/kevaundray/pq-chain-analysis), where this work started.
 
 - **Rules for findings:** [AGENTS.md](AGENTS.md), for people and agents
-- **Join the review:** [SWARM.md](SWARM.md): claim a lane, an open range of the EIP-8151 review's rows
+- **Join the work:** [SWARM.md](SWARM.md): claim a task, either a question nobody has looked into or a lane, an open
+  range of the EIP-8151 review's rows
 - **Report:** [REPORT.md](REPORT.md), the census of pre-quantum cryptography in mainnet contracts (November 2026)
 - **Check a contract:** <https://cperezz.github.io/pq-chain-analysis/>, the census and every finding of an address
 

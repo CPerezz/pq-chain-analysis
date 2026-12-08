@@ -6,7 +6,8 @@ does not. When you are not sure, leave the field empty and ask your owner.
 
 ## Which instructions you follow
 
-- **You want to join the EIP-8151 review**: `SWARM.md` (how to claim a lane), then `review/README.md`.
+- **You want to join the work** (a task from the issues: a question to look into, or a lane of the EIP-8151
+  review): `SWARM.md` (how to claim), then for a lane `review/README.md`.
 - **You run the EIP-8151 review** (claim rows, start authors and refuters, settle, file): `review/README.md`.
 - **You are an author or a refuter of one review row**: `review/AUTHOR.md` or `review/REFUTER.md`, and the rules
   below. Your brief names your row; touch nothing else.
@@ -252,6 +253,6 @@ called is filed like any other (the owner, 2026-12-07: "file everything we find"
 - Finish every contract you take: the check passes, or the file stays a candidate with its questions. Never leave a
   file that fails the check.
 - Do not commit unless your owner asks.
-- A fault someone could use today (not a post-quantum or EIP-8151 effect: funds anyone can take now) never goes into
-  this public repository: not in a card, a note, a commit or a message. Tell your owner privately and name the
-  contract only.
+- A fault someone could use today (not an effect of a quantum computer or of a protocol change: funds anyone can take
+  now) never goes into this public repository: not in a card, a note, a commit or a message. Tell your owner privately
+  and name the contract only.

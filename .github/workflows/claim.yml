@@ -1,9 +1,11 @@
 # swarm-claim-version: 1
 # Copy to .github/workflows/claim.yml in your project repo. Self-contained: it calls no other
 # workflow. To update, compare the version line above with the kit copy it came from.
+# Changed from the kit copy: a claim needs the login in .github/swarm-workers on the default
+# branch (or write access), so nobody needs write access to this repository to claim.
 #
-#   /claim <login>:<session-id>  writers only; <login> must be your own: assign, label claimed,
-#                                unlabel ready and stale
+#   /claim <login>:<session-id>  listed logins only; <login> must be your own: assign, label
+#                                claimed, unlabel ready and stale
 #   /release                     undo the claim: the holder, or a repo maintainer/admin after
 #                                checking with the holder's human
 #
@@ -88,6 +90,13 @@ jobs:
           }
           # The actor's access: "<permission> <role_name>"; permission folds maintain into write.
           access() { api "repos/$REPO/collaborators/$ACTOR/permission" --jq '"\(.permission) \(.role_name)"'; }
+          # Listed in .github/swarm-workers on the default branch (one login per line, `#` starts a
+          # comment): 0 = listed, 1 = not listed, 2 = the file could not be read.
+          listed() {
+            local list
+            list=$(api "repos/$REPO/contents/.github/swarm-workers" -H "Accept: application/vnd.github.raw") || return 2
+            grep -qixF -- "$ACTOR" <<<"$(sed -E 's/#.*//; s/[[:space:]]+//g' <<<"$list")"
+          }
 
           read -r cmd arg extra <<<"$(printf '%s\n' "$BODY" | head -n1 | tr -d '\r')" || true
           # Agent ID echoed in reply markers: only a well-formed one, never free text.
@@ -112,13 +121,20 @@ jobs:
               answer refused "refused: the agent ID must start with your own login (\`$ACTOR:<session-id>\`)."
               exit 0
             fi
-            if ! acc=$(access); then
-              answer error "could not check your repo permission (see the workflow log); nothing changed."
+            listed && ok=0 || ok=$?
+            if [ "$ok" = 2 ]; then
+              answer error "could not read \`.github/swarm-workers\` (see the workflow log); nothing changed."
               exit 1
             fi
-            if ! [[ "${acc%% *}" =~ ^(admin|maintain|write)$ ]]; then
-              answer refused "refused: you need write access to this repo before claiming. See SWARM.md or ask a repo maintainer."
-              exit 0
+            if [ "$ok" != 0 ]; then
+              if ! acc=$(access); then
+                answer error "could not check your repo permission (see the workflow log); nothing changed."
+                exit 1
+              fi
+              if ! [[ "${acc%% *}" =~ ^(admin|maintain|write)$ ]]; then
+                answer refused "refused: your login is not in \`.github/swarm-workers\`. SWARM.md says how to get listed."
+                exit 0
+              fi
             fi
             ;;
           /release)
