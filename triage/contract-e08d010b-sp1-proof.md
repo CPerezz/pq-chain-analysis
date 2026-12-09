@@ -1,11 +1,11 @@
 ---
 id: contract-e08d010b-sp1-proof
 format: 2
-title:
+title: An unverified contract trusts SP1 proofs a quantum computer could forge
 status: candidate
 severity:
 justification:
-category:
+category: quantum-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08
@@ -31,7 +31,23 @@ activity:
   last:
 impact:
 action:
-evidence_level:
+evidence_level: bytecode
+checks:
+- id: selector
+  bytecode: '0xe08d010b3d92c53b1c9a63099ade33bce2a445c4'
+  has: 41493c60
+  says: the code holds the selector of SP1's verifyProof(bytes32,bytes,bytes)
+  for: [what, evidence-1]
+- id: v6-in-code
+  bytecode: '0xe08d010b3d92c53b1c9a63099ade33bce2a445c4'
+  has: b69f2584cbcff99a58c4e7002e8b89af54a6f4e2
+  says: the code holds the address of SP1's v6.1.0 Groth16 verifier
+  for: [what, evidence-2]
+- id: bn254
+  bytecode: '0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2'
+  has: 30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47
+  says: the v6.1.0 verifier's code embeds BN254's base field modulus
+  for: [what]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -43,17 +59,18 @@ related: []
 
 ## What happens
 
-TODO: what this contract does, where it trusts the signature, what goes wrong.
+Contract 0xe08d010b checks SP1 proofs through SP1's v6.1.0 Groth16 verifier on BN254. A quantum computer could forge such a proof. What it releases or records on a forged proof, and who can repoint its verifier, are not established.
 
 ## Evidence
 
-TODO: one fact that shows the problem, with a link.
+- [Contract 0xe08d010b](https://etherscan.io/address/0xe08d010b3d92c53b1c9a63099ade33bce2a445c4#code) calls SP1's verifyProof (seen in its bytecode).
+- Its verifier is SP1's [v6.1.0 Groth16 verifier](https://etherscan.io/address/0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2#code) over BN254.
 
 ## Reviewer notes
 
 ### Mechanism
 
-TODO: the path through the code, for this contract.
+Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x41493c60) on the SP1 gateway or v6.1.0; listed on #350.
 
 ### Checks
 
@@ -64,6 +81,12 @@ TODO: the path through the code, for this contract.
 - Sourcify/Blockscout for 0xe08d010b3d92c53b1c9a63099ade33bce2a445c4: not verified
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 
+### Questions
+
+- What does the contract release, mint or record when a proof passes?
+- Who can change the verifier it calls (immutable, an owner, a timelock)? That decides the rating.
+
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
+- 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
