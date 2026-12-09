@@ -41,12 +41,15 @@ upgrade); a contract that could be restarted keeps its finding and says it is do
 account with real code (not a delegation), cannot sign here today: unless a live key can set another, its path is
 closed.
 
-For EIP-8151 (PQ-14 to PQ-23), in this order:
+For EIP-8151 (PQ-14 to PQ-23, and PQ-35), in this order:
 
 0. The contract answers another chain's recovery with this chain's precompile and keeps the answer, for a later
    step that decides a dispute about that chain (a fault-proof preimage oracle): PQ-22.
    An ERC-4337 entry point, which re-checks on chain the validations a bundler simulated, so that one signer taking
    code voids every pending operation that recovers it: PQ-23.
+   The value the contract checks is a secret revealed in the same call (a scalar whose address `ecrecover` computes as
+   curve arithmetic and compares with a commitment), so whoever sees the secret can give that address code first:
+   PQ-35, whoever signed anything else on the path.
 1. Something fails with nobody migrating: a gas amount fixed in the code is PQ-14; a real transaction that fails only
    on its sender's gas limit is PQ-18.
 2. Another party already holds a signature and has acted on it in a way it cannot undo (a service delivered against a
@@ -430,3 +433,33 @@ fix that needs new software ("Severity" in `AGENTS.md`).
 **Detection:** traced validation frames of an entry point that call `0x01`, grouped by the address recovered;
 confirmed by replaying a real bundle with code at a signer that several of its operations recover: today and with a
 7702 delegation the bundle passes, with code it reverts.
+
+## PQ-35: A secret revealed on chain is checked through `ecrecover`
+
+**Category:** voided-by-migration
+
+**In words:** Checks a revealed secret key with the signature-recovery precompile; whoever sees the secret first can give its address code, and the check then fails for good.
+
+The contract settles something when a party reveals a secret scalar: a swap secret that releases the other side's
+funds, a private key an escrow agent must publish on time. It checks the scalar by computing the address of scalar·G
+with `ecrecover` used as curve arithmetic (hash 0, `r` the generator's x coordinate, `s` the scalar times that x
+modulo the group order) and comparing it with a committed address. The scalar is the private key of the address that
+`ecrecover` has to return. Under EIP-8151 `ecrecover` returns nothing for an address with rejected code, and whoever
+holds a key can give its address such code: an ECDSA-disabled delegation under EIP-7851 (one EIP-7702 authorization
+and one call), or code under EIP-8298's `SETCODEFROM`. So anyone who learns the secret before the reveal is included
+(the counterparty, a relayer it was handed to, a block builder, anyone reading the public mempool, or anyone once a
+first attempt failed on chain) can put such a transaction first: the reveal fails, and keeps failing, while the
+secret is public anyway. What the reveal was to settle then settles against the party that revealed: in an atomic
+swap the counterparty keeps its own funds and takes the other side with the secret; an agent that published on time
+is treated as having failed.
+
+What tells it apart: under PQ-15 the party that voids the check is the one that signed; here it is whoever saw the
+secret, and nobody signed anything. Under PQ-22 and PQ-23 an answer is kept or simulated and relied on elsewhere;
+here the check runs once, in the call that reveals, and fails because the secret it checks is also a key. When the
+scalar never leaves its holder (a VRF or Schnorr nonce), only that holder can give the address code: PQ-11 covers the
+curve arithmetic, and this pattern does not apply.
+
+**Detection:** runtime code that holds the generator's x coordinate (`PUSH32 0x79be667e…16f81798`) and calls `0x01`
+with a scalar from calldata; in verified source, `ecrecover(0, 27, gx, mulmod(scalar, gx, n))`. Confirmed by replaying
+a real reveal with code at the address of the revealed key (`eip8151_signer_code`): it reverts, and passes with an
+EIP-7702 delegation there (`eip8151_signer_delegated`).
