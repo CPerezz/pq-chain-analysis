@@ -33,10 +33,10 @@ impact: liveness
 action: Use the direct path once the signer's account takes code.
 evidence_level: bytecode
 checks:
-- id: eip712
+- id: selector
   bytecode: "0x8182469bc38ff6f275f074b304ae393a3607df5a"
-  has: "60015afa"
-  says: the code staticcalls the ecrecover precompile (PUSH1 0x01, GAS, STATICCALL)
+  has: "8da5cb5b"
+  says: the code dispatches owner, the admin whose key the authorization path trusts
   for: [what, evidence-1]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"

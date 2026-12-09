@@ -33,10 +33,10 @@ impact: liveness
 action: Use the direct path once the signer's account takes code.
 evidence_level: bytecode
 checks:
-- id: eip712
+- id: selector
   bytecode: "0xcebb4e0d289462e848cfef6233e3233b252f66e2"
-  has: "60015afa"
-  says: the code staticcalls the ecrecover precompile (PUSH1 0x01, GAS, STATICCALL)
+  has: "a7fc7a07"
+  says: the code dispatches addController, the setter of the stored controller keys
   for: [what, evidence-1]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"

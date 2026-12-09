@@ -21,7 +21,7 @@ contract:
   copies: 1
   family: "0x153e96de7151b3f0d79fa5e835bd29c9bf87298c9607ab44290418ce28381f2c"
   upgradeable:
-  admin:
+  admin: "0x1de8c605ba0f8eb78477d19d5cb8a37b609bdec5"
 value:
   usd: 0
   whose:
