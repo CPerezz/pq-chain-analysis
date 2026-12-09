@@ -14,7 +14,7 @@ contract:
   address: '0xafd76c55ff82fb73f60855730ca37eddd6446ec7'
   name: Proxy
   label: 'created by Nuo Network: Account Factory v2'
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xafd76c55ff82fb73f60855730ca37eddd6446ec7#code
   proxy_of: '0xd1eb703dc966d67236fd94a66ab87fb9aeff092c'
   copies: 2702
@@ -262,6 +262,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed: the proxy runs master 0xd1eb\u2026092c; transferByUser and addUser need a Config admin and recover the user key; transferBySystem needs an account handler; DSGuard lets 0x3e99\u2026cb87 call setAccountHandler; the user key has no code; the account holds 12.24 WETH. No other card covers this address."
   claims: "819152e6d03376dbdf616860afdc054f353dad3161d185b41b123c3cccf6864c"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only contract.code changed: the proxy at this address is verified (Proxy), as the tool reads; its master stays unverified and the card's open question about it keeps it a candidate. Every check passes on the node and backs the card's claims."
+  claims: "15b29712bf4d6e5faa04e0a7e814cb674997c7cd4fe426a3ec4b8f62c5b2bc76"
 related: []
 ---
 

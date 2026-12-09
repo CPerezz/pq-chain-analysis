@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x1b52aa3d1adf142eec20e022d6e3629ae23472af'
-  code: bytecode
+  name: WalletSimple
+  code: verified
   code_url: https://etherscan.io/address/0x1b52aa3d1adf142eec20e022d6e3629ae23472af#code
   copies: 1
 value:
@@ -194,6 +195,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode checks: caller signer plus different ECDSA co-signer recovered with all gas, fixed signers, no setter or upgrade"
   claims: "53acdde19cd5f8599429594f8d2eef5d1eb07e4ab82e5fa0ee4b726fa3ede549"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the header changed since the last accepted check: name WalletSimple and code verified, both now read by the tool from Blockscout's verified source. Every check passes on the node: the caller must be a signer, a second different signer is recovered with ecrecover, no signer setter, upgrade or ERC-1271 path, three signers without code. The claims stand as a migration notice."
+  claims: "c11b6bb1ce3601de49b28f5e3f241a3ce514599566ffafe5964c91c8816a9946"
 related: []
 ---
 
@@ -209,7 +216,7 @@ It pays out when one of its three fixed signers calls and another signer's ECDSA
 
 ### Mechanism
 
-Unverified code in the 2017 BitGo WalletSimple layout (signers array at slot 0, safeMode at slot 1, ten recent sequence ids at slots 2 to 11), read from the disassembly. sendMultiSigToken (0x0dcd7a6c) and sendMultiSig (0x39125215) first pass msg.sender to the isSigner routine (0x07b6) and revert otherwise, then call verifyMultiSig (0x08e5): it recovers the 65-byte signature by a CALL to precompile 1 forwarding all remaining gas, enforces safe mode and expiry, inserts the sequence id, requires the recovered address to pass isSigner and to differ from msg.sender. The signers array holds three addresses; signers(3) reverts. The only SSTOREs write safeMode (activateSafeMode) and the sequence ids; the dispatcher has no function that writes the signers array, no upgrade and no delegatecall (the DELEGATECALL bytes sit in the metadata of the embedded forwarder code).
+WalletSimple code (its source was verified on Blockscout after this reading) in the 2017 BitGo layout (signers array at slot 0, safeMode at slot 1, ten recent sequence ids at slots 2 to 11), read from the disassembly. sendMultiSigToken (0x0dcd7a6c) and sendMultiSig (0x39125215) first pass msg.sender to the isSigner routine (0x07b6) and revert otherwise, then call verifyMultiSig (0x08e5): it recovers the 65-byte signature by a CALL to precompile 1 forwarding all remaining gas, enforces safe mode and expiry, inserts the sequence id, requires the recovered address to pass isSigner and to differ from msg.sender. The signers array holds three addresses; signers(3) reverts. The only SSTOREs write safeMode (activateSafeMode) and the sequence ids; the dispatcher has no function that writes the signers array, no upgrade and no delegatecall (the DELEGATECALL bytes sit in the metadata of the embedded forwarder code).
 
 ### Checks
 
@@ -226,3 +233,4 @@ Unverified code in the 2017 BitGo WalletSimple layout (signers array at slot 0, 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: name and code updated: the source is now verified; the reading from the disassembly stands.
