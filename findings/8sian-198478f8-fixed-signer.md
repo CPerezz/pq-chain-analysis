@@ -4,8 +4,7 @@ format: 2
 title: 'This contract: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: Signed mints have no supply left. If the owner reopens them, a fixed signer with real code blocks them.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +73,75 @@ checks:
   - evidence-3
   - justification
   - what
+- id: private-mint-cap
+  source: '0x198478f870d97d62d640368d111b979d7ca3c38f'
+  file: Main collection.sol
+  lines: [1374, 1377]
+  has: _tokensMinted.current() + tokenQuantity <= M_8SIAN_MAX
+  says: A signed private mint must fit under the collection cap
+  for: [what, evidence-1, justification, notes]
+- id: claim-mint-cap
+  source: '0x198478f870d97d62d640368d111b979d7ca3c38f'
+  file: Main collection.sol
+  lines: [1390, 1393]
+  has: _tokensMinted.current() + tokenQuantity <= M_8SIAN_MAX
+  says: A signed free claim must fit under the same cap
+  for: [what, evidence-1, justification, notes]
+- id: minted
+  call: '0x198478f870d97d62d640368d111b979d7ca3c38f'
+  fn: totalSupply()(uint256)
+  is: 8888
+  says: The lifetime mint counter is 8,888
+  for: [what, evidence-1, justification, notes]
+- id: cap
+  call: '0x198478f870d97d62d640368d111b979d7ca3c38f'
+  fn: M_8SIAN_MAX()(uint256)
+  is: 8888
+  says: The collection cap is 8,888
+  for: [what, evidence-1, justification, notes]
+- id: free-claims-minted
+  call: '0x198478f870d97d62d640368d111b979d7ca3c38f'
+  fn: claimTokensMinted()(uint256)
+  is: 986
+  says: The contract has minted 986 free claims
+  for: [evidence-2, notes]
+- id: free-claims-reserve
+  call: '0x198478f870d97d62d640368d111b979d7ca3c38f'
+  fn: M_8SIAN_FREE_CLAIM_RESERVE()(uint256)
+  is: 986
+  says: The free-claim reserve is 986
+  for: [evidence-2, notes]
+- id: claim-switch
+  call: '0x198478f870d97d62d640368d111b979d7ca3c38f'
+  fn: claimFreeLive()(bool)
+  is: true
+  says: The free-claim switch is already on
+  for: [evidence-2, notes]
+- id: reserve-setter
+  source: '0x198478f870d97d62d640368d111b979d7ca3c38f'
+  file: Main collection.sol
+  lines: [1472, 1474]
+  has: M_8SIAN_FREE_CLAIM_RESERVE = newCount;
+  says: The owner can raise the free-claim reserve
+  for: [what, evidence-2, notes]
+- id: cap-setter
+  source: '0x198478f870d97d62d640368d111b979d7ca3c38f'
+  file: Main collection.sol
+  lines: [1480, 1482]
+  has: M_8SIAN_MAX = newCount;
+  says: The owner can raise the collection cap
+  for: [what, evidence-2, notes]
+- id: owner
+  call: '0x198478f870d97d62d640368d111b979d7ca3c38f'
+  fn: owner()(address)
+  is: '0x99834733c91aae2f5bb0725105c9e843cb297a27'
+  says: Ownership has not been renounced
+  for: [what, evidence-2, notes]
+- id: owner-code
+  code: '0x99834733c91aae2f5bb0725105c9e843cb297a27'
+  is: empty
+  says: The owner is an account without code
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -81,19 +149,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a85-9399, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both signed branches have exhausted the collection cap, and the owner can raise both that cap and the free reserve."
+  claims: "dd8192570497510a0e3c0c4eb450c9636d057e78370c18a89e4518d4fb9a1e70"
 related: []
 ---
 
 ## What happens
 
-This contract checks an ECDSA signature in matchAddresSigner and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+8SIAN's signed private mints and free claims have no supply left. The owner can raise the limits. If signed minting reopens, the fixed signer's move to real code makes its signatures fail. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [matchAddresSigner](https://etherscan.io/address/0x198478f870d97d62d640368d111b979d7ca3c38f#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x198478f870d97d62d640368d111b979d7ca3c38f#code); the verified source has no function that writes it afterwards.
-- The address recovered in its latest signature check on record is [0xb1b9…d48e](https://etherscan.io/address/0xb1b9b90f65cde3ca10bf469d16a7bc5ef4ccd48e), an account without code.
+- [Private mints and free claims](https://etherscan.io/address/0x198478f870d97d62d640368d111b979d7ca3c38f#code) share the exhausted 8,888-token cap and use a signer fixed at deployment.
+- The owner can [raise both caps](https://etherscan.io/address/0x198478f870d97d62d640368d111b979d7ca3c38f#code) to reopen free claims. All 986 places in the current free-claim reserve are used.
+- The fixed signer is [0xb1b9…d48e](https://etherscan.io/address/0xb1b9b90f65cde3ca10bf469d16a7bc5ef4ccd48e), an account without code.
 
 ## Reviewer notes
 
@@ -105,7 +179,7 @@ matchAddresSigner (Main collection.sol, line 1345) recovers a signer on line 135
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-03-22, recovering 0xb1b9…d48e; 215 transactions called the address in the 90 days before the block.
+- Both signed mint paths require a positive mint to fit under the collection cap (1377 and 1393). totalSupply reads the mint counter (1493–1495), already 8,888 of 8,888. Free claims are enabled but have used all 986 places. The owner can raise both limits; unsigned public mint charges for a public allocation and does not provide free claims.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +187,4 @@ matchAddresSigner (Main collection.sol, line 1345) recovers a signer on line 135
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: recorded the sold-out signed mint paths and the owner's ability to reopen free claims.
