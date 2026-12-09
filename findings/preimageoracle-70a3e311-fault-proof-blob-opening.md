@@ -115,6 +115,14 @@ checks:
   ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/blob_data_source.go#L128-L131"
   says: "the rollup node reads a batcher's non-blob transactions as calldata batches: blobs can stop with no contract change"
   for: [action, justification]
+- id: team
+  source: '0x70a3e3112467e177585ef070b63521c9368f9aa1'
+  file: src/cannon/PreimageOracle.sol
+  line: 34
+  has: contract PreimageOracle is ISemver
+  says: the verified source is the OP Stack PreimageOracle
+  for:
+  - notes
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
@@ -139,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:346-393 stores y once 0x0a accepts; BOB respectedGameType 1 game -> VM 0xb6b6342f -> this oracle; cited batch is type-3 from BOB's batcher"
   claims: "db9fb75d9e0cc4dbaa7e1557ca978f0ca1621bdbd0e5aa567223965b40bdc4f0"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: the superchain-registry lists this address as the PreimageOracle of chain 60808, which its configs/mainnet/bob"
+  claims: "949acd4ca22d196346511e998043a32e51cd9506825002d00388d5f0c07ab8a9"
 related: [preimageoracle-70a3e311-fault-proof-precompile]
 ---
 
@@ -165,7 +179,9 @@ Separate root issue from [[preimageoracle-70a3e311-fault-proof-precompile]]: tha
 - BOB's portal and bridge holdings from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json).
 - Rating: the batcher is one known, already-identified operator, and can post calldata instead with no contract change. LOW, matching the OP Mainnet card on the same mechanism.
 - Dispute window: switching to calldata stops new blob dependence only; a dispute that can still reference a blob posted earlier stays open to a forged opening until its window closes (#481 second reading).
+- Team: the superchain-registry lists this address as the PreimageOracle of chain 60808, which its configs/mainnet/bob.toml names BOB (ethereum-optimism/superchain-registry, superchain/extra/addresses/addresses.json at 0faa380d, line 928).
 
 ### History
 
 - 2026-12-09: reported (KZG openings in fault proofs, a root issue separate from the ecrecover card on the same contract).
+- 2026-12-09: team name checked for #582.

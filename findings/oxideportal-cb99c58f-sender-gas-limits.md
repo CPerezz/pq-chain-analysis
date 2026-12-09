@@ -223,6 +223,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Team aztec: IOxidePortal.sol line 2 of the verified source reads \"// Copyright 2025 Aztec Labs.\"; the card's other checks still hold on the node."
   claims: "198dcfa631cc807608f8e5b0ad05ff270e3dd6257550b241233624bdaddd2aa6"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 2 of src/core/interfaces/IOxidePortal.sol in the verified source reads \"// Copyright 2025 Aztec Labs.\"; t"
+  claims: "04d93768b5d565a7fb96ff5a0c9726290addd2b78aca5ae4157d36cb13e04dea"
 related: []
 ---
 
@@ -243,7 +249,7 @@ withdraw (OxidePortal.sol line 148), refundFrozenNotes (241), refundFrozenDeposi
 
 ### Checks
 
-- Team: line 2 of src/core/interfaces/IOxidePortal.sol in the verified source reads "// Copyright 2025 Aztec Labs.".
+- Team: line 2 of src/core/interfaces/IOxidePortal.sol in the verified source reads "// Copyright 2025 Aztec Labs."; the contract is in Aztec Labs' repository aztec-labs-eng/oxide (l1-contracts/src/core/OxidePortal.sol at 2719c207).
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: a gas amount fixed in code: the recovery's STATICCALL forwards all remaining gas, so this is not a fixed-gas card.
 - Ruled out: the family's only replay, 0x0676dbad3aedd4980ede5023a6cf62bdeead0a16f51690cc87eabdca3aabee11 (the same sender calling 0x5ece3b4ebe7137b1b6f92406de17d9816d585c1c, which reaches this portal), succeeds under EIP-8151 alone; it fails only with code at the signer, which is the TEE key notice.
