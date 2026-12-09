@@ -59,6 +59,10 @@ checks:
   says: the runtime is a Hyperlane meta-proxy delegating to the StaticMerkleRootMultisigIsm, its validator set fixed
     in the appended metadata
   for: [proxy_of, upgradeable, what, evidence-1]
+- id: team
+  ref: "https://github.com/hyperlane-monorepo/blob/main/contracts/contracts/isms/multisig/StaticMerkleRootMultisigIsm.sol"
+  says: the ISM implementation and its factory are Hyperlane's, published in the hyperlane-monorepo
+  for: [project]
 - id: recover
   source: "0xd4dacca08737d2a910b4ad401f805f83d0c170f3"
   file: contracts/isms/multisig/AbstractMultisigIsm.sol
