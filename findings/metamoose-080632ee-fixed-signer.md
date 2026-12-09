@@ -4,8 +4,7 @@ format: 2
 title: 'MetaMoose: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: The private sale is off. If the owner turns it on, a signer with real code breaks private mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +83,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x080632eeb199b94e835fff3348d6bf58d1c0b2ea'
+  file: 'contracts/MetaMoose.sol'
+  line: 291
+  has: 'require(privateSaleIsEnabled, "Private sale must be enabled");'
+  says: 'privateMint, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x080632eeb199b94e835fff3348d6bf58d1c0b2ea'
+  fn: 'privateSaleIsEnabled()(bool)'
+  is: false
+  says: 'At the block privateSaleIsEnabled() is false, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x080632eeb199b94e835fff3348d6bf58d1c0b2ea'
+  file: 'contracts/MetaMoose.sol'
+  lines:
+  - 148
+  - 149
+  has: 'function setPrivateSaleState() external onlyOwner {'
+  says: 'The owner can turn it on with setPrivateSaleState'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x080632eeb199b94e835fff3348d6bf58d1c0b2ea'
+  fn: 'owner()(address)'
+  is: '0x5d77d9841612b499f012b683e1447a10c9b72919'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -91,18 +130,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(privateSaleIsEnabled, \"Private sale must be enabled\");') that fails at the block ( fn: 'privateSaleIsEnabled()(bool)'  is: false ); the owner, an account without code, can reopen it ('function setPrivateSaleState() external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "9916351f91d44aaf028f0d4aa564d7d501eaeec9a0c200ab5a549af5e94dd1c3"
 related: []
 ---
 
 ## What happens
 
-MetaMoose accepts a call to privateMint only with an ECDSA signature of a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+MetaMoose checks the signer's ECDSA signature for private mints, but the private sale is off. The owner can turn it on; then a signer that takes real code breaks private mints. EIP-7702 delegations still work.
 
 ## Evidence
 
 - [privateMint](https://etherscan.io/address/0x080632eeb199b94e835fff3348d6bf58d1c0b2ea#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x080632eeb199b94e835fff3348d6bf58d1c0b2ea#code); the verified source has no function that writes it afterwards.
+- The signer is written [at deployment](https://etherscan.io/address/0x080632eeb199b94e835fff3348d6bf58d1c0b2ea#code) and nothing rewrites it; the private sale is off, and the owner can turn it on with setPrivateSaleState.
 - The address recovered in its latest signature check on record is [0x719d…0bad](https://etherscan.io/address/0x719dec089084c98d505695a2cdc82238024d0bad), an account without code.
 
 ## Reviewer notes
@@ -115,7 +160,7 @@ privateMint (contracts/MetaMoose.sol, line 289) recovers a signer on line 299 an
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-02-02, recovering 0x719d…0bad; 8 transactions called the address in the 90 days before the block.
+- The signature path is dormant: privateSaleIsEnabled() is false, so privateMint, the signed entry, reverts at line 291. The owner, an account without code that has sent transactions, can turn it on with setPrivateSaleState (line 148); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -123,3 +168,4 @@ privateMint (contracts/MetaMoose.sol, line 289) recovers a signer on line 299 an
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
