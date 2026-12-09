@@ -98,6 +98,25 @@ checks:
   is: "0x40cdff51ae7487e0b4a4d6e5f86eb15fb7c1d9f4"
   says: the access manager is 0x40cd…d9f4
   for: [notes]
+- id: safe-can-upgrade
+  call: "0x40cdff51ae7487e0b4a4d6e5f86eb15fb7c1d9f4"
+  fn: canCall(address,address,bytes4)(bool,uint32)
+  args:
+  - "0x6a742078f90c2e16d8c9f83e41749410c314edd4"
+  - "0xf0000101561619d8a61abd045f47af4f41afe62d"
+  - "0x4f1ef286"
+  is:
+  - "true"
+  - "0"
+  says: the access manager lets the Safe 0x6a74…edd4 call upgradeToAndCall on this token at once
+  for: [justification, action, notes]
+- id: safe-threshold
+  call: "0x6a742078f90c2e16d8c9f83e41749410c314edd4"
+  fn: getThreshold()(uint256)
+  args: []
+  is: "5"
+  says: that Safe needs five signatures
+  for: [notes]
 - id: last-redeem
   logs: "0xf0000101561619d8a61abd045f47af4f41afe62d"
   topic: "0xdc013715024602616599d62723b14eed2b92fbefe85c725f99328116524b23a2"
@@ -154,7 +173,7 @@ zUSDC is Union's private wrapped USDC. Its redeem mints zUSDC, or pays USDC, whe
 
 - Block 26,588,000: proxy over 0x410e…d4e4; holds 0.000057 USDC; zUSDC supply 86 base units.
 - Activity: the last events Blockscout lists (Redeemed, Attested, Withdrawn) are in block 24,369,405 (2026-02-02); the 90-day count was not measured.
-- Not checked: who the access manager lets upgrade; the attestor's nonce is 0, but each redeem carries its signature in calldata, from which its public key follows.
+- Upgrade: the access manager lets the Safe `0x6a74…edd4` call `upgradeToAndCall` with no delay, and that Safe needs 5 signatures (second reading, #338; re-read here). The attestor's nonce is 0, but each redeem carries its signature in calldata, from which its public key follows.
 
 ### History
 
