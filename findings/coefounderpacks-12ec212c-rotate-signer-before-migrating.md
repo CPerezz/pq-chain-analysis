@@ -4,7 +4,7 @@ format: 2
 title: 'COEFounderPacks: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Minting is paused. If the owner resumes it, an owner with real code breaks allowlist mints; ownership can move first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -81,6 +81,50 @@ checks:
   - evidence-3
   - justification
   - what
+- id: pause-condition
+  source: '0x12ec212ca9476999770c636b14579847f6858605'
+  file: COEFounderPacks.sol
+  line: 71
+  has: ) public payable whenNotPaused {
+  says: mint, which recovers the signature, runs only while the contract is not paused
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: paused
+  call: '0x12ec212ca9476999770c636b14579847f6858605'
+  fn: paused()(bool)
+  is: true
+  says: The contract is paused at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: unpause
+  source: '0x12ec212ca9476999770c636b14579847f6858605'
+  file: COEFounderPacks.sol
+  lines:
+  - 102
+  - 103
+  has: function unpause() public onlyOwner { _unpause();
+  says: The owner can resume minting
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x12ec212ca9476999770c636b14579847f6858605'
+  fn: owner()(address)
+  is: '0x6564b7706e1ffca9f13dd7c3d41c75773847a770'
+  says: The owner, whose signature mint checks, is an account without code
+  for:
+  - what
+  - action
+  - evidence-2
+  - evidence-3
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -101,13 +145,13 @@ related: []
 
 ## What happens
 
-COEFounderPacks accepts a call to mint only with an ECDSA signature of its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+COEFounderPacks' mint, its only signed function, is paused. The owner can resume it; then allowlist mints need the owner's ECDSA signature, and fail if the owner's account takes real code. EIP-7702 delegations still work. The owner can transfer ownership first.
 
 ## Evidence
 
-- [mint](https://etherscan.io/address/0x12ec212ca9476999770c636b14579847f6858605#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0x12ec212ca9476999770c636b14579847f6858605#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x6564…a770](https://etherscan.io/address/0x6564b7706e1ffca9f13dd7c3d41c75773847a770), an account without code.
+- [mint](https://etherscan.io/address/0x12ec212ca9476999770c636b14579847f6858605#code) runs only while not paused, then recovers the signature with ECDSA against the owner.
+- [unpause and transferOwnership](https://etherscan.io/address/0x12ec212ca9476999770c636b14579847f6858605#code) resume minting and change the signer; only the owner can call them.
+- Minting is paused; the owner is [0x6564…a770](https://etherscan.io/address/0x6564b7706e1ffca9f13dd7c3d41c75773847a770), an account without code.
 
 ## Reviewer notes
 
@@ -119,7 +163,7 @@ mint (contracts/COEFounderPacks.sol, line 67) recovers a signer on line 77 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: paused() is true and mint carries whenNotPaused (line 71). The owner, an account without code that has sent transactions, can resume it with unpause (line 102); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -127,3 +171,4 @@ mint (contracts/COEFounderPacks.sol, line 67) recovers a signer on line 77 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the paused mint and the owner's way to resume it; migration notice and rating stand.
