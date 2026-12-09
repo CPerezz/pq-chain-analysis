@@ -6,6 +6,20 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-09: signer-recipe cards that never read whether the signed function can run (#347)
+
+- Tried: the signer recipe wrote migration notices from the signer, the function that changes it and the history;
+  whether the signed function can run at the block was "Not read here".
+- Scope: a second reading of the 100 cards of #329 (block 26,438,999).
+- Yield: 24 false, all a signed path described as live while a switch keeps it shut (a pause, a sale, presale or mint
+  flag off, an ended window, an airdrop phase never set up). A live owner can reopen each, so each stays a migration
+  notice, rewritten as dormant (#371, #348). A script that walks from the recover line to its external callers and
+  reads the getters of their guards found all 24 in minutes.
+- Retry of: no
+- Killed by: the guards were never read; about one card in four was wrong.
+- Worth retrying: yes, with the guards read at the block (#372); the recipe's other batches need the same sweep.
+- Evidence: ethereum/pq-chain-analysis#347, ethereum/pq-chain-analysis#371, ethereum/pq-chain-analysis#372
+
 ## 2026-12-09: secrets encrypted to a pre-quantum key on chain that unlock funds (#262)
 
 - Tried: XATU logs from block 9,000,000 for encrypted-backup events (`EncryptedNote(address,bytes)`,
