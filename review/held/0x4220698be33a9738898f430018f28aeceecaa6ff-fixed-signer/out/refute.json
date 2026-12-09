@@ -1,0 +1,57 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The betting game's Provable callback checks a random-number proof through ecrecover given a fixed 3,000 gas; under EIP-8151 recovery costs more, so the proof fails and the callback reverts.",
+  "how_bad": "CRITICAL: the gas is a constant in immutable code, so no draw can ever complete again after activation.",
+  "whose_money": "Nobody's today: the game holds $0 and no bet is open; any future stakes would be players'.",
+  "what_can_the_team_do": "The card leaves it empty; the code cannot be changed, so nothing on this address, which the card implies but does not say."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Disassembly: __callback(bytes32,string,bytes) at 0x0182 runs the proof check (0x0e23), reverts on false, then stores keccak(result)%11+1 in slot 0x0a and jumps to distributePrizes 0x088d; safer_ecrecover at 0x2e72 calls address 1 with PUSH2 0x0bb8", "checks": ["gas", "cbsel", "proofrevert", "setwinner", "oar"]},
+  {"part": "what-2", "holds": true, "why": "A successful recovery costs 3,200 warm or 6,100 cold under EIP-8151, both above 3,000; the call then fails, the code reads mload(size) as the address, the comparison fails, verify returns false and the callback reverts (60006000fd)", "checks": ["gas", "proofrevert"]},
+  {"part": "what-3", "holds": true, "why": "numberOfBets 0, totalBet 0, balance 0 at the block; both known Provable senders' nonces unchanged since 2021/Jan 2022 and not registered on the connector", "checks": ["bets", "pot", "bal", "n2b", "n2c", "unreg", "s2unreg"]},
+  {"part": "evidence-1", "holds": true, "why": "The byte sequence PUSH1 0x20 DUP2 PUSH1 0x80 DUP4 PUSH1 0 PUSH1 1 PUSH2 0x0bb8 CALL is at 0x2e93 in this address's runtime code", "checks": ["gas"]},
+  {"part": "evidence-2", "holds": true, "why": "At 0x060b the proof result is tested and REVERT follows when false, before the SSTORE to slot 0x0a at 0x06e0", "checks": ["proofrevert", "setwinner"]},
+  {"part": "title", "holds": true, "why": "The draw is the callback that sets slot 0x0a; its proof check forwards a constant 3,000 gas", "checks": ["gas", "setwinner"]},
+  {"part": "justification", "holds": true, "why": "EIP-1967 slot empty, no upgradeTo selector, no DELEGATECALL per the dossier's facts log, no owner() answer", "checks": ["noproxy", "noupgrade"]},
+  {"part": "severity", "holds": true, "why": "PQ-14 with no update path is CRITICAL whatever the contract holds (AGENTS.md); the address is immutable with no admin", "checks": ["noproxy", "noupgrade"]},
+  {"part": "pattern", "holds": true, "why": "A fixed gas amount below 3,200 on the call to 0x01 fails with nobody migrating: PQ-14, not the old row's PQ-17", "checks": ["gas"]},
+  {"part": "action", "holds": true, "why": "Left empty; the code has no setter or upgrade, so no action on this address can be stated with certainty", "checks": ["noupgrade"]},
+  {"part": "whose", "holds": true, "why": "The game holds 0 ETH and no stakes; nothing is mis-attributed", "checks": ["bal", "pot"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "does-not-apply", "note": "A gas finding: the failure is the precompile running out of gas, not the signer's code; the ERC-1271 selector is not in the code anyway", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "The address is the game itself: it holds its state (slot 0 is the resolver, numberOfBets and maxAmountOfBets answer), and it is not a proxy target"},
+  "key-state": {"result": "does-not-apply", "note": "The failure does not depend on which key signs: any successful recovery costs more than the 3,000 gas given"},
+  "setter": {"result": "tried-holds", "note": "The card names no setter and says no upgrade exists; no upgradeTo selector and the implementation slot is empty", "checks": ["noupgrade", "noproxy"]},
+  "path-closed": {"result": "tried-holds", "note": "Not closed for good: the Provable connector carries addCbAddress(address,bytes1), so its admin could register a sender again; the card states the dormancy (senders silent since January 2022) as the rules ask", "checks": ["conn-addcb", "unreg", "n2c"]},
+  "direct-path": {"result": "tried-holds", "note": "The only SSTORE to slot 0x0a is in the proof-checked callback; __callback(bytes32,string) forwards to it with an empty proof, which fails the proof's byte checks", "checks": ["one-winner-store", "setwinner"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "A breaks-at-activation gas finding, not a signature someone relies on and the signer can void"},
+  "taken-back": {"result": "does-not-apply", "note": "Not a PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "Every bytecode check reads this address's own runtime code (14,177 bytes); I disassembled it and found the callback, proof check and 0x0bb8 call there", "checks": ["gas", "cbsel"]},
+  "value-whose": {"result": "tried-holds", "note": "$0 held, no copies counted", "checks": ["bal"]},
+  "children": {"result": "tried-holds", "note": "The fixed-gas call to 0x01 is in this code, not a library or child; the dossier's facts log finds no DELEGATECALL", "checks": ["gas"]},
+  "gas": {"result": "tried-holds", "note": "0x0bb8 = 3,000 is a literal below the new 3,200/6,100 price, the target is PUSH1 1, and the failure is not handled: the proof returns false and the callback reverts", "checks": ["gas", "proofrevert"]},
+  "breaks-by-itself": {"result": "does-not-apply", "note": "The card is already a rated breaks-at-activation finding, not a notice"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "gas", "bytecode": "0x4220698be33a9738898f430018f28aeceecaa6ff", "has": "60208160808360006001610bb8f1", "says": "the runtime code calls address 1 with a constant 3,000 gas"},
+  {"id": "cbsel", "bytecode": "0x4220698be33a9738898f430018f28aeceecaa6ff", "has": "806338bbfa5014", "says": "the proof-checked callback selector is in the dispatcher"},
+  {"id": "proofrevert", "bytecode": "0x4220698be33a9738898f430018f28aeceecaa6ff", "has": "5b90506000151581151514156106205760006000fd", "says": "the callback reverts when the proof check returns false"},
+  {"id": "setwinner", "bytecode": "0x4220698be33a9738898f430018f28aeceecaa6ff", "has": "5b0601600a819055506106ed61088d56", "says": "after the proof, the callback stores the winning number in slot 0x0a and calls distributePrizes"},
+  {"id": "oar", "storage": "0x4220698be33a9738898f430018f28aeceecaa6ff", "slot": "0x0", "is": "0x0000000000000000000000001d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed", "says": "slot 0 holds the mainnet Provable resolver"},
+  {"id": "noproxy", "storage": "0x4220698be33a9738898f430018f28aeceecaa6ff", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": 0, "says": "the EIP-1967 implementation slot is empty"},
+  {"id": "noupgrade", "selector": "0x4220698be33a9738898f430018f28aeceecaa6ff", "fn": "upgradeTo(address)", "absent": true, "says": "no upgrade function"},
+  {"id": "bets", "call": "0x4220698be33a9738898f430018f28aeceecaa6ff", "fn": "numberOfBets()(uint256)", "is": 0, "says": "no bet is open"},
+  {"id": "pot", "call": "0x4220698be33a9738898f430018f28aeceecaa6ff", "fn": "totalBet()(uint256)", "is": 0, "says": "the pot is empty"},
+  {"id": "bal", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x4220698be33a9738898f430018f28aeceecaa6ff"], "is": 0, "says": "the game holds no ETH"},
+  {"id": "unreg", "call": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "fn": "cbAddress()(address)", "from": "0x26588a9301b0428d95e6fc3a5024fce8bec12d51", "is": "0x0000000000000000000000000000000000000000", "says": "the first known sender is not registered"},
+  {"id": "s2unreg", "call": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "fn": "cbAddress()(address)", "from": "0x000042425e06b0b1e8e20a811c91d6864608324b", "is": "0x0000000000000000000000000000000000000000", "says": "the second known sender is not registered"},
+  {"id": "n2b", "nonce": "0x000042425e06b0b1e8e20a811c91d6864608324b", "at": 14000000, "is": 63426, "says": "the second sender's count in January 2022"},
+  {"id": "n2c", "nonce": "0x000042425e06b0b1e8e20a811c91d6864608324b", "is": 63426, "says": "unchanged at the block"},
+  {"id": "no-1271", "bytecode": "0x4220698be33a9738898f430018f28aeceecaa6ff", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "conn-addcb", "selector": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6", "fn": "addCbAddress(address,bytes1)", "says": "the Provable connector can register a callback sender again, so the oracle path is dormant, not closed"},
+  {"id": "one-winner-store", "bytecode": "0x4220698be33a9738898f430018f28aeceecaa6ff", "has": "600a819055", "says": "the store of the winning number into slot 0x0a, found once, in the proof-checked callback"}
+ ]
+}
