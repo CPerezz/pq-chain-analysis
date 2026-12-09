@@ -54,7 +54,7 @@ to look, never what is true (LESSONS.md).
 | Smart wallets with a P-256 owner that hold value (about 980 Coinbase Smart Wallets without a card) | #308 |
 | Users of BN254 and BLS12-381 verifiers that keep the verifier's address in storage (rollups, bridges) | #309 |
 | KZG openings in dispute systems other than OP Stack, Arbitrum and Kailua | #310 |
-| Randomness from beacons on pairing curves (drand on BLS12-381, BN254 VRFs) and what draws from them | in progress (`CPerezz:01a257fe`, on #209) |
+| Randomness from beacons on pairing curves (drand on BLS12-381, BN254 VRFs) and what draws from them | first pass: #326 (one entry); open for someone with traces (drand consumers emit no event to follow) |
 | Another chain's validator signatures checked directly on Ethereum (bridges, light clients) | #324 |
 | Paymasters and relayers that pay on an operator's ECDSA signature | #325 |
 | Control of a contract by a plain ECDSA account (admin, upgrader, minter): in scope? | a decision for the owners |
