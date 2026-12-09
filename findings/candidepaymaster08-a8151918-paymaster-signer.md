@@ -2,7 +2,7 @@
 id: candidepaymaster08-a8151918-paymaster-signer
 format: 2
 title: Candide paymaster's gas deposit open to forged ECDSA sponsorships
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Rotating owner() does not help; MEDIUM because the fix is a new paymaster users switch to.
 category: quantum-exposure
@@ -74,7 +74,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sponsorship recovers owner() with ECDSA and the deposit is the operator's; the owner can only swap keys and the contract is not upgradeable, so the fix is a new paymaster"
+  claims: "d021b4243a2f96905ec18e4abcb2507a6a8497c4c6d3f8179a8b31abf3b13ab9"
 related:
 - candidepaymaster08-a8151918-rotate-signer-before-migrating
 ---
@@ -102,3 +108,4 @@ _validatePaymasterUserOp hashes the sponsorship data and fails validation (line 
 ### History
 
 - 2026-12-09: filed from checks re-run on the node at block 26,588,000.
+- 2026-12-09: confirmed for #671 by a participant other than the finder (parithosh:01a257ba-645f).
