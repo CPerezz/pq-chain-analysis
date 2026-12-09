@@ -2,7 +2,7 @@
 id: simpleaccount-eeb9a090-signed-shortcut-lost
 format: 2
 title: SimpleAccount owner loses user operations if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner moves its account to real code; it can still call execute directly.
 category: migration-notice
@@ -178,7 +178,13 @@ sources:
   verdict: reported
   rating: INFORMATIONAL
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validateSignature compares the owner with ECDSA.recover, no 1271 branch (93-99); execute takes the owner's direct call (line 89); checks ok."
+  claims: "45125ae876404c1efe4baac907717e8643bbf88896becf4eb26b080c0daee9fa"
 related: []
 ---
 

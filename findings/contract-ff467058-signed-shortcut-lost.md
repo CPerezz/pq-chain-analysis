@@ -2,7 +2,7 @@
 id: contract-ff467058-signed-shortcut-lost
 format: 2
 title: Owner of this smart account loses signed operations if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The owner loses only the signed way, and only by moving its own account to real code; a direct call still works.
 category: migration-notice
@@ -119,7 +119,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SimpleAccount clone: validateUserOp recovers the owner by ECDSA with no ERC-1271 selector; execute passes for the owner and reverts for others on chain."
+  claims: "e8403223396918bc47089b57194f1d844532f15cb18f863cb9706d1dc01156b4"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: semimodularaccountbytecode-3751cd30-signed-shortcut-lost
 format: 2
 title: SemiModularAccount signer loses user operations if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only the signed path if the signer moves its account to real code; it can still call execute directly.
 category: migration-notice
@@ -188,7 +188,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The fallback signer is read from the clone's bytecode and checked by ECDSA (174-179); runtime calls from that signer pass with no signature; checks ok."
+  claims: "06c76df01794602572c325daba3d13682ff81f922b0e8c3d551cc90fc8a80470"
 related: []
 ---
 

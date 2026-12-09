@@ -2,7 +2,7 @@
 id: uxuysmartlogic-05f83522-signed-shortcut-lost
 format: 2
 title: UxuySmartLogic loses admin- and entry-run batches if its owner takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner's account takes real code; it can still call executeBatch directly.
 category: migration-notice
@@ -56,6 +56,7 @@ checks:
   target: "0xa2c6eb5f4095a19571a206f39612faadbbe702cf"
   says: the owner is a key-held account with an EIP-7702 delegation, not real code
   for:
+  - evidence-3
   - justification
   - what
 - id: owner-nonce
@@ -63,6 +64,7 @@ checks:
   is: 1
   says: the owner has sent one transaction
   for:
+  - evidence-3
   - notes
 - id: admin
   call: "0x05f83522a535360b0300a8519f379075041a2862"
@@ -169,7 +171,13 @@ sources:
   verdict: reported
   rating: INFORMATIONAL
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeBatchByEntry/ByAdmin recover the owner by ECDSA (lines 142/175); executeBatch is onlyOwner by msg.sender (54-57, 112-129); checks ok."
+  claims: "5c69bd7e730ed58dcc1a64dcfbf5e29ed01a2cb4d61888a4eebd17078b38bba7"
 related: []
 ---
 

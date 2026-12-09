@@ -2,7 +2,7 @@
 id: familyspace-07b8e7f2-rotate-signer-before-migrating
 format: 2
 title: FamilySpace owner must rotate its key before taking real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner moves its account to real code; there is no ERC-1271 route at all.
 category: migration-notice
@@ -116,7 +116,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute recovers the owner by ECDSA (line 233) with no ERC-1271 anywhere; ChangeOwner (lines 331, 424) lets the owner, with guardian co-signature, name a new plain owner."
+  claims: "d1679bf49baf55f49f3962f31cacb0ac2f553ece82f96b03e9cc2a50f424ec8d"
 related: []
 ---
 

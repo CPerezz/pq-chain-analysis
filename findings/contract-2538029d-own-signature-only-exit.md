@@ -2,7 +2,7 @@
 id: contract-2538029d-own-signature-only-exit
 format: 2
 title: AcrossBridgeEscrow recovery key must act before its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the committed recovery account moves to real code that answers no ERC-1271 first.
 category: migration-notice
@@ -86,7 +86,7 @@ checks:
   lines: [31, 36]
   has: "if (_account.code.length == 0) {"
   says: the named account's signature is checked by ECDSA if it has no code, else through ERC-1271
-  for: [what, evidence-1, action]
+  for: [what, evidence-1, action, evidence-2]
 - id: no-onlyfactory
   source: "0x49e5a38c822e22222d1c7a7445e73b33b484eff6"
   file: src/periphery/EscrowBase.sol
@@ -122,7 +122,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recoverERC20/ETH need the committed account's signature, ECDSA or ERC-1271 (RecoveryAuthLib 31-36); the source names the depositor (99-100); checks ok."
+  claims: "5de70c0113936286de43101392e85d848860f9c78b10af701466e83657f9aa06"
 related: []
 ---
 

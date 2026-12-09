@@ -2,7 +2,7 @@
 id: contract-00078dc2-signed-shortcut-lost
 format: 2
 title: Catapultar account owner loses signed batches if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner moves its account to real code; it can still approve batches by direct call.
 category: migration-notice
@@ -192,7 +192,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner check by ECDSA or ERC-1271 (KeyedOwnable 244-246, SignatureCheckerLib 90/118) and setSignature by direct owner call (line 115) re-run ok on the node."
+  claims: "73b57153ab6d726f6fd287955607c68f6509b25bf344aff8ab465da8982c4fd0"
 related: []
 ---
 

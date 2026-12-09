@@ -2,7 +2,7 @@
 id: lightaccount-8cb02411-signed-shortcut-lost
 format: 2
 title: LightAccount owner loses user operations if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner's account takes real code that cannot sign as the contract type; execute still works.
 category: migration-notice
@@ -183,7 +183,13 @@ sources:
   verdict: reported
   rating: INFORMATIONAL
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validateSignature takes ECDSA (type 0) or ERC-1271 (type 1) against the owner; execute accepts the owner's direct call (line 198); checks ok."
+  claims: "1f1e2f35fd577b6f8f329d7fd73ee1789b10fab77912b07f09140834a0a7ccfd"
 related: []
 ---
 

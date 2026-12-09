@@ -2,7 +2,7 @@
 id: contract-0bf91904-fixed-signer
 format: 2
 title: NFTs2Me collection's fixed protocol-fee signer cannot be replaced
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Fixed protocol-fee signer cannot be replaced; breaks only if that account takes real code with no ERC-1271.
 category: migration-notice
@@ -57,6 +57,7 @@ checks:
   says: the trusted signer is a constant baked into the shared implementation, with no setter
   for:
   - action
+  - evidence-2
   - justification
   - what
 - id: recover
@@ -98,6 +99,7 @@ checks:
   for:
   - what
   - whose
+  - evidence-3
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -110,7 +112,13 @@ sources:
   verdict: reported
   rating: INFORMATIONAL
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: removeProtocolFee recovers by Solady ECDSA and reverts unless it equals constant N2M_SIGNER (Storage.sol 99); a wrong signer reverts on chain; only the fee removal is affected."
+  claims: "ad87f458a03bf225341d19a8a5952c64dda39d632f709c13d28b322b287b0253"
 related: []
 ---
 

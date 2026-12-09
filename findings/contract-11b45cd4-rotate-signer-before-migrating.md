@@ -2,7 +2,7 @@
 id: contract-11b45cd4-rotate-signer-before-migrating
 format: 2
 title: DepositAddress refunds lock if their fixed refund signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the refund signer moves its account to real code; it cannot be replaced, so refunds lock.
 category: migration-notice
@@ -113,7 +113,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: refundTo recovers the clone's fixed refund signer by ECDSA only (DepositAddress.sol 81-82); plain refund reverts with no refund address (66-67); checks ok."
+  claims: "5f4426b14897fdec1593cfaaab310d5542ea1c109534934676131e3e89f0eac7"
 related: []
 ---
 

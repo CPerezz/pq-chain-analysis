@@ -2,7 +2,7 @@
 id: contract-03abd300-signed-shortcut-lost
 format: 2
 title: Owner of this smart account loses signed operations if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The owner loses only the signed way, and only by moving its own account to real code; a direct call still works.
 category: migration-notice
@@ -41,6 +41,7 @@ checks:
   says: the proxy's own verified source names it FortuneFiProxy
   for:
   - evidence-1
+  - evidence-3
   - name
 - id: owner
   call: "0x03abd300003773baf64026528e082c70f61bb79d"
@@ -128,7 +129,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SimpleAccount clone: validateUserOp recovers the owner by ECDSA with no ERC-1271 selector; execute passes for the owner and reverts for others on chain."
+  claims: "16443e058e3147f0e14385b19e38d104e50c51b9bba8ed7d5f38aadd76b0f646"
 related: []
 ---
 

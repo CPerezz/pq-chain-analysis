@@ -2,7 +2,7 @@
 id: contract-000f3d00-signed-shortcut-lost
 format: 2
 title: Multisig owner's ECDSA slot is lost, but execute and approve stay direct
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only the off-chain signature path; any owner can call execute or approve directly instead.
 category: migration-notice
@@ -74,6 +74,7 @@ checks:
   for:
   - justification
   - what
+  - evidence-3
 - id: owner-nonce
   nonce: "0x069924db4fede9371ee0a2b5291dce30eeb295d0"
   is: 15
@@ -168,7 +169,13 @@ sources:
   verdict: reported
   rating: INFORMATIONAL
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute recovers v=27/28 slots by ecrecover; a v=0 slot accepts the owner as caller or a prior approve, which is an unsigned owner call; checked on chain."
+  claims: "be536195071fa7665619d8fa865be74d690ae533b7cd0ce1a773f448591bc932"
 related: []
 ---
 

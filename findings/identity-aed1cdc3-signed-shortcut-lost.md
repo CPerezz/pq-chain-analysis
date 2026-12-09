@@ -2,7 +2,7 @@
 id: identity-aed1cdc3-signed-shortcut-lost
 format: 2
 title: Ambire Identity loses signed execute if its EOA signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only the signed path; the privileged signer can still call executeBySender directly.
 category: migration-notice
@@ -168,7 +168,13 @@ sources:
   verdict: reported
   rating: INFORMATIONAL
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute recovers the privileged signer by ecrecover (lines 199-200, 86); executeBySender (lines 211-213) accepts the same signer as caller with no signature, checked on chain."
+  claims: "a3f2045ca6d50afe5ad3fb6e51c612f8fdea273ca90a6387d4809e38d710128f"
 related: []
 ---
 

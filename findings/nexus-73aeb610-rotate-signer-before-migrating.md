@@ -2,7 +2,7 @@
 id: nexus-73aeb610-rotate-signer-before-migrating
 format: 2
 title: Nexus owner key to rotate before its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner moves its account to real code without first becoming an ERC-1271 signer.
 category: migration-notice
@@ -191,7 +191,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: OwnableValidator (threshold 1) recovers the stored owner by ECDSA; execute is EntryPoint-only and addOwner self-only, so the owner has no direct path; checks ok."
+  claims: "3d7f94b170024d57dfa1267b780c975872f19abf5af909e02dcec0f3b416ab40"
 related: []
 ---
 
