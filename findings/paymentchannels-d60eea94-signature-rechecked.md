@@ -96,6 +96,34 @@ checks:
   says: the stake notary has no code
   for:
   - notes
+- id: timelock-challenge
+  source: '0xd60eea947aae39e507430b30ce11f142304d9cb1'
+  file: src/PaymentChannels.sol
+  lines:
+  - 837
+  - 863
+  has: require(recoveredStakerAddress == _commitment.stakerAddress
+  says: starting an exit and challenging it with a newer commitment both recheck the staker signature
+  for:
+  - notes
+- id: timelock-duration
+  source: '0xd60eea947aae39e507430b30ce11f142304d9cb1'
+  file: src/PaymentChannels.sol
+  line: 877
+  has: block.timestamp + 7 days;
+  says: starting or challenging an exit sets a seven-day timer
+  for:
+  - notes
+- id: execute-timelock
+  source: '0xd60eea947aae39e507430b30ce11f142304d9cb1'
+  file: src/PaymentChannels.sol
+  lines:
+  - 897
+  - 926
+  has: '(bool success, ) = _stakerAddress.call{value: unstakeAmount}("");'
+  says: after an already-started timelock expires, anyone pays the recorded unspent ETH without another signature
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -122,6 +150,12 @@ reviews:
     deploy a version with ERC-1271. Refuter agreed. Reader dropped the author''s open question (which stakers hold
     open channels): the card does not depend on it; noted under ruled_out. The staker''s own locked stake is the
     address''s separate own-signature-only-exit row.'
+- who: "parithosh:01a257b2-4e96, OpenAI (GPT)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PaymentChannels.sol:837-886 rechecks challenges; 897-926 pays ETH after an existing seven-day timer without recovery if the recipient accepts it; the corrected notes state this boundary."
+  claims: "8175ae0bf4579fa25c15008b31b28f0c08157f04d2bd4a908ff11917934450c7"
 related: []
 ---
 
@@ -138,7 +172,7 @@ Stakers pay with commitments they and the stake notary sign; anyone settles them
 
 ### Mechanism
 
-settleStakeCommitments (lines 750-808) recovers each commitment's stakerSignature with ECDSA and requires it to equal commitment.stakerAddress (782), then the stake notary's signature (788), and adds the newly spent amount to totalClaimableAmount (804). claim (1017-1049) pays claimers only up to totalClaimableAmount (1037). Under EIP-8151 the recovery returns no address once the staker's account has real code, so the notary's held commitments revert and the spend never reaches the claim pool. The staker cannot undo the spend without migrating: startTimelockedUnstake (837-886) can be challenged by the stake notary with a newer commitment (850), which is settled. The staker's own exits (unstake 967, startTimelockedUnstake 857) also need its ECDSA signature, so its remaining stake stays in the contract. All three notary keys are one account without code at the block; the contract has no proxy and no upgrade function.
+settleStakeCommitments (750-808) requires each stakerSignature to recover to commitment.stakerAddress (782), then checks the stake notary (788), and adds new spend to totalClaimableAmount (804). claim (1017-1049) pays only up to that pool (1037). Under EIP-8151 real code at the staker voids its held commitments. startTimelockedUnstake (837-886) can be challenged by the notary with a newer commitment (850), but that challenge rechecks the staker signature (857). If the staker starts a timer on an older commitment before migrating, the newer challenge fails and executeTimelockedUnstake (897-926) pays the stored unspent ETH after seven days without another signature, provided the recipient code accepts ETH. Migration before any timer instead prevents starting one; instant unstake (967) also needs the signature. All three notary keys are one account without code at the block; no proxy or upgrade function.
 
 ### Checks
 
@@ -152,3 +186,4 @@ settleStakeCommitments (lines 750-808) recovers each commitment's stakerSignatur
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-27: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: OpenAI second reading corrects the locked-stake claim: an already-started timer pays without another signature if the recipient accepts ETH.
