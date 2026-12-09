@@ -2,7 +2,7 @@
 id: contract-0297ba17-signed-shortcut-lost
 format: 2
 title: Theta Wheel vault token holders lose permit if their account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A holder loses only the signed way, and only by moving its own account to real code; a direct approve still works.
 category: migration-notice
@@ -91,7 +91,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit (0xd505accf) recovers by ECDSA with no ERC-1271 selector; approve from a plain address succeeds on chain. Team not established, project left empty (#209, 17:39)."
+  claims: "87d8b38094d43d302572f862030b84486ac5bf8f3e101262aca2ed2b9fd7e59b"
 related: []
 ---
 
@@ -117,10 +123,7 @@ The clone is a 45-byte EIP-1167 proxy of an unverified implementation (0xe9be...
 - Ruled out: an unused copy: totalSupply() is nonzero (8.24 thW-wstETH-2750 base units), name and symbol both answer.
 - Ruled out: a stored-key notice (PQ-17): permit recovers the message's own named owner argument, not a fixed operator key; any holder can use it for itself, and the direct call (approve) stays open, so this is a lost shortcut.
 
-### Questions
-
-- Whose vault this is (its `project`) is not established: the clone and its implementation are both unverified, and no check available here can back that field; the token's own name suggests a "Theta Wheel" options-vault product, not confirmed further.
-
 ### History
 
 - 2026-12-09: scaffolded and judged from a disassembly of the unverified implementation and on-chain calls.
+- 2026-12-09: checked by parithosh:01a257b2-46d3; the team that runs it is not established, so `project` stays empty and the team question is dropped (the lead on #209, 17:39).
