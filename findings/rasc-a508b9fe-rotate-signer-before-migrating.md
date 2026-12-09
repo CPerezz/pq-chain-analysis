@@ -4,7 +4,7 @@ format: 2
 title: 'RASC: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale is off at the block. If the owner or the developer reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xa508b9fef6601190028e369237106ae5b8aabdc6'
+  file: 'RASC.sol'
+  line: 62
+  has: 'require(isPresaleActive, "Presale inactive");'
+  says: 'mintPresale reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xa508b9fef6601190028e369237106ae5b8aabdc6'
+  fn: 'isPresaleActive()(bool)'
+  is: false
+  says: 'isPresaleActive at the block: mintPresale is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xa508b9fef6601190028e369237106ae5b8aabdc6'
+  file: 'RASC.sol'
+  lines: [103, 104]
+  has: 'function setIsPresaleActive(bool _isPresaleActive) public onlyAuthorized { isPresaleActive = _isPresaleActive;'
+  says: 'the owner or the developer can turn it on with setIsPresaleActive'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xa508b9fef6601190028e369237106ae5b8aabdc6'
+  fn: 'owner()(address)'
+  is: '0x531a0dd30906366fa738acc2d48e790de54bd33e'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,17 +134,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: validateSignature compares the recovered address only to stored mintingSigner (SignedMinting.sol:41-42); setMintingSigner (RASC.sol:111) replaces it; the signer 0xea7f\u2026eb0b has no code"
   claims: "39e7947ccd55799e2cb1714b5ddc21d19ba553ce1ace6de5fd74f24a12734cde"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPresale is shut at the block (isPresaleActive() read; RASC.sol:62); the owner or the developer can reopen it with setIsPresaleActive (line 103); recovery against the signer, no 1271 selector."
+  claims: "5c6253fc6e76cadad132a2e2a8aaae6741a93690af1cdb26e66d168c1424f8ab"
 related: []
 ---
 
 ## What happens
 
-RASC checks an ECDSA signature in validateSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setMintingSigner changes the signer.
+RASC's mintPresale checks the stored signer's ECDSA signature, and at the block mintPresale is shut: the presale is off. The owner or the developer can turn it on; then a signer that takes real code breaks mintPresale. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [validateSignature](https://etherscan.io/address/0xa508b9fef6601190028e369237106ae5b8aabdc6#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setMintingSigner](https://etherscan.io/address/0xa508b9fef6601190028e369237106ae5b8aabdc6#code) changes the signer (through _setMintingSigner).
+- [setMintingSigner and setIsPresaleActive](https://etherscan.io/address/0xa508b9fef6601190028e369237106ae5b8aabdc6#code) change the signer and reopen mintPresale, which is shut at the block.
 - The signer at the block is [0xea7f…eb0b](https://etherscan.io/address/0xea7fa8e8db1505924e8b87fe96e928b9f253eb0b), an account without code.
 
 ## Reviewer notes
@@ -131,7 +163,7 @@ validateSignature (src/SignedMinting.sol, line 33) recovers a signer on line 41 
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: isPresaleActive() is false, so mintPresale reverts at line 62. The owner, an account without code that has sent transactions, or the developer can turn it on with setIsPresaleActive (line 103); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +171,4 @@ validateSignature (src/SignedMinting.sol, line 33) recovers a signer on line 41 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

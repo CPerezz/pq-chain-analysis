@@ -4,8 +4,7 @@ format: 2
 title: 'This contract: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: 'Mint is switched off at the block. If the owner reopens it, a signer with real code breaks it for good.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,24 +83,56 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x90c70dc9f3fda4a1d78a2b7d90ca087088355717'
+  file: 'Collection.sol'
+  line: 194
+  has: 'require(active, "sale must be configured");'
+  says: 'mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x90c70dc9f3fda4a1d78a2b7d90ca087088355717'
+  fn: 'active()(bool)'
+  is: false
+  says: 'active at the block: mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x90c70dc9f3fda4a1d78a2b7d90ca087088355717'
+  file: 'Collection.sol'
+  line: 264
+  has: 'function setSaleState(bool state)'
+  says: 'the owner can turn it on with setSaleState'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x90c70dc9f3fda4a1d78a2b7d90ca087088355717'
+  fn: 'owner()(address)'
+  is: '0x8c241f1d51307c25a33e6951c7e8e3a3536597da'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (active() read; Collection.sol:194); the owner can reopen it with setSaleState (line 264); recovery against the signer, no 1271 selector."
+  claims: "2940428107a9d65ee61f687e8d319a858bf1e03ee10e739b15b314ce6d53e3db"
 related: []
 ---
 
 ## What happens
 
-This contract checks an ECDSA signature in verifySignature and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+SatoshiIslandCitizenshipNFTs's mint checks the ECDSA signature of a signer fixed at deployment, and at the block mint is shut: active is off. The owner can turn it on; then a signer that takes real code breaks mint. EIP-7702 delegations still work. The signer is fixed, so that needs a new contract.
 
 ## Evidence
 
 - [verifySignature](https://etherscan.io/address/0x90c70dc9f3fda4a1d78a2b7d90ca087088355717#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x90c70dc9f3fda4a1d78a2b7d90ca087088355717#code); the verified source has no function that writes it afterwards.
+- At the block active is off; the owner can turn it on with [setSaleState](https://etherscan.io/address/0x90c70dc9f3fda4a1d78a2b7d90ca087088355717#code).
 - The signer at the block is [0x8c24…97da](https://etherscan.io/address/0x8c241f1d51307c25a33e6951c7e8e3a3536597da), an account without code.
 
 ## Reviewer notes
@@ -114,7 +145,7 @@ verifySignature (contracts/citizenship/Coupon.sol, line 47) recovers a signer on
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-11-23, recovering 0x8c24…97da; 131 transactions called the address in the 90 days before the block. 5 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: active() is false at the block, so mint reverts (line 194). The owner, an account without code that has sent transactions, can turn it on with setSaleState (line 264); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -122,3 +153,4 @@ verifySignature (contracts/citizenship/Coupon.sol, line 47) recovers a signer on
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

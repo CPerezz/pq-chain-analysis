@@ -4,7 +4,7 @@ format: 2
 title: 'Raffle: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Mint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x92bce4a82f1407c711b889e34fe8cb9b49f02217'
+  file: 'Raffle.sol'
+  line: 114
+  has: 'require(paused == 0, "Not in sale");'
+  says: 'mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x92bce4a82f1407c711b889e34fe8cb9b49f02217'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x92bce4a82f1407c711b889e34fe8cb9b49f02217'
+  file: 'Raffle.sol'
+  lines: [188, 189]
+  has: 'function toggleSale() external onlyOwner { paused = paused == 0 ? 1 : 0;'
+  says: 'the owner can turn it off with toggleSale'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x92bce4a82f1407c711b889e34fe8cb9b49f02217'
+  fn: 'owner()(address)'
+  is: '0x23eb249ca2ad5e2b5ec9ad0439ffe9f4d8cc854e'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,18 +115,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (paused() read; Raffle.sol:114); the owner can reopen it with toggleSale (line 188); recovery against the signer, no 1271 selector."
+  claims: "56dff567581c8803b4d90f8271601fe1d589ee7286c508ccd47d42bdb79bbb8d"
 related: []
 ---
 
 ## What happens
 
-Raffle accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignAddress changes the signer.
+Raffle's mint checks the stored signer's ECDSA signature, and at the block mint is shut: paused is on. The owner can turn it off; then a signer that takes real code breaks mint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0x92bce4a82f1407c711b889e34fe8cb9b49f02217#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignAddress](https://etherscan.io/address/0x92bce4a82f1407c711b889e34fe8cb9b49f02217#code) changes the signer; only the owner can call it.
+- [setSignAddress and toggleSale](https://etherscan.io/address/0x92bce4a82f1407c711b889e34fe8cb9b49f02217#code) change the signer and reopen mint, which is shut at the block.
 - The signer at the block is [0x7dc0…3c4b](https://etherscan.io/address/0x7dc051fae4dbfa346a206576db70e1f66a3c3c4b), an account without code.
 
 ## Reviewer notes
@@ -113,7 +145,7 @@ mint (contracts/ERC721/Raffle.sol, line 107) recovers a signer on line 117 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-07-13, recovering 0x7dc0…3c4b; 13 transactions called the address in the 90 days before the block.
+- The signature path is dormant: paused() is true at the block, so mint reverts (line 114). The owner, an account without code that has sent transactions, can turn it off with toggleSale (line 188); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +153,4 @@ mint (contracts/ERC721/Raffle.sol, line 107) recovers a signer on line 117 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

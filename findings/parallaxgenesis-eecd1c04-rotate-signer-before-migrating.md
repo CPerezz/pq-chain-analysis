@@ -4,7 +4,7 @@ format: 2
 title: 'ParallaxGenesis: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'PrivateMint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xeecd1c042c378676ee1985dd66481b2589a809f9'
+  file: 'ParallaxGenesis.sol'
+  line: 104
+  has: 'require(presaleActive, "PARALLAX: PRIVATE SALE CLOSED");'
+  says: 'privateMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xeecd1c042c378676ee1985dd66481b2589a809f9'
+  fn: 'presaleActive()(bool)'
+  is: false
+  says: 'presaleActive at the block: privateMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xeecd1c042c378676ee1985dd66481b2589a809f9'
+  file: 'ParallaxGenesis.sol'
+  lines: [208, 209]
+  has: 'function setPresaleState(bool _presaleState) external onlyOwner { presaleActive = _presaleState;'
+  says: 'the owner can turn it on with setPresaleState'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xeecd1c042c378676ee1985dd66481b2589a809f9'
+  fn: 'owner()(address)'
+  is: '0x74852c9d93378f70b683883554a1b8a644d7136b'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,18 +106,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: privateMint is shut at the block (presaleActive() read; ParallaxGenesis.sol:104); the owner can reopen it with setPresaleState (line 208); recovery against the signer, no 1271 selector."
+  claims: "38b2eff196169955647102e16b525d1189ea86e4a56e210afd5b316f34ff8bb5"
 related: []
 ---
 
 ## What happens
 
-ParallaxGenesis checks an ECDSA signature in whitelistSigned and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+ParallaxGenesis's privateMint checks the stored signer's ECDSA signature, and at the block privateMint is shut: presaleActive is off. The owner can turn it on; then a signer that takes real code breaks privateMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [whitelistSigned](https://etherscan.io/address/0xeecd1c042c378676ee1985dd66481b2589a809f9#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0xeecd1c042c378676ee1985dd66481b2589a809f9#code) changes the signer; only the owner can call it.
+- [setSignerAddress and setPresaleState](https://etherscan.io/address/0xeecd1c042c378676ee1985dd66481b2589a809f9#code) change the signer and reopen privateMint, which is shut at the block.
 - The address recovered in its latest signature check on record is [0xa627…4165](https://etherscan.io/address/0xa627eadbb3efb587ff9114f193dbfb9e53644165), an account without code.
 
 ## Reviewer notes
@@ -104,7 +136,7 @@ whitelistSigned (contracts/ParallaxGenesis.sol, line 170) recovers a signer on l
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-07-10, recovering 0xa627…4165; 27 transactions called the address in the 90 days before the block.
+- The signature path is dormant: presaleActive() is false at the block, so privateMint reverts (line 104). The owner, an account without code that has sent transactions, can turn it on with setPresaleState (line 208); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +144,4 @@ whitelistSigned (contracts/ParallaxGenesis.sol, line 170) recovers a signer on l
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

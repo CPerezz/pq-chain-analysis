@@ -4,8 +4,7 @@ format: 2
 title: 'RemarkableWomen: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: 'The contract is paused at the block. If the owner reopens it, a signer with real code breaks it for good.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +83,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x3e69baab7a742c83499661c5db92386b2424df11'
+  file: 'RemarkableWomen.sol'
+  line: 136
+  has: 'require(!salePaused, "Sale Paused");'
+  says: 'whitelistMintNFT reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x3e69baab7a742c83499661c5db92386b2424df11'
+  fn: 'salePaused()(bool)'
+  is: true
+  says: 'salePaused at the block: whitelistMintNFT is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x3e69baab7a742c83499661c5db92386b2424df11'
+  file: 'RemarkableWomen.sol'
+  lines: [231, 232]
+  has: 'function setSalePaused(bool _salePaused) public onlyOwner { salePaused = _salePaused;'
+  says: 'the owner can unpause it with setSalePaused'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x3e69baab7a742c83499661c5db92386b2424df11'
+  fn: 'owner()(address)'
+  is: '0xb2c7c59fb26932a673993a85d0fa66c6298f8f01'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -91,18 +116,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMintNFT is shut at the block (salePaused() read; RemarkableWomen.sol:136); the owner can reopen it with setSalePaused (line 231); recovery against the signer, no 1271 selector."
+  claims: "f06f6e25ab7c0200638e3ddc88c9f4a20014fce6c3df829b330b1a9644906c6b"
 related: []
 ---
 
 ## What happens
 
-RemarkableWomen checks an ECDSA signature in isWhitelisted and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+RemarkableWomen's whitelistMintNFT checks the ECDSA signature of a signer fixed at deployment and is shut at the block: the contract is paused. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [isWhitelisted](https://etherscan.io/address/0x3e69baab7a742c83499661c5db92386b2424df11#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x3e69baab7a742c83499661c5db92386b2424df11#code); the verified source has no function that writes it afterwards.
+- At the block the contract is paused; the owner can unpause it with [setSalePaused](https://etherscan.io/address/0x3e69baab7a742c83499661c5db92386b2424df11#code).
 - The signer at the block is [0x333d…9c1c](https://etherscan.io/address/0x333d70087c40b98bac3c955acb263213b63d9c1c), an account without code.
 
 ## Reviewer notes
@@ -115,7 +146,7 @@ isWhitelisted (contracts/RemarkableWomen.sol, line 99) recovers a signer on line
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-03-21, recovering 0x333d…9c1c; 36 transactions called the address in the 90 days before the block.
+- The signature path is dormant: salePaused() is true at the block, so whitelistMintNFT reverts (line 136). The owner, an account without code that has sent transactions, can unpause it with setSalePaused (line 231); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -123,3 +154,4 @@ isWhitelisted (contracts/RemarkableWomen.sol, line 99) recovers a signer on line
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

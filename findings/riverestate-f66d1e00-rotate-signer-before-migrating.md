@@ -4,7 +4,7 @@ format: 2
 title: 'RiverEstate: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Minting is paused at the block. If the admin reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,40 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xf66d1e00f4882c48dba369947234b54884a01129'
+  file: 'RiverEstate.sol'
+  line: 101
+  has: ') external override(IRiverEstate) whenNotPaused nonReentrant {'
+  says: 'mintWithSignature reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xf66d1e00f4882c48dba369947234b54884a01129'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: mintWithSignature is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xf66d1e00f4882c48dba369947234b54884a01129'
+  file: 'RiverEstate.sol'
+  lines: [146, 147]
+  has: 'function unpause() external override onlyRole(DEFAULT_ADMIN_ROLE) { _unpause();'
+  says: 'the admin can unpause it with unpause'
+  for: [what, evidence-2, notes]
+- id: shut-admin
+  call: '0xf66d1e00f4882c48dba369947234b54884a01129'
+  fn: 'hasRole(bytes32,address)(bool)'
+  args: ['0x0000000000000000000000000000000000000000000000000000000000000000', '0x5fb1b0c710db828f8b0e1242a44737e1fe046d3f']
+  is: true
+  says: '0x5fb1…6d3f holds the admin role'
+  for: [what, notes]
+- id: shut-admin-unpause
+  call: '0xf66d1e00f4882c48dba369947234b54884a01129'
+  data: '0x3f4ba83a'
+  from: '0x5fb1b0c710db828f8b0e1242a44737e1fe046d3f'
+  is: '0x'
+  says: 'unpause succeeds from that admin, an account without code'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,18 +123,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWithSignature is shut at the block (paused() read; RiverEstate.sol:101); the admin can reopen it with unpause (line 146); recovery against the signer, no 1271 selector."
+  claims: "e408ed5eebb195fe51eb762ec895fde703aefacdfbfd1e3f50fb595cd910b814"
 related: []
 ---
 
 ## What happens
 
-RiverEstate accepts a call to mintWithSignature only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+RiverEstate's mintWithSignature checks the stored signer's ECDSA signature, and at the block mintWithSignature is shut: minting is paused. The admin can unpause it; then a signer that takes real code breaks mintWithSignature. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mintWithSignature](https://etherscan.io/address/0xf66d1e00f4882c48dba369947234b54884a01129#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xf66d1e00f4882c48dba369947234b54884a01129#code) changes the signer; only a role holder can call it.
+- [setSigner and unpause](https://etherscan.io/address/0xf66d1e00f4882c48dba369947234b54884a01129#code) change the signer and reopen mintWithSignature, which is shut at the block.
 - The signer at the block is [0x83c2…6b9d](https://etherscan.io/address/0x83c2a6ffd992b3775da96eca53a779144dc56b9d), an account without code.
 
 ## Reviewer notes
@@ -113,7 +153,7 @@ mintWithSignature (src/RiverEstate.sol, line 96) recovers a signer on line 106 a
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-11-09, recovering 0x83c2…6b9d; 7 transactions called the address in the 90 days before the block.
+- The signature path is dormant: paused() is true, so mintWithSignature, which is whenNotPaused (line 101), reverts. Two admins, accounts without code that have sent transactions, can unpause it (line 146); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +161,4 @@ mintWithSignature (src/RiverEstate.sol, line 96) recovers a signer on line 106 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

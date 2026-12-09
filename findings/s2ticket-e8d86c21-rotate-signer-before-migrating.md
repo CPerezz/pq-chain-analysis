@@ -4,7 +4,7 @@ format: 2
 title: 'S2Ticket: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'AllowlistMint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xe8d86c216439a50eba1ea01007addfde17fd471f'
+  file: 'S2.sol'
+  line: 65
+  has: 'require(allowlistOpen, "Private sale not open");'
+  says: 'allowlistMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xe8d86c216439a50eba1ea01007addfde17fd471f'
+  fn: 'allowlistOpen()(bool)'
+  is: false
+  says: 'allowlistOpen at the block: allowlistMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xe8d86c216439a50eba1ea01007addfde17fd471f'
+  file: 'S2.sol'
+  lines: [93, 94]
+  has: 'function toggleAllowlist() external onlyOwner { allowlistOpen = !allowlistOpen;'
+  says: 'the owner can turn it on with toggleAllowlist'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xe8d86c216439a50eba1ea01007addfde17fd471f'
+  fn: 'owner()(address)'
+  is: '0x96c80ab80a920efd32485bc2fb9dfec601f357e6'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,18 +106,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: allowlistMint is shut at the block (allowlistOpen() read; S2.sol:65); the owner can reopen it with toggleAllowlist (line 93); recovery against the signer, no 1271 selector."
+  claims: "2090e198fb548e3b4982157cef4db6d04da5d2a9669777dfff6c5a510e93e821"
 related: []
 ---
 
 ## What happens
 
-S2Ticket checks an ECDSA signature in matchAddresSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+S2Ticket's allowlistMint checks the stored signer's ECDSA signature, and at the block allowlistMint is shut: allowlistOpen is off. The owner can turn it on; then a signer that takes real code breaks allowlistMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [matchAddresSigner](https://etherscan.io/address/0xe8d86c216439a50eba1ea01007addfde17fd471f#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0xe8d86c216439a50eba1ea01007addfde17fd471f#code) changes the signer; only the owner can call it.
+- [setSignerAddress and toggleAllowlist](https://etherscan.io/address/0xe8d86c216439a50eba1ea01007addfde17fd471f#code) change the signer and reopen allowlistMint, which is shut at the block.
 - The address recovered in its latest signature check on record is [0xa2ae…25f3](https://etherscan.io/address/0xa2ae2a63306f9410b341b82789a119f80a8f25f3), an account without code.
 
 ## Reviewer notes
@@ -104,7 +136,7 @@ matchAddresSigner (contracts/S2.sol, line 44) recovers a signer on line 45 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-09-28, recovering 0xa2ae…25f3; 34 transactions called the address in the 90 days before the block.
+- The signature path is dormant: allowlistOpen() is false at the block, so allowlistMint reverts (line 65). The owner, an account without code that has sent transactions, can turn it on with toggleAllowlist (line 93); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +144,4 @@ matchAddresSigner (contracts/S2.sol, line 44) recovers a signer on line 45 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

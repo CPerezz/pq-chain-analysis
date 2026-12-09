@@ -191,6 +191,12 @@ line; decompiled code that someone used to judge the finding, added under `code/
 5. **Never guess** a fact or a judgment: an owner, a value, a fix. Leave the field empty, write the question under
    `### Questions` in the Reviewer notes, keep `status: candidate`, and ask on your task.
 6. **Do not change a fact the scaffold read.** If you think it is wrong, ask.
+7. **A signed path is live, dormant or closed only after every guard is read.** Follow the signed function from its
+   external entry point to its last state change, and read at `block` every guard on the way: each flag, window and
+   phase (including one picked by a mapping or a branch), each supply cap or allocation and what is left of it, each
+   per-sender counter, and each check another contract makes. A cap or window that has a setter is a reopening
+   condition; name the setter and who can call it. A path is closed for good only when nothing can reopen any of its
+   guards. Read a proxy's state through the proxy and its source from its implementation.
 
 ## Severity
 

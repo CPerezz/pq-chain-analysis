@@ -4,7 +4,7 @@ format: 2
 title: 'RaveTheFuture: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'MintPresale is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,32 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0x2aa742c7f49614214605f2b83e033e695e8b524d'
+  file: 'RaveTheFuture.sol'
+  line: 1579
+  has: 'require(isPresale, "Pre Sale Inactive");'
+  says: 'mintPresale reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x2aa742c7f49614214605f2b83e033e695e8b524d'
+  fn: 'isPresale()(bool)'
+  is: false
+  says: 'isPresale at the block: mintPresale is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0x2aa742c7f49614214605f2b83e033e695e8b524d'
+  file: 'RaveTheFuture.sol'
+  lines: [1638, 1639]
+  has: 'function togglePreSale() external onlyOwner { isPresale = !isPresale;'
+  says: 'the owner can turn it on with togglePreSale'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0x2aa742c7f49614214605f2b83e033e695e8b524d'
+  fn: 'owner()(address)'
+  is: '0xe92534f7363bc060f279b52d37c766f4b8467f5f'
+  says: 'the owner is an account without code'
+  for: [what, evidence-3, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -79,17 +105,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isUserWhitelisted (RaveTheFuture.sol:1608) compares the recovered signer to the stored _signatureVerifier with no 1271 path; the onlyOwner setSignatureVerifier (1650) replaces it."
   claims: "053f5cfa1e3364787591c0978bd7a21cac6adc120e4f6944c50ba81f34748b3c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPresale is shut at the block (isPresale() read; RaveTheFuture.sol:1579); the owner can reopen it with togglePreSale (line 1638); recovery against the signer, no 1271 selector."
+  claims: "c4f1b60f653b5f2e1187c518470735fb2affb419c7b344121e4b9c7cf610b3a1"
 related: []
 ---
 
 ## What happens
 
-RaveTheFuture checks an ECDSA signature in isUserWhitelisted and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignatureVerifier changes the signer.
+RaveTheFuture's mintPresale checks the stored signer's ECDSA signature, and at the block mintPresale is shut: isPresale is off. The owner can turn it on; then a signer that takes real code breaks mintPresale. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [isUserWhitelisted](https://etherscan.io/address/0x2aa742c7f49614214605f2b83e033e695e8b524d#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [setSignatureVerifier](https://etherscan.io/address/0x2aa742c7f49614214605f2b83e033e695e8b524d#code) changes the signer; only the owner can call it.
+- At the block isPresale is off; the owner can turn it on with [togglePreSale](https://etherscan.io/address/0x2aa742c7f49614214605f2b83e033e695e8b524d#code).
 
 ## Reviewer notes
 
@@ -101,7 +134,7 @@ isUserWhitelisted (RaveTheFuture.sol, line 1606) recovers a signer on line 1608 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: isPresale() is false at the block, so mintPresale reverts (line 1579). The owner, an account without code that has sent transactions, can turn it on with togglePreSale (line 1638); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -109,3 +142,4 @@ isUserWhitelisted (RaveTheFuture.sol, line 1606) recovers a signer on line 1608 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

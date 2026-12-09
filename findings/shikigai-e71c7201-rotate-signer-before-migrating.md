@@ -4,7 +4,7 @@ format: 2
 title: 'Shikigai: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The public mint phase is over at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xe71c72015f9fd07359f4f2c4632743265fd30281'
+  file: 'shikigai.sol'
+  line: 65
+  has: 'if (currSalesPhase > 1) revert WrongSalesPhase();'
+  says: 'publicMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xe71c72015f9fd07359f4f2c4632743265fd30281'
+  fn: 'currSalesPhase()(uint8)'
+  is: 8
+  says: 'currSalesPhase at the block: publicMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xe71c72015f9fd07359f4f2c4632743265fd30281'
+  file: 'shikigai.sol'
+  lines: [166, 172]
+  has: 'function demoteSalesPhase(uint8 amount)'
+  says: 'the owner can move the phase back with demoteSalesPhase'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xe71c72015f9fd07359f4f2c4632743265fd30281'
+  fn: 'owner()(address)'
+  is: '0xee9341b035a9f99a5ad4886048a7fc434061d385'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -90,18 +116,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: publicMint is shut at the block (currSalesPhase() read; shikigai.sol:65); the owner can reopen it with demoteSalesPhase (line 166); recovery against the signer, no 1271 selector."
+  claims: "70a0ea2796d7335876466c84895ff46521407404476c57e42c5bc6e82a32b121"
 related: []
 ---
 
 ## What happens
 
-Shikigai accepts a call to publicMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Shikigai's publicMint checks the stored signer's ECDSA signature and is shut at the block: the sales phase is 8, past the public mint. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [publicMint](https://etherscan.io/address/0xe71c72015f9fd07359f4f2c4632743265fd30281#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xe71c72015f9fd07359f4f2c4632743265fd30281#code) changes the signer; only the owner can call it.
+- [setSigner and demoteSalesPhase](https://etherscan.io/address/0xe71c72015f9fd07359f4f2c4632743265fd30281#code) change the signer and reopen publicMint, which is shut at the block.
 - The address recovered in its latest signature check on record is [0x9c42…efd1](https://etherscan.io/address/0x9c42ce3f259a5284ec6f6961ac11310a5771efd1), an account without code.
 
 ## Reviewer notes
@@ -114,7 +146,7 @@ publicMint (contracts/shikigai.sol, line 60) recovers a signer on line 73 and te
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-10-14, recovering 0x9c42…efd1; 24 transactions called the address in the 90 days before the block.
+- The signature path is dormant: currSalesPhase() is 8, so publicMint reverts at line 65. The owner, an account without code that has sent transactions, can move the phase back with demoteSalesPhase (line 166); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -122,3 +154,4 @@ publicMint (contracts/shikigai.sol, line 60) recovers a signer on line 73 and te
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'ShroomHeads: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The sale is paused at the block. If the team reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,39 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x92594d0f692fc2b25a8030573f3ff10abf034bdb'
+  file: 'ShroomHeads.sol'
+  line: 225
+  has: 'require(state == 2, "Sale is paused");'
+  says: 'privateMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x92594d0f692fc2b25a8030573f3ff10abf034bdb'
+  fn: 'state()(uint256)'
+  is: 0
+  says: 'state at the block: privateMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x92594d0f692fc2b25a8030573f3ff10abf034bdb'
+  file: 'ShroomHeads.sol'
+  lines: [135, 136]
+  has: 'function setState(uint256 val) external onlyRole(TEAM) { state = val;'
+  says: 'the team can set the private state with setState'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x92594d0f692fc2b25a8030573f3ff10abf034bdb'
+  fn: 'owner()(address)'
+  is: '0x5b1e4a8cbb5509dc45ee7591d58dcf059ce8c828'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-owner-team
+  call: '0x92594d0f692fc2b25a8030573f3ff10abf034bdb'
+  fn: 'hasRole(bytes32,address)(bool)'
+  args: ['0x9b82d2f38fbdf13006bfa741767f793d917e063392737837b580c1c2b1e0bab3', '0x5b1e4a8cbb5509dc45ee7591d58dcf059ce8c828']
+  is: true
+  says: 'the owner holds the TEAM role'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -81,18 +114,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: privateMint is shut at the block (state() read; ShroomHeads.sol:225); the team can reopen it with setState (line 135); recovery against the signer, no 1271 selector."
+  claims: "0aefb2294d1af3d33099d513f7e109e24d9da8bda0fcd2f8c7de86914efdcc86"
 related: []
 ---
 
 ## What happens
 
-ShroomHeads accepts a call to privateMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+ShroomHeads's privateMint checks the stored signer's ECDSA signature, and at the block privateMint is shut: the sale is paused. The team can set the private state; then a signer that takes real code breaks privateMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [privateMint](https://etherscan.io/address/0x92594d0f692fc2b25a8030573f3ff10abf034bdb#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0x92594d0f692fc2b25a8030573f3ff10abf034bdb#code) changes the signer (through _setSignerAddress); only a role holder can call it.
+- [setSignerAddress and setState](https://etherscan.io/address/0x92594d0f692fc2b25a8030573f3ff10abf034bdb#code) change the signer and reopen privateMint, which is shut at the block.
 - The address recovered in its latest signature check on record is [0x927b…0e6c](https://etherscan.io/address/0x927b0aaf0f6d71ae2f952cfb489199af01e40e6c), an account without code.
 
 ## Reviewer notes
@@ -105,7 +144,7 @@ privateMint (contracts/ShroomHeads.sol, line 224) recovers a signer on line 235 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-05-30, recovering 0x927b…0e6c; 0 transactions called the address in the 90 days before the block. 5 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: state() is 0, so privateMint reverts at line 225. The owner, an account without code that has sent transactions, holds the TEAM role and can set state 2 with setState (line 135); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +152,4 @@ privateMint (contracts/ShroomHeads.sol, line 224) recovers a signer on line 235 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

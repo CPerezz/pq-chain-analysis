@@ -4,7 +4,7 @@ format: 2
 title: 'RenArt: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The sale stage has ended at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -81,6 +81,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x970aad14d99ab8ff4dc699458a2183f44c1a6507'
+  file: 'RenArt.sol'
+  line: 104
+  has: 'require(block.timestamp <= stageInfo.endTime, "Sale already ended");'
+  says: 'whitelistMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x970aad14d99ab8ff4dc699458a2183f44c1a6507'
+  fn: 'stageInfo()(bool,uint8,uint16,uint32,uint32,uint160)'
+  is: [true, 3, 9500, 1656604800, 1767110400, 350000000000000000]
+  says: 'stageInfo at the block: whitelistMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x970aad14d99ab8ff4dc699458a2183f44c1a6507'
+  file: 'RenArt.sol'
+  lines: [168, 175]
+  has: 'function nextStage(StageInfo memory _stageInfo) external onlyOwner {'
+  says: 'the owner can set a new stage with nextStage'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x970aad14d99ab8ff4dc699458a2183f44c1a6507'
+  fn: 'owner()(address)'
+  is: '0xd7f0b17171c8cdf71445846066c5dfb58774dce9'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -96,17 +122,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verify (RenArt.sol:155) accepts only owner() == ECDSA.recover with no ERC-1271 path; owner 0xd7f0\u2026dce9 has no code; Ownable transferOwnership replaces the signer."
   claims: "ad6a278d5a0d6d440340e4ee05eb216b48d0e924633cd8d8c50cc9e4f93b257f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (stageInfo() read; RenArt.sol:104); the owner can reopen it with nextStage (line 168); recovery against the signer, no 1271 selector."
+  claims: "df49e15189c4813ee717e1e1d4a493ae3814d9878e9b9fdda1198cf5e2c52a97"
 related: []
 ---
 
 ## What happens
 
-RenArt checks an ECDSA signature in _verify and accepts only its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+RenArt's whitelistMint checks its owner's ECDSA signature, and at the block whitelistMint is shut: stage 3 ended in December 2025. The owner can set a new stage; then a signer that takes real code breaks whitelistMint. EIP-7702 delegations still work. Ownership can move first.
 
 ## Evidence
 
 - [_verify](https://etherscan.io/address/0x970aad14d99ab8ff4dc699458a2183f44c1a6507#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0x970aad14d99ab8ff4dc699458a2183f44c1a6507#code) changes the signer; only the owner can call it.
+- [transferOwnership and nextStage](https://etherscan.io/address/0x970aad14d99ab8ff4dc699458a2183f44c1a6507#code) change the signer and reopen whitelistMint, which is shut at the block.
 - The signer at the block is [0xd7f0…dce9](https://etherscan.io/address/0xd7f0b17171c8cdf71445846066c5dfb58774dce9), an account without code.
 
 ## Reviewer notes
@@ -119,7 +151,7 @@ _verify (contracts/RenArt.sol, line 136) recovers a signer on line 155 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: stageInfo() has endTime 1767110400 (December 2025), so whitelistMint reverts at line 104. The owner, an account without code that has sent transactions, can set a new stage with nextStage (line 168); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -127,3 +159,4 @@ _verify (contracts/RenArt.sol, line 136) recovers a signer on line 155 and tests
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

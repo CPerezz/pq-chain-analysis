@@ -1,0 +1,74 @@
+{
+ "verdict": "not-affected",
+ "disproof": {
+  "text": "This address runs facet code that is not in use on its own. The code calls ownerOf on its own address, which it does not implement (the call reverts), so it is built to run behind a diamond. The Saudis diamond 0xe21ebcd28d37a67757b9bc7b290f4c4928a430b1, whose stake caller the code hard-codes, routes neither the signed claim 0xa0f091f9 nor unbind 0x0fc9abbc to any facet at the block, and sends stake 0x7b0472f0 to another facet. A claim made directly here writes only this address's own storage. No other diamond or proxy running this code is known.",
+  "checks": [
+   "no-ownerof",
+   "ownerof-reverts",
+   "self-ownerof",
+   "saudis",
+   "saudis-name",
+   "route-claim",
+   "route-unbind",
+   "route-stake",
+   "claim-sel"
+  ]
+ },
+ "questions": null,
+ "results": [
+  {
+   "id": "claim-sel",
+   "says": "the code has the signed claim 0xa0f091f9",
+   "status": "ok",
+   "found": "present in 16,393 bytes"
+  },
+  {
+   "id": "self-ownerof",
+   "says": "unbind builds an ownerOf call",
+   "status": "ok",
+   "found": "present in 16,393 bytes"
+  },
+  {
+   "id": "no-ownerof",
+   "says": "the dispatcher has no entry comparing the call's selector with ownerOf, so this code does not implement it",
+   "status": "ok",
+   "found": "absent in 16,393 bytes"
+  },
+  {
+   "id": "ownerof-reverts",
+   "says": "ownerOf on this address reverts, so the code's ownerOf call on its own address cannot succeed here",
+   "status": "ok",
+   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+  },
+  {
+   "id": "saudis",
+   "says": "the code hard-codes the Saudis diamond as the only caller of stake",
+   "status": "ok",
+   "found": "present in 16,393 bytes"
+  },
+  {
+   "id": "saudis-name",
+   "says": "that address is The Saudis token",
+   "status": "ok",
+   "found": "The Saudis"
+  },
+  {
+   "id": "route-claim",
+   "says": "the diamond routes the signed claim to no facet",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "route-unbind",
+   "says": "the diamond routes unbind to no facet",
+   "status": "ok",
+   "found": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "id": "route-stake",
+   "says": "the diamond sends stake to another facet, not to this address",
+   "status": "ok",
+   "found": "0x2a1b48150bfc0b35099229dcfb01c7dc01fd71c8"
+  }
+ ]
+}
