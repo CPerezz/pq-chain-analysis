@@ -4,7 +4,7 @@ format: 2
 title: 'JuiceboxFrens: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale has ended at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x00758fb0c83a68b6ce4fcf1d2665600f3f0e4570'
+  file: 'JuiceboxFrens.sol'
+  lines: [122, 124]
+  has: 'require( block.timestamp >= saleConfig.preSaleStartTime && block.timestamp < saleConfig.publicSaleStartTime,'
+  says: 'buyPresale reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x00758fb0c83a68b6ce4fcf1d2665600f3f0e4570'
+  fn: 'saleConfig()(uint32,uint32,uint32,uint32)'
+  is: [1647645600, 1647818400, 3, 6969]
+  says: 'saleConfig at the block: buyPresale is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x00758fb0c83a68b6ce4fcf1d2665600f3f0e4570'
+  file: 'JuiceboxFrens.sol'
+  lines: [95, 109]
+  has: 'function configureSales('
+  says: 'the owner can set new times with configureSales'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x00758fb0c83a68b6ce4fcf1d2665600f3f0e4570'
+  fn: 'owner()(address)'
+  is: '0xcb96594aba4627e6064731b0098dc97547b397be'
+  says: 'the owner is an account with an EIP-7702 delegation'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -99,18 +125,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyPresale is shut at the block (saleConfig() read; JuiceboxFrens.sol:122); the owner can reopen it with configureSales (line 95); recovery against the signer, no 1271 selector."
+  claims: "eb929a92cbfb97e768852fc1d4ef5f711fed72f2544194d612d769f8ff181698"
 related: []
 ---
 
 ## What happens
 
-JuiceboxFrens accepts a call to buyPresale only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setWhiteListSigner changes the signer.
+JuiceboxFrens's buyPresale checks the stored signer's ECDSA signature, and at the block buyPresale is shut: the presale ended in March 2022. The owner can set new times; then a signer that takes real code breaks buyPresale. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [buyPresale](https://etherscan.io/address/0x00758fb0c83a68b6ce4fcf1d2665600f3f0e4570#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setWhiteListSigner](https://etherscan.io/address/0x00758fb0c83a68b6ce4fcf1d2665600f3f0e4570#code) changes the signer; only the owner can call it.
+- [setWhiteListSigner and configureSales](https://etherscan.io/address/0x00758fb0c83a68b6ce4fcf1d2665600f3f0e4570#code) change the signer and reopen buyPresale, which is shut at the block.
 - The signer at the block is [0xb6e4…cdb9](https://etherscan.io/address/0xb6e4ff5065da9f17a9e53c66f17d1c534a27cdb9), an account without code.
 
 ## Reviewer notes
@@ -123,7 +155,7 @@ buyPresale (contracts/JuiceboxFrens.sol, line 117) recovers a signer on line 142
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-04-24, recovering 0xb6e4…cdb9; 143 transactions called the address in the 90 days before the block.
+- The signature path is dormant: saleConfig() puts the public sale, which ends the presale, at 1647818400 (March 2022), so buyPresale reverts at line 122. The owner, a key-held account with an EIP-7702 delegation that has sent transactions, can set new times with configureSales (line 95); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +163,4 @@ buyPresale (contracts/JuiceboxFrens.sol, line 117) recovers a signer on line 142
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'HolyShootPreSeasonDraft: replace the signer before it takes real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The VIP window has closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -91,6 +91,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x4c676f1d9e91025e8d0b879450fe1f84acb2920f'
+  file: 'HolyShxxtPreSeasonDraft.sol'
+  lines: [86, 87]
+  has: 'require( block.timestamp < openingHours,'
+  says: 'mintByVIPWhitelist reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x4c676f1d9e91025e8d0b879450fe1f84acb2920f'
+  fn: 'openingHours()(uint256)'
+  is: 1654866000
+  says: 'openingHours at the block: mintByVIPWhitelist is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x4c676f1d9e91025e8d0b879450fe1f84acb2920f'
+  file: 'HolyShxxtPreSeasonDraft.sol'
+  lines: [115, 116]
+  has: 'function setOpeningHours(uint256 _openingHours) external onlyOwner { openingHours = _openingHours;'
+  says: 'the owner can move the opening with setOpeningHours'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x4c676f1d9e91025e8d0b879450fe1f84acb2920f'
+  fn: 'owner()(address)'
+  is: '0xcc2e70f7f7e8a81276a6194ea50daa30fd359ff4'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -99,18 +125,24 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintByVIPWhitelist is shut at the block (openingHours() read; HolyShxxtPreSeasonDraft.sol:86); the owner can reopen it with setOpeningHours (line 115); recovery against the signer, no 1271 selector."
+  claims: "78412f18aa4e9595384e347241aa06eaf5dfa682a5f7b360e06b39652799fe8d"
 related: []
 ---
 
 ## What happens
 
-HolyShootPreSeasonDraft accepts a call to mintByVIPWhitelist only with an ECDSA signature of its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+HolyShootPreSeasonDraft's mintByVIPWhitelist checks its owner's ECDSA signature and is shut at the block: the VIP window closed when the store opened in June 2022. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [mintByVIPWhitelist](https://etherscan.io/address/0x4c676f1d9e91025e8d0b879450fe1f84acb2920f#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0x4c676f1d9e91025e8d0b879450fe1f84acb2920f#code) changes the signer; only the owner can call it.
+- [transferOwnership and setOpeningHours](https://etherscan.io/address/0x4c676f1d9e91025e8d0b879450fe1f84acb2920f#code) change the signer and reopen mintByVIPWhitelist, which is shut at the block.
 - The signer at the block is [0xcc2e…9ff4](https://etherscan.io/address/0xcc2e70f7f7e8a81276a6194ea50daa30fd359ff4), an account without code.
 
 ## Reviewer notes
@@ -123,7 +155,7 @@ mintByVIPWhitelist (contracts/HolyShxxtPreSeasonDraft.sol, line 125) recovers a 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: openingHours() is 1654866000 (June 2022), so the whenVIPWhitelistOpened modifier reverts at line 86. The owner, an account without code that has sent transactions, can move it with setOpeningHours (line 115); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +163,4 @@ mintByVIPWhitelist (contracts/HolyShxxtPreSeasonDraft.sol, line 125) recovers a 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'JALB: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Minting is not active at the block. If the owner, a pauser, reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,39 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0x6a00a098ad210801138a640fab9c8f6b8721c42d'
+  file: 'ERC721JM.sol'
+  line: 163
+  has: 'if(!isActive) revert MintingNotStarted();'
+  says: 'mintToken reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x6a00a098ad210801138a640fab9c8f6b8721c42d'
+  fn: 'isActive()(bool)'
+  is: false
+  says: 'isActive at the block: mintToken is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0x6a00a098ad210801138a640fab9c8f6b8721c42d'
+  file: 'ERC721JM.sol'
+  lines: [260, 261]
+  has: 'function setActive(bool _isActive) external onlyRole(PAUSER_ROLE) { isActive = _isActive;'
+  says: 'the owner, a pauser, can turn it on with setActive'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0x6a00a098ad210801138a640fab9c8f6b8721c42d'
+  fn: 'owner()(address)'
+  is: '0xd43e6164092f1fcc6953bcc2684847cdda8bb3ce'
+  says: 'the owner is an account without code'
+  for: [what, evidence-3, notes]
+- id: shut-active-sim
+  call: '0x6a00a098ad210801138a640fab9c8f6b8721c42d'
+  data: '0xacec338a0000000000000000000000000000000000000000000000000000000000000001'
+  from: '0xd43e6164092f1fcc6953bcc2684847cdda8bb3ce'
+  is: '0x'
+  says: 'setActive(true) succeeds from the owner'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -89,17 +122,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verifySignature (ERC721JM.sol:209-213) checks ECDSA against stored _signer (slot 0xf = live EOA 0xd43e\u2026), no 1271; setSigner is callable by that same EOA, sole DEFAULT_ADMIN_ROLE holder."
   claims: "5c84c5e6ddd895bb884f63f42227b78d5658e87b54e0b404a20fac046fd53ef8"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintToken is shut at the block (isActive() read; ERC721JM.sol:163); the owner, a pauser, can reopen it with setActive (line 260); recovery against the signer, no 1271 selector."
+  claims: "2841ce74d0bcaeed6a1ceaaeee2973a14c9f17dc2f937dfbe06c2b81e8fb0bc5"
 related: []
 ---
 
 ## What happens
 
-JALB checks an ECDSA signature in _verifySignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+JALB's mintToken checks the stored signer's ECDSA signature, and at the block mintToken is shut: minting is not active. The owner, a pauser, can turn it on; then a signer that takes real code breaks mintToken. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_verifySignature](https://etherscan.io/address/0x6a00a098ad210801138a640fab9c8f6b8721c42d#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [setSigner](https://etherscan.io/address/0x6a00a098ad210801138a640fab9c8f6b8721c42d#code) changes the signer; only a role holder can call it.
+- At the block minting is not active; the owner, a pauser, can turn it on with [setActive](https://etherscan.io/address/0x6a00a098ad210801138a640fab9c8f6b8721c42d#code).
 
 ## Reviewer notes
 
@@ -111,7 +151,7 @@ _verifySignature (contracts/ERC721JM.sol, line 202) recovers a signer on line 20
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: isActive() is false, so the _requireMint modifier reverts at line 163. The owner, an account without code that has sent transactions and holds the pauser role, can turn it on with setActive (line 260): an eth_call from it succeeds. The path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +159,4 @@ _verifySignature (contracts/ERC721JM.sol, line 202) recovers a signer on line 20
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

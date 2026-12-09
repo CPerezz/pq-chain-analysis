@@ -4,7 +4,7 @@ format: 2
 title: 'Ghost: replace a signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The whitelist mint has ended at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,32 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0x160c404b2b49cbc3240055ceaee026df1e8497a0'
+  file: 'Ghost.sol'
+  lines: [201, 202]
+  has: 'require( block.timestamp <= WL_STARTING_TIMESTAMP + 86400,'
+  says: 'mintWL reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x160c404b2b49cbc3240055ceaee026df1e8497a0'
+  fn: 'WL_STARTING_TIMESTAMP()(uint256)'
+  is: 1651806000
+  says: 'WL_STARTING_TIMESTAMP at the block: mintWL is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0x160c404b2b49cbc3240055ceaee026df1e8497a0'
+  file: 'Ghost.sol'
+  lines: [300, 302]
+  has: 'function setStartTime(uint256 startTime) external onlyOwner { DA_STARTING_TIMESTAMP = startTime; WL_STARTING_TIMESTAMP = startTime + 86400;'
+  says: 'the owner can set a new start with setStartTime'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0x160c404b2b49cbc3240055ceaee026df1e8497a0'
+  fn: 'owner()(address)'
+  is: '0x3143cd41b70b6a21538e20b7012a0757186d1afe'
+  says: 'the owner is an account without code'
+  for: [what, evidence-3, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -81,18 +107,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWL is shut at the block (WL_STARTING_TIMESTAMP() read; Ghost.sol:201); the owner can reopen it with setStartTime (line 300); recovery against the signer, no 1271 selector."
+  claims: "8749bf310e0f9f2c02b249f7c65134405645776dada2f8dcf0f30be048cd50d4"
 related: []
 ---
 
 ## What happens
 
-Ghost accepts a call to mintWL only with an ECDSA signature of an address on the signer list it keeps. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. mintWL changes who may sign.
+Ghost's mintWL checks the stored signer's ECDSA signature, and at the block mintWL is shut: the whitelist day ended in May 2022. The owner can set a new start; then a signer that takes real code breaks mintWL. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mintWL](https://etherscan.io/address/0x160c404b2b49cbc3240055ceaee026df1e8497a0#code) recovers the signature with ECDSA and accepts only an address on the signer list it keeps; the code never asks that account.
 - [mintWL](https://etherscan.io/address/0x160c404b2b49cbc3240055ceaee026df1e8497a0#code) changes who may sign.
+- At the block the whitelist day ended in May 2022; the owner can set a new start with [setStartTime](https://etherscan.io/address/0x160c404b2b49cbc3240055ceaee026df1e8497a0#code).
 
 ## Reviewer notes
 
@@ -104,7 +137,7 @@ mintWL (contracts/Ghost.sol, line 180) recovers a signer on line 189 and tests i
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-06-21; 439 transactions called the address in the 90 days before the block. 11 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: WL_STARTING_TIMESTAMP() plus a day ended in May 2022, so mintWL reverts at line 201. The owner, an account without code that has sent transactions, can set a new start with setStartTime (line 300); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +145,4 @@ mintWL (contracts/Ghost.sol, line 180) recovers a signer on line 189 and tests i
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

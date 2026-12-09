@@ -4,8 +4,7 @@ format: 2
 title: 'GOALS: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: 'The free mint has closed at the block. If the owner reopens it, a signer with real code breaks it for good.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +83,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x9237d985a18a34857af7bc54182fe621b5fdb79c'
+  file: 'GOALS.sol'
+  line: 114
+  has: 'require(premintStartTime == 0 || block.timestamp < premintStartTime, "premint started already.");'
+  says: 'freemint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x9237d985a18a34857af7bc54182fe621b5fdb79c'
+  fn: 'premintStartTime()(uint32)'
+  is: 1669640700
+  says: 'premintStartTime at the block: freemint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x9237d985a18a34857af7bc54182fe621b5fdb79c'
+  file: 'GOALS.sol'
+  lines: [50, 51]
+  has: 'function setPremintStartTime(uint32 newTime) public onlyOwner { premintStartTime = newTime;'
+  says: 'the owner can move the premint start with setPremintStartTime'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x9237d985a18a34857af7bc54182fe621b5fdb79c'
+  fn: 'owner()(address)'
+  is: '0xa8ae4fc7da2e7ae3191ed04dd514b18b5559a044'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -91,18 +116,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: freemint is shut at the block (premintStartTime() read; GOALS.sol:114); the owner can reopen it with setPremintStartTime (line 50); recovery against the signer, no 1271 selector."
+  claims: "296adb42ba014bb9800396d4d24181f2db1a46653ec22071cc5439a9898d6563"
 related: []
 ---
 
 ## What happens
 
-GOALS accepts a call to freemint only with an ECDSA signature of a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+GOALS's freemint checks the ECDSA signature of a signer fixed at deployment and is shut at the block: the free mint closed when the premint started in November 2022. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [freemint](https://etherscan.io/address/0x9237d985a18a34857af7bc54182fe621b5fdb79c#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x9237d985a18a34857af7bc54182fe621b5fdb79c#code); the verified source has no function that writes it afterwards.
+- At the block freemint is shut; the owner can reopen it with [setPremintStartTime](https://etherscan.io/address/0x9237d985a18a34857af7bc54182fe621b5fdb79c#code).
 - The address recovered in its latest signature check on record is [0x0c48…f0d0](https://etherscan.io/address/0x0c484fc3e5412440e2ba69df95e69b3c4d0cf0d0), an account without code.
 
 ## Reviewer notes
@@ -115,7 +146,7 @@ freemint (contracts/GOALS.sol, line 111) recovers a signer on line 119 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-09-29, recovering 0x0c48…f0d0; 0 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: premintStartTime() is 1669640700 (November 2022), so freemint reverts at line 114. The owner, an account without code that has sent transactions, can move it with setPremintStartTime (line 50); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -123,3 +154,4 @@ freemint (contracts/GOALS.sol, line 111) recovers a signer on line 119 and tests
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

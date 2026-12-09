@@ -4,7 +4,7 @@ format: 2
 title: 'This contract: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The claim round has expired at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -91,6 +91,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x737b6848222cc99b3831f1612095eff13a4d593f'
+  file: 'KreatorhoodRewardsDistributor.sol'
+  line: 72
+  has: 'if (roundExpiryBlock < block.number)'
+  says: 'claim reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x737b6848222cc99b3831f1612095eff13a4d593f'
+  fn: 'roundExpiryBlock()(uint256)'
+  is: 19723268
+  says: 'roundExpiryBlock at the block: claim is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x737b6848222cc99b3831f1612095eff13a4d593f'
+  file: 'KreatorhoodRewardsDistributor.sol'
+  lines: [47, 57]
+  has: 'function startNewRound('
+  says: 'the owner can start a new round with startNewRound'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x737b6848222cc99b3831f1612095eff13a4d593f'
+  fn: 'owner()(address)'
+  is: '0xf4b4b04b9825a737b56e25703f6b1c864dcf98fc'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -106,17 +132,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: claim recovers via ECDSA.tryRecover (line 94) and requires owner() == signer (line 96); no ERC-1271 path; transferOwnership rotates the codeless owner 0xf4b4\u202698fc."
   claims: "bbb2522affb3f7326cde78e7bcd881ad958cfe9657c48d1921fd43c46923581b"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim is shut at the block (roundExpiryBlock() read; KreatorhoodRewardsDistributor.sol:72); the owner can reopen it with startNewRound (line 47); recovery against the signer, no 1271 selector."
+  claims: "f742351dfdd93ef640f72388c7675cdcf764d2371c3066dc2ac30cb993cd8073"
 related: []
 ---
 
 ## What happens
 
-This contract accepts a call to claim only with an ECDSA signature of its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+KreatorhoodRewardsDistributor's claim checks its owner's ECDSA signature, and at the block claim is shut: the claim round expired at block 19,723,268. The owner can start a new round; then a signer that takes real code breaks claim. EIP-7702 delegations still work. Ownership can move first.
 
 ## Evidence
 
 - [claim](https://etherscan.io/address/0x737b6848222cc99b3831f1612095eff13a4d593f#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0x737b6848222cc99b3831f1612095eff13a4d593f#code) changes the signer; only the owner can call it.
+- [transferOwnership and startNewRound](https://etherscan.io/address/0x737b6848222cc99b3831f1612095eff13a4d593f#code) change the signer and reopen claim, which is shut at the block.
 - The signer at the block is [0xf4b4…98fc](https://etherscan.io/address/0xf4b4b04b9825a737b56e25703f6b1c864dcf98fc), an account without code.
 
 ## Reviewer notes
@@ -129,7 +161,7 @@ claim (contracts/vesting/KreatorhoodRewardsDistributor.sol, line 66) recovers a 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: roundExpiryBlock() is 19,723,268, so claim reverts at line 72. The owner, an account without code that has sent transactions, can start a new round with startNewRound (line 47); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -137,3 +169,4 @@ claim (contracts/vesting/KreatorhoodRewardsDistributor.sol, line 66) recovers a 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

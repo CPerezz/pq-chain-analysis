@@ -4,7 +4,7 @@ format: 2
 title: 'JuuniGrimoire: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'BestowGrimoire is closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,38 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xe1d7a7c25d6bacd2af454a7e863e7b611248c3e5'
+  file: 'JuuniGrimoire.sol'
+  line: 91
+  has: 'if (saleState == SaleState.CLOSED) revert SaleInactive();'
+  says: 'bestowGrimoire reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xe1d7a7c25d6bacd2af454a7e863e7b611248c3e5'
+  fn: 'saleState()(uint8)'
+  is: 0
+  says: 'saleState at the block: bestowGrimoire is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xe1d7a7c25d6bacd2af454a7e863e7b611248c3e5'
+  file: 'JuuniGrimoire.sol'
+  lines: [193, 194]
+  has: 'function setSaleState(SaleState newSaleState) external onlyOwner { saleState = newSaleState;'
+  says: 'the owner can set the state it needs with setSaleState'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xe1d7a7c25d6bacd2af454a7e863e7b611248c3e5'
+  fn: 'owner()(address)'
+  is: '0x3976ef8be873de55f77ef635344b14c7e1b6730b'
+  says: 'the owner is a Safe with a threshold of 2'
+  for: [what, evidence-2, notes]
+- id: shut-owner-threshold
+  call: '0x3976ef8be873de55f77ef635344b14c7e1b6730b'
+  fn: 'getThreshold()(uint256)'
+  is: 2
+  says: 'the owner is a Safe with a threshold of 2'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -99,18 +131,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bestowGrimoire is shut at the block (saleState() read; JuuniGrimoire.sol:91); the owner can reopen it with setSaleState (line 193); recovery against the signer, no 1271 selector."
+  claims: "b1150d9bfdde64f827a506b091011e8a5062966f458e713e4301b16e83c474c3"
 related: []
 ---
 
 ## What happens
 
-JuuniGrimoire checks an ECDSA signature in _verifySignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+JuuniGrimoire's bestowGrimoire checks the stored signer's ECDSA signature and is shut at the block: saleState is not in the state bestowGrimoire needs. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [_verifySignature](https://etherscan.io/address/0xe1d7a7c25d6bacd2af454a7e863e7b611248c3e5#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xe1d7a7c25d6bacd2af454a7e863e7b611248c3e5#code) changes the signer; only the owner can call it.
+- [setSigner and setSaleState](https://etherscan.io/address/0xe1d7a7c25d6bacd2af454a7e863e7b611248c3e5#code) change the signer and reopen bestowGrimoire, which is shut at the block.
 - The signer at the block is [0x264d…be34](https://etherscan.io/address/0x264d6dfbd0678578bb627d7654205b62a12ebe34), an account without code.
 
 ## Reviewer notes
@@ -123,7 +161,7 @@ _verifySignature (contracts/JuuniGrimoire.sol, line 252) recovers a signer on li
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-12-21, recovering 0x264d…be34; 163 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: saleState() is 0 at the block, so bestowGrimoire reverts (line 91). The owner, a Safe with a threshold of 2, can set the state it needs with setSaleState (line 193); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +169,4 @@ _verifySignature (contracts/JuuniGrimoire.sol, line 252) recovers a signer on li
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

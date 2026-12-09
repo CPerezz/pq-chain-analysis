@@ -4,7 +4,7 @@ format: 2
 title: 'GameTreasury: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Withdraw is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xc1c5b22a022440961aad355842743803d64d7560'
+  file: 'GameTreasury.sol'
+  line: 78
+  has: 'if (paused) revert IsPaused();'
+  says: 'withdraw reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xc1c5b22a022440961aad355842743803d64d7560'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: withdraw is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xc1c5b22a022440961aad355842743803d64d7560'
+  file: 'GameTreasury.sol'
+  lines: [104, 105]
+  has: 'function setPaused(bool p) external onlyOwner { paused = p;'
+  says: 'the owner can turn it off with setPaused'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xc1c5b22a022440961aad355842743803d64d7560'
+  fn: 'owner()(address)'
+  is: '0x8e501b1ca119840d2b8a66fdcebcd7be4aa0cabe'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,17 +124,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: withdraw (src/GameTreasury.sol:85) checks ECDSA.recover against the stored signer with no 1271 path; rotateSigner (line 98) replaces it; the signer has no code and the owner is a live key."
   claims: "b8b2c74d4ccdc60a5192d1e1eb14f11a42ca05f6da44d6f5fb2ef2032e41db8d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw is shut at the block (paused() read; GameTreasury.sol:78); the owner can reopen it with setPaused (line 104); recovery against the signer, no 1271 selector."
+  claims: "c984cf6eeca33f8ac0d653ff7258a016d5dd901f92c2afcaa5f67ad9098326e4"
 related: []
 ---
 
 ## What happens
 
-GameTreasury accepts a call to withdraw only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. rotateSigner changes the signer.
+GameTreasury's withdraw checks the stored signer's ECDSA signature, and at the block withdraw is shut: paused is on. The owner can turn it off; then a signer that takes real code breaks withdraw. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [withdraw](https://etherscan.io/address/0xc1c5b22a022440961aad355842743803d64d7560#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [rotateSigner](https://etherscan.io/address/0xc1c5b22a022440961aad355842743803d64d7560#code) changes the signer; only the owner can call it.
+- [rotateSigner and setPaused](https://etherscan.io/address/0xc1c5b22a022440961aad355842743803d64d7560#code) change the signer and reopen withdraw, which is shut at the block.
 - The signer at the block is [0x8bb5…0b0b](https://etherscan.io/address/0x8bb5b78380d0a79947657f96585edead28f20b0b), an account without code.
 
 ## Reviewer notes
@@ -121,7 +153,7 @@ withdraw (src/GameTreasury.sol, line 77) recovers a signer on line 85 and tests 
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: paused() is true at the block, so withdraw reverts (line 78). The owner, an account without code that has sent transactions, can turn it off with setPaused (line 104); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +161,4 @@ withdraw (src/GameTreasury.sol, line 77) recovers a signer on line 85 and tests 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

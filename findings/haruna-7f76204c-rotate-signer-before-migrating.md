@@ -4,7 +4,7 @@ format: 2
 title: 'HARUNA: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'MintHARUNA_WL is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,32 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0x7f76204c9e3c0fa5871856dff89c192bb4c1493b'
+  file: 'Haruna.sol'
+  line: 110
+  has: 'require(_isWLSaleActive,"Sale must be active to mint HARUNA Metas");'
+  says: 'mintHARUNA_WL reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x7f76204c9e3c0fa5871856dff89c192bb4c1493b'
+  fn: '_isWLSaleActive()(bool)'
+  is: false
+  says: '_isWLSaleActive at the block: mintHARUNA_WL is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0x7f76204c9e3c0fa5871856dff89c192bb4c1493b'
+  file: 'Haruna.sol'
+  lines: [164, 165]
+  has: 'function flipWLSaleActive() public onlyOwner { _isWLSaleActive = !_isWLSaleActive;'
+  says: 'the owner can turn it on with flipWLSaleActive'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0x7f76204c9e3c0fa5871856dff89c192bb4c1493b'
+  fn: 'owner()(address)'
+  is: '0xf5e03b5949a42571639da71df0fa4e54cf6ba0ff'
+  says: 'the owner is an account without code'
+  for: [what, evidence-3, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -89,17 +115,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isWhitelisted (Haruna.sol:98-101) recovers with ECDSA against stored _signer, no 1271 selector; owner-only setSigner (line 202) rotates it and the owner is a live code-less key."
   claims: "cf6fdab18f73870592cee2100816e448f0cff7c1ed32e3d8b9e64571e518832a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintHARUNA_WL is shut at the block (_isWLSaleActive() read; Haruna.sol:110); the owner can reopen it with flipWLSaleActive (line 164); recovery against the signer, no 1271 selector."
+  claims: "d56e38f11a24a9a5af9d917ffdbf722774d7691c3924b2d2c90542dc5b0cda3d"
 related: []
 ---
 
 ## What happens
 
-HARUNA checks an ECDSA signature in isWhitelisted and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+HARUNA's mintHARUNA_WL checks the stored signer's ECDSA signature, and at the block mintHARUNA_WL is shut: _isWLSaleActive is off. The owner can turn it on; then a signer that takes real code breaks mintHARUNA_WL. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [isWhitelisted](https://etherscan.io/address/0x7f76204c9e3c0fa5871856dff89c192bb4c1493b#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [setSigner](https://etherscan.io/address/0x7f76204c9e3c0fa5871856dff89c192bb4c1493b#code) changes the signer; only the owner can call it.
+- At the block _isWLSaleActive is off; the owner can turn it on with [flipWLSaleActive](https://etherscan.io/address/0x7f76204c9e3c0fa5871856dff89c192bb4c1493b#code).
 
 ## Reviewer notes
 
@@ -111,7 +144,7 @@ isWhitelisted (contracts/Haruna.sol, line 94) recovers a signer on line 98 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: _isWLSaleActive() is false at the block, so mintHARUNA_WL reverts (line 110). The owner, an account without code that has sent transactions, can turn it on with flipWLSaleActive (line 164); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +152,4 @@ isWhitelisted (contracts/Haruna.sol, line 94) recovers a signer on line 98 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

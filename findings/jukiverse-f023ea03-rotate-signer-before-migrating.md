@@ -4,7 +4,7 @@ format: 2
 title: 'Jukiverse: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'JukilistMint is closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xf023ea03291313ad31c22db0f682228040af4d86'
+  file: 'Jukiverse.sol'
+  line: 124
+  has: 'require(stage == Stage.Presale, "STAGE_NMATCH");'
+  says: 'JukilistMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xf023ea03291313ad31c22db0f682228040af4d86'
+  fn: 'stage()(uint8)'
+  is: 6
+  says: 'stage at the block: JukilistMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xf023ea03291313ad31c22db0f682228040af4d86'
+  file: 'Jukiverse.sol'
+  lines: [219, 223]
+  has: 'function setStage(Stage _stage) external onlyOwner { stage = _stage;'
+  says: 'the owner can set the state it needs with setStage'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xf023ea03291313ad31c22db0f682228040af4d86'
+  fn: 'owner()(address)'
+  is: '0xc1f27b9a03eaf544f657f42dd66cd6f123b8b678'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,18 +115,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: JukilistMint is shut at the block (stage() read; Jukiverse.sol:124); the owner can reopen it with setStage (line 219); recovery against the signer, no 1271 selector."
+  claims: "8d3f89d3cb3c3db8c6d4541154348bb837b4afd1d8347da786145a6388862075"
 related: []
 ---
 
 ## What happens
 
-Jukiverse accepts a call to JukilistMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Jukiverse's JukilistMint checks the stored signer's ECDSA signature and is shut at the block: stage is not in the state JukilistMint needs. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [JukilistMint](https://etherscan.io/address/0xf023ea03291313ad31c22db0f682228040af4d86#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xf023ea03291313ad31c22db0f682228040af4d86#code) changes the signer; only the owner can call it.
+- [setSigner and setStage](https://etherscan.io/address/0xf023ea03291313ad31c22db0f682228040af4d86#code) change the signer and reopen JukilistMint, which is shut at the block.
 - The signer at the block is [0xfefe…999b](https://etherscan.io/address/0xfefe1c4bd53bbc3c5c91c96c38719de66c92999b), an account without code.
 
 ## Reviewer notes
@@ -113,7 +145,7 @@ JukilistMint (contracts/project/jukiverse/Jukiverse.sol, line 118) recovers a si
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-06-24, recovering 0xfefe…999b; 56 transactions called the address in the 90 days before the block.
+- The signature path is dormant: stage() is 6 at the block, so JukilistMint reverts (line 124). The owner, an account without code that has sent transactions, can set the state it needs with setStage (line 219); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +153,4 @@ JukilistMint (contracts/project/jukiverse/Jukiverse.sol, line 118) recovers a si
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

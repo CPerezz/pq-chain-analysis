@@ -4,7 +4,7 @@ format: 2
 title: 'IndexMarker: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Minting is closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x741d6bf0997a313720b5884f749685f7e9a994d6'
+  file: 'IndexMarker.sol'
+  line: 99
+  has: 'require(canMint(), "Public minting is not active");'
+  says: 'mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x741d6bf0997a313720b5884f749685f7e9a994d6'
+  fn: 'canMint()(bool)'
+  is: false
+  says: 'canMint at the block: mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x741d6bf0997a313720b5884f749685f7e9a994d6'
+  file: 'IndexMarker.sol'
+  lines: [153, 158]
+  has: 'function setMintInformation(bool _isMintingAllowed, uint256 _mintExpiry) public onlyOwner { isMintingAllowed = _isMintingAllowed; mintExpiry = _mintExpiry;'
+  says: 'the owner can set new mint terms with setMintInformation'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x741d6bf0997a313720b5884f749685f7e9a994d6'
+  fn: 'owner()(address)'
+  is: '0xfb843f8c4992efdb6b42349c35f025ca55742d33'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,17 +134,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mint accepts only tryRecover == stored signer (IndexMarker.sol:111,116), no 1271 selectors; owner-only updateSigner (line 134) rotates it; signer 0x78fb\u20269ba4 has no code."
   claims: "193ef827fd7e8a8d6c88e25bb6327636239b99d8331d91b9f00248836d15e6e4"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (canMint() read; IndexMarker.sol:99); the owner can reopen it with setMintInformation (line 153); recovery against the signer, no 1271 selector."
+  claims: "3f46c00f6820ed85fbca5856b3ff4ec8f5533b409af1d6c9e72773bcbf0211a0"
 related: []
 ---
 
 ## What happens
 
-IndexMarker accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateSigner changes the signer.
+IndexMarker's mint checks the stored signer's ECDSA signature, and at the block mint is shut: minting is not allowed or has expired. The owner can set new mint terms; then a signer that takes real code breaks mint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0x741d6bf0997a313720b5884f749685f7e9a994d6#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [updateSigner](https://etherscan.io/address/0x741d6bf0997a313720b5884f749685f7e9a994d6#code) changes the signer; only the owner can call it.
+- [updateSigner and setMintInformation](https://etherscan.io/address/0x741d6bf0997a313720b5884f749685f7e9a994d6#code) change the signer and reopen mint, which is shut at the block.
 - The signer at the block is [0x78fb…9ba4](https://etherscan.io/address/0x78fb908cadd3058ae7a538fc71526ebdb9419ba4), an account without code.
 
 ## Reviewer notes
@@ -131,7 +163,7 @@ mint (src/IndexMarker.sol, line 98) recovers a signer on line 111 and tests it o
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: canMint() is false at the block, so mint reverts (line 99). The owner, an account without code that has sent transactions, can set new mint terms with setMintInformation (line 153); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +171,4 @@ mint (src/IndexMarker.sol, line 98) recovers a signer on line 111 and tests it o
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

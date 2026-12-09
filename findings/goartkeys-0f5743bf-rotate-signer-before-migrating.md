@@ -4,7 +4,7 @@ format: 2
 title: 'GoArtKeys: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The contract is paused at the block. If the owner, an admin, reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,39 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x0f5743bf80d46622839b09cf426983d6b0b6a017'
+  file: 'GoArtKeys.sol'
+  line: 52
+  has: '/// store used signatures to avoid them from being reused'
+  says: 'mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x0f5743bf80d46622839b09cf426983d6b0b6a017'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x0f5743bf80d46622839b09cf426983d6b0b6a017'
+  file: 'GoArtKeys.sol'
+  lines: [326, 327]
+  has: 'function unpause() public onlyAdmin whenPaused { _unpause();'
+  says: 'the owner, an admin, can unpause it with unpause'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x0f5743bf80d46622839b09cf426983d6b0b6a017'
+  fn: 'owner()(address)'
+  is: '0x8e63434a7cfd9656026237a891d19cec0528bd16'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-admin
+  call: '0x0f5743bf80d46622839b09cf426983d6b0b6a017'
+  fn: 'isAdmin(address)(bool)'
+  args: ['0x8e63434a7cfd9656026237a891d19cec0528bd16']
+  is: true
+  says: 'the owner is an admin'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,18 +122,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (paused() read; GoArtKeys.sol:52); the owner, an admin, can reopen it with unpause (line 326); recovery against the signer, no 1271 selector."
+  claims: "36fe46edcf03b7e7374cbc52c8087c165fc65d789308eefcb8b081f41672bb14"
 related: []
 ---
 
 ## What happens
 
-GoArtKeys accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setAdminSigner changes the signer.
+GoArtKeys's mint checks the stored signer's ECDSA signature, and at the block mint is shut: the contract is paused. The owner, an admin, can unpause it; then a signer that takes real code breaks mint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0x0f5743bf80d46622839b09cf426983d6b0b6a017#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setAdminSigner](https://etherscan.io/address/0x0f5743bf80d46622839b09cf426983d6b0b6a017#code) changes the signer; only a role holder can call it.
+- [setAdminSigner and unpause](https://etherscan.io/address/0x0f5743bf80d46622839b09cf426983d6b0b6a017#code) change the signer and reopen mint, which is shut at the block.
 - The signer at the block is [0x9f74…cc00](https://etherscan.io/address/0x9f74c240857fdc3f8b52a11f723f70091dc0cc00), an account without code.
 
 ## Reviewer notes
@@ -113,7 +152,7 @@ mint (contracts/GoArtKeys.sol, line 198) recovers a signer on line 208 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-10-25, recovering 0xff13…3847; 69 transactions called the address in the 90 days before the block. 4 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: paused() is true, so mint reverts in whenNotPaused (line 52). The owner, an account without code that has sent transactions and an admin, can unpause it with unpause (line 326); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +160,4 @@ mint (contracts/GoArtKeys.sol, line 198) recovers a signer on line 208 and tests
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

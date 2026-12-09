@@ -4,7 +4,7 @@ format: 2
 title: 'KeepersOptimized: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'MintPublic is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x37f58322bdc5f9a50e60b50b58bbd712f8fd1142'
+  file: 'KeepersOptimized.sol'
+  line: 293
+  has: 'if (paused) revert ContractPaused();'
+  says: 'mintPublic reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x37f58322bdc5f9a50e60b50b58bbd712f8fd1142'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: mintPublic is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x37f58322bdc5f9a50e60b50b58bbd712f8fd1142'
+  file: 'KeepersOptimized.sol'
+  lines: [127, 128]
+  has: 'function setPaused(bool _state) external payable onlyOwner { paused = _state;'
+  says: 'the owner can turn it off with setPaused'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x37f58322bdc5f9a50e60b50b58bbd712f8fd1142'
+  fn: 'owner()(address)'
+  is: '0x92a71ce6bb71f40a4d6d47ed17a3856a8223c0e0'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,17 +124,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mintPublic checks ecrecover against the stored signerAddress (line 222) with no ERC-1271 path; the owner-only setSignerAddress (line 133) replaces it; the signer 0x7681\u2026c7af has no code."
   claims: "a1907b5acc8ab6bc272e7a288a93686f8293445774f632cd7d040377c8e9df66"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPublic is shut at the block (paused() read; KeepersOptimized.sol:293); the owner can reopen it with setPaused (line 127); recovery against the signer, no 1271 selector."
+  claims: "0f8defd43e1cfd8921f4eefd2f813906d5f16b641369cb75045fae82aedbeea1"
 related: []
 ---
 
 ## What happens
 
-KeepersOptimized accepts a call to mintPublic only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+KeepersOptimized's mintPublic checks the stored signer's ECDSA signature, and at the block mintPublic is shut: paused is on. The owner can turn it off; then a signer that takes real code breaks mintPublic. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mintPublic](https://etherscan.io/address/0x37f58322bdc5f9a50e60b50b58bbd712f8fd1142#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0x37f58322bdc5f9a50e60b50b58bbd712f8fd1142#code) changes the signer; only the owner can call it.
+- [setSignerAddress and setPaused](https://etherscan.io/address/0x37f58322bdc5f9a50e60b50b58bbd712f8fd1142#code) change the signer and reopen mintPublic, which is shut at the block.
 - The signer at the block is [0x7681…c7af](https://etherscan.io/address/0x76813a60f3c54bcd4b73b04abce2d943e0c5c7af), an account without code.
 
 ## Reviewer notes
@@ -121,7 +153,7 @@ mintPublic (src/contracts/nft/KeepersOptimized.sol, line 210) recovers a signer 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: paused() is true at the block, so mintPublic reverts (line 293). The owner, an account without code that has sent transactions, can turn it off with setPaused (line 127); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +161,4 @@ mintPublic (src/contracts/nft/KeepersOptimized.sol, line 210) recovers a signer 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

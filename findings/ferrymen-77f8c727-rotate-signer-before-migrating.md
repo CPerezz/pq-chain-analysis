@@ -4,7 +4,7 @@ format: 2
 title: 'Ferrymen: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'AllowListMint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x77f8c72769a0d75cc11cd599a4efa338c7de233c'
+  file: 'Ferrymen.sol'
+  line: 64
+  has: 'require(isAllowList, "Wait for allowlist mint");'
+  says: 'allowListMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x77f8c72769a0d75cc11cd599a4efa338c7de233c'
+  fn: 'isAllowList()(bool)'
+  is: false
+  says: 'isAllowList at the block: allowListMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x77f8c72769a0d75cc11cd599a4efa338c7de233c'
+  file: 'Ferrymen.sol'
+  lines: [131, 132]
+  has: 'function toggleAllowList() external onlyOwner { isAllowList = !isAllowList;'
+  says: 'the owner can turn it on with toggleAllowList'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x77f8c72769a0d75cc11cd599a4efa338c7de233c'
+  fn: 'owner()(address)'
+  is: '0x088927f87d11be6c5d0411097ad0b7eac89b9455'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -100,18 +126,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: allowListMint is shut at the block (isAllowList() read; Ferrymen.sol:64); the owner can reopen it with toggleAllowList (line 131); recovery against the signer, no 1271 selector."
+  claims: "d284deef0c1ce57afbf51f35fd935d102682003c11c1fb446e319212106e1da8"
 related: []
 ---
 
 ## What happens
 
-Ferrymen accepts a call to allowListMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Ferrymen's allowListMint checks the stored signer's ECDSA signature, and at the block allowListMint is shut: isAllowList is off. The owner can turn it on; then a signer that takes real code breaks allowListMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [allowListMint](https://etherscan.io/address/0x77f8c72769a0d75cc11cd599a4efa338c7de233c#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x77f8c72769a0d75cc11cd599a4efa338c7de233c#code) changes the signer; only the owner can call it.
+- [setSigner and toggleAllowList](https://etherscan.io/address/0x77f8c72769a0d75cc11cd599a4efa338c7de233c#code) change the signer and reopen allowListMint, which is shut at the block.
 - The signer at the block is [0x7d35…3619](https://etherscan.io/address/0x7d350fcf9b40fb38dfcb5def91aee01573a23619), an account without code.
 
 ## Reviewer notes
@@ -124,7 +156,7 @@ allowListMint (contracts/Ferrymen.sol, line 60) recovers a signer on line 70 and
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-02-12, recovering 0x7d35…3619; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: isAllowList() is false at the block, so allowListMint reverts (line 64). The owner, an account without code that has sent transactions, can turn it on with toggleAllowList (line 131); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -132,3 +164,4 @@ allowListMint (contracts/Ferrymen.sol, line 60) recovers a signer on line 70 and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

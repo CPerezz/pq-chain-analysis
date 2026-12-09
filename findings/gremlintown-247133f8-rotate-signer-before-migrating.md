@@ -4,7 +4,7 @@ format: 2
 title: 'GremlinTown: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'WhitelistMint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x247133f8145bd1e42589e326e2f5baaecac6f1e8'
+  file: 'GremlinTown.sol'
+  line: 1904
+  has: 'require(SaleStatus, "Sale has not started");'
+  says: 'whitelistMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x247133f8145bd1e42589e326e2f5baaecac6f1e8'
+  fn: 'SaleStatus()(bool)'
+  is: false
+  says: 'SaleStatus at the block: whitelistMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x247133f8145bd1e42589e326e2f5baaecac6f1e8'
+  file: 'GremlinTown.sol'
+  lines: [1955, 1956]
+  has: 'function setSaleStates(bool new_SaleStatus) external onlyOwner{ SaleStatus = new_SaleStatus;'
+  says: 'the owner can turn it on with setSaleStates'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x247133f8145bd1e42589e326e2f5baaecac6f1e8'
+  fn: 'owner()(address)'
+  is: '0xd12b8b90e7d4046d3e28f87006bc7caa0c960cf1'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,18 +115,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (SaleStatus() read; GremlinTown.sol:1904); the owner can reopen it with setSaleStates (line 1955); recovery against the signer, no 1271 selector."
+  claims: "df20243c1f3275f9abddef204127be6da8cc7e07a53be1bd93f23bebb7b6dab5"
 related: []
 ---
 
 ## What happens
 
-GremlinTown checks an ECDSA signature in verifySignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+GremlinTown's whitelistMint checks the stored signer's ECDSA signature, and at the block whitelistMint is shut: SaleStatus is off. The owner can turn it on; then a signer that takes real code breaks whitelistMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [verifySignature](https://etherscan.io/address/0x247133f8145bd1e42589e326e2f5baaecac6f1e8#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x247133f8145bd1e42589e326e2f5baaecac6f1e8#code) changes the signer; only the owner can call it.
+- [setSigner and setSaleStates](https://etherscan.io/address/0x247133f8145bd1e42589e326e2f5baaecac6f1e8#code) change the signer and reopen whitelistMint, which is shut at the block.
 - The signer at the block is [0x4557…e569](https://etherscan.io/address/0x4557674ea101c7594a68263d735bacd0ae57e569), an account without code.
 
 ## Reviewer notes
@@ -113,7 +145,7 @@ verifySignature (GremlinTown.sol, line 1942) recovers a signer on line 1943 and 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-07-31, recovering 0x4557…e569; 86 transactions called the address in the 90 days before the block. 3 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: SaleStatus() is false at the block, so whitelistMint reverts (line 1904). The owner, an account without code that has sent transactions, can turn it on with setSaleStates (line 1955); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +153,4 @@ verifySignature (GremlinTown.sol, line 1942) recovers a signer on line 1943 and 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.
