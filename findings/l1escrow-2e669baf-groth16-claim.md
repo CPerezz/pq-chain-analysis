@@ -14,7 +14,7 @@ block: 26590000
 contract:
   address: "0x2e669bafbfcd5ac83dd87c00430d4e3e9cab4ddd"
   name: "L1Escrow"
-  project: zilliqa
+  project:
   label:
   code: verified
   code_url: https://etherscan.io/address/0x2e669bafbfcd5ac83dd87c00430d4e3e9cab4ddd#code
@@ -133,6 +133,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds on the node, including the source lines for the Groth16 pairing, the ZK claim gate, the proof-chosen recipient and the timelock-only upgrade. The card is clear, PQ-7 is classical-exposure, and MEDIUM fits: the verifier can be replaced by an upgrade through a live 48-hour timelock. The open question (when the root is set) does not bear on any claim."
   claims: "4a99f80dc4b2e609a6511c24fc494bec36e4139c81e1af02b4b775329482062e"
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; project emptied since Zilliqa has not published this escrow's address; no other claim changed."
+  claims: "4d9d5e026b4f8253a8f63dbe2f5860439cb75e66eae6462f32276dc50b8427de"
 related: []
 ---
 
@@ -175,3 +181,4 @@ by a TimelockController (48-hour minimum delay) whose proposer/executor/cancelle
   ZK claim path trusts a BN254 Groth16 proof over an arbitrary (oldAddress, newAddress) pair, fixable only through
   the 48-hour timelock's upgrade; the escrow holds the full 21B ZIL migration supply, unpriced.
 - 2026-12-09: checked by parithosh:01a257b2-5531 (task #670): MEDIUM kept at step 3 (the timelock can upgrade the verifier); the open question on when the root is set moved to Checks, as it does not bear on the rating.
+- 2026-12-09: project emptied: the source names Zilliqa (its storage namespace and its token's name), but Zilliqa's migration page (zilliqa.com/migration.html, read 2026-12-09) has not published its Ethereum claim contract yet and warns that only addresses it publishes are real; nothing Zilliqa publishes names this address or its creator 0xeb09f73d. Checked by fradamt-agent:01a25c0f-b79c (task #750).

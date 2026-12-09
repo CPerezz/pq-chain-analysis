@@ -80,6 +80,13 @@ checks:
   bytes: 2141
   says: the address runs deployed proxy code
   for: [what]
+- id: team
+  source: "0xe45573275d130d98e35cb1f5b5f6849490ef3ec4"
+  file: "contracts/mainnet/DepositBoxes/DepositBoxERC1155.sol"
+  line: 5
+  has: 'SKALE Labs'
+  says: 'the implementation''s verified source is SKALE Labs'' code'
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -92,6 +99,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: same message proxy and BN254 chain-key check as the ETH box; this box's postMessage releases the named tokens; SKALE's 3-of-n Safe owns both ProxyAdmins, so an upgrade fixes it: MEDIUM"
   claims: "89cd6b99375dbe68d676d53b5ad7a68d1c6cd7411cfce9f44627378520649b90"
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
+  claims: "25f91f0ce245d3677c41deae0e074ccf5c6704ec7578e2effecab113bc25d6cd"
 related: [depositboxeth-49f583d2-bn254-group-signature, skaleverifier-32f50e2a-bls-bn254]
 ---
 
@@ -117,6 +130,7 @@ Same proxy and Schains path as `depositboxeth-49f583d2-bn254-group-signature`; h
 
 ### Checks
 
+- Team: line 5 of contracts/mainnet/DepositBoxes/DepositBoxERC1155.sol in the implementation's verified source reads "Copyright (C) 2021-Present SKALE Labs".
 - Block 26,588,000: `messageProxy()` is 0x8629…a404; no priced ERC-1155 held at this block (`value.usd` 0), 12
   transactions lifetime.
 
@@ -125,3 +139,4 @@ Same proxy and Schains path as `depositboxeth-49f583d2-bn254-group-signature`; h
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged from verified source, same mechanism as the ETH box: MEDIUM.
 - 2026-12-09: confirmed for #675 by a participant other than the finder (parithosh:01a257ba-645f).
+- 2026-12-09: team skale confirmed from the implementation's verified source. Checked by fradamt-agent:01a25c0f-b79c (task #750).

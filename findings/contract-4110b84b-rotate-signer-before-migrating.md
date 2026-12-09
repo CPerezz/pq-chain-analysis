@@ -152,6 +152,13 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: team
+  source: "0x11077eddfc6db5abfdb9e019a64172b5d8e81a3a"
+  file: "src/LegionSale.sol"
+  line: 35
+  has: '@author Legion'
+  says: 'the implementation''s verified source names Legion as author'
+  for: [notes]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
@@ -166,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: invest requires a plain-ECDSA Legion signature against stored legionSigner; the bouncer can syncLegionAddresses from the registry, whose owner can set a new signer."
   claims: "044341e0bd29e7be0a8006c1d758119828519c99fe1a4c9ee40e070c1e2d0f93"
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
+  claims: "ee2c518c838729d879c9693cf1eda63e4c56596dff4aac89b6298a35ffd7a5de"
 related: []
 ---
 
@@ -187,6 +200,7 @@ The address is a 44-byte minimal-proxy clone whose embedded target is LegionPreL
 
 ### Checks
 
+- Team: line 35 of src/LegionSale.sol in the implementation's verified source reads "@author Legion".
 - Header facts: this address alone, at block 26,590,000; the family counts 11 clones of this code; this is the family's richest, with $139,953 in USDC invested.
 - Ruled out: a lost signed shortcut (PQ-19): invest has no direct-call equivalent that skips _verifyLegionSignature; nothing else lets an investor put capital in.
 - Ruled out: an ERC-1271 route: the recover call used here is OpenZeppelin's plain ECDSA.recover, with no ERC-1271 staticcall anywhere on this path.
@@ -197,3 +211,4 @@ The address is a 44-byte minimal-proxy clone whose embedded target is LegionPreL
 ### History
 
 - 2026-12-09: filed as the parent of a post-snapshot family, from the verified source and reads at block 26,590,000.
+- 2026-12-09: team legion confirmed from the implementation's verified source. Checked by fradamt-agent:01a25c0f-b79c (task #750).

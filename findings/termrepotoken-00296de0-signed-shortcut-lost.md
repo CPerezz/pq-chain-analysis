@@ -88,6 +88,13 @@ checks:
   for:
   - notes
   - what
+- id: team
+  source: "0xb481db29312cedc1956090d24a5b3b5fcfaa8b9f"
+  file: "contracts/TermRepoToken.sol"
+  line: 21
+  has: '@author TermLabs'
+  says: 'the implementation''s verified source names TermLabs as author'
+  for: [notes]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
@@ -100,6 +107,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers the named owner by ECDSA only (ERC20PermitUpgradeable 66-68), no 1271 selector; approve sets the caller's own allowance; checks ok."
   claims: "b26538a122e3da34594bea166e9f82b88d482c55744c651c689dcd3dd7aa62f7"
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
+  claims: "604e6ffed2b3cc6d8b8084f1fda2826906ba343aa0e60a69baf207acee62eb54"
 related: []
 ---
 
@@ -120,6 +133,7 @@ The proxy runs OpenZeppelin's ERC20PermitUpgradeable (ERC20PermitUpgradeable.sol
 
 ### Checks
 
+- Team: line 21 of contracts/TermRepoToken.sol in the implementation's verified source reads "@author TermLabs"; Term Labs builds Term Finance.
 - Header facts: this address alone, at block 26,590,000; 15 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for holders with code: no such selector exists in the implementation, and ECDSA.recover makes no external call.
 - Ruled out: an unused or uninitialized proxy: name() and nonces() both answer, so permit is reachable on this address; its current total supply is zero (a term loan already settled), which does not change whether permit works for whoever holds or later holds the token.
@@ -128,3 +142,4 @@ The proxy runs OpenZeppelin's ERC20PermitUpgradeable (ERC20PermitUpgradeable.sol
 ### History
 
 - 2026-12-09: scaffolded and judged from the verified source and on-chain calls.
+- 2026-12-09: team term-finance confirmed from the implementation's verified source. Checked by fradamt-agent:01a25c0f-b79c (task #750).

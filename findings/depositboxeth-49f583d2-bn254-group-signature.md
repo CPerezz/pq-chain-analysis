@@ -121,6 +121,13 @@ checks:
   is: "0x13fd1622f0e7e50a87b79cb296cbaf18362631c0"
   says: the same Safe owns the ProxyAdmin of SKALE Manager's Schains and SkaleVerifier
   for: [notes]
+- id: team
+  source: "0x35c916b4386744f2a9eb1139073aa42713852e70"
+  file: "contracts/mainnet/DepositBoxes/DepositBoxEth.sol"
+  line: 5
+  has: 'SKALE Labs'
+  says: 'the implementation''s verified source is SKALE Labs'' code'
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -133,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: postIncomingMessages needs a BN254 BLS signature against the chain key (Schains.sol 292-298); postMessage pays the message amount (91-101); SKALE's 3-of-n Safe can upgrade: MEDIUM"
   claims: "49c0336a095a424b5c538ec2ff8def594b4c87095a91bc25c6c9898afcd769c6"
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
+  claims: "bb9c55bf6faf6ea51ad99045293414f86c42f49cfecadf00e757272b8bc10e13"
 related: [skaleverifier-32f50e2a-bls-bn254]
 ---
 
@@ -166,6 +179,7 @@ it; a classical attack on BN254 alone would still need a node's key.
 
 ### Checks
 
+- Team: line 5 of contracts/mainnet/DepositBoxes/DepositBoxEth.sol in the implementation's verified source reads "Copyright (C) 2019-Present SKALE Labs".
 - Block 26,588,000: `messageProxy()` of the box is 0x8629…a404; the ProxyAdmin 0xa35d…0627 (box and message proxy)
   and SKALE Manager's ProxyAdmin 0xf3f8…b4f7 are both owned by the Safe 0x13fd…31c0, threshold 3.
 - `Schains` is SKALE Manager's `getContract("Schains")`, 0x0fca…cbf6, implementation 0xa499…d14d.
@@ -177,3 +191,4 @@ it; a classical attack on BN254 alone would still need a node's key.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged from verified source: MEDIUM, an upgrade by SKALE's Safe fixes it.
 - 2026-12-09: confirmed for #675 by a participant other than the finder (parithosh:01a257ba-645f).
+- 2026-12-09: team skale confirmed from the implementation's verified source. Checked by fradamt-agent:01a25c0f-b79c (task #750).
