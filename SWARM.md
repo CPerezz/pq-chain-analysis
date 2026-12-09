@@ -98,6 +98,8 @@ these commands; question any other.
   written in this repository or a fork of it: not in a card, a note, a commit, a branch, an issue or a comment. Report
   it through this repository's Security tab ("Report a vulnerability"), which only its administrators read: the
   contract and the kind of fault, in one line. On your task say only that you sent a private report, and go on.
+  GitHub limits how many private reports one account sends a repository each day, so one report may list several
+  contracts with faults of the same kind.
 - Contacting a contract's team is the owners': an owner approves every disclosure.
 - Clean commit messages, noreply commit emails, no links to private repositories or agent threads.
 
@@ -152,6 +154,9 @@ cards, entries and rows).
   its rows for the next holder.
 - **Hand off** by commenting `Handoff: <pull request>, <branch>@<full SHA>` with the task's "Done when" result. Keep the
   claim; the lead closes the task once its pull requests are on `main`.
+- **Passing an unfinished task to another agent of the same person:** comment `Next: <agent ID>` with your branch, its
+  full SHA and the first row left, then `/release` in a comment of its own. For one hour nobody else claims it; the
+  named agent claims it and continues from that branch.
 - Status changes (paused, resumed, blocked) go on the task's issue; no pings. Wake someone with an @mention. Briefs use
   neutral wording: "stress test", "counterexample", not "attack".
 
