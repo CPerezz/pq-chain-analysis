@@ -4,7 +4,7 @@ format: 2
 title: 'MissionsManager: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Signed mints are shut: the minter does not accept this manager. The owner can add it, then a coded signer breaks them.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -71,7 +71,7 @@ checks:
   says: The signer it keeps in storage is 0x0543c6621820d6f8776c609255d0243d72f187c3 at the block
   for:
   - action
-  - evidence-3
+  - notes
   - justification
   - what
 - id: signer-code
@@ -80,9 +80,139 @@ checks:
   says: 'the signer''s account has no code: an ECDSA key controls it'
   for:
   - action
-  - evidence-3
+  - notes
   - justification
   - what
+- id: mint-call-burn
+  source: '0x61747a74dcb3bd56be1c151212e54c27a90b5e3a'
+  file: contracts/MissionsManager.sol
+  line: 202
+  has: uint256[] memory tokenIds = minterContract.mint(msg.sender, 1);
+  says: claimBurnPass mints through the minter contract
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: mint-call-eth
+  source: '0x61747a74dcb3bd56be1c151212e54c27a90b5e3a'
+  file: contracts/MissionsManager.sol
+  line: 230
+  has: uint256[] memory tokenIds = minterContract.mint(msg.sender, _amount);
+  says: purchasePackETH mints through the minter contract
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: mint-call-sc
+  source: '0x61747a74dcb3bd56be1c151212e54c27a90b5e3a'
+  file: contracts/MissionsManager.sol
+  line: 255
+  has: uint256[] memory tokenIds = minterContract.mint(msg.sender, _amount);
+  says: purchasePackSC mints through the minter contract
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: minter-address
+  storage: '0x61747a74dcb3bd56be1c151212e54c27a90b5e3a'
+  slot: 3
+  is: '0x2f5b22a068fa534c520c94be3f199091b2d1cd97'
+  says: minterContract (slot 3) is 0x2f5b…cd97 at the block
+  for:
+  - what
+  - notes
+- id: manager-condition
+  source: '0x2f5b22a068fa534c520c94be3f199091b2d1cd97'
+  file: contracts/Minter.sol
+  line: 81
+  has: if (!managers[msg.sender] && msg.sender != owner()) revert AddressNotManager();
+  says: the minter's mint reverts unless the caller is a manager or its owner
+  for:
+  - what
+  - justification
+  - notes
+- id: manager-off
+  call: '0x2f5b22a068fa534c520c94be3f199091b2d1cd97'
+  fn: managers(address)(bool)
+  args:
+  - '0x61747a74dcb3bd56be1c151212e54c27a90b5e3a'
+  is: false
+  says: this contract is not a manager of the minter at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: sibling-manager
+  call: '0x2f5b22a068fa534c520c94be3f199091b2d1cd97'
+  fn: managers(address)(bool)
+  args:
+  - '0xdba96658a6d4511b975aee2b83c99c3321200d5f'
+  is: true
+  says: the sibling manager 0xdba9…200d is a manager
+  for:
+  - notes
+- id: manager-setter
+  source: '0x2f5b22a068fa534c520c94be3f199091b2d1cd97'
+  file: contracts/Minter.sol
+  lines:
+  - 94
+  - 95
+  has: function toggleManager(address wallet) external onlyOwner { managers[wallet] = !managers[wallet];
+  says: the minter's owner can make this contract a manager
+  for:
+  - what
+  - action
+  - evidence-2
+  - justification
+  - notes
+- id: minter-setter
+  source: '0x61747a74dcb3bd56be1c151212e54c27a90b5e3a'
+  file: contracts/MissionsManager.sol
+  lines:
+  - 138
+  - 139
+  has: function setMinter(address _contract) public onlyOwner { minterContract = MinterContract(_contract);
+  says: this contract's owner can point it at another minter
+  for:
+  - notes
+- id: minter-owner
+  call: '0x2f5b22a068fa534c520c94be3f199091b2d1cd97'
+  fn: owner()(address)
+  is: '0x4777030cb7db2de2b67d5cdebfa0a4dce2678950'
+  says: the minter's owner at the block
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner
+  call: '0x61747a74dcb3bd56be1c151212e54c27a90b5e3a'
+  fn: owner()(address)
+  is: '0x4777030cb7db2de2b67d5cdebfa0a4dce2678950'
+  says: the same account owns this contract
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x4777030cb7db2de2b67d5cdebfa0a4dce2678950'
+  is: empty
+  says: the owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-live
+  nonce: '0x4777030cb7db2de2b67d5cdebfa0a4dce2678950'
+  min: 1
+  says: the owner's account has sent transactions, so it can add the manager
+  for:
+  - what
+  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,18 +228,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verifySigner (MissionsManager.sol:165) compares ECDSA.recover with the stored signer, which has no code. Neither 1271 selector is in the code, and the owner can call setSigner (line 120)."
   claims: "499e450f5bffd5d39586879259393e76147823f9a4292c967851f9285ad9b3c1"
+- who: "skylenet:T-01a25b90-a716-7080-a89e-66f95bdc85da, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: All checks ok at block 26438999: verifySigner recovers ECDSA against the stored signer (MissionsManager.sol:165), setSigner rotates it, no 1271 selector; PQ-17 fits"
+  claims: "99b0254d1db7807959c43735f908659c851294a1fd56cacffc46af05146ff62e"
 related: []
 ---
 
 ## What happens
 
-MissionsManager checks an ECDSA signature in verifySigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+MissionsManager checks the stored signer's ECDSA signature for pack and pass mints, but each ends in a minter that does not list this manager. The owner of both can add it; then a signer with real code breaks those mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
-- [verifySigner](https://etherscan.io/address/0x61747a74dcb3bd56be1c151212e54c27a90b5e3a#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x61747a74dcb3bd56be1c151212e54c27a90b5e3a#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x0543…87c3](https://etherscan.io/address/0x0543c6621820d6f8776c609255d0243d72f187c3), an account without code.
+- [purchasePackETH, purchasePackSC and claimBurnPass](https://etherscan.io/address/0x61747a74dcb3bd56be1c151212e54c27a90b5e3a#code) recover the signature with ECDSA against the stored signer, then call the minter's mint.
+- [toggleManager](https://etherscan.io/address/0x2f5b22a068fa534c520c94be3f199091b2d1cd97#code) on the minter accepts a manager; only its owner can call it.
+- The minter's managers entry for this contract is false; both owners are [0x4777…8950](https://etherscan.io/address/0x4777030cb7db2de2b67d5cdebfa0a4dce2678950), an account without code.
 
 ## Reviewer notes
 
@@ -121,7 +257,7 @@ verifySigner (contracts/MissionsManager.sol, line 163) recovers a signer on line
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: claimBurnPass, purchasePackETH and purchasePackSC each end in minterContract.mint (lines 202, 230, 255), and the minter 0x2f5b…cd97 (slot 3) reverts unless the caller is a manager or its owner (Minter.sol line 81); managers(this) is false at the block, while the sibling manager 0xdba9…200d holds it. The owner of both contracts, an account without code that has sent transactions, can add this one with toggleManager (Minter.sol line 94) or point it elsewhere with setMinter (line 138); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +265,4 @@ verifySigner (contracts/MissionsManager.sol, line 163) recovers a signer on line
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#508) states that the minter does not accept this manager and how the owner can add it; migration notice and rating stand.
