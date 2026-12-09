@@ -638,6 +638,27 @@ square roots; generators from a hash-to-curve loop (`mapInto`); revert strings s
 or "Sigma protocol". Confirmed from verified source, or from a verifier's checks in bytecode, that a pool pays on a
 range, inner-product or one-out-of-many proof.
 
+## PQ-32: Hardware attestation chains rooted in pre-quantum vendor keys
+
+**Category:** quantum-exposure
+
+**In words:** Admits an enclave key through a hardware vendor's P-384 certificate chain, which a quantum computer could forge.
+
+**Trigger:** issuer-key
+
+The contract checks an attestation document from a hardware vendor (AWS Nitro Enclaves) against a certificate chain
+that ends at the vendor's root key, pinned in the code, with every signature ECDSA on P-384. It then trusts the key
+the document names: a TEE signer, a prover, an operator. A quantum computer recovers the root or an intermediate key
+from its public certificate and signs a document that names a key of its own, with any measurement the contract
+accepts. Only the vendor can issue post-quantum attestation; the contract can change its root only by an upgrade or a
+new deployment. Unlike PQ-9, the key is a vendor's root, not a user's passkey; unlike PQ-10, the signature vouches for
+a machine, not a person. A vendor chain signed with P-256 (Intel SGX and TDX quotes) is PQ-9, and one signed with RSA
+(Intel's EPID attestation reports) is PQ-10.
+
+**Detection:** the P-384 curve constants and SHA-384 in the bytecode, beside CBOR (COSE) parsing; a pinned AWS Nitro
+root certificate hash; `CertVerified` events of a certificate cache; a function that registers a key after the
+attestation passes.
+
 ## PQ-35: A secret revealed on chain is checked through `ecrecover`
 
 **Category:** voided-by-migration
