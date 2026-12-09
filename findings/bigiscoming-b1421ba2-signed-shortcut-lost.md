@@ -82,12 +82,22 @@ checks:
 - id: approve-body
   source: '0xb1421ba225e75448ed0246663d5c48e3d400d010'
   file: BigisComing.sol
-  line: 1963
+  line: 2318
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-sets
+  source: '0xb1421ba225e75448ed0246663d5c48e3d400d010'
+  file: BigisComing.sol
+  line: 2122
+  has: '_allowances[owner][spender] = value;'
+  says: the token's own approve sets the caller's allowance where permit sets it
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: match
   source: '0xb1421ba225e75448ed0246663d5c48e3d400d010'
   file: BigisComing.sol
@@ -113,7 +123,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BigisComing.approve (BigisComing.sol:2318) checks the blacklist, then super.approve reaches _approve, which writes _allowances (line 2122) as permit does (line 2215)"
+  claims: "72f732a6c4619b1c1645576d1f042d2d778ff56fbcfdabf07522e21d684127f1"
 related: []
 ---
 
@@ -130,7 +146,7 @@ The Big is Coming token lets a holder approve a spender with an ECDSA-signed per
 
 ### Mechanism
 
-permit (BigisComing.sol, line 2193) builds its digest and recovers the signer on line 2210; the recovered address must equal the holder (line 2211) before the allowance is set. approve (BigisComing.sol, line 1963) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (BigisComing.sol, line 2193) builds its digest and recovers the signer on line 2210; the recovered address must equal the holder (line 2211) before the allowance is set. approve (BigisComing.sol, line 2318), the token's own approve, sets the caller's allowance on line 2122, the allowance permit sets. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -144,3 +160,4 @@ permit (BigisComing.sol, line 2193) builds its digest and recovers the signer on
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the function that runs at this address, not another body of it in the source.
