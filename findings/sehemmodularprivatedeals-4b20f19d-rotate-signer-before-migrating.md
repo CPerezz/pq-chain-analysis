@@ -18,7 +18,7 @@ contract:
   proxy_of: '0x64723cd66fddd06a836dbab11f31e4e3e4321f1d'
   copies: 2
   family: 277a4f5fc9e4e43de6fd5f562843a8f3
-  upgradeable: 'yes'
+  upgradeable: 'no'
 value:
   usd: 0
   basis: held
@@ -85,6 +85,40 @@ checks:
   - evidence-3
   - justification
   - what
+- id: upgrade-locked
+  source: '0x64723cd66fddd06a836dbab11f31e4e3e4321f1d'
+  file: contracts/modular/SehemModularPrivateDeals.sol
+  line: 8
+  has: function _authorizeUpgrade(address) internal pure override {revert("Rules locked");}
+  says: the running implementation's upgrade hook reverts with no condition, so upgradeToAndCall can never pass
+  for:
+  - upgradeable
+  - notes
+- id: upgrade-reverts
+  call: '0x4b20f19d2c3f24d2dfe12ed5354a445822ccb693'
+  fn: upgradeToAndCall(address,bytes)()
+  args:
+  - '0x64723cd66fddd06a836dbab11f31e4e3e4321f1d'
+  - 0x
+  from: '0x0000000000000000000000000000000000000001'
+  reverts_with: Rules locked
+  says: an upgrade call through the proxy reverts at that hook
+  for:
+  - upgradeable
+- id: running-impl
+  storage: '0x4b20f19d2c3f24d2dfe12ed5354a445822ccb693'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x64723cd66fddd06a836dbab11f31e4e3e4321f1d'
+  says: that implementation is the one the proxy runs
+  for:
+  - upgradeable
+- id: no-proxy-admin
+  storage: '0x4b20f19d2c3f24d2dfe12ed5354a445822ccb693'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: 0
+  says: the proxy has no EIP-1967 admin, so no admin can replace the implementation another way
+  for:
+  - upgradeable
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -92,7 +126,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA recovery (SHMCommunityDeals.sol:37), owner-only setIdentityAttestor (25), and the always-reverting _authorizeUpgrade (SehemModularPrivateDeals.sol:8) all hold on the node"
+  claims: "1f390130f16046a056ebaacd6f29681dc7d9e2769104e5c5a01834c86d3b35ef"
 related: []
 ---
 
@@ -115,6 +155,7 @@ createCommunityDeal (contracts/modular/SHMCommunityDeals.sol, line 33) recovers 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Not upgradeable: the proxy (ERC1967Proxy, no admin slot) runs 0x6472…1f1d, whose `_authorizeUpgrade` (SehemModularPrivateDeals.sol line 8) reverts "Rules locked" with no condition; no other function writes the implementation. The fix named here, setIdentityAttestor, does not need an upgrade.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
 - Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 2 transactions called the address in the 90 days before the block.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
@@ -124,3 +165,4 @@ createCommunityDeal (contracts/modular/SHMCommunityDeals.sol, line 33) recovers 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: upgradeable corrected from yes to no on issue 346 (the UUPS hook always reverts); rating unchanged, as a migration notice is INFORMATIONAL whoever can upgrade.
