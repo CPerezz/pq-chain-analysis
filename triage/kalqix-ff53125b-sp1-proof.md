@@ -23,9 +23,9 @@ contract:
   upgradeable: "yes"
   admin: "0x1f9e817d7f26d5fbeb5543694c4186e9ff5380ca"
 value:
-  usd: 0
+  usd: 23147
   whose:
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -71,12 +71,66 @@ checks:
   has: 30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47
   says: the v6.1.0 verifier's code embeds BN254's base field modulus
   for: [what]
+- id: bridge-addr
+  call: '0xff53125b3ca2bb2879c26248d28c8ea8c05b0345'
+  fn: bridge()(address)
+  is: '0x3adfbdceec009cd6a99b6c8f9d80522598c7c8ac'
+  says: KalqiX's bridge is this address
+  for: [notes]
+- id: set-root
+  source: '0xf10744b51bcbf948aaba852f6bf7a86cb09ceaba'
+  file: project/contracts/KalqiX.sol
+  line: 214
+  has: 's.outputRoots[s.totalVerifiedProofs] = KalqiXStorage.OutputRoots('
+  says: a verified block stores the caller-given globalExitRoot and accountRoot
+  for: [notes]
+- id: verify-leaf
+  source: '0x41a7fc571c0e30f4dc8ae229f71eb2db993bde0c'
+  file: project/contracts/KalqiXBridge.sol
+  line: 928
+  has: 'bytes32 rollupExitRoot = IKalqiX(s.kalqiX).globalExitRoot();'
+  says: the bridge checks a claim's Merkle proof against KalqiX's stored root
+  for: [notes]
+- id: claim-pay
+  source: '0x41a7fc571c0e30f4dc8ae229f71eb2db993bde0c'
+  file: project/contracts/KalqiXBridge.sol
+  line: 421
+  has: 'IERC20(tokenAddress).safeTransfer('
+  says: a passing claim pays the claimed token out of the bridge
+  for: [notes]
+- id: bal-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args: ['0x3adfbdceec009cd6a99b6c8f9d80522598c7c8ac']
+  is: '15174514269'
+  says: USDT held by the bridge, in raw token units
+  for: [notes]
+- id: bal-link
+  call: '0x514910771af9ca656af840dff83e8264ecf986ca'
+  fn: balanceOf(address)(uint256)
+  args: ['0x3adfbdceec009cd6a99b6c8f9d80522598c7c8ac']
+  is: '548183610590000000000'
+  says: LINK held by the bridge, in raw token units
+  for: [notes]
+- id: bal-aave
+  call: '0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9'
+  fn: balanceOf(address)(uint256)
+  args: ['0x3adfbdceec009cd6a99b6c8f9d80522598c7c8ac']
+  is: '43576389990000000000'
+  says: AAVE held by the bridge, in raw token units
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: set-root, verify-leaf, claim-pay: a verified block sets the root the bridge pays claims against; valuer on bridge 0x3adfbdce at block 26588000: 23,146.93 USD, rounding to 23,147"
+  claims: "505c28927da9d2091bfae1ff05ac39c901f67f8dba44d7494804e856ccb7d789"
 related:
 - kalqixsp1verifier-12506fde-sp1-proof
 ---
@@ -104,6 +158,7 @@ KalqiX (implementation 0xf10744b5, behind a transparent proxy) stores its verifi
 - Sourcify/Blockscout for 0xff53125b3ca2bb2879c26248d28c8ea8c05b0345: verified, name TransparentUpgradeableProxy_
 - Sourcify/Blockscout for 0xf10744b51bcbf948aaba852f6bf7a86cb09ceaba: verified, name KalqiX
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
+- Escrow: a forged block lets verifyBlock store any globalExitRoot (set-root), which claimAsset trusts to pay out tokens (verify-leaf, claim-pay); the bridge (bridge-addr) holds 15,174.51 USDT, 548.18 LINK and 43.58 AAVE, 23,147 USD (bal-usdt, bal-link, bal-aave); no ETH.
 
 ### Questions
 
@@ -114,3 +169,4 @@ KalqiX (implementation 0xf10744b5, behind a transparent proxy) stores its verifi
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
+- 2026-12-09: valued at the bridge's escrow (was 0, held); same value on the wrapper's card kalqixsp1verifier-12506fde, not additive.

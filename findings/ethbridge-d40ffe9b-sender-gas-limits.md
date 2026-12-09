@@ -13,6 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413'
+  project: trac-network
   name: EthBridge
   code: verified
   code_url: https://etherscan.io/address/0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413#code
@@ -145,6 +146,14 @@ checks:
   says: EIP-8151 adds 3,100 gas to a recovery of a cold address, 200 of a warm one
   for:
   - notes
+- id: team
+  source: '0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413'
+  file: EthBridge.sol
+  line: 1605
+  has: '@author Leonardo Cardoso - <leonardo.cardoso@trac.network>'
+  says: the contract's author line gives a trac.network address
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -167,6 +176,12 @@ reviews:
     0x839e0f56, sent by the voucher''s own account (no code), had a 95,184 limit, 957 above the least that passes
     (author''s and refuter''s bisects), and runs out of gas in the EIP-8151 replay; a reverted voucher stays redeemable.
     LOW PQ-18, liveness, candidate (no more-gas run). Refuter agreed with no objection.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "4bcb3b5c81add1f080e257c44183f628c65e61d1ab62c90d5dce118aed2fd3e7"
 related: []
 ---
 
@@ -187,6 +202,7 @@ bridgeIn(account, value, token, nonce, signature) (EthBridge.sol lines 1696-1726
 
 ### Checks
 
+- Team: line 1605 of EthBridge.sol in the verified source reads "@author Leonardo Cardoso - <leonardo.cardoso@trac.network>".
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: a gas amount fixed in code: the only STATICCALL to address 1 is given GAS (bytes 855afa); the other CALL is the token transfer.
 - Ruled out: a signature refusal rather than gas: CANISTER has no code, and the eip8151 run fails with OutOfGasError at the full limit.

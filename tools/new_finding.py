@@ -166,6 +166,138 @@ def verification(address: str) -> tuple[bool, str]:
     return False, ""
 
 
+def sources_of(address: str, cache: Path | None = None) -> dict[str, str]:
+    """Verified source files of ADDRESS, path -> text: Sourcify, else Blockscout. {} when it is not verified."""
+    if not re.fullmatch(r"0x[0-9a-fA-F]{40}", str(address)):  # it becomes a file name and part of a URL
+        return {}
+    hit = cache / f"{address}.json" if cache else None
+    if hit and hit.exists():
+        return json.loads(hit.read_text())
+    out = {}
+    status, body = http_get(f"https://sourcify.dev/server/v2/contract/1/{address}?fields=sources")
+    if status == 200 and body and body.get("sources"):
+        out = {k: v.get("content", "") for k, v in body["sources"].items()}
+    else:
+        status, body = http_get(f"https://eth.blockscout.com/api/v2/smart-contracts/{address}")
+        if status == 200 and body and body.get("is_verified"):
+            out = {body.get("file_path") or f"{body.get('name') or 'contract'}.sol": body.get("source_code") or ""}
+            out.update({s["file_path"]: s["source_code"] for s in body.get("additional_sources") or []})
+    if hit and out:
+        hit.parent.mkdir(parents=True, exist_ok=True)
+        hit.write_text(json.dumps(out))
+    return out
+
+
+# --- the upgrade hook of a UUPS implementation, read from its source -------------------------------------------
+
+SOL_NOISE = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
+SOL_UNIT = re.compile(r"\b(contract|library|interface)\s+(\w+)([^{;]*)\{")
+SOL_FN = re.compile(r"\b(function|modifier)\s+(\w+)\s*\(")
+# what writes the implementation slot: OpenZeppelin's internal steps, the library call, or the slot named outright
+SLOT_WRITE = re.compile(r"\b(?:_setImplementation|_upgradeTo|_upgradeToAndCall|_upgradeToAndCallUUPS|_upgradeToAndCallSecure)\s*\("
+                        r"|\bERC1967Utils\s*\.\s*upgradeToAndCall\s*\(|IMPLEMENTATION_SLOT|" + SLOT_1967_IMPL)
+SLOT_STEPS = {"_setImplementation", "_upgradeTo", "_upgradeToAndCall", "_upgradeToAndCallUUPS", "_upgradeToAndCallSecure", "upgradeToAndCall"}
+NOT_MODIFIERS = {"internal", "external", "public", "private", "virtual", "override", "view", "pure", "payable", "returns"}
+
+
+def _close(s: str, i: int, o: str, c: str) -> int:
+    """Index just past the bracket closing the one at s[i]; -1 if it never closes."""
+    depth = 0
+    for j in range(i, len(s)):
+        depth += (s[j] == o) - (s[j] == c)
+        if depth == 0:
+            return j + 1
+    return -1
+
+
+def sol_functions(files: dict[str, str]) -> tuple[list[dict], dict[str, set]]:
+    """Every function and modifier in FILES (comments and strings blanked): kind, name, args (count), head (between
+    the arguments and the body), body (None when it has none), unit (the contract it is in), path; and each
+    contract's parents."""
+    fns, parents = [], {}
+    for path, raw in files.items():
+        src = SOL_NOISE.sub(lambda m: '""' if m.group(0)[0] in "\"'" else " ", raw)
+        units = []
+        for m in SOL_UNIT.finditer(src):
+            end = _close(src, m.end() - 1, "{", "}")
+            units.append((m.start(), end, m.group(2), m.group(1)))
+            bases = m.group(3).split(" is ", 1)[1] if " is " in f" {m.group(3)} " else ""
+            parents[m.group(2)] = {b.split("(")[0].strip() for b in re.sub(r"\([^()]*\)", "", bases).split(",") if b.strip()}
+        for m in SOL_FN.finditer(src):
+            a_end = _close(src, m.end() - 1, "(", ")")
+            if a_end < 0:
+                continue
+            args = src[m.end():a_end - 1].strip()
+            stop = re.compile(r"[{;]").search(src, a_end)
+            if not stop:
+                continue
+            body = None
+            if stop.group(0) == "{":
+                b_end = _close(src, stop.start(), "{", "}")
+                body = src[stop.start() + 1:b_end - 1] if b_end > 0 else ""
+            unit = next((u for u in units if u[0] < m.start() < u[1]), (0, 0, "", ""))
+            fns.append({"kind": m.group(1), "name": m.group(2), "args": len(_top_split(args)) if args else 0,
+                        "head": src[a_end:stop.start()], "body": body, "unit": unit[2], "unit_kind": unit[3], "path": path})
+    return fns, parents
+
+
+def _top_split(s: str) -> list[str]:
+    """S split on its top-level commas."""
+    out, depth, cur = [], 0, ""
+    for ch in s:
+        depth += (ch in "([") - (ch in ")]")
+        if ch == "," and depth == 0:
+            out.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    return out + [cur]
+
+
+def uups_hook_locked(files: dict[str, str]) -> tuple[bool | None, str]:
+    """Whether a UUPS implementation can never be upgraded, from its verified source FILES: True when its most-derived
+    `_authorizeUpgrade(address)` always reverts and nothing else writes the implementation slot, False when it can be
+    upgraded, None when this reading cannot follow it. The reason comes second."""
+    fns, parents = sol_functions(files)
+    hooks = [f for f in fns if f["kind"] == "function" and f["name"] == "_authorizeUpgrade" and f["body"] is not None]
+    if not hooks:
+        return None, "no _authorizeUpgrade with a body"
+    if any(h["args"] != 1 for h in hooks):
+        return False, "a second _authorizeUpgrade takes other arguments"
+
+    def above(unit: str, seen: set) -> set:
+        for p in parents.get(unit, ()):
+            if p not in seen:
+                seen.add(p)
+                above(p, seen)
+        return seen
+
+    overridden = set().union(*(above(h["unit"], set()) for h in hooks))
+    last = [h for h in hooks if h["unit"] not in overridden]
+    if len(last) != 1:
+        return None, "cannot tell which _authorizeUpgrade is the most derived"
+    hook = last[0]
+    if not re.match(r"\s*(revert\b|require\s*\(\s*false\b|assert\s*\(\s*false\b)", hook["body"]):
+        return False, f"_authorizeUpgrade in {hook['unit']} does not always revert"
+    head = re.sub(r"\boverride\s*\([^)]*\)|\breturns\s*\([^)]*\)|\([^()]*\)", " ", hook["head"])
+    for name in set(re.findall(r"\b\w+\b", head)) - NOT_MODIFIERS:
+        defs = [f for f in fns if f["kind"] == "modifier" and f["name"] == name and f["body"] is not None]
+        if not defs or any("_;" not in d["body"] or re.search(r"\b(if|return)\b|\?", d["body"]) for d in defs):
+            return None, f"the modifier {name} of _authorizeUpgrade may skip its body"
+    for f in fns:
+        if f["body"] is None or f is hook or re.search(r"\b(view|pure)\b", f["head"]):
+            continue
+        if f["name"] in SLOT_STEPS and re.search(r"\b(internal|private)\b", f["head"]):
+            continue  # one of the steps of an upgrade: what matters is who calls it
+        if SLOT_WRITE.search(f["body"]) and not re.search(r"\b_authorizeUpgrade\s*\(", f["body"]):
+            return False, f"{f['name']} in {f['unit']} writes the implementation without _authorizeUpgrade"
+        if "openzeppelin" not in f["path"].lower() and re.search(
+                r"\bsstore\s*\(|\.delegatecall\b|\bfunctionDelegateCall\s*\((?!\s*address\s*\(\s*this\s*\))", f["body"]):
+            return None, f"{f['name']} in {f['unit']} writes storage by assembly or delegatecalls another contract"
+    return True, f"_authorizeUpgrade in {hook['unit']} always reverts and no other function writes the implementation"
+
+
+
 # --- value --------------------------------------------------------------------------------------------------
 
 class Value:
@@ -274,13 +406,16 @@ def _text(raw: bytes) -> str:
 # --- the facts of one address at one block --------------------------------------------------------------------
 
 def read_facts(address: str, block_no: int, names: bool = True, valuer: Value | None = None) -> tuple[dict, list[str]]:
-    """What this tool reads about ADDRESS at BLOCK_NO, and the log of the reads. Empty or None = not established.
+    """What this tool reads about ADDRESS at BLOCK_NO: the log of the reads, and `questions` for a person to settle.
+    Empty or None = not established.
 
     code_bytes, code_hash, delegation (the target of an EIP-7702 account), proxy_of, proxy_kind, upgradeable
     ("yes", "no" or ""), admin, verified (None when `names` is off), name, value_usd, eth, tokens_held (None without a
     `valuer`). Rules for `upgradeable`, all conservative:
       a proxy with the EIP-1967 admin slot set (ZeppelinOS's for its proxies)        yes, admin = that address
-      a proxy without it whose implementation has an upgrade function               yes, admin = owner() if it answers
+      a proxy without it whose implementation has an upgrade function: yes, admin = owner() if it answers; but no
+        when the implementation's verified source shows its `_authorizeUpgrade(address)` always reverts and nothing
+        else writes the implementation slot (a question when the source cannot be followed, or `names` is off)
       a beacon proxy whose beacon answers owner()                                   yes, admin = that owner
       a fixed clone (EIP-1167), or no proxy: the code that runs has no DELEGATECALL
         and no upgrade function                                                     no
@@ -289,7 +424,8 @@ def read_facts(address: str, block_no: int, names: bool = True, valuer: Value | 
     at, log = hex(block_no), []
     code = bytes.fromhex(rpc("eth_getCode", [address, at])[2:])
     f = {"code_bytes": len(code), "code_hash": "0x" + k256(code).hex() if code else None, "delegation": None, "proxy_of": None,
-         "proxy_kind": None, "upgradeable": "", "admin": "", "verified": None, "name": "", "value_usd": None, "eth": None, "tokens_held": None}
+         "proxy_kind": None, "upgradeable": "", "admin": "", "verified": None, "name": "", "value_usd": None, "eth": None, "tokens_held": None,
+         "questions": []}
     if not code:
         log.append(f"eth_getCode at block {block_no:,}: no code")
         return f, log
@@ -344,6 +480,15 @@ def read_facts(address: str, block_no: int, names: bool = True, valuer: Value | 
             if opcode_scan(icode)[0] & UPGRADE_SELECTORS:
                 f["upgradeable"], f["admin"] = "yes", owner or ""
                 log.append(f"EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block {block_no:,}: {owner or 'no answer'}")
+                files = sources_of(f["proxy_of"]) if names else {}
+                locked, why = uups_hook_locked(files) if files else (None, "its source was not read" if not names else "its source is not verified")
+                if locked:
+                    f["upgradeable"] = "no"
+                    log.append(f"not upgradeable: in the verified source of {f['proxy_of']}, {why}")
+                elif locked is None:
+                    f["questions"].append(f"Is the implementation {f['proxy_of']} upgradeable? The tool did not follow its upgrade path ({why}); upgradeable says yes until a person reads it.")
+                else:
+                    log.append(f"the verified source of {f['proxy_of']} can upgrade: {why}")
             else:
                 log.append("EIP-1967 admin slot empty and no upgrade function in the implementation; upgradeable left empty")
     elif f["proxy_kind"] == "beacon":
@@ -404,11 +549,17 @@ def selftest() -> int:
     want("ZeppelinOS implementation slot", SLOT_ZOS_IMPL, "7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3")
     want("ZeppelinOS admin slot", SLOT_ZOS_ADMIN, "10d6a54a4754c8869d6886b5f5d7fbfa5b4522237ea5c60d11bc4e7a1ff9390b")
     want("selector of transfer(address,uint256)", sel("transfer(address,uint256)"), "a9059cbb")
+    for what, files, expected in HOOK_FIXTURES:
+        want(what, uups_hook_locked(files)[0], expected)
     for name, address, expected in SELFTEST:
         f, _ = read_facts(address, block, names=False)
         for key, value in expected.items():
             want(f"{name} {address} {key}", f[key], value)
-    print("\n".join(bad) if bad else f"selftest passed: {len(SELFTEST)} contracts at block {block:,}")
+    for name, address, expected in SELFTEST_NAMED:
+        f, _ = read_facts(address, block)
+        for key, value in expected.items():
+            want(f"{name} {address} {key}", f[key], value)
+    print("\n".join(bad) if bad else f"selftest passed: {len(SELFTEST) + len(SELFTEST_NAMED)} contracts at block {block:,}")
     return 1 if bad else 0
 
 
@@ -429,6 +580,50 @@ SELFTEST = [
      {"code_bytes": 23, "delegation": "0x1e68c71fa1b7c3efd4a576b5551d2e8004f96ea7", "proxy_of": None, "upgradeable": ""}),
     ("a Safe proxy, its singleton in slot 0", "0x690f0581ececcf8389c223170778cd9d029606f2",
      {"code_bytes": 170, "proxy_kind": "safe", "proxy_of": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552", "upgradeable": ""}),
+]
+SELFTEST_NAMED = [  # read with Sourcify/Blockscout
+    ("SehemModularPrivateDeals, a UUPS proxy whose upgrade hook always reverts", "0x4b20f19d2c3f24d2dfe12ed5354a445822ccb693",
+     {"proxy_of": "0x64723cd66fddd06a836dbab11f31e4e3e4321f1d", "upgradeable": "no", "questions": []}),
+]
+_UUPS = """abstract contract UUPSUpgradeable {
+    function upgradeToAndCall(address newImplementation, bytes memory data) public payable virtual onlyProxy {
+        _authorizeUpgrade(newImplementation);
+        _upgradeToAndCallUUPS(newImplementation, data);
+    }
+    function _authorizeUpgrade(address newImplementation) internal virtual;
+    function _upgradeToAndCallUUPS(address newImplementation, bytes memory data) private {
+        ERC1967Utils.upgradeToAndCall(newImplementation, data);
+    }
+    modifier onlyProxy() { _checkProxy(); _; }
+}
+"""
+_LOCKED = """contract Locked is UUPSUpgradeable, Base(1) {
+    // function upgradeTo(address a) external { _upgradeToAndCallUUPS(a, ""); }
+    function _authorizeUpgrade(address) internal override onlyProxy { revert("Rules locked {"); }
+}
+"""
+_SIG = """
+contract WithSig is Locked {
+    function upgradeToWithSig(address a, bytes calldata sig) external {
+        _authorizeUpgrade(a, sig);
+        _upgradeToAndCallUUPS(a, "");
+    }
+    function _authorizeUpgrade(address a, bytes calldata sig) internal view { require(check(a, sig)); }
+}
+"""
+HOOK_FIXTURES = [  # (what, source files, expected): the source shapes of #345 and #346
+    ("hook always reverts, no other writer", {"oz/UUPS.sol": _UUPS, "Locked.sol": _LOCKED}, True),
+    ("hook reverts but upgradeToWithSig writes the slot", {"oz/UUPS.sol": _UUPS, "Locked.sol": _LOCKED + _SIG}, False),
+    ("hook reverts but executeUpgrade writes the slot", {"oz/UUPS.sol": _UUPS, "Locked.sol":
+        """contract Locked is UUPSUpgradeable, Base(1) {
+    function _authorizeUpgrade(address) internal override onlyProxy { revert("Rules locked"); }
+    function executeUpgrade(address a) external onlyOwner { ERC1967Utils.upgradeToAndCall(a, ""); }
+}
+"""}, False),
+    ("hook checks the caller", {"oz/UUPS.sol": _UUPS, "Locked.sol": _LOCKED.replace('revert("Rules locked {")', "require(msg.sender == owner)")}, False),
+    ("hook overridden by a child", {"oz/UUPS.sol": _UUPS, "Locked.sol": _LOCKED + "contract Open is Locked {\n"
+                                    "    function _authorizeUpgrade(address) internal override {}\n}\n"}, False),
+    ("hook's modifier may skip it", {"oz/UUPS.sol": _UUPS.replace("_checkProxy(); _;", "if (x) _;"), "Locked.sol": _LOCKED}, None),
 ]
 
 
@@ -464,6 +659,7 @@ def main():
     block_no, timestamp = block_time(args.block)
     as_of = datetime.fromtimestamp(timestamp, tz=timezone.utc).date().isoformat()
     f, checks = read_facts(address, block_no, valuer=Value(hex(block_no), timestamp))
+    questions = "".join(f"\n\n### Questions\n\n" + "\n".join(f"- {q_}" for q_ in f["questions"])) if f["questions"] else ""
     if not f["code_bytes"]:
         sys.exit(f"{address} has no code at block {block_no:,}")
     name, proxy_of, upgradeable, admin, usd = f["name"], f["proxy_of"], f["upgradeable"], f["admin"], f["value_usd"]
@@ -555,7 +751,7 @@ TODO: the path through the code, for this contract.
 
 ### History
 
-- {today}: scaffolded by tools/new_finding.py at block {block_no}.
+- {today}: scaffolded by tools/new_finding.py at block {block_no}.{questions}
 """
     out_path.write_text("\n".join(line.rstrip() for line in body.split("\n")))
     print(str(out_path))

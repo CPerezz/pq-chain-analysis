@@ -2,7 +2,7 @@
 id: contract-767c8bb1-fixed-gas-recovery
 format: 2
 title: An unnamed trading bot's fixed ecrecover gas reverts every signed order
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas and the signer key are constants in code that is not a proxy.
 category: breaks-at-activation
@@ -126,6 +126,12 @@ reviews:
     call. EIP-8151 makes the call fail, and the bot then reverts every order. Move order flow to a new bot that
     gives ecrecover all its gas; this one''s 3,000 is fixed in its code. CRITICAL PQ-14 (candidate), re-rated from
     the old MEDIUM entry. Refuter agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runtime 0x1cb: STATICCALL(3000, 0x01) then JUMPI to 0x01da on success, else jump to the revert; signer is a constant; no DELEGATECALL; node checks hold"
+  claims: "61f323222357d479056f24b2a894d4f201871b2938f27b5f9ed423321af72db9"
 related: []
 ---
 
@@ -154,3 +160,4 @@ Unverified code, read from the disassembly (offsets corrected by one) and the de
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: confirmed by a second check of the runtime and every check.

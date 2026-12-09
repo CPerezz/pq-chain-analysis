@@ -2,7 +2,7 @@
 id: contract-199b0999-fixed-gas-recovery
 format: 2
 title: A relayed-call wallet's fixed 3,000-gas owner check locks its tokens for good
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas is a constant; the wallet is no proxy, and changeOwner replaces the key, not the gas.
 category: breaks-at-activation
@@ -119,6 +119,12 @@ reviews:
     through a call to the ecrecover precompile with a fixed 3,000 gas and no update path, so under EIP-8151 every
     relayed call fails. Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). Author and refuter agreed; filed
     at the study lead''s word (2026-12-02).'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runtime 0x3de: CALL(3000, 0x01), result popped, output word 0xc0 compared with the owner in slot 0; no DELEGATECALL, one SSTORE"
+  claims: "8abd8afb19d43e542cb44678d168c8bca3070c48c881162e348e73f1f02b715c"
 related: []
 ---
 
@@ -148,3 +154,4 @@ Unverified Vyper code. The four relayed functions (selectors 049afdbf, c9162298,
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: confirmed by a second check of the runtime and every check.
