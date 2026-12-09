@@ -4,7 +4,7 @@ format: 2
 title: 'BronPaymaster: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The paymaster's EntryPoint deposit is 0; once funded, a signer with real code breaks the sponsorship.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -89,6 +89,72 @@ checks:
   says: a transaction in which this contract recovered a signature
   for:
   - evidence-3
+- id: not-paused
+  call: '0x1805262288a1e931ea3fca239d206f2f3ce93c16'
+  fn: paused()(bool)
+  is: false
+  says: The paymaster is not paused at the block
+  for:
+  - evidence-3
+  - notes
+- id: deposit-zero
+  call: '0x433709009b8330fda32311df1c2afa402ed8d009'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x1805262288a1e931ea3fca239d206f2f3ce93c16'
+  is: 0
+  says: The paymaster's deposit on the EntryPoint is 0 at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: aa31-gate
+  source: '0x433709009b8330fda32311df1c2afa402ed8d009'
+  file: contracts/core/EntryPoint.sol
+  line: 662
+  has: revert FailedOp(opIndex, "AA31 paymaster deposit too low");
+  says: The EntryPoint reverts a sponsored op when the paymaster's deposit cannot cover the prefund
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: aa31-before-sig
+  source: '0x433709009b8330fda32311df1c2afa402ed8d009'
+  file: contracts/core/EntryPoint.sol
+  line: 665
+  has: (context, validationData) = _callValidatePaymasterUserOp(opIndex, op, opInfo);
+  says: The deposit check runs before the EntryPoint calls into the paymaster's signature check
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: deposit-fn
+  source: '0x1805262288a1e931ea3fca239d206f2f3ce93c16'
+  file: npm/accountabstraction@0.9.0/contracts/core/BasePaymaster.sol
+  line: 109
+  has: function deposit() public payable {
+  says: deposit is a public payable function anyone can call to fund the paymaster's EntryPoint deposit
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: owner-code
+  code: '0xa5b7329fd4bb374672c4dda903ec4758c4be4ad7'
+  is: empty
+  says: 'the owner''s account has no code: an ECDSA key controls it'
+  for:
+  - evidence-2
+  - notes
+- id: owner-nonce
+  nonce: '0xa5b7329fd4bb374672c4dda903ec4758c4be4ad7'
+  is: 20
+  says: The owner has sent 20 transactions
+  for:
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -96,19 +162,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: EntryPoint deposit 0 and AA31 runs before the paymaster check (EntryPoint.sol:662,665); public deposit() (BasePaymaster.sol:109) reopens it; setVerifyingSigner by live owner"
+  claims: "9eaad2669291019e2ab5bdd238d5818c933788e555497327f55e4c9c6cf69034"
 related: []
 ---
 
 ## What happens
 
-BronPaymaster checks an ECDSA signature in _validatePaymasterUserOp and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setVerifyingSigner changes the signer.
+BronPaymaster's signed sponsorship is shut: its EntryPoint deposit is 0, so AA31 reverts the op before the signature check runs. Anyone can call deposit() to fund it, then a signer with real code breaks the sponsorship. EIP-7702 delegations work; setVerifyingSigner replaces the signer first.
 
 ## Evidence
 
-- [_validatePaymasterUserOp](https://etherscan.io/address/0x1805262288a1e931ea3fca239d206f2f3ce93c16#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setVerifyingSigner](https://etherscan.io/address/0x1805262288a1e931ea3fca239d206f2f3ce93c16#code) changes the signer (through _setVerifyingSigner); only the owner can call it.
-- The signer at the block is [0xfa0b…2ffd](https://etherscan.io/address/0xfa0b384d00e7d62df4c5d79cfccb51381fe72ffd), an account without code.
+- [The EntryPoint](https://etherscan.io/address/0x433709009b8330fda32311df1c2afa402ed8d009#code) reverts with AA31 when a paymaster's deposit cannot cover the prefund, before it calls the paymaster's validatePaymasterUserOp.
+- [deposit](https://etherscan.io/address/0x1805262288a1e931ea3fca239d206f2f3ce93c16#code) is public and payable; anyone can fund the EntryPoint deposit. setVerifyingSigner replaces the signer, and only the owner can call it.
+- [This paymaster](https://etherscan.io/address/0x1805262288a1e931ea3fca239d206f2f3ce93c16) is not paused and its EntryPoint deposit is 0 at the block.
 
 ## Reviewer notes
 
@@ -120,7 +192,7 @@ _validatePaymasterUserOp (project/contracts/BronPaymaster.sol, line 142) recover
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-08-21, recovering 0xfa0b…2ffd; 56 transactions called the address in the 90 days before the block.
+- The signature path is dormant: _validatePaymasterPrepayment (EntryPoint.sol, line 651) calls _tryDecrementDeposit before _callValidatePaymasterUserOp (line 665), reverting AA31 (line 662) when the deposit cannot cover the prefund; the paymaster's EntryPoint deposit is 0 at the block, so no op reaches _validatePaymasterUserOp's signature check. The path is not closed for good: deposit() (BasePaymaster.sol, line 109) is public and payable, so anyone can fund it.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -128,3 +200,4 @@ _validatePaymasterUserOp (project/contracts/BronPaymaster.sol, line 142) recover
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the zero EntryPoint deposit, the AA31 gate it fails, and anyone's way to fund it; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'Buffer: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Signed artist claims pay from an empty sales balance; once ETH arrives, a signer with real code breaks them.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,98 @@ checks:
   - evidence-3
   - justification
   - what
+- id: clone
+  bytecode: '0x50ffa6a89f7624aded16155030883ba70d61836e'
+  has: '5902462df7adaa4df871cf897589178b7e0b2210'
+  says: This address is a minimal proxy that runs the Buffer code at 0x5902462df7adaa4df871cf897589178b7e0b2210
+  for:
+  - evidence-3
+  - notes
+- id: claim-pause
+  source: '0x5902462df7adaa4df871cf897589178b7e0b2210'
+  file: src/backend/contracts/manyArtists/evolving/fixedPrices/splitter/Buffer.sol
+  line: 270
+  has: ') external whenNotPaused {'
+  says: artistSaleClaim runs only while the splitter is not paused
+  for:
+  - notes
+- id: claim-debit
+  source: '0x5902462df7adaa4df871cf897589178b7e0b2210'
+  file: src/backend/contracts/manyArtists/evolving/fixedPrices/splitter/Buffer.sol
+  line: 276
+  has: sales.ethBalance -= uint96(payout);
+  says: A claim admitted by signature debits its payout from the sales balance
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: checked-math
+  source: '0x5902462df7adaa4df871cf897589178b7e0b2210'
+  file: src/backend/contracts/manyArtists/evolving/fixedPrices/splitter/Buffer.sol
+  line: 2
+  has: pragma solidity 0.8.16;
+  says: Solidity 0.8 arithmetic reverts when the debit exceeds the sales balance
+  for:
+  - what
+  - notes
+- id: not-paused
+  call: '0x50ffa6a89f7624aded16155030883ba70d61836e'
+  fn: paused()(bool)
+  is: false
+  says: The splitter is not paused at the block
+  for:
+  - evidence-3
+  - notes
+- id: sales-empty
+  call: '0x50ffa6a89f7624aded16155030883ba70d61836e'
+  fn: sales()(uint16,uint16,uint16,uint16,uint16,uint96,uint96)
+  is:
+  - 4500
+  - 300
+  - 3000
+  - 2000
+  - 200
+  - 0
+  - 0
+  says: The sales balance is 0 at the block, so any positive payout reverts
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: eth-held
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x50ffa6a89f7624aded16155030883ba70d61836e'
+  is: 0
+  says: The splitter holds no ETH at the block
+  for:
+  - evidence-3
+  - notes
+- id: refill-receive
+  source: '0x5902462df7adaa4df871cf897589178b7e0b2210'
+  file: src/backend/contracts/manyArtists/evolving/fixedPrices/splitter/Buffer.sol
+  line: 88
+  has: receive() external payable {
+  says: Anyone can send ETH to the splitter
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: refill-credit
+  source: '0x5902462df7adaa4df871cf897589178b7e0b2210'
+  file: src/backend/contracts/manyArtists/evolving/fixedPrices/splitter/Buffer.sol
+  line: 105
+  has: sales.ethBalance += uint96(msg.value);
+  says: ETH from any sender other than the NFT contract is credited to the sales balance, which reopens the claim
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,18 +200,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: validateSignature (Buffer.sol:346-347) accepts only the stored signer, with no ERC-1271 path; setSigner (line 131) is owner-only and the owner is a live 7702-delegated account."
   claims: "e28f33549be4982274ef2a1b0f80e90fc52330df240900e4c8dab4e2dae7c98e"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sales balance 0 and no ETH held; receive credits sales (Buffer.sol:105) so anyone reopens it; setSigner (Buffer.sol:131) replaces the EOA signer"
+  claims: "637cc53530b20852c672887f9104f251c38afe99186de2c3fc5c1934f06ddadc"
 related: []
 ---
 
 ## What happens
 
-Buffer checks an ECDSA signature in validateSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Buffer's signed artistSaleClaim is shut: its sales balance is 0, so any payout reverts after the signature passes. Anyone can send ETH to refill it, then a signer with real code breaks the claim. EIP-7702 delegations still work; setSigner can replace the signer first.
 
 ## Evidence
 
-- [validateSignature](https://etherscan.io/address/0x5902462df7adaa4df871cf897589178b7e0b2210#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x5902462df7adaa4df871cf897589178b7e0b2210#code) changes the signer; only the owner can call it.
-- The signer at the block is [0xb15d…74f7](https://etherscan.io/address/0xb15dfb31a96b94ec150a237bfc3d464affe774f7), an account without code.
+- [artistSaleClaim](https://etherscan.io/address/0x5902462df7adaa4df871cf897589178b7e0b2210#code) checks the signature with ECDSA against the stored signer, then debits the payout from the sales balance and sends it.
+- [receive](https://etherscan.io/address/0x5902462df7adaa4df871cf897589178b7e0b2210#code) credits ETH from anyone but the NFT contract to the sales balance; setSigner replaces the signer, and only the owner can call it.
+- [This splitter](https://etherscan.io/address/0x50ffa6a89f7624aded16155030883ba70d61836e) is not paused, and at the block it holds no ETH and its sales balance is 0.
 
 ## Reviewer notes
 
@@ -131,7 +229,7 @@ validateSignature (src/backend/contracts/manyArtists/evolving/fixedPrices/splitt
 
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: artistSaleClaim (src/backend/contracts/manyArtists/evolving/fixedPrices/splitter/Buffer.sol, line 266) runs whenNotPaused (paused() is false), recovers the signature, then debits the payout from the sales balance (line 276), which is 0 at the block, so the transfer reverts. The path is not closed for good: receive() (line 88) credits any direct ETH deposit (or purchase through the NFT contract) to the sales balance, reopening the claim.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +237,4 @@ validateSignature (src/backend/contracts/manyArtists/evolving/fixedPrices/splitt
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the empty sales balance and how a direct ETH deposit refills it; migration notice and rating stand.
