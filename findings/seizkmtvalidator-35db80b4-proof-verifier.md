@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyTx (SeiZkMtValidator 17-27) checks a Groth16 proof on 0x08 (verifier 27, 512); node: oracle maps eid 30280 here, verify (175-190) passes it to the ULN (233), owner Safe can reset"
   claims: "8ade729bce58b576598ded96f5ca05b9edd17171072e89012a8ba1294d56a3c7"
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyTx (SeiZkMtValidator.sol:17-27) needs a Groth16 proof on pairing 0x08; the oracle maps eid 30280 to it, verify (175-190) then calls the receive library (233)"
+  claims: "d2061cbb7afca72bc6438ce06a41601eb3d3a6c3a60ff56b772b184ed2153224"
 related: []
 ---
 

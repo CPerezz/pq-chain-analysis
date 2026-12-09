@@ -109,6 +109,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateMPT (ZKMptValidator.sol 26-35) requires a Groth16 proof ending in pairing 0x08 (MptVerifier 135) and returns its hashes; proxy slot, admin and admin owner match the node"
   claims: "8d1e4b74c7ee0815294397f07dad9884131e5ff6c20792f0109953710672424b"
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateMPT (ZKMptValidator.sol:32-34) needs a Groth16 proof on pairing 0x08 (MptVerifier.sol:135) and returns the proven hashes; proxy admin's owner is the oracles' Safe"
+  claims: "21b7520d68c23e589b6c9e0bc24bcc5e5318fc5ca7e8ac70560093d2a67f4090"
 related: []
 ---
 

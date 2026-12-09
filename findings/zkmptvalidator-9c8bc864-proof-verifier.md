@@ -116,6 +116,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateMPT requires a BN254 Groth16 proof (ZKMptValidator.sol 32, pairing at 135); oracle 0xe014fe8c names it and passes the proven hashes to the ULN (ZkBridgeOracle.sol 70-71, 129)"
   claims: "a8f7bdf7f457008602df95ef7763cf0f3a69fb16b5abbe79403893f364328739"
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateMPT (ZKMptValidator 26-35) requires a Groth16 proof on 0x08 (verifier 135); node: oracle 0xe014fe8c uses it in updateFpHash (68-71) to the ULN (129); owner 3-of-n Safe can reset (209)"
+  claims: "7df04c9e76eae302b4a0d214d93d8e31781e31301f0b330293c346c5cf585d78"
 related: []
 ---
 
