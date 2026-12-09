@@ -4,7 +4,7 @@ format: 2
 title: 'LegendsOfVenariAlphaPass: replace the signer before it takes real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale is off; the owner can reopen it with flipPresaleState before a signer takes code.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,39 @@ checks:
   - evidence-3
   - justification
   - what
+- id: presale-condition
+  source: '0x4e34ec528a663194f4dfe40641e8a3a98abb6e84'
+  file: 'Users/jingsongdu/Documents/lov-smart-contracts/contracts/LegendsOfVenariAlphaPass.sol'
+  line: 173
+  has: 'require(_isPresaleActive, "Presale not active");'
+  says: 'partnerMint, the signed entry, requires the presale active'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: presale-closed
+  call: '0x4e34ec528a663194f4dfe40641e8a3a98abb6e84'
+  fn: 'getPreSaleState()(bool)'
+  is: 'False'
+  says: 'The presale is off at the block'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: presale-setter
+  source: '0x4e34ec528a663194f4dfe40641e8a3a98abb6e84'
+  file: 'Users/jingsongdu/Documents/lov-smart-contracts/contracts/LegendsOfVenariAlphaPass.sol'
+  lines:
+  - 271
+  - 272
+  has: 'function flipPresaleState() external onlyOwner {'
+  says: 'The owner can reopen the presale'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,19 +113,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: brief checks hold: partnerMint needs presale, off; owner 0x8b61..83bf (no code, nonce 575 on node) can flipPresaleState and setSignVerifier"
+  claims: "3b0b1ff2ab450176523fcb69930984c7b61b0fa2eb5950281d84fdf356e4fa21"
 related: []
 ---
 
 ## What happens
 
-LegendsOfVenariAlphaPass accepts a call to partnerMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignVerifier changes the signer.
+LegendsOfVenariAlphaPass accepts a call to partnerMint only with an ECDSA signature of the signer it keeps in storage. partnerMint also needs the presale active; it is off. The owner can turn it back on and replace the signer first.
 
 ## Evidence
 
 - [partnerMint](https://etherscan.io/address/0x4e34ec528a663194f4dfe40641e8a3a98abb6e84#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignVerifier](https://etherscan.io/address/0x4e34ec528a663194f4dfe40641e8a3a98abb6e84#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0xf79e…6a8f](https://etherscan.io/address/0xf79e8a0d24cf91ee36c8a7e7db8aa95fbf7d6a8f), an account without code.
+- [flipPresaleState and setSignVerifier](https://etherscan.io/address/0x4e34ec528a663194f4dfe40641e8a3a98abb6e84#code) reopen the presale and replace the signer; only the owner can call them.
+- The presale is off; the owner is [0x8b61…83bf](https://etherscan.io/address/0x8b6121e1ed4a63f003f3a0fee536c6f2976983bf), an account without code.
 
 ## Reviewer notes
 
@@ -104,7 +143,7 @@ partnerMint (Users/jingsongdu/Documents/lov-smart-contracts/contracts/LegendsOfV
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-01-26, recovering 0xf79e…6a8f; 31 transactions called the address in the 90 days before the block.
+- The signature path is dormant: getPreSaleState() is false and partnerMint (line 173) needs it true. The owner, an account without code that has sent transactions, can reopen it with flipPresaleState (line 271); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +151,4 @@ partnerMint (Users/jingsongdu/Documents/lov-smart-contracts/contracts/LegendsOfV
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states presale off and owner can reopen and how it reopens; migration notice and rating stand.

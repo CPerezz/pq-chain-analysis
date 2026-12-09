@@ -4,7 +4,7 @@ format: 2
 title: 'NFT721A: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Signed mints are sold out. If the owner raises the cap, a signer with real code breaks them; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,96 @@ checks:
   - evidence-3
   - justification
   - what
+- id: wl-condition
+  source: '0x96bb01561a8c8c77fa64e3a06aeb8ecf39038eb8'
+  file: 'contracts/NFT721AMUL.sol'
+  line: 89
+  has: 'require(whiteListMintAvailable, "White list mint not available!");'
+  says: 'whiteListMint needs the whitelist mint switched on'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: cap-condition
+  source: '0x96bb01561a8c8c77fa64e3a06aeb8ecf39038eb8'
+  file: 'contracts/NFT721AMUL.sol'
+  lines:
+  - 124
+  - 125
+  has: 'require( _nextTokenId() + quantity <= maxCount,'
+  says: 'safeMint, like whiteListMint, needs room below maxCount'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: wl-off
+  storage: '0x96bb01561a8c8c77fa64e3a06aeb8ecf39038eb8'
+  slot: '0xe'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: 'The whitelist mint switch is off'
+  for:
+  - what
+  - notes
+- id: cap
+  call: '0x96bb01561a8c8c77fa64e3a06aeb8ecf39038eb8'
+  fn: 'maxCount()(uint256)'
+  is: '154'
+  says: 'The cap is 154'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: next-id
+  storage: '0x96bb01561a8c8c77fa64e3a06aeb8ecf39038eb8'
+  slot: '0x0'
+  is: '0x000000000000000000000000000000000000000000000000000000000000009a'
+  says: 'The next token id is 154, so no mint fits under the cap'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: cap-setter
+  source: '0x96bb01561a8c8c77fa64e3a06aeb8ecf39038eb8'
+  file: 'contracts/NFT721AMUL.sol'
+  lines:
+  - 26
+  - 28
+  has: 'function setMaxCount(uint256 _maxCount) public onlyOwner { require(_maxCount > 0, "the max id must more than 0!"); maxCount = _maxCount;'
+  says: 'The owner can raise the cap'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x96bb01561a8c8c77fa64e3a06aeb8ecf39038eb8'
+  fn: 'owner()(address)'
+  is: '0xe3fe68eed187ccdebfafc5f0a15244f8ab3ac776'
+  says: 'The owner can reopen the path and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-2
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xe3fe68eed187ccdebfafc5f0a15244f8ab3ac776'
+  is: 'empty'
+  says: 'The owner is an account without code'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0xe3fe68eed187ccdebfafc5f0a15244f8ab3ac776'
+  min: 1
+  says: 'The owner has sent transactions'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,19 +179,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: matchAddressSigner (NFT721AMUL.sol:204) checks stored EOA signer, no 1271; next id 154 = cap, whitelist switch off; owner EOA can setMaxCount and setSigner"
+  claims: "73f71d9f85c4ed2fc5873346fe3125a48e5534e8f3aed213474a4d0f8b4744d3"
 related: []
 ---
 
 ## What happens
 
-NFT721A checks an ECDSA signature in matchAddressSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+NFT721A's signed mints are shut: all 154 tokens are minted and the whitelist mint is off. The owner can raise the cap; then signed mints need the stored signer's ECDSA signature and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [matchAddressSigner](https://etherscan.io/address/0x96bb01561a8c8c77fa64e3a06aeb8ecf39038eb8#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x96bb01561a8c8c77fa64e3a06aeb8ecf39038eb8#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x956e…ecc8](https://etherscan.io/address/0x956e09208c07caacab72f2cca39b3ed0769fecc8), an account without code.
+- [whiteListMint and safeMint](https://etherscan.io/address/0x96bb01561a8c8c77fa64e3a06aeb8ecf39038eb8#code) need room under maxCount and check an ECDSA signature against the stored signer.
+- [setSigner, setMaxCount and setWhiteListMintAvailable](https://etherscan.io/address/0x96bb01561a8c8c77fa64e3a06aeb8ecf39038eb8#code) replace the signer and reopen the mints; only the owner may.
+- The next token id equals the cap of 154; the owner is [0xe3fe…c776](https://etherscan.io/address/0xe3fe68eed187ccdebfafc5f0a15244f8ab3ac776), an account without code.
 
 ## Reviewer notes
 
@@ -113,7 +209,7 @@ matchAddressSigner (contracts/NFT721AMUL.sol, line 199) recovers a signer on lin
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-09-13, recovering 0x956e…ecc8; 2 transactions called the address in the 90 days before the block.
+- The signature path is dormant: the next token id (slot 0) is 154, equal to maxCount(), so no positive quantity fits (lines 91 and 124); the whitelist switch (slot 14) is also off (line 89). safeMint's switch is on but it hits the same cap. The owner, an account without code that has sent transactions, can raise the cap with setMaxCount (line 26); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +217,4 @@ matchAddressSigner (contracts/NFT721AMUL.sol, line 199) recovers a signer on lin
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the sold-out signed mints (next id equals cap) and the owner's setMaxCount that reopens them; migration notice and rating stand.

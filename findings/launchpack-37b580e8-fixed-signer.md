@@ -4,8 +4,7 @@ format: 2
 title: 'Launchpack: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: 'The mint is sold out; the owner can raise maxSupply and reopen it, but the signer is fixed.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -85,6 +84,69 @@ checks:
   - evidence-3
   - justification
   - what
+- id: supply-condition
+  source: '0x37b580e86a023e2a893929483e23c07c193f38e8'
+  file: 'Launchpack.sol'
+  line: 91
+  has: 'require(maxSupply >= _tokenIdTracker.current() + _tokensURI.length, "SoldOut");'
+  says: 'mint, the signed entry, requires maxSupply to cover the next mint'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: counter-slot
+  storage: '0x37b580e86a023e2a893929483e23c07c193f38e8'
+  slot: 7
+  is: '0x00000000000000000000000000000000000000000000000000000000000001ea'
+  says: 'the mint counter is 490 at the block'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: supply-slot
+  storage: '0x37b580e86a023e2a893929483e23c07c193f38e8'
+  slot: 11
+  is: '0x00000000000000000000000000000000000000000000000000000000000001ea'
+  says: 'maxSupply is 490 at the block, equal to the counter'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: supply-setter
+  source: '0x37b580e86a023e2a893929483e23c07c193f38e8'
+  file: 'Launchpack.sol'
+  lines:
+  - 52
+  - 53
+  has: 'function setMaxSupply(uint256 _maxSupply) public onlyOwner {'
+  says: 'The owner can raise maxSupply and reopen mint'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x37b580e86a023e2a893929483e23c07c193f38e8'
+  fn: 'owner()(address)'
+  is: '0xf99613b4ae868b1ab1219ba4faf933da928ea8ec'
+  says: 'Its owner is 0xf99613b4…a928ea8ec at the block'
+  for:
+  - action
+  - evidence-2
+  - evidence-3
+  - notes
+  - what
+- id: owner-code
+  code: '0xf99613b4ae868b1ab1219ba4faf933da928ea8ec'
+  is: 'empty'
+  says: 'the owner''s account has no code: an ECDSA key controls it'
+  for:
+  - action
+  - evidence-2
+  - evidence-3
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -92,19 +154,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: brief checks hold: SignerAddress is a constant (line 23), maxSupply equals counter 490, owner (no code) can setMaxSupply to reopen mint"
+  claims: "4504be2f6482030d05055a0896a8ac2e8c69c0763763f383442e10f625bfb20e"
 related: []
 ---
 
 ## What happens
 
-Launchpack accepts a call to mint only with an ECDSA signature of a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+Launchpack accepts calls to mint only with an ECDSA signature of a signer fixed at deployment. mint is sold out: maxSupply equals the counter. The owner can raise maxSupply and reopen it; the signer has no setter, so it must not take real code.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0x37b580e86a023e2a893929483e23c07c193f38e8#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x37b580e86a023e2a893929483e23c07c193f38e8#code); the verified source has no function that writes it afterwards.
-- The address recovered in its latest signature check on record is [0x4aea…5775](https://etherscan.io/address/0x4aea7b69abb482e34bdd1d8c7a6b8dca44f65775), an account without code.
+- [setMaxSupply](https://etherscan.io/address/0x37b580e86a023e2a893929483e23c07c193f38e8#code) raises the cap and reopens mint; only the owner can call it. The signer has no setter.
+- mint is sold out: maxSupply equals the counter (490); the owner is [0xf996…a8ec](https://etherscan.io/address/0xf99613b4ae868b1ab1219ba4faf933da928ea8ec), an account without code.
 
 ## Reviewer notes
 
@@ -116,7 +184,7 @@ mint (Launchpack.sol, line 88) recovers a signer on line 94 and tests it on line
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-10-18, recovering 0x4aea…5775; 1 transactions called the address in the 90 days before the block.
+- The signature path is dormant: maxSupply (slot 11) equals the mint counter (slot 7), both 490, so mint's SoldOut check fails. The owner, an account without code, can raise maxSupply (line 52) and reopen it; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -124,3 +192,4 @@ mint (Launchpack.sol, line 88) recovers a signer on line 94 and tests it on line
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states mint is sold out and the owner can raise maxSupply and how it reopens; migration notice and rating stand.

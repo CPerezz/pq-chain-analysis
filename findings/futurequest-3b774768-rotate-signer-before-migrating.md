@@ -4,7 +4,7 @@ format: 2
 title: 'FutureQuest: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: "The contract is paused. If an admin unpauses it, a signer with real code breaks presale mints; it can be replaced first."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,67 @@ checks:
   - evidence-3
   - justification
   - what
+- id: pause-condition
+  source: '0x3b774768e0733bfaa0e08b7a80d6e7c025307ae1'
+  file: contracts/FutureQuest.sol
+  line: 96
+  has: "require(!_paused, \"The contract is paused\");"
+  says: isNotPaused, a modifier of presaleMint, refuses every call while the contract is paused
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: paused
+  call: '0x3b774768e0733bfaa0e08b7a80d6e7c025307ae1'
+  fn: _paused()(bool)
+  is: 'true'
+  says: The contract is paused at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: pause-setter
+  source: '0x3b774768e0733bfaa0e08b7a80d6e7c025307ae1'
+  file: contracts/FutureQuest.sol
+  lines:
+  - 253
+  - 254
+  has: "function setPaused(bool paused) external onlyAdmin { _paused = paused;"
+  says: An admin can unpause it
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: admin
+  call: '0x3b774768e0733bfaa0e08b7a80d6e7c025307ae1'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775'
+  - '0xd1cae96c39635068e7066cacd76046b4d953c307'
+  is: 'true'
+  says: The deployer holds ADMIN_ROLE, so it can unpause and replace the signer
+  for:
+  - what
+  - action
+  - evidence-2
+  - evidence-3
+  - notes
+- id: admin-code
+  code: '0xd1cae96c39635068e7066cacd76046b4d953c307'
+  is: empty
+  says: The admin is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: admin-nonce
+  nonce: '0xd1cae96c39635068e7066cacd76046b4d953c307'
+  min: 1
+  says: The admin has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -99,19 +160,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: brief checks hold: presaleMint blocked by _paused=true; ADMIN_ROLE holder (no code, nonce 304) can setPaused and setCouponSigner"
+  claims: "6a2f4bc481f1c38117a2d62f9039f2d541fa15a1e217883fa3243acc50004707"
 related: []
 ---
 
 ## What happens
 
-FutureQuest checks an ECDSA signature in _isVerifiedCoupon and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setCouponSigner changes the signer.
+FutureQuest's presale mint, its only signed function, is closed: the contract is paused. An admin can unpause it; then presale mints need the stored signer's ECDSA coupon, and fail if that signer takes real code. EIP-7702 delegations still work. An admin can replace the signer first.
 
 ## Evidence
 
-- [_isVerifiedCoupon](https://etherscan.io/address/0x3b774768e0733bfaa0e08b7a80d6e7c025307ae1#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setCouponSigner](https://etherscan.io/address/0x3b774768e0733bfaa0e08b7a80d6e7c025307ae1#code) changes the signer; only a role holder can call it.
-- The signer at the block is [0x99e5…024e](https://etherscan.io/address/0x99e54b779dac253da7571c51fccad1f86f56024e), an account without code.
+- [presaleMint](https://etherscan.io/address/0x3b774768e0733bfaa0e08b7a80d6e7c025307ae1#code) runs only while the contract is not paused and checks an ECDSA coupon against the stored signer.
+- [setPaused and setCouponSigner](https://etherscan.io/address/0x3b774768e0733bfaa0e08b7a80d6e7c025307ae1#code) unpause and replace the signer; only an ADMIN_ROLE holder can call them.
+- _paused is true; the deployer [0xd1ca…c307](https://etherscan.io/address/0xd1cae96c39635068e7066cacd76046b4d953c307), an account without code, holds ADMIN_ROLE.
 
 ## Reviewer notes
 
@@ -123,7 +190,7 @@ _isVerifiedCoupon (contracts/FutureQuest.sol, line 338) recovers a signer on lin
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-09-21, recovering 0x99e5…024e; 1 transactions called the address in the 90 days before the block.
+- The signature path is dormant: _paused() is true and presaleMint carries isNotPaused (FutureQuest.sol, line 96); _presaleMintActive is true. ADMIN_ROLE members cannot be listed (AccessControl without enumeration); the one read is the deployer, which holds it, has no code and has sent transactions. It can unpause with setPaused (lines 253-254); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +198,4 @@ _isVerifiedCoupon (contracts/FutureQuest.sol, line 338) recovers a signer on lin
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the pause and how it reopens; migration notice and rating stand.

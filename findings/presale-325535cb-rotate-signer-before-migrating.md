@@ -4,7 +4,7 @@ format: 2
 title: 'Presale: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: "The presale window closed in 2022. If the operator opens a new one, a signer with real code breaks purchases."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,67 @@ checks:
   - evidence-3
   - justification
   - what
+- id: window-condition
+  source: '0x325535cb0e960cb524ecf1f13b9028de8708553a'
+  file: Presale.sol
+  line: 789
+  has: require(block.timestamp > presaleStart && block.timestamp < presaleStart.add(presaleDuration),"cannot purchase");
+  says: purchase, the function that recovers signatory, runs only inside the presale window
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: window-start
+  call: '0x325535cb0e960cb524ecf1f13b9028de8708553a'
+  fn: presaleStart()(uint256)
+  is: '1637412555'
+  says: presaleStart is 2021-11-20
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: window-duration
+  call: '0x325535cb0e960cb524ecf1f13b9028de8708553a'
+  fn: presaleDuration()(uint256)
+  is: '15552000'
+  says: presaleDuration is 180 days, so the window ends 2022-05-19, before the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: window-setter
+  source: '0x325535cb0e960cb524ecf1f13b9028de8708553a'
+  file: Presale.sol
+  lines:
+  - 836
+  - 840
+  has: function setPresaleStart(uint256 _start) external onlyOperator {
+  says: The operator can set a new presale window
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: operator
+  call: '0x325535cb0e960cb524ecf1f13b9028de8708553a'
+  fn: operator()(address)
+  is: '0x6645bd84c31fc9030cad6b65a1537afd2f33ea1b'
+  says: The operator can reopen the presale window and replace the signer
+  for:
+  - what
+  - action
+  - evidence-2
+  - evidence-3
+  - notes
+- id: operator-nonce
+  nonce: '0x6645bd84c31fc9030cad6b65a1537afd2f33ea1b'
+  min: 1
+  says: The operator account has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,18 +169,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: purchase recovers via ecrecover (line 819) and requires signatory == signer (line 821); setSigner (827) replaces it; signer 0x3bf0\u20268e5e has no code; no 1271 selectors."
   claims: "d86b075470ba282f1d5c741c155a185eb9f21440cf34d9ff0410d8d8de9b160f"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: purchase requires signatory==signer (Presale.sol:819-821) in a window that ended 2022-05-19; operator can setPresaleStart/Duration and setSigner"
+  claims: "360a834224f84684f6973f55cf6629d95cbbcfacc8c1c4187b5405452c06282a"
 related: []
 ---
 
 ## What happens
 
-Presale accepts a call to purchase only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Presale's only signed function, purchase, is closed: its window ran 2021-11-20 to 2022-05-19. The operator can set a new window; purchase then needs the stored signer's EIP-712 signature and fails if that signer takes real code. EIP-7702 delegations still work; the signer can be replaced first.
 
 ## Evidence
 
-- [purchase](https://etherscan.io/address/0x325535cb0e960cb524ecf1f13b9028de8708553a#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x325535cb0e960cb524ecf1f13b9028de8708553a#code) changes the signer.
-- The signer at the block is [0x3bf0…8e5e](https://etherscan.io/address/0x3bf07f5c239217bdf9165d114036ae5788ff8e5e), an account without code.
+- [purchase](https://etherscan.io/address/0x325535cb0e960cb524ecf1f13b9028de8708553a#code) runs only inside the presale window and recovers signatory with ecrecover against the stored signer.
+- [setSigner and setPresaleStart/Duration](https://etherscan.io/address/0x325535cb0e960cb524ecf1f13b9028de8708553a#code) replace the signer and reopen the window; only the operator can call them.
+- The window ran 2021-11-20 to 2022-05-19; the operator is [0x6645…ea1B](https://etherscan.io/address/0x6645bd84c31fc9030cad6b65a1537afd2f33ea1b).
 
 ## Reviewer notes
 
@@ -131,7 +198,7 @@ purchase (Presale.sol, line 780) recovers a signer on line 819 and tests it on l
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: presaleStart() is 1637412555 and presaleDuration() is 15552000, so the window required by purchase (line 789) ended 2022-05-19. The operator, which has sent transactions (nonce 34) and whose account runs an EIP-7702 delegation rather than ordinary code, can reopen the window with setPresaleStart/setPresaleDuration (lines 836, 840); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +206,4 @@ purchase (Presale.sol, line 780) recovers a signer on line 819 and tests it on l
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the expired presale window and the operator's way to reopen it; migration notice and rating stand.

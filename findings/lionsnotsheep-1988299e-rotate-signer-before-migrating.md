@@ -4,7 +4,7 @@ format: 2
 title: 'LionsNotSheep: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The supply cap is reached. If the owner raises it, a signer with real code breaks mints until replaced.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,86 @@ checks:
   - evidence-3
   - justification
   - what
+- id: cap-condition
+  source: '0x1988299e81f584a53d9f2acabf949bd561b70cf0'
+  file: contracts/LionsNotSheep.sol
+  line: 138
+  has: 'require(total + _tokenAmount <= MAX_ELEMENTS, "Max limit");'
+  says: 'mint needs the minted count plus the amount within MAX_ELEMENTS, before the signature is checked'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: total
+  call: '0x1988299e81f584a53d9f2acabf949bd561b70cf0'
+  fn: totalToken()(uint256)
+  is: 1776
+  says: '1,776 tokens are minted'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: max
+  call: '0x1988299e81f584a53d9f2acabf949bd561b70cf0'
+  fn: MAX_ELEMENTS()(uint256)
+  is: 1776
+  says: 'The supply cap is 1,776, so no positive amount fits'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: mint-reverts
+  call: '0x1988299e81f584a53d9f2acabf949bd561b70cf0'
+  fn: mint(uint256,uint256,bytes)
+  args:
+  - '1'
+  - '1'
+  - '0x'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: 'Max limit'
+  says: 'A mint of one token stops at this check (the sale itself is open)'
+  for:
+  - what
+  - notes
+- id: cap-setter
+  source: '0x1988299e81f584a53d9f2acabf949bd561b70cf0'
+  file: contracts/LionsNotSheep.sol
+  lines:
+  - 229
+  - 230
+  has: 'function setMaxElement(uint256 _max) public onlyOwner { MAX_ELEMENTS = _max;'
+  says: 'The owner can raise the cap'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x1988299e81f584a53d9f2acabf949bd561b70cf0'
+  fn: owner()(address)
+  is: '0x1be100a2dc375dcb76782f5f2645d0eb3a99593b'
+  says: 'The owner can raise the cap and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x1be100a2dc375dcb76782f5f2645d0eb3a99593b'
+  is: empty
+  says: 'The owner has no code'
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0x1be100a2dc375dcb76782f5f2645d0eb3a99593b'
+  min: 1
+  says: 'The owner''s transaction count at the block'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,19 +169,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: brief checks hold: totalToken equals MAX_ELEMENTS 1776 and mint reverts Max limit; owner (no code, nonce 148) can setMaxElement and updateSignerAddress"
+  claims: "c1dc8f11bd4bda6e6069f6330d4999fd21135e0d13de23c5c7e1b90fd54b0414"
 related: []
 ---
 
 ## What happens
 
-LionsNotSheep accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateSignerAddress changes the signer.
+LionsNotSheep's mint, its only signed function, is dormant: all 1,776 tokens of the cap are minted. The owner can raise the cap; then mints need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [mint](https://etherscan.io/address/0x1988299e81f584a53d9f2acabf949bd561b70cf0#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [updateSignerAddress](https://etherscan.io/address/0x1988299e81f584a53d9f2acabf949bd561b70cf0#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0xecef…a4c6](https://etherscan.io/address/0xecef98fc3b79a1da5ab7fdc7d9bcd1b85f47a4c6), an account without code.
+- [mint](https://etherscan.io/address/0x1988299e81f584a53d9f2acabf949bd561b70cf0#code) needs the amount to fit under the cap and checks an ECDSA signature against the stored signer.
+- [setMaxElement and updateSignerAddress](https://etherscan.io/address/0x1988299e81f584a53d9f2acabf949bd561b70cf0#code) raise the cap and replace the signer; only the owner can call them.
+- 1,776 of 1,776 tokens are minted; the owner is [0x1be1…593b](https://etherscan.io/address/0x1be100a2dc375dcb76782f5f2645d0eb3a99593b), an account without code.
 
 ## Reviewer notes
 
@@ -113,7 +199,7 @@ mint (contracts/LionsNotSheep.sol, line 131) recovers a signer on line 146 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-10-13, recovering 0xecef…a4c6; 1 transactions called the address in the 90 days before the block. 3 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: totalToken() and MAX_ELEMENTS are both 1,776, and mint (line 138) needs total + amount within the cap; the sale is not paused, and a one-token mint reverts with "Max limit". An amount of zero reaches the signature but mints nothing. The owner, an account without code that has sent transactions, can raise the cap with setMaxElement (line 229); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +207,4 @@ mint (contracts/LionsNotSheep.sol, line 131) recovers a signer on line 146 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the reached supply cap and the owner's setMaxElement that reopens it; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'OGCats: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Minting is paused. If the owner unpauses it, a signer with real code breaks whitelist mints; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,75 @@ checks:
   - evidence-3
   - justification
   - what
+- id: pause-condition
+  source: '0x65e7b6cd46de7b0a83bbf8af745ba9eef9e66d67'
+  file: 'OGCats.sol'
+  line: 2540
+  has: 'require(!_mintPaused, "Minting is paused");'
+  says: 'buyCatWhitelist, the only signed function, needs minting unpaused'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: paused
+  storage: '0x65e7b6cd46de7b0a83bbf8af745ba9eef9e66d67'
+  slot: '0xf'
+  is: '0x000000000000000000f59daf48badf88be32172c1d171ad6621c93d154000001'
+  says: 'The lowest byte of the slot, the mint pause flag, is 1: minting is paused at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: pause-layout
+  source: '0x65e7b6cd46de7b0a83bbf8af745ba9eef9e66d67'
+  file: 'OGCats.sol'
+  lines:
+  - 2391
+  - 2395
+  has: 'bool private _mintPaused = false;'
+  says: 'The pause flag is the first of three flags packed before the CatGems address'
+  for:
+  - notes
+- id: pause-setter
+  source: '0x65e7b6cd46de7b0a83bbf8af745ba9eef9e66d67'
+  file: 'OGCats.sol'
+  lines:
+  - 2434
+  - 2435
+  has: 'function setMintPaused(bool newValue) external onlyOwner { _mintPaused = newValue;'
+  says: 'The owner can unpause minting'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x65e7b6cd46de7b0a83bbf8af745ba9eef9e66d67'
+  fn: 'owner()(address)'
+  is: '0xceaec97df672fa60d5b38c3120af88716ec5d552'
+  says: 'The owner can reopen the path and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-2
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xceaec97df672fa60d5b38c3120af88716ec5d552'
+  is: 'empty'
+  says: 'The owner is an account without code'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0xceaec97df672fa60d5b38c3120af88716ec5d552'
+  min: 1
+  says: 'The owner has sent transactions'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -90,19 +159,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyCatWhitelist ecrecovers vs _couponSignerAddress (OGCats.sol:2549-2551), _mintPaused=1 at block, owner EOA can setMintPaused/setCouponSignerAddress"
+  claims: "0a9d3cb2f70859d4a7ae3ae40c32b22adc753014c1bc441d9caba1ca68ac03c8"
 related: []
 ---
 
 ## What happens
 
-OGCats accepts a call to buyCatWhitelist only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setCouponSignerAddress changes the signer.
+OGCats' whitelist mint, its only signed function, is shut: minting is paused. The owner can unpause it; then whitelist mints need the stored coupon signer's ECDSA signature and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [buyCatWhitelist](https://etherscan.io/address/0x65e7b6cd46de7b0a83bbf8af745ba9eef9e66d67#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setCouponSignerAddress](https://etherscan.io/address/0x65e7b6cd46de7b0a83bbf8af745ba9eef9e66d67#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0xda3f…29bd](https://etherscan.io/address/0xda3fc1d657fbb1705ebb7ffe6e4fef4e8c4929bd), an account without code.
+- [buyCatWhitelist](https://etherscan.io/address/0x65e7b6cd46de7b0a83bbf8af745ba9eef9e66d67#code) needs minting unpaused and recovers the coupon with ecrecover against the stored signer.
+- [setCouponSignerAddress and setMintPaused](https://etherscan.io/address/0x65e7b6cd46de7b0a83bbf8af745ba9eef9e66d67#code) replace the signer and unpause minting; only the owner can call them.
+- Minting is paused; the owner is [0xceae…d552](https://etherscan.io/address/0xceaec97df672fa60d5b38c3120af88716ec5d552), an account without code.
 
 ## Reviewer notes
 
@@ -114,7 +189,7 @@ buyCatWhitelist (OGCats.sol, line 2539) recovers a signer on line 2549 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-05-31, recovering 0xda3f…29bd; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: the mint pause flag (lowest byte of slot 15, packed before the CatGems address) is 1 and buyCatWhitelist needs it clear (line 2540). The owner, an account without code that has sent transactions, can unpause with setMintPaused (line 2434); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -122,3 +197,4 @@ buyCatWhitelist (OGCats.sol, line 2539) recovers a signer on line 2549 and tests
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the paused mint and the owner's setMintPaused that reopens it; migration notice and rating stand.
