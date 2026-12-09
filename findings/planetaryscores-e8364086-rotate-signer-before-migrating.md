@@ -4,7 +4,7 @@ format: 2
 title: 'PlanetaryScores: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Minting is closed at the block. If the owner reopens early discovery, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,42 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0xe83640865120867fa59623703d04dfb63f0abaca'
+  file: 'contracts/PlanetaryScores.sol'
+  line: 131
+  has: 'if (_mintState != MintStates.EARLY_DISCORVEY) revert InvalidMintState();'
+  says: 'earlyDiscoveryMint runs only in the early-discovery state'
+  for: [what, justification, notes]
+- id: shut-flag
+  storage: '0xe83640865120867fa59623703d04dfb63f0abaca'
+  slot: 11
+  is: '0x0000000000000000000001038d09f812d956b954087fe9be9f5c927b358dd351'
+  says: '_mintState (slot 11, byte 20) is 3, CLOSED: earlyDiscoveryMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xe83640865120867fa59623703d04dfb63f0abaca'
+  file: 'contracts/PlanetaryScores.sol'
+  lines: [224, 226]
+  has: 'function setMintState(uint256 _state) external onlyOwner { if (_state > uint256(MintStates.CLOSED)) revert InvalidMintState(); _mintState = MintStates(_state);'
+  says: 'the owner can set any mint state'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xe83640865120867fa59623703d04dfb63f0abaca'
+  fn: 'owner()(address)'
+  is: '0x8d09f812d956b954087fe9be9f5c927b358dd351'
+  says: 'the owner can call the setter'
+  for: [what, evidence-2, notes]
+- id: shut-owner-code
+  code: '0x8d09f812d956b954087fe9be9f5c927b358dd351'
+  is: empty
+  says: 'the owner is an account without code'
+  for: [notes]
+- id: shut-owner-nonce
+  nonce: '0x8d09f812d956b954087fe9be9f5c927b358dd351'
+  min: 1
+  says: 'the owner has sent transactions'
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -79,17 +115,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Line 34 compares ECDSA recover to stored _signer with no 1271 selector in code; setSigner (PlanetaryScores.sol:215, onlyOwner) rotates it and the owner is a live EOA."
   claims: "c6d2f516cb10eb08e5bb774939151bdaba3afed38af9ac63f3698253463ee1b9"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _mintState is 3 (CLOSED) in slot 11 so earlyDiscoveryMint reverts at line 131; setMintState (line 224) is onlyOwner, owner codeless"
+  claims: "2d3f32a1b7bfa73c4559e82336be0b2c0b05493c23d6e81569eea115ebf7b0a9"
 related: []
 ---
 
 ## What happens
 
-PlanetaryScores checks an ECDSA signature in _verifyTokenForAddress and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+PlanetaryScores's earlyDiscoveryMint checks the stored signer's ECDSA signature and is shut at the block: minting is closed. If the owner sets the early-discovery state again, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [_verifyTokenForAddress](https://etherscan.io/address/0xe83640865120867fa59623703d04dfb63f0abaca#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xe83640865120867fa59623703d04dfb63f0abaca#code) changes the signer (through _setSigner); only the owner can call it.
+- [setSigner and setMintState](https://etherscan.io/address/0xe83640865120867fa59623703d04dfb63f0abaca#code) change the signer and reopen earlyDiscoveryMint, which is shut at the block.
 
 ## Reviewer notes
 
@@ -101,7 +143,7 @@ _verifyTokenForAddress (contracts/PlanetaryTokenVerifier.sol, line 26) recovers 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: _mintState is CLOSED (3), so earlyDiscoveryMint reverts at line 131. The owner, an account without code that has sent transactions, can set the state with setMintState (line 224); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -109,3 +151,4 @@ _verifyTokenForAddress (contracts/PlanetaryTokenVerifier.sol, line 26) recovers 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#589) states the shut signed path and how it reopens; migration notice and rating stand.

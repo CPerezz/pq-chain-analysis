@@ -4,7 +4,7 @@ format: 2
 title: 'Libtard: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: "currentPhase is Public (3); mintWithSig needs GTD or Whitelist. The owner's setPhase reopens it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,68 @@ checks:
   - evidence-3
   - justification
   - what
+- id: phase-state
+  call: '0xc881cf13c553f88a57064235658366393f3858b4'
+  fn: currentPhase()(uint8)
+  is: 3
+  says: currentPhase is Public (3) at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: phase-check
+  source: '0xc881cf13c553f88a57064235658366393f3858b4'
+  file: src/Libtard.sol
+  lines: [132, 134]
+  has: 'if (currentPhase != Phase.GTD && currentPhase != Phase.Whitelist) { revert PhaseRequiresSignature();'
+  says: mintWithSig requires the phase to be GTD or Whitelist, before the signature check
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: phase-setter
+  source: '0xc881cf13c553f88a57064235658366393f3858b4'
+  file: src/Libtard.sol
+  lines: [203, 206]
+  has: 'function setPhase(Phase newPhase) external { if (msg.sender != owner() && msg.sender != allowlistSigner) { revert UnauthorizedPhaseSetter();'
+  says: The owner (or the signer) can change the phase
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner-call
+  call: '0xc881cf13c553f88a57064235658366393f3858b4'
+  fn: owner()(address)
+  is: '0xfe19069ab3841d1ff46983c68822ffbcf72be843'
+  says: The owner can reopen the signed phase
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xfe19069ab3841d1ff46983c68822ffbcf72be843'
+  is: empty
+  says: The owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0xfe19069ab3841d1ff46983c68822ffbcf72be843'
+  min: 44
+  says: The owner's transaction count at the block
+  for:
+  - notes
+- id: not-closed
+  call: '0xc881cf13c553f88a57064235658366393f3858b4'
+  fn: mintingPermanentlyClosed()(bool)
+  is: false
+  says: Minting is not permanently closed
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -99,19 +161,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: currentPhase 3 (Public) and mintWithSig needs GTD/Whitelist (Libtard.sol:132); recover vs allowlistSigner at Libtard.sol:163-164; setPhase by owner or signer; not closed"
+  claims: "1b604b48ca380f2d611a2fba928dc190cb9ee05482f1c6c62526d91aeee6040d"
 related: []
 ---
 
 ## What happens
 
-Libtard accepts a call to mintWithSig only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Libtard's signed mintWithSig is dormant: currentPhase is Public, but mintWithSig only runs in GTD or Whitelist. The owner or the signer can reopen it with setPhase; mintWithSig then needs the signer's ECDSA signature, refused if that signer takes real code. EIP-7702 delegations keep working.
 
 ## Evidence
 
-- [mintWithSig](https://etherscan.io/address/0xc881cf13c553f88a57064235658366393f3858b4#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xc881cf13c553f88a57064235658366393f3858b4#code) changes the signer (through _setAllowlistSigner); only the owner can call it.
-- The signer at the block is [0x34b7…a149](https://etherscan.io/address/0x34b73da1b48230333c9835e27a8529366a1aa149), an account without code.
+- [mintWithSig](https://etherscan.io/address/0xc881cf13c553f88a57064235658366393f3858b4#code) requires currentPhase to be GTD or Whitelist before checking the signature.
+- [setPhase](https://etherscan.io/address/0xc881cf13c553f88a57064235658366393f3858b4#code) changes the phase; the owner or the signer can call it.
+- currentPhase is Public (3); the owner is [0xFe19…e843](https://etherscan.io/address/0xfe19069ab3841d1ff46983c68822ffbcf72be843), an account without code.
 
 ## Reviewer notes
 
@@ -123,7 +191,7 @@ mintWithSig (contracts/features/SignedAllowlist712.sol, line 63) recovers a sign
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 6 transactions called the address in the 90 days before the block.
+- The signature path is dormant: currentPhase (slot read: Public, value 3) is neither GTD nor Whitelist, so mintWithSig's PhaseRequiresSignature check (line 132) always reverts. The owner, an account without code that has sent 44 transactions, can call setPhase (line 203) to reopen GTD or Whitelist; the path is not closed for good. mintingPermanentlyClosed is false and totalMinted (127) is below maxSupply (1200).
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +199,4 @@ mintWithSig (contracts/features/SignedAllowlist712.sol, line 63) recovers a sign
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states currentPhase is Public, not GTD or Whitelist, and the owner's setPhase that reopens the signed phase; migration notice and rating stand.

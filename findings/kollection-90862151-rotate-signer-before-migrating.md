@@ -4,7 +4,7 @@ format: 2
 title: 'KOLLECTION: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: "The contract is paused, so no signed mint completes. If the owner unpauses, a signer with real code breaks the mints."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,63 @@ checks:
   - evidence-3
   - justification
   - what
+- id: pause-condition
+  source: '0x9086215150f098cc959ebb05132e9ba323643fb8'
+  file: contracts/Kollection.sol
+  line: 193
+  has: internal whenNotPaused override(ERC1155, ERC1155Supply)
+  says: Every mint passes _beforeTokenTransfer, which refuses while the contract is paused
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: paused
+  call: '0x9086215150f098cc959ebb05132e9ba323643fb8'
+  fn: paused()(bool)
+  is: 'true'
+  says: The contract is paused at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: unpause-setter
+  source: '0x9086215150f098cc959ebb05132e9ba323643fb8'
+  file: contracts/Kollection.sol
+  lines:
+  - 142
+  - 143
+  has: 'function unpause() public onlyOwner { _unpause();'
+  says: The owner can unpause
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x9086215150f098cc959ebb05132e9ba323643fb8'
+  fn: owner()(address)
+  is: '0x0d357823677665ae28fc1ff7d0ab1ce06478dd60'
+  says: The owner can unpause and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x0d357823677665ae28fc1ff7d0ab1ce06478dd60'
+  is: empty
+  says: The owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0x0d357823677665ae28fc1ff7d0ab1ce06478dd60'
+  min: 1
+  says: The owner's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -97,18 +154,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verifySig (Kollection.sol:148) checks ECDSA against stored signingAddress, no 1271 selector, owner setter at :156; signer 0x9a16\u2026cd0d has no code at the block."
   claims: "6370687b437bcfb020b71e23d0ddcd4bd888ee2784446e7ee0284c7dc80788fd"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySig (Kollection.sol:148,153) covers mint and privateMint; paused() is true, _beforeTokenTransfer is whenNotPaused, unpause/setSigningAddress are onlyOwner"
+  claims: "ffc39630361096a2a3fa2a9f8d24ee577a82fb801fffbb396ef2d8eff0a7f5cf"
 related: []
 ---
 
 ## What happens
 
-KOLLECTION checks an ECDSA signature in verifySig and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigningAddress changes the signer.
+KOLLECTION's signed mints are dormant: the contract is paused and every mint passes the pause check. The owner can unpause; mints then need the stored signer's ECDSA signature and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [verifySig](https://etherscan.io/address/0x9086215150f098cc959ebb05132e9ba323643fb8#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigningAddress](https://etherscan.io/address/0x9086215150f098cc959ebb05132e9ba323643fb8#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x9a16…cd0d](https://etherscan.io/address/0x9a16e09123244c1d387dc3f7f875b00a0ac6cd0d), an account without code.
+- [mint and privateMint](https://etherscan.io/address/0x9086215150f098cc959ebb05132e9ba323643fb8#code) check an ECDSA signature against the stored signer; every mint passes a pause check that refuses while paused.
+- [unpause and setSigningAddress](https://etherscan.io/address/0x9086215150f098cc959ebb05132e9ba323643fb8#code) reopen the mints and replace the signer; only the owner can call them.
+- The contract is paused at the block; the owner is [0x0d35…dd60](https://etherscan.io/address/0x0d357823677665ae28fc1ff7d0ab1ce06478dd60), an account without code.
 
 ## Reviewer notes
 
@@ -120,7 +183,7 @@ verifySig (contracts/Kollection.sol, line 146) recovers a signer on line 148 and
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: paused() is true and _beforeTokenTransfer (line 193), which every mint, privateMint, crossMint and privateCrossMint passes, is whenNotPaused. The owner, an account without code that has sent transactions, can unpause (line 142); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -128,3 +191,4 @@ verifySig (contracts/Kollection.sol, line 146) recovers a signer on line 148 and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the pause that holds every signed mint and the owner's unpause that reopens it; migration notice and rating stand.

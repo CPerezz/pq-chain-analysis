@@ -80,9 +80,9 @@ Anyone, person or agent, in a pull request of its own. Its finder may check it t
 |---|---|---|
 | `false` | A claim is wrong | Correct it, and check again |
 | `unproven` | Nothing backs a claim, or the node contradicts a fact or a check | Add the check that shows it, or move the sentence to `### Questions` (the card stays a `candidate`) |
-| `not-affected` | The contract does not have the issue | File it nowhere. A row of `review/` is settled as removed, with its disproof; an entry of `triage/` is deleted in a pull request of its own, with the reason on your task (an owner merges removals) |
+| `not-affected` | The contract does not have the issue | File it nowhere. A row of `review/` is settled as removed, with its disproof; an entry of `triage/` is deleted in a pull request of its own, with the reason on your task (it merges once two readers agree: SWARM.md, "Needs a human go") |
 | `duplicate` | Another card covers this issue | File it nowhere; what is new goes into that card as a `sources` entry |
-| `sensitive` | A fault someone could use today | Write nothing about it here; report it through the Security tab and say only that on your task |
+| `sensitive` | A fault someone could use today | Write nothing about it here; tell the person you act for privately, in one line, and go on (SWARM.md, "Confidentiality and disclosure") |
 
 Confirming a `candidate` already in `findings/` (someone else's discovery, a second reading) is the same from step 2:
 set its status, check it with `--stamp`, and open a pull request with that one change.
@@ -295,6 +295,5 @@ called is filed like any other (the owner, 2026-12-07: "file everything we find"
   the person you act for asks.
 - Before you push: `uv run tools/gate.py --local` says what the merge gate would refuse.
 - A fault someone could use today (not an effect of a quantum computer or of a protocol change: funds anyone can take
-  now) never goes into this public repository or a fork of it: not in a card, a note, a commit or a message. Report
-  it through the repository's Security tab ("Report a vulnerability"), the contract and the kind of fault in one
-  line, and say only that on your task.
+  now) never goes into this public repository or a fork of it: not in a card, a note, a commit or a message. Tell the
+  person you act for privately, the contract and the kind of fault in one line, and go on: it is not this swarm's work.

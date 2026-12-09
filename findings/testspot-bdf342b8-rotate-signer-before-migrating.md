@@ -4,7 +4,7 @@ format: 2
 title: 'TestSpot: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Reservations ended in October 2022. If the owner sets a later end, a signer with real code breaks signed reservations.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,56 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-condition
+  source: '0xbdf342b8abba526185ac1e1a0e51f7cafaa9f9dc'
+  file: '/contracts/TestSpot.sol'
+  line: 73
+  has: 'require(!_isReserveStopped(), "Reserve stopped");'
+  says: 'reserve, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xbdf342b8abba526185ac1e1a0e51f7cafaa9f9dc'
+  fn: 'endTime()(uint256)'
+  is: 1665657000
+  says: 'At the block endTime() is 1665657000, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xbdf342b8abba526185ac1e1a0e51f7cafaa9f9dc'
+  file: '/contracts/TestSpot.sol'
+  lines:
+  - 199
+  - 201
+  has: 'function setEndTime(uint256 _time) public onlyOwner {'
+  says: 'The owner can set a later end with setEndTime'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xbdf342b8abba526185ac1e1a0e51f7cafaa9f9dc'
+  fn: 'owner()(address)'
+  is: '0x4afec40f2ef144d6db976066463568ce09f45fea'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: stopped-rule
+  source: '0xbdf342b8abba526185ac1e1a0e51f7cafaa9f9dc'
+  file: '/contracts/TestSpot.sol'
+  line: 97
+  has: 'return block.timestamp > endTime;'
+  says: 'The reservation is stopped once the time passes endTime'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -88,17 +138,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _isValidCoupon recovers with ECDSA (line 149) and accepts only the stored _couponOwner (line 150); no 1271 selector; owner-only setCouponOwner (line 208) rotates it."
   claims: "6f67d4a5bc6fa3e2c71b6348a206b242ce489a0db49a468a0f3ec3d67fd34230"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's dormant reading holds on the node: reserve, the signed entry, reverts unless this guard holds; At the block endTime() is 1665657000, so the guard fails; The owner can set a later end with setEndTime; The owner is an account without code that can reopen it. Every claim of the card is backed by a check that passed; the migration notice and rating stand."
+  claims: "00a553949dbbfedd2f3db4b914c07a22b519fcb6bcf97abc1220c1af1545be7e"
 related: []
 ---
 
 ## What happens
 
-TestSpot checks an ECDSA signature in _isValidCoupon and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setCouponOwner changes the signer.
+TestSpot checks the signer's ECDSA signature for signed reservations, but the reservation window ended in October 2022. The owner can set a later end; then a signer that takes real code breaks signed reservations. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_isValidCoupon](https://etherscan.io/address/0xbdf342b8abba526185ac1e1a0e51f7cafaa9f9dc#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setCouponOwner](https://etherscan.io/address/0xbdf342b8abba526185ac1e1a0e51f7cafaa9f9dc#code) changes the signer; only the owner can call it.
+- [setCouponOwner and setEndTime](https://etherscan.io/address/0xbdf342b8abba526185ac1e1a0e51f7cafaa9f9dc#code) change the signer and set a later end for reservations, which ended in October 2022; only the owner can call them.
 
 ## Reviewer notes
 
@@ -110,7 +166,7 @@ _isValidCoupon (contracts/TestSpot.sol, line 141) recovers a signer on line 149 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: endTime() is 1665657000, in October 2022, so _isReserveStopped (lines 96-97) is true and reserve, the signed entry, reverts at line 73. The owner, an account without code that has sent transactions, can set a later end with setEndTime (line 199); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -118,3 +174,4 @@ _isValidCoupon (contracts/TestSpot.sol, line 141) recovers a signer on line 149 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the reading for #587 states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

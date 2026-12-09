@@ -4,7 +4,7 @@ format: 2
 title: 'Presale: replace a signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The contract holds no SOTA at the block. Once it is funded, a KYC signer with real code breaks purchases.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,50 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0x18178d87e6a6db2e97503570f4dddc893eded7b4'
+  file: 'Presale.sol'
+  line: 1114
+  has: 'IERC20(sota).transfer(msg.sender, sotaAmount);'
+  says: 'buyWithUSDT (and buyWithETH, line 1153) pays SOTA from the contract'
+  for: [what, justification, notes]
+- id: shut-token
+  call: '0x18178d87e6a6db2e97503570f4dddc893eded7b4'
+  fn: 'sota()(address)'
+  is: '0x0dde6f6e345bfd23f3f419f0dfe04e93143b44fb'
+  says: 'the token it pays'
+  for: [notes]
+- id: shut-flag
+  call: '0x0dde6f6e345bfd23f3f419f0dfe04e93143b44fb'
+  fn: 'balanceOf(address)(uint256)'
+  args: ['0x18178d87e6a6db2e97503570f4dddc893eded7b4']
+  is: 0
+  says: 'the contract holds no SOTA at the block'
+  for: [what, evidence-2, notes]
+- id: shut-transfer
+  call: '0x0dde6f6e345bfd23f3f419f0dfe04e93143b44fb'
+  fn: 'transfer(address,uint256)(bool)'
+  args: ['0x0000000000000000000000000000000000000001', 1]
+  from: '0x18178d87e6a6db2e97503570f4dddc893eded7b4'
+  reverts: true
+  says: 'a SOTA transfer from the contract reverts'
+  for: [what, notes]
+- id: shut-owner
+  call: '0x18178d87e6a6db2e97503570f4dddc893eded7b4'
+  fn: 'owner()(address)'
+  is: '0x86b3cbb6c2dd7d1ac63943a365a84d54fbb0a2e2'
+  says: 'the owner can call the setter'
+  for: [notes]
+- id: shut-owner-code
+  code: '0x86b3cbb6c2dd7d1ac63943a365a84d54fbb0a2e2'
+  is: empty
+  says: 'the owner is an account without code'
+  for: [notes]
+- id: shut-owner-nonce
+  nonce: '0x86b3cbb6c2dd7d1ac63943a365a84d54fbb0a2e2'
+  min: 1
+  says: 'the owner has sent transactions'
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -89,17 +133,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isKYC checks the ecrecover result against whiteListSigner (Presale.sol:1189-1190); no 1271 selector; owner EOA (nonce 20) can rotate via adminWhiteList; not paused"
   claims: "6d8dcb3a6528115c163a551b74cdcfbbf79bd4de24c11c9e4110aeb1cfaec9e5"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sota balanceOf(contract) is 0 and a SOTA transfer from it reverts, so buys revert at lines 1114/1153; funding reopens them"
+  claims: "8a08bd09c77fd9f1145940675b16f289a2ca6b1d3fd3c4ea5a3dcc0788340d99"
 related: []
 ---
 
 ## What happens
 
-Presale checks an ECDSA signature in isKYC and accepts only an address on the signer list it keeps. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. adminWhiteList changes who may sign.
+This presale's buyWithUSDT and buyWithETH check a KYC signer's ECDSA signature and are shut at the block: the contract holds no SOTA, so every purchase reverts. Once it is funded, a KYC signer with real code breaks purchases; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [isKYC](https://etherscan.io/address/0x18178d87e6a6db2e97503570f4dddc893eded7b4#code) recovers the signature with ECDSA and accepts only an address on the signer list it keeps; the code never asks that account.
-- [adminWhiteList](https://etherscan.io/address/0x18178d87e6a6db2e97503570f4dddc893eded7b4#code) changes who may sign; only the owner can call it.
+- [adminWhiteList](https://etherscan.io/address/0x18178d87e6a6db2e97503570f4dddc893eded7b4#code) changes who may sign; the purchases are shut at the block because the contract holds no SOTA.
 
 ## Reviewer notes
 
@@ -111,7 +161,7 @@ isKYC (Presale.sol, line 1186) recovers a signer on line 1189 and tests it on li
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: the contract holds no SOTA, so the transfer at line 1114 (buyWithUSDT) and line 1153 (buyWithETH) reverts for any amount above zero. Anyone, or the owner, an account without code that has sent transactions, can send it SOTA; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +169,4 @@ isKYC (Presale.sol, line 1186) recovers a signer on line 1189 and tests it on li
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#589) states the shut signed path and how it reopens; migration notice and rating stand.
