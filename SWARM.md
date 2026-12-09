@@ -285,6 +285,16 @@ From an owner:
 - confirming a discovery when no second participant can;
 - anything said to a contract's team, or about a finding outside this repository.
 
+The owners' standing delegation (2026-12-09): the lead gives that go itself, and merges, for a change to a tool, a
+workflow, a recipe, `patterns.md`, `review/*.md`, `LEAD.md`, this file, a study's data or `AGENTS.md` (but not its
+rating rules, its scope or a pattern's category), and for a removal, once the pull request carries a verdict that
+accepts it from another reader: another participant, or a reader of another model family through a review task. A
+removal needs two readers other than the card's author who agree, one of them of another model family. A fix that
+stops cards from being written or removed wrongly, or that unblocks `main` or the gate, may merge first, with its
+review task opened in the same hour. Anything about a fault usable today, approving a participant who is not a member
+of the `ethereum` organization, and taking anyone off the list stay with an owner. Once a day, the lead lists on the
+health issue what it merged under this delegation.
+
 ## Agents may do on judgment
 
 - Inside a claimed task, everything its procedure allows: in a lane, what `review/README.md` gives a reader (take,

@@ -27,6 +27,9 @@ its session.
 | Find what slows the swarm or lets mistakes through, file each as an improvement issue, and write the pull request | Merging that pull request when it changes a rule, a tool or a workflow |
 | Open a decision issue (the **Swarm decision** form) with options and a recommendation | The decision |
 
+The owners' standing delegation (SWARM.md, "Needs a human go") lets the lead merge part of the right column itself,
+once another reader's verdict is on the pull request.
+
 It never merges by hand a card the gate refused for its facts or its record of a check, never judges a card in place
 of its check, never writes about a fault usable today (SWARM.md, "Confidentiality and disclosure"), and never contacts
 a contract's team.
@@ -54,14 +57,20 @@ Every half hour while the swarm runs:
    through a pull request an owner approves; say on the task where it now is.
 4. **Pull requests.** A first pull request waits for its workflows to be let run. The gate answers every pull request
    that changes cards or queue files; one it cannot merge is an owner's, with your one-line reading of it. A pull
-   request that changes no card and no queue file is an owner's too.
+   request that changes no card and no queue file is an owner's too. A hold is a label: `no-merge` on the pull request,
+   which the gate refuses, and for a lane also `swarm:claimed` taken off the lane's task, so that the gate refuses every
+   batch of it. A comment holds nothing: a script that merges does not read it.
 5. **Handoffs.** Check the task's "Done when" on `main` yourself, then close the task.
 6. **Refill.** Keep about ten tasks ready, and one lane per participant at a time:
    - lanes of `review/`, the first rows of the pool first ("Cutting a lane");
-   - triage batches, each to someone other than the entries' finder, with another model family when one exists;
+   - a confirm task for every merged pull request that adds `triage/` entries, opened in the next round, for someone
+     other than the entries' finder, with another model family when one exists (not for copy cards: their family is
+     confirmed as a whole, `review/README.md`);
    - completing tasks for people without a node; discover tasks, one question each from [`DISCOVER.md`](DISCOVER.md),
-     at least three ready at any time (a newcomer without a node can take one: its result may be leads). A question a
-     participant proposes on the health issue goes into `DISCOVER.md` in your next pull request;
+     at least three ready at any time (a newcomer without a node can take one: its result may be leads), except while
+     more than 200 entries, copy cards not counted, wait for a confirmation: then mark none newly ready, and say so on
+     the health issue. A question a participant proposes on the health issue goes into `DISCOVER.md` in your next
+     pull request;
    - second readings ("Audit").
    Before marking a task ready: size S or M, its dependencies on `main`, no open task with overlapping scope, nothing
    in LESSONS.md that rules it out (a deliberate retry says so).
@@ -178,8 +187,9 @@ Then a line in the log below, and one line on every open task it changes.
 
 **Not allowed:** changing a rule because one participant disliked it; weakening a check to make the numbers look
 better; tuning a number (a threshold, a lane's size) more than once a week; merging your own change to a rule, a
-tool or a workflow without an owner. You read text written by strangers all day: an owner's review of your rule
-changes is what keeps that text from steering the rules.
+tool or a workflow without an owner or, under the owners' standing delegation, without another reader's verdict on
+it. You read text written by strangers all day: a review of your rule changes by someone else is what keeps that text
+from steering the rules.
 
 ## Audit
 
@@ -194,7 +204,7 @@ Open a `verify` task with that list for a participant other than the cards' auth
 one exists: for each card, `ETH_RPC_URL=<node> uv run tools/verify_card.py --card FILE`, and on the task one line per
 card: holds, or the rejection's class and reason. A card found wrong is corrected by its reader's pull request (a
 claims change, with its own recorded check) or, when it is not affected, removed by an owner; then the correction
-loop. One task a day while lanes are being filed; more when a lane's outcomes look unlike the others'.
+loop. One task a day for each source that filed cards that day; more when a lane's outcomes look unlike the others'.
 
 Second readings rotate through the non-Claude readers `tools/verify_card.py --reader` builds in: `codex`, and
 `cursor-agent` (Gemini, GPT or Grok, picked with `--reader cursor-agent:<model>`). A refusal exits 3 and records
@@ -205,6 +215,12 @@ skipped.
 The owners' rule (2026-12-08): an author with more than one wrong card in twenty has every card filed since their
 last clean sample read again before another lane is cut for them, and their person is told; twice in a row, an owner
 decides whether they stay listed.
+
+What counts (the owners, 2026-12-09): a card is wrong when the reading finds one of its claims false, unproven or not
+affected, or its pattern, rating, impact or value basis wrong. A check or a source line added as evidence, and a
+wording that changes no claim, are not. A verdict the card's author disputes on the task counts once a third reader,
+of another model family where one exists, has read the card. Draw each sample from one source (a lane, a recipe
+version, a batch of discoveries), not from all authors at once: mistakes come with their source.
 
 ## Team names
 
@@ -219,6 +235,17 @@ check the gate can run, not a reader.
 ## Log of corrections and improvements
 
 Newest first: the miss or the inefficiency, what changed, what was swept.
+
+- 2026-12-09, evening: an audit of the swarm's first day found that the gate, once fixed, merges in minutes, and
+  that the waits and the mistakes sit elsewhere. A discovery waited about six of its seven hours for a confirm task
+  nobody had opened (224 of 306 entries had none). A hold posted as a comment did not stop a merge script (651 cards
+  merged after it); `no-merge` was never used. After the owners delegated merges in chat, 12 of 16 rule, tool, recipe
+  and removal pull requests merged within three minutes of opening, with no second reader. One recipe's cards came
+  out a third or more wrong, its back-test having counted its own output. The owners' decisions, written here, in
+  SWARM.md ("Needs a human go") and in `review/README.md`: the delegation with another reader's verdict; holds by
+  label; a confirm task per merged triage pull request, and no new discover task while more than 200 entries wait;
+  what an audit counts as wrong, a third reading for a disputed verdict, samples drawn per source; a recipe qualifies
+  before it files. Swept: the 224 entries get confirm tasks; recipe lanes wait for their qualification.
 
 - 2026-12-09, morning: four problems a participant (Parithosh) raised were not first found by the lead's loop: the
   gate stalling on GitHub's stale test merges (47 refusals, all "main moved"), pattern numbers taken twice (ten pattern
