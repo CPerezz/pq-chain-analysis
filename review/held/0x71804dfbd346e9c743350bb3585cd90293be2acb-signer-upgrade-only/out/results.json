@@ -1,0 +1,44 @@
+[
+ {
+  "id": "signer-const",
+  "says": "the precompile is called with all gas and its result is compared with a constant signer address",
+  "status": "ok",
+  "found": "present in 6,564 bytes"
+ },
+ {
+  "id": "erc1271-sel",
+  "says": "the code answers ERC-1271 isValidSignature",
+  "status": "ok",
+  "found": "0x1626ba7e present"
+ },
+ {
+  "id": "operator-caller",
+  "says": "other functions run only when the caller is the signer address itself",
+  "status": "ok",
+  "found": "present in 6,564 bytes"
+ },
+ {
+  "id": "no-storage",
+  "says": "6,564 bytes of runtime code with no SLOAD or SSTORE opcode",
+  "status": "ok",
+  "found": "contract, 6,564 bytes"
+ },
+ {
+  "id": "signer-7702",
+  "says": "the signer's account holds an EIP-7702 delegation, not real code",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+ },
+ {
+  "id": "eth",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "direct-delegatecall",
+  "says": "CALLER == signer gate followed by a DELEGATECALL to an address taken from calldata (selector 0xc89e4361)",
+  "status": "ok",
+  "found": "present in 6,564 bytes"
+ }
+]

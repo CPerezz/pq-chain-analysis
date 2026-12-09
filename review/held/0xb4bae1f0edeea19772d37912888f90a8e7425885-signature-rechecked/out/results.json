@@ -1,0 +1,44 @@
+[
+ {
+  "id": "exec",
+  "says": "the contract has executeSubscription",
+  "status": "ok",
+  "found": "0x691d9352 present"
+ },
+ {
+  "id": "pull",
+  "says": "the code pulls tokens with transferFrom",
+  "status": "ok",
+  "found": "present in 4,002 bytes"
+ },
+ {
+  "id": "signer",
+  "says": "the signer is recovered with ECDSA over the eth-signed-message hash",
+  "status": "ok",
+  "found": "0xfcad0b19bb29d4674531d6f115237e16afce377c"
+ },
+ {
+  "id": "cancel-ok",
+  "says": "a signature by the subscriber named in the call is accepted",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "cancel-bad",
+  "says": "a signature by any other key is refused",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid Signature for subscription cancellation', 'data': '0x08c379a00000000000000000000000000000000000000)"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds no ETH; tokens stay in the subscriber's wallet",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no1271",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ }
+]

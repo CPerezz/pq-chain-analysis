@@ -1,0 +1,117 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "bytecode",
+ "used_decompiled": true,
+ "title": "Subscribers whose accounts take real code can no longer be charged here",
+ "justification": {
+  "text": "Breaks only if a subscriber moves its account to real code; it can stop or pay by a direct ZRX call.",
+  "checks": [
+   "notready",
+   "exec",
+   "approve"
+  ]
+ },
+ "whose": {
+  "value": "users",
+  "checks": [
+   "fromgas"
+  ]
+ },
+ "action": null,
+ "what": [
+  {
+   "text": "It charges a subscriber 25.6 ZRX every 30 days when the subscriber's ECDSA signature recovers to the subscriber named in the call.",
+   "checks": [
+    "exec",
+    "notready",
+    "amount",
+    "period",
+    "token"
+   ]
+  },
+  {
+   "text": "A subscriber whose account takes real code can no longer be charged (an EIP-7702 delegation still works). It holds no ETH.",
+   "checks": [
+    "notready",
+    "eth"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[Bytecode](https://etherscan.io/address/0x2954c86ee2ea63817bb88bd1330c3d93ac960179#code): executeSubscription reverts unless the recovered signer equals the subscriber passed in.",
+   "checks": [
+    "exec",
+    "notready"
+   ]
+  }
+ ],
+ "mechanism": "Unverified code read through a decompile. executeSubscription(from,to,token,amount,period,gasPrice,nonce,sig) requires to, token, amount, period and gasPrice to equal the stored terms, hashes them, recovers the signer through the precompile with all remaining gas, and requires it to equal from (revert 'Subscription is not ready...'). It then pulls amount from 'from' to the stored recipient with transferFrom and pays gasPrice from 'from' to the caller. The subscriber can stop all pulls with ZRX approve(this,0), or pay the recipient directly.",
+ "ruled_out": [
+  "fixed gas: the call to the precompile gets GAS (offset 0x10f0).",
+  "a rated re-checked signature: the subscriber can revoke its ZRX allowance at any time without migrating, so the recipient cannot rely on future pulls.",
+  "a cancel by signature: no cancelSubscription selector."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "exec",
+   "selector": "0x2954c86ee2ea63817bb88bd1330c3d93ac960179",
+   "fn": "executeSubscription(address,address,address,uint256,uint256,uint256,uint256,bytes)",
+   "says": "executeSubscription is in the code"
+  },
+  {
+   "id": "notready",
+   "bytecode": "0x2954c86ee2ea63817bb88bd1330c3d93ac960179",
+   "has": "537562736372697074696f6e206973206e6f74207265616479",
+   "says": "the revert when the recovered signer is not the subscriber passed in"
+  },
+  {
+   "id": "fromgas",
+   "bytecode": "0x2954c86ee2ea63817bb88bd1330c3d93ac960179",
+   "has": "6323b872dd",
+   "says": "the code pulls tokens with transferFrom from the subscriber"
+  },
+  {
+   "id": "token",
+   "storage": "0x2954c86ee2ea63817bb88bd1330c3d93ac960179",
+   "slot": "0x2",
+   "is": "0x000000000000000000000000e41d2489571d322189246dafa5ebde1f4699f498",
+   "says": "the token is ZRX"
+  },
+  {
+   "id": "amount",
+   "storage": "0x2954c86ee2ea63817bb88bd1330c3d93ac960179",
+   "slot": "0x3",
+   "is": "0x00000000000000000000000000000000000000000000000163f71b19b8c50000",
+   "says": "25.6 ZRX per period"
+  },
+  {
+   "id": "period",
+   "storage": "0x2954c86ee2ea63817bb88bd1330c3d93ac960179",
+   "slot": "0x4",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000278d00",
+   "says": "period of 2,592,000 seconds"
+  },
+  {
+   "id": "approve",
+   "selector": "0xe41d2489571d322189246dafa5ebde1f4699f498",
+   "fn": "approve(address,uint256)",
+   "says": "ZRX lets a holder change its allowance directly"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x2954c86ee2ea63817bb88bd1330c3d93ac960179"
+   ],
+   "is": "0",
+   "says": "holds no ETH"
+  }
+ ]
+}

@@ -1,0 +1,169 @@
+{
+  "cold_read": {
+    "what_is_wrong": "Signed recurring token pulls (and the signed cancel) stop for a subscriber whose account takes real code.",
+    "how_bad": "Informational: only the subscriber's own migration breaks it; nothing is held.",
+    "whose_money": "Subscribers' tokens, which stay in their own wallets.",
+    "what_can_the_team_do": "The card leaves it empty; a subscriber would cancel or revoke the allowance before migrating."
+  },
+  "parts": [
+    {
+      "part": "what-1",
+      "holds": true,
+      "why": "Selectors executeSubscription, isSubscriptionReady, getSubscriptionSigner, cancelSubscription and transferFrom are in the code; the author's calls show the cancel checks the named subscriber's ECDSA signature",
+      "checks": []
+    },
+    {
+      "part": "what-2",
+      "holds": true,
+      "why": "Recovery goes to the precompile with all gas forwarded (no ERC-1271 selector, no code-size branch), so a code account cannot sign; balance 0",
+      "checks": [
+        "no-1271"
+      ]
+    },
+    {
+      "part": "evidence-1",
+      "holds": true,
+      "why": "cancel-ok and cancel-bad show exactly that",
+      "checks": []
+    },
+    {
+      "part": "title",
+      "holds": true,
+      "why": "matches the code",
+      "checks": []
+    },
+    {
+      "part": "justification",
+      "holds": true,
+      "why": "the pull draws on the subscriber's ERC-20 allowance, which the subscriber can revoke or pay around directly",
+      "checks": [
+        "allow"
+      ]
+    },
+    {
+      "part": "severity",
+      "holds": true,
+      "why": "a migration notice is INFORMATIONAL",
+      "checks": []
+    },
+    {
+      "part": "pattern",
+      "holds": true,
+      "why": "Step 2 fails: the merchant relies on a pull from the subscriber's allowance; at the block the subscriber alone can take that back without migrating (approve 0 on the token directly, or its own signed cancelSubscription), so not PQ-15. Step 3: paying the payee directly with the token still works, PQ-19",
+      "checks": [
+        "allow"
+      ]
+    },
+    {
+      "part": "whose",
+      "holds": true,
+      "why": "tokens stay in subscribers' wallets; contract holds 0",
+      "checks": []
+    }
+  ],
+  "attempts": {
+    "erc1271": {
+      "result": "tried-holds",
+      "note": "no isValidSignature selector in the code",
+      "checks": [
+        "no-1271"
+      ]
+    },
+    "unused-implementation": {
+      "result": "does-not-apply",
+      "note": "not a proxy target; scan.implementation_of empty, the address runs its own code with its own requirements"
+    },
+    "key-state": {
+      "result": "does-not-apply",
+      "note": "the key is each subscriber's, named in the call; no stored key"
+    },
+    "setter": {
+      "result": "does-not-apply",
+      "note": "the card names no setter; action is empty"
+    },
+    "path-closed": {
+      "result": "does-not-apply",
+      "note": "executeSubscription is open to anyone; no pause or owner switch among the selectors"
+    },
+    "direct-path": {
+      "result": "tried-holds",
+      "note": "no direct execute in the contract, but the subscriber can pay the payee or revoke via the token directly; the pull uses the allowance",
+      "checks": [
+        "allow"
+      ]
+    },
+    "rechecked-later": {
+      "result": "tried-holds",
+      "note": "the signature is re-checked at each pull, but the subscriber can revoke the allowance or cancel at any time without migrating, so the merchant holds nothing it cannot lose today",
+      "checks": [
+        "allow"
+      ]
+    },
+    "taken-back": {
+      "result": "does-not-apply",
+      "note": "the card is a notice, not PQ-15"
+    },
+    "wrong-code": {
+      "result": "tried-holds",
+      "note": "selectors read from this address's own code at the block",
+      "checks": [
+        "allow"
+      ]
+    },
+    "value-whose": {
+      "result": "tried-holds",
+      "note": "ETH balance 0 per author's bal check; copies 1",
+      "checks": [
+        "bal0"
+      ]
+    },
+    "children": {
+      "result": "does-not-apply",
+      "note": "no CREATE; it calls only the token and the precompile"
+    },
+    "gas": {
+      "result": "does-not-apply",
+      "note": "not a gas finding"
+    },
+    "breaks-by-itself": {
+      "result": "tried-holds",
+      "note": "the precompile call forwards all gas (GAS before CALL, no 3000 constant), so the higher price does not break it alone",
+      "checks": [
+        "gasfwd"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "no-1271",
+      "selector": "0xb4bae1f0edeea19772d37912888f90a8e7425885",
+      "fn": "isValidSignature(bytes32,bytes)",
+      "absent": true,
+      "says": "the ERC-1271 selector is not in the code"
+    },
+    {
+      "id": "allow",
+      "bytecode": "0xb4bae1f0edeea19772d37912888f90a8e7425885",
+      "has": "dd62ed3e",
+      "says": "the contract reads the subscriber's ERC-20 allowance, which the subscriber can revoke directly"
+    },
+    {
+      "id": "bal0",
+      "call": "0xca11bde05977b3631167028862be2a173976ca11",
+      "fn": "getEthBalance(address)(uint256)",
+      "args": [
+        "0xb4bae1f0edeea19772d37912888f90a8e7425885"
+      ],
+      "is": "0",
+      "says": "the contract holds no ETH"
+    },
+    {
+      "id": "gasfwd",
+      "bytecode": "0xb4bae1f0edeea19772d37912888f90a8e7425885",
+      "has": "865af1",
+      "says": "the external call passes all remaining gas (GAS right before CALL), no fixed amount"
+    }
+  ]
+}
