@@ -5,7 +5,7 @@ title: 'CWC-1 draws its daily prize cells from a drand round a key holder knows 
 status: candidate
 severity: CRITICAL
 justification: 'Whoever recovers drand''s key knows each epoch''s draw before cutoff and can own the prize cells; nothing can change it.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

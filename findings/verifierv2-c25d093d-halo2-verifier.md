@@ -6,7 +6,7 @@ status: confirmed
 severity: LOW
 justification: 'LOW: a forged proof passes the BN254 checks, but no Zircuit contract calls this verifier, so nothing
   is released.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

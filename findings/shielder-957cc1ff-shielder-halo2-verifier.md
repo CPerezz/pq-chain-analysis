@@ -5,7 +5,7 @@ title: Shielder privacy pool accepts proofs a quantum attacker could forge
 status: confirmed
 severity: MEDIUM
 justification: Proofs rest on a BN254 KZG pairing; the owner Safe can upgrade the UUPS proxy to post-quantum verifiers.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

@@ -5,7 +5,7 @@ title: Tokamak channel vault pays out on proofs a quantum attacker could forge
 status: candidate
 severity: MEDIUM
 justification: A forged BLS12-381 Groth16 proof would credit any balance and release the vault's TON; the owner can upgrade.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

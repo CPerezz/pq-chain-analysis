@@ -5,7 +5,7 @@ title: Lagrange LPN registry trusts Groth16 proofs a quantum attacker could forg
 status: confirmed
 severity: MEDIUM
 justification: Query results rest on a BN254 Groth16 proof; Lagrange must upgrade the proxy to a post-quantum verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

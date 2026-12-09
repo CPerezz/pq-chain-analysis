@@ -6,7 +6,7 @@ status: confirmed
 severity: LOW
 justification: Polygon's freeze Safe can close both routes alone, a newer route exists, and Lido's sanity checker
   reads no Lido report.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

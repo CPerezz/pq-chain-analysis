@@ -6,7 +6,7 @@ status: confirmed
 severity: LOW
 justification: BN254 BLS falls to a quantum attacker; LOW because the oracle it feeds is read by no portal and nothing
   is held.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study: top-callers-classification
 as_of: 2026-11-18
