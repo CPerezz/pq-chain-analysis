@@ -19,7 +19,7 @@ contract:
   code_url: code/453e2fee5165d824cf215f6cf96ccb331f338b0123a4dafc9bdcda62b61b86a4.sol
   proxy_of: "0x5d1d6fa733bfba0ec7b143de0d7e8a4afa9f9ba9"
   copies: 1077
-  family: 453e2fee5165d824cf215f6cf96ccb331f338b0123a4dafc9bdcda62b61b86a4
+  family: "0x453e2fee5165d824cf215f6cf96ccb331f338b0123a4dafc9bdcda62b61b86a4"
   upgradeable: "no"
   admin:
 value:
