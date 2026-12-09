@@ -4,8 +4,7 @@ format: 2
 title: 'InvertedMutants: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: All 1,555 tokens of the cap are minted. If the owner raises it, a signer with real code breaks signed mints for good.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +73,83 @@ checks:
   - evidence-3
   - justification
   - what
+- id: cap-condition-paid
+  source: '0x236ebe2257ed8bd59299d61fe41baee2ccf8ed28'
+  file: InvertedMutants.sol
+  line: 1346
+  has: 'require(_tokensMinted.current() + paidTokensQuantity + freeTokensQuantity <= IM_MAX, "EXCEED_MAX");'
+  says: mintFP must keep the minted count within IM_MAX
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: cap-condition-free
+  source: '0x236ebe2257ed8bd59299d61fe41baee2ccf8ed28'
+  file: InvertedMutants.sol
+  line: 1364
+  has: 'require(_tokensMinted.current() + freeTokensQuantity <= IM_MAX, "EXCEED_MAX");'
+  says: freeMint must keep the minted count within IM_MAX
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: minted
+  call: '0x236ebe2257ed8bd59299d61fe41baee2ccf8ed28'
+  fn: totalSupply()(uint256)
+  is: '1555'
+  says: 1,555 tokens are minted at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: cap
+  call: '0x236ebe2257ed8bd59299d61fe41baee2ccf8ed28'
+  fn: IM_MAX()(uint256)
+  is: '1555'
+  says: IM_MAX is 1,555 at the block, so no positive amount fits
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: cap-setter
+  source: '0x236ebe2257ed8bd59299d61fe41baee2ccf8ed28'
+  file: InvertedMutants.sol
+  lines:
+  - 1399
+  - 1400
+  has: 'function setMax(uint256 newCount) external onlyOwner { IM_MAX = newCount;'
+  says: The owner can raise the cap
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x236ebe2257ed8bd59299d61fe41baee2ccf8ed28'
+  fn: owner()(address)
+  is: '0xf9ddaae4cb4eea050810d9f695b84978277cad2e'
+  says: The owner can raise the cap
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xf9ddaae4cb4eea050810d9f695b84978277cad2e'
+  is: empty
+  says: The owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0xf9ddaae4cb4eea050810d9f695b84978277cad2e'
+  min: 1
+  says: The owner's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -81,19 +157,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1,555 of IM_MAX 1,555 minted (lines 1346,1364); owner can setMax; PRIVATE_SIGNER is set only at line 1318, no setter"
+  claims: "8241fafdc03348085871b65b422b557c5a13a116ddabb483c9b31de09459f1d8"
 related: []
 ---
 
 ## What happens
 
-InvertedMutants checks an ECDSA signature in matchAddresSigner and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+InvertedMutants' signed mints (mintFP, freeMint) are dormant: 1,555 of the 1,555 cap are minted. The owner can raise the cap; then they need the fixed signer's ECDSA signature and fail for good if it takes real code. EIP-7702 delegations still work. No function replaces the signer.
 
 ## Evidence
 
-- [matchAddresSigner](https://etherscan.io/address/0x236ebe2257ed8bd59299d61fe41baee2ccf8ed28#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x236ebe2257ed8bd59299d61fe41baee2ccf8ed28#code); the verified source has no function that writes it afterwards.
-- The address recovered in its latest signature check on record is [0x83d3…53f9](https://etherscan.io/address/0x83d32f9d97b3189cbc9bd7b8270924153e8f53f9), an account without code.
+- [mintFP and freeMint](https://etherscan.io/address/0x236ebe2257ed8bd59299d61fe41baee2ccf8ed28#code) need the minted count within IM_MAX, then an ECDSA signature from a signer fixed at deployment.
+- [setMax](https://etherscan.io/address/0x236ebe2257ed8bd59299d61fe41baee2ccf8ed28#code) raises the cap; only the owner can call it. No function writes the signer after deployment.
+- 1,555 of 1,555 are minted; the owner is [0xf9dd…ad2e](https://etherscan.io/address/0xf9ddaae4cb4eea050810d9f695b84978277cad2e), an account without code.
 
 ## Reviewer notes
 
@@ -105,7 +187,7 @@ matchAddresSigner (InvertedMutants.sol, line 1335) recovers a signer on line 134
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-09-19, recovering 0x83d3…53f9; 4 transactions called the address in the 90 days before the block.
+- The signature path is dormant: IM_MAX is 1,555 and all 1,555 are minted, so mintFP (line 1346) and freeMint (line 1364) admit no positive amount. The owner, an account without code that has sent transactions, can raise it with setMax (line 1399); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +195,4 @@ matchAddresSigner (InvertedMutants.sol, line 1335) recovers a signer on line 134
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the cap of 1,555 reached and the owner's setMax that reopens it; migration notice and rating stand.

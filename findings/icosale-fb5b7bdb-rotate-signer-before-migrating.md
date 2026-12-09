@@ -4,7 +4,7 @@ format: 2
 title: 'ICOSale: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Its round ended on 2026-09-24. If the owner opens one, an owner key with real code stops sales; it can move first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -91,6 +91,84 @@ checks:
   - evidence-3
   - justification
   - what
+- id: round-condition
+  source: '0xfb5b7bdbf3acb4b7bf3ecd9d5d9bc9542872295f'
+  file: src/ICOSale.sol
+  lines:
+  - 268
+  - 269
+  has: require(block.timestamp >= r.startTime && block.timestamp <= r.endTime, Errors.InvalidTimeframe());
+  says: every purchase needs the current round active and within its time window
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: round-sig
+  source: '0xfb5b7bdbf3acb4b7bf3ecd9d5d9bc9542872295f'
+  file: src/ICOSale.sol
+  line: 312
+  has: require(_ref.roundId == currentRoundId, Errors.InactiveRound());
+  says: a signature is valid only for the current round
+  for:
+  - what
+  - notes
+- id: current-round
+  call: '0xfb5b7bdbf3acb4b7bf3ecd9d5d9bc9542872295f'
+  fn: currentRoundId()(uint256)
+  is: '2'
+  says: round 2 is the current round at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: round-ended
+  call: '0xfb5b7bdbf3acb4b7bf3ecd9d5d9bc9542872295f'
+  fn: rounds(uint256)(uint256,uint256,uint256,uint256,uint256,bool)
+  args:
+  - '2'
+  is:
+  - 1764356279
+  - 1790276279
+  - 14000000000000000
+  - 78000000000000000000000000
+  - 7787679573116165114285691
+  - true
+  says: round 2 ends at 1790276279 (2026-09-24), before the block's time
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: not-finalized
+  call: '0xfb5b7bdbf3acb4b7bf3ecd9d5d9bc9542872295f'
+  fn: saleFinalized()(bool)
+  is: 'false'
+  says: the sale is not finalized, so the owner can still set a new round
+  for:
+  - what
+  - action
+  - notes
+- id: round-setter
+  source: '0xfb5b7bdbf3acb4b7bf3ecd9d5d9bc9542872295f'
+  file: src/ICOSale.sol
+  lines:
+  - 168
+  - 172
+  has: require(!saleFinalized, Errors.SaleAlreadyFinalized());
+  says: the owner can open a new round with setNewRound while the sale is not finalized
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner-nonce
+  nonce: '0x0a5e6bc849d8ae040bb56feeaf954a24c855f588'
+  min: 1
+  says: the owner has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -106,18 +184,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: ICOSale.sol:331-333 recovers with ECDSA and requires owner(); there is no 1271 path; transferOwnership is present; owner 0x0a5e\u2026f588 has no code; the sale is not finalized."
   claims: "d36fb81526783e30b995a4dafe7a72095c3735306feb5a00ae66f07287d9a71e"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: round 2 ended 2026-09-24, not finalized; setNewRound onlyOwner; signatures checked vs owner (ICOSale.sol:333), movable by transferOwnership"
+  claims: "b58af05443e9089490ccb50321d59c1d51e3a2d66571405b53b8463fdb9f2c34"
 related: []
 ---
 
 ## What happens
 
-ICOSale checks an ECDSA signature in _verifyReferralSignature and accepts only its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+ICOSale's signed purchases, buyETH and buyToken, are dormant: its current round ended on 2026-09-24. If the owner opens a new round, purchases need the owner's ECDSA signature and fail if the owner's account takes real code; EIP-7702 delegations still work. The owner can move ownership first.
 
 ## Evidence
 
-- [_verifyReferralSignature](https://etherscan.io/address/0xfb5b7bdbf3acb4b7bf3ecd9d5d9bc9542872295f#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0xfb5b7bdbf3acb4b7bf3ecd9d5d9bc9542872295f#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x0a5e…f588](https://etherscan.io/address/0x0a5e6bc849d8ae040bb56feeaf954a24c855f588), an account without code.
+- [buyETH and buyToken](https://etherscan.io/address/0xfb5b7bdbf3acb4b7bf3ecd9d5d9bc9542872295f#code) check an ECDSA signature against the owner, then need the current round within its time window.
+- [setNewRound](https://etherscan.io/address/0xfb5b7bdbf3acb4b7bf3ecd9d5d9bc9542872295f#code) opens a new round while the sale is not finalized; only the owner can call it.
+- Round 2 ended on 2026-09-24; the owner is [0x0a5e…f588](https://etherscan.io/address/0x0a5e6bc849d8ae040bb56feeaf954a24c855f588), an account without code.
 
 ## Reviewer notes
 
@@ -129,7 +213,7 @@ _verifyReferralSignature (src/ICOSale.sol, line 310) recovers a signer on line 3
 
 - Header facts: this address alone, at block 26,438,999; 10 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: currentRoundId is 2 and round 2 ended on 2026-09-24, so lines 268-269 refuse every purchase. The sale is not finalized, and the owner, an account without code that has sent transactions, can open a round with setNewRound (line 168); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -137,3 +221,4 @@ _verifyReferralSignature (src/ICOSale.sol, line 310) recovers a signer on line 3
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states round 2, ended on 2026-09-24, and the owner's setNewRound that reopens sales; migration notice and rating stand.
