@@ -201,6 +201,13 @@ checks:
   is: "0x0000000000000000000000000000000000000000"
   says: "nor a MultipleProposalAccusation contract"
   for: [what, justification, notes]
+- id: team-line
+  source: "0x545fcec79711fbd035e7364960d30dfe73faf9d4"
+  file: contracts/Snapshots.sol
+  line: 254
+  has: "function getAliceNetHeightFromSnapshot(uint256 epoch_) public view returns (uint256) {"
+  says: the verified source names the AliceNet height its snapshots store
+  for: [project]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
@@ -213,6 +220,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: snapshot (Snapshots.sol 59-93) needs the master-key hash (389) and a BN254 pairing on 0x08 (399, CryptoLibrary 414); node: no ETHDKG, no validator, registration factory-only"
   claims: "553faa128f851900c48faf022fbc627b45d21407c1699abcaf32188417939015"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: snapshot verifies a BN254 group signature before recording; the verified source of its implementation names the AliceNet height it stores, backing the project"
+  claims: "12f181d68c451e66cdb0cf1d606c1d13204034272f6a4c755b26de58779eab4a"
 related: [contract-37da4476-bls-snapshot, contract-59bfef35-bls-snapshot, contract-c3eb46d9-bls-snapshot, contract-4c6ecbc9-bls-snapshot, contract-97d26142-bls-snapshot]
 ---
 

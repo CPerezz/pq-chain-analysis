@@ -193,6 +193,13 @@ checks:
   has: 'security@biconomy.io'
   says: 'the implementation''s verified source gives Biconomy''s security contact'
   for: [notes]
+- id: team-line
+  source: "0x000000000d41c0bf0063dba53343389cdb2c9c78"
+  file: contracts/Nexus.sol
+  line: 12
+  has: "developed by Biconomy."
+  says: the verified source says the suite was developed by Biconomy
+  for: [project]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
@@ -211,6 +218,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
   claims: "4e2e58f7a3d9d2b8964bafc967ee990ecf3f555a5a53504fefa94c51fca33ea7"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the owner's ECDSA signature authorises a user operation; the verified source says the suite was developed by Biconomy, backing the project"
+  claims: "a64afdb372af9bbe41ec9791b3d2df585b0880194b1eb983ca3e2b31846d15ca"
 related: []
 ---
 

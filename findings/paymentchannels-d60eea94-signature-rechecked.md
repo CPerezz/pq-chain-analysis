@@ -132,6 +132,13 @@ checks:
   says: after an already-started timelock expires, anyone pays the recorded unspent ETH without another signature
   for:
   - notes
+- id: team-line
+  source: "0xd60eea947aae39e507430b30ce11f142304d9cb1"
+  file: src/PaymentChannels.sol
+  line: 24
+  has: "* @notice Copyright (c) 2023 Special Mechanisms Group"
+  says: the verified source carries Special Mechanisms Group's copyright
+  for: [project]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -170,6 +177,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: src/PaymentChannels.sol:24 names Special Mechanisms Group as copyright holder, author SMG on the next lines; every other check re-runs ok, claims as #258 confirmed them"
   claims: "0150ea5369e5e6b9de4b495dc354c9973a01ba2e302d2504e0bf925197b860f2"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settle and unstake check the notary's ECDSA signature over the commitment; the verified source carries Special Mechanisms Group's copyright, backing the project"
+  claims: "cab43c7404f2517a94ed84bfc9030f3b6721a702723d908cd67047b096c5999f"
 related: []
 ---
 

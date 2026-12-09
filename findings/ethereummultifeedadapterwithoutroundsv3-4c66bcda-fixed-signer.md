@@ -146,6 +146,13 @@ checks:
   says: node 4 has no code
   for:
   - what
+- id: team-line
+  source: "0x4c66bcda57a812237729637f53ff91cf3aa4677d"
+  file: contracts/core/RedstoneConstants.sol
+  line: 7
+  has: "* @author The Redstone Oracles team"
+  says: the verified source carries the Redstone Oracles team as its author
+  for: [project]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -177,6 +184,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: source lines: three-of-five node keys fixed in code, recovered with ECDSA, no setter or upgrade"
   claims: "c7675e566fc8ce45ecd962f4707c6bbb889907c9e77d519105e683327c20aea9"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: an update needs three of five constant nodes' signatures; the verified source carries the Redstone Oracles team as author, which backs the project"
+  claims: "e2bb660e7667433862c7429f653f37776b378b77905a1b96714c9c04499e931a"
 related: []
 ---
 

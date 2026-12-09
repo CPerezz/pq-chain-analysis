@@ -120,6 +120,13 @@ checks:
   for:
   - action
   - justification
+- id: team-line
+  source: "0xf142b308cf687d4358410a4cb885513b30a42025"
+  file: contracts/dnsregistrar/OffchainDNSResolver.sol
+  line: 42
+  has: "ENS public immutable ens;"
+  says: the verified source holds the ENS registry it resolves for
+  for: [project]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-08
@@ -132,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: resolveCallback trusts ENS1 TXT records the oracle verifies with RSA and P-256 only (lines 67, 99, 178); the oracle's owner is the DAO timelock, so the fix is a vote: MEDIUM."
   claims: "7c9daee39e6c88a48c1d05973a0dea772547b393ff2c1cb5d44736dbd0aa467a"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: resolution checks DNSSEC against the ENS registry it holds; the verified source names ENS, which backs the project"
+  claims: "52909525ddcad80dbafea6379c5170d1dda5a6741e73d5698ffe013bcdf6cafe"
 related:
 - dnsregistrar-b32cb567-dnssec-claims
 ---
