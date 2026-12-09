@@ -2,7 +2,7 @@
 id: dnsregistrar-b32cb567-dnssec-claims
 format: 2
 title: ENS claims of DNS names rest on DNSSEC keys a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged DNSSEC chain gives any name under a suffix it serves to the forger; only an ENS DAO vote
   switches it off.
@@ -195,7 +195,13 @@ sources:
   date: 2026-12-08
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: proveAndClaim sets the owner from a DNSSEC chain the oracle checks with RSA and P-256 only (lines 90-98, 137); the oracle's owner is the DAO timelock, so the fix is a vote: MEDIUM."
+  claims: "e5c8f480b98329f2caa1a0cff7aa24a65e0f3aa23883b1144c230c5fdd15de4e"
 related:
 - offchaindnsresolver-f142b308-dnssec-resolution
 ---
@@ -233,10 +239,5 @@ proveAndClaim (line 90) calls _claim, which asks the oracle to verify the RRset 
 
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #269.
-
-### Questions
-
-- Impact: funds-loss (payments to a taken name go to the forger) or liveness? How much value is sent to DNS-imported names is not measured.
-- ENS's pending executable proposal moves the top-level nodes to a new registrar, oracle and resolver; each needs its own entry once it is in use, and this one closes when the Root drops it.
-- ICANN's rollover page says the root has been signed by key 38696 alone since 2026-10-11. If so, this oracle accepts no genuine proof today, while a forger who derives key 19036 or 20326 from its published public key still can: a key nobody signs with any more keeps the path open. Confirm from ICANN's records.
-- PQ-10 names RSA; com and net zones sign with P-256, the same issuer-key shape on the same path. Should the pattern's description say so?
+- 2026-12-09: checked by parithosh:01a257b2-46d3. Impact stays funds-loss (step 1: a forger who takes a name receives what is sent to it; value never changes the rating). MEDIUM stays (steps 2-3: the oracle's owner is the DAO timelock, so the fix is a vote).
+- 2026-12-09: the finder's other questions do not bear on this card: the new registrar of ENS's pending proposal gets its own entry once in use; whether the root still signs with key 20326 does not close the path, since the oracle still trusts both anchors; the P-256 wording of PQ-10 is for the lead.

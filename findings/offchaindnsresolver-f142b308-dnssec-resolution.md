@@ -2,7 +2,7 @@
 id: offchaindnsresolver-f142b308-dnssec-resolution
 format: 2
 title: ENS lookups of DNS names trust DNSSEC keys a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged DNSSEC record redirects any name under com, net, org, io or xyz; only an ENS DAO vote switches it off.
 category: classical-exposure
@@ -59,6 +59,7 @@ checks:
   has: (bytes memory data, ) = oracle.verifyRRSet(rrsets);
   says: resolveCallback has the oracle verify the DNSSEC records the gateway returned
   for:
+  - notes
   - what
   - evidence-1
 - id: ens1-record
@@ -68,6 +69,7 @@ checks:
   has: if (txt.length < 5 || !txt.equals(0, "ENS1 ", 0, 5)) {
   says: the answer comes from a verified TXT record that starts with ENS1
   for:
+  - notes
   - what
   - evidence-1
 - id: alg-rsa256
@@ -78,6 +80,7 @@ checks:
   is: '0xaee0e2c4d5ab2fc164c8b0cc8d3118c1c752c95e'
   says: the oracle verifies RSASHA256 (algorithm 8) signatures with the contract at 0xaee0e2c4
   for:
+  - notes
   - evidence-2
   - justification
 - id: alg-p256
@@ -88,6 +91,7 @@ checks:
   is: '0xb091c4f6fac16edda5ee1e0f4738f80011905878'
   says: the oracle verifies ECDSA P-256 (algorithm 13) signatures with the contract at 0xb091c4f6
   for:
+  - notes
   - evidence-2
 - id: rsa-modexp
   source: '0xaee0e2c4d5ab2fc164c8b0cc8d3118c1c752c95e'
@@ -96,6 +100,7 @@ checks:
   has: return ModexpPrecompile.modexp(S, E, N);
   says: the RSA verifier raises the signature to the key's exponent modulo the key's modulus with modexp
   for:
+  - notes
   - what
   - evidence-2
 - id: oracle-owner
@@ -120,7 +125,13 @@ sources:
   date: 2026-12-08
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: resolveCallback trusts ENS1 TXT records the oracle verifies with RSA and P-256 only (lines 67, 99, 178); the oracle's owner is the DAO timelock, so the fix is a vote: MEDIUM."
+  claims: "7c9daee39e6c88a48c1d05973a0dea772547b393ff2c1cb5d44736dbd0aa467a"
 related:
 - dnsregistrar-b32cb567-dnssec-claims
 ---
@@ -156,8 +167,5 @@ resolve (lines 27 and 60) reverts with an offchain lookup to the oracle gateway;
 
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #269.
-
-### Questions
-
-- Impact: funds-loss (a wallet that pays a DNS name looked up here pays the forger) or liveness? Which wallets resolve DNS names through this path is not measured.
-- ENS's pending executable proposal moves the top-level nodes to a new resolver; it needs its own entry once it is in use.
+- 2026-12-09: checked by parithosh:01a257b2-46d3. Impact stays funds-loss (step 1: a forged record sends payments to a looked-up name to the forger; value never changes the rating). MEDIUM stays (steps 2-3: the oracle's owner is the DAO timelock, so the fix is a vote).
+- 2026-12-09: the new resolver of ENS's pending proposal gets its own entry once in use; it does not bear on this card.
