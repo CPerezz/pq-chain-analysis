@@ -1,0 +1,38 @@
+[
+ {
+  "id": "r-deleg",
+  "says": "the account is an EIP-7702 delegation to BatchCallAndSponsor",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x9d84c6044916078cd445562e4f7f4d711bcb5661"
+ },
+ {
+  "id": "r-recover",
+  "says": "execute recovers with ECDSA",
+  "status": "ok",
+  "found": "src/BatchCallAndSponsor.sol lines 67-67: address recovered = ECDSA.recover(ethSignedMessageHash, signature);"
+ },
+ {
+  "id": "r-self",
+  "says": "only the account's own key counts",
+  "status": "ok",
+  "found": "src/BatchCallAndSponsor.sol lines 68-68: require(recovered == address(this), \"Invalid signature\");"
+ },
+ {
+  "id": "r-1271",
+  "says": "isValidSignature accepts only the account's own key",
+  "status": "ok",
+  "found": "src/BatchCallAndSponsor.sol lines 126-131: address signer = ECDSA.recover(hash, signature); // In ERC-7702 context, address(this) is the EOA that delegated to this"
+ },
+ {
+  "id": "r-direct",
+  "says": "the unsigned path needs the account itself as caller",
+  "status": "ok",
+  "found": "src/BatchCallAndSponsor.sol lines 80-80: require(msg.sender == address(this), \"Invalid authority\");"
+ },
+ {
+  "id": "r-bal",
+  "says": "the account holds about 0.0095 ETH",
+  "status": "ok",
+  "found": "9473965791514000"
+ }
+]

@@ -25,8 +25,12 @@ jobs:
       - run: uv run tools/gate.py --selftest
       - run: uv run tools/verify_card.py --selftest
       - run: uv run tools/lead.py --selftest
+      - run: uv run tools/golden.py --selftest
+      - run: uv run tools/golden.py --check --fetch
       - run: uv run tools/copies.py --selftest
       - run: uv run python -m review.rows check
+      - run: uv run --with pyyaml --with eth-abi --with pycryptodome python -m review.guards --selftest
+      - run: uv run --with pyyaml --with eth-abi --with pycryptodome python -m review.selftest
       - name: Pattern ids are reserved
         if: github.event_name == 'pull_request'
         env:

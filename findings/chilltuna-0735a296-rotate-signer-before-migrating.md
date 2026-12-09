@@ -110,6 +110,23 @@ checks:
   - what
   - evidence-2
   - notes
+- id: proxy-admin
+  storage: '0x0735a2961eb2b18b28daa72b593dfbaa7f9d1929'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: '0x0000000000000000000000000da48e97958a785b5d8972beef5fe7d7b180ebcd'
+  says: the EIP-1967 admin slot names the ProxyAdmin that can upgrade the code
+  for: [notes]
+- id: proxy-admin-owner
+  call: '0x0da48e97958a785b5d8972beef5fe7d7b180ebcd'
+  fn: owner()(address)
+  is: '0xe7d6d90e79a3f4009f82444a2e7fb739c3be31b2'
+  says: the ProxyAdmin's owner is the same live account that owns the contract
+  for: [notes]
+- id: proxy-admin-owner-live
+  nonce: '0xe7d6d90e79a3f4009f82444a2e7fb739c3be31b2'
+  is: 27
+  says: the ProxyAdmin's owner has sent transactions, so it can act
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -124,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(isMintLive.pub, \"Mint not live\");') that fails at the block ( fn: 'isMintLive()(bool,bool,bool,bool)'  is: ); the owner, an account without code, can reopen it ('function setIsMintLive(IsMintLive memory _isMintLive) external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "0d20c9df395e62e4adcd1693d97f027a4efd64313df615412cf70e62a22b38ac"
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The dormancy and owner-setter claims hold; the notes now add the live ProxyAdmin upgrade path, read from the EIP-1967 admin slot and owner()."
+  claims: "c90ef4691b8ead757557c0959ef52b5fd3d3c2e3b5f3a3e6b1bb6687fa15e0b8"
 related: []
 ---
 
@@ -147,6 +170,7 @@ _verify (contracts/ChillTuna.sol, line 203) recovers a signer on line 206 and te
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
 - The signature path is dormant: the pub field of isMintLive() is false, so mint, the only entry that checks a signature (line 94), reverts at line 84; the OG and whitelist mints use Merkle proofs. The owner, an account without code that has sent transactions, can turn it on with setIsMintLive (line 167); the path is not closed for good.
+- Also open through the proxy: the EIP-1967 admin slot names ProxyAdmin 0x0da48e97958a785b5d8972beef5fe7d7b180ebcd, and its owner() is 0xe7d6d90e79a3f4009f82444a2e7fb739c3be31b2, the same account without code that owns the contract (nonce 27 at the block). An upgrade of the implementation can also reopen or replace the path, so the reopening above is not the only one.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -155,3 +179,4 @@ _verify (contracts/ChillTuna.sol, line 203) recovers a signer on line 206 and te
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
+- 2026-12-09: the removal batch's second reader found the live ProxyAdmin; the checks and notes now state the upgrade path beside the owner's setters, and the card stays (dropped from removal pull request #685).

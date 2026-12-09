@@ -4,7 +4,7 @@ format: 2
 title: 'BIT: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The signed sale is off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,39 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xf3144119ccbdc96567ac94b4be538a695ebc225e'
+  file: 'BIT.sol'
+  line: 121
+  has: 'require(publicSaleActive, "PublicSale: Not Active");'
+  says: 'publicSaleMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xf3144119ccbdc96567ac94b4be538a695ebc225e'
+  fn: 'publicSaleActive()(bool)'
+  is: false
+  says: 'publicSaleActive at the block: publicSaleMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xf3144119ccbdc96567ac94b4be538a695ebc225e'
+  file: 'BIT.sol'
+  lines: [100, 102]
+  has: 'function setPublicSaleActive(bool active) external onlyOwner { require(publicSaleActive != active, "PublicSale: Active Same State"); publicSaleActive = active;'
+  says: 'the owner can turn it on with setPublicSaleActive'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xf3144119ccbdc96567ac94b4be538a695ebc225e'
+  fn: 'owner()(address)'
+  is: '0xe592e594b33e391186903d15af35e8d3a31e13f4'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-also-1
+  source: '0xf3144119ccbdc96567ac94b4be538a695ebc225e'
+  file: 'BIT.sol'
+  line: 144
+  has: 'require(publicSaleActive, "PublicSale: Not Active");'
+  says: 'publicSaleMintAPE, another signed entry, reverts unless this holds'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,17 +141,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isPublicSaleValid (BIT.sol:105-110) requires ECDSA.recover == verifier with no ERC-1271; the owner can change it via setVerifier; verifier 0xdcd5\u2026fee3 has no code."
   claims: "ec7f9642766fccc88984871dc171253d3f8b27de005d2e6d6028008d2837a7b4"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: publicSaleMint is shut at the block (publicSaleActive() read; BIT.sol:121); the owner can reopen it with setPublicSaleActive (line 100); recovery against the signer, no 1271 selector."
+  claims: "f1ee0f0daacf7e995945a616a5c683b86dc0ac48ce10b5ad4e66d0cd7416bb38"
 related: []
 ---
 
 ## What happens
 
-BIT checks an ECDSA signature in isPublicSaleValid and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setVerifier changes the signer.
+BIT's publicSaleMint checks the stored signer's ECDSA signature, and at the block publicSaleMint is shut: the signed public sale is off. The owner can turn it on; then a signer that takes real code breaks publicSaleMint. The signer can be replaced first.
 
 ## Evidence
 
 - [isPublicSaleValid](https://etherscan.io/address/0xf3144119ccbdc96567ac94b4be538a695ebc225e#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setVerifier](https://etherscan.io/address/0xf3144119ccbdc96567ac94b4be538a695ebc225e#code) changes the signer; only the owner can call it.
+- [setVerifier and setPublicSaleActive](https://etherscan.io/address/0xf3144119ccbdc96567ac94b4be538a695ebc225e#code) change the signer and reopen publicSaleMint, which is shut at the block.
 - The signer at the block is [0xdcd5…fee3](https://etherscan.io/address/0xdcd532368eeaf94eb3489274d5b258a346e1fee3), an account without code.
 
 ## Reviewer notes
@@ -131,7 +170,7 @@ isPublicSaleValid (contracts/BIT.sol, line 105) recovers a signer on line 107 an
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: publicSaleActive() is false, so publicSaleMint and publicSaleMintAPE revert at lines 121 and 144. The owner, an account without code that has sent transactions, can turn it on with setPublicSaleActive (line 100); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +178,4 @@ isPublicSaleValid (contracts/BIT.sol, line 105) recovers a signer on line 107 an
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

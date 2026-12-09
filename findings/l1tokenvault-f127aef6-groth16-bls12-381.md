@@ -33,6 +33,10 @@ impact: funds-loss
 action: Upgrade the vault to accept only a hash-based (STARK or WHIR) proof for withdrawals from a channel.
 evidence_level: source
 checks:
+- id: project-repo
+  ref: "https://github.com/tokamak-network/Tokamak-zk-EVM-contracts/blob/d6162851fe260a34dac70a112d831596a1f11889/bridge/CHANGELOG.md#L49"
+  says: "Tokamak Network's own changelog lists this vault proxy at line 49 and its implementation at line 50"
+  for: [project]
 - id: channel-manager
   call: "0x992e2ae206620d811832a8f697c526c4f95974b6"
   fn: getChannelManager(uint256)(address)
@@ -169,6 +173,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawFromChannelVault credits once the immutable BLS12-381 Groth16 verifier accepts (L1TokenVault.sol:176, 333-335); claimToWallet pays from the TON held (267); owner upgrades (346)"
   claims: "01a6bf12b08d1101d0ccb0a729a04ebb497f51bc5c07f3607a533b66c5c3ab4d"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: Tokamak Network's own repository lists this address as the L1TokenVault proxy and 0xff78b439 as its implementa"
+  claims: "bee45159e5a541ae81d9c007262477c770a990e2ff4f164c4a804dca997d31bd"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team is pinned: Tokamak Network's own changelog lists this address as the L1TokenVault proxy and its implementation at a full commit; the vault's other checks re-run at the block."
+  claims: "0d2e8694804741f652eafc55cb3721b529039b66194e05e33a518077e1fefc9c"
 related: []
 ---
 
@@ -193,8 +209,10 @@ This vault holds the TON that users bring into Tokamak's zk channels. A user tak
 - Two channels: 1083…3065 (manager 0x3108…61D7) and 4632…1087 (manager 0xc787…645c); both managers use the Groth16 verifier 0xc152…01eb and the Tokamak verifier 0xfC0B…C9E1 (unverified). The registry's newer verifiers (0x5618…eB55 and 0x21cf…87D5 for Groth16, 0x9fdb…2bd for the Tokamak proof) are used by no channel at the block.
 - Activity: the last vault events Blockscout lists are claims on 2026-06-12; the 90-day count was not measured.
 - The channel managers also move the root vector on a Tokamak proof (ChannelManager.sol line 467), checked by 0xfC0B…C9E1, unverified but carrying the BLS12-381 scalar-field modulus; a forged one would rewrite the token-vault tree the withdrawal proof starts from. Its proof system was not identified further.
+- Team: Tokamak Network's own repository lists this address as the L1TokenVault proxy and 0xff78b439 as its implementation (tokamak-network/Tokamak-zk-EVM-contracts, bridge/CHANGELOG.md lines 49-50 at d6162851).
 
 ### History
 
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: filed as a candidate, MEDIUM (exposure rubric: the fix is an upgrade). PQ-7's text names BN254; this verifier is the same break on BLS12-381.
+- 2026-12-09: team name checked for #582.

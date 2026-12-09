@@ -1,0 +1,211 @@
+---
+id: contract-7df19ad2-revealed-secret-blocked
+format: 2
+title: Whoever sees a revealed swap secret can block this contract's claim
+status: confirmed
+severity: CRITICAL
+justification: A blocked claim leaves the deposit to the owner's refund and the claimer loses; the contract cannot be changed.
+category: voided-by-migration
+pattern: PQ-35
+study:
+as_of: 2026-12-08
+block: 26588000
+contract:
+  address: "0x7df19ad2321ad2da0f20e9c1d51378d9eb100ea6"
+  name:
+  project:
+  label:
+  code: bytecode
+  code_url: https://etherscan.io/address/0x7df19ad2321ad2da0f20e9c1d51378d9eb100ea6#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin:
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: Stop new swaps here before EIP-8151 activates, and check claim and refund secrets without ecrecover in a new contract.
+evidence_level: executed
+checks:
+- id: generator
+  bytecode: "0x7df19ad2321ad2da0f20e9c1d51378d9eb100ea6"
+  has: "7f79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"
+  says: the code pushes the secp256k1 generator's x, the constant of the multiply-by-G use of ecrecover
+  for: [what]
+- id: real-claim
+  tx: "0x9bf4ab7c42d49cf7453d0b9a5e23097b0a6d95452eeb5061e008217b3edf9726"
+  to: "0x7df19ad2321ad2da0f20e9c1d51378d9eb100ea6"
+  ok: true
+  says: a real claim of 2026-12-05 revealed its secret and succeeded
+  for: [evidence-1]
+- id: secret-is-key
+  call: "0x7df19ad2321ad2da0f20e9c1d51378d9eb100ea6"
+  fn: mulVerify(uint256,uint256)(bool)
+  args:
+  - "0x023d7b2a958b457e0202ef8e8e725a22529839f837e6e19b1bf69cad3ba26f75"
+  - "0xa89af6d53582961fb3ebe81f49116df88157961c28fb786d51610bfed2f99e13"
+  is: true
+  says: the contract's own mulVerify says that claim's secret is the key of 0x49116df8, the address its claim commitment names
+  for: [what, evidence-1]
+- id: key-address-empty
+  code: "0x49116df88157961c28fb786d51610bfed2f99e13"
+  is: empty
+  says: that address holds no code, so whoever has the secret can still give it code
+  for: [notes]
+- id: claim-paid-before
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0x7df19ad2321ad2da0f20e9c1d51378d9eb100ea6"]
+  is: "204991500000000000"
+  at: 26561730
+  says: the contract held that swap's 0.2049915 ETH before the claim
+  for: [evidence-2]
+- id: claim-paid-after
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0x7df19ad2321ad2da0f20e9c1d51378d9eb100ea6"]
+  is: "0"
+  at: 26561731
+  says: the claim paid it all out
+  for: [evidence-2]
+- id: claimer-before
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0x7fc0faeaecfe19e409f952e065ce9f45a177ba7b"]
+  is: "141278835150000"
+  at: 26561730
+  says: the claimer 0x7fc0faea held almost nothing before the claim
+  for: [evidence-2]
+- id: claimer-after
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0x7fc0faeaecfe19e409f952e065ce9f45a177ba7b"]
+  is: "205083074557979661"
+  at: 26561731
+  says: after the claim it held the swap's 0.2049915 ETH more, less its gas
+  for: [evidence-2]
+- id: maker-claims
+  tx: "0x7640e7fda80ecd929f60329ef62fdb23fe8015e00f90b249d3fcbec5f8748b9e"
+  to: "0x7df19ad2321ad2da0f20e9c1d51378d9eb100ea6"
+  ok: true
+  says: a claim of 2026-12-07 by 0xce65a32e, the depositor of the swap claimed on 2026-12-05, of another account's deposit
+  for: [evidence-2, whose]
+- id: replay-today
+  replay: "0x9bf4ab7c42d49cf7453d0b9a5e23097b0a6d95452eeb5061e008217b3edf9726"
+  run: today
+  ok: true
+  says: the real claim succeeds when replayed as it was
+  for: [evidence-1]
+- id: replay-eip8151
+  replay: "0x9bf4ab7c42d49cf7453d0b9a5e23097b0a6d95452eeb5061e008217b3edf9726"
+  run: eip8151
+  ok: true
+  says: under EIP-8151 with no code at the secret's address the claim still succeeds
+  for: [evidence-1]
+- id: replay-signer-code
+  replay: "0x9bf4ab7c42d49cf7453d0b9a5e23097b0a6d95452eeb5061e008217b3edf9726"
+  run: eip8151_signer_code
+  ok: false
+  says: under EIP-8151 with code at the address of the revealed secret the claim reverts
+  for: [what, evidence-1, justification]
+- id: replay-signer-delegated
+  replay: "0x9bf4ab7c42d49cf7453d0b9a5e23097b0a6d95452eeb5061e008217b3edf9726"
+  run: eip8151_signer_delegated
+  ok: true
+  says: with a 7702 delegation there instead, the claim succeeds
+  for: [notes]
+- id: maker-replay-signer-code
+  replay: "0x7640e7fda80ecd929f60329ef62fdb23fe8015e00f90b249d3fcbec5f8748b9e"
+  run: eip8151_signer_code
+  ok: false
+  says: the claim of 2026-12-07 reverts the same way with code at its secret's address
+  for: [justification]
+- id: no-proxy
+  storage: "0x7df19ad2321ad2da0f20e9c1d51378d9eb100ea6"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: the EIP-1967 implementation slot is empty, so the address is not a proxy
+  for: [upgradeable, justification]
+- id: no-upgrade
+  selector: "0x7df19ad2321ad2da0f20e9c1d51378d9eb100ea6"
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo function
+  for: [upgradeable, justification]
+- id: no-owner
+  call: "0x7df19ad2321ad2da0f20e9c1d51378d9eb100ea6"
+  fn: owner()(address)
+  reverts: true
+  says: the contract answers no owner
+  for: [justification, action]
+sources:
+- who: "CPerezz:01a257ad (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: reported
+  rating: CRITICAL
+reviews:
+- who: "parithosh:01a25b38-79e8, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims settled: the bytecode holds the generator, the real claim's secret resolved to its commitment's address and the balances show the payout, and no owner, proxy or upgrade exists"
+  claims: "3d707126af66a1c1e87d77f170692fedf66fcfb5f87a7fb5a2f8a117580a62f1"
+related: []
+---
+
+## What happens
+
+Swaps here pay the claimer when it reveals a secret key, checked with ecrecover. Under EIP-8151 with EIP-7851, whoever
+sees that secret first can give its address real code: the claim then fails for good, and the owner can take the
+deposit back by refund.
+
+## Evidence
+
+- [A real claim](https://etherscan.io/tx/0x9bf4ab7c42d49cf7453d0b9a5e23097b0a6d95452eeb5061e008217b3edf9726) revealed a
+  key whose address holds no code; replayed with code at that address, it reverts.
+- That claim paid the swap's 0.205 ETH to [an account](https://etherscan.io/address/0x7fc0faeaecfe19e409f952e065ce9f45a177ba7b)
+  other than its depositor, who claims other accounts' swaps too.
+
+## Reviewer notes
+
+### Mechanism
+
+The code is unverified; its calls show an ETH atomic swap in the SwapCreator style with three deadlines. `0x5eeb01fc`
+locks ETH in a new swap (owner, claimer, claim and refund commitments, three timestamps, asset, value, nonce),
+`0x02f6d07a` sets it ready, and the claim `0xef3dbd15` takes the swap and a 32-byte secret, requires the caller to be
+the claimer, calls `0x01` with hash 0, v 27, `r` the generator's x and `s` the secret times x, compares the answer
+with the commitment's low 160 bits and pays the claimer; `mulVerify` (`0xb32d1b4f`) exposes the same check. The
+secret is the private key of the commitment's address; under EIP-7851 whoever sees it before the claim lands (the
+owner, the public mempool, a builder) gives that address `0xef0101||delegate`, and the claim reverts from then on.
+
+### Checks
+
+- Calls simulated on the node (`eth_call` on the state before the claim of 2026-12-05, block 26,561,730, with a
+  time override): the claim passes for the claimer before the second deadline, reverts `OnlySwapClaimer()` for others
+  and `TooLateToClaim()` between the second and third deadlines, and passes again after the third; `0x6e5e7ad8`, the
+  owner's refund, reverts `NotTimeToRefund()` outside that window and reaches only `InvalidSecret()` inside it. So a
+  blocked claim leaves the deposit to the owner's refund.
+- Fork engine (execution-specs, Osaka/bpo2): the claims of 2026-12-05 and 2026-12-07 succeed today and under
+  EIP-8151, revert with ordinary code or `0xef0101` at the secret's address, and succeed with `0xef0100` there.
+- Use (node logs, Blockscout): seven swaps by the block, from 2026-11-26 to 2026-12-07, of 0.0011 to 0.235 ETH, among
+  nine accounts, and an eighth on 2026-12-09; `0xce65a32e` claimed three of all eight and deposited one. Not
+  upgradeable: no proxy slot, no upgrade function, no owner.
+- Found by a scan of every block from 24,700,000 to 26,589,000 for transactions whose input holds the generator's x
+  (task #282): it was created at 26,484,856, after the study's code snapshot.
+
+### History
+
+- 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
+- 2026-12-09: judged and checked (task #282).
+- 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)). Who runs
+  it and what a claimer delivers on the other chain are off this contract and change neither the finding nor the
+  rating, which rests on what the checks show (no update path; claimers other than the swap's depositor lose a
+  blocked claim); the mempool question settled: it decides how easily a secret is seen early, not whether the check
+  can be blocked.

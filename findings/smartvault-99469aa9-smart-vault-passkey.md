@@ -33,6 +33,13 @@ impact: funds-loss
 action: 'Add two post-quantum signers to keep the threshold of two (or lower it first), then remove every passkey and replace the owner key.'
 evidence_level: onchain
 checks:
+- id: project-splits
+  source: "0x15ec0fa66a0d96a64d67c58368641fbe9325f3fa"
+  file: "src/vault/SmartVault.sol"
+  line: 21
+  has: "@author Splits (https://splits.org)"
+  says: "the implementation's own header names Splits as its author"
+  for: [project]
 - id: s-validate
   source: '0x15ec0fa66a0d96a64d67c58368641fbe9325f3fa'
   file: 'src/vault/SmartVault.sol'
@@ -256,6 +263,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-3 signers, all P-256 passkeys (Signer.sol:93-94, PasskeySigner.sol:51), run executeBatch (SmartVault.sol:287); signer changes need the vault itself (342)"
   claims: "d2d53abb88c21789a297f06a7ff535566cd91365a0c1aac30069920e990ae99e"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team line holds: the implementation's own header names Splits as its author and gives splits.org (line 21); the signer, threshold and owner checks re-run at the block."
+  claims: "e886020f737b8c4d2eef5c0dbfb06bf02d11911fb419083f6bcb963e11070bf7"
 related: []
 ---
 

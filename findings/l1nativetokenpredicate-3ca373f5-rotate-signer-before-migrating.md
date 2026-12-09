@@ -174,6 +174,14 @@ checks:
   says: a call to modifyValidators from the registry's multisig is accepted
   for:
   - action
+- id: team
+  source: '0x3ca373f5ecb92ac762f9876f6e773082a4589995'
+  file: contracts/bridge/bsc/core/proxy/PredicateProxy.sol
+  line: 7
+  has: // LightLink 2023
+  says: the proxy's source carries the LightLink 2023 header
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -197,6 +205,12 @@ reviews:
     calls). Dossier and row disagree and I could not date the call with a pinned read (multisig emits no logs in
     blocks 26.022M-26.048M); a person must settle whether the card exists; what-3: true, but could add that the
     registry''s multisig itself paused the bridge and swept its ETH (its transactions 20 and 21); not a defect.'
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 7 of PredicateProxy.sol in the verified source reads \"// LightLink 2023\"."
+  claims: "5cb76fbebd3f52a28313cc2a10315a306f73db722124919df358ad978f3e285d"
 related: []
 ---
 
@@ -225,8 +239,10 @@ syncWithdraw (L1NativeTokenPredicate.sol, lines 65-96) calls _checkValidatorSign
 - Ruled out: a way to withdraw without validator signatures: the only other ETH exit, recovery() (lines 49-53), needs the multisig.
 - Ruled out: the study counts one more address running this code; this card is about this address only.
 - Ruled out: who holds the multisig's keys and the validators' keys is not read here; the card does not say.
+- Team: line 7 of PredicateProxy.sol in the verified source reads "// LightLink 2023".
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

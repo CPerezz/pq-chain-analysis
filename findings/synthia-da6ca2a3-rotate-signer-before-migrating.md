@@ -4,7 +4,7 @@ format: 2
 title: 'Synthia: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Its sale dates are closed. If the owner reopens them, a signer with real code breaks the sale; it can be replaced first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,94 @@ checks:
   - evidence-3
   - justification
   - what
+- id: dormant-condition
+  source: '0xda6ca2a3c7b7220ffa1e724b36406c473523105c'
+  file: 'contracts/Synthia.sol'
+  line: 101
+  has: 'require((block.timestamp >= whitelistSalesStart && block.timestamp < publicSalesStart)'
+  says: 'whitelistMint runs only inside the whitelist window or the founders window'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: dormant-wl-start
+  call: '0xda6ca2a3c7b7220ffa1e724b36406c473523105c'
+  fn: 'whitelistSalesStart()(uint256)'
+  is: '115792089237316195423570985008687907853269984665640564039457584007913129639934'
+  says: 'The whitelist start is 2^256-2 at the block, the far future'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: dormant-founders-end
+  call: '0xda6ca2a3c7b7220ffa1e724b36406c473523105c'
+  fn: 'foundersSalesEnd()(uint256)'
+  is: '1668294000'
+  says: 'The founders window ended at 1668294000 (November 2022)'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: dormant-claimed
+  call: '0xda6ca2a3c7b7220ffa1e724b36406c473523105c'
+  fn: 'totalClaimed()(uint16)'
+  is: '87'
+  says: '87 public tokens are claimed'
+  for:
+  - notes
+- id: dormant-supply
+  source: '0xda6ca2a3c7b7220ffa1e724b36406c473523105c'
+  file: 'contracts/Synthia.sol'
+  line: 46
+  has: 'uint16 public constant PUBLIC_SUPPLY = 333;'
+  says: 'The public supply is 333'
+  for:
+  - notes
+- id: dormant-setter
+  source: '0xda6ca2a3c7b7220ffa1e724b36406c473523105c'
+  file: 'contracts/Synthia.sol'
+  line: 136
+  has: 'function setWhitelistSalesStart(uint256 startTime) external onlyOwner {'
+  says: 'The owner can set a new whitelist start'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: dormant-setter-founders
+  source: '0xda6ca2a3c7b7220ffa1e724b36406c473523105c'
+  file: 'contracts/Synthia.sol'
+  line: 145
+  has: 'function setFoundersSalesPeriod(uint256 startTime, uint256 endTime) external onlyOwner {'
+  says: 'The owner can set a new founders window'
+  for:
+  - notes
+- id: dormant-owner
+  call: '0xda6ca2a3c7b7220ffa1e724b36406c473523105c'
+  fn: 'owner()(address)'
+  is: '0x930523de187dbac6dc58d0de602276a605f5ba78'
+  says: 'The owner can reopen the path and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: dormant-owner-code
+  code: '0x930523de187dbac6dc58d0de602276a605f5ba78'
+  is: 'empty'
+  says: 'The owner has no code'
+  for:
+  - evidence-3
+  - notes
+- id: dormant-owner-nonce
+  nonce: '0x930523de187dbac6dc58d0de602276a605f5ba78'
+  min: 1
+  says: 'The owner has sent transactions by the block'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,19 +177,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelist start 2^256-2, founders ended 2022; owner setters reopen; ecrecover vs verifier (no code), setVerifier exists; checks ok"
+  claims: "f0e9963e74c0eb2acd4701c2f27deabfe70578af998dce86301280163a9369ad"
 related: []
 ---
 
 ## What happens
 
-Synthia checks an ECDSA signature in validSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setVerifier changes the signer.
+Synthia's whitelist mint is dormant: its window is set to the far future and the founders window ended in 2022. The owner can set new dates; mints then need the stored signer's ECDSA signature and fail if that signer takes real code. The owner can replace the signer first.
 
 ## Evidence
 
-- [validSignature](https://etherscan.io/address/0xda6ca2a3c7b7220ffa1e724b36406c473523105c#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setVerifier](https://etherscan.io/address/0xda6ca2a3c7b7220ffa1e724b36406c473523105c#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x046c…e290](https://etherscan.io/address/0x046c2c915d899d550471d0a7b4d0facf79cde290), an account without code.
+- [whitelistMint](https://etherscan.io/address/0xda6ca2a3c7b7220ffa1e724b36406c473523105c#code) runs only inside the whitelist or founders window, then checks an ECDSA signature against the stored signer.
+- [setWhitelistSalesStart and setVerifier](https://etherscan.io/address/0xda6ca2a3c7b7220ffa1e724b36406c473523105c#code) set the dates and replace the signer; only the owner can call them.
+- The whitelist start is set to the far future; the owner is [0x9305…ba78](https://etherscan.io/address/0x930523de187dbac6dc58d0de602276a605f5ba78), an account without code.
 
 ## Reviewer notes
 
@@ -113,7 +207,7 @@ validSignature (contracts/Synthia.sol, line 210) recovers a signer on line 213 a
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-11-26, recovering 0x046c…e290; 2 transactions called the address in the 90 days before the block.
+- The signature path is dormant: whitelistSalesStart is 2^256-2 and foundersSalesEnd (1668294000) has passed, so line 101 fails. The owner, an account without code that has sent transactions, can set new dates with setWhitelistSalesStart (line 136) or setFoundersSalesPeriod (line 145); 87 of 333 public tokens are claimed; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +215,4 @@ validSignature (contracts/Synthia.sol, line 210) recovers a signer on line 213 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the sale dates that close whitelistMint and the owner's date setters that reopen it; migration notice and rating stand.

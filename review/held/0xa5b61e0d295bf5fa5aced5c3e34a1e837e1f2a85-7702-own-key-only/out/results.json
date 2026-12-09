@@ -1,0 +1,32 @@
+[
+ {
+  "id": "deleg",
+  "says": "the account delegates to BatchCallAndSponsor through EIP-7702",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x9d84c6044916078cd445562e4f7f4d711bcb5661"
+ },
+ {
+  "id": "recover",
+  "says": "execute recovers the batch signer with ECDSA",
+  "status": "ok",
+  "found": "src/BatchCallAndSponsor.sol lines 67-67: address recovered = ECDSA.recover(ethSignedMessageHash, signature);"
+ },
+ {
+  "id": "self",
+  "says": "the recovered signer must be the account itself",
+  "status": "ok",
+  "found": "src/BatchCallAndSponsor.sol lines 68-68: require(recovered == address(this), \"Invalid signature\");"
+ },
+ {
+  "id": "erc1271",
+  "says": "isValidSignature approves only signatures of the account's own key",
+  "status": "ok",
+  "found": "src/BatchCallAndSponsor.sol lines 126-131: address signer = ECDSA.recover(hash, signature); // In ERC-7702 context, address(this) is the EOA that delegated to this"
+ },
+ {
+  "id": "bal",
+  "says": "the account holds about 0.0095 ETH",
+  "status": "ok",
+  "found": "9473965791514000"
+ }
+]

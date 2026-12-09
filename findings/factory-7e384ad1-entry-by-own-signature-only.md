@@ -155,6 +155,14 @@ checks:
   says: the factory had created 9,402 contracts by the block
   for:
   - evidence-2
+- id: team
+  source: '0x7e384ad1fe06747594a6102ee5b377b273dc1225'
+  file: Factory.sol
+  line: 1292
+  has: '@title Robonomics liability factory interface'
+  says: the factory's source is the Robonomics liability factory
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -185,6 +193,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: demand/offer require the ecrecover signer to equal the party (Factory.sol:1759-1812, 332), are callable only by the factory, and the template and lighthouse are live at the block"
   claims: "fff466d2692ee2626df410161d76c41520b9bb17f89d95a0ee96b49ef1d4ea7f"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 1292 of Factory.sol in the verified source reads \"@title Robonomics liability factory interface\"."
+  claims: "8a7ea4a9a4671838cfa39c130d8958a2921eb32896c2657897c3fad851185f98"
 related: []
 ---
 
@@ -211,8 +225,10 @@ Factory.createLiability (lines 1982-2028, callable only by a lighthouse the fact
 - Ruled out: a closed path: lighthouse 0x04c672af… is registered at the block, and createLighthouse is open to any caller; the factory made about 8,900 contracts between blocks 24,000,000 and 24,489,502.
 - Ruled out: a fixed gas amount or a sender gas limit: the calls forward all gas, and the February 2026 transaction used 788,745 of its 1,500,000 limit; no replay is listed for this address.
 - Ruled out: the result signature checked in each Liability clone's finalize (line 1833) when no validator is set: that check runs in the clones, after the party has acted, and belongs to the clones' own rows, not to entry here.
+- Team: line 1292 of Factory.sol in the verified source reads "@title Robonomics liability factory interface".
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

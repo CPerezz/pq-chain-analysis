@@ -105,6 +105,12 @@ reviews:
     stops counting; an EIP-7702 delegation keeps working. The owner can replace a signer with toggleWhitelistedSigner.
     Replace a whitelisted signer with toggleWhitelistedSigner before that signer''s account takes real code. INFORMATIONAL
     PQ-17 (confirmed), moved from the old entry. Refuter agree.'
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 18 of src/MureConfig.sol in the verified source reads \"@author Mure\"."
+  claims: "589945f856ab2b44312eb8e9b650a10e838c4c12f57cd3f24597935fbe120c05"
 related: []
 ---
 
@@ -130,8 +136,10 @@ verifyMureSignature (MureConfig.sol, lines 105-111) recovers the signer with ECD
 - Ruled out: The implementation behind the proxy is not used alone: its owner() is the zero address, so it was never initialized; this address is the proxy in use.
 - Ruled out: Signer list: whitelisted addresses are known only from event logs, which I cannot read; the card does not say how many signers there are or who holds them.
 - Ruled out: Rated issues: no fixed gas amount (the call is ECDSA.tryRecover in a library, no gas argument), and no stored signature is rechecked later.
+- Team: line 18 of src/MureConfig.sol in the verified source reads "@author Mure".
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

@@ -4,7 +4,7 @@ format: 2
 title: 'Spy: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale is off. If the owner turns it on, a signer with real code breaks it; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,63 @@ checks:
   - evidence-3
   - justification
   - what
+- id: presale-condition
+  source: '0x3c8fb756631a6815aa797d8404749d2cb43ac7d7'
+  file: contracts/SPY.sol
+  line: 46
+  has: 'require(preSaleOpen, "PRE SALE HAS NOT OPEN YET");'
+  says: preSaleMint needs preSaleOpen before the signature is checked
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: presale-off
+  call: '0x3c8fb756631a6815aa797d8404749d2cb43ac7d7'
+  fn: preSaleOpen()(bool)
+  is: 'false'
+  says: preSaleOpen is off at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: presale-setter
+  source: '0x3c8fb756631a6815aa797d8404749d2cb43ac7d7'
+  file: contracts/SPY.sol
+  lines:
+  - 158
+  - 159
+  has: 'function togglePreSale() external onlyOwner { preSaleOpen = !preSaleOpen;'
+  says: The owner can turn the presale on
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x3c8fb756631a6815aa797d8404749d2cb43ac7d7'
+  fn: owner()(address)
+  is: '0x71ac1e4d55e1810222b387db47e8bb0332c8ecea'
+  says: The owner can reopen the path and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x71ac1e4d55e1810222b387db47e8bb0332c8ecea'
+  is: empty
+  says: The owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0x71ac1e4d55e1810222b387db47e8bb0332c8ecea'
+  min: 1
+  says: The owner's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -90,19 +147,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: preSaleMint needs preSaleOpen (off, SPY.sol:46) then signer match (49); owner codeless can togglePreSale and setSigner"
+  claims: "5fbffa50d6d0e6e2d70c48343420cd706a2376770032d81834388d81b9614bd6"
 related: []
 ---
 
 ## What happens
 
-Spy accepts a call to preSaleMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Spy's signed preSaleMint is dormant: the presale is off. The owner can reopen it; then the stored signer's ECDSA signature is needed and fails if that account takes real code. EIP-7702 delegations still work. setSigner can replace the signer first.
 
 ## Evidence
 
-- [preSaleMint](https://etherscan.io/address/0x3c8fb756631a6815aa797d8404749d2cb43ac7d7#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x3c8fb756631a6815aa797d8404749d2cb43ac7d7#code) changes the signer; only the owner can call it.
-- The signer at the block is [0xafec…2bf2](https://etherscan.io/address/0xafeccaba00fafb6596047a08e7ff0d5fe40d2bf2), an account without code.
+- [preSaleMint](https://etherscan.io/address/0x3c8fb756631a6815aa797d8404749d2cb43ac7d7#code) needs preSaleOpen on before its ECDSA signature against the stored signer is accepted.
+- [togglePreSale](https://etherscan.io/address/0x3c8fb756631a6815aa797d8404749d2cb43ac7d7#code) reopens the path; only the owner can call it. setSigner replaces the signer.
+- preSaleOpen is off; the owner is [0x71ac…ecea](https://etherscan.io/address/0x71ac1e4d55e1810222b387db47e8bb0332c8ecea), an account without code.
 
 ## Reviewer notes
 
@@ -114,7 +177,7 @@ preSaleMint (contracts/SPY.sol, line 45) recovers a signer on line 49 and tests 
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: preSaleOpen is off and preSaleMint (line 46) needs it before the signature is checked. The owner, an account without code that has sent transactions, can reopen it with togglePreSale (line 158); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -122,3 +185,4 @@ preSaleMint (contracts/SPY.sol, line 45) recovers a signer on line 49 and tests 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the presale flag that is off and the owner's togglePreSale that reopens it; migration notice and rating stand.

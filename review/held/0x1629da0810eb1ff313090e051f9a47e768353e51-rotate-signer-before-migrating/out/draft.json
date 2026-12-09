@@ -1,0 +1,31 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "fixed-signer",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "NFT referral links stop if the affiliate signer takes real code",
+ "justification": {"text": "Breaks only if the affiliate signer moves its account to real code, and no function can replace that key.", "checks": ["recover", "init", "signer"]},
+ "whose": null,
+ "action": null,
+ "what": [
+  {"text": "This NFT mint accepts an affiliate only with that affiliate's address signed by one key set when the collection was created.", "checks": ["optional", "recover", "init", "signer"]},
+  {"text": "No function changes that key. If its account takes real code, mints with an affiliate fail; mints without one still work. An EIP-7702 delegation keeps working.", "checks": ["init", "optional", "eoa"]}
+ ],
+ "evidence": [
+  {"text": "[validateAffiliate](https://etherscan.io/address/0xf657758befd6d8c054ccb824ecd74f39cc96f042#code) recovers the signature with ECDSA and reverts unless it matches the stored affiliate signer.", "checks": ["recover"]},
+  {"text": "[initialize](https://etherscan.io/address/0xf657758befd6d8c054ccb824ecd74f39cc96f042#code) is the only place the affiliate signer is written; it is the stored config.", "checks": ["init", "signer"]}
+ ],
+ "facts": {"label": "deployed by Xanthous Core: Deployer"},
+ "mechanism": "mint/batchMintTo call validateMint; when affiliate != 0 (line 659) it calls validateAffiliate (lines 720-733), which recovers an eth-signed hash of the affiliate address with solady ECDSA and reverts InvalidSignature unless it equals config.affiliateSigner. config is written in initialize (line 181, once, initializerERC721A); no setter writes affiliateSigner (the other setters write baseUri, maxSupply, affiliateFee, discounts, ownerAltPayout, maxBatchSize, superAffiliatePayout only). The address is a 45-byte minimal clone, not upgradeable. At the block the signer is 0x1f285dd528cf4cde3081c6d48d9df7a4f8fa9383, an account without code; 982 tokens are minted.",
+ "ruled_out": ["an ERC-1271 path: validateAffiliate has none (lines 720-733).", "a fixed gas amount: solady ECDSA.recover forwards gas() to the precompile.", "a setter for the affiliate signer: none in Archetype.sol; only initialize writes config.", "PQ-19: the affiliate signer cannot do the same act by a direct call; minting without an affiliate stays open but pays no referral.", "36 other clones of this code are separate addresses with their own config; not covered here.", "whose and the key holder: not shown by any check, so whose and action are left empty."],
+ "questions": [],
+ "checks": [
+  {"id": "recover", "source": "0xf657758befd6d8c054ccb824ecd74f39cc96f042", "file": "contracts/Archetype.sol", "lines": [728, 731], "has": "address signer = ECDSA.recover(signedMessagehash, signature);", "says": "the affiliate signature is recovered with ECDSA and must equal the stored affiliate signer"},
+  {"id": "optional", "source": "0xf657758befd6d8c054ccb824ecd74f39cc96f042", "file": "contracts/Archetype.sol", "lines": [659, 664], "has": "validateAffiliate(affiliate, signature, config.affiliateSigner);", "says": "the signature is checked only when a mint names an affiliate"},
+  {"id": "init", "source": "0xf657758befd6d8c054ccb824ecd74f39cc96f042", "file": "contracts/Archetype.sol", "line": 181, "has": "config = config_;", "says": "initialize writes the whole config, the affiliate signer included"},
+  {"id": "signer", "call": "0x1629da0810eb1ff313090e051f9a47e768353e51", "fn": "config()(string,address)", "args": [], "is": ["ipfs://bafybeibp4tkkropub4c2l5hfl7gn32vqqjr4555roftabcqmyortrt5fmu/", "0x1f285dd528cf4cde3081c6d48d9df7a4f8fa9383"], "says": "the stored affiliate signer"},
+  {"id": "eoa", "code": "0x1f285dd528cf4cde3081c6d48d9df7a4f8fa9383", "is": "empty", "says": "the affiliate signer has no code at the block"}
+ ]
+}

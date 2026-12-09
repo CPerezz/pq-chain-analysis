@@ -1,0 +1,12 @@
+{
+ "verdict": "not-affected",
+ "disproof": {"text": "The pool's only signature check is the forwarded call's, against the stored pool key 0xaa0afc85, the only address its recoveries ever returned; deposits skip it here (flag set). That is no user's own shortcut but the fixed pool key already filed by this address's fixed-signer card (row rotate-signer-before-migrating, 'Pool's forwarded calls need one signer key that nothing can replace'): same issue, not a second card.", "checks": ["fwd-entry", "fwd-sig", "issigned", "rec", "signer", "flag"]},
+ "checks": [
+  {"id": "fwd-entry", "bytecode": "0x2364134ef692d0c4a1ce809915f8f3c9be708d62", "has": "736cedbe5dd194a81a3aafe7bc46e2b348a58254d663148b9557", "says": "the pool delegate-calls library function 0x148b9557 (forwarded call)"},
+  {"id": "fwd-sig", "bytecode": "0x6cedbe5dd194a81a3aafe7bc46e2b348a58254d6", "has": "601387015461091a90600160a060020a03166040517f666f72776172645472616e73616374696f6e", "says": "the forwarded call hashes 'forwardTransaction' and checks it against the key in slot 19"},
+  {"id": "issigned", "bytecode": "0x6cedbe5dd194a81a3aafe7bc46e2b348a58254d6", "has": "612909612903856137c6565b84613809565b600160a060020a0395861695169490941494", "says": "the check compares the recovered address with the given key"},
+  {"id": "rec", "bytecode": "0x6cedbe5dd194a81a3aafe7bc46e2b348a58254d6", "has": "5b6001868285856040516000815260200160405260405193845260ff9092166020808501919091526040808501929092526060840192909252608090920191516020810390808403906000865af1", "says": "the recovery is a CALL to address 1 with all remaining gas"},
+  {"id": "signer", "storage": "0x2364134ef692d0c4a1ce809915f8f3c9be708d62", "slot": "0x13", "is": "0x000000000000000000000000aa0afc85bc509270345bb579e6b3f4dffe4d8777", "says": "the stored pool key is 0xaa0afc85"},
+  {"id": "flag", "storage": "0x2364134ef692d0c4a1ce809915f8f3c9be708d62", "slot": "0x15", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "the deposit signature skip flag is set"}
+ ]
+}

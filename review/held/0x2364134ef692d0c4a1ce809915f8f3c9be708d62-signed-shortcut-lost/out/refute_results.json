@@ -1,0 +1,32 @@
+[
+ {
+  "id": "pay-sig",
+  "says": "payToPresale checks a signature against the slot-0x13 key when the slot-0x15 flag is set",
+  "status": "ok",
+  "found": "present in 15,236 bytes"
+ },
+ {
+  "id": "wd-sig",
+  "says": "withdraw checks a signature against the slot-0x13 key when the slot-0x15 flag is set",
+  "status": "ok",
+  "found": "present in 15,236 bytes"
+ },
+ {
+  "id": "fwd-sig2",
+  "says": "the forwarded call hashes 'forwardTransaction' and checks it against slot 0x13",
+  "status": "ok",
+  "found": "present in 15,236 bytes"
+ },
+ {
+  "id": "flag",
+  "says": "the flag is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "signer",
+  "says": "the pool key",
+  "status": "ok",
+  "found": "0x000000000000000000000000aa0afc85bc509270345bb579e6b3f4dffe4d8777"
+ }
+]

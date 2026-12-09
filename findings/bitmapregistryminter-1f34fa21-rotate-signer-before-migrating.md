@@ -4,7 +4,7 @@ format: 2
 title: 'BitmapRegistryMinter: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Minting is paused. If the owner resumes it, a signer with real code breaks mints; the owner can replace it first.
+justification: 'MintDay is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -126,6 +126,32 @@ checks:
   - action
   - evidence-2
   - notes
+- id: shut-condition
+  source: '0x1f34fa2149aa7f785723215028bfc50e90fd7bcf'
+  file: 'BitmapRegistryMinter.sol'
+  line: 3191
+  has: 'if (!isMintActive) revert MintingPaused();'
+  says: 'mintDay reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x1f34fa2149aa7f785723215028bfc50e90fd7bcf'
+  fn: 'isMintActive()(bool)'
+  is: false
+  says: 'isMintActive at the block: mintDay is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x1f34fa2149aa7f785723215028bfc50e90fd7bcf'
+  file: 'BitmapRegistryMinter.sol'
+  lines: [3382, 3383]
+  has: 'function setMintActive(bool _active) external onlyOwner { isMintActive = _active;'
+  says: 'the owner can turn it on with setMintActive'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x1f34fa2149aa7f785723215028bfc50e90fd7bcf'
+  fn: 'owner()(address)'
+  is: '0x9a21be2964180254724a3a48b68608463175bde1'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -147,17 +173,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintDay reverts while isMintActive() is false (BitmapRegistryMinter.sol:3191); the owner can resume it with setMintActive (line 3382)."
   claims: "f422aaa7e602e775018c740f0e2e303cfa7e0c1713f1948db48e1c2f07fe6f56"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintDay is shut at the block (isMintActive() read; BitmapRegistryMinter.sol:3191); the owner can reopen it with setMintActive (line 3382); recovery against the signer, no 1271 selector."
+  claims: "13682b246f6f25a4a1c329621fd2673c5cd7bee3e8c1bb6ae4d546baac101437"
 related: []
 ---
 
 ## What happens
 
-BitmapRegistryMinter's mintDay, the only function that checks a signature, is paused. The owner can resume it; then mints need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
+BitmapRegistryMinter's mintDay checks the stored signer's ECDSA signature, and at the block mintDay is shut: isMintActive is off. The owner can turn it on; then a signer that takes real code breaks mintDay. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mintDay](https://etherscan.io/address/0x1f34fa2149aa7f785723215028bfc50e90fd7bcf#code) reverts while minting is paused, then recovers the signature with ECDSA against the stored signer.
-- [setSignerAddress and setMintActive](https://etherscan.io/address/0x1f34fa2149aa7f785723215028bfc50e90fd7bcf#code) replace the signer and resume minting; only the owner can call them.
+- At the block isMintActive is off; the owner can turn it on with [setMintActive](https://etherscan.io/address/0x1f34fa2149aa7f785723215028bfc50e90fd7bcf#code).
 - Minting is paused. The signer is [0xbc15…03f2](https://etherscan.io/address/0xbc152a059586d4cd2cd13261ac79ee08b06603f2), an account without code.
 
 ## Reviewer notes
@@ -174,8 +206,11 @@ _verifySignature (BitmapRegistryMinter.sol, line 3246) recovers a signer on line
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
+- The signature path is dormant: isMintActive() is false at the block, so mintDay reverts (line 3191). The owner, an account without code that has sent transactions, can turn it on with setMintActive (line 3382); the path is not closed for good.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading states the paused mint and the owner's way to resume it; migration notice and rating stand.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

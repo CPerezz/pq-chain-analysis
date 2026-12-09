@@ -122,6 +122,14 @@ checks:
   says: the contract is not paused
   for:
   - what
+- id: team
+  source: '0xce2541ce645a1b232ff2fead53dcd9f369e86ba4'
+  file: contracts/zap/DZapZapCore.sol
+  line: 32
+  has: 'Author: DZap <https://dzap.io>'
+  says: the source names DZap as its author
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -146,6 +154,12 @@ reviews:
     keeps working. Replace the verifier key with setVerifier before its account takes real code. INFORMATIONAL PQ-17
     (confirmed), kept from the old entry. Refuter agree. Reader (overnight rule): whose set to null (no check shows
     whose money it is).'
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 32 of contracts/zap/DZapZapCore.sol in the verified source reads \"Author: DZap <https://dzap.io>\"."
+  claims: "4ea665c97e9cac31a762369c552baa8ef05924e787283e02a0a9f23a2d8c0a47"
 related: []
 ---
 
@@ -171,8 +185,10 @@ _verifySignature (DZapVerification.sol line 21) requires ECDSA.recover(digest, s
 - Ruled out: the owner is unreachable: the owner is an account with 177 sent transactions, so setVerifier is callable.
 - Ruled out: the gasless paths executeZap and executeZapWithWitness also need the user's own ECDSA intent signature (line 93 of DZapVerification.sol for executeZap); a user whose account takes real code loses those paths but can call zap directly. That is a separate notice on the signed shortcut, not this card.
 - Ruled out: the recovery in the verifier path is not a fixed-gas call: it is OpenZeppelin ECDSA.recover.
+- Team: line 32 of contracts/zap/DZapZapCore.sol in the verified source reads "Author: DZap <https://dzap.io>".
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

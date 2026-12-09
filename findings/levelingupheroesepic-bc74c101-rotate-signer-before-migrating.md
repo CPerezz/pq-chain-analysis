@@ -4,7 +4,7 @@ format: 2
 title: 'LevelingUpHeroesEpic: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The whitelist allowance is 0 at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -81,6 +81,39 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xbc74c101eccd29dc72689544a88403622138ec89'
+  file: 'BaseDutchAuctionERC721A.sol'
+  line: 111
+  has: 'require(_whitelistClaimed[msg.sender] + numberOfTokens <= whitelistMaxMint, ''You cannot mint this many.'');'
+  says: 'mintWhitelist reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xbc74c101eccd29dc72689544a88403622138ec89'
+  fn: 'whitelistMaxMint()(uint256)'
+  is: 0
+  says: 'whitelistMaxMint at the block: mintWhitelist is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xbc74c101eccd29dc72689544a88403622138ec89'
+  file: 'BaseDutchAuctionERC721A.sol'
+  lines: [93, 94]
+  has: 'function setWhitelistMaxMint(uint256 _whitelistMaxMint) external onlyOwner { whitelistMaxMint = _whitelistMaxMint;'
+  says: 'the owner can raise it with setWhitelistMaxMint'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xbc74c101eccd29dc72689544a88403622138ec89'
+  fn: 'owner()(address)'
+  is: '0x1e8b40285375f88d489ddc9e29770f3a86c9921b'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-also-1
+  source: '0xbc74c101eccd29dc72689544a88403622138ec89'
+  file: 'BaseDutchAuctionERC721A.sol'
+  line: 172
+  has: 'require(_whitelistClaimed[msg.sender] + numberOfTokens <= whitelistMaxMint, ''You cannot mint this many.'');'
+  says: 'mintWhitelistDiscounted, another signed entry, reverts unless this holds'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -96,17 +129,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verify (BaseDutchAuctionERC721A.sol:78) compares an ECDSA recovery with owner() 0x1e8b\u2026921b, a codeless live key; no 1271 selector exists, and transferOwnership can replace it."
   claims: "c6a3489d9183ed7cb18601a8f9bf52f9c651d2fce3f77b865b48f338bb8c9ba7"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWhitelist is shut at the block (BaseDutchAuctionERC721A.sol:111); the owner can reopen it with setWhitelistMaxMint (line 93)."
+  claims: "fe741a63034528bfe52d2b657676cc149029bf5b3d6f658b739933f4a1be4be3"
 related: []
 ---
 
 ## What happens
 
-LevelingUpHeroesEpic checks an ECDSA signature in _verify and accepts only its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+LevelingUpHeroesEpic's mintWhitelist and mintWhitelistDiscounted check the owner's ECDSA signature, and both are shut at the block: the whitelist allowance is 0. The owner can raise it; then a signer that takes real code breaks them. Ownership can move first.
 
 ## Evidence
 
 - [_verify](https://etherscan.io/address/0xbc74c101eccd29dc72689544a88403622138ec89#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0xbc74c101eccd29dc72689544a88403622138ec89#code) changes the signer; only the owner can call it.
+- [transferOwnership and setWhitelistMaxMint](https://etherscan.io/address/0xbc74c101eccd29dc72689544a88403622138ec89#code) change the signer and reopen mintWhitelist, which is shut at the block.
 - The signer at the block is [0x1e8b…921b](https://etherscan.io/address/0x1e8b40285375f88d489ddc9e29770f3a86c9921b), an account without code.
 
 ## Reviewer notes
@@ -119,7 +158,7 @@ _verify (contracts/BaseDutchAuctionERC721A.sol, line 77) recovers a signer on li
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: whitelistMaxMint() is 0, so mintWhitelist and mintWhitelistDiscounted allow only zero tokens (lines 111 and 172), which ERC721A refuses (ERC721A.sol:405). The owner, an account without code that has sent transactions, can raise it with setWhitelistMaxMint (line 93); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -127,3 +166,4 @@ _verify (contracts/BaseDutchAuctionERC721A.sol, line 77) recovers a signer on li
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#588) states the shut signed path and how it reopens; migration notice and rating stand.

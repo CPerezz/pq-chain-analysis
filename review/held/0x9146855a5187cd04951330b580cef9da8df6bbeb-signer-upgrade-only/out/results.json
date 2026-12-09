@@ -1,0 +1,122 @@
+[
+ {
+  "id": "impl",
+  "says": "the proxy runs the code at 0x76c1\u20265c07",
+  "status": "ok",
+  "found": "0x76c131cc28a0edf781c3ec06d090907446ec5c07"
+ },
+ {
+  "id": "slot0",
+  "says": "slot 0 holds the code address and the set-up flag (byte 20 is 1)",
+  "status": "ok",
+  "found": "0x00000000000000000000000176c131cc28a0edf781c3ec06d090907446ec5c07"
+ },
+ {
+  "id": "token",
+  "says": "the staked token is AdToken (ADT)",
+  "status": "ok",
+  "found": "0xd0d6d6c5fe4a677d343cc433536bb717bae167dd"
+ },
+ {
+  "id": "dec",
+  "says": "ADT has 9 decimals",
+  "status": "ok",
+  "found": "9"
+ },
+ {
+  "id": "bal",
+  "says": "the proxy holds 150 base units of ADT",
+  "status": "ok",
+  "found": "150"
+ },
+ {
+  "id": "total",
+  "says": "the total stake recorded at slot 2 is 150 base units",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000096"
+ },
+ {
+  "id": "recover",
+  "says": "the routine at 0x2f26 calls precompile 1 (ecrecover) with all remaining gas",
+  "status": "ok",
+  "found": "present in 14,434 bytes"
+ },
+ {
+  "id": "keycmp",
+  "says": "the recovered address must equal the key stored for the named staker in mapping slot 11, else the call reverts",
+  "status": "ok",
+  "found": "present in 14,434 bytes"
+ },
+ {
+  "id": "signed-other",
+  "says": "signed entry 0x5080fb9b checks the signature (0x2f26), then runs action 0x30fe for the staker",
+  "status": "ok",
+  "found": "present in 14,434 bytes"
+ },
+ {
+  "id": "signed-withdraw",
+  "says": "signed entry 0x8740bba2 checks the signature (0x2f26), then runs the withdrawal 0x34e3 for the staker",
+  "status": "ok",
+  "found": "present in 14,434 bytes"
+ },
+ {
+  "id": "direct-other",
+  "says": "entry 0x56d8574e runs action 0x30fe for msg.sender, with no signature",
+  "status": "ok",
+  "found": "present in 14,434 bytes"
+ },
+ {
+  "id": "direct-withdraw",
+  "says": "removeTokens(uint256) runs the withdrawal 0x34e3 for msg.sender, with no signature",
+  "status": "ok",
+  "found": "present in 14,434 bytes"
+ },
+ {
+  "id": "setkey",
+  "says": "entry 0x6c105434 writes the caller's own key in mapping slot 11",
+  "status": "ok",
+  "found": "present in 14,434 bytes"
+ },
+ {
+  "id": "no1271a",
+  "says": "the final ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 14,434 bytes"
+ },
+ {
+  "id": "no1271b",
+  "says": "the legacy ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 14,434 bytes"
+ },
+ {
+  "id": "slot1",
+  "says": "slot 1, required non-zero on the signed path, is set",
+  "status": "ok",
+  "found": "0x000000000000000000000000ae3a53dddb94e5b13157ffc78044fbf57e682e11"
+ },
+ {
+  "id": "setup-closed",
+  "says": "setup can no longer run",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted', 'data': '0x', 'code': 3})"
+ },
+ {
+  "id": "window",
+  "says": "the withdrawal window is 172,800 seconds",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000000000002a300"
+ },
+ {
+  "id": "period",
+  "says": "the rest of each period is 2,764,800 seconds",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000002a3000"
+ },
+ {
+  "id": "start",
+  "says": "the start time is 1532471396",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000000005b57a864"
+ }
+]

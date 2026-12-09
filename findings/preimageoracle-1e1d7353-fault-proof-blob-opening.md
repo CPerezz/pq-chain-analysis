@@ -34,6 +34,14 @@ action: Have each batcher post data as calldata, not blobs, and let disputes ove
 evidence_level: source
 primitive: kzg
 checks:
+- id: project-registry
+  ref: "https://github.com/ethereum-optimism/superchain-registry/blob/0faa380d124eeaacbc0560d960ac72da3622cb03/superchain/extra/addresses/addresses.json#L16"
+  says: "the Superchain Registry at this commit gives this address as chain 10's PreimageOracle (line 16)"
+  for: [project]
+- id: project-chain
+  ref: "https://github.com/ethereum-optimism/superchain-registry/blob/0faa380d124eeaacbc0560d960ac72da3622cb03/superchain/configs/mainnet/op.toml#L1"
+  says: "the same commit's op.toml gives chain 10 the name OP Mainnet (name at line 1, chain_id at line 7)"
+  for: [project]
 - id: loader
   selector: "0x1e1d73536a081ef2f355d29794547a9770aeb1e0"
   fn: loadBlobPreimagePart(uint256,uint256,bytes,bytes,uint256)
@@ -165,6 +173,14 @@ checks:
   ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/blob_data_source.go#L128-L131"
   says: "the rollup node reads a batcher's non-blob transactions as calldata batches: blobs can stop with no contract change"
   for: [action, justification]
+- id: team
+  source: '0x1e1d73536a081ef2f355d29794547a9770aeb1e0'
+  file: src/cannon/PreimageOracle.sol
+  line: 34
+  has: contract PreimageOracle is ISemver
+  says: the verified source is the OP Stack PreimageOracle
+  for:
+  - notes
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
@@ -189,6 +205,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:346-393 stores y once 0x0a accepts; OP Mainnet game -> VM -> this oracle, permissionless, batcher posts type-3; op-node reads non-blob batcher txs as calldata"
   claims: "ec66dea4eb2d7d8e8b1432f8ee0d405bd5c4f4e4bbb5cb1e36cd4ac887ce2398"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: Optimism's superchain-registry lists this address as the PreimageOracle of OP Mainnet (chain 10, line 16) and"
+  claims: "13e327678e59a4e6a7e532a68bdada8b11b2dd65bb2fa271127ca5edede183ec"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team is pinned: the Superchain Registry gives this address as chain 10's PreimageOracle and its config names chain 10 OP Mainnet; the oracle's other checks re-run at the block."
+  claims: "5f44d717a01c429f0029b31463d3f1821261d8f7a146384f353a537aa374cabf"
 related: [preimageoracle-1e1d7353-fault-proof-precompile]
 ---
 
@@ -216,7 +244,9 @@ Separate root issue from [[preimageoracle-1e1d7353-fault-proof-precompile]]: tha
 - Value: OP Mainnet, Unichain and Ink's portal, lockbox and bridge holdings alone, from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json): $565,297,877 + $21,575,587 + $41,665,072 (the permissionless chains); the 12 permissioned chains add roughly $14M more, not summed here.
 - Rating: a dispute game can only be won on a forged opening while the chain's batcher is still posting blobs for the period in question; each chain's batcher is one known, already-identified operator, and can post calldata instead with no contract change (the program already derives calldata batches without 0x0a). A dispute open when the switch happens, or already settled by then, is unaffected either way once its clock runs out, so this needs no new prestate, unlike the ecrecover issue. LOW.
 - Dispute window: switching to calldata stops new blob dependence only; a dispute that can still reference a blob posted earlier stays open to a forged opening until its window closes (#481 second reading).
+- Team: Optimism's superchain-registry lists this address as the PreimageOracle of OP Mainnet (chain 10, line 16) and of other OP Stack chains (ethereum-optimism/superchain-registry, superchain/extra/addresses/addresses.json at 0faa380d).
 
 ### History
 
 - 2026-12-09: reported (KZG openings in fault proofs, a root issue separate from the ecrecover card on the same contract).
+- 2026-12-09: team name checked for #582.

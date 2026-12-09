@@ -4,7 +4,7 @@ format: 2
 title: 'OxSocialHouse: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Sales are paused at the block. If an admin lifts the pause, a signer with real code breaks mints.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,48 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0xa6711059664ba3df6ae2c17bbdcebb5fbc664070'
+  file: '/contracts/0xSocialHouse.sol'
+  line: 69
+  has: 'require(!PAUSE, "0xSH: Sales not open");'
+  says: 'mint (saleIsOpen) reverts while PAUSE is set'
+  for: [what, justification, notes]
+- id: shut-flag
+  storage: '0xa6711059664ba3df6ae2c17bbdcebb5fbc664070'
+  slot: 14
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: 'PAUSE (slot 14) is set at the block: mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xa6711059664ba3df6ae2c17bbdcebb5fbc664070'
+  file: '/contracts/0xSocialHouse.sol'
+  lines: [221, 222]
+  has: 'function setPause(bool _pause) public onlyAdmin { PAUSE = _pause;'
+  says: 'an admin can lift the pause'
+  for: [what, evidence-2, notes]
+- id: shut-admin
+  storage: '0xa6711059664ba3df6ae2c17bbdcebb5fbc664070'
+  slot: 0xc62cda66bdb701dc22b92e0c5338229bd9a680585985d16f2a7cb7977575d468
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: 'the owner is an admin (admins slot 22)'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xa6711059664ba3df6ae2c17bbdcebb5fbc664070'
+  fn: 'owner()(address)'
+  is: '0x377cd1a239dd56a79307ffad7e05034efaa4af90'
+  says: 'the owner can call the setter'
+  for: [what, evidence-2, notes]
+- id: shut-owner-code
+  code: '0x377cd1a239dd56a79307ffad7e05034efaa4af90'
+  is: empty
+  says: 'the owner is an account without code'
+  for: [notes]
+- id: shut-owner-nonce
+  nonce: '0x377cd1a239dd56a79307ffad7e05034efaa4af90'
+  min: 1
+  says: 'the owner has sent transactions'
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -89,17 +131,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mint (0xSocialHouse.sol:151) needs ECDSA recovery equal to stored signerAddress, no 1271 selector; updateSignerAddress (line 293) lets the live EOA owner rotate it"
   claims: "6ba1f965f69b305817bb799f687a73cc35ab135989f69121ee84f9e4342f49db"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint reverts at line 69 while PAUSE (slot 14) is 1; setPause (line 221) is onlyAdmin and the codeless owner is an admin (admins slot)"
+  claims: "88c8add80b7df979cff435b252547d30b586d3532a4c56710f84b2984ffec1a1"
 related: []
 ---
 
 ## What happens
 
-OxSocialHouse accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateSignerAddress changes the signer.
+0xSocialHouse's mint checks the stored signer's ECDSA signature and is shut at the block: sales are paused. If an admin lifts the pause, a signer with real code breaks mints; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0xa6711059664ba3df6ae2c17bbdcebb5fbc664070#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [updateSignerAddress](https://etherscan.io/address/0xa6711059664ba3df6ae2c17bbdcebb5fbc664070#code) changes the signer; only the owner can call it.
+- [updateSignerAddress and setPause](https://etherscan.io/address/0xa6711059664ba3df6ae2c17bbdcebb5fbc664070#code) change the signer and reopen mint, which is shut at the block.
 
 ## Reviewer notes
 
@@ -111,7 +159,7 @@ mint (contracts/0xSocialHouse.sol, line 129) recovers a signer on line 145 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: PAUSE (slot 14) is set, so mint reverts in saleIsOpen (line 69). The owner, an admin and an account without code that has sent transactions, can lift it with setPause (line 221); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +167,4 @@ mint (contracts/0xSocialHouse.sol, line 129) recovers a signer on line 145 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#589) states the shut signed path and how it reopens; migration notice and rating stand.

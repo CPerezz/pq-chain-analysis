@@ -11,7 +11,8 @@ Reads work/out/<address>-<issue>/draft.json (see AUTHOR.md for its fields). In t
 
 Any problem is printed and nothing is accepted. Without problems: finding.md, card.md (what a reader sees) and
 results.json are written next to the draft and the row moves to `authored`. A draft whose verdict is `not-affected`
-or `question` writes proposal.json instead. --dry checks without accepting.
+or `question` writes proposal.json instead. --dry checks without accepting. A refuter's answer to the card being
+corrected (refute.json, unless the row was sent back since) is kept as refute-before-edit.json.
 """
 
 import argparse
@@ -116,6 +117,12 @@ def shape(draft: dict) -> tuple[list[str], dict[str, set]]:
         for fact, v in (draft.get("facts") or {}).items():
             if fact not in ("proxy_of", "upgradeable", "admin", "name", "project", "label"):
                 problems.append(f"facts.{fact}: only proxy_of, upgradeable, admin, name, project and label can be stated here")
+            elif fact == "project":  # the gate files a team name only with a check of it (LEAD.md, "Team names")
+                if not isinstance(v, dict) or not isinstance(v.get("value"), str) or not v["value"]:
+                    problems.append("facts.project must be {\"value\": the team's slug, \"checks\": [ids]}, a check of the line, page or "
+                                    "call that names the team")
+                else:
+                    use("project", v.get("checks"), "facts.project")
             elif fact in build.CHECK_FACTS:
                 if not isinstance(v, dict) or "value" not in v:
                     problems.append(f"facts.{fact} must be {{\"value\": ..., \"checks\": [ids]}}")
@@ -221,8 +228,12 @@ def render(draft: dict, d: dict, backs: dict[str, set]) -> tuple[str, str, dict]
     # verified = the code that runs is verified: behind a proxy, clone or delegation, the implementation's
     if stated and stated != f.get("proxy_of"):
         verified = verify.nf.verification(stated)[0]
+    elif d.get("implementation"):
+        verified = (d["implementation"].get("facts") or {}).get("verified")
+    elif runs != r["address"]:  # an older dossier names proxy_of but has no implementation block (#730)
+        verified = verify.nf.verification(runs)[0]
     else:
-        verified = ((d.get("implementation") or {}).get("facts") or {}).get("verified") if d.get("implementation") else f["verified"]
+        verified = f["verified"]
     decompiled = bool(draft.get("used_decompiled")) and not verified and d.get("decompiled")
     code_hash = ((d.get("implementation") or {}).get("facts") or f)["code_hash"]
     solo = (r.get("copies") or 1) == 1
@@ -252,7 +263,7 @@ def render(draft: dict, d: dict, backs: dict[str, set]) -> tuple[str, str, dict]
         "id": fid, "format": 2, "title": draft.get("title"), "status": status, "severity": draft.get("severity"),
         "justification": (draft.get("justification") or {}).get("text"), "category": patterns.get(draft.get("pattern"), {}).get("category"),
         "pattern": draft.get("pattern"), "study": r.get("study") or "eip-8151-impact", "as_of": AS_OF, "block": H,
-        "contract": drop({"address": r["address"], "name": name, "project": over.get("project"), "label": over.get("label"),
+        "contract": drop({"address": r["address"], "name": name, "project": fact("project"), "label": over.get("label"),
                           "code": "verified" if verified else "decompiled" if decompiled else "bytecode",
                           "code_url": f"code/{code_hash}.sol" if decompiled else f"https://etherscan.io/address/{runs if verified else r['address']}#code",
                           "proxy_of": fact("proxy_of"), "copies": r.get("copies") or 1, "family": fams[0] if fams and not solo else None,
@@ -275,7 +286,10 @@ def render(draft: dict, d: dict, backs: dict[str, set]) -> tuple[str, str, dict]
     notes += ["", "### History", "", f"- {first[0]}: reported by study {first[1]}.", f"- {R.now()[:10]}: reviewed again and rewritten from checks that were re-run."]
     body = "\n".join(["## What happens", "", " ".join(s["text"].strip() for s in draft["what"]), "", "## Evidence", ""]
                      + [f"- {b['text'].strip()}" for b in draft["evidence"]] + ["", "## Reviewer notes", ""] + notes) + "\n"
-    return fid, "---\n" + yaml.safe_dump(dated(head), sort_keys=False, allow_unicode=True, width=110, default_flow_style=False) + "---\n\n" + body, head
+    related = draft.get("related") or []  # what review.file --link recorded, on one line as review.file edits it
+    front = yaml.safe_dump(dated(head), sort_keys=False, allow_unicode=True, width=110, default_flow_style=False)
+    front = front.replace("\nrelated: []\n", f"\nrelated: [{', '.join(related)}]\n", 1)
+    return fid, "---\n" + front + "---\n\n" + body, dict(head, related=related)
 
 
 def card(head: dict, text: str) -> str:
@@ -366,6 +380,14 @@ def main():
     if args.dry:
         print("no problems (dry run, nothing written)")
         return
+    answer = out / "refute.json"
+    if answer.exists() and R.db().execute(
+            "SELECT step FROM ledger WHERE key = ? AND (step IN ('refuter', 'requeue') OR (step = 'reader' AND outcome = 'redo')) "
+            "ORDER BY at DESC, rowid DESC", (args.key,)).fetchone() == ("refuter",):
+        # the refuter answered the card being corrected (a reader's correction, a reopened row), not one sent back: keep it
+        if (out / "refute-before-edit.json").exists():
+            sys.exit("refute.json and refute-before-edit.json both hold a refuter's answer: keep one as refute-before-edit.json, then submit again")
+        answer.rename(out / "refute-before-edit.json")
     out.mkdir(parents=True, exist_ok=True)
     if path != out / "draft.json":
         (out / "draft.json").write_text(path.read_text())

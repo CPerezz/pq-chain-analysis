@@ -119,6 +119,14 @@ checks:
   says: the runtime code pushes no constant 3,000 gas
   for:
   - notes
+- id: team
+  source: '0x0d74815c436524b0aad7b348ebb0f772d6a27135'
+  file: lottery.sol
+  line: 2
+  has: The Orchid Authors
+  says: the source is copyright the Orchid authors
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -150,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: grab recovers the ticket signer by ecrecover (lottery.sol:237) and pays its pot via take (264); give (267-270) pays directly; what() is OXT and balance 0 at the block"
   claims: "5c24b51c30588d9677350518e009594a54d03bd6c4ce558d65fbb64dbdc9a993"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 2 of lottery.sol in the verified source reads \"Copyright (C) 2017-2019  The Orchid Authors\"."
+  claims: "4706fc23b4a1d6edbe41631b79e10108e9feefb61daf4117726adb7c0f304305"
 related: []
 ---
 
@@ -176,8 +190,10 @@ grab (lines 220-265) checks the reveal against the commit and the win ratio, has
 - Ruled out: a gas amount fixed in the code: Solidity 0.5.13's ecrecover forwards all gas, and the runtime code has no PUSH2 3000 (0x610bb8).
 - Ruled out: an ERC-1271 path for a signer with real code: grab has none (lines 220-265).
 - Ruled out: a proxy or upgrade: the tool read no proxy slots and no upgrade function.
+- Team: line 2 of lottery.sol in the verified source reads "Copyright (C) 2017-2019  The Orchid Authors".
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

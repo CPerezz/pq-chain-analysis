@@ -4,7 +4,7 @@ format: 2
 title: 'HyewonNft: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Its last round has ended. If the owner starts a new one, a signer with real code breaks it; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,64 @@ checks:
   - evidence-2
   - justification
   - what
+- id: state-condition
+  source: '0x82f58182be996df3f8b9922dfa0e8f8acf71f76c'
+  file: contracts/HyewonNft.sol
+  lines:
+  - 782
+  - 783
+  has: revert MintingNotAllowed();
+  says: whitelistMint reverts unless the round is in its minting state
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: round-state
+  call: '0x82f58182be996df3f8b9922dfa0e8f8acf71f76c'
+  fn: getState()(uint8)
+  is: '3'
+  says: The state is 3 (END_MINTING) at the block, not 2 (ON_MINTING)
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: round-setter
+  source: '0x82f58182be996df3f8b9922dfa0e8f8acf71f76c'
+  file: contracts/HyewonNft.sol
+  line: 292
+  has: ') external onlyOwner {'
+  says: newRound, which the owner alone calls, starts a round with new times
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+
+- id: owner
+  call: '0x82f58182be996df3f8b9922dfa0e8f8acf71f76c'
+  fn: owner()(address)
+  is: '0x457cb106060ea01e996f85c1ac7e8612c74433e1'
+  says: The owner can reopen the sale and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x457cb106060ea01e996f85c1ac7e8612c74433e1'
+  is: empty
+  says: The owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0x457cb106060ea01e996f85c1ac7e8612c74433e1'
+  min: 1
+  says: The owner's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -71,18 +129,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getState is 3 (END_MINTING), whitelistMint needs ON_MINTING (HyewonNft.sol:782); owner newRound and updateSigner; ecrecover match line 879"
+  claims: "b526ac17c7518f4511154376418975de01c951c998b40136a7c07dfa72d39fd5"
 related: []
 ---
 
 ## What happens
 
-HyewonNft checks an ECDSA signature in _verifySig and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateSigner changes the signer.
+HyewonNft's whitelist mint is dormant: it runs only while a round is minting, and the last round has ended. The owner can start a new round; then whitelist mints need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [_verifySig](https://etherscan.io/address/0x82f58182be996df3f8b9922dfa0e8f8acf71f76c#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [updateSigner](https://etherscan.io/address/0x82f58182be996df3f8b9922dfa0e8f8acf71f76c#code) changes the signer; only the owner can call it.
+- [whitelistMint](https://etherscan.io/address/0x82f58182be996df3f8b9922dfa0e8f8acf71f76c#code) runs only while the round is minting, then checks an ECDSA signature against the stored signer.
+- [newRound and updateSigner](https://etherscan.io/address/0x82f58182be996df3f8b9922dfa0e8f8acf71f76c#code) start a new round and replace the signer; only the owner can call them.
+- The round has ended; the owner is [0x457c…33e1](https://etherscan.io/address/0x457cb106060ea01e996f85c1ac7e8612c74433e1), an account without code.
 
 ## Reviewer notes
 
@@ -94,7 +159,7 @@ _verifySig (contracts/HyewonNft.sol, line 873) recovers a signer on line 879 and
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 1 transactions called the address in the 90 days before the block.
+- Ruled out: The signature path is dormant: whitelistMint, the one caller of _verifySig, needs getState() 2 (ON_MINTING) and it is 3 (END_MINTING). The owner (no code, 34 transactions) can call newRound.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -102,3 +167,4 @@ _verifySig (contracts/HyewonNft.sol, line 873) recovers a signer on line 879 and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the ended round and how it reopens; migration notice and rating stand.

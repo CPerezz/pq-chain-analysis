@@ -1,0 +1,179 @@
+---
+id: withdrawverifierv2eth-3482c211-privacy-pool-groth16
+format: 2
+title: WithdrawVerifierV2ETH accepts quantum-forgeable Groth16 withdraw proofs
+status: confirmed
+severity: CRITICAL
+justification: A forged proof empties the pool; the pool itself says it cannot pause withdraws or be upgraded.
+category: classical-exposure
+pattern: PQ-7
+study:
+as_of: 2026-12-09
+block: 26590000
+contract:
+  address: "0x3482c211042894457b48f1870fc83731cd085b13"
+  name: "WithdrawVerifierV2ETH"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x3482c211042894457b48f1870fc83731cd085b13#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin:
+value:
+  usd: 1
+  whose: users
+  basis: escrow
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: Deploy a new pool with a hash-based (STARK/FRI or WHIR) withdraw verifier; users must move their notes
+  to it.
+evidence_level: source
+checks:
+- id: c1
+  source: '0x3482c211042894457b48f1870fc83731cd085b13'
+  file: src/verifiers/WithdrawVerifierV2ETH.sol
+  line: 74
+  has: function verifyProof(uint[2] calldata _pA, uint[2][2] calldata _pB, uint[2] calldata _pC, uint[6] calldata _pubSignals) public view returns (bool) {
+  says: verifyProof takes a Groth16 proof and 6 public signals.
+  for:
+  - evidence-1
+  - what
+- id: c2
+  source: '0x3482c211042894457b48f1870fc83731cd085b13'
+  file: src/verifiers/WithdrawVerifierV2ETH.sol
+  line: 173
+  has: 'let success := staticcall(sub(gas(), 2000), 8, _pPairing, 768, _pPairing, 0x20)'
+  says: the proof check ends in a BN254 pairing staticcall to precompile 8.
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: const
+  source: '0x3482c211042894457b48f1870fc83731cd085b13'
+  file: src/verifiers/WithdrawVerifierV2ETH.sol
+  line: 25
+  has: uint256 constant
+  says: the verifying key is held in compile-time constants.
+  for:
+  - action
+  - justification
+- id: pool-withdraw
+  call: '0x02845158aef237047b741af64178494fe2757ffa'
+  fn: WITHDRAW_VERIFIER()(address)
+  is: '0x3482c211042894457b48f1870fc83731cd085b13'
+  says: the pool's immutable withdraw verifier is this address.
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: pool-commitment
+  call: '0x02845158aef237047b741af64178494fe2757ffa'
+  fn: COMMITMENT_VERIFIER()(address)
+  is: '0x0170a74750475bf45ded1b1873d63ca583ee42ea'
+  says: the pool's immutable ragequit (commitment) verifier is this address.
+  for:
+  - notes
+- id: pool-asset
+  call: '0x02845158aef237047b741af64178494fe2757ffa'
+  fn: ASSET()(address)
+  is: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  says: the pool pays out USDC.
+  for:
+  - evidence-2
+- id: pool-balance
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x02845158aef237047b741af64178494fe2757ffa'
+  is: '1000000'
+  says: USDC held by the pool, in raw token units.
+  for:
+  - evidence-2
+- id: pool-withdraw-pays
+  source: '0x02845158aef237047b741af64178494fe2757ffa'
+  file: src/v2/PrivacyPoolV2ERC20.sol
+  lines: [242, 257]
+  has: _send(w.recipient, withdrawnValue - w.fee)
+  says: withdraw reverts unless a proof passes this verifier, then pays the recipient the proof-claimed value minus a fee.
+  for:
+  - what
+- id: pool-not-proxy
+  storage: '0x02845158aef237047b741af64178494fe2757ffa'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the pool has no EIP-1967 implementation slot set, so it is not a proxy.
+  for:
+  - notes
+- id: pool-nopause
+  source: '0x02845158aef237047b741af64178494fe2757ffa'
+  file: src/v2/PrivacyPoolV2ERC20.sol
+  lines: [19, 25]
+  has: cannot pause
+  says: the pool's own NatSpec says the owner cannot pause withdrawals or ragequits and cannot upgrade the contract.
+  for:
+  - justification
+  - notes
+sources:
+- who: "CPerezz:01a257fe"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: "parithosh:01a25b38-79e8, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: c1, c2 and const show the immutable BN254 Groth16 check; pool-withdraw and pool-withdraw-pays show the pool pays out on it; no other finding covers this address."
+  claims: "f92e6a13ead137fc030c3a0cb719f08d9c0b3ed223f6d2db235de7e89bc2332b"
+related: []
+---
+
+## What happens
+
+This contract checks Groth16 withdraw proofs for a token-bound privacy pool against a hard-coded BN254 verifying key. A quantum attacker who recovers the setup trapdoor forges a proof this check accepts and the pool pays out on it.
+
+## Evidence
+
+- [verifyProof](https://etherscan.io/address/0x3482c211042894457b48f1870fc83731cd085b13#code) takes a Groth16 proof and public signals and ends in a BN254 pairing staticcall to precompile 8.
+- The [pool](https://etherscan.io/address/0x02845158aef237047b741af64178494fe2757ffa#code) names this address as its immutable withdraw check and pays out its held USDC on a passing proof.
+
+## Reviewer notes
+
+### Mechanism
+
+A standard snarkjs-generated Groth16 verifier: `verifyProof` range-checks the public signals, folds the
+verifying key's `IC` points via BN254 scalar multiplication (precompiles 6/7), and runs the pairing equation
+over precompile 8. Every key element is a compile-time constant, so no admin path changes it. The pool
+(`PrivacyPoolV2ERC20`, 0x02845158) is explicitly documented as non-upgradeable, with no proxy, and its owner
+"cannot pause withdrawals or ragequits" (its own NatSpec). The pool's `withdraw` pays the recipient named in the
+caller's withdrawal struct, which the proof's `context` public signal binds to, the value the proof claims
+(`withdrawnValue`) minus a relayer fee. A CRQC recovers the trapdoor from the public verifying key and forges a
+proof claiming an inflated value, so the pool's funds drain with nobody able to fix the check.
+
+### Checks
+
+- Header facts: this address alone, at block 26,590,000; verified, no proxy, no admin.
+- Ruled out: the pool pausing it -- `windDown()` (owner-only) stops only new deposits, per the pool's own
+  documented powers; withdrawals and ragequits cannot be paused.
+- Ruled out: an owner swap of the verifier -- `WITHDRAW_VERIFIER`/`COMMITMENT_VERIFIER` are immutable, set once in
+  the pool's constructor.
+- Ruled out: the pool being a proxy -- its EIP-1967 implementation slot is zero.
+- Escrow: the pool holds 1,000,000 raw USDC units ($1.00) at this block; the sibling verifier card for the same
+  pool cites the same balance, not additive.
+
+### History
+
+- 2026-12-09: created at block 26465232 (task #465: deployed after the study's snapshot). Judgment
+  written: immutable Groth16 withdraw check for a non-upgradeable, non-pausable privacy pool; CRITICAL as no fix
+  is available short of a new pool.
+- 2026-12-09: the withdraw payout wording was tightened while confirming: the recipient comes from the caller's
+  withdrawal struct and is bound by the proof's context signal; the drain is an inflated proof-claimed value.
+  Added source and storage checks for the call site and payout line, the pool's pause ban, and the pool's empty
+  EIP-1967 slot. Severity unchanged.
+- 2026-12-09: confirmed for #670 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)).

@@ -220,6 +220,14 @@ checks:
   says: a withdrawal waits 100 blocks after it is planned
   for:
   - evidence-2
+- id: team
+  source: '0xa35336f004c52d6fd6cc37b1ac1fa2312a3d718c'
+  file: OneToN.sol
+  line: 5
+  has: Raiden Network
+  says: the source names the Raiden Network
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -261,6 +269,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds: claim needs ecrecover to equal sender (OneToN.sol:663-753), no 1271, UserDeposit planWithdraw/withdraw act for msg.sender; no other card for this address"
   claims: "2939cea74f6501a403af214259ab15631cf47f73450e24f2e5930d2d32a1f889"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: OneToN.sol line 5 names the Raiden Network; the contract's creator 0xbbf11c2f...4c0f (Blockscout) is the depre"
+  claims: "1c319f33f43b4c54bfc25d23d709482fa984706e089ab9f0e5e50941771f97d3"
 related: []
 ---
 
@@ -286,8 +300,10 @@ claim (OneToN.sol, lines 730-770; bulkClaim does the same per IOU) requires the 
 - Ruled out: an ERC-1271 or code-size path for a sender with code: ecverify and claim have none, and the runtime code holds no isValidSignature selector.
 - Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover, which forwards the available gas.
 - Ruled out: the path being closed for good: UserDeposit.init has no caller check and nothing is set, and the ServiceRegistry still registers, so anyone can start the deployment.
+- Team: OneToN.sol line 5 names the Raiden Network; the contract's creator 0xbbf11c2f...4c0f (Blockscout) is the deprecation executor in Raiden's own deployment data (raiden-network/raiden-contracts, raiden_contracts/data_0.37.0/deployment_mainnet.json line 35 at ce3d253c).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

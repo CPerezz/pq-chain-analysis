@@ -4,7 +4,7 @@ format: 2
 title: 'WWHangover: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The whitelist sale is off. If the owner turns it on, a signer with real code breaks it; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,71 @@ checks:
   - evidence-3
   - justification
   - what
+- id: wl-guard
+  source: '0xa3951a90d60eaaffa28e5b32610e12bfe85bbfb4'
+  file: 'WWHangover.sol'
+  line: 1460
+  has: 'require( WLSaleIsActive, "Whitelist sale paused" );'
+  says: 'mintHangoverWL needs WLSaleIsActive, before the signature is checked'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: wl-off
+  call: '0xa3951a90d60eaaffa28e5b32610e12bfe85bbfb4'
+  fn: 'WLSaleIsActive()(bool)'
+  is: 'false'
+  says: 'WLSaleIsActive is false at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: wl-setter
+  source: '0xa3951a90d60eaaffa28e5b32610e12bfe85bbfb4'
+  file: 'WWHangover.sol'
+  lines:
+  - 1485
+  - 1486
+  has: 'function updateWLSaleStatus(bool status) public onlyOwner { WLSaleIsActive = status;'
+  says: 'The owner can turn the whitelist sale on'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xa3951a90d60eaaffa28e5b32610e12bfe85bbfb4'
+  fn: 'owner()(address)'
+  is: '0xd82957e587921ae817fb4eabc4fc65339f6412f2'
+  says: 'The owner can reopen the sale and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xd82957e587921ae817fb4eabc4fc65339f6412f2'
+  is: 'contract'
+  says: 'The owner is a contract'
+  for:
+  - evidence-3
+  - notes
+- id: owner-threshold
+  call: '0xd82957e587921ae817fb4eabc4fc65339f6412f2'
+  fn: 'getThreshold()(uint256)'
+  is: 2
+  says: 'The owner is a Safe that needs 2 signatures'
+  for:
+  - evidence-3
+  - notes
+- id: owner-safe-nonce
+  call: '0xd82957e587921ae817fb4eabc4fc65339f6412f2'
+  fn: 'nonce()(uint256)'
+  is: 44
+  says: 'The Safe has executed 44 transactions'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -90,19 +155,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: WLSaleIsActive false; owner Safe (threshold 2) can updateWLSaleStatus and setSignerAddress; ECDSA vs stored signer, no 1271"
+  claims: "1cfa5632a8faa7bde1daa3190c62140e43b831c5dc4ca8c5999c495640ecada7"
 related: []
 ---
 
 ## What happens
 
-WWHangover checks an ECDSA signature in _validateSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+WWHangover's whitelist mint is dormant: WLSaleIsActive is false. The owner, a Safe, can turn it on; then whitelist mints need the stored signer's ECDSA signature and fail if that signer takes real code. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [_validateSignature](https://etherscan.io/address/0xa3951a90d60eaaffa28e5b32610e12bfe85bbfb4#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0xa3951a90d60eaaffa28e5b32610e12bfe85bbfb4#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0x59dc…0989](https://etherscan.io/address/0x59dc6a20aeccd93eea4f98869d54df6661970989), an account without code.
+- [mintHangoverWL](https://etherscan.io/address/0xa3951a90d60eaaffa28e5b32610e12bfe85bbfb4#code) needs WLSaleIsActive, then checks an ECDSA signature against the stored signer.
+- [updateWLSaleStatus](https://etherscan.io/address/0xa3951a90d60eaaffa28e5b32610e12bfe85bbfb4#code) turns the whitelist sale on; only the owner can call it, and setSignerAddress replaces the signer.
+- The whitelist sale is off; the owner is [0xd829…12f2](https://etherscan.io/address/0xd82957e587921ae817fb4eabc4fc65339f6412f2), a Safe that needs 2 signatures.
 
 ## Reviewer notes
 
@@ -114,7 +185,7 @@ _validateSignature (WWHangover.sol, line 1514) recovers a signer on line 1521 an
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-06-10, recovering 0x59dc…0989; 1 transactions called the address in the 90 days before the block.
+- The signature path is dormant: WLSaleIsActive is false and mintHangoverWL (line 1460) needs it. The owner, a Safe with threshold 2 that has executed transactions, can turn it on with updateWLSaleStatus (line 1485); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -122,3 +193,4 @@ _validateSignature (WWHangover.sol, line 1514) recovers a signer on line 1521 an
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states WLSaleIsActive off and the owner Safe's updateWLSaleStatus that reopens it; migration notice and rating stand.

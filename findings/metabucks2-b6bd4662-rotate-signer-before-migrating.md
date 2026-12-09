@@ -4,7 +4,7 @@ format: 2
 title: 'MetaBucks2: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Signed minting is dormant at its supply cap; the owner can raise the cap and replace the signer.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -29,8 +29,8 @@ evidence_level: source
 checks:
 - id: recover
   source: '0xb6bd46621c3085b7882937a84016be949b6fdd8c'
-  file: contracts/MetaBucks.sol
-  line: 215
+  file: contracts/MetaBucks2.sol
+  line: 159
   has: return ECDSA.recover(digest, sig) == signer;
   says: isAuthorized recovers a signer with ECDSA
   for:
@@ -55,8 +55,8 @@ checks:
   - what
 - id: setter
   source: '0xb6bd46621c3085b7882937a84016be949b6fdd8c'
-  file: contracts/MetaBucks.sol
-  line: 210
+  file: contracts/MetaBucks2.sol
+  line: 154
   has: function setSigner
   says: setSigner changes the signer
   for:
@@ -64,15 +64,49 @@ checks:
   - evidence-2
   - justification
   - what
-- id: signer-code
-  code: '0x428119b77275cdbcf6ed3d1d76b51d37019caaee'
+- id: owner-account
+  code: '0x811c34b3b86efda06fe847a5efb2b69125918661'
   is: empty
-  says: the address recovered in the latest signature check on record has no code
-  for:
-  - action
-  - evidence-3
-  - justification
-  - what
+  says: The owner is an account without code.
+  for: [what, justification, evidence-2, action, notes]
+- id: supply
+  call: '0xb6bd46621c3085b7882937a84016be949b6fdd8c'
+  fn: totalSupply()(uint256)
+  is: 3333
+  says: The supply has reached its cap.
+  for: [what, justification, evidence-2, notes]
+- id: capacity
+  call: '0xb6bd46621c3085b7882937a84016be949b6fdd8c'
+  fn: MAX_SUPPLY()(uint256)
+  is: 3333
+  says: The mint cap equals current supply.
+  for: [what, justification, evidence-2, notes]
+- id: cap-guard
+  source: '0xb6bd46621c3085b7882937a84016be949b6fdd8c'
+  file: contracts/MetaBucks2.sol
+  line: 91
+  has: require(numberOfTokens + totalSupply() <= MAX_SUPPLY
+  says: A positive public mint needs remaining supply.
+  for: [what, justification, notes]
+- id: reopening
+  source: '0xb6bd46621c3085b7882937a84016be949b6fdd8c'
+  file: contracts/MetaBucks2.sol
+  lines: [111, 113]
+  has: MAX_SUPPLY = _supply;
+  says: The owner can raise the mint cap.
+  for: [what, justification, evidence-2, action, notes]
+- id: live-owner
+  call: '0xb6bd46621c3085b7882937a84016be949b6fdd8c'
+  fn: owner()(address)
+  is: '0x811c34b3b86efda06fe847a5efb2b69125918661'
+  says: The configuration setters retain a nonzero owner.
+  for: [what, justification, evidence-2, action, notes]
+- id: sale-enabled
+  call: '0xb6bd46621c3085b7882937a84016be949b6fdd8c'
+  fn: isPublicSaleActive()(bool)
+  is: true
+  says: The public sale flag is already enabled.
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,35 +114,40 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a25b83-6cf6-70e8-921f-77953ab8ad80, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Public mint requires ECDSA recovery; source and pinned checks establish a reached cap, a live owner and setters to reopen minting and rotate the signer, with no equivalent unsigned path."
+  claims: "17b65ed068fc2273a1144fcf2ff2d1939ed3d6070931bdc0b1c5552bd11a5be1"
 related: []
 ---
 
 ## What happens
 
-MetaBucks2 checks an ECDSA signature in isAuthorized and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+MetaBucks2's signed public mint is dormant because its supply cap is reached. The owner can raise the cap and replace its signer. If reopened after the signing account moves to real code, its signatures fail; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
 - [isAuthorized](https://etherscan.io/address/0xb6bd46621c3085b7882937a84016be949b6fdd8c#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xb6bd46621c3085b7882937a84016be949b6fdd8c#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0x4281…aaee](https://etherscan.io/address/0x428119b77275cdbcf6ed3d1d76b51d37019caaee), an account without code.
+- [Supply controls](https://etherscan.io/address/0xb6bd46621c3085b7882937a84016be949b6fdd8c#code) show the mint cap reached; its live owner can raise it and change the signer.
 
 ## Reviewer notes
 
 ### Mechanism
 
-isAuthorized (contracts/MetaBucks.sol, line 214) recovers a signer on line 215 and tests it on line 215 against the signer it keeps in storage. Neither isValidSignature selector is in the code, so that account is never asked. setSigner (contracts/MetaBucks.sol, line 210) writes it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+publicMint calls isAuthorized (contracts/MetaBucks2.sol:158–159), which compares ECDSA recovery with its stored signer. setSigner on line 154 changes it. Under EIP-8151 recovery fails for an account with real code; a delegated account still recovers. The imported MetaBucks contract is a separate dependency for freeMint, not the implementation of this signed path.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-07-18, recovering 0x4281…aaee; 7 transactions called the address in the 90 days before the block.
-- Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
-- Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
+- Supply and MAX_SUPPLY both equal 3333; publicMint's positive mint is closed. setMaxSupply has no upper bound, and the owner is a nonzero account without code.
+- isPublicSaleActive is true. A fresh caller with a fresh per-signature expiry/digest and exact payment satisfies the remaining local guards once the cap rises. ERC721A._safeMint limits batch size, not total supply, and has no external hook beyond the recipient callback.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading finds the signed mint dormant at its owner-adjustable cap.

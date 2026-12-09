@@ -4,7 +4,7 @@ format: 2
 title: 'SurvivalApe: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale is off. If the owner turns it on, a signer with real code breaks it; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,63 @@ checks:
   - evidence-3
   - justification
   - what
+- id: presale-condition
+  source: '0xacfdbd07ed74bae426178185710d1dde9660cb9f'
+  file: contracts/SurvivalApe.sol
+  line: 104
+  has: 'require(preSaleIsActive, "presale not open");'
+  says: preSaleMint needs preSaleIsActive before the signature is checked
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: presale-off
+  call: '0xacfdbd07ed74bae426178185710d1dde9660cb9f'
+  fn: preSaleIsActive()(bool)
+  is: 'false'
+  says: preSaleIsActive is off at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: presale-setter
+  source: '0xacfdbd07ed74bae426178185710d1dde9660cb9f'
+  file: contracts/SurvivalApe.sol
+  lines:
+  - 221
+  - 222
+  has: 'function setPreSaleState(bool newState) external onlyOwner { preSaleIsActive = newState;'
+  says: The owner can turn the presale on
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xacfdbd07ed74bae426178185710d1dde9660cb9f'
+  fn: owner()(address)
+  is: '0x5a8320fae2035fa2bd672842fc9d0d3e99cd9910'
+  says: The owner can reopen the path and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x5a8320fae2035fa2bd672842fc9d0d3e99cd9910'
+  is: empty
+  says: The owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0x5a8320fae2035fa2bd672842fc9d0d3e99cd9910'
+  min: 1
+  says: The owner's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -90,19 +147,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: preSaleMint needs preSaleIsActive (off, SurvivalApe.sol:104) then signer match (116-117); owner codeless can setPreSaleState and setSigner"
+  claims: "ebcafa4575aa676571bd45d9723e238400de391c2a7d739cb70ad9bb5024e789"
 related: []
 ---
 
 ## What happens
 
-SurvivalApe accepts a call to preSaleMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+SurvivalApe's signed preSaleMint is dormant: the presale is off. The owner can reopen it; then the stored signer's ECDSA signature is needed and fails if that account takes real code. EIP-7702 delegations still work. setSigner can replace the signer first.
 
 ## Evidence
 
-- [preSaleMint](https://etherscan.io/address/0xacfdbd07ed74bae426178185710d1dde9660cb9f#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xacfdbd07ed74bae426178185710d1dde9660cb9f#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0x1203…1750](https://etherscan.io/address/0x12035218023dfdd023c291ff72ad695bd52b1750), an account without code.
+- [preSaleMint](https://etherscan.io/address/0xacfdbd07ed74bae426178185710d1dde9660cb9f#code) needs preSaleIsActive on before its ECDSA signature against the stored signer is accepted.
+- [setPreSaleState](https://etherscan.io/address/0xacfdbd07ed74bae426178185710d1dde9660cb9f#code) reopens the path; only the owner can call it. setSigner replaces the signer.
+- preSaleIsActive is off; the owner is [0x5a83…9910](https://etherscan.io/address/0x5a8320fae2035fa2bd672842fc9d0d3e99cd9910), an account without code.
 
 ## Reviewer notes
 
@@ -114,7 +177,7 @@ preSaleMint (contracts/SurvivalApe.sol, line 97) recovers a signer on line 116 a
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-04-24, recovering 0x1203…1750; 2 transactions called the address in the 90 days before the block.
+- The signature path is dormant: preSaleIsActive is off and preSaleMint (line 104) needs it before the signature is checked. The owner, an account without code that has sent transactions, can reopen it with setPreSaleState (line 221); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -122,3 +185,4 @@ preSaleMint (contracts/SurvivalApe.sol, line 97) recovers a signer on line 116 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the presale flag that is off and the owner's setPreSaleState that reopens it; migration notice and rating stand.

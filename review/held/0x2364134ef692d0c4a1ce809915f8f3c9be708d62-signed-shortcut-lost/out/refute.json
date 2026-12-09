@@ -1,0 +1,23 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card", "how_bad": "removal: no card", "whose_money": "removal: no card", "what_can_the_team_do": "removal: no card"},
+ "parts": [
+  {"part": "disproof", "holds": false, "why": "The library has three signed paths, not one: forwardTransaction, payToPresale and withdraw each hash their name and check the recovered address against slot 0x13 (the pool key). payToPresale and withdraw require the signature when the slot-0x15 flag is SET (ISZERO(flag) jumps past the check), so deposits do not skip it here. All three use the same pool key, so the conclusion (covered by the fixed-signer card) stands, but the reasoning is wrong", "checks": ["pay-sig", "wd-sig", "fwd-sig2", "flag", "signer"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "dossier use: 86 recoveries, all returning the pool key 0xaa0afc85, which is this row's same key as the fixed-signer card", "checks": ["signer"]},
+  "unnamed-call": {"result": "tried-holds", "note": "the one delegate target is the library 0x6cedbe5d; its single ecrecover site is reached only from the three hashes, each loading slot 0x13", "checks": ["pay-sig", "wd-sig", "fwd-sig2"]},
+  "other-contract": {"result": "tried-holds", "note": "the dossier lists no dependents; the signatures are checked in the library on this pool's own storage", "checks": ["fwd-sig2"]},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty: no proxy in the study's table points here"},
+  "disproof-read": {"result": "refutes", "note": "the author reads the set flag as deposits skipping the signature; the code requires the pool-key signature for payToPresale and withdraw when the flag is set. The other signed paths still use the same key, so the removal as covered stands", "checks": ["pay-sig", "wd-sig", "flag"]},
+  "reopened": {"result": "tried-holds", "note": "whatever the flag, every signed path checks slot 0x13, the pool key; no path checks a user's own key", "checks": ["pay-sig", "wd-sig", "fwd-sig2"]}
+ },
+ "verdict": "disagree",
+ "objections": ["Reasoning: payToPresale and withdraw are also signed by the pool key (required when the slot-0x15 flag is set, as here), so 'the only signature check is the forwarded call' and 'deposits skip it' are wrong. Still covered: the fixed-signer card should name all three paths (forwarded calls, presale payments, withdrawals)"],
+ "checks": [
+  {"id": "pay-sig", "bytecode": "0x6cedbe5dd194a81a3aafe7bc46e2b348a58254d6", "has": "60158b015460ff1615611c8d5760138b0154600160a060020a0316158015", "says": "payToPresale checks a signature against the slot-0x13 key when the slot-0x15 flag is set"},
+  {"id": "wd-sig", "bytecode": "0x6cedbe5dd194a81a3aafe7bc46e2b348a58254d6", "has": "601588015460ff16156122eb576013880154600160a060020a0316158015", "says": "withdraw checks a signature against the slot-0x13 key when the slot-0x15 flag is set"},
+  {"id": "fwd-sig2", "bytecode": "0x6cedbe5dd194a81a3aafe7bc46e2b348a58254d6", "has": "601387015461091a90600160a060020a03166040517f666f72776172645472616e73616374696f6e", "says": "the forwarded call hashes 'forwardTransaction' and checks it against slot 0x13"},
+  {"id": "flag", "storage": "0x2364134ef692d0c4a1ce809915f8f3c9be708d62", "slot": "0x15", "is": "0x0000000000000000000000000000000000000000000000000000000000000001", "says": "the flag is set"},
+  {"id": "signer", "storage": "0x2364134ef692d0c4a1ce809915f8f3c9be708d62", "slot": "0x13", "is": "0x000000000000000000000000aa0afc85bc509270345bb579e6b3f4dffe4d8777", "says": "the pool key"}
+ ]
+}

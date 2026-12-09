@@ -133,6 +133,14 @@ checks:
   says: pull waits for the unlock time only when it takes escrow; the amount comes out at once
   for:
   - notes
+- id: team
+  source: '0xc606b429f93dd85594f36b07141f995cd5f60014'
+  file: lottery.sol
+  line: 2
+  has: The Orchid Authors
+  says: the source is copyright the Orchid authors
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -163,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: grab recovers the signer by ecrecover and requires non-zero (lottery.sol:229-230); give (259-262) pays from msg.sender's pot directly; node checks of token and balance hold"
   claims: "0db6c6a34cc32e594f3bc46301baa4f7039bb5aeb81c7696bf9b76d4898787c4"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 2 of lottery.sol in the verified source reads \"Copyright (C) 2017-2019  The Orchid Authors\"."
+  claims: "2c1d0a1e522fc530b3bc547cf280227d606a05f3187fe4849aadfb83a9ea085e"
 related: []
 ---
 
@@ -189,8 +203,10 @@ grab (lottery.sol, lines 212-257) hashes the ticket, recovers the signer with ec
 - Ruled out: an ERC-1271 path for a signer with real code: grab has none (lines 229-230).
 - Ruled out: a fixed gas amount: the recovery call passes all remaining gas (GAS then STATICCALL in the runtime code).
 - Ruled out: an implementation behind proxies: the address is no proxy target by itself; it was deployed with its token in the constructor and holds tokens of its own.
+- Team: line 2 of lottery.sol in the verified source reads "Copyright (C) 2017-2019  The Orchid Authors".
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

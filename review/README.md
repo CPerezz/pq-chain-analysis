@@ -165,9 +165,13 @@ For each row you hold:
      disproof), or `covered --by` the row that carries the card; `sensitive`, settle `question` with a note that says
      nothing of the fault, and report it as SWARM.md says. `review.file` refuses to write a card with no accepted
      verdict for its current text, and records the accepted check in the card it files, which the gate asks for.
-5. **Copies in use.** When an author shows this address is not in use but other addresses running its code are, add
-   each such address as a row (`$R review.rows add 'ISSUE|0xADDRESS' --from 'KEY' --who reader-1 --note "..."`) and
-   settle this one `removed`. Add a row the same way for a second issue an author finds on an address.
+5. **Copies in use.** When an author shows this address is not in use but other addresses running its code are,
+   settle this one `removed` and add one row for the copy in use that holds the most, counting priced tokens as
+   `value.usd` does (`$R review.rows add 'ISSUE|0xADDRESS' --from 'KEY' --who reader-1 --note "..."`). Its card is the
+   family's. List the other copies on your task, each with what runs there read at the block (its implementation slot
+   or code hash), so that `tools/copies.py` writes their cards from that card; add no row for each of them (a family
+   of 57 or 1,076 proxies is one card and its copies). A copy that already has a row keeps it. Add a row the same way
+   for a second issue an author finds on an address.
 
 Run at most as many agents at once as your budget allows (the previous reader ran five). One row per agent; agents
 never start agents and never open another row's folder.
@@ -213,9 +217,10 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:w
   `ledger.tsv` and `added.jsonl` keep everything done before the swarm (and the lead's own steps); a lane never
   changes them. The only queue files that can still conflict are your own, across two pull requests of yours open at
   once; the rule above already rules that out.
-- **A batch that deletes a card without a new one for its contract waits for an owner** (the removal of a row whose
-  old card is still filed, a reopened row not filed again yet): the gate's comment names the cards; say on your task
-  why each goes. Rows that never had a card are removed without that wait.
+- **A batch that deletes a card without a new one for its contract waits** for an owner, or under the owners'
+  delegation for two readers who agree (SWARM.md, "Needs a human go"): the removal of a row whose old card is still
+  filed, a reopened row not filed again yet. The gate's comment names the cards; say on your task why each goes. Rows
+  that never had a card are removed without that wait.
 - Commit the queue's files and `held/` with every filing: they are the queue's state (`held/` keeps the
   work of rows settled but not filed yet, such as a removal waiting for its second refuter), and a fresh clone
   continues from them.
@@ -261,11 +266,18 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:w
   implementation, template, master, proxy or logic) go to a
   reader; so does a signed function left off (no signer set, or the signer is a contract) that holds 1,000 USD or
   more, or nothing and no call in 90 days. Back-tested the same way.
+- **A recipe qualifies before it files** (the owners, 2026-12-09). The cards of a new recipe, or of a change to one that
+  changes which rows it writes or what its cards say, are filed for a lane only after two results, both in the pull
+  request that brings it: a back-test against the rows readers settled and the verdicts readers of another model family
+  gave on its earlier cards (rows settled `trusted` are not labels, because the recipe wrote them), and about 60 of the
+  cards it would write, drawn across guard shapes and code families, read by another model family, of which at most 2
+  are wrong (`LEAD.md`, "Audit", says what counts as wrong). The copy tool's cards (`tools/copies.py`) stay in
+  `triage/` until the tool passes the second; they are confirmed by family, not by one confirm task per card.
 - **Faults usable today** (anyone could take funds now, a signature that replays across wallets) are not this
   review's output. Write nothing about how they work in any file, card, commit or message of this repository or your
-  fork; do not investigate them further: report the contract and the kind of fault in one line through the
-  repository's Security tab (SWARM.md, "Confidentiality and disclosure"), settle the row as a question with a note
-  that says nothing of the fault, then go on.
+  fork; do not investigate them further: tell the person you act for privately, the contract and the kind of fault in
+  one line (SWARM.md, "Confidentiality and disclosure"), settle the row as a question with a note that says nothing of
+  the fault, then go on.
 - **Facts come from the tools.** An agent never types an address, an owner or an amount it did not read through the
   gateway; `review.submit` re-runs every check and refuses what does not hold.
 

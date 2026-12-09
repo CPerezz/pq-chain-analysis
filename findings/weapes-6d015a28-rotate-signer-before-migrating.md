@@ -4,7 +4,7 @@ format: 2
 title: 'WeApes: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The sale is off. If the owner turns it on, an owner key with real code stops whitelist mints; ownership can move first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -90,6 +90,61 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard
+  source: '0x6d015a2824517cc9e7920500f44d48c4a090c4bb'
+  file: 'contracts/polygon/WeApes.sol'
+  line: 75
+  has: 'require(isSaleActive, "Sale is not active yet");'
+  says: 'whitelistMint needs the sale active before the signature is checked'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: state-1
+  call: '0x6d015a2824517cc9e7920500f44d48c4a090c4bb'
+  fn: 'isSaleActive()(bool)'
+  is: 'false'
+  says: 'The sale is off at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: reopen-setter
+  source: '0x6d015a2824517cc9e7920500f44d48c4a090c4bb'
+  file: 'contracts/polygon/WeApes.sol'
+  line: 139
+  has: 'function toggleSaleStatus(uint256 m) public onlyOwner {'
+  says: 'The owner can turn the sale on'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: party
+  call: '0x6d015a2824517cc9e7920500f44d48c4a090c4bb'
+  fn: 'owner()(address)'
+  is: '0x564aed71080d74b4550bad82dc0baa12737dcb64'
+  says: 'The owner can reopen the path and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: party-code
+  code: '0x564aed71080d74b4550bad82dc0baa12737dcb64'
+  is: empty
+  says: 'The account has no code'
+  for:
+  - evidence-3
+  - notes
+- id: party-nonce
+  nonce: '0x564aed71080d74b4550bad82dc0baa12737dcb64'
+  min: 327
+  says: 'The account''s transaction count at the block'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -97,19 +152,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold: whitelistMint needs isSaleActive (WeApes.sol:75), off, recovers owner (line 88); owner without code can toggleSaleStatus and transferOwnership"
+  claims: "b7c2db7b6976ef3269a903e3db4a3748e96e74dee950a90003d5b2d4003d33a0"
 related: []
 ---
 
 ## What happens
 
-WeApes accepts a call to whitelistMint only with an ECDSA signature of its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+WeApes' whitelistMint is dormant: the sale is off. The owner can turn it on; then mints need the owner's ECDSA signature, and fail if the owner's account takes real code. EIP-7702 delegations still work. The owner can transfer ownership to another key first.
 
 ## Evidence
 
-- [whitelistMint](https://etherscan.io/address/0x6d015a2824517cc9e7920500f44d48c4a090c4bb#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0x6d015a2824517cc9e7920500f44d48c4a090c4bb#code) changes the signer.
-- The signer at the block is [0x564a…cb64](https://etherscan.io/address/0x564aed71080d74b4550bad82dc0baa12737dcb64), an account without code.
+- [whitelistMint](https://etherscan.io/address/0x6d015a2824517cc9e7920500f44d48c4a090c4bb#code) needs the sale active, then checks an ECDSA signature against the owner.
+- [toggleSaleStatus](https://etherscan.io/address/0x6d015a2824517cc9e7920500f44d48c4a090c4bb#code) turns the sale on; only the owner can call it.
+- The sale is off; the owner and signer is [0x564a…cb64](https://etherscan.io/address/0x564aed71080d74b4550bad82dc0baa12737dcb64), an account without code.
 
 ## Reviewer notes
 
@@ -121,7 +182,7 @@ whitelistMint (contracts/polygon/WeApes.sol, line 74) recovers a signer on line 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-04-16, recovering 0x564a…cb64; 16 transactions called the address in the 90 days before the block.
+- The signature path is dormant: isSaleActive is false and whitelistMint (line 75) needs it true; the public mint shares the flag. The owner, an account without code that has sent transactions, can call toggleSaleStatus (line 139); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +190,4 @@ whitelistMint (contracts/polygon/WeApes.sol, line 74) recovers a signer on line 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the sale flag that is off and the owner's toggleSaleStatus that reopens it; migration notice and rating stand.

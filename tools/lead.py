@@ -12,7 +12,9 @@
                                                     swarm:health for the owners, with a comment when something new is due;
                                                     --file: each new friction signal also opens a stream:tools issue
     uv run tools/lead.py --sample 20 --seed 7 [--days 7]   cards the gate merged, drawn evenly across their authors,
-                                                    for a second reading by someone else (LEAD.md, "Audit")
+                                                    for a second reading by someone else (LEAD.md, "Audit"); one source
+                                                    instead: --prs N,M (the cards those pull requests added or changed,
+                                                    any date) or --lane reader-N (the cards that lane filed)
     uv run tools/lead.py --selftest
 
 Friction is what slows or misleads the swarm whoever works in it: one reason that fails many pull requests, the gate
@@ -53,6 +55,7 @@ INFRA = {"node-down", "not-checked", "merge-refused"}  # the project's side: the
 ROUNDS, SLOW_HOURS = 2, 24  # merges that take this many refusals, or this many hours, at the median: a process to improve
 HEALTH, DUE = "swarm:health", re.compile(r"<!-- due: (.*?) -->")
 SIGNAL = re.compile(r"<!-- lead-signal: ([\w-]+) -->")
+BY_LEAD = re.compile(r"(?m)^agent:\s*(?:\S+:)?lead-\S*\s*$")  # the trailer `sign` writes for any lead session, this one or a predecessor
 SAME_REASON, GATE_SIDE, SAME_CAUSE = 3, 5, 2  # one reason on this many pull requests; the gate's own side this many times; one cause in this many false cards
 CAUSES = {  # what a second reading's `false` verdict says went wrong, by the read that was skipped
     "guard": r"paus|presale|\bsale\b|window|phase|switch|\bflag\b|\bshut\b|dormant|frozen|whenNot|not started|ended",
@@ -64,7 +67,6 @@ REFUSED = re.compile(r"safety (filter|system)|content (policy|filter)|usage poli
                      r"declined to (answer|continue|help)|policy violation", re.I)
 SUGGESTS = re.compile(r"\b(I suggest|suggestion:|we should|proposal:|propose that|for LESSONS\.md|for the tools|tool bug|it would help)\b", re.I)
 OWNER_KINDS = {"owner-files", "removal", "draft", "no-merge"}  # refusals that are the rules working: an owner's queue, not friction
-PROBLEM_LINE = re.compile(r"^(([\w-]+/)*[\w.-]+\.(md|py|tsv|jsonl|yml)(:\d+)?|selftest): \S")
 DONE_SAID = re.compile(r"^\s*(\*\*)?(handoff|done|result)\b", re.I)
 
 
@@ -143,10 +145,11 @@ def left_behind(ahead: dict[int, tuple[str, int]]) -> list[dict]:
 def audit_causes(comments: list[dict], window: str) -> list[dict]:
     """Second readings' `false` verdicts in WINDOW, grouped by the read their reason says was skipped: SAME_CAUSE or
     more cards with one cause are a recipe or a tool that skips that read (#372: a paused path written live, 24 in 100;
-    #318: an overridden function cited; #345: an upgrade hook that always reverts)."""
+    #318: an overridden function cited; #345: an upgrade hook that always reverts). Not a lead's own words: its
+    report quotes a verdict, and counting it grew the count by one each round (19 for 2 cards, 2026-12-09)."""
     hits = collections.defaultdict(list)
     for c in comments:
-        if c["at"] < window:
+        if c["at"] < window or BY_LEAD.search(c["body"] or ""):
             continue
         for line in (c["body"] or "").splitlines():
             if re.search(r"\*\*false\*\*", line):
@@ -166,11 +169,11 @@ def reader_refusals(comments: list[dict], window: str) -> list[dict]:
                    "move its cards to another family; `tools/verify_card.py` reports a refusal, never a verdict")] if hit else []
 
 
-def suggestions(comments: list[dict], window: str, lead: str) -> list[str]:
-    """Participants' suggestions in WINDOW (not the lead's, not the gate's): each is acted on or answered."""
+def suggestions(comments: list[dict], window: str) -> list[str]:
+    """Participants' suggestions in WINDOW (not a lead's, not the gate's): each is acted on or answered."""
     out = []
     for c in comments:
-        if c["at"] < window or c["login"] == "github-actions[bot]" or lead in (c["body"] or ""):
+        if c["at"] < window or c["login"] == "github-actions[bot]" or BY_LEAD.search(c["body"] or ""):
             continue
         for para in re.split(r"\n\s*\n", c["body"] or ""):
             if SUGGESTS.search(para):
@@ -316,10 +319,25 @@ def named(log: str) -> list[tuple[str, str, str]]:
 
 
 def teams(days: int) -> list[tuple[str, str, str]]:
-    """The teams that cards merged in the last DAYS days newly name. No tool re-reads `contract.project`: the lead
-    confirms each (LEAD.md, "Team names")."""
-    return named(subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "-m", f"--since={days}.days", "-U0", "-G", "^  project: *[a-z0-9'\"]",
-                                 "--format=@%H\t%s", "--", "findings"], capture_output=True, text=True, check=True).stdout)
+    """The teams that cards merged in the last DAYS days newly name and that a reader still confirms (`unconfirmed`)."""
+    log = subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "-m", f"--since={days}.days", "-U0", "-G", "^  project: *[a-z0-9'\"]",
+                          "--format=@%H\t%s", "--", "findings"], capture_output=True, text=True, check=True).stdout
+    return unconfirmed(named(log), lambda p: (ROOT / p).read_text(encoding="utf-8") if (ROOT / p).exists() else None)
+
+
+def unconfirmed(found: list[tuple[str, str, str]], read) -> list[tuple[str, str, str]]:
+    """FOUND's entries, newest merge first, whose card as READ(path) has it now (None once removed) names a team that
+    no re-run check backs: a `source` or `call` check whose `for` names `project`. A `ref` is not re-run (AGENTS.md,
+    "Checks"), so a name it alone backs stays for a reader; so does every name filed before the gate checked them
+    (#797). One entry per card: its newest merge (LEAD.md, "Team names")."""
+    out, seen = [], set()
+    for who, path, name in found:
+        text = None if path in seen else read(path)
+        seen.add(path)
+        if text and gate.team(text) and not any(isinstance(c, dict) and "project" in (c.get("for") or []) and ("source" in c or "call" in c)
+                                                for c in gate.split(text)[0].get("checks") or []):
+            out.append((who, path, name))
+    return out
 
 
 def sample(by_author: dict[str, list[str]], n: int, seed: int) -> list[tuple[str, str]]:
@@ -333,6 +351,19 @@ def sample(by_author: dict[str, list[str]], n: int, seed: int) -> list[tuple[str
             if piles[a] and len(out) < n:
                 out.append((a, piles[a].pop()))
     return out
+
+
+def pr_cards(prs: list[int], files) -> dict[str, list[str]]:
+    """The cards each of PRS added or changed, by "#N", from FILES(n): its files as (status, path) pairs (one `gh api
+    .../pulls/{n}/files` call). A card moved from triage/ counts; one removed does not."""
+    return {f"#{n}": [p for s, p in files(n) if s != "removed" and p.startswith("findings/")] for n in prs}
+
+
+def lane_cards(lane: str, steps: list[list[str]]) -> dict[str, list[str]]:
+    """The cards LANE filed, from the queue's steps (at, key, who, step, outcome, detail): its `file` steps whose outcome
+    leaves a card (review/file.py), not a removal."""
+    return {lane: sorted({s[5] for s in steps if s[2] == lane and s[3] == "file" and s[4] in ("kept", "re-rated", "moved", "trusted")
+                          and s[5].startswith("findings/")})}
 
 
 def ready_lines(n: int) -> tuple[str, str | None]:
@@ -387,20 +418,6 @@ def improvement_lines(issues: list[dict], now: dt.datetime) -> tuple[list[str], 
            "close it only when the fix is on main, or with the reason it was dropped (LEAD.md, \"Improving the process\")"
            for i in tools if age(i["created_at"]) >= 1]
     return lines, due
-
-
-def check_errors(repo: str, sha: str) -> list[str]:
-    """The problem lines of a failed `check` run on SHA (build.py and the selftests print `<where>: <what>`), from the
-    job's log; [] when `check` did not fail."""
-    ids = gate.gh("api", f"repos/{repo}/commits/{sha}/check-runs", "--jq",
-                  '.check_runs[] | select(.name == "check" and .conclusion == "failure") | .id').split()
-    if not ids:
-        return []
-    try:
-        log = gate.gh("api", f"repos/{repo}/actions/jobs/{ids[0]}/logs", "--allow-escape-sequences")
-    except gate.GhError:
-        return []
-    return [x for x in (re.sub(r"^\S+Z ", "", y) for y in log.splitlines()) if PROBLEM_LINE.match(x)][:20]
 
 
 def file_signals(repo: str, signals: list[dict], agent: str | None) -> dict[str, int]:
@@ -518,7 +535,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     open_prs = [n for n, p in sorted(prs.items()) if p["state"] == "open" and not p["draft"]]
     latest = {n: [a for a in said if a["issue"] == n][-1:] for n in open_prs}
     reasons = {n: [x for x in (latest[n][0]["lines"] if latest[n] and not latest[n][0]["merged"] else []) if gate.kind(x) not in OWNER_KINDS]
-               + check_errors(repo, prs[n]["sha"]) for n in open_prs}
+               + gate.check_errors(repo, prs[n]["sha"]) for n in open_prs}
     added = {}
     for n in open_prs:
         patch = gate.gh("api", f"repos/{repo}/pulls/{n}/files", "--paginate", "--jq", '.[] | select(.filename == "patterns.md") | .patch')
@@ -535,7 +552,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     out += ["", "## Friction", ""]
     out += [f"- {s['text']}" + (f" (#{tracked[s['key']]})" if s["key"] in tracked else "") for s in signals] or ["- none found"]
     due += [f"{s['text']}" + (f" (#{tracked[s['key']]})" if s["key"] in tracked else "") for s in signals]
-    said_ideas = suggestions(comments, window, agent or "lead-")
+    said_ideas = suggestions(comments, window)
     out += ["", "## Suggestions from participants", ""]
     out += [f"- {x}" for x in said_ideas] or ["- none"]
     due += [f"suggestion {x}: act on it, or answer why not" for x in said_ideas]
@@ -592,9 +609,25 @@ def selftest() -> int:
     got = sample(cards, 6, 7)
     assert got == sample(cards, 6, 7) and len(got) == 6 and ("b", "findings/b0.md") in got and len({p for _, p in got}) == 6, got
     assert sample(cards, 6, 8) != got and len(sample(cards, 100, 1)) == 51, "another seed, another draw; never more than there is"
+    files = {7: [("added", "findings/a.md"), ("modified", "findings/b.md"), ("removed", "findings/c.md"), ("added", "triage/d.md")],
+             9: [("renamed", "findings/e.md"), ("modified", "review/ledger/reader-11.tsv")]}
+    assert pr_cards([7, 9], files.get) == {"#7": ["findings/a.md", "findings/b.md"], "#9": ["findings/e.md"]}, \
+        "--prs: the cards each pull request added, changed or moved from triage/; not one it removed, nor another file (#677)"
+    steps = [["t", "k1", "reader-11", "file", "re-rated", "findings/a.md"], ["t", "k2", "reader-11", "file", "removed", "findings/b.md"],
+             ["t", "k3", "reader-11", "file", "removed", ""], ["t", "k4", "reader-12", "file", "kept", "findings/c.md"],
+             ["t", "k5", "reader-11", "take", "", ""], ["t", "k6", "reader-11", "file", "moved", "findings/a.md"],
+             ["t", "k7", "reader-11", "file", "kept", "findings/d.md"]]
+    assert lane_cards("reader-11", steps) == {"reader-11": ["findings/a.md", "findings/d.md"]}, \
+        "--lane: the cards the lane's filings left, once each; not its removals, nor another lane's (#677)"
     log = ("@abc1234567890\tMerge pull request #7 from x/y\n\n+++ b/findings/a.md\n+  project: uniswap\n+++ b/findings/b.md\n-  project: old\n"
            "+  project: \"aave-v3\"\n+++ b/findings/c.md\n+  project:\n+  projects: none\n@def\ta direct commit\n+++ b/findings/d.md\n+  project: lido\n")
     assert named(log) == [("#7", "findings/a.md", "uniswap"), ("#7", "findings/b.md", "aave-v3"), ("def", "findings/d.md", "lido")], named(log)
+    card = lambda team, *kinds: f"---\ncontract:\n  project: {team}\nchecks:\n" + "".join(f"  - {k}: \"0x1\"\n    for: [project]\n" for k in kinds) + "---\n"
+    now = {"a.md": card("uniswap"), "b.md": card("aave-v3", "source"), "c.md": card("null"), "e.md": card("lido", "ref"), "f.md": card("lido", "call")}
+    found = [("#9", "a.md", "uniswap"), ("#7", "a.md", "uni"), ("#7", "b.md", "aave-v3"), ("#7", "c.md", "null"), ("#7", "d.md", "lido"),
+             ("#7", "e.md", "lido"), ("#7", "f.md", "lido")]
+    assert unconfirmed(found, now.get) == [("#9", "a.md", "uniswap"), ("#7", "e.md", "lido")], \
+        "a name no re-run check backs, once per card, its newest merge; not a source or call check's, a null, a removed card (#832)"
     day = lambda d, h: f"2026-12-0{d}T{h:02d}:00:00Z"
     prs = {1: {"created_at": day(1, 0), "merged_at": day(1, 10), "state": "closed", "draft": False},
            2: {"created_at": day(1, 0), "merged_at": day(2, 6), "state": "closed", "draft": False},
@@ -642,12 +675,16 @@ def selftest() -> int:
                 {"issue": 335, "at": day(2, 0), "login": "p", "body": "- `d`: **false**: _authorizeUpgrade always reverts"}]
     got = audit_causes(verdicts, day(1, 0))
     assert [s["key"] for s in got] == ["audit-guard"], "two false cards with one skipped read are a signal; one is not (#372)"
+    quoted = verdicts[:1] + [{"issue": 209, "at": day(2, 0), "login": "CPerezz", "body": f"Newly due:\n\n- {got[0]['text']}\n\nagent: CPerezz:lead-0"}]
+    assert audit_causes(quoted, day(1, 0)) == [], "a lead's report quoting a verdict, a predecessor's too, is not a second verdict"
+    named_lead = verdicts[:1] + [{"issue": 347, "at": day(2, 0), "login": "p", "body": "- `e`: **false**: paused, as lead-in to lead-01a252b1's note"}]
+    assert [s["key"] for s in audit_causes(named_lead, day(1, 0))] == ["audit-guard"], "a reader's verdict that mentions a lead is still counted"
     stopped = [{"issue": 202, "at": day(2, 0), "login": "p", "body": "The GPT reader stopped: OpenAI's safety filter blocked it after 120 cards."}]
     assert reader_refusals(stopped, day(1, 0)) and not reader_refusals(stopped, day(2, 1)), "a reader stopped by its provider's policy (Pari, 2026-12-09)"
     talk = [{"issue": 209, "at": day(2, 0), "login": "p", "body": "Status.\n\nWe should reserve pattern numbers with a bot command."},
             {"issue": 209, "at": day(2, 0), "login": "CPerezz", "body": "We should do X.\n\nagent: CPerezz:lead-1"},
             {"issue": 209, "at": day(2, 0), "login": "p", "body": "All done."}]
-    assert suggestions(talk, day(1, 0), "CPerezz:lead-1") == ["#209 @p: We should reserve pattern numbers with a bot command."], "the lead's own words are not suggestions"
+    assert suggestions(talk, day(1, 0)) == ["#209 @p: We should reserve pattern numbers with a bot command."], "the lead's own words are not suggestions"
     tasks = [{"number": 50, "labels": ["swarm:claimed"], "assignees": ["p"]}, {"number": 51, "labels": ["swarm:claimed"], "assignees": ["p"]}]
     words = [{"issue": 50, "login": "p", "body": "Handoff: #60, branch x@1234"}, {"issue": 51, "login": "p", "body": "Handoff: #61 and #62"}]
     assert done_open(tasks, words, {60, 61}) == ["task #50: its holder handed off and #60 is merged: close it, or say what is left"], \
@@ -663,6 +700,8 @@ def main() -> int:
     ap.add_argument("--agent", help="sign the posted body and comment, so the lead's own watcher is not woken by its own report")
     ap.add_argument("--file", action="store_true", help="with --post: open a stream:tools issue for each friction signal no open issue tracks")
     ap.add_argument("--sample", type=int, metavar="N", help="N cards the gate merged in the last --days days, for a second reading")
+    ap.add_argument("--prs", metavar="N,M", help="with --sample: from the cards these pull requests added or changed, evenly across them")
+    ap.add_argument("--lane", metavar="reader-N", help="with --sample: from the cards this lane filed (its ledger)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
@@ -671,11 +710,17 @@ def main() -> int:
     repo = os.environ.get("GITHUB_REPOSITORY") or re.search(r"github\.com[:/](.+?)(?:\.git)?$", gate.git(
         "remote", "get-url", "upstream" if "upstream" in gate.git("remote").split() else "origin").strip()).group(1)
     if args.sample:
-        by_author = collections.defaultdict(list)
-        for m in merges(args.days, repo):
-            by_author[m["author"]] += [p for p in m["added"] if (ROOT / p).exists()]
-        for author, path in sample(by_author, args.sample, args.seed):
-            print(f"{path}\t@{author}")
+        if args.prs:
+            by = pr_cards([int(n) for n in args.prs.split(",")], lambda n: [tuple(x.split("\t")) for x in gate.gh(
+                "api", f"repos/{repo}/pulls/{n}/files", "--paginate", "--jq", r'.[] | "\(.status)\t\(.filename)"').splitlines()])
+        elif args.lane:
+            by = lane_cards(args.lane, R.steps(R.files(R.LEDGER, R.STEPS)))
+        else:
+            by = collections.defaultdict(list)
+            for m in merges(args.days, repo):
+                by[f"@{m['author']}"] += m["added"]
+        for who, path in sample({k: [p for p in v if (ROOT / p).exists()] for k, v in by.items()}, args.sample, args.seed):
+            print(f"{path}\t{who}")
         return 0
     body, due = report(repo, args.days, file=args.file and args.post, agent=args.agent or ("" if args.file else None))
     if args.post:

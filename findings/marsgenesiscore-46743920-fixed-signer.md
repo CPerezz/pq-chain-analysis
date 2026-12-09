@@ -4,8 +4,7 @@ format: 2
 title: 'MarsGenesisCore: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: Signed minting is paused but an admin can reopen it; the fixed signer must remain free of real code.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -65,8 +64,8 @@ checks:
   - what
 - id: written
   source: '0x467439207d53530505e5eb40edd6debbaff3e063'
-  file: Users/mario/Development/MarsGenesis/Contract/contracts/MarsGenesisAuctionBase.sol
-  line: 54
+  file: Users/mario/Development/MarsGenesis/Contract/contracts/MarsGenesisCore.sol
+  line: 71
   has: _deployerAddress = msg.sender;
   says: the signer is written here, at deployment
   for:
@@ -77,12 +76,57 @@ checks:
 - id: signer-code
   code: '0x9bfb5ca57a4fa2f863f22c8a77682e28e125f1c1'
   is: empty
-  says: 'the address recovered in the latest signature check on record has no code: an ECDSA key controls it'
+  says: The default admin is an account without code.
   for:
-  - action
-  - evidence-3
+  - notes
   - justification
   - what
+- id: paused
+  call: '0x467439207d53530505e5eb40edd6debbaff3e063'
+  fn: paused()(bool)
+  is: true
+  says: Minting is paused at the block.
+  for: [what, justification, notes]
+- id: pause-guard
+  source: '0x467439207d53530505e5eb40edd6debbaff3e063'
+  file: '@openzeppelin/contracts/token/ERC721/extensions/ERC721Pausable.sol'
+  lines: [20, 27]
+  has: 'require(!paused(), "ERC721Pausable: token transfer while paused");'
+  says: The mint transfer hook enforces the pause.
+  for: [what, justification, notes]
+- id: unpause
+  source: '0x467439207d53530505e5eb40edd6debbaff3e063'
+  file: Users/mario/Development/MarsGenesis/Contract/contracts/ERC721Full.sol
+  lines: [29, 32]
+  has: require(hasRole(DEFAULT_ADMIN_ROLE, _msgSender()), "INVALID_ROLE");
+  says: A default admin can unpause minting.
+  for: [what, justification, notes]
+- id: live-admin
+  call: '0x467439207d53530505e5eb40edd6debbaff3e063'
+  fn: getRoleMember(bytes32,uint256)(address)
+  args: ['0x0000000000000000000000000000000000000000000000000000000000000000', 0]
+  is: '0x9bfb5ca57a4fa2f863f22c8a77682e28e125f1c1'
+  says: The account without code retains the default admin role.
+  for: [what, justification, notes]
+- id: supply
+  call: '0x467439207d53530505e5eb40edd6debbaff3e063'
+  fn: totalSupply()(uint256)
+  is: 366
+  says: Minted supply remains below the fixed cap of 10000.
+  for: [notes]
+- id: auction
+  call: '0x467439207d53530505e5eb40edd6debbaff3e063'
+  fn: auctionContract()(address)
+  is: '0x7fbb661e4117463c9321a5f23eca0ccb17ae5d89'
+  says: The mint hook has a configured auction contract.
+  for: [notes]
+- id: next-id-auction
+  call: '0x7fbb661e4117463c9321a5f23eca0ccb17ae5d89'
+  fn: landIdIsForSale(uint256)(bool)
+  args: [366]
+  is: false
+  says: The next minted ID has no auction listing to cancel.
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -90,35 +134,40 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a25b83-6cf6-70e8-921f-77953ab8ad80, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MarsGenesisCore.sol fixes the mint signer in its constructor and uses ecrecover without a fallback; prepared state checks show the pause is admin-reopenable and supply remains below the cap."
+  claims: "17ed57ed44ad4f42ac367bf5dc82879f4f3ebb237fa691c71c83391a783fc57d"
 related: []
 ---
 
 ## What happens
 
-MarsGenesisCore accepts a call to mintLand only with an ECDSA signature of a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+MarsGenesisCore's signed land minting is paused; an admin can reopen it. Its signer is fixed at deployment. If reopened after that account takes real code, its signatures fail; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
 - [mintLand](https://etherscan.io/address/0x467439207d53530505e5eb40edd6debbaff3e063#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
 - The signer is written [at deployment](https://etherscan.io/address/0x467439207d53530505e5eb40edd6debbaff3e063#code); the verified source has no function that writes it afterwards.
-- The address recovered in its latest signature check on record is [0x9bfb…f1c1](https://etherscan.io/address/0x9bfb5ca57a4fa2f863f22c8a77682e28e125f1c1), an account without code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-mintLand (Users/mario/Development/MarsGenesis/Contract/contracts/MarsGenesisCore.sol, line 91) recovers a signer on line 101 and tests it on line 102 against a signer fixed at deployment. Neither isValidSignature selector is in the code, so that account is never asked. _deployerAddress is written on line 54 of Users/mario/Development/MarsGenesis/Contract/contracts/MarsGenesisAuctionBase.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+mintLand's non-promotional branch (MarsGenesisCore.sol:91–112) recovers the fixed deployer at lines 101–102. The Core constructor writes that signer at line 71; the similarly named AuctionBase field is separate. No setter or ERC-1271 branch exists. _mintLand reaches ERC721Pausable through the transfer hook. Under EIP-8151 a signer with real code fails recovery; delegation still works.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2021-08-22, recovering 0x9bfb…f1c1; 1 transactions called the address in the 90 days before the block.
-- Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
-- Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
+- paused is true; the default admin has no code and can call unpause. No other signed path bypasses the mint hook.
+- Supply366 leaves room below10000; no external burn changes its relationship to the sequential counter. New coordinates and hashes remain possible. The current price derives from supply, with no fixed window. The configured auction returns false for next ID366, so its cancellation branch is not entered.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading finds minting paused but admin-reopenable; corrects the constructor citation.

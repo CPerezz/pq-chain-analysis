@@ -4,8 +4,7 @@ format: 2
 title: 'Squiggles: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: 'The whitelist sale is off. If reopened, a signer with real code breaks it; the signer is fixed, needing a new contract.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +83,63 @@ checks:
   - evidence-3
   - justification
   - what
+- id: whitelist-condition
+  source: '0xba07cd4712a308be5f117292a07beff94a7fe0cf'
+  file: Squiggles.sol
+  line: 1425
+  has: 'require(whitelistActive, "Squiggles/sale-inactive");'
+  says: whitelistBuy needs whitelistActive before the signature is checked
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: whitelist-off
+  call: '0xba07cd4712a308be5f117292a07beff94a7fe0cf'
+  fn: whitelistActive()(bool)
+  is: 'false'
+  says: whitelistActive is off at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: whitelist-setter
+  source: '0xba07cd4712a308be5f117292a07beff94a7fe0cf'
+  file: Squiggles.sol
+  lines:
+  - 1372
+  - 1373
+  has: 'function setWhitelistActive(bool newStatus) external onlyOwner { whitelistActive = newStatus;'
+  says: The owner can turn the whitelist sale on
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xba07cd4712a308be5f117292a07beff94a7fe0cf'
+  fn: owner()(address)
+  is: '0x0d51111cd97febf363a228c242ebbe68ab1c604a'
+  says: The owner can reopen the path
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x0d51111cd97febf363a228c242ebbe68ab1c604a'
+  is: empty
+  says: The owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0x0d51111cd97febf363a228c242ebbe68ab1c604a'
+  min: 1
+  says: The owner's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -91,19 +147,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistBuy needs whitelistActive (off, Squiggles.sol:1425), signingAuthority fixed at line 1340 and codeless; owner can setWhitelistActive"
+  claims: "706f1165f2153538b7c14676fc6c59cea3f91945884f53bcf2dfdabd052ead3d"
 related: []
 ---
 
 ## What happens
 
-Squiggles checks an ECDSA signature in isValidMessage and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+Squiggles's signed whitelistBuy is dormant: the whitelist sale is off. The owner can reopen it; then the stored signer's ECDSA signature is needed and fails if that account takes real code. EIP-7702 delegations still work. The signer is fixed in the code.
 
 ## Evidence
 
-- [isValidMessage](https://etherscan.io/address/0xba07cd4712a308be5f117292a07beff94a7fe0cf#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0xba07cd4712a308be5f117292a07beff94a7fe0cf#code); the verified source has no function that writes it afterwards.
-- The signer at the block is [0x0450…3b19](https://etherscan.io/address/0x0450e0181d7818ee4679bf06b3340ed306b93b19), an account without code.
+- [whitelistBuy](https://etherscan.io/address/0xba07cd4712a308be5f117292a07beff94a7fe0cf#code) needs whitelistActive on before its ECDSA signature against the stored signer is accepted.
+- [setWhitelistActive](https://etherscan.io/address/0xba07cd4712a308be5f117292a07beff94a7fe0cf#code) reopens the path; only the owner can call it.
+- whitelistActive is off; the owner is [0x0d51…604a](https://etherscan.io/address/0x0d51111cd97febf363a228c242ebbe68ab1c604a), an account without code.
 
 ## Reviewer notes
 
@@ -115,7 +177,7 @@ isValidMessage (Squiggles.sol, line 1404) recovers a signer on line 1406 and tes
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 30 transactions called the address in the 90 days before the block.
+- The signature path is dormant: whitelistActive is off and whitelistBuy (line 1425) needs it before the signature is checked. The owner, an account without code that has sent transactions, can reopen it with setWhitelistActive (line 1372); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -123,3 +185,4 @@ isValidMessage (Squiggles.sol, line 1404) recovers a signer on line 1406 and tes
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the whitelist flag that is off and the owner's setWhitelistActive that reopens it; migration notice and rating stand.

@@ -1,0 +1,93 @@
+{
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "decompiled code: the four ecrecovers serve only maker-signed orders (fill, testTrade/availableVolume reads, and a cancel requiring recovered == msg.sender); withdraw, withdrawTo and transfer debit msg.sender with no signature; no order() placement exists. Every signed path is the PQ-21 card's root issue",
+      "checks": [
+        "cancel-fn",
+        "withdraw-fn",
+        "no-order-fn"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "tried-holds",
+      "note": "28,365 recoveries (blocks 5.28M-5.94M) are real, but the code's only ecrecovers are in the trade fill (d13c22ca), the signed cancel (7d8d326e, which requires the recovered address to be msg.sender) and two read-style order checks (b193b516, fd56796c), all of which check the maker's order signature, which the PQ-21 card covers",
+      "checks": [
+        "trade-fn",
+        "cancel-fn"
+      ]
+    },
+    "unnamed-call": {
+      "result": "tried-holds",
+      "note": "scan.codes: delegatecalls 0, target_unknown 0, ec_like_unknown 0, complete true",
+      "checks": [
+        "no-1271"
+      ]
+    },
+    "other-contract": {
+      "result": "tried-holds",
+      "note": "dossier dependents is empty; no other contract checks signatures for it",
+      "checks": [
+        "no-1271"
+      ]
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "scan.implementation_of is empty and copies is empty: no proxy in the study's table points at this address"
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "withdraw, withdrawTo and transfer check only the msg.sender balance, with no signature; there is no direct order() function (EtherDelta's 0x0b927666 is absent), so orders exist only as maker signatures",
+      "checks": [
+        "withdraw-fn",
+        "no-order-fn"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "not upgradeable, no delegatecall; admin setters (54d03b5c, 71ffcb16, 8823a9c0, 8f283970, e8f6bc2e) only set fees and accounts and cannot add a signed path",
+      "checks": [
+        "no-order-fn"
+      ]
+    }
+  },
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "trade-fn",
+      "bytecode": "0xdf34fb7dae1b3fa37efc2c64bd0026da574b8840",
+      "has": "63d13c22ca",
+      "says": "the trade fill function is in the code"
+    },
+    {
+      "id": "cancel-fn",
+      "bytecode": "0xdf34fb7dae1b3fa37efc2c64bd0026da574b8840",
+      "has": "637d8d326e",
+      "says": "the signed cancel is in the code"
+    },
+    {
+      "id": "withdraw-fn",
+      "selector": "0xdf34fb7dae1b3fa37efc2c64bd0026da574b8840",
+      "fn": "withdraw(uint256)",
+      "says": "withdraw(uint256) is in the code"
+    },
+    {
+      "id": "no-order-fn",
+      "selector": "0xdf34fb7dae1b3fa37efc2c64bd0026da574b8840",
+      "fn": "order(address,uint256,address,uint256,uint256,uint256)",
+      "absent": true,
+      "says": "there is no on-chain order placement function"
+    },
+    {
+      "id": "no-1271",
+      "bytecode": "0xdf34fb7dae1b3fa37efc2c64bd0026da574b8840",
+      "has": "1626ba7e",
+      "absent": true,
+      "says": "the ERC-1271 selector is not in the code"
+    }
+  ]
+}

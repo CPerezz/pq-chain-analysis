@@ -4,7 +4,7 @@ format: 2
 title: 'TheTrapNFT: replace a signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Both mint switches are off. If an admin turns one on, a signer with real code breaks mint; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,74 @@ checks:
   - evidence-3
   - justification
   - what
+- id: dormant-condition
+  source: '0x81cca9eda3e52ca6a4cdb90ee1292abbefdd8f2a'
+  file: contracts/TheTrapNFT.sol
+  line: 209
+  has: 'publicMintEnable || whiteListMintEnable,'
+  says: 'mint requires publicMintEnable or whiteListMintEnable'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: dormant-state-1
+  call: '0x7a4674b24a649e85e4d031034c33169185f9d3cb'
+  fn: 'publicMintEnable()(bool)'
+  is: false
+  says: 'publicMintEnable is off at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: dormant-state-2
+  call: '0x7a4674b24a649e85e4d031034c33169185f9d3cb'
+  fn: 'whiteListMintEnable()(bool)'
+  is: false
+  says: 'whiteListMintEnable is off at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: dormant-setter
+  source: '0x81cca9eda3e52ca6a4cdb90ee1292abbefdd8f2a'
+  file: contracts/TheTrapNFT.sol
+  line: 106
+  has: 'function setPublicMintEnable(bool _isEnable)'
+  says: 'setPublicMintEnable reopens it; only a DEFAULT_ADMIN_ROLE holder can call it'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: dormant-admin
+  call: '0x7a4674b24a649e85e4d031034c33169185f9d3cb'
+  fn: 'hasRole(bytes32,address)(bool)'
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0x42e7f0bca0bf3e0742bb44949b762b2d8a19e947'
+  is: true
+  says: '0x42e7…e947 holds DEFAULT_ADMIN_ROLE, so it can turn either switch on'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: dormant-owner-code
+  code: '0x42e7f0bca0bf3e0742bb44949b762b2d8a19e947'
+  is: empty
+  says: The owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: dormant-owner-nonce
+  nonce: '0x42e7f0bca0bf3e0742bb44949b762b2d8a19e947'
+  min: 1
+  says: 'The owner has sent transactions, so its key can still call setPublicMintEnable'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -90,19 +158,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint needs publicMintEnable or whiteListMintEnable (both false); admin 0x42e7 can enable them and grantRole MINTER_ROLE; no 1271"
+  claims: "dc7fff1f68c213a00390f007e83e890bdb1a18c0c81f577d6f4fb017280a0e29"
 related: []
 ---
 
 ## What happens
 
-TheTrapNFT accepts a call to mint only with an ECDSA signature of a holder of its signing role. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. grantRole changes who may sign.
+TheTrapNFT's mint is dormant: both its public and whitelist switches are off. An admin can turn one on; then mints need an ECDSA signature from a signing-role holder, and fail if that signer takes real code. EIP-7702 delegations still work. An admin can grant the role to a new signer first.
 
 ## Evidence
 
-- [mint](https://etherscan.io/address/0x81cca9eda3e52ca6a4cdb90ee1292abbefdd8f2a#code) recovers the signature with ECDSA and accepts only a holder of its signing role; the code never asks that account.
-- [grantRole](https://etherscan.io/address/0x81cca9eda3e52ca6a4cdb90ee1292abbefdd8f2a#code) changes who may sign.
-- The address recovered in its latest signature check on record is [0x42e7…e947](https://etherscan.io/address/0x42e7f0bca0bf3e0742bb44949b762b2d8a19e947), an account without code.
+- [mint](https://etherscan.io/address/0x81cca9eda3e52ca6a4cdb90ee1292abbefdd8f2a#code) requires publicMintEnable or whiteListMintEnable, and an ECDSA signature from a signing-role holder.
+- [setPublicMintEnable](https://etherscan.io/address/0x81cca9eda3e52ca6a4cdb90ee1292abbefdd8f2a#code) and setWhiteListMintEnable turn the switches on; only a DEFAULT_ADMIN_ROLE holder can call them.
+- Both switches are off at the block; [0x42e7…e947](https://etherscan.io/address/0x42e7f0bca0bf3e0742bb44949b762b2d8a19e947), an account without code that has sent transactions, holds DEFAULT_ADMIN_ROLE.
 
 ## Reviewer notes
 
@@ -114,7 +188,7 @@ mint (contracts/TheTrapNFT.sol, line 191) recovers a signer on line 196 and test
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-11-09, recovering 0x42e7…e947; 6 transactions called the address in the 90 days before the block.
+- The signature path is dormant: publicMintEnable and whiteListMintEnable are both off and mint (line 209) needs one. 0x42e7…e947 holds DEFAULT_ADMIN_ROLE, has no code and has sent transactions; it can call setPublicMintEnable (line 106). Other role holders were not listed; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -122,3 +196,4 @@ mint (contracts/TheTrapNFT.sol, line 191) recovers a signer on line 196 and test
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states both mint switches off and how it reopens; migration notice and rating stand.

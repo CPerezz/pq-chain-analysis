@@ -4,7 +4,7 @@ format: 2
 title: 'TheDonutShop: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The presale is over. If the owner reopens it, a signer with real code breaks it; it can be replaced first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,101 @@ checks:
   - evidence-3
   - justification
   - what
+- id: dormant-condition
+  source: '0xca20f7279f7defd14e7524e609704ea2f436a539'
+  file: 'contracts/TheDonutShop.sol'
+  line: 70
+  has: 'require(currentState == ContractState.PRESALE, "The whitelist is not active yet. Stay tuned.");'
+  says: 'claimDonuts runs only in the presale state'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: dormant-enum
+  source: '0xca20f7279f7defd14e7524e609704ea2f436a539'
+  file: 'contracts/TheDonutShop.sol'
+  line: 18
+  has: 'enum ContractState { PAUSED, PRESALE, PUBLIC }'
+  says: 'State 2 is PUBLIC'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: dormant-state
+  call: '0xca20f7279f7defd14e7524e609704ea2f436a539'
+  fn: 'currentState()(uint8)'
+  is: '2'
+  says: 'The state is 2 (PUBLIC) at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: dormant-supply
+  call: '0xca20f7279f7defd14e7524e609704ea2f436a539'
+  fn: 'totalSupply()(uint256)'
+  is: '5432'
+  says: '5432 donuts exist'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: dormant-presale-cap
+  source: '0xca20f7279f7defd14e7524e609704ea2f436a539'
+  file: 'contracts/TheDonutShop.sol'
+  line: 61
+  has: 'MAX_TOTAL_MINT = 4444;'
+  says: 'Switching to presale sets the cap to 4444'
+  for:
+  - what
+  - notes
+- id: dormant-setter
+  source: '0xca20f7279f7defd14e7524e609704ea2f436a539'
+  file: 'contracts/TheDonutShop.sol'
+  line: 57
+  has: 'function changeContractState(ContractState _state) external onlyOwner {'
+  says: 'The owner can switch back to presale'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: dormant-setter-cap
+  source: '0xca20f7279f7defd14e7524e609704ea2f436a539'
+  file: 'contracts/TheDonutShop.sol'
+  line: 126
+  has: 'function setMaxes(uint256 _maxTotalMint, uint256 _maxPerTransaction, uint256 _pricePerDonut) external onlyOwner {'
+  says: 'The owner can raise the cap'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: dormant-owner
+  call: '0xca20f7279f7defd14e7524e609704ea2f436a539'
+  fn: 'owner()(address)'
+  is: '0xbcc384830aa0c1a76dda1d0c119f535a48c333be'
+  says: 'The owner can reopen the path and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: dormant-owner-code
+  code: '0xbcc384830aa0c1a76dda1d0c119f535a48c333be'
+  is: 'empty'
+  says: 'The owner has no code'
+  for:
+  - evidence-3
+  - notes
+- id: dormant-owner-nonce
+  nonce: '0xbcc384830aa0c1a76dda1d0c119f535a48c333be'
+  min: 1
+  says: 'The owner has sent transactions by the block'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,19 +175,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: state PUBLIC; owner changeContractState then setMaxes (cap >= supply) reopens claimDonuts; recover vs signer, updateSigner; checks ok"
+  claims: "24f8914db35a0b321c8e96898a4007aa8e4eb60a9ef3633dad317408e15357bd"
 related: []
 ---
 
 ## What happens
 
-TheDonutShop checks an ECDSA signature in _verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateSigner changes the signer.
+TheDonutShop's presale claim is dormant: the contract is in its public sale state. The owner can switch back to presale and raise its cap; claims then need the stored signer's ECDSA signature and fail if that signer takes real code. The owner can replace the signer first.
 
 ## Evidence
 
-- [_verify](https://etherscan.io/address/0xca20f7279f7defd14e7524e609704ea2f436a539#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [updateSigner](https://etherscan.io/address/0xca20f7279f7defd14e7524e609704ea2f436a539#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0xbcc3…33be](https://etherscan.io/address/0xbcc384830aa0c1a76dda1d0c119f535a48c333be), an account without code.
+- [claimDonuts](https://etherscan.io/address/0xca20f7279f7defd14e7524e609704ea2f436a539#code) runs only in the presale state, then checks an ECDSA signature against the stored signer.
+- [changeContractState, setMaxes and updateSigner](https://etherscan.io/address/0xca20f7279f7defd14e7524e609704ea2f436a539#code) reopen the presale, raise its cap and replace the signer; only the owner can call them.
+- The state is public with 5,432 donuts; the owner is [0xbcc3…33be](https://etherscan.io/address/0xbcc384830aa0c1a76dda1d0c119f535a48c333be), an account without code.
 
 ## Reviewer notes
 
@@ -104,7 +205,7 @@ _verify (contracts/TheDonutShop.sol, line 51) recovers a signer on line 54 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-03-18, recovering 0xbcc3…33be; 37 transactions called the address in the 90 days before the block.
+- The signature path is dormant: currentState is 2 (PUBLIC), so claimDonuts fails at line 70. The owner, an account without code that has sent transactions, can switch back with changeContractState (line 57), which sets a 4,444 cap below the 5,432 donuts, and raise it with setMaxes (line 126); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +213,4 @@ _verify (contracts/TheDonutShop.sol, line 51) recovers a signer on line 54 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the public sale state that holds claimDonuts and the owner's changeContractState and setMaxes that reopen it; migration notice and rating stand.

@@ -1,0 +1,169 @@
+"""The queue tools on scratch rows, offline: what a lane does to a row, and what must survive it.
+
+    ... -m review.selftest
+
+Works in a temporary review/work with a database of its own scratch rows; reads no node (the checks' runs and the
+dossier are stubbed) and writes nothing in the registry.
+"""
+
+import json
+import sqlite3
+import sys
+import tempfile
+from pathlib import Path
+
+from . import refute as F
+from . import rows as R
+from . import sheet as T
+from . import submit as S
+
+ADDRESS = "0x" + "5e1f7e57" * 5
+WHO = "reader-selftest"
+CHECKS = [{"id": "src", "ref": "https://github.com/example/selftest/tree/" + "0" * 40, "says": "a scratch check"}]
+REMOVAL = {"verdict": "not-affected", "disproof": {"text": "A scratch disproof, long enough for the draft's shape rules.", "checks": ["src"]},
+           "questions": [], "checks": CHECKS}
+
+
+def scratch() -> None:
+    """A temporary work folder and database for every tool, so nothing here touches a reader's clone."""
+    work = Path(tempfile.mkdtemp(prefix="review-selftest-"))
+    R.WORK = S.WORK = work
+    c = sqlite3.connect(work / "state.db")
+    c.executescript(R.SCHEMA)
+    c.close()
+    S.dossier = F.dossier = lambda key: {"key": key, "scan": {}, **ROWS.get(key, {})}
+    S.run_checks = F.run_checks = lambda draft, d: ([], [{"id": x["id"], "says": x.get("says"), "status": "ok", "found": "-"} for x in draft.get("checks") or []])
+    S.validate = lambda *a: []
+
+
+ROWS: dict = {}
+
+
+def row(issue: str) -> str:
+    """A scratch row of this reader, taken, with its folder."""
+    key = f"{issue}|{ADDRESS}"
+    r = {"key": key, "src": "triage", "issue": issue, "address": ADDRESS, "wave": 1, "ord": 10 ** 9 + len(ROWS), "old_sev": "LOW", "copies": 1}
+    R.rows()[key] = r
+    ROWS[key] = {"row": r, "facts": {"name": "Scratch", "verified": True, "proxy_of": None, "code_hash": "0x" + "00" * 32, "value_usd": 0,
+                                    "upgradeable": "no", "admin": None}, "implementation": None, "use": {}}
+    R.db().execute("INSERT INTO rows (key, src, issue, address, wave, ord, state, who) VALUES (?, ?, ?, ?, 1, ?, 'taken', ?)",
+                   (key, "triage", issue, ADDRESS, r["ord"], WHO))
+    S.out_dir(key).mkdir(parents=True)
+    return key
+
+
+def run(main, *argv: str) -> None:
+    old, sys.argv = sys.argv, ["selftest", *argv]
+    try:
+        main()
+    finally:
+        sys.argv = old
+
+
+def submit(key: str, draft: dict) -> None:
+    (S.out_dir(key) / "draft.json").write_text(json.dumps(draft))
+    run(S.main, key, "--who", WHO)
+
+
+def answer(key: str, verdict: str) -> dict:
+    ref = {"parts": [{"part": "disproof", "holds": verdict == "agree", "why": "read the scratch disproof and its check"}],
+           "attempts": {k: {"result": "does-not-apply", "note": "a scratch row: nothing of this kind"} for k in F.REMOVAL},
+           "verdict": verdict, "objections": [] if verdict == "agree" else ["disproof: a scratch objection"], "checks": []}
+    (S.out_dir(key) / "refute.json").write_text(json.dumps(ref))
+    run(F.main, key, "--who", "r-selftest")
+    return ref
+
+
+def settle(key: str, outcome: str, note: str = "") -> None:
+    run(T.main, "settle", key, "--as", outcome, "--who", WHO, "--note", note)
+
+
+def state(key: str) -> tuple:
+    return R.db().execute("SELECT state, outcome FROM rows WHERE key = ?", (key,)).fetchone()
+
+
+def settled_before_second_refuter():
+    """A removal settled on its first refuter's agreement stays settled when its second refuter agrees (README, held/);
+    a second refuter who disagrees sends it back to the reader."""
+    for verdict, expected in (("agree", ("settled", "removed")), ("disagree", ("refuted", "removed"))):
+        key = row(f"selftest-second-{verdict}")
+        submit(key, REMOVAL)
+        answer(key, "agree")
+        settle(key, "removed")
+        first = R.WORK / "refute1" / S.out_dir(key).name
+        first.mkdir(parents=True)
+        (S.out_dir(key) / "refute.json").rename(first / "refute.json")
+        answer(key, verdict)
+        assert state(key) == expected, f"second refuter {verdict}s after the settle: row is {state(key)}, expected {expected}"
+
+
+def reopened_keeps_refutation():
+    """Submitting a reopened row keeps its refuter's answer as refute-before-edit.json; after a redo it is stale and goes."""
+    key = row("selftest-reopen")
+    submit(key, REMOVAL)
+    ref = answer(key, "agree")
+    settle(key, "removed")
+    T.reopen(key, WHO, "a scratch reopen")
+    submit(key, dict(REMOVAL, disproof=dict(REMOVAL["disproof"], text=REMOVAL["disproof"]["text"] + " Corrected.")))
+    kept = S.out_dir(key) / "refute-before-edit.json"
+    assert kept.exists() and json.loads(kept.read_text()) == ref, "submit on a reopened row lost refute.json"
+    settle(key, "removed", "the scratch correction resolves nothing the refuter raised")
+    assert state(key) == ("settled", "removed"), state(key)
+    key = row("selftest-redo")
+    submit(key, REMOVAL)
+    answer(key, "disagree")
+    settle(key, "redo", "a scratch redo")
+    submit(key, REMOVAL)
+    assert not any((S.out_dir(key) / f).exists() for f in ("refute.json", "refute-before-edit.json")), "a redo's old refutation survived submit"
+
+
+def finding_draft(issue: str, pattern: str, **extra) -> dict:
+    text = lambda t: {"text": t, "checks": ["src"]}
+    return {"verdict": "finding", "pattern": pattern, "issue": issue, "severity": "INFORMATIONAL",
+            "impact": "liveness", "evidence_level": "source", "title": "A scratch signer must rotate before moving to code",
+            "justification": text("A scratch justification."), "action": text("Rotate the scratch signer first."),
+            "whose": {"value": "users", "checks": ["src"]}, "what": [text("A scratch sentence.")],
+            "evidence": [text("[A scratch bullet](https://example.org/selftest).")], "mechanism": "A scratch mechanism, forty characters or more.",
+            "ruled_out": [], "questions": [], "checks": CHECKS, **extra}
+
+
+def submit_keeps_related():
+    """A link made with review.file --link (the draft's `related`) is in the finding submit writes."""
+    key = row("rotate-signer-before-migrating")
+    submit(key, finding_draft("rotate-signer-before-migrating", "PQ-17", related=["selftest-other-card"]))
+    finding = (S.out_dir(key) / "finding.md").read_text()
+    assert "\nrelated: [selftest-other-card]\n" in finding, "submit did not write the draft's related on one line, where review.file edits it"
+
+
+def submit_reads_implementation():
+    """A proxy whose older dossier names proxy_of but has no implementation block: `contract.code` is the
+    implementation's verification, not the proxy's own (#730)."""
+    impl = "0x" + "1a2b3c4d" * 5
+    key = row("signer-upgrade-only")
+    ROWS[key]["facts"].update(verified=False, proxy_of=impl)
+    old, S.verify.nf.verification = S.verify.nf.verification, lambda a: (a == impl, None)
+    try:
+        submit(key, finding_draft("signer-upgrade-only", "PQ-17"))
+    finally:
+        S.verify.nf.verification = old
+    finding = (S.out_dir(key) / "finding.md").read_text()
+    assert "\n  code: verified\n" in finding and f"{impl}#code" in finding, "submit wrote the proxy's verification for the code a proxy runs"
+
+
+def main():
+    scratch()
+    failed = []
+    for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_implementation):
+        try:
+            test()
+            print(f"ok    {test.__name__}")
+        except (AssertionError, SystemExit) as e:
+            failed.append(test.__name__)
+            print(f"FAIL  {test.__name__}: {e}")
+    if failed:
+        sys.exit(f"review selftest: {len(failed)} failed")
+    print("review selftest passed")
+
+
+if __name__ == "__main__":
+    main()

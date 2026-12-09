@@ -4,7 +4,7 @@ format: 2
 title: 'TheAbominableBunch: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Minting is paused. If the owner unpauses, a signer with real code breaks the whitelist; it can be replaced first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,87 @@ checks:
   - evidence-2
   - justification
   - what
+- id: dormant-condition
+  source: '0x4ba5aab25c9b5d33cc69c4a5d2b28b5d0493ac60'
+  file: 'contracts/TheAbominableBunch.sol'
+  line: 90
+  has: 'if (isPaused) { revert("Minting is paused"); }'
+  says: 'purchase fails for buyers while paused'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: dormant-wl-branch
+  source: '0x4ba5aab25c9b5d33cc69c4a5d2b28b5d0493ac60'
+  file: 'contracts/TheAbominableBunch.sol'
+  line: 96
+  has: 'if (isWhiteList)'
+  says: 'The signature is checked in the whitelist phase'
+  for:
+  - what
+  - evidence-1
+- id: dormant-paused
+  call: '0x4ba5aab25c9b5d33cc69c4a5d2b28b5d0493ac60'
+  fn: 'isPaused()(bool)'
+  is: 'true'
+  says: 'Minting is paused at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: dormant-wl
+  call: '0x4ba5aab25c9b5d33cc69c4a5d2b28b5d0493ac60'
+  fn: 'isWhiteList()(bool)'
+  is: 'true'
+  says: 'The whitelist phase is on'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: dormant-supply
+  call: '0x4ba5aab25c9b5d33cc69c4a5d2b28b5d0493ac60'
+  fn: 'totalSupply()(uint256)'
+  is: '0'
+  says: 'No token exists'
+  for:
+  - what
+  - notes
+- id: dormant-setter
+  source: '0x4ba5aab25c9b5d33cc69c4a5d2b28b5d0493ac60'
+  file: 'contracts/TheAbominableBunch.sol'
+  line: 265
+  has: 'function setPaused(bool _state) external onlyOwner {'
+  says: 'The owner can unpause'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: dormant-owner
+  call: '0x4ba5aab25c9b5d33cc69c4a5d2b28b5d0493ac60'
+  fn: 'owner()(address)'
+  is: '0xe8cc0cc3b6f12734a9db32c858dd2fd75b2abdd8'
+  says: 'The owner can reopen the path and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: dormant-owner-code
+  code: '0xe8cc0cc3b6f12734a9db32c858dd2fd75b2abdd8'
+  is: 'empty'
+  says: 'The owner has no code'
+  for:
+  - evidence-3
+  - notes
+- id: dormant-owner-nonce
+  nonce: '0xe8cc0cc3b6f12734a9db32c858dd2fd75b2abdd8'
+  min: 1
+  says: 'The owner has sent transactions by the block'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -79,17 +160,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: checkWhitelist (EIP712Whitelisting.sol:56) recovers via ECDSA against stored whitelistSigningKey, no 1271 selector; owner-only setWhitelistSigningAddress (line 40) rotates it, owner is a live EOA"
   claims: "0cf8d873fe1c413aa7ba51b2ad4b99d58d3ba9ebbf2b0d9cb5ff8bddec13a2b8"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isPaused true; owner setPaused reopens whitelist purchase; recover vs whitelistSigningKey, setter exists; checks ok"
+  claims: "7ab7ea176f8d728089a22509ca8190d18d9f51208e8316022be5e095f4f62fb7"
 related: []
 ---
 
 ## What happens
 
-TheAbominableBunch checks an ECDSA signature in checkWhitelist and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setWhitelistSigningAddress changes the signer.
+TheAbominableBunch's purchase is dormant for buyers: minting is paused and no token exists. The owner can unpause; in the whitelist phase purchases then need the stored signer's ECDSA signature and fail if that signer takes real code. The owner can replace the signer first.
 
 ## Evidence
 
-- [checkWhitelist](https://etherscan.io/address/0x4ba5aab25c9b5d33cc69c4a5d2b28b5d0493ac60#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setWhitelistSigningAddress](https://etherscan.io/address/0x4ba5aab25c9b5d33cc69c4a5d2b28b5d0493ac60#code) changes the signer; only the owner can call it.
+- [purchase](https://etherscan.io/address/0x4ba5aab25c9b5d33cc69c4a5d2b28b5d0493ac60#code) refuses buyers while paused, then in the whitelist phase checks an ECDSA signature against the stored signer.
+- [setPaused and setWhitelistSigningAddress](https://etherscan.io/address/0x4ba5aab25c9b5d33cc69c4a5d2b28b5d0493ac60#code) unpause minting and replace the signer; only the owner can call them.
+- Minting is paused in the whitelist phase; the owner is [0xe8cc…bdd8](https://etherscan.io/address/0xe8cc0cc3b6f12734a9db32c858dd2fd75b2abdd8), an account without code.
 
 ## Reviewer notes
 
@@ -101,7 +189,7 @@ checkWhitelist (contracts/common/EIP712Whitelisting.sol, line 44) recovers a sig
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: isPaused is true, so purchase fails for buyers at line 90; the whitelist phase is on and totalSupply is 0. The owner, an account without code that has sent transactions, can unpause with setPaused (line 265); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -109,3 +197,4 @@ checkWhitelist (contracts/common/EIP712Whitelisting.sol, line 44) recovers a sig
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the paused minting that holds purchase and the owner's setPaused that reopens it; migration notice and rating stand.

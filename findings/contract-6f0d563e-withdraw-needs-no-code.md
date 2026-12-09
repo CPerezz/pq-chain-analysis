@@ -1,0 +1,138 @@
+---
+id: contract-6f0d563e-withdraw-needs-no-code
+format: 2
+title: Players whose accounts take real code can no longer withdraw from this game
+status: candidate
+severity: INFORMATIONAL
+justification: Nothing breaks unless a player's account takes code; then the withdrawal refuses it.
+category: migration-notice
+pattern: PQ-26
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x6f0d563eee0aee5154474129fc45110ca12d6a58'
+  code: decompiled
+  code_url: code/0x42510a900203acc0c6a225286595da2242fe6fa3fa55bcd0bb606e8fe8b85422.sol
+  copies: 1
+  upgradeable: 'no'
+value:
+  usd: 4166
+  basis: held
+activity:
+  txs_90d: 0
+impact: funds-locked
+action: Tell players to withdraw before they move their accounts to real code; the game's code cannot change.
+evidence_level: bytecode
+checks:
+- id: gate-string
+  bytecode: '0x6f0d563eee0aee5154474129fc45110ca12d6a58'
+  has: 4e6f20636f6e74726163742063616c6c7320616c6c6f776564
+  says: the code carries the revert reason "No contract calls allowed"
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: caller-with-code
+  call: '0x6f0d563eee0aee5154474129fc45110ca12d6a58'
+  data: '0x973cbcd800000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  reverts_with: No contract calls allowed
+  says: the withdrawal called from an address with code reverts at the code check
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: weth-code
+  code: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  is: contract
+  says: the caller of the previous check has code
+  for:
+  - evidence-1
+- id: caller-without-code
+  call: '0x6f0d563eee0aee5154474129fc45110ca12d6a58'
+  data: '0x973cbcd800000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000'
+  from: '0x00000000000000000000000000000000000000aa'
+  reverts_with: 'It is not valid rapid Cline! '
+  says: the same call from an address without code passes the code check and reaches the signature check
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: deposit-tx
+  tx: '0xa9d39e0eb2ca70ae991757a90a0c00859eddfb41a5a564574fe28f665c20fb09'
+  to: '0x6f0d563eee0aee5154474129fc45110ca12d6a58'
+  ok: true
+  says: a player's deposit call with ETH succeeded
+  for:
+  - evidence-2
+  - what
+- id: no-proxy
+  storage: '0x6f0d563eee0aee5154474129fc45110ca12d6a58'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the game is no EIP-1967 proxy
+  for:
+  - action
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r-6f0d563e, the row's refuter
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-29, the reader who settled the row
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Unverified game contract (own code, not an EIP-7702 account): deposit and every player withdrawal
+    refuse a caller with code, including an EIP-7702 delegation, and payouts are 2,300-gas transfers; the signature
+    check is the caller''s own key with all gas, so EIP-8151 alone changes nothing: moved from 7702-own-key-only
+    to withdraw-needs-no-code, INFORMATIONAL PQ-26. Dormant (no calls in 90 days); holds about $4.2k (whose open).
+    Stays a candidate (bytecode only). The refuter agreed.'
+- who: "reader-29"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The two calls show the withdrawal refuses a caller with code and lets a caller without code through to the signature check; the runtime code does CALLER EXTCODESIZE ISZERO and never reads ORIGIN, so this is PQ-26 and an INFORMATIONAL migration notice with funds-locked impact, as the rules say."
+  claims: "3c932a7edb8ca2146f67fd3cca48703bb35393f53cfd4c6344668040a996c8ba"
+related: []
+---
+
+## What happens
+
+This unverified game takes ETH deposits and pays them out only to a caller that has no code. A player whose account takes real code, or an EIP-7702 delegation, is refused at that check, so its balance here stays out of its reach.
+
+## Evidence
+
+- The [withdrawal](https://etherscan.io/address/0x6f0d563eee0aee5154474129fc45110ca12d6a58#code) reverts "No contract calls allowed" for a caller with code and passes that check for one without.
+- A player [deposited](https://etherscan.io/tx/0xa9d39e0eb2ca70ae991757a90a0c00859eddfb41a5a564574fe28f665c20fb09) ETH into the game.
+
+## Reviewer notes
+
+### Mechanism
+
+Decompiled code. Deposit 0x336d477f, withdraw 0x973cbcd8 and payout 0x7be8f3c7 each require msg.sender to have no code ('No contract calls allowed'), then a 65-byte signature whose recovered address equals msg.sender ('It is not valid rapid Cline! '). The withdrawal pays the caller's own balance. A function callable only by the fixed address 0xe1e7913e08cd1b7dea896fff676f83dbb773b8fd sends the contract's ETH and a token's balance to that address, not to players. The pause flag (slot 6, byte 20) is clear at the block. No transaction called the contract in the 90 days to the block; the study's table shows recoveries from block 21,472,667 to 22,843,455.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: the row's old issue (account logic accepting only the account's own key): this is a game contract, not an account's logic; the recovered address is compared with msg.sender, which must already have no code, so EIP-8151 changes nothing on this path.
+- Ruled out: an ERC-1271 path or fixed recovery gas: none seen in the decompiled code.
+- Ruled out: a proxy: the EIP-1967 slot is empty and the tool reads it as not upgradeable.
+
+### Questions
+
+- Which players hold a balance here, and how much of the 0.15 ETH and tokens the contract holds is theirs, needs the deposit and withdrawal logs.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-09: reviewed again and rewritten from checks that were re-run.

@@ -4,7 +4,7 @@ format: 2
 title: 'TheWombats: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The public sale is on, which shuts the presale. If the owner toggles it off, a signer with real code breaks preMint.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -81,6 +81,61 @@ checks:
   - evidence-3
   - justification
   - what
+- id: dormant-condition
+  source: '0xaa30279047196598f8645a2356a065213b4a1bac'
+  file: TheWombats.sol
+  line: 1508
+  has: 'require(saleIsActive == false, "Impossible Pre-Mint a Wombat when sale is active");'
+  says: 'preMint runs only while the public sale is off, before the signature is checked'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: dormant-state
+  call: '0xaa30279047196598f8645a2356a065213b4a1bac'
+  fn: 'saleIsActive()(bool)'
+  is: true
+  says: 'The public sale is on at the block, so preMint reverts'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: dormant-setter
+  source: '0xaa30279047196598f8645a2356a065213b4a1bac'
+  file: TheWombats.sol
+  line: 1486
+  has: 'function toggleSale() public onlyOwner {'
+  says: 'Only the owner can reopen it with toggleSale'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: dormant-owner
+  call: '0xaa30279047196598f8645a2356a065213b4a1bac'
+  fn: 'owner()(address)'
+  is: '0xf502dbe9ec39e44fddb6c69e15ef6d6d63503adc'
+  says: 'The owner can switch the sale and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: dormant-owner-code
+  code: '0xf502dbe9ec39e44fddb6c69e15ef6d6d63503adc'
+  is: empty
+  says: The owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: dormant-owner-nonce
+  nonce: '0xf502dbe9ec39e44fddb6c69e15ef6d6d63503adc'
+  min: 1
+  says: 'The owner has sent transactions, so its key can still call toggleSale'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -88,19 +143,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: preMint needs saleIsActive false (true at block); owner's toggleSale reopens, setWhiteListSigner rotates; signer has no code; no 1271"
+  claims: "eb9d34422f0ffc3c30c8b8f1d3f72613598791db04044b3dc43aca35c77d9a46"
 related: []
 ---
 
 ## What happens
 
-TheWombats accepts a call to preMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setWhiteListSigner changes the signer.
+TheWombats' preMint is dormant: it needs the public sale off, and the sale is on. The owner can switch it off with toggleSale; then mints need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [preMint](https://etherscan.io/address/0xaa30279047196598f8645a2356a065213b4a1bac#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setWhiteListSigner](https://etherscan.io/address/0xaa30279047196598f8645a2356a065213b4a1bac#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x5fb0…19e1](https://etherscan.io/address/0x5fb0cb478cda3e95467045f7a256094094fa19e1), an account without code.
+- [preMint](https://etherscan.io/address/0xaa30279047196598f8645a2356a065213b4a1bac#code) needs saleIsActive false, then checks an ECDSA signature over the buyer and its allowance against the stored signer.
+- [toggleSale](https://etherscan.io/address/0xaa30279047196598f8645a2356a065213b4a1bac#code) switches the public sale; only the owner can call it.
+- saleIsActive is true at the block; the owner is [0xf502…3adc](https://etherscan.io/address/0xf502dbe9ec39e44fddb6c69e15ef6d6d63503adc), an account without code that has sent transactions.
 
 ## Reviewer notes
 
@@ -112,7 +173,7 @@ preMint (TheWombats.sol, line 1505) recovers a signer on line 1521 and tests it 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-03-19, recovering 0x5fb0…19e1; 26 transactions called the address in the 90 days before the block.
+- The signature path is dormant: saleIsActive is true and preMint (line 1508) needs it false. The owner, an account without code that has sent transactions, can switch it with toggleSale (line 1486). The public mint has no signed per-buyer allowance, so it is a different act.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -120,3 +181,4 @@ preMint (TheWombats.sol, line 1505) recovers a signer on line 1521 and tests it 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the public sale that shuts the presale and how it reopens; migration notice and rating stand.

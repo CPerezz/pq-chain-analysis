@@ -70,6 +70,19 @@ checks:
   has: 30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47
   says: the v6.1.0 verifier's code embeds BN254's base field modulus
   for: [what]
+- id: gateway-owner
+  call: "0x397a5f7f3dbd538f23de225b51f532c34448da9b"
+  fn: "owner()(address)"
+  is: "0xcafef00d348adbd57c37d1b77e0619c6244c6878"
+  says: the gateway's owner, the one address that can freeze the route this contract's proofs take
+  for: [justification, evidence-3]
+- id: freeze-owner
+  source: "0x397a5f7f3dbd538f23de225b51f532c34448da9b"
+  file: "src/SP1VerifierGateway.sol"
+  line: 54
+  has: "function freezeRoute(bytes4 selector) external onlyOwner {"
+  says: only the gateway's owner can freeze a route, which stops every proof through it
+  for: [justification, evidence-3]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -81,34 +94,39 @@ related: []
 
 ## What happens
 
-SP1JournalVerifier adapts Succinct's SP1 gateway for a consumer: it binds the proof to the consumer's journal and calls the gateway, whose v6.1.0 route runs Groth16 on BN254. A quantum computer could forge such a proof. The gateway and program key are fixed here.
+SP1JournalVerifier passes the SP1 proofs of its one consumer, 0x19cff740, to Succinct's gateway, whose v6.1.0 route
+is Groth16 over BN254. A quantum computer could forge a proof. What the consumer's snapshot roots gate or release, and
+who can repoint the consumer's zkVerifier(), are not established.
 
 ## Evidence
 
 - [SP1JournalVerifier](https://etherscan.io/address/0x1066c4b970a7f5c5dda047b61d2cb18eb2ed2e20#code) calls SP1's verifyProof (verified source).
 - Its verifier is the [SP1 gateway](https://etherscan.io/address/0x397a5f7f3dbd538f23de225b51f532c34448da9b#code), whose v6.1.0 route goes to a Groth16 verifier over BN254.
+- That [gateway](https://etherscan.io/address/0x397a5f7f3dbd538f23de225b51f532c34448da9b#code) belongs to 0xcafe…6878, which alone can freeze the route.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x41493c60) on the SP1 gateway or v6.1.0; listed on #350.
+A verified 809-byte adapter: one immutable gateway address and one function that passes (programVKey, publicValues,
+proofBytes) to it. The gateway routes v6.1.0 to the Groth16 verifier over BN254. Consumer 0x19cff740 holds this adapter
+as its zkVerifier; its own source is not verified, so what the snapshot roots it accepts gate, and who may repoint its
+zkVerifier and with what delay, cannot be read here. The adapter itself holds nothing and has had one transaction.
 
 ### Checks
 
-- eth_getCode at block 26,588,000: 809 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,588,000: no answer
-- Sourcify/Blockscout for 0x1066c4b970a7f5c5dda047b61d2cb18eb2ed2e20: verified, name SP1JournalVerifier
-- value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
+- Block 26,588,000: 809 bytes; verified source names SP1JournalVerifier; the immutable gateway is in slot 0 of the code.
+- Not a proxy (EIP-1967 slot empty); the gateway is immutable, so only a new adapter changes it.
+- Value at the block: 0.00 ETH + 0 priced tokens = $0; one transaction to it, at block 25,978,717.
+- The gateway's owner can freeze route 0x4388a21c, which stops every v6.1.0 proof, this adapter's included.
 
 ### Questions
 
-- Which consumer uses this adapter, and what does it release on a proof?
-- Who can repoint the consumer's verifier, and with what delay?
+- What do the snapshot roots of its one consumer, 0x19cff740 (unverified source), gate or release, and who can repoint that consumer's zkVerifier()? Its own adapter is immutable, so the rating turns on the consumer.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
+- 2026-12-09: fifth reading for #850: the adapter and its gateway are established and the gateway's owner can freeze the
+  route, but what the consumer releases is not, so it stays a candidate.

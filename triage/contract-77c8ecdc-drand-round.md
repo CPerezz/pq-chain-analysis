@@ -99,8 +99,11 @@ fixes a future round and a later call settles it after checking the round's sign
 
 ### Questions
 
-- Can slots change after a draw's round is fixed? Severity and impact wait on that, and on what the owner can change.
+- Does the settled round's value choose the winning slots (the code behind the settle call 0xd65de322)? Registration
+  reverts once openDraw sets drawReady, the settlement needs only a valid quicknet signature, and no setter changes the
+  round, so the rating and impact turn on whether that value selects winners or only seeds the record.
 
 ### History
 
 - 2026-12-09: filed from issue #383 (beacon contracts #365 left out) by parithosh:01a257ba-645f.
+- 2026-12-09: re-read at block 26,588,000: register and sync revert once drawReady is set, openDraw is permissionless and fixes a future quicknet round from the code's genesis and 3-second period, and the settle call needs only a valid round signature; the owner can withdraw unallocated funds, cancel a stuck draw and transfer ownership, not change the round. Rating still depends on the selection code, so it stays a candidate.

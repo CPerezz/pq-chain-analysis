@@ -108,6 +108,14 @@ checks:
   says: the same call succeeds when the signer holds an EIP-7702 delegation
   for:
   - what
+- id: team
+  source: '0xd1f1da33b2934981ade31f6ad525f0d1646114f5'
+  file: contracts/TokenFactory.sol
+  line: 9
+  has: '@title Tokenry token factory'
+  says: the source titles itself Tokenry's token factory
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -132,6 +140,12 @@ reviews:
     working. Replace the signer with setSigner (owner only) before the signing key''s account takes real code. INFORMATIONAL
     PQ-17 (confirmed), kept from the old entry. Refuter agree. Reader (overnight rule): whose set to null (no check
     shows whose money it is).'
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 9 of contracts/TokenFactory.sol in the verified source reads \"@title Tokenry token factory\"."
+  claims: "553ff9cba1883923f7a70d232ecdb8f2f76296691f163da0f89d8f664a59b179"
 related: []
 ---
 
@@ -158,8 +172,10 @@ create (TokenFactory.sol 46-69) hashes the EIP-712 request (creator, init code h
 - Ruled out: a fixed gas amount for the recovery: the code uses the library's recover; the scan finds no constant gas for it.
 - Ruled out: other copies of this code: the dossier lists none.
 - Ruled out: state: nothing is paused; the factory holds no ETH, and one create call was made in the 90 days to the block.
+- Team: line 9 of contracts/TokenFactory.sol in the verified source reads "@title Tokenry token factory".
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

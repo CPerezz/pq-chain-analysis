@@ -33,6 +33,10 @@ impact: funds-loss
 action: Upgrade redeem to a hash-based (STARK or WHIR) proof and a post-quantum attestor signature.
 evidence_level: source
 checks:
+- id: project-repo
+  ref: "https://github.com/unionlabs/union/blob/031785bb6dc6b957c624e62bc64c184409c97d7b/deployments/deployments.json#L592"
+  says: "Union's own deployment list names this token's manager at line 592 and its IBC handler at 638"
+  for: [project]
 - id: redeem-proof
   source: "0x410e4b64d6333a20bc8bcad4e38c3b2fb8f0d4e4"
   file: contracts/ZAsset.sol
@@ -145,6 +149,20 @@ checks:
   has: bytes calldata signature,
   says: the attestor's signature is an argument of redeem, so every redeem publishes one
   for: [notes]
+- id: union-manager
+  call: '0xf0000101561619d8a61abd045f47af4f41afe62d'
+  fn: authority()(address)
+  is: '0x40cdff51ae7487e0b4a4d6e5f86eb15fb7c1d9f4'
+  says: the token's access manager is Union's manager contract
+  for:
+  - notes
+- id: union-core
+  call: '0xf0000101561619d8a61abd045f47af4f41afe62d'
+  fn: ibcHandler()(address)
+  is: '0xee4ea8d358473f0fcebf0329feed95d56e8c04d7'
+  says: the token's IBC handler is Union's core contract
+  for:
+  - notes
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -163,6 +181,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: redeem (ZAsset.sol:211-296) checks the ECDSA attestor (245-249) and a Groth16 proof that reverts on failure (907-915, precompile 0x08), then mints (290) or unwraps USDC; upgrade restricted to Safe"
   claims: "fcabeb1c9a6e7c1b575e04fbd9cdcad1c7c0f04858dd55fadef73b7aaa0eff47"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: this token's authority() and ibcHandler() are 0x40cdff51...d9f4 and 0xee4ea8d3...04d7, which Union's own deplo"
+  claims: "0275f8ae4b2e53de06e5791ce81b31a7851445db4598b08fa6657ee8361eeda1"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team is pinned: Union's own deployment list names this token's manager and IBC handler at a full commit; the redeem, attestor, pairing and authority checks re-run at the block."
+  claims: "ea5fa1e2b68e46a40fe9b5faedb35710d822a1d079e0cf6afb1759d78cd2a389"
 related: []
 ---
 
@@ -186,7 +216,9 @@ zUSDC is Union's private wrapped USDC. Its redeem mints zUSDC, or pays USDC, whe
 - Block 26,588,000: proxy over 0x410e…d4e4; holds 0.000057 USDC; zUSDC supply 86 base units.
 - Activity: the last events Blockscout lists (Redeemed, Attested, Withdrawn) are in block 24,369,405 (2026-02-02); the 90-day count was not measured.
 - Upgrade: the access manager lets the Safe `0x6a74…edd4` call `upgradeToAndCall` with no delay, and that Safe needs 5 signatures (second reading, #338; re-read here). The attestor's nonce is 0, but each redeem carries its signature in calldata, from which its public key follows.
+- Team: this token's authority() and ibcHandler() are 0x40cdff51...d9f4 and 0xee4ea8d3...04d7, which Union's own deployment list names manager and core on Ethereum (unionlabs/union, deployments/deployments.json lines 592 and 638 at 031785bb).
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000; filed as a candidate, MEDIUM (exposure rubric: the fix is an upgrade).
+- 2026-12-09: team name checked for #582.

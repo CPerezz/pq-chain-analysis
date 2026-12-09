@@ -1,7 +1,7 @@
 ---
 id: alignedproofaggregationservice-d0696d3e-sp1-proof
 format: 2
-title: 'Aligned marks proofs verified on a quantum-forgeable SP1 aggregation proof'
+title: 'Aligned trusts BN254 aggregation proofs to mark any proof verified'
 status: candidate
 severity: LOW
 justification: 'A forged aggregation proof marks any proof verified for apps that ask; the owner can change the SP1 verifier.'
@@ -107,6 +107,14 @@ checks:
   says: the owner is a Safe that needs 5 signatures
   for:
   - notes
+- id: freeze-route
+  source: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
+  file: src/SP1VerifierGateway.sol
+  line: 54
+  has: 'function freezeRoute(bytes4 selector) external onlyOwner {'
+  says: the gateway's owner can freeze the route a forged proof would use
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -130,7 +138,9 @@ related: []
 
 ## What happens
 
-Aligned's aggregation service checks one SP1 proof over a batch of proofs, through Succinct's gateway to a Groth16 verifier, and records the batch's root; apps then ask whether their proof is in it. Groth16 runs on BN254, so a quantum computer can forge a root that marks any proof verified.
+Aligned's aggregation service checks one SP1 proof over a batch, through Succinct's gateway to a Groth16 verifier, and
+records the batch's root; apps then ask whether their proof is in it. Groth16 runs on BN254, whose pairing is weaker
+than Ethereum's own keys, so a forger marks any proof verified.
 
 ## Evidence
 
@@ -141,16 +151,16 @@ Aligned's aggregation service checks one SP1 proof over a batch of proofs, throu
 
 ### Mechanism
 
-verifyAggregationSP1 (AlignedProofAggregationService.sol 67-81), callable only by the aligned aggregator, checks that the program commitment is allowed for SP1, calls verifyProof on sp1VerifierAddress (77) and sets isMerkleRootVerified[root] (79). isProofVerified (118-126) recomputes a root from a proof commitment and a Merkle path and returns whether it is recorded. With a forged aggregation proof, any statement an app checks here passes. The service holds nothing; what it gates is in the apps that call isProofVerified, not established here (no contract called it in the 90 days to the block). setSP1VerifierAddress (161) and upgrades (_authorizeUpgrade, 129-132) are the owner's: one known operator, LOW. The aggregator role is an ECDSA account a quantum computer also recovers.
+verifyAggregationSP1 (AlignedProofAggregationService.sol 67-81), callable only by the aligned aggregator, checks that the program commitment is allowed for SP1, calls verifyProof on sp1VerifierAddress (77) and sets isMerkleRootVerified[root] (79). isProofVerified (118-126) recomputes a root from a proof commitment and a Merkle path and returns whether it is recorded. With a forged aggregation proof, any statement an app checks here passes. The service holds nothing; what it gates is in the apps that call isProofVerified, not established here (no contract called it in the 90 days to the block). setSP1VerifierAddress (161) and upgrades (_authorizeUpgrade, 129-132) are the owner's: one known operator, LOW.
 
 ### Checks
 
 - eth_getCode at block 26,588,000: 203 bytes
 - EIP-1967 implementation slot at block 26,588,000: 0x69199cdf329fb78284e35c724457e10d799ccec7
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,588,000: 0xfc135a861eff65b7644fb03d9f851251546c0835
-- Sourcify/Blockscout for 0xd0696d3eeebffcab2d1b358805efaa005a9a8bc0: verified, name ERC1967Proxy
-- Sourcify/Blockscout for 0x69199cdf329fb78284e35c724457e10d799ccec7: verified, name AlignedProofAggregationService
-- value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
+- Sourcify/Blockscout: verified, name ERC1967Proxy
+- its implementation 0x69199cdf…cec7: verified, name AlignedProofAggregationService
+- value at block 26,588,000: $0 (no ETH, no priced tokens)
 - sp1VerifierAddress() is the gateway 0x397a5f7f; routes(0x4388a21c) is v6.1.0, unfrozen.
 - owner() is 0xfc135a86, a contract; alignedAggregatorAddress() is 0x57628fe9.
 - Found from XATU traces: 71 transactions in which it calls the gateway, blocks 25,940,000 to 26,588,000.
@@ -161,8 +171,15 @@ verifyAggregationSP1 (AlignedProofAggregationService.sol 67-81), callable only b
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #350; proposed LOW.
-- 2026-12-09: second reading on #364: the owner (a 5-of-8 Safe) and the absence of on-chain callers of isProofVerified recorded; LOW kept provisionally.
+- 2026-12-09: second reading on #364: the owner (a 5-of-8 Safe) and the absence of on-chain callers recorded; LOW kept provisionally.
+- 2026-12-09: read again for #850: the consumer question is not answerable from the chain or the verified source (the
+  service holds $0, `isProofVerified` is a view, no dependency is visible), so the entry stays a candidate with the
+  question restated; the title and What happens now say what a BN254 attacker can do, and `freezeRoute` is recorded.
 
 ### Questions
 
-- No contract called isProofVerified in the 90 days to the block: which apps, on chain or off, rely on its verified roots, and what do they release? impact is left empty until that is read.
+- Which apps, on chain or off, act on the roots this service records, and what do they release? Neither the chain nor
+  the verified source answers it: the service holds nothing, `isProofVerified` is a view no contract must call, and no
+  contract's code or storage names the service as a dependency in the trace window the finder read. Impact and rating
+  stay empty until someone shows a consumer and what it pays out.
+- The team is not named: `project` stays empty.

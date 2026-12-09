@@ -180,6 +180,15 @@ checks:
   is: [1363318, 1363317, false, 24792119, 1716571955]
   says: every batch of the old inbox is verified, and its last batch was proposed at block 24,792,119
   for: [notes]
+- id: team
+  source: '0x5f73f0adc7daa6134fe751c4a78d524f9384e0b5'
+  file: contracts/automata-attestation/AutomataDcapV3Attestation.sol
+  line: 23
+  has: '@custom:security-contact security@taiko.xyz'
+  says: the verified source names Taiko's security contact
+  for:
+  - notes
+  - project
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
@@ -198,6 +207,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: P-256 chain to Intel root (AutomataDcapV3Attestation.sol:308-317,345-350); reth SgxVerifier 0x9d3c595b registers only via registrar Safe; ZkRequiredVerifier.sol:44-50 needs a ZK leg"
   claims: "5dcd173eada82cbe8e4d687640cfd6a660d07de002b32392c7b1776aa13d3c7a"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 23 of AutomataDcapV3Attestation.sol in the verified source reads \"@custom:security-contact security@taiko"
+  claims: "4738fb2b12d2f73d0a69bd2e8d3c16675f658f41dad231534773a78bf5b0d5e9"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team line holds: the implementation's verified source names Taiko's security contact (line 23), and Taiko's own verifier calls read this address; every other check re-runs at the block."
+  claims: "28e4b5b2ee618143a3046d775321d60d9cded991cd9b3dc4e996a68b589ed03d"
 related:
 - automatadcapv3attestation-0ffa4a62-sgx-attestation-p256
 ---
@@ -228,8 +249,10 @@ Identical mechanism to automatadcapv3attestation-0ffa4a62-sgx-attestation-p256 (
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Proof composition read from the current inbox's getConfig and ZkRequiredVerifier's source.
 - Ruled out: the old (Pacaya) path as a route to funds: no state-root sync after the fork, and no batch proposed since block 24,792,119.
+- Team: line 23 of AutomataDcapV3Attestation.sol in the verified source reads "@custom:security-contact security@taiko.xyz".
 
 ### History
 
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written from verified source and reads at block 26,588,000.
+- 2026-12-09: team name checked for #582.
