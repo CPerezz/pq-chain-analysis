@@ -1,8 +1,8 @@
 ---
-id: horizonnexus-463f0e60-passkey-p256
+id: horizonnexus-c7c4c023-passkey-p256
 format: 2
 title: Passkey-only smart account; whoever forges its P-256 key takes its funds
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One P-256 passkey controls the account; its owner can fix it by installing a post-quantum validator.
 category: classical-exposure
@@ -11,19 +11,19 @@ study: null
 as_of: 2026-12-09
 block: 26590000
 contract:
-  address: '0x463f0e60f935b1766be802a80a6b632bc229bf1a'
+  address: '0xc7c4c023aa7ca685d27764be2bc6e69e8d7936e0'
   name: HorizonNexus
   project: null
   label: null
   code: verified
-  code_url: https://etherscan.io/address/0x463f0e60f935b1766be802a80a6b632bc229bf1a#code
+  code_url: https://etherscan.io/address/0xc7c4c023aa7ca685d27764be2bc6e69e8d7936e0#code
   proxy_of: '0x00000000029d9c8b864dd51d6bb0d99fb72d650b'
   copies: 1
   family: null
   upgradeable: 'yes'
   admin: null
 value:
-  usd: 3
+  usd: 0
   whose: users
   basis: held
 activity:
@@ -37,20 +37,20 @@ checks:
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
-  - '0x463f0e60f935b1766be802a80a6b632bc229bf1a'
-  is: '1672992584514656'
-  says: the account holds 0.0017 ETH
+  - '0xc7c4c023aa7ca685d27764be2bc6e69e8d7936e0'
+  is: '0'
+  says: the account holds 0 ETH
   for:
   - evidence-3
 - id: accountid
-  call: '0x463f0e60f935b1766be802a80a6b632bc229bf1a'
+  call: '0xc7c4c023aa7ca685d27764be2bc6e69e8d7936e0'
   fn: accountId()(string)
   is: Gemini Horizon-1.0.0
   says: the account runs Gemini Horizon 1.0.0
   for:
   - what
 - id: validators
-  call: '0x463f0e60f935b1766be802a80a6b632bc229bf1a'
+  call: '0xc7c4c023aa7ca685d27764be2bc6e69e8d7936e0'
   fn: getValidatorsPaginated(address,uint256)(address[],address)
   args:
   - '0x0000000000000000000000000000000000000001'
@@ -64,7 +64,7 @@ checks:
   - evidence-2
   - justification
 - id: executors
-  call: '0x463f0e60f935b1766be802a80a6b632bc229bf1a'
+  call: '0xc7c4c023aa7ca685d27764be2bc6e69e8d7936e0'
   fn: getExecutorsPaginated(address,uint256)(address[],address)
   args:
   - '0x0000000000000000000000000000000000000001'
@@ -76,7 +76,7 @@ checks:
   for:
   - notes
 - id: hook
-  call: '0x463f0e60f935b1766be802a80a6b632bc229bf1a'
+  call: '0xc7c4c023aa7ca685d27764be2bc6e69e8d7936e0'
   fn: getActiveHook()(address)
   is: '0x0000000000000000000000000000000000000000'
   says: no hook is installed
@@ -86,10 +86,10 @@ checks:
   call: '0x7ab16ff354acb328452f1d445b3ddee9a91e9e69'
   fn: webAuthnValidatorStorage(address)(uint256,uint256)
   args:
-  - '0x463f0e60f935b1766be802a80a6b632bc229bf1a'
+  - '0xc7c4c023aa7ca685d27764be2bc6e69e8d7936e0'
   is:
-  - '15291333920790657351884082816707800029045612346430134738465097783230259668155'
-  - '93191908504848818686374711109464262794780107944184136882724612816021820413494'
+  - '55158620122492366568604730915825833561562720869664332515139904605439812814654'
+  - '14782684945440241202227389102159236856580809235700639584127496132670344072470'
   says: the validator stores the account's P-256 public key on chain
   for:
   - what
@@ -163,6 +163,30 @@ checks:
   says: direct upgrades are disabled
   for:
   - notes
+- id: mm-uninstall
+  source: '0x00000000029d9c8b864dd51d6bb0d99fb72d650b'
+  file: ModuleManager.sol
+  line: 236
+  has: validators.pop(prev, validator);
+  says: uninstalling a validator has no last-validator guard
+  for:
+  - notes
+- id: mm-default
+  source: '0x00000000029d9c8b864dd51d6bb0d99fb72d650b'
+  file: ModuleManager.sol
+  line: 70
+  has: _DEFAULT_VALIDATOR = _defaultValidator;
+  says: the default validator is immutable in the singleton
+  for:
+  - notes
+- id: mm-fallback
+  source: '0x00000000029d9c8b864dd51d6bb0d99fb72d650b'
+  file: ModuleManager.sol
+  line: 645
+  has: return _DEFAULT_VALIDATOR;
+  says: an operation whose nonce encodes the zero validator validates against the default even when it is not installed
+  for:
+  - notes
 sources:
 - who: skylenet:T-01a25beb-24ce-715d-b647-980772a81fba (Claude)
   date: 2026-12-09
@@ -173,7 +197,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: WebAuthnValidator is the account's only validator and checks one P-256 passkey whose public key sits on chain; no other signature path is installed."
+  claims: "58146ad6c058b274b03c0c7b65cba9030d42363ff53351591e363ae2d49fa162"
 related: []
 ---
 
@@ -184,8 +214,8 @@ This HorizonNexus account ("Gemini Horizon") accepts operations signed by one P-
 ## Evidence
 
 - [WebAuthnValidator](https://etherscan.io/address/0x7ab16ff354acb328452f1d445b3ddee9a91e9e69#code) validates every user operation as a WebAuthn P-256 signature against the account's stored public key.
-- The [account](https://etherscan.io/address/0x463f0e60f935b1766be802a80a6b632bc229bf1a#readProxyContract) has WebAuthnValidator as its only validator, and the validator stores its P-256 public key.
-- The account holds 0.0017 ETH; Nexus [execute](https://etherscan.io/address/0x00000000029d9c8b864dd51d6bb0d99fb72d650b#code) runs only through the EntryPoint after validation.
+- The [account](https://etherscan.io/address/0xc7c4c023aa7ca685d27764be2bc6e69e8d7936e0#readProxyContract) has WebAuthnValidator as its only validator, and the validator stores its P-256 public key.
+- The account holds 0 ETH; Nexus [execute](https://etherscan.io/address/0x00000000029d9c8b864dd51d6bb0d99fb72d650b#code) runs only through the EntryPoint after validation.
 
 ## Reviewer notes
 
@@ -195,6 +225,7 @@ An ERC-1967 proxy of HorizonNexus 0x00000000029d9c8b864dd51d6bb0d99fb72d650b, a 
 
 ### Checks
 
+- The default validator is immutable in the singleton and answers even when it is not installed, and uninstalling a validator has no last-validator guard: WebAuthnValidator can be uninstalled once another validator is installed, but the default cannot be retired.
 - Header facts: this address alone, at block 26,590,000.
 - Ruled out: an ECDSA path: the only validator, installed and default, is WebAuthnValidator.
 - Ruled out: executors or hooks that move funds: none is installed.
@@ -202,8 +233,5 @@ An ERC-1967 proxy of HorizonNexus 0x00000000029d9c8b864dd51d6bb0d99fb72d650b, a 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
-- 2026-12-09: judged from the verified source and on-chain calls (task #557, row 43 of the post-snapshot proxy rows of #524).
-
-### Questions
-
-- Whether Nexus lets the account uninstall its last validator, and so whether the default validator can be retired, was not read.
+- 2026-12-09: judged from the verified source and on-chain calls (task #557, row 45 of the post-snapshot proxy rows of #524).
+- 2026-12-09: confirmed on a second reading; the uninstall and default-validator questions answered from ModuleManager.sol (task #849).

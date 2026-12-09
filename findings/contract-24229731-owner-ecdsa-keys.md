@@ -2,7 +2,7 @@
 id: contract-24229731-owner-ecdsa-keys
 format: 2
 title: Two forged ECDSA owner keys could move everything this multisig holds
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Two forged owner keys take all funds; the fix needs the owners to replace their ECDSA keys with post-quantum
   signers.
@@ -175,6 +175,20 @@ checks:
   says: owners can be swapped
   for:
   - action
+- id: no-approve
+  selector: '0x856b330a64fa346f61916e13fd3305d15d2292f5'
+  fn: approveHash(bytes32)
+  absent: true
+  says: no approveHash selector, so there is no approved-hash route
+  for:
+  - notes
+- id: v1-hash
+  call: '0x242297314a03987a44b1fb65f97ed9b7cee140ad'
+  data: '0xed516d51deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbee0000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000820000000000000000000000002cf459c6bca5d93fcd9b375b1bb19d0be6dfc17a000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000761161e1dcf210d2b58f64198e0ef84cfc8ada32000000000000000000000000000000000000000000000000000000000000000001'
+  says: two v==1 signatures are fed to ecrecover and refused with InvalidRecoveredSigner(0), so there is no approved-hash branch
+  reverts_with: '0xc928a8db'
+  for:
+  - notes
 sources:
 - who: skylenet:T-01a25beb-24ce-715d-b647-980772a81fba (Claude)
   date: 2026-12-09
@@ -185,7 +199,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkSignatures recovers both owner signatures by ecrecover and requires owners; both ERC-1271 selectors, approveHash and the v==1 approved-hash branch are absent."
+  claims: "5afbdfd765979d65890b49cc19610a780872eadd5351a62bf732df00e8924baa"
 related: []
 ---
 
@@ -203,19 +223,17 @@ This multisig runs unverified Safe-like code and moves funds when 2 of its 3 own
 
 ### Mechanism
 
-The proxy delegates to 0x856b330a64fa346f61916e13fd3305d15d2292f5 (unverified, VERSION 1.1.0, Safe-like: execTransaction(address,uint256,bytes,uint8,bytes), checkSignatures(bytes32,bytes), swapOwner, addOwnerWithThreshold). checkSignatures recovers threshold-many ECDSA signatures and requires each signer to be an owner (a changed hash reverts with 0xc928a8db). The singleton carries neither ERC-1271 selector, so a contract owner could never sign: moving owners to post-quantum signers needs a new wallet.
+The proxy delegates to 0x856b330a64fa346f61916e13fd3305d15d2292f5 (unverified, VERSION 1.1.0, Safe-like: execTransaction(address,uint256,bytes,uint8,bytes), checkSignatures(bytes32,bytes), swapOwner, addOwnerWithThreshold). checkSignatures recovers threshold-many ECDSA signatures and requires each signer to be an owner (a changed hash reverts with 0xc928a8db, InvalidRecoveredSigner). The singleton carries neither ERC-1271 selector, so a contract owner could never sign: moving owners to post-quantum signers needs a new wallet. It has no owner-only direct path either: approveHash's selector is absent, a v==1 signature goes through ecrecover like any other (reverts with 0xc928a8db, InvalidRecoveredSigner(0)), and a contract-signature blob fails its 65-byte length check (reverts with 0x2c33b568, InvalidSignatureLength).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,590,000.
 - Ruled out: a contract owner already in place: all three owners have no code.
 - Ruled out: an unused wallet: nonce 2; the owners' signatures of 2026-11-25 still pass checkSignatures at the block.
+- Ruled out: an approved-hash or contract-signature route in the singleton (checks no-approve and v1-hash).
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode and on-chain calls (task #557, row 90 of the post-snapshot proxy rows of #524).
-
-### Questions
-
-- Whether the singleton has any owner-only direct path (an approved-hash route) was not read in the bytecode.
+- 2026-12-09: confirmed on a second reading; the approved-hash question answered from the singleton's bytecode and probe calls (task #849).

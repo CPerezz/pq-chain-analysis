@@ -2,7 +2,7 @@
 id: horizonnexus-94644eba-passkey-p256
 format: 2
 title: Passkey-only smart account; whoever forges its P-256 key takes its funds
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One P-256 passkey controls the account; its owner can fix it by installing a post-quantum validator.
 category: classical-exposure
@@ -163,6 +163,30 @@ checks:
   says: direct upgrades are disabled
   for:
   - notes
+- id: mm-uninstall
+  source: '0x00000000029d9c8b864dd51d6bb0d99fb72d650b'
+  file: ModuleManager.sol
+  line: 236
+  has: validators.pop(prev, validator);
+  says: uninstalling a validator has no last-validator guard
+  for:
+  - notes
+- id: mm-default
+  source: '0x00000000029d9c8b864dd51d6bb0d99fb72d650b'
+  file: ModuleManager.sol
+  line: 70
+  has: _DEFAULT_VALIDATOR = _defaultValidator;
+  says: the default validator is immutable in the singleton
+  for:
+  - notes
+- id: mm-fallback
+  source: '0x00000000029d9c8b864dd51d6bb0d99fb72d650b'
+  file: ModuleManager.sol
+  line: 645
+  has: return _DEFAULT_VALIDATOR;
+  says: an operation whose nonce encodes the zero validator validates against the default even when it is not installed
+  for:
+  - notes
 sources:
 - who: skylenet:T-01a25beb-24ce-715d-b647-980772a81fba (Claude)
   date: 2026-12-09
@@ -173,7 +197,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: WebAuthnValidator is the account's only validator and checks one P-256 passkey whose public key sits on chain; no other signature path is installed."
+  claims: "35496fbe5395ef58ac649e73e4c60175bc686f7b52e0e3acc465fea7104e31bc"
 related: []
 ---
 
@@ -195,6 +225,7 @@ An ERC-1967 proxy of HorizonNexus 0x00000000029d9c8b864dd51d6bb0d99fb72d650b, a 
 
 ### Checks
 
+- The default validator is immutable in the singleton and answers even when it is not installed, and uninstalling a validator has no last-validator guard: WebAuthnValidator can be uninstalled once another validator is installed, but the default cannot be retired.
 - Header facts: this address alone, at block 26,590,000.
 - Ruled out: an ECDSA path: the only validator, installed and default, is WebAuthnValidator.
 - Ruled out: executors or hooks that move funds: none is installed.
@@ -203,7 +234,4 @@ An ERC-1967 proxy of HorizonNexus 0x00000000029d9c8b864dd51d6bb0d99fb72d650b, a 
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source and on-chain calls (task #557, row 44 of the post-snapshot proxy rows of #524).
-
-### Questions
-
-- Whether Nexus lets the account uninstall its last validator, and so whether the default validator can be retired, was not read.
+- 2026-12-09: confirmed on a second reading; the uninstall and default-validator questions answered from ModuleManager.sol (task #849).

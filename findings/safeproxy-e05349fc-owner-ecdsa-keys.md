@@ -2,7 +2,7 @@
 id: safeproxy-e05349fc-owner-ecdsa-keys
 format: 2
 title: One forged owner key, or a module operator's key, could empty this Safe
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One forged owner key or the module operator's key takes its funds; the fix needs a Safe transaction to replace
   both.
@@ -178,6 +178,14 @@ checks:
   for:
   - what
   - justification
+- id: move-token
+  call: '0xd79595eb84154c61fe7d45228d2c435348e7c39d'
+  data: '0xfb011b3e000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000a5b107fbc676c32d2beb453db3e9abf6cfe49798000000000000000000000000000000000000000000000000000000000000000000'
+  says: moveToken succeeds when the operator calls it, so the operator moves tokens the same way as native ETH
+  from: '0xa5b107fbc676c32d2beb453db3e9abf6cfe49798'
+  is: 0x
+  for:
+  - notes
 - id: swap
   source: '0x370bf06c515566e5d8486ec24fd80734e032336b'
   file: OwnerManager.sol
@@ -213,7 +221,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkNSignatures recovers the single owner by ecrecover, and the enabled module moves ETH and tokens for the constant operator with no owner signature."
+  claims: "050ee1790d9eca4a9aad5d49073742c6372cbc1e1c6ecd871710d861627627dc"
 related: []
 ---
 
@@ -231,7 +245,7 @@ This Safe moves funds on one owner's ECDSA signature, and an enabled module lets
 
 ### Mechanism
 
-SafeProxy (slot 0) delegates to 0x370bf06c515566e5d8486ec24fd80734e032336b, Safe 1.4.1 rebuilt with solc 0.8.27. checkNSignatures (Safe.sol) accepts per slot an ERC-1271 owner contract (318), an eth_sign or plain ECDSA signature (332), each required to be an owner (336). Threshold 1, owner 0xd1f802f1cce0b6497f8d5dc8526e7b3021166890, an EOA with an EIP-7702 delegation, which still recovers. The enabled module 0xd79595eb84154c61fe7d45228d2c435348e7c39d (unverified) has moveNative and moveToken gated to a constant operator 0xa5b107fbc676c32d2beb453db3e9abf6cfe49798 (an EOA), which calls execTransactionFromModule (ModuleManager.sol 88): a side authority that a quantum computer forges in place of the owner. swapOwner (OwnerManager.sol 108) and disableModule are authorized (SelfAuthorized.sol 10).
+SafeProxy (slot 0) delegates to 0x370bf06c515566e5d8486ec24fd80734e032336b, Safe 1.4.1 rebuilt with solc 0.8.27. checkNSignatures (Safe.sol) accepts per slot an ERC-1271 owner contract (318), an eth_sign or plain ECDSA signature (332), each required to be an owner (336). Threshold 1, owner 0xd1f802f1cce0b6497f8d5dc8526e7b3021166890, an EOA with an EIP-7702 delegation, which still recovers. The enabled module 0xd79595eb84154c61fe7d45228d2c435348e7c39d (unverified) has moveNative and moveToken gated to a constant operator 0xa5b107fbc676c32d2beb453db3e9abf6cfe49798 (an EOA), which calls execTransactionFromModule (ModuleManager.sol 88): a side authority that a quantum computer forges in place of the owner. moveToken was called like moveNative and succeeds for the operator, so it moves any token the Safe holds the same way. swapOwner (OwnerManager.sol 108) and disableModule are authorized (SelfAuthorized.sol 10).
 
 ### Checks
 
@@ -243,7 +257,4 @@ SafeProxy (slot 0) delegates to 0x370bf06c515566e5d8486ec24fd80734e032336b, Safe
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source and on-chain calls (task #557, row 93 of the post-snapshot proxy rows of #524).
-
-### Questions
-
-- moveToken's body was not decompiled; only moveNative was called.
+- 2026-12-09: confirmed on a second reading; moveToken called for the operator and refused for the owner (task #849).

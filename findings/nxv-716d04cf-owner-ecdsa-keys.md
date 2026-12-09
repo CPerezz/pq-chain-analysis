@@ -2,7 +2,7 @@
 id: nxv-716d04cf-owner-ecdsa-keys
 format: 2
 title: Two forged ECDSA owner keys could move everything this NXV multisig holds
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Two forged owner keys take all funds; the fix needs the owners to replace their ECDSA keys with post-quantum
   signers.
@@ -138,7 +138,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkNSignatures loops ecrecover and requires each recovered signer to be an owner (NXV.sol 175-177); the only 0x1626ba7e text is an unused interface constant."
+  claims: "819474a09dd776da2b7f485bde225e00e0be1c1388249bb46d0b57897b0ceaaa"
 related: []
 ---
 
@@ -167,3 +173,4 @@ XMultiSigProxy delegates every call to NXV 0x38e9e653ca941060d2454315eb260291746
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source and on-chain calls (task #557, row 91 of the post-snapshot proxy rows of #524).
+- 2026-12-09: confirmed on a second reading; no question was open (task #849).
