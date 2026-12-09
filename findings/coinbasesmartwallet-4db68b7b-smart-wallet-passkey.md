@@ -1,8 +1,8 @@
 ---
-id: coinbasesmartwallet-49890551-smart-wallet-passkey
+id: coinbasesmartwallet-4db68b7b-smart-wallet-passkey
 format: 2
 title: Coinbase Smart Wallet with a passkey owner a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One P-256 passkey owner controls the wallet; its owners can fix it by adding a PQ signer and removing the passkey.
 category: classical-exposure
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-08
 block: 26588900
 contract:
-  address: "0x49890551f12c2783ba8de6746141227e76ba113d"
+  address: "0x4db68b7b3b548888e145c501b75df4aefa91ba18"
   name: "CoinbaseSmartWallet"
   project: coinbase
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x49890551f12c2783ba8de6746141227e76ba113d#code
+  code_url: https://etherscan.io/address/0x4db68b7b3b548888e145c501b75df4aefa91ba18#code
   proxy_of: "0x00000110dcdedc9581cb5ecb8467282f2926534d"
   copies: 1
   family:
   upgradeable: "yes"
   admin:
 value:
-  usd: 32012
+  usd: 61293
   whose: users
   basis: held
 activity:
@@ -140,28 +140,28 @@ checks:
   for:
   - notes
 - id: next
-  call: '0x49890551f12c2783ba8de6746141227e76ba113d'
+  call: '0x4db68b7b3b548888e145c501b75df4aefa91ba18'
   fn: 'nextOwnerIndex()(uint256)'
   is: '2'
   says: 'the wallet has used 2 owner slots'
   for:
   - evidence-3
 - id: owner0
-  call: '0x49890551f12c2783ba8de6746141227e76ba113d'
+  call: '0x4db68b7b3b548888e145c501b75df4aefa91ba18'
   fn: 'ownerAtIndex(uint256)(bytes)'
   args:
   - 0
-  is: '0xef9b4de381a547f2543dbd6d3d5e53afacea1a3ba34b700f184a72b2c61d869ed2a4e8d2788f0df1781a721f2ac00a571113be607aca599c7a790c1cc64946a6'
+  is: '0xb9c3f4df410fe3d2ba6ce93fe322af3f00f3ec118f547bc878607123def786d601389acdf011b7a5ec1e0dca77b384199129ec2558495c39ab8ce922b83dd0e5'
   says: 'owner slot 0 holds a 64-byte P-256 public key'
   for:
   - evidence-3
   - justification
 - id: owner1
-  call: '0x49890551f12c2783ba8de6746141227e76ba113d'
+  call: '0x4db68b7b3b548888e145c501b75df4aefa91ba18'
   fn: 'ownerAtIndex(uint256)(bytes)'
   args:
   - 1
-  is: '0x0000000000000000000000001a62cedf99d748c8f676e67dfce5bb3dd89597a2'
+  is: '0x000000000000000000000000e84ebb96c1c33ab8e2aef62c02b9ee43f983a990'
   says: 'owner slot 1 holds a 32-byte address owner'
   for:
   - evidence-3
@@ -170,7 +170,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-b01a-70da-93c6-bf0cbb4c2557, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pinned owner reads show an active P-256 key; verified code accepts its signature for execution and owner-authorized upgrades, and no listed finding covers this address."
+  claims: "3ff1869834ca6b8ceae42d6a990d78306ce19556a2edae4964a1a76651758047"
 related: []
 ---
 
@@ -182,7 +188,7 @@ This wallet runs any user operation or ERC-1271 signature that one owner signs. 
 
 - The [verified code](https://etherscan.io/address/0x00000110dcdedc9581cb5ecb8467282f2926534d#code) checks a 64-byte owner as a P-256 passkey with WebAuthn, and one owner's signature authorizes a user operation.
 - Its [owner functions](https://etherscan.io/address/0x00000110dcdedc9581cb5ecb8467282f2926534d#code) let any one owner move funds, add or remove owners and upgrade the wallet.
-- The [wallet](https://etherscan.io/address/0x49890551f12c2783ba8de6746141227e76ba113d) has 2 current owners: 1 passkey (P-256) key and 1 address.
+- The [wallet](https://etherscan.io/address/0x4db68b7b3b548888e145c501b75df4aefa91ba18) has 2 current owners: 1 passkey (P-256) key and 1 address.
 
 ## Reviewer notes
 
@@ -200,9 +206,9 @@ The address is an ERC-1967 proxy to CoinbaseSmartWallet 0x00000110dcdedc9581cb5e
 - eth_getCode at block 26,588,900: 61 bytes
 - EIP-1967 implementation slot at block 26,588,900: 0x00000110dcdedc9581cb5ecb8467282f2926534d
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,588,900: no answer
-- Sourcify/Blockscout for 0x49890551f12c2783ba8de6746141227e76ba113d: not verified
+- Sourcify/Blockscout for 0x4db68b7b3b548888e145c501b75df4aefa91ba18: not verified
 - Sourcify/Blockscout for 0x00000110dcdedc9581cb5ecb8467282f2926534d: verified, name CoinbaseSmartWallet
-- value at block 26,588,900: 22.45 ETH + 1 priced token = $32,012
+- value at block 26,588,900: 42.82 ETH + 1 priced token = $61,293
 
 ### History
 

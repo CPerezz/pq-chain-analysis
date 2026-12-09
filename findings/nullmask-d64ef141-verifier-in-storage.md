@@ -2,7 +2,7 @@
 id: nullmask-d64ef141-verifier-in-storage
 format: 2
 title: 'Nullmask''s shielded pool pays out on proofs a quantum computer could forge'
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'A forged withdrawal proof drains the pool; its admin can point the stored verifier elsewhere.'
 category: classical-exposure
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: 'Repoint shieldedWithdrawalVerifier and the other two verifiers to post-quantum ones with setVerifiers once they exist.'
+action: Replace the pool's verifiers with post-quantum verification, including compatible proof generation.
 evidence_level: source
 checks:
 - id: 'getter'
@@ -84,12 +84,50 @@ checks:
   says: 'the admin is the pool''s upgrade controller'
   for:
   - notes
+- id: controller-admin
+  call: '0xcd12496c9821075fd807c3488f3e0020715ded27'
+  fn: 'admin()(address)'
+  is: '0xb2b1a7b415dbdf38308ba8206b0aed433ed0706f'
+  says: the controller authorizes this Safe as its admin
+  for: [justification, action, notes]
+- id: controller-rule
+  source: '0xcd12496c9821075fd807c3488f3e0020715ded27'
+  file: project/contracts/upgrade/AdminUpgradeController.sol
+  lines: [33, 35]
+  has: 'return caller == admin;'
+  says: the stored admin alone satisfies the controller's authorization check
+  for: [justification, action, notes]
+- id: admin-authorized
+  call: '0xcd12496c9821075fd807c3488f3e0020715ded27'
+  fn: 'canUpgrade(address,address)(bool)'
+  args: ['0xb2b1a7b415dbdf38308ba8206b0aed433ed0706f', '0x0000000000000000000000000000000000000000']
+  is: true
+  says: the Safe passes the same authorization query used for pool administration
+  for: [justification, action, notes]
+- id: admin-threshold
+  call: '0xb2b1a7b415dbdf38308ba8206b0aed433ed0706f'
+  fn: 'getThreshold()(uint256)'
+  is: 2
+  says: the admin Safe requires two signatures
+  for: [justification, notes]
+- id: admin-owners
+  call: '0xb2b1a7b415dbdf38308ba8206b0aed433ed0706f'
+  fn: 'getOwners()(address[])'
+  is: ['0x51429d3a233579e7a46e3848e331dd0fd34674e0', '0x7b7e20a81edca925b8110200da13e52debc45cf3', '0x5fac594f0777fd0dc25b8234fbc2f1cf50b1c641']
+  says: the admin Safe has three owners
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-b01a-70da-93c6-bf0cbb4c2557, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Nullmask.sol:1223-1252 gates payouts on the stored Honk verifier's BN254 pairing; setVerifiers and the pinned controller checks establish admin replacement."
+  claims: "5e25336d7d041795fe77ebd8bbd02a2dacb47297e84e9b0e44a0948f1a0d592f"
 related: []
 ---
 
@@ -117,12 +155,10 @@ shieldedWithdrawal (Nullmask.sol line 1223) builds the public inputs, calls _ver
 - Sourcify/Blockscout for 0x8b5e7c7399a1b4c15d2ae9ee3cfff40a2468797b: verified, name Nullmask
 - value at block 26,588,000: 18.76 ETH + 1 priced token = $39,614
 - Found from XATU traces: the proxy's implementation calls 0x8ef11508, a BN254 verifier of the curve census (#307), in 17,299 transactions from block 25,890,000; the proxy does not hold the verifier address in its code.
+- The controller's admin is the 2-of-3 Safe 0xb2b1a7b415dbdf38308ba8206b0aed433ed0706f; canUpgrade(admin, zero) returns true. Nullmask's _isAdmin uses that query (715-716), so one operator controls verifier replacement. No deployed compatible post-quantum verifier is asserted.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #309.
-
-### Questions
-
-- Who holds the upgrade controller's admin role, and is it a multisig?
+- 2026-12-09: confirmed the controller's 2-of-3 admin and its authorization at the pinned block; retained LOW for one operator's setting change.
