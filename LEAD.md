@@ -126,6 +126,12 @@ card: holds, or the rejection's class and reason. A card found wrong is correcte
 claims change, with its own recorded check) or, when it is not affected, removed by an owner; then the correction
 loop. One task a day while lanes are being filed; more when a lane's outcomes look unlike the others'.
 
+Second readings rotate through the non-Claude readers `tools/verify_card.py --reader` builds in: `codex`, and
+`cursor-agent` (Gemini, GPT or Grok, picked with `--reader cursor-agent:<model>`). A refusal exits 3 and records
+nothing: note the task's row as "not checked: refused by X" and send that card to the next family in the rotation.
+A family that refuses repeatedly goes in the round's report, so a pattern of refusals is visible, not silently
+skipped.
+
 The owners' rule (2026-12-08): an author with more than one wrong card in twenty has every card filed since their
 last clean sample read again before another lane is cut for them, and their person is told; twice in a row, an owner
 decides whether they stay listed.

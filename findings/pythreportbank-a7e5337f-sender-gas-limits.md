@@ -13,6 +13,7 @@ block: 26438999
 contract:
   address: '0xa7e5337ffc8a2d08175ff3a5c99d6b043a944355'
   name: PythReportBank
+  project: curve
   code: verified
   code_url: https://etherscan.io/address/0xa7e5337ffc8a2d08175ff3a5c99d6b043a944355#code
   copies: 1
@@ -65,6 +66,14 @@ checks:
   - evidence-1
   - justification
   - what
+- id: team
+  source: '0xa7e5337ffc8a2d08175ff3a5c99d6b043a944355'
+  file: 'contracts/PythReportBank.vy'
+  line: 30
+  has: '@author curve.fi'
+  says: 'the contract''s author line names curve.fi'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -86,6 +95,12 @@ reviews:
     gas limit and passes with more gas: LOW PQ-18. The reader refreshed the dossier''s name and verification (the
     tool now finds verified source) and resubmitted the author''s unchanged draft so the header shows them; the
     refuter had agreed with the card.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team curve: PythReportBank.vy line 30 of the verified source reads \"@author curve.fi\"; the card's other checks still hold on the node."
+  claims: "1918dd41a34d00bd3597bfa93f5df45b72d7e0ab2fe1dec97e5e864211f08890"
 related: []
 ---
 
@@ -105,6 +120,7 @@ Transaction 0x1c71e7e1 from 0x73241e98 (gas limit 67,686) used 66,838 gas. On th
 
 ### Checks
 
+- Team: line 30 of contracts/PythReportBank.vy in the verified source reads "@author curve.fi".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: A gas amount fixed in the code: the replay with 300,000 more gas succeeds.
 

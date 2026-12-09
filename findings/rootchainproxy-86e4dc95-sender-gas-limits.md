@@ -14,6 +14,7 @@ block: 26438999
 contract:
   address: '0x86e4dc95c7fbdbf52e33d563bbdb00823894c287'
   name: RootChainProxy
+  project: polygon
   code: verified
   code_url: https://etherscan.io/address/0x86e4dc95c7fbdbf52e33d563bbdb00823894c287#code
   copies: 1
@@ -113,6 +114,14 @@ checks:
   says: submitCheckpoint has the StakeManager check the validator signatures
   for:
   - evidence-2
+- id: team
+  source: '0x1d9ee26f794676acf56bac9a479f766403d0f5cc'
+  file: 'contracts/common/misc/UpgradableProxy.sol'
+  line: 9
+  has: 'keccak256("matic.network.proxy.implementation")'
+  says: 'the proxy''s storage slot is named for matic.network, Polygon''s earlier name'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -139,6 +148,12 @@ reviews:
     run with the study''s engine, 2026-12-02; 3,000,000 more in the study''s readings). The sender''s gas limit,
     which the sender raises: LOW PQ-18 (the study lead asked for CRITICAL or HIGH only if more gas could not fix it). The
     reader changed the action per the refuter''s objection (raise by up to 1,000,000, the amount replayed, not 600,000).'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team polygon: UpgradableProxy.sol line 9 of the verified source reads \"keccak256(\"matic.network.proxy.implementation\")\"; the card's other checks still hold on the node."
+  claims: "28e28c78dff950292ab65fea6d287a1bf780ba051bef0d4ed407eda6f7a04731"
 related: []
 ---
 
@@ -159,6 +174,7 @@ submitCheckpoint on RootChain (implementation 0x536c55cf, line 861) calls StakeM
 
 ### Checks
 
+- Team: line 9 of contracts/common/misc/UpgradableProxy.sol in the verified source reads "keccak256("matic.network.proxy.implementation")".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: A gas amount fixed in the code: ecrecover is Solidity's builtin, which forwards all gas (ECVerify.sol line 29); the failure at 300,000 more is the 63/64 rule starving an inner call, not a fixed amount.
 

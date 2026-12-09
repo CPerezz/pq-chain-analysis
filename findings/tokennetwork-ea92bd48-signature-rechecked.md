@@ -13,6 +13,7 @@ block: 26438999
 contract:
   address: '0xea92bd481e54bbb9bb6c927970a54e82ee26c6b4'
   name: TokenNetwork
+  project: raiden-network
   code: verified
   code_url: https://etherscan.io/address/0xea92bd481e54bbb9bb6c927970a54e82ee26c6b4#code
   copies: 5
@@ -28,6 +29,13 @@ action: Deprecate this network to stop new channels, and ask participants to set
   move to real code.
 evidence_level: source
 checks:
+- id: project
+  source: '0xea92bd481e54bbb9bb6c927970a54e82ee26c6b4'
+  file: data/source/raiden/TokenNetwork.sol
+  line: 1213
+  has: https://github.com/raiden-network/raiden-contracts/issues/188
+  says: the channel-settlement documentation links the Raiden Network contracts repository
+  for: [notes]
 - id: raiden
   source: '0xea92bd481e54bbb9bb6c927970a54e82ee26c6b4'
   file: data/source/raiden/TokenNetwork.sol
@@ -186,6 +194,12 @@ reviews:
     flips a deprecation switch that does not gate close or settle; channels 1, 142, 159 and 168 open and 58 closed
     but unsettled at the block. Both refuters agree; Claude read the sheet. CRITICAL, kept; waits for the study lead''s sign-off
     before filing.'
+- who: "parithosh:01a257b2-4e96, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: TokenNetwork.sol:1213 links Raiden's repository; 534-543 and 635-642 recheck balance proofs, ECVerify rejects zero, and 1468-1474 settles absent proofs as zero; pinned checks hold."
+  claims: "7efe549e2d571ac6588ae4b98c3e9835e79bb1663b50d0266eb8badf252f4119"
 related: []
 ---
 
@@ -208,6 +222,7 @@ Participants deposit DAI into a channel (setTotalDeposit) and pay each other off
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 5 addresses run this code.
+- Team attribution: TokenNetwork.sol:1213 links raiden-network/raiden-contracts; its header describes the Raiden Network channels it manages.
 - Ruled out: an ERC-1271 or code-size branch: ECVerify (lines 5-40) only calls ecrecover.
 - Ruled out: a path without the partner's signature: setTotalWithdraw recovers both participants' signatures (lines 408-421), itself needing the withdrawing participant's own signature; that migration hazard is separate and not folded in here.
 - Ruled out: unused implementation: the address is not a proxy target; it holds its own channels (channel 168 Opened) and 798.95 DAI.

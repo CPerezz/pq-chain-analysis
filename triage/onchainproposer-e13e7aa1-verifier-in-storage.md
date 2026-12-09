@@ -1,0 +1,148 @@
+---
+id: onchainproposer-e13e7aa1-verifier-in-storage
+format: 2
+title: This ethrex rollup publishes withdrawals on quantum-forgeable proofs
+status: candidate
+severity: LOW
+justification: 'A forged SP1 proof publishes false withdrawals from the bridge; the owner can repoint the stored verifier.'
+category: quantum-exposure
+pattern: PQ-7
+study:
+as_of: 2026-12-08
+block: 26588000
+contract:
+  address: "0xe13e7aa1b8992f20bbc7b7d7dbc9294a1a8f6400"
+  name: "OnChainProposer"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0xe13e7aa1b8992f20bbc7b7d7dbc9294a1a8f6400#code
+  proxy_of: "0xd4c9596d0c677da9deb259911495357941d3f160"
+  copies: 1
+  family:
+  upgradeable: "yes"
+  admin: "0x057f9151299c389a7e638e22b6f43565fe78e9f2"
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: 'Move the stored SP1 verifier to a post-quantum one with a reinitializer once SP1 ships one.'
+evidence_level: source
+checks:
+- id: 'getter'
+  call: '0xe13e7aa1b8992f20bbc7b7d7dbc9294a1a8f6400'
+  fn: 'SP1_VERIFIER_ADDRESS()(address)'
+  is: '0x50acfbedecf4cbe350e1a86fc6f03a821772f1e5'
+  says: 'the proposer keeps its SP1 verifier''s address in storage'
+  for:
+  - what
+  - evidence-1
+- id: 'require'
+  call: '0xe13e7aa1b8992f20bbc7b7d7dbc9294a1a8f6400'
+  fn: 'REQUIRE_SP1_PROOF()(bool)'
+  is: true
+  says: 'an SP1 proof is required'
+  for:
+  - what
+- id: 'norisc0'
+  call: '0xe13e7aa1b8992f20bbc7b7d7dbc9294a1a8f6400'
+  fn: 'REQUIRE_RISC0_PROOF()(bool)'
+  is: false
+  says: 'no RISC Zero proof is required beside it'
+  for:
+  - what
+- id: 'notdx'
+  call: '0xe13e7aa1b8992f20bbc7b7d7dbc9294a1a8f6400'
+  fn: 'REQUIRE_TDX_PROOF()(bool)'
+  is: false
+  says: 'no TDX attestation is required beside it'
+  for:
+  - what
+- id: 'verify-call'
+  source: '0xd4c9596d0c677da9deb259911495357941d3f160'
+  file: 'ethrex-v9/crates/l2/contracts/src/l1/OnChainProposer.sol'
+  line: 507
+  has: 'ISP1Verifier(SP1_VERIFIER_ADDRESS).verifyProof('
+  says: 'verifyBatch checks the batch with the stored SP1 verifier'
+  for:
+  - what
+  - evidence-1
+- id: 'withdrawals'
+  source: '0xd4c9596d0c677da9deb259911495357941d3f160'
+  file: 'ethrex-v9/crates/l2/contracts/src/l1/OnChainProposer.sol'
+  line: 346
+  has: 'ICommonBridge(BRIDGE).publishWithdrawals('
+  says: 'a verified batch publishes its withdrawals to the bridge'
+  for:
+  - what
+  - justification
+- id: 'setter'
+  source: '0xd4c9596d0c677da9deb259911495357941d3f160'
+  file: 'ethrex-v9/crates/l2/contracts/src/l1/OnChainProposer.sol'
+  line: 261
+  has: 'SP1_VERIFIER_ADDRESS = sp1verifier;'
+  says: 'the owner''s reinitializer can replace the verifier'
+  for:
+  - justification
+  - action
+- id: 'bridge'
+  call: '0xe13e7aa1b8992f20bbc7b7d7dbc9294a1a8f6400'
+  fn: 'BRIDGE()(address)'
+  is: '0x74f7018a6dd21d47e7d2ee6507624d3df844283c'
+  says: 'the rollup''s bridge'
+  for:
+  - notes
+- id: 'bn254-sp1'
+  bytecode: '0x50acfbedecf4cbe350e1a86fc6f03a821772f1e5'
+  has: '30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47'
+  says: 'the sp1 verifier''s code embeds BN254''s base field modulus'
+  for:
+  - what
+  - evidence-2
+sources:
+- who: "parithosh:01a257b2-5f1e"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+This ethrex L2's proposer accepts each batch on an SP1 proof alone, checked by the verifier whose address it keeps in storage, then publishes the batch's withdrawals to the bridge. The SP1 proof ends in a BN254 Groth16 check, so a quantum computer can forge a batch that withdraws the bridge's funds.
+
+## Evidence
+
+- [verifyBatch](https://etherscan.io/address/0xd4c9596d0c677da9deb259911495357941d3f160#code) checks the proof with SP1_VERIFIER_ADDRESS, the only proof required here.
+- The stored [SP1 verifier](https://etherscan.io/address/0x50acfbedecf4cbe350e1a86fc6f03a821772f1e5#code) is a BN254 Groth16 verifier.
+
+## Reviewer notes
+
+### Mechanism
+
+verifyBatch (OnChainProposer.sol line 402, owner only) checks the SP1 proof against SP1_VERIFIER_ADDRESS (line 507) when REQUIRE_SP1_PROOF; RISC Zero and TDX are off at the block. A verified batch makes its withdrawals claimable on the CommonBridge (publishWithdrawals, line 346). SP1_VERIFIER_ADDRESS is storage, set at initialize and by the owner's initializeSp1Patch (line 261); it points at SP1 v5.0.0's Groth16 verifier, which has its own card.
+
+### Checks
+
+- eth_getCode at block 26,588,000: 130 bytes
+- EIP-1967 implementation slot at block 26,588,000: 0xd4c9596d0c677da9deb259911495357941d3f160
+- EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,588,000: 0x057f9151299c389a7e638e22b6f43565fe78e9f2
+- Sourcify/Blockscout for 0xe13e7aa1b8992f20bbc7b7d7dbc9294a1a8f6400: verified, name ERC1967Proxy
+- Sourcify/Blockscout for 0xd4c9596d0c677da9deb259911495357941d3f160: verified, name OnChainProposer
+- value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
+- Found from XATU traces: calls from the proxy to the SP1 gateway; the proposer now points directly at 0x50acfbed (read at the block). The bridge holds 0.21 ETH at the block.
+
+### History
+
+- 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
+- 2026-12-09: judgment written for issue #309.
+
+### Questions
+
+- Which chain is this (ethrex deployment)? The team is not established from source.
+- verifyBatch is owner only (a timelock): does a forger also need that key?

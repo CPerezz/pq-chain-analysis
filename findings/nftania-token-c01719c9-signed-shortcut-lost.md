@@ -81,13 +81,32 @@ checks:
   - what
 - id: approve-body
   source: '0xc01719c9998f5114f92f67ef171b78fc2047acbf'
-  file: '@openzeppelin/contracts/token/ERC20/ERC20.sol'
-  line: 136
+  file: contracts/token.sol
+  line: 390
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-adds
+  source: '0xc01719c9998f5114f92f67ef171b78fc2047acbf'
+  file: contracts/token.sol
+  line: 391
+  has: return status = increaseAllowance (spender, amount);
+  says: the token's own approve adds the amount to the allowance instead of setting it
+  for:
+  - evidence-2
+  - notes
+- id: approve-sets
+  source: '0xc01719c9998f5114f92f67ef171b78fc2047acbf'
+  file: '@openzeppelin/contracts/token/ERC20/ERC20.sol'
+  line: 318
+  has: '_allowances[owner][spender] = amount;'
+  says: the allowance approve raises is the one permit sets
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: match
   source: '0xc01719c9998f5114f92f67ef171b78fc2047acbf'
   file: '@openzeppelin/contracts/token/ERC20/extensions/draft-ERC20Permit.sol'
@@ -120,7 +139,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Nftania_Token.approve (contracts/token.sol:390) calls increaseAllowance (line 391): it adds to the allowance permit sets (ERC20.sol:318) instead of setting it. The direct way stays, so the card hol..."
+  claims: "217a71e5b1c4927cfcb2b9efe7de07773560a2d99d0ccff39aa4758dda391172"
 related: []
 ---
 
@@ -131,13 +156,13 @@ The NFT2 token lets a holder approve a spender with an ECDSA-signed permit or wi
 ## Evidence
 
 - [permit](https://etherscan.io/address/0xc01719c9998f5114f92f67ef171b78fc2047acbf#code) recovers the signer with ECDSA and requires it to equal the holder; the code never asks the holder's account.
-- [approve](https://etherscan.io/address/0xc01719c9998f5114f92f67ef171b78fc2047acbf#code) sets the caller's own allowance without a signature.
+- [approve](https://etherscan.io/address/0xc01719c9998f5114f92f67ef171b78fc2047acbf#code) raises the caller's own allowance without a signature.
 
 ## Reviewer notes
 
 ### Mechanism
 
-permit (@openzeppelin/contracts/token/ERC20/extensions/draft-ERC20Permit.sol, line 49) builds its digest and recovers the signer on line 64; the recovered address must equal the holder (line 65) before the allowance is set. approve (@openzeppelin/contracts/token/ERC20/ERC20.sol, line 136) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (@openzeppelin/contracts/token/ERC20/extensions/draft-ERC20Permit.sol, line 49) builds its digest and recovers the signer on line 64; the recovered address must equal the holder (line 65) before the allowance is set. approve (contracts/token.sol, line 390), the token's own approve, calls increaseAllowance, which adds the amount to the caller's allowance on line 318 of @openzeppelin/contracts/token/ERC20/ERC20.sol, the allowance permit sets. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -151,3 +176,4 @@ permit (@openzeppelin/contracts/token/ERC20/extensions/draft-ERC20Permit.sol, li
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the function that runs at this address, not another body of it in the source.
