@@ -251,6 +251,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-checked after the #364 second-reading follow-ups: every check re-read passes; the exit claim is now a question, and the added authority facts are each backed by a call or source check."
   claims: "ee3b88118e58ac15fe5c61bca24fcdce87cf6e48767a3a40b9b8f1c53ceca43c"
+- who: "skylenet:T-01a25bf2-fcf0-7683-b6fd-bf216e7c50ec, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: every claim's check passed: VERIFIER is the immutable gateway (0x397a5f7f) routing to the unfrozen v6.1.0 Groth16/BN254 verifier, and the router releases the checked escrow on verified membership"
+  claims: "0d55f820f85af4526f6bf575d6d1367082641fbd4c882f791b4c4875aab424c3"
 related: []
 ---
 

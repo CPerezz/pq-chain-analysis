@@ -103,7 +103,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25bf2-fcf0-7683-b6fd-bf216e7c50ec, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: recover check settles it: sponsorship passes only if ECDSA recovers stored verifyingSigner (line 221); signer and deposit checks confirm the live funded path; no ERC-1271 alternative."
+  claims: "abbc80ca8e13f861ca808b970cbe3d6ab94a38bb18d5429b363cdc136f63444e"
 related: []
 ---
 

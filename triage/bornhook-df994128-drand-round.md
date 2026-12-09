@@ -119,6 +119,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Drand.sol:57-124 fixes the BLS key and hashes its round signature; BornHook.sol:531-556 derives the sampling time and seed, samples the trading register and credits the landed house."
   claims: "39d4dda3e3c3726ddfc8b0d143122bd9aa2befadd53f4aae98a2a5a960ea7758"
+- who: "skylenet:T-01a25bf2-fcf0-7683-b6fd-bf216e7c50ec, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: Claims settled: BornHook.sol:532/537/556 verify the drand signature, sample the house and credit it; one pairing vs the fixed key; live, lastShot=lastDrandShot=498815; no setter or upgrade"
+  claims: "bd81166b0f8df960275a2531c1ecc294507862f715d84a40d7e58f5281d92232"
 related: []
 ---
 

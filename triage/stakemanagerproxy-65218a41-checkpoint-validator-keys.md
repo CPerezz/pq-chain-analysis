@@ -175,7 +175,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25bf2-fcf0-7683-b6fd-bf216e7c50ec, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: checkSignatures recovers ECDSA votes and requires 2/3+1 stake (StakeManager.sol:513,748); checkpoint tx, registry wiring and upgrade path all check out; PQ-17 card is a different issue"
+  claims: "d5e02100af23b73dc7f6af594b18913472be1e41cd3d8f6f09466389a7d50684"
 related: []
 ---
 

@@ -136,7 +136,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25bf2-fcf0-7683-b6fd-bf216e7c50ec, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: route-v6 and v6-pairing settle it: the open v6.1.0 route 0x4388a21c\u21920xb69f\u2026f4e2 ends in the BN254 pairing (Groth16Verifier.sol:557) and routed-tx shows a proof passing through it"
+  claims: "0463a47ae03a426bc286bab2fa13481846eec0303cd2593ff15bb91f32e118cc"
 related: []
 ---
 

@@ -110,6 +110,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SupraGeneratorContract.sol:397-419 binds each request to a BLS signature and hashes it into outputs; the BN254 pairing, live router binding and owner upgrade path support the stated exposure."
   claims: "5aa912ed7250f2c946c43a92f4dd3c68478fcbecf8ea54bdd181dc7c0179ee42"
+- who: "skylenet:T-01a25bf2-fcf0-7683-b6fd-bf216e7c50ec, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: verify/pairing/key/router-generator checks settle it: BLS.verifySingle pairs the stored BN254 G2 key via precompile 8 on the router's live generator path"
+  claims: "21ee18863a91ed87ed8a89c39942993bac610722c9db1ff55329891a4f918ceb"
 related: []
 ---
 
