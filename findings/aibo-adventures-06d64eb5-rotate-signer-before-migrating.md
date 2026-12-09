@@ -4,7 +4,7 @@ format: 2
 title: 'Aibo_Adventures: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Sales are off. If the owner reopens a signed sale, a signer with real code breaks those mints.
+justification: Whitelist minting reached its cap. If the owner reopens the raffle, a signer with real code breaks raffle mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -113,6 +113,33 @@ checks:
   - what
   - evidence-2
   - notes
+- id: whitelist-cap
+  source: '0x06d64eb560f15148ce358239f3bc1c62545b6d70'
+  file: contracts/Aibo.sol
+  lines: [132, 136]
+  has: nextTokenId + amount > MAX_WHITELIST_SUPPLY + NUM_RESERVED_FOR_TEAM
+  says: the whitelist supply cap is checked before the signature
+  for: [what, justification, notes]
+- id: supply
+  call: '0x06d64eb560f15148ce358239f3bc1c62545b6d70'
+  fn: totalSupply()(uint256)
+  is: 5555
+  says: the current supply exceeds the whitelist cap of 4999
+  for: [what, justification, notes]
+- id: raffle-path
+  source: '0x06d64eb560f15148ce358239f3bc1c62545b6d70'
+  file: contracts/Aibo.sol
+  lines: [173, 180]
+  has: if(hash.toEthSignedMessageHash().recover(signature)!=signer) revert NotWhitelisted();
+  says: publicRaffle checks the signature after its own stage and supply checks
+  for: [what, evidence-1, notes]
+- id: raffle-setter
+  source: '0x06d64eb560f15148ce358239f3bc1c62545b6d70'
+  file: contracts/Aibo.sol
+  lines: [299, 301]
+  has: saleStatus = SaleStatus.PUBLIC_RAFFLE;
+  says: the owner can reopen the raffle stage
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -127,17 +154,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The whitelist and raffle mints recover with ECDSA against the stored signer and require their sale stage (lines 132, 174); saleStatus() is 0, INACTIVE; the owner can reopen with setWhitelistOn (line 296). Every claim is backed."
   claims: "e2bf62a0b2232ff02f597e9583e444526bfc51f262f1d5019b075763aca0ca3d"
+- who: "parithosh:01a25a85-8c20, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: OpenAI (GPT): The inactive stage closes both routes; the whitelist is capped out, while the owner can still reopen the signed raffle."
+  claims: "3f2540f34f09060b3cf1eb28ea2d54c24657802fff21c489744aa122a48fb8a5"
 related: []
 ---
 
 ## What happens
 
-Aibo checks the stored signer's ECDSA signature for whitelist and raffle mints, but sales are off. The owner can reopen them; then a signer that takes real code breaks those mints. EIP-7702 delegations still work. The signer can be replaced first.
+Aibo's whitelist mint reached its supply cap. The signed raffle mint is off, and the owner can reopen it. If the stored signer moves to real code, the raffle can no longer verify its signature. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [whitelistMint](https://etherscan.io/address/0x06d64eb560f15148ce358239f3bc1c62545b6d70#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner and setWhitelistOn](https://etherscan.io/address/0x06d64eb560f15148ce358239f3bc1c62545b6d70#code) change the signer and reopen the whitelist sale, which is off; only the owner can call them.
+- [publicRaffle](https://etherscan.io/address/0x06d64eb560f15148ce358239f3bc1c62545b6d70#code) recovers the signature with ECDSA and accepts only the stored signer.
+- The [owner-only setters](https://etherscan.io/address/0x06d64eb560f15148ce358239f3bc1c62545b6d70#code) can change the signer and reopen the raffle stage.
 - The address recovered in its latest signature check on record is [0x6884…08a9](https://etherscan.io/address/0x6884efd53b2650679996d3ea206d116356da08a9), an account without code.
 
 ## Reviewer notes
@@ -150,7 +183,7 @@ whitelistMint (contracts/Aibo.sol, line 118) recovers a signer on line 136 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- The signature path is dormant: saleStatus() is 0 (INACTIVE), so the whitelist and raffle mints, which recover at lines 136 and 179, revert at lines 132 and 174. The owner, an account without code that has sent transactions, can reopen them with setWhitelistOn (line 296) or setPublicRaffleOn; the path is not closed for good.
+- saleStatus() is 0 (INACTIVE). The whitelist cap is 4,750 plus 249 reserved, below the current supply of 5,555. Changing the stage cannot lower the next token ID. The raffle has a higher cap of 7,500 plus 249 reserved; the owner can reopen it with setPublicRaffleOn.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 

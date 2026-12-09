@@ -4,7 +4,7 @@ format: 2
 title: 'AIC_Operatives: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: The private mint is closed. If the owner reopens it, a signer with real code breaks private mints.
+justification: Private minting is off and the sale cap is full. The owner can reopen it by changing both settings.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -122,6 +122,32 @@ checks:
   - what
   - evidence-2
   - notes
+- id: mint-cap
+  source: '0x0e64e8432a259c52846acdaf4e529125e840160f'
+  file: AIC_Operatives.sol
+  lines: [2103, 2106]
+  has: mintedCounter + tokenQuantity <= maxSaleSupply
+  says: privateMint checks the sale cap before the signature
+  for: [what, justification, notes]
+- id: minted-count
+  call: '0x0e64e8432a259c52846acdaf4e529125e840160f'
+  fn: mintedCounter()(uint256)
+  is: 1076
+  says: the sale minted 1076 tokens
+  for: [what, justification, notes]
+- id: sale-cap
+  call: '0x0e64e8432a259c52846acdaf4e529125e840160f'
+  fn: maxSaleSupply()(uint256)
+  is: 1076
+  says: the sale cap is 1076 tokens
+  for: [what, justification, notes]
+- id: cap-setter
+  source: '0x0e64e8432a259c52846acdaf4e529125e840160f'
+  file: AIC_Operatives.sol
+  lines: [2156, 2158]
+  has: maxSaleSupply = newCount;
+  says: the owner can raise the sale cap
+  for: [what, evidence-2, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -136,17 +162,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: privateMint, the only caller of matchAddresSigner, recovers with ECDSA against privateSigner and requires privateLive (line 2104), which is false; the owner can reopen it with togglePrivateStatus (line 2144). Every claim is backed."
   claims: "fd8dee9a9b2f068f62aca574cbc2266c32885e4f3f47dddfcacd8f4d2c56d01d"
+- who: "parithosh:01a25a85-8c20, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: OpenAI (GPT): The private mint is off and the sale cap is full; the same owner can toggle the flag and raise the cap."
+  claims: "8a919a569123c28a625a541ff12a36706dabf92f74c387c92e33fd1f524dae0c"
 related: []
 ---
 
 ## What happens
 
-AIC_Operatives checks the stored signer's ECDSA signature for private mints, but the private mint is closed. The owner can reopen it; then a signer that takes real code breaks private mints. EIP-7702 delegations still work. The signer can be replaced first.
+AIC_Operatives has turned off private minting and reached its sale cap. The owner can enable private minting and raise the cap. If the stored signer moves to real code, those mints cannot verify its signature. EIP-7702 delegations still work.
 
 ## Evidence
 
 - [matchAddresSigner](https://etherscan.io/address/0x0e64e8432a259c52846acdaf4e529125e840160f#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner and togglePrivateStatus](https://etherscan.io/address/0x0e64e8432a259c52846acdaf4e529125e840160f#code) change the signer and reopen the private mint, which is closed; only the owner can call them.
+- The [owner-only setters](https://etherscan.io/address/0x0e64e8432a259c52846acdaf4e529125e840160f#code) can change the signer, enable private minting and raise the sale cap.
 - The signer at the block is [0x7182…6449](https://etherscan.io/address/0x7182e03391a6d7c1b7c9bed13ee501ab859b6449), an account without code.
 
 ## Reviewer notes
@@ -159,7 +191,7 @@ matchAddresSigner (AIC_Operatives.sol, line 2088) recovers a signer on line 2090
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- The signature path is dormant: privateLive() is false, so privateMint, the caller of matchAddresSigner (line 2090), reverts at line 2104. The owner, an account without code that has sent transactions, can reopen it with togglePrivateStatus (line 2144); the path is not closed for good.
+- privateLive() is false and mintedCounter() equals maxSaleSupply(), 1076. privateMint checks both before the signature. The owner can enable the mint with togglePrivateStatus and raise the cap with setMax.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
