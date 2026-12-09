@@ -97,7 +97,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (saleStatus() read; Hipporium.sol:103); the owner can reopen it with setPresaleOn (line 165); recovery against the signer, no 1271 selector."
+  claims: "9f29f7375aec8cbc1370546d873bbf55bbde57afbf51ee7a8f6b73384bfc27f9"
 related: []
 ---
 

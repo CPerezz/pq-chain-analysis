@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: matchAddresSigner (HEROZ.sol:135) checks the ECDSA result against stored _signerAddress, neither 1271 selector is in the code, and live owner can rotate via setSignerAddress (line 87)."
   claims: "dea7656f799c919f0b8e80f0063d564d5f02a4a0ee0b3609b3113d18870a6c28"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleBuy is shut at the block (presaleLive() read; HEROZ.sol:62); the owner can reopen it with presaleOnOff (line 206); recovery against the signer, no 1271 selector."
+  claims: "bda363c8143c3c6861af24dafad988953e240e9889d9715672e75b9a50bc8dc6"
 related: []
 ---
 

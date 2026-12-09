@@ -107,7 +107,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWL is shut at the block (WL_STARTING_TIMESTAMP() read; Ghost.sol:201); the owner can reopen it with setStartTime (line 300); recovery against the signer, no 1271 selector."
+  claims: "8749bf310e0f9f2c02b249f7c65134405645776dada2f8dcf0f30be048cd50d4"
 related: []
 ---
 

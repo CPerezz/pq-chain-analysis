@@ -116,7 +116,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (startMintDate() read; gemma.sol:79); the owner can reopen it with setStartMintDate (line 147); recovery against the signer, no 1271 selector."
+  claims: "6777921e322c48b29d40948d35e3b6b069ebe72fa240354dd52f04aa751aaf3e"
 related: []
 ---
 

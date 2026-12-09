@@ -132,7 +132,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (discount_end() read; Geneticats.sol:72); the owner or a controller can reopen it with extendTime (line 129); recovery against the signer, no 1271 selector."
+  claims: "fe4d129060d0a2dda78e2545db5fde92d8dbcd897665ca551c73038c4720e725"
 related: []
 ---
 

@@ -112,7 +112,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getNFT is shut at the block (allowlistSaleActive() read; Itsuki.sol:103); the owner can reopen it with setallowlistSale (line 189); recovery against the signer, no 1271 selector."
+  claims: "bcfb31b412990c65f99bba71a1ef81883063b28ff4d7888497907b6aecb70590"
 related: []
 ---
 

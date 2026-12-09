@@ -113,7 +113,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (presaleLive() read; FlipperTheBird.sol:1479); the owner can reopen it with setPresaleLive (line 1632); recovery against the signer, no 1271 selector."
+  claims: "f880c3664dd5f439f984e6be5820537673f46edfd5cd7e12a94a8265eaa433a5"
 related: []
 ---
 

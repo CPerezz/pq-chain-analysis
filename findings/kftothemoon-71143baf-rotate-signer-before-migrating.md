@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mintAllowList compares ECDSA recovery with stored _signer (KFToTheMoon.sol:84), no 1271 selectors in code, and onlyOwner setSigner (line 65) rotates it; owner is a live EOA."
   claims: "937fa585996d4ae362e92d5b59fe4c86bc8f302ee2d716081e2e484adf6eb501"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintAllowList is shut at the block (_stage() read; KFToTheMoon.sol:78); the owner can reopen it with setStage (line 42); recovery against the signer, no 1271 selector."
+  claims: "996aae28bcba0819ec797771de7f6d75d303a8cc769e86d68fbaf5fa0c45c8e9"
 related: []
 ---
 

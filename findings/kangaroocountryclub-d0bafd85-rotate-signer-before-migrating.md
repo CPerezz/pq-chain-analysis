@@ -125,7 +125,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (presaleActive() read; KangarooCountryClub.sol:1532); the owner can reopen it with setPresaleActive (line 1658); recovery against the signer, no 1271 selector."
+  claims: "b50c128a136385b5b6691107715ae96a3f3b92be37376d7ffb869228debfde0c"
 related: []
 ---
 

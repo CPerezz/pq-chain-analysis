@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: withdraw (src/GameTreasury.sol:85) checks ECDSA.recover against the stored signer with no 1271 path; rotateSigner (line 98) replaces it; the signer has no code and the owner is a live key."
   claims: "b8b2c74d4ccdc60a5192d1e1eb14f11a42ca05f6da44d6f5fb2ef2032e41db8d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw is shut at the block (paused() read; GameTreasury.sol:78); the owner can reopen it with setPaused (line 104); recovery against the signer, no 1271 selector."
+  claims: "c984cf6eeca33f8ac0d653ff7258a016d5dd901f92c2afcaa5f67ad9098326e4"
 related: []
 ---
 

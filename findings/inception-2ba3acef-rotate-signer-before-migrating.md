@@ -132,7 +132,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: insiderMint is shut at the block (saleState() read; Inception.sol:53); the owner can reopen it with changeState (line 192); recovery against the signer, no 1271 selector."
+  claims: "802fde0bdbece2fc28ca70b1d33c170bb89f90846ac01fca966a90e328138d08"
 related: []
 ---
 

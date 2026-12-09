@@ -111,7 +111,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintGG is shut at the block (publicLive() read; GGMainContract.sol:123); the owner can reopen it with toggleWhiteList (line 173); recovery against the signer, no 1271 selector."
+  claims: "e705f7707ba32f70a5a8f3183df73a77ce4cf2c8b1a70a75dea6640e4a5ed8ae"
 related: []
 ---
 

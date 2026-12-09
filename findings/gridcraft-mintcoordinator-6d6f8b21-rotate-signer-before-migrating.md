@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: matchSignerAdmin (line 286) checks against the stored signer only, with no isValidSignature in the code; the live owner can replace it with setSigner (line 259); signer 0x48e1\u20266ea3 has no code."
   claims: "2fd045e8221834d5e12034e3b6e3ce5c9c1db4c2bd669320fefb9835ae99c084"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: allowListSale is shut at the block (allowSaleIsActive() read; Gridcraft_MintCoordinator.sol:64); the owner can reopen it with toggleAllowSale (line 237); recovery against the signer, no 1271 selector."
+  claims: "0db1fcf7de47f2136db30e0ca30565b66b30a7fb382ae07369c685e5f7fa2563"
 related: []
 ---
 

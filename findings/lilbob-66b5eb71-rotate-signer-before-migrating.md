@@ -116,7 +116,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPresale is shut at the block (saleOpen() read; NFT.sol:1679); the owner can reopen it with flipSaleState (line 1532); recovery against the signer, no 1271 selector."
+  claims: "1313629c9e4909a22863242f9f9734b039fbb5baa0c69a93ba287fb0d18ec79f"
 related: []
 ---
 

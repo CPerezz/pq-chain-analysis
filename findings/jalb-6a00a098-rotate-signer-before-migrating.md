@@ -122,6 +122,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verifySignature (ERC721JM.sol:209-213) checks ECDSA against stored _signer (slot 0xf = live EOA 0xd43e\u2026), no 1271; setSigner is callable by that same EOA, sole DEFAULT_ADMIN_ROLE holder."
   claims: "5c84c5e6ddd895bb884f63f42227b78d5658e87b54e0b404a20fac046fd53ef8"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintToken is shut at the block (isActive() read; ERC721JM.sol:163); the owner, a pauser, can reopen it with setActive (line 260); recovery against the signer, no 1271 selector."
+  claims: "2841ce74d0bcaeed6a1ceaaeee2973a14c9f17dc2f937dfbe06c2b81e8fb0bc5"
 related: []
 ---
 

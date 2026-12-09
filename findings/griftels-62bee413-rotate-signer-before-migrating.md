@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verifySignature (Griftels.sol:83,88) accepts only the stored signer, no 1271 selector in code, setSigner (line 91) onlyOwner rewrites it; owner is a live EOA."
   claims: "a25bd990a922e96c3c7279eb21080e17b8b9228b3bd712a3e008c70ca317aebd"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintByOwner is shut at the block (mintingEnabled() read; Griftels.sol:65); the owner can reopen it with setMintingEnabled (line 103); recovery against the signer, no 1271 selector."
+  claims: "1e20f35bd4a11bb9cc0705b8296691251e1966079c377f1e9088595828fb8174"
 related: []
 ---
 

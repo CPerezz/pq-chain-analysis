@@ -113,7 +113,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (presaleActive() read; GrayBoys.sol:103); the owner can reopen it with setPresaleActive (line 155); recovery against the signer, no 1271 selector."
+  claims: "b7bbb468aaf5b97935dbe0ba36ba070da4adcc4d00ee586a107669b60181dd02"
 related: []
 ---
 

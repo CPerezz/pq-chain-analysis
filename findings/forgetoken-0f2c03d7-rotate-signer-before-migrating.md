@@ -115,7 +115,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: safeMint is shut at the block (dropDuration() read; ForgeToken.sol:776); the owner can reopen it with setDropDuration (line 742); recovery against the signer, no 1271 selector."
+  claims: "efc8c1a1d359aa4a30ff849808dee1d260d22d54608850d5967581cd4958acde"
 related: []
 ---
 

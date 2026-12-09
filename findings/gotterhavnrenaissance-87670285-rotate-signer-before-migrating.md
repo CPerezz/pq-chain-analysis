@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: privateMint is shut at the block (privateSale() read; GotterhavnRenaissance.sol:59); the owner can reopen it with toggleSale (line 34); recovery against the signer, no 1271 selector."
+  claims: "c11991c065a4be45d0794f6298d59800693518b148541772a2eccc4672103eca"
 related: []
 ---
 

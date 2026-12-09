@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mintPublic checks ecrecover against the stored signerAddress (line 222) with no ERC-1271 path; the owner-only setSignerAddress (line 133) replaces it; the signer 0x7681\u2026c7af has no code."
   claims: "a1907b5acc8ab6bc272e7a288a93686f8293445774f632cd7d040377c8e9df66"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPublic is shut at the block (paused() read; KeepersOptimized.sol:293); the owner can reopen it with setPaused (line 127); recovery against the signer, no 1271 selector."
+  claims: "0f8defd43e1cfd8921f4eefd2f813906d5f16b641369cb75045fae82aedbeea1"
 related: []
 ---
 

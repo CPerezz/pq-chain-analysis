@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mintPublic compares ecrecover with stored signerAddress (KeepersOptimized.sol:223), no 1271 selector; onlyOwner setSignerAddress (:133) rotates it; signer 0x7681\u2026c7af has no code."
   claims: "87acadf5e12f5067b63130c2b913e6ff6e940402b540be24bbfa10f676146b5a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPublic is shut at the block (paused() read; KeepersOptimized.sol:294); the owner can reopen it with setPaused (line 127); recovery against the signer, no 1271 selector."
+  claims: "547c01ff5a044d8143c3713dfe704d6487d912e4e6a51acd3b78ff5e7200c168"
 related: []
 ---
 

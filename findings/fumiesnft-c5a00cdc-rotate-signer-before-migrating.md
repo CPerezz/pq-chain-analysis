@@ -125,7 +125,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: allowListMint is shut at the block (aLMint() read; FumiesNFT.sol:90); the owner can reopen it with toggleAL (line 58); recovery against the signer, no 1271 selector."
+  claims: "b430c52b35eeb8aa04271251cfb7c5efc67012b60f4dc6fd2a69da18f53254b3"
 related: []
 ---
 

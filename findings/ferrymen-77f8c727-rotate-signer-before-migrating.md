@@ -126,7 +126,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: allowListMint is shut at the block (isAllowList() read; Ferrymen.sol:64); the owner can reopen it with toggleAllowList (line 131); recovery against the signer, no 1271 selector."
+  claims: "d284deef0c1ce57afbf51f35fd935d102682003c11c1fb446e319212106e1da8"
 related: []
 ---
 

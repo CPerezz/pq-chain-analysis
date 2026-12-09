@@ -119,7 +119,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (presale() read; HalloweenFroggie.sol:130); the owner can reopen it with updateSale (line 80); recovery against the signer, no 1271 selector."
+  claims: "d4870872a1758d7e0f615fa828dff5f2b9387183fe5bf0cd91b2ce991e6e01a5"
 related: []
 ---
 

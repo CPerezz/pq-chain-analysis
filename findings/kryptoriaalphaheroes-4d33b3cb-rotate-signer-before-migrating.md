@@ -117,7 +117,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: updateTokenURI is shut at the block (_revealed() read; KryptoriaAlphaHeroes.sol:3666); the owner can reopen it with reveal (line 3542); recovery against the signer, no 1271 selector."
+  claims: "6f2f8bca05527d5c1c05a224a256f34eda5111a95e835731aaf835047541f4de"
 related: []
 ---
 

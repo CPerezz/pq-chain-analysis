@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (status() read; FortuneDao.sol:1772); the owner can reopen it with setStatus (line 1838); recovery against the signer, no 1271 selector."
+  claims: "2deb4c55409bf0734cdc786f9fff576909376ca954a4e25bb0cf29f84ee232fe"
 related: []
 ---
 

@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: presale (KOKODI.sol:87) needs an ECDSA signature from the stored authorizedSigner and has no 1271 path; the owner (a live account) can replace it via configure; the signer has no code at the block."
   claims: "d858bc46a37bfe7cb3bd4b20d265d39ca997b9a7f7b06ac6d97bf775c7cb10e2"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presale is shut at the block (publicSaleStartTimestamp() read; KOKODI.sol:86); the owner can reopen it with configure (line 51); recovery against the signer, no 1271 selector."
+  claims: "59d47b2e3fd387296906fc3b194af103ebfae774f35146666f16c45324c3cca4"
 related: []
 ---
 

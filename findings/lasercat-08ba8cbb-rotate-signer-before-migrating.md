@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: auctionMint is shut at the block (AuctionEpochSupply() read; LaserCat.sol:109); the owner can reopen it with setAuctionConfig (line 233); recovery against the signer, no 1271 selector."
+  claims: "9718e0d798973d29d9c9057ca1c01494058ce603865fbd220bc77e4d28991134"
 related: []
 ---
 

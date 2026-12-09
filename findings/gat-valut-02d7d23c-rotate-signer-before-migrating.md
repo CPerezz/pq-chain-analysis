@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verify (gat_valut.sol:74) compares the ECDSA-recovered address with the stored _signer, there is no 1271 selector, and onlyOwner _setSigner (line 65) is held by a live owner (no code)"
   claims: "3f5a1ea0f707aaa5777907cee126123783c69687bf8e43ae2851dc9374b6bdb1"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw is shut at the block (paused() read; gat_valut.sol:106); the owner can reopen it with setPaused (line 49); recovery against the signer, no 1271 selector."
+  claims: "a38f521c804fbf5df7ed3cb01e658c6735ee1a5bdd9c77e1b5806a85ddc79de7"
 related: []
 ---
 

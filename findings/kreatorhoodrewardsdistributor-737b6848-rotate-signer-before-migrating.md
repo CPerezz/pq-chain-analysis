@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: claim recovers via ECDSA.tryRecover (line 94) and requires owner() == signer (line 96); no ERC-1271 path; transferOwnership rotates the codeless owner 0xf4b4\u202698fc."
   claims: "bbb2522affb3f7326cde78e7bcd881ad958cfe9657c48d1921fd43c46923581b"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim is shut at the block (roundExpiryBlock() read; KreatorhoodRewardsDistributor.sol:72); the owner can reopen it with startNewRound (line 47); recovery against the signer, no 1271 selector."
+  claims: "f742351dfdd93ef640f72388c7675cdcf764d2371c3066dc2ac30cb993cd8073"
 related: []
 ---
 

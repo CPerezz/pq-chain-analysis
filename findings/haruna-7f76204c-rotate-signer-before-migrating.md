@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isWhitelisted (Haruna.sol:98-101) recovers with ECDSA against stored _signer, no 1271 selector; owner-only setSigner (line 202) rotates it and the owner is a live code-less key."
   claims: "cf6fdab18f73870592cee2100816e448f0cff7c1ed32e3d8b9e64571e518832a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintHARUNA_WL is shut at the block (_isWLSaleActive() read; Haruna.sol:110); the owner can reopen it with flipWLSaleActive (line 164); recovery against the signer, no 1271 selector."
+  claims: "d56e38f11a24a9a5af9d917ffdbf722774d7691c3924b2d2c90542dc5b0cda3d"
 related: []
 ---
 

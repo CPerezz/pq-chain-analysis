@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (publicMintPaused() read; FF.sol:86); the owner can reopen it with setPaused (line 140); recovery against the signer, no 1271 selector."
+  claims: "e16e19de9fdd663d3a8b9303866b96b2be30934f5068edbe3fbc2e2bd02dfd8d"
 related: []
 ---
 

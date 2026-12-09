@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (status() read; JokesBySLAM.sol:101); the owner can reopen it with setStatus (line 134); recovery against the signer, no 1271 selector."
+  claims: "64b9acef945cf0ed4828714d7f08b3f6c95d5097ae3a94e512b17444a65320bc"
 related: []
 ---
 

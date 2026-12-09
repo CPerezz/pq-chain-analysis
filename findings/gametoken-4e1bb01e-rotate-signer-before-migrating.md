@@ -127,7 +127,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (whitelistOpen() read; GameToken.sol:53); the owner can reopen it with toggleWhitelist (line 103); recovery against the signer, no 1271 selector."
+  claims: "8d5dc831ea8f5fc559a994c69c96617a41a6c7f10fa16e023a50b9c207b01e56"
 related: []
 ---
 

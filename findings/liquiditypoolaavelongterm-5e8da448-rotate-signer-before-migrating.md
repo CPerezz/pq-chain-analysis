@@ -138,7 +138,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: borrow is shut at the block (paused() read; LiquidityPool.sol:98); the pauser can reopen it with unpause (line 327); recovery against the signer, no 1271 selector."
+  claims: "d6cb168b067ffa6bab60e0a7f7c6ebbfed24b12f4ed35d5ba180b2584b7e780d"
 related: []
 ---
 

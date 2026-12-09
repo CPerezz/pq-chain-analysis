@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintGrillz is shut at the block (SALE_IS_ACTIVE() read; GrillzGang.sol:77); the owner can reopen it with toggleSaleStatus (line 193); recovery against the signer, no 1271 selector."
+  claims: "bc55f33ae71a27942a735310d4bd2fae16920fa0fa7048660b5493d6a8a90d08"
 related: []
 ---
 

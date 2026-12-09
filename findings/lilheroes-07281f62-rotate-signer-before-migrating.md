@@ -124,7 +124,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPrivate is shut at the block (privateIsActive() read; LilHeroes.sol:1445); the owner can reopen it with setIsActive (line 1359); recovery against the signer, no 1271 selector."
+  claims: "ec9898ce70cf59b82fe03dc2faef811b736dd86701e9b10e1ba0117d33c72934"
 related: []
 ---
 

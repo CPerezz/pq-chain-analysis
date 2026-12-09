@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: upgradeComic is shut at the block (upgradeLive() read; GutterComics.sol:135); the owner can reopen it with setUpgradeLive (line 249); recovery against the signer, no 1271 selector."
+  claims: "de258b14481b56f0ffe1a5d91cfd87da7e70637eab4e60f533a37d8bd69876de"
 related: []
 ---
 

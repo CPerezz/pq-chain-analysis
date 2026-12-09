@@ -116,7 +116,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (startMintDate() read; FoodmaskuDelectables.sol:72); the owner can reopen it with setStartMintDate (line 191); recovery against the signer, no 1271 selector."
+  claims: "bb0a8b4bb329e0d4203f2cdbd1c1059bdc53207ef17c173bf68e8bd2ace9ed30"
 related: []
 ---
 

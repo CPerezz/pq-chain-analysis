@@ -115,7 +115,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: allowlistMint is shut at the block (mintingIsPaused() read; arena.sol:219); the owner can reopen it with setMintingIsPaused (line 145); recovery against the signer, no 1271 selector."
+  claims: "12034ac6f504727c555d94f47c2ff2858f90d375995bd8db8273ffbe196710a6"
 related: []
 ---
 

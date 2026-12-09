@@ -107,7 +107,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: preSaleMint is shut at the block (preSaleIsActive() read; HolyHeroes.sol:1067); the owner can reopen it with setPreSaleStart (line 1027); recovery against the signer, no 1271 selector."
+  claims: "f5d07d9a8b408f88b1bfeb43131eb7f8689bffa3d788b0d2f30c83d4b9948d56"
 related: []
 ---
 

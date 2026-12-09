@@ -115,7 +115,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWhitelisted is shut at the block (whitelistMintingEnabled() read; NFT.sol:95); the owner can reopen it with toggleWhitelistMinting (line 70); recovery against the signer, no 1271 selector."
+  claims: "e4b2ea5af386c5eb75c34de9d91cedae17b127e52e0c3870b3be92a073f9bf09"
 related: []
 ---
 

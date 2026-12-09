@@ -146,7 +146,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Hex01AlphaMint is shut at the block (_pausedAlpha() read; HEX01.sol:89); the owner can reopen it with pauseAlpha (line 191); recovery against the signer, no 1271 selector."
+  claims: "16acb7c321c05e6ac3610c46ff1871552a238134a09a5a6cd342d154f2e380c9"
 related: []
 ---
 

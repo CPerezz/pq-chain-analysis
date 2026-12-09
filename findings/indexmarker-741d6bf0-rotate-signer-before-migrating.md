@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mint accepts only tryRecover == stored signer (IndexMarker.sol:111,116), no 1271 selectors; owner-only updateSigner (line 134) rotates it; signer 0x78fb\u20269ba4 has no code."
   claims: "193ef827fd7e8a8d6c88e25bb6327636239b99d8331d91b9f00248836d15e6e4"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (canMint() read; IndexMarker.sol:99); the owner can reopen it with setMintInformation (line 153); recovery against the signer, no 1271 selector."
+  claims: "3f46c00f6820ed85fbca5856b3ff4ec8f5533b409af1d6c9e72773bcbf0211a0"
 related: []
 ---
 

@@ -131,7 +131,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bestowGrimoire is shut at the block (saleState() read; JuuniGrimoire.sol:91); the owner can reopen it with setSaleState (line 193); recovery against the signer, no 1271 selector."
+  claims: "b1150d9bfdde64f827a506b091011e8a5062966f458e713e4301b16e83c474c3"
 related: []
 ---
 

@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verifyAddressSigner (line 106) compares the ECDSA result with the stored signerAddress and has no 1271 path; setSignerAddress (line 100) is onlyOwner and the owner is a live EOA (nonce 44)."
   claims: "8ae52f9797776b543ee0fc18c12fac21cfa2a409eccb819895ae32ac2d46e014"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (isSaleActive() read; LeoContractSafeTransfer.sol:124); the owner can reopen it with setSaleState (line 95); recovery against the signer, no 1271 selector."
+  claims: "2d610792d57cc1fbd27f651f2ffdca71c0ece0e26586d65f511b6ed7c63fda41"
 related: []
 ---
 

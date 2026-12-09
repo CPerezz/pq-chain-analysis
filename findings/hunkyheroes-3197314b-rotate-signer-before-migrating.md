@@ -139,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: legitSigner compares ECDSA.recover to stored msgSigner (lines 287-288), no 1271 selector; setMsgSigner (line 200) is onlyTeam and signer 0x2498\u202669d2, a codeless live key, is a team member."
   claims: "e5630688f7d8eaf2ba869aa0b2c6df74f10cad225b95e2cd2f67cb50b5ce6cc4"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: herolistMint is shut at the block (presaleLive() read; HunkyHeroes.sol:62); the team can reopen it with togglePresale (line 183); recovery against the signer, no 1271 selector."
+  claims: "9b11b8daf23e2b48a93a0484ad7d95d8c76f1bb68caec556264f56837d88f16f"
 related: []
 ---
 

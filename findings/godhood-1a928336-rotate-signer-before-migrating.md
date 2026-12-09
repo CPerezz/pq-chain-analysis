@@ -120,7 +120,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: diamondMint is shut at the block (status() read; GODHOOD.sol:1726); the owner can reopen it with setStatus (line 1889); recovery against the signer, no 1271 selector."
+  claims: "e5e31b58106572643584eed09a1ef774ed510347f416d3ebb76e4d033ddfac01"
 related: []
 ---
 

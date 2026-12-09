@@ -125,7 +125,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyPresale is shut at the block (saleConfig() read; JuiceboxFrens.sol:122); the owner can reopen it with configureSales (line 95); recovery against the signer, no 1271 selector."
+  claims: "eb929a92cbfb97e768852fc1d4ef5f711fed72f2544194d612d769f8ff181698"
 related: []
 ---
 

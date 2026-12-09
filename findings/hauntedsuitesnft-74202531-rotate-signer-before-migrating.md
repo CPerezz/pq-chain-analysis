@@ -108,7 +108,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPresale is shut at the block (presaleOpen() read; HauntedSuitesNFT.sol:1053); the owner can reopen it with startPresale (line 989); recovery against the signer, no 1271 selector."
+  claims: "6e2ba2b463ee814b5abc9ad8e56de0a118a10eb8f8eb7e2cbf4604b7d4bbbb03"
 related: []
 ---
 

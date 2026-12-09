@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (state() read; IndigoKids.sol:1695); the owner can reopen it with setSaleState (line 1719); recovery against the signer, no 1271 selector."
+  claims: "a9a3abce1ed764b5611fc824becd3ae7e80ff4b5c699db7ed63b5445ec004bbd"
 related: []
 ---
 

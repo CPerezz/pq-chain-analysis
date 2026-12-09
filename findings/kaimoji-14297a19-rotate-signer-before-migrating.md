@@ -115,7 +115,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: privateMint is shut at the block (privateLive() read; Kaimoji.sol:2125); the owner can reopen it with togglePrivateStatus (line 2182); recovery against the signer, no 1271 selector."
+  claims: "c1e9636cae57b9ebda0110aa9f5e3f56703523f00b25dcc1d91a240f2f6fa05a"
 related: []
 ---
 

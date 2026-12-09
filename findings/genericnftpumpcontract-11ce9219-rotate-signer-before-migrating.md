@@ -116,7 +116,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistClaimMint is shut at the block (GenericNFTPumpContract.sol:125); the owner can reopen it with togglePresaleMint (line 207)."
+  claims: "6c92bf9de5af5a6e5407f0c250756f2643d5ba794ab0eb2b9dde2669ef0b4207"
 related: []
 ---
 

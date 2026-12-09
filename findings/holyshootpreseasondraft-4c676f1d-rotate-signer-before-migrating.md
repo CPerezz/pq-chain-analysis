@@ -125,7 +125,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintByVIPWhitelist is shut at the block (openingHours() read; HolyShxxtPreSeasonDraft.sol:86); the owner can reopen it with setOpeningHours (line 115); recovery against the signer, no 1271 selector."
+  claims: "78412f18aa4e9595384e347241aa06eaf5dfa682a5f7b360e06b39652799fe8d"
 related: []
 ---
 

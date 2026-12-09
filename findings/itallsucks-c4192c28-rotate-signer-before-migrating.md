@@ -125,7 +125,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintSucklist is shut at the block (mintPaused() read; ItAllSucks.sol:1656); the owner can reopen it with togglePauseMinting (line 1611); recovery against the signer, no 1271 selector."
+  claims: "b6f0684c595b30c323e798b14347fd272cfc8e1404b3fe889a8a6a890439e900"
 related: []
 ---
 

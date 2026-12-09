@@ -123,7 +123,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim is shut at the block (roundExpiryBlock() read; KreatorhoodFeesDistributor.sol:57); the owner can reopen it with startNewRound (line 33); recovery against the signer, no 1271 selector."
+  claims: "7b5406fa8f703c5c1b4efeaa53c887be716ae125b06984782c0f205622549765"
 related: []
 ---
 

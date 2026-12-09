@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verify (KatanaNSamurai2.sol:71-73) accepts only an ECDSA signature from owner(), with no 1271 path; transferOwnership exists and the owner 0xf350\u2026287a has no code"
   claims: "835e70466749b52eba3f4c4082442f7123d189c15f55a04b9d46cca86c4c2bf7"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimSamurai is shut at the block (hasClaimStarted() read; KatanaNSamurai2.sol:80); the owner can reopen it with setClaim (line 188); recovery against the signer, no 1271 selector."
+  claims: "10c977b73cd8f9ea555c6fcae726ba94d4dc95b78bd6c3734ed3b1825f91aa09"
 related: []
 ---
 

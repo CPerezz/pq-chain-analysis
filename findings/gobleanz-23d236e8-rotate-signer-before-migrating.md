@@ -115,7 +115,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getzOne is shut at the block (isActive() read; Gobleanz.sol:78); the owner can reopen it with setIsActive (line 121); recovery against the signer, no 1271 selector."
+  claims: "98e12d90950fa36fad011d26482fb6cb6c83fc216406e31b4bf3e5a9f26cdd13"
 related: []
 ---
 
