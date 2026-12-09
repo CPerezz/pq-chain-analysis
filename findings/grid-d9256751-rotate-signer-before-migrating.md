@@ -1,0 +1,131 @@
+---
+id: grid-d9256751-rotate-signer-before-migrating
+format: 2
+title: 'Grid: replace the signer before its account moves to real code'
+status: confirmed
+severity: INFORMATIONAL
+justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xd9256751dbf90f3558e7f344d903251ffacfdd0b'
+  name: Grid
+  code: verified
+  code_url: https://etherscan.io/address/0xd9256751dbf90f3558e7f344d903251ffacfdd0b#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x32a7d9a8af0ee4e49468dd972cd10deddb966ba5'
+value:
+  usd: 0
+  basis: held
+activity:
+  txs_90d: 0
+impact: liveness
+action: Replace the signer with setSignatureAddress before moving the current signer's account to real code.
+evidence_level: source
+checks:
+- id: recover
+  source: '0xd9256751dbf90f3558e7f344d903251ffacfdd0b'
+  file: Grid.sol
+  line: 1956
+  has: return _currentSignatureAddress == hash.toEthSignedMessageHash().recover(signature);
+  says: matchSigner recovers a signer with ECDSA
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: no-1271
+  bytecode: '0xd9256751dbf90f3558e7f344d903251ffacfdd0b'
+  has: 1626ba7e
+  absent: true
+  says: the code holds no ERC-1271 isValidSignature selector
+  for:
+  - evidence-1
+  - what
+- id: no-1271-legacy
+  bytecode: '0xd9256751dbf90f3558e7f344d903251ffacfdd0b'
+  has: 20c13b0b
+  absent: true
+  says: the code holds no legacy isValidSignature selector
+  for:
+  - evidence-1
+  - what
+- id: setter
+  source: '0xd9256751dbf90f3558e7f344d903251ffacfdd0b'
+  file: Grid.sol
+  line: 1905
+  has: function setSignatureAddress
+  says: setSignatureAddress changes the signer
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: signer
+  call: '0xd9256751dbf90f3558e7f344d903251ffacfdd0b'
+  fn: getSignatureAddress()(address)
+  is: '0x32a7d9a8af0ee4e49468dd972cd10deddb966ba5'
+  says: The signer it keeps in storage is 0x32a7d9a8af0ee4e49468dd972cd10deddb966ba5 at the block
+  for:
+  - action
+  - evidence-3
+  - justification
+  - what
+- id: signer-code
+  code: '0x32a7d9a8af0ee4e49468dd972cd10deddb966ba5'
+  is: empty
+  says: 'the signer''s account has no code: an ECDSA key controls it'
+  for:
+  - action
+  - evidence-3
+  - justification
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: LOW
+  pattern: PQ-17
+reviews:
+- who: "reader-12"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: matchSigner (Grid.sol:1956) checks ECDSA against the stored signer, with no 1271 path; owner-only setSignatureAddress (1905) rotates it; signer 0x32a7\u20266ba5 has no code at the block"
+  claims: "890666eb3d7fe98adfa01665f708d11b48a552330a26aed8c8645fa0e74e262e"
+related: []
+---
+
+## What happens
+
+Grid checks an ECDSA signature in matchSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignatureAddress changes the signer.
+
+## Evidence
+
+- [matchSigner](https://etherscan.io/address/0xd9256751dbf90f3558e7f344d903251ffacfdd0b#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
+- [setSignatureAddress](https://etherscan.io/address/0xd9256751dbf90f3558e7f344d903251ffacfdd0b#code) changes the signer; only the owner can call it.
+- The signer at the block is [0x32a7…6ba5](https://etherscan.io/address/0x32a7d9a8af0ee4e49468dd972cd10deddb966ba5), an account without code.
+
+## Reviewer notes
+
+### Mechanism
+
+matchSigner (Grid.sol, line 1955) recovers a signer on line 1956 and tests it on line 1956 against the signer it keeps in storage (getSignatureAddress() returns 0x32a7d9a8af0ee4e49468dd972cd10deddb966ba5). Neither isValidSignature selector is in the code, so that account is never asked. setSignatureAddress (Grid.sol, line 1905) writes it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
+- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
+- Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-09: reviewed again and rewritten from checks that were re-run.

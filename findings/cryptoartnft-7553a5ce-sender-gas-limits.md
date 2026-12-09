@@ -13,6 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x7553a5ced41c29fa4833ebe65ec9da6e2a9efdf0'
+  project: cryptoart
   name: CryptoartNFT
   code: verified
   code_url: https://etherscan.io/address/0x153294a5deb1f5bbdb05dd39f7b84fec6fd3927b#code
@@ -169,6 +170,14 @@ checks:
   says: the implementation has no voucher signer of its own
   for:
   - notes
+- id: team
+  source: '0x153294a5deb1f5bbdb05dd39f7b84fec6fd3927b'
+  file: src/CryptoartNFT.sol
+  line: 23
+  has: '@author Cryptoart Team'
+  says: the contract's author line names the Cryptoart team
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -191,6 +200,12 @@ reviews:
     under the new price with its sender''s gas limit and succeeds when given more gas, so it rates low. Two refuters
     had agreed (one objected to the flat per-signature figure); Claude replaced that figure with what the replays
     measured. Settled by Claude (D-029). Claude read the card and the answers.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "e554daddea151e0da092b864d6b5ae98ec11fa2a58ba2ad5c1680341b8a36d36"
 related: []
 ---
 
@@ -212,6 +227,7 @@ claim (selector 0xd56a9eb3, CryptoartNFT.sol 274-283) -> _coreMint -> _validateM
 
 ### Checks
 
+- Team: line 23 of CryptoartNFT.sol in the verified source reads "@author Cryptoart Team".
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: fixed-gas-recovery: no constant gas is given to the precompile; the ecrecover builtin (ECDSA.sol 148) and the proxy delegatecall (Proxy.sol 31) forward all gas, and the scan saw no constant gas amount (ec_gas_const null).
 - Ruled out: another signed step in the replayed tx: the study's trace window shows one recovery in this transaction, by this contract, of the authority signer; the claimer 0x0258...8b5b is not recovered (recovered_is_sender 0). _safeMint does call onERC721Received on the claimer, whose account holds a 7702 delegation, but no recovery happens there.
