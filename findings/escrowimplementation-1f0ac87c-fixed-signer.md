@@ -2,7 +2,7 @@
 id: escrowimplementation-1f0ac87c-fixed-signer
 format: 2
 title: Swap escrow refunds stop if its fixed backend signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the backend signer's account takes real code that answers no ERC-1271; the key is fixed in the code.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -86,7 +86,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: refund needs the immutable backend signer's signature; the key has no code and no setter exists."
+  claims: "6cd0dd5109f5557ed33f4dfb3cf18a877f74f11de01669d8a24eaf6ee217e428"
 related: []
 ---
 

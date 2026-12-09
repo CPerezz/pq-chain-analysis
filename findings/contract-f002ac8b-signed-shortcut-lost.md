@@ -2,7 +2,7 @@
 id: contract-f002ac8b-signed-shortcut-lost
 format: 2
 title: Session account loses signed executions if its session key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the session key's account takes real code; that account can still call execute directly.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 55
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -96,7 +96,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: a traced executeWithSig recovers the registry's current session key with ECDSA; execute accepts that account directly; the key has no code."
+  claims: "ffb28b0425be23452a9fb8470feeb0474b371fa030169eba5d668246f3227b22"
 related: []
 ---
 

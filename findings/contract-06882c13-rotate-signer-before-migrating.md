@@ -2,7 +2,7 @@
 id: contract-06882c13-rotate-signer-before-migrating
 format: 2
 title: Mint pass signer of this sale stage to replace before it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the pass signer's account takes real code; the stage owner can set a new one before the sale ends.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0x9f11c4728e5feac325d70ecf712580a89f9cc793"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -135,7 +135,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: a traced pass mint recovers the pass signer with ecrecover; the signer has no code and the owner function can set a new one."
+  claims: "5d17ac4fe85d9622ed09d646d74a4fc29fefc89096cd3cceb0f872b62b6a7513"
 related: []
 ---
 

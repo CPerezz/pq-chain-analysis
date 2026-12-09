@@ -2,7 +2,7 @@
 id: otoken-00a0d021-signed-shortcut-lost
 format: 2
 title: Holders of this token whose accounts take real code lose permit
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A holder loses only the signed way, and only by moving its account to real code; the direct call stays.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -96,7 +96,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: permit recovers with ECDSA and requires the holder, approve needs no signature; the same-code card is for another address."
+  claims: "0195597d3ca6c5e6cc93815ad59f3015b8f30a32dd9718c276628992167efee9"
 related: []
 ---
 

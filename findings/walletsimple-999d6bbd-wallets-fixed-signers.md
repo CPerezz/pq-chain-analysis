@@ -2,7 +2,7 @@
 id: walletsimple-999d6bbd-wallets-fixed-signers
 format: 2
 title: Multisig wallet locks its funds if all three signers move to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A migrated signer still calls directly; funds lock only once all three signers have real code.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 710330
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -46,7 +46,7 @@ checks:
   line: 145
   has: "require(!initialized, 'Contract already initialized');"
   says: init runs once; no other function writes the signers
-  for: [what, justification]
+  for: [what, justification, action]
 - id: initialized
   call: "0x999d6bbd1dd57e23ffde246fb2ca7afd5b36ac37"
   fn: initialized()(bool)
@@ -150,7 +150,19 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: payouts need a second signer's ecrecover against the init-fixed signer set; all three signers have no code and no setter exists."
+  claims: "4f8470bf2e44c2326f07b8803ade3a59fa7ed8b50b254853a74df4a4d783ccea"
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: payouts need a second signer's ecrecover against the init-fixed signer set; all three signers have no code and no setter exists."
+  claims: "84a2770c54c85edda855203345e84bfb5ae7677587c071edbb08f47ed02eff54"
 related: []
 ---
 

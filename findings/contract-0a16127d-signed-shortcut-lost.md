@@ -2,7 +2,7 @@
 id: contract-0a16127d-signed-shortcut-lost
 format: 2
 title: Token permits stop for holders whose accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a holder's account takes real code; that holder can still approve directly.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -82,7 +82,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: a foreign permit signature reverts ERC2612InvalidSigner, approve needs no signature; no other finding for this address."
+  claims: "c17e39caf79f019ec4a40c35c2fd4e9d41716952f0f897cc20fb794c3ed115ac"
 related: []
 ---
 

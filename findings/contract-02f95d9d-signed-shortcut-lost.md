@@ -2,7 +2,7 @@
 id: contract-02f95d9d-signed-shortcut-lost
 format: 2
 title: Smart account owner loses user operations if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner moves its account to real code; it can still call execute directly.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0xddd6c26449617db919519cd6b39a16f28a855231"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -110,7 +110,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: a foreign user-op signature is refused, execute accepts the owner directly, the owner has no code and can upgrade."
+  claims: "62dcd9af2e2a536b78b3439d976d33b754f9cb8970bc9edded2ca7769cfefcdf"
 related: []
 ---
 

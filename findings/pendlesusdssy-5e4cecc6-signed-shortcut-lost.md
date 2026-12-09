@@ -2,7 +2,7 @@
 id: pendlesusdssy-5e4cecc6-signed-shortcut-lost
 format: 2
 title: Pendle sUSDS SY permits stop for holders whose accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a holder's account takes real code; that holder can still approve directly.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0x2ad631f72fb16d91c4953a7f4260a97c2fe2f31e"
 value:
   usd: 696385
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -86,7 +86,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: a foreign permit signature reverts with ERC20Permit: invalid signature and approve needs no signature."
+  claims: "751f9e59e161d7bc187e60810bb8732af6ce20525e02b0e8d64054d26049846c"
 related: []
 ---
 

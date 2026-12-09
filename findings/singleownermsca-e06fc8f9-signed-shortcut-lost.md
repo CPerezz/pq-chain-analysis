@@ -2,7 +2,7 @@
 id: singleownermsca-e06fc8f9-signed-shortcut-lost
 format: 2
 title: Smart account owner loses user operations if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner's account takes real code that answers no ERC-1271; it can still call the account directly.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 80467130
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -120,7 +120,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: validateUserOp takes ECDSA then the owner's ERC-1271, native functions take the owner directly, and the owner has no code."
+  claims: "a8dd4fdbf714521a442d74550aef7869c682d9218d7b3217b7c05628e950ce5f"
 related: []
 ---
 

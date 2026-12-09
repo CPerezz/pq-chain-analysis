@@ -2,7 +2,7 @@
 id: coordinator-03d61ec0-rotate-signer-before-migrating
 format: 2
 title: Card coordinator's signed withdrawals stop if its signing keys take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the executor or publisher key's account takes real code; the owner can grant the roles to new keys.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0x6454cf0127a153295435160768c85225cd19bf15"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -110,7 +110,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: the signature check recovers with ECDSA and requires executor or publisher; both keys have no code and the owner can regrant."
+  claims: "a93734a9941ba77a6fffbe9713df5bef81e6b301bdf52167536ba3e3e3d05b77"
 related: []
 ---
 

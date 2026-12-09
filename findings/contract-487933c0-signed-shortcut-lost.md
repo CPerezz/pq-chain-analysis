@@ -2,7 +2,7 @@
 id: contract-487933c0-signed-shortcut-lost
 format: 2
 title: Vault share permits stop for holders whose accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a holder's account takes real code; that holder can still approve directly.
 category: migration-notice
@@ -15,8 +15,8 @@ contract:
   name:
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x487933c0a80da996d7bcb304666fe8b09a666719#code
+  code: decompiled
+  code_url: code/d5f7cfabcf1237597a2f6c3dc9acdbf66d5a3091aaf559ce4f0713cd256792b7.sol
   proxy_of:
   copies: 1
   family:
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -67,6 +67,13 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: invalidate-nonce
+  call: "0x487933c0a80da996d7bcb304666fe8b09a666719"
+  data: "0xb70e36f00000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0000000000000000000000000000000000004879"
+  is: "0x"
+  says: a holder can burn its own permit nonce with a direct call, no signature
+  for: [notes]
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -77,7 +84,19 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The permit alone verifies signatures (foreign signer reverts ERC2612InvalidSigner, no ERC-1271 selector) and approve gives the direct path; nonceUsed is the permit bitmap's getter."
+  claims: "55fa336a30d3562e1a72c840990f4d31783c4a822dd87955f225cf8044b5689e"
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: a foreign permit signature reverts naming the recovered signer, approve needs no signature, and a direct call burns the holder's permit nonce."
+  claims: "d26781d45acf0f805f152ca035c1f3035a09ee3fb2fdebb26427bfa00956ee15"
 related: []
 ---
 
@@ -99,19 +118,23 @@ transaction. A holder whose account takes real code can no longer sign one; it c
 The code is unverified. A permit with a foreign signature STATICCALLs the ecrecover precompile (seen in a
 debug_traceCall) and reverts with OpenZeppelin's ERC2612InvalidSigner, naming the recovered address; the code has no
 ERC-1271 selector. approve acts for the caller. Under EIP-8151 a holder whose account has real code is not recovered,
-so only its permits stop.
+so only its permits stop. `nonceUsed(address,uint256)` is the permit nonce bitmap's view getter; its writers are the
+holder's own `invalidateNonce` call, a burn gated to a fixed protocol contract (selector 0x61db02f3), and the permit
+itself. The deposit, mint, withdraw, redeem and redeemInKind functions take no signature: the permit is the vault's
+only signed request.
 
 ### Checks
 
 - Header facts at block 26,590,000; row 1197 of the post-snapshot rows (#465, task #604), family `0xd5f7cfab`.
 - One share (1e18) is outstanding; the vault holds about $1.
-
-### Questions
-
-- nonceUsed(address,uint256) suggests other signed requests (redemptions?); are they the holder's, and do they
-  have a direct path?
+- The other 119 selectors resolve to names (OpenChain, 4byte) with no other signature input; a heimdall 0.9.2 decompile
+  (`code/d5f7cfabcf1237597a2f6c3dc9acdbf66d5a3091aaf559ce4f0713cd256792b7.sol`) shows `invalidateNonce` burning the
+  caller's own nonce and 0x61db02f3 gated to a fixed contract. The code is identical at head and at block 26,590,000.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the deployed code (task #604).
+- 2026-12-09: confirmed (task #673); the question settled: no other signed request exists — `nonceUsed` is the permit
+  bitmap's getter, its other writers are the holder's direct `invalidateNonce` call and a protocol-gated burn, and no
+  other selector takes a signature.

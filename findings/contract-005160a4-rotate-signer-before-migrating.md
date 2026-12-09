@@ -2,7 +2,7 @@
 id: contract-005160a4-rotate-signer-before-migrating
 format: 2
 title: Vault deposit signer to replace before its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the deposit signer's account takes real code; the owner, a live account, can replace it first.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0xaea901026c52335aa86ab4d73bf8f538c0f8a5ac"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -133,7 +133,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: signed deposits recover with ecrecover against the stored signer; the signer and owner have no code and setSigner is owner-only."
+  claims: "445f50f6acf8ee6d875cabe7b4e92b90d667ec4d7e5b61c836c79326567790ad"
 related: []
 ---
 

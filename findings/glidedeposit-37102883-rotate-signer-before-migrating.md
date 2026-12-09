@@ -2,7 +2,7 @@
 id: glidedeposit-37102883-rotate-signer-before-migrating
 format: 2
 title: Deposit address allocator to replace before its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the allocator's account takes real code; the owner, a live account, can set a new allocator first.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0xe20446cccbfd5f9038e747f1dea8016ecbd94ae5"
 value:
   usd: 1899
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -100,7 +100,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: execute checks the allocator through ERC-1271 once it has code; allocator and owner are one live account and recover needs no signature."
+  claims: "55dd18440fc6f11ea050868d11df94c19c85dd9212900ecd3b1f7e05efd30905"
 related: []
 ---
 

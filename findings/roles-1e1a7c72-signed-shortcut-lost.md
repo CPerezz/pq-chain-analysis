@@ -2,7 +2,7 @@
 id: roles-1e1a7c72-signed-shortcut-lost
 format: 2
 title: Roles modifier's module loses signed calls if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a module's account takes real code; that account can still call the modifier directly.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0xd9d9e5a5336d16477b73784c9754c76927dfa386"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -108,7 +108,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: _authorize carries moduleOnly and accepts the module's direct call; the one module has no code and still calls directly."
+  claims: "d1adb923f64720c7fe8e5ac21b155404f9d345ed7a1f166c54c529ea4dbd3ac7"
 related: []
 ---
 

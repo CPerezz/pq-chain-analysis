@@ -2,7 +2,7 @@
 id: curvetwocryptooptimized-e717dda3-signed-shortcut-lost
 format: 2
 title: Curve pool LP permits stop for holders whose accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if an LP holder's account takes real code; that holder can still approve directly.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0xeda010c47aef0574fe98d02b0de3648f81daf149"
 value:
   usd: 29549
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -86,7 +86,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: a foreign permit signature reverts, approve needs no signature, and the pool's permit has no ERC-1271 branch."
+  claims: "a518fb060548289d342f0519462c6b6e2929bf7f87ab2b450bc807d88300f2aa"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: contract-523e3c8c-rotate-signer-before-migrating
 format: 2
 title: Smart account locks if its bootstrap key takes real code before any passkey
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the bootstrap key's account takes real code before a passkey is added; adding one first avoids it.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -116,7 +116,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: while no passkey exists only the bootstrap key's ECDSA passes, execute and addAuthKey take only the EntryPoint or the account, and the key has no code."
+  claims: "7595c6bdfa1ef91a2688f538425ddf5b6ce9116604f19e723d43d4ecc15d5b5f"
 related: []
 ---
 

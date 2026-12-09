@@ -2,7 +2,7 @@
 id: delay-2e2b3bbe-signed-shortcut-lost
 format: 2
 title: Delay modifier's module loses signed queuing if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a module's account takes real code; that account can still call the modifier directly.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0xd115f16ac9ae13276fbd15d83a252c467ba4c8f0"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -108,7 +108,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: moduleOnly accepts a direct module call or its ECDSA signature; the one module has no code and still queues directly."
+  claims: "391ddbe22e866b36b0b115a0b4ba00a2bbbd530de5afe106420315a09085d026"
 related: []
 ---
 

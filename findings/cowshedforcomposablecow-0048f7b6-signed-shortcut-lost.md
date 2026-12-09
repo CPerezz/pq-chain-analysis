@@ -2,7 +2,7 @@
 id: cowshedforcomposablecow-0048f7b6-signed-shortcut-lost
 format: 2
 title: CoW hooks proxy owner loses signed hooks if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner's account takes real code that answers no ERC-1271; it can still run hooks directly.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -114,7 +114,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: executeHooks checks the owner ERC-1271-first once it has code, trustedExecuteHooks takes the owner directly, and the owner has no code."
+  claims: "39999f16cd44b497bc05947bcfa8619a62b74754640ab694c3e2876cd3636949"
 related: []
 ---
 

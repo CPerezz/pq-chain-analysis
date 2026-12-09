@@ -2,7 +2,7 @@
 id: vaultv2-9b79edf1-signed-shortcut-lost
 format: 2
 title: Vault share holders whose accounts take real code lose permit
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A holder loses only the signed way, and only by moving its account to real code; the direct call stays.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0x6e80164ea60673d64d5d6228beb684a1274bb017"
 value:
   usd: 2
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -77,7 +77,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: permit recovers with ecrecover and requires the holder; approve sets the allowance without a signature."
+  claims: "a157239eac096e214cf1a920f9197c1bac54261c44b22667b147d79627eecf33"
 related: []
 ---
 

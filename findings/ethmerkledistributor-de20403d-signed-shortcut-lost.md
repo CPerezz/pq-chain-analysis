@@ -2,7 +2,7 @@
 id: ethmerkledistributor-de20403d-signed-shortcut-lost
 format: 2
 title: Keeper claims stop for claimants whose code answers no ERC-1271
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a claimant's account takes real code that answers no ERC-1271; that claimant can still claim directly.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0xdf2c270f610dc35d8ffda5b453e74db5471e126b"
 value:
   usd: 20660
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -107,7 +107,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: claimFor is keeper-gated and checks the claimant through SignatureChecker; the direct claim stays; the keeper has no code."
+  claims: "86c6d5aa57ac88709e25ca49e23ee2b915b584e416e60b2ee14dc8ef70a15d9c"
 related: []
 ---
 

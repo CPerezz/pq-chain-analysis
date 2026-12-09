@@ -2,7 +2,7 @@
 id: ambireaccount-b4a59669-signed-shortcut-lost
 format: 2
 title: Ambire account key loses signed transactions if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the key's account takes real code; that account can still call executeBySender directly.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1557628
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -128,7 +128,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: execute recovers through SignatureValidator, executeBySender takes any privileged caller (line 188), the key holds its privilege and has no code."
+  claims: "e03f1780707e2da14460f506547eb7b505785c98657d94321cfd9809cedd03d5"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: account-9653b720-rotate-signer-before-migrating
 format: 2
 title: thirdweb Account admin key to rotate before its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the admin moves its account to real code; it can sign in another admin first.
 category: migration-notice
@@ -146,7 +146,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: user operations and admin changes recover with ECDSA only; setPermissionsForSigner can add another admin; the admin has no code."
+  claims: "7d12e15cf9298a1bf9639954e5fbb5a2ef5428fd74b1bc037b35bd95bb8b80aa"
 related: [account-a2a4bcc3-rotate-signer-before-migrating]
 ---
 
