@@ -82,12 +82,22 @@ checks:
 - id: approve-body
   source: '0xc65f51ef5698ed3226dbae2e638a92d9e3c69f68'
   file: contracts/Ghosties.sol
-  line: 2287
+  line: 2812
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-sets
+  source: '0xc65f51ef5698ed3226dbae2e638a92d9e3c69f68'
+  file: contracts/Ghosties.sol
+  line: 2817
+  has: '_allowedFragments[msg.sender][spender] = value;'
+  says: the token's own approve sets the caller's allowance where permit sets it
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: supply
   call: '0xc65f51ef5698ed3226dbae2e638a92d9e3c69f68'
   fn: totalSupply()(uint256)
@@ -110,7 +120,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Ghosties.approve (contracts/Ghosties.sol:2812) overrides ERCX.approve and writes _allowedFragments (line 2817), which permit writes (line 2903)"
+  claims: "0ee19e8d861d10e459a0e527efeba80eb960595a8f9f8ca8f865b283142b017a"
 related: []
 ---
 
@@ -127,7 +143,7 @@ The GHOSTIES token lets a holder approve a spender with an ECDSA-signed permit o
 
 ### Mechanism
 
-permit (contracts/Ghosties.sol, line 2873) builds its digest and recovers the signer on line 2902; the recovered address must equal the holder (line 2902) before the allowance is set. approve (contracts/Ghosties.sol, line 2287) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (contracts/Ghosties.sol, line 2873) builds its digest and recovers the signer on line 2902; the recovered address must equal the holder (line 2902) before the allowance is set. approve (contracts/Ghosties.sol, line 2812), the token's own approve, sets the caller's allowance on line 2817, the allowance permit sets. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -141,3 +157,4 @@ permit (contracts/Ghosties.sol, line 2873) builds its digest and recovers the si
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the function that runs at this address, not another body of it in the source.

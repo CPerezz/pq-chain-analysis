@@ -13,6 +13,7 @@ block: 26438999
 contract:
   address: '0x02b97cca6d6a5227e464b2a60ee1a580ea4f7da9'
   name: Cillionaire
+  project: cillionaire
   code: verified
   code_url: https://etherscan.io/address/0x02b97cca6d6a5227e464b2a60ee1a580ea4f7da9#code
   copies: 1
@@ -289,6 +290,14 @@ checks:
   says: 'unchanged since block 14,000,000 (2022-01-13): silent since early 2022'
   for:
   - what
+- id: team
+  source: '0x02b97cca6d6a5227e464b2a60ee1a580ea4f7da9'
+  file: Cillionaire.sol
+  line: 1019
+  has: 'Copyright 2017 Cillionaire /u/cillionaire'
+  says: the source's copyright line names Cillionaire
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -310,6 +319,12 @@ reviews:
   note: 're-rated: Cillionaire: the draw''s proof callback recovers with a fixed 3,000 gas and is the only thing
     that starts a round; no upgrade or setting; Provable dormant (its 2017 callbacks came from the first known sender).
     The 0.01 ETH is the operator''s reserve. Re-rated MEDIUM to CRITICAL by the PQ-14 rule. Refuter agreed.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team cillionaire: Cillionaire.sol line 1019 reads Copyright 2017 Cillionaire /u/cillionaire with the owner address; other checks pass."
+  claims: "bd623eb07b839932790ba0e0dc2f7892aaec25021b1e669949c0eead5808e1b1"
 related: []
 ---
 
@@ -331,6 +346,7 @@ donate (lines 1110-1122) forwards each donation, less the fee, to the current be
 
 ### Checks
 
+- Team: line 1019 of Cillionaire.sol in the verified source reads "Copyright 2017 Cillionaire /u/cillionaire".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an update path: no proxy slot, no setter for the recovery's gas or the proof type, no function that starts a round without the callback.
 - Ruled out: locked user funds: donations go to the beneficiary at once; the 0.01 ETH left is the operator's reserve, which withdraw keeps by design today too.

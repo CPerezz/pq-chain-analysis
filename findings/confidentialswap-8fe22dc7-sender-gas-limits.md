@@ -12,6 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x8fe22dc7e624c02b1805d41e09741490e1018c01'
+  project: zama
   name: ConfidentialSwap
   code: verified
   code_url: https://etherscan.io/address/0xf675538991bc8dacd4cea94eff33e38a164ddf10#code
@@ -65,6 +66,14 @@ checks:
   - evidence-1
   - justification
   - what
+- id: team
+  source: '0xf675538991bc8dacd4cea94eff33e38a164ddf10'
+  file: contracts/ConfidentialSwap.sol
+  line: 23
+  has: '@custom:security-contact security@zama.ai'
+  says: the contract's security contact is at Zama
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -87,6 +96,12 @@ reviews:
     at its sender''s gas limit. The same transaction with 300,000 more gas succeeds, so the sender''s limit is what
     fails, not the code. ''Re-estimate gas limits for these calls under EIP-8151: this call used only 9,300 more
     gas yet failed at LOW PQ-18 (confirmed), re-rated from the old unrated entry. Refuter agreed.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "d3e9d57b172cbf1141ab7e83223ea43d2615535dbde7bbd45ac95da52f5ab1ad"
 related: []
 ---
 
@@ -106,6 +121,7 @@ Transaction 0x5eadea38 from 0x2d089e41 (gas limit 1,938,533) used 1,877,907 gas.
 
 ### Checks
 
+- Team: line 23 of ConfidentialSwap.sol in the verified source reads "@custom:security-contact security@zama.ai".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: A gas amount fixed in the code: the replay with 300,000 more gas succeeds.
 
