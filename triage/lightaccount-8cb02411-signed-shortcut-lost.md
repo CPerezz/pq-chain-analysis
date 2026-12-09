@@ -4,7 +4,7 @@ format: 2
 title: LightAccount owner loses user operations if its account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the owner moves its account to real code; it can still call execute directly.
+justification: Breaks only if the owner's account takes real code that cannot sign as the contract type; execute still works.
 category: migration-notice
 pattern: PQ-19
 study:
@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x8cb0241168b7bdeff72bbf793ac975d504c0874a#code
   proxy_of: "0x8e8e658e22b12ada97b402ff0b044d6a325013c7"
   copies: 1002
-  family: 93563051640d022f823d78ff93a9375f9e846cfc6035a983882f4a0dd7889531
+  family: "0x93563051640d022f823d78ff93a9375f9e846cfc6035a983882f4a0dd7889531"
   upgradeable: "yes"
   admin: "0xd12d39cc72f31ae2e7a9bc41e49d30a3edc2b485"
 value:
@@ -189,7 +189,7 @@ related: []
 
 ## What happens
 
-This Alchemy LightAccount v2 wallet runs user operations signed by its owner, a plain address, by ECDSA or ERC-1271 depending on signature type; the owner can also call execute or upgrade directly, no signature. If the owner's account takes real code, operations stop; the direct path keeps working.
+This Alchemy LightAccount v2 wallet runs user operations signed by its owner, a plain address, by ECDSA or as the contract type. If that owner's account takes real code that cannot sign as the contract type, operations revert; the owner can still call execute directly, no signature.
 
 ## Evidence
 
@@ -207,7 +207,7 @@ The address is a custom-slot proxy of LightAccount 0x8e8e658e22b12ada97b402ff0b0
 
 - Header facts: this address alone, at block 26,590,000; the family counts 1,002 addresses running this proxy code, each its own wallet; this is the family's richest by stablecoin holdings.
 - Ruled out: a wallet fully locked by its stored key (PQ-17): the owner keeps every act by direct call (execute, executeBatch, the upgrade path), bypassing the signature entirely, so this is a lost signed shortcut, not a key the wallet refuses until it is replaced.
-- Ruled out: not affected through the explicit CONTRACT signature type (PQ-13-style, "accepts a contract owner"): the type byte only picks which check runs; nothing guarantees a migrated owner's own code answers isValidSignature for whatever bytes the caller now sends, so the direct-call escape, not this type, is what the action relies on.
+- Ruled out: an ERC-1271 route: there is one (the explicit CONTRACT signature type), but it answers only if the owner's new code implements isValidSignature for whatever bytes the caller sends, so the direct-call escape, not this type, is what the action relies on.
 - Ruled out: a break with nobody migrating: recovery gets no fixed gas.
 - Ruled out: an unset owner: owner() returns a non-zero address and initialize reverts as already initialized.
 - Ruled out: an unused copy: the EntryPoint's nonce for this wallet (key 0) is 1, so it has run a user operation.

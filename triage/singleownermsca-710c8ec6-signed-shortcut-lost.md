@@ -4,7 +4,7 @@ format: 2
 title: SingleOwnerMSCA owner loses user operations if its account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the owner moves its account to real code; it can still call execute directly.
+justification: Breaks only if the owner's account takes real code that does not answer ERC-1271; it can still call execute directly.
 category: migration-notice
 pattern: PQ-19
 study:
@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x710c8ec6355091fcfbb5d0a32560e39b6cdb61de#code
   proxy_of: "0x9c6e09bc32d1e012dcaa2623e66d2cc9860c1aed"
   copies: 1095
-  family: 60ecaaadc845f14626e77541b390bd36a7f5c35efdee5c30471f0eb08626019e
+  family: "0x60ecaaadc845f14626e77541b390bd36a7f5c35efdee5c30471f0eb08626019e"
   upgradeable: "yes"
   admin: "0x9ffa28e82be4244f4f08477731e563e063a12df8"
 value:
@@ -176,7 +176,7 @@ related: []
 
 ## What happens
 
-This Circle SingleOwnerMSCA wallet runs user operations signed with ECDSA by its owner, a plain address, with an ERC-1271 fallback; the owner can also call execute or upgrade directly, with no signature. If the owner's account takes real code, its operations stop; the direct path keeps working.
+This Circle SingleOwnerMSCA wallet runs user operations signed by its owner, a plain address, by ECDSA or ERC-1271. If that owner's account takes real code that does not answer ERC-1271, signed operations revert; the owner can still call execute or upgrade directly, with no signature.
 
 ## Evidence
 
@@ -194,7 +194,7 @@ The address is an EIP-1967 proxy of SingleOwnerMSCA 0x9c6e09bc32d1e012dcaa2623e6
 
 - Header facts: this address alone, at block 26,590,000; the family counts 1,095 addresses running this proxy code, each its own wallet; this is the family's richest by stablecoin holdings.
 - Ruled out: a wallet fully locked by its stored key (PQ-17): the owner keeps every act by direct call (execute, executeBatch, upgradeToAndCall), bypassing the signature entirely, so this is a lost signed shortcut, not a key the wallet refuses until it is replaced.
-- Ruled out: not affected through the ERC-1271 fallback (PQ-13-style): SignatureChecker.isValidSignatureNow tries ECDSA first unconditionally, then asks the owner's address through ERC-1271 only if that fails; nothing guarantees a migrated owner's own code answers that call, so the direct-call escape, not the fallback, is what the action relies on.
+- Ruled out: an ERC-1271 route: there is one, but it answers only if the owner's new code implements it; SignatureChecker.isValidSignatureNow tries ECDSA first unconditionally, then asks the owner's address through ERC-1271 only if that fails, so the direct-call escape, not the fallback, is what the action relies on.
 - Ruled out: a break with nobody migrating: recovery gets no fixed gas; ECDSA.recover and the ERC-1271 staticcall forward ordinary gas.
 - Ruled out: an unset owner: getNativeOwner() returns a non-zero address and initializeSingleOwnerMSCA reverts as already initialized.
 
