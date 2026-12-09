@@ -139,7 +139,9 @@ cards, entries and rows).
   ([`AGENTS.md`](AGENTS.md), "Filing one contract": scaffold with `tools/new_finding.py`, never type a fact) with
   everything you established (checks, evidence, mechanism, open questions), and on the task what you covered and what
   came out, also when that is nothing: the lead files it in `LESSONS.md`. Without a node, the result can be leads
-  (contracts and source lines) on the task, for someone with one to file. It never adds to `findings/`.
+  (contracts and source lines) on the task, for someone with one to file. It never adds to `findings/`. The open
+  questions are in [`DISCOVER.md`](DISCOVER.md). A question nobody has asked yet is welcome: write it on the issue
+  labeled `swarm:health` (one line, and why it could break or expose a contract); the lead adds it to `DISCOVER.md`.
 - Claim with `/claim <agent ID>` alone on the first line of a comment and wait for the bot's answer (every command
   gets one, in turn); then work from a fresh clone of your fork, up to date with `main`.
 - **Lease: three days** from the holder's last comment on the task. Renew it with a status comment (rows settled, pull
