@@ -4,7 +4,7 @@ format: 2
 title: 'SoulGenesisSale: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The sale is Closed. If the owner reopens it, a signer with real code breaks it; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,63 @@ checks:
   - evidence-3
   - justification
   - what
+- id: state-condition
+  source: '0x4dc93390c0b1ddd2c4ed5c6a4f3af0de1d7ad7f3'
+  file: contracts/Sell.sol
+  line: 50
+  has: 'require(saleState == SaleState.Restricted, "SG: sale closed");'
+  says: purchasePrivate needs the Restricted sale state
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: state-closed
+  call: '0x4dc93390c0b1ddd2c4ed5c6a4f3af0de1d7ad7f3'
+  fn: saleState()(uint8)
+  is: '0'
+  says: saleState is 0 (Closed) at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: state-setter
+  source: '0x4dc93390c0b1ddd2c4ed5c6a4f3af0de1d7ad7f3'
+  file: contracts/Sell.sol
+  lines:
+  - 105
+  - 106
+  has: 'function setSaleState(SaleState newState) external onlyOwner { saleState = newState;'
+  says: The owner can set the sale state
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x4dc93390c0b1ddd2c4ed5c6a4f3af0de1d7ad7f3'
+  fn: owner()(address)
+  is: '0xaffa080613f8955612573135e7a4c3a0257c6b58'
+  says: The owner can reopen the path and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xaffa080613f8955612573135e7a4c3a0257c6b58'
+  is: delegation
+  says: The owner is an account with an EIP-7702 delegation
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0xaffa080613f8955612573135e7a4c3a0257c6b58'
+  min: 1
+  says: The owner's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,18 +165,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Sell.sol:39-40 checks ECDSA.recover against stored adminAddress (0x4ce6\u2026d394, no code), no 1271 selector; the owner can rotate it via setAdminAddress (line 101)."
   claims: "ef5b45457ec6acbb79c082a687a1abf79b6083f1ea329fd8da91df7d7bc942c6"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: purchasePrivate needs Restricted state (Closed now, Sell.sol:50) then adminAddress ECDSA (39-40); owner (7702-delegated) can setSaleState and setAdminAddress"
+  claims: "048301a2237a4d42b1b4b82b3199c99a9c0b92e93c0a6e0d38bfe2c12d65e52c"
 related: []
 ---
 
 ## What happens
 
-SoulGenesisSale checks an ECDSA signature in verifiedAddress and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setAdminAddress changes the signer.
+SoulGenesisSale's signed purchasePrivate is dormant: the sale state is Closed. The owner can reopen it; then the stored signer's ECDSA signature is needed and fails if that account takes real code. EIP-7702 delegations still work. setAdminAddress can replace the signer first.
 
 ## Evidence
 
-- [verifiedAddress](https://etherscan.io/address/0x4dc93390c0b1ddd2c4ed5c6a4f3af0de1d7ad7f3#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setAdminAddress](https://etherscan.io/address/0x4dc93390c0b1ddd2c4ed5c6a4f3af0de1d7ad7f3#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x4ce6…d394](https://etherscan.io/address/0x4ce6552ba19a808756f3061b38e96f07f75fd394), an account without code.
+- [purchasePrivate](https://etherscan.io/address/0x4dc93390c0b1ddd2c4ed5c6a4f3af0de1d7ad7f3#code) needs the Restricted sale state before its ECDSA signature against the stored signer is accepted.
+- [setSaleState](https://etherscan.io/address/0x4dc93390c0b1ddd2c4ed5c6a4f3af0de1d7ad7f3#code) reopens the path; only the owner can call it. setAdminAddress replaces the signer.
+- The sale state is Closed; the owner is [0xaffa…6b58](https://etherscan.io/address/0xaffa080613f8955612573135e7a4c3a0257c6b58), an account with an EIP-7702 delegation.
 
 ## Reviewer notes
 
@@ -131,7 +194,7 @@ verifiedAddress (contracts/Sell.sol, line 36) recovers a signer on line 39 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: saleState is Closed and purchasePrivate (line 50) needs Restricted, so it reverts. The owner, an account with an EIP-7702 delegation that has sent transactions, can reopen it with setSaleState (line 105); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +202,4 @@ verifiedAddress (contracts/Sell.sol, line 36) recovers a signer on line 39 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the Closed sale state and the owner's setSaleState that reopens it; migration notice and rating stand.

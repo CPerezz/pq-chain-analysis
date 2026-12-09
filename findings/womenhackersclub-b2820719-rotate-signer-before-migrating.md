@@ -4,7 +4,7 @@ format: 2
 title: 'WomenHackersClub: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale is off. If the owner turns it on, a signer with real code stops the signed mints; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,81 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard
+  source: '0xb282071972ee5f9d0b438e9468a62a17bc4e5ad9'
+  file: 'contracts/WomenHackersClub_v6.sol'
+  line: 39
+  has: 'require(PresaleIsActive, "Presale not active");'
+  says: 'allowlistMint needs the presale active before the signature is checked'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: state-1
+  call: '0xb282071972ee5f9d0b438e9468a62a17bc4e5ad9'
+  fn: 'PresaleIsActive()(bool)'
+  is: 'false'
+  says: 'The presale is off at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: reopen-setter
+  source: '0xb282071972ee5f9d0b438e9468a62a17bc4e5ad9'
+  file: 'contracts/WomenHackersClub_v6.sol'
+  line: 135
+  has: 'function togglePresale() public onlyOwner {'
+  says: 'The owner can turn the presale on'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: party
+  call: '0xb282071972ee5f9d0b438e9468a62a17bc4e5ad9'
+  fn: 'owner()(address)'
+  is: '0x9fc65849b04b21d11c92adb07329c163933c15e4'
+  says: 'The owner can reopen the path and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: party-code
+  code: '0x9fc65849b04b21d11c92adb07329c163933c15e4'
+  is: empty
+  says: 'The account has no code'
+  for:
+  - evidence-3
+  - notes
+- id: party-nonce
+  nonce: '0x9fc65849b04b21d11c92adb07329c163933c15e4'
+  min: 40
+  says: 'The account''s transaction count at the block'
+  for:
+  - notes
+- id: guard-mintpass
+  source: '0xb282071972ee5f9d0b438e9468a62a17bc4e5ad9'
+  file: 'contracts/WomenHackersClub_v6.sol'
+  line: 49
+  has: 'require(PresaleIsActive, "Presale not active");'
+  says: 'mintpassMint needs the same flag'
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: guard-claim
+  source: '0xb282071972ee5f9d0b438e9468a62a17bc4e5ad9'
+  file: 'contracts/WomenHackersClub_v6.sol'
+  line: 59
+  has: 'require(PresaleIsActive, "Presale not active");'
+  says: 'claim needs the same flag'
+  for:
+  - what
+  - evidence-1
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -100,19 +175,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PresaleIsActive false guards allowlistMint/mintpassMint/claim; owner EOA has togglePresale and setSigningAddress; ecrecover vs stored signer, no 1271"
+  claims: "72622f27c104906b63d8f026caccfc4b2cbe9a038b2c84a1986621b1c174cab4"
 related: []
 ---
 
 ## What happens
 
-WomenHackersClub checks an ECDSA signature in verifySignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigningAddress changes the signer.
+WomenHackersClub's allowlistMint, mintpassMint and claim are dormant: the presale is off. The owner can turn it on; then mints need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [verifySignature](https://etherscan.io/address/0xb282071972ee5f9d0b438e9468a62a17bc4e5ad9#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigningAddress](https://etherscan.io/address/0xb282071972ee5f9d0b438e9468a62a17bc4e5ad9#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x1048…477e](https://etherscan.io/address/0x1048ded3a542e064c82161ab8840152393e0477e), an account without code.
+- [allowlistMint, mintpassMint and claim](https://etherscan.io/address/0xb282071972ee5f9d0b438e9468a62a17bc4e5ad9#code) need the presale active, then check an ECDSA signature against the stored signer.
+- [togglePresale and setSigningAddress](https://etherscan.io/address/0xb282071972ee5f9d0b438e9468a62a17bc4e5ad9#code) reopen the presale and replace the signer; only the owner can call them.
+- The presale is off; the owner is [0x9fc6…15e4](https://etherscan.io/address/0x9fc65849b04b21d11c92adb07329c163933c15e4), an account without code.
 
 ## Reviewer notes
 
@@ -124,7 +205,7 @@ verifySignature (contracts/WomenHackersClub_v6.sol, line 162) recovers a signer 
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-06-21, recovering 0x1048…477e; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: PresaleIsActive is false and allowlistMint, mintpassMint and claim (lines 39, 49, 59) need it. The owner, an account without code that has sent transactions, can call togglePresale (line 135); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -132,3 +213,4 @@ verifySignature (contracts/WomenHackersClub_v6.sol, line 162) recovers a signer 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the presale flag that is off and the owner's togglePresale that reopens it; migration notice and rating stand.

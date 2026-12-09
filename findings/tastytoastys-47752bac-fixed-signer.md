@@ -4,7 +4,7 @@ format: 2
 title: 'TastyToastys: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
+justification: The signed sale is off. If the owner starts it, a signer with real code breaks it, and the signer is fixed.
   needed.
 category: migration-notice
 pattern: PQ-17
@@ -66,6 +66,77 @@ checks:
   - evidence-2
   - justification
   - what
+- id: dormant-condition
+  source: '0x47752bac7be8f132333de2fb2040cd23c317b568'
+  file: 'contracts/TastyToastys.sol'
+  line: 149
+  has: 'require(hasSaleStarted, "Sale has not started");'
+  says: 'Mint needs the sale flag on'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: dormant-flag
+  call: '0x47752bac7be8f132333de2fb2040cd23c317b568'
+  fn: 'hasSaleStarted()(bool)'
+  is: 'false'
+  says: 'The sale flag is off at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: dormant-supply
+  call: '0x47752bac7be8f132333de2fb2040cd23c317b568'
+  fn: 'totalSupply()(uint256)'
+  is: '0'
+  says: 'No token is minted'
+  for:
+  - what
+  - notes
+- id: dormant-max
+  source: '0x47752bac7be8f132333de2fb2040cd23c317b568'
+  file: 'contracts/TastyToastys.sol'
+  line: 25
+  has: 'uint public constant MAX_SUPPLY = 7600;'
+  says: 'The supply cap is 7600'
+  for:
+  - notes
+- id: dormant-setter
+  source: '0x47752bac7be8f132333de2fb2040cd23c317b568'
+  file: 'contracts/TastyToastys.sol'
+  line: 169
+  has: 'function flipSaleState() public onlyOwner {'
+  says: 'The owner can turn the sale on'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: dormant-owner
+  call: '0x47752bac7be8f132333de2fb2040cd23c317b568'
+  fn: 'owner()(address)'
+  is: '0xd8a73af160efcf021835f72513e832f1f21332ce'
+  says: 'The owner can reopen the path and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: dormant-owner-code
+  code: '0xd8a73af160efcf021835f72513e832f1f21332ce'
+  is: 'empty'
+  says: 'The owner has no code'
+  for:
+  - evidence-3
+  - notes
+- id: dormant-owner-nonce
+  nonce: '0xd8a73af160efcf021835f72513e832f1f21332ce'
+  min: 1
+  says: 'The owner has sent transactions by the block'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -73,18 +144,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: hasSaleStarted false, owner flipSaleState reopens; signer constant written at deployment, no setter; recover checks ok"
+  claims: "747e2a3ee1e1a610e787b1e9f30f65d3d0c89fc70b3020d6bf9f69a0a5fe8eb8"
 related: []
 ---
 
 ## What happens
 
-TastyToastys checks an ECDSA signature in matchAddresSigner and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+TastyToastys' signed Mint is dormant: the sale flag is off and no token is minted. The owner can turn it on; mints then need an ECDSA signature of a signer fixed at deployment and fail if that account takes real code. No function replaces the signer.
 
 ## Evidence
 
-- [matchAddresSigner](https://etherscan.io/address/0x47752bac7be8f132333de2fb2040cd23c317b568#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x47752bac7be8f132333de2fb2040cd23c317b568#code); the verified source has no function that writes it afterwards.
+- [Mint](https://etherscan.io/address/0x47752bac7be8f132333de2fb2040cd23c317b568#code) needs the sale flag on, then checks an ECDSA signature against a signer fixed at deployment.
+- [flipSaleState](https://etherscan.io/address/0x47752bac7be8f132333de2fb2040cd23c317b568#code) turns the sale on or off; only the owner can call it.
+- The sale flag is off; the owner is [0xd8a7…32ce](https://etherscan.io/address/0xd8a73af160efcf021835f72513e832f1f21332ce), an account without code.
 
 ## Reviewer notes
 
@@ -96,7 +174,7 @@ matchAddresSigner (contracts/TastyToastys.sol, line 60) recovers a signer on lin
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: hasSaleStarted is false, so Mint fails at line 149; totalSupply is 0 of 7600. The owner, an account without code that has sent transactions, can turn it on with flipSaleState (line 169); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -104,3 +182,4 @@ matchAddresSigner (contracts/TastyToastys.sol, line 60) recovers a signer on lin
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the sale flag that is off and the owner's flipSaleState that reopens Mint; migration notice and rating stand.

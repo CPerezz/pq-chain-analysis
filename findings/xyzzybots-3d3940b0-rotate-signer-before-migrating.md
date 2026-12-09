@@ -4,7 +4,7 @@ format: 2
 title: 'XyzzyBots: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The signed presale is off while the public sale runs. If the owner turns it on, a signer with code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,89 @@ checks:
   - evidence-3
   - justification
   - what
+- id: presale-branch
+  source: '0x3d3940b0d377755ae8745ece7760efa01c061025'
+  file: 'contracts/XyzzyBots.sol'
+  line: 140
+  has: 'if (preSaleIsActive) {'
+  says: 'mint checks the signature only while preSaleIsActive is true'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: presale-limit
+  source: '0x3d3940b0d377755ae8745ece7760efa01c061025'
+  file: 'contracts/XyzzyBots.sol'
+  line: 143
+  has: 'require(ownerTokenCount.add(numberOfTokens) <= nftPerAddressLimit, "Max NFT per address exceeded");'
+  says: 'The signed presale caps a wallet at nftPerAddressLimit; the public branch has no such cap'
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: presale-limit-now
+  call: '0x3d3940b0d377755ae8745ece7760efa01c061025'
+  fn: 'nftPerAddressLimit()(uint256)'
+  is: 4
+  says: 'The presale per-wallet limit is 4'
+  for:
+  - what
+  - notes
+- id: presale-off
+  call: '0x3d3940b0d377755ae8745ece7760efa01c061025'
+  fn: 'preSaleIsActive()(bool)'
+  is: 'false'
+  says: 'preSaleIsActive is false at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: sale-on
+  call: '0x3d3940b0d377755ae8745ece7760efa01c061025'
+  fn: 'saleIsActive()(bool)'
+  is: 'true'
+  says: 'The public sale is on at the block'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: presale-setter
+  source: '0x3d3940b0d377755ae8745ece7760efa01c061025'
+  file: 'contracts/XyzzyBots.sol'
+  lines:
+  - 81
+  - 82
+  has: 'function flipPreSaleState() public onlyOwner { preSaleIsActive = !preSaleIsActive;'
+  says: 'The owner can turn the presale on'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x3d3940b0d377755ae8745ece7760efa01c061025'
+  fn: 'owner()(address)'
+  is: '0x01b572b2eafa12b68db74c84ceee2794fb1a6310'
+  says: 'The owner can reopen the path and replace the signer'
+  for:
+  - what
+  - action
+  - notes
+  - evidence-3
+- id: owner-code
+  code: '0x01b572b2eafa12b68db74c84ceee2794fb1a6310'
+  is: 'empty'
+  says: 'The owner has no code'
+  for:
+  - notes
+  - evidence-3
+- id: owner-nonce
+  nonce: '0x01b572b2eafa12b68db74c84ceee2794fb1a6310'
+  min: 1
+  says: 'The owner''s transaction count at the block'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,19 +163,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: preSaleIsActive false while public sale runs; owner EOA can flipPreSaleState and setAdmin; presale caps wallets at 4, so the public branch is other terms"
+  claims: "f078aff8b13e26351ebac247fa8c16723f3ba27ad157f667135db0436af11f16"
 related: []
 ---
 
 ## What happens
 
-XyzzyBots checks an ECDSA signature in checkWhitelisted and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setAdmin changes the signer.
+XyzzyBots' signed presale is dormant: preSaleIsActive is false and the public sale, with no per-wallet limit, runs instead. The owner can turn the presale on; then mints need the admin's ECDSA signature and fail if that account takes real code. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [checkWhitelisted](https://etherscan.io/address/0x3d3940b0d377755ae8745ece7760efa01c061025#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setAdmin](https://etherscan.io/address/0x3d3940b0d377755ae8745ece7760efa01c061025#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0x3029…cc24](https://etherscan.io/address/0x3029cac2426d7a6b4862642f8d6b01fa9e9bcc24), an account without code.
+- [mint](https://etherscan.io/address/0x3d3940b0d377755ae8745ece7760efa01c061025#code) checks the admin's signature and a per-wallet limit of 4 only while preSaleIsActive is true; the public branch has neither.
+- [flipPreSaleState](https://etherscan.io/address/0x3d3940b0d377755ae8745ece7760efa01c061025#code) turns the presale on; only the owner can call it, and setAdmin replaces the signer.
+- The presale is off and the public sale on; the owner is [0x01b5…6310](https://etherscan.io/address/0x01b572b2eafa12b68db74c84ceee2794fb1a6310), an account without code.
 
 ## Reviewer notes
 
@@ -104,7 +193,7 @@ checkWhitelisted (contracts/XyzzyBots.sol, line 155) recovers a signer on line 1
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2021-12-15, recovering 0x3029…cc24; 1 transactions called the address in the 90 days before the block.
+- The signature path is dormant: preSaleIsActive is false (mint, line 140, signs only while it is true); the public sale runs without the presale limit of 4 per wallet (line 143), a different act. The owner, an account without code that has sent transactions, can turn the presale on with flipPreSaleState (line 81); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +201,4 @@ checkWhitelisted (contracts/XyzzyBots.sol, line 155) recovers a signer on line 1
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states preSaleIsActive off beside a public sale without its per-wallet limit, and the owner's flipPreSaleState that reopens it; migration notice and rating stand.
