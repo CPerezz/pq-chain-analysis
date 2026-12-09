@@ -404,10 +404,11 @@ def check_errors(repo: str, sha: str) -> list[str]:
 
 
 def file_signals(repo: str, signals: list[dict], agent: str | None) -> dict[str, int]:
-    """Signal key -> the open issue that tracks it: an issue already carrying its marker, else (with --file) a new
+    """Signal key -> the issue that tracks it: an issue already carrying its marker (open, or closed once its fix
+    landed: the signal then lapses as its window passes, and is not filed twice), else (with --file) a new
     stream:tools issue, so every friction signal has one owner-visible place (LEAD.md, \"The correction loop\")."""
-    open_ = gate.gh_list(f"repos/{repo}/issues", "{number, body}", "state=open", "per_page=100")
-    have = {k: i["number"] for i in open_ for k in SIGNAL.findall(i["body"] or "")}
+    known = gate.gh_list(f"repos/{repo}/issues", "{number, body}", "state=all", "labels=stream:tools", "per_page=100")
+    have = {k: i["number"] for i in known for k in SIGNAL.findall(i["body"] or "")}
     for s in signals:
         if s["key"] not in have and agent is not None:
             body = sign(f"{s['text']}\n\nFound by `tools/lead.py` (\"Friction\") from the swarm's own records; the lead fixes it or proposes "
@@ -527,7 +528,8 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     for n, p in prs.items():  # a merge deletes its branch (the repository's setting): one still there was pushed to afterwards
         if p.get("merged_at") and p["merged_at"] >= window and p.get("same") and p.get("head") in alive:
             ahead[n] = (p["head"], int(gate.gh("api", f"repos/{repo}/compare/main...{p['head']}", "--jq", ".ahead_by").strip() or 0))
-    signals = (same_reason(reasons) + gate_side(said, window) + collisions({n: a for n, a in added.items() if a}, on_main)
+    recent = (now - dt.timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ")  # the gate's side: what it does now, not before a fix
+    signals = (same_reason(reasons) + gate_side(said, recent) + collisions({n: a for n, a in added.items() if a}, on_main)
                + left_behind(ahead) + audit_causes(comments, window) + reader_refusals(comments, window))
     tracked = file_signals(repo, signals, agent if file else None) if signals else {}
     out += ["", "## Friction", ""]
