@@ -4,8 +4,7 @@ format: 2
 title: 'Bullsht: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: All 6,969 tokens are minted; if the owner raises the cap, a signer with real code breaks the signed sale.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +73,89 @@ checks:
   - evidence-3
   - justification
   - what
+- id: cap
+  source: '0x4246ccdc8f3dcd9c593b4057c9c85521387b8952'
+  file: contracts/Bullsht.sol
+  line: 63
+  has: require(totalSupply() + quantity <= collectionSize, "Reached max supply");
+  says: saleMint requires the supply after the mint to stay within collectionSize
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: supply
+  call: '0x4246ccdc8f3dcd9c593b4057c9c85521387b8952'
+  fn: totalSupply()(uint256)
+  is: 6969
+  says: 6,969 tokens are minted at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: size
+  call: '0x4246ccdc8f3dcd9c593b4057c9c85521387b8952'
+  fn: collectionSize()(uint16)
+  is: 6969
+  says: The cap is 6,969 at the block, so the supply check fails for any positive quantity
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: public-on
+  call: '0x4246ccdc8f3dcd9c593b4057c9c85521387b8952'
+  fn: isPublicSaleOn()(bool)
+  is: true
+  says: The public sale is on at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: whitelist-on
+  call: '0x4246ccdc8f3dcd9c593b4057c9c85521387b8952'
+  fn: isWhitelistSaleOn()(bool)
+  is: true
+  says: The whitelist sale is on at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: cap-setter
+  source: '0x4246ccdc8f3dcd9c593b4057c9c85521387b8952'
+  file: contracts/Bullsht.sol
+  line: 196
+  has: function setCollectionSize(uint16 newSize) external onlyOwner {
+  says: The owner can raise the cap, which reopens saleMint
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: owner
+  call: '0x4246ccdc8f3dcd9c593b4057c9c85521387b8952'
+  fn: owner()(address)
+  is: '0x53aab061e1e4a1560191d85d16f49c83c32eb3fa'
+  says: The owner is 0x53aab061e1e4a1560191d85d16f49c83c32eb3fa at the block
+  for:
+  - evidence-2
+  - justification
+  - notes
+- id: owner-code
+  code: '0x53aab061e1e4a1560191d85d16f49c83c32eb3fa'
+  is: empty
+  says: 'the owner''s account has no code: an ECDSA key controls it'
+  for:
+  - evidence-2
+  - notes
+- id: owner-nonce
+  nonce: '0x53aab061e1e4a1560191d85d16f49c83c32eb3fa'
+  is: 9
+  says: The owner has sent 9 transactions
+  for:
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -81,19 +163,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: supply 6969 = collectionSize so saleMint cap fails (Bullsht.sol:63); live owner can raise it via setCollectionSize (line 196); signer fixed at line 47, no other write"
+  claims: "a14077a7676dbc16f8da434eff1ee63416b66a4a70a34ae67d96d9e2a835fb93"
 related: []
 ---
 
 ## What happens
 
-Bullsht checks an ECDSA signature in _isTrustedSigner and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+Bullsht's signed saleMint is shut: all 6,969 tokens are minted, so its supply cap fails for any quantity although both sales are on. The owner can raise the cap with setCollectionSize; then a signer with real code breaks the sale, and the signer is fixed. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [_isTrustedSigner](https://etherscan.io/address/0x4246ccdc8f3dcd9c593b4057c9c85521387b8952#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x4246ccdc8f3dcd9c593b4057c9c85521387b8952#code); the verified source has no function that writes it afterwards.
-- The address recovered in its latest signature check on record is [0xf018…da96](https://etherscan.io/address/0xf018e4f943c8579da3435a069bb81c843890da96), an account without code.
+- [saleMint](https://etherscan.io/address/0x4246ccdc8f3dcd9c593b4057c9c85521387b8952#code) requires the supply to stay within collectionSize, then _isTrustedSigner checks the signature with ECDSA against a signer fixed at deployment.
+- [setCollectionSize](https://etherscan.io/address/0x4246ccdc8f3dcd9c593b4057c9c85521387b8952#code) raises the cap; only the owner [0x53aa…b3fa](https://etherscan.io/address/0x53aab061e1e4a1560191d85d16f49c83c32eb3fa), an account without code that has sent 9 transactions, can call it.
+- At the block 6,969 of 6,969 tokens are minted and both sales are on. The last recovered signer, [0xf018…da96](https://etherscan.io/address/0xf018e4f943c8579da3435a069bb81c843890da96), has no code.
 
 ## Reviewer notes
 
@@ -105,7 +193,7 @@ _isTrustedSigner (contracts/Bullsht.sol, line 131) recovers a signer on line 132
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-04-18, recovering 0xf018…da96; 3 transactions called the address in the 90 days before the block.
+- The signature path is dormant: saleMint (contracts/Bullsht.sol, line 58) checks the supply cap (line 63) before _isTrustedSigner recovers the signature, and totalSupply() equals collectionSize at the block, so the require reverts before the signature check runs, for any quantity, although both sales are on. The path is not closed for good: setCollectionSize (line 196), owner-only, can raise the cap and reopen it.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +201,4 @@ _isTrustedSigner (contracts/Bullsht.sol, line 131) recovers a signer on line 132
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the supply cap reached and the owner's way to raise it; migration notice and rating stand.

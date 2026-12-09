@@ -4,8 +4,7 @@ format: 2
 title: 'BoredStackers: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: The supply has reached its cap. If the owner raises it, a signer with real code breaks the mint; the signer is fixed.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -94,6 +93,87 @@ checks:
   - evidence-3
   - justification
   - what
+- id: cap-condition
+  source: '0x311eb72906c65d1b11432e9ec862a084a9b397d4'
+  file: BoredStackers.sol
+  lines: [1627, 1628]
+  has: require(totalSupply() + amount < maxSupply + 1,
+  says: Every signed mint reverts once the supply reaches the cap
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: zero-mint
+  source: '0x311eb72906c65d1b11432e9ec862a084a9b397d4'
+  file: BoredStackers.sol
+  line: 809
+  has: if (quantity == 0) revert MintZeroQuantity();
+  says: A mint of zero tokens reverts
+  for:
+  - notes
+- id: total-supply
+  call: '0x311eb72906c65d1b11432e9ec862a084a9b397d4'
+  fn: totalSupply()(uint256)
+  is: 2000
+  says: 2,000 tokens exist at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: max-supply
+  call: '0x311eb72906c65d1b11432e9ec862a084a9b397d4'
+  fn: maxSupply()(uint256)
+  is: 2000
+  says: The cap is 2,000 at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: cap-setter
+  source: '0x311eb72906c65d1b11432e9ec862a084a9b397d4'
+  file: BoredStackers.sol
+  lines: [1489, 1493]
+  has: 'require(newMaxSupply > totalSupply(), "Invalid max supply");'
+  says: The owner can raise the cap above the supply
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: cap-setter-owner
+  source: '0x311eb72906c65d1b11432e9ec862a084a9b397d4'
+  file: BoredStackers.sol
+  line: 1491
+  has: onlyOwner {
+  says: Only the owner can change the cap
+  for:
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x311eb72906c65d1b11432e9ec862a084a9b397d4'
+  fn: owner()(address)
+  is: '0x3f7f3f0ee27236c1d3f869f93b55014900f18c1b'
+  says: The owner is 0x3f7f…8c1b
+  for:
+  - evidence-2
+  - notes
+- id: owner-code
+  code: '0x3f7f3f0ee27236c1d3f869f93b55014900f18c1b'
+  is: empty
+  says: The owner is an account without code
+  for:
+  - evidence-2
+  - notes
+- id: owner-live
+  nonce: '0x3f7f3f0ee27236c1d3f869f93b55014900f18c1b'
+  is: 232
+  says: The owner has sent 232 transactions, so it can act
+  for:
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -101,19 +181,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _isVerifiedCoupon (line 1661) compares ecrecover to constant _adminSigner (line 1454); supply 2000 = cap 2000; live EOA owner can raise it via setMaxSupply"
+  claims: "667167e123d8d8ad22ee18195685dfe9b9e87d3cdda00f7708773fee509b0df6"
 related: []
 ---
 
 ## What happens
 
-BoredStackers checks an ECDSA signature in _isVerifiedCoupon and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+BoredStackers mints only with a coupon signed by a signer fixed at deployment, but the supply has reached the cap, so every mint reverts. The owner can raise the cap; then a signer with real code breaks the mint. EIP-7702 delegations still work. No function replaces the signer.
 
 ## Evidence
 
-- [_isVerifiedCoupon](https://etherscan.io/address/0x311eb72906c65d1b11432e9ec862a084a9b397d4#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x311eb72906c65d1b11432e9ec862a084a9b397d4#code); the verified source has no function that writes it afterwards.
-- The signer at the block is [0x948c…9d14](https://etherscan.io/address/0x948c509d377b94e500d1ed97a4e28d4df3289d14), an account without code.
+- [mint](https://etherscan.io/address/0x311eb72906c65d1b11432e9ec862a084a9b397d4#code) recovers the coupon's signature with ECDSA and accepts only a signer fixed at deployment; no function replaces it. A mint past the cap reverts.
+- [setMaxSupply](https://etherscan.io/address/0x311eb72906c65d1b11432e9ec862a084a9b397d4#code) raises the cap above the supply; only the owner [0x3f7f…8c1b](https://etherscan.io/address/0x3f7f3f0ee27236c1d3f869f93b55014900f18c1b), an account without code that has sent transactions, can call it.
+- At the block [2,000 tokens exist and the cap is 2,000](https://etherscan.io/address/0x311eb72906c65d1b11432e9ec862a084a9b397d4#readContract), so every mint reverts.
 
 ## Reviewer notes
 
@@ -125,7 +211,7 @@ _isVerifiedCoupon (BoredStackers.sol, line 1655) recovers a signer on line 1659 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-07-13, recovering 0x948c…9d14; 6 transactions called the address in the 90 days before the block.
+- The signature path is dormant: every phase of mint runs _checkMint, whose require (BoredStackers.sol:1627) fails for any positive amount while totalSupply() 2000 equals maxSupply() 2000; a zero amount reverts in _mint (line 809). The owner 0x3f7f3f0ee27236c1d3f869f93b55014900f18c1b, an account without code with nonce 232, can raise the cap with setMaxSupply (line 1489, onlyOwner). The path is not closed for good. It last recovered a signature on record on 2022-07-13; 6 transactions called the address in the 90 days before the block.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -133,3 +219,4 @@ _isVerifiedCoupon (BoredStackers.sol, line 1655) recovers a signer on line 1659 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the supply has reached the cap and the owner can raise it; migration notice and rating stand.
