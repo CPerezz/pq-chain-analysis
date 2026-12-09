@@ -4,7 +4,7 @@ format: 2
 title: 'ASMSceneClaim: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Claims are closed. If the owner reopens them, a signer with real code breaks private claims.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x0bf2c724b3cdf1eeb9e0ebce2f4bcfdeded4bcd9'
+  file: 'contracts/Contract.sol'
+  line: 110
+  has: 'require(state == State.PrivateClaim, "claim is not active");'
+  says: privateClaim, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x0bf2c724b3cdf1eeb9e0ebce2f4bcfdeded4bcd9'
+  fn: 'state()(uint8)'
+  is: 0
+  says: At the block state() is false, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x0bf2c724b3cdf1eeb9e0ebce2f4bcfdeded4bcd9'
+  file: 'contracts/Contract.sol'
+  lines:
+  - 57
+  - 58
+  has: 'function setClaimToPrivate() public onlyOwner {'
+  says: The owner can reopen them with setClaimToPrivate
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x0bf2c724b3cdf1eeb9e0ebce2f4bcfdeded4bcd9'
+  fn: 'owner()(address)'
+  is: '0x3808b9029f0292c169073787d341096704a7ff4b'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,17 +138,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verify (Contract.sol:91) only compares the ECDSA-recovered address with the stored signer, and owner-only setSigner (line 62) replaces it. The signer 0xbe61\u2026ab7b has no code; no 1271 selector exists."
   claims: "014cf55b3c2725d1631332f8b3805650b1545fb5569e577f78ad138e4e08a279"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(state == State.PrivateClaim, \"claim is not active\");') that fails at the block ( fn: 'state()(uint8)'  is: 0 ); the owner, an account without code, can reopen it ('function setClaimToPrivate() public onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "d062ec01dc683d140836d1c86dac02a7b12ce9e12155b200edd501784c3be3e3"
 related: []
 ---
 
 ## What happens
 
-ASMSceneClaim checks an ECDSA signature in _verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+ASMSceneClaim checks the signer's ECDSA signature for private claims, but claims are closed. The owner can reopen them; then a signer that takes real code breaks private claims. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_verify](https://etherscan.io/address/0x0bf2c724b3cdf1eeb9e0ebce2f4bcfdeded4bcd9#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x0bf2c724b3cdf1eeb9e0ebce2f4bcfdeded4bcd9#code) changes the signer; only the owner can call it.
+- [setSigner and setClaimToPrivate](https://etherscan.io/address/0x0bf2c724b3cdf1eeb9e0ebce2f4bcfdeded4bcd9#code) change the signer and reopen private claims, which are closed; only the owner can call them.
 - The signer at the block is [0xbe61…ab7b](https://etherscan.io/address/0xbe61ea017b139289e7e2f8bd3561e45ed74dab7b), an account without code.
 
 ## Reviewer notes
@@ -121,7 +167,7 @@ _verify (contracts/Contract.sol, line 86) recovers a signer on line 91 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: state() is false, Closed, so privateClaim, the signed entry, reverts at line 110. The owner, an account without code that has sent transactions, can reopen them with setClaimToPrivate (line 57); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +175,4 @@ _verify (contracts/Contract.sol, line 86) recovers a signer on line 91 and tests
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
