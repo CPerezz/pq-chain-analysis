@@ -204,7 +204,28 @@ sources:
   verdict: reported
   rating: HIGH
   pattern: PQ-14
-reviews: []
+reviews:
+- who: r-416bce1a, the row's refuter
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-17, the reader who settled the row
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  rating: CRITICAL
+  note: 're-rated: Unverified HEX lottery (matches the verified HEXLOTTO by opcode comparison). Its Provable proof
+    check calls ecrecover with a literal 3,000 gas (PUSH2 0x0bb8 at 0x445d), and every draw runs only through that
+    proof-checked callback, so under EIP-8151 each draw reverts. No proxy or upgrade path: PQ-14 with no update
+    path is CRITICAL (was HIGH), whatever it holds; it holds no HEX or ETH now, so impact is liveness. The refuter
+    agreed. A candidate on bytecode evidence; its check is left to another model family.'
+- who: "reader-17"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gas, v27 and v28 show a constant 3,000 gas to precompile 1; guard and msg show draws run only through the proof-checked callback; no-proxy shows no update path"
+  claims: "3ec2bc506f3d7cf413e28af57c0598c7932c596f3c04d7bf5d6db5b01d2874be"
 related: []
 ---
 

@@ -175,7 +175,28 @@ sources:
   verdict: reported
   rating: HIGH
   pattern: PQ-14
-reviews: []
+reviews:
+- who: r-979b2dd2, the row's refuter
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-17, the reader who settled the row
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  rating: CRITICAL
+  note: 're-rated: Unverified Oraclize game: its callback passes the random proof to a check that calls ecrecover
+    with a fixed 3,000 gas, below EIP-8151''s recovery cost, so every proof fails and the callback reverts, including
+    one with no proof. No proxy or upgrade path: PQ-14 with no update path is CRITICAL (was HIGH). It has been paused
+    since 2018 and holds no ETH, and its owner (no code) can unpause it. The refuter agreed. A candidate on bytecode
+    evidence; its check is left to another model family.'
+- who: "reader-17"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fixed-gas and proof-revert show the oracle proof check gives recovery a constant 3,000 gas; no-proxy and no-upgrade show it cannot change; paused and pause-tx back the state"
+  claims: "b8f7c3c1600a188e8e9768449fce56c104d5852370ed88f4b2ced4c168597f00"
 related: []
 ---
 
