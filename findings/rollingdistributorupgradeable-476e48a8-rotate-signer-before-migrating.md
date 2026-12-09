@@ -4,7 +4,7 @@ format: 2
 title: 'This contract: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Epoch 1''s claim window (info.start + info.period) ended before the block; the owner reopens it with beginEpoch.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -85,6 +85,84 @@ checks:
   - evidence-3
   - justification
   - what
+- id: window-condition
+  source: '0x636a02af989d40bb1a808faad6f846c89b28b4ba'
+  file: 'src/RollingDistributorUpgradeable.sol'
+  line: 90
+  has: 'require(block.timestamp < info.start + info.period, "epoch over");'
+  says: 'claim needs block.timestamp within the current epoch''s window, before the signature is checked'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: epoch
+  call: '0x476e48a832c593ee17317c008870a8aa4e649610'
+  fn: 'epoch()(uint256)'
+  is: 1
+  says: 'The current epoch is 1 at the block'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: info
+  call: '0x476e48a832c593ee17317c008870a8aa4e649610'
+  fn: 'info()(uint64,uint64,uint64)'
+  is:
+  - '6200'
+  - '1764706871'
+  - '7776000'
+  says: 'info() returns deviceCount 6,200, start 1,764,706,871, period 7,776,000'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: block-time
+  source: '0x636a02af989d40bb1a808faad6f846c89b28b4ba'
+  file: 'src/RollingDistributorUpgradeable.sol'
+  line: 90
+  has: 'require(block.timestamp < info.start + info.period, "epoch over");'
+  says: 'The block''s timestamp, 1,794,969,479, is after start + period, 1,772,482,871'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: epoch-setter
+  source: '0x636a02af989d40bb1a808faad6f846c89b28b4ba'
+  file: 'src/RollingDistributorUpgradeable.sol'
+  line: 63
+  has: 'function beginEpoch(uint64 deviceCount, uint64 period, IERC20[] calldata list)'
+  says: 'The owner can start a new epoch with a fresh window'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x476e48a832c593ee17317c008870a8aa4e649610'
+  fn: 'owner()(address)'
+  is: '0x8bc40c3bae5b7451dc594904ba0a5aae11a7afde'
+  says: 'The owner can start a new epoch'
+  for:
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x8bc40c3bae5b7451dc594904ba0a5aae11a7afde'
+  is: 'empty'
+  says: 'The owner has no code'
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0x8bc40c3bae5b7451dc594904ba0a5aae11a7afde'
+  min: 1
+  says: 'The owner''s transaction count at the block'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -92,19 +170,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim (l.90) needs block.timestamp < start+period (1,772,482,871 < block 1,794,969,479 fails); owner (EOA) reopens via beginEpoch (l.63); l.98 checks the stored EOA signer"
+  claims: "f43383ce936aa80468af44acd17c455c429ef5e2c79f8746473464f9c054d0e4"
 related: []
 ---
 
 ## What happens
 
-This contract accepts a call to claim only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+This contract's only signed function, claim, is dormant: epoch 1's window (info.start + info.period) ended before the block. The owner can start a new epoch with beginEpoch. A signer whose account later takes real code has its signature refused; EIP-7702 delegations still work.
 
 ## Evidence
 
-- [claim](https://etherscan.io/address/0x636a02af989d40bb1a808faad6f846c89b28b4ba#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x636a02af989d40bb1a808faad6f846c89b28b4ba#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x3b40…8939](https://etherscan.io/address/0x3b408140111241e114aeb7fcbaf2025480e98939), an account without code.
+- [claim](https://etherscan.io/address/0x636a02af989d40bb1a808faad6f846c89b28b4ba#code) needs block.timestamp within the current epoch's window, which had already ended.
+- [beginEpoch](https://etherscan.io/address/0x636a02af989d40bb1a808faad6f846c89b28b4ba#code) starts a new epoch with a fresh window; only the owner can call it.
+- The owner is [0x8bc4…AFde](https://etherscan.io/address/0x8bc40c3bae5b7451dc594904ba0a5aae11a7afde), an account without code.
 
 ## Reviewer notes
 
@@ -116,7 +200,7 @@ claim (src/RollingDistributorUpgradeable.sol, line 86) recovers a signer on line
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-03-03, recovering 0x3b40…8939; 22 transactions called the address in the 90 days before the block.
+- The signature path is dormant: epoch() is 1 and info() returned start 1,764,706,871 and period 7,776,000; their sum, 1,772,482,871, is before the block's timestamp (1,794,969,479), so claim's `block.timestamp < info.start + info.period` check (line 90) fails. The owner, an account without code that has sent transactions, can start a new epoch with beginEpoch (line 63); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -124,3 +208,4 @@ claim (src/RollingDistributorUpgradeable.sol, line 86) recovers a signer on line
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states epoch 1's window has ended and the owner's beginEpoch that opens a new one and how it reopens; migration notice and rating stand.
