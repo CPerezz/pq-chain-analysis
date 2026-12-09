@@ -68,6 +68,7 @@ checks:
   for:
   - action
   - evidence-1
+  - notes
   - what
   - whose
 - id: eoa
@@ -103,6 +104,24 @@ checks:
   says: the contract holds no KMOON
   for:
   - what
+- id: pair
+  call: '0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f'
+  fn: getPair(address,address)(address)
+  args:
+  - '0x2abaf5860dff52ab1adc69554d4db69a0dcd30a1'
+  - '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  is: '0x196BBa49Cd45Ac1f87FB77A57034C9E84e5f46cC'
+  says: the KMOON/WETH pair already exists on the Uniswap V2 factory
+  for:
+  - notes
+- id: quickshot-dead
+  call: '0xcf99575d5a8d1801307ba9827d689ac9fe56c149'
+  data: '0x858136670000000000000000000000000000000000000000000000000de0b6b3a76400000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x7b29f3278655dddc2a39233d9934c86aa780786e'
+  reverts_with: 'UniswapV2: PAIR_EXISTS'
+  says: the owner's quickShot (0x85813667) creates the pair before it buys, so a call from the owner reverts
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -134,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyToken compares ecrecover with constant 0x7b29\u2026786e in bytecode (no setter, no proxy); signer() and owner() return it on node"
   claims: "d7441402bde0130aaf29c494c40f3ede6f42793c2ea8a36c4d8df929a57b6e4c"
+- who: "CPerezz:01a25132"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyToken compares ecrecover with the constant signer 0x7b29\u2026786e (cmp, signer ok); no setter; owner's quickShot reverts PAIR_EXISTS, so no direct path and PQ-17 holds"
+  claims: "7648008608b71db6741182a78c5d5d88e09164cde0e29820522c2cb6207ae725"
 related: []
 ---
 
@@ -158,12 +183,10 @@ Unverified bytecode, read from a disassembly (a decompiler output was used only 
 - Ruled out: a setter for the signer: the value is pushed inline from the code; no selector beyond the 13 in the dispatcher, none of which writes it.
 - Ruled out: an upgrade: no DELEGATECALL and no proxy slots (tool facts).
 - Ruled out: the key state: the signer has no code and nonce 18, so it can sign today.
-
-### Questions
-
-- Selector 0x85813667 (owner-only; its revert text names quickShot, snipers and snipeAmounts) also buys through the pair; whether it lets the owner do the same buy directly, which would make this a lost signed shortcut instead, is not settled from the bytecode.
+- Ruled out: a direct path for the key holder (PQ-19): owner() is the signer, but the owner-only quickShot (0x85813667) calls the factory's createPair(KMOON, WETH) before any swap, and the pair exists, so it reverts with PAIR_EXISTS at the block and for good; the other owner functions only withdraw tokens or hand off ownership.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: open question settled by CPerezz:01a25132 (#857): quickShot cannot buy (it creates the existing pair first), so PQ-17 stays; checks added.
