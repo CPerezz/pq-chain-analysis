@@ -1,0 +1,125 @@
+---
+id: nestvaultoft-5f35d1ce-dvn-share-mint
+format: 2
+title: "Plume Nest vault mints shares on forgeable DVN signatures"
+status: candidate
+severity: MEDIUM
+justification: "A forged delivery mints vault shares redeemable for its USDC; the delegate can switch DVNs."
+category: quantum-exposure
+pattern: PQ-5
+study:
+as_of: 2026-12-08
+block: 26588000
+contract:
+  address: "0x5f35d1cef957467f4c7b35b36371355170a0dbb1"
+  name: "NestVaultOFT"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x5f35d1cef957467f4c7b35b36371355170a0dbb1#code
+  proxy_of: "0x74bda90e0b9c10a6b6b1136e1c191ab46046e200"
+  copies: 1
+  family:
+  upgradeable: "yes"
+  admin: "0xb4efd5fc2950377965956306d5ffaf22e2412f59"
+value:
+  usd: 6012
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: "Move the receive config to DVNs that verify post-quantum signatures, once such DVNs exist."
+evidence_level: source
+checks:
+- id: c1
+  source: "0x74bda90e0b9c10a6b6b1136e1c191ab46046e200"
+  file: "contracts/NestVaultOFT.sol"
+  line: 124
+  has: "SHARE.enter(address(0), ERC20(address(0)), 0, _to, _amountLD);"
+  says: "_credit mints shares with no assets in"
+  for:
+  - what
+  - evidence-1
+- id: c2
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x5f35d1cef957467f4c7b35b36371355170a0dbb1"]
+  is: 6012767023
+  says: "the vault holds 6,013 USDC"
+  for:
+  - what
+  - evidence-1
+  - whose
+- id: c3
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "getReceiveLibrary(address,uint32)(address,bool)"
+  args: ["0x5f35d1cef957467f4c7b35b36371355170a0dbb1", 30370]
+  is: ["0xc02ab410f0734efa3f14628780e6e695156024c2", false]
+  says: "the receive library for eid 30370"
+  for:
+  - evidence-2
+  - notes
+- id: c4
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000005f35d1cef957467f4c7b35b36371355170a0dbb100000000000000000000000000000000000000000000000000000000000076a2"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
+  says: "the ULN config for eid 30370 needs 3 required DVNs and no optional ones"
+  for:
+  - what
+  - justification
+- id: c5
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x5f35d1cef957467f4c7b35b36371355170a0dbb1"]
+  is: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
+  says: "the endpoint delegate that can change the OApp's config"
+  for:
+  - justification
+  - action
+sources:
+- who: "parithosh:01a257b2-5f1e"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related:
+- dvn-38027580-dvn-ecdsa-signers
+- dvn-589dedbd-ecdsa-signer-quorum
+- dvn-a59ba433-dvn-ecdsa-signers
+---
+
+## What happens
+
+This Nest vault takes USDC and issues shares, and its OFT side mints shares when LayerZero delivers a transfer from eid 30370. It holds 6,013 USDC. A forged delivery from DVNs that check ECDSA keys would mint shares that redeem against that USDC.
+
+## Evidence
+
+- [_credit](https://etherscan.io/address/0x74bda90e0b9c10a6b6b1136e1c191ab46046e200#code) mints shares with no assets in; the vault holds 6,013 USDC.
+- Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) needs 3 required DVNs for messages from eid 30370.
+
+## Reviewer notes
+
+### Mechanism
+
+NestVaultOFT (implementation 0x74bda90e) is a NestVaultCore with OFTCoreUpgradeable. _credit (line 122-125) calls SHARE.enter with zero assets, minting shares to the recipient. Shares redeem through requestRedeem, which an operator fulfils, or instantRedeem (NestVaultCore.sol line 342), which requiresAuth. For eid 30370, its busiest source over the 90 days to the block, ReceiveUln302 requires DVNs 0x38027580, 0x589dedbd, 0xa59ba433 and no optional ones; the endpoint delegate 0xa08a0dc4 can change that config.
+
+### Checks
+
+- eth_getCode at block 26,588,000: 793 bytes
+- EIP-1967 implementation slot at block 26,588,000: 0x74bda90e0b9c10a6b6b1136e1c191ab46046e200
+- EIP-1967 admin slot at block 26,588,000: 0xb4efd5fc2950377965956306d5ffaf22e2412f59
+- Sourcify/Blockscout for 0x5f35d1cef957467f4c7b35b36371355170a0dbb1: verified, name TransparentUpgradeableProxy
+- Sourcify/Blockscout for 0x74bda90e0b9c10a6b6b1136e1c191ab46046e200: verified, name NestVaultOFT
+- value at block 26,588,000: 0.00 ETH + 1 priced token = $6,012
+- Found for issue #404 from XATU traces of lzReceive calls by EndpointV2, blocks 25,940,000 to 26,588,000.
+
+### History
+
+- 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
+- 2026-12-09: judgment written for issue #404; proposed MEDIUM.
+
+### Questions
+
+- Would an operator fulfil redemptions of forged shares, and who may call instantRedeem? These bound what a forged mint can take.
