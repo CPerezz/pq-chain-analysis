@@ -5,7 +5,7 @@ title: Peg-in data hub checks blob openings with KZG a quantum computer could fa
 status: candidate
 severity:
 justification:
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-8
 study:
 as_of: 2026-12-08

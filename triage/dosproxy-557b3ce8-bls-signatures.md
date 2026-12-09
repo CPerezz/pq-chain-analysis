@@ -5,7 +5,7 @@ title: DOS Network oracle answers on BLS group keys a quantum computer recovers
 status: candidate
 severity:
 justification:
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

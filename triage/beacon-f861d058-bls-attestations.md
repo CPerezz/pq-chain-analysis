@@ -5,7 +5,7 @@ title: "Canon's beacon slashes and finalizes on BLS keys a quantum computer can 
 status: candidate
 severity: HIGH
 justification: "Forged BLS votes slash validators' stake even after they register hash keys; the beacon cannot change."
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

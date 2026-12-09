@@ -5,7 +5,7 @@ title: zkBridge Celo light client imports blocks on proofs a quantum computer fo
 status: candidate
 severity:
 justification:
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

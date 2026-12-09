@@ -5,7 +5,7 @@ title: WGNK bridge releases funds on BLS12-381 group keys a quantum computer rec
 status: candidate
 severity: MEDIUM
 justification: A recovered group key signs withdrawals and mints; the contract cannot change, so users move to a new one.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08
