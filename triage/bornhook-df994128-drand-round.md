@@ -5,7 +5,7 @@ title: 'BornHook pays each hour''s pot on a drand round a key holder knows early
 status: candidate
 severity: CRITICAL
 justification: 'Whoever recovers drand''s group key knows each winning house in advance; the hook has no setter or upgrade.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

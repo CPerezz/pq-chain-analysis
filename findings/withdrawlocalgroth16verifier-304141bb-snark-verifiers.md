@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: BN254 Groth16 setup trapdoor lets forged withdrawals mint zERC20; the owner Safe can repoint to a
   post-quantum verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

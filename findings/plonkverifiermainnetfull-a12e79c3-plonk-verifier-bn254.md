@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Soundness rests on BN254 KZG pairings; the fix is a config change that points LineaRollup at a post-quantum
   verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

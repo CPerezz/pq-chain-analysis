@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Soundness rests on a BN254 KZG setup; Linea's Security Council fixes it by setting a post-quantum
   verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

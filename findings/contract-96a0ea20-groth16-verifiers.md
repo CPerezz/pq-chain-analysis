@@ -6,7 +6,7 @@ status: candidate
 severity: MEDIUM
 justification: BN254 Groth16 falls to a recovered setup trapdoor; the pool owner can fix it only after new post-quantum
   circuits exist.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

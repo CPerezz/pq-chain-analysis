@@ -6,7 +6,7 @@ status: confirmed
 severity: LOW
 justification: 'Low: the forged proof only reserves a BLS key. Aztec Governance can adopt post-quantum keys in a
   new GSE.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study: top-callers-classification
 as_of: 2026-11-18

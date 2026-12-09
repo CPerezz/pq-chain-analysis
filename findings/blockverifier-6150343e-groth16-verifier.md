@@ -6,7 +6,7 @@ status: confirmed
 severity: LOW
 justification: 'Low: Loopring''s exchange no longer calls this verifier, so a forged proof releases nothing; no
   action needed.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18
