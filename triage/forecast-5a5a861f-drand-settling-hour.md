@@ -3,8 +3,8 @@ id: forecast-5a5a861f-drand-settling-hour
 format: 2
 title: Forecast's settling hour rests on a BLS key a quantum attacker could recover
 status: candidate
-severity:
-justification:
+severity: LOW
+justification: "A recovered beacon key reveals the cutoff early (it cannot choose it): an edge over bettors, no taking of pooled stakes."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d: 0
   last:
-impact:
+impact: funds-loss
 action: Warn users that the cutoff may become predictable and direct new stakes to a post-quantum replacement.
 evidence_level: source
 checks:
@@ -92,7 +92,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW, funds-loss and the justification match the #458 ruling; settle-call, beacon-key, pairing-check, configured-beacon and no-admin back each claim"
+  claims: "7a807b22bdad13f56de33ceab711892f55edb72da1a193c89990b0c70cf25d18"
 related: []
 ---
 
@@ -133,8 +139,7 @@ does not establish that the holder can take pooled stakes.
 - 2026-12-09: reworded after a second reading (#365): BLS signatures are unique, so the key holder learns the hour
   early rather than choosing it. The original review retained CRITICAL at step 3.
 - 2026-12-09: left the rating and impact open on #458. The checked effect at step 1 is loss of cutoff secrecy.
-
-### Questions
-
-- Does the loss of cutoff secrecy establish funds-loss under step 1, or does the rubric need a separate treatment
-  for an information advantage without a demonstrated path to taking pooled stakes?
+- 2026-12-09: rated LOW, impact funds-loss, by the lead's ruling on #458 (owner decisions delegated by Anon). Step 1:
+  the key holder learns the cutoff hour while betting is open but cannot choose it, an edge over the other bettors
+  and not a way to take the pooled stakes; step 3, with nothing takeable through the check itself, is LOW.
+  Confirmation by a participant other than the finder's is still open.
