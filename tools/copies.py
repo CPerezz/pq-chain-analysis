@@ -1,0 +1,544 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["pyyaml", "eth-abi", "pycryptodome"]
+# ///
+"""Copy cards: the cards of a code family's copies, written by script from the family's one reviewed card.
+
+    ETH_RPC_URL=<node> uv run tools/copies.py PARENT --accounts FILE [--map FILE] [--write] [--list-only] [--only ADDRESS ...]
+    uv run tools/copies.py --selftest
+
+PARENT is the id of a card in findings/ with a `contract.family`. FILE lists every address that ran the family's code
+at the parent's block, the parent's own among them (one per line, or a TSV with an `address` column), as the study's
+account table gives them. Every copy is read at the parent's block: an address created later gets no copy card.
+
+  in use     its code, or its EIP-1167 target's, at the block is one of the family's codes (code_family.csv.gz)
+  asked      every check of the parent: a check on the parent's address is asked of the copy; an address the parent
+             read from its own contract (a storage word, a call that answers an address) and its ETH balance are read
+             from the copy at the same place, and every check that names them is asked with the copy's values;
+             checks on other addresses are asked unchanged. --map gives a copy's own values that no read of the
+             parent's finds (keys a factory stored under their own address): a TSV of address, card_value,
+             copy_value, how; the card's checks that name them are asked with the copy's
+  card       the parent's judgment and the checks that give the parent's result. A check that differs is left out
+             with what rests on it, when that is the action, `whose`, notes or an Evidence bullet (a copy card may
+             say less than its parent, never more); triage/<id>.md, a candidate, `related` naming the parent
+  no card    when What happens, the justification or a header fact rests on a check that differs: the reason goes to
+             results/copies/no-card.tsv, for a hand reading
+
+Without --write nothing is written. --write writes the cards, the family's list
+(studies/<study>/results/copies/<family>.txt: exactly the in-use addresses, whose count must be the parent's `copies`)
+and the family's lines of no-card.tsv. --list-only writes the list, and a no-card line for each copy not yet asked.
+"""
+
+import argparse
+import copy
+import csv
+import gzip
+import json
+import re
+import sys
+import tempfile
+from datetime import date, datetime, timezone
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build  # noqa: E402
+import new_finding as nf  # noqa: E402
+import verify  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+MARK = "Written by script from the reviewed card of the same code"  # in the History of every copy card
+MULTICALL = "0xca11bde05977b3631167028862be2a173976ca11"
+# the parent's judgment, which a copy card repeats exactly (dotted: inside `contract` or `value`); `action` and `whose`
+# too, or nothing when a check they rest on differs at the copy
+SAME = ("severity", "justification", "category", "pattern", "study", "as_of", "block", "impact", "evidence_level", "sources",
+        "contract.copies", "contract.family", "value.basis")
+DROPPABLE = {"action", "whose", "notes"}  # parts a copy card leaves out when a check they rest on differs there
+PENDING = "no copy card yet: tools/copies.py has not asked this copy the card's checks"
+
+
+def kind_of(c: dict) -> str:
+    return next(k for k in build.CHECK_KINDS if k in c)
+
+
+def addr_of(v) -> str | None:
+    """The address a word or an address string holds, when it looks like one (12 zero bytes, then a real address)."""
+    try:
+        x = verify.to_int(v)
+    except (ValueError, TypeError):
+        return None
+    return "0x%040x" % x if x >> 160 == 0 and x >> 100 else None
+
+
+def swap(v, m: dict):
+    """V with every mapped address (0x form or bare hex, as in calldata) and every mapped amount replaced."""
+    if isinstance(v, dict):
+        return {k: (x if k in ("says", "for", "id", "file", "has", "fn") else swap(x, m)) for k, x in v.items()}
+    if isinstance(v, list):
+        return [swap(x, m) for x in v]
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, int):
+        return m.get(("n", v), v)
+    if isinstance(v, str):
+        if v.isdigit() and ("n", int(v)) in m:
+            return str(m[("n", int(v))])
+        for old, new in m.items():
+            if isinstance(old, str):
+                v = re.sub(re.escape(old[2:]), new[2:], v, flags=re.I)
+        return v
+    return v
+
+
+def short(a: str) -> str:
+    return f"{a[:6]}…{a[-4:]}"
+
+
+def eth_text(wei: int) -> str:
+    """1.29, 0.005, 0.146: two decimals from 1 ETH up, else three significant digits."""
+    d = Decimal(wei) / Decimal(10 ** 18)
+    places = 2 if d >= 1 else 2 - d.adjusted()
+    return format(d.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP).normalize(), "f")
+
+
+def mapped_read(c0: dict, P: str) -> bool:
+    """Is this check of the parent a read of a value the copy holds for itself (an address or its balance)?"""
+    k = kind_of(c0)
+    if k == "storage" and c0[k].lower() == P:
+        return addr_of(c0["is"]) not in (None, P)
+    if k == "call" and c0[k].lower() == P and str(c0.get("fn", "")).endswith("(address)") and "is" in c0:
+        return addr_of(c0["is"]) not in (None, P)
+    if k == "call" and c0[k].lower() == MULTICALL and "getEthBalance" in str(c0.get("fn", "")) and [a.lower() for a in c0.get("args") or []] == [P]:
+        return True
+    return False
+
+
+def ask(head: dict, a: str, ctx: dict, want: dict, given: dict | None = None) -> tuple[list[dict], dict, dict]:
+    """(the parent's checks as asked of copy A, the map parent value -> copy value, the checks whose result differs
+    from WANT, the parent's own results by check id: {id: what it gave here})."""
+    P, block = head["contract"]["address"].lower(), head["block"]
+    m: dict = {P: a} | (given or {})
+
+    def run(c):
+        try:
+            return verify.run_check(c, block, ctx)
+        except Exception as e:  # noqa: BLE001 - a check that cannot run has not given the parent's result
+            return verify.FAIL, f"could not run: {type(e).__name__}: {str(e)[:100]}"
+
+    for c0 in head["checks"]:  # first the values the copy holds for itself, so that every other check can use them
+        if mapped_read(c0, P):
+            status, found = run(swap(c0, m))
+            if status in (verify.OK, verify.FAIL) and not found.startswith("reverted"):
+                if "getEthBalance" in str(c0.get("fn", "")):
+                    was, now = verify.to_int(c0["is"]), int(found)
+                    if was != now:
+                        m[("n", was)] = now
+                elif (old := addr_of(c0["is"])) and (new := addr_of(found)) and old != new:
+                    m[old] = new
+    asked, lost = [], {}
+    for c0 in head["checks"]:
+        c = swap(c0, m)
+        status, found = run(c)
+        if mapped_read(c0, P) and status in (verify.OK, verify.FAIL) and not found.startswith("reverted"):
+            k = kind_of(c0)
+            if k == "call" and "getEthBalance" in str(c0["fn"]):
+                c["is"] = int(found) if isinstance(c0["is"], int) else found
+                c["says"] = f"ETH held at the block: {eth_text(int(found))} ETH" if int(found) else "it holds no ETH at the block"
+                if int(found) != verify.to_int(c0["is"]) and "whose" in (c0.get("for") or []):
+                    lost[("whose",)] = f"its balance, {eth_text(int(found))} ETH, is not the card's, on which whose money it is was judged"
+            else:
+                c["is"] = (addr_of(found) if len(str(c0["is"])) == 42 else found) if k == "call" else found
+            status = verify.OK
+        elif kind_of(c0) == "source" and status != want[c0["id"]] and (moved := relocate(c, ctx)):
+            c = moved
+            status, found = run(c)
+        if status != want[c0["id"]]:
+            lost[c0["id"]] = f"{status}: {found}"
+            if any(p not in DROPPABLE and not p.startswith("evidence-") for p in c0.get("for") or []):
+                return asked, m, lost  # no card without this part: the remaining checks need not be asked
+        asked.append(c)
+    return asked, m, lost
+
+
+def fatal(head: dict, lost: dict) -> list[str]:
+    """Why no copy card can be written, from the checks that differ: each one a card's part other than those a copy
+    card may leave out rests on."""
+    by_id = {k["id"]: k for k in head["checks"]}
+    return [f"check {i} gives {found[:60]} here, and the card's {', '.join(parts)} rest on it" for i, found in lost.items()
+            if not isinstance(i, tuple) and (parts := [p for p in by_id[i].get("for") or [] if p not in DROPPABLE and not p.startswith("evidence-")])]
+
+
+def relocate(c: dict, ctx: dict) -> dict | None:
+    """The source check C pointed at the one place of the copy's own verified source that holds its text (a copy
+    verified from another layout or file name), or None when no single place does."""
+    files = verify.sources_of(c["source"], ctx.get("sources"))
+    first, last = (c["line"], c["line"]) if c.get("line") is not None else c["lines"]
+    n, want = last - first + 1, " ".join(str(c["has"]).split())
+    split = {name: text.split("\n") for name, text in files.items()}
+    hits = [(name, i + 1) for name, lines in split.items() for i in range(len(lines)) if want in " ".join(" ".join(lines[i:i + n]).split())]
+    if len(hits) != 1:
+        return None
+    name, start = hits[0]
+    return {**c, "file": name, **({"line": start} if c.get("line") is not None else {"lines": [start, start + n - 1]})}
+
+
+def text_forms(m: dict, P: str) -> list[tuple[str, str]]:
+    """(pattern, what) of every parent value a copy holds differently, as prose or a link would show it."""
+    out = []
+    for old, new in m.items():
+        if isinstance(old, str) and old != P:
+            out.append((rf"{re.escape(old[2:])}|{re.escape(old[:6])}(?:…|\.\.\.){re.escape(old[-4:])}", f"the card's {old}"))
+        elif isinstance(old, tuple):
+            out.append((rf"\b{re.escape(eth_text(old[1]))} ETH\b|\b{old[1]}\b", f"the card's balance ({eth_text(old[1])} ETH)"))
+    return out
+
+
+def get(h: dict, dotted: str):
+    v = h
+    for part in dotted.split("."):
+        v = (v or {}).get(part)
+    return v
+
+
+def follows(parent: dict, card: dict) -> list[str]:
+    """How a copy card claims more than its parent: empty when it repeats the parent's judgment exactly."""
+    out = [f"{k} differs" for k in SAME if get(card, k) != get(parent, k)]
+    out += [f"{k} differs" for k in ("action", "value.whose") if get(card, k) not in (get(parent, k), None)]
+    pc, cc = parent["contract"], card["contract"]
+    title = card.get("title") or ""
+    if cc.get("name") and pc.get("name"):
+        title = title.replace(cc["name"], pc["name"])
+    if title != parent.get("title"):
+        out.append("title differs")
+    if card.get("status") != "candidate":
+        out.append("status is not candidate")
+    if cc.get("upgradeable") != pc.get("upgradeable"):
+        out.append("contract.upgradeable differs")
+    if (cc.get("code") == "verified") != (pc.get("code") == "verified") or (cc.get("code") == "decompiled" and cc.get("code_url") != pc.get("code_url")):
+        out.append("contract.code differs")
+    theirs = {c["id"]: (kind_of(c), set(c.get("for") or [])) for c in parent.get("checks") or []}
+    if any(c["id"] not in theirs or theirs[c["id"]][0] != kind_of(c) or not set(c.get("for") or []) <= theirs[c["id"]][1]
+           for c in card.get("checks") or []):
+        out.append("a check that is not the parent's (id, kind, or a part the parent's does not back)")
+    if card.get("related") != [parent["id"]] or card.get("reviews"):
+        out.append("related must name only the parent, and reviews stay empty")
+    return out
+
+
+def slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", str(text).lower()).strip("-") or "contract"
+
+
+def dated(v, key: str = ""):
+    """The header with its dates as YAML dates (build.py wants a date, not text)."""
+    if isinstance(v, dict):
+        return {k: dated(x, k) for k, x in v.items()}
+    if isinstance(v, list):
+        return [dated(x, key) for x in v]
+    if key in ("as_of", "last", "date") and isinstance(v, str) and re.fullmatch(r"\d{4}-\d\d-\d\d", v):
+        return date.fromisoformat(v)
+    return v
+
+
+def card(parent: dict, body: str, a: str, f: dict, parent_facts: dict, asked: list[dict], m: dict, h: str, today: str,
+         lost: dict | None = None, how: str = "") -> tuple[str | None, str, list[str]]:
+    """(id, file text, []) of copy A's card, or (None, "", what stops it). LOST: the parent's checks that give another
+    result here, by id, with what they gave; the card leaves out every part that rests on one of them."""
+    lost = lost or {}
+    P, pc = parent["contract"]["address"].lower(), parent["contract"]
+    c = copy.deepcopy(parent)
+    cc, why = c["contract"], []
+    backed = {x for k in parent["checks"] for x in k.get("for") or []}
+    for key in ("name", "proxy_of", "upgradeable", "admin"):  # the tool's reading, as at the parent, else the card's mapped
+        file_v, tool_v = pc.get(key) or "", parent_facts.get(key) or ""
+        if str(file_v).lower() == str(tool_v).lower() or (key == "admin" and file_v == "none" and not tool_v):
+            cc[key] = f.get(key) or (file_v if file_v == "none" else None)
+        elif key in backed:
+            cc[key] = swap(file_v, m)
+        else:
+            why.append(f"contract.{key}: the card says {file_v!r}, the tool reads {tool_v!r} at the card and nothing backs it")
+    if cc.get("upgradeable") != pc.get("upgradeable"):
+        why.append(f"upgradeable {cc.get('upgradeable')!r}, the card {pc.get('upgradeable')!r}")
+    if bool(cc.get("admin") not in (None, "", "none")) != bool(pc.get("admin") not in (None, "", "none")):
+        why.append(f"admin {cc.get('admin')!r}, the card {pc.get('admin')!r}")
+    if bool(f["verified"]) != (pc["code"] == "verified"):
+        why.append(f"its code is {'verified' if f['verified'] else 'not verified'}, the card's {pc['code']}")
+    if pc["code"] == "decompiled" and Path(pc["code_url"]).stem.lower() not in (h.lower(), h[2:].lower()):
+        why.append(f"code hash {h}, the decompiled code is {Path(pc['code_url']).stem}")
+    if (parent.get("value") or {}).get("basis") != "held":
+        why.append("the card's value is not what it holds")
+    by_id = {k["id"]: k for k in parent["checks"]} | {k: {"for": list(k)} for k in lost if isinstance(k, tuple)}  # (part,): that part only
+    gone = {p for i in lost for p in by_id[i].get("for") or []}
+    why += fatal(parent, lost)
+    if why:
+        return None, "", why
+    cc["address"] = a
+    if pc["code"] != "decompiled":
+        cc["code_url"] = f"https://etherscan.io/address/{a}#code"
+    if cc.get("name") and pc.get("name"):
+        c["title"] = parent["title"].replace(pc["name"], cc["name"])
+    issue = parent["id"].split(f"-{P[2:10]}-", 1)[-1]
+    c["id"] = f"{slug(cc.get('name') or 'contract')}-{a[2:10]}-{issue}"
+    c["status"] = "candidate"
+    c["value"]["usd"] = f["value_usd"]
+    c["activity"] = {"txs_90d": None, "last": None}
+    c["checks"], c["reviews"], c["related"] = [k for k in asked if k["id"] not in lost], [], [parent["id"]]
+    for key in ("proxy_of", "admin"):
+        if key not in pc and not cc.get(key):
+            cc.pop(key, None)
+    for k in ("repro", "duplicate_of"):
+        c.pop(k, None)
+    if "action" in gone:
+        c["action"] = None
+    if "whose" in gone:
+        c["value"]["whose"] = None
+
+    shown = body.split("\n## Reviewer notes\n", 1)[0]
+    what, evidence = shown.split("\n## Evidence\n", 1)
+    bullets = re.split(r"\n(?=- )", evidence.strip("\n"))
+    kept = [b for n, b in enumerate(bullets, 1) if f"evidence-{n}" not in gone]
+    if not kept:
+        return None, "", [f"every Evidence bullet rests on a check that differs here ({', '.join(lost)})"]
+    shown = what + "\n## Evidence\n\n" + "\n".join(kept) + "\n"
+
+    def own(t: str) -> str:
+        """T with the copy's values where the card states its own: its address, what it read from its contract, its ETH."""
+        for old, new in m.items():
+            if isinstance(old, str):
+                t = re.sub(re.escape(old), new, t, flags=re.I).replace(short(old), short(new))
+            else:
+                t = re.sub(rf"\b{re.escape(eth_text(old[1]))} ETH\b", f"{eth_text(new)} ETH", t)
+        return t
+    shown = own(shown)
+    if c.get("action") and any(re.search(pattern, c["action"], re.I) for pattern, _ in text_forms(m, P)):
+        c["action"] = None  # it names the card's own values: the copy's card says less
+        gone.add("action")
+        lost[("action",)] = "it names what the card's address holds, which this copy holds differently"
+    for k in c["checks"]:
+        if "says" in k:
+            k["says"] = own(str(k["says"]))
+        if k.get("for"):
+            k["for"] = [p for p in k["for"] if p not in gone]
+    c["checks"] = [k for k in c["checks"] if k.get("for") or not by_id[k["id"]].get("for")]
+    texts = [shown, c["title"], c.get("justification") or "", c.get("action") or ""] + [str(k.get("says", "")) for k in c["checks"]]
+    for pattern, what in text_forms(m, P):
+        if any(re.search(pattern, t, re.I) for t in texts):
+            why.append(f"its text names {what}, which this copy holds differently")
+    for i in (x for x in lost if not isinstance(x, tuple)):  # a value only a dropped check read must not stay in what the card says
+        v = by_id[i].get("is")
+        forms = {str(v)} | ({eth_text(verify.to_int(v))} if isinstance(v, (int, str)) and str(v).isdigit() and int(v) >= 10 ** 15 else set())
+        if any(len(x) >= 4 and any(re.search(rf"(?<![\w.]){re.escape(x)}(?![\w])", t) for t in texts) for x in forms):
+            why.append(f"its text states what check {i} read on the card, which differs here")
+    if re.search(re.escape(P[2:10]), shown, re.I):
+        why.append("its text still names the card's address in a form the script does not replace")
+    why += follows(parent, c)
+    if why:
+        return None, "", why
+    kept_ids = {k["id"] for k in c["checks"]}
+    own = [k for k in parent["checks"] if mapped_read(k, P) and k["id"] in kept_ids]
+    for k in c["checks"]:  # the registry's loader reads true/false as text; write them back as YAML booleans, as the card has them
+        for key in ("absent", "reverts", "ok"):
+            if k.get(key) in ("true", "false"):
+                k[key] = k[key] == "true"
+    notes = f"""
+### Mechanism
+
+The same code family as {P} ({"the same code" if h == parent_facts.get("code_hash") else f"code hash {h}"}), whose reviewed card ({parent["id"]}) gives the path through the code and the judgment.
+
+### Checks
+
+- Every other check of that card was asked here at block {parent["block"]:,} and gave the card's result: those on the card's address of this address{f", the values it read from its contract ({', '.join(k['id'] for k in own)}) from this one" if own else ""}, the others unchanged.
+- Header facts read at this address by tools/new_finding.py; not read here: activity.{f"{chr(10)}- Given to the script for this address and asked through the card's checks that name them: {how}." if how else ""}{"".join(f"{chr(10)}- Left out here: " + (f"{i[0]}, because {found}." if isinstance(i, tuple) else f"check {i} and what rests on it ({', '.join(by_id[i].get('for') or [])}), because it gives {found[:80]}.") for i, found in lost.items())}{"".join(f"{chr(10)}- Left out with those parts: check {i}." for i in by_id if not isinstance(i, tuple) and i not in lost and i not in kept_ids)}
+
+### History
+
+- {today}: {MARK} ({parent["id"]}), by tools/copies.py; no reader has read this address.
+"""
+    head = yaml.safe_dump(dated(c), sort_keys=False, allow_unicode=True, width=110, default_flow_style=False)
+    return c["id"], "---\n" + head + "---\n" + shown + "\n## Reviewer notes\n" + notes, []
+
+
+def family_codes(family: str) -> set[str]:
+    with gzip.open(ROOT / "studies" / "eip-8151-impact" / "results" / "code_family.csv.gz", "rt") as fh:
+        return {r["code_hash"].lower() for r in csv.DictReader(fh) if r["family"] == family}
+
+
+def in_use(a: str, block: int, codes: set[str]) -> str | None:
+    """The family's code hash that A runs at BLOCK (itself, or its EIP-1167 target), or None."""
+    code = bytes.fromhex(nf.rpc("eth_getCode", [a, hex(block)])[2:])
+    h = "0x" + nf.k256(code).hex() if code else ""
+    if h in codes:
+        return h
+    clone = nf.CLONE.fullmatch(code.hex())
+    if clone:
+        target = bytes.fromhex(nf.rpc("eth_getCode", ["0x" + clone.group(1), hex(block)])[2:])
+        th = "0x" + nf.k256(target).hex() if target else ""
+        return th if th in codes else None
+    return None
+
+
+def accounts(path: Path) -> list[str]:
+    text = path.read_text()
+    rows = list(csv.DictReader(text.splitlines(), delimiter="\t")) if text.startswith("address\t") else [{"address": x} for x in text.split()]
+    return sorted({r["address"].strip().lower() for r in rows if r["address"].strip()})
+
+
+def write_lists(out: Path, family: str, listed: list[str], no_card: dict[str, str]) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{family}.txt").write_text("".join(x + "\n" for x in listed))
+    path, keep = out / "no-card.tsv", []
+    if path.exists():
+        keep = [line for line in path.read_text().split("\n")[1:] if line and line.split("\t")[0] != family]
+    keep += [f"{family}\t{x}\t{no_card[x]}" for x in sorted(no_card)]
+    path.write_text("family\taddress\twhy\n" + "".join(line + "\n" for line in sorted(keep)))
+
+
+def main() -> int:
+    if sys.argv[1:] == ["--selftest"]:
+        return selftest()
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("parent")
+    ap.add_argument("--accounts", type=Path, required=True)
+    ap.add_argument("--write", action="store_true")
+    ap.add_argument("--list-only", action="store_true")
+    ap.add_argument("--only", nargs="*", help="ask only these addresses (the list still needs every one)")
+    ap.add_argument("--map", type=Path, help="TSV address, card_value, copy_value, how: a copy's own values no read finds")
+    args = ap.parse_args()
+    head, body = build.split(ROOT / "findings" / f"{args.parent}.md", build.Problems())
+    if head is None:
+        sys.exit(f"no card findings/{args.parent}.md")
+    pc, block = head["contract"], head["block"]
+    P, family = pc["address"].lower(), pc.get("family")
+    if not family:
+        sys.exit("the card names no code family")
+    codes = family_codes(family)
+    runs = {a: in_use(a, block, codes) for a in accounts(args.accounts)}
+    listed = sorted(a for a, h in runs.items() if h)
+    dropped = sorted(a for a, h in runs.items() if not h)
+    print(f"{len(listed):,} in use at block {block:,}, {len(dropped):,} not" + "".join(f"\n  not in use: {x}" for x in dropped[:10]))
+    if P not in listed or len(listed) != (pc.get("copies") or 1):
+        sys.exit(f"the card's copies is {pc.get('copies')}, the in-use list has {len(listed)}" + ("" if P in listed else " and not the card's own address"))
+    out = ROOT / "studies" / head["study"] / "results" / "copies"
+    have = {line.split("\t")[1]: line.split("\t")[2] for line in (out / "no-card.tsv").read_text().split("\n")[1:] if line} \
+        if (out / "no-card.tsv").exists() else {}
+    mine = [t for p in ROOT.glob("triage/*.md") if MARK in (t := p.read_text()) and f"({head['id']})" in t]
+    have_card = {m_.group(1) for t in mine if (m_ := re.search(r"\n  address: ['\"]?(0x[0-9a-f]{40})['\"]?\n", t))}
+    carded = {x for x in listed if x in have_card}
+    todo = [] if args.list_only else [x for x in listed if x != P and x not in carded and (not args.only or x in args.only)]
+    no_card, written = {}, []
+    if todo:
+        ctx = {"sources": Path(tempfile.gettempdir()) / "pq-sources", "replays": {}}
+        want = {c["id"]: verify.run_check(c, block, ctx)[0] for c in head["checks"]}
+        if verify.FAIL in want.values():
+            sys.exit(f"the card's own checks fail: {[k for k, v in want.items() if v == verify.FAIL]}")
+        valuer = nf.Value(hex(block), nf.block_time(block)[1])
+        names, lookup = {}, nf.verification
+
+        def by_code(x: str):  # a copy runs the family's code: one lookup per code hash names them all
+            key = runs.get(x.lower()) or x.lower()
+            if key not in names:
+                names[key] = lookup(x)
+            return names[key]
+        nf.verification = by_code
+        parent_facts, _ = nf.read_facts(P, block)
+        today = datetime.now(timezone.utc).date().isoformat()
+    maps: dict[str, list] = {}
+    for r in csv.DictReader(args.map.read_text().splitlines(), delimiter="\t") if args.map else []:
+        maps.setdefault(r["address"].lower(), []).append((r["card_value"].lower(), r["copy_value"].lower(), r["how"]))
+    for a in todo:
+        given = {old: new for old, new, _ in maps.get(a, [])}
+        asked, m, lost = ask(head, a, ctx, want, given)
+        why = fatal(head, lost)
+        if not why:
+            f, _ = nf.read_facts(a, block, valuer=valuer)
+            cid, text, why = card(head, body, a, f, parent_facts, asked, m, runs[a], today, lost, "; ".join(sorted({h_ for *_, h_ in maps.get(a, [])})))
+        else:
+            cid = None
+        print(f"{a}: {'card ' + cid if cid else 'no card: ' + '; '.join(why)}", flush=True)
+        if cid and args.write:
+            path = ROOT / "triage" / f"{cid}.md"
+            if path.exists() or (ROOT / "findings" / f"{cid}.md").exists():
+                sys.exit(f"refusing to overwrite {cid}")
+            path.write_text(text)
+            written.append(cid)
+        elif not cid:
+            no_card[a] = "; ".join(why)[:300]
+    if args.write:
+        rest = {x: have.get(x, PENDING) for x in listed if x != P and x not in carded and x not in todo}
+        write_lists(out, family, listed, rest | no_card)
+    print(f"{len(written)} cards written, {len(no_card)} copies for a hand reading, {len(carded)} carded before")
+    return 0
+
+
+def selftest() -> int:
+    """A copy card of the example PQ-14 card, from a copy that answers like the parent; then every field a copy could
+    claim beyond its parent, changed one at a time: follows() must name each."""
+    head, body = build.split(ROOT / "templates" / "examples" / "findings" / "contract-6880f6fd-fixed-gas-recovery.md", build.Problems())
+    head["id"], head["contract"]["copies"], head["contract"]["family"] = "contract-6880f6fd-fixed-gas-recovery", 3, "0" * 32
+    P, a = head["contract"]["address"], "0x" + "ab" * 20
+    facts = {"name": "", "proxy_of": None, "upgradeable": "no", "admin": "", "verified": False, "value_usd": 7, "code_hash": "0x" + "11" * 32}
+    asked = [swap(c, {P: a}) for c in head["checks"]]
+    bad = []
+    cid, text, why = card(head, body, a, facts, facts, asked, {P: a}, facts["code_hash"], "2026-12-09")
+    if why or cid != "contract-abababab-fixed-gas-recovery" or P[2:] in text.split("\n## Reviewer notes\n")[0] or MARK not in text:
+        bad.append(f"a faithful copy is refused or keeps the parent's address: {why}")
+    got = yaml.load(text[4:text.find("\n---\n", 4)], Loader=build.Loader) if cid else {}
+    mutations = {"severity": ("severity", "LOW"), "justification": ("justification", "x"), "category": ("category", "quantum-exposure"),
+                 "pattern": ("pattern", "PQ-15"), "study": ("study", "other"), "block": ("block", 1), "impact": ("impact", "liveness"),
+                 "action": ("action", "Do nothing."), "evidence": ("evidence_level", "source"), "sources": ("sources", []),
+                 "copies": ("contract.copies", 4), "family": ("contract.family", "1" * 32), "whose": ("value.whose", "users"),
+                 "basis": ("value.basis", "escrow"), "title": ("title", "Another title"), "status": ("status", "confirmed"),
+                 "upgradeable": ("contract.upgradeable", "yes"), "code": ("contract.code", "verified"),
+                 "related": ("related", []), "reviews": ("reviews", [{"who": "x"}])}
+    for name, (field, value) in mutations.items():
+        g = copy.deepcopy(got)
+        *path, last = field.split(".")
+        (g[path[0]] if path else g)[last] = value
+        if not follows(head, g):
+            bad.append(f"follows() missed a changed {name}")
+    def degraded(for_, lose, extra_body=""):
+        h2 = copy.deepcopy(head)
+        h2["checks"].append({"id": "n", "nonce": P, "is": 123456, "says": "the card's nonce", "for": for_})
+        return card(h2, body.replace("## Evidence", extra_body + "## Evidence", 1), a, facts, facts, asked + [{"id": "n", "nonce": a, "is": 123456}],
+                    {P: a}, facts["code_hash"], "2026-12-09", {"n": "FAIL: 7"} if lose else {})
+    cid, text, why = degraded(["action", "whose"], True)
+    g = yaml.load(text[4:text.find("\n---\n", 4)], Loader=build.Loader) if cid else {}
+    if why or g.get("action") is not None or any(k["id"] == "n" for k in g.get("checks") or []):
+        bad.append(f"a copy whose check behind the action differs keeps the action or the check: {why}")
+    if not degraded(["what"], True)[2]:
+        bad.append("a copy whose check behind What happens differs got a card")
+    if not degraded(["notes"], True, "Its nonce is 123456.\n\n")[2]:
+        bad.append("a copy card states a value that only a differing check read")
+    cid, text, _ = degraded(["evidence-1"], True)
+    if not cid or text.split("\n## Evidence\n")[1].split("\n## Reviewer notes\n")[0].count("\n- ") != body.split("\n## Evidence\n")[1].split("\n## Reviewer notes\n")[0].count("\n- ") - 1:
+        bad.append("a copy whose check behind an Evidence bullet differs keeps the bullet")
+    for name, change in (("an extra check", lambda g: g["checks"].append({"id": "x", "nonce": a, "is": 1})),
+                         ("a check of another kind", lambda g: g["checks"].__setitem__(0, {"id": g["checks"][0]["id"], "code": a, "is": "contract",
+                                                                                            "for": g["checks"][0].get("for")}))):
+        g = copy.deepcopy(got)
+        change(g)
+        if not follows(head, g):
+            bad.append(f"follows() missed {name}")
+    owner, other = "0x" + "12" * 20, "0x" + "34" * 20
+    cid, text, why = card(head, body.replace("bridge", f"bridge run by {short(owner)}", 1), a, facts, facts, asked, {P: a, owner: other},
+                          facts["code_hash"], "2026-12-09")
+    if not cid or short(other) not in text or short(owner) in text:
+        bad.append(f"a value the copy read for itself is not put in place of the card's in what it says: {why}")
+    h2 = copy.deepcopy(head)
+    h2["justification"] += f" Its owner is {owner}."
+    _, _, why = card(h2, body, a, facts, facts, asked, {P: a, owner: other}, facts["code_hash"], "2026-12-09")
+    if not any("names the card's" in w for w in why):
+        bad.append("a card whose justification names a value the copy holds differently was written")
+    _, _, why = card(head, body, a, facts | {"verified": True}, facts, asked, {P: a}, facts["code_hash"], "2026-12-09")
+    if not why:
+        bad.append("a verified copy of an unverified card was written")
+    if swap({"call": P, "args": [P], "data": "0x1234" + P[2:].upper()}, {P: a}) != {"call": a, "args": [a], "data": "0x1234" + a[2:]}:
+        bad.append("swap() missed an address")
+    print("copies selftest: " + ("ok" if not bad else "FAILED" + "".join(f"\n  {b}" for b in bad)))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
