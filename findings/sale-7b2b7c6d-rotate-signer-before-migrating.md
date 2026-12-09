@@ -4,7 +4,7 @@ format: 2
 title: 'sale: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale window is closed. If the owner or an account the token allows reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,32 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0x7b2b7c6d7413b36a3359e3be30a065e2cfa9fff7'
+  file: 'SaleContract.sol'
+  line: 219
+  has: 'require(checkPresaleIsActive(), "Sale: Presale is not active");'
+  says: 'mint_approved reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x7b2b7c6d7413b36a3359e3be30a065e2cfa9fff7'
+  fn: 'checkPresaleIsActive()(bool)'
+  is: false
+  says: 'checkPresaleIsActive at the block: mint_approved is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0x7b2b7c6d7413b36a3359e3be30a065e2cfa9fff7'
+  file: 'SaleContract.sol'
+  lines: [98, 113]
+  has: 'function UpdateSaleConfiguration(SaleConfiguration memory config) public onlyAllowed {'
+  says: 'the owner or an account the token allows can set a new presale window with UpdateSaleConfiguration'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0x7b2b7c6d7413b36a3359e3be30a065e2cfa9fff7'
+  fn: 'owner()(address)'
+  is: '0x90dbd11d4842ae3b51cd0ab1ecc32bd8cd756307'
+  says: 'the owner is an account without code'
+  for: [what, evidence-3, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -89,17 +115,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verify (SaleContract.sol:284-285) checks ecrecover against stored _projectSigner, no 1271 selector; UpdateSaleConfiguration (line 120) rewrites it, callable by live EOA owner"
   claims: "2423867a2ec9172f4ee5187d0039fe275926b6b6f4d76cb84aef3ded961633da"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint_approved is shut at the block (SaleContract.sol:219); the owner or an account the token allows can reopen it with UpdateSaleConfiguration (line 98)."
+  claims: "2f02530dfcd5194b99417db50a6af541d6505a6660ddcbfe8c5a88689ff6cf26"
 related: []
 ---
 
 ## What happens
 
-sale checks an ECDSA signature in verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. UpdateSaleConfiguration changes the signer.
+sale's mint_approved checks the stored signer's ECDSA signature and is shut at the block: the presale window is closed. If the owner or an account the token allows reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [verify](https://etherscan.io/address/0x7b2b7c6d7413b36a3359e3be30a065e2cfa9fff7#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [UpdateSaleConfiguration](https://etherscan.io/address/0x7b2b7c6d7413b36a3359e3be30a065e2cfa9fff7#code) changes the signer.
+- At the block mint_approved is shut; the owner or an account the token allows can reopen it with [UpdateSaleConfiguration](https://etherscan.io/address/0x7b2b7c6d7413b36a3359e3be30a065e2cfa9fff7#code).
 
 ## Reviewer notes
 
@@ -111,7 +144,7 @@ verify (contracts/ssp/sale/SaleContract.sol, line 255) recovers a signer on line
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: checkPresaleIsActive() is false, so mint_approved reverts at line 219. The owner, an account without code that has sent transactions, can set a new window with UpdateSaleConfiguration (line 98); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +152,4 @@ verify (contracts/ssp/sale/SaleContract.sol, line 255) recovers a signer on line
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'ShikibuWorld: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The sale is locked at the block. If the owner or an admin reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x32edd2f7437665af088347791521f454831aaa29'
+  file: 'ShikibuWorld.sol'
+  line: 98
+  has: 'require(phase == SalePhase.Pri1Sale, "Pri1Sale is disabled");'
+  says: 'pri1Mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x32edd2f7437665af088347791521f454831aaa29'
+  fn: 'phase()(uint8)'
+  is: 0
+  says: 'phase at the block: pri1Mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x32edd2f7437665af088347791521f454831aaa29'
+  file: 'ShikibuWorld.sol'
+  lines: [369, 370]
+  has: 'function setPhase(SalePhase _phase) external onlyAdminOrOwner { phase = _phase;'
+  says: 'the owner or an admin can set a sale phase with setPhase'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x32edd2f7437665af088347791521f454831aaa29'
+  fn: 'owner()(address)'
+  is: '0x456bdd3c836042abb2320942e928a4b840e63a63'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,18 +115,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: pri1Mint is shut at the block (phase() read; ShikibuWorld.sol:98); the owner or an admin can reopen it with setPhase (line 369); recovery against the signer, no 1271 selector."
+  claims: "cf6f414a46202aa5a000e6b7dbe353bcfedbbed5735b2e13b03f16638c746ff8"
 related: []
 ---
 
 ## What happens
 
-ShikibuWorld accepts a call to pri1Mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setAdminSigner changes the signer.
+ShikibuWorld's pri1Mint checks the stored signer's ECDSA signature, and at the block pri1Mint is shut: the sale phase is Locked. The owner or an admin can set a sale phase; then a signer that takes real code breaks pri1Mint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [pri1Mint](https://etherscan.io/address/0x32edd2f7437665af088347791521f454831aaa29#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setAdminSigner](https://etherscan.io/address/0x32edd2f7437665af088347791521f454831aaa29#code) changes the signer; only a role holder can call it.
+- [setAdminSigner and setPhase](https://etherscan.io/address/0x32edd2f7437665af088347791521f454831aaa29#code) change the signer and reopen pri1Mint, which is shut at the block.
 - The signer at the block is [0xa1f0…cd31](https://etherscan.io/address/0xa1f043f0abfa7f0979524d910b87b3c780e0cd31), an account without code.
 
 ## Reviewer notes
@@ -113,7 +145,7 @@ pri1Mint (contracts/ShikibuWorld.sol, line 89) recovers a signer on line 107 and
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-12-21; 56 transactions called the address in the 90 days before the block. 13 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: phase() is 0, Locked, so pri1Mint reverts at line 98. The owner, an account without code that has sent transactions, or an admin can set the phase with setPhase (line 369); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +153,4 @@ pri1Mint (contracts/ShikibuWorld.sol, line 89) recovers a signer on line 107 and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

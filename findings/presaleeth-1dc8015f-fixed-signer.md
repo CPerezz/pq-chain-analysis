@@ -4,8 +4,7 @@ format: 2
 title: 'PresaleEth: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: 'The presale is paused at the block. If the owner reopens it, a signer with real code breaks it for good.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -87,6 +86,39 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x1dc8015ffff1c43ca2507e091dbd4baa051bee3f'
+  file: 'PresaleEth.sol'
+  line: 135
+  has: 'function depositUSDT(uint256 amount, address referrer, bytes memory signature) external whenNotPaused {'
+  says: 'depositUSDT reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x1dc8015ffff1c43ca2507e091dbd4baa051bee3f'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: depositUSDT is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x1dc8015ffff1c43ca2507e091dbd4baa051bee3f'
+  file: 'PresaleEth.sol'
+  lines: [117, 119]
+  has: 'function unpause() external onlyOwner { require(stages.length > 0, "one_stage_need_to_be_added_before_unpause_error"); _unpause();'
+  says: 'the owner can unpause it with unpause'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x1dc8015ffff1c43ca2507e091dbd4baa051bee3f'
+  fn: 'owner()(address)'
+  is: '0x1cf9ffb24cbfb6909950dea1543c121a622d5683'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-also-1
+  source: '0x1dc8015ffff1c43ca2507e091dbd4baa051bee3f'
+  file: 'PresaleEth.sol'
+  line: 145
+  has: 'function depositCoin(address referrer, bytes memory signature) public payable whenNotPaused {'
+  says: 'depositCoin, another signed entry, reverts unless this holds'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -94,18 +126,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: depositUSDT is shut at the block (paused() read; PresaleEth.sol:135); the owner can reopen it with unpause (line 117); recovery against the signer, no 1271 selector."
+  claims: "201a275c7457ea80cc26d086b4e95d6ecdbbc59fe305c84202627c4e2e9fc907"
 related: []
 ---
 
 ## What happens
 
-PresaleEth checks an ECDSA signature in verify and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+PresaleEth's depositUSDT checks the ECDSA signature of a signer fixed at deployment, and at the block depositUSDT is shut: the presale is paused. The owner can unpause it; then a signer that takes real code breaks depositUSDT. The signer is fixed, so that needs a new contract.
 
 ## Evidence
 
 - [verify](https://etherscan.io/address/0x1dc8015ffff1c43ca2507e091dbd4baa051bee3f#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x1dc8015ffff1c43ca2507e091dbd4baa051bee3f#code); the verified source has no function that writes it afterwards.
+- At the block the presale is paused; the owner can unpause it with [unpause](https://etherscan.io/address/0x1dc8015ffff1c43ca2507e091dbd4baa051bee3f#code).
 - The address recovered in its latest signature check on record is [0x976e…0aa9](https://etherscan.io/address/0x976ea74026e726554db657fa54763abd0c3a0aa9), an account with an EIP-7702 delegation, which keeps working.
 
 ## Reviewer notes
@@ -118,7 +156,7 @@ verify (contracts/PresaleEth.sol, line 65) recovers a signer on line 70 and test
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2024-12-03, recovering 0x976e…0aa9; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: paused() is true, so depositUSDT and depositCoin, both whenNotPaused (lines 135 and 145), revert. The owner, an account without code that has sent transactions, can unpause it (line 117); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -126,3 +164,4 @@ verify (contracts/PresaleEth.sol, line 65) recovers a signer on line 70 and test
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'ShangHaiQingNFT: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Both sales are closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -65,6 +65,39 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0x831dfa477ec875912d1c98e698d689770241db81'
+  file: 'ShangHaiQingNFT.sol'
+  line: 64
+  has: 'require(status == Status.PublicSale, "SHQE006");'
+  says: 'mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x831dfa477ec875912d1c98e698d689770241db81'
+  fn: 'status()(uint8)'
+  is: 0
+  says: 'status at the block: mint is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0x831dfa477ec875912d1c98e698d689770241db81'
+  file: 'ShangHaiQingNFT.sol'
+  lines: [83, 84]
+  has: 'function setStatus(Status _status) external onlyOwner { status = _status;'
+  says: 'the owner can set a sale status with setStatus'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0x831dfa477ec875912d1c98e698d689770241db81'
+  fn: 'owner()(address)'
+  is: '0xed7029ac14209ae5d707d02e880ec0e0393a813a'
+  says: 'the owner is an account without code'
+  for: [what, evidence-3, notes]
+- id: shut-also-1
+  source: '0x831dfa477ec875912d1c98e698d689770241db81'
+  file: 'ShangHaiQingNFT.sol'
+  line: 76
+  has: 'require(status == Status.PreSale, "SHQE006");'
+  says: 'preSaleMint, another signed entry, reverts unless this holds'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -72,18 +105,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (status() read; ShangHaiQingNFT.sol:64); the owner can reopen it with setStatus (line 83); recovery against the signer, no 1271 selector."
+  claims: "a1e91fac5dfd9ae0ab57190ba1187ec20fcf640c15f2d2486a45e38d52656da2"
 related: []
 ---
 
 ## What happens
 
-ShangHaiQingNFT checks an ECDSA signature in _verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+ShangHaiQingNFT's mint checks the stored signer's ECDSA signature, and at the block mint is shut: the sale status is 0, neither sale. The owner can set a sale status; then a signer that takes real code breaks mint. The signer can be replaced first.
 
 ## Evidence
 
 - [_verify](https://etherscan.io/address/0x831dfa477ec875912d1c98e698d689770241db81#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [setSigner](https://etherscan.io/address/0x831dfa477ec875912d1c98e698d689770241db81#code) changes the signer; only the owner can call it.
+- At the block the sale status is 0, neither sale; the owner can set a sale status with [setStatus](https://etherscan.io/address/0x831dfa477ec875912d1c98e698d689770241db81#code).
 
 ## Reviewer notes
 
@@ -95,7 +135,7 @@ _verify (contracts/ShangHaiQingNFT.sol, line 45) recovers a signer on line 47 an
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: status() is 0, so mint reverts at line 64 and preSaleMint at line 76. The owner, an account without code that has sent transactions, can set a sale status with setStatus (line 83); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -103,3 +143,4 @@ _verify (contracts/ShangHaiQingNFT.sol, line 45) recovers a signer on line 47 an
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

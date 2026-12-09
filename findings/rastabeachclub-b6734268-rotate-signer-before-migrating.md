@@ -4,8 +4,7 @@ format: 2
 title: 'RastaBeachClub: no signer is set; replace a later one before it takes real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing can break while no signer is set; one set later can be replaced before its account moves
-  to real code.
+justification: 'PresaleMint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -85,6 +84,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xb67342688ca1fc5962172f8c297583b891340e55'
+  file: 'RastaBeachClub.sol'
+  line: 42
+  has: 'require(isPreSale, "Private Sale is not active");'
+  says: 'presaleMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xb67342688ca1fc5962172f8c297583b891340e55'
+  fn: 'isPreSale()(bool)'
+  is: false
+  says: 'isPreSale at the block: presaleMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xb67342688ca1fc5962172f8c297583b891340e55'
+  file: 'RastaBeachClub.sol'
+  lines: [118, 119]
+  has: 'function togglePreSale() external onlyOwner { isPreSale = !isPreSale;'
+  says: 'the owner can turn it on with togglePreSale'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xb67342688ca1fc5962172f8c297583b891340e55'
+  fn: 'owner()(address)'
+  is: '0x20682203537bd2a16dca66c5874f6aacf26f54bd'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -92,18 +117,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (isPreSale() read; RastaBeachClub.sol:42); the owner can reopen it with togglePreSale (line 118); recovery against the signer, no 1271 selector."
+  claims: "c31dc775fd1647037f6c31a2a641acfb1fe7855ed3963b4ee8ce805801c0b0e4"
 related: []
 ---
 
 ## What happens
 
-RastaBeachClub accepts a call to presaleMint only with an ECDSA signature of the signer it keeps in storage. No signer is set at the block; setSigner sets one. A signer set later is refused once its account takes real code; an EIP-7702 delegation keeps working.
+RastaBeachClub's presaleMint checks the stored signer's ECDSA signature, and at the block presaleMint is shut: isPreSale is off. The owner can turn it on; then a signer that takes real code breaks presaleMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [presaleMint](https://etherscan.io/address/0xb67342688ca1fc5962172f8c297583b891340e55#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xb67342688ca1fc5962172f8c297583b891340e55#code) sets the signer; only the owner can call it.
+- [setSigner and togglePreSale](https://etherscan.io/address/0xb67342688ca1fc5962172f8c297583b891340e55#code) change the signer and reopen presaleMint, which is shut at the block.
 - No signer is set at the block: [getSigner()](https://etherscan.io/address/0xb67342688ca1fc5962172f8c297583b891340e55#readContract) returns the zero address.
 
 ## Reviewer notes
@@ -116,7 +147,7 @@ presaleMint (src/contracts/RastaBeachClub.sol, line 41) recovers a signer on lin
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 3 transactions called the address in the 90 days before the block.
+- The signature path is dormant: isPreSale() is false at the block, so presaleMint reverts (line 42). The owner, an account without code that has sent transactions, can turn it on with togglePreSale (line 118); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -124,3 +155,4 @@ presaleMint (src/contracts/RastaBeachClub.sol, line 41) recovers a signer on lin
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

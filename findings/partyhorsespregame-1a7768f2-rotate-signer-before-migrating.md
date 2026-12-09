@@ -4,7 +4,7 @@ format: 2
 title: 'PartyHorsesPregame: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'PrivateMint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x1a7768f279666c808f3bbbc44955bd87560189b0'
+  file: 'PartyHorsesPregame.sol'
+  line: 55
+  has: 'require(privateSaleActive, "Private sale not currently active");'
+  says: 'privateMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x1a7768f279666c808f3bbbc44955bd87560189b0'
+  fn: 'privateSaleActive()(bool)'
+  is: false
+  says: 'privateSaleActive at the block: privateMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x1a7768f279666c808f3bbbc44955bd87560189b0'
+  file: 'PartyHorsesPregame.sol'
+  lines: [29, 30]
+  has: 'function togglePrivateSaleActive() external onlyOwner { privateSaleActive = !privateSaleActive;'
+  says: 'the owner can turn it on with togglePrivateSaleActive'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x1a7768f279666c808f3bbbc44955bd87560189b0'
+  fn: 'owner()(address)'
+  is: '0x5cd6a3715e675995904125664d9eb2b38c4e25bd'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,18 +115,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: privateMint is shut at the block (privateSaleActive() read; PartyHorsesPregame.sol:55); the owner can reopen it with togglePrivateSaleActive (line 29); recovery against the signer, no 1271 selector."
+  claims: "d7869f6ac59f87074786059e1eef66ea87d0a56c395825811d7a1a5ee5410a83"
 related: []
 ---
 
 ## What happens
 
-PartyHorsesPregame checks an ECDSA signature in verifySignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigningAddress changes the signer.
+PartyHorsesPregame's privateMint checks the stored signer's ECDSA signature, and at the block privateMint is shut: privateSaleActive is off. The owner can turn it on; then a signer that takes real code breaks privateMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [verifySignature](https://etherscan.io/address/0x1a7768f279666c808f3bbbc44955bd87560189b0#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigningAddress](https://etherscan.io/address/0x1a7768f279666c808f3bbbc44955bd87560189b0#code) changes the signer; only the owner can call it.
+- [setSigningAddress and togglePrivateSaleActive](https://etherscan.io/address/0x1a7768f279666c808f3bbbc44955bd87560189b0#code) change the signer and reopen privateMint, which is shut at the block.
 - The signer at the block is [0xd3c4…e35a](https://etherscan.io/address/0xd3c49110f1eb223a6f918b57226d28ed1e1be35a), an account without code.
 
 ## Reviewer notes
@@ -113,7 +145,7 @@ verifySignature (contracts/PartyHorsesPregame.sol, line 81) recovers a signer on
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-04-19, recovering 0xd3c4…e35a; 18 transactions called the address in the 90 days before the block.
+- The signature path is dormant: privateSaleActive() is false at the block, so privateMint reverts (line 55). The owner, an account without code that has sent transactions, can turn it on with togglePrivateSaleActive (line 29); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +153,4 @@ verifySignature (contracts/PartyHorsesPregame.sol, line 81) recovers a signer on
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

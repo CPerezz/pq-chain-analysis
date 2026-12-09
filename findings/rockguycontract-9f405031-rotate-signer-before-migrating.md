@@ -4,7 +4,7 @@ format: 2
 title: 'RockGuyContract: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Mint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x9f4050314a4f39a62c13c1899a63141826c3c01e'
+  file: 'RockGuyContract.sol'
+  line: 1497
+  has: 'if (bWLMintStart) {'
+  says: 'Mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x9f4050314a4f39a62c13c1899a63141826c3c01e'
+  fn: 'bWLMintStart()(bool)'
+  is: false
+  says: 'bWLMintStart at the block: Mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x9f4050314a4f39a62c13c1899a63141826c3c01e'
+  file: 'RockGuyContract.sol'
+  lines: [1548, 1549]
+  has: 'function SetWLSalesStart() public onlyOwner { bWLMintStart = !bWLMintStart;'
+  says: 'the owner can turn it on with SetWLSalesStart'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x9f4050314a4f39a62c13c1899a63141826c3c01e'
+  fn: 'owner()(address)'
+  is: '0xa4507d2b9686beeccc75968301d6bf79e8dc7d17'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,18 +106,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mint is shut at the block (bWLMintStart() read; RockGuyContract.sol:1497); the owner can reopen it with SetWLSalesStart (line 1548); recovery against the signer, no 1271 selector."
+  claims: "7e4123348f03788569ddd3a6fd64a192af40f0f0ae6c5635498bbd6a43cd7d17"
 related: []
 ---
 
 ## What happens
 
-RockGuyContract accepts a call to Mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+RockGuyContract's Mint checks the stored signer's ECDSA signature, and at the block Mint is shut: bWLMintStart is off. The owner can turn it on; then a signer that takes real code breaks Mint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [Mint](https://etherscan.io/address/0x9f4050314a4f39a62c13c1899a63141826c3c01e#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x9f4050314a4f39a62c13c1899a63141826c3c01e#code) changes the signer; only the owner can call it.
+- [setSigner and SetWLSalesStart](https://etherscan.io/address/0x9f4050314a4f39a62c13c1899a63141826c3c01e#code) change the signer and reopen Mint, which is shut at the block.
 - The address recovered in its latest signature check on record is [0xb690…135c](https://etherscan.io/address/0xb69062d87fbafc150a77d92518f1e44537a4135c), an account without code.
 
 ## Reviewer notes
@@ -104,7 +136,7 @@ Mint (RockGuyContract.sol, line 1489) recovers a signer on line 1498 and tests i
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-07-05, recovering 0xb690…135c; 1 transactions called the address in the 90 days before the block.
+- The signature path is dormant: bWLMintStart() is false at the block, so Mint reverts (line 1497). The owner, an account without code that has sent transactions, can turn it on with SetWLSalesStart (line 1548); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +144,4 @@ Mint (RockGuyContract.sol, line 1489) recovers a signer on line 1498 and tests i
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

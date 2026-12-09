@@ -4,8 +4,7 @@ format: 2
 title: 'SamuRise: no signer is set; replace a later one before it takes real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing can break while no signer is set; one set later can be replaced before its account moves
-  to real code.
+justification: 'Every mint is inactive at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -75,6 +74,67 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x5ab4a3008e33d8b349ff7fd219f75c01d34ce0dc'
+  file: 'Samurise.sol'
+  line: 94
+  has: 'if(saleState != MintType.PRESALE_MINT) revert PreSaleIsNotActive();'
+  says: 'freeMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x5ab4a3008e33d8b349ff7fd219f75c01d34ce0dc'
+  fn: 'saleState()(uint8)'
+  is: 0
+  says: 'saleState at the block: freeMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x5ab4a3008e33d8b349ff7fd219f75c01d34ce0dc'
+  file: 'Samurise.sol'
+  lines: [296, 297]
+  has: 'function setPreSaleActive() external onlyOwner { saleState = MintType.PRESALE_MINT;'
+  says: 'the owner can open a sale state with setPreSaleActive'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x5ab4a3008e33d8b349ff7fd219f75c01d34ce0dc'
+  fn: 'owner()(address)'
+  is: '0xe71e46a8dd85bb3818fbbdaf8179da50a12d7166'
+  says: 'the owner is an account with an EIP-7702 delegation'
+  for: [what, evidence-2, notes]
+- id: shut-also-1
+  source: '0x5ab4a3008e33d8b349ff7fd219f75c01d34ce0dc'
+  file: 'Samurise.sol'
+  line: 138
+  has: 'validatePreSaleActive'
+  says: 'preSaleMint, another signed entry, reverts unless this holds'
+  for: [what, notes]
+- id: shut-also-2
+  source: '0x5ab4a3008e33d8b349ff7fd219f75c01d34ce0dc'
+  file: 'Samurise.sol'
+  line: 99
+  has: 'if(saleState != MintType.PRESALE_ROUND_2_MINT) revert PreSaleRound2IsNotActive();'
+  says: 'preSaleMintRound2, another signed entry, reverts unless this holds'
+  for: [what, notes]
+- id: shut-also-2-setter
+  source: '0x5ab4a3008e33d8b349ff7fd219f75c01d34ce0dc'
+  file: 'Samurise.sol'
+  lines: [300, 301]
+  has: 'function setPreSaleRound2Active() external onlyOwner { saleState = MintType.PRESALE_ROUND_2_MINT;'
+  says: 'the owner can reopen preSaleMintRound2'
+  for: [what, notes]
+- id: shut-also-3
+  source: '0x5ab4a3008e33d8b349ff7fd219f75c01d34ce0dc'
+  file: 'Samurise.sol'
+  line: 104
+  has: 'if(saleState != MintType.PUBLIC_MINT) revert PublicSaleIsNotActive();'
+  says: 'publicMint, another signed entry, reverts unless this holds'
+  for: [what, notes]
+- id: shut-also-3-setter
+  source: '0x5ab4a3008e33d8b349ff7fd219f75c01d34ce0dc'
+  file: 'Samurise.sol'
+  lines: [292, 293]
+  has: 'function setPublicSaleActive() external onlyOwner { saleState = MintType.PUBLIC_MINT;'
+  says: 'the owner can reopen publicMint'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -82,18 +142,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: freeMint is shut at the block (saleState() read; Samurise.sol:94); the owner can reopen it with setPreSaleActive (line 296); recovery against the signer, no 1271 selector."
+  claims: "b75de1b36112ecda78c5dee61d1853b5f7b93581a8ec497d41609a84a9ca4993"
 related: []
 ---
 
 ## What happens
 
-SamuRise checks an ECDSA signature in _samuriseMint and accepts only the signer it keeps in storage. No signer is set at the block; setSignatureVerifier sets one. A signer set later is refused once its account takes real code; an EIP-7702 delegation keeps working.
+SamuRise's freeMint checks the stored signer's ECDSA signature, and at the block freeMint is shut: the sale state is inactive. The owner can open a sale state; then a signer that takes real code breaks freeMint. The signer can be replaced first.
 
 ## Evidence
 
 - [_samuriseMint](https://etherscan.io/address/0x5ab4a3008e33d8b349ff7fd219f75c01d34ce0dc#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignatureVerifier](https://etherscan.io/address/0x5ab4a3008e33d8b349ff7fd219f75c01d34ce0dc#code) sets the signer; only the owner can call it.
+- [setSignatureVerifier and setPreSaleActive](https://etherscan.io/address/0x5ab4a3008e33d8b349ff7fd219f75c01d34ce0dc#code) change the signer and reopen freeMint, which is shut at the block.
 - No signer is set at the block: [signatureVerifier()](https://etherscan.io/address/0x5ab4a3008e33d8b349ff7fd219f75c01d34ce0dc#readContract) returns the zero address.
 
 ## Reviewer notes
@@ -106,7 +172,7 @@ _samuriseMint (contracts/Samurise.sol, line 168) recovers a signer on line 175 a
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 2 transactions called the address in the 90 days before the block.
+- The signature path is dormant: saleState() is 0, INACTIVE, so freeMint and preSaleMint revert at line 94, preSaleMintRound2 at line 99 and publicMint at line 104. The owner, an account with an EIP-7702 delegation, can open a state with setPreSaleActive (line 296) or its siblings; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -114,3 +180,4 @@ _samuriseMint (contracts/Samurise.sol, line 168) recovers a signer on line 175 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.
