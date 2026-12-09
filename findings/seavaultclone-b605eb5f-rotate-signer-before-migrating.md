@@ -2,7 +2,7 @@
 id: seavaultclone-b605eb5f-rotate-signer-before-migrating
 format: 2
 title: NFT vault's keeper-signed OpenSea orders stop if the keeper takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the keeper key's account takes real code; the owner can set a new keeper.
 category: migration-notice
@@ -99,7 +99,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Second reading: isValidSignature answers Seaport orders and gasless cancellations only for ECDSA signatures of the stored keeper; keeper and owner are the same plain account, setKeeper is the owner's."
+  claims: "6a51e28df4390b27cdcd720a922e3912fb195f5410027a5650d2ac6ea231383f"
 related: []
 ---
 

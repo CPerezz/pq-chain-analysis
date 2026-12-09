@@ -2,7 +2,7 @@
 id: gnosissafeproxy-2d62e526-signed-shortcut-lost
 format: 2
 title: Safe owner's ECDSA signatures stop counting if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: An owner with real code loses only its ECDSA signature; it can still approve on chain with approveHash.
 category: migration-notice
@@ -111,7 +111,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Second reading: checkNSignatures recovers each owner with ecrecover and its v==1 branch accepts the sender or an approved hash; one owner, threshold one, owner's delegation re-read at the block."
+  claims: "570e96664dd4aaba947565ae75e95ef3e07fdd15664ac9c500406d7c4ecc5e57"
 related: []
 ---
 

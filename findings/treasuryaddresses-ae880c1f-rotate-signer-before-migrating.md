@@ -2,7 +2,7 @@
 id: treasuryaddresses-ae880c1f-rotate-signer-before-migrating
 format: 2
 title: Sale payment contract stops taking orders if its order signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the order signer's account takes real code; a manager can queue a new signer.
 category: migration-notice
@@ -100,6 +100,33 @@ checks:
   says: payments are open at the block
   for:
   - what
+- id: manager-granted
+  logs: '0xae880c1fd2f951e281dfb6d1e93e4db5d28c7768'
+  topic: '0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d'
+  topics:
+  - '0x241ecf16d79d0f8dbfb92cbc07fe17840425976cf0667f022fe9877caa831b08'
+  from: 26498325
+  count: 1
+  has: '0x00000000000000000000000088f5094492ed2ca2509d12e48314ae3fc16278fa'
+  says: the role's only grant names 0x88f5...78fa
+  for:
+  - notes
+- id: manager-kept
+  logs: '0xae880c1fd2f951e281dfb6d1e93e4db5d28c7768'
+  topic: '0xf6391f5c32dd9dfbc8edaf94bc16ce15ee2e790a3bc8f3f5a3f8c002a4b0eb9f'
+  topics:
+  - '0x241ecf16d79d0f8dbfb92cbc07fe17840425976cf0667f022fe9877caa831b08'
+  from: 26498325
+  count: 0
+  says: and no MANAGER_ROLE was ever revoked
+  for:
+  - notes
+- id: manager-code
+  code: '0x88f5094492ed2ca2509d12e48314ae3fc16278fa'
+  is: empty
+  says: the manager's account has no code
+  for:
+  - notes
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -110,7 +137,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Second reading: pay's order checks use ECDSA.recover against the stored order signer only; the signer is a plain account and MANAGER_ROLE's one holder is read from the proxy's whole log history."
+  claims: "3704b749933f322b06819742aa3d8b634dbec809ad2b357e6172b2e66e96c430"
 related: []
 ---
 
@@ -143,14 +176,11 @@ not recovered, so every order fails; the contract holds no funds, so nothing is 
 - Sourcify/Blockscout for 0xae880c1fd2f951e281dfb6d1e93e4db5d28c7768: verified, name TransparentUpgradeableProxy
 - Sourcify/Blockscout for 0x1e7546c9ea5542b92e3f106a4d2e1ce03307dea0: verified, name TreasuryAddresses
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
-- Block 26,590,000: orderSigner 0x08c8...3346, no code, nonce 0; no signer update pending; not paused; nothing priced held.
+- Block 26,590,000: orderSigner 0x08c8...3346, no code, nonce 0; no signer update pending; not paused; nothing priced held; MANAGER_ROLE has one holder, 0x88f5...78fa (granted at creation in block 26,498,325, never revoked), a plain account; the proxy admin 0xb69e...56bd holds no role.
 - Ruled out: an ERC-1271 path: all three order checks use ECDSA.recover only.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified implementation (task #558, row 137).
-
-### Questions
-
-- Who holds MANAGER_ROLE is not read here (the proxy admin 0xb69e...56bd does not).
+- 2026-12-09: confirmed by a second reading: MANAGER_ROLE's holders are read from the proxy's whole log history (blocks 26,498,325 to 26,590,000): one grant, never revoked.

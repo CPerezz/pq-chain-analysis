@@ -2,7 +2,7 @@
 id: depositvault-7c509ab4-rotate-signer-before-migrating
 format: 2
 title: Deposit vault's withdrawals stop if its administrator keys take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if an administrator key's account takes real code; the credential manager can deliver new keys.
 category: migration-notice
@@ -143,6 +143,23 @@ checks:
   for:
   - evidence-2
   - action
+- id: cm-impl
+  storage: '0x8d4a4a0a1046fd6689cf92e344ad679b96fd2f95'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000004d098c7f1e037f102815acc6d5c01b3b3db5faae'
+  says: the credential manager is an ERC-1967 proxy of CredentialManager 0x4d098c7f
+  for:
+  - notes
+- id: cm-rotation
+  source: '0x4d098c7f1e037f102815acc6d5c01b3b3db5faae'
+  file: src/CredentialManager.sol
+  lines:
+  - 682
+  - 689
+  has: Executes a scheduled key rotation and commits the snapshot if it changed
+  says: an operator's key rotation re-commits the snapshot the vault receives
+  for:
+  - notes
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -153,7 +170,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Second reading: withdraw recovers with ECDSA and needs two distinct administrator keys, both held by the governance snapshot the credential manager delivers; the manager's key-rotation path is now read."
+  claims: "6b899d8523d3ef1aacf3b686510b75dc4f22de6bdfdcbb13f8549c02e06b3319"
 related: []
 ---
 
@@ -190,13 +213,11 @@ two keys and a quorum of two either one migrating stops withdrawals.
 - Sourcify/Blockscout for 0xb38b57285a31c92189fa49b714ed8f20e477836d: verified, name DepositVault
 - value at block 26,590,000: 0.00 ETH + 11 priced tokens = $78,243
 - Block 26,590,000: withdrawalQuorum 2, administrators 0xe95d...4edf and 0x08fe...9245 (index 2 reverts), both no code and nonce 0; lastSignatureUse 0.
+- The credential manager 0x8d4a4a0a is an ERC-1967 proxy of CredentialManager 0x4d098c7f: its operators rotate their TEE-attested keys through an immediate operation, the manager re-commits the snapshot from live state, and syncVaultGovernanceSnapshot delivers it to the vault permissionlessly.
 - Ruled out: an ERC-1271 path for the withdrawal and settlement keys: both go through tryRecoverCalldata only. Committee upgrades use SignatureCheckerLib, which asks an account with code.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified implementation (task #558, row 135).
-
-### Questions
-
-- Who controls the credential manager 0x8d4a4a0a, and how fast it can deliver a new snapshot, is not read here.
+- 2026-12-09: confirmed by a second reading: the credential manager is read (its proxy slot and its key-rotation path), which answers who controls it and how fast a new snapshot reaches the vault.

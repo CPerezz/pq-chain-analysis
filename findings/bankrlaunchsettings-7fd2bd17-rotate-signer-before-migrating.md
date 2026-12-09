@@ -2,7 +2,7 @@
 id: bankrlaunchsettings-7fd2bd17-rotate-signer-before-migrating
 format: 2
 title: Launch settings' signed start prices stop if a price signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Dormant (no price signer set); breaks only if a future signer's account takes real code, and the owner can replace it.
 category: migration-notice
@@ -112,7 +112,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Second reading: SIGNED pricing reverts with a zero signer and the attestation is tryRecoverCalldata against the stored signer; pricingConfig() is (0,0,0) at the block, so the path is dormant."
+  claims: "9f3580a16e8fba173f47c74056f4c6cfb913bb23ce8c28a3ef011abc98e72481"
 related: []
 ---
 

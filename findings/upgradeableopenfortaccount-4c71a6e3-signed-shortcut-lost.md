@@ -2,7 +2,7 @@
 id: upgradeableopenfortaccount-4c71a6e3-signed-shortcut-lost
 format: 2
 title: Openfort account owner loses user operations if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner moves its account to real code; it can still call execute directly.
 category: migration-notice
@@ -101,7 +101,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Second reading: user operations and ERC-1271 answers accept only ECDSA recovery of the owner (or a session key); execute accepts the EntryPoint or the owner directly, and the owner has no code at the block."
+  claims: "f7aed4e945a518bee24068e58e90ab255c694460e15fe6b7ecbc58da795e5f9f"
 related: []
 ---
 

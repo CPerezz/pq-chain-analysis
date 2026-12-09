@@ -2,7 +2,7 @@
 id: multichainfragmentshub-f86a11e2-signed-shortcut-lost
 format: 2
 title: Fragments hub's ECDSA signatures stop counting if its owner takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner moves its account to real code; its passkey and direct calls still work.
 category: migration-notice
@@ -95,7 +95,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Second reading: isValidSignature's 65-byte branch recovers with ecrecover against the owner and its other branch is the registered passkey; owner and passkey state re-read at the block."
+  claims: "fc136de52f237a950dd87ad0555ba4206ebf96af980381f28d6515573aed2f3f"
 related: []
 ---
 

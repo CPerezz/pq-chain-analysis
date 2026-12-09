@@ -2,7 +2,7 @@
 id: collectorcryptoperator-fbc9142f-rotate-signer-before-migrating
 format: 2
 title: NFT operator's mint batches stop if its approving keys take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if approving keys' accounts take real code; the approver Safe can change managers and owners.
 category: migration-notice
@@ -136,7 +136,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Second reading: _checkApprovals recovers each approval with ECDSA and counts only Safe owners or listed managers; the approver Safe, its owners, managers and thresholds re-read at the block."
+  claims: "68b10af8738e9220cf5ad254db7e2d9f49a1657015d90b7661e0619636894d18"
 related: []
 ---
 
