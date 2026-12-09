@@ -366,8 +366,9 @@ class Src:
                     mine = set(locals_of(self, hf[0]))
                     for kind, expr, gf, gl, gx in self.body_guards(hf[0], None, depth + 1):
                         sx = substitute(expr, alias) if kind != "unread" else expr
-                        if hf[0][1] in SAFE_MATH and gx == hf[0] and kind != "unread" and width_check(expr, hf[0], self):
-                            continue  # Compound's arithmetic helpers: a width or underflow bound on their numbers, never a switch
+                        if (hf[0][1] in SAFE_MATH and gx == hf[0] and kind != "unread" and width_check(expr, hf[0], self)
+                                and bounds_input(expr, hf[0], self, alias, fn)):
+                            continue  # Compound's arithmetic helpers: a width or underflow bound on what the caller passes in, never a switch
                         lift = gx == hf[0] and not any(re.search(rf"\b{re.escape(n)}\b", expr) for n in mine)
                         add(kind, sx, gf, gl, fn if lift else gx)
             for ch in t:
@@ -399,25 +400,50 @@ SAFE_MATH = {"safe32", "safe96", "add96", "sub96"}  # COMP's, UNI's and Nouns' a
 NUMBER_WORD = re.compile(r"u?int\d*|type")  # `max` of `type(uint96).max` follows a dot and is no word; a bare `max` is a name
 
 
-def width_check(expr, fn, src):
-    """Whether EXPR, a guard of the arithmetic helper FN in FN's own names, orders FN's parameters, locals computed from
-    them alone, and numbers (`n < 2**96`, `b <= a`): a width or underflow bound, never a switch, whatever the caller
-    passes in (Compound's `sub96(srcRepOld, amount)`, with srcRepOld read from state: #746). Not a condition the caller
-    passes through (`require(ok)` with `ok` an argument such as `paused == 0`: #807), a name of stored state (`max`, a
-    `paused` flag), an equality, or a guard that names nothing (a constant).
-    ponytail: a flag passed as a number into a bound (`sub96(1, paused)`) is skipped; no such caller is known."""
+def words(e):
+    """The names expression E uses: not a member after a dot, nothing inside a string literal."""
+    return re.findall(r"(?<![\w.])[A-Za-z_]\w*", re.sub(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'', '""', e))
+
+
+def inputs(fn, src):
+    """FN's parameters, and its locals computed from them alone, numbers and the arithmetic helpers (`uint96 amount =
+    safe96(rawAmount, "..")`)."""
     known, loc = set(params(fn[5])), locals_of(src, fn)
-    words = lambda e: re.findall(r"(?<![\w.])[A-Za-z_]\w*", e)
     grew = True
     while grew:
         grew = False
         for n, e in loc.items():
-            if n not in known and words(e) and all(w in known or NUMBER_WORD.fullmatch(w) for w in words(e)):
+            used = words(e)
+            if n not in known and used and all(w in known or NUMBER_WORD.fullmatch(w) or w in SAFE_MATH for w in used):
                 known.add(n)
                 grew = True
-    used = words(expr)
+    return known
+
+
+def width_check(expr, fn, src):
+    """Whether EXPR, a guard of the arithmetic helper FN in FN's own names, orders FN's inputs and numbers (`n < 2**96`,
+    `b <= a`, add96's `c >= a` with `c = a + b`): a width or underflow bound, not a condition passed through
+    (`require(ok)` with `ok` an argument such as `paused == 0`: #807), a name of stored state (`max`, a `paused` flag),
+    an equality, or a guard that names nothing (a constant)."""
+    used, known = words(expr), inputs(fn, src)
     return (bool(used) and re.search(r"[<>]", expr.replace("<<", "").replace(">>", "")) is not None
             and all(w in known or NUMBER_WORD.fullmatch(w) for w in used))
+
+
+def bounds_input(expr, helper, src, alias, caller):
+    """Whether EXPR, a width or underflow bound of HELPER (width_check), bounds something CALLER passes in: a parameter
+    of HELPER it depends on, directly or through HELPER's locals (add96's `c = a + b`), gets an argument (ALIAS) that
+    names one of CALLER's inputs. Compound's `sub96(srcRepOld, amount)` and `add96(dstRepOld, amount)` in
+    `_moveDelegates` do (#746). A bound on stored state alone can shut the path and is read: `safe96(supply)` with
+    supply at 2**96, `sub96(closeTime, block.timestamp)`, `sub96(paused, 2)` (#897)."""
+    deps, todo, loc = set(), words(expr), locals_of(src, helper)
+    while todo:
+        w = todo.pop()
+        if w not in deps:
+            deps.add(w)
+            todo += words(loc.get(w, ""))
+    mine = inputs(caller, src)
+    return any(w in mine for p in deps if p in alias for w in words(alias[p]))
 
 
 CALL_STMT = re.compile(r"(?<![\w.])([_a-zA-Z]\w*)\s*\(([^;{}]*)\)\s*;")
@@ -852,6 +878,8 @@ contract Comp {
     function _moveDelegates(address srcRep, address dstRep, uint96 amount) internal {
         uint96 srcRepOld = checkpoints[srcRep];
         uint96 srcRepNew = sub96(srcRepOld, amount, "underflows");
+        uint96 dstRepOld = checkpoints[dstRep];
+        uint96 dstRepNew = add96(dstRepOld, amount, "overflows");
     }
     function capped(uint8 v) external {
         _cap();
@@ -875,6 +903,11 @@ contract Comp {
     }
     function safe96(uint n, string memory errorMessage) internal pure returns (uint96) { require(n < 2**96, errorMessage); return uint96(n); }
     function sub96(uint96 a, uint96 b, string memory errorMessage) internal pure returns (uint96) { require(b <= a, errorMessage); return a - b; }
+    function add96(uint96 a, uint96 b, string memory errorMessage) internal pure returns (uint96) {
+        uint96 c = a + b;
+        require(c >= a, errorMessage);
+        return c;
+    }
 }
 """
     C = comp.split("\n")
@@ -885,6 +918,53 @@ contract Comp {
     for name in ("capped", "capped2"):  # a callee's own local, or an intermediate callee's, is not the stored supply
         why = read([("Comp.sol", C)], "Comp.sol", rc(name), a, a, 1, call=state(), time=clock)[2]
         assert "a local value computed from state (supply)" in why, (name, why)
+    bounds = """pragma solidity ^0.8.0;
+contract Bounds {
+    uint96 public supply;
+    uint96 public closeTime;
+    uint96 public paused;
+    function minted(uint8 v) external {
+        uint96 s = safe96(supply, "96 bits");
+        address signatory = ecrecover(0, v, 0, 0);
+    }
+    function timed(uint8 v) external {
+        uint96 left = sub96(closeTime, block.timestamp, "closed");
+        address signatory = ecrecover(0, v, 0, 0);
+    }
+    function flagged(uint8 v) external {
+        uint96 x = sub96(paused, 2, "paused");
+        address signatory = ecrecover(0, v, 0, 0);
+    }
+    function moved(uint rawAmount, uint8 v) external {
+        uint96 amount = safe96(rawAmount, "96 bits");
+        uint96 left = sub96(supply, amount, "underflows");
+        uint96 more = add96(supply, amount, "overflows");
+        address signatory = ecrecover(0, v, 0, 0);
+    }
+    function safe96(uint n, string memory m) internal pure returns (uint96) {
+        require(n < 2**96, m);
+        return uint96(n);
+    }
+    function sub96(uint96 a, uint96 b, string memory m) internal pure returns (uint96) {
+        require(b <= a, m);
+        return a - b;
+    }
+    function add96(uint96 a, uint96 b, string memory m) internal pure returns (uint96) {
+        uint96 c = a + b;
+        require(c >= a, m);
+        return c;
+    }
+}
+"""
+    B = bounds.split("\n")
+    rb = lambda name: next(i + 1 for i in range(next(i for i, x in enumerate(B) if f"function {name}(" in x), len(B)) if "ecrecover(" in B[i])
+    vals = {nf.sel("supply()"): 2 ** 96, nf.sel("closeTime()"): 500, nf.sel("paused()"): 1}
+    stored = lambda to, data: vals[data].to_bytes(32, "big") if data in vals else None
+    for name in ("minted", "timed", "flagged"):  # a helper's bound on stored state alone can shut the path: read, not skipped (#897)
+        why = read([("Bounds.sol", B)], "Bounds.sol", rb(name), a, a, 1, call=stored, time=clock)
+        assert why[0] is None and "shut" in why[2], (name, why)
+    assert read([("Bounds.sol", B)], "Bounds.sol", rb("moved"), a, a, 1, call=stored, time=clock)[0], \
+        "a bound on what the caller passes in, even beside stored state or through safe96's local, is skipped (#746)"
     flawed = """pragma solidity ^0.8.0;
 contract Flawed {
     uint256 public stopped;
