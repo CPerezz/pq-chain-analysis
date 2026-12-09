@@ -1,41 +1,40 @@
 ---
-id: proxy-7a7f9c8f-stark-key-link
+id: proxy-3071be11-stark-key-link
 format: 2
 title: Stark keys not yet linked lose their funds to a forged Stark-curve signature
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: A quantum attacker can link an unlinked Stark key to itself and take its funds; a live governor can
-  upgrade the check.
+justification: A quantum attacker links an unlinked Stark key and takes its funds; the exchange must unfreeze before the check changes.
 category: quantum-exposure
 pattern: PQ-24
 study:
 as_of: 2026-12-08
 block: 26588000
 contract:
-  address: "0x7a7f9c8fe871cd50f6ce935d7c7cad2e89987f9d"
+  address: "0x3071be11f9e92a9eb28f305e1fa033cd102714e7"
   name: "Proxy"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x7a7f9c8fe871cd50f6ce935d7c7cad2e89987f9d#code
+  code_url: https://etherscan.io/address/0x3071be11f9e92a9eb28f305e1fa033cd102714e7#code
   proxy_of: "0xdf2f24751f7e84ccdcd39e7b49904fab0fb0f583"
   copies: 1
   family:
   upgradeable: "yes"
-  admin: "0xc7c731af62cd43eb158ad3ac0fc5d2dd32648c7a"
+  admin: "0xc49ec6bb817e17a9ca5b738ca330db403cc74245"
 value:
-  usd: 111
+  usd: 63076
   whose: users
   basis: held
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Upgrade the link check to a post-quantum scheme, or close it once the remaining keys are linked another way.
+action: Have unlinked-key holders register their own address before a quantum computer; unfreeze the exchange before upgrading the link check.
 evidence_level: source
 checks:
 - id: implementation
-  call: '0x7a7f9c8fe871cd50f6ce935d7c7cad2e89987f9d'
+  call: '0x3071be11f9e92a9eb28f305e1fa033cd102714e7'
   fn: implementation()(address)
   is: '0xdf2f24751f7e84ccdcd39e7b49904fab0fb0f583'
   says: the proxy runs the implementation at 0xdf2f2475
@@ -43,7 +42,7 @@ checks:
   - proxy_of
   - notes
 - id: route
-  call: '0x7a7f9c8fe871cd50f6ce935d7c7cad2e89987f9d'
+  call: '0x3071be11f9e92a9eb28f305e1fa033cd102714e7'
   fn: getSubContract(bytes4)(address)
   args:
   - '0xbea84187'
@@ -98,7 +97,7 @@ checks:
   - what
   - evidence-3
 - id: live-check
-  call: '0x7a7f9c8fe871cd50f6ce935d7c7cad2e89987f9d'
+  call: '0x3071be11f9e92a9eb28f305e1fa033cd102714e7'
   data: '0xbea84187000000000000000000000000000000000000000000000000000000000000dead01ef15c18599971b7beced415a40f0c7deacfd9b0d1819e03d723d8bc943cfca0000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001005668060aa49730b7be4801df46ec62de53ecd11abe43a32873000c36e8dc1f'
   reverts_with: INVALID_STARK_SIGNATURE
   says: registerEthAddress with the curve's generator as key and a wrong signature reverts on the signature check
@@ -106,43 +105,69 @@ checks:
   - evidence-2
   - what
 - id: frozen
-  call: '0x7a7f9c8fe871cd50f6ce935d7c7cad2e89987f9d'
+  call: '0x3071be11f9e92a9eb28f305e1fa033cd102714e7'
   fn: isFrozen()(bool)
-  is: false
-  says: the exchange is not frozen
+  is: true
+  says: the exchange is frozen
   for:
   - notes
 - id: governor
-  call: '0x7a7f9c8fe871cd50f6ce935d7c7cad2e89987f9d'
+  call: '0x3071be11f9e92a9eb28f305e1fa033cd102714e7'
   fn: proxyIsGovernor(address)(bool)
   args:
-  - '0xc7c731af62cd43eb158ad3ac0fc5d2dd32648c7a'
+  - '0xc49ec6bb817e17a9ca5b738ca330db403cc74245'
   is: true
-  says: 0xc7c731af can upgrade this proxy
+  says: 0xc49ec6bb can upgrade this proxy
   for:
   - admin
   - upgradeable
   - justification
   - action
 - id: governor-code
-  code: '0xc7c731af62cd43eb158ad3ac0fc5d2dd32648c7a'
+  code: '0xc49ec6bb817e17a9ca5b738ca330db403cc74245'
   is: empty
   says: the governor is an account with no code
   for:
   - notes
 - id: upgrade-delay
-  call: '0x7a7f9c8fe871cd50f6ce935d7c7cad2e89987f9d'
+  call: '0x3071be11f9e92a9eb28f305e1fa033cd102714e7'
   fn: getUpgradeActivationDelay()(uint256)
-  is: 0
-  says: an upgrade takes effect 0 seconds after it is announced
+  is: 1209600
+  says: an upgrade takes effect 1209600 seconds after it is announced
   for:
   - notes
+- id: upgrade-notfrozen
+  source: '0x3071be11f9e92a9eb28f305e1fa033cd102714e7'
+  file: Proxy.sol
+  line: 281
+  has: notFrozen
+  says: upgradeTo carries notFrozen, so a frozen exchange cannot be upgraded until it is unfrozen
+  for:
+  - justification
+  - action
+- id: unfreeze-time
+  storage: '0x3071be11f9e92a9eb28f305e1fa033cd102714e7'
+  slot: 5
+  is: 1810627343
+  says: the exchange can be unfrozen only from 2027-05-18 (slot 5, unFreezeTime)
+  for:
+  - notes
+- id: pq24-cover
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/76faf4e9988f006c7953445820753df76b279b2b/patterns.md'
+  says: 'PQ-24 covers ECDSA on another curve that is not pairing-friendly, such as the Stark curve'
+  for: [notes]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-08
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25bae-faff, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-check as another model family (Zhipu GLM vs Claude finder CPerezz) for #671. All checks re-ran ok at block 26588000 on the archive node: the Stark-curve ECDSA link path, the live check, the governor and the upgrade facts. The PQ-24 question is closed by the merged #700 widening of the pattern (pq24-cover ref); the unlinked-share question is settled as bounded by the proxy's own balance, which the card already reports; the operator question is settled as unestablished from source or chain, with no claim depending on it. MEDIUM unchanged."
+  claims: "e0ea64b7d298b5abdcb8896eda1e68d6ae9231500c0748558ac6acae61566bc1"
 related: []
 ---
 
@@ -153,14 +178,14 @@ This StarkEx exchange pays a Stark key's withdrawals, escapes and cancelled depo
 ## Evidence
 
 - [registerEthAddress](https://etherscan.io/address/0x613ee54c54d5548627064b4d648942bf3648f376#code) links a key no address holds yet once an ECDSA signature by that key on the Stark curve verifies, in Solidity.
-- A [call](https://etherscan.io/address/0x7a7f9c8fe871cd50f6ce935d7c7cad2e89987f9d#code) of registerEthAddress with a wrong signature reverts INVALID_STARK_SIGNATURE at the block: the check is live here.
+- A [call](https://etherscan.io/address/0x3071be11f9e92a9eb28f305e1fa033cd102714e7#code) of registerEthAddress with a wrong signature reverts INVALID_STARK_SIGNATURE at the block: the check is live here.
 - [strictGetEthKey](https://etherscan.io/address/0x613ee54c54d5548627064b4d648942bf3648f376#code) refuses a key with no linked address, so its funds leave only to the address linked first.
 
 ## Reviewer notes
 
 ### Mechanism
 
-getSubContract(0xbea84187) sends registerEthAddress to 0x613ee54c. registerEthAddress takes a Stark key only while no address is linked to it, then requires an ECDSA signature by that key over ("UserRegistration:", ethKey, starkKey) on the Stark curve, computed with ecMul in Solidity (modexp is the only precompile, for the on-curve test); ecrecover is never called, so no change to it reaches this check. Withdrawals pay strictGetEthKey(ownerKey), which reverts for a key with no link. The exchange is not frozen: a key's holder can also act through the operator, and this path adds the pending withdrawals and cancelled deposits of keys not yet linked, and every escape if the exchange freezes. A quantum computer derives a Stark private key from its public key, which deposits and the published vault data show, so a forger links every key not yet linked to its own address. Keys already linked are not affected on this path. The proxy's governor 0xc7c731af (an account with no code) can upgrade it; the upgrade delay is 0 seconds.
+getSubContract(0xbea84187) sends registerEthAddress to 0x613ee54c. registerEthAddress takes a Stark key only while no address is linked to it, then requires an ECDSA signature by that key over ("UserRegistration:", ethKey, starkKey) on the Stark curve, computed with ecMul in Solidity (modexp is the only precompile, for the on-curve test); ecrecover is never called, so no change to it reaches this check. Withdrawals pay strictGetEthKey(ownerKey), which reverts for a key with no link. The exchange is frozen at the block, so for a key not yet linked this link is the only way out: anyone can escape its vault with a proof, and the escaped amount is then paid to the linked address. A quantum computer derives a Stark private key from its public key, which deposits and the published vault data show, so a forger links every key not yet linked to its own address. Keys already linked are not affected on this path. The governor 0xc49ec6bb can upgrade only when the exchange is not frozen (upgradeTo is notFrozen, Proxy.sol:281); it is frozen at the block, so the fix is each user registering its own address first, or an unfreeze (unFreezeTime 2027-05-18, not yet reached) followed by the governor's upgrade.
 
 ### Checks
 
@@ -168,17 +193,15 @@ getSubContract(0xbea84187) sends registerEthAddress to 0x613ee54c. registerEthAd
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,588,000: no answer
-- Sourcify/Blockscout for 0x7a7f9c8fe871cd50f6ce935d7c7cad2e89987f9d: verified, name Proxy
-- value at block 26,588,000: 0.07 ETH + 1 priced token = $111
+- Sourcify/Blockscout for 0x3071be11f9e92a9eb28f305e1fa033cd102714e7: verified, name Proxy
+- value at block 26,588,000: 43.56 ETH + 3 priced tokens = $63,076
 - Read at the block: the implementation, the route to registerEthAddress, isFrozen, the governor and the upgrade delay (checks). The registration lines are StarkWare's Users.sol and ECDSA.sol (or their port), verified on Sourcify.
+
+- The funds a forged link can reach are held by this proxy (withdraw pays strictGetEthKey through it): $63,076 at the block, the card's value. How much of that belongs to keys not yet linked is off-chain published state; no claim depends on the split.
+- Which team runs it is not established from source or chain; no claim depends on it: the governor the checks name is who can act.
 
 ### History
 
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #267.
-
-### Questions
-
-- How much is held under keys not yet linked is not established: it needs the vault owners of the published state set against getEthKey.
-- PQ-24 as proposed names secp256k1; this entry needs it to cover the Stark curve (suggested on its pull request).
-- Which team runs it: not established from source or chain.
+- 2026-12-09: checked for #671 by parithosh:01a25bae-faff; PQ-24 covers the Stark curve since #700 (pq24-cover); the link-path exposure is bounded by the proxy's balance; the operator is unestablished and no claim depends on it. Confirmed.
