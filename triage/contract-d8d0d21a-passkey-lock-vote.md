@@ -5,7 +5,7 @@ title: 'System lock voted with master passkeys a quantum attacker could forge'
 status: candidate
 severity: LOW
 justification: 'Each passkey only adds to a call its master must send from its own account; forging one alone changes nothing.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-9
 study:
 as_of: 2026-12-09

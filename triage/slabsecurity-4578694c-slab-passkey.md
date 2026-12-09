@@ -5,7 +5,7 @@ title: 'NFT vault second key a quantum attacker could forge with a passkey'
 status: candidate
 severity: LOW
 justification: 'The passkey only speeds up a withdrawal the holder wallet must send itself; forging it alone moves nothing.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-9
 study:
 as_of: 2026-12-09

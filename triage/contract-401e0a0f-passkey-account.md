@@ -5,7 +5,7 @@ title: 'Smart account with one fixed passkey key a quantum attacker could forge'
 status: candidate
 severity: MEDIUM
 justification: 'One P-256 key, fixed in the code, signs every call; its holder can only move the funds to a new account.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-9
 study:
 as_of: 2026-12-09

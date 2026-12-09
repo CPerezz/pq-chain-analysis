@@ -5,7 +5,7 @@ title: 'Unused vault that stores a passkey key a quantum attacker could forge'
 status: candidate
 severity:
 justification:
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-9
 study:
 as_of: 2026-12-09

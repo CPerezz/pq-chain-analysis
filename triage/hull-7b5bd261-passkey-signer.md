@@ -5,7 +5,7 @@ title: 'Token and NFT vault with a passkey signer a quantum attacker could forge
 status: candidate
 severity: MEDIUM
 justification: 'A P-256 passkey is one of three keys, any two of which move funds; two keys can rotate it to a post-quantum signer.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-9
 study:
 as_of: 2026-12-09

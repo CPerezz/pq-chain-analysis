@@ -5,7 +5,7 @@ title: 'Safe guard whose phone passkey approval a quantum attacker could forge'
 status: candidate
 severity: LOW
 justification: 'The passkey is a second factor beside three Safe owner signatures; forging it alone moves nothing.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-9
 study:
 as_of: 2026-12-09
