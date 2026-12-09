@@ -1,0 +1,56 @@
+[
+ {
+  "id": "signer-a",
+  "says": "0x00554cccb9737e644e2f487548de72c6f8e25e09 is a signer",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "signer-b",
+  "says": "0x618bccf83ae79039692af47733d3cd5f48f6850a is a signer",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "threshold",
+  "says": "two signatures are required",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000002"
+ },
+ {
+  "id": "signer-a-eoa",
+  "says": "signer A has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-b-eoa",
+  "says": "signer B has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 path in the proxy",
+  "status": "ok",
+  "found": "absent in 7,451 bytes"
+ },
+ {
+  "id": "eth",
+  "says": "the proxy holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "self-only",
+  "says": "upgrades revert unless the proxy calls itself",
+  "status": "ok",
+  "found": "present in 7,451 bytes"
+ },
+ {
+  "id": "impl-no-base",
+  "says": "the implementation never addresses the proxy's signer mapping",
+  "status": "ok",
+  "found": "absent in 22,745 bytes"
+ }
+]

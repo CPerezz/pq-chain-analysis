@@ -1,0 +1,38 @@
+{
+ "cold_read": {"what_is_wrong": "An unverified bot contract accepts ERC-1271 signatures only from one constant key; if that key's account takes real code, the signature path stops.", "how_bad": "Informational notice: nothing breaks unless the key holder migrates.", "whose_money": "The operator's own; the contract holds $0.", "what_can_the_team_do": "Not stated (action empty); the card does not say the key keeps its direct-call control."},
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "bytecode: isValidSignature (0x1626ba7e) dispatch, then ecrecover with all gas and an equality test with constant 0xad71...9b21", "checks": ["sig-path"]},
+  {"part": "what-2", "holds": true, "why": "the key's code at the block is a 23-byte EIP-7702 delegation; with real code its ecrecover result is empty and the comparison fails", "checks": ["key-deleg"]},
+  {"part": "evidence-1", "holds": true, "why": "the recover-and-compare sequence is in the code", "checks": ["sig-path"]},
+  {"part": "title", "holds": true, "why": "a fixed constant signer of a bot contract", "checks": ["sig-path"]},
+  {"part": "justification", "holds": false, "why": "'nothing can replace that key' is true, but beside the point: the same key keeps full control by direct call (CALLER == key gates a DELEGATECALL of arbitrary code and destroy()), so it loses only the signed shortcut", "checks": ["direct-delegatecall", "direct-destroy"]},
+  {"part": "severity", "holds": true, "why": "INFORMATIONAL is right for either migration-notice pattern", "checks": []},
+  {"part": "pattern", "holds": false, "why": "patterns.md, 'Choosing between patterns' rule 3: 'if the holder can still do the same act by a direct call (approve beside a permit, a Safe owner's approveHash): PQ-19' comes before the PQ-17 branch. CALLER == 0xad71...9b21 gates a DELEGATECALL that runs any code as this contract, so every act an ERC-1271 signature authorizes (an approval, an order, a transfer) stays open to the key directly, and CALLER still works for an account with real code", "checks": ["direct-delegatecall", "direct-destroy"]},
+  {"part": "action", "holds": false, "why": "Empty, though the action is clear: before migrating the key, act through the contract by direct calls instead of ERC-1271 signatures", "checks": ["direct-delegatecall"]},
+  {"part": "whose", "holds": true, "why": "the same constant key gates the direct calls: the operator's", "checks": ["direct-destroy"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "the only signature path is ecrecover == constant; there is no isValidSignature call to the signer and no code-size branch (selector table read)", "checks": ["sig-path"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "facts: no proxy slots, no copies, no dependents; the address runs on its own"},
+  "key-state": {"result": "tried-holds", "note": "the compared constant is 0xad71...9b21, which is a delegation, not real code", "checks": ["key-deleg", "sig-path"]},
+  "setter": {"result": "does-not-apply", "note": "the card names no setter; the key is a constant in the code"},
+  "path-closed": {"result": "tried-holds", "note": "isValidSignature is a view with no pause or storage gate before the recovery", "checks": ["sig-path"]},
+  "direct-path": {"result": "refutes", "note": "CALLER == the same key gates a DELEGATECALL of caller-supplied code (and destroy()), so the act stays open by direct call after migration: PQ-19, not PQ-17", "checks": ["direct-delegatecall", "direct-destroy"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "ERC-1271 is checked in the call that uses it; no later on-chain recheck"},
+  "taken-back": {"result": "does-not-apply", "note": "not a PQ-15 card"},
+  "wrong-code": {"result": "tried-holds", "note": "the checks read this address's own code", "checks": ["sig-path"]},
+  "value-whose": {"result": "tried-holds", "note": "$0 at the block, from facts; no copies counted", "checks": ["eth-zero"]},
+  "children": {"result": "does-not-apply", "note": "the signature check is in this code; no deployed children"},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; ecrecover gets all gas (GAS before STATICCALL)"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the recovery is a STATICCALL with all gas, so no fixed amount fails at 6,100", "checks": ["sig-path"]}
+ },
+ "verdict": "disagree",
+ "objections": ["pattern: PQ-19, not PQ-17. 'Choosing between patterns' rule 3, 'if the holder can still do the same act by a direct call ...: PQ-19', applies: CALLER == 0xad71...9b21 gates a DELEGATECALL of arbitrary code, so the key keeps every act directly and loses only the ERC-1271 shortcut", "justification and action: say the key keeps full control by direct call, and to act by direct calls instead of signatures before migrating the key"],
+ "checks": [
+  {"id": "sig-path", "bytecode": "0xd39f18119b3c2d3431feca1f7531cf6e70d246f5", "has": "60015afa5073ad7149152a65e6ec97add7b1b1f917dcafcf9b2186511415", "says": "ecrecover is called with all gas and its result compared with the constant key"},
+  {"id": "key-deleg", "code": "0xad7149152a65e6ec97add7b1b1f917dcafcf9b21", "is": "delegation", "says": "the key holds an EIP-7702 delegation"},
+  {"id": "direct-delegatecall", "bytecode": "0xd39f18119b3c2d3431feca1f7531cf6e70d246f5", "has": "3373ad7149152a65e6ec97add7b1b1f917dcafcf9b21146104c3565b60171936018060188537838482868660401c6001600160a01b03165af4", "says": "CALLER == the key gates a DELEGATECALL to an address taken from the calldata"},
+  {"id": "direct-destroy", "bytecode": "0xd39f18119b3c2d3431feca1f7531cf6e70d246f5", "has": "3373ad7149152a65e6ec97add7b1b1f917dcafcf9b21146104c3565b33ff", "says": "CALLER == the key gates SELFDESTRUCT to the caller"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xd39f18119b3c2d3431feca1f7531cf6e70d246f5"], "is": "0", "says": "the contract holds no ETH"}
+ ]
+}

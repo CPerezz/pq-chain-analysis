@@ -1,0 +1,46 @@
+{
+ "cold_read": {
+  "what_is_wrong": "isValidSignature accepts only an ECDSA recovery equal to one signer address written in the code; if that signer's account takes real code, the recovery fails",
+  "how_bad": "INFORMATIONAL notice: breaks only if the signer migrates its own account to real code",
+  "whose_money": "the operator's; the contract holds $0",
+  "what_can_the_team_do": "deploy a new contract with a new signer before migrating; the card does not mention that the signer can already act by a direct call"
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "bytes 178-337: selector 0x1626ba7e copies the signature, STATICCALLs precompile 1 and compares the result with the constant 0xad71…9b21; it returns 0x1626ba7e only on a match", "checks": ["ecrecover-const"]},
+  {"part": "what-2", "holds": true, "why": "my opcode walk of the 6,564 bytes finds no SLOAD or SSTORE (and no TLOAD/TSTORE), so the signer is fixed; the signer account is an EIP-7702 delegation today", "checks": ["signer-7702"]},
+  {"part": "what-3", "holds": true, "why": "Multicall3 getEthBalance gives 0; the dossier facts give 0 priced tokens", "checks": ["eth"]},
+  {"part": "evidence-1", "holds": true, "why": "the constant and the selector are both in the runtime code", "checks": ["ecrecover-const"]},
+  {"part": "title", "holds": true, "why": "accurate for the ERC-1271 path", "checks": []},
+  {"part": "justification", "holds": true, "why": "the key is a constant and nothing is stored", "checks": ["ecrecover-const"]},
+  {"part": "severity", "holds": true, "why": "INFORMATIONAL: nothing breaks unless the signer migrates", "checks": []},
+  {"part": "pattern", "holds": false, "why": "patterns.md, Choosing between patterns, step 3: selector 0xc89e4361 (bytes 678-751) checks CALLER == 0xad71…9b21 and then DELEGATECALLs a calldata-chosen target with calldata, so the signer can do by a direct call anything an ERC-1271 approval would allow (move the contract's tokens, set approvals); this is PQ-19 signed-shortcut-lost, not PQ-17", "checks": ["direct-delegatecall"]},
+  {"part": "action", "holds": false, "why": "the signer does not need a new deployment to keep control: after migrating it can still call 0xc89e4361 directly; the action should say to stop relying on ERC-1271-signed orders and act by the direct call, or redeploy only if signed orders are still wanted", "checks": ["direct-delegatecall"]},
+  {"part": "whose", "holds": true, "why": "a bot gated on its own signer (CALLER == signer before the delegatecall); the funds it handles are the operator's", "checks": ["direct-delegatecall"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "the 1271 path only compares the precompile result with the constant; no isValidSignature call to the signer and no code-size branch", "checks": ["ecrecover-const"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "no proxy facts; the code has no SLOAD and needs no initialization, so the address works on its own"},
+  "key-state": {"result": "tried-holds", "note": "the constant signer is an EOA with an EIP-7702 delegation, not real code", "checks": ["signer-7702"]},
+  "setter": {"result": "tried-holds", "note": "no SSTORE anywhere: no setter exists, as the card says", "checks": ["ecrecover-const"]},
+  "path-closed": {"result": "tried-holds", "note": "the 1271 path has no gate or stored state that could close it", "checks": ["ecrecover-const"]},
+  "direct-path": {"result": "refutes", "note": "selector 0xc89e4361: CALLER == signer, then DELEGATECALL to a calldata-chosen target; the signer does the same act directly, so this is PQ-19", "checks": ["direct-delegatecall"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "isValidSignature is a view that a counterparty calls when it settles; the contract keeps no signature to check later"},
+  "taken-back": {"result": "does-not-apply", "note": "not a PQ-15 rated finding"},
+  "wrong-code": {"result": "tried-holds", "note": "I read this address's own runtime code at the pinned block", "checks": ["ecrecover-const"]},
+  "value-whose": {"result": "tried-holds", "note": "ETH 0 at this address alone", "checks": ["eth"]},
+  "children": {"result": "tried-holds", "note": "no CREATE or CREATE2; the only fixed delegatecall target (0xeefb…e441) is reached on a CALLER/ORIGIN-gated swap path, not on the signature path", "checks": ["ecrecover-const"]},
+  "gas": {"result": "does-not-apply", "note": "not a gas finding; the precompile STATICCALL passes all gas (GAS before STATICCALL)"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "the precompile call passes all remaining gas (5a fa), so the higher price does not break it with nobody migrating", "checks": ["ecrecover-const"]}
+ },
+ "verdict": "disagree",
+ "objections": [
+  "pattern: the signer can do the same act directly through 0xc89e4361 (CALLER == signer, then an arbitrary DELEGATECALL), so the pattern is PQ-19 signed-shortcut-lost, not PQ-17",
+  "action: no new deployment is needed to keep control; the operator acts by the direct call, and redeploys only if it still wants ERC-1271-signed orders"
+ ],
+ "checks": [
+  {"id": "ecrecover-const", "bytecode": "0x71804dfbd346e9c743350bb3585cd90293be2acb", "has": "60015afa5073ad7149152a65e6ec97add7b1b1f917dcafcf9b21815114", "says": "precompile 1 is STATICCALLed with all gas and its result compared with the constant signer"},
+  {"id": "direct-delegatecall", "bytecode": "0x71804dfbd346e9c743350bb3585cd90293be2acb", "has": "3373ad7149152a65e6ec97add7b1b1f917dcafcf9b2114610338565b81601719360191826018833760401c6001600160a01b03165af4", "says": "CALLER == signer gate followed by a DELEGATECALL to an address taken from calldata (selector 0xc89e4361)"},
+  {"id": "signer-7702", "code": "0xad7149152a65e6ec97add7b1b1f917dcafcf9b21", "is": "delegation", "target": "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b", "says": "the signer is an EOA with an EIP-7702 delegation"},
+  {"id": "eth", "call": "0xca11bde05977b3631167028862be2a173976ca11", "fn": "getEthBalance(address)(uint256)", "args": ["0x71804dfbd346e9c743350bb3585cd90293be2acb"], "is": "0", "says": "the contract holds no ETH"}
+ ]
+}

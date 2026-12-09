@@ -1,0 +1,26 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "allow",
+  "says": "the contract reads the subscriber's ERC-20 allowance, which the subscriber can revoke directly",
+  "status": "ok",
+  "found": "present in 4,002 bytes"
+ },
+ {
+  "id": "bal0",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "gasfwd",
+  "says": "the external call passes all remaining gas (GAS right before CALL), no fixed amount",
+  "status": "ok",
+  "found": "present in 4,002 bytes"
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "selector1271",
+  "says": "the code has an isValidSignature(bytes32,bytes) function, the ERC-1271 entry point",
+  "status": "ok",
+  "found": "0x1626ba7e present"
+ },
+ {
+  "id": "verify",
+  "says": "isValidSignature calls the ecrecover precompile with all remaining gas and compares the result with the constant key 0xad71\u20269b21",
+  "status": "ok",
+  "found": "present in 5,011 bytes"
+ },
+ {
+  "id": "signer",
+  "says": "the fixed key's account holds an EIP-7702 delegation, not real code, at the block",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+ },
+ {
+  "id": "direct-key-call",
+  "says": "a code path compares CALLER with the constant key 0xad71...9b21 before its delegatecall",
+  "status": "ok",
+  "found": "present in 5,011 bytes"
+ },
+ {
+  "id": "direct-selector",
+  "says": "the dispatcher compares the selector with 0xc89e4361 and jumps to the CALLER-gated delegatecall",
+  "status": "ok",
+  "found": "present in 5,011 bytes"
+ }
+]
