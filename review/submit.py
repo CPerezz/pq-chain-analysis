@@ -11,7 +11,8 @@ Reads work/out/<address>-<issue>/draft.json (see AUTHOR.md for its fields). In t
 
 Any problem is printed and nothing is accepted. Without problems: finding.md, card.md (what a reader sees) and
 results.json are written next to the draft and the row moves to `authored`. A draft whose verdict is `not-affected`
-or `question` writes proposal.json instead. --dry checks without accepting.
+or `question` writes proposal.json instead. --dry checks without accepting. A refuter's answer to the card being
+corrected (refute.json, unless the row was sent back since) is kept as refute-before-edit.json.
 """
 
 import argparse
@@ -281,7 +282,10 @@ def render(draft: dict, d: dict, backs: dict[str, set]) -> tuple[str, str, dict]
     notes += ["", "### History", "", f"- {first[0]}: reported by study {first[1]}.", f"- {R.now()[:10]}: reviewed again and rewritten from checks that were re-run."]
     body = "\n".join(["## What happens", "", " ".join(s["text"].strip() for s in draft["what"]), "", "## Evidence", ""]
                      + [f"- {b['text'].strip()}" for b in draft["evidence"]] + ["", "## Reviewer notes", ""] + notes) + "\n"
-    return fid, "---\n" + yaml.safe_dump(dated(head), sort_keys=False, allow_unicode=True, width=110, default_flow_style=False) + "---\n\n" + body, head
+    related = draft.get("related") or []  # what review.file --link recorded, on one line as review.file edits it
+    front = yaml.safe_dump(dated(head), sort_keys=False, allow_unicode=True, width=110, default_flow_style=False)
+    front = front.replace("\nrelated: []\n", f"\nrelated: [{', '.join(related)}]\n", 1)
+    return fid, "---\n" + front + "---\n\n" + body, dict(head, related=related)
 
 
 def card(head: dict, text: str) -> str:
@@ -372,6 +376,14 @@ def main():
     if args.dry:
         print("no problems (dry run, nothing written)")
         return
+    answer = out / "refute.json"
+    if answer.exists() and R.db().execute(
+            "SELECT step FROM ledger WHERE key = ? AND (step IN ('refuter', 'requeue') OR (step = 'reader' AND outcome = 'redo')) "
+            "ORDER BY at DESC, rowid DESC", (args.key,)).fetchone() == ("refuter",):
+        # the refuter answered the card being corrected (a reader's correction, a reopened row), not one sent back: keep it
+        if (out / "refute-before-edit.json").exists():
+            sys.exit("refute.json and refute-before-edit.json both hold a refuter's answer: keep one as refute-before-edit.json, then submit again")
+        answer.rename(out / "refute-before-edit.json")
     out.mkdir(parents=True, exist_ok=True)
     if path != out / "draft.json":
         (out / "draft.json").write_text(path.read_text())
