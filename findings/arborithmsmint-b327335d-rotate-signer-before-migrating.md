@@ -4,7 +4,7 @@ format: 2
 title: 'ArborithmsMint: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Minting is locked. If the owner unlocks it, a signer with real code breaks signed mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0xb327335d3b6ecbd414ec2cd8221dbf2baff9bc7c'
+  file: 'src/ArborithmsMint.sol'
+  line: 31
+  has: 'require(unlocked, "ArborithmsMint: minting locked");'
+  says: mint, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xb327335d3b6ecbd414ec2cd8221dbf2baff9bc7c'
+  fn: 'unlocked()(bool)'
+  is: false
+  says: At the block unlocked() is false, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xb327335d3b6ecbd414ec2cd8221dbf2baff9bc7c'
+  file: 'src/ArborithmsMint.sol'
+  lines:
+  - 71
+  - 72
+  has: 'function setUnlocked(bool _unlocked) external onlyOwner {'
+  says: The owner can unlock it with setUnlocked
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xb327335d3b6ecbd414ec2cd8221dbf2baff9bc7c'
+  fn: 'owner()(address)'
+  is: '0x4085b8cac734637c564022d12cab6b7a55914387'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,18 +129,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(unlocked, \"ArborithmsMint: minting locked\");') that fails at the block ( fn: 'unlocked()(bool)'  is: false ); the owner, an account without code, can reopen it ('function setUnlocked(bool _unlocked) external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "cb982f029aae89cfc3376d53c3d5ff7f3443fbd795a7c27a78ee39abe39ab2ff"
 related: []
 ---
 
 ## What happens
 
-ArborithmsMint accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+ArborithmsMint checks the signer's ECDSA signature for signed mints, but minting is locked. The owner can unlock it; then a signer that takes real code breaks signed mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0xb327335d3b6ecbd414ec2cd8221dbf2baff9bc7c#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xb327335d3b6ecbd414ec2cd8221dbf2baff9bc7c#code) changes the signer; only the owner can call it.
+- [setSigner and setUnlocked](https://etherscan.io/address/0xb327335d3b6ecbd414ec2cd8221dbf2baff9bc7c#code) change the signer and unlock minting, which is locked; only the owner can call them.
 - The signer at the block is [0xfe1d…e95b](https://etherscan.io/address/0xfe1dd7d9701353b492c0dab2c92245afa09ae95b), an account without code.
 
 ## Reviewer notes
@@ -113,7 +159,7 @@ mint (src/ArborithmsMint.sol, line 30) recovers a signer on line 35 and tests it
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2025-03-31, recovering 0xfe1d…e95b; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: unlocked() is false, so mint, the signed entry, reverts at line 31. The owner, an account without code that has sent transactions, can unlock it with setUnlocked (line 71); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +167,4 @@ mint (src/ArborithmsMint.sol, line 30) recovers a signer on line 35 and tests it
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
