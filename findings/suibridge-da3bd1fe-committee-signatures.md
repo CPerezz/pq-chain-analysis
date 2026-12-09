@@ -2,7 +2,7 @@
 id: suibridge-da3bd1fe-committee-signatures
 format: 2
 title: Sui bridge pays out its vault on committee keys a quantum computer can forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged committee keys release the bridge vault; only an upgrade signed by the committee's majority fixes it."
 category: quantum-exposure
@@ -151,7 +151,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-b947-72e8-b301-3725f781c131, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified source ties vault payouts to 3,334 stake units of ECDSA signatures and upgrades to 5,001; pinned reads confirm the live committee, funded vault and unpaused bridge, with no duplicate."
+  claims: "9f02d970c1fabc3cb251944b11cc08d787299738c828ab41fa46c1b4b76d723e"
 related: []
 ---
 
@@ -184,8 +190,6 @@ signed by today's members, is the fix: several parties acting, MEDIUM.
 - At block 26,588,000: the bridge's `committee()` and `vault()`, the committee's implementation slot, the vault's
   owner, its WETH, USDT and WBTC balances (no ETH, no USDC), `paused()` false.
 - Header value is the bridge proxy's own ($0); the funds sit in the vault, named in the card and its checks.
-- Activity: calls to the bridge in XATU traces of the 90 days to the block: 1,477 claims, 688 `bridgeERC20` and 510
-  `bridgeETH` calls.
 - Admin: the EIP-1967 admin slot is empty; upgrades are UUPS, authorised only by `upgradeWithSignatures`.
 - Not read: the members' stakes and how many keys reach a third; the committee's own upgrade path matches (same base).
 

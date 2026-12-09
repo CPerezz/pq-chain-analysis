@@ -144,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-checked after the #364 second-reading follow-ups: every check re-read passes; the exit claim is now a question, and the added authority facts are each backed by a call or source check."
   claims: "3f39a40e5304d7ecdc7c1f7fe16573604698b2881f32e4bcade574ad219de1ef"
+- who: "skylenet:T-01a25ad7-b947-72e8-b301-3725f781c131, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ConfidentialPool.sol:1760 verifies through its immutable SP1 verifier before withdrawals at 2169; pinned verifier reads confirm v6.1.0 and BN254 pairing calls, with no duplicate listed."
+  claims: "911acafde8029a4333b565710af01601daf2d943f6a79aa5813462a4b141bfb1"
 related:
 - confidentialpool-00000000-sp1-proof
 ---

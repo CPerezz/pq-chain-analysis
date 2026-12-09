@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-checked after the #364 second-reading follow-ups: every check re-read passes; the exit claim is now a question, and the added authority facts are each backed by a call or source check."
   claims: "c2a4ba93a8043f75100ed35b721442130e1764708e4041bafe4afb1661cddb22"
+- who: "skylenet:T-01a25ad7-b947-72e8-b301-3725f781c131, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Immutable SP1 verification gates withdrawals; the reserve floor counts spends, not payout value, and retirement leaves withdrawals open. The verifier returns v6.1.0 at block 26588000."
+  claims: "b06d13d0d0845cf2c7babcff900e68e08bb370f22beb71666396f6ef335f3fe4"
 related:
 - confidentialpool-00000000-sp1-proof-older-pool
 ---

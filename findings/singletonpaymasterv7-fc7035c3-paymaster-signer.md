@@ -2,7 +2,7 @@
 id: singletonpaymasterv7-fc7035c3-paymaster-signer
 format: 2
 title: A copy of Pimlico's paymaster whose deposit forged ECDSA sponsorships can spend
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Sponsor keys are ECDSA, so rotating them does not help; a new deployment fixes it, so MEDIUM.
 category: quantum-exposure
@@ -77,6 +77,18 @@ checks:
   says: 'the verified code is Pimlico''s SingletonPaymasterV7'
   for:
   - notes
+- id: current-signer
+  call: '0xfc7035c3013c1759ed0faeacc1bb6f094b2fc23d'
+  fn: 'signers(address)(bool)'
+  args: ['0x1e2dd8cde384812a2911d4b8a291d5a72f2c59a2']
+  is: true
+  says: 'this signer remains enabled at the block'
+  for: [what, justification, notes]
+- id: signer-exposed
+  nonce: '0x1e2dd8cde384812a2911d4b8a291d5a72f2c59a2'
+  is: 964
+  says: 'the enabled signer has sent transactions, exposing its public key'
+  for: [what, justification, notes]
 - id: deposit
   call: '0x0000000071727de22e5e9d8baf0edac6f37da032'
   fn: 'balanceOf(address)(uint256)'
@@ -93,7 +105,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-b947-72e8-b301-3725f781c131, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA recovery and signer membership authorize sponsorship; pinned reads confirm an exposed enabled signer and 0.0807 ETH in the EntryPoint deposit, with no duplicate listed."
+  claims: "38cc6efd81da28196177bce0c217f50777e78da3ff20ebba6de66d2ecd9bea5f"
 related: []
 ---
 

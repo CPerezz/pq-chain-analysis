@@ -2,7 +2,7 @@
 id: verifyingpaymaster-278decfb-paymaster-signer
 format: 2
 title: A paymaster with one fixed ECDSA sponsor key a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One immutable ECDSA key authorizes spending the deposit; only a new deployment fixes it, so MEDIUM.
 category: quantum-exposure
@@ -60,6 +60,11 @@ checks:
   for:
   - what
   - notes
+- id: signer-exposed
+  nonce: '0xecbc06bd5e6ecebed60196e469b7559ffc584479'
+  is: 7
+  says: 'the fixed signer has sent transactions, exposing its public key'
+  for: [what, justification, notes]
 - id: deposit
   call: '0x0000000071727de22e5e9d8baf0edac6f37da032'
   fn: 'balanceOf(address)(uint256)'
@@ -76,7 +81,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-b947-72e8-b301-3725f781c131, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Immutable verifyingSigner gates sponsorship through ECDSA.recover; pinned checks show its exposed key and zero deposit, and entryPoint() confirms the cited EntryPoint."
+  claims: "d5cff7684132789a1d5648ec67b335bde44180ec48cbbd22d07e556fe61b34b0"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: hub2eth-897c27fa-validator-signatures
 format: 2
 title: Minter Hub bridge pays out on validator keys a quantum computer can forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged validator signatures release every token it holds; the code cannot change, so users must move.
 category: quantum-exposure
@@ -123,7 +123,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-b947-72e8-b301-3725f781c131, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified source ties batch payouts to an ECDSA validator quorum; pinned checks and the cited execution confirm use and holdings, while guardian rescue cannot replace verification."
+  claims: "26bd453c1a3c939b17d32a901768891607e298614c1cf54bf446b460d17ae021"
 related: []
 ---
 

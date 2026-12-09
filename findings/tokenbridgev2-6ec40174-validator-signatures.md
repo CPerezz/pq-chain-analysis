@@ -2,7 +2,7 @@
 id: tokenbridgev2-6ec40174-validator-signatures
 format: 2
 title: Tellor's token bridge pays TRB on validator keys a quantum computer can forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged Tellor Layer signatures release the bridge's TRB; the fix needs a new verifier and a Layer change."
 category: quantum-exposure
@@ -93,6 +93,13 @@ checks:
   is: 4910762225743567655924
   says: about 4,910 TRB can leave in the current period
   for: [notes, evidence-3]
+- id: refreshed-limit
+  source: "0x6ec401744008f4b018ed9a36f76e6629799ee50e"
+  file: TokenBridgeV2.sol
+  lines: [362, 369]
+  has: "withdrawLimitRecord = _tokenBalance / WITHDRAW_LIMIT_DENOMINATOR;"
+  says: each refreshed withdrawal allowance depends on the remaining balance
+  for: [what, notes]
 - id: unpaused
   call: "0x6ec401744008f4b018ed9a36f76e6629799ee50e"
   fn: bridgeState()(uint8)
@@ -124,7 +131,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-b947-72e8-b301-3725f781c131, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified source ties TRB withdrawals to threshold ECDSA attestations; pinned reads confirm the trusted verifier, holdings and unpaused bridge, and no duplicate is listed."
+  claims: "1706148410c56e991b2f7d674b22163c1da593603f7c86f410f81e61fc054062"
 related: []
 ---
 
@@ -132,7 +145,7 @@ related: []
 
 Tellor's token bridge pays TRB withdrawn from Tellor Layer when Layer validators holding enough power sign the
 withdrawal with ECDSA keys. It holds 98,132 TRB. A quantum computer that recovers those keys signs false withdrawals
-and drains it, about 4,910 TRB per rate-limit period.
+and drains it subject to limits based on its remaining balance.
 
 ## Evidence
 
