@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mintAllowlist recovers with ECDSA (GreenAcres.sol:108) and compares the result with the stored signer (:109). setSigner (:174) is onlyOwner. The signer 0x3a37\u2026476c has no code, and the code holds no 1271 selector."
   claims: "d898192169f5574d81c671cbef90ef15cd6b165490a007ddc56a19791fcfe91f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintAllowlist is shut at the block (activePhase() read; GreenAcres.sol:89); the owner can reopen it with setActivePhase (line 198); recovery against the signer, no 1271 selector."
+  claims: "31c5509fdda2f14ba6733eea15928e36c0944d4de4594201533034674c6f21d1"
 related: []
 ---
 

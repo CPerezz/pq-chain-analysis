@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint checks the signature only in PRESALE and reverts with no sale (MojoGalaxyNFT.sol:77-83); config() has saleState 0; a delegate can open it with setConfig (line 112)."
   claims: "e57ca7efa4e258c744713701e1002e652a40494cf1b80174a10d499ffbc5f536"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (config() read; MojoGalaxyNFT.sol:77); the owner can reopen it with setConfig (line 112); recovery against the signer, no 1271 selector."
+  claims: "13ec5e92cd9092746026932f98155ef5c05f81bdb2027edf58129393f0f8e417"
 related: []
 ---
 

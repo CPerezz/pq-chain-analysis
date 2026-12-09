@@ -162,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verifySignature recovers via ECDSA and requires signer == router (lines 1950-1951), no 1271 selector; owner-only setRouter (2341) rotates; router() 0xba13\u20263f4a has no code."
   claims: "eec6bf78feeb67add9babd5d997b422b89ba6d6ca928c1a0d08e69e818a3422a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: deposit is shut at the block (paused() read; ExenoBridgeNode.sol:1762); the owner can reopen it with unpause (line 2388); recovery against the signer, no 1271 selector."
+  claims: "fe7aa7304db7ce06624c9e15b3eb0157efb0ac275b10af43948782dbe5eddcce"
 related: []
 ---
 

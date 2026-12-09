@@ -111,6 +111,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: commitACrime requires ECDSA recovery == stored SIGNER (Hotleads.sol:65), no 1271 selector; owner-only setAddresses (line 111) replaces it and the owner is a live EOA"
   claims: "cd9d0f02998ca71fdc3524d4465375820e7276784beb77596eb4be593d560e3b"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: commitACrime is shut at the block (opened() read; Hotleads.sol:62); the owner can reopen it with setOpened (line 118); recovery against the signer, no 1271 selector."
+  claims: "10676e95c4579eea9cb1988e7c5c58300db9bf474ded5b522f1fd55ed10d7210"
 related: []
 ---
 

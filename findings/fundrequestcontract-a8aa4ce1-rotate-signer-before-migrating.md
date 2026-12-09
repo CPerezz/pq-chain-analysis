@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: validClaim checks ecrecover against stored claimSignerAddress (lines 1253-1254), with no 1271 path; the owner (live account without code) can rotate it via setClaimSignerAddress; the signer has no code"
   claims: "14a21456834a55c5dc7514e4ef3aabb4c72f0ef96bab40ed00ce74bf0516094f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim is shut at the block (fundRepository() read; FundRequestContract.sol:1235); the owner can reopen it with setFundRepository (line 1279); recovery against the signer, no 1271 selector."
+  claims: "9c76337c957243a35f8ba03008e154d0ec5a807007e539e0454b072374a9d40b"
 related: []
 ---
 

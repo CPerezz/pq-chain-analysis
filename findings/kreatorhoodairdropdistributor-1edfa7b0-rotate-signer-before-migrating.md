@@ -233,6 +233,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim reverts for a fully claimed or unset phase (KreatorhoodAirdropDistributor.sol:91-93); phase 1 is fully claimed and phase 2 is unset; the owner can open one (lines 63, 70)."
   claims: "3f12c6c0db36a1cf825b9626b98bfa932ddd6e53ed9b9e41b9ed205d6f7abcd2"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim is shut at the block (maxAmounts() read; KreatorhoodAirdropDistributor.sol:91); the owner can reopen it with initializePhase (line 63); recovery against the signer, no 1271 selector."
+  claims: "4b103d76717e12c1cbc86fd3e39a855c1f234373f3dc74a7520ce5aba76093f3"
 related: []
 ---
 

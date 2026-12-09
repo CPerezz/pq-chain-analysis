@@ -111,6 +111,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: matchAddresSigner compares hash.recover with stored privateSigner (MetaBeasts.sol:752), no 1271 selector in code; owner-only setSigner (line 829) rotates it; owner is a live EOA."
   claims: "6317916c7d4e3b92bba306668a353db10d7ab0890c2b7c5a117f8e55f9c1536b"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (maxSaleTokens() read; MetaBeasts.sol:776); the owner can reopen it with setPublicReserve (line 837); recovery against the signer, no 1271 selector."
+  claims: "98067c9b2ad2a7602a06ca82540bb405e5d9e64b88c3b8de03797a9e9b85c1fe"
 related: []
 ---
 

@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint reverts above availableAmountToMint (Eyecons.sol:167), which is 0; the owner, a Safe, can raise it with increaseAvailableAmountToMint (line 126)."
   claims: "b4a4c8a2735f5ec83476d7ccffe5a940fa3a94af90cc3f9b1d5bdfadd1f5e3af"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (availableAmountToMint() read; Eyecons.sol:167); the owner can reopen it with increaseAvailableAmountToMint (line 126); recovery against the signer, no 1271 selector."
+  claims: "76b9de43a800268dd58b9b4dca5a8c9d2940765e7b9989c3b8806c72887f3934"
 related: []
 ---
 

@@ -112,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: enterAuction (MallowAuctions.sol:63) checks ECDSA.recover against the stored signer, no 1271 selector; updateSigner (line 344) is onlyOwner and the owner is a live EOA (nonce 98)."
   claims: "528cadd16c0a9e74b0d9ac824503646873cc4757423aba8242b0ec024ff9d7ba"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enterAuction is shut at the block (totalAuctions() read; MallowAuctions.sol:64); the owner can reopen it with createDutch (line 74); recovery against the signer, no 1271 selector."
+  claims: "ec36db638697eb75f2735abb26a0198f0c821f928fc8439ceaa047935d51d5eb"
 related: []
 ---
 

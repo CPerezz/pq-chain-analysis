@@ -147,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verify (MinterPro.sol:176-177) compares ecrecover's result with stored _signer and has no 1271 path; setSigner (line 298) replaces it; the signer 0x5a0c\u2026a83f has no code."
   claims: "4d6a8502f7271ed17c1b3101660dc001817aab38f5b9697fad12a7c4ba814058"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPro is shut at the block (paused() read; MinterPro.sol:102); the manager can reopen it with unpause (line 327); recovery against the signer, no 1271 selector."
+  claims: "404b028d189a25f76d6d676b2c9638baa24768a66764d0d914c9666057167576"
 related: []
 ---
 

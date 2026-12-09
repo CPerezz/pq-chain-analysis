@@ -135,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: withdraw checks the ECDSA signer at lines 33-34 against the stored signer, has no 1271 path, the signer has no code, and owner-only setSigner (line 21) can replace it; the owner is a live account"
   claims: "1885c3d85cebdd76407157b191e5e1af38ce5a033ed01f054e2e6a5c7b93c7d4"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw is shut at the block (kingToken() read; KingTreasury.sol:37); the owner can reopen it with a KING transfer (line 37); recovery against the signer, no 1271 selector."
+  claims: "179bb0504c4d8fd2be1738ed4161a3c8f88e82e36e756200e73595001e7cd998"
 related: []
 ---
 

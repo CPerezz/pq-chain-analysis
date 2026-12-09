@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mint recovers with ECDSA and requires the stored signer (FirstDrop.sol:95,97), with no 1271 selector; onlyOwner setSignerAddress (line 60) rotates it; the signer 0xcca0\u2026b5a1 has no code"
   claims: "cf49c14a7e6af9246e5c9adfa1637ac733b47e5b40d3b24968b8302f9b68ed51"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (totalAvatars() read; FirstDrop.sol:104); the owner can reopen it with setTotalAvatars (line 30); recovery against the signer, no 1271 selector."
+  claims: "6ec05747af5f75f91fd39503d794334c07476b4ad011a5720068b63fde06630e"
 related: []
 ---
 

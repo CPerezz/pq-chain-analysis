@@ -129,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verify (BaseDutchAuctionERC721A.sol:78) compares an ECDSA recovery with owner() 0x1e8b\u2026921b, a codeless live key; no 1271 selector exists, and transferOwnership can replace it."
   claims: "c6a3489d9183ed7cb18601a8f9bf52f9c651d2fce3f77b865b48f338bb8c9ba7"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWhitelist is shut at the block (BaseDutchAuctionERC721A.sol:111); the owner can reopen it with setWhitelistMaxMint (line 93)."
+  claims: "fe741a63034528bfe52d2b657676cc149029bf5b3d6f658b739933f4a1be4be3"
 related: []
 ---
 

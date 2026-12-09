@@ -188,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whitelistBuy needs the presale window (InterstellarKnightClub.sol:128), which ended at 1639110600; the owner can set new times with configureSales (line 103)."
   claims: "50ed50beec87b3314d0d7fb72b7de6c94c4e224b2ae2238f70b9c5a3ab8828d1"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistBuy is shut at the block (saleConfig() read; InterstellarKnightClub.sol:128); the owner can reopen it with configureSales (line 103); recovery against the signer, no 1271 selector."
+  claims: "3658793cee3f2b5cd1f0e3e1b6d0ee3576c43feffdfff2d67d25c81ae1cb5ccc"
 related: []
 ---
 

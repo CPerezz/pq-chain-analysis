@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verify recovers ECDSA (line 52) and accepts only stored _signer (line 54); no 1271 selector in code; onlyOwner setSigner (line 69) replaces it, and the owner is a live EOA."
   claims: "d29bbf84f102e0171fd4b7cf9db37bf0cf108cebf96b20183d820de882d0223a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (saleState() read; LoresLittleVillains.sol:82); the owner can reopen it with setSaleState (line 143); recovery against the signer, no 1271 selector."
+  claims: "861f395eaaeb5c28e11785c965d727a19aa239622e2dc0ddbca61e465a578c97"
 related: []
 ---
 

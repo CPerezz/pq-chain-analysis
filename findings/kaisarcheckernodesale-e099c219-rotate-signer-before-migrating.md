@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isValidRefBySignature (line 436-437) checks ecrecover against the stored signer (code-less 0xa367\u2026), with no 1271 path; setSigner is callable by a live governance EOA."
   claims: "a5a35b3c9ce9696e98bd16451b3e6bc490d74ffe6d6ee14f1b38ff8bee5ec39d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: commitWithRef is shut at the block (commitBatch() read; KaisarCheckerNodeSale.sol:69); the governance can reopen it with setCommitBatch (line 303); recovery against the signer, no 1271 selector."
+  claims: "87b52307c9a5bbf3dba61e103e49ce1e27792267c738f9ec1e42f79c8b9d76dd"
 related: []
 ---
 

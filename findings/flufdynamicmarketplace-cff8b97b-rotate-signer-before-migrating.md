@@ -112,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verify (line 105) checks the ECDSA recovery against the stored _signer, and neither 1271 selector is in the code. updateSigner (line 88) is onlyOwner, and the owner 0x20e9\u2026 is an EOA with nonce 54."
   claims: "b851f89fe369e6c3015db0a3db235c46cd911b899bc94dc356fe980e3d2daf7d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: publicMint is shut at the block (hasStock() read; FLUFDynamicMarketplace.sol:176); the owner can reopen it with listNewSale (line 71); recovery against the signer, no 1271 selector."
+  claims: "f9335b45276af969866f7e653ee037a625448c92f65e3072d9338a432544d432"
 related: []
 ---
 

@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: buyWithPermission accepts only ECDSA.recover == stored authorizer (ICO.sol:109-110), no 1271 selector; owner-only setAuthorizer:154 rotates it; signer 0xcf33\u2026cc66 has no code"
   claims: "c35af07a4926a1eda2a68df9830c3dd0f87b044111245db27c7a45c4cfe4df56"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyWithPermission is shut at the block (closingTime() read; ICO.sol:98); the owner can reopen it with setClosingTime (line 142); recovery against the signer, no 1271 selector."
+  claims: "bc730a80304a576ee03f1e973052294d2014c551cf62460689698292c4bc8a35"
 related: []
 ---
 

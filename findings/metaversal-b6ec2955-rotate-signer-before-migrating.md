@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Line 195 checks ecrecover against the stored signer (slot 0xe holds 0xe07c\u20269e25), with no ERC-1271 path. The live EOA owner can replace it with changeVerifyAddress (line 168)."
   claims: "800b10ee86d73a4e279e133326f00fcb1212ab6fa08e5ffac37496127e33d6d5"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint_metaversal is shut at the block (mintActive() read; Metaversal.sol:200); the owner can reopen it with changeSaleState (line 172); recovery against the signer, no 1271 selector."
+  claims: "46b0891dab161613cdbb3ee1c69e668f74fd1c07eb7f4bba539c6f9e695163a5"
 related: []
 ---
 

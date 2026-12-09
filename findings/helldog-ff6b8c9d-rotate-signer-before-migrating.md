@@ -147,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Whitelist (HellDog.sol:123-124) checks an ECDSA recovery against the stored serverPublicKey with no ERC-1271 path. setPublicKeySignature (line 92) lets the owner replace it. The signer 0xe580\u202620a5 has no code."
   claims: "8320407bfd5c6011c21bcbad6a2963ced1d8ba9b14fb11d04a60fee71cc51ffc"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Whitelist is shut at the block (serverPublicKey() read; HellDog.sol:111); the owner can reopen it with setReveal (line 74); recovery against the signer, no 1271 selector."
+  claims: "71d9dfaa8675646d8d28ac4c4ec2360b0e80da474a13bdaf1613f09a21fd7f37"
 related: []
 ---
 

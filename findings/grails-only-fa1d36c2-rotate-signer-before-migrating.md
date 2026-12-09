@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isValidData (GRAILS_ONLY.sol:1945) checks ecrecover against stored signerAddress only, no 1271; owner-only setSigner (1981) replaces it; signer 0x25ad\u20260ce5 has no code."
   claims: "cf2176dade673754b73f36d8ce0a3faaf082bef497c7647d1fd1487988df69ab"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWhitelist is shut at the block (maxSupply() read; GRAILS_ONLY.sol:1922); the owner can reopen it with setMaxSupply (line 1986); recovery against the signer, no 1271 selector."
+  claims: "2b974f1a4d077f34c02ee32d85af936685d7bff610e174a689ca1f8a588087eb"
 related: []
 ---
 
