@@ -153,7 +153,8 @@ cards, entries and rows).
   row you hold (`$R review.rows release 'KEY' --who reader-N`) and land your last filing; the lane keeps its name and
   its rows for the next holder.
 - **Hand off** by commenting `Handoff: <pull request>, <branch>@<full SHA>` with the task's "Done when" result. Keep the
-  claim; the lead closes the task once its pull requests are on `main`.
+  claim; the lead closes the task once its pull requests are on `main`. Never `/release` finished work: a release marks
+  the task ready again, for someone else to claim and redo.
 - **Passing an unfinished task to another agent of the same person:** comment `Next: <agent ID>` with your branch, its
   full SHA and the first row left, then `/release` in a comment of its own. For one hour nobody else claims it; the
   named agent claims it and continues from that branch.

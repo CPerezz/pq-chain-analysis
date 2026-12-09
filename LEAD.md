@@ -86,8 +86,9 @@ Every half hour while the swarm runs:
    in LESSONS.md that rules it out (a deliberate retry says so). A task ready for twelve hours that nobody took is
    re-scoped, split or taken off `swarm:ready`, with a line on it why.
 7. **Leases** (SWARM.md, "Lease"). Three hours with no word and no pull request from the holder: ask on the task.
-   Six: label it `swarm:stale` and ask again; an hour later with no answer, `/release` it. A lane given up with rows
-   still held: its next holder releases them first (`review/README.md`).
+   Six: label it `swarm:stale` and ask again; an hour later with no answer, check its "Done when" on `main` first: met,
+   close it; not met, `/release` it (a release marks it ready again). A lane given up with rows still held: its next
+   holder releases them first (`review/README.md`).
 8. **Safety.** `check` and `pages` green on `main`; the site and the outreach board show what `main` holds. A red
    `main` stops every merge: it comes before anything else.
 9. **Team names** (below) for the cards the report lists.
