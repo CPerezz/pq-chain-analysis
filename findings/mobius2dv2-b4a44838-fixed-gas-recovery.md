@@ -13,6 +13,7 @@ block: 26438999
 contract:
   address: '0xb4a448387403554616eb5b50aa4c48f75243a015'
   name: Mobius2Dv2
+  project: mobius2d
   code: verified
   code_url: https://etherscan.io/address/0xb4a448387403554616eb5b50aa4c48f75243a015#code
   copies: 1
@@ -29,6 +30,13 @@ action: From the owner, raise setSecondaryPrice so new rounds never request a dr
   join the next round's jackpot.
 evidence_level: source
 checks:
+- id: project
+  source: '0xb4a448387403554616eb5b50aa4c48f75243a015'
+  file: Mobius2Dv2.sol
+  lines: [4, 6]
+  has: MOBIUS 2D
+  says: the contract's own header names MOBIUS 2D and links its m2d.win website
+  for: [notes]
 - id: gas
   source: '0xb4a448387403554616eb5b50aa4c48f75243a015'
   file: Mobius2Dv2.sol
@@ -384,6 +392,12 @@ reviews:
     then users'' money; no update path (upgrade() only flags a new deployment; setSecondaryPrice switches the draw
     off). LOW -> CRITICAL PQ-14 under AGENTS.md (fixed gas, no update path), funds-loss, whose mixed. Redone with
     the refuter''s three fixes; the same refuter agreed.'
+- who: "parithosh:01a257b2-4e96, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mobius2Dv2.sol:4-6 names Mobius 2D; 843 fixes recovery gas, 913-925 clears pending on proof failure, and 1540-1591 retries without moving the draw timer; pinned checks hold."
+  claims: "8f6ba81673c64b5c0c663c167d3bbd1ac612690f1972cc6b1eeb7d96462aac60"
 related: []
 ---
 
@@ -406,6 +420,7 @@ A purchase calls _dailyJackpot (lines 1533-1556): once a day has passed since th
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
+- Team attribution: Mobius2Dv2.sol:4-6 names MOBIUS 2D and links https://m2d.win in the contract's own header.
 - Ruled out: an update path: setSecondaryPrice only stops new rounds from drawing (a draw is skipped below four times the round's secondary price); it does not give the draw another randomness source, so the rating stays CRITICAL.
 - Ruled out: upgrade(): it only sets a flag that stops new rounds and lets the next version pull the jackpot seed; the code here does not change.
 - Ruled out: locked funds: the undrawn pot joins the next round's jackpot, players' returns leave by withdrawReturns, and the dev share by withdrawDevShare; the loss is the re-paid oracle fees.
