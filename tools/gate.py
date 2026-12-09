@@ -346,12 +346,21 @@ def facts(new: dict[str, str], tries: int = TRIES) -> dict[str, str]:
     return out
 
 
-def merge_tree(repo_root: Path, base: str, head: str) -> tuple[bool, str | None]:
-    """(conflict, tree id): the result of merging HEAD into BASE in REPO_ROOT's git directory, computed locally with
-    `git merge-tree --write-tree` (git 2.38+): no wait on GitHub's own test merge, which can stay stale when main
-    moves (issue #237). A conflict gives no tree id."""
-    r = subprocess.run(["git", "-C", str(repo_root), "merge-tree", "--write-tree", base, head], capture_output=True, text=True)
-    return r.returncode != 0, (r.stdout.strip().splitlines()[0] if r.returncode == 0 else None)
+def merge_tree(repo_root: Path, base: str, head: str) -> tuple[list[str], str | None]:
+    """(conflicting files, tree id): the result of merging HEAD into BASE in REPO_ROOT's git directory, computed locally
+    with `git merge-tree --write-tree` (git 2.38+): no wait on GitHub's own test merge, which can stay stale when main
+    moves (issue #237). A conflict gives the files and no tree id; a failure of git itself (history missing) raises."""
+    r = subprocess.run(["git", "-C", str(repo_root), "merge-tree", "--write-tree", "--name-only", base, head],
+                       capture_output=True, text=True)
+    if r.returncode not in (0, 1):
+        raise RuntimeError(f"git merge-tree {base[:12]} {head[:12]}: {r.stderr.strip()[-300:]}")
+    lines = r.stdout.splitlines()
+    return (lines[1:lines.index("")] if "" in lines else lines[1:]) if r.returncode else [], (lines[0] if not r.returncode else None)
+
+
+def conflict_why(files: list[str]) -> str:
+    return (f"it conflicts with main in {', '.join(f'`{f}`' for f in files[:10])}: merge main into your branch (never rebase), "
+            "keep both sides' changes where they do not contradict, run `review.rows sync`, and push")
 
 
 def merged(repo: str, n: int, head: str) -> tuple[str | None, list[str], str]:
@@ -362,9 +371,9 @@ def merged(repo: str, n: int, head: str) -> tuple[str | None, list[str], str]:
     main = fetch("main")
     if pr["head"]["sha"] != head or pr["state"] != "open" or fetch(f"pull/{n}/head") != head:
         return "the pull request moved while the gate ran: the gate runs again on its new commit", [], main
-    conflict, tree = merge_tree(ROOT, main, head)
-    if conflict:
-        return "it conflicts with main: merge main into your branch (never rebase), run `review.rows sync`, and push", [], main
+    conflicts, tree = merge_tree(ROOT, main, head)
+    if conflicts:
+        return conflict_why(conflicts), [], main
     tree_dir = WORK / "tree"
     shutil.rmtree(tree_dir, ignore_errors=True)
     tree_dir.mkdir(parents=True)
@@ -394,8 +403,8 @@ def wait_checks(repo: str, head: str, names=("check", "site"), minutes: int = 90
         if bad:
             return f"the {', '.join(bad)} job failed"
         if i >= absent * 2 and not any(nm in names for nm, _, _ in runs):
-            return (f"no `check` run on this commit after {absent} minutes: the workflows of a first pull request wait for an owner's "
-                    "approval; comment `/verify` once they have run")
+            return (f"no `check` run on this commit after {absent} minutes (GitHub runs no workflow on a pull request that "
+                    "conflicts with main, nor on a first pull request before an owner approves it); comment `/verify` once it has run")
         time.sleep(30)
     return f"the {', '.join(names)} jobs did not finish within {minutes} minutes"
 
@@ -466,6 +475,8 @@ def run(n: int, dry: bool) -> int:
                    lambda p: first_author(repo, p))
     if len(files) <= MAX_FILES and (odd := odd_modes("FETCH_HEAD", files)):
         why.append("it holds files that are not plain files (a symlink, an executable): " + ", ".join(f"`{p}`" for p in odd[:10]))
+    if conflicts := merge_tree(ROOT, fetch("main"), head)[0]:  # after texts(), which read FETCH_HEAD: GitHub runs no check
+        why.insert(0, conflict_why(conflicts))                  # on a conflicting pull request, so say so rather than wait
     if not why:
         late = wait_checks(repo, head)  # gate.yml starts when the check workflow ends: both jobs have a result by then
         why += [late] if late else []
@@ -678,8 +689,15 @@ def selftest() -> int:
         if c or not tree or len(tree) != 40:
             wrong.append(f"merge_tree() on a clean merge: {(c, tree)}")
         c2, tree2 = merge_tree(d, main_sha, conflict_sha)
-        if not c2 or tree2 is not None:
-            wrong.append(f"merge_tree() on a conflict: {(c2, tree2)}")
+        if c2 != ["f.txt"] or tree2 is not None:
+            wrong.append(f"merge_tree() on a conflict does not name the file: {(c2, tree2)}")
+        if "conflicts with main in `f.txt`" not in conflict_why(c2):
+            wrong.append(f"a conflict's refusal does not say so: {conflict_why(c2)}")
+        try:
+            merge_tree(d, main_sha, "0" * 40)
+            wrong.append("merge_tree() took a failure of git (an unknown commit) for a conflict")
+        except RuntimeError:
+            pass
     finally:
         shutil.rmtree(d, ignore_errors=True)
     real_run = subprocess.run
@@ -700,7 +718,7 @@ def selftest() -> int:
     globals()["gh"] = lambda *a, **k: json.dumps({"head": {"sha": "c" * 40}, "state": "open"})
     def fake_merge_tree(repo_root, base, head):
         calls["merge_tree"] = (base, head)
-        return True, None  # a conflict: merged() returns before touching the archive
+        return ["f.txt"], None  # a conflict: merged() returns before touching the archive
     globals()["merge_tree"] = fake_merge_tree
     try:
         _, _, main_seen = merged("o/r", 7, "c" * 40)
