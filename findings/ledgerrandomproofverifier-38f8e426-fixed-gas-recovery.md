@@ -2,7 +2,7 @@
 id: ledgerrandomproofverifier-38f8e426-fixed-gas-recovery
 format: 2
 title: LedgerRandomProofVerifier's fixed 3,000 gas recovery breaks every proof
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: Each recovery gets a fixed 3,000 gas, below the 6,100 it will cost, and no function changes it or
   upgrades the code.
@@ -133,6 +133,23 @@ checks:
   says: unchanged since January 2022
   for:
   - what
+- id: implslot
+  storage: '0x38f8e42659ea40a36096cd6db69ae24ab2562f52'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty
+  for:
+  - justification
+  - notes
+
+- id: adminslot
+  storage: '0x38f8e42659ea40a36096cd6db69ae24ab2562f52'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: 0
+  says: the EIP-1967 admin slot is empty
+  for:
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -164,6 +181,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: safer_ecrecover call(3000,1,...) (LedgerRandomProofVerifier.sol:969) feeds verifySig for every proof (line 910); no setter or upgradeTo changes it"
   claims: "3128f372212415274b8d195ebded8633ab01dd2b36aaf7b1de6e25502f87e83a"
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gas3000 (LedgerRandomProofVerifier.sol:969) and gasbyte re-run: safer_ecrecover's call(3000, 1, ...) is the only recovery, every proof reaches it (step5), and no setter or upgrade changes it"
+  claims: "e36b4a3c607d90bdd10473b729a1c32404be97688c70fb03ff116792931ac740"
 related: []
 ---
 
@@ -187,12 +210,8 @@ external_oraclize_randomDS_proofVerify (line 1098, onlyWhitelisted, line 1044) r
 - Ruled out: an update path for the gas: none in the source; the tool found no proxy slots and no upgrade selector.
 - Ruled out: a callback from the oracle: this contract makes no oracle queries; __callback is the library's empty default, and the oracle resolver address is not in its runtime code.
 
-### Questions
-
-- Which contracts are whitelisted? setWhiteListed emits no event and the mapping cannot be listed; the reader may find callers of 0xc629061d in transactions to this address.
-- Rated CRITICAL by a Claude author, refuter and reader: it waits for confirmation by a reader of another model family (#662), so it stays a candidate.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: confirmed at block 26,438,999 for #884: safer_ecrecover's call(3000, 1, ...) (line 969, bytes 6001610bb8f1 in the runtime code) is the only recovery and every proof reaches it; the EIP-1967 implementation and admin slots are zero, no upgradeTo, and setWhiteListed only gates callers, so the gas cannot change. Which contracts are whitelisted stays unreadable from bytecode, and nothing on the card rests on it.
