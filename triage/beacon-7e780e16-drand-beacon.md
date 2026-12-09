@@ -5,7 +5,7 @@ title: masque's drand beacon checks rounds with a key a quantum computer can rec
 status: candidate
 severity: MEDIUM
 justification: A recovered drand key lets its holder know rounds early; the beacon cannot change, so consumers must move.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

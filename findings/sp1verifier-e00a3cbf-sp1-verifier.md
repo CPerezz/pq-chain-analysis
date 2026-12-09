@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: 'MEDIUM: a BN254 setup trapdoor forges proofs; Succinct can freeze this gateway route and add a hash-based
   verifier.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

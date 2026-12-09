@@ -5,7 +5,7 @@ title: Supra dVRF checks its rounds with a BLS key a quantum computer can recove
 status: candidate
 severity: LOW
 justification: A recovered key lets its holder know rounds early; the owner alone can set a new key or upgrade.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

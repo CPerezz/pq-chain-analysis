@@ -6,7 +6,7 @@ status: candidate
 severity: LOW
 justification: 'Forged with the trapdoor and the clone''s ECDSA key; LOW: the owner timelock can move the pauser
   role to a safe account.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

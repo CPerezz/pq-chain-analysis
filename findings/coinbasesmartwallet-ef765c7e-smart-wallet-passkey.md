@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Any single owner's passkey signature authorizes everything; owners must add a post-quantum signer
   and drop old ones.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-9
 study: top-callers-classification
 as_of: 2026-11-18

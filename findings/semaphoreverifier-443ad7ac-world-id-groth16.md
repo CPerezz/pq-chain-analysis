@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: A quantum-recovered setup trapdoor forges proofs; the owner Safe must swap this verifier out of the
   group 2 manager.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

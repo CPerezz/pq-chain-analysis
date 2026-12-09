@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: BN254 Groth16 has a trusted setup whose trapdoor a quantum attacker recovers; Taiko DAO fixes it
   via PQ verifiers.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: BLS on BN254 falls to a quantum computer; the EYWA admin must point the Receiver at a new post-quantum
   bridge.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study: top-callers-classification
 as_of: 2026-11-18

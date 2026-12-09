@@ -6,7 +6,7 @@ status: candidate
 severity: LOW
 justification: 'Its timeout has passed: anyone''s checkAndHandleTimeout call stops withdraw and mint until the owner
   restores them.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study: top-callers-classification
 as_of: 2026-11-18

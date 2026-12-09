@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: BN254 Plonk rests on a trusted setup a quantum computer breaks; the Taiko DAO can upgrade to post-quantum
   verifiers.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18
