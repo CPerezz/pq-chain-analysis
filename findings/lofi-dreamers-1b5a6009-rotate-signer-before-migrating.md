@@ -4,7 +4,7 @@ format: 2
 title: 'LOFI_DREAMERS: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: The contract is paused. If the owner unpauses it, a signer with real code breaks free mints; it can be replaced first.
+justification: 'The contract is paused at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -128,6 +128,32 @@ checks:
   - action
   - evidence-2
   - notes
+- id: shut-condition
+  source: '0x1b5a60090a77dd47f450b27630c23f6fa54a55f0'
+  file: 'LOFI_DREAMERS.sol'
+  line: 1913
+  has: 'require(!paused, "The contract is paused!");'
+  says: 'mintFree reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x1b5a60090a77dd47f450b27630c23f6fa54a55f0'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: mintFree is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x1b5a60090a77dd47f450b27630c23f6fa54a55f0'
+  file: 'LOFI_DREAMERS.sol'
+  lines: [2011, 2012]
+  has: 'function setPaused(bool _state) public onlyOwner { paused = _state;'
+  says: 'the owner can unpause it with setPaused'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x1b5a60090a77dd47f450b27630c23f6fa54a55f0'
+  fn: 'owner()(address)'
+  is: '0x3ce313dd14620c8a107eeaeff460ee0a218bb933'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -149,17 +175,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintFree needs !paused (LOFI_DREAMERS.sol:1913) and paused() is true; the owner can unpause with setPaused (line 2011)."
   claims: "e02dc5b56d233a64b51b07d224514e14add972d509389baffe79c1a14b2718dd"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintFree is shut at the block (paused() read; LOFI_DREAMERS.sol:1913); the owner can reopen it with setPaused (line 2011); recovery against the signer, no 1271 selector."
+  claims: "bbf11f172471cecb551ab0f8ab7bc7722f6a2ae09c652ebdbd78f6a62f11ece7"
 related: []
 ---
 
 ## What happens
 
-LOFI_DREAMERS checks the stored signer's ECDSA signature for free mints, and the contract is paused. The owner can unpause it; then free mints fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
+LOFI_DREAMERS's mintFree checks the stored signer's ECDSA signature, and at the block mintFree is shut: the contract is paused. The owner can unpause it; then a signer that takes real code breaks mintFree. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mintFree](https://etherscan.io/address/0x1b5a60090a77dd47f450b27630c23f6fa54a55f0#code) runs only while the contract is not paused, then checks the signature in isValidData by ECDSA recovery against the stored signer.
-- [setPaused and setSigner](https://etherscan.io/address/0x1b5a60090a77dd47f450b27630c23f6fa54a55f0#code) unpause the contract and replace the signer; only the owner can call them.
+- At the block the contract is paused; the owner can unpause it with [setPaused](https://etherscan.io/address/0x1b5a60090a77dd47f450b27630c23f6fa54a55f0#code).
 - The contract is paused. The signer is [0x54da…503d](https://etherscan.io/address/0x54dae0b61781f3f6d292579dd74291e7be0e503d), an account without code.
 
 ## Reviewer notes
@@ -176,8 +208,11 @@ isValidData (LOFI_DREAMERS.sol, line 1940) recovers a signer on line 1942 and te
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
+- The signature path is dormant: paused() is true at the block, so mintFree reverts (line 1913). The owner, an account without code that has sent transactions, can unpause it with setPaused (line 2011); the path is not closed for good.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading states the paused contract and the owner's way to unpause it; migration notice and rating stand.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

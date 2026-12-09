@@ -4,7 +4,7 @@ format: 2
 title: 'ZombieLore: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: The contract is paused. If the owner unpauses it, a signer with real code breaks setMetadataKey.
+justification: 'The contract is paused at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -125,6 +125,32 @@ checks:
   - evidence-2
   - evidence-3
   - notes
+- id: shut-condition
+  source: '0x1cd06f4d9942ae7aec390ae2f4c4669642947cc5'
+  file: 'ZombieLore.sol'
+  lines: [116, 121]
+  has: 'whenNotPaused'
+  says: 'setMetadataKey reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x1cd06f4d9942ae7aec390ae2f4c4669642947cc5'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: setMetadataKey is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x1cd06f4d9942ae7aec390ae2f4c4669642947cc5'
+  file: 'ZombieLore.sol'
+  line: 169
+  has: 'function unpause() external onlyOwner { _unpause(); }'
+  says: 'the owner can unpause it with unpause'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x1cd06f4d9942ae7aec390ae2f4c4669642947cc5'
+  fn: 'owner()(address)'
+  is: '0x98c5d9a61e042d4a7dfcb49fef196aea99294f89'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -146,17 +172,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: setMetadataKey carries whenNotPaused (ZombieLore.sol:121) and paused() is true; the owner can unpause (line 169)."
   claims: "df42d0e249b28d3e5b26b9a0a6fc7393a8598084accbee412def8ceb37d3fb5b"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setMetadataKey is shut at the block (paused() read; ZombieLore.sol:116); the owner can reopen it with unpause (line 169); recovery against the signer, no 1271 selector."
+  claims: "c49cd7be1d55d445cdcb2df12f51f493ac4842a022793ad9ad2a1ad2e84ce054"
 related: []
 ---
 
 ## What happens
 
-ZombieLore's setMetadataKey, its only signed function, is paused. The owner can unpause it; then setting a key needs the stored signer's ECDSA signature, and fails if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
+ZombieLore's setMetadataKey checks the stored signer's ECDSA signature, and at the block setMetadataKey is shut: the contract is paused. The owner can unpause it; then a signer that takes real code breaks setMetadataKey. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [setMetadataKey](https://etherscan.io/address/0x1cd06f4d9942ae7aec390ae2f4c4669642947cc5#code) runs only while the contract is not paused, then checks the signature in verifySignature by ECDSA recovery against the stored signer.
-- [unpause](https://etherscan.io/address/0x1cd06f4d9942ae7aec390ae2f4c4669642947cc5#code) resumes the contract; only the owner can call it.
+- At the block the contract is paused; the owner can unpause it with [unpause](https://etherscan.io/address/0x1cd06f4d9942ae7aec390ae2f4c4669642947cc5#code).
 - The contract is paused; the owner is [0x98c5…4f89](https://etherscan.io/address/0x98c5d9a61e042d4a7dfcb49fef196aea99294f89), an account without code.
 
 ## Reviewer notes
@@ -173,8 +205,11 @@ verifySignature (contracts/ZombieLore.sol, line 105) recovers a signer on line 1
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
+- The signature path is dormant: paused() is true at the block, so setMetadataKey reverts (line 121). The owner, an account without code that has sent transactions, can unpause it with unpause (line 169); the path is not closed for good.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading states the paused contract and the owner's way to unpause it; migration notice and rating stand.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

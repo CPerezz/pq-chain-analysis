@@ -4,7 +4,7 @@ format: 2
 title: 'FactoryPresale: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: The presale is off. If the owner turns it on, a signer with real code breaks presale buys; it can be replaced first.
+justification: 'Presale is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -144,6 +144,32 @@ checks:
   says: Presale tokens are left to sell
   for:
   - notes
+- id: shut-condition
+  source: '0x174d29b03527cc04763ff8342f97af82ce508de2'
+  file: 'FactoryPresale.sol'
+  line: 3922
+  has: 'require(isPresaleActive, "Presale is not active");'
+  says: 'presale reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x174d29b03527cc04763ff8342f97af82ce508de2'
+  fn: 'isPresaleActive()(bool)'
+  is: false
+  says: 'isPresaleActive at the block: presale is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x174d29b03527cc04763ff8342f97af82ce508de2'
+  file: 'FactoryPresale.sol'
+  lines: [3978, 3979]
+  has: 'function togglePresale() external onlyOwner { isPresaleActive = !isPresaleActive;'
+  says: 'the owner can turn it on with togglePresale'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x174d29b03527cc04763ff8342f97af82ce508de2'
+  fn: 'owner()(address)'
+  is: '0x19c9d02d17e9e43ebb27918aabd6171374a0d0ee'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -165,17 +191,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presale needs isPresaleActive (FactoryPresale.sol:3922), which is false at the block; the owner can turn it on with togglePresale (line 3978)."
   claims: "104f44f571309a6a57da0c309a25e05f873286cc98782f3f8efe4dfbaf05efe1"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presale is shut at the block (isPresaleActive() read; FactoryPresale.sol:3922); the owner can reopen it with togglePresale (line 3978); recovery against the signer, no 1271 selector."
+  claims: "fa003e7a36735a13b60a0b1ccdb559eff9cd8ca3f38138d0e0fae17612ad5e06"
 related: []
 ---
 
 ## What happens
 
-FactoryPresale's presale, its only signed function, is off. The owner can turn it on; then presale buys need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
+FactoryPresale's presale checks the stored signer's ECDSA signature, and at the block presale is shut: isPresaleActive is off. The owner can turn it on; then a signer that takes real code breaks presale. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [presale](https://etherscan.io/address/0x174d29b03527cc04763ff8342f97af82ce508de2#code) runs only while the presale is on, then recovers the signature with ECDSA against the stored signer.
-- [togglePresale](https://etherscan.io/address/0x174d29b03527cc04763ff8342f97af82ce508de2#code) turns the presale on or off; only the owner can call it.
+- At the block isPresaleActive is off; the owner can turn it on with [togglePresale](https://etherscan.io/address/0x174d29b03527cc04763ff8342f97af82ce508de2#code).
 - The presale is off; the owner is [0x19c9…d0ee](https://etherscan.io/address/0x19c9d02d17e9e43ebb27918aabd6171374a0d0ee), an account without code.
 
 ## Reviewer notes
@@ -192,8 +224,11 @@ verifySignature (FactoryPresale.sol, line 3970) recovers a signer on line 3973 a
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
+- The signature path is dormant: isPresaleActive() is false at the block, so presale reverts (line 3922). The owner, an account without code that has sent transactions, can turn it on with togglePresale (line 3978); the path is not closed for good.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading states the presale that is off and the owner's way to turn it on; migration notice and rating stand.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.
