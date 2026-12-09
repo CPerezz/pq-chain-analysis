@@ -4,7 +4,7 @@ format: 2
 title: 'MetaboltsMint: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Deposits are closed. If the owner reopens them, a signer with real code breaks signed deposits.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x2874c718d7426fe54ba5ffa12af3dca7b3f3ed7e'
+  file: 'mtbt-nft/MetaboltsMint.sol'
+  line: 78
+  has: 'require( isDeposit, "MetaboltsMint: deposit is not open");'
+  says: 'depositAp, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x2874c718d7426fe54ba5ffa12af3dca7b3f3ed7e'
+  fn: 'isDeposit()(bool)'
+  is: false
+  says: 'At the block isDeposit() is false, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x2874c718d7426fe54ba5ffa12af3dca7b3f3ed7e'
+  file: 'mtbt-nft/MetaboltsMint.sol'
+  lines:
+  - 194
+  - 195
+  has: 'function setStage(bool _isDeposit, bool _isPrivateMint, bool _isWhitelistMint, bool _isPublicMint) external onlyOwner {'
+  says: 'The owner can reopen them with setStage'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x2874c718d7426fe54ba5ffa12af3dca7b3f3ed7e'
+  fn: 'owner()(address)'
+  is: '0x029a891c5e67164dcb101c8b000c453c5a37f4fc'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,17 +138,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: depositAp line 83 checks ecrecover against stored signVerifier (codeless 0xe903\u2026), no 1271 selector; onlyOwner setSignVerifier (line 203) lets a live EOA owner rotate it."
   claims: "f18d258fd0973153f6255729254b2280d242172d45170d84ad933ec5cded127e"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require( isDeposit, \"MetaboltsMint: deposit is not open\");') that fails at the block ( fn: 'isDeposit()(bool)'  is: false ); the owner, an account without code, can reopen it ('function setStage(bool _isDeposit, bool _isPrivateMint, bool _isWhitelistMint, boo). Every claim is backed by a check that passed on the node."
+  claims: "13c0b0054835919e242295cdd63d60858bec80065fa8cd34675596fc937f418a"
 related: []
 ---
 
 ## What happens
 
-MetaboltsMint accepts a call to depositAp only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignVerifier changes the signer.
+MetaboltsMint checks the signer's ECDSA signature for signed deposits, but deposits are closed. The owner can reopen them; then a signer that takes real code breaks signed deposits. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [depositAp](https://etherscan.io/address/0x2874c718d7426fe54ba5ffa12af3dca7b3f3ed7e#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignVerifier](https://etherscan.io/address/0x2874c718d7426fe54ba5ffa12af3dca7b3f3ed7e#code) changes the signer; only the owner can call it.
+- [setSignVerifier and setStage](https://etherscan.io/address/0x2874c718d7426fe54ba5ffa12af3dca7b3f3ed7e#code) change the signer and reopen deposits, which are closed; only the owner can call them.
 - The signer at the block is [0xe903…a9ca](https://etherscan.io/address/0xe90382e2c5df76013df8af89051797b3351da9ca), an account without code.
 
 ## Reviewer notes
@@ -121,7 +167,7 @@ depositAp (mtbt-nft/MetaboltsMint.sol, line 73) recovers a signer on line 83 and
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: isDeposit() is false, so depositAp, the signed entry, reverts at line 78. The owner, an account without code that has sent transactions, can reopen them with setStage (line 194); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +175,4 @@ depositAp (mtbt-nft/MetaboltsMint.sol, line 73) recovers a signer on line 83 and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
