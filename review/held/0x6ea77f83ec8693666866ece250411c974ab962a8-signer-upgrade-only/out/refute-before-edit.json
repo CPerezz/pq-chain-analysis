@@ -1,0 +1,210 @@
+{
+ "cold_read": {
+  "what_is_wrong": "isValidSignature accepts only signatures recovering to the immutable owner; if that key's account takes real code, the ERC-1271 path dies",
+  "how_bad": "INFORMATIONAL notice; nothing locked, the owner keeps direct calls",
+  "whose_money": "operator's own ($0 held)",
+  "what_can_the_team_do": "card says redeploy with another owner key; in fact the owner can keep acting by direct calls (arbitraryCalls/makeCalls)"
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "LeftoverExchanger.sol 73-75 compares ECDSA.recover with immutable _OWNER set in the constructor (19, 25-27)",
+   "checks": []
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "plain ecrecover via staticcall(gas()), no code-size branch; a delegation still recovers under EIP-8151",
+   "checks": []
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "onlyOwner checks msg.sender (line 30); arbitraryCalls/makeCalls are onlyOwner",
+   "checks": [
+    "direct-calls"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "LeftoverExchanger.sol line 74 returns the magic value only when ECDSA.recover equals the immutable _OWNER",
+   "checks": [
+    "sig-line"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "accurate as far as it goes",
+   "checks": []
+  },
+  {
+   "part": "justification",
+   "holds": false,
+   "why": "'nothing replaces it' implies a loss; the owner does every act the signature authorises by a direct call (arbitraryCalls lets the contract call anything: approve, fill, transfer)",
+   "checks": [
+    "direct-calls"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "INFORMATIONAL is right for either notice pattern",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": false,
+   "why": "patterns.md step 3: the holder can still do the same act by a direct call (BalanceManager.arbitraryCalls, LeftoverExchanger.makeCalls, onlyOwner by msg.sender), so PQ-19, not PQ-17",
+   "checks": [
+    "direct-calls",
+    "makecalls"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": false,
+   "why": "redeployment is not needed: the owner keeps every act through direct calls; only signed (gasless/relayed) orders stop",
+   "checks": [
+    "direct-calls"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "rescueEther/transfer onlyOwner; holds $0",
+   "checks": [
+    "eth0"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "isValidSignature compares only the ECDSA recovery with _OWNER; no ERC-1271 fallback to the owner",
+   "checks": [
+    "sig-line"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "not a proxy target; no DELEGATECALL; it is its own exchanger"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "owner 0xa98f... is embedded in code, has no code and nonce >= 12906",
+   "checks": [
+    "owner-nocode"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "_OWNER immutable, set only in constructor; no setter",
+   "checks": [
+    "sig-line"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "owner key live, no pause; ERC-1271 path open",
+   "checks": [
+    "owner-nocode"
+   ]
+  },
+  "direct-path": {
+   "result": "refutes",
+   "note": "the same acts stay open by direct onlyOwner calls (arbitraryCalls, makeCalls): PQ-19",
+   "checks": [
+    "direct-calls",
+    "makecalls"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "ERC-1271 check is made when an order/permit is used; owner can revoke by direct calls (cancel or revoke approval via arbitraryCalls)"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "not a PQ-15 card"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "verified source matches the address; owner immutable found in runtime code",
+   "checks": [
+    "sig-line"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "Multicall3 getEthBalance at the block reads 0 ETH for this address alone; what it holds goes only to the owner (rescueEther, transfer onlyOwner)",
+   "checks": [
+    "eth0"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "deploys nothing; the check is in this contract"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "not a gas finding; recovery gets gas()"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "recovery uses all gas (staticcall(gas())), owner is an EOA, so nothing breaks without migration",
+   "checks": [
+    "owner-nocode"
+   ]
+  }
+ },
+ "verdict": "disagree",
+ "objections": [
+  "pattern: PQ-19, not PQ-17 - the owner does the same acts by direct calls: arbitraryCalls (BalanceManager.sol 45) and makeCalls (LeftoverExchanger.sol 57), onlyOwner by msg.sender",
+  "action: no redeployment needed; say signed orders stop and the owner keeps acting via direct calls",
+  "justification: 'nothing replaces it' overstates; the direct path remains"
+ ],
+ "checks": [
+  {
+   "id": "direct-calls",
+   "source": "0x6ea77f83ec8693666866ece250411c974ab962a8",
+   "file": "contracts/BalanceManager.sol",
+   "line": 45,
+   "has": "function arbitraryCalls(address[] calldata targets, bytes[] calldata arguments, uint256[] calldata values) public payable onlyOwner {",
+   "says": "the owner can make the contract call anything directly"
+  },
+  {
+   "id": "makecalls",
+   "source": "0x6ea77f83ec8693666866ece250411c974ab962a8",
+   "file": "contracts/LeftoverExchanger.sol",
+   "line": 57,
+   "has": "function makeCalls(Call[] calldata calls) public payable onlyOwner {",
+   "says": "a second direct call path for the owner"
+  },
+  {
+   "id": "sig-line",
+   "source": "0x6ea77f83ec8693666866ece250411c974ab962a8",
+   "file": "contracts/LeftoverExchanger.sol",
+   "line": 74,
+   "has": "ECDSA.recover(hash, signature) == _OWNER",
+   "says": "only the owner recovery counts"
+  },
+  {
+   "id": "owner-nocode",
+   "code": "0xa98f85f55f259ef41548251c93409f1d60e804e4",
+   "is": "empty",
+   "says": "the owner key's account has no code"
+  },
+  {
+   "id": "eth0",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x6ea77f83ec8693666866ece250411c974ab962a8"
+   ],
+   "is": "0",
+   "says": "holds no ETH"
+  }
+ ]
+}

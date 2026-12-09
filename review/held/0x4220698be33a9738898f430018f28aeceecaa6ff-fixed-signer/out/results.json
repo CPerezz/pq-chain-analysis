@@ -1,0 +1,110 @@
+[
+ {
+  "id": "gas",
+  "says": "the runtime code calls address 1 with a constant 3,000 gas",
+  "status": "ok",
+  "found": "present in 14,177 bytes"
+ },
+ {
+  "id": "cbsel",
+  "says": "the proof-checked callback selector 0x38bbfa50 is in the dispatcher",
+  "status": "ok",
+  "found": "present in 14,177 bytes"
+ },
+ {
+  "id": "proofrevert",
+  "says": "the callback reverts when the proof check returns false",
+  "status": "ok",
+  "found": "present in 14,177 bytes"
+ },
+ {
+  "id": "setwinner",
+  "says": "after the proof passes, the callback stores the winning number in slot 0x0a and calls distributePrizes",
+  "status": "ok",
+  "found": "present in 14,177 bytes"
+ },
+ {
+  "id": "noproxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "noupgrade",
+  "says": "the code has no upgrade function",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "oar",
+  "says": "slot 0 holds the mainnet Provable resolver",
+  "status": "ok",
+  "found": "0x0000000000000000000000001d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed"
+ },
+ {
+  "id": "bets",
+  "says": "no bet is open at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "pot",
+  "says": "the pot is empty at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bal",
+  "says": "the game holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "resolver",
+  "says": "the resolver names connector 0x3dbd...fcf6",
+  "status": "ok",
+  "found": "0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6"
+ },
+ {
+  "id": "unreg",
+  "says": "Provable's first known sender is not a registered callback sender",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "s2unreg",
+  "says": "the second known sender is not registered either",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "n1a",
+  "says": "the first sender's count at block 12,000,000",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "n1b",
+  "says": "unchanged at the block",
+  "status": "ok",
+  "found": "584553"
+ },
+ {
+  "id": "n2a",
+  "says": "the second sender's count at block 13,000,000 (2021-08-10)",
+  "status": "ok",
+  "found": "63418"
+ },
+ {
+  "id": "n2b",
+  "says": "its count at block 14,000,000 (2022-01-13)",
+  "status": "ok",
+  "found": "63426"
+ },
+ {
+  "id": "n2c",
+  "says": "unchanged at the block: silent since January 2022",
+  "status": "ok",
+  "found": "63426"
+ }
+]

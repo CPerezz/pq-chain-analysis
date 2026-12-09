@@ -65,7 +65,6 @@ REFUSED = re.compile(r"safety (filter|system)|content (policy|filter)|usage poli
                      r"declined to (answer|continue|help)|policy violation", re.I)
 SUGGESTS = re.compile(r"\b(I suggest|suggestion:|we should|proposal:|propose that|for LESSONS\.md|for the tools|tool bug|it would help)\b", re.I)
 OWNER_KINDS = {"owner-files", "removal", "draft", "no-merge"}  # refusals that are the rules working: an owner's queue, not friction
-PROBLEM_LINE = re.compile(r"^(([\w-]+/)*[\w.-]+\.(md|py|tsv|jsonl|yml)(:\d+)?|selftest): \S")
 DONE_SAID = re.compile(r"^\s*(\*\*)?(handoff|done|result)\b", re.I)
 
 
@@ -406,20 +405,6 @@ def improvement_lines(issues: list[dict], now: dt.datetime) -> tuple[list[str], 
     return lines, due
 
 
-def check_errors(repo: str, sha: str) -> list[str]:
-    """The problem lines of a failed `check` run on SHA (build.py and the selftests print `<where>: <what>`), from the
-    job's log; [] when `check` did not fail."""
-    ids = gate.gh("api", f"repos/{repo}/commits/{sha}/check-runs", "--jq",
-                  '.check_runs[] | select(.name == "check" and .conclusion == "failure") | .id').split()
-    if not ids:
-        return []
-    try:
-        log = gate.gh("api", f"repos/{repo}/actions/jobs/{ids[0]}/logs", "--allow-escape-sequences")
-    except gate.GhError:
-        return []
-    return [x for x in (re.sub(r"^\S+Z ", "", y) for y in log.splitlines()) if PROBLEM_LINE.match(x)][:20]
-
-
 def file_signals(repo: str, signals: list[dict], agent: str | None) -> dict[str, int]:
     """Signal key -> the issue that tracks it: an issue already carrying its marker (open, or closed once its fix
     landed: the signal then lapses as its window passes, and is not filed twice), else (with --file) a new
@@ -535,7 +520,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     open_prs = [n for n, p in sorted(prs.items()) if p["state"] == "open" and not p["draft"]]
     latest = {n: [a for a in said if a["issue"] == n][-1:] for n in open_prs}
     reasons = {n: [x for x in (latest[n][0]["lines"] if latest[n] and not latest[n][0]["merged"] else []) if gate.kind(x) not in OWNER_KINDS]
-               + check_errors(repo, prs[n]["sha"]) for n in open_prs}
+               + gate.check_errors(repo, prs[n]["sha"]) for n in open_prs}
     added = {}
     for n in open_prs:
         patch = gate.gh("api", f"repos/{repo}/pulls/{n}/files", "--paginate", "--jq", '.[] | select(.filename == "patterns.md") | .patch')

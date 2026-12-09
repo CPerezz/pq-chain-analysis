@@ -1,0 +1,37 @@
+{
+ "cold_read": {"what_is_wrong": "The contract's ERC-1271 check accepts only signatures recovered to one key fixed in its code; if that key's account takes real code, signatures made for the contract stop being accepted.", "how_bad": "INFORMATIONAL: only if the key holder moves to real code, and the key can still act by calling the contract directly.", "whose_money": "The operator's own; the contract holds $0.", "what_can_the_team_do": "Not stated (action left empty); implied: keep the key as an EOA or EIP-7702 delegation and use the direct call."},
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Disassembly: selector 0x1626ba7e at 0xb2 checks length 65 and low s, STATICCALLs precompile 1, compares the result with constant 0xad71…9b21 and returns 0x1626ba7e; else it returns another value", "checks": ["sel", "recov"]},
+  {"part": "what-2", "holds": true, "why": "Under EIP-8151 a key whose account has real code recovers nothing, so the compare fails. The key now holds a 7702 delegation, which still recovers. Selector 0xc89e4361 lets CALLER==constant DELEGATECALL any code, so the key acts directly", "checks": ["recov", "dc", "deleg"]},
+  {"part": "evidence-1", "holds": true, "why": "Both byte sequences are in the 351-byte runtime code; the direct path (0x55-0x90) is CALLER==constant then DELEGATECALL", "checks": ["recov", "dc"]},
+  {"part": "title", "holds": true, "why": "The constant key's signatures stop once its account has real code; calling the contract a 'bot contract' is a fair reading of a delegatecall executor plus a kill function", "checks": ["dc"]},
+  {"part": "justification", "holds": true, "why": "Nothing fails unless the key migrates; the direct delegatecall path stays open to the key", "checks": ["dc"]},
+  {"part": "severity", "holds": true, "why": "A migration notice is INFORMATIONAL by AGENTS.md", "checks": []},
+  {"part": "pattern", "holds": true, "why": "Under 'Choosing between patterns' step 3, the holder can do the same act by a direct call (the delegatecall executor makes the contract act itself, e.g. approve or transfer), so PQ-19 comes before PQ-17; the key being constant only matters to PQ-17 when no direct path exists", "checks": ["dc"]},
+  {"part": "whose", "holds": true, "why": "Only the constant key controls the contract (delegatecall, selfdestruct); its ETH balance is 0", "checks": ["dc", "bal"]}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "The code is only three selectors; no ERC-1271 call out to the signer and no code-size branch: the recovered address goes straight into an EQ with the constant", "checks": ["recov"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy and no proxy slots (facts_log); the contract uses CALLER directly and keeps no storage"},
+  "key-state": {"result": "tried-holds", "note": "The constant 0xad71…9b21 is the key the code compares; it is an EIP-7702 delegation, not a contract, so it signs today", "checks": ["deleg", "recov"]},
+  "setter": {"result": "does-not-apply", "note": "The card names no setter; the action is empty"},
+  "path-closed": {"result": "tried-holds", "note": "No storage, no pause; isValidSignature is always reachable and the key is live", "checks": ["sel", "deleg"]},
+  "direct-path": {"result": "tried-holds", "note": "Selector 0xc89e4361: CALLER == constant, then DELEGATECALL to an address taken from calldata with all gas", "checks": ["dc"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "ERC-1271 answers in the same call that uses it; no signature is stored or checked later"},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "Byte sequences read from this address's own runtime code at the block", "checks": ["recov"]},
+  "value-whose": {"result": "tried-holds", "note": "0 ETH at the block; card states $0, operator's own", "checks": ["bal"]},
+  "children": {"result": "does-not-apply", "note": "No CREATE; the only outbound call is the key's own delegatecall, chosen per call"},
+  "gas": {"result": "tried-holds", "note": "Precompile called with GAS (all remaining), not a constant", "checks": ["recov"]},
+  "breaks-by-itself": {"result": "tried-holds", "note": "The recovery is forwarded all gas and the key is a delegation, which still recovers; nothing fails with nobody migrating", "checks": ["recov", "deleg"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "sel", "selector": "0x8a2eb0a3736518bf4879639735b7207c9bb36711", "fn": "isValidSignature(bytes32,bytes)", "says": "the ERC-1271 selector is in the code"},
+  {"id": "recov", "bytecode": "0x8a2eb0a3736518bf4879639735b7207c9bb36711", "has": "60208460808360015afa5073ad7149152a65e6ec97add7b1b1f917dcafcf9b218451141561013a57630b135d3f60e11b", "says": "the ecrecover precompile is called with all gas and its result compared with the constant key before the magic value"},
+  {"id": "dc", "bytecode": "0x8a2eb0a3736518bf4879639735b7207c9bb36711", "has": "6100723373ad7149152a65e6ec97add7b1b1f917dcafcf9b211461014d565b60171936018060188537838482868660401c6001600160a01b03165af4", "says": "only the constant key may call, and the call delegatecalls with all gas"},
+  {"id": "deleg", "code": "0xad7149152a65e6ec97add7b1b1f917dcafcf9b21", "is": "delegation", "target": "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b", "says": "the key's account is an EIP-7702 delegation"},
+  {"id": "bal", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x8a2eb0a3736518bf4879639735b7207c9bb36711"], "is": "0", "says": "the contract holds no ETH"}
+ ]
+}

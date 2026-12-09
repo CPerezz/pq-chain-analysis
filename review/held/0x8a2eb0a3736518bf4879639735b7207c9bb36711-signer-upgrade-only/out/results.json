@@ -1,0 +1,32 @@
+[
+ {
+  "id": "sel1271",
+  "says": "the contract has isValidSignature(bytes32,bytes)",
+  "status": "ok",
+  "found": "0x1626ba7e present"
+ },
+ {
+  "id": "rec",
+  "says": "the ecrecover precompile is called with all gas and its result compared with a constant key before returning the ERC-1271 magic value",
+  "status": "ok",
+  "found": "present in 351 bytes"
+ },
+ {
+  "id": "direct",
+  "says": "the delegatecall function is open to a direct call by the same constant key",
+  "status": "ok",
+  "found": "present in 351 bytes"
+ },
+ {
+  "id": "signer",
+  "says": "the key's account holds an EIP-7702 delegation, which still recovers",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+ },
+ {
+  "id": "bal",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]
