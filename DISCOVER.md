@@ -51,9 +51,9 @@ to look, never what is true (LESSONS.md).
 | Passkey or post-quantum accounts with a weaker fallback (recovery guardians, ECDSA owners, session keys) | #264, done: nothing to file (LESSONS.md) |
 | RSA groups of unknown order (VDFs, accumulators) whose modulus a quantum computer factors | #265 |
 | Elliptic-curve points used as hashes or identifiers (point sums) beyond Gnosis Conditional Tokens: the other codes that call only `ecAdd` | open (needs PQ-30, #297; leads in #307) |
-| Smart wallets with a P-256 owner that hold value (about 980 Coinbase Smart Wallets without a card) | open (leads in #307) |
-| Users of BN254 and BLS12-381 verifiers that keep the verifier's address in storage (rollups, bridges) | open (#307 sees only immutables) |
-| KZG openings in dispute systems other than OP Stack, Arbitrum and Kailua | open (#301 covers those three) |
+| Smart wallets with a P-256 owner that hold value (about 980 Coinbase Smart Wallets without a card) | #308 |
+| Users of BN254 and BLS12-381 verifiers that keep the verifier's address in storage (rollups, bridges) | #309 |
+| KZG openings in dispute systems other than OP Stack, Arbitrum and Kailua | #310 |
 | Randomness from beacons on pairing curves (drand on BLS12-381, BN254 VRFs) and what draws from them | in progress (`CPerezz:01a257fe`, on #209) |
 | Control of a contract by a plain ECDSA account (admin, upgrader, minter): in scope? | a decision for the owners |
 | Ethereum tokens backed by assets held under pre-quantum keys on another chain: in scope? | a decision for the owners |
