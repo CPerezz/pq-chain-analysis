@@ -485,6 +485,61 @@ traces; confirmed in verified source by a validator merkleised as eight leaves o
 field index for the withdrawal credentials (1) or the withdrawable epoch (7), `sha256(pubkey ++ bytes16(0))` over a
 48-byte key, a comparison with a stored 48-byte signing key, or a BLS12-381 pairing on a deposit signature.
 
+## PQ-26: Only an account without code may withdraw
+
+**Category:** migration-notice
+
+**In words:** Only an account without code can withdraw here; once the account has real code, what it left in the contract stays locked.
+
+A contract keeps a user's own funds or rights (winnings, dividends, a deposit, a vault) and pays them out only to a
+caller that has no code: it checks `extcodesize(msg.sender) == 0`, `msg.sender.code.length == 0` or OpenZeppelin's
+`isContract`. No signature is involved, so the scheme the account signs with does not matter: the check reads the
+caller's code. An account that moves to post-quantum authorisation gets code. Adoption under EIP-8298 writes regular
+code that the account cannot remove, and an EIP-7702 delegation already reads as 23 bytes of code. From then on the
+check refuses the account for good, and what the contract keeps for it is out of reach unless an administrator can
+pay it out. The holder avoids it by withdrawing before migrating; a holder that only delegated with EIP-7702 can still
+clear the delegation with its key and withdraw. A card's `impact` is `funds-locked` when the contract keeps value for
+the account.
+
+What tells it apart: PQ-16 and PQ-21 rest on the account's own ECDSA signature, which stops counting only under
+EIP-8151; here the gate is the code itself, with or without EIP-8151, and a post-quantum signature does not open it.
+PQ-20 is the account's own logic; here the logic is another contract's. A gate on `msg.sender == tx.origin` is not this
+pattern: under EIP-8141, `ORIGIN` returns a SENDER frame's caller, `tx.sender`, at every call depth, so a migrated
+account that sends frame transactions passes it, directly or through its own code. Such a gate refuses only an account
+that acts through a relay, such as an ERC-4337 bundler.
+
+**Detection:** a function that pays out a user's own balance behind a check of the caller's code size, with no other
+function that reaches the same balance; found from revert strings such as "sorry humans only" or `CALLER EXTCODESIZE`
+in runtime code. Confirmed by calling that function from an address with code, which reverts at the check, and from
+an address without code, which does not.
+
+## PQ-27: Signatures checked inside a proof
+
+**Category:** quantum-exposure
+
+**In words:** Trusts a proof that another chain's validators signed something; a quantum computer could forge their signatures, and an honest proof of the forgery would pass.
+
+**Trigger:** committee-keys
+
+The contract accepts a zero-knowledge proof (an SP1 or RISC Zero program wrapped in Groth16 or PLONK, a circuit)
+whose program checks the signatures of a set of signers that attests a fact the contract never sees signed: another
+chain's validator set signing its headers (Ed25519 in CometBFT and GRANDPA, secp256k1 in a proof-of-authority chain).
+On chain there is only the proof and its public values. A quantum computer derives the validators' private keys from
+the public keys their chain publishes and signs a false header; the program accepts the forged signatures as valid,
+so an honestly generated proof of the false statement verifies, and the contract records what the header says (a
+consensus state, a data root) for whatever trusts it. Unlike PQ-7, replacing the proof system with a post-quantum
+one does not help: the proof is true about a forged signature. Unlike PQ-5 and PQ-6, the contract does not verify the
+signatures itself, so no change to the contract alone can switch the scheme: the signers (often another chain) must
+move to post-quantum keys first, then the program and the program key the contract pins must change. A contract can
+have both this and PQ-7. An outside issuer's signature (DKIM, a passport, a JWT) is PQ-10, whether the contract
+checks it on chain or inside a proof. A signature whose public key is published nowhere (on chain only as a hash,
+and not public elsewhere either) is not exposed this way.
+
+**Detection:** a call to a proof verifier with a program key the contract pins (`verifyProof(programVKey, …)`); the
+program's source at the commit behind that key shows a signature check (an `ed25519` verify, an ECDSA recovery, a BLS
+check) of keys taken from its input. Confirmed by reading the program's dependencies at the versions its lock file
+pins.
+
 ## PQ-35: A secret revealed on chain is checked through `ecrecover`
 
 **Category:** voided-by-migration
