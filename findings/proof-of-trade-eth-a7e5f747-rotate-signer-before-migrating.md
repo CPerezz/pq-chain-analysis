@@ -107,7 +107,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claim is shut at the block (Pause() read; Proof_of_Trade_ETH.sol:444); the owner can reopen it with SetPause (line 435); recovery against the signer, no 1271 selector."
+  claims: "9d9e0869910fc2c100d585b3b1e19600af7b880a80cf00a890ab82924d44b73b"
 related: []
 ---
 

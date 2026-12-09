@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: checkMintValidity compares ECDSA.recover with stored signer (PotatozV2.sol:101), no 1271 selector in bytecode, owner-only setSigner (line 185) with a live EOA owner"
   claims: "4546c86db4c51bf4d7158f6905c860542369f1be5b0221f6611ef31f8cb6597d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (mintStartAfter() read; PotatozV2.sol:110); the owner can reopen it with setMintStartAfter (line 223); recovery against the signer, no 1271 selector."
+  claims: "8cd19b12862e96fb4c0b2603c5ec1c680a118577c13c50c6632adb9d974afa05"
 related: []
 ---
 

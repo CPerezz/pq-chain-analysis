@@ -115,7 +115,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: pri1Mint is shut at the block (phase() read; ShikibuWorld.sol:98); the owner or an admin can reopen it with setPhase (line 369); recovery against the signer, no 1271 selector."
+  claims: "cf6f414a46202aa5a000e6b7dbe353bcfedbbed5735b2e13b03f16638c746ff8"
 related: []
 ---
 

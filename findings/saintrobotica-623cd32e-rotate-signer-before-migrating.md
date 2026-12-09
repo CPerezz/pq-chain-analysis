@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: presaleMint (SaintRobotica.sol:2137) checks an ECDSA signature against the stored _signerAddress with no ERC-1271 path; the owner (code-less, nonce 296) can replace it via setSignerAddress (2249)."
   claims: "23bc3f3273d39949bbdbc7e59f17d1be29346d9121aca495ca1d31b9a6cd7b3a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (isPresaleActive() read; SaintRobotica.sol:2135); the owner can reopen it with setSaleDates (line 2210); recovery against the signer, no 1271 selector."
+  claims: "4ac6412fb210d9e28246a8dc6bb8edd69c65a0e04ea03e9aa69512e56f80ad81"
 related: []
 ---
 

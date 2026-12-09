@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: burnToMint compares ECDSA.recover to stored signer (PillasStones.sol:139), no 1271 selector; setSigner (line 271) is live since paramsSealed is false; signer 0xe779\u2026cdf9 has no code."
   claims: "cff9b557b9eabe5fe6f64740b6a76c57fe98c647e4d09a080279800a7a6e6793"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: burnToMint is shut at the block (mintActive() read; PillasStones.sol:131); the owner can reopen it with setMintActive (line 266); recovery against the signer, no 1271 selector."
+  claims: "050f1f28a17c3197155ddcb2d7f99ec12dbe0983e5763c696e09525a88a2f14c"
 related: []
 ---
 

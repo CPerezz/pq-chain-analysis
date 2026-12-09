@@ -146,7 +146,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPriority is shut at the block (isPrioritySale() read; SixthReseauLostIdentities.sol:110); the owner can reopen it with togglePrioritySale (line 281); recovery against the signer, no 1271 selector."
+  claims: "9b1c1981d5f357c6266dc2d56702ab287b0737231a8f8cba7233a587cdffb75a"
 related: []
 ---
 

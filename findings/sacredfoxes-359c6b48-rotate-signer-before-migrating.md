@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: matchAddresSigner (SacredFoxes.sol:168) checks ECDSA only against stored _signerAddress, no 1271 selector; setSignerAddress (:151) lets the live EOA owner rotate it"
   claims: "3ad0ceb47d415c83adffdc823fce6e0f015bd6e9aa04bda3ed26e3f10cbcc8b9"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presalesMint is shut at the block (isPublicSaleLive() read; SacredFoxes.sol:71); the owner can reopen it with togglePublicSaleStatus (line 92); recovery against the signer, no 1271 selector."
+  claims: "22f205c734c4000378d469101bf6591a9b4380ad11a99f0e68bc67d15da21cec"
 related: []
 ---
 

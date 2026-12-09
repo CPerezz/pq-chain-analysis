@@ -132,7 +132,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim is shut at the block (currentClaimEndTime() read; SingularityAirdrop.sol:94); the owner can reopen it with configureAirDropClaim (line 73); recovery against the signer, no 1271 selector."
+  claims: "adb14689770bd801037822a3ea782f96da64c18f8768ee5726141861c1684e40"
 related: []
 ---
 

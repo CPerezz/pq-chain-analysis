@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: presaleMint (PuffPuffPandas.sol:70) recovers with ECDSA against the stored signer and the code has no 1271 selector; onlyOwner setSigner (:126) rotates it, and the owner is a live EOA (nonce 1284)."
   claims: "ed030a5524eda7027a99303d7070ec7fb7c60adc77c62b9a31259d89fd955af0"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (saleStatus() read; PuffPuffPandas.sol:67); the owner can reopen it with setPresaleOn (line 103); recovery against the signer, no 1271 selector."
+  claims: "a5397f166fe55e5cc6f60d9dfffd9452d687e2365f204d60b9d011019f580623"
 related: []
 ---
 

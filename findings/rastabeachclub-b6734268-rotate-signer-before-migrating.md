@@ -117,7 +117,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (isPreSale() read; RastaBeachClub.sol:42); the owner can reopen it with togglePreSale (line 118); recovery against the signer, no 1271 selector."
+  claims: "c31dc775fd1647037f6c31a2a641acfb1fe7855ed3963b4ee8ce805801c0b0e4"
 related: []
 ---
 

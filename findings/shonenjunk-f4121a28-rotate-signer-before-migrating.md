@@ -123,7 +123,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: purchase is shut at the block (paused() read; ShonenJunk.sol:43); the owner can reopen it with setPause (line 109); recovery against the signer, no 1271 selector."
+  claims: "d437d5506ecc0e041b0bba951d70cf227fe2832c8f3459d332d9a758aaaedc57"
 related: []
 ---
 

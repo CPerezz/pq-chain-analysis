@@ -125,7 +125,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: innercircleMint is shut at the block (innercircleminting() read; Plooshies.sol:140); the owner can reopen it with flipInnerCircleMint (line 78); recovery against the signer, no 1271 selector."
+  claims: "a0748f8cbb786534228606497c3c8874f73f52e45e0dcac88de451800446a020"
 related: []
 ---
 

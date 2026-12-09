@@ -125,7 +125,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (saleState() read; SabetTKPBB.sol:20); the owner can reopen it with setSaleState (line 58); recovery against the signer, no 1271 selector."
+  claims: "87bff5029ddd9cf56bb5c03913267f5eb2690baaec5f3db2e1128ee268745c44"
 related: []
 ---
 

@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: whitelistMint recovers ECDSA (Oxo.sol:73) and requires the stored signer (74), with no 1271 selector; owner-only setSigner (163) rotates it; signer 0x8bf0\u2026efca has no code."
   claims: "b8ce6b8f35cb7b6c15934fab638bc5c750f85db5a38363da72fb58b39a1d1218"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (whitelistSaleEvent() read; Oxo.sol:75); the owner can reopen it with setWhitelistSale (line 123); recovery against the signer, no 1271 selector."
+  claims: "0d494f0e10a6f14ae2ec8af8fea61daa9ba3fcbaf71856302e9a0f302c1e36d9"
 related: []
 ---
 

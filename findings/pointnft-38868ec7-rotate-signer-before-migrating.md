@@ -106,6 +106,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isValidAccessMessage (PointNFT.sol:1107) checks ecrecover against stored dummy (slot 8, set), no 1271 selector; owner-only setDummy (line 1167) replaces it and the owner has no code."
   claims: "38882da026156abb8593d19b6ae815761fa6d605c75182b11e00fc174c21b1cf"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (mintState() read; PointNFT.sol:1111); the owner can reopen it with toggleMintState (line 1066); recovery against the signer, no 1271 selector."
+  claims: "7b0487b59a63f537e03a8852775f4400b6a60567c971ebcfb2e383c832ac30cf"
 related: []
 ---
 

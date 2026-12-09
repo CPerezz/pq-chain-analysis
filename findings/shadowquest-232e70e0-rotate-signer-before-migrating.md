@@ -118,6 +118,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _mintBase (ShadowQuest.sol:309) compares the ECDSA-recovered signer with the stored _verifier and has no ERC-1271 path; owner-only setVerifier (line 730) rotates it, and the owner is a live EOA."
   claims: "a9d00f21ebbf9a6d576c3eb0e0b5b7d313e69e88176a8e1644ee164269a93059"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPresale is shut at the block (SALE_PRIVATE_STARTED_AT() read; ShadowQuest.sol:321); the owner can reopen it with setState (line 738); recovery against the signer, no 1271 selector."
+  claims: "949c436e476c8926770d61ee29a4c9925fb66e21ed8944bc66d48e7247dac0af"
 related: []
 ---
 

@@ -97,7 +97,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: purchase is shut at the block (STATE() read; Sapphire.sol:44); the owner can reopen it with startSale (line 130); recovery against the signer, no 1271 selector."
+  claims: "a7336f6b640da26ca471f7fc032d8f062ba0f9b935ce03863b27e4754feb5523"
 related: []
 ---
 

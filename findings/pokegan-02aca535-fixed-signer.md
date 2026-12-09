@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintAllowList is shut at the block (paused() read; PokeGAN.sol:59); the owner can reopen it with flipPaused (line 37); recovery against the signer, no 1271 selector."
+  claims: "7b343395b18f0414987dce8ca86f67c5333f6ddf88214875cd7a7b4ee15b3519"
 related: []
 ---
 

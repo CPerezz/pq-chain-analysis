@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: allowlistMint is shut at the block (allowlistOpen() read; SAW.sol:101); the owner can reopen it with toggleAllowlist (line 129); recovery against the signer, no 1271 selector."
+  claims: "7efa35adf9dffbc7735acdf3c961cc78dfd626cf26daeecaba29dfbc89f52fe6"
 related: []
 ---
 

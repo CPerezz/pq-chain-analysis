@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _isVerifiedCoupon recovers with ecrecover (Presale.sol:75), compares to stored couponSigner (:77), no 1271 selector; owner-only setCouponSigner (:67) rotates; signer 0x0666\u20263baf has no code"
   claims: "97634aae6cfdd06ca5a011263cc72d5bd67f051801092c4bd45c32b3795f145a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyWhitelist is shut at the block (phase() read; Presale.sol:83); the owner can reopen it with setSalePhase (line 98); recovery against the signer, no 1271 selector."
+  claims: "99594ca5cac26a3ac281991295fce7c8280d9a8c9ce53214b111c5b884e606aa"
 related: []
 ---
 

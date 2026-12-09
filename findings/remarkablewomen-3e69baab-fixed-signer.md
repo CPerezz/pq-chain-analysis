@@ -116,7 +116,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMintNFT is shut at the block (salePaused() read; RemarkableWomen.sol:136); the owner can reopen it with setSalePaused (line 231); recovery against the signer, no 1271 selector."
+  claims: "f06f6e25ab7c0200638e3ddc88c9f4a20014fce6c3df829b330b1a9644906c6b"
 related: []
 ---
 

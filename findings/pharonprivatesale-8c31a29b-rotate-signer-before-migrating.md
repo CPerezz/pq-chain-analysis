@@ -113,6 +113,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: contribute recovers with ecrecover (line 101) and checks WHITELIST_SIGNER_ROLE (line 102); no 1271 selector; signer replaceable via grantRole/grantRewardSignerRole by a live owner EOA."
   claims: "e2e92eaba01316c27424671c340570c14a7f258643ba494c2a5be1634f4df5fa"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: contribute is shut at the block (contributionEnabled() read; PharonPrivateSale.sol:92); the owner can reopen it with setContributionEnabled (line 157); recovery against the signer, no 1271 selector."
+  claims: "0a412cb96868f00990795b49d7a6b40ec0170bd5f4c8aed6d67ca7858471ee36"
 related: []
 ---
 

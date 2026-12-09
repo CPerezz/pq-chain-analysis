@@ -113,7 +113,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: firstPresale is shut at the block (currentState() read; SaltyPirateCrew.sol:98); the owner can reopen it with setContractState (line 62); recovery against the signer, no 1271 selector."
+  claims: "7d626e27a226f8c9e25bfc55751d6e1084e76746a045b37dd2ca9ed0bbb0f7ff"
 related: []
 ---
 

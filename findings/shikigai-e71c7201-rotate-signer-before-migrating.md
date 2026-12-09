@@ -116,7 +116,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: publicMint is shut at the block (currSalesPhase() read; shikigai.sol:65); the owner can reopen it with demoteSalesPhase (line 166); recovery against the signer, no 1271 selector."
+  claims: "70a0ea2796d7335876466c84895ff46521407404476c57e42c5bc6e82a32b121"
 related: []
 ---
 

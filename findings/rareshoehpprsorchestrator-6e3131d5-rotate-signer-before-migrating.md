@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verifyHashSignature (lines 98-100) accepts only the stored secret 0x9c17\u202626a5, a codeless account; no 1271 selector; the owner can replace it via setSettings (line 19)."
   claims: "c5f4874a0abacae0cd2251f85c4f57334b6eb1616e794eaf21f892cb007e2ca5"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintItems is shut at the block (startAt() read; RareShoeHpprsOrchestrator.sol:46); the owner can reopen it with setStartAt (line 33); recovery against the signer, no 1271 selector."
+  claims: "76db8d895d4bcca580c60152d96d04793773ae5d540fd8f9b5000390d79528fd"
 related: []
 ---
 

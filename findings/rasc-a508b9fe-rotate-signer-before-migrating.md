@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: validateSignature compares the recovered address only to stored mintingSigner (SignedMinting.sol:41-42); setMintingSigner (RASC.sol:111) replaces it; the signer 0xea7f\u2026eb0b has no code"
   claims: "39e7947ccd55799e2cb1714b5ddc21d19ba553ce1ace6de5fd74f24a12734cde"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPresale is shut at the block (isPresaleActive() read; RASC.sol:62); the owner or the developer can reopen it with setIsPresaleActive (line 103); recovery against the signer, no 1271 selector."
+  claims: "5c6253fc6e76cadad132a2e2a8aaae6741a93690af1cdb26e66d168c1424f8ab"
 related: []
 ---
 

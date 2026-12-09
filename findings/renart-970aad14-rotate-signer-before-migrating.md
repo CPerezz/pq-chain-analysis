@@ -122,6 +122,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verify (RenArt.sol:155) accepts only owner() == ECDSA.recover with no ERC-1271 path; owner 0xd7f0\u2026dce9 has no code; Ownable transferOwnership replaces the signer."
   claims: "ad6a278d5a0d6d440340e4ee05eb216b48d0e924633cd8d8c50cc9e4f93b257f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (stageInfo() read; RenArt.sol:104); the owner can reopen it with nextStage (line 168); recovery against the signer, no 1271 selector."
+  claims: "df49e15189c4813ee717e1e1d4a493ae3814d9878e9b9fdda1198cf5e2c52a97"
 related: []
 ---
 

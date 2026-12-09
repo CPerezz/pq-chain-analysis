@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verify recovers with ecrecover (SaleContract.sol:280) and accepts only stored _projectSigner (281); UpdateSaleConfiguration (88) rewrites it; no 1271 selector in code."
   claims: "58b98da6370de8f5b15ef2aac9fa429f379069eba7c821b92503b5a929c448c7"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint_approved is shut at the block (SaleContract.sol:208); the owner or an account the token allows can reopen it with UpdateSaleConfiguration (line 88)."
+  claims: "5a64c86b3af9c48800f211d1ea88fe8dbf2a6128709097d5f2381b8e5f8bf2b4"
 related: []
 ---
 

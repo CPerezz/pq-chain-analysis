@@ -115,7 +115,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyWithERC20 is shut at the block (SaleContract.sol:294); the owner or an account the token allows can reopen it with UpdateSaleConfiguration (line 103)."
+  claims: "798050a75838505b433781c5b10d894f1d39c84918e4963b853b20dc0d210ad3"
 related: []
 ---
 

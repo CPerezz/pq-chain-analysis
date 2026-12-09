@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: settle recovers via ECDSA.recover (QuakeMiner.sol:127) against stored oracle (128), no 1271 selectors; setOracle (158) by live authority rotates it; oracle 0x7c5b\u2026b3d5 has no code."
   claims: "77235a90b0b17c7aec6c868302cd870d6100c9d720ad4800177ff7c249eb4f89"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settle is shut at the block (paused() read; QuakeMiner.sol:121); the guardian can reopen it with unpause (line 198); recovery against the signer, no 1271 selector."
+  claims: "7aa042b4b2f86b48a315994d108a73f2f55406c52dbf76e208969a87b06a3978"
 related: []
 ---
 

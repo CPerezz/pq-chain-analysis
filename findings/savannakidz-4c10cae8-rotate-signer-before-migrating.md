@@ -122,6 +122,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verify (SavannaKidz.sol:166) compares ecrecover with owner(); transferOwnership replaces it; the owner 0x9871\u2026c932 has no code at the block; no 1271 selector."
   claims: "d0fa478b146460f3211f30c16b2a439a467683cb6d33d3691ee0a4a150736507"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (isPresaleActive() read; SavannaKidz.sol:109); the owner can reopen it with togglePresale (line 97); recovery against the signer, no 1271 selector."
+  claims: "48cf9bfa1e16ac526715b673c5741b0f410b636d93cef6ee1d42f45aa1dcac31"
 related: []
 ---
 

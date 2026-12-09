@@ -116,7 +116,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (currentPhase() read; PickleApe.sol:92); the owner can reopen it with setPhase (line 165); recovery against the signer, no 1271 selector."
+  claims: "822f96d3aebd690d79c908258374e130b3b1a3bd7b7682cf2932591eb57518b4"
 related: []
 ---
 

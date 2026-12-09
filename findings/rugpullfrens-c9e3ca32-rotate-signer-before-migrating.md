@@ -128,7 +128,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPresaleFrens is shut at the block (isPresaleActive() read; RugPullFrens.sol:121); the owner can reopen it with setPresaleStatus (line 169); recovery against the signer, no 1271 selector."
+  claims: "40d4ce839d80eaeaea16ece08e6df6567aa44a0e044f57e7348475c160bf1c43"
 related: []
 ---
 

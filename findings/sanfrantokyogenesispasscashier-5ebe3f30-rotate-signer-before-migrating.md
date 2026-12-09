@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isSignatureValid recovers with ECDSA (line 129) and compares to stored allowlistSigningKey (line 130, set in slot 1); owner setter setAllowlistSigningAddress (line 91) replaces it; no 1271 path."
   claims: "909408e97e50168e648d4326039feccaadaa99e4ba7c5aa703ad6b8e19b88bfd"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPhaseOneAllowlist is shut at the block (SalesTimestamps.sol:50); the owner can reopen it with setPhaseOneAllowlistMintTime (line 20)."
+  claims: "4e598a2aacbfddd2bd38e4bf1d947405215ec6c7f8c38d36c8a8b89bd7971189"
 related: []
 ---
 

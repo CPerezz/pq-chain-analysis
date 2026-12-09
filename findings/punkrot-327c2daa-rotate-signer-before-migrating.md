@@ -138,7 +138,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintSigned is shut at the block (fcfsStart() read; punkrot.sol:244); the owner can reopen it with setPhaseTimes (line 184); recovery against the signer, no 1271 selector."
+  claims: "33f59d7de6b5efed7b31431cffcab2c7b707dc792876b8c5325276595df4786f"
 related: []
 ---
 

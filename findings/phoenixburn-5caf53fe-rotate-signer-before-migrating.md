@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: riseFromTheAshes is shut at the block (REBIRTH_CYCLE() read; PhoenixBurn.sol:133); the owner can reopen it with startRebirthCycle (line 107); recovery against the signer, no 1271 selector."
+  claims: "de78f22544c4d01568ce6d9973e9a9ffa06aa970daf181a239c6614063be82aa"
 related: []
 ---
 

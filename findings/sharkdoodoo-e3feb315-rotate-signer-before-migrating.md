@@ -113,7 +113,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (stageInfo() read; SharkDooDoo.sol:87); the owner can reopen it with nextStage (line 149); recovery against the signer, no 1271 selector."
+  claims: "83ab3837ee64b688338c5472f11eccae84ee6295b778c1905fde7672e8c23eef"
 related: []
 ---
 

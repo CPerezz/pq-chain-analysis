@@ -116,7 +116,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: preSaleMint is shut at the block (mintState() read; Samurai2088.sol:126); the owner can reopen it with setMintState (line 74); recovery against the signer, no 1271 selector."
+  claims: "b5514de6409f0761fda9648957ff0d247ff30b161efcbf8730919b383147af36"
 related: []
 ---
 

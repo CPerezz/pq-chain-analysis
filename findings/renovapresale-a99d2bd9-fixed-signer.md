@@ -126,7 +126,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimWithSig is shut at the block (isClaimEnabled() read; RenovaPresale.sol:4161); the owner can reopen it with enableClaim (line 4047); recovery against the signer, no 1271 selector."
+  claims: "1c33bc312d851808e420d85de83da41aed553eb7b5e622c507b4f0117e4ec3ce"
 related: []
 ---
 

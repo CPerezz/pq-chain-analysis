@@ -130,7 +130,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: createDigitalMediaAndReleases is shut at the block (SingleCreatorDigitalMediaCore.sol:2308); the owner, through an approved operator, can reopen it with setSignerAddress (line 1706)."
+  claims: "d2bd3fa4e366688df8ee1cf3144025806b8698da935e7ad34c80756e4b5122ad"
 related: []
 ---
 

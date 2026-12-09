@@ -115,7 +115,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (saleStatus() read; OwangePod.sol:84); the owner can reopen it with setSaleStatus (line 128); recovery against the signer, no 1271 selector."
+  claims: "ee68b7737578ba51f506e9d5eb647374f3732d00e3e429c82dd5e18f96863f4d"
 related: []
 ---
 

@@ -125,7 +125,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPresale is shut at the block (RottenAntiSocialClub.sol:60); the owner or the developer can reopen it with setIsPresaleActive (line 101)."
+  claims: "f97e34db925bb4fc6dacbd8d74b5f5f86f698f806a0b855c21354ab237aadb54"
 related: []
 ---
 

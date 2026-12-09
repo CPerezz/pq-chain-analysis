@@ -115,7 +115,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: publicMint is shut at the block (paused() read; ProofOfEthereum.sol:115); the owner can reopen it with setPaused (line 223); recovery against the signer, no 1271 selector."
+  claims: "5227bac83d34017f57b699033319f394379da89c3e26c0c79773130de87b2c30"
 related: []
 ---
 

@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPresale is shut at the block (isPresaleActive() read; 6_PangaensTheGenesis.sol:1590); the owner can reopen it with togglePresaleState (line 1692); recovery against the signer, no 1271 selector."
+  claims: "b3cfdfcb6637cc14b467f9110a5d9339c614e2034ac131b9e17b354e0369eacf"
 related: []
 ---
 

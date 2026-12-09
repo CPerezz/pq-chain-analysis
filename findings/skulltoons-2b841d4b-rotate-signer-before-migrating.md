@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim is shut at the block (currentState() read; Skulltoons.sol:62); the owner can reopen it with changeContractState (line 90); recovery against the signer, no 1271 selector."
+  claims: "63555f911355de5bde44131296e15e2b6fdadef53158acb999171dc94c74b197"
 related: []
 ---
 

@@ -123,7 +123,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWithSignature is shut at the block (paused() read; RiverEstate.sol:101); the admin can reopen it with unpause (line 146); recovery against the signer, no 1271 selector."
+  claims: "e408ed5eebb195fe51eb762ec895fde703aefacdfbfd1e3f50fb595cd910b814"
 related: []
 ---
 

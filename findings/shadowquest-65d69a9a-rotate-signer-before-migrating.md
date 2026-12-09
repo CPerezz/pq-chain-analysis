@@ -118,6 +118,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _mintBase checks the recovered signer against stored _verifier (ShadowQuest.sol:307) with no ERC-1271 selector; the owner (a live account with no code) can replace it via setVerifier (line 657)."
   claims: "307d29ae726c982b02d9a2960bc2d3fce83247aef0172edff5d8e40aa576a1f3"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPresale is shut at the block (SALE_PRIVATE_STARTED_AT() read; ShadowQuest.sol:319); the owner can reopen it with setState (line 665); recovery against the signer, no 1271 selector."
+  claims: "b53c309a8acf4e20ab71e372086f14ff804648383448d0e3eb674e4623447dec"
 related: []
 ---
 

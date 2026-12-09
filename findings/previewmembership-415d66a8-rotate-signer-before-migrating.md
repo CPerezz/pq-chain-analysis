@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Lines 324/326 compare ecrecover with stored signer 0x720c\u2026df34 (no code), no 1271 selector; owner-only setSigner (line 167), held by a live EOA owner, can rotate it."
   claims: "0fd153e8ea83c53e623cf3fe6bc63293627b28ffda352a67c35e13de3bdcb23f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (open() read; PreviewMembership.sol:199); the owner can reopen it with setOpen (line 266); recovery against the signer, no 1271 selector."
+  claims: "e0cd5c6ec99efb56be71b1290b47a396c0f1c5572d78d63e1cde58e3a4c45531"
 related: []
 ---
 

@@ -120,7 +120,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: silkMint is shut at the block (saleStatus() read; Silk.sol:80); the owner can reopen it with turnSilkSaleOn (line 128); recovery against the signer, no 1271 selector."
+  claims: "0f8fbe9c2123e84c43485d05eb4a1dbc13875ebe5c8844a167c734c49b8d67af"
 related: []
 ---
 

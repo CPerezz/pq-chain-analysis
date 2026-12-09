@@ -126,7 +126,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: depositUSDT is shut at the block (paused() read; PresaleEth.sol:135); the owner can reopen it with unpause (line 117); recovery against the signer, no 1271 selector."
+  claims: "201a275c7457ea80cc26d086b4e95d6ecdbbc59fe305c84202627c4e2e9fc907"
 related: []
 ---
 

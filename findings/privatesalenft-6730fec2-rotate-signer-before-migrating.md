@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: checkValidity (PrivateSaleNft.sol:99-104) matches ECDSA.recover to stored signerAddress, no 1271 selector in code; owner-only setSigner (line 120) rotates it, owner is a live EOA"
   claims: "2f9cd1a92a62856435570c5b0d680f3452269797c188823105886f8f38d6ba40"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (mintStage() read; PrivateSaleNft.sol:33); the owner can reopen it with setMintStage (line 136); recovery against the signer, no 1271 selector."
+  claims: "7446ed50c021cd320d4dfe98c0087f3f89781bff66e1f1809cf653b0358765ef"
 related: []
 ---
 

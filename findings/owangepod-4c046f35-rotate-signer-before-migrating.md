@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verifySignature (OwangePod.sol:166) compares an ECDSA recovery to the stored signer, with no 1271 selector; owner-only setSigner (line 136) rotates it; signer 0x22bb\u2026ef9e has no code."
   claims: "90af29383597f9cfb6cb25642cb25c9b5d73007f2a80f9bf8830f2d3d05fc2b5"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (saleStatus() read; OwangePod.sol:83); the owner can reopen it with setSaleStatus (line 127); recovery against the signer, no 1271 selector."
+  claims: "96c2e626b059979d1dd237a321ee00efec5ea76e7200ae1fd73a5861f19db892"
 related: []
 ---
 

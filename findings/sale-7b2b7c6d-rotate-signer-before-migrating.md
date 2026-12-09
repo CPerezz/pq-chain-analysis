@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verify (SaleContract.sol:284-285) checks ecrecover against stored _projectSigner, no 1271 selector; UpdateSaleConfiguration (line 120) rewrites it, callable by live EOA owner"
   claims: "2423867a2ec9172f4ee5187d0039fe275926b6b6f4d76cb84aef3ded961633da"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint_approved is shut at the block (SaleContract.sol:219); the owner or an account the token allows can reopen it with UpdateSaleConfiguration (line 98)."
+  claims: "2f02530dfcd5194b99417db50a6af541d6505a6660ddcbfe8c5a88689ff6cf26"
 related: []
 ---
 

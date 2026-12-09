@@ -115,7 +115,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (paused() read; Raffle.sol:114); the owner can reopen it with toggleSale (line 188); recovery against the signer, no 1271 selector."
+  claims: "56dff567581c8803b4d90f8271601fe1d589ee7286c508ccd47d42bdb79bbb8d"
 related: []
 ---
 

@@ -110,7 +110,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimPenguPinToWallet is shut at the block (claimPaused() read; penguPins.sol:77); the owner can reopen it with unpause (line 106); recovery against the signer, no 1271 selector."
+  claims: "f5f58382985edb17489d3a33c7db19a2f370652586194a70690f7137ac91c0d1"
 related: []
 ---
 

@@ -116,7 +116,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: rogueListMint is shut at the block (presaleLive() read; RogueRhinos.sol:68); the owner can reopen it with togglePresale (line 219); recovery against the signer, no 1271 selector."
+  claims: "928618a6d37899d014e42d64143931e9fe35c72c1616b749e8359c5252c4e81f"
 related: []
 ---
 

@@ -105,7 +105,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintToken is shut at the block (getState() read; 0xStandard.sol:167); the owner can reopen it with setReserve (line 102); recovery against the signer, no 1271 selector."
+  claims: "60f879adcc89abfc8a7dfe82b583e85cd7f9d8bfdc167d455e871d04df0a6dab"
 related: []
 ---
 

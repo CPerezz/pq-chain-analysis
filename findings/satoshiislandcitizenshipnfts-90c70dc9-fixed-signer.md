@@ -115,7 +115,13 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (active() read; Collection.sol:194); the owner can reopen it with setSaleState (line 264); recovery against the signer, no 1271 selector."
+  claims: "2940428107a9d65ee61f687e8d319a858bf1e03ee10e739b15b314ce6d53e3db"
 related: []
 ---
 

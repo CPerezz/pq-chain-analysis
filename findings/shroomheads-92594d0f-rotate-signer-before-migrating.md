@@ -114,7 +114,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: privateMint is shut at the block (state() read; ShroomHeads.sol:225); the team can reopen it with setState (line 135); recovery against the signer, no 1271 selector."
+  claims: "0aefb2294d1af3d33099d513f7e109e24d9da8bda0fcd2f8c7de86914efdcc86"
 related: []
 ---
 

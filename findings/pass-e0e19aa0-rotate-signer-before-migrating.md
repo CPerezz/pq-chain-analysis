@@ -123,7 +123,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimPass is shut at the block (claimUntil() read; Pass.sol:80); the owner can reopen it with setClaimUntil (line 39); recovery against the signer, no 1271 selector."
+  claims: "632fd9538f409f9be24c8c32dff99b852bb6c456948ad3ae8be30ccfc0631ec3"
 related: []
 ---
 

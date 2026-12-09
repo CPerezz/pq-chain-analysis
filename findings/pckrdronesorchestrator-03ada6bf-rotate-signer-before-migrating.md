@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verifyHashSignature recovers with ecrecover (l.136) and compares to stored secret (l.138), no 1271 selector; setSettings writes secret (l.45); signer 0x9c17\u202626a5 has no code."
   claims: "17e557d89c44f8ed4d8643b009a165ed899c6d124fedcf647c5a3d219a8bf642"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: preMintDrone is shut at the block (premintEnd() read; PckrDronesOrchestrator.sol:73); the owner can reopen it with setTimers (line 56); recovery against the signer, no 1271 selector."
+  claims: "f4b9a4bb2bfa16d6d5877127128be70b3788f7ba382c88d68c0c190a83e3037f"
 related: []
 ---
 

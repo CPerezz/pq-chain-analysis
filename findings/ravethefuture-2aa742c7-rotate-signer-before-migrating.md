@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isUserWhitelisted (RaveTheFuture.sol:1608) compares the recovered signer to the stored _signatureVerifier with no 1271 path; the onlyOwner setSignatureVerifier (1650) replaces it."
   claims: "053f5cfa1e3364787591c0978bd7a21cac6adc120e4f6944c50ba81f34748b3c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPresale is shut at the block (isPresale() read; RaveTheFuture.sol:1579); the owner can reopen it with togglePreSale (line 1638); recovery against the signer, no 1271 selector."
+  claims: "c4f1b60f653b5f2e1187c518470735fb2affb419c7b344121e4b9c7cf610b3a1"
 related: []
 ---
 
