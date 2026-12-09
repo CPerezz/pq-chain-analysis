@@ -4,7 +4,7 @@ format: 2
 title: 'Fatzuki: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'WhiteListMint is closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x703e54bb5e5e03db13678af8fd6357348fa35d15'
+  file: 'Fatzuki.sol'
+  line: 217
+  has: 'require(mintStatus == 1, "Invalid mint");'
+  says: 'whiteListMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x703e54bb5e5e03db13678af8fd6357348fa35d15'
+  fn: 'mintStatus()(uint8)'
+  is: 2
+  says: 'mintStatus at the block: whiteListMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x703e54bb5e5e03db13678af8fd6357348fa35d15'
+  file: 'Fatzuki.sol'
+  lines: [93, 94]
+  has: 'function updateMintStatus(uint8 status) public onlyOwner { mintStatus = status;'
+  says: 'the owner can set the state it needs with updateMintStatus'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x703e54bb5e5e03db13678af8fd6357348fa35d15'
+  fn: 'owner()(address)'
+  is: '0xdeb2c6292c8b9562173b35c1ed815e543c19bce8'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -96,12 +122,12 @@ related: []
 
 ## What happens
 
-Fatzuki checks an ECDSA signature in isAuthorized and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+Fatzuki's whiteListMint checks the stored signer's ECDSA signature and is shut at the block: mintStatus is not in the state whiteListMint needs. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [isAuthorized](https://etherscan.io/address/0x703e54bb5e5e03db13678af8fd6357348fa35d15#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0x703e54bb5e5e03db13678af8fd6357348fa35d15#code) changes the signer; only the owner can call it.
+- [setSignerAddress and updateMintStatus](https://etherscan.io/address/0x703e54bb5e5e03db13678af8fd6357348fa35d15#code) change the signer and reopen whiteListMint, which is shut at the block.
 - The address recovered in its latest signature check on record is [0x511a…51b9](https://etherscan.io/address/0x511a7839830ec7be9ddf9f653343229ebdad51b9), an account without code.
 
 ## Reviewer notes
@@ -114,7 +140,7 @@ isAuthorized (contracts/Fatzuki.sol, line 253) recovers a signer on line 261 and
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-07-17, recovering 0x511a…51b9; 160 transactions called the address in the 90 days before the block.
+- The signature path is dormant: mintStatus() is 2 at the block, so whiteListMint reverts (line 217). The owner, an account without code that has sent transactions, can set the state it needs with updateMintStatus (line 93); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -122,3 +148,4 @@ isAuthorized (contracts/Fatzuki.sol, line 253) recovers a signer on line 261 and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

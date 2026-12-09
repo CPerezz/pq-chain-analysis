@@ -4,8 +4,7 @@ format: 2
 title: 'GotFrenchieClub: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: 'WhitelistMint is closed at the block. If the owner reopens it, a signer with real code breaks it for good.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +83,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x48a8c300a83a71917db62ffe732c4ce7448c4343'
+  file: 'gotfrenchie.sol'
+  line: 210
+  has: 'require(saleStatus == SaleStatus.PRESALE, "PRESALE_SALES_OFF");'
+  says: 'whitelistMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x48a8c300a83a71917db62ffe732c4ce7448c4343'
+  fn: 'saleStatus()(uint8)'
+  is: 2
+  says: 'saleStatus at the block: whitelistMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x48a8c300a83a71917db62ffe732c4ce7448c4343'
+  file: 'gotfrenchie.sol'
+  lines: [127, 128]
+  has: 'function setSaleStatus(SaleStatus status) external onlyOwner { saleStatus = status;'
+  says: 'the owner can set the state it needs with setSaleStatus'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x48a8c300a83a71917db62ffe732c4ce7448c4343'
+  fn: 'owner()(address)'
+  is: '0xeccf0da7bc07837d82acecedf57091af96b1e0f3'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -97,12 +122,12 @@ related: []
 
 ## What happens
 
-GotFrenchieClub checks an ECDSA signature in _isVerifiedCoupon and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+GotFrenchieClub's whitelistMint checks the ECDSA signature of a signer fixed at deployment and is shut at the block: saleStatus is not in the state whitelistMint needs. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [_isVerifiedCoupon](https://etherscan.io/address/0x48a8c300a83a71917db62ffe732c4ce7448c4343#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x48a8c300a83a71917db62ffe732c4ce7448c4343#code); the verified source has no function that writes it afterwards.
+- At the block whitelistMint is shut; the owner can reopen it with [setSaleStatus](https://etherscan.io/address/0x48a8c300a83a71917db62ffe732c4ce7448c4343#code).
 - The address recovered in its latest signature check on record is [0xd320…f952](https://etherscan.io/address/0xd320b0c113511a3bbf190d69949caded4887f952), an account without code.
 
 ## Reviewer notes
@@ -115,7 +140,7 @@ _isVerifiedCoupon (contracts/gotfrenchie.sol, line 197) recovers a signer on lin
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-12-26, recovering 0xd320…f952; 9 transactions called the address in the 90 days before the block.
+- The signature path is dormant: saleStatus() is 2 at the block, so whitelistMint reverts (line 210). The owner, an account without code that has sent transactions, can set the state it needs with setSaleStatus (line 127); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -123,3 +148,4 @@ _isVerifiedCoupon (contracts/gotfrenchie.sol, line 197) recovers a signer on lin
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

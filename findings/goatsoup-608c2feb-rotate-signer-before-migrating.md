@@ -4,7 +4,7 @@ format: 2
 title: 'GoatSoup: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Mint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x608c2feb6b80993b26ffb6fa84f454ad3ac38bf0'
+  file: 'GoatSoup.sol'
+  line: 55
+  has: 'require(saleLive, "NOT_RELEASED");'
+  says: 'mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x608c2feb6b80993b26ffb6fa84f454ad3ac38bf0'
+  fn: 'saleLive()(bool)'
+  is: false
+  says: 'saleLive at the block: mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x608c2feb6b80993b26ffb6fa84f454ad3ac38bf0'
+  file: 'GoatSoup.sol'
+  lines: [99, 100]
+  has: 'function flipSaleState() external onlyOwner { saleLive = !saleLive;'
+  says: 'the owner can turn it on with flipSaleState'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x608c2feb6b80993b26ffb6fa84f454ad3ac38bf0'
+  fn: 'owner()(address)'
+  is: '0xdffa053e43c3285f2e865c4619edda94f84284bc'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -86,12 +112,12 @@ related: []
 
 ## What happens
 
-GoatSoup checks an ECDSA signature in verifyPublicMint and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+GoatSoup's mint checks the stored signer's ECDSA signature, and at the block mint is shut: saleLive is off. The owner can turn it on; then a signer that takes real code breaks mint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [verifyPublicMint](https://etherscan.io/address/0x608c2feb6b80993b26ffb6fa84f454ad3ac38bf0#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0x608c2feb6b80993b26ffb6fa84f454ad3ac38bf0#code) changes the signer; only the owner can call it.
+- [setSignerAddress and flipSaleState](https://etherscan.io/address/0x608c2feb6b80993b26ffb6fa84f454ad3ac38bf0#code) change the signer and reopen mint, which is shut at the block.
 - The address recovered in its latest signature check on record is [0x818c…96a1](https://etherscan.io/address/0x818cda2ba9cbc2de202105e08df37a26793f96a1), an account without code.
 
 ## Reviewer notes
@@ -104,7 +130,7 @@ verifyPublicMint (GoatSoup.sol, line 44) recovers a signer on line 46 and tests 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-01-17, recovering 0x818c…96a1; 87 transactions called the address in the 90 days before the block.
+- The signature path is dormant: saleLive() is false at the block, so mint reverts (line 55). The owner, an account without code that has sent transactions, can turn it on with flipSaleState (line 99); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +138,4 @@ verifyPublicMint (GoatSoup.sol, line 44) recovers a signer on line 46 and tests 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

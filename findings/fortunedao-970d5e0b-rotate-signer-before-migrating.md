@@ -4,7 +4,7 @@ format: 2
 title: 'FortuneDao: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'WhitelistMint is closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x970d5e0bd5c4f193fccf7fd579590c5f5c69b2d9'
+  file: 'FortuneDao.sol'
+  line: 1772
+  has: 'require(status == Status.WhitelistSale, "WhitelistSale is not active.");'
+  says: 'whitelistMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x970d5e0bd5c4f193fccf7fd579590c5f5c69b2d9'
+  fn: 'status()(uint8)'
+  is: 3
+  says: 'status at the block: whitelistMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x970d5e0bd5c4f193fccf7fd579590c5f5c69b2d9'
+  file: 'FortuneDao.sol'
+  lines: [1838, 1839]
+  has: 'function setStatus(Status _status) external onlyOwner { status = _status;'
+  says: 'the owner can set the state it needs with setStatus'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x970d5e0bd5c4f193fccf7fd579590c5f5c69b2d9'
+  fn: 'owner()(address)'
+  is: '0xfd082ab802849980e4a07297ad7ef0e2a94a0a53'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -86,12 +112,12 @@ related: []
 
 ## What happens
 
-FortuneDao checks an ECDSA signature in _verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+FortuneDao's whitelistMint checks the stored signer's ECDSA signature and is shut at the block: status is not in the state whitelistMint needs. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [_verify](https://etherscan.io/address/0x970d5e0bd5c4f193fccf7fd579590c5f5c69b2d9#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x970d5e0bd5c4f193fccf7fd579590c5f5c69b2d9#code) changes the signer; only the owner can call it.
+- [setSigner and setStatus](https://etherscan.io/address/0x970d5e0bd5c4f193fccf7fd579590c5f5c69b2d9#code) change the signer and reopen whitelistMint, which is shut at the block.
 - The address recovered in its latest signature check on record is [0xa6d9…b6dc](https://etherscan.io/address/0xa6d9e1682dca1080463caea9470d775ec208b6dc), an account without code.
 
 ## Reviewer notes
@@ -104,7 +130,7 @@ _verify (FortuneDao.sol, line 1728) recovers a signer on line 1733 and tests it 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-04-15, recovering 0xa6d9…b6dc; 5 transactions called the address in the 90 days before the block.
+- The signature path is dormant: status() is 3 at the block, so whitelistMint reverts (line 1772). The owner, an account without code that has sent transactions, can set the state it needs with setStatus (line 1838); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +138,4 @@ _verify (FortuneDao.sol, line 1728) recovers a signer on line 1733 and tests it 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

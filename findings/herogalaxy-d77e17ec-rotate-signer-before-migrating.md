@@ -4,7 +4,7 @@ format: 2
 title: 'HeroGalaxy: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'PresaleMint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -80,6 +80,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xd77e17ecc3942b6e83f67c56999c5230c70a85a4'
+  file: 'HeroGalaxy.sol'
+  line: 104
+  has: 'require(presaleActive, "Presale is not active");'
+  says: 'presaleMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xd77e17ecc3942b6e83f67c56999c5230c70a85a4'
+  fn: 'presaleActive()(bool)'
+  is: false
+  says: 'presaleActive at the block: presaleMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xd77e17ecc3942b6e83f67c56999c5230c70a85a4'
+  file: 'HeroGalaxy.sol'
+  lines: [69, 70]
+  has: 'function setPresaleActive(bool _active) external onlyOwner { presaleActive = _active;'
+  says: 'the owner can turn it on with setPresaleActive'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xd77e17ecc3942b6e83f67c56999c5230c70a85a4'
+  fn: 'owner()(address)'
+  is: '0x68e441d72ba9c0cc7d07117fc2f62dcbd09663e7'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -93,12 +119,12 @@ related: []
 
 ## What happens
 
-HeroGalaxy checks an ECDSA signature in verifyOwnerSignature and accepts only its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+HeroGalaxy's presaleMint checks its owner's ECDSA signature, and at the block presaleMint is shut: presaleActive is off. The owner can turn it on; then a signer that takes real code breaks presaleMint. EIP-7702 delegations still work. Ownership can move first.
 
 ## Evidence
 
 - [verifyOwnerSignature](https://etherscan.io/address/0xd77e17ecc3942b6e83f67c56999c5230c70a85a4#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0xd77e17ecc3942b6e83f67c56999c5230c70a85a4#code) changes the signer.
+- [transferOwnership and setPresaleActive](https://etherscan.io/address/0xd77e17ecc3942b6e83f67c56999c5230c70a85a4#code) change the signer and reopen presaleMint, which is shut at the block.
 - The signer at the block is [0x68e4…63e7](https://etherscan.io/address/0x68e441d72ba9c0cc7d07117fc2f62dcbd09663e7), an account without code.
 
 ## Reviewer notes
@@ -111,7 +137,7 @@ verifyOwnerSignature (contracts/HeroGalaxy.sol, line 82) recovers a signer on li
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-03-31, recovering 0x01cf…70a0; 86 transactions called the address in the 90 days before the block.
+- The signature path is dormant: presaleActive() is false at the block, so presaleMint reverts (line 104). The owner, an account without code that has sent transactions, can turn it on with setPresaleActive (line 69); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +145,4 @@ verifyOwnerSignature (contracts/HeroGalaxy.sol, line 82) recovers a signer on li
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

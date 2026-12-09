@@ -4,7 +4,7 @@ format: 2
 title: 'GotterhavnRenaissance: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'PrivateMint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x87670285fd67bff278003eb35b9a7850a8c33623'
+  file: 'GotterhavnRenaissance.sol'
+  line: 59
+  has: 'require(privateSale, "Private sale not open yet");'
+  says: 'privateMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x87670285fd67bff278003eb35b9a7850a8c33623'
+  fn: 'privateSale()(bool)'
+  is: false
+  says: 'privateSale at the block: privateMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x87670285fd67bff278003eb35b9a7850a8c33623'
+  file: 'GotterhavnRenaissance.sol'
+  lines: [34, 35]
+  has: 'function toggleSale(bool _private, bool _public) external onlyOwner { privateSale = _private;'
+  says: 'the owner can turn it on with toggleSale'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x87670285fd67bff278003eb35b9a7850a8c33623'
+  fn: 'owner()(address)'
+  is: '0xcf8e8b9ebffed3706dffdb71043fd31a80d7d6d2'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -86,12 +112,12 @@ related: []
 
 ## What happens
 
-GotterhavnRenaissance checks an ECDSA signature in isPrivateList and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+GotterhavnRenaissance's privateMint checks the stored signer's ECDSA signature, and at the block privateMint is shut: privateSale is off. The owner can turn it on; then a signer that takes real code breaks privateMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [isPrivateList](https://etherscan.io/address/0x87670285fd67bff278003eb35b9a7850a8c33623#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0x87670285fd67bff278003eb35b9a7850a8c33623#code) changes the signer; only the owner can call it.
+- [setSignerAddress and toggleSale](https://etherscan.io/address/0x87670285fd67bff278003eb35b9a7850a8c33623#code) change the signer and reopen privateMint, which is shut at the block.
 - The address recovered in its latest signature check on record is [0xc610…a091](https://etherscan.io/address/0xc6105f19e006cc11b5f553e89fa705e9f870a091), an account without code.
 
 ## Reviewer notes
@@ -104,7 +130,7 @@ isPrivateList (GotterhavnRenaissance.sol, line 70) recovers a signer on line 85 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-02-01, recovering 0xc610…a091; 2 transactions called the address in the 90 days before the block.
+- The signature path is dormant: privateSale() is false at the block, so privateMint reverts (line 59). The owner, an account without code that has sent transactions, can turn it on with toggleSale (line 34); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +138,4 @@ isPrivateList (GotterhavnRenaissance.sol, line 70) recovers a signer on line 85 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'Hyperion: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Group1Mint is closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xad3a38d34a1a907a6a61fc2fe9d26bf2e3109216'
+  file: 'Hyperion.sol'
+  line: 72
+  has: 'if(saleStatus != SaleStatus.GROUP1) revert SaleNotStarted();'
+  says: 'group1Mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xad3a38d34a1a907a6a61fc2fe9d26bf2e3109216'
+  fn: 'saleStatus()(uint8)'
+  is: 2
+  says: 'saleStatus at the block: group1Mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xad3a38d34a1a907a6a61fc2fe9d26bf2e3109216'
+  file: 'Hyperion.sol'
+  lines: [105, 106]
+  has: 'function setGroup1On() external onlyOwner { saleStatus = SaleStatus.GROUP1;'
+  says: 'the owner can set the state it needs with setGroup1On'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xad3a38d34a1a907a6a61fc2fe9d26bf2e3109216'
+  fn: 'owner()(address)'
+  is: '0x44dc5ec08715a70ad4b7fa97ddba41130867074f'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -86,12 +112,12 @@ related: []
 
 ## What happens
 
-Hyperion accepts a call to group1Mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Hyperion's group1Mint checks the stored signer's ECDSA signature and is shut at the block: saleStatus is not in the state group1Mint needs. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [group1Mint](https://etherscan.io/address/0xad3a38d34a1a907a6a61fc2fe9d26bf2e3109216#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xad3a38d34a1a907a6a61fc2fe9d26bf2e3109216#code) changes the signer; only the owner can call it.
+- [setSigner and setGroup1On](https://etherscan.io/address/0xad3a38d34a1a907a6a61fc2fe9d26bf2e3109216#code) change the signer and reopen group1Mint, which is shut at the block.
 - The address recovered in its latest signature check on record is [0x44dc…074f](https://etherscan.io/address/0x44dc5ec08715a70ad4b7fa97ddba41130867074f), an account without code.
 
 ## Reviewer notes
@@ -104,7 +130,7 @@ group1Mint (contracts/Hyperion.sol, line 71) recovers a signer on line 75 and te
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-01-28, recovering 0x44dc…074f; 19 transactions called the address in the 90 days before the block.
+- The signature path is dormant: saleStatus() is 2 at the block, so group1Mint reverts (line 72). The owner, an account without code that has sent transactions, can set the state it needs with setGroup1On (line 105); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +138,4 @@ group1Mint (contracts/Hyperion.sol, line 71) recovers a signer on line 75 and te
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

@@ -4,8 +4,7 @@ format: 2
 title: 'FreshFools: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: 'The contract is paused at the block. If the owner reopens it, a signer with real code breaks it for good.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +73,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x40abc0be46decb904464c97ce0d804a839c70d60'
+  file: 'FF.sol'
+  line: 86
+  has: 'require(!publicMintPaused, "Mint is paused");'
+  says: 'mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x40abc0be46decb904464c97ce0d804a839c70d60'
+  fn: 'publicMintPaused()(bool)'
+  is: true
+  says: 'publicMintPaused at the block: mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x40abc0be46decb904464c97ce0d804a839c70d60'
+  file: 'FF.sol'
+  lines: [140, 141]
+  has: 'function setPaused() external onlyOwner { publicMintPaused = !publicMintPaused;'
+  says: 'the owner can unpause it with setPaused'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x40abc0be46decb904464c97ce0d804a839c70d60'
+  fn: 'owner()(address)'
+  is: '0x4c38ad66cc2dc4a9fd91bc13eb60e7fb1557e5b8'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -87,12 +112,12 @@ related: []
 
 ## What happens
 
-FreshFools accepts a call to mint only with an ECDSA signature of a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+FreshFools's mint checks the ECDSA signature of a signer fixed at deployment, and at the block mint is shut: the contract is paused. The owner can unpause it; then a signer that takes real code breaks mint. EIP-7702 delegations still work. The signer is fixed, so that needs a new contract.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0x40abc0be46decb904464c97ce0d804a839c70d60#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x40abc0be46decb904464c97ce0d804a839c70d60#code); the verified source has no function that writes it afterwards.
+- At the block the contract is paused; the owner can unpause it with [setPaused](https://etherscan.io/address/0x40abc0be46decb904464c97ce0d804a839c70d60#code).
 - The address recovered in its latest signature check on record is [0xcadf…4acf](https://etherscan.io/address/0xcadfe631d1bc9485714dd7babfad0a1a60684acf), an account without code.
 
 ## Reviewer notes
@@ -105,7 +130,7 @@ mint (contracts/FF.sol, line 85) recovers a signer on line 96 and tests it on li
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-04-24, recovering 0xcadf…4acf; 198 transactions called the address in the 90 days before the block.
+- The signature path is dormant: publicMintPaused() is true at the block, so mint reverts (line 86). The owner, an account without code that has sent transactions, can unpause it with setPaused (line 140); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +138,4 @@ mint (contracts/FF.sol, line 85) recovers a signer on line 96 and tests it on li
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

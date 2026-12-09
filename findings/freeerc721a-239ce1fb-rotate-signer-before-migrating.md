@@ -4,7 +4,7 @@ format: 2
 title: 'FreeERC721A: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The contract is paused at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x239ce1fb790d5b829fe7a40a3d54cb825a403bb3'
+  file: 'FreeERC721A.sol'
+  line: 1687
+  has: 'require(!mintPaused, "Minting is currently paused");'
+  says: 'mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x239ce1fb790d5b829fe7a40a3d54cb825a403bb3'
+  fn: 'mintPaused()(bool)'
+  is: true
+  says: 'mintPaused at the block: mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x239ce1fb790d5b829fe7a40a3d54cb825a403bb3'
+  file: 'FreeERC721A.sol'
+  lines: [1638, 1639]
+  has: 'function togglePauseMinting() external onlyOwner { mintPaused = !mintPaused;'
+  says: 'the owner can unpause it with togglePauseMinting'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x239ce1fb790d5b829fe7a40a3d54cb825a403bb3'
+  fn: 'owner()(address)'
+  is: '0xe1432944a2fe49451131803646518022a2aa21fc'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -105,12 +131,12 @@ related: []
 
 ## What happens
 
-FreeERC721A accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setDeployerAddress changes the signer.
+FreeERC721A's mint checks the stored signer's ECDSA signature, and at the block mint is shut: the contract is paused. The owner can unpause it; then a signer that takes real code breaks mint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0x239ce1fb790d5b829fe7a40a3d54cb825a403bb3#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setDeployerAddress](https://etherscan.io/address/0x239ce1fb790d5b829fe7a40a3d54cb825a403bb3#code) changes the signer; only the owner can call it.
+- [setDeployerAddress and togglePauseMinting](https://etherscan.io/address/0x239ce1fb790d5b829fe7a40a3d54cb825a403bb3#code) change the signer and reopen mint, which is shut at the block.
 - The signer at the block is [0xe143…21fc](https://etherscan.io/address/0xe1432944a2fe49451131803646518022a2aa21fc), an account without code.
 
 ## Reviewer notes
@@ -123,7 +149,7 @@ mint (FreeERC721A.sol, line 1685) recovers a signer on line 1698 and tests it on
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-07-15; 66 transactions called the address in the 90 days before the block. 26 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: mintPaused() is true at the block, so mint reverts (line 1687). The owner, an account without code that has sent transactions, can unpause it with togglePauseMinting (line 1638); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +157,4 @@ mint (FreeERC721A.sol, line 1685) recovers a signer on line 1698 and tests it on
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

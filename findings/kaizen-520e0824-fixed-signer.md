@@ -4,8 +4,7 @@ format: 2
 title: 'Kaizen: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: 'PrivateMint is switched off at the block. If the owner reopens it, a signer with real code breaks it for good.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +73,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x520e08245865af97709f9d693a21901e78c7f645'
+  file: 'Kaizen.sol'
+  line: 1612
+  has: 'require(privateLive, "MINT_CLOSED");'
+  says: 'privateMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x520e08245865af97709f9d693a21901e78c7f645'
+  fn: 'privateLive()(bool)'
+  is: false
+  says: 'privateLive at the block: privateMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x520e08245865af97709f9d693a21901e78c7f645'
+  file: 'Kaizen.sol'
+  lines: [1625, 1626]
+  has: 'function togglePrivateStatus() external onlyOwner { privateLive = !privateLive;'
+  says: 'the owner can turn it on with togglePrivateStatus'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x520e08245865af97709f9d693a21901e78c7f645'
+  fn: 'owner()(address)'
+  is: '0x033f5309d68fdc671bb1ed9174e4e1a96d5b9cb3'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -87,12 +112,12 @@ related: []
 
 ## What happens
 
-Kaizen checks an ECDSA signature in matchAddresSigner and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+Kaizen's privateMint checks the ECDSA signature of a signer fixed at deployment and is shut at the block: privateLive is off. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [matchAddresSigner](https://etherscan.io/address/0x520e08245865af97709f9d693a21901e78c7f645#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x520e08245865af97709f9d693a21901e78c7f645#code); the verified source has no function that writes it afterwards.
+- At the block privateLive is off; the owner can turn it on with [togglePrivateStatus](https://etherscan.io/address/0x520e08245865af97709f9d693a21901e78c7f645#code).
 - The address recovered in its latest signature check on record is [0x9cf3…23ac](https://etherscan.io/address/0x9cf3870d4fcee7b7b740a5d2782cb266eabd23ac), an account without code.
 
 ## Reviewer notes
@@ -105,7 +130,7 @@ matchAddresSigner (Kaizen.sol, line 1585) recovers a signer on line 1587 and tes
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-04-11, recovering 0x9cf3…23ac; 16 transactions called the address in the 90 days before the block.
+- The signature path is dormant: privateLive() is false at the block, so privateMint reverts (line 1612). The owner, an account without code that has sent transactions, can turn it on with togglePrivateStatus (line 1625); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +138,4 @@ matchAddresSigner (Kaizen.sol, line 1585) recovers a signer on line 1587 and tes
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.
