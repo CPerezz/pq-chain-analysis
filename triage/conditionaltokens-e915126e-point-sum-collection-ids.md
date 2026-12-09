@@ -5,7 +5,7 @@ title: Market collateral can be redeemed twice once BN254 discrete logs fall
 status: candidate
 severity: CRITICAL
 justification: Pooled collateral pays twice once discrete logs fall; immutable, no admin, and holders cannot all move.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-30
 study:
 as_of: 2026-12-08
