@@ -92,7 +92,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getVerifier calls BN254 pairing; facet 0x74dc1935 has finalizeEthWithdrawal and the diamond holds 0.55 ETH at 26588000; no setVerifier, only executeUpgrade (Admin.sol 106)"
+  claims: "d240a1d23dfd917ba7434ef0926a509c38017a1d5b68c3b8aeeb16804a370ca8"
 related: []
 ---
 
