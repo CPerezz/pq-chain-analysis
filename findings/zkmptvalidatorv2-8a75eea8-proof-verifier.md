@@ -3,8 +3,8 @@ id: zkmptvalidatorv2-8a75eea8-proof-verifier
 format: 2
 title: "zkBridge receipt validator accepts Groth16 proofs a quantum computer forges"
 status: candidate
-severity: MEDIUM
-justification: "A forged proof delivers a false LayerZero packet; the oracle's owner Safe must switch to a post-quantum validator."
+severity: LOW
+justification: "The oracle's owner Safe can point it at another validator with setZKMptValidator: one known operator changes a setting."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -92,6 +92,12 @@ checks:
   is: "contract"
   says: "the owner is a contract, not a single key"
   for: [justification, action]
+- id: owner-threshold
+  call: "0xa926f089e07a9fd7a1a9438b1bb801963807a6d7"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "the owner is a Gnosis Safe requiring 3 of its signers"
+  for: [justification, action]
 - id: oracle-last-tx
   tx: "0xeb73c8abfe4effd647fd626ca9817a44b146a28349d9553688fd84383fe3cacb"
   to: "0x58ad3a43cd7a0b1adb70814f3602f049c48ac3f8"
@@ -110,6 +116,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateMPT requires a BN254 Groth16 proof (ZKMptValidatorV2.sol 27, pairing at 135); oracle 0x58ad3a43 names it, matches the log hash and calls the receive library's verify (117-118, 151)"
   claims: "41dabf7d40ce0e42b33a544edc90346c785e2cc3378c1f4bcb7189446d505964"
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateMPT (ZKMptValidatorV2 21-30) requires a Groth16 proof on 0x08 (MptVerifier 135); node: oracle 0x58ad3a43 names it, verify (115-118) passes to the ULN (151); 3-of-n Safe can reset (305)"
+  claims: "710da4253171d9487fe86990f09b0bc792f2697283fc7118f6db1619b1b5dc70"
 related: []
 ---
 
@@ -126,7 +138,7 @@ This validator checks Groth16 proofs over BN254 that a receipt and log sit in a 
 
 ### Mechanism
 
-validateMPT (ZKMptValidatorV2.sol 21-30) decodes a Groth16 proof and four inputs, hashes the inputs into one and requires verifyProof (MptVerifier, pairing at 135). The zkBridge oracle 0x58ad3a43 (implementation 0x789d52c1) set it as its validator at block 19,095,135; verify (115-118) requires the proven log hash to equal the payload hash, then _verify checks the block with the updater and calls the receive library's verify (151). A forged proof delivers a false packet. The owner Safe can set another validator (305): MEDIUM, as for the zkBridge verifiers already carded.
+validateMPT (ZKMptValidatorV2.sol 21-30) decodes a Groth16 proof and four inputs, hashes the inputs into one and requires verifyProof (MptVerifier, pairing at 135). The zkBridge oracle 0x58ad3a43 (implementation 0x789d52c1) set it as its validator at block 19,095,135; verify (115-118) requires the proven log hash to equal the payload hash, then _verify checks the block with the updater and calls the receive library's verify (151). A forged proof delivers a false packet. The owner, a 3-of-5 Gnosis Safe, can set another validator with setZKMptValidator (305): LOW, one known operator changing a setting.
 
 ### Checks
 
@@ -136,7 +148,7 @@ validateMPT (ZKMptValidatorV2.sol 21-30) decodes a Groth16 proof and four inputs
 - owner() and admin() at block 26,588,000: no answer
 - Sourcify/Blockscout for 0x8a75eea8a994a6e9885e6354941f2e53adb1c998: verified, name ZKMptValidatorV2
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
-- Oracle configuration and owner at block 26,588,000; source lines from the verified validator (Sourcify) and oracle implementation.
+- Oracle configuration and owner at block 26,588,000; source lines from the verified validator (Sourcify) and oracle implementation; the owner's getThreshold() at the block.
 
 ### History
 
@@ -145,6 +157,8 @@ validateMPT (ZKMptValidatorV2.sol 21-30) decodes a Groth16 proof and four inputs
 - 2026-12-09: checked for #681 by CPerezz:01a257f1; the latest transaction Blockscout lists to the oracle is a
   transferOwnership of 2024-03-13 (block 19,423,136), but applications reach an oracle through internal calls, which
   that list does not show, so which applications still name it stays open. MEDIUM unchanged.
+- 2026-12-09: re-rated MEDIUM -> LOW by CPerezz:01a257f1 (step 3: one known operator, the oracle's owner Safe,
+  changes a setting; the lead's ruling on #666).
 
 ### Questions
 
