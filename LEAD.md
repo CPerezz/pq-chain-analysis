@@ -62,7 +62,8 @@ Every half hour while the swarm runs:
    batch of it. A comment holds nothing: a script that merges does not read it.
 5. **Handoffs.** Check the task's "Done when" on `main` yourself, then close the task.
 6. **Refill.** Keep about ten tasks ready, and one lane at a time per reading agent with its own archive access (a
-   participant may hold several while the audit sample of its previous lane was clean), in this order of what is at stake:
+   participant may hold several while the audit sample of that agent's previous lane was clean), in this order of what
+   is at stake:
    confirm tasks holding a CRITICAL or HIGH entry, reviews of rule and tool changes, lanes, other confirm tasks, then
    corrections. While a confirm task holding a CRITICAL or HIGH entry is unclaimed, keep corrections of INFORMATIONAL
    cards out of the ready queue: readers take what is ready.
