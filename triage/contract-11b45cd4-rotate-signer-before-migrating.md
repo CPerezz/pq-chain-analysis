@@ -1,10 +1,10 @@
 ---
 id: contract-11b45cd4-rotate-signer-before-migrating
 format: 2
-title: DepositAddress refund signer must move funds out before taking real code
+title: DepositAddress refunds lock if their fixed refund signer takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the refund signer moves to real code; flush and refund stay open to anyone.
+justification: Breaks only if the refund signer moves its account to real code; it cannot be replaced, so refunds lock.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -29,9 +29,9 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: Have the refund signer redirect any pending refundTo before its account takes real code; flush and plain
-  refund keep working for anyone.
+impact: funds-locked
+action: Have the refund signer take back any refundable balance before its account takes real code; the signer cannot
+  be replaced.
 evidence_level: source
 checks:
 - id: clone
@@ -73,15 +73,22 @@ checks:
   file: src/DepositAddress.sol
   line: 45
   has: "function flush() external {"
-  says: flush is permissionless and needs no signature
-  for: [evidence-2, action]
-- id: refund-open
+  says: flush, which wraps the underlying asset into the burn address, is permissionless and needs no signature
+  for: [what, notes]
+- id: refund-closed
   source: "0xa5da6cdef7b5955075b9a1157296b0e79783964b"
   file: src/DepositAddress.sol
-  line: 65
-  has: "function refund(address asset) external {"
-  says: plain refund, to the fixed refund address, is permissionless and needs no signature
-  for: [evidence-2, action]
+  lines: [66, 67]
+  has: "(ZERC20 token,, address refundAddress,,,,,) = _args();\n        require(refundAddress != address(0), NotRefundable());"
+  says: plain refund reverts when the clone has no refund address, which is the case for a clone with a refund signer
+  for: [what, evidence-2, justification, action]
+- id: refund-scope
+  source: "0xa5da6cdef7b5955075b9a1157296b0e79783964b"
+  file: src/DepositAddress.sol
+  line: 63
+  has: "///         address: zERC20 minted here by a rage exit, underlying that cannot be wrapped, or a"
+  says: refunds are what flush cannot take, such as zERC20 minted here by a rage exit or a wrong token
+  for: [what, evidence-2]
 - id: refundsigner-args
   bytecode: "0x11b45cd4192b03d4746d60fb9ced95d4d5dd3fbc"
   has: "00000000000000000000000009f3a6fb07b688a0bf918e118f06a8590b6b71f0"
@@ -112,14 +119,14 @@ related: []
 
 ## What happens
 
-This DepositAddress clone sends any asset to a recipient its fixed refund signer signs for. If that signer takes
-real code, the signature stops recovering and this path stops; the clone's normal flush and fixed-address refund
-still work for anyone.
+This DepositAddress clone wraps deposits into a burn address by a public flush. What flush cannot take, such as tokens
+a rage exit mints here, leaves only by refundTo, signed by the clone's fixed refund signer. If that signer's account
+takes real code, those refunds lock.
 
 ## Evidence
 
 - [refundTo](https://sourcify.dev/#/lookup/0xa5da6cdef7b5955075b9a1157296b0e79783964b) pays any recipient the signer names, needing only an ECDSA signature from the clone's fixed refund signer.
-- [flush](https://sourcify.dev/#/lookup/0xa5da6cdef7b5955075b9a1157296b0e79783964b) and [refund](https://sourcify.dev/#/lookup/0xa5da6cdef7b5955075b9a1157296b0e79783964b) need no signature and keep paying out to their fixed addresses.
+- [refund](https://sourcify.dev/#/lookup/0xa5da6cdef7b5955075b9a1157296b0e79783964b), the unsigned refund, reverts for this clone: it has a refund signer and no refund address.
 
 ## Reviewer notes
 
@@ -134,9 +141,10 @@ deadline with `ECDSA.recover` (lines 81-82), which reverts rather than returning
 has no ERC-1271 fallback. Under EIP-8151 a signer with real code makes `ecrecover` return no address, so recovery
 always fails and refundTo can never again be called for this clone. The refund signer is fixed in the clone's
 immutable args with no setter in the implementation, so no function lets the signer replace itself; only a new
-clone, deployed with a fresh signer, restores the path. flush (line 45) and plain refund (line 65), which pay out
-to the fixed burn and refund addresses from the same immutable args, are permissionless and need no signature at
-all, so the clone is never fully locked: only the signed refund-to-anyone path is lost.
+clone, deployed with a fresh signer, restores the path. flush (line 45) stays permissionless, but it only wraps the
+underlying asset into the burn address. Plain refund (line 65) reverts NotRefundable when the clone has no refund
+address (line 67), and this clone has none, so zERC20 minted here by a rage exit, underlying that cannot be wrapped
+or a wrong token (lines 62-64) leave only by refundTo, and stay locked once the signer's account has real code.
 
 ### Checks
 
@@ -144,10 +152,12 @@ all, so the clone is never fully locked: only the signed refund-to-anyone path i
   holding priced value today; this is the family's first row (no account of the family holds value at the block).
 - The refund signer `0x09f3a6fb…` is a plain address with no code.
 - Ruled out: a fixed gas: ECDSA.recover runs with no gas limit set by the code.
-- Ruled out: a locked contract: flush and refund pay out the clone's whole balance of an asset with no signature,
-  to addresses fixed at deployment; only refundTo, which can send to any address the signer names, is lost.
+- Ruled out: an unsigned way out of a refund: plain refund reverts with no refund address (line 67), and flush takes
+  only the underlying asset, into the burn address.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #555, family F25 of the post-snapshot proxy rows).
+- 2026-12-09: corrected on integration: plain refund is closed for a clone with a refund signer, so the impact is
+  funds-locked, not liveness.
