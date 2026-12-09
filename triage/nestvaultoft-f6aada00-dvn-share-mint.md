@@ -4,7 +4,7 @@ format: 2
 title: "Plume Nest vault mints shares on forgeable DVN signatures"
 status: candidate
 severity: MEDIUM
-justification: "A forged delivery mints vault shares redeemable for its USDC; the delegate can switch DVNs."
+justification: "A forged delivery mints vault shares, but holders cannot start a redemption at the block; the delegate can switch DVNs."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -78,6 +78,42 @@ checks:
   for:
   - justification
   - action
+- id: r1
+  call: "0xf6aada00bc2a206f06bce86ddd8348b70daa1059"
+  fn: "share()(address)"
+  is: "0xdddd73f5df1f0dc31373357beac77545dc5a6f3f"
+  says: "the vault's shares are the token 0xdddd73f5"
+  for:
+  - what
+  - notes
+- id: r2
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xdddd73f5df1f0dc31373357beac77545dc5a6f3f"]
+  is: 35842184126
+  says: "the share token holds 35,842 USDC"
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: r3
+  call: "0xbe4c092a785b5c929fb1d2eda63b41ccc497601f"
+  fn: "isCapabilityPublic(address,bytes4)(bool)"
+  args: ["0xf6aada00bc2a206f06bce86ddd8348b70daa1059", "0x77a84317"]
+  is: false
+  says: "instantRedeem is not public"
+  for:
+  - what
+  - evidence-1
+- id: r4
+  call: "0xbe4c092a785b5c929fb1d2eda63b41ccc497601f"
+  fn: "isCapabilityPublic(address,bytes4)(bool)"
+  args: ["0xf6aada00bc2a206f06bce86ddd8348b70daa1059", "0x7d41c86e"]
+  is: false
+  says: "nor is requestRedeem"
+  for:
+  - what
+  - evidence-1
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -92,18 +128,18 @@ related:
 
 ## What happens
 
-This Nest vault takes USDC and issues shares, and its OFT side mints shares when LayerZero delivers a transfer from eid 30370. It holds 1 USDC. A forged delivery from DVNs that check ECDSA keys would mint shares that redeem against that USDC.
+This Nest vault mints shares when LayerZero delivers a transfer from eid 30370. At the block a holder cannot start a redemption: instantRedeem and requestRedeem need a role. A forged mint reaches the share token's 35,842 USDC only if a role holder redeems it.
 
 ## Evidence
 
-- [_credit](https://etherscan.io/address/0xd282fb66e56cf2873a75fbb2e15d785c5901c0b2#code) mints shares with no assets in; the vault holds 1 USDC.
+- [_credit](https://etherscan.io/address/0xd282fb66e56cf2873a75fbb2e15d785c5901c0b2#code) mints shares with no assets in; its [authority](https://etherscan.io/address/0xbe4c092a785b5c929fb1d2eda63b41ccc497601f#readContract) keeps instantRedeem and requestRedeem closed to holders.
 - Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) needs 3 required DVNs for messages from eid 30370.
 
 ## Reviewer notes
 
 ### Mechanism
 
-NestVaultOFT (implementation 0xd282fb66) is a NestVaultCore with OFTCoreUpgradeable. _credit (line 122-125) calls SHARE.enter with zero assets, minting shares to the recipient. Shares redeem through requestRedeem, which an operator fulfils, or instantRedeem (NestVaultCore.sol line 342), which requiresAuth. For eid 30370, its busiest source over the 90 days to the block, ReceiveUln302 requires DVNs 0x38027580, 0x589dedbd, 0xa59ba433 and no optional ones; the endpoint delegate 0xa08a0dc4 can change that config.
+NestVaultOFT (implementation 0xd282fb66) is a NestVaultCore with OFTCoreUpgradeable. _credit (line 122-125) calls SHARE.enter with zero assets, minting shares to the recipient. Shares redeem through requestRedeem or instantRedeem (NestVaultCore.sol line 342), both requiresAuth; the vault's authority 0xbe4c092a makes neither public at the block, so only a role holder can start a redemption, which pays from the share token 0xdddd73f5. For eid 30370, its busiest source over the 90 days to the block, ReceiveUln302 requires DVNs 0x38027580, 0x589dedbd, 0xa59ba433 and no optional ones; the endpoint delegate 0xa08a0dc4 can change that config.
 
 ### Checks
 
@@ -119,7 +155,8 @@ NestVaultOFT (implementation 0xd282fb66) is a NestVaultCore with OFTCoreUpgradea
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #404; proposed MEDIUM.
+- 2026-12-09: redeem path and value basis added for issue #404 (lead, 2026-12-09: minting shares counts as a release).
 
 ### Questions
 
-- Would an operator fulfil redemptions of forged shares, and who may call instantRedeem? These bound what a forged mint can take.
+- Which roles may call instantRedeem and requestRedeem here, and would they redeem shares a forged delivery minted? Without a public redeem path the card claims no direct loss.
