@@ -2,9 +2,9 @@
 id: tallyverifier-11f40d8c-sp1-proof
 format: 2
 title: TallyVerifier accepts vote tallies on SP1 proofs a quantum computer could forge
-status: candidate
-severity:
-justification:
+status: confirmed
+severity: LOW
+justification: 'A forged tally could misstate a round''s payout, but only an allowlisted prover submits and the owner can pause.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -24,13 +24,13 @@ contract:
   admin: "0x31abec2d5727fcf21ea55b6ad773e273180c65cd"
 value:
   usd: 0
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
   last:
-impact:
-action:
+impact: funds-loss
+action: 'Prove tallies on a post-quantum SP1 route of the gateway, and pause submitTallyProof until one exists.'
 evidence_level: source
 checks:
 - id: not-paused
@@ -38,7 +38,7 @@ checks:
   fn: paused()(bool)
   is: false
   says: tally submission is not paused
-  for: [what, notes]
+  for: [what, justification, notes]
 - id: groth16-verification
   source: '0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2'
   file: SP1VerifierGroth16.sol
@@ -90,6 +90,54 @@ checks:
   has: 30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47
   says: the v6.1.0 verifier's code embeds BN254's base field modulus
   for: [what]
+- id: prover-only
+  source: '0x11f40d8c061c10661577d47eccefb5a153ce0190'
+  file: TallyVerifier.sol
+  lines: [105, 109]
+  has: ') external whenNotPaused onlyProver {'
+  says: only an allowlisted prover submits, and not while paused
+  for: [what, justification, notes]
+- id: pause
+  source: '0x11f40d8c061c10661577d47eccefb5a153ce0190'
+  file: TallyVerifier.sol
+  line: 77
+  has: 'function pause() external onlyOwner {'
+  says: the owner can pause submissions
+  for: [what, justification, action]
+- id: registry
+  call: '0x11f40d8c061c10661577d47eccefb5a153ce0190'
+  fn: registry()(address)
+  is: '0x917682e054687226e24d4fcd7861fc81109f4ab4'
+  says: the VoteRegistry that receives verified tallies
+  for: [what, notes]
+- id: registry-records
+  source: '0x11f40d8c061c10661577d47eccefb5a153ce0190'
+  file: TallyVerifier.sol
+  line: 129
+  has: 'registry.recordVerifiedTally('
+  says: a verified tally is forwarded to the registry
+  for: [what, notes]
+- id: registry-pays
+  source: '0x917682e054687226e24d4fcd7861fc81109f4ab4'
+  file: VoteRegistry.sol
+  line: 784
+  has: 'IERC20(r.token).safeTransfer(matchingSplitter, matchingPoolUsed);'
+  says: the registry pays out a round's matching pool by the recorded amount
+  for: [what, whose, notes]
+- id: registry-deposits
+  source: '0x917682e054687226e24d4fcd7861fc81109f4ab4'
+  file: VoteRegistry.sol
+  line: 781
+  has: 'stakingToken.safeTransfer(directSplitter, totalDeposited);'
+  says: and the contributions deposited by voters
+  for: [whose, notes]
+- id: guardian-void
+  source: '0x917682e054687226e24d4fcd7861fc81109f4ab4'
+  file: VoteRegistry.sol
+  line: 630
+  has: 'function voidTally(bytes32 roundId) external onlyRole(GUARDIAN_ROLE) {'
+  says: a guardian can void a recorded tally
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -102,12 +150,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: TallyVerifier.sol:97-132 gates tally submission by prover permission and SP1 verification; pinned route checks and SP1VerifierGroth16.sol:80 establish the live Groth16 path."
   claims: "ff77efe467a96a3ef0f3c71d87bf384f7f7e3417e772f6f75deb3bfb58330b8e"
+- who: "skylenet:T-01a25b7d-4c67-75ec-b1c1-ed04ce5b3a90, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: route check settles it: gateway routes 0x4388a21c to the unfrozen v6.1.0 Groth16/BN254 verifier; TallyVerifier.sol:122 calls it; prover-only and pause gates confirmed in source"
+  claims: "5dbe75685a820b3fe89a6194b931928a6040fe9a79a48aebb2c5fceda9d2f453"
 related: []
 ---
 
 ## What happens
 
-TallyVerifier accepts tallies from its authorized prover after checking SP1 proofs through Succinct's gateway. Its v6.1.0 route uses Groth16 on BN254. A quantum computer could forge proofs, but submitting a tally still requires the prover's permission. The owner can pause the contract.
+TallyVerifier records voting tallies in its VoteRegistry, which pays out each round's matching pool by them, once an SP1 proof passes Succinct's gateway, whose v6.1.0 route runs Groth16 on BN254. A quantum computer could forge it, but only an allowlisted prover may submit and the owner can pause.
 
 ## Evidence
 
@@ -118,7 +172,7 @@ TallyVerifier accepts tallies from its authorized prover after checking SP1 proo
 
 ### Mechanism
 
-Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x41493c60) on the SP1 gateway or v6.1.0; listed on #350.
+submitTallyProof (105-145) is open only to allowlisted provers while not paused (109), checks the round's status, calls the immutable gateway (122), validates the public values against the round and forwards the tally to the VoteRegistry (129). The registry accepts tallies only from this contract (registry 546) and pays a round's matching pool and voters' deposits to its splitters by the recorded amounts (781-784); a guardian can void a tally (630). With a forged proof the prover could record a tally the votes do not support; nobody else can submit one. The owner can pause (77), and the gateway's route is chosen by the proof, so a post-quantum route on the gateway serves this contract. One known operator: LOW.
 
 ### Checks
 
@@ -129,12 +183,8 @@ Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x
 - Sourcify/Blockscout for 0x11f40d8c061c10661577d47eccefb5a153ce0190: verified, name TallyVerifier
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 
-### Questions
-
-- What does an accepted tally decide or release, and who relies on it?
-- With a fixed gateway, the gateway owner's route freeze is the fix (as for #364's gateway callers): LOW?
-
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
+- 2026-12-09: rated LOW (step 2): submission is limited to allowlisted provers and the owner can pause; the registry's guardian can void a tally.
