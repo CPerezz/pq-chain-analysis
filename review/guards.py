@@ -366,8 +366,8 @@ class Src:
                     mine = set(locals_of(self, hf[0]))
                     for kind, expr, gf, gl, gx in self.body_guards(hf[0], None, depth + 1):
                         sx = substitute(expr, alias) if kind != "unread" else expr
-                        if hf[0][1] in SAFE_MATH and gx == hf[0] and kind != "unread" and over_inputs(sx, fn, self):
-                            continue  # Compound's arithmetic helpers check the width or underflow of what the caller passes, never a switch
+                        if hf[0][1] in SAFE_MATH and gx == hf[0] and kind != "unread" and width_check(expr, hf[0], self):
+                            continue  # Compound's arithmetic helpers: a width or underflow bound on their numbers, never a switch
                         lift = gx == hf[0] and not any(re.search(rf"\b{re.escape(n)}\b", expr) for n in mine)
                         add(kind, sx, gf, gl, fn if lift else gx)
             for ch in t:
@@ -399,21 +399,26 @@ SAFE_MATH = {"safe32", "safe96", "add96", "sub96"}  # COMP's, UNI's and Nouns' a
 NUMBER_WORD = re.compile(r"u?int\d*|type")  # `max` of `type(uint96).max` follows a dot and is no word; a bare `max` is a name
 
 
-def over_inputs(expr, fn, src):
-    """Whether EXPR, a helper's guard in the names of its caller FN, names only FN's parameters, locals computed from them
-    alone, and numbers (`2**96`, `type(uint96).max`): a width or underflow check of what FN passes. A name of stored
-    state, `msg.sender` or a call is not, and neither is a guard that names nothing (a constant)."""
+def width_check(expr, fn, src):
+    """Whether EXPR, a guard of the arithmetic helper FN in FN's own names, orders FN's parameters, locals computed from
+    them alone, and numbers (`n < 2**96`, `b <= a`): a width or underflow bound, never a switch, whatever the caller
+    passes in (Compound's `sub96(srcRepOld, amount)`, with srcRepOld read from state: #746). Not a condition the caller
+    passes through (`require(ok)` with `ok` an argument such as `paused == 0`: #807), a name of stored state (`max`, a
+    `paused` flag), an equality, or a guard that names nothing (a constant).
+    ponytail: a flag passed as a number into a bound (`sub96(1, paused)`) is skipped; no such caller is known."""
     known, loc = set(params(fn[5])), locals_of(src, fn)
     words = lambda e: re.findall(r"(?<![\w.])[A-Za-z_]\w*", e)
     grew = True
     while grew:
         grew = False
         for n, e in loc.items():
-            if n not in known and all(w in known or NUMBER_WORD.fullmatch(w) for w in words(e)):
+            if n not in known and words(e) and all(w in known or NUMBER_WORD.fullmatch(w) for w in words(e)):
                 known.add(n)
                 grew = True
     used = words(expr)
-    return bool(used) and all(w in known or NUMBER_WORD.fullmatch(w) for w in used)
+    return (bool(used) and re.search(r"[<>]", expr.replace("<<", "").replace(">>", "")) is not None
+            and all(w in known or NUMBER_WORD.fullmatch(w) for w in used))
+
 
 CALL_STMT = re.compile(r"(?<![\w.])([_a-zA-Z]\w*)\s*\(([^;{}]*)\)\s*;")
 
@@ -828,6 +833,7 @@ contract Comp {
     uint256 public total;
     mapping(address => uint96) internal balances;
     mapping(address => address) public delegates;
+    mapping(address => uint96) public checkpoints;
     function permit(address owner, uint rawAmount, uint deadline, uint8 v) external {
         uint96 amount = safe96(rawAmount, "96 bits");
         _checkDeadline(deadline);
@@ -844,7 +850,7 @@ contract Comp {
         _moveDelegates(delegates[delegator], delegatee, delegatorBalance);
     }
     function _moveDelegates(address srcRep, address dstRep, uint96 amount) internal {
-        uint96 srcRepOld = 0;
+        uint96 srcRepOld = checkpoints[srcRep];
         uint96 srcRepNew = sub96(srcRepOld, amount, "underflows");
     }
     function capped(uint8 v) external {
