@@ -2,7 +2,7 @@
 id: vaultimpl-95779e7e-frost-group-key-custody
 format: 2
 title: Bridge vault pays out custody on one Schnorr key a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged group signature releases all custody; the group can fix it only by a signed upgrade to another verifier.
 category: quantum-exposure
@@ -176,7 +176,13 @@ sources:
   date: 2026-12-08
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-b01a-70da-93c6-bf0cbb4c2557, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: VaultImpl gates payouts and UUPS upgrades on the stored BIP-340 group key; verified source, pinned state and the signed withdrawal establish forgeable custody and a signed upgrade path."
+  claims: "38a0de0692c77897ced93952900ba0fc48b04ea09b2577c070ae9c6377a72cb9"
 related: []
 ---
 
@@ -204,7 +210,7 @@ address, requires `_verifySignature` (line 740), then calls the vault itself (li
 custody or changes control is `onlyAuth`, which admits only the vault as caller (lines 468-470): `withdrawFromBridge`
 (774-780), the strategy withdrawals (926, 934), `setStrategy`, `setDefaultPublicKey` (1009) and `_authorizeUpgrade`
 (1152). `_verifySignature` (1168) runs `Bip340NaiveLib.verify` against `defaultPublicKey`: s·G − e·P on secp256k1 in
-Solidity (Bip340NaiveLib.sol 56-90), with no precompile. The key is a FROST group key, but it verifies as one x-only
+Solidity (Bip340NaiveLib.sol 56-90), with no curve precompile. The key is a FROST group key, but it verifies as one x-only
 secp256k1 key, so its secret is one discrete log a quantum computer can take from the stored public key. Submission is
 limited to relayers (`onlyRelayer`): two are set, and the payout's relayer and the relayer admin are ordinary accounts
 whose keys have signed transactions, so the same attacker recovers one of them too; with no relayer set, the gate is

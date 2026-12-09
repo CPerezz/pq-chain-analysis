@@ -2,9 +2,9 @@
 id: lamportwallet-e1c67b7d-ecdsa-beside-lamport
 format: 2
 title: This Lamport wallet still signs for itself with an ECDSA key
-status: candidate
-severity: LOW
-justification: The ECDSA key only answers ERC-1271 for the wallet; moving its assets still needs the Lamport key.
+status: confirmed
+severity: MEDIUM
+justification: The fixed ECDSA key can sign for the wallet; removing that authority requires migration to a new wallet.
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Give no protocol an approval that this wallet's ERC-1271 signatures can spend; the ECDSA signer is fixed in the code.
+action: Move assets and signing relationships to a wallet whose contract signatures require post-quantum authorization.
 evidence_level: source
 checks:
 - id: 'erc1271'
@@ -136,13 +136,19 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-b01a-70da-93c6-bf0cbb4c2557, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LamportWallet.sol fixes the signer at 383 and accepts its ECDSA at 399-400/457-464; Lamport gates only protect outgoing calls. Pinned reads confirm the signer has no code; no duplicate is listed."
+  claims: "5a3baf860f72ce29d4808b8465cabba1b42c5fb882f428bad63d837057327ee2"
 related: []
 ---
 
 ## What happens
 
-This Anchor wallet moves its assets only with one-time Lamport signatures, but it answers ERC-1271 with a fixed ECDSA key. A quantum attacker who recovers that key signs messages in the wallet's name to any protocol that accepts ERC-1271, so the wallet is not fully post-quantum.
+This wallet requires Lamport signatures for its own calls, but answers ERC-1271 with a fixed ECDSA key. Once a signature exposes that key's public key, a quantum attacker can derive its secret and sign for the wallet at protocols that accept its contract signatures.
 
 ## Evidence
 
@@ -154,7 +160,7 @@ This Anchor wallet moves its assets only with one-time Lamport signatures, but i
 
 ### Mechanism
 
-LamportWallet inherits EIP1271SignatureValidation with the signer fixed in the constructor (line 383; no other write). isValidSignature (lines 393-404) compares recoverSigner, a plain ecrecover over (r, s, v) (line 457), with that signer. Assets move only through execute and sendEther, gated by onlyLamportOwner: the published key must hash to pkh (line 2029), the Lamport signature must cover the call data and the next key hash, and setPKH (line 1976) refuses a hash already used before the wallet moves to it (line 2042). So the wallet refuses to reuse a one-time key. The ECDSA key acts alone only through ERC-1271: protocols that take the wallet's contract signature (permits that call isValidSignature, signed orders, off-chain logins) accept a forged ECDSA signature.
+The constructor fixes the ERC-1271 signer (383). isValidSignature accepts its ECDSA signature (393-404, 457-464), with the Ethereum signed-message prefix. execute and sendEther require onlyLamportOwner (2029-2042); setPKH rejects used next-key hashes (1976). These gates protect wallet-initiated calls, not external spending authorized through ERC-1271. The quantum claim is conditional on public-key exposure, not evidence of a signature already published. The signer cannot be replaced, so removing this authority requires a new wallet.
 
 ### Checks
 
@@ -165,15 +171,11 @@ LamportWallet inherits EIP1271SignatureValidation with the signer fixed in the c
 - Sourcify/Blockscout for 0xe1c67b7db6ea02125d4a2d4ec91d382dbf98e3d9: verified, name LamportWallet
 - value at block 26,588,000: 0.01 ETH + 0 priced tokens = $14
 - Same verified source for all seven wallets of factory 0x5d58355aefa81aad5672dd39d6d8c73fdba237a9 (found with XATU contracts by factory, eight contracts in all with the factory); each wallet has had calls (XATU traces).
-- Ruled out: an approval the ECDSA path could spend: no Approval or ApprovalForAll log names any of the seven wallets as owner (XATU logs, blocks 16,000,000 to 26,600,000).
-- A failed Lamport call publishes its signature but leaves the key in place. Here both failed execute calls (blocks 17,118,991 and 17,120,199) were followed by recover, which set a new key, so no key signed twice on chain.
+- External approvals and permit integrations are not established here; no claim that the ECDSA path cannot spend assets rests on the finder's approval search.
+- The checks record two failed execution calls and two later successful recoveries. They do not establish whether any Lamport key signed twice; that is outside this ECDSA-signature finding.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #260.
-
-### Questions
-
-- LOW or MEDIUM? Nothing it holds can be taken through ERC-1271 today; a later approval or an ERC-1271-aware permit token would change that.
-- Does the Pauli Group still run the wallet software, and should the owner move to a wallet without the ECDSA path?
+- 2026-12-09: LOW to MEDIUM by the lead's ruling on #452: step 2 requires a new wallet; step 3 rates migration MEDIUM. Team identity remains unset.

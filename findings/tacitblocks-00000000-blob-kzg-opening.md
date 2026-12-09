@@ -2,9 +2,9 @@
 id: tacitblocks-00000000-blob-kzg-opening
 format: 2
 title: "Tacit's blocks can land with blob data a quantum computer opened falsely"
-status: candidate
-severity: LOW
-justification: Blocks may publish their lists in calldata instead, and a false opening takes nothing; it can only withhold data.
+status: confirmed
+severity: MEDIUM
+justification: False blob openings can withhold note data; removing this path requires holders to migrate to a successor.
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -125,7 +125,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-b01a-70da-93c6-bf0cbb4c2557, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: TacitBlocks.sol:599-608 and 744-765 bind blob lists through KZG openings; calldata cannot disable that path, and exits require proven state while missing lists prevent note reconstruction."
+  claims: "8a077eca088e4cabdcffb345aa3f745a3672a9dbab40bba5255a4c70424fa2a3"
 related: []
 ---
 
@@ -156,21 +162,17 @@ setup's trapdoor, a lander opens blobs that do not hold the notes, nullifiers an
 expects. The proof still binds every state transition, so nothing is minted or taken, but the published data no
 longer lets holders rebuild the note tree (88), and notes they cannot find stay unspendable: funds locked. The
 current turn's leader lands first; after WINDOW (600 s) without a block, anyone may. All configuration is immutable
-and the contract is no proxy; the fix is a successor that drops the blob path, which holders migrate to. Rated LOW by
-the rubric's first LOW clause (an alternative path exists, nothing can be taken), as the Starknet card is.
+and the contract is no proxy; the fix is a successor that drops the blob path, which holders migrate to. The calldata
+branch does not let holders prevent another lander from choosing blobs. The migration remedy is MEDIUM.
 
 ### Checks
 
-- Block 26,588,000: height 2,508, every landing in the 90 days to the block a type-2 transaction (no blobs, so
-  calldata lists, XATU); 660,604.59 TAC held, `inChain` equal to it; implementation slot empty.
+- Block 26,588,000: height 2,508; the cited landing uses calldata without blobs; 660,604.59 TAC held,
+  `inChain` equal to it; implementation slot empty. No universal claim about earlier landings is established.
 - The SP1 verifier (0xb69f…f4e2) is a pairing-based proof under its own pattern; not this card.
 - Header facts from the scaffold; activity counts calls in XATU's traces of the 90 days to the block.
-
-### Questions
-
-- The calldata path is the lander's choice, not a rule: does LOW hold when any lander after the window can pick the
-  blob path?
 
 ### History
 
 - 2026-12-09: filed from issue #310 (KZG openings outside OP Stack, Arbitrum and Kailua) by parithosh:01a257ba-645f.
+- 2026-12-09: LOW to MEDIUM by the lead's ruling on #452: steps 2 and 3 require migration to a successor; calldata cannot exclude malicious blob landings.

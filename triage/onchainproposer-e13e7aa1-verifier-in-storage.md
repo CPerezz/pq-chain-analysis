@@ -3,8 +3,8 @@ id: onchainproposer-e13e7aa1-verifier-in-storage
 format: 2
 title: This ethrex rollup publishes withdrawals on quantum-forgeable proofs
 status: candidate
-severity: LOW
-justification: 'A forged SP1 proof publishes false withdrawals from the bridge; the owner can repoint the stored verifier.'
+severity: MEDIUM
+justification: Forged proofs threaten withdrawals if owner authorization is obtained; the fix requires an upgrade.
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,9 +30,20 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: 'Move the stored SP1 verifier to a post-quantum one with a reinitializer once SP1 ships one.'
+action: Upgrade the proposer to replace SP1 verification with a compatible post-quantum proof scheme.
 evidence_level: source
 checks:
+- id: owner-code
+  code: '0x057f9151299c389a7e638e22b6f43565fe78e9f2'
+  is: contract
+  says: The proposer owner is a contract; its authorization path remains a question.
+  for: [notes]
+- id: initialized-version
+  storage: '0xe13e7aa1b8992f20bbc7b7d7dbc9294a1a8f6400'
+  slot: '0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000003'
+  says: Initializable version 3 is spent; the patch cannot be repeated.
+  for: [justification, action, notes]
 - id: 'getter'
   call: '0xe13e7aa1b8992f20bbc7b7d7dbc9294a1a8f6400'
   fn: 'SP1_VERIFIER_ADDRESS()(address)'
@@ -85,7 +96,7 @@ checks:
   file: 'ethrex-v9/crates/l2/contracts/src/l1/OnChainProposer.sol'
   line: 261
   has: 'SP1_VERIFIER_ADDRESS = sp1verifier;'
-  says: 'the owner''s reinitializer can replace the verifier'
+  says: The owner-only version-3 patch assigns the verifier, but that version is already spent.
   for:
   - justification
   - action
@@ -132,12 +143,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawals (line 346) and payout (CommonBridge.sol 568): a verified batch's withdrawals are paid in ETH from bridge 0x74f7018a; 0.21208 ETH = 304.59 USD, rounding to 305"
   claims: "5920f8ed54c9cbf95f56b4152d1c45b36da10e86f274d982c24613f9a2625754"
+- who: "skylenet:T-01a25ad7-b01a-70da-93c6-bf0cbb4c2557, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner-gated verifyBatch checks the stored SP1 verifier; pinned reads and bridge source support the conditional forged-withdrawal claim and the spent version-3 patch."
+  claims: "b542cc984e4a74ba72e5b5891e410abe7facddc4c838de00d85927ec1f8003bc"
 related: []
 ---
 
 ## What happens
 
-This ethrex L2's proposer accepts each batch on an SP1 proof alone, checked by the verifier whose address it keeps in storage, then publishes the batch's withdrawals to the bridge. The SP1 proof ends in a BN254 Groth16 check, so a quantum computer can forge a batch that withdraws the bridge's funds.
+This proposer requires its owner's authorization and an SP1 proof to verify batches. SP1 ends in a BN254 Groth16 check. A quantum attacker who can also obtain owner authorization can submit forged proofs for false bridge withdrawals; proof forgery alone does not pass the owner gate.
 
 ## Evidence
 
@@ -166,8 +183,9 @@ verifyBatch (OnChainProposer.sol line 402, owner only) checks the SP1 proof agai
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #309.
 - 2026-12-09: valued at the bridge's escrow (was 0, held).
+- 2026-12-09: LOW to MEDIUM by the lead's #452 ruling: the patch is not a repeatable setting and the remedy is an upgrade. Owner authorization remains unproven.
 
 ### Questions
 
 - Which chain is this (ethrex deployment)? The team is not established from source.
-- verifyBatch is owner only (a timelock): does a forger also need that key?
+- The owner is a contract, not a plain account. Which signers can authorize it, and are their public keys exposed?
