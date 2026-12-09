@@ -93,7 +93,7 @@ checks:
   line: 7
   has: 'string public constant name = "Predict.finance Conditional Token";'
   says: the verified source names Predict.finance
-  for: [notes]
+  for: [notes, project]
 - id: owner-live
   nonce: "0xf502325ad3f940891ce8b0cb38c8b66a6b7421c3"
   min: 1
@@ -111,6 +111,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: CTHelpers lines 32/52/71 hash to BN254 points, sum via ecAdd and key the token on the sum; redeem pays shared collateral; oracles gated by owner (line 159/697)"
   claims: "51cf36b1ae509ecab43e606614ab087b5cdbef47065858204be556a742b8c447"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project: predict-finance` is now backed by the existing `team` source check (line 7: \"string public constant name = \"Predict.finance Conditional Token\";\"), which re-runs ok at the block."
+  claims: "d8af78fba0de50c6dd834e5806ad31a18b1b1ac877a98767a9caa4e4c29918f2"
 related: []
 ---
 
@@ -157,6 +163,7 @@ were allowed but never used cannot be ruled out on chain.
 
 ### History
 
+- 2026-12-09: team name checked for #926: `project` is now backed by the source check quoted above.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #417.
 - 2026-12-09: second reading: the point-sum and position-id derivation, the oracle gate and its one ever-used

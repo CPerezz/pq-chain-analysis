@@ -86,7 +86,7 @@ checks:
   line: 14
   has: "/// @author Size Market"
   says: "the source names Size Market as author"
-  for: [notes]
+  for: [notes, project]
 - id: refund-owner-only
   source: "0x000000512efefc2bce764a6690c87c83b6253fe0"
   file: "src/SizeSealed.sol"
@@ -106,6 +106,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: reveal checks publicKey(privateKey) against the BN254 point (SizeSealed.sol:194-195); finalize decrypts bids via ecMul on 0x07 (260, 264); refund pays only b.sender (354); no proxy or owner"
   claims: "23a861441e48d7a4fda37a034944f28509a2344aa94ffe40f7c5556f6fad094f"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project: size-market` is now backed by the existing `team` source check (line 14: \"/// @author Size Market\"), which re-runs ok at the block."
+  claims: "be4ab7512f1a45bc1f4e9b5ac913fed31fb309e99d962dcd7d32b446b96b1e78"
 related: [sizesealed-2a514dd3-sealed-bid-ecdh]
 ---
 
@@ -136,6 +142,7 @@ createAuction stores the seller's BN254 public point; bid stores the bidder's po
 
 ### History
 
+- 2026-12-09: team name checked for #926: `project` is now backed by the source check quoted above.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
 - 2026-12-09: checked for #681 by CPerezz:01a257f1; filled impact: funds-loss. Reading bids early (via the

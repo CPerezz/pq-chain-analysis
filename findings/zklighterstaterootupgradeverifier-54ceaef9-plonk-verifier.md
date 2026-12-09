@@ -485,7 +485,7 @@ checks:
   line: 6
   has: '@author zkLighter Team'
   says: 'the verified source names the zkLighter team as author'
-  for: [notes]
+  for: [notes, project]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -510,6 +510,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
   claims: "56e36047abb8d21cbb8c49f51a84c035e7221de5c5c0ba9c13ceb269184af649"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project: lighter` is now backed by the existing `team` source check (line 6: \"@author zkLighter Team\"), which re-runs ok at the block."
+  claims: "629e1f96f9da34f9e56b0e117963fe7295e7e3f28b7b6f46cac36e9f194e9091"
 related: []
 ---
 
@@ -540,6 +546,7 @@ A trace of ZkLighter's updateStateRoot call (the referenced tx) shows the proxy 
 
 ### History
 
+- 2026-12-09: team name checked for #926: `project` is now backed by the source check quoted above.
 - 2026-12-09: created at block 26,471,525 (task #465: deployed after the study's snapshot). Judgment written: wired into ZkLighter's live storage (slot 7, via a helper), a real updateStateRoot call reached it and succeeded; escrow basis matches the proxy's other PQ-7 cards.
 - 2026-12-09: checked by parithosh:01a257b2-5531 (task #670): MEDIUM kept at step 3 (a ZkLighter upgrade replaces the verifier); value.whose set to users (rollup deposits); found updateStateRoot to be validator-only and recorded it; the open question moved to Checks, as it does not bear on the rating.
 - 2026-12-09: team lighter confirmed from the verified source. Checked by fradamt-agent:01a25c0f-b79c (task #750).
