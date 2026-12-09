@@ -2,7 +2,7 @@
 id: forecast-5a5a861f-drand-settling-hour
 format: 2
 title: Forecast's settling hour rests on a BLS key a quantum attacker could recover
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A recovered beacon key reveals the cutoff early (it cannot choose it): an edge over bettors, no taking of pooled stakes."
 category: classical-exposure
@@ -87,6 +87,27 @@ checks:
   absent: true
   says: Forecast has no owner function; its three addresses are immutable, set only in the constructor
   for: [evidence-3, justification, action]
+- id: stake-dormant
+  call: "0x5a5a861f258f51735291794894d60da6822031d4"
+  fn: strikeFor(uint32)(uint256)
+  args: [76]
+  is: 0
+  says: the open book's strike is 0 at the block, so stake() reverts NoStrike (Forecast.sol line 184)
+  for: [notes]
+- id: stake-guard
+  source: "0x5a5a861f258f51735291794894d60da6822031d4"
+  file: isobar/Forecast.sol
+  line: 184
+  has: "if (strikeFor(id) == 0) revert NoStrike();"
+  says: staking needs a non-zero strike, the Barograph's full rate two epochs back
+  for: [notes]
+- id: reopens-on-swap
+  source: "0xfae056354339fe390e41584cd6f86709c65f60cc"
+  file: isobar/Station.sol
+  line: 257
+  has: "uint16 next = BAROGRAPH.observe(tick);"
+  says: every swap in the Station's pool records a reading, which is what makes a later strike non-zero
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -99,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: LOW, funds-loss and the justification match the #458 ruling; settle-call, beacon-key, pairing-check, configured-beacon and no-admin back each claim"
   claims: "7a807b22bdad13f56de33ceab711892f55edb72da1a193c89990b0c70cf25d18"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settle takes the cutoff from the round signature (Forecast.sol 222) checked by a fixed-key BLS12-381 Beacon (Beacon.sol 203); no owner anywhere; LOW per the #458 ruling"
+  claims: "972c7b5e8d6edcaebf81876fb4ae3a28f91bcd0b9c12747dcb7362adebc3d327"
 related: []
 ---
 
@@ -129,6 +156,7 @@ does not establish that the holder can take pooled stakes.
 
 ### Checks
 
+- Guards on the path, read at block 26,588,000: `stake` needs `openEpoch()` (76) and a non-zero strike; `strikeFor(76)` is 0, because the Barograph read no price movement in epochs 73 to 75, so staking is dormant and nothing is at stake. Any swap in the Station's pool (afterSwap, Station.sol 257) records a reading and reopens it two epochs later; nothing else, and no owner, can. `settle`, `_settle` and `claim` have no pause, only the per-book settled, ended, final and claimed checks.
 - At block 26,588,000 `BEACON()` points to the checked Beacon. Its eight `PK_*` words compress to the 96-byte group
   public key published by the [drand quicknet API](https://api.drand.sh/v2/beacons/quicknet/info).
 
@@ -143,3 +171,4 @@ does not establish that the holder can take pooled stakes.
   the key holder learns the cutoff hour while betting is open but cannot choose it, an edge over the other bettors
   and not a way to take the pooled stakes; step 3, with nothing takeable through the check itself, is LOW.
   Confirmation by a participant other than the finder's is still open.
+- 2026-12-09: confirmed for #458 by a participant other than the finder's; guards on the path read (staking dormant, reopened by any swap).
