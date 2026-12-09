@@ -12,6 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x502599329c17d23e4b357d3d95ff586b445d23c4'
+  project: adot
   name: ERC1155Normal
   code: verified
   code_url: https://etherscan.io/address/0x1acf1538e886768aae9b9c246256275ee4b6f298#code
@@ -229,6 +230,14 @@ checks:
   says: after the last setPhaseCondition found, the owner's nonce is 36
   for:
   - evidence-3
+- id: team
+  source: '0x1acf1538e886768aae9b9c246256275ee4b6f298'
+  file: implementations/ERC1155Normal.sol
+  line: 107
+  has: '__EIP712_init("Adot", "1");'
+  says: the contract signs under the EIP-712 domain name Adot
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -255,6 +264,12 @@ reviews:
     about 2,857 above the least that passes (author''s and refuter''s bisects); the replay fails under EIP-8151;
     admin is the registry key 0xce68a565. LOW PQ-18, liveness, candidate (no more-gas run). Refuter''s action wording
     fix applied by the reader; resubmitted ACCEPTED.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "78799c9db88cb96e00617992108c06917438e04ef4462e052e2248a231bc0970"
 related: []
 ---
 
@@ -276,6 +291,7 @@ setPhaseCondition (ERC1155Normal line 345, onlyOwner) calls _modifyPhaseConditio
 
 ### Checks
 
+- Team: line 107 of ERC1155Normal.sol in the verified source reads "__EIP712_init("Adot", "1");".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a fixed gas amount: ECDSAUpgradeable's ecrecover gives the precompile all but 1/64 of the gas left.
 - Ruled out: the verifier key: 0xca096022 has no code and nonce 0; the signer-delegated run fails at the same gas as the eip8151 run.

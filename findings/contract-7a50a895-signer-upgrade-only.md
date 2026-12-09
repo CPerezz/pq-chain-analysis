@@ -1,0 +1,171 @@
+---
+id: contract-7a50a895-signer-upgrade-only
+format: 2
+title: Trade executor refuses its signer's orders once that key takes real code
+status: candidate
+severity: INFORMATIONAL
+justification: Works until the signing account moves to real code; only an upgrade of the proxy can then set a new
+  key.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x7a50a89550c4b142d1df57ec47b9cb3386d852da'
+  code: decompiled
+  code_url: code/0x763510aa25aa5841c3f401e9a2bb4ffa2e5c4dee91510883d502a2b5db61c7b5.sol
+  proxy_of: '0xc495f766b0e93999679380a0f8cdc2f7d2fe1cda'
+  copies: 1
+  upgradeable: 'yes'
+  admin: '0x26c120c15f2ad7a45fa6f8b70d19dcbcecb71161'
+value:
+  usd: 0
+  basis: held
+activity:
+  txs_90d: 6555
+impact: liveness
+action: Upgrade to an implementation with a new signer key before the signing account moves to real code.
+evidence_level: bytecode
+checks:
+- id: compare
+  bytecode: '0xc495f766b0e93999679380a0f8cdc2f7d2fe1cda'
+  has: 73ffffffffffffffffffffffffffffffffffffffff7f000000000000000000000000d3ff34fbe635e294eb29810a9edbef0bbae52a631614
+  says: the recovered address is compared with the constant signer key written into the code
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: recover
+  bytecode: '0xc495f766b0e93999679380a0f8cdc2f7d2fe1cda'
+  has: 60015afa
+  says: the code calls the ecrecover precompile with all remaining gas
+  for:
+  - evidence-2
+- id: signed-ok
+  call: '0x7a50a89550c4b142d1df57ec47b9cb3386d852da'
+  data: '0x08c9fdc90a0000003adf009ddb2524782684942fad28b44e76552cb7f3f54870a082310000000000000000000000007a50a89550c4b142d1df57ec47b9cb3386d852da0000003adf00a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4870a082310000000000000000000000007a50a89550c4b142d1df57ec47b9cb3386d852da00000051c0010200020000000000000591bbdcc7850000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000bebc20a000003838000a2c608ee000000000000000000000000000000000000000000000000000000000bebc2000000000000000000000000000000000000000000000000000000000000000000010201ffffff00004000000000000000000000000000000000000000000000000000000001002710c000006f9ddb2524782684942fad28b44e76552cb7f3f548000000040191fa54000002a5a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4802000000643f01a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000200000000000024095ea7b30000000000000000000000002c158bc456e027b2affccadf1bdbd9f5fc4c5c8c000000000000000000000000000000000000000000000000000000000bebc200000002241f012c158bc456e027b2affccadf1bdbd9f5fc4c5c8c00000200000000000164445df08b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000002e55c3ea4a90400ba9cf38985672f350474d00000000000099c4a4851a5510a6000000000000000000000000000000000000000000000000000000009ddb2524782684942fad28b44e76552cb7f3f54800000000000000000000000000000000000000000000000345d5403a8cd370000000000000000000000000000000000000000000000000002df95d127a3a0c58000000000000000000000000000000000000000000000000000000006aeb9dc8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000180000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000bebc5e70000000000000000000000000000000000000000000000000000000000000041e287eec4debe577bd8400d56741160281e939cafba39956d0b2727c2074b86415c914ddb359e96ccd19088379f85e51d3c502d5f0ed7791314dec6b25a7c93541c000000000000000000000000000000000000000000000000000000000000007a4d2244bd3200006aeb9e07288169a30a1a3f17187e64eba846fee3f5ce27e07e770fe207b6acc7b9456030d8372a123ddc8bcbd79b4d98179f0a32da07f19cc4edfcc69fc14ab62441eafd0000003adf009ddb2524782684942fad28b44e76552cb7f3f54870a082310000000000000000000000007a50a89550c4b142d1df57ec47b9cb3386d852da0000005bc002050002000000000000050100020000000000002591bbdcc7050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000051c0010600020000000000000591bbdcc70500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002df10e924f3386d9000000641f019ddb2524782684942fad28b44e76552cb7f3f54806000200000000000024a9059cbb0000000000000000000000009008d19f58aabd9ed0d60971565aa8510560ab4100000000000000000000000000000000000000000000000000000000000000000000003adf00a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4870a082310000000000000000000000007a50a89550c4b142d1df57ec47b9cb3386d852da0000005bc002090002000000000000050300020000000000002591bbdcc705000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007a4d2244bd3100006aeb9e07aa797e10bae41c75cd4b30f1995fa2ff5c4035adb25c357c142ac879f309fcd79f023ed76fda9748e8b9a957e8e641ac3d1decb0426f808b46d185862dc12bfe'
+  from: '0x9008d19f58aabd9ed0d60971565aa8510560ab41'
+  at: 26344017
+  reverts_with: 'ERC20: transfer amount exceeds balance'
+  says: the real signed instruction passes the signature check and fails only later on a token balance, one block
+    before its settlement
+  for:
+  - evidence-1
+  - what
+- id: signed-bad
+  call: '0x7a50a89550c4b142d1df57ec47b9cb3386d852da'
+  data: '0x08c9fdc90a0000003adf009ddb2524782684942fad28b44e76552cb7f3f54870a082310000000000000000000000007a50a89550c4b142d1df57ec47b9cb3386d852da0000003adf00a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4870a082310000000000000000000000007a50a89550c4b142d1df57ec47b9cb3386d852da00000051c0010200020000000000000591bbdcc7850000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000bebc20a000003838000a2c608ee000000000000000000000000000000000000000000000000000000000bebc2000000000000000000000000000000000000000000000000000000000000000000010201ffffff00004000000000000000000000000000000000000000000000000000000001002710c000006f9ddb2524782684942fad28b44e76552cb7f3f548000000040191fa54000002a5a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4802000000643f01a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000200000000000024095ea7b30000000000000000000000002c158bc456e027b2affccadf1bdbd9f5fc4c5c8c000000000000000000000000000000000000000000000000000000000bebc200000002241f012c158bc456e027b2affccadf1bdbd9f5fc4c5c8c00000200000000000164445df08b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000002e55c3ea4a90400ba9cf38985672f350474d00000000000099c4a4851a5510a6000000000000000000000000000000000000000000000000000000009ddb2524782684942fad28b44e76552cb7f3f54800000000000000000000000000000000000000000000000345d5403a8cd370000000000000000000000000000000000000000000000000002df95d127a3a0c58000000000000000000000000000000000000000000000000000000006aeb9dc8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000180000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000bebc5e70000000000000000000000000000000000000000000000000000000000000041e287eec4debe577bd8400d56741160281e939cafba39956d0b2727c2074b86415c914ddb359e96ccd19088379f85e51d3c502d5f0ed7791314dec6b25a7c93541c000000000000000000000000000000000000000000000000000000000000007a4d2244bd3200006aeb9e07288169a30a1a3f17187e64eba846fee3f5ce27e07e770fe207b6acc7b9456030d8372a123ddc8bcbd79b4d98179f0a32da07f19cc4edfcc69fc14ab62441eafd0000003adf009ddb2524782684942fad28b44e76552cb7f3f54870a082310000000000000000000000007a50a89550c4b142d1df57ec47b9cb3386d852da0000005bc002050002000000000000050100020000000000002591bbdcc7050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000051c0010600020000000000000591bbdcc70500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002df10e924f3386d9000000641f019ddb2524782684942fad28b44e76552cb7f3f54806000200000000000024a9059cbb0000000000000000000000009008d19f58aabd9ed0d60971565aa8510560ab4100000000000000000000000000000000000000000000000000000000000000000000003adf00a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4870a082310000000000000000000000007a50a89550c4b142d1df57ec47b9cb3386d852da0000005bc002090002000000000000050300020000000000002591bbdcc705000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007a4d2244bd3100006aeb9e07aa797e10bae41c75cd4b30f1995fa2ff5c4035adb25c357c142ac879f309fcd79f023ed76fda9748e8b9a957e8e641ac3d1decb0426f808b46d185862dc12b00'
+  from: '0x9008d19f58aabd9ed0d60971565aa8510560ab41'
+  at: 26344017
+  reverts_with: '0xc6cc12ee'
+  says: the same instruction with one signature byte changed is refused by the signature check
+  for:
+  - evidence-1
+  - what
+- id: tx
+  tx: '0xf8ae3192f5dcd057a520492917c73cd5c9be5879e090f20e1311b0c6868e1bb2'
+  to: '0x9008d19f58aabd9ed0d60971565aa8510560ab41'
+  ok: true
+  says: a CoW Protocol settlement that calls this executor's signed entry succeeded
+  for:
+  - evidence-1
+  - what
+- id: signer
+  code: '0xd3ff34fbe635e294eb29810a9edbef0bbae52a63'
+  is: empty
+  says: the signer key's account has no code at the block
+  for:
+  - what
+- id: signer-nonce
+  nonce: '0xd3ff34fbe635e294eb29810a9edbef0bbae52a63'
+  min: 59398
+  says: the signer key's account is in use
+  for:
+  - what
+- id: admin-owner
+  call: '0x26c120c15f2ad7a45fa6f8b70d19dcbcecb71161'
+  fn: owner()(address)
+  is: '0xc51f8da800f23117d3ac3a51dc669d17fa298a2e'
+  says: the proxy admin is owned by this account
+  for:
+  - action
+  - justification
+- id: owner-eoa
+  code: '0xc51f8da800f23117d3ac3a51dc669d17fa298a2e'
+  is: empty
+  says: the proxy admin's owner is an account without code
+  for:
+  - action
+  - justification
+- id: upgrade
+  source: '0x7a50a89550c4b142d1df57ec47b9cb3386d852da'
+  file: node_modules/@openzeppelin/contracts/proxy/transparent/ProxyAdmin.sol
+  lines:
+  - 38
+  - 43
+  has: 'proxy.upgradeToAndCall{value: msg.value}(implementation, data);'
+  says: the proxy admin's owner can upgrade the proxy to new code
+  for:
+  - action
+  - justification
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r-7a50a895, the row's refuter
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-10, the reader who settled the row
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: An unverified trade-executor proxy (6,555 calls in 90 days) that runs instructions passed in by
+    others, such as a CoW Protocol settlement, only with an ECDSA signature from one key constant in its code; no
+    ERC-1271 or code-size branch (a mismatch reverts 0xc6cc12ee). Moved from fixed-signer to signer-upgrade-only,
+    INFORMATIONAL, PQ-17 (was LOW): the key is fixed in code, but the proxy''s admin (a live EOA) can upgrade it;
+    it breaks only if the signer migrates. A candidate on decompiled code and two calls as the settlement. The refuter
+    agreed with every part.'
+- who: "reader-10"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Implementation bytecode compares ecrecover output to constant 0xd3ff\u20262a63 (code-less signer); real call passes, one-byte change reverts 0xc6cc12ee; only ProxyAdmin upgrade replaces key"
+  claims: "448b539f6fabbf173418f8dbb21a219cefa79c56053b43e0d29765976c1d102e"
+related: []
+---
+
+## What happens
+
+This executor runs trade instructions that third parties, such as a CoW Protocol settlement, pass to it when they carry an ECDSA signature from one key written into its code. If that account moves to real code, every signed instruction is refused; an EIP-7702 delegation keeps working.
+
+## Evidence
+
+- A [CoW Protocol settlement](https://etherscan.io/tx/0xf8ae3192f5dcd057a520492917c73cd5c9be5879e090f20e1311b0c6868e1bb2) runs a signed instruction on this executor; the same call with one signature byte changed is refused.
+- The [implementation code](https://etherscan.io/address/0xc495f766b0e93999679380a0f8cdc2f7d2fe1cda#code) compares the recovered address with a constant signer key.
+
+## Reviewer notes
+
+### Mechanism
+
+The proxy (EIP-1967, transparent) runs unverified code at the implementation. Its signed entry points (selector 0x08c9fdc9 and others, per the decompiled reading) check a deadline and a nonce bitmap, then recover an ECDSA signature (compact r, vs at the end of the calldata) through the precompile with all remaining gas (PUSH1 1, GAS, STATICCALL), and compare the result with the constant 0xd3ff34fb...2a63 (PUSH32 constant, AND, EQ); a mismatch reverts with error 0xc6cc12ee. The real instruction from the cited settlement, replayed by eth_call from the settlement one block before it, passes the signature check and fails later on a token balance (the settlement had not yet sent the USDC); the same calldata with the last byte of the signature changed reverts with 0xc6cc12ee. The signer 0xd3ff... is an account without code with 59,398 transactions. The key is not in storage, so only an upgrade replaces it: the ProxyAdmin's upgradeAndCall is onlyOwner, and its owner is an account without code with transactions, so presumed live. Under EIP-8151 a signer with real code recovers to nothing and every signed instruction reverts.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: a fixed gas amount: the recovery passes GAS to the precompile, so the higher price breaks nothing by itself.
+- Ruled out: an ERC-1271 path for a signer with code: the only recovery site compares with the constant; no code-size branch was found.
+- Ruled out: a direct-call path: the code also lets the same key (and a few other constant addresses) call its execution entry directly; that does not replace the signed path, because a settlement that calls this executor is the caller, not the key.
+- Ruled out: the decompiled reading suggests isValidSignature (ERC-1271) answers for the same constant key; not backed by a check, so not on the card.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-09: reviewed again and rewritten from checks that were re-run.
