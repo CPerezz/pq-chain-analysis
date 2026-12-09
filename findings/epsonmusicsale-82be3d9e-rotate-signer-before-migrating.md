@@ -185,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: purchase is shut at the block (publicSaleActive() read; PublicSale.sol:16); the owner can reopen it with startPublicSale (line 22); recovery against the signer, no 1271 selector."
   claims: "24dadeb205e6040edcd89493cf0ea6c15b376af7c67375625bcc5551624e6531"
+- who: "parithosh:01a25aa1-836b, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: purchase is shut at the block by the off sale and an empty token balance; startPublicSale is onlyOwner and the codeless owner (its own signer) can call it, and transferOwnership replaces the signer."
+  claims: "5ec1556c70efc7aad28272027c3bddd9221c1496a0ae40497c3875ec357cba9a"
 related: []
 ---
 

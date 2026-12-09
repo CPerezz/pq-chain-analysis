@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintWhitelist is shut at the block (whitelistMintEnabled() read; DOGLIENS.sol:1242); the owner can reopen it with setWLMintState (line 1389); recovery against the signer, no 1271 selector."
   claims: "aed94359534269a66ee76ce7976ea40cec127ab9ae8a8d3548647efbcdcbb0b6"
+- who: "parithosh:01a25aa1-836b, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWhitelist is shut three ways (sale off, paused, supply 2000 of 2000); setWLMintState, setPaused and setMaxSupply are onlyOwner and the owner holds no code; setSigner replaces the signer."
+  claims: "0a433fc2648c0d0225ffb1bbe7191aac233efd9a11d11c8b895614370ec7fafd"
 related: []
 ---
 

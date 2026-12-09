@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: allowlistMint is shut at the block (mintConfig() read; DualFaced.sol:91); the owner can reopen it with configureMint (line 135); recovery against the signer, no 1271 selector."
   claims: "9fc7488675c3ef36b182634cc510b440f22513ea9c2428fc10ce9ae636534b4b"
+- who: "parithosh:01a25aa1-836b, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The 2022 window has ended and supply 10000 equals the 10000 limit at the block; configureMint (onlyOwner) sets both, the codeless owner can call it, and setMintSigner replaces the signer."
+  claims: "8b838e652f7cd15a4686dea6d1c388c768198481d181b1107d375b939b49c9a1"
 related: []
 ---
 

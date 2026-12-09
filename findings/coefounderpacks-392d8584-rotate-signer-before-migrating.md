@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (paused() read; COEFounderPacks.sol:76); the owner can reopen it with unpause (line 111); recovery against the signer, no 1271 selector."
   claims: "1a55880e114c6871eebb72af0679d9851b28d97f955c5e091ed6771319255e78"
+- who: "parithosh:01a25aa1-836b, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Paused at the block, but unpause() and setAllowListOnly() are onlyOwner and supply 253/3000, so the owner can reopen both paths; signer is the codeless owner."
+  claims: "4ea2dd6a7113d82d6dc77a4a7e24ffee8d3d43483edf0dcf966c77f8eb1a2a8a"
 related: []
 ---
 

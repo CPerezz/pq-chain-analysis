@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: specialMint is shut at the block (isStartWhiteListSale() read; Cryptopons.sol:107); the owner can reopen it with setPausesStates (line 202); recovery against the signer, no 1271 selector."
   claims: "5acabbb96912213a0bc68bd18b860bbd7083df9541f2482a2ddcc2557f0de81c"
+- who: "parithosh:01a25aa1-836b, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: specialMint is closed for good (supply 3333 equals constant MAX_SUPPLY 3333); setCustomBaseUri and burnNFT are live at the block, owner-or-holder gated, so real code on the codeless signer breaks them."
+  claims: "6b9de660ac6df33d60e9ff8a3e16d864e2964336f87977b857733162e1a0ad5b"
 related: []
 ---
 

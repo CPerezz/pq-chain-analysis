@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (publicLive() read; Fate.sol:51); the owner can reopen it with setPublicStatus (line 95); recovery against the signer, no 1271 selector."
   claims: "86d5afda88f45fbb3c6cfb8412fadec365146c7da64d8ebfa15fc108348cfb74"
+- who: "parithosh:01a25aa1-836b, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut by both flags (publicLive() true, presaleLive() false, read on the node) and calls matchSignerAddress (Fate.sol:54); setSignerAddress replaces the signer, so the notice stands."
+  claims: "410260ee8fc15d223eeebb89d282d2fe4767340bb83c3b6428a4a1a936ea7c0c"
 related: []
 ---
 

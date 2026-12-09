@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (presaleIsActive() read; DollIsland.sol:59); the owner can reopen it with setPresale (line 160); recovery against the signer, no 1271 selector."
   claims: "84fbed2e4ecc7aef21b2e34b23a70d2c57127571eeae16c1c7e27ef989b00088"
+- who: "parithosh:01a25aa1-836b, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is closed for good (supply 3000 of the constructor-only 3000 cap); freeMint's gate passes at 3000\u22643000, so only the off presale flag shuts it, and the codeless owner can setPresale(true)."
+  claims: "fbdaff7451a262c072a70f4e776c9eb40a17f818a00defb7f2c7331cb27436a0"
 related: []
 ---
 

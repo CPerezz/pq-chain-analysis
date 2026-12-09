@@ -150,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: allowlistMint is shut at the block (_paused() read; EIGHTHANABI.sol:1850); the owner can reopen it with pause (line 1909); recovery against the signer, no 1271 selector."
   claims: "35f0e59c9b9948ec69ba096fa5fd915e945358ca3cbb62ba5b96e391708c360a"
+- who: "parithosh:01a25aa1-836b, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both flags shut allowlistMint; pause() and ALpause() are onlyOwner and the owner holds no code; the deployment-fixed signer 0x0cec\u20266f86 has no code; supply 376 leaves headroom."
+  claims: "2cf64633d2b1797275631bd9d6656a1dde5f17eb5b8c621d2d1f19570181dab5"
 related: []
 ---
 
