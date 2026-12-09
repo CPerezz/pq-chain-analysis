@@ -1,0 +1,155 @@
+---
+id: preimageoracle-5f5f6697-fault-proof-blob-opening
+format: 2
+title: Chain 1679's permissioned fault proofs can be won on a forged blob opening
+status: candidate
+severity: LOW
+justification: A batcher setting (posting calldata, not blobs) already removes the path; no contract change needed.
+category: classical-exposure
+pattern: PQ-8
+study:
+as_of: 2026-12-08
+block: 26588000
+contract:
+  address: "0x5f5f669747b58b77f7c9536539730f4b7b7708e7"
+  name: "PreimageOracle"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x5f5f669747b58b77f7c9536539730f4b7b7708e7#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin:
+value:
+  usd: 0
+  whose:
+  basis: held
+activity:
+  txs_90d: 0
+  last:
+impact: funds-loss
+action: Have the batcher post data as calldata, not type-3 blob transactions, before the KZG setup can be broken.
+evidence_level: source
+checks:
+- id: loader
+  selector: "0x5f5f669747b58b77f7c9536539730f4b7b7708e7"
+  fn: loadBlobPreimagePart(uint256,uint256,bytes,bytes,uint256)
+  says: "the contract has the function that loads one value of a blob"
+  for: [what, evidence-1]
+- id: kzg-call
+  source: "0x5f5f669747b58b77f7c9536539730f4b7b7708e7"
+  file: src/cannon/PreimageOracle.sol
+  lines: [291, 307]
+  has: "0x0A, // point evaluation precompile address"
+  says: "the value is accepted when the point-evaluation precompile accepts its KZG opening, and refused otherwise"
+  for: [what, evidence-1]
+- id: stores-y
+  source: "0x5f5f669747b58b77f7c9536539730f4b7b7708e7"
+  file: src/cannon/PreimageOracle.sol
+  lines: [319, 338]
+  has: "mstore(add(ptr, 0x08), _y)"
+  says: "the claimed value y is what gets stored as the preimage"
+  for: [what, evidence-1]
+- id: read
+  source: "0x5f5f669747b58b77f7c9536539730f4b7b7708e7"
+  file: src/cannon/PreimageOracle.sol
+  lines: [111, 124]
+  has: "dat_ = preimageParts[_key][_offset];"
+  says: "readPreimage returns the stored value"
+  for: [what]
+- id: game-vm-1679
+  call: "0x8401216d7f32d20644dbf698e9e77105837c4529"
+  fn: vm()(address)
+  is: "0x5f162b76593ad225d39b46fda80424b4036111cb"
+  says: "Chain 1679's permissioned game type runs this VM"
+  for: [what, evidence-2]
+- id: vm-oracle-1679
+  call: "0x5f162b76593ad225d39b46fda80424b4036111cb"
+  fn: oracle()(address)
+  is: "0x5f5f669747b58b77f7c9536539730f4b7b7708e7"
+  says: "that VM's oracle is this contract"
+  for: [what, evidence-2]
+- id: permissioned-1679
+  call: "0x8401216d7f32d20644dbf698e9e77105837c4529"
+  fn: proposer()(address)
+  is: "0x9efa9f4de191918e9e24c70c55282afd20da8784"
+  says: "Chain 1679's game names a proposer: only permissioned actors play it"
+  for: [justification, evidence-2]
+- id: respected-1679
+  call: "0xb28b8325e5241f608d1f98eb15a4a39029fdc0cc"
+  fn: respectedGameType()(uint32)
+  is: 1
+  says: "Chain 1679's portal trusts game type 1, the permissioned game that uses this oracle"
+  for: [justification, notes]
+- id: in-use-1679
+  logs: "0x6c00fba0d59747d22a9a78ee4eb08dd39390c86c"
+  topic: "0x5b565efe82411da98814f356d0e7bcb8f0219b8d970307c5afb4a6903a8b2e35"
+  from: 26580800
+  to: 26588000
+  min: 1
+  says: "Chain 1679's factory created dispute games in the day before the block"
+  for: [justification, notes]
+- id: batcher-1679
+  call: "0xd13166f5aef377061cb617690a7f64bfc8f4f49e"
+  fn: batcherHash()(bytes32)
+  is: "0x0000000000000000000000005df930bfa5daa2919d8f2a954a4f346a3b2cf8c2"
+  says: "Chain 1679's SystemConfig names its batcher"
+  for: [notes, evidence-3]
+- id: batch-1679
+  tx: "0x2f722adb2d1c7a459f9ca7c7e65ad1bda7c9954fb55163fdd7ba7a5a924ca510"
+  to: "0xff00000000000000000000000000000000042069"
+  ok: true
+  says: "a batch to Chain 1679's inbox shortly before the block, sent by that batcher as a type-3 transaction (linked page)"
+  for: [evidence-3, notes]
+sources:
+- who: "parithosh:01a257ba-645f"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: [preimageoracle-5f5f6697-fault-proof-precompile]
+---
+
+## What happens
+
+The fault proofs of OP Stack chain 1679 read L1 blob data from this contract, which stores a value once the KZG
+point-evaluation check accepts it. Whoever holds the setup's secret can store a false value for a batch posted as a
+blob, and the dispute follows it.
+
+## Evidence
+
+- Lines 251-339 of the [verified source](https://eth.blockscout.com/address/0x5f5f669747b58b77f7c9536539730f4b7b7708e7?tab=contract) store the claimed value once precompile 0x0a accepts its KZG opening.
+- Chain 1679's permissioned game runs a VM that reads this contract ([game](https://etherscan.io/address/0x8401216d7f32d20644dbf698e9e77105837c4529#readContract)).
+- Chain 1679's batcher posts its batches as blobs ([a batch before the block](https://etherscan.io/tx/0x2f722adb2d1c7a459f9ca7c7e65ad1bda7c9954fb55163fdd7ba7a5a924ca510)).
+
+## Reviewer notes
+
+### Mechanism
+
+The fault-proof program rebuilds each blob of a batcher transaction from 4,096 field elements, each asked by a type-5
+key (commitment and evaluation point). `loadBlobPreimagePart` stores y for that key once precompile 0x0a accepts the
+opening (commitment, z, y, proof); nothing else checks y. The VM's step reads the stored value through `readPreimage`,
+and the game's last step settles on it. With the ceremony's secret an opening for any y verifies. Batches sent as
+calldata are read by keccak preimages instead, so this path matters only while a chain's batcher posts blobs.
+
+Chain 1679: factory 0x6c00...c86c, permissioned game type 1 (also a type 0 implementation on the same VM), portal
+0xb28b...c0cc, SystemConfig 0xd131...f49e, batcher 0x5df9...f8c2 to inbox 0xff00...2069 (13,826 type-3 batches in the 90
+days to the block, XATU). The VM 0x5f16...11cb is not verified; its `oracle()` names this contract.
+
+### Checks
+
+- Block 26,588,000: each of the 56 DisputeGameFactories that created games in the 90 days to block 26,438,999 (the
+study's consumers list), each `gameImpls(t)`, its `vm()` and the VM's `oracle()`. This oracle serves chain 1679 only.
+- Batch transaction types from XATU's transaction table; the linked batch is one of them.
+- Rating: the batcher is one known operator and can post calldata instead with no contract change. LOW, as on the
+BOB and OP Mainnet cards on the same mechanism.
+
+### Questions
+
+- Which team runs chain 1679, and what can a false root release from its portal and bridge?
+
+### History
+
+- 2026-12-09: filed from issue #418 (uncarded app users of the curve census) by parithosh:01a257ba-645f, a root issue separate from the PQ-22 card on this contract (lead from #417).
