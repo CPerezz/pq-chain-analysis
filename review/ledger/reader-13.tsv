@@ -2013,3 +2013,8 @@ at	key	who	step	outcome	detail
 2026-12-09T02:55:19Z	signed-shortcut-lost|0xff8173d341e210bbcdacca3ec1fc1dbd60e347da	reader-13	file	trusted	findings/surfboardtoken-ff8173d3-signed-shortcut-lost.md
 2026-12-09T02:55:19Z	signed-shortcut-lost|0xffda8bd68b38fe2b726768a636fc8c30b4fc37e1	reader-13	file	trusted	findings/charizard-coin-ffda8bd6-signed-shortcut-lost.md
 2026-12-09T02:55:19Z	signed-shortcut-lost|0xfffdbf1a3e1a740a93dbc03a837752ae6c8b530d	reader-13	file	trusted	findings/rdao-fffdbf1a-signed-shortcut-lost.md
+2026-12-09T03:11:42Z	signed-shortcut-lost|0xe72d1b612feb7a6dd3c1626b45227b1c56afd804	reader-13	file	trusted	findings/lego-e72d1b61-signed-shortcut-lost.md
+2026-12-09T03:11:42Z	signed-shortcut-lost|0xe7a3386c175e3dbf2c27edc850d4e1864309735b	reader-13	file	trusted	findings/sigmabot-e7a3386c-signed-shortcut-lost.md
+2026-12-09T03:11:42Z	signed-shortcut-lost|0xe7d4ae6582fe7bb72d2add7ed4f10415f001d819	reader-13	file	trusted	findings/token-e7d4ae65-signed-shortcut-lost.md
+2026-12-09T03:11:42Z	signed-shortcut-lost|0xe7da1d8327ae1f320bbc23ca119b02ad3f85dceb	reader-13	file	trusted	findings/blackdaoerc20token-e7da1d83-signed-shortcut-lost.md
+2026-12-09T03:11:42Z	signed-shortcut-lost|0xe9b634ea2781da7061c0c431f373d69ff16f894d	reader-13	file	trusted	findings/codofinance-e9b634ea-signed-shortcut-lost.md
