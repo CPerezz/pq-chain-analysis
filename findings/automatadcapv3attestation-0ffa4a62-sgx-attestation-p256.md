@@ -224,6 +224,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: P-256 chain to Intel root (AutomataDcapV3Attestation.sol:309-318,346-351); SgxVerifier.sol:142 limits registration to the registrar; ZkRequiredVerifier.sol:44-50 needs a ZK leg"
   claims: "311d0228167c32ab211f90ac8418f1878b3c2b229d6e50cb4a0afd9f67eb32eb"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: P-256 chain to Intel root (AutomataDcapV3Attestation.sol:309-318,346-351); SgxVerifier.sol:142 limits registration to the registrar; ZkRequiredVerifier.sol:44-50 needs a ZK leg"
+  claims: "75b32fe7d637f78895c94d3244d4d0bb8b283724d1cdafae7f84a34cfb775f6a"
 related:
 - automatadcapv3attestation-8d7c9549-sgx-attestation-p256
 ---

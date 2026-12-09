@@ -168,6 +168,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Sole owner (next=1) slot 0 is a 64-byte P-256 key checked by WebAuthn.verify (CoinbaseSmartWallet.sol:316,321); it alone can execute and upgrade; owners add/remove owners (MultiOwnable 101,121)."
   claims: "4b05150984e73de6c243a808efe90a9298cd54e7fe688f0cdb5b8b0461f83965"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sole owner (next=1) slot 0 is a 64-byte P-256 key checked by WebAuthn.verify (CoinbaseSmartWallet.sol:316,321); it alone can execute and upgrade; owners add/remove owners (MultiOwnable 101,121)."
+  claims: "090a5ded42051d3c84514629ecfd41a83a3347438b4197d7a49368a5260ce6c1"
 related: []
 ---
 

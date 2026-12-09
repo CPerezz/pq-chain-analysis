@@ -244,6 +244,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Threshold 2, 3 signers all with both P-256 words set; passkeys verified by WebAuthn (Signer.sol:93-94, PasskeySigner.sol:51); a threshold user op runs executeBatch and onlySelf signer changes."
   claims: "8884844b7c43ae0fe899e80480407e5bf8b0c7e683381c0d655b50a164162e84"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Threshold 2, 3 signers all with both P-256 words set; passkeys verified by WebAuthn (Signer.sol:93-94, PasskeySigner.sol:51); a threshold user op runs executeBatch and onlySelf signer changes."
+  claims: "e57867674535e63577833e4b011c0282a4c702181df34b2b0248c0c102fdd2fb"
 related: []
 ---
 

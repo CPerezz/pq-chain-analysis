@@ -177,6 +177,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:346-393 stores y once 0x0a accepts; OP Mainnet game -> VM -> this oracle, permissionless, batcher posts type-3; op-node reads non-blob batcher txs as calldata"
   claims: "d74b33cba2dbe58cb9b23c352acb44650f11786d09ef60e805afca69239a78de"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:346-393 stores y once 0x0a accepts; OP Mainnet game -> VM -> this oracle, permissionless, batcher posts type-3; op-node reads non-blob batcher txs as calldata"
+  claims: "90614e29a0841104eece9d566f82c9c21b8c27572c06021c615454a5639f389c"
 related: [preimageoracle-1e1d7353-fault-proof-precompile]
 ---
 

@@ -127,6 +127,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:346-393 stores y once 0x0a accepts; BOB respectedGameType 1 game -> VM 0xb6b6342f -> this oracle; cited batch is type-3 from BOB's batcher"
   claims: "1648f0c870ef536ae46aeaf0fd50478e1f4b23c79aaa4134e9194843d362c698"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:346-393 stores y once 0x0a accepts; BOB respectedGameType 1 game -> VM 0xb6b6342f -> this oracle; cited batch is type-3 from BOB's batcher"
+  claims: "e0077b1e8160b0dfb038e98c991eb50328d5898bb9a249824784a6df44573729"
 related: [preimageoracle-70a3e311-fault-proof-precompile]
 ---
 

@@ -118,6 +118,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Decompiled withdraw checks nullifier and root, calls immutable verifier 0xd200 (BN254 precompile 8, fixed key) then pays; no DELEGATECALL/SELFDESTRUCT/owner/upgrade in bytecode"
   claims: "9bdc01bddedd8e78eea3218c9d93b0d833ce5c1da7b1656b7665fc2b7bfe9506"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompiled withdraw checks nullifier and root, calls immutable verifier 0xd200 (BN254 precompile 8, fixed key) then pays; no DELEGATECALL/SELFDESTRUCT/owner/upgrade in bytecode"
+  claims: "12e0465b499f7d51fda70196bd45edda64c2b07fdbd610bd5aceb884be5b8b26"
 related: []
 ---
 

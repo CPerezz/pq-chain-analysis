@@ -177,6 +177,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Slot 0 reads a 64-byte P-256 key, slot 1 an address (next=2); WebAuthn.verify checks it (CoinbaseSmartWallet.sol:316,321); one owner can execute, change owners and upgrade."
   claims: "f9099a1384e692355d9ec2bf68aa4ae8c983db7b294bfc2d3058fa535e31bc43"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Slot 0 reads a 64-byte P-256 key, slot 1 an address (next=2); WebAuthn.verify checks it (CoinbaseSmartWallet.sol:316,321); one owner can execute, change owners and upgrade."
+  claims: "b82768b2a37b8a1c7e86cb9c9f406d000c518971a903fc78ceb69e726c1c8fcc"
 related: []
 ---
 

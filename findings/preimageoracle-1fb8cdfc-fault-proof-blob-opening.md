@@ -259,6 +259,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:346-393 stores y once 0x0a accepts; all 8 chains game -> VM -> this oracle checked; batcherHash senders of the cited txs match, each tx type-3 (node read)"
   claims: "8fe2b71ce7942586379ca09990508f053bddd42debcc94111fd43340308ccd67"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:346-393 stores y once 0x0a accepts; all 8 chains game -> VM -> this oracle checked; batcherHash senders of the cited txs match, each tx type-3 (node read)"
+  claims: "2e4e7da0733d0a39916d85ef97e8cbd83fe7e6023952d79a738c5444d087acb3"
 related: [preimageoracle-1fb8cdfc-fault-proof-precompile]
 ---
 

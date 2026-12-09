@@ -127,6 +127,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: publish is public and requires verifier.verify (state.sol:535); _handlePayments mints XFT within dailyCap 5 per 1000 of supply a day (431-457); owner EOA can set verifier (159-164)"
   claims: "764642d7465c7e5cc8830cf04c86e8a1b01e316feabb3391c5460bb8d3a43884"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: publish is public and requires verifier.verify (state.sol:535); _handlePayments mints XFT within dailyCap 5 per 1000 of supply a day (431-457); owner EOA can set verifier (159-164)"
+  claims: "ea0a2649389cd1d414b78586475c9f4b65da24a83c055041957388f107f28e1c"
 related: []
 ---
 

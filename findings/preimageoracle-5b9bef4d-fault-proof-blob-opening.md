@@ -121,6 +121,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:291-338 stores y once 0x0a accepts; HashKey game 0x77908cb8 -> VM 0x7447b25b -> this oracle; cited batch is type-3 from the batcherHash address"
   claims: "cf5c2aef1752cbf062a48baeb66a33a69c92b39c7a047fad781c066ddc02f9f7"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:291-338 stores y once 0x0a accepts; HashKey game 0x77908cb8 -> VM 0x7447b25b -> this oracle; cited batch is type-3 from the batcherHash address"
+  claims: "a1514229e39b851845441174bb20d61cbd8098126dd1e44a9dd953e738b1b5e6"
 related: [preimageoracle-5b9bef4d-fault-proof-precompile]
 ---
 

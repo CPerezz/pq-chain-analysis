@@ -157,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawFromChannelVault credits the difference (L1TokenVault.sol:176) once the immutable BLS12-381 grothVerifier accepts (333-335); claimToWallet pays TON (267); UUPS onlyOwner (346)"
   claims: "73791be7bc8b99d60ce57c571b933743a85e263418f427ab780c4d5d55fa0af8"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawFromChannelVault credits the difference (L1TokenVault.sol:176) once the immutable BLS12-381 grothVerifier accepts (333-335); claimToWallet pays TON (267); UUPS onlyOwner (346)"
+  claims: "b2c28e5e96a52241c88671f6b05070286ea661879f6a77cec3f96c75897b36a4"
 related: []
 ---
 
