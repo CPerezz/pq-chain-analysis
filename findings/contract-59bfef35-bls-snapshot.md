@@ -182,7 +182,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: snapshot (Snapshots.sol 59-93) checks the group signature against ETHDKG's master key hash with a BN254 pairing (CryptoLibrary 414); the factory registered no Deposit, BridgePool or accusation"
+  claims: "1264aa2feeb64913fb2081802e25693f4bb702b8a8df34ab2d2fed914e0406da"
 related: [contract-37da4476-bls-snapshot, contract-c3eb46d9-bls-snapshot, contract-20c633b5-bls-snapshot, contract-4c6ecbc9-bls-snapshot, contract-97d26142-bls-snapshot]
 ---
 

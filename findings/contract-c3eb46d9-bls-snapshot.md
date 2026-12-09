@@ -187,7 +187,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: snapshot (Snapshots.sol:59-93) takes a validator's group BLS signature, checked by pairing 0x08 against ETHDKG's key hash (389-399); factory lookups show no consumer registered"
+  claims: "cf9c7928be6dbe3751a49e86998112d658bbc323598934d77152349ce5994980"
 related: [contract-37da4476-bls-snapshot, contract-59bfef35-bls-snapshot, contract-20c633b5-bls-snapshot, contract-4c6ecbc9-bls-snapshot, contract-97d26142-bls-snapshot]
 ---
 

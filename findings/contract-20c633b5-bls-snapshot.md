@@ -122,6 +122,18 @@ checks:
   is: "0x66cc91a27d5de28a8da9f9d70c888a6fcba597d1"
   says: "the deterministic validator pool address this deployment's immutable constructor resolved, from its own factory"
   for: [notes]
+- id: ethdkg-addr
+  call: "0x20c633b58c5a3e7b547a2aee5516659296fcc06e"
+  fn: "getMetamorphicContractAddress(bytes32,address)(address)"
+  args: ["0x455448444b470000000000000000000000000000000000000000000000000000", "0x9726a29be759d43d41fb80c6da94d56e9100e694"]
+  is: "0xc5bf7250956dec7ef72f04f74471bb5b7ff23b0b"
+  says: "the deterministic ETHDKG address of this deployment, from its own factory"
+  for: [what, notes]
+- id: ethdkg-empty
+  code: "0xc5bf7250956dec7ef72f04f74471bb5b7ff23b0b"
+  is: empty
+  says: "no key generation contract exists there, so no master key is on chain"
+  for: [what, notes]
 - id: validators-count
   call: "0x66cc91a27d5de28a8da9f9d70c888a6fcba597d1"
   fn: "getValidatorsCount()(uint256)"
@@ -200,7 +212,7 @@ related: [contract-37da4476-bls-snapshot, contract-59bfef35-bls-snapshot, contra
 
 ## What happens
 
-This AliceNet contract records side-chain snapshots: a validator submits block claims with the validators' group BLS signature, checked by a BN254 pairing against the master key their key generation published. A quantum computer recovers the group secret from that key and signs any snapshot.
+This AliceNet contract records side-chain snapshots: a validator submits block claims with the group BLS signature, checked by a BN254 pairing against the master key of a key generation. None exists here yet; once one does, a quantum computer recovers the group secret and signs any snapshot.
 
 ## Evidence
 
@@ -211,7 +223,7 @@ This AliceNet contract records side-chain snapshots: a validator submits block c
 
 ### Mechanism
 
-The proxy (unverified) delegates to 0x545fcec7 and takes a new implementation only from the factory 0x9726a29b named in its code. snapshot (59) lets a validator (63) submit block claims with a group signature; the signer's key must hash to ETHDKG's master public key (389), the signature must pass verifySignatureASM (399, pairing precompile 0x08) and the claims are stored (93). The master key is a BN254 G2 point on chain, so a quantum computer recovers the group secret and signs any claims. But no validator is registered in this deployment's pool (computed deterministically from the factory, per the implementation's own constructor), and isValidator rejects any address tried against it; registerValidators, the only way to add one, is itself gated to the factory. So nobody can call snapshot today, forged or not. Separately, this factory's own lookup registry holds no ETHDKG, Deposit, BridgePool, InvalidTxConsumptionAccusation or MultipleProposalAccusation contract at all: even a submitted snapshot could not be read by anything that releases value or slashes a validator's stake.
+The proxy (unverified) delegates to 0x545fcec7 and takes a new implementation only from the factory 0x9726a29b named in its code. snapshot (59) lets a validator (63) submit block claims with a group signature; the signer's key must hash to ETHDKG's master public key (389), the signature must pass verifySignatureASM (399, pairing precompile 0x08) and the claims are stored (93). This deployment's ETHDKG address, computed the same way, holds no code, so no master key is on chain yet and snapshot would revert when it asks for one; once a key generation publishes one, that BN254 G2 point lets a quantum computer recover the group secret and sign any claims. No validator is registered in this deployment's pool (computed deterministically from the factory, per the implementation's own constructor), and isValidator rejects any address tried against it; registerValidators, the only way to add one, is itself gated to the factory. So nobody can call snapshot today, forged or not. Separately, this factory's own lookup registry holds no ETHDKG, Deposit, BridgePool, InvalidTxConsumptionAccusation or MultipleProposalAccusation contract at all: even a submitted snapshot could not be read by anything that releases value or slashes a validator's stake.
 
 ### Checks
 
@@ -229,3 +241,5 @@ The proxy (unverified) delegates to 0x545fcec7 and takes a new implementation on
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
 - 2026-12-09: checked for #681 by CPerezz:01a257f1; re-rated MEDIUM -> LOW (step: the impact a CRQC holder would have, AGENTS.md "Severity" step 1). Established that nobody can reach snapshot at all: no validator is registered, isValidator rejects every address tried, and registerValidators (the only way to add one) is gated to the factory alone. Separately, the factory's registry holds no ETHDKG, Deposit, BridgePool or either accusation contract, so even a submitted snapshot could not be read by anything that releases value or slashes stake. The factory's owner is a single plain address (0x3e9e94ad, nonce 30).
+- 2026-12-09: corrected for #681 by CPerezz:01a257f1 after the model check rejected "the master key their key
+  generation published" as false: this deployment's ETHDKG address holds no code, so no master key is on chain yet.
