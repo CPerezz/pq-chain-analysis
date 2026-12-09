@@ -475,14 +475,7 @@ def main() -> int:
         if verify.FAIL in want.values():
             sys.exit(f"the card's own checks fail: {[k for k, v in want.items() if v == verify.FAIL]}")
         valuer = nf.Value(hex(block), nf.block_time(block)[1])
-        names, lookup = {}, nf.verification
-
-        def by_code(x: str):  # a copy runs the family's code: one lookup per code hash names them all
-            key = runs.get(x.lower()) or x.lower()
-            if key not in names:
-                names[key] = lookup(x)
-            return names[key]
-        nf.verification = by_code
+        # verified or not is asked of each address itself: copies of one code can differ (a source page is per address)
         parent_facts, _ = nf.read_facts(P, block)
         today = datetime.now(timezone.utc).date().isoformat()
     maps: dict[str, list] = {}
@@ -590,6 +583,11 @@ def selftest() -> int:
     _, _, why = card(head, body, a, facts | {"verified": True}, facts, asked, {P: a}, facts["code_hash"], "2026-12-09")
     if not why:
         bad.append("a verified copy of an unverified card was written")
+    hv = copy.deepcopy(head)
+    hv["contract"]["code"] = "verified"
+    _, _, why = card(hv, body, a, facts, facts | {"verified": True}, asked, {P: a}, facts["code_hash"], "2026-12-09")
+    if not why:
+        bad.append("a copy with no verified source of its own was written as verified, like its card")
     if swap({"call": P, "args": [P], "data": "0x1234" + P[2:].upper()}, {P: a}) != {"call": a, "args": [a], "data": "0x1234" + a[2:]}:
         bad.append("swap() missed an address")
     fetch = verify.sources_of
