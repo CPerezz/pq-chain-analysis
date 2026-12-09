@@ -4,10 +4,9 @@ format: 2
 title: Trading contract's fixed key stops counting once it takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Works until the key's account moves to real code; the key is a constant in the code and nothing can
-  replace it.
+justification: Only signatures stop if the key's account takes real code; the key still acts by a direct delegate() call.
 category: migration-notice
-pattern: PQ-17
+pattern: PQ-19
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -23,10 +22,32 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: Deploy a contract with a new key before moving the key's account to real code; an EIP-7702 delegation keeps
-  working.
+action: Deploy a contract that checks new signatures before moving key 0xad71…9b21 to real code; delegate() still works.
 evidence_level: bytecode
 checks:
+- id: delegate-sel
+  selector: '0x56dc3eb766a34a5e48e3248bf1dee57922cfdfac'
+  fn: delegate()
+  says: the dispatcher has selector 0xc89e4361, the key-gated delegate-call entry
+  for:
+  - action
+  - justification
+  - what
+- id: direct-gate
+  bytecode: '0x56dc3eb766a34a5e48e3248bf1dee57922cfdfac'
+  has: 6102fd3373ad7149152a65e6ec97add7b1b1f917dcafcf9b21146105d756
+  says: that entry requires CALLER to equal the signer constant 0xad71…9b21
+  for:
+  - action
+  - justification
+  - what
+- id: direct-dcall
+  bytecode: '0x56dc3eb766a34a5e48e3248bf1dee57922cfdfac'
+  has: 60401c6001600160a01b03165af4
+  says: it then delegate-calls, with all gas, an address taken from calldata
+  for:
+  - justification
+  - what
 - id: sel1271
   selector: '0x56dc3eb766a34a5e48e3248bf1dee57922cfdfac'
   fn: isValidSignature(bytes32,bytes)
@@ -108,12 +129,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both ecrecover sites compare only with 0xad71...9b21 then return 0x1626ba7e (recover, magic); key holds a 7702 delegation; other constants are router/token or caller gates"
   claims: "745db15d6e9c96134a46c19a903f029091428899966f8505b627f900d35b5bc1"
+- who: "reader-23"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature recovers to constant 0xad71\u20269b21 (recover, magic); delegate() 0xc89e4361 is CALLER-gated on the same constant and delegatecalls a given target (direct-gate, direct-dcall)"
+  claims: "ffe84b5c5d7a583c760f2d04c2d184357df376843f2ea8783dbbad27b38d450d"
 related: []
 ---
 
 ## What happens
 
-This unverified trading contract answers signature checks from other contracts by recovering the signature with ECDSA and accepting it only from one key written into its code. If that key's account takes real code, every signature check fails; its EIP-7702 delegation today keeps working.
+This unverified trading contract accepts ERC-1271 signatures only from one key written into its code. If that key's account takes real code, its signatures stop counting; its EIP-7702 delegation today keeps working. The key still moves the funds by calling delegate().
 
 ## Evidence
 
@@ -131,7 +158,7 @@ Unverified bytecode. The dispatcher sends selector 0x1626ba7e (isValidSignature)
 - Ruled out: a fixed gas amount to the precompile: the recovery passes GAS, all remaining gas (bytecode 0x5afa after PUSH1 0x01).
 - Ruled out: an ERC-1271 or code-size path for a key with code: none; the recovered address is compared with the constant only.
 - Ruled out: a replaceable key: no proxy slots and no SSTORE writes the key; the constant is in the runtime code. The owner can DELEGATECALL arbitrary code but cannot change the constant.
-- Ruled out: a direct path for the key holder: it keeps full control of the contract by direct calls (DELEGATECALL, SELFDESTRUCT gated on the caller), so only the signature answers are lost; whether the protocols that ask this contract accept a direct approval instead is not known.
+- Ruled out: fixed-signer (PQ-17): the key keeps a direct path for the same act: delegate() (0xc89e4361) checks CALLER against it and delegate-calls code it picks, so only the signed shortcut is lost.
 
 ### Questions
 
@@ -141,3 +168,4 @@ Unverified bytecode. The dispatcher sends selector 0x1626ba7e (isValidSignature)
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: moved PQ-17 to PQ-19 by reader-23: the key holder keeps a direct path for the same act (patterns.md, step 3; the lead's correction on #776).
