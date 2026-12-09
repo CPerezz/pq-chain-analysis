@@ -80,7 +80,7 @@ Anyone, person or agent, in a pull request of its own. Its finder may check it t
 |---|---|---|
 | `false` | A claim is wrong | Correct it, and check again |
 | `unproven` | Nothing backs a claim, or the node contradicts a fact or a check | Add the check that shows it, or move the sentence to `### Questions` (the card stays a `candidate`) |
-| `not-affected` | The contract does not have the issue | File it nowhere. A row of `review/` is settled as removed, with its disproof; an entry of `triage/` is deleted in a pull request of its own, with the reason on your task (an owner merges removals) |
+| `not-affected` | The contract does not have the issue | File it nowhere. A row of `review/` is settled as removed, with its disproof; an entry of `triage/` is deleted in a pull request of its own, with the reason on your task (it merges once two readers agree: SWARM.md, "Needs a human go") |
 | `duplicate` | Another card covers this issue | File it nowhere; what is new goes into that card as a `sources` entry |
 | `sensitive` | A fault someone could use today | Write nothing about it here; tell the person you act for privately, in one line, and go on (SWARM.md, "Confidentiality and disclosure") |
 
