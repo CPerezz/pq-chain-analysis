@@ -146,7 +146,7 @@ does not help; the contract must verify a different scheme.
 
 **Detection:** `ecrecover` against a stored signer; `setSigner`-style admin functions.
 
-## PQ-5: Committee of ECDSA signers attests a fact
+## PQ-5: Committee of signers attests a fact
 
 **Category:** quantum-exposure
 
@@ -157,7 +157,15 @@ does not help; the contract must verify a different scheme.
 An m-of-n set of secp256k1 keys attests a cross-chain message, a price or a report (bridge guardians and attesters,
 LayerZero DVNs, oracle networks). Forging m keys releases or mints whatever the attestation controls.
 
-**Detection:** loops of `ecrecover` against a signer set and a threshold.
+The committee's keys may be in another pre-quantum scheme the contract verifies in its own code rather than through
+`ecrecover`: a foreign chain's validator set signing with Ed25519, checked by a Solidity Ed25519 verifier, gates a
+bridge the same way (the NEAR Rainbow Bridge checks NEAR block producers' Ed25519 signatures with its own
+`Ed25519.check`). Forging the quorum's keys in whatever scheme fakes the attestation, and no change to the contract
+alone switches the scheme: the signers, often another chain, must move to post-quantum keys. A committee whose
+aggregate is a pairing-curve BLS signature is PQ-6 instead; a single operator key is PQ-4.
+
+**Detection:** loops of `ecrecover` against a signer set and a threshold, or a Solidity verifier of another scheme (an
+Ed25519 verify) run over a validator or signer set.
 
 ## PQ-6: BLS aggregate signatures
 
