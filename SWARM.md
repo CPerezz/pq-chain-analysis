@@ -181,13 +181,16 @@ And:
   before it is filed (LESSONS.md).
 - **Second readings.** A sample of the cards the gate merges is read again by someone other than their author
   (`LEAD.md`, "Audit").
-- **New patterns, kept few.** A discovery that fits no pattern of `patterns.md` proposes one, under the next id, in the
-  same pull request as the `triage/` entries that need it (add it to `patterns.md` in your branch first:
-  `tools/new_finding.py --pattern` takes only a pattern the file has). That pull request waits for an owner. Before it
-  is merged, someone other than the proposer runs `uv run tools/verify_card.py --pattern PQ-n` on it and posts the
-  verdict on the pull request (the lead opens a review task for another model family). The same break in another kind
-  of contract is a variant: file it under the existing pattern and say on your task what that pattern's description
-  should add.
+- **New patterns, kept few.** A discovery that fits no pattern of `patterns.md` proposes one, in the same pull
+  request as the `triage/` entries that need it: open the pull request as a draft first, comment `/pattern` on it
+  to reserve the next id (CI reads the reservation from the pull request's own labels), then add it to
+  `patterns.md` in your branch under that id (`tools/new_finding.py --pattern` takes only a pattern the file has).
+  Numbers are never reused, and a reserved number may merge before an earlier one that is still open; `check.yml`
+  refuses a pull request that adds a pattern without its `pattern:PQ-n` label.
+  That pull request waits for an owner. Before it is merged, someone other than the proposer runs `uv run
+  tools/verify_card.py --pattern PQ-n` on it and posts the verdict on the pull request (the lead opens a review task
+  for another model family). The same break in another kind of contract is a variant: file it under the existing
+  pattern and say on your task what that pattern's description should add.
 
 ### The gate
 
@@ -212,7 +215,7 @@ It starts when the `check` job of a pull request that changes cards or queue fil
 `/verify` from the author or an owner runs it again (after the node was down, or once an owner approved your first
 pull request's workflows). A pull request that changes no card and no queue file gets no answer from it: it waits for
 an owner. `uv run tools/gate.py --local` applies the same rules to your commits before you push, and says what it
-could not judge from a clone.
+could not judge from a clone. `/verify` always gets a comment back, even one that repeats the gate's last answer.
 
 ## Forbidden shortcuts
 

@@ -4,7 +4,7 @@ format: 2
 title: PaymentChannels ETH stakers must unstake before their accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a staker moves its own account to real code; both ways out need that staker's own
+justification: Breaks only if a staker moves its own account to real code; both ways out start with that staker's own
   ECDSA signature.
 category: migration-notice
 pattern: PQ-16
@@ -117,6 +117,15 @@ checks:
   for:
   - what
   - whose
+- id: timer-first
+  source: '0xd60eea947aae39e507430b30ce11f142304d9cb1'
+  file: src/PaymentChannels.sol
+  line: 907
+  has: 'must call startTimelockedUnstake first.'
+  says: executeTimelockedUnstake pays only once startTimelockedUnstake has set a timer; it checks no signature
+  for:
+  - notes
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -139,12 +148,18 @@ reviews:
     staker''s own recovered signature; the operator''s rescue moves ERC-20 tokens only, so a staker with real code
     locks its own stake. Re-rated HIGH to INFORMATIONAL, PQ-16. The settlement (PQ-15) and notary cards of this
     address are separate. Refuter agreed with no objection.'
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unstake and startTimelockedUnstake both recover the staker's signature (timelock-sig, unstake-sig); executeTimelockedUnstake pays only after a started timer (timer-first)"
+  claims: "a7f3673531dd5a8443b2abe5e21c46d751a85af48171874333e7bb21398e64ca"
 related: []
 ---
 
 ## What happens
 
-It holds 3.65 ETH of stakers and claimers. A staker gets its stake back only by sending the call itself with its own ECDSA signature on a commitment. A staker whose account takes real code no longer passes that check, so its stake stays here; an EIP-7702 delegation keeps working.
+It holds 3.65 ETH of stakers and claimers. A staker gets its stake back only through an exit that it starts itself with its own ECDSA signature on a commitment. A staker whose account takes real code no longer passes that check, so its stake stays here; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -154,7 +169,7 @@ It holds 3.65 ETH of stakers and claimers. A staker gets its stake back only by 
 
 ### Mechanism
 
-stake (line 701) credits ETH sent as msg.value to stakedAmount[msg.sender] (line 709). unstake (lines 949-994) requires msg.sender to be the staker (line 956) and the staker's signature recovered with OpenZeppelin ECDSA to equal the staker (line 967), plus the stake notary's (line 973). The fallback startTimelockedUnstake (lines 837-886) also requires the staker as first caller (line 844) and its recovered signature (line 857); executeTimelockedUnstake (lines 897-926) pays only after it, with no signature of its own. Under EIP-8151 a staker account with real code recovers to nothing, so neither exit opens. The operator's token rescue (recoverToken, OperatorRecoverable.sol lines 49-62) only moves ERC20 tokens; its own comment says ETH is not recoverable. The contract is not upgradeable. Of the 3.65 ETH held, 3.39 is owed to claimers (totalClaimableAmount); the rest is stake.
+stake (line 701) credits ETH sent as msg.value to stakedAmount[msg.sender] (line 709). unstake (lines 949-994) requires msg.sender to be the staker (line 956) and the staker's signature recovered with OpenZeppelin ECDSA to equal the staker (line 967), plus the stake notary's (line 973). The fallback startTimelockedUnstake (lines 837-886) also requires the staker as first caller (line 844) and its recovered signature (line 857); executeTimelockedUnstake (lines 897-926) pays only after it, with no signature of its own. Under EIP-8151 a staker account with real code recovers to nothing, so it can start neither exit; only a timer it started before migrating still pays out, through executeTimelockedUnstake (lines 897-926), which checks no signature. The operator's token rescue (recoverToken, OperatorRecoverable.sol lines 49-62) only moves ERC20 tokens; its own comment says ETH is not recoverable. The contract is not upgradeable. Of the 3.65 ETH held, 3.39 is owed to claimers (totalClaimableAmount); the rest is stake.
 
 ### Checks
 
@@ -168,3 +183,4 @@ stake (line 701) credits ETH sent as msg.value to stakedAmount[msg.sender] (line
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: read again (issue #246): holds; the timed exit's payout needs no signature once started, which the notes now say.

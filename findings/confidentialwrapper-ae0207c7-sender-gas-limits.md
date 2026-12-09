@@ -148,7 +148,8 @@ reviews:
   note: 'kept: ConfidentialWrapper: a real transaction (0xed1ebfde) passes today, reverts under EIP-8151 and passes
     with more gas: the sender''s gas limit, which the sender raises: LOW PQ-18 (the study''s replay runs added to
     the dossier by the reader). Refuter agreed.'
-related: []
+related:
+- confidentialwrapper-ae0207c7-kms-decryption-proof
 ---
 
 ## What happens

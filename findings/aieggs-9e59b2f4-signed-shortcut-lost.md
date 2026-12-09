@@ -82,12 +82,22 @@ checks:
 - id: approve-body
   source: '0x9e59b2f4cec5ddf4d384ad6e05ed1ce6ec4732e1'
   file: Aieggs.sol
-  line: 2220
+  line: 3352
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-sets
+  source: '0x9e59b2f4cec5ddf4d384ad6e05ed1ce6ec4732e1'
+  file: Aieggs.sol
+  line: 3357
+  has: '_allowedFragments[msg.sender][spender] = value;'
+  says: the token's own approve sets the caller's allowance where permit sets it
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: supply
   call: '0x9e59b2f4cec5ddf4d384ad6e05ed1ce6ec4732e1'
   fn: totalSupply()(uint256)
@@ -110,7 +120,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Aieggs.approve (Aieggs.sol:3352) overrides ERC20.approve and writes _allowedFragments (line 3357), which permit writes (line 3443)"
+  claims: "5ba01c638157dd93f817c9469e8322f83577b7d37d655a882ec1a630dfa7e07d"
 related: []
 ---
 
@@ -127,7 +143,7 @@ The AIEGGS token lets a holder approve a spender with an ECDSA-signed permit or 
 
 ### Mechanism
 
-permit (Aieggs.sol, line 3413) builds its digest and recovers the signer on line 3442; the recovered address must equal the holder (line 3442) before the allowance is set. approve (Aieggs.sol, line 2220) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (Aieggs.sol, line 3413) builds its digest and recovers the signer on line 3442; the recovered address must equal the holder (line 3442) before the allowance is set. approve (Aieggs.sol, line 3352), the token's own approve, sets the caller's allowance on line 3357, the allowance permit sets. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -141,3 +157,4 @@ permit (Aieggs.sol, line 3413) builds its digest and recovers the signer on line
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the function that runs at this address, not another body of it in the source.

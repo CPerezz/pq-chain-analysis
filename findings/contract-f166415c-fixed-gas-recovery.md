@@ -2,7 +2,7 @@
 id: contract-f166415c-fixed-gas-recovery
 format: 2
 title: Round game's fixed 3,000-gas recovery stops every draw for good
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas is fixed in code, with no proxy and no function that changes the proof check.
 category: breaks-at-activation
@@ -303,6 +303,12 @@ reviews:
     dormant. No ETH leaves today: the shutdown must repay 0.1 ETH of bets from 0.040759 ETH; the action has the
     owner add the 0.059241 ETH shortfall and run it: liveness. Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate).
     The first refuter''s objection (the action) was applied by the author; a second round agreed.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytes 606082015260208160808360006001610bb8f1 are the only call to 0x01 (3,000 gas); a failed proof (61140c565b60ff16151561098f57) retries thrice then stops play; no proxy or setter."
+  claims: "632b1e65d31bc16f5b9bc159fed3875b5cc9f782471152457b78764838f7aeec"
 related: []
 ---
 
