@@ -213,7 +213,9 @@ this contract, and what can the people who run it change without a protocol chan
 
 Scope: Ethereum mainnet contracts that verify pre-quantum cryptography on a path that moves, releases or locks value,
 or gates a user action. User EOAs themselves are out of scope; wallet contracts whose owners are ECDSA keys are in
-scope (pattern PQ-12), because the wallet code decides what an owner can change.
+scope (pattern PQ-12), because the wallet code decides what an owner can change. The contracts of a sanctioned
+protocol (Tornado Cash's own) are out of scope and never get a card (the owner, 2026-12-09); a copy deployed by
+someone else is judged like any other contract.
 
 | Rating | Rule |
 |---|---|
