@@ -123,6 +123,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isValidData (BSWC.sol:50) compares an ecrecover result with stored signerAddress, no 1271 selector; onlyOwner setSignerAddress (BSWC.sol:143) and the owner is a live EOA."
   claims: "dad5f7a7116bf966998fbb673b65186b24fc9f8796e25c5c0417ce616bbbfc7e"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint needs the presale stage (BSWC.sol:99) and workflow() is 0 (Before); the owner can reopen it with setUpPresale (line 127)."
+  claims: "9fc54fe67b4212ec7ebdd550b11f82422df8374931b77a35ecd9b9e47167215b"
 related: []
 ---
 

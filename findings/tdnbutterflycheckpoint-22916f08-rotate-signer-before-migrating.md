@@ -123,6 +123,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: matchAddresSigner (line 147) checks the recovered address against stored signerAddress, with no 1271 selector; onlyOwner setSignerAddress (line 102) can rotate it, and the owner is a live EOA (nonce 131)."
   claims: "36528441de135271e0ced695ab76e69cd0a65b1b5ae1716980f6765c6eeba2e4"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistedMint needs whitelistedMintActive (TDNButterflyCheckpoint.sol:84), which is false at the block; the owner can turn it on (line 98)."
+  claims: "2969ee0b1476e7f8dadb9b09df422b0ba5207d03e9a6811d0b4b0347d164c12d"
 related: []
 ---
 

@@ -125,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verify (Web3in2032.sol:47) compares the ECDSA-recovered address with the stored _signer; no 1271 selector is in the code; owner-only setSigner (line 104) replaces it; owner is a live EOA."
   claims: "4e5daab727f84270065e497a262ef045ddb4dedbbacbf24bf085a2c5475d109b"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint needs status Started (Web3in2032.sol:64) and status() is 0 (Waiting); the owner can start it with setStatus (line 93)."
+  claims: "523fc454843b60fd6c6f6b2dc2c8b3c933218d8e8a62cbbe49f290cac7ed00c9"
 related: []
 ---
 

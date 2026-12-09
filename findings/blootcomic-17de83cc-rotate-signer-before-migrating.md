@@ -123,6 +123,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verify (PvSignedAllowlist.sol:21) compares the ECDSA-recovered address with the stored signer and has no 1271 path; setSigner (BlootComic.sol:62) is onlyOwner, and the owner is a live account with no code."
   claims: "b1b694f18c858ed367b365cf2a1f2c1392e36b6535eb04c76145ba78b784e6d1"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint needs its window (BlootComic.sol:46) and windowCloses() is 0; the owner can set one with editWindows (line 30)."
+  claims: "6410ae7f78ab42253261247dcec57e994630944025c76ead5a7ce5716fa2e4da"
 related: []
 ---
 

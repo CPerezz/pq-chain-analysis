@@ -123,6 +123,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mint (INVT.sol:1484) accepts only a signature that recovers to the stored signer, with no 1271 path; the live owner can replace the signer with onlyOwner changeSigner (line 1458)."
   claims: "07f12161799bd95dc3c8a795bb6627706e6a00ba5cea897da96cd21d39b58c73"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint needs saleIsActive (INVT.sol:1479), which is false at the block; the owner can turn it on with flipSaleState (line 1497)."
+  claims: "bb26216901619fd4a789eb58af26b24d65a41e4dffd1e20e2b9dbc1b742b2403"
 related: []
 ---
 

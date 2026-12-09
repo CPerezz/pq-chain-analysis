@@ -142,6 +142,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: whitelistBuy compares ECDSA recover with stored signer (CoinPlants.sol:74), no 1271 selectors; owner-only setSigner (line 105) rotates it; signer 0xea00\u20262c37 has no code."
   claims: "7326227338ed06a5d94713149768068c57d13bbd6e1733887350fe661a401727"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistBuy needs PRESALE (CoinPlants.sol:68) and currentState() is 0 (CLOSED); the owner can open it with setState (line 101)."
+  claims: "7cd2e528780f9a9ac612941f9d3c8fdf539bfaf128cffcf15326776c2002cb6d"
 related: []
 ---
 

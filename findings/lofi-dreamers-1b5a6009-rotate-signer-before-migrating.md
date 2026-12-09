@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isValidData (line 1942) compares ecrecover with stored signerAddress, no 1271 selector; setSigner onlyOwner (line 1978), live EOA owner; signer 0x54da\u2026503d has no code"
   claims: "7c75bfdb5391dbca36de1745b22ff75e69f78a211550304145fb6bc61cc1ff9b"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintFree needs !paused (LOFI_DREAMERS.sol:1913) and paused() is true; the owner can unpause with setPaused (line 2011)."
+  claims: "e02dc5b56d233a64b51b07d224514e14add972d509389baffe79c1a14b2718dd"
 related: []
 ---
 

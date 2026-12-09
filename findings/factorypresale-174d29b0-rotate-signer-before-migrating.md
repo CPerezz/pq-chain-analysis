@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verifySignature (FactoryPresale.sol:3973-3974) compares ECDSA.recover with the stored verifier, there is no 1271 path, changeVerifier (3982) is onlyOwner, and verifier 0x8fa8\u2026d397 has no code."
   claims: "1ec70d36da423516f2d96339b4562df9ab6cfa2f43b59569402b31e2e202731d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presale needs isPresaleActive (FactoryPresale.sol:3922), which is false at the block; the owner can turn it on with togglePresale (line 3978)."
+  claims: "104f44f571309a6a57da0c309a25e05f873286cc98782f3f8efe4dfbaf05efe1"
 related: []
 ---
 

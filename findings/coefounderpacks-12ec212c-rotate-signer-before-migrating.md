@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mint line 77 requires recoverSigner(...) == owner() with no 1271 path; owner 0x6564\u2026a770 has no code; transferOwnership rotates it; paused but owner can unpause."
   claims: "de19ff96bedc4d7d62fa55f31578e1fa3129eea9e38638f29e8ef39debaeaf8a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint carries whenNotPaused (COEFounderPacks.sol:71) and paused() is true; the owner can unpause (line 102)."
+  claims: "980f6a345a2f9dd94bdf8a3e703f5f13190d5b683070982cfdeb91e4154e3b94"
 related: []
 ---
 

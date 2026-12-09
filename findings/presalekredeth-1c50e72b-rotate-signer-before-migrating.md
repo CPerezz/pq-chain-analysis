@@ -133,6 +133,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verify (line 63) ecrecovers and compares only with stored signer, no 1271 selector; changeSigner (line 347) is onlyOwner and owner 0x929b\u2026 is a live EOA"
   claims: "d0d7e1f142de3b995a8cd7bf2ea4c9833e9eaadb34fad878f19fcc1cf5a550cf"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both buy functions revert after preSaleEndTime (PresaleKredEth.sol:228, 267), which is 1642350900; the owner can set new times with setPublicPreSale (line 335)."
+  claims: "161bb5d0f51b0c7e1a9de7fac4de635c6538d30c85698daf08d0efc9ade064d9"
 related: []
 ---
 

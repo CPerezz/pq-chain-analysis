@@ -186,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: claim recovers via ECDSA.tryRecover (line 116) and requires owner()==signer (line 118); owner 0xf4b4\u202698fc has no code; transferOwnership rotates it; no 1271."
   claims: "65a6db48c94d7cded892ea12ab0c446db6a1d931c4c5acf78c0fd00a374e4849"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim reverts for a fully claimed or unset phase (KreatorhoodAirdropDistributor.sol:91-93); phase 1 is fully claimed and phase 2 is unset; the owner can open one (lines 63, 70)."
+  claims: "3f12c6c0db36a1cf825b9626b98bfa932ddd6e53ed9b9e41b9ed205d6f7abcd2"
 related: []
 ---
 

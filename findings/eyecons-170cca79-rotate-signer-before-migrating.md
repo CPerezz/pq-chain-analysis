@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mint (Eyecons.sol:175) accepts only an ECDSA signature by the stored authorizer, with no ERC-1271 path; owner-only updateAuthorizer (:100) can replace it; the signer 0x2ad2\u2026fc58 has no code."
   claims: "66f605d154a8628f06a2bfe3ba86ab69aa2e19c29b4d7f87bd1c3615052972ad"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint reverts above availableAmountToMint (Eyecons.sol:167), which is 0; the owner, a Safe, can raise it with increaseAvailableAmountToMint (line 126)."
+  claims: "b4a4c8a2735f5ec83476d7ccffe5a940fa3a94af90cc3f9b1d5bdfadd1f5e3af"
 related: []
 ---
 

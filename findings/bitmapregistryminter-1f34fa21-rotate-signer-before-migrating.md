@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Line 3261 recovers with ECDSA against stored signerAddress, no 1271 selector; owner-only setSignerAddress (3391) rotates it; signer 0xbc15\u202603f2 has no code; owner is a live account."
   claims: "8f651b93584bcd9ed52e4e96bf533b8d2b464377037ba463f3a7759119773729"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintDay reverts while isMintActive() is false (BitmapRegistryMinter.sol:3191); the owner can resume it with setMintActive (line 3382)."
+  claims: "f422aaa7e602e775018c740f0e2e303cfa7e0c1713f1948db48e1c2f07fe6f56"
 related: []
 ---
 

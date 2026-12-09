@@ -125,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verify (VerifySignature.sol:27-31) accepts only an ECDSA match with the stored signer; no 1271 selector; owner-only updateSigner (line 23) replaces it; the owner is a live account."
   claims: "a5b30a02ecd8a17f3541b52ade22a77db0a4e0d38282ed999e7b14c74c10137c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim reverts while PAUSED (Crocodoods.sol:47) and currentState() is 0; the owner can reopen it with changeContractState (line 77)."
+  claims: "5a8362252e8aac65708099238c926451343fcd000a01dbe9536cbfe5a496363c"
 related: []
 ---
 

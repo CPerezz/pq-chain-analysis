@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Line 930 compares the ECDSA recover result with signerWallet, which is stored and has no 1271 path; onlyOwner changeSigner (l.346) replaces it; the signer 0x8002\u2026 has no code; owner is an EOA."
   claims: "9b726e5daa0b6acf48bff5a3be0758f3738cb2409e651a1c628b80bca25f132e"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every purchase calls _verifyInRound (PreSale.sol:893); round 2 ended at 1743091200 and rounds(3) is empty; the owner can add a round (Rounds.sol:97)."
+  claims: "8a92c4c87af0730f1265da81e033332d96bea4c86cdb7285a54ebe44e725d5c6"
 related: []
 ---
 

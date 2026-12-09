@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: presaleMint checks a recovered ECDSA signer against owner() with no ERC-1271 path (Voodollz.sol:57-59); transferOwnership can replace it; the owner 0xfffb\u20268346 has no code."
   claims: "e31a6d19acd418e6a68e52fc88bdc53024fb75b6981ab19048a8378197591b65"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint needs the presale (Voodollz.sol:56, Presalable.sol:20) and presaled() is false at the block; the owner can reopen it with presale (line 131)."
+  claims: "d8c2d26ee07a796df8a0944cbda99b533259b1ac883d1fa84fba5f829cecefbb"
 related: []
 ---
 

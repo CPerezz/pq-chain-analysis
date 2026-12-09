@@ -139,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Signed.sol:22 compares the ECDSA-recovered signer with the stored _signer, with no 1271 selector; setSigner (MojoGalaxyNFT.sol:120) rotates it, and the delegate/owner is a live EOA."
   claims: "38a3132fb076a15942be2d2f881f4e831bea449df012d33e46a0d60f4da4e76f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint checks the signature only in PRESALE and reverts with no sale (MojoGalaxyNFT.sol:77-83); config() has saleState 0; a delegate can open it with setConfig (line 112)."
+  claims: "e57ca7efa4e258c744713701e1002e652a40494cf1b80174a10d499ffbc5f536"
 related: []
 ---
 

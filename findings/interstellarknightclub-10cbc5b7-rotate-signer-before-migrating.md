@@ -156,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: whitelistBuy recovers via ECDSA and compares to stored whitelistSigner (lines 135,137), no 1271 selector, owner-only setWhiteListSigner (line 94); signer 0xe3be\u2026f9c1 has no code."
   claims: "73d639c0d42c90c553166275eb0ff2d02d28656b7c1cfb8adc4a32090a0526f7"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistBuy needs the presale window (InterstellarKnightClub.sol:128), which ended at 1639110600; the owner can set new times with configureSales (line 103)."
+  claims: "50ed50beec87b3314d0d7fb72b7de6c94c4e224b2ae2238f70b9c5a3ab8828d1"
 related: []
 ---
 

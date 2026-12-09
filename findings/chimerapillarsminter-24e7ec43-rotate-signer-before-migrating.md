@@ -220,6 +220,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verify recovers with ECDSA and compares it to the stored signer (Verify.sol:15-16), no 1271 selector is in the code, and setSigner (line 28) is owner-only, held by a live EOA."
   claims: "ea641f5a5b0cfb3882228d35541361a8eff0d652b4e615bc6d3a01e15343924a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint checks the signature only for partners marked isOS or isMatic (ChimeraPillarsMinter.sol:57) and none of partners(0..3) is; a delegate can mark one with editPartner (line 109)."
+  claims: "62c3e9d90c4c515b117ba55ff3b78a5e7d8c871aaa9171286003919377767254"
 related: []
 ---
 

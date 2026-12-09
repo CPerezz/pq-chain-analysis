@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verifySignature recovers via ECDSA (line 496) and compares to stored allowlistSigner (line 498), no 1271 selector; setAllowlistSigner is onlyAdmin, admin a live EOA; signer has no code"
   claims: "b62ea75c8b0e89fbfb18ccb4d253283e4448a4d3ff1ff4642af451e4a707cfd0"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed allowlist mints need the allowlist window (AuctionHouse.sol:596) and allowListEndDateTime() is 0; the owner can reopen it with setTimes (line 315)."
+  claims: "22cfbe9498dcd40e0233abd5dccbe3e920581933ad234f1eeb4941d87d9423fd"
 related: []
 ---
 

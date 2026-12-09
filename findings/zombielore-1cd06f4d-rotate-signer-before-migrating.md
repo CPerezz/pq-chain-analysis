@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verifySignature (ZombieLore.sol:112) checks ECDSA.recover against the stored signVerifier (0x84f1\u2026cb74, no code), no ERC-1271 path; owner-only setSignVerifier (line 158) replaces it"
   claims: "b4ea01492450b99834675258a6a31bef35cebb024ad0761f6d0045e44da193be"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setMetadataKey carries whenNotPaused (ZombieLore.sol:121) and paused() is true; the owner can unpause (line 169)."
+  claims: "df42d0e249b28d3e5b26b9a0a6fc7393a8598084accbee412def8ceb37d3fb5b"
 related: []
 ---
 
