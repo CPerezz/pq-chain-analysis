@@ -491,7 +491,33 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by checks re-run at block 26,588,000: the v0.4.0 implementation recovers each KMS signature with ECDSA, needs 7 distinct registered signers of 13 and has no ERC-1271 path; cUSDT stores this verifier, holds 4,343,338 USDT and pays the signed amount; the ACL owner, the Zama DAO, can upgrade the verifier and define new contexts. The cited transaction recovers 7 registered signers."
   claims: "1c54ed50ca414c2524d4bf1ca49e1a7f477ab25421db491a4b48466ca006d36a"
-related: []
+related:
+- confidentialwrapper-1f6a9371-kms-decryption-proof
+- confidentialwrapper-2ebbd099-kms-decryption-proof
+- confidentialwrapper-4fccf804-kms-decryption-proof
+- confidentialwrapper-501b014f-kms-decryption-proof
+- confidentialwrapper-63a60acc-kms-decryption-proof
+- confidentialwrapper-66bf74e9-kms-decryption-proof
+- confidentialwrapper-73cc9af9-kms-decryption-proof
+- confidentialwrapper-76a3f985-kms-decryption-proof
+- confidentialwrapper-77f8207e-kms-decryption-proof
+- confidentialwrapper-80ae7dbc-kms-decryption-proof
+- confidentialwrapper-80cb147f-kms-decryption-proof
+- confidentialwrapper-85de671c-kms-decryption-proof
+- confidentialwrapper-8900123f-kms-decryption-proof
+- confidentialwrapper-9abb8f3d-kms-decryption-proof
+- confidentialwrapper-a28a369d-kms-decryption-proof
+- confidentialwrapper-a873750c-kms-decryption-proof
+- confidentialwrapper-ae0207c7-kms-decryption-proof
+- confidentialwrapper-b1b18ad1-kms-decryption-proof
+- confidentialwrapper-b6e5299f-kms-decryption-proof
+- confidentialwrapper-ba4cff6e-kms-decryption-proof
+- confidentialwrapper-bac6dedf-kms-decryption-proof
+- confidentialwrapper-d86ae89c-kms-decryption-proof
+- confidentialwrapper-da9396b8-kms-decryption-proof
+- confidentialwrapper-e978f221-kms-decryption-proof
+- confidentialwrapper-ea9a15a2-kms-decryption-proof
+- confidentialwrapper-f921a5b0-kms-decryption-proof
 ---
 
 ## What happens
