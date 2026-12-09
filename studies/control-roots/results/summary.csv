@@ -1,0 +1,26 @@
+set,weakest control root,addresses,usd
+census,no control found,20,8899785
+census,"multisig of plain accounts, fewer keys exposed than the threshold",1,45246
+census,another contract,1,7234
+census,"one plain account, key exposed",5,4970
+lead,"one plain account, key exposed",1,6854070
+registry,"upgradeable, upgrade key not read",246,32053788192
+registry,no control found,4603,19365413013
+registry,timelock,262,8433681932
+registry,"multisig of plain accounts, fewer keys exposed than the threshold",176,4002375545
+registry,"multisig of plain accounts, threshold of keys exposed",860,2627710676
+registry,multisig with a contract owner,44,2322202430
+registry,another contract,344,1861387339
+registry,"one plain account, key exposed",6298,576492351
+registry,"one plain account, key not exposed",135,876394
+registry,none (zero or dead address),30,32479
+registry,governor (DAO),10,0
+token,"multisig of plain accounts, threshold of keys exposed",9,86010825588
+token,"one plain account, key exposed",6,48471724307
+token,no control found,19,46707629612
+token,"upgradeable, upgrade key not read",4,12354621935
+token,timelock,5,7486159985
+token,multisig with a contract owner,1,5509076209
+token,"one plain account, key not exposed",1,2628867463
+token,another contract,3,1739991618
+token,"multisig of plain accounts, fewer keys exposed than the threshold",2,382318870
