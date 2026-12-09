@@ -26,7 +26,8 @@ What a reader sees. The card shows the name in quotes; `<change>` is the change 
 - **breaks-at-activation** ("Breaks when <change> goes live"): works today and fails for everyone the day the change
   activates, with nobody doing anything.
 - **voided-by-migration** ("Breaks when another party migrates"): a signature someone already relies on stops
-  counting if its signer moves its account to real code.
+  counting if its signer moves its account to real code, or a key revealed on chain stops counting once whoever
+  learned it gives its address code.
 - **migration-notice** ("Check before you migrate"): works until a key holder moves its own account to real code;
   that key then stops counting here, so the holder acts first. Always `INFORMATIONAL`.
 
