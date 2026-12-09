@@ -22,7 +22,7 @@ When more than one pattern could fit a contract, "Choosing between patterns" bel
 What a reader sees. The card shows the name in quotes; `<change>` is the change the study examines.
 
 - **quantum-exposure** ("Forgeable by a quantum computer"): someone with a quantum computer could forge a signature
-  or proof this contract trusts, on today's chain.
+  or proof this contract trusts, or break a commitment it relies on, on today's chain.
 - **breaks-at-activation** ("Breaks when <change> goes live"): works today and fails for everyone the day the change
   activates, with nobody doing anything.
 - **voided-by-migration** ("Breaks when another party migrates"): a signature someone already relies on stops
