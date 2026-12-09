@@ -87,6 +87,30 @@ def kind(line: str) -> str:
     return next((k for k, rx in KINDS if re.search(rx, line)), "other")
 
 
+PROBLEM_LINE = re.compile(r"^(([\w-]+/)*[\w.-]+\.(md|py|tsv|jsonl|yml)(:\d+)?( [\w.\[\]-]+)?|selftest): \S")  # build.py, the selftests
+
+
+def check_errors(repo: str, sha: str) -> list[str]:
+    """The problem lines of a failed `check` run on SHA (build.py and the selftests print `<where>: <what>`), from the
+    job's log; [] when `check` did not fail or its log cannot be read."""
+    ids = gh("api", f"repos/{repo}/commits/{sha}/check-runs", "--jq",
+             '.check_runs[] | select(.name == "check" and .conclusion == "failure") | .id').split()
+    if not ids:
+        return []
+    try:
+        log = gh("api", f"repos/{repo}/actions/jobs/{ids[0]}/logs", "--allow-escape-sequences")
+    except GhError:
+        return []
+    return [x for x in (re.sub(r"^\S+Z ", "", y) for y in log.splitlines()) if PROBLEM_LINE.match(x)][:20]
+
+
+def failed_why(bad: list[str], lines: list[str]) -> str:
+    """The refusal for failed required jobs, with up to five of `check`'s problem lines on lines of their own (not
+    bullets: the refusal's kind stays `ci-failed`), so the author needs no log (#811: a `ref` without a full commit hash
+    waited 50 minutes behind a bare "the check job failed")."""
+    return f"the {', '.join(bad)} job failed" + "".join(f"\n  `{x[:300]}`" for x in lines[:5])
+
+
 class GhError(RuntimeError):
     """A `gh` call failed; str() is the command and the last lines of its stderr, so a failure shows GitHub's own
     reason in the job log and in tools/lead.py's traceback (#210)."""
@@ -422,7 +446,7 @@ def wait_checks(repo: str, head: str, names=("check", "site"), minutes: int = 90
             return None
         bad = [x for x in names if any(nm == x for nm, _, _ in runs) and all(nm != x or (st == "completed" and c != "success") for nm, st, c in runs)]
         if bad:
-            return f"the {', '.join(bad)} job failed"
+            return failed_why(bad, check_errors(repo, head) if "check" in bad else [])
         if i >= absent * 2 and not any(nm in names for nm, _, _ in runs):
             return (f"no `check` run on this commit after {absent} minutes (GitHub runs no workflow on a pull request that "
                     "conflicts with main, nor on a first pull request before an owner approves it); comment `/verify` once it has run")
@@ -789,6 +813,12 @@ def selftest() -> int:
             wrong.append(f"merged() merges against a main fetched once at job start, not fresh each call: {main_seen}, {calls}")
     finally:
         globals()["fetch"], globals()["gh"], globals()["merge_tree"] = real_fetch, real_gh2, real_merge_tree
+    why = failed_why(["check"], [x for x in ("triage/a.md checks[3]: ref must be a link that carries a full commit hash", "1 problem(s)",
+                                             "  add-problem-matchers: true", "findings/b.md: title too long") if PROBLEM_LINE.match(x)])
+    if why.count("\n  `") != 2:
+        wrong.append(f"build.py's problem lines (`<file> <field>: <what>` and `<file>: <what>`) are not the ones quoted: {why!r}")
+    if "`triage/a.md checks[3]: ref must" not in why or [kind(x[2:]) for x in f"- {why}".splitlines() if x.startswith("- ")] != ["ci-failed"]:
+        wrong.append(f"a failed check does not quote its problem lines, or they change the refusal's kind: {why!r}")
     print("\n".join(wrong) if wrong else "selftest passed")
     return 1 if wrong else 0
 
