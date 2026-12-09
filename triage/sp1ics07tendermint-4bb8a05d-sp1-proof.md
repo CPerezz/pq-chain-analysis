@@ -33,6 +33,58 @@ impact: funds-loss
 action: 'Migrate the cosmoshub-0 client to one whose proofs a post-quantum verifier checks, once one exists.'
 evidence_level: source
 checks:
+- id: gateway-routing-source
+  source: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
+  file: src/SP1VerifierGateway.sol
+  lines: [25, 33]
+  has: 'ISP1Verifier(route.verifier).verifyProof(programVKey, publicValues, proofBytes);'
+  says: the gateway calls the configured verifier for an unfrozen route
+  for: [what, evidence-1, notes]
+- id: groth16-source
+  source: '0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2'
+  file: src/v6.1.0/SP1VerifierGroth16.sol
+  lines: [61, 80]
+  has: 'this.verifyProof(proof, inputs);'
+  says: the verifier checks a Groth16 proof over program key and public-values digest
+  for: [what, evidence-1, notes]
+- id: pairing-source
+  source: '0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2'
+  file: src/v6.1.0/Groth16Verifier.sol
+  lines: [556, 559]
+  has: 'success := staticcall(gas(), PRECOMPILE_VERIFY, f, 0x300, f, 0x20)'
+  says: the Groth16 verifier checks the BN254 pairing equation
+  for: [what, evidence-1, notes]
+- id: router-submitter
+  call: '0x4bb8a05d5b40df7a3b97770e1943461b681b62e9'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0xbd893629a699470e4ec82a5715bb4981fdaacc5d0a728bf5f55b801d8f4ef10b', '0x3af134307d5ee90faa2ba9cdba14ba66414cf1a7']
+  is: true
+  says: the router can submit client proofs
+  for: [what, notes]
+- id: receive-role
+  call: '0x3fa3f45ace1645614c80679aeece0a82a93c77ec'
+  fn: getTargetFunctionRole(address,bytes4)(uint64)
+  args: ['0x3af134307d5ee90faa2ba9cdba14ba66414cf1a7', '0x5ebd10ca']
+  is: 1
+  says: recvPacket requires role 1
+  for: [what, notes]
+- id: exposed-relayer-role
+  call: '0x3fa3f45ace1645614c80679aeece0a82a93c77ec'
+  fn: hasRole(uint64,address)(bool,uint32)
+  args: [1, '0xc4c09a23ddbd1ff0f313885265113f83622284c2']
+  is: [true, 0]
+  says: this relayer holds role 1 with no execution delay
+  for: [what, notes]
+- id: relayer-nonce
+  nonce: '0xc4c09a23ddbd1ff0f313885265113f83622284c2'
+  is: 11974
+  says: the relayer has exposed its public key by signing transactions
+  for: [what, notes]
+- id: relayer-code
+  code: '0xc4c09a23ddbd1ff0f313885265113f83622284c2'
+  is: empty
+  says: the relayer is an account without code
+  for: [what, notes]
 - id: verifier
   call: '0x4bb8a05d5b40df7a3b97770e1943461b681b62e9'
   fn: VERIFIER()(address)
@@ -199,6 +251,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-checked after the #364 second-reading follow-ups: every check re-read passes; the exit claim is now a question, and the added authority facts are each backed by a call or source check."
   claims: "ee3b88118e58ac15fe5c61bca24fcdce87cf6e48767a3a40b9b8f1c53ceca43c"
+- who: "skylenet:T-01a25bf2-fcf0-7683-b6fd-bf216e7c50ec, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: every claim's check passed: VERIFIER is the immutable gateway (0x397a5f7f) routing to the unfrozen v6.1.0 Groth16/BN254 verifier, and the router releases the checked escrow on verified membership"
+  claims: "0d55f820f85af4526f6bf575d6d1367082641fbd4c882f791b4c4875aab424c3"
 related: []
 ---
 
@@ -229,7 +287,7 @@ updateClient (SP1ICS07Tendermint.sol 111-145) checks the update program key, sto
 - VERIFIER() is the gateway 0x397a5f7f; routes(0x4388a21c) is v6.1.0, unfrozen.
 - Router getClient(cosmoshub-0) is this client; getIBCApp(transfer) is 0xa348cfe7, whose cosmoshub-0 escrow is 0x0fa75c2c.
 - Escrow at block 26,588,000: 25.98 WETH, 7.13 WBTC, 4,379 USDT, 138 USDC; no ETH. value.usd ($431,680, basis escrow) is the escrow's ETH and priced tokens (11 of them), read by tools/new_finding.py's value reader on 0x0fa75c2c; the client itself holds $0. The escrowed tokens are users': what they sent to the Cosmos Hub over IBC.
-- Found from XATU traces: 1,703 transactions in which it calls the gateway, blocks 25,940,000 to 26,588,000; the router is its caller.
+- Router submission and an exposed authorized relayer are established by pinned role reads.
 - Migration: role 0 was granted (XATU RoleGranted logs) to 0x28c252bd, since revoked, and to the timelock.
 
 ### History
@@ -241,5 +299,5 @@ updateClient (SP1ICS07Tendermint.sol 111-145) checks the update program key, sto
 
 ### Questions
 
-- Who are the timelock's proposers, and who holds the PROOF_SUBMITTER and relayer roles?
+- Who are the timelock's proposers? The client accepts proofs from the router; recvPacket requires role 1, held by the exposed relayer 0xc4c09a23ddbd1ff0f313885265113f83622284c2.
 - Which team runs this deployment? Not established from source.
