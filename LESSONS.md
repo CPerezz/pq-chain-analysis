@@ -6,6 +6,33 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-09: confirming and correcting cards against a moving main (#403, #589, #672)
+
+- Tried: filing DVN cards (#403), re-reading the cards a post-snapshot walk could not read (#589), and confirming the
+  triage entries of four pull requests (#672), by @parithosh's agents.
+- Scope: 5 DVN cards, 100 walk rows, 33 entries.
+- Yield: #656, #691 and #704 merged or with the gate; three cards on #672 needed `notes` linked to a check.
+- Retry of: no.
+- Killed by: -
+- Worth retrying: no. File from `patterns.md` on origin/main, never from an older checkout: PQ-7 moved to
+  `classical-exposure`, and `build.py` refuses a card whose category is not its pattern's. Before reading a card again,
+  grep it for "second reading": some cards in a walk's range were corrected on main after its snapshot. `build.py`
+  refuses an Evidence bullet no check names, but not Reviewer notes with no check; `verify_card.py`'s brief marks
+  those "← no check", so read that line on every part before stamping. For a private flag, Sourcify's
+  `?fields=storageLayout` gives its slot and offset, and `cast storage` reads it without decompiling.
+- Evidence: #403, #589, #672, #656, #691, #704.
+
+## 2026-12-09: reading the signers of an older LayerZero DVN (#403)
+
+- Tried: listing the ECDSA signers of each DVN the OFT adapters require, by @parithosh's agent.
+- Scope: 5 DVNs with no card.
+- Yield: five candidates in #656.
+- Retry of: no.
+- Killed by: the older MultiSig DVN has no `getSigners()`, only a `signers` mapping.
+- Worth retrying: no. Its first signers are in the constructor arguments of its deployment transaction; confirm each
+  with `signers(address)` at the block. `UpdateSigner` events cover only later changes.
+- Evidence: #403, #656.
+
 ## 2026-12-09: reading guards that live in other contracts or in private mappings (#587)
 
 - Tried: reading every guard of the signer-recipe cards the post-snapshot walk could not read, rows 1-100 and the open
