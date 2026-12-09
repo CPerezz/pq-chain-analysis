@@ -23,9 +23,9 @@ contract:
   upgradeable: "yes"
   admin: "0x057f9151299c389a7e638e22b6f43565fe78e9f2"
 value:
-  usd: 0
+  usd: 305
   whose: users
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -103,12 +103,35 @@ checks:
   for:
   - what
   - evidence-2
+- id: 'payout'
+  source: '0x07d6122b7673642ac1313bee2f57aab677fd12e8'
+  file: 'contracts/v9/l1/CommonBridge.sol'
+  line: 568
+  has: '(bool success, ) = payable(msg.sender).call{value: claimedAmount}("");'
+  says: 'a claim against a verified batch pays its claimer ETH out of the bridge'
+  for:
+  - notes
+- id: 'bridge-eth'
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: 'getEthBalance(address)(uint256)'
+  args:
+  - '0x74f7018a6dd21d47e7d2ee6507624d3df844283c'
+  is: '212080000000000000'
+  says: 'ETH held by the bridge, in wei'
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawals (line 346) and payout (CommonBridge.sol 568): a verified batch's withdrawals are paid in ETH from bridge 0x74f7018a; 0.21208 ETH = 304.59 USD, rounding to 305"
+  claims: "5920f8ed54c9cbf95f56b4152d1c45b36da10e86f274d982c24613f9a2625754"
 related: []
 ---
 
@@ -135,12 +158,14 @@ verifyBatch (OnChainProposer.sol line 402, owner only) checks the SP1 proof agai
 - Sourcify/Blockscout for 0xe13e7aa1b8992f20bbc7b7d7dbc9294a1a8f6400: verified, name ERC1967Proxy
 - Sourcify/Blockscout for 0xd4c9596d0c677da9deb259911495357941d3f160: verified, name OnChainProposer
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
-- Found from XATU traces: calls from the proxy to the SP1 gateway; the proposer now points directly at 0x50acfbed (read at the block). The bridge holds 0.21 ETH at the block.
+- Found from XATU traces: calls from the proxy to the SP1 gateway; the proposer now points directly at 0x50acfbed (read at the block).
+- Escrow: a forged batch's withdrawals (publishWithdrawals, line 346) become claimable against CommonBridge, which pays ETH out on claimWithdrawal (CommonBridge.sol line 568); the bridge holds 0.21208 ETH at the block, 305 USD (bridge-eth).
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #309.
+- 2026-12-09: valued at the bridge's escrow (was 0, held).
 
 ### Questions
 
