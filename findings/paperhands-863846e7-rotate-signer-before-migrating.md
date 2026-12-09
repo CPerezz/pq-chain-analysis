@@ -4,7 +4,7 @@ format: 2
 title: 'PaperHands: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale is off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -75,6 +75,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xd0a6c78c636eaed1aea457410d22947a2b1f6055'
+  file: 'PaperHands.sol'
+  line: 50
+  has: 'require(presaleActive, "NOT_ACTIVE");'
+  says: 'presaleMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x863846e7ed0d21824104b425672af7b9c6097f8f'
+  fn: 'presaleActive()(bool)'
+  is: false
+  says: 'presaleActive at the block: presaleMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xd0a6c78c636eaed1aea457410d22947a2b1f6055'
+  file: 'PaperHands.sol'
+  lines: [180, 181]
+  has: 'function togglePresale(bool presale, bool phPlus) external onlyOwner { presaleActive = presale;'
+  says: 'the owner can turn it on with togglePresale'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x863846e7ed0d21824104b425672af7b9c6097f8f'
+  fn: 'owner()(address)'
+  is: '0x3cf5ff236aeb83f959313cbd0050af41174c4f5d'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -88,12 +114,12 @@ related: []
 
 ## What happens
 
-PaperHands checks an ECDSA signature in matchSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+PaperHands's presaleMint checks the stored signer's ECDSA signature, and at the block presaleMint is shut: the presale is off. The owner can turn it on; then a signer that takes real code breaks presaleMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [matchSigner](https://etherscan.io/address/0xd0a6c78c636eaed1aea457410d22947a2b1f6055#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0xd0a6c78c636eaed1aea457410d22947a2b1f6055#code) changes the signer; only the owner can call it.
+- [setSignerAddress and togglePresale](https://etherscan.io/address/0x863846e7ed0d21824104b425672af7b9c6097f8f#code) change the signer and reopen presaleMint, which is shut at the block.
 - The address recovered in its latest signature check on record is [0xd6b1…51d7](https://etherscan.io/address/0xd6b1d657a9ea9a360f617737ef3fa3b9564851d7), an account without code.
 
 ## Reviewer notes
@@ -106,7 +132,7 @@ matchSigner (contracts/PaperHands.sol, line 169) recovers a signer on line 174 a
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-04-25, recovering 0xd6b1…51d7; 16 transactions called the address in the 90 days before the block.
+- The signature path is dormant: presaleActive() is false, so presaleMint reverts at line 50. The owner, an account without code that has sent transactions, can turn it on with togglePresale (line 180); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -114,3 +140,4 @@ matchSigner (contracts/PaperHands.sol, line 169) recovers a signer on line 174 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

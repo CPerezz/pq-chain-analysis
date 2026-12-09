@@ -4,7 +4,7 @@ format: 2
 title: 'ShadowQuest: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Both sales are off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,45 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0x65d69a9a63bf3781de296aec55f0f3acc1b4d945'
+  file: 'ShadowQuest.sol'
+  line: 319
+  has: 'require(SALE_PRIVATE_STARTED_AT > 0, ''SQ: sale should be active'');'
+  says: 'mintPresale reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x65d69a9a63bf3781de296aec55f0f3acc1b4d945'
+  fn: 'SALE_PRIVATE_STARTED_AT()(uint256)'
+  is: 0
+  says: 'SALE_PRIVATE_STARTED_AT at the block: mintPresale is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0x65d69a9a63bf3781de296aec55f0f3acc1b4d945'
+  file: 'ShadowQuest.sol'
+  lines: [665, 672]
+  has: 'function setState('
+  says: 'the owner can turn one on with setState'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0x65d69a9a63bf3781de296aec55f0f3acc1b4d945'
+  fn: 'owner()(address)'
+  is: '0x2daacdf738ff54138c942333bc7e00c9d24de4ba'
+  says: 'the owner is an account without code'
+  for: [what, evidence-3, notes]
+- id: shut-also-1
+  source: '0x65d69a9a63bf3781de296aec55f0f3acc1b4d945'
+  file: 'ShadowQuest.sol'
+  line: 339
+  has: 'require(SALE_PUBLIC_STARTED_AT > 0, ''SQ: sale should be active'');'
+  says: 'mint, another signed entry, reverts unless this holds'
+  for: [what, notes]
+- id: shut-also-1-flag
+  call: '0x65d69a9a63bf3781de296aec55f0f3acc1b4d945'
+  fn: 'SALE_PUBLIC_STARTED_AT()(uint256)'
+  is: 0
+  says: 'the switch mint needs is off at the block'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -84,12 +123,13 @@ related: []
 
 ## What happens
 
-ShadowQuest checks an ECDSA signature in _mintBase and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setVerifier changes the signer.
+ShadowQuest's mintPresale checks the stored signer's ECDSA signature, and at the block mintPresale is shut: both sales are off. The owner can turn one on; then a signer that takes real code breaks mintPresale. The signer can be replaced first. Its other signed function, mint, is shut too.
 
 ## Evidence
 
 - [_mintBase](https://etherscan.io/address/0x65d69a9a63bf3781de296aec55f0f3acc1b4d945#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [setVerifier](https://etherscan.io/address/0x65d69a9a63bf3781de296aec55f0f3acc1b4d945#code) changes the signer; only the owner can call it.
+- At the block both sales are off; the owner can turn one on with [setState](https://etherscan.io/address/0x65d69a9a63bf3781de296aec55f0f3acc1b4d945#code).
 
 ## Reviewer notes
 
@@ -101,7 +141,7 @@ _mintBase (contracts/ShadowQuest.sol, line 289) recovers a signer on line 307 an
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: SALE_PRIVATE_STARTED_AT() and SALE_PUBLIC_STARTED_AT() are 0, so mintPresale reverts at line 319 and mint at line 339. The owner, an account without code that has sent transactions, can turn either on with setState (line 665); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -109,3 +149,4 @@ _mintBase (contracts/ShadowQuest.sol, line 289) recovers a signer on line 307 an
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

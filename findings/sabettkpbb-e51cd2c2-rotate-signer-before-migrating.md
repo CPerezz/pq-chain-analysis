@@ -4,7 +4,7 @@ format: 2
 title: 'SabetTKPBB: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The sale has not started at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xe51cd2c2c9fc73ddc814aab181b7be4e1c6e2e49'
+  file: 'SabetTKPBB.sol'
+  line: 20
+  has: 'require(saleState > 0, ''Sale not started'');'
+  says: 'mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xe51cd2c2c9fc73ddc814aab181b7be4e1c6e2e49'
+  fn: 'saleState()(uint256)'
+  is: 0
+  says: 'saleState at the block: mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xe51cd2c2c9fc73ddc814aab181b7be4e1c6e2e49'
+  file: 'SabetTKPBB.sol'
+  lines: [58, 59]
+  has: 'function setSaleState(uint saleState_) public onlyOwner { saleState = saleState_;'
+  says: 'the owner can start it with setSaleState'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xe51cd2c2c9fc73ddc814aab181b7be4e1c6e2e49'
+  fn: 'owner()(address)'
+  is: '0x02eb75be1e72e988de64f0088d654d8ea1081e87'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -105,12 +131,12 @@ related: []
 
 ## What happens
 
-SabetTKPBB accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+SabetTKPBB's mint checks the stored signer's ECDSA signature, and at the block mint is shut: the sale has not started. The owner can start it; then a signer that takes real code breaks mint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0xe51cd2c2c9fc73ddc814aab181b7be4e1c6e2e49#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0xe51cd2c2c9fc73ddc814aab181b7be4e1c6e2e49#code) changes the signer; only the owner can call it.
+- [setSignerAddress and setSaleState](https://etherscan.io/address/0xe51cd2c2c9fc73ddc814aab181b7be4e1c6e2e49#code) change the signer and reopen mint, which is shut at the block.
 - The signer at the block is [0x7168…9b83](https://etherscan.io/address/0x71688e5f22f818a31bc36becd1fc83d198779b83), an account without code.
 
 ## Reviewer notes
@@ -123,7 +149,7 @@ mint (contracts/SabetTKPBB.sol, line 19) recovers a signer on line 31 and tests 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-03-15, recovering 0x7168…9b83; 37 transactions called the address in the 90 days before the block.
+- The signature path is dormant: saleState() is 0, so mint reverts at line 20. The owner, an account without code that has sent transactions, can start the sale with setSaleState (line 58); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +157,4 @@ mint (contracts/SabetTKPBB.sol, line 19) recovers a signer on line 31 and tests 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

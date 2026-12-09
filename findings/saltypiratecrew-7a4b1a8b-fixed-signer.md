@@ -4,8 +4,7 @@ format: 2
 title: 'SaltyPirateCrew: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: 'Both presales are closed at the block. If the owner reopens it, a signer with real code breaks it for good.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +73,39 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x7a4b1a8bb6e40cbce837fb72603c8a4a20d0b3e1'
+  file: 'SaltyPirateCrew.sol'
+  line: 98
+  has: 'require(currentState == ContractState.PRESALE1, "First presale not in session");'
+  says: 'firstPresale reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x7a4b1a8bb6e40cbce837fb72603c8a4a20d0b3e1'
+  fn: 'currentState()(uint8)'
+  is: 0
+  says: 'currentState at the block: firstPresale is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x7a4b1a8bb6e40cbce837fb72603c8a4a20d0b3e1'
+  file: 'SaltyPirateCrew.sol'
+  lines: [62, 63]
+  has: 'function setContractState(ContractState _newState) external onlyOwner { currentState = _newState;'
+  says: 'the owner can set a presale state with setContractState'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x7a4b1a8bb6e40cbce837fb72603c8a4a20d0b3e1'
+  fn: 'owner()(address)'
+  is: '0x510f48bd365ec58f58d7978a362f0ae2e3b7c953'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-also-1
+  source: '0x7a4b1a8bb6e40cbce837fb72603c8a4a20d0b3e1'
+  file: 'SaltyPirateCrew.sol'
+  line: 117
+  has: 'require(currentState == ContractState.PRESALE2, "Second presale not in session");'
+  says: 'secondPresale, another signed entry, reverts unless this holds'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -87,12 +119,12 @@ related: []
 
 ## What happens
 
-SaltyPirateCrew checks an ECDSA signature in _verify and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+SaltyPirateCrew's firstPresale checks the ECDSA signature of a signer fixed at deployment and is shut at the block: the contract is paused (state 0). If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [_verify](https://etherscan.io/address/0x7a4b1a8bb6e40cbce837fb72603c8a4a20d0b3e1#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x7a4b1a8bb6e40cbce837fb72603c8a4a20d0b3e1#code); the verified source has no function that writes it afterwards.
+- At the block the contract is paused (state 0); the owner can set a presale state with [setContractState](https://etherscan.io/address/0x7a4b1a8bb6e40cbce837fb72603c8a4a20d0b3e1#code).
 - The address recovered in its latest signature check on record is [0x510f…c953](https://etherscan.io/address/0x510f48bd365ec58f58d7978a362f0ae2e3b7c953), an account without code.
 
 ## Reviewer notes
@@ -105,7 +137,7 @@ _verify (contracts/SaltyPirateCrew.sol, line 42) recovers a signer on line 45 an
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-03-06, recovering 0x510f…c953; 14 transactions called the address in the 90 days before the block.
+- The signature path is dormant: currentState() is 0, PAUSED, so firstPresale and secondPresale revert at lines 98 and 117. The owner, an account without code that has sent transactions, can set a presale state with setContractState (line 62); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +145,4 @@ _verify (contracts/SaltyPirateCrew.sol, line 42) recovers a signer on line 45 an
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'Pass: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The claim period has ended at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -90,6 +90,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xe0e19aa07cb819664001adffea6a176a75897899'
+  file: 'Pass.sol'
+  line: 80
+  has: 'require(block.timestamp < claimUntil, "Claim period has been ended");'
+  says: 'claimPass reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xe0e19aa07cb819664001adffea6a176a75897899'
+  fn: 'claimUntil()(uint256)'
+  is: 1631282400
+  says: 'claimUntil at the block: claimPass is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xe0e19aa07cb819664001adffea6a176a75897899'
+  file: 'Pass.sol'
+  lines: [39, 40]
+  has: 'function setClaimUntil(uint256 _claimUntil) external onlyOwner { claimUntil = _claimUntil;'
+  says: 'the owner can extend it with setClaimUntil'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xe0e19aa07cb819664001adffea6a176a75897899'
+  fn: 'owner()(address)'
+  is: '0xae1b0edfd2bed6be0abd7e9377f3a85b19225b1f'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -103,12 +129,12 @@ related: []
 
 ## What happens
 
-Pass accepts a call to claimPass only with an ECDSA signature of its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+Pass's claimPass checks its owner's ECDSA signature, and at the block claimPass is shut: the claim period ended in September 2021. The owner can extend it; then a signer that takes real code breaks claimPass. EIP-7702 delegations still work. Ownership can move first.
 
 ## Evidence
 
 - [claimPass](https://etherscan.io/address/0xe0e19aa07cb819664001adffea6a176a75897899#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0xe0e19aa07cb819664001adffea6a176a75897899#code) changes the signer.
+- [transferOwnership and setClaimUntil](https://etherscan.io/address/0xe0e19aa07cb819664001adffea6a176a75897899#code) change the signer and reopen claimPass, which is shut at the block.
 - The signer at the block is [0xae1b…5b1f](https://etherscan.io/address/0xae1b0edfd2bed6be0abd7e9377f3a85b19225b1f), an account without code.
 
 ## Reviewer notes
@@ -121,7 +147,7 @@ claimPass (contracts/Pass.sol, line 74) recovers a signer on line 89 and tests i
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2021-11-05, recovering 0xae1b…5b1f; 15 transactions called the address in the 90 days before the block.
+- The signature path is dormant: claimUntil() is 1631282400 (September 2021), so claimPass reverts at line 80. The owner, an account without code that has sent transactions, can extend it with setClaimUntil (line 39); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +155,4 @@ claimPass (contracts/Pass.sol, line 74) recovers a signer on line 89 and tests i
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

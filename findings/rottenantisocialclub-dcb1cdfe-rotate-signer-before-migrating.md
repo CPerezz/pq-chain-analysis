@@ -4,7 +4,7 @@ format: 2
 title: 'RottenAntiSocialClub: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale is off at the block. If the owner or the developer reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xdcb1cdfe2b5f592e7bdc2696b7a68c6e866c4cc2'
+  file: 'RottenAntiSocialClub.sol'
+  line: 60
+  has: 'require(isPresaleActive, "Presale inactive");'
+  says: 'mintPresale reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xdcb1cdfe2b5f592e7bdc2696b7a68c6e866c4cc2'
+  fn: 'isPresaleActive()(bool)'
+  is: false
+  says: 'isPresaleActive at the block: mintPresale is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xdcb1cdfe2b5f592e7bdc2696b7a68c6e866c4cc2'
+  file: 'RottenAntiSocialClub.sol'
+  lines: [101, 102]
+  has: 'function setIsPresaleActive(bool _isPresaleActive) public onlyAuthorized { isPresaleActive = _isPresaleActive;'
+  says: 'the owner or the developer can turn it on with setIsPresaleActive'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xdcb1cdfe2b5f592e7bdc2696b7a68c6e866c4cc2'
+  fn: 'owner()(address)'
+  is: '0x531a0dd30906366fa738acc2d48e790de54bd33e'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -105,12 +131,12 @@ related: []
 
 ## What happens
 
-RottenAntiSocialClub checks an ECDSA signature in validateSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setMintingSigner changes the signer.
+RottenAntiSocialClub's mintPresale checks the stored signer's ECDSA signature and is shut at the block: the presale is off. If the owner or the developer reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [validateSignature](https://etherscan.io/address/0xdcb1cdfe2b5f592e7bdc2696b7a68c6e866c4cc2#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setMintingSigner](https://etherscan.io/address/0xdcb1cdfe2b5f592e7bdc2696b7a68c6e866c4cc2#code) changes the signer (through _setMintingSigner).
+- [setMintingSigner and setIsPresaleActive](https://etherscan.io/address/0xdcb1cdfe2b5f592e7bdc2696b7a68c6e866c4cc2#code) change the signer and reopen mintPresale, which is shut at the block.
 - The signer at the block is [0xea7f…eb0b](https://etherscan.io/address/0xea7fa8e8db1505924e8b87fe96e928b9f253eb0b), an account without code.
 
 ## Reviewer notes
@@ -123,7 +149,7 @@ validateSignature (src/SignedMinting.sol, line 33) recovers a signer on line 41 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-09-14; 164 transactions called the address in the 90 days before the block. 12 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: isPresaleActive() is false, so mintPresale reverts at line 60. The owner, an account without code that has sent transactions, or the developer can turn it on with setIsPresaleActive (line 101); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +157,4 @@ validateSignature (src/SignedMinting.sol, line 33) recovers a signer on line 41 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

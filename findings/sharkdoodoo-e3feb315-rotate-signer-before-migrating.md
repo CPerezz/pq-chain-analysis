@@ -4,7 +4,7 @@ format: 2
 title: 'SharkDooDoo: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The sale stage has ended at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -80,6 +80,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xe3feb315ae49491900e34763d7d5aecc4277d843'
+  file: 'SharkDooDoo.sol'
+  line: 87
+  has: 'require(block.timestamp <= stageInfo.endTime, "Sale already ended");'
+  says: 'whitelistMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xe3feb315ae49491900e34763d7d5aecc4277d843'
+  fn: 'stageInfo()(uint8,uint16,uint32,uint32,uint160)'
+  is: [2, 6999, 0, 1643909400, 100000000000000000]
+  says: 'stageInfo at the block: whitelistMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xe3feb315ae49491900e34763d7d5aecc4277d843'
+  file: 'SharkDooDoo.sol'
+  lines: [149, 156]
+  has: 'function nextStage(StageInfo memory _stageInfo) external onlyOwner {'
+  says: 'the owner can set a new stage with nextStage'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xe3feb315ae49491900e34763d7d5aecc4277d843'
+  fn: 'owner()(address)'
+  is: '0x047e08285a9c8ae2b4683c732536378bb2b55c06'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -93,12 +119,12 @@ related: []
 
 ## What happens
 
-SharkDooDoo checks an ECDSA signature in _verify and accepts only its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+SharkDooDoo's whitelistMint checks its owner's ECDSA signature, and at the block whitelistMint is shut: stage 2 ended in February 2022. The owner can set a new stage; then a signer that takes real code breaks whitelistMint. EIP-7702 delegations still work. Ownership can move first.
 
 ## Evidence
 
 - [_verify](https://etherscan.io/address/0xe3feb315ae49491900e34763d7d5aecc4277d843#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0xe3feb315ae49491900e34763d7d5aecc4277d843#code) changes the signer.
+- [transferOwnership and nextStage](https://etherscan.io/address/0xe3feb315ae49491900e34763d7d5aecc4277d843#code) change the signer and reopen whitelistMint, which is shut at the block.
 - The signer at the block is [0x047e…5c06](https://etherscan.io/address/0x047e08285a9c8ae2b4683c732536378bb2b55c06), an account without code.
 
 ## Reviewer notes
@@ -111,7 +137,7 @@ _verify (contracts/SharkDooDoo.sol, line 120) recovers a signer on line 137 and 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-03-31, recovering 0x047e…5c06; 18 transactions called the address in the 90 days before the block.
+- The signature path is dormant: stageInfo() has endTime 1643909400 (February 2022), so whitelistMint reverts at line 87. The owner, an account without code that has sent transactions, can set a new stage with nextStage (line 149); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +145,4 @@ _verify (contracts/SharkDooDoo.sol, line 120) recovers a signer on line 137 and 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

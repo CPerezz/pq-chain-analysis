@@ -4,7 +4,7 @@ format: 2
 title: 'This contract: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The signed sales are off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,72 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xbea3026f13a9d944f87fea6be910e23a2e0fcc58'
+  file: 'SixthReseauLostIdentities.sol'
+  line: 110
+  has: 'require(isPrioritySale, "SixthReseau: Lost Identities: Priority Minting didn''t start yet!");'
+  says: 'mintPriority reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xbea3026f13a9d944f87fea6be910e23a2e0fcc58'
+  fn: 'isPrioritySale()(bool)'
+  is: false
+  says: 'isPrioritySale at the block: mintPriority is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xbea3026f13a9d944f87fea6be910e23a2e0fcc58'
+  file: 'SixthReseauLostIdentities.sol'
+  lines: [281, 282]
+  has: 'function togglePrioritySale() external onlyOwner { isPrioritySale = !isPrioritySale;'
+  says: 'the owner can turn one on with togglePrioritySale'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xbea3026f13a9d944f87fea6be910e23a2e0fcc58'
+  fn: 'owner()(address)'
+  is: '0x48b858899ab554ec433f3d8c15ef7447afbf2e5a'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-also-1
+  source: '0xbea3026f13a9d944f87fea6be910e23a2e0fcc58'
+  file: 'SixthReseauLostIdentities.sol'
+  line: 139
+  has: 'require(isWhitelistSale, "SixthReseau: Lost Identities: Whitelist Minting didn''t start yet!");'
+  says: 'mintWhitelist, another signed entry, reverts unless this holds'
+  for: [what, notes]
+- id: shut-also-1-flag
+  call: '0xbea3026f13a9d944f87fea6be910e23a2e0fcc58'
+  fn: 'isWhitelistSale()(bool)'
+  is: false
+  says: 'the switch mintWhitelist needs is off at the block'
+  for: [what, notes]
+- id: shut-also-1-setter
+  source: '0xbea3026f13a9d944f87fea6be910e23a2e0fcc58'
+  file: 'SixthReseauLostIdentities.sol'
+  lines: [285, 286]
+  has: 'function toggleWhitelistSale() external onlyOwner { isWhitelistSale = !isWhitelistSale;'
+  says: 'the owner can reopen mintWhitelist'
+  for: [what, notes]
+- id: shut-also-2
+  source: '0xbea3026f13a9d944f87fea6be910e23a2e0fcc58'
+  file: 'SixthReseauLostIdentities.sol'
+  line: 154
+  has: 'require(isReserveSale, "SixthReseau: Lost Identities: Reserve Minting didn''t start yet!");'
+  says: 'mintReserve, another signed entry, reverts unless this holds'
+  for: [what, notes]
+- id: shut-also-2-flag
+  call: '0xbea3026f13a9d944f87fea6be910e23a2e0fcc58'
+  fn: 'isReserveSale()(bool)'
+  is: false
+  says: 'the switch mintReserve needs is off at the block'
+  for: [what, notes]
+- id: shut-also-2-setter
+  source: '0xbea3026f13a9d944f87fea6be910e23a2e0fcc58'
+  file: 'SixthReseauLostIdentities.sol'
+  lines: [289, 290]
+  has: 'function toggleReserveSale() external onlyOwner { isReserveSale = !isReserveSale;'
+  says: 'the owner can reopen mintReserve'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -86,12 +152,12 @@ related: []
 
 ## What happens
 
-This contract checks an ECDSA signature in isAllowedToMint and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+SixthReseauLostIdentities's mintPriority checks the stored signer's ECDSA signature, and at the block mintPriority is shut: the priority, whitelist and reserve sales are off. The owner can turn one on; then a signer that takes real code breaks mintPriority. The signer can be replaced first.
 
 ## Evidence
 
 - [isAllowedToMint](https://etherscan.io/address/0xbea3026f13a9d944f87fea6be910e23a2e0fcc58#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xbea3026f13a9d944f87fea6be910e23a2e0fcc58#code) changes the signer; only the owner can call it.
+- [setSigner and togglePrioritySale](https://etherscan.io/address/0xbea3026f13a9d944f87fea6be910e23a2e0fcc58#code) change the signer and reopen mintPriority, which is shut at the block.
 - The address recovered in its latest signature check on record is [0x00ec…0be6](https://etherscan.io/address/0x00ec891371bbd69d4cc75f6a55dcd9792a6f0be6), an account without code.
 
 ## Reviewer notes
@@ -104,7 +170,7 @@ isAllowedToMint (contracts/SixthReseauLostIdentities.sol, line 96) recovers a si
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-06-23, recovering 0x00ec…0be6; 21 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: isPrioritySale(), isWhitelistSale() and isReserveSale() are false, so mintPriority, mintWhitelist and mintReserve revert at lines 110, 139 and 154. The owner, an account without code that has sent transactions, can turn each on with its toggle (lines 281, 285, 289); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +178,4 @@ isAllowedToMint (contracts/SixthReseauLostIdentities.sol, line 96) recovers a si
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

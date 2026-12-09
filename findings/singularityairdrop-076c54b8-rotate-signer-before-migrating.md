@@ -4,7 +4,7 @@ format: 2
 title: 'SingularityAirdrop: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The claim window has closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,39 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x076c54b8726ad8b9a24ab10d75b2c1494d34890a'
+  file: 'SingularityAirdrop.sol'
+  line: 94
+  has: 'require(airDropWindowId == currentAirDropWindowId && now >= currentClaimStartTime && now <= currentClaimEndTime, "Invalid claim request");'
+  says: 'claim reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x076c54b8726ad8b9a24ab10d75b2c1494d34890a'
+  fn: 'currentClaimEndTime()(uint256)'
+  is: 1669719600
+  says: 'currentClaimEndTime at the block: claim is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x076c54b8726ad8b9a24ab10d75b2c1494d34890a'
+  file: 'SingularityAirdrop.sol'
+  lines: [73, 82]
+  has: 'function configureAirDropClaim(uint256 airDropWindowId, uint256 claimStartTime, uint256 claimEndTime) external onlyOwner {'
+  says: 'the owner can open a new window with configureAirDropClaim'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x076c54b8726ad8b9a24ab10d75b2c1494d34890a'
+  fn: 'owner()(address)'
+  is: '0xa7a31d206042b8a3e81aa4cf8c68c1b76856ee48'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-also-1
+  source: '0x076c54b8726ad8b9a24ab10d75b2c1494d34890a'
+  file: 'SingularityAirdrop.sol'
+  line: 132
+  has: '_validateClaim(token, totalEligibleAmount, airDropAmount, airDropId, airDropWindowId, v, r, s);'
+  says: 'claimAndStake, another signed entry, reverts unless this holds'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -105,12 +138,12 @@ related: []
 
 ## What happens
 
-SingularityAirdrop checks an ECDSA signature in _validateClaim and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateAuthorizer changes the signer.
+SingularityAirdrop's claim checks the stored signer's ECDSA signature, and at the block claim is shut: the claim window closed in November 2022. The owner can open a new window; then a signer that takes real code breaks claim. The signer can be replaced first.
 
 ## Evidence
 
 - [_validateClaim](https://etherscan.io/address/0x076c54b8726ad8b9a24ab10d75b2c1494d34890a#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [updateAuthorizer](https://etherscan.io/address/0x076c54b8726ad8b9a24ab10d75b2c1494d34890a#code) changes the signer; only the owner can call it.
+- [updateAuthorizer and configureAirDropClaim](https://etherscan.io/address/0x076c54b8726ad8b9a24ab10d75b2c1494d34890a#code) change the signer and reopen claim, which is shut at the block.
 - The signer at the block is [0x74f5…c5cb](https://etherscan.io/address/0x74f591f22ae7b282a4695e49f7ed1c5f53eec5cb), an account without code.
 
 ## Reviewer notes
@@ -123,7 +156,7 @@ _validateClaim (contracts/SingularityAirdrop.sol, line 88) recovers a signer on 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-12-09, recovering 0x74f5…c5cb; 1 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: currentClaimEndTime() is 1669719600 (November 2022), so claim and claimAndStake revert in _validateClaim at line 94. The owner, an account without code that has sent transactions, can open a new window with configureAirDropClaim (line 73); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +164,4 @@ _validateClaim (contracts/SingularityAirdrop.sol, line 88) recovers a signer on 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

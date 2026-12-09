@@ -4,7 +4,7 @@ format: 2
 title: 'SaleContract: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The approved sale is closed. If the owner or an account the token allows reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -75,6 +75,39 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0x0fa225084012ac7ce76e5b8a61b6a5443abadcf1'
+  file: 'SaleContract.sol'
+  line: 294
+  has: 'require(checkApprovedSaleIsActive(), "APSale: ApprovedSale is not active");'
+  says: 'buyWithERC20 reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x0fa225084012ac7ce76e5b8a61b6a5443abadcf1'
+  fn: 'checkApprovedSaleIsActive()(bool)'
+  is: false
+  says: 'checkApprovedSaleIsActive at the block: buyWithERC20 is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0x0fa225084012ac7ce76e5b8a61b6a5443abadcf1'
+  file: 'SaleContract.sol'
+  lines: [103, 123]
+  has: 'function UpdateSaleConfiguration(SaleConfiguration memory config) public onlyAllowed {'
+  says: 'the owner or an account the token allows can set a new window with UpdateSaleConfiguration'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0x0fa225084012ac7ce76e5b8a61b6a5443abadcf1'
+  fn: 'owner()(address)'
+  is: '0x1fbb5d9f21b36c9e44d2be70e7477791a414a746'
+  says: 'the owner is an account without code'
+  for: [what, evidence-3, notes]
+- id: shut-also-1
+  source: '0x0fa225084012ac7ce76e5b8a61b6a5443abadcf1'
+  file: 'SaleContract.sol'
+  line: 347
+  has: 'verify_payload_rules(_payload, msg.value, _numberOfCards, TRANSFER_TYPE_ETH);'
+  says: 'mint_approved, another signed entry, reverts unless this holds'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -88,12 +121,13 @@ related: []
 
 ## What happens
 
-SaleContract checks an ECDSA signature in verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. init changes the signer.
+SaleContract's buyWithERC20 checks the stored signer's ECDSA signature, and at the block buyWithERC20 is shut: the approved sale window is closed. The owner or an account the token allows can set a new window; then a signer that takes real code breaks buyWithERC20. The signer can be replaced first.
 
 ## Evidence
 
 - [verify](https://etherscan.io/address/0x0fa225084012ac7ce76e5b8a61b6a5443abadcf1#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [init](https://etherscan.io/address/0x0fa225084012ac7ce76e5b8a61b6a5443abadcf1#code) changes the signer (through _UpdateSaleConfiguration).
+- At the block buyWithERC20 is shut; the owner or an account the token allows can reopen it with [UpdateSaleConfiguration](https://etherscan.io/address/0x0fa225084012ac7ce76e5b8a61b6a5443abadcf1#code).
 
 ## Reviewer notes
 
@@ -105,7 +139,7 @@ verify (contracts/ProjectTokenAndSale/sale/SaleContract.sol, line 364) recovers 
 
 - Header facts: this address alone, at block 26,438,999; 16 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: checkApprovedSaleIsActive() is false, so buyWithERC20 and mint_approved revert in verify_payload_rules at line 294. The owner, an account without code that has sent transactions, can set a new window with UpdateSaleConfiguration (line 103); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +147,4 @@ verify (contracts/ProjectTokenAndSale/sale/SaleContract.sol, line 364) recovers 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.
