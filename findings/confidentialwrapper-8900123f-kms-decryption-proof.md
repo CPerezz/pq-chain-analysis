@@ -189,6 +189,13 @@ checks:
   is: ["0xe9f7ecff21a2e0ca58ea26ae869fef38ab49ed6f", "0xdc472efa1642d5afb684aaaa546e22fb24aab965", "0xbf05c17beb0bf2f2c78cd491a53a148e035279c3", "0x915055c5f05c0d88bcdf1e3dfba18abd2a18350f", "0x41b19eb4585450db79ac03ba9503106ec7895905", "0x6e5f02cd4b33f0cf4ed5326ac9ee25e5aa8c4921", "0x966188a1f697f6a1b5cfa51495dd8a8a7b5cdb8d", "0x5d0e7033774dd43ee546d49b72bd0b561e52f7c8", "0xdfc9dcb3d206aa164770874f36a4b5ad2ee5194f", "0x7c5eeb4d8ced0101799b8cc212ee874097364f58", "0x7c17be232e5968bda9516478b798b9e90d013fcc", "0x6016dca5e91e62826e3fea1fb0a763602dc1e385", "0xb7978e602d2af68258da614af949e014bf0de0eb"]
   says: "13 KMS signers are registered"
   for: [what]
+- id: team
+  source: "0x35e980f5fe42bba64c1ed0332aadacb98fabddad"
+  file: "contracts/fhevm/ZamaConfig.sol"
+  lines: [9, 11]
+  has: "which are deployed & maintained by Zama"
+  says: "the verified source names Zama as the team that deploys and maintains the FHEVM config and KMS verifier this wrapper uses"
+  for: [project]
 sources:
 - who: "parithosh:01a257b2-5531"
   date: 2026-12-09
@@ -201,6 +208,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: finalizeUnwrap pays the signed cleartext without a separate burn-amount check; the pinned reads and transaction expose seven registered ECDSA signers sufficient to forge its KMS proof."
   claims: "c01a3fce2dd7c573f89b60f37797db8335c9646cd077e524cbad070eec844563"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the verified source's ZamaConfig.sol names Zama as the team that deploys and maintains the FHEVM config and KMS verifier, and every other claim re-ran ok at the block."
+  claims: "947febeb71d94d6ac9d9ccd3f01763837a6f36dd666fb5617c50aa1180a3ac3a"
 related:
 - kmsverifier-77627828-kms-committee-ecdsa
 ---
