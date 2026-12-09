@@ -4,7 +4,7 @@ format: 2
 title: 'AztecArmy: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The presale window has ended. If the owner moves the sale time forward, a signer with real code breaks presale mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x75b5a32fcb3ae2e1a520c5e88693c73a517a6f33'
+  file: 'contracts/AztecArmy.sol'
+  line: 91
+  has: 'require(isPresaleActive(), "Presale not active");'
+  says: mintPresaleToken, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x75b5a32fcb3ae2e1a520c5e88693c73a517a6f33'
+  fn: 'isPresaleActive()(bool)'
+  is: false
+  says: At the block isPresaleActive() is false, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x75b5a32fcb3ae2e1a520c5e88693c73a517a6f33'
+  file: 'contracts/AztecArmy.sol'
+  lines:
+  - 65
+  - 67
+  has: 'function setSaleTimestamp(uint _saleTimestamp) external onlyOwner {'
+  says: The owner can move the sale time forward with setSaleTimestamp
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x75b5a32fcb3ae2e1a520c5e88693c73a517a6f33'
+  fn: 'owner()(address)'
+  is: '0x535be773de089565d3d34de074fd6e5783efc2ed'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,17 +138,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Line 136 checks ECDSA against the stored signer with no isValidSignature selector; only the owner can call setSigner (line 139); signer 0x535b\u2026c2ed has no code."
   claims: "6879239c23f94fa49e767bd8b14b56fa400908babe3c0bde2c91b11d0c44d69d"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(isPresaleActive(), \"Presale not active\");') that fails at the block ( fn: 'isPresaleActive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function setSaleTimestamp(uint _saleTimestamp) external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "c71d9f00e9e8234d21347f9e80e6c3aea2c78507dc656c5a1256ab65581d45a1"
 related: []
 ---
 
 ## What happens
 
-AztecArmy checks an ECDSA signature in verifySignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+AztecArmy checks the signer's ECDSA signature for presale mints, but the presale window has ended. The owner can move the sale time forward; then a signer that takes real code breaks presale mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [verifySignature](https://etherscan.io/address/0x75b5a32fcb3ae2e1a520c5e88693c73a517a6f33#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x75b5a32fcb3ae2e1a520c5e88693c73a517a6f33#code) changes the signer; only the owner can call it.
+- [setSigner and setSaleTimestamp](https://etherscan.io/address/0x75b5a32fcb3ae2e1a520c5e88693c73a517a6f33#code) change the signer and move the sale time forward, which reopens the presale window; only the owner can call them.
 - The signer at the block is [0x535b…c2ed](https://etherscan.io/address/0x535be773de089565d3d34de074fd6e5783efc2ed), an account without code.
 
 ## Reviewer notes
@@ -121,7 +167,7 @@ verifySignature (contracts/AztecArmy.sol, line 135) recovers a signer on line 13
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: isPresaleActive() is false, so mintPresaleToken, the signed entry, reverts at line 91. The owner, an account without code that has sent transactions, can move the sale time forward with setSaleTimestamp (line 65); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +175,4 @@ verifySignature (contracts/AztecArmy.sol, line 135) recovers a signer on line 13
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

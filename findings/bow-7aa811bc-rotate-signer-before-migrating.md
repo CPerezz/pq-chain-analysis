@@ -4,7 +4,7 @@ format: 2
 title: 'BOW: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The contract is paused. If the owner unpauses it, a signer with real code breaks signed mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x7aa811bc84ad62534fa09cc249d0bb3992937747'
+  file: 'src/BOW.sol'
+  line: 75
+  has: 'if(paused) revert ContractPausedError();'
+  says: mintBOW, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x7aa811bc84ad62534fa09cc249d0bb3992937747'
+  fn: 'paused()(bool)'
+  is: true
+  says: At the block paused() is true, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x7aa811bc84ad62534fa09cc249d0bb3992937747'
+  file: 'src/BOW.sol'
+  lines:
+  - 52
+  - 53
+  has: 'function flipPause() public onlyOwner {'
+  says: The owner can unpause it with flipPause
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x7aa811bc84ad62534fa09cc249d0bb3992937747'
+  fn: 'owner()(address)'
+  is: '0xc364a82d8be814c36c673e91ccf3fe8067751164'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,17 +148,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mintBOW recovers via ECDSA (BOW.sol:82) and requires the stored signer (84); setSigner is onlyOwner (90); signer 0x02ca\u2026fe47 has no code; no 1271 selector."
   claims: "c5fd17715b64388691b3fb2deeccce30b0b19460f35d358e64bb546238817745"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('if(paused) revert ContractPausedError();') that fails at the block ( fn: 'paused()(bool)'  is: true ); the owner, an account without code, can reopen it ('function flipPause() public onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "6b763fa4e95c006311dc90e0b5894b3012c8ea257c30434e2dc0c0f67f02e83f"
 related: []
 ---
 
 ## What happens
 
-BOW accepts a call to mintBOW only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+BOW checks the signer's ECDSA signature for signed mints, but the contract is paused. The owner can unpause it; then a signer that takes real code breaks signed mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mintBOW](https://etherscan.io/address/0x7aa811bc84ad62534fa09cc249d0bb3992937747#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x7aa811bc84ad62534fa09cc249d0bb3992937747#code) changes the signer; only the owner can call it.
+- [setSigner and flipPause](https://etherscan.io/address/0x7aa811bc84ad62534fa09cc249d0bb3992937747#code) change the signer and unpause the contract, which is paused; only the owner can call them.
 - The signer at the block is [0x02ca…fe47](https://etherscan.io/address/0x02ca81c63b95012e795348788efdbb8a9e2ffe47), an account without code.
 
 ## Reviewer notes
@@ -131,7 +177,7 @@ mintBOW (src/BOW.sol, line 73) recovers a signer on line 82 and tests it on line
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: paused() is true, so mintBOW, the signed entry, reverts at line 75. The owner, an account without code that has sent transactions, can unpause it with flipPause (line 52); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +185,4 @@ mintBOW (src/BOW.sol, line 73) recovers a signer on line 82 and tests it on line
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

@@ -5,7 +5,7 @@ title: ENS lookups of DNS names trust DNSSEC keys a quantum attacker could forge
 status: candidate
 severity: MEDIUM
 justification: A forged DNSSEC record redirects any name under com, net, org, io or xyz; only an ENS DAO vote switches it off.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-10
 study:
 as_of: 2026-12-08

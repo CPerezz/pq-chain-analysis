@@ -4,8 +4,7 @@ format: 2
 title: 'DigitalDistortion: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: 'EarlyMint is switched off at the block. If the owner reopens it, a signer with real code breaks it for good.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +73,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x40465424847448f7ffd74f0bfb2939c6849f81a9'
+  file: 'DigitalDistortion.sol'
+  line: 58
+  has: 'require(earlyMintIsActive, "Early minting not active");'
+  says: 'earlyMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x40465424847448f7ffd74f0bfb2939c6849f81a9'
+  fn: 'earlyMintIsActive()(bool)'
+  is: false
+  says: 'earlyMintIsActive at the block: earlyMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x40465424847448f7ffd74f0bfb2939c6849f81a9'
+  file: 'DigitalDistortion.sol'
+  lines: [36, 37]
+  has: 'function flipEarlyMintState() public onlyOwner { earlyMintIsActive = !earlyMintIsActive;'
+  says: 'the owner can turn it on with flipEarlyMintState'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x40465424847448f7ffd74f0bfb2939c6849f81a9'
+  fn: 'owner()(address)'
+  is: '0xe38b594bf7e0e65eb091b57715ee3059de596bc2'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -81,18 +106,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: earlyMint is shut at the block (earlyMintIsActive() read; DigitalDistortion.sol:58); the owner can reopen it with flipEarlyMintState (line 36); recovery against the signer, no 1271 selector."
+  claims: "fabb477ff64a8ed824fe5f8573b44e4c883bdf8e0481a1a11bdfa26f3a51dd0d"
 related: []
 ---
 
 ## What happens
 
-DigitalDistortion accepts a call to earlyMint only with an ECDSA signature of a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+DigitalDistortion's earlyMint checks the ECDSA signature of a signer fixed at deployment and is shut at the block: earlyMintIsActive is off. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [earlyMint](https://etherscan.io/address/0x40465424847448f7ffd74f0bfb2939c6849f81a9#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x40465424847448f7ffd74f0bfb2939c6849f81a9#code); the verified source has no function that writes it afterwards.
+- At the block earlyMintIsActive is off; the owner can turn it on with [flipEarlyMintState](https://etherscan.io/address/0x40465424847448f7ffd74f0bfb2939c6849f81a9#code).
 - The address recovered in its latest signature check on record is [0x805c…a622](https://etherscan.io/address/0x805c057a31b31c84f7759698298ad4dc6f8fa622), an account without code.
 
 ## Reviewer notes
@@ -105,7 +136,7 @@ earlyMint (contracts/DigitalDistortion.sol, line 56) recovers a signer on line 6
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-02-06, recovering 0x805c…a622; 2 transactions called the address in the 90 days before the block.
+- The signature path is dormant: earlyMintIsActive() is false at the block, so earlyMint reverts (line 58). The owner, an account without code that has sent transactions, can turn it on with flipEarlyMintState (line 36); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +144,4 @@ earlyMint (contracts/DigitalDistortion.sol, line 56) recovers a signer on line 6
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

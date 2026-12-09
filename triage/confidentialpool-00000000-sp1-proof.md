@@ -5,7 +5,7 @@ title: 'This confidential pool pays withdrawals on quantum-forgeable SP1 proofs'
 status: candidate
 severity: HIGH
 justification: 'A forged proof withdraws the pool''s escrow; its verifier is immutable, so only every holder exiting protects it.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08
@@ -151,12 +151,26 @@ checks:
   for:
   - justification
   - notes
+- id: strand-cases
+  source: '0x000000000ed1eabd231be41d93b719056f7febfc'
+  file: src/ConfidentialPool.sol
+  line: 310
+  has: 'operational (lost witness / prover unavailable / a guest format change), not a contract-forced loss.'
+  says: the source names a lost witness and an unavailable prover as cases that strand a deposit
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-checked after the #364 second-reading follow-ups: every check re-read passes; the exit claim is now a question, and the added authority facts are each backed by a call or source check."
+  claims: "c2a4ba93a8043f75100ed35b721442130e1764708e4041bafe4afb1661cddb22"
 related:
 - confidentialpool-00000000-sp1-proof-older-pool
 ---
@@ -174,7 +188,7 @@ This pool holds deposits of ETH and tokens as private notes and pays withdrawals
 
 ### Mechanism
 
-settle (ConfidentialPool.sol line 1757) runs _settle, which calls SP1_VERIFIER.verifyProof(PROGRAM_VKEY, publicValues, proofBytes) (line 1769), decodes the public values, and pays each withdrawal through _payoutCk (line 2177) and the fees to the caller (line 2181). SP1_VERIFIER and PROGRAM_VKEY are immutables (lines 154-155); the runtime code holds 0xb69f2584, the v6.1.0 Groth16 verifier, so Succinct's gateway owner cannot freeze its route for this pool. A reserve floor (line 2173) bounds total spends to leaves ever created, not the value a forged withdrawal names. The only privileged role is the lineage steward, which can deploy one successor generation (createNextGen, line 1129) and retire this one; it cannot touch escrow, and exits stay open after retirement (lines 1089, 1104-1106). So a successor with a post-quantum verifier protects only holders who exit to it: rated HIGH (pooled funds whose fix needs many independent parties). A holder needs no one else to exit: settle has no caller role (1757-1760), and the exit proof is the holder's own operation, made from its own note material (308-310), so every holder can move: HIGH, not CRITICAL.
+settle (ConfidentialPool.sol line 1757) runs _settle, which calls SP1_VERIFIER.verifyProof(PROGRAM_VKEY, publicValues, proofBytes) (line 1769), decodes the public values, and pays each withdrawal through _payoutCk (line 2177) and the fees to the caller (line 2181). SP1_VERIFIER and PROGRAM_VKEY are immutables (lines 154-155); the runtime code holds 0xb69f2584, the v6.1.0 Groth16 verifier, so Succinct's gateway owner cannot freeze its route for this pool. A reserve floor (line 2173) bounds total spends to leaves ever created, not the value a forged withdrawal names. The only privileged role is the lineage steward, which can deploy one successor generation (createNextGen, line 1129) and retire this one; it cannot touch escrow, and exits stay open after retirement (lines 1089, 1104-1106). So a successor with a post-quantum verifier protects only holders who exit to it: rated HIGH (pooled funds whose fix needs many independent parties). Anyone may submit an exit (settle has no caller role (1757-1760)), and the source describes the consuming proof as the holder's own operation (308-310). It does not show that every holder can produce that SP1 proof and keeps the witness data for every exit class; line 310 itself names a lost witness and an unavailable prover as cases that strand a deposit. HIGH is provisional: if holders cannot all move, CRITICAL applies.
 
 ### Checks
 
@@ -195,7 +209,9 @@ settle (ConfidentialPool.sol line 1757) runs _settle, which calls SP1_VERIFIER.v
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #350; proposed HIGH.
 - 2026-12-09: established that a holder can exit with a proof it makes itself (lead's question on #364); HIGH stands.
+- 2026-12-09: second reading on #364: the exit claim made a question; HIGH kept provisionally.
 
 ### Questions
 
 - Who is the lineage steward? LINEAGE_STEWARD is an internal immutable; zero would mean the pool can never retire.
+- Can every holder prove its own exit, with its witness data, for every exit class? If not, CRITICAL.

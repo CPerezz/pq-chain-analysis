@@ -5,7 +5,7 @@ title: 'This privacy pool vault releases deposits on quantum-forgeable proofs'
 status: candidate
 severity: LOW
 justification: 'A forged transact or ragequit proof withdraws the vault''s funds; its upgrader role can repoint the stored verifiers.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

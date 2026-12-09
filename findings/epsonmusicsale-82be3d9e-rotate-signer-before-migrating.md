@@ -4,7 +4,7 @@ format: 2
 title: 'EpsonMusicSale: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Purchase is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -91,6 +91,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x82be3d9ef88dbb968a266b936e93a2c675bff5fb'
+  file: 'PublicSale.sol'
+  line: 16
+  has: 'require(publicSaleActive, ''PublicSale: sale not active'');'
+  says: 'purchase reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x82be3d9ef88dbb968a266b936e93a2c675bff5fb'
+  fn: 'publicSaleActive()(bool)'
+  is: false
+  says: 'publicSaleActive at the block: purchase is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x82be3d9ef88dbb968a266b936e93a2c675bff5fb'
+  file: 'PublicSale.sol'
+  lines: [22, 24]
+  has: 'function startPublicSale() external onlyOwner { require(!publicSaleActive, ''PublicSale: already active''); publicSaleActive = true;'
+  says: 'the owner can turn it on with startPublicSale'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x82be3d9ef88dbb968a266b936e93a2c675bff5fb'
+  fn: 'owner()(address)'
+  is: '0x8fcd042d1ffe37b6102e9c0f4ee6559554abf400'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -106,17 +132,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isInWhitelist recovers via ECDSA (line 113) and requires owner() (line 114), with no 1271 path; owner 0x8fcd\u2026f400 has no code and transferOwnership can replace it"
   claims: "98d86516afdb674fa1fcf65eab591ab6ea14664acccfd6a8e4bc313036a0d529"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: purchase is shut at the block (publicSaleActive() read; PublicSale.sol:16); the owner can reopen it with startPublicSale (line 22); recovery against the signer, no 1271 selector."
+  claims: "24dadeb205e6040edcd89493cf0ea6c15b376af7c67375625bcc5551624e6531"
 related: []
 ---
 
 ## What happens
 
-EpsonMusicSale checks an ECDSA signature in isInWhitelist and accepts only its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+EpsonMusicSale's purchase checks its owner's ECDSA signature, and at the block purchase is shut: publicSaleActive is off. The owner can turn it on; then a signer that takes real code breaks purchase. EIP-7702 delegations still work. Ownership can move first.
 
 ## Evidence
 
 - [isInWhitelist](https://etherscan.io/address/0x82be3d9ef88dbb968a266b936e93a2c675bff5fb#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0x82be3d9ef88dbb968a266b936e93a2c675bff5fb#code) changes the signer; only the owner can call it.
+- [transferOwnership and startPublicSale](https://etherscan.io/address/0x82be3d9ef88dbb968a266b936e93a2c675bff5fb#code) change the signer and reopen purchase, which is shut at the block.
 - The signer at the block is [0x8fcd…f400](https://etherscan.io/address/0x8fcd042d1ffe37b6102e9c0f4ee6559554abf400), an account without code.
 
 ## Reviewer notes
@@ -129,7 +161,7 @@ isInWhitelist (contracts/EpsonMusicSale.sol, line 111) recovers a signer on line
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: publicSaleActive() is false at the block, so purchase reverts (line 16). The owner, an account without code that has sent transactions, can turn it on with startPublicSale (line 22); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -137,3 +169,4 @@ isInWhitelist (contracts/EpsonMusicSale.sol, line 111) recovers a signer on line
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

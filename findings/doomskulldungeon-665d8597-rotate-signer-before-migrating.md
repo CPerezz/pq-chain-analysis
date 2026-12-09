@@ -4,7 +4,7 @@ format: 2
 title: 'DoomskullDungeon: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The whitelist sale is over at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x665d8597340f61816ed727ea3e0d7368468fe70b'
+  file: 'SkullDungeon.sol'
+  line: 132
+  has: 'require(saleState == SaleState.WhitelistOnly, "Whitelist sale not active");'
+  says: 'whitelistMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x665d8597340f61816ed727ea3e0d7368468fe70b'
+  fn: 'saleState()(uint8)'
+  is: 2
+  says: 'saleState at the block: whitelistMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x665d8597340f61816ed727ea3e0d7368468fe70b'
+  file: 'SkullDungeon.sol'
+  lines: [215, 217]
+  has: 'function startWhitelistSale() public onlyOwner { require(saleState != SaleState.WhitelistOnly, "Whitelist sale already active"); saleState = SaleState.WhitelistOnly;'
+  says: 'the owner can start the whitelist sale again with startWhitelistSale'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x665d8597340f61816ed727ea3e0d7368468fe70b'
+  fn: 'owner()(address)'
+  is: '0x250d4ce99c684100d236b339e4e76877989060db'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -99,18 +125,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (saleState() read; SkullDungeon.sol:132); the owner can reopen it with startWhitelistSale (line 215); recovery against the signer, no 1271 selector."
+  claims: "922b7694b63211f843ea597c62c18c180fd54c7a2e1913395e35232c3359e382"
 related: []
 ---
 
 ## What happens
 
-DoomskullDungeon checks an ECDSA signature in _validateSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+DoomskullDungeon's whitelistMint checks the stored signer's ECDSA signature and is shut at the block: the sale state is the regular sale, not the whitelist sale. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [_validateSignature](https://etherscan.io/address/0x665d8597340f61816ed727ea3e0d7368468fe70b#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0x665d8597340f61816ed727ea3e0d7368468fe70b#code) changes the signer; only the owner can call it.
+- [setSignerAddress and startWhitelistSale](https://etherscan.io/address/0x665d8597340f61816ed727ea3e0d7368468fe70b#code) change the signer and reopen whitelistMint, which is shut at the block.
 - The signer at the block is [0x9623…9e16](https://etherscan.io/address/0x962357f63052a2b862ddc32ccbc8fb06f5689e16), an account without code.
 
 ## Reviewer notes
@@ -123,7 +155,7 @@ _validateSignature (contracts/SkullDungeon.sol, line 164) recovers a signer on l
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-05-28, recovering 0x9623…9e16; 15 transactions called the address in the 90 days before the block.
+- The signature path is dormant: saleState() is 2 at the block, so whitelistMint reverts (line 132). The owner, an account without code that has sent transactions, can start the whitelist sale again with startWhitelistSale (line 215); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +163,4 @@ _validateSignature (contracts/SkullDungeon.sol, line 164) recovers a signer on l
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

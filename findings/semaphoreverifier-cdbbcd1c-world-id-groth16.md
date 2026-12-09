@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Forged membership proofs pass checks; the owner Safe must swap the verifier; no mainnet consumer
   holds value.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

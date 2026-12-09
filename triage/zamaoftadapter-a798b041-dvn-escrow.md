@@ -70,7 +70,7 @@ checks:
   call: '0xc02ab410f0734efa3f14628780e6e695156024c2'
   data: '0x43ea4fa9000000000000000000000000a798b04149e7a61cc95b7d114ad420e8969ea268000000000000000000000000000000000000000000000000000000000000769f'
   is: '0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000000000000000000000000000000000000000000300000000000000000000000006559ee34d85a88317bf0bfe307444116c631b6700000000000000000000000058249a2ec05c1978bf21df1f5ec1847e42455cf4000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5'
-  says: the ULN config for endpoint 30367 requires 1 DVNs
+  says: the ULN config for endpoint 30367 needs 1 required DVN plus 2 of 3 optional DVNs
   for:
   - what
   - evidence-2
@@ -89,25 +89,34 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-checked after the #401 second-reading follow-ups (lockbox-token value, optional-DVN threshold, operator gate): every check re-read passes and each changed claim is backed."
+  claims: "31d5dde3a93a9222135383a9e1db59488668b64ec1f0f073a924196d470f0a19"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
+- dvn-06559ee3-dvn-ecdsa-signers
+- dvn-58249a2e-dvn-ecdsa-signers
+- dvn-a59ba433-dvn-ecdsa-signers
 ---
 
 ## What happens
 
-This LayerZero adapter holds 239,411,922 ZAMA on Ethereum and releases them when a transfer from another chain is verified. Its endpoint 30367 pathway requires 1 DVNs; 1 of them check ECDSA signer keys, which a quantum computer could forge to release the escrow.
+This LayerZero adapter holds 239,411,922 ZAMA and releases them on a verified cross-chain transfer. Its endpoint 30367 pathway needs 1 required DVN plus 2 of 3 optional DVNs; 1 of the required ones checks ECDSA signer keys, which a quantum computer could forge to release the escrow.
 
 ## Evidence
 
 - The [adapter](https://etherscan.io/address/0xa798b04149e7a61cc95b7d114ad420e8969ea268#readContract) is an OFT adapter for ZAMA and holds 239,411,922 of it.
-- Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) requires 1 DVNs for messages from endpoint 30367.
+- Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) needs 1 required DVN plus 2 of 3 optional DVNs for messages from endpoint 30367.
 
 ## Reviewer notes
 
 ### Mechanism
 
-An OFT adapter locks the token on send and transfers it out of its balance in lzReceive, which the endpoint calls once the receive library has committed the packet. ReceiveUln302 commits a packet only when every required DVN has verified it (ReceiveUlnBase). For eid 30367 (endpoint 30367), the adapter's busiest source over the 90 days to the block, the library 0xc02ab410 (default: false) requires 1 DVNs (0x589dedbd), 3 optional, 1 confirmations. 1 of them have cards showing ECDSA signer quorums; forging enough of each one's signer keys verifies a packet that transfers the escrow to the attacker. The endpoint delegate 0xb6d69d5f can set other DVNs (EndpointV2.setConfig), so the fix is a setting once post-quantum DVNs exist; it needs those DVNs' operators to ship them first: several parties, MEDIUM.
+An OFT adapter locks the token on send and transfers it out of its balance in lzReceive, which the endpoint calls once the receive library has committed the packet. ReceiveUln302 commits a packet only when every required DVN and the optional threshold have verified it (ReceiveUlnBase, lines 90-123). For eid 30367 (endpoint 30367), the adapter's busiest source over the 90 days to the block, the library 0xc02ab410 (default: false) requires 1 DVNs (0x589dedbd) and 2 of 3 optional DVNs (0x06559ee3, 0x58249a2e, 0xa59ba433), 1 confirmations. 1 of them have cards showing ECDSA signer quorums; forging enough signer keys of every required DVN and of enough optional ones verifies a packet that transfers the escrow to the attacker. The endpoint delegate 0xb6d69d5f can set other DVNs (EndpointV2.setConfig), so the fix is a setting once post-quantum DVNs exist; it needs those DVNs' operators to ship them first: several parties, MEDIUM.
 
 ### Checks
 

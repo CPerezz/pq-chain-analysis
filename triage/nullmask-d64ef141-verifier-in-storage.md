@@ -5,7 +5,7 @@ title: 'Nullmask''s shielded pool pays out on proofs a quantum computer could fo
 status: candidate
 severity: LOW
 justification: 'A forged withdrawal proof drains the pool; its admin can point the stored verifier elsewhere.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

@@ -5,7 +5,7 @@ title: AgglayerManager settles a rollup on SP1 proofs a quantum computer could f
 status: candidate
 severity:
 justification:
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

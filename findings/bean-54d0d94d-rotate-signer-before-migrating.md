@@ -4,7 +4,7 @@ format: 2
 title: 'Bean: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The contract is paused. If the owner unpauses it, a signer with real code breaks signed claims.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,56 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x54d0d94da2bb11426a8c671f07314bac24320498'
+  file: '@openzeppelin/contracts/security/Pausable.sol'
+  line: 72
+  has: 'require(!paused(), "Pausable: paused");'
+  says: claim, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x54d0d94da2bb11426a8c671f07314bac24320498'
+  fn: 'paused()(bool)'
+  is: true
+  says: At the block paused() is true, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x54d0d94da2bb11426a8c671f07314bac24320498'
+  file: 'contracts/Bean.sol'
+  lines:
+  - 115
+  - 116
+  has: 'function unpause() external onlyOwner whenPaused {'
+  says: The owner can unpause it with unpause
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x54d0d94da2bb11426a8c671f07314bac24320498'
+  fn: 'owner()(address)'
+  is: '0xcfc4b2bcdffc9005a870963fae566054beb6ecd3'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: claim-paused
+  source: '0x54d0d94da2bb11426a8c671f07314bac24320498'
+  file: 'contracts/Bean.sol'
+  line: 56
+  has: ') external whenNotPaused nonReentrant {'
+  says: claim, the signed entry, runs only when the contract is not paused
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -90,18 +140,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(!paused(), \"Pausable: paused\");') that fails at the block ( fn: 'paused()(bool)'  is: true ); the owner, an account without code, can reopen it ('function unpause() external onlyOwner whenPaused {'). Every claim is backed by a check that passed on the node."
+  claims: "f8748e06d76edcd46ea60e7abf6d1e2fca53354670492ccbc625890d1e30eec6"
 related: []
 ---
 
 ## What happens
 
-Bean accepts a call to claim only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignatureManager changes the signer.
+Bean checks the signer's ECDSA signature for signed claims, but the contract is paused. The owner can unpause it; then a signer that takes real code breaks signed claims. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [claim](https://etherscan.io/address/0x54d0d94da2bb11426a8c671f07314bac24320498#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignatureManager](https://etherscan.io/address/0x54d0d94da2bb11426a8c671f07314bac24320498#code) changes the signer; only the owner can call it.
+- [setSignatureManager and unpause](https://etherscan.io/address/0x54d0d94da2bb11426a8c671f07314bac24320498#code) change the signer and unpause the contract, which is paused; only the owner can call them.
 - The signer at the block is [0x706d…2a4d](https://etherscan.io/address/0x706ddc29b3fc5ce86b78bf9aafd2b155c1772a4d), an account without code.
 
 ## Reviewer notes
@@ -114,7 +170,7 @@ claim (contracts/Bean.sol, line 49) recovers a signer on line 73 and tests it on
 
 - Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: paused() is true, so claim, the signed entry, reverts at line 72. The owner, an account without code that has sent transactions, can unpause it with unpause (line 115); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -122,3 +178,4 @@ claim (contracts/Bean.sol, line 49) recovers a signer on line 73 and tests it on
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

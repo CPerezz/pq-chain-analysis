@@ -4,7 +4,7 @@ format: 2
 title: 'AlphieWhales: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The pre-mint is off. If the owner turns it on, a signer with real code breaks pre-mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x417737d49a175d62625154262d8569d3890425ae'
+  file: 'contracts/NFT.sol'
+  line: 260
+  has: 'require(preMintActive, "Must be active to mint");'
+  says: mintPre, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x417737d49a175d62625154262d8569d3890425ae'
+  fn: 'preMintActive()(bool)'
+  is: false
+  says: At the block preMintActive() is false, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x417737d49a175d62625154262d8569d3890425ae'
+  file: 'contracts/NFT.sol'
+  lines:
+  - 200
+  - 201
+  has: 'function togglePreMintActive() public onlyOwner {'
+  says: The owner can turn it on with togglePreMintActive
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x417737d49a175d62625154262d8569d3890425ae'
+  fn: 'owner()(address)'
+  is: '0x7303bd4da70a2dbd6d5e99e1ea86ca6b21e5bc4e'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,18 +129,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(preMintActive, \"Must be active to mint\");') that fails at the block ( fn: 'preMintActive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function togglePreMintActive() public onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "30635111b099fb4ad0cacfae8f3532ece661eee53342c34b280383ac8b3c1773"
 related: []
 ---
 
 ## What happens
 
-AlphieWhales checks an ECDSA signature in _verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setValidator changes the signer.
+AlphieWhales checks the signer's ECDSA signature for pre-mints, but the pre-mint is off. The owner can turn it on; then a signer that takes real code breaks pre-mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_verify](https://etherscan.io/address/0x417737d49a175d62625154262d8569d3890425ae#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setValidator](https://etherscan.io/address/0x417737d49a175d62625154262d8569d3890425ae#code) changes the signer; only the owner can call it.
+- [setValidator and togglePreMintActive](https://etherscan.io/address/0x417737d49a175d62625154262d8569d3890425ae#code) change the signer and turn the pre-mint on, which is off; only the owner can call them.
 - The signer at the block is [0x7303…bc4e](https://etherscan.io/address/0x7303bd4da70a2dbd6d5e99e1ea86ca6b21e5bc4e), an account without code.
 
 ## Reviewer notes
@@ -113,7 +159,7 @@ _verify (contracts/NFT.sol, line 249) recovers a signer on line 252 and tests it
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-03-16, recovering 0x7303…bc4e; 110 transactions called the address in the 90 days before the block.
+- The signature path is dormant: preMintActive() is false, so mintPre, the signed entry, reverts at line 260. The owner, an account without code that has sent transactions, can turn it on with togglePreMintActive (line 200); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +167,4 @@ _verify (contracts/NFT.sol, line 249) recovers a signer on line 252 and tests it
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

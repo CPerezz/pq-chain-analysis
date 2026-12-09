@@ -4,7 +4,7 @@ format: 2
 title: 'APPBEASTS: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The presale is off. If the owner turns it on, a signer with real code breaks presale mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,46 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-condition
+  source: '0x96af82014d4352f36209590960d8160f2d4439e1'
+  file: 'contracts/APPBEASTS.sol'
+  line: 71
+  has: 'require(presaleLive, "Presale not live");'
+  says: presaleMint, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x96af82014d4352f36209590960d8160f2d4439e1'
+  fn: 'presaleLive()(bool)'
+  is: false
+  says: At the block presaleLive() is false, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x96af82014d4352f36209590960d8160f2d4439e1'
+  file: 'contracts/APPBEASTS.sol'
+  lines:
+  - 146
+  - 147
+  has: 'function togglePresaleStatus() external onlyOwner {'
+  says: The owner can turn it on with togglePresaleStatus
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x96af82014d4352f36209590960d8160f2d4439e1'
+  fn: 'owner()(address)'
+  is: '0x0a8951581b7edc34a2501e5245f9fb128ccd6876'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -79,17 +119,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Line 206 compares hash.recover(signature) with the stored _internalSignerAddress, no 1271 selector is in the code, and the owner can call setInternalSigner (line 209); the owner is a live EOA."
   claims: "9a3a421429862813aab4ab29b74e2c6326082ebebe69754024475daf4e12ab77"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(presaleLive, \"Presale not live\");') that fails at the block ( fn: 'presaleLive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function togglePresaleStatus() external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "7c695cccbaa2b411b8780da385739ed5957b68b0bbcb4e42de9cc0b50ed8ef8e"
 related: []
 ---
 
 ## What happens
 
-APPBEASTS checks an ECDSA signature in isInternalSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setInternalSigner changes the signer.
+APPBEASTS checks the signer's ECDSA signature for presale mints, but the presale is off. The owner can turn it on; then a signer that takes real code breaks presale mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [isInternalSigner](https://etherscan.io/address/0x96af82014d4352f36209590960d8160f2d4439e1#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setInternalSigner](https://etherscan.io/address/0x96af82014d4352f36209590960d8160f2d4439e1#code) changes the signer; only the owner can call it.
+- [setInternalSigner and togglePresaleStatus](https://etherscan.io/address/0x96af82014d4352f36209590960d8160f2d4439e1#code) change the signer and turn the presale on, which is off; only the owner can call them.
 
 ## Reviewer notes
 
@@ -101,7 +147,7 @@ isInternalSigner (contracts/APPBEASTS.sol, line 201) recovers a signer on line 2
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: presaleLive() is false, so presaleMint, the signed entry, reverts at line 71. The owner, an account without code that has sent transactions, can turn it on with togglePresaleStatus (line 146); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -109,3 +155,4 @@ isInternalSigner (contracts/APPBEASTS.sol, line 201) recovers a signer on line 2
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

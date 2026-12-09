@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: P-256 keys fall to a quantum attacker; wallet owners fix it by adding a post-quantum signer and removing
   the passkey.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-9
 study: top-callers-classification
 as_of: 2026-11-18

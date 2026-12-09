@@ -1,12 +1,12 @@
 ---
 id: privatedex-a88bead2-bn254-schnorr
 format: 2
-title: PrivateDEX deposits fall to quantum-forged BN254 Schnorr proofs
+title: PrivateDEX deposits fall to forged BN254 Schnorr proofs
 status: confirmed
 severity: HIGH
 justification: Deposit proofs rest on BN254 discrete logs; the owner fixes it only with a new deployment.
-category: quantum-exposure
-pattern: PQ-11
+category: classical-exposure
+pattern: PQ-31
 study: top-callers-classification
 as_of: 2026-11-18
 block: 26438999
@@ -65,13 +65,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: ''
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PQ-31 fits: VerifyProof (CryptoCore.sol 75-90) uses only BN254.mul/pointAdd, no pairing on these paths, and gates WithdrawERC20's transfer; the owner only manages the whitelist"
+  claims: "25239b711713023feea6955641a83d00c7608f6fd75c98d1efe95711b9b72720"
 related: []
 ---
 
 ## What happens
 
-PrivateDEX holds token deposits as BN254 G1 points and releases them on Schnorr-style proofs verified with the curve add and multiply precompiles. A quantum attacker who solves a deposit's discrete log can forge such a proof and withdraw that deposit.
+PrivateDEX holds token deposits as BN254 G1 points and releases them on Schnorr-style proofs verified with the curve add and multiply precompiles. Whoever solves a deposit's discrete log can forge such a proof and withdraw that deposit.
 
 ## Evidence
 
@@ -95,3 +101,4 @@ WithdrawERC20 (PrivateDEX.sol lines 458-495) looks up the deposit by D.A.X, hash
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: moved from PQ-11 to PQ-31 (category classical-exposure) when PQ-31 was widened to signatures over pairing-curve groups; HIGH kept (the fix is unchanged), wording no longer assumes a quantum computer.
