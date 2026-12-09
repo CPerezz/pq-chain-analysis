@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "0xe8dc0fab349ea169283c48ccfd09d797e6db7c94"
 value:
-  usd: 9
+  usd:
   whose: users
   basis: held
 activity:
@@ -70,7 +70,7 @@ checks:
   call: '0xc02ab410f0734efa3f14628780e6e695156024c2'
   data: '0x43ea4fa900000000000000000000000058538e6a46e07434d7e7375bc268d3cb839c0133000000000000000000000000000000000000000000000000000000000000769f'
   is: '0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000008bd47cbd47980cc6f3f8451fa7586548014b10db0000000000000000000000000000000000000000000000000000000000000003000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000394fe81886baf6e2d5bee37ffa24b07133c320c6000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5'
-  says: the ULN config for endpoint 30367 requires 2 DVNs
+  says: the ULN config for endpoint 30367 needs 2 required DVNs plus 2 of 3 optional DVNs
   for:
   - what
   - evidence-2
@@ -89,25 +89,34 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-checked after the #401 second-reading follow-ups (lockbox-token value, optional-DVN threshold, operator gate): every check re-read passes and each changed claim is backed."
+  claims: "3cde68c2482f28424ec39e3e0e10eb9ddf416950daeaece1fc29f1b057f88c9b"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
+- dvn-38027580-dvn-ecdsa-signers
+- dvn-394fe818-dvn-ecdsa-signers
+- dvn-a59ba433-dvn-ecdsa-signers
 ---
 
 ## What happens
 
-This LayerZero adapter holds 216,609,433 ENA on Ethereum and releases them when a transfer from another chain is verified. Its endpoint 30367 pathway requires 2 DVNs; 1 of them check ECDSA signer keys, which a quantum computer could forge to release the escrow.
+This LayerZero adapter holds 216,609,433 ENA and releases them on a verified cross-chain transfer. Its endpoint 30367 pathway needs 2 required DVNs plus 2 of 3 optional DVNs; 1 of the required ones checks ECDSA signer keys, which a quantum computer could forge to release the escrow.
 
 ## Evidence
 
 - The [adapter](https://etherscan.io/address/0x58538e6a46e07434d7e7375bc268d3cb839c0133#readContract) is an OFT adapter for ENA and holds 216,609,433 of it.
-- Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) requires 2 DVNs for messages from endpoint 30367.
+- Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) needs 2 required DVNs plus 2 of 3 optional DVNs for messages from endpoint 30367.
 
 ## Reviewer notes
 
 ### Mechanism
 
-An OFT adapter locks the token on send and transfers it out of its balance in lzReceive, which the endpoint calls once the receive library has committed the packet. ReceiveUln302 commits a packet only when every required DVN has verified it (ReceiveUlnBase). For eid 30367 (endpoint 30367), the adapter's busiest source over the 90 days to the block, the library 0xc02ab410 (default: false) requires 2 DVNs (0x589dedbd, 0x8bd47cbd), 3 optional, 1 confirmations. 1 of them have cards showing ECDSA signer quorums; forging enough of each one's signer keys verifies a packet that transfers the escrow to the attacker. The endpoint delegate 0xe8dc0fab can set other DVNs (EndpointV2.setConfig), so the fix is a setting once post-quantum DVNs exist; it needs those DVNs' operators to ship them first: several parties, MEDIUM.
+An OFT adapter locks the token on send and transfers it out of its balance in lzReceive, which the endpoint calls once the receive library has committed the packet. ReceiveUln302 commits a packet only when every required DVN and the optional threshold have verified it (ReceiveUlnBase, lines 90-123). For eid 30367 (endpoint 30367), the adapter's busiest source over the 90 days to the block, the library 0xc02ab410 (default: false) requires 2 DVNs (0x589dedbd, 0x8bd47cbd) and 2 of 3 optional DVNs (0x38027580, 0x394fe818, 0xa59ba433), 1 confirmations. 1 of them have cards showing ECDSA signer quorums; forging enough signer keys of every required DVN and of enough optional ones verifies a packet that transfers the escrow to the attacker. The endpoint delegate 0xe8dc0fab can set other DVNs (EndpointV2.setConfig), so the fix is a setting once post-quantum DVNs exist; it needs those DVNs' operators to ship them first: several parties, MEDIUM.
 
 ### Checks
 
@@ -119,6 +128,7 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - value at block 26,588,000: 0.00 ETH + 1 priced token = $9
 - Found from XATU traces: the endpoint called lzReceive on it, and it called ENA.transfer in 999 transactions, blocks 25,940,000 to 26,588,000.
 - Config read for eid 30367 only; owner() is 0xe8dc0fab349ea169283c48ccfd09d797e6db7c94.
+- value.usd counts only the lockbox token, ENA, which has no on-chain price, so it is not established; the $9 the scaffold read is USDC sent to the address, which the adapter does not release.
 
 ### History
 

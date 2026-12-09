@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin: "0x4de7096b2131e84fd6b2042ad8cd9b4e43f728fc"
 value:
-  usd: 3384292502
+  usd: 3384292501
   whose: users
   basis: held
 activity:
@@ -89,7 +89,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-checked after the #401 second-reading follow-ups (lockbox-token value, optional-DVN threshold, operator gate): every check re-read passes and each changed claim is backed."
+  claims: "5a8f8d1d43a71cbbf3da3666ebe5ddceba57b5e342e62c910c9ed470f12b0cf4"
 related:
 - dvn-3b0531eb-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -120,6 +126,7 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - value at block 26,588,000: 0.00 ETH + 3 priced tokens = $3,384,292,502
 - Found from XATU traces: the endpoint called lzReceive on it, and it called USDT.transfer in 29275 transactions, blocks 25,940,000 to 26,588,000.
 - Config read for eid 30110 only; owner() is 0x4dff9b5b0143e642a3f63a5bcf2d1c328e600bf8.
+- value.usd counts only the lockbox token, USDT; the small SHIB and TUSD balances at the address are left out.
 
 ### History
 
