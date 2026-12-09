@@ -215,12 +215,18 @@ def stalled(issues: list[dict], comments: list[dict], prs: dict, now: dt.datetim
         theirs = [c for c in comments if c["issue"] == n and c["login"] in i["assignees"]]
         if theirs and DONE_SAID.search(theirs[-1]["body"] or ""):
             continue
-        acts = [c["at"] for c in theirs] + [p["created_at"] for p in prs.values()
-                                            if p["author"] in i["assignees"] and re.search(rf"#{n}\b", p["title"])]
+        mine = [(k, p) for k, p in prs.items() if p["author"] in i["assignees"] and re.search(rf"#{n}\b", p["title"])]
+        if any(p["state"] == "open" for _, p in mine):
+            continue  # its work waits in a pull request: the gate's answer or untasked() says on whom
+        acts = [c["at"] for c in theirs] + [p["created_at"] for _, p in mine]
         last = max(acts, default=i["created_at"])
+        merged = [k for k, p in mine if p.get("merged_at") and p["created_at"] == last]
         if theirs and last == theirs[-1]["at"] and UNPUSHED.search(theirs[-1]["body"] or "") and hours(last) >= UNPUSHED_HOURS:
             out.append(f"task #{n} ({who}): its work is ready but not pushed for {hours(last):.1f} h: ask for the commit as a patch on the task "
                        "and open the pull request for its author this round (SWARM.md, \"Branches and handoffs\")")
+        elif merged and hours(last) >= ASK_HOURS:
+            out.append(f"task #{n} ({who}): #{merged[0]} is merged and its holder said nothing since: close the task if its \"Done when\" "
+                       "holds on main, else ask what is left")
         elif hours(last) >= STALE_HOURS:
             out.append(f"task #{n} ({who}): no word and no pull request for {hours(last):.0f} h: label it `swarm:stale` and ask its holder; "
                        "release it an hour later if nobody answers (SWARM.md, \"Lease\")")
@@ -695,19 +701,24 @@ def selftest() -> int:
     hour = lambda h: f"2026-12-09T{h:02d}:00:00Z"
     now9 = dt.datetime.fromisoformat(hour(20).replace("Z", "+00:00"))
     claimed = lambda n: {"number": n, "labels": ["swarm:claimed"], "assignees": ["p"], "created_at": hour(8), "updated_at": hour(19)}
-    late = [claimed(n) for n in (70, 71, 72, 73, 74, 75)] + [{"number": 76, "labels": ["swarm:ready"], "assignees": [], "created_at": hour(7)},
-                                                            {"number": 77, "labels": ["swarm:ready"], "assignees": [], "created_at": hour(18)}]
+    late = [claimed(n) for n in (70, 71, 72, 73, 74, 75, 78, 79)] + [{"number": 76, "labels": ["swarm:ready"], "assignees": [], "created_at": hour(7)},
+                                                                    {"number": 77, "labels": ["swarm:ready"], "assignees": [], "created_at": hour(18)}]
     ready = "Status: ready (one commit, abc). The pull request follows as soon as I can push to my fork."
     said9 = [{"issue": 70, "login": "p", "at": hour(19), "body": ready}, {"issue": 71, "login": "p", "at": hour(17), "body": ready},
              {"issue": 72, "login": "p", "at": hour(16), "body": "Status: 40 rows settled."}, {"issue": 73, "login": "p", "at": hour(13), "body": "Status."},
-             {"issue": 74, "login": "p", "at": hour(10), "body": "Handoff: #90, x@1"}, {"issue": 75, "login": "lead", "at": hour(19), "body": "Ping."}]
-    prs9 = {91: {"author": "p", "title": "lane batch 2 (#71)", "created_at": hour(18)}, 92: {"author": "q", "title": "other (#72)", "created_at": hour(19)}}
+             {"issue": 74, "login": "p", "at": hour(10), "body": "Handoff: #90, x@1"}, {"issue": 75, "login": "lead", "at": hour(19), "body": "Ping."},
+             {"issue": 78, "login": "p", "at": hour(9), "body": "Status."}, {"issue": 79, "login": "p", "at": hour(9), "body": "Status."}]
+    prs9 = {91: {"author": "p", "title": "lane batch 2 (#71)", "created_at": hour(18), "state": "closed", "merged_at": hour(19)},
+            92: {"author": "q", "title": "other (#72)", "created_at": hour(19), "state": "open"},
+            93: {"author": "p", "title": "confirm (#78)", "created_at": hour(10), "state": "open"},
+            94: {"author": "p", "title": "settle (#79)", "created_at": hour(15), "state": "closed", "merged_at": hour(16)}}
     got = stalled(late, said9, prs9, now9)
-    assert [g.split(" ", 2)[1] for g in got] == ["#70", "#72", "#73", "#75", "#76"], got
+    assert [g.split(" ", 2)[1] for g in got] == ["#70", "#72", "#73", "#75", "#79", "#76"], got
     assert "not pushed" in got[0] and "ask its holder on the task" in got[1] and "swarm:stale" in got[2] and "swarm:stale" in got[3], \
         "ready but unpushed after half an hour; quiet 3 h asks, 6 h is stale; a pull request of the holder naming the task is a word, " \
         "another's is not; someone else's comment is not the holder's; a handoff is done_open's"
-    assert "nobody took it" in got[4], "a ready task nobody took in 12 hours; one 2 hours old is not due"
+    assert "#94 is merged" in got[4], "the holder's last act a merged pull request, quiet since: close the task or ask what is left"
+    assert "nobody took it" in got[5], "a ready task nobody took in 12 hours; one 2 hours old is not due; a holder's open pull request waits elsewhere"
     assert untasked([700, 715], [{"number": 777, "title": "Review #700 (PQ-24) from another model family"}]) == [
         "#715 waits for a reader's verdict and no open task names it: open its review task, ready, this round (LEAD.md, \"The round\", 4)"], \
         "a pull request waiting for a reader with no task naming it is due (#700, #715)"
