@@ -4,7 +4,7 @@ format: 2
 title: 'This contract: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The sale price has expired; a role holder can renew it with setPrice before a signer takes code.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,59 @@ checks:
   - evidence-3
   - justification
   - what
+- id: expiry-condition
+  source: '0x29c8040d8f886e25b0dc1d8601a3d2e64aa72b9a'
+  file: 'InscriptedSatoshisOrdinals.sol'
+  line: 129
+  has: 'require(block.timestamp <= _priceValidUntil, "InscriptedSatoshis: The price has expired");'
+  says: 'mint, the signed entry, also requires the price not expired'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: expiry-closed
+  call: '0x29c8040d8f886e25b0dc1d8601a3d2e64aa72b9a'
+  fn: 'price()(uint256,uint256)'
+  is:
+  - 290000000000000000
+  - 1685011935
+  says: 'priceValidUntil is 1685011935 (2023-05-25), before the block''s time'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: expiry-setter
+  source: '0x29c8040d8f886e25b0dc1d8601a3d2e64aa72b9a'
+  file: 'InscriptedSatoshisOrdinals.sol'
+  line: 87
+  has: 'function setPrice(uint256 mintPrice, uint256 priceValidUntil) public onlyRole(DEFAULT_ADMIN_ROLE) {'
+  says: 'A DEFAULT_ADMIN_ROLE holder can renew the price'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: admin
+  call: '0x29c8040d8f886e25b0dc1d8601a3d2e64aa72b9a'
+  fn: 'getRoleMember(bytes32,uint256)(address)'
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - 0
+  is: '0xce2d98c0693dbf1e9f6365399d1ff669d0348e08'
+  says: 'One DEFAULT_ADMIN_ROLE holder is 0xce2d98c0…d1ff669d0348e08 at the block'
+  for:
+  - action
+  - evidence-2
+  - notes
+- id: admin-code
+  code: '0xce2d98c0693dbf1e9f6365399d1ff669d0348e08'
+  is: 'empty'
+  says: 'that role holder''s account has no code and has sent transactions'
+  for:
+  - action
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -97,18 +150,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _canMint (line 169) compares the ECDSA-recovered address to the stored signer, which is a code-less account. Admin-only changeSigner (line 99) can replace it, and 4 accounts hold DEFAULT_ADMIN_ROLE."
   claims: "21f4a48ea60bcd34786d0d9687bd2c2e406563d3aef242e8ff33fd804ff71bee"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: brief checks hold: price expired 2023-05-25; DEFAULT_ADMIN_ROLE holder (no code, nonce 20 on node) can setPrice and changeSigner"
+  claims: "f239cdaf44ed533556e55312b5066bb82e0e1ac0a52db0e04a4d7838b59a03d0"
 related: []
 ---
 
 ## What happens
 
-This contract checks an ECDSA signature in _canMint and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. changeSigner changes the signer.
+This contract checks an ECDSA signature in _canMint and accepts only the signer it keeps in storage. mint, the only signed entry, also needs the current timestamp at or before the price's expiry; that date is past. A role holder can renew the price and replace the signer first.
 
 ## Evidence
 
 - [_canMint](https://etherscan.io/address/0x29c8040d8f886e25b0dc1d8601a3d2e64aa72b9a#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [changeSigner](https://etherscan.io/address/0x29c8040d8f886e25b0dc1d8601a3d2e64aa72b9a#code) changes the signer; only a role holder can call it.
-- The signer at the block is [0x0dfa…fcf3](https://etherscan.io/address/0x0dfa87c18e85c388f68568341865d9e08e55fcf3), an account without code.
+- [setPrice and changeSigner](https://etherscan.io/address/0x29c8040d8f886e25b0dc1d8601a3d2e64aa72b9a#code) renew the price and replace the signer; only a role holder can call them.
+- The price expired 2023-05-25; the signer at the block is [0x0dfa…fcf3](https://etherscan.io/address/0x0dfa87c18e85c388f68568341865d9e08e55fcf3), without code.
 
 ## Reviewer notes
 
@@ -120,7 +179,7 @@ _canMint (InscriptedSatoshisOrdinals.sol, line 168) recovers a signer on line 16
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: price() returns a priceValidUntil of 1685011935, before the block's time; mint (line 129) needs the current time at or before it. A role holder, an account without code, can renew it with setPrice (line 87); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -128,3 +187,4 @@ _canMint (InscriptedSatoshisOrdinals.sol, line 168) recovers a signer on line 16
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states price expired and an admin role holder can renew it and how it reopens; migration notice and rating stand.

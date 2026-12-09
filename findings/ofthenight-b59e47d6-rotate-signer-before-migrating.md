@@ -4,7 +4,7 @@ format: 2
 title: 'OfTheNight: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale is over. If the owner reopens it, a signer with real code breaks presale mints; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,88 @@ checks:
   - evidence-3
   - justification
   - what
+- id: presale-condition
+  source: '0xb59e47d6a954c7bf4cda12b0978f2462be6d945f'
+  file: 'contracts/OfTheNight.sol'
+  line: 99
+  has: 'require(saleState == SaleState.PRESALE, "SALE_INACTIVE");'
+  says: 'mintOnePresale, a caller of _verify, runs only in the presale state'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: presale-condition-2
+  source: '0xb59e47d6a954c7bf4cda12b0978f2462be6d945f'
+  file: 'contracts/OfTheNight.sol'
+  line: 129
+  has: 'require(saleState == SaleState.PRESALE, "SALE_INACTIVE");'
+  says: 'mintPresale, the other caller of _verify, runs only in the presale state'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: state-names
+  source: '0xb59e47d6a954c7bf4cda12b0978f2462be6d945f'
+  file: 'contracts/OfTheNight.sol'
+  lines:
+  - 51
+  - 55
+  has: 'enum SaleState { CLOSED, PRESALE, OPEN }'
+  says: 'State 1 is PRESALE and state 2 is OPEN'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: state-open
+  call: '0xb59e47d6a954c7bf4cda12b0978f2462be6d945f'
+  fn: 'getSaleState()(uint8)'
+  is: '2'
+  says: 'The sale state is 2, OPEN, so the presale is over at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: state-setter
+  source: '0xb59e47d6a954c7bf4cda12b0978f2462be6d945f'
+  file: 'contracts/OfTheNight.sol'
+  lines:
+  - 219
+  - 220
+  has: 'function setSaleState(uint8 _state) public onlyOwner { saleState = SaleState(_state);'
+  says: 'The owner can set the presale state again'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xb59e47d6a954c7bf4cda12b0978f2462be6d945f'
+  fn: 'owner()(address)'
+  is: '0xc4427af4ded213ee2f949180b510e98a1b4632e2'
+  says: 'The owner can reopen the path and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-2
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xc4427af4ded213ee2f949180b510e98a1b4632e2'
+  is: 'empty'
+  says: 'The owner is an account without code'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0xc4427af4ded213ee2f949180b510e98a1b4632e2'
+  min: 1
+  says: 'The owner has sent transactions'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,19 +162,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verify (OfTheNight.sol:180) checks stored signer, no 1271; both presale mints need PRESALE, state is OPEN; owner EOA can setSaleState and setSigner"
+  claims: "7504bc2321062465bc1f3862891fbd4d14da70947415b67b274fc7b70582162e"
 related: []
 ---
 
 ## What happens
 
-OfTheNight checks an ECDSA signature in _verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+OfTheNight's presale mints, its only signed functions, are shut: the sale state is OPEN. The owner can set it back to PRESALE; then presale mints need the stored signer's ECDSA signature and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [_verify](https://etherscan.io/address/0xb59e47d6a954c7bf4cda12b0978f2462be6d945f#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xb59e47d6a954c7bf4cda12b0978f2462be6d945f#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0xc442…32e2](https://etherscan.io/address/0xc4427af4ded213ee2f949180b510e98a1b4632e2), an account without code.
+- [mintOnePresale and mintPresale](https://etherscan.io/address/0xb59e47d6a954c7bf4cda12b0978f2462be6d945f#code) run only in the PRESALE state and check an ECDSA signature against the stored signer.
+- [setSigner and setSaleState](https://etherscan.io/address/0xb59e47d6a954c7bf4cda12b0978f2462be6d945f#code) replace the signer and reopen the presale; only the owner can call them.
+- The sale state is OPEN; the owner is [0xc442…32e2](https://etherscan.io/address/0xc4427af4ded213ee2f949180b510e98a1b4632e2), an account without code.
 
 ## Reviewer notes
 
@@ -104,7 +192,7 @@ _verify (contracts/OfTheNight.sol, line 173) recovers a signer on line 180 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-03-28, recovering 0xc442…32e2; 2 transactions called the address in the 90 days before the block.
+- The signature path is dormant: getSaleState() is 2 (OPEN) and both presale mints need PRESALE (lines 99, 129); the public mint is unsigned, on its own price and wallet limit. The owner, an account without code that has sent transactions, can set PRESALE again with setSaleState (line 219); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +200,4 @@ _verify (contracts/OfTheNight.sol, line 173) recovers a signer on line 180 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the presale state that has moved on to OPEN and the owner's setSaleState that reopens it; migration notice and rating stand.

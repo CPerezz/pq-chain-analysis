@@ -4,8 +4,7 @@ format: 2
 title: 'RoyalGoats: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: "The allowlist sale is not open. If the owner sets its start time, a signer with real code breaks allowlist mints."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +83,85 @@ checks:
   - evidence-3
   - justification
   - what
+- id: sale-condition
+  source: '0xdf5e772cd2b066172e27a3f7a6f23c460a3b964a'
+  file: contracts/RoyalGoats.sol
+  line: 123
+  has: "require(isAllowlistSaleOpen(), \"Allowlist sale not open yet\");"
+  says: mintAllowlist runs only while the allowlist sale is open
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: sale-open
+  source: '0xdf5e772cd2b066172e27a3f7a6f23c460a3b964a'
+  file: contracts/RoyalGoats.sol
+  line: 94
+  has: "return mintTimestampAllowlist == 0 ? false : (block.timestamp >= mintTimestampAllowlist);"
+  says: The sale is closed while its start time is 0
+  for:
+  - what
+  - notes
+- id: sale-time
+  call: '0xdf5e772cd2b066172e27a3f7a6f23c460a3b964a'
+  fn: mintTimestampAllowlist()(uint256)
+  is: '0'
+  says: The allowlist start time is 0 at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: public-closed
+  call: '0xdf5e772cd2b066172e27a3f7a6f23c460a3b964a'
+  fn: isPublicSaleOpen()(bool)
+  is: 'false'
+  says: The unsigned public sale is closed too
+  for:
+  - notes
+- id: sale-setter
+  source: '0xdf5e772cd2b066172e27a3f7a6f23c460a3b964a'
+  file: contracts/RoyalGoats.sol
+  lines:
+  - 97
+  - 99
+  has: "function setMintingTime(uint256 _public, uint256 _allowlist) external onlyOwner {"
+  says: The owner can set the start time
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: supply
+  call: '0xdf5e772cd2b066172e27a3f7a6f23c460a3b964a'
+  fn: totalSupply()(uint256)
+  is: '1001'
+  says: 1,001 of 10,000 tokens exist
+  for:
+  - notes
+- id: owner
+  call: '0xdf5e772cd2b066172e27a3f7a6f23c460a3b964a'
+  fn: owner()(address)
+  is: '0x9eb8794308cbdac49d6071bc3a1d3086d1718caa'
+  says: The owner can reopen the allowlist sale
+  for:
+  - what
+  - evidence-2
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x9eb8794308cbdac49d6071bc3a1d3086d1718caa'
+  is: empty
+  says: The owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0x9eb8794308cbdac49d6071bc3a1d3086d1718caa'
+  min: 1
+  says: The owner has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -91,19 +169,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintAllowlist requires ecrecover==signerAccount (RoyalGoats.sol:151-153), written only at deployment (:36); allowlist start 0, owner EOA can setMintingTime"
+  claims: "7f2b3e28515c808769f569d845f700123dd559afed6451dd0e786614ef2b6233"
 related: []
 ---
 
 ## What happens
 
-RoyalGoats accepts a call to mintAllowlist only with an ECDSA signature of a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+RoyalGoats' allowlist mint, its only signed function, is closed: its start time is unset. The owner can set it; then allowlist mints need an ECDSA signature of the signer fixed at deployment, and fail if that signer takes real code. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [mintAllowlist](https://etherscan.io/address/0xdf5e772cd2b066172e27a3f7a6f23c460a3b964a#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0xdf5e772cd2b066172e27a3f7a6f23c460a3b964a#code); the verified source has no function that writes it afterwards.
-- The address recovered in its latest signature check on record is [0xec9a…6fa2](https://etherscan.io/address/0xec9a385df79fd5e329601a4800928aa8ee156fa2), an account without code.
+- [mintAllowlist](https://etherscan.io/address/0xdf5e772cd2b066172e27a3f7a6f23c460a3b964a#code) runs only in the open allowlist sale and checks an ECDSA signature of the signer fixed at deployment.
+- [setMintingTime](https://etherscan.io/address/0xdf5e772cd2b066172e27a3f7a6f23c460a3b964a#code) sets the sale start times; only the owner can call it.
+- The allowlist start time is 0; the owner is [0x9eb8…8caa](https://etherscan.io/address/0x9eb8794308cbdac49d6071bc3a1d3086d1718caa), an account without code.
 
 ## Reviewer notes
 
@@ -115,7 +199,7 @@ mintAllowlist (contracts/RoyalGoats.sol, line 143) recovers a signer on line 151
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-08-18, recovering 0xec9a…6fa2; 2 transactions called the address in the 90 days before the block.
+- The signature path is dormant: mintTimestampAllowlist() is 0, so isAllowlistSaleOpen (RoyalGoats.sol, line 94) is false and mintAllowlist (line 123) reverts; isPublicSaleOpen() is false too. Supply leaves room (1,001 of 10,000). The owner, an account without code that has sent transactions, can reopen it with setMintingTime (line 97); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -123,3 +207,4 @@ mintAllowlist (contracts/RoyalGoats.sol, line 143) recovers a signer on line 151
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the unset allowlist start time and how it reopens; migration notice and rating stand.

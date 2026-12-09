@@ -4,7 +4,7 @@ format: 2
 title: 'WishfulDolphin: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The sale type is General. If the owner switches it to Whitelist, a signer with real code then breaks mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,75 @@ checks:
   - evidence-2
   - justification
   - what
+- id: type-condition
+  source: '0xcbdb0c4cfaf00a57e6e2dbd36b0a3ba35288e5ce'
+  file: contracts/WishfulDolphin.sol
+  line: 104
+  has: require( currentSalesType == salesType.Whitelist, "Whitelist sales is not available at the moment.");
+  says: mintNFT (whitelist) requires the Whitelist sale type, before messageSigner is checked
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: type-is-general
+  call: '0xcbdb0c4cfaf00a57e6e2dbd36b0a3ba35288e5ce'
+  fn: contractStatus()(uint256,uint256,uint256,uint256,uint256[5],uint8,uint8,uint8)
+  is:
+  - '8'
+  - '0'
+  - '10'
+  - '5'
+  - - '0'
+    - '292'
+    - '1700'
+    - '3000'
+    - '5000'
+  - '1'
+  - '2'
+  - '0'
+  says: currentSalesType is 0 (General), not Whitelist, while the sale is in round 1 and in progress
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: sales-setter
+  source: '0xcbdb0c4cfaf00a57e6e2dbd36b0a3ba35288e5ce'
+  file: contracts/WishfulDolphin.sol
+  lines:
+  - 69
+  - 73
+  has: 'function updateSales(uint8 sRound, uint8 sStatus, uint8 sType) external onlyOwner { currentSalesRound = salesRound(sRound);'
+  says: The owner can set any round, status and type with no guard
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xcbdb0c4cfaf00a57e6e2dbd36b0a3ba35288e5ce'
+  fn: owner()(address)
+  is: '0xdf5b3a5cebb78a15a5017d056a260969c902e317'
+  says: The owner is a live account that can switch the sale type and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xdf5b3a5cebb78a15a5017d056a260969c902e317'
+  is: empty
+  says: the owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0xdf5b3a5cebb78a15a5017d056a260969c902e317'
+  min: 1
+  says: The owner has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -71,18 +140,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintNFT needs Whitelist type and checks stored _signer (WishfulDolphin.sol:104,107); type is General; owner EOA can updateSales and updateSigner (:201)"
+  claims: "d1921867716c8722feda042759da5c8118ed78a732aeec79d192fa3df1b412c4"
 related: []
 ---
 
 ## What happens
 
-WishfulDolphin accepts a call to mintNFT only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateSigner changes the signer.
+WishfulDolphin's signed whitelist mint, mintNFT, is dormant: the sale type is General. The owner can switch it; the mint then needs the stored signer's ECDSA signature and fails if that signer takes real code. EIP-7702 delegations still work. The owner can replace it first.
 
 ## Evidence
 
-- [mintNFT](https://etherscan.io/address/0xcbdb0c4cfaf00a57e6e2dbd36b0a3ba35288e5ce#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [updateSigner](https://etherscan.io/address/0xcbdb0c4cfaf00a57e6e2dbd36b0a3ba35288e5ce#code) changes the signer; only the owner can call it.
+- [mintNFT](https://etherscan.io/address/0xcbdb0c4cfaf00a57e6e2dbd36b0a3ba35288e5ce#code) requires the Whitelist sale type, then recovers the signature with ECDSA against the stored signer.
+- [updateSigner and updateSales](https://etherscan.io/address/0xcbdb0c4cfaf00a57e6e2dbd36b0a3ba35288e5ce#code) replace the signer and set any round, status or type; only the owner can call them.
+- The sale type is General, round 1, in progress; the owner is [0xdf5b…2e317](https://etherscan.io/address/0xdf5b3a5cebb78a15a5017d056a260969c902e317), an account without code.
 
 ## Reviewer notes
 
@@ -94,7 +170,7 @@ mintNFT (contracts/WishfulDolphin.sol, line 99) recovers a signer on line 107 an
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 2 transactions called the address in the 90 days before the block.
+- The signature path is dormant: currentSalesType is 0 (General) while currentSalesRound is 1 and currentSalesStatus is 2 (Progress); mintNFT (line 104) requires type Whitelist. The owner, an account without code that has sent transactions, can reopen it with updateSales (line 69), unguarded; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -102,3 +178,4 @@ mintNFT (contracts/WishfulDolphin.sol, line 99) recovers a signer on line 107 an
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the General sale type while running, and the owner's updateSales that reopens whitelist; migration notice and rating stand.

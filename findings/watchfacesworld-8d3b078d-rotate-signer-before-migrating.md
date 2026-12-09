@@ -4,7 +4,7 @@ format: 2
 title: 'WatchfacesWorld: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'No signing key is set. If the owner sets one, a key with real code breaks mints; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,66 @@ checks:
   - evidence-3
   - justification
   - what
+- id: key-condition
+  source: '0x8d3b078d9d9697a8624d4b32743b02d270334af1'
+  file: 'contracts/EIP712Signing.sol'
+  line: 44
+  has: 'require(signingKey != address(0), ''Minting not available'');'
+  says: 'A mint is refused while the signing key is zero'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: key-zero
+  storage: '0x8d3b078d9d9697a8624d4b32743b02d270334af1'
+  slot: 7
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: 'The signing key is zero at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: supply
+  call: '0x8d3b078d9d9697a8624d4b32743b02d270334af1'
+  fn: 'totalSupply()(uint256)'
+  is: 363
+  says: 'The supply is under the mint cap'
+  for:
+  - notes
+- id: owner
+  call: '0x8d3b078d9d9697a8624d4b32743b02d270334af1'
+  fn: 'owner()(address)'
+  is: '0x0252bd3c653fdf20a48aa4cb021d8b58d2ae302e'
+  says: 'The owner can set the signing key'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x0252bd3c653fdf20a48aa4cb021d8b58d2ae302e'
+  is: 'contract'
+  says: 'The owner is a contract'
+  for:
+  - evidence-3
+  - notes
+- id: owner-threshold
+  call: '0x0252bd3c653fdf20a48aa4cb021d8b58d2ae302e'
+  fn: 'getThreshold()(uint256)'
+  is: 1
+  says: 'The owner multisig needs one signature'
+  for:
+  - evidence-3
+  - notes
+- id: owner-safe-nonce
+  call: '0x0252bd3c653fdf20a48aa4cb021d8b58d2ae302e'
+  fn: 'nonce()(uint256)'
+  is: 3
+  says: 'The owner multisig has executed transactions'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -90,19 +150,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: requireValidSignature (EIP712Signing.sol:86-87) checks signingKey, zero at slot 7; owner Safe (threshold 1) can setSigningAddress (:28); no 1271"
+  claims: "f5b0f1daf376b422b4f3aafd0fffb32ec8aaaa9a3c2b8a5ab4fee1a3e19f2c38"
 related: []
 ---
 
 ## What happens
 
-WatchfacesWorld checks an ECDSA signature in requireValidSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigningAddress changes the signer.
+WatchfacesWorld's mint, its only signed function, is dormant: the signing key is unset. The owner can set one; then mints need that key's ECDSA signature, and fail if its account takes real code. EIP-7702 delegations still work. The owner can replace the key first.
 
 ## Evidence
 
-- [requireValidSignature](https://etherscan.io/address/0x8d3b078d9d9697a8624d4b32743b02d270334af1#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigningAddress](https://etherscan.io/address/0x8d3b078d9d9697a8624d4b32743b02d270334af1#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0xa9dd…32ed](https://etherscan.io/address/0xa9dd4ba20f98df979a0b68850771e989053532ed), an account without code.
+- [mint](https://etherscan.io/address/0x8d3b078d9d9697a8624d4b32743b02d270334af1#code) is refused while the signing key is zero, then checks an ECDSA signature against it.
+- [setSigningAddress](https://etherscan.io/address/0x8d3b078d9d9697a8624d4b32743b02d270334af1#code) sets the signing key; only the owner can call it.
+- The signing key is zero; the owner is [0x0252…302e](https://etherscan.io/address/0x0252bd3c653fdf20a48aa4cb021d8b58d2ae302e), a multisig contract.
 
 ## Reviewer notes
 
@@ -114,7 +180,7 @@ requireValidSignature (contracts/EIP712Signing.sol, line 36) recovers a signer o
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-05-24, recovering 0xa9dd…32ed; 4 transactions called the address in the 90 days before the block.
+- The signature path is dormant: signingKey (slot 7) is zero and requireValidSignature (EIP712Signing.sol line 44) refuses it; totalSupply() is 363, under mint's cap of 3,600. The owner, a Safe-style multisig with threshold 1 and Safe nonce 3, can set a key with setSigningAddress (line 28); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -122,3 +188,4 @@ requireValidSignature (contracts/EIP712Signing.sol, line 36) recovers a signer o
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the unset signing key and the owner's setSigningAddress that sets it; migration notice and rating stand.

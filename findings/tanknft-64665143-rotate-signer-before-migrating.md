@@ -4,7 +4,7 @@ format: 2
 title: 'TankNFT: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Both signed mints are blocked now. The owner can reopen either; a signer with real code then breaks mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,115 @@ checks:
   - evidence-3
   - justification
   - what
+- id: freeclaim-condition
+  source: '0x6466514368a0c2e1396bc3164495c6f90cba92f6'
+  file: contracts/Tank.sol
+  line: 231
+  has: require(_publicTokenId + 1 <= MAX_PUBLIC_ID, "TankNFT
+  says: freeClaim requires room under MAX_PUBLIC_ID before verifySig runs
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: premint-condition
+  source: '0x6466514368a0c2e1396bc3164495c6f90cba92f6'
+  file: contracts/Tank.sol
+  line: 242
+  has: require(state == State.PreMint, "TankNFT
+  says: preMint requires state PreMint before verifySig runs
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: id-eq-max
+  call: '0x6466514368a0c2e1396bc3164495c6f90cba92f6'
+  fn: getCurrentPublicId()(uint16)
+  is: '3720'
+  says: The public token id is 3,720, equal to MAX_PUBLIC_ID (no room for freeClaim)
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: max-public-id
+  call: '0x6466514368a0c2e1396bc3164495c6f90cba92f6'
+  fn: MAX_PUBLIC_ID()(uint16)
+  is: '3720'
+  says: MAX_PUBLIC_ID is 3,720 at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: state-is-publicmint
+  call: '0x6466514368a0c2e1396bc3164495c6f90cba92f6'
+  fn: state()(uint8)
+  is: '2'
+  says: state is 2 (PublicMint), not PreMint, so preMint reverts
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: not-permanent
+  call: '0x6466514368a0c2e1396bc3164495c6f90cba92f6'
+  fn: isPermanent()(bool)
+  is: 'false'
+  says: isPermanent is false, so updateSigner, updateMaxPublicId and setStateToPreMint are all still callable
+  for:
+  - action
+  - evidence-2
+  - notes
+- id: cap-setter
+  source: '0x6466514368a0c2e1396bc3164495c6f90cba92f6'
+  file: contracts/Tank.sol
+  lines:
+  - 157
+  - 160
+  has: function updateMaxPublicId(uint16 _newMax) external onlyOwner {
+  says: The owner can raise MAX_PUBLIC_ID
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: state-setter
+  source: '0x6466514368a0c2e1396bc3164495c6f90cba92f6'
+  file: contracts/Tank.sol
+  lines:
+  - 171
+  - 173
+  has: function setStateToPreMint() public onlyOwner {
+  says: The owner can set state back to PreMint
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x6466514368a0c2e1396bc3164495c6f90cba92f6'
+  fn: owner()(address)
+  is: '0x575a18ff843609330d7b6fea53a9e0512b602df7'
+  says: The owner is a live account that can reopen either mint and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x575a18ff843609330d7b6fea53a9e0512b602df7'
+  is: empty
+  says: the owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0x575a18ff843609330d7b6fea53a9e0512b602df7'
+  min: 1
+  says: The owner has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,19 +198,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySig ecrecover==_signer (Tank.sol:226); freeClaim full at 3720, state PublicMint; isPermanent false so owner can updateMaxPublicId/setStateToPreMint/updateSigner"
+  claims: "8f389c5001932659aad42bae44a6b51ce93ca9f021658c7ad9572eb9fb7124e0"
 related: []
 ---
 
 ## What happens
 
-TankNFT checks an ECDSA signature in verifySig and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateSigner changes the signer.
+TankNFT's two signed mints are dormant: freeClaim needs room under MAX_PUBLIC_ID (full) and preMint needs state PreMint (it is PublicMint). The owner can reopen either; the signed path then fails if the stored signer takes real code. EIP-7702 delegations still work. The owner can replace it first.
 
 ## Evidence
 
 - [verifySig](https://etherscan.io/address/0x6466514368a0c2e1396bc3164495c6f90cba92f6#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [updateSigner](https://etherscan.io/address/0x6466514368a0c2e1396bc3164495c6f90cba92f6#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x9db5…c981](https://etherscan.io/address/0x9db5171227c41198384442da05b3938d1603c981), an account without code.
+- [updateSigner, updateMaxPublicId and setStateToPreMint](https://etherscan.io/address/0x6466514368a0c2e1396bc3164495c6f90cba92f6#code) replace the signer, raise the cap and reset the state; only the owner can call them.
+- MAX_PUBLIC_ID equals the current id (3,720) and state is PublicMint; the owner is [0x575a…02df7](https://etherscan.io/address/0x575a18ff843609330d7b6fea53a9e0512b602df7), an account without code.
 
 ## Reviewer notes
 
@@ -113,7 +228,7 @@ verifySig (contracts/Tank.sol, line 223) recovers a signer on line 226 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-02-17, recovering 0x9db5…c981; 3 transactions called the address in the 90 days before the block.
+- Both signed mints are dormant: freeClaim (line 229) requires _publicTokenId+1<=MAX_PUBLIC_ID, both 3,720; preMint (line 241) requires state PreMint, but state() is 2 (PublicMint). isPermanent is false, so the owner, an account without code that has sent transactions, can reopen either with updateMaxPublicId (line 157) or setStateToPreMint (line 171); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +236,4 @@ verifySig (contracts/Tank.sol, line 223) recovers a signer on line 226 and tests
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the full public cap and the PublicMint state, and the owner's way to reopen either; migration notice and rating stand.
