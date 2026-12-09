@@ -14,6 +14,7 @@ block: 26438999
 contract:
   address: '0xfb2dc580eed955b528407b4d36ffafe3da685401'
   name: Umbra
+  project: scopelift
   code: verified
   code_url: https://etherscan.io/address/0xfb2dc580eed955b528407b4d36ffafe3da685401#code
   copies: 1
@@ -146,6 +147,14 @@ checks:
   - action
   - evidence-3
   - what
+- id: team
+  source: '0xfb2dc580eed955b528407b4d36ffafe3da685401'
+  file: 'contracts/Umbra.sol'
+  line: 102
+  has: 'https://github.com/ScopeLift/umbra-protocol/issues/54'
+  says: 'the contract''s own comment points to ScopeLift''s umbra-protocol repository'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -174,6 +183,12 @@ reviews:
     least that passes (author''s and refuter''s bisects) and run out of gas in EIP-8151 replays. The stealth address
     can still withdraw directly. LOW PQ-18, liveness, users, candidate (no more-gas run). Refuter objected only
     to ''all remaining gas'' wording; the reader fixed it and resubmitted ACCEPTED.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team scopelift: Umbra.sol line 102 of the verified source reads \"https://github.com/ScopeLift/umbra-protocol/issues/54\"; the card's other checks still hold on the node."
+  claims: "b408fe01d544f867f66ea069055713e73fa4b625d6e65cc3c07d0f60933aede9"
 related: []
 ---
 
@@ -195,6 +210,7 @@ withdrawTokenOnBehalf (selector 0x81ab0fcd, Umbra.sol lines 187-206) calls _vali
 
 ### Checks
 
+- Team: line 102 of contracts/Umbra.sol in the verified source reads "https://github.com/ScopeLift/umbra-protocol/issues/54".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a gas amount fixed in the code: the recovery is a STATICCALL given GAS (all but 1/64 of what is left), so the fault is the sender's limit.
 - Ruled out: a bundled step that checks the same signer: the other calls are the token transfers to the acceptor and the sponsor, which check no signature; no hook is called (hook is zero).
