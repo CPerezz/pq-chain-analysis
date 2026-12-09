@@ -123,7 +123,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw (FirnLogic.sol:233) pays via _base.pay, setAcc, setPending, all onlyLogic on FirnBase; slot 3 there holds an EOA, not this contract, so those calls revert today"
+  claims: "418a4e3fb7853714978ee7397b08758e59387d70f0cde528d0dcfce71829abc9"
 related: []
 ---
 
