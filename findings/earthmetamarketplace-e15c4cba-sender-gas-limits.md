@@ -13,6 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xe15c4cba3374c90c9df13f34cfac960f4568f681'
+  project: earthmeta
   name: EarthmetaMarketplace
   code: verified
   code_url: https://etherscan.io/address/0x74149f6d0dbdbe356fd8035a83dbc0ab7c4c1a8e#code
@@ -183,6 +184,14 @@ checks:
   says: upgrades are open to the default admin role
   for:
   - notes
+- id: team
+  source: '0x74149f6d0dbdbe356fd8035a83dbc0ab7c4c1a8e'
+  file: marketplace/EarthmetaMarketplace.sol
+  line: 21
+  has: '@author EarthMeta 2026.'
+  says: the contract's author line names EarthMeta
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -210,6 +219,12 @@ reviews:
     above the least that passes (author''s and refuter''s bisects); the replay of 0x47bac3fe fails under EIP-8151;
     sale proceeds sweepable only to the treasury (operator). LOW PQ-18, liveness, candidate (no more-gas run). Refuter''s
     wording fixes (not every trade is tight) applied by the reader; resubmitted ACCEPTED.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "fe14017a26d6accfe3a2e982464826f8cb11e8dea18f842758f0aafbea51eab0"
 related: []
 ---
 
@@ -231,6 +246,7 @@ fill, fillWithEmt and acceptOffer (EarthmetaMarketplace.sol lines 145-148, 192-1
 
 ### Checks
 
+- Team: line 21 of EarthmetaMarketplace.sol in the verified source reads "@author EarthMeta 2026.".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a gas amount fixed in the code: ECDSA.recover calls the ecrecover builtin, which forwards no fixed gas amount; the failure comes from the sender's limit.
 - Ruled out: the signers' migration notice: the replay 0x746df6fe (fillWithEmt, a wide limit) passes under EIP-8151 and fails only with real code at the signer; that is a separate signed-order notice, not this card.

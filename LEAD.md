@@ -73,7 +73,9 @@ address holds, then how much it is called; value and use order the work and neve
 address, one code family and one card name stay in one lane. The lane's task must be opened through an owner's login
 (yours is): the gate lets a participant change a lane's files only while they hold such a task. Several cuts can go
 into one pull request, but only one clone cuts: yours. Never edit `lanes.tsv` by hand, and never move rows between
-lanes: a lane given up keeps its name and its rows for its next holder.
+lanes: a lane given up keeps its name and its rows for its next holder. A recipe's cards are cut by name instead:
+`$R review.rows cut --keys FILE` takes the open rows FILE lists (cards a check already accepted), each with the rows
+that belong with it, and refuses any row a lane already has.
 
 ## The correction loop
 
@@ -123,6 +125,12 @@ one exists: for each card, `ETH_RPC_URL=<node> uv run tools/verify_card.py --car
 card: holds, or the rejection's class and reason. A card found wrong is corrected by its reader's pull request (a
 claims change, with its own recorded check) or, when it is not affected, removed by an owner; then the correction
 loop. One task a day while lanes are being filed; more when a lane's outcomes look unlike the others'.
+
+Second readings rotate through the non-Claude readers `tools/verify_card.py --reader` builds in: `codex`, and
+`cursor-agent` (Gemini, GPT or Grok, picked with `--reader cursor-agent:<model>`). A refusal exits 3 and records
+nothing: note the task's row as "not checked: refused by X" and send that card to the next family in the rotation.
+A family that refuses repeatedly goes in the round's report, so a pattern of refusals is visible, not silently
+skipped.
 
 The owners' rule (2026-12-08): an author with more than one wrong card in twenty has every card filed since their
 last clean sample read again before another lane is cut for them, and their person is told; twice in a row, an owner

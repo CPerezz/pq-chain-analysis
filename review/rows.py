@@ -4,6 +4,8 @@
     ... -m review.rows lanes                           each lane (lanes.tsv) and the state of its rows; the rows no lane has
     ... -m review.rows cut [--n 100] [--to reader-N]   the lead: a new lane of the N open rows that come first, and its
                                                        lane issue's title and body (SWARM.md)
+    ... -m review.rows cut --keys FILE [--to reader-N] the lead: a new lane of the open rows FILE names (one key a line:
+                                                       a recipe's cards that a check accepted), each with its group
     ... -m review.rows take --who NAME [--n 5] [--wave N]   claim the next rows of your lane, the first by the same
                                                        order; copies (wave 5) only with --wave 5
     ... -m review.rows take --who NAME --keys KEY,KEY  claim these rows, if they are yours to claim
@@ -328,9 +330,11 @@ def claimable(who: str) -> tuple[str, list]:
     """The SQL condition, with its parameters, for the rows WHO may claim: todo rows of its lane, and rows it added whose
     addition reached main (`adders`, written by sync): two readers who add the same row in their clones claim neither until
     one of the two additions is merged, and then only its adder does."""
-    spans = lanes().get(who, [])
-    return (f"state = 'todo' AND ({'ord BETWEEN ? AND ? OR ' * len(spans)}key IN (SELECT key FROM adders WHERE who = ?))",
-            [x for span in spans for x in span] + [who])
+    # the lane's ranges as one JSON parameter: a lane cut by name (`cut --keys`) can have thousands of ranges, and one
+    # `ord BETWEEN` term per range passed SQLite's limit of 1,000 on an expression's depth
+    return ("state = 'todo' AND (EXISTS (SELECT 1 FROM json_each(?) AS span WHERE ord BETWEEN json_extract(span.value, '$[0]') "
+            "AND json_extract(span.value, '$[1]')) OR key IN (SELECT key FROM adders WHERE who = ?))",
+            [json.dumps(lanes().get(who, [])), who])
 
 
 def hold(c: sqlite3.Connection, key: str, who: str) -> bool:
@@ -521,7 +525,13 @@ def cmd_cut(args):
     if name in used or not re.fullmatch(r"reader-\d+", name) or int(name.split("-")[1]) < FIRST_LANE:
         sys.exit(f"{name}: the new lane needs a name reader-N, N from {FIRST_LANE}, that no lane has and nobody has used")
     picked: list[dict] = []
-    for g in sorted(groups(pool(c)), key=lambda g: min(map(priority, g))):
+    if args.keys:  # named rows, each with the rows that belong with it; never a row a lane already has
+        want = set(filter(None, map(str.strip, Path(args.keys).read_text().splitlines())))
+        picked = [r for g in groups(pool(c)) if want & {x["key"] for x in g} for r in g]
+        missing = sorted(want - {r["key"] for r in picked})
+        if missing:
+            sys.exit(f"{len(missing):,} of the keys are not open rows outside the lanes, e.g. {missing[0]}")
+    for g in sorted(groups(pool(c)), key=lambda g: min(map(priority, g))) if not args.keys else []:
         if len(picked) >= args.n:
             break
         picked += g
@@ -708,6 +718,7 @@ def main():
     cu = sub.add_parser("cut")
     cu.add_argument("--n", type=int, default=100)
     cu.add_argument("--to")
+    cu.add_argument("--keys", help="a file of row keys, one a line: a lane of those open rows instead of the first --n")
     sub.add_parser("check")
     cp = sub.add_parser("copies")
     cp.add_argument("--who", required=True)

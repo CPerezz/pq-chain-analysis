@@ -81,12 +81,22 @@ checks:
 - id: approve-body
   source: '0x25c74ef928e60fa4b35cc431bbd87969c6cd2bb0'
   file: WZF.sol
-  line: 528
+  line: 3858
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-sets
+  source: '0x25c74ef928e60fa4b35cc431bbd87969c6cd2bb0'
+  file: WZF.sol
+  line: 3885
+  has: '_allowances[owner][spender] = amount;'
+  says: the token's own approve sets the caller's allowance where permit sets it
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: match
   source: '0x25c74ef928e60fa4b35cc431bbd87969c6cd2bb0'
   file: WZF.sol
@@ -119,7 +129,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: WZF does not inherit the ERC20 at WZF.sol:528; its own approve (line 3858) calls _approve, which writes _allowances (line 3885), as permit does (line 4092)"
+  claims: "6db1b8ec4229b89bc0b278e7e4a1b6a9d5fe2b29ae228165374b3e5fd7e4c0c5"
 related: []
 ---
 
@@ -136,7 +152,7 @@ The WZF token lets a holder approve a spender with an ECDSA-signed permit or wit
 
 ### Mechanism
 
-permit (WZF.sol, line 4061) builds its digest and recovers the signer on line 4087; the recovered address must equal the holder (line 4088) before the allowance is set. approve (WZF.sol, line 528) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (WZF.sol, line 4061) builds its digest and recovers the signer on line 4087; the recovered address must equal the holder (line 4088) before the allowance is set. approve (WZF.sol, line 3858), the token's own approve, sets the caller's allowance on line 3885, the allowance permit sets. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -150,3 +166,4 @@ permit (WZF.sol, line 4061) builds its digest and recovers the signer on line 40
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the function that runs at this address, not another body of it in the source.

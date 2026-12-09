@@ -66,6 +66,38 @@ checks:
   for:
   - evidence-3
   - what
+- id: beth-link
+  call: '0x5624344235607940d4d4ee76bf8817d403eb9cf8'
+  fn: spendVerifier()(address)
+  is: '0x5745a35b9c5938b2307f0287f45df5743a9d02e6'
+  says: BETH's spend verifier is this address
+  for:
+  - evidence-1
+  - what
+- id: beth-check
+  source: '0x5624344235607940d4d4ee76bf8817d403eb9cf8'
+  file: src/BETH.sol
+  line: 290
+  has: spendVerifier.verifyProof(_spendParams.pA, _spendParams.pB, _spendParams.pC, [commitment]), "Invalid proof!"
+  says: BETH's spendCoin requires this verifier's proof
+  for:
+  - evidence-1
+  - what
+- id: beth-mint
+  source: '0x5624344235607940d4d4ee76bf8817d403eb9cf8'
+  file: src/BETH.sol
+  line: 299
+  has: _mint(owner, revealedAmountAfterFee);
+  says: after the proof check, spendCoin mints new BETH to the coin's owner
+  for:
+  - what
+- id: beth-supply
+  call: '0x5624344235607940d4d4ee76bf8817d403eb9cf8'
+  fn: totalSupply()(uint256)
+  is: '80736329048278851299'
+  says: BETH supply at the block, in raw token units (18 decimals)
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -73,7 +105,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: ''
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: beth-link: BETH.spendVerifier() is this address; spendCoin mints new BETH (_mint, BETH.sol 299), so 0 USD held"
+  claims: "d819c12019fa3f10431cd5cb2545a0380267cbca19cafbf67335df06fafc79d8"
 related: []
 ---
 
@@ -98,8 +136,10 @@ BETH.spendCoin calls spendVerifier.verifyProof(pA, pB, pC, [commitment]). In Spe
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: The verifier itself holds no funds
 - Ruled out: No upgrade path or admin on the verifier
+- Ruled out: a forged proof mints new BETH (beth-mint) rather than releasing a pot the contract already holds, and that is not the permit AGENTS.md's market-cap basis names, so the card stays $0 held; BETH's supply at the block is recorded (beth-supply) and BETH is not priced by tools/tokens.json.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: re-checked for an escrow or market-cap value; kept $0 held, a mint has no pot and does not fit market-cap (active link to BETH.spendCoin added; BETH supply recorded, unpriced).

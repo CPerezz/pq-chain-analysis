@@ -12,6 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x9a873656c19efecbfb4f9fab5b7acdeab466a0b0'
+  project: gnosis-chain
   name: BridgeRouter
   code: verified
   code_url: https://etherscan.io/address/0x74899961224538e423effd1a0ff3346adf3f4c56#code
@@ -109,6 +110,14 @@ checks:
   says: 'EIP-8151 at the study''s commit: a successful recovery costs 200 gas more warm, 3,100 more cold'
   for:
   - what
+- id: team
+  source: '0x74899961224538e423effd1a0ff3346adf3f4c56'
+  file: erc20_to_native/BridgeRouter.sol
+  line: 11
+  has: '@author Gnosis Chain Bridge team'
+  says: the contract's author line names the Gnosis Chain Bridge team
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -130,6 +139,12 @@ reviews:
     xDai bridge''s validator check (no fixed gas); tx 0x795fad5c passes today, reverts under EIP-8151 at its sender''s
     184,339 gas limit and passes with more gas: the sender raises its limit: LOW PQ-18 (the study''s replay runs
     added to the dossier by the reader). Refuter agreed.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "ccc2a6711cbd25575a374c4708bfc6565aeba9b1a0969f225ab569b646f00ad9"
 related: []
 ---
 
@@ -150,6 +165,7 @@ executeSignatures (BridgeRouter.sol, line 77) makes a plain external call to IXD
 
 ### Checks
 
+- Team: line 11 of BridgeRouter.sol in the verified source reads "@author Gnosis Chain Bridge team".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a gas amount fixed in the code: both the router's call to the bridge (line 78) and the bridge's own ecrecover (Message.sol line 137) forward all gas, and the replay with 300,000 more gas succeeds.
 - Ruled out: a signer with code: the sender that pays for this call has an EIP-7702 delegation, which EIP-8151 still recovers; the failure is the price increase against its own gas limit, not a migrated signer.
