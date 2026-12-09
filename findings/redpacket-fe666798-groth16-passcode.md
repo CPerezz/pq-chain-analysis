@@ -1,10 +1,10 @@
 ---
 id: redpacket-fe666798-groth16-passcode
 format: 2
-title: Red packets pay out on BN254 passcode proofs a quantum computer could forge
-status: candidate
-severity:
-justification:
+title: An emptied RedPacket pays nothing for a forged BN254 passcode proof
+status: confirmed
+severity: LOW
+justification: "All three packets were paid out to nothing left and it holds no ETH, so a forged proof finds nothing to claim."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d: 0
   last:
-impact:
-action:
+impact: liveness
+action: "Create packets only on a post-quantum proof system; the three live packets are empty."
 evidence_level: source
 checks:
 - id: verify
@@ -60,6 +60,14 @@ checks:
   is: 0
   says: not an EIP-1967 proxy
   for: [notes]
+- id: paid-out
+  logs: "0xfe6667986f58f2f7ed1e7c17cee3951d8abb717f"
+  topic: "0x98ae10cde2519298a29f9d069abdf1971fa4cceb70f49a01994333fe70c7cf10"
+  from: 16760000
+  to: 19400000
+  count: 3
+  says: the contract emitted one Withdraw for each of its three packets, and each left nothing to pay
+  for: [what, evidence-2, justification, action]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -71,31 +79,33 @@ related: []
 
 ## What happens
 
-Red packets hold the tokens or ETH their creators put in and pay a share to whoever proves, with a Groth16 proof over
-BN254, that they know the packet's passcode. With the setup's trapdoor a quantum computer proves it without the
-passcode and claims the packets.
+Red packets pay a share of what they hold to whoever proves, with a Groth16 proof over BN254, that they know the
+packet's passcode. A quantum computer could forge that proof, but all three packets were paid out to nothing left and
+the contract holds no ETH, so a forged proof finds nothing.
 
 ## Evidence
 
 - In the [verified source](https://etherscan.io/address/0xfe6667986f58f2f7ed1e7c17cee3951d8abb717f#code), open verifies a passcode proof bound to the caller and then sends the caller a share of the packet.
+- Its [three Withdraw events](https://eth.blockscout.com/address/0xfe6667986f58f2f7ed1e7c17cee3951d8abb717f?tab=logs) each leave bonusLeft and totalLeft at 0, the last at block 19,387,404.
 
 ## Reviewer notes
 
 ### Mechanism
 
 open (RedPacket.sol 106-162) checks the packet's optional condition contract, marks the caller as having opened it,
-verifies a Groth16 proof with public inputs (passcodeHash, msg.sender) and pays a share in ETH or an ERC20. No
-owner and no proxy; the source has no refund path. 9 calls since block 15,000,000, the last at block 19,387,404.
+verifies a Groth16 proof over BN254 with public inputs (passcodeHash, msg.sender) and pays a share in ETH or an ERC20.
+No owner, no proxy, no refund path. Each packet was created with total 1 and opened once: the Withdraw events report
+bonusLeft 0 and totalLeft 0 for packets 1 to 3, so the contract's USDT and ETH balance is the only thing left and it is
+zero.
 
 ### Checks
 
-- Block 26,588,000: the source lines above; the scaffold's header facts.
-- Activity from XATU traces since block 15,000,000, grouped by call type.
-
-### Questions
-
-- Do any packets with tokens left remain open today?
+- Block 26,588,000: the source lines above; the scaffold's header facts; the address holds 0.00 ETH.
+- One Create and one Withdraw per packet, for packets 1, 2 and 3; the last Withdraw is at block 19,387,404.
+- Not a proxy (EIP-1967 slot empty); the source has no owner, pause or withdraw.
 
 ### History
 
 - 2026-12-09: filed from issue #418 (uncarded app users of the curve census) by parithosh:01a257ba-645f.
+- 2026-12-09: fifth reading for #850: every packet is empty and the contract holds nothing, so a forged proof finds nothing
+  to claim; confirmed LOW.

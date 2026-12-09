@@ -1,10 +1,10 @@
 ---
 id: historyindex-1bff5482-sp1-proof
 format: 2
-title: HistoryIndex records history on SP1 proofs a quantum computer could forge
-status: candidate
-severity:
-justification:
+title: HistoryIndex records roots on SP1 proofs a quantum computer could forge
+status: confirmed
+severity: LOW
+justification: "A forged proof writes a false history root that nothing reads; Succinct, the gateway owner, can freeze the route."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact:
-action:
+impact: liveness
+action: "Ask Succinct to freeze route 0x4388a21c; a new deployment is what a post-quantum proof system needs here."
 evidence_level: source
 checks:
 - id: verify-268
@@ -82,6 +82,19 @@ checks:
   has: 30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47
   says: the v6.1.0 verifier's code embeds BN254's base field modulus
   for: [what]
+- id: gateway-owner
+  call: "0x397a5f7f3dbd538f23de225b51f532c34448da9b"
+  fn: "owner()(address)"
+  is: "0xcafef00d348adbd57c37d1b77e0619c6244c6878"
+  says: the gateway's owner, the one address that can freeze the route this contract's proofs take
+  for: [justification, action, evidence-3]
+- id: freeze-owner
+  source: "0x397a5f7f3dbd538f23de225b51f532c34448da9b"
+  file: "src/SP1VerifierGateway.sol"
+  line: 54
+  has: "function freezeRoute(bytes4 selector) external onlyOwner {"
+  says: only the gateway's owner can freeze a route, which stops every proof through it
+  for: [justification, action, evidence-3]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -93,34 +106,40 @@ related: []
 
 ## What happens
 
-HistoryIndex accepts merged and aggregated history roots when SP1 proofs pass its fixed SP1 verifier, Succinct's gateway, whose v6.1.0 route runs Groth16 on BN254. A quantum computer could forge such a proof and record a false root.
+HistoryIndex records merged and aggregated history roots when SP1 proofs pass the fixed verifier it holds, Succinct's
+gateway, whose v6.1.0 route is Groth16 over BN254. A quantum computer could forge a proof and record a false root;
+nothing on chain reads them; Succinct can freeze the route it uses.
 
 ## Evidence
 
 - [HistoryIndex](https://etherscan.io/address/0x1bff54823425a8fdbcb88890caf6f061d65b64b8#code) calls SP1's verifyProof (verified source).
 - Its verifier is the [SP1 gateway](https://etherscan.io/address/0x397a5f7f3dbd538f23de225b51f532c34448da9b#code), whose v6.1.0 route goes to a Groth16 verifier over BN254.
+- That [gateway](https://etherscan.io/address/0x397a5f7f3dbd538f23de225b51f532c34448da9b#code) belongs to 0xcafe…6878, which alone can freeze the route.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x41493c60) on the SP1 gateway or v6.1.0; listed on #350.
+submitMerge and submitAggregate are open to anyone: a root is recorded first-write-wins once the fixed SP1 verifier
+accepts the proof. The verifier is immutable in the contract, but the gateway it names routes v6.1.0 to the Groth16
+verifier and its owner alone sets routes (addRoute and freezeRoute, both onlyOwner), so freezing 0x4388a21c stops the
+proof path without this contract. Nothing on chain reads the roots: it has had one submitMerge since it was deployed at
+block 26,528,288 and no other caller.
 
 ### Checks
 
-- eth_getCode at block 26,588,000: 6,039 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,588,000: no answer
-- Sourcify/Blockscout for 0x1bff54823425a8fdbcb88890caf6f061d65b64b8: verified, name HistoryIndex
-- value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
-
-### Questions
-
-- Does any contract or app read its roots? None did at the block, so nothing may be released through it: if that holds, it is not affected.
+- Block 26,588,000: 6,039 bytes; verified source names HistoryIndex; slots 5 and 8 of the header facts as scaffolded.
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; no DELEGATECALL and no upgrade selector, so not a proxy.
+- owner() and admin() at the block: no answer; no owner, upgrade or pause function.
+- Value at the block: 0.00 ETH + 0 priced tokens = $0.
+- 2 transactions to it (the deployment and one submitMerge at block 26,528,290); no reader is established, but that
+  decides neither whether the card exists nor its rating.
+- The fix does not need this contract: the gateway's owner can freeze route 0x4388a21c.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
-- 2026-12-09: read by CPerezz:01a1f881 for #668: no owner, upgrade or pause; submitMerge and submitAggregate are open to anyone and a root is first-write-wins. It was deployed at block 26,528,288 and has had one submitMerge (block 26,528,290, by the EOA 0x8C06C6a8); Blockscout shows no external caller. Left a candidate: whether anything relies on its roots later is open.
+- 2026-12-09: read by CPerezz:01a1f881 for #668: no owner, upgrade or pause; both submit functions open, first-write-wins.
+- 2026-12-09: fifth reading for #850: nothing reads the roots, the gateway's owner can freeze the route, and the question
+  is now a scope note rather than a blocker; confirmed LOW.

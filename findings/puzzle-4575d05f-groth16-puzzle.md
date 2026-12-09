@@ -1,10 +1,10 @@
 ---
 id: puzzle-4575d05f-groth16-puzzle
 format: 2
-title: GrothHacker puzzle mints prizes on BN254 proofs a quantum computer could forge
-status: candidate
-severity:
-justification:
+title: A paused puzzle takes nothing from a forged BN254 Groth16 proof
+status: confirmed
+severity: LOW
+justification: "The puzzle is paused and the owner withdrew its ETH in 2022, so a forged solution takes nothing."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d: 0
   last:
-impact:
-action:
+impact: liveness
+action: "Leave the puzzle paused and unfunded; unpausing reopens the prize and the gas refund to a forged proof."
 evidence_level: source
 checks:
 - id: verify
@@ -74,6 +74,18 @@ checks:
   is: 0
   says: not an EIP-1967 proxy
   for: [notes]
+- id: paused
+  call: "0x4575d05f604ec912148c79e79be09659186d63fa"
+  fn: "paused()(bool)"
+  is: true
+  says: the puzzle is paused, so solve reverts
+  for: [what, justification, action]
+- id: withdraw
+  tx: "0x0a4ee21fb064fd2742b584d7eae4172d991638a980a77bc4e67a31d7c243a451"
+  to: "0x4575d05f604ec912148c79e79be09659186d63fa"
+  ok: true
+  says: the owner withdrew the ETH the gas refunds came from
+  for: [what, evidence-2, justification, action]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -86,29 +98,33 @@ related: []
 ## What happens
 
 This puzzle mints a non-transferable GrothHacker NFT, and refunds the solver's gas in ETH, to whoever submits a
-Groth16 proof over BN254 bound to their address. With the setup's trapdoor a quantum computer forges a solution.
+Groth16 proof over BN254 bound to their address. A quantum computer could forge a solution, but the owner withdrew the
+ETH in 2022 and paused the puzzle, so it takes nothing.
 
 ## Evidence
 
 - In the [verified source](https://etherscan.io/address/0x4575d05f604ec912148c79e79be09659186d63fa#code), solve verifies a proof bound to the caller, mints the prize and refunds the caller's gas.
+- The owner's [withdraw](https://etherscan.io/tx/0x0a4ee21fb064fd2742b584d7eae4172d991638a980a77bc4e67a31d7c243a451) took the ETH the refunds came from, and paused() is true at the block.
 
 ## Reviewer notes
 
 ### Mechanism
 
 solve (Puzzle.sol, from line 35) checks field ranges, verifies a Groth16 proof whose public input is the caller's address
-(the Verifier calls the pairing precompile) and mints one of at most 12 soulbound NFTs; the refundGas modifier pays
-the solver's gas in ETH. Owned (Ownable, Pausable); the owner can withdraw the ETH.
+(the Verifier calls the pairing precompile) and mints one of at most 12 soulbound NFTs; the refundGas modifier pays the
+solver's gas in ETH. Owned (Ownable, Pausable). The owner withdrew the contract's ETH at block 15287136 and the puzzle is
+paused, so solve reverts today; the owner alone can unpause, which is the reopening condition, and with no ETH left the
+refund pays nothing.
 
 ### Checks
 
 - Block 26,588,000: the source lines above; the scaffold's header facts.
-- Activity from XATU traces since block 15,000,000, grouped by call type.
-
-### Questions
-
-- Are prizes left, and what ETH does it hold for refunds? Severity waits on that.
+- paused() answers true, and the owner's withdraw at block 15287136 is the last ETH out; the address holds 0.00 ETH.
+- The owner is 0x1df9010766026c9f810f154feb8881a751f4c6a5, a plain key, and Ownable has no renounce path in this source.
+- Not a proxy (EIP-1967 slot empty); the prize counter and ENTRY_LIMIT = 12 are the only cap.
 
 ### History
 
 - 2026-12-09: filed from issue #418 (uncarded app users of the curve census) by parithosh:01a257ba-645f.
+- 2026-12-09: fifth reading for #850: the puzzle is paused, the owner withdrew its ETH in 2022 and it holds nothing, so a
+  forged solution takes nothing; confirmed LOW.
