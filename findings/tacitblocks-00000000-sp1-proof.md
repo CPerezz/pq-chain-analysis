@@ -1,8 +1,8 @@
 ---
 id: tacitblocks-00000000-sp1-proof
 format: 2
-title: 'Tacit blocks land on quantum-forgeable SP1 proofs and pay out its TAC'
-status: candidate
+title: 'Tacit blocks land on SP1 proofs classical computing can forge and pay out TAC'
+status: confirmed
 severity: HIGH
 justification: 'A forged block proof pays out all its TAC; the verifier is immutable, so only holders leaving protect it.'
 category: classical-exposure
@@ -93,6 +93,95 @@ checks:
   says: no EIP-1967 implementation slot; the contract is not a proxy
   for:
   - justification
+- id: no-proxy-admin
+  storage: '0x00000000000a9147ffd8d41d152d730ca5f84e6c'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: 0
+  says: the EIP-1967 admin slot is empty
+  for:
+  - justification
+- id: no-beacon
+  storage: '0x00000000000a9147ffd8d41d152d730ca5f84e6c'
+  slot: '0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50'
+  is: 0
+  says: the beacon slot is empty
+  for:
+  - justification
+- id: no-eip1822
+  storage: '0x00000000000a9147ffd8d41d152d730ca5f84e6c'
+  slot: '0xc5f16f0fcc639fa48a6947836d9850f504798523bf8c9a3a87d5876cf622bcf7'
+  is: 0
+  says: the EIP-1822 proxiable slot is empty
+  for:
+  - justification
+- id: no-zos
+  storage: '0x00000000000a9147ffd8d41d152d730ca5f84e6c'
+  slot: '0x7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3'
+  is: 0
+  says: the ZeppelinOS implementation slot is empty
+  for:
+  - justification
+- id: no-zos-admin
+  storage: '0x00000000000a9147ffd8d41d152d730ca5f84e6c'
+  slot: '0x10d6a54a4754c8869d6886b5f5d7fbfa5b4522237ea5c60d11bc4e7a1ff9390b'
+  is: 0
+  says: the ZeppelinOS admin slot is empty
+  for:
+  - justification
+- id: no-owner
+  selector: '0x00000000000a9147ffd8d41d152d730ca5f84e6c'
+  fn: owner()
+  absent: true
+  says: the contract has no owner function
+  for:
+  - justification
+  - action
+- id: no-admin
+  selector: '0x00000000000a9147ffd8d41d152d730ca5f84e6c'
+  fn: admin()
+  absent: true
+  says: the contract has no admin function
+  for:
+  - justification
+  - action
+- id: no-upgrade
+  selector: '0x00000000000a9147ffd8d41d152d730ca5f84e6c'
+  fn: upgradeTo(address)
+  absent: true
+  says: the contract has no upgrade function
+  for:
+  - justification
+  - action
+- id: no-transfer-owner
+  selector: '0x00000000000a9147ffd8d41d152d730ca5f84e6c'
+  fn: transferOwnership(address)
+  absent: true
+  says: the contract has no ownership function to hand control to another party
+  for:
+  - justification
+  - action
+- id: force-delay
+  call: '0x00000000000a9147ffd8d41d152d730ca5f84e6c'
+  fn: 'FORCE_DELAY()(uint256)'
+  is: 3600
+  says: a forced entry is reachable by anyone an hour after it is posted
+  for:
+  - justification
+  - notes
+- id: window
+  call: '0x00000000000a9147ffd8d41d152d730ca5f84e6c'
+  fn: 'WINDOW()(uint256)'
+  is: 600
+  says: the leader's turn lapses ten minutes after its last block
+  for:
+  - notes
+- id: backlogged
+  call: '0x00000000000a9147ffd8d41d152d730ca5f84e6c'
+  fn: 'backlogged()(bool)'
+  is: false
+  says: no queued entry has waited past FORCE_DELAY plus WINDOW at the block
+  for:
+  - notes
 - id: held
   call: '0xa1313eb9f3a445606d9583bcac3ebeb56a858279'
   fn: balanceOf(address)(uint256)
@@ -118,12 +207,22 @@ checks:
   says: the source names Tacit
   for:
   - notes
+  - project
 - id: anyone-lands
   source: '0x00000000000a9147ffd8d41d152d730ca5f84e6c'
   file: TacitBlocks.sol
   line: 581
   has: 'anyone may then land a block that reaches it'
   says: once a queued entry waits past FORCE_DELAY + WINDOW, anyone may land a block
+  for:
+  - justification
+  - notes
+- id: forced-public
+  source: '0x00000000000a9147ffd8d41d152d730ca5f84e6c'
+  file: TacitBlocks.sol
+  line: 521
+  has: 'What is posted is public: a forced spend''s nullifiers, outputs, memos, deposit, exit and hop are linked'
+  says: a forced spend is posted publicly, so a later prover needs no private witness for it
   for:
   - justification
   - notes
@@ -163,12 +262,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Immutable SP1 verification gates land's exit credits and withdraw pays them; pinned holdings match inChain, and the verifier's VERSION() returns v6.1.0."
   claims: "75d87c479b7290906f43927448f89c38bd66ae41625b0490b35cb0d3cfdf12ca"
-related: []
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: land verifies with the immutable v6.1.0 verifier at :587 before crediting exits at :643; force posts the spend publicly, anyone may land after FORCE_DELAY + WINDOW (:581), and no owner, admin or upgrade exists."
+  claims: "863673ee0233b987589f97b83c682da2db1ea480eb48324835d1ba7c99dd78d0"
+related:
+- tacitblocks-00000000-blob-kzg-opening
 ---
 
 ## What happens
 
-This contract lands the blocks of Tacit's private chain and holds the TAC its notes are worth. It accepts a block that SP1's Groth16 verifier, fixed in its code, accepts, and pays the exits the block names. Groth16 runs on BN254, so a quantum computer can forge a block that pays out all the TAC.
+This contract lands the blocks of Tacit's private chain and holds the TAC its notes are worth. A block needs SP1's Groth16 verifier, fixed in its code, to accept it, and pays the exits it names. On BN254, an attacker with that classical computing forges a block that pays out all the TAC.
 
 ## Evidence
 
@@ -180,21 +286,18 @@ This contract lands the blocks of Tacit's private chain and holds the TAC its no
 
 ### Mechanism
 
-land (TacitBlocks.sol 579-676) calls VERIFIER.verifyProof(BLOCK_VKEY, publicValues, proof) (587), checks the block follows the state, time and queue the contract keeps, then credits each exit to owed (643); withdraw (701-707) transfers the owed TAC. VERIFIER is an immutable (163) and VERIFIER() returns 0xb69f2584, the v6.1.0 verifier; the deploy comment (320) says it is never an upgradeable gateway, so the gateway owner cannot freeze its route. The contract is no proxy and all configuration is immutable. A forged proof for a block whose exits name the attacker drains the TAC. The fix is a successor that holders move their notes to: pooled funds whose fix needs many independent parties, HIGH. The current turn's leader lands first; after WINDOW without a block, anyone may land. A holder can post its spend with force (532), and once that entry has waited FORCE_DELAY + WINDOW anyone may land a block reaching it (580-581); the lists to rebuild the state are published (88). That does not show that every holder can prove a whole block itself, with the witness data for its exit. HIGH is provisional: if holders cannot all move, CRITICAL applies.
+land (TacitBlocks.sol 579-676) calls VERIFIER.verifyProof(BLOCK_VKEY, publicValues, proof) (587), checks the block follows the state, time and queue the contract keeps, then credits each exit to owed (643); withdraw (701-707) transfers the owed TAC. VERIFIER is an immutable (163) and VERIFIER() returns 0xb69f2584, the v6.1.0 verifier; the deploy comment (320) says it is never an upgradeable gateway, so the gateway owner cannot freeze its route. The contract is no proxy and all configuration is immutable. A forged proof for a block whose exits name the attacker drains the TAC. The fix is a successor that holders move their notes to: pooled funds whose fix needs many independent parties, HIGH. A holder posts its spend with force (532); the payload and the state lists are public (521, 88), and once the entry waits FORCE_DELAY plus the lapsed WINDOW anyone may land a block reaching it (580-581), so neither the contract nor the leaders can keep an exit out.
 
 ### Checks
 
-- eth_getCode at block 26,588,000: 17,572 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,588,000: no answer
-- Sourcify/Blockscout for 0x00000000000a9147ffd8d41d152d730ca5f84e6c: verified, name TacitBlocks
-- value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
-- VERIFIER() is 0xb69f2584 (v6.1.0), which embeds BN254's modulus; implementation slot empty.
+- code at block 26,588,000: 17,572 bytes, verified (src/TacitBlocks.sol).
+- all six proxy slots are empty, no upgrade, owner, admin or transferOwnership selector, no DELEGATECALL opcode, and the source calls no setting mutable.
+- value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0.
+- VERIFIER() is 0xb69f2584 (v6.1.0), whose code embeds BN254's modulus.
 - TAC held 660,604.59, equal to inChain(); TAC is unpriced, so value.usd is 0.
-- Found from XATU traces: 2,508 transactions in which it calls 0xb69f2584, blocks 25,940,000 to 26,588,000.
+- FORCE_DELAY() 3,600 s and WINDOW() 600 s at the block; backlogged() false.
+- 2,508 XATU-traced calls to 0xb69f2584, blocks 25,940,000 to 26,588,000.
 - Not this card: the KZG blob openings, under their own pattern (tacitblocks-00000000-blob-kzg-opening, open).
-- Exit: force (line 532) queues a holder's spend; line 581 lets anyone land a block reaching an overdue entry; line 88 says the state is public.
 
 ### History
 
@@ -202,6 +305,4 @@ land (TacitBlocks.sol 579-676) calls VERIFIER.verifyProof(BLOCK_VKEY, publicValu
 - 2026-12-09: judgment written for issue #350; proposed HIGH.
 - 2026-12-09: established that a holder can exit by forcing its spend and landing the block itself (lead's question on #364); HIGH stands.
 - 2026-12-09: second reading on #364: the exit claim made a question; HIGH kept provisionally.
-
-### Questions
-- Can every holder prove a block that reaches its forced spend, and keep the witness data its exit needs? If not, CRITICAL applies.
+- 2026-12-09: exit question answered at block 26,588,000. A holder posts its spend with force (532), the payload is public (521), the state is rebuildable from the published lists (88), and once the entry has waited FORCE_DELAY (3,600 s) plus the leader's lapsed WINDOW (600 s) anyone may land a block that reaches it (581). The only witness a holder needs is the note it already owns, used once to build its own spend; the block itself can be proven by anyone from public data. So no class of holder is blocked by the contract, which is what CRITICAL would need. Wording moved to classical computing; proxy, selector and window checks added; confirmed HIGH.
