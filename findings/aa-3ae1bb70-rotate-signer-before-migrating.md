@@ -4,7 +4,7 @@ format: 2
 title: 'AA: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: The mints that check signatures are paused. If the owner unpauses, a signer with real code breaks them.
+justification: Signed whitelist minting requires the owner to unpause and turn off the main sale. Free minting reached its cap.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -113,6 +113,32 @@ checks:
   - what
   - evidence-2
   - notes
+- id: main-sale
+  call: '0x3ae1bb7058fe04ff06a9cf5300c76eff193e535b'
+  fn: mainSale()(bool)
+  is: true
+  says: the main sale is on, so mintWL skips the signature if unpaused
+  for: [what, justification, notes]
+- id: main-sale-setter
+  source: '0x3ae1bb7058fe04ff06a9cf5300c76eff193e535b'
+  file: contracts/AA.sol
+  lines: [156, 158]
+  has: mainSale = _mainSale;
+  says: the owner can turn the main sale off again
+  for: [what, justification, notes]
+- id: free-cap
+  source: '0x3ae1bb7058fe04ff06a9cf5300c76eff193e535b'
+  file: contracts/AA.sol
+  line: 72
+  has: supply.current() + _mintAmount <= 340
+  says: freeMint caps the overall supply at 340
+  for: [what, justification, notes]
+- id: supply
+  call: '0x3ae1bb7058fe04ff06a9cf5300c76eff193e535b'
+  fn: totalSupply()(uint256)
+  is: 777
+  says: supply has exceeded the free-mint cap
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -127,17 +153,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verify recovers with ECDSA against the stored signer; mintWL and freeMint, its only callers, require !paused (AA.sol:61) and paused() is true; the owner can unpause with setPaused (line 152) and replace the signer. Every claim is backed."
   claims: "70b260e4119e7f6e380890020c51ce800618b3caf242dc2197cd9f77e1dbffec"
+- who: "parithosh:01a25a85-8c20, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: OpenAI (GPT): Unpausing and disabling mainSale reopens signed whitelist minting; supply already exceeds the fixed free-mint cap."
+  claims: "27811ad92d8d59cdea4c1f30619054e0be622fc05abf0dbd6c5839743ea5f0f5"
 related: []
 ---
 
 ## What happens
 
-AA checks the stored signer's ECDSA signature for whitelist and free mints, but both are paused. The owner can unpause; then a signer that takes real code breaks those mints. EIP-7702 delegations still work. The signer can be replaced first.
+AA's free mint reached its cap. The whitelist mint is paused and skips signatures while the main sale is on. If the owner unpauses and turns off the main sale, whitelist mints need the stored signer's signature and fail if that signer moves to real code. EIP-7702 delegations still work.
 
 ## Evidence
 
 - [verify](https://etherscan.io/address/0x3ae1bb7058fe04ff06a9cf5300c76eff193e535b#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setWalletSignature and setPaused](https://etherscan.io/address/0x3ae1bb7058fe04ff06a9cf5300c76eff193e535b#code) change the signer and unpause the contract, which is paused; only the owner can call them.
+- The [owner-only setters](https://etherscan.io/address/0x3ae1bb7058fe04ff06a9cf5300c76eff193e535b#code) can unpause, turn the main sale off and change the signer.
 - The address recovered in its latest signature check on record is [0x0ead…44a9](https://etherscan.io/address/0x0ead3362007c495d3841686e8fdd52abdb8144a9), an account without code.
 
 ## Reviewer notes
@@ -150,7 +182,7 @@ verify (contracts/AA.sol, line 186) recovers a signer on line 194 and tests it o
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- The signature path is dormant: paused() is true, so mintWL and freeMint, the only callers of verify (line 64 and 71), revert. The owner, an account without code that has sent transactions, can unpause with setPaused (line 152); the path is not closed for good.
+- paused() and mainSale() are both true. mintWL calls verify only when mainSale is false (lines 63–64). The owner can unpause and turn off the main sale. freeMint also needs supply at most 340 after minting, which cannot hold because the counter is already 777 and only increases.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 

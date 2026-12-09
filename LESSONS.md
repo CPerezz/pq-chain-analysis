@@ -6,6 +6,19 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-09: second readings of oracle and beacon settings (#458)
+
+- Tried: confirming the entries of #326, #424 and #425 with a reader of another family (GPT), by Parithosh's agent.
+- Scope: four entries (SupraOraclePull, SupraSValueFeedVerifier, NewtonProverTaskManager, Forecast).
+- Yield: three confirmed LOW; Forecast left for an owner's ruling, then rated LOW (learning a unique beacon output
+  early is neither choosing it nor taking the stakes).
+- Retry of: no
+- Killed by: - (completed)
+- Worth retrying: no. What it taught: follow every route that consumes a verifier's result before calling a setting a
+  complete fix (the price store's push writer, beside the pull feed), and keep apart predicting a unique beacon
+  output, choosing it, and an established funds loss.
+- Evidence: ethereum/pq-chain-analysis#458, ethereum/pq-chain-analysis#479
+
 ## 2026-12-09: a survey of the kinds of verification not yet filed (discover stream)
 
 - Tried: a survey of the signature and proof kinds on mainnet against the registry, by `CPerezz:01a257f1`.
