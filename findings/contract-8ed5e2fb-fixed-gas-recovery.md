@@ -2,7 +2,7 @@
 id: contract-8ed5e2fb-fixed-gas-recovery
 format: 2
 title: An Oraclize lottery's fixed 3,000-gas recovery stops every draw for good
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas is a constant in code with no proxy; no owner function changes the proof check.
 category: breaks-at-activation
@@ -243,6 +243,12 @@ reviews:
   note: 're-rated: Unverified owner-run lottery: the fixed 3,000-gas proof check means no winner is ever drawn under
     EIP-8151; no update path; its 0.004 ETH is the operator''s and leaves only as Provable query fees. Re-rated
     MEDIUM to CRITICAL by the PQ-14 rule (candidate). Refuter agreed.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytes 6001610bb8f1 call address 1 with a fixed 3,000 gas; no EIP-1967 slot, no owner function changes it; a failing-proof callback returns without reverting (eth_call)."
+  claims: "edfd3e1026f2373213ed64f71bdc8dc348667fe8658f8c8690645f52c9575b6c"
 related: []
 ---
 

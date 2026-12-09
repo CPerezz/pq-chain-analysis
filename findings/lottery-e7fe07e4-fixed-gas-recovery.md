@@ -13,6 +13,7 @@ block: 26438999
 contract:
   address: '0xe7fe07e428a1fa4cdebacd6f5df8dd053966c4a8'
   name: Lottery
+  project: yht-community
   code: verified
   code_url: https://etherscan.io/address/0xe7fe07e428a1fa4cdebacd6f5df8dd053966c4a8#code
   copies: 1
@@ -29,6 +30,13 @@ action: 'Tell players not to bet: after EIP-8151 no draw pays and no function re
   at the block.'
 evidence_level: source
 checks:
+- id: project
+  source: '0xe7fe07e428a1fa4cdebacd6f5df8dd053966c4a8'
+  file: Lottery.sol
+  line: 3
+  has: Copyright YHT Community.
+  says: the contract's own header names YHT Community as its copyright holder
+  for: [notes]
 - id: gas
   source: '0xe7fe07e428a1fa4cdebacd6f5df8dd053966c4a8'
   file: Lottery.sol
@@ -334,6 +342,12 @@ reviews:
     and withdrawFee already reverts today from a recorded-pool underflow, independent of the change); answered by
     the sixth Provable sender (dormant). Re-rated MEDIUM to CRITICAL by the PQ-14 rule. The refuter''s objection
     (impact liveness, not funds-locked) was applied by the reader.'
+- who: "parithosh:01a257b2-4e96, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Lottery.sol:3 names YHT Community; 1182 fixes recovery gas, 1718-1738 retries instead of drawing on proof failure, and pinned reads confirm activation and the failed fee withdrawal."
+  claims: "9b1215a9eea97abb6b85152e4e0271f78f5aa7726bd1efefc1604fbcd1d7b9ac"
 related: []
 ---
 
@@ -355,6 +369,7 @@ Anyone sends a bet (fallback, line 1853, or betWithReferrer); bet() adds it to b
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
+- Team attribution: Lottery.sol:3 names YHT Community as the contract's copyright holder.
 - Ruled out: An update path for the gas: no proxy, the gas is a literal in safer_ecrecover, and the proof type is set only in activate, which runs once.
 - Ruled out: Not-affected (proof can never pass): slot 2 holds eth_mainnet.
 - Ruled out: Not-affected (path closed for good): anyone can bet or deposit, and the connector's admin can register a callback sender again, so the game is dormant.

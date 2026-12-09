@@ -14,6 +14,7 @@ block: 26438999
 contract:
   address: '0x634ab8f3f791a905b6e6ea72c33483401ed56e6b'
   name: Oracle
+  project: tokencard
   code: verified
   code_url: https://etherscan.io/address/0x634ab8f3f791a905b6e6ea72c33483401ed56e6b#code
   copies: 1
@@ -329,6 +330,14 @@ checks:
   says: 'unchanged since block 14,000,000 (2022-01-13): silent since early 2022'
   for:
   - what
+- id: team
+  source: '0x634ab8f3f791a905b6e6ea72c33483401ed56e6b'
+  file: 'Oracle.sol'
+  line: 5
+  has: 'Copyright (C) 2019 The Contract Wallet Company Limited'
+  says: 'the source''s header names The Contract Wallet Company, which runs TokenCard (line 2319 names the TokenCard)'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -351,6 +360,12 @@ reviews:
     EIP-8151, but the token whitelist''s updateTokenRate accepts a live admin directly (3 admins, unpaused controller,
     live owner): an update path with no recovery, LOW by the PQ-14 rule. Rates unchanged since 2020-08-08. Re-rated
     MEDIUM to LOW. Refuter agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team tokencard: Oracle.sol line 5 of the verified source reads \"Copyright (C) 2019 The Contract Wallet Company Limited\"; the card's other checks still hold on the node."
+  claims: "9250bb37d0c3015772dcbbc5961d7998823a9264eb11347282740a8c66d890cd"
 related: []
 ---
 
@@ -372,6 +387,7 @@ updateTokenRates (controllers, payable) sends one Oraclize URL query per whiteli
 
 ### Checks
 
+- Team: line 5 of Oracle.sol in the verified source reads "Copyright (C) 2019 The Contract Wallet Company Limited".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an update path for the gas: the oracle is no proxy and the gas is a literal; updateCryptoCompareAPIPublicKey replaces the key, not the gas.
 - Ruled out: locked funds: admins withdraw the oracle's ETH with claim.
