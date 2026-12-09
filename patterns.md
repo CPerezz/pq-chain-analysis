@@ -430,3 +430,25 @@ fix that needs new software ("Severity" in `AGENTS.md`).
 **Detection:** traced validation frames of an entry point that call `0x01`, grouped by the address recovered;
 confirmed by replaying a real bundle with code at a signer that several of its operations recover: today and with a
 7702 delegation the bundle passes, with code it reverts.
+
+## PQ-29: A shared signature-verifier module a pre-quantum key can replace
+
+**Category:** quantum-exposure
+
+**In words:** Many accounts trust one upgradeable verifier module; whoever holds its upgrade key, forgeable by a quantum computer, sets what is valid for all of them.
+
+**Trigger:** operator-key
+
+A contract that checks signatures for many accounts or contracts (a shared signature verifier, a validator module an
+account installs) sits behind an upgradeable proxy whose upgrade key, or whose own owner, is a pre-quantum account: an
+ECDSA EOA, or a multisig of them. A quantum computer that forges that key replaces the module's code and decides what
+validates for every account on it, including an account that has moved its own signer to a post-quantum scheme,
+because the module, not the account, holds the final say. Unlike PQ-12, which is a wallet's own owner keys, this is one
+key over authentication infrastructure shared across many unrelated accounts, and no account's own migration reaches
+it; unlike PQ-4, the key does not authorise a value transfer, it replaces the code that authorises everything. The fix
+is to move the module's upgrade key to a scheme a quantum computer cannot forge, or to make the module non-upgradeable
+once its scheme set is final.
+
+**Detection:** an upgradeable signature-verifier or validator proxy that many accounts use, whose ProxyAdmin owner, or
+whose own `owner()`, is a plain ECDSA account or a multisig of them; the accounts' own migration status does not change
+what that key can do.
