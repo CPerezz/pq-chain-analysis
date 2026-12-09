@@ -2,7 +2,7 @@
 id: stakefishtransactionfeepoolv4-ffee0878-bls-validator-format
 format: 2
 title: Stakefish fee pool cannot update validator shares once keys turn post-quantum
-status: candidate
+status: confirmed
 severity: LOW
 justification: Share updates by proof stop at the fork; the pool is an upgradeable proxy its admin controls.
 category: breaks-at-activation
@@ -69,12 +69,39 @@ checks:
   for:
   - justification
   - action
+- id: collect-without-proof
+  source: '0xbf5e08b0af0dabe1c7c1c66fa9e43429182e9ddb'
+  file: contracts/StakefishTransactionFeePoolV4.sol
+  line: 443
+  has: function collectReward(address payable beneficiary, uint256 amountRequested) external override nonReentrant onlyOpenForWithdrawal {
+  says: depositors collect rewards without a validator proof
+  for:
+  - notes
+- id: join-by-calldata
+  source: '0xbf5e08b0af0dabe1c7c1c66fa9e43429182e9ddb'
+  file: contracts/StakefishTransactionFeePoolV4.sol
+  line: 244
+  has: uint256 effectiveBalance
+  says: the operator's joinPool takes a validator's effective balance as an argument
+  for:
+  - notes
+- id: eip8530
+  ref: https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/beacon-chain.md
+  says: the pq branch's beacon-chain spec at a pinned commit, where the Validator record has a 32-byte XMSS key, vrf_root and nine fields
+  for:
+  - evidence-3
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-08
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257ad, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Share updates need 8 validator fields (BeaconStateProofs.sol:46) and a stored sha256 BLS key hash (StakefishTransactionFeePoolV4.sol:659-661); EIP-8530 changes both"
+  claims: "705fc32d76b37bbadec07bd2bca9ea45fdd6e6e8d34bd14e58583a356d25b52c"
 related: []
 ---
 
@@ -92,7 +119,7 @@ This pool shares execution-layer rewards among Stakefish depositors by stake. An
 
 ### Mechanism
 
-updateValidatorShares reads the EIP-4788 root and calls _processValidatorShares, which takes validatorFields[0] as the stored key hash (line 659), requires it to be known (line 661), and verifies the fields with BeaconStateProofs.verifyValidatorProofs, which requires eight fields (line 13, used at line 46). joinPool stores sha256(pubkey ++ bytes16(0)) of a 48-byte key (lines 113-115). After the fork the record's first leaf is the 32-byte XMSS key, so the lookup fails and the record has nine fields. The operator's joinPool and partPool take keys as calldata and keep working.
+updateValidatorShares reads the EIP-4788 root and calls _processValidatorShares, which takes validatorFields[0] as the stored key hash (line 659), requires it to be known (line 661), and verifies the fields with BeaconStateProofs.verifyValidatorProofs, which requires eight fields (line 13, used at line 46). joinPool stores sha256(pubkey ++ bytes16(0)) of a 48-byte key (lines 113-115). After the fork the record's first leaf is the 32-byte XMSS key, so the lookup fails and the record has nine fields. The operator's joinPool and partPool take keys as calldata and keep working. Depositors lose no access: collectReward pays by stored shares without a proof (line 443). What stops is the proof-based share update (lines 650-682), so each validator's share stays at its last proven effective balance and rewards are split by those stale shares, until the pool is upgraded or the operator sets the shares again with partPool and joinPool, which take the effective balance as an argument (lines 241-245).
 
 ### Checks
 
@@ -109,7 +136,5 @@ updateValidatorShares reads the EIP-4788 root and calls _processValidatorShares,
 
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-08: judgment written for issue #206.
-
-### Questions
-
-- What do depositors lose while shares cannot be updated: are rewards paid by stale effective balances until the pool is upgraded?
+- 2026-12-09: CPerezz:01a257ad (task #674) answered the open question from the pool's verified source; confirmed
+  (rating unchanged, LOW: an upgrade by the pool's admin).

@@ -2,7 +2,7 @@
 id: contract-379ebb85-withdraw-needs-no-code
 format: 2
 title: Players who move their account to code can never withdraw from this betting game
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a player moves its account to code; then every payout function refuses it.
 category: migration-notice
@@ -61,7 +61,7 @@ checks:
   from: "0x0072819b8aabe3f5975453b0c44817c18535a59d"
   is: "0x"
   says: the same call from a player's address, which has no code, succeeds
-  for: [evidence-1, justification]
+  for: [evidence-1, justification, action]
 - id: player-code
   code: "0x0072819b8aabe3f5975453b0c44817c18535a59d"
   is: empty
@@ -94,12 +94,24 @@ checks:
   has: 796f752063616e2774207265676973746572207477696365
   says: the player book registers an address once ("you can't register twice") and gives no id a new address
   for: [notes, justification]
+- id: no-proxy
+  storage: "0x379ebb850cb30cb5e50a351b6da437a00eaadc20"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the game is no EIP-1967 proxy, so its code is not replaced through one
+  for: [action]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257ad, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawAll reverts \"sorry humans only\" for a caller with code and succeeds without; every transfer in the decompile pays msg.sender, and admin functions only set parameters"
+  claims: "0b233669465ea8a9ed5dced075fa252b37e222c5f7e3e914c73155e4187ba1aa"
 related: []
 ---
 
@@ -130,11 +142,11 @@ adopts code (an EIP-7702 delegation too, which its holder can clear). Players' i
 - Block 26,588,000: withdrawAll(0) from WETH reverts "sorry humans only"; from player 0x0072...a59d (no code, 31
   transactions) it succeeds. XATU: 301 calls in the 90 days to the block; the game paid 28.46 ETH to 298 players.
 - Scaffold: 24,106 bytes, no proxy slots, not verified; 139.07 ETH + 1 priced token = $199,725.
-
-### Questions
-
-- How much of the 139 ETH is owed to players, as against pots not yet won? The decompile does not settle it.
+- Whose (CPerezz:01a257ad): owed winnings and pots not yet won are both players' ETH, and both leave only through
+  the gated payouts (no admin function sends ETH), so the split changes neither `whose` nor the rating.
 
 ### History
 
 - 2026-12-09: filed from issue #204 (code-size gates) by parithosh:01a257ba-645f.
+- 2026-12-09: CPerezz:01a257ad (task #674) settled the open question (the split does not change any claim) and
+  confirmed it.

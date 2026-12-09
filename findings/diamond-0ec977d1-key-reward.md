@@ -2,7 +2,7 @@
 id: diamond-0ec977d1-key-reward
 format: 2
 title: Sarcophagus pays half an archaeologist's bond to whoever proves its key leaked
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A quantum computer can derive an archaeologist's key from its public key; the owner can replace the facet.
 category: quantum-exposure
@@ -119,12 +119,26 @@ checks:
   for:
   - justification
   - action
+- id: protocol-fees
+  call: '0x0ec977d1863eb919a2ecd65d17cc3f2cfdace3ab'
+  fn: getTotalProtocolFees()(uint256)
+  is: '160567535323373728516'
+  says: 160.57 SARCO of the balance are protocol fees
+  for:
+  - whose
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257ad, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: accuse (ThirdPartyFacet.sol:186) checks an ecrecover signature by the named public key over sarcoId and paymentAddress, then sends half the cursed bond to paymentAddress (line 349)"
+  claims: "166a3b8f2bdcbf910de53413b3f5132340fdd4466f70ffc655b32e20a5d75862"
 related: []
 ---
 
@@ -149,12 +163,14 @@ The diamond routes accuse (0xebad22f8) to ThirdPartyFacet 0x0bbd…ae6b. accuse 
 - Ruled out: an open accusal today. The 31 sarcophagi created by createSarcophagus (XATU transactions, blocks 17,594,882 to 20,471,334) all have resurrection times before the block or are buried (getSarcophagus at the block), so accuse reverts for each. The path is dormant, not closed: createSarcophagus is still in the diamond, and a new sarcophagus opens it again.
 - Ruled out: PQ-4 and PQ-1. The key does not authorise its holder's act; showing it is what is paid, to whoever shows it.
 - Activity: the last successful call was at block 20,755,192 (XATU); none since.
-
-### Questions
-
-- Whose is the 34,805 SARCO: how much is archaeologists' free bond, how much cursed bond, how much embalmers' fees? `whose: mixed` rests on the source, not on a split.
+- Whose (CPerezz:01a257ad, at block 26,588,900): over the 45 archaeologists of getArchaeologistProfileAddresses(),
+  getFreeBond sums to 26,059 SARCO, getCursedBond to 1,824 and getRewards (fees paid by embalmers, not yet claimed)
+  to 4,938; getTotalProtocolFees is 161. That is 32,981 of the 34,805 held, mostly the archaeologists' own bonds,
+  with the team's fees and embalmers' payments: `whose: mixed`. The other 1,824 is not attributed by these getters.
 - SARCO has no on-chain price in tools/tokens.json, so value.usd is 0.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588900.
+- 2026-12-09: CPerezz:01a257ad (task #674) answered the open question by reading the archaeologists' bonds,
+  rewards and the protocol fees; confirmed (rating unchanged, MEDIUM: the fix is a facet replacement by the owner).

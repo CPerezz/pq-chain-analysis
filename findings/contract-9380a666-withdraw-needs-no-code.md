@@ -2,7 +2,7 @@
 id: contract-9380a666-withdraw-needs-no-code
 format: 2
 title: Players who move their account to code can no longer take winnings here
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a player moves its account to code; its admin can still pay out the whole balance.
 category: migration-notice
@@ -119,7 +119,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257ad, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: take, take4Team, take4Angle and take4Parter revert 'sorry humans only' from a caller with code and succeed from a player without code; admin sweep from slot 0 checked"
+  claims: "78b47c6acd69e4a541b15f0fbf89e507c6dca5b16d3db30e4439a27e6778ac79"
 related: []
 ---
 
@@ -150,12 +156,11 @@ amount (0xf673011d), so a migrated player depends on the admin: impact liveness,
   succeeds (one is checked here); the sweep from the admin succeeds and reverts for others.
 - XATU: 76 calls in the 90 days to the block; 1.45 ETH paid to 5 addresses.
 - Scaffold: 22,511 bytes, no proxy slots, not verified; 43.30 ETH + 1 priced token = $62,182.
-
-### Questions
-
-- The scaffold left upgradeable empty (a DELEGATECALL opcode or an upgrade selector is present); the decompile shows
-  no upgrade function. Is the delegatecall a library call?
+- No DELEGATECALL (CPerezz:01a257ad): the code's only 0xf4 byte is at pc 22,497, inside the trailing Swarm metadata
+  hash (`a165627a7a72305820…`), not an instruction; with no upgrade function in the decompile, nothing replaces this
+  code. `upgradeable` stays empty, as the scaffold left it.
 
 ### History
 
 - 2026-12-09: filed from issue #204 (code-size gates) by parithosh:01a257ba-645f.
+- 2026-12-09: CPerezz:01a257ad (task #674) answered the open question by disassembling the code; confirmed.

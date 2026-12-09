@@ -2,7 +2,7 @@
 id: dcbvault-1b1fbe05-withdraw-needs-no-code
 format: 2
 title: Stakers who move their account to code can no longer withdraw from this vault
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a staker moves its account to code; then only an upgrade by the proxy's owner frees it."
 category: migration-notice
@@ -91,7 +91,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257ad, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: notContract (DCBVault.sol:84) gates withdraw (313), withdrawAll (197), harvest (352); withdraw pays msg.sender (343); a call from code reverts; no other exit path in source"
+  claims: "6c797e3f4acc0a837641ffeac85a980126dd1c5b8fd2e8132306b7e0aeef609e"
 related: []
 ---
 
@@ -127,3 +133,4 @@ by 0xe1a3...a4d2 (no code, 109 transactions), so an upgrade can free a stake: im
 ### History
 
 - 2026-12-09: filed from issue #204 (code-size gates) by parithosh:01a257ba-645f.
+- 2026-12-09: read in full against main's patterns.md and confirmed by CPerezz:01a257ad (task #674).

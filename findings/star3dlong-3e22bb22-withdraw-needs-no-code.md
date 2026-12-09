@@ -2,7 +2,7 @@
 id: star3dlong-3e22bb22-withdraw-needs-no-code
 format: 2
 title: Players who move their account to code can never withdraw from this game
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it.
 category: migration-notice
@@ -166,7 +166,13 @@ sources:
   date: 2026-12-08
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257ad, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw (Star3Dlong.sol:564) carries isHuman (extcodesize==0, l.279-280) and is the only path paying vaults (l.596, 624); the node reverts a caller with code"
+  claims: "9c869cd30c30546563b031f061b415a09ae8db69e6d9291a67b0e7b8cb5060f8"
 related: []
 ---
 
@@ -207,3 +213,4 @@ forwards 2,300 gas, which wallet code may also refuse; that is not needed for th
 ### History
 
 - 2026-12-08: filed from issue #204 (code-size gates) by parithosh:01a257ba-645f.
+- 2026-12-09: read in full against main's patterns.md and confirmed by CPerezz:01a257ad (task #674).

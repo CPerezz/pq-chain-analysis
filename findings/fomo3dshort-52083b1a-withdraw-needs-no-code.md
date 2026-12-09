@@ -1,8 +1,8 @@
 ---
-id: f3dplus-0f90ef4e-withdraw-needs-no-code
+id: fomo3dshort-52083b1a-withdraw-needs-no-code
 format: 2
 title: Players who move their account to code can never withdraw from this game
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it.
 category: migration-notice
@@ -11,41 +11,41 @@ study:
 as_of: 2026-12-08
 block: 26588000
 contract:
-  address: "0x0f90ef4e2526e3d1791862574f9fb26a0f39ec86"
-  name: "F3DPLUS"
+  address: "0x52083b1a21a5abc422b1b0bce5c43ca86ef74cd1"
+  name: "FoMo3Dshort"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x0f90ef4e2526e3d1791862574f9fb26a0f39ec86#code
+  code_url: https://etherscan.io/address/0x52083b1a21a5abc422b1b0bce5c43ca86ef74cd1#code
   proxy_of:
   copies: 1
   family:
   upgradeable: "no"
   admin:
 value:
-  usd: 50102
+  usd: 109484
   whose: users
   basis: held
 activity:
-  txs_90d: 19
-  last: 2026-12-05
+  txs_90d: 8
+  last: 2026-11-23
 impact: funds-locked
 action: Tell players to withdraw their vaults before they move their accounts to code; the game's code cannot change.
 evidence_level: onchain
 checks:
 - id: gate
-  source: '0x0f90ef4e2526e3d1791862574f9fb26a0f39ec86'
-  file: F3DPLUS.sol
-  line: 215
+  source: '0x52083b1a21a5abc422b1b0bce5c43ca86ef74cd1'
+  file: FoMo3Dshort.sol
+  line: 216
   has: extcodesize(_addr)
   says: isHuman reads the code size of the caller
   for:
   - what
   - evidence-1
 - id: gate-require
-  source: '0x0f90ef4e2526e3d1791862574f9fb26a0f39ec86'
-  file: F3DPLUS.sol
-  line: 216
+  source: '0x52083b1a21a5abc422b1b0bce5c43ca86ef74cd1'
+  file: FoMo3Dshort.sol
+  line: 217
   has: require(_codeLength == 0, "sorry humans only");
   says: isHuman reverts unless the caller has no code
   for:
@@ -53,11 +53,11 @@ checks:
   - evidence-1
   - justification
 - id: withdraw-gated
-  source: '0x0f90ef4e2526e3d1791862574f9fb26a0f39ec86'
-  file: F3DPLUS.sol
+  source: '0x52083b1a21a5abc422b1b0bce5c43ca86ef74cd1'
+  file: FoMo3Dshort.sol
   lines:
-  - 502
-  - 504
+  - 503
+  - 505
   has: isHuman()
   says: withdraw carries the isHuman check
   for:
@@ -66,25 +66,25 @@ checks:
   - justification
   - action
 - id: payout-1
-  source: '0x0f90ef4e2526e3d1791862574f9fb26a0f39ec86'
-  file: F3DPLUS.sol
-  line: 534
+  source: '0x52083b1a21a5abc422b1b0bce5c43ca86ef74cd1'
+  file: FoMo3Dshort.sol
+  line: 535
   has: plyr_[_pID].addr.transfer(_eth);
   says: withdraw pays the player's own address, when it also ends a round
   for:
   - evidence-1
   - notes
 - id: payout-2
-  source: '0x0f90ef4e2526e3d1791862574f9fb26a0f39ec86'
-  file: F3DPLUS.sol
-  line: 563
+  source: '0x52083b1a21a5abc422b1b0bce5c43ca86ef74cd1'
+  file: FoMo3Dshort.sol
+  line: 564
   has: plyr_[_pID].addr.transfer(_eth);
   says: withdraw pays the player's own address
   for:
   - evidence-1
   - notes
 - id: activated
-  call: '0x0f90ef4e2526e3d1791862574f9fb26a0f39ec86'
+  call: '0x52083b1a21a5abc422b1b0bce5c43ca86ef74cd1'
   fn: activated_()(bool)
   is: true
   says: the game is active, so withdraw passes its first check
@@ -92,7 +92,7 @@ checks:
   - what
   - notes
 - id: caller-with-code
-  call: '0x0f90ef4e2526e3d1791862574f9fb26a0f39ec86'
+  call: '0x52083b1a21a5abc422b1b0bce5c43ca86ef74cd1'
   data: '0x3ccfd60b'
   from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
   reverts_with: sorry humans only
@@ -108,69 +108,69 @@ checks:
   for:
   - evidence-2
 - id: caller-without-code
-  call: '0x0f90ef4e2526e3d1791862574f9fb26a0f39ec86'
+  call: '0x52083b1a21a5abc422b1b0bce5c43ca86ef74cd1'
   data: '0x3ccfd60b'
-  from: '0x7658b4b5819750f51614157b333d96f28ce7543a'
+  from: '0x008ca4f1ba79d1a265617c6206d7884ee8108a78'
   is: 0x
   says: withdraw called from the player's address, which has no code, succeeds
   for:
   - evidence-2
   - justification
 - id: player-code
-  code: '0x7658b4b5819750f51614157b333d96f28ce7543a'
+  code: '0x008ca4f1ba79d1a265617c6206d7884ee8108a78'
   is: empty
   says: the player's account has no code today
   for:
   - evidence-2
 - id: player-nonce
-  nonce: '0x7658b4b5819750f51614157b333d96f28ce7543a'
-  is: 27
+  nonce: '0x008ca4f1ba79d1a265617c6206d7884ee8108a78'
+  is: 2659
   says: the player's key has sent transactions
   for:
   - notes
 - id: player-id
-  call: '0x0f90ef4e2526e3d1791862574f9fb26a0f39ec86'
+  call: '0x52083b1a21a5abc422b1b0bce5c43ca86ef74cd1'
   fn: pIDxAddr_(address)(uint256)
   args:
-  - '0x7658b4b5819750f51614157b333d96f28ce7543a'
-  is: 6
-  says: the address is player 6 of this game
+  - '0x008ca4f1ba79d1a265617c6206d7884ee8108a78'
+  is: 8
+  says: the address is player 8 of this game
   for:
   - evidence-2
 - id: player-vaults
-  call: '0x0f90ef4e2526e3d1791862574f9fb26a0f39ec86'
+  call: '0x52083b1a21a5abc422b1b0bce5c43ca86ef74cd1'
   fn: getPlayerVaults(uint256)(uint256,uint256,uint256)
   args:
-  - 6
+  - 8
   is:
   - 0
-  - 1917873842093221811
-  - 1540524906233739868
-  says: player 6 has 3.46 ETH of winnings, dividends and referral rewards to withdraw
+  - 270517339459842381
+  - 0
+  says: player 8 has 0.27 ETH of winnings, dividends and referral rewards to withdraw
   for:
   - evidence-2
   - notes
 - id: playerbook
-  bytecode: '0x0f90ef4e2526e3d1791862574f9fb26a0f39ec86'
-  has: 4f29f33530cfa4a9f10e1a83ca4063ce96df7149
+  bytecode: '0x52083b1a21a5abc422b1b0bce5c43ca86ef74cd1'
+  has: ee83e20c6aeab2284685efe0b5ffb250be5480bf
   says: the game's code holds the PlayerBook address as a constant
   for:
   - notes
 - id: playerbook-only
-  source: '0x0f90ef4e2526e3d1791862574f9fb26a0f39ec86'
-  file: F3DPLUS.sol
-  line: 1129
+  source: '0x52083b1a21a5abc422b1b0bce5c43ca86ef74cd1'
+  file: FoMo3Dshort.sol
+  line: 1130
   has: require (msg.sender == address(PlayerBook)
   says: only the PlayerBook can set a player's address in the game
   for:
   - notes
   - justification
 - id: address-once
-  source: '0x4f29f33530cfa4a9f10e1a83ca4063ce96df7149'
+  source: '0xee83e20c6aeab2284685efe0b5ffb250be5480bf'
   file: PlayerBook.sol
   lines:
-  - 419
-  - 423
+  - 414
+  - 418
   has: plyr_[pID_].addr = _addr;
   says: the PlayerBook sets a player's address once, when that address first registers
   for:
@@ -181,7 +181,13 @@ sources:
   date: 2026-12-08
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257ad, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw (FoMo3Dshort.sol:503) is the only payer of vaults and carries isHuman (extcodesize==0, lines 216-217); a call from WETH reverts, the player's EOA call succeeds"
+  claims: "a6fd1f1175d08617bc4b5752ff6f66717622446a4a59ae8f8f42dc58fb7253d8"
 related: []
 ---
 
@@ -193,19 +199,19 @@ game has no other way to pay it.
 
 ## Evidence
 
-- The [verified source](https://etherscan.io/address/0x0f90ef4e2526e3d1791862574f9fb26a0f39ec86#code) pays players only in `withdraw`, whose `isHuman` check
+- The [verified source](https://etherscan.io/address/0x52083b1a21a5abc422b1b0bce5c43ca86ef74cd1#code) pays players only in `withdraw`, whose `isHuman` check
   requires the caller's code size to be zero.
-- Called from a contract, `withdraw` reverts with "sorry humans only"; [player 6](https://etherscan.io/address/0x7658b4b5819750f51614157b333d96f28ce7543a),
-  with no code, can still withdraw 3.46 ETH.
+- Called from a contract, `withdraw` reverts with "sorry humans only"; [player 8](https://etherscan.io/address/0x008ca4f1ba79d1a265617c6206d7884ee8108a78),
+  with no code, can still withdraw 0.27 ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-`withdraw()` (F3DPLUS.sol line 502) carries `isActivated` and `isHuman`. `isHuman` reads `extcodesize(msg.sender)` and
-reverts with "sorry humans only" unless it is zero (lines 215-216). `withdraw` then pays the caller's
-player id its win, gen and aff vaults with `plyr_[_pID].addr.transfer` (lines 534 and 563); no other
-function sends a player's vaults out, and `reLoad*` spends them on keys behind the same check. A player's address comes from the PlayerBook at 0x4f29f33530cfa4a9f10e1a83ca4063ce96df7149, a constant in the code, which sets it once, when the address first registers (PlayerBook.sol lines 419-423); no function gives a player id a new address.
+`withdraw()` (FoMo3Dshort.sol line 503) carries `isActivated` and `isHuman`. `isHuman` reads `extcodesize(msg.sender)` and
+reverts with "sorry humans only" unless it is zero (lines 216-217). `withdraw` then pays the caller's
+player id its win, gen and aff vaults with `plyr_[_pID].addr.transfer` (lines 535 and 564); no other
+function sends a player's vaults out, and `reLoad*` spends them on keys behind the same check. A player's address comes from the PlayerBook at 0xee83e20c6aeab2284685efe0b5ffb250be5480bf, a constant in the code, which sets it once, when the address first registers (PlayerBook.sol lines 414-418); no function gives a player id a new address.
 An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads
 as 23 bytes of code and is refused too, but its holder can clear it with the key and withdraw. Payment by `transfer`
 forwards 2,300 gas, which wallet code may also refuse; that is not needed for this finding.
@@ -213,12 +219,13 @@ forwards 2,300 gas, which wallet code may also refuse; that is not needed for th
 ### Checks
 
 - Block 26,588,000: `activated_` is true; `withdraw` from WETH's address (a contract) reverts with
-  "sorry humans only", from player 6's address (no code, 27 transactions sent) it succeeds.
-- Player 6's vaults by `getPlayerVaults`: win 0.00, gen 1.92, aff 1.54 ETH.
+  "sorry humans only", from player 8's address (no code, 2659 transactions sent) it succeeds.
+- Player 8's vaults by `getPlayerVaults`: win 0.00, gen 0.27, aff 0.00 ETH.
 - Every send of ETH in the source read: besides `withdraw`'s two, the others are in `endRound` and `distributeExternal` and pay the team's shares while keys are bought or a round ends.
-- Scaffold: eth_getCode at block 26,588,000: 21,017 bytes; EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone; not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector; owner() and admin() at block 26,588,000: no answer; Sourcify/Blockscout for 0x0f90ef4e2526e3d1791862574f9fb26a0f39ec86: verified, name F3DPLUS; value at block 26,588,000: 34.89 ETH + 1 priced token = $50,102; activity (txs_90d=19, last=2026-12-05) given by the caller.
+- Scaffold: eth_getCode at block 26,588,000: 20,781 bytes; EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone; not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector; owner() and admin() at block 26,588,000: no answer; Sourcify/Blockscout for 0x52083b1a21a5abc422b1b0bce5c43ca86ef74cd1: verified, name FoMo3Dshort; value at block 26,588,000: 76.23 ETH + 1 priced token = $109,484; activity (txs_90d=8, last=2026-11-23) given by the caller.
 - Activity counts calls in XATU's traces of the 90 days to the block.
 
 ### History
 
 - 2026-12-08: filed from issue #204 (code-size gates) by parithosh:01a257ba-645f.
+- 2026-12-09: read in full against main's patterns.md and confirmed by CPerezz:01a257ad (task #674).
