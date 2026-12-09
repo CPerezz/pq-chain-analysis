@@ -12,6 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x39b8b6385416f4ca36a20319f70d28621895279d'
+  project: monerium
   name: EthereumControllerToken
   code: verified
   code_url: https://etherscan.io/address/0x6f916c6eaa99073dfafeb7f210235acb6028f437#code
@@ -66,6 +67,14 @@ checks:
   - evidence-1
   - justification
   - what
+- id: team
+  source: '0x6f916c6eaa99073dfafeb7f210235acb6028f437'
+  file: src/Token.sol
+  line: 59
+  has: 'require(validator.CONTRACT_ID() == keccak256("monerium.validator"), "Not Monerium Validator Contract");'
+  says: the token requires a Monerium validator contract
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -88,6 +97,12 @@ reviews:
     it reverts at its sender''s gas limit. The same transaction with 300,000 more gas succeeds, so the sender''s
     limit is what fails, not the code. ''Re-estimate gas limits for these calls under EIP-8151: this call used 3,100
     more gas and went 2,285 above LOW PQ-18 (confirmed), re-rated from the old unrated entry. Refuter agreed.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "a89456dc2b38c824d0e595127dbd3f96842856a6a23b895af78dffea2a18ec75"
 related: []
 ---
 
@@ -107,6 +122,7 @@ Transaction 0x39b2c0c3 from 0x882145b1 (gas limit 59,407) used 58,592 gas. On th
 
 ### Checks
 
+- Team: line 59 of Token.sol in the verified source reads "require(validator.CONTRACT_ID() == keccak256("monerium.validator"), "Not Monerium Validator Contract");".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: A gas amount fixed in the code: the replay with 300,000 more gas succeeds.
 

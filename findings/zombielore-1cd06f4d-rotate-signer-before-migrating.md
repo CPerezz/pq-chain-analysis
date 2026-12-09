@@ -4,7 +4,7 @@ format: 2
 title: 'ZombieLore: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The contract is paused. If the owner unpauses it, a signer with real code breaks setMetadataKey.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,48 @@ checks:
   - evidence-3
   - justification
   - what
+- id: pause-condition
+  source: '0x1cd06f4d9942ae7aec390ae2f4c4669642947cc5'
+  file: ZombieLore.sol
+  line: 121
+  has: ) external isZombieOwner(zombieId) whenNotPaused nonReentrant {
+  says: setMetadataKey runs only while the contract is not paused
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: paused
+  call: '0x1cd06f4d9942ae7aec390ae2f4c4669642947cc5'
+  fn: paused()(bool)
+  is: true
+  says: The contract is paused at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: unpause
+  source: '0x1cd06f4d9942ae7aec390ae2f4c4669642947cc5'
+  file: ZombieLore.sol
+  line: 169
+  has: function unpause() external onlyOwner { _unpause(); }
+  says: The owner can unpause the contract
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x1cd06f4d9942ae7aec390ae2f4c4669642947cc5'
+  fn: owner()(address)
+  is: '0x98c5d9a61e042d4a7dfcb49fef196aea99294f89'
+  says: The owner is an account without code
+  for:
+  - what
+  - action
+  - evidence-2
+  - evidence-3
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,18 +140,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verifySignature (ZombieLore.sol:112) checks ECDSA.recover against the stored signVerifier (0x84f1\u2026cb74, no code), no ERC-1271 path; owner-only setSignVerifier (line 158) replaces it"
   claims: "b4ea01492450b99834675258a6a31bef35cebb024ad0761f6d0045e44da193be"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setMetadataKey carries whenNotPaused (ZombieLore.sol:121) and paused() is true; the owner can unpause (line 169)."
+  claims: "df42d0e249b28d3e5b26b9a0a6fc7393a8598084accbee412def8ceb37d3fb5b"
 related: []
 ---
 
 ## What happens
 
-ZombieLore checks an ECDSA signature in verifySignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignVerifier changes the signer.
+ZombieLore's setMetadataKey, its only signed function, is paused. The owner can unpause it; then setting a key needs the stored signer's ECDSA signature, and fails if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [verifySignature](https://etherscan.io/address/0x1cd06f4d9942ae7aec390ae2f4c4669642947cc5#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignVerifier](https://etherscan.io/address/0x1cd06f4d9942ae7aec390ae2f4c4669642947cc5#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x84f1…cb74](https://etherscan.io/address/0x84f16a350a4d1f618db6a78818fbd10b1a67cb74), an account without code.
+- [setMetadataKey](https://etherscan.io/address/0x1cd06f4d9942ae7aec390ae2f4c4669642947cc5#code) runs only while the contract is not paused, then checks the signature in verifySignature by ECDSA recovery against the stored signer.
+- [unpause](https://etherscan.io/address/0x1cd06f4d9942ae7aec390ae2f4c4669642947cc5#code) resumes the contract; only the owner can call it.
+- The contract is paused; the owner is [0x98c5…4f89](https://etherscan.io/address/0x98c5d9a61e042d4a7dfcb49fef196aea99294f89), an account without code.
 
 ## Reviewer notes
 
@@ -121,7 +169,7 @@ verifySignature (contracts/ZombieLore.sol, line 105) recovers a signer on line 1
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: paused() is true and setMetadataKey carries whenNotPaused (line 121). The owner, an account without code that has sent transactions, can unpause with unpause (line 169); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +177,4 @@ verifySignature (contracts/ZombieLore.sol, line 105) recovers a signer on line 1
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the paused contract and the owner's way to unpause it; migration notice and rating stand.
