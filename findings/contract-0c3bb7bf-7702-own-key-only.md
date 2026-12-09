@@ -2,7 +2,7 @@
 id: contract-0c3bb7bf-7702-own-key-only
 format: 2
 title: Account's signatures stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -102,6 +102,32 @@ checks:
   for:
   - what
   - notes
+- id: ctrl-code
+  code: '0xf362080ff1c17bc9f7a00acc3c091806e0cb98e1'
+  is: contract
+  says: the gated caller is a live contract
+  for: [notes]
+- id: ctrl-owner
+  call: '0xf362080ff1c17bc9f7a00acc3c091806e0cb98e1'
+  fn: owner()(address)
+  is: '0xf6e22abb52013aab032c496e5edd313d1b533323'
+  says: the inheritance manager's owner is an EOA
+  for: [notes]
+- id: ctrl-owner-code
+  code: '0xf6e22abb52013aab032c496e5edd313d1b533323'
+  is: empty
+  says: the owner is an EOA, not a contract
+  for: [notes]
+- id: ctrl-owner-nonce
+  nonce: '0xf6e22abb52013aab032c496e5edd313d1b533323'
+  is: 40
+  says: the owner's key has sent 40 transactions
+  for: [notes]
+- id: gate-in-code
+  bytecode: '0x8da00456ffc3a0ba1a69d359ad1447b88a4285b0'
+  has: 000000000000000000000000f362080ff1c17bc9f7a00acc3c091806e0cb98e1
+  says: the delegate's code fixes the gated caller 0xf362080f
+  for: [notes]
 sources:
 - who: skylenet:T-01a25b83-78fc-7777-90ad-18a9953ef12a (Claude)
   date: 2026-12-09
@@ -112,7 +138,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25bae-faff, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-check as another model family (Zhipu GLM vs Claude finder) after trimming the Reviewer notes to the size limit; no claim changed. All checks re-ran ok at block 26590000, including the reads on the gated caller 0xf362080f (live contract, EOA owner 0xf6e22abb with 40 transactions) and the bytecode check fixing it in the delegate. INFORMATIONAL unchanged."
+  claims: "b3d95b4a6ea7794258c72731709107db42d1a9c1b1c33e0ee5402b3b44ea7a9c"
 related: []
 ---
 
@@ -130,20 +162,17 @@ This account runs unverified code through an EIP-7702 delegation, which keeps wo
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to 0x8da00456ffc3a0ba1a69d359ad1447b88a4285b0 (unverified). From the decompiled code: isValidSignature recovers the signer; validateUserOp (0x19822f7c) answers only EntryPoint 0.8; the execute functions (0xb61d27f6, 0x34fcd5be) run only for the account itself or EntryPoint 0.8; two functions (0x6296a5dc, 0xdbe8fa83) are gated on caller 0xf362080f, an unverified contract; executeFromExecutor (0xd691c964) answers only MetaMask's DelegationManager 0xdb9b1e94, which redeems delegations the account signs. Called on the account with the hash and signature of its own EIP-7702 authorization, isValidSignature returns 0x1626ba7e; with the same hash signed by another key it returns 0xffffffff. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending; it holds nothing priced, so the loss is its signatures.
+The address is an EOA delegating to unverified 0x8da00456ffc3a0ba1a69d359ad1447b88a4285b0. From the decompiled code: isValidSignature recovers the signer; validateUserOp (0x19822f7c) answers only EntryPoint 0.8; the execute functions (0xb61d27f6, 0x34fcd5be) run only for the account itself or EntryPoint 0.8; two functions (0x6296a5dc, 0xdbe8fa83) are gated only on caller 0xf362080ff1c17bc9f7a00acc3c091806e0cb98e1 and end in an ETH transfer to a target the caller names; nothing else in their bodies runs. The gated caller is an unverified inheritance manager for EIP-7702 accounts: it checks the delegation marker 0xef0100 on account code, keeps per-account settings, and exposes touch() heartbeats, getState, cancelInheritance, rescueERC20 and pause controls; its owner is read in Checks. executeFromExecutor (0xd691c964) answers only MetaMask's DelegationManager 0xdb9b1e94, which redeems delegations the account signs. The delegate's other entry points are the three ERC-721 and ERC-1155 receiver hooks, a touch() relay to the manager (0x27bea2c6) and view helpers. Called on the account with the hash and signature of its own EIP-7702 authorization, isValidSignature returns 0x1626ba7e; with the same hash signed by another key it returns 0xffffffff. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending; it holds nothing priced, so the loss is its signatures.
 
 ### Checks
 
 - Header facts at block 26,590,000. The post-snapshot scan (#524) counted 3 new accounts delegating to 0x8da00456ffc3a0ba1a69d359ad1447b88a4285b0; type-4 authorizations since 2026-10-20 show 4 accounts delegating to it at the block, and this one holds the most.
 - The own-key call uses the account's authorization in transaction 0x2953f16ee5c9d8be2a3d141ad24b5854eb69edd184de45d6dfec0b7db3181b63: the hash keccak256(0x05 || rlp([1, delegate, 5])) and its (r, s, 27 + y_parity), which recover to the account.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
+- The gated caller read in full (2026-12-09, for #852): the decompile of 0xf362080f shows an Ownable, pausable contract with touch() heartbeats, getState(address), cancelInheritance, rescueERC20 and per-account settings keyed by account; its owner() and pause authority read 0xf6e22abb…3323, an EOA with 40 transactions (checks ctrl-owner, ctrl-owner-code, ctrl-owner-nonce).
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 4 of the post-snapshot proxy rows of #524).
-
-### Questions
-
-- What the unverified contract 0xf362080ff1c17bc9f7a00acc3c091806e0cb98e1 can make the account do through 0x6296a5dc and 0xdbe8fa83, and who controls it.
-- Not read in full: whether every other entry point of the delegate needs the account's own signature or call.
+- 2026-12-09: checked for #852 by parithosh:01a25bae-faff; closed both open questions: 0xf362080f is a live unverified dead-man's-switch manager owned by EOA 0xf6e22abb, and through the two gated functions it can only send the account's ETH to targets it names.

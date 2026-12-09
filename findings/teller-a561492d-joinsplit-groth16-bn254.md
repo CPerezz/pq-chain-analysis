@@ -2,7 +2,7 @@
 id: teller-a561492d-joinsplit-groth16-bn254
 format: 2
 title: Nocturne pool releases deposits on proofs a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged BN254 Groth16 proof would release users' deposits; the fix is an upgrade by Nocturne's timelock.
 category: classical-exposure
@@ -134,12 +134,52 @@ checks:
   is: 0
   says: this Safe owner has never sent a transaction
   for: [notes]
+- id: safe-owners
+  call: "0x29989e8695d3902f1d7feda2698fe526d2227941"
+  fn: getOwners()(address[])
+  is:
+  - "0x06c32c5243f6d534f72d23232547aa8c134abc0c"
+  - "0xd4ed21f7fde2c911b029ed836629af3fa31aefc3"
+  - "0xbfe761fed31b950feb146cf28c61e35e2a39788b"
+  - "0x7f4aa0c9c0f5ce04a2afa0ef632a2059b106b49e"
+  says: the Safe's four owners are the three keys above and one more address
+  for: [justification, notes]
+- id: owner-7f4aa0
+  nonce: "0x7f4aa0c9c0f5ce04a2afa0ef632a2059b106b49e"
+  is: 14
+  says: the fourth owner has sent 14 transactions
+  for: [notes]
+- id: owner-06c32c-code
+  code: "0x06c32c5243f6d534f72d23232547aa8c134abc0c"
+  is: empty
+  says: the first of the three idle owners is an EOA
+  for: [notes]
+- id: owner-d4ed21-code
+  code: "0xd4ed21f7fde2c911b029ed836629af3fa31aefc3"
+  is: empty
+  says: the second of the three idle owners is an EOA
+  for: [notes]
+- id: owner-bfe761-code
+  code: "0xbfe761fed31b950feb146cf28c61e35e2a39788b"
+  is: empty
+  says: the third of the three idle owners is an EOA
+  for: [notes]
+- id: project-repo
+  ref: https://github.com/nocturne-xyz/protocol/blob/c0aa250c5d0585d0ad64f94b5272894ed98bb369/packages/contracts/contracts/Teller.sol
+  says: Nocturne's protocol repository holds the Teller
+  for: [project]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25bae-faff, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Confirmed as the checker of another model family (Zhipu GLM vs Claude finder). All checks re-ran ok at block 26588000, including the new getOwners read naming all four Safe owners, the nonce and code checks on them, and the Nocturne repository ref for the project. The open question is closed: three owners have never sent a transaction (presumed live) and one has sent 14, so the Safe can still reach its threshold of three and propose the upgrade; MEDIUM unchanged."
+  claims: "e0fc88c540202fe758bfd2aae4e44e357baa8ac0c0bb1207b8696bd422b51b71"
 related: []
 ---
 ## What happens
@@ -159,16 +199,13 @@ The Teller holds the deposits of the Nocturne privacy pool. It runs a withdrawal
 
 ### Checks
 
-- Block 26,588,000: the proxy points at 0x721c…de44; its admin 0x40ee…3c7d is owned by TimelockController 0x4779…E8Db, whose ProxyAdmin can upgrade the Teller to a new verifier. The Teller's owner is a Safe (0x2998…7941) whose last transaction Blockscout lists on 2024-05-06. That Safe (3 of 4 owners; three have never sent a transaction) holds the timelock's proposer role, the timelock has no delay and anyone may execute, so the Safe alone can upgrade the Teller.
+- Block 26,588,000: the proxy points at 0x721c…de44; its admin 0x40ee…3c7d is owned by TimelockController 0x4779…E8Db, whose ProxyAdmin can upgrade the Teller to a new verifier. The Teller's owner is a Safe (0x2998…7941) whose last transaction Blockscout lists on 2024-05-06. That Safe has four EOA owners read at the block: three have never sent a transaction (presumed live) and one has sent 14. With threshold three of four, the Safe can still reach its threshold and holds the timelock's proposer role, the timelock has no delay and anyone may execute, so the Safe alone can upgrade the Teller.
 - Holdings: WETH, rETH and DAI, $45,991 at the block.
 - Activity: Blockscout lists six processBundle transactions in the 90 days to the block (one on 2026-09-09, five on 2026-09-19), all from one bundler; the 90-day count with internal calls was not measured.
 - Not checked: the Handler's own paths (0x33ab…19CD, a proxy).
-
-### Questions
-
-- Can three owners of the Safe 0x2998…7941 still sign? Nocturne Labs wound the protocol down in 2024 and the Safe last acted on 2024-05-06; whether it can still upgrade decides between MEDIUM and HIGH.
 
 ### History
 
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: filed as a candidate, MEDIUM (exposure rubric: the fix is an upgrade).
+- 2026-12-09: checked for #852 by parithosh:01a25bae-faff; closed the open question: the Safe's four owners are EOAs read at the block, three with no transaction ever (presumed live) and one with 14, so it can still reach its threshold of three and propose the upgrade. Also backed the project with Nocturne's protocol repository. Rating MEDIUM unchanged.

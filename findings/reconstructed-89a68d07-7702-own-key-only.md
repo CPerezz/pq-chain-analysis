@@ -118,7 +118,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25bae-faff, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Confirmed as the checker of another model family (Zhipu GLM vs Claude finder). All checks re-ran ok at block 26590000: delegation, own-key ERC-1271 acceptance and refusal of another key, and the ecrecover-under-gas check. INFORMATIONAL migration notice, no open questions."
+  claims: "c6058d97db89b97ec0475a7b3cad29eedf1f5c8410151e09b6c3954b00a92bdb"
 related: []
 ---
 

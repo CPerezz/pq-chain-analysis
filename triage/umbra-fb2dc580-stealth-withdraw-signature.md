@@ -172,13 +172,15 @@ sendToken (Umbra.sol:131) credits tokenPayments[stealth][token] (line 141), keep
 - One pending payment read: 0xa595…02b8, 1 USDC, nonce 0, announced in block 26,178,659. Its relation to registered recipient keys and the escrow's split across stealth addresses were not established. sendToken accepts the supplied address and announcement without checking their derivation.
 - The verified source links ScopeLift's repository (line 102), hence the project.
 - Issue #270 read the escrow at block 26,588,000: 4,315.46 USDC, 708.17 USDT, 500.01 DAI.
+- Link attempt (2026-12-09, for #852): linking an announcement to a registered recipient key needs the ephemeral scalar, which only the ciphertext holds, and the ciphertext opens only with the recipient's viewing private key. No read of the chain or the verified sources can establish the link; the derivation that would answer it is the same one a quantum attacker runs on registered public keys.
 
 ### Questions
 
-- Which pending payment can be linked to published recipient keys and the client's stealth-key derivation? The example's balance, nonce and announcement alone do not establish that link.
+- Which pending payments are derived from published recipient keys with the client: linking one needs the ephemeral scalar inside the ciphertext, which opens only with the recipient's viewing private key, so no on-chain or source check can answer it; the chain shows the example's balance, nonce and announcement only.
 
 ### History
 
 - 2026-12-09: found by CPerezz:01a257f1 in #270, proposed HIGH under PQ-1.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26438999.
 - 2026-12-09: filed HIGH: a quantum computer takes users' pending payments (step 1); nobody can change the contract, and only each recipient withdrawing ends the exposure (step 2); users' own funds stay forgeable after they migrate, in a contract that cannot change (step 3).
+- 2026-12-09: checked for #852 by parithosh:01a25bae-faff; the open question cannot be answered by a check (the derivation link needs the viewing private key, the very secret a quantum attack recovers), so it stays a candidate with the question restated.

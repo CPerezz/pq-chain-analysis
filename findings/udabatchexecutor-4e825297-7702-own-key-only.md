@@ -1,5 +1,5 @@
 ---
-id: udabatchexecutor-def8bfbd-7702-own-key-only
+id: udabatchexecutor-4e825297-7702-own-key-only
 format: 2
 title: UDABatchExecutor account's signatures stop if it moves to real code
 status: candidate
@@ -11,19 +11,19 @@ study: null
 as_of: 2026-12-09
 block: 26590000
 contract:
-  address: '0xdef8bfbde1cb5c89572723576b4330944495a90f'
+  address: '0x4e8252977e9ac162037638748527aac737f2343f'
   name: UDABatchExecutor
   project: null
   label: null
   code: verified
-  code_url: https://etherscan.io/address/0xd15dc5d9b8c5fc16c9ad9d6b4515f9a9aa78c560#code
+  code_url: https://etherscan.io/address/0x4986579bcdd269b3f3c51eb0954114b2694afcf4#code
   proxy_of: null
-  copies: 10
-  family: '0xd04d8c521b37e487aa697b5fa615c99f460a9f7443a0738df82a28fc06955245'
+  copies: 74
+  family: '0x7bf4230ae366a4d4681ea78b64102cd848886152c732a79b1224b8885b2a26d8'
   upgradeable: null
   admin: null
 value:
-  usd: 0
+  usd: 325
   whose: users
   basis: held
 activity:
@@ -34,16 +34,16 @@ action: Keep the EIP-7702 delegation, or move to account logic with another key,
 evidence_level: source
 checks:
 - id: deleg
-  code: '0xdef8bfbde1cb5c89572723576b4330944495a90f'
+  code: '0x4e8252977e9ac162037638748527aac737f2343f'
   is: delegation
-  target: '0xd15dc5d9b8c5fc16c9ad9d6b4515f9a9aa78c560'
-  says: the account's code is an EIP-7702 delegation to 0xd15dc5d9
+  target: '0x4986579bcdd269b3f3c51eb0954114b2694afcf4'
+  says: the account's code is an EIP-7702 delegation to 0x4986579b
   for:
   - what
   - justification
   - evidence-3
 - id: nonce
-  nonce: '0xdef8bfbde1cb5c89572723576b4330944495a90f'
+  nonce: '0x4e8252977e9ac162037638748527aac737f2343f'
   is: 1
   says: the account's nonce is 1
   for:
@@ -52,13 +52,13 @@ checks:
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
-  - '0xdef8bfbde1cb5c89572723576b4330944495a90f'
-  is: '0'
-  says: the account holds 0 ETH
+  - '0x4e8252977e9ac162037638748527aac737f2343f'
+  is: '230089100000000000'
+  says: the account holds 0.2301 ETH
   for:
   - evidence-3
 - id: name
-  source: '0xd15dc5d9b8c5fc16c9ad9d6b4515f9a9aa78c560'
+  source: '0x4986579bcdd269b3f3c51eb0954114b2694afcf4'
   file: UDABatchExecutor.sol
   has: contract UDABatchExecutor is ERC7821, ReentrancyGuardTransient, IERC1271 {
   says: the verified logic is UDABatchExecutor
@@ -67,7 +67,7 @@ checks:
   - what
   line: 17
 - id: own
-  source: '0xd15dc5d9b8c5fc16c9ad9d6b4515f9a9aa78c560'
+  source: '0x4986579bcdd269b3f3c51eb0954114b2694afcf4'
   file: UDABatchExecutor.sol
   has: if (err == ECDSA.RecoverError.NoError && signer == address(this)) {
   says: its ERC-1271 answer is yes only for a signature by the account itself
@@ -78,7 +78,7 @@ checks:
   - action
   line: 97
 - id: exec
-  source: '0xd15dc5d9b8c5fc16c9ad9d6b4515f9a9aa78c560'
+  source: '0x4986579bcdd269b3f3c51eb0954114b2694afcf4'
   file: UDABatchExecutor.sol
   has: return _isAllowlistedExecutor(caller);
   says: batches run for callers its admin contract allowlists
@@ -109,7 +109,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25bae-faff, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Confirmed as the checker of another model family (Zhipu GLM vs Claude finder). All checks re-ran ok at block 26590000, including the verified source line that answers ERC-1271 only for the account itself. INFORMATIONAL migration notice, no open questions."
+  claims: "f0cf592ea4e1f4acec823cfc42dcc86c41ba741c26b3756be8cdcdcf3ae68748"
 related: []
 ---
 
@@ -119,23 +125,23 @@ This account runs UDABatchExecutor through an EIP-7702 delegation, which keeps w
 
 ## Evidence
 
-- The [verified logic](https://etherscan.io/address/0xd15dc5d9b8c5fc16c9ad9d6b4515f9a9aa78c560#code) answers ERC-1271 requests only for signatures that recover the account itself.
-- Its [batches](https://etherscan.io/address/0xd15dc5d9b8c5fc16c9ad9d6b4515f9a9aa78c560#code) run for executors an admin contract allowlists, with no signature of the account.
-- The [account](https://etherscan.io/address/0xdef8bfbde1cb5c89572723576b4330944495a90f) delegates to this logic, has nonce 1 and holds 0 ETH.
+- The [verified logic](https://etherscan.io/address/0x4986579bcdd269b3f3c51eb0954114b2694afcf4#code) answers ERC-1271 requests only for signatures that recover the account itself.
+- Its [batches](https://etherscan.io/address/0x4986579bcdd269b3f3c51eb0954114b2694afcf4#code) run for executors an admin contract allowlists, with no signature of the account.
+- The [account](https://etherscan.io/address/0x4e8252977e9ac162037638748527aac737f2343f) delegates to this logic, has nonce 1 and holds 0.2301 ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to UDABatchExecutor 0xd15dc5d9b8c5fc16c9ad9d6b4515f9a9aa78c560 (verified). isValidSignature (lines 95-101) answers yes only when ECDSA recovers address(this) (line 97). execute runs a batch for any caller the admin contract allowlists (lines 77-89, 120), with no signature of the account; so as real code only its ERC-1271 answers stop. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending.
+The address is an EOA whose code is the EIP-7702 indicator to UDABatchExecutor 0x4986579bcdd269b3f3c51eb0954114b2694afcf4 (verified). isValidSignature (lines 95-101) answers yes only when ECDSA recovers address(this) (line 97). execute runs a batch for any caller the admin contract allowlists (lines 77-89, 120), with no signature of the account; so as real code only its ERC-1271 answers stop. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending.
 
 ### Checks
 
-- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 10 new accounts delegating to 0xd15dc5d9b8c5fc16c9ad9d6b4515f9a9aa78c560; type-4 authorizations since 2026-10-20 show 12 accounts delegating to it at the block, and this one holds the most.
+- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 74 new accounts delegating to 0x4986579bcdd269b3f3c51eb0954114b2694afcf4; type-4 authorizations since 2026-10-20 show 188 accounts delegating to it at the block, and this one holds the most.
 - Ruled out: another key, owner or module: every signed path compares the recovered address with address(this) only.
 - Ruled out: funds-locked: allowlisted executors run batches without the account's signature, so what it holds can still move.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
-- 2026-12-09: judged from the verified source (task #557, row 70 of the post-snapshot proxy rows of #524).
+- 2026-12-09: judged from the verified source (task #557, row 34 of the post-snapshot proxy rows of #524).

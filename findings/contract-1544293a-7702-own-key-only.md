@@ -2,7 +2,7 @@
 id: contract-1544293a-7702-own-key-only
 format: 2
 title: Account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -12,7 +12,7 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: '0x1544293ab7853b4302d51cac9bc3acb0e353ab27'
-  name: null
+  name: Sponsored7702Account
   project: null
   label: null
   code: bytecode
@@ -102,6 +102,31 @@ checks:
   for:
   - what
   - notes
+- id: self-only
+  call: '0x1544293ab7853b4302d51cac9bc3acb0e353ab27'
+  data: '0x893aa9f600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x00000000000000000000000000000000ba5eba11'
+  reverts_with: '0x9d26379f'
+  says: the delegate's executing function reverts for a caller that is not the account itself
+  for: [notes]
+- id: router
+  call: '0xd78bb282f808d497004ca902ff5e345d02e2df01'
+  fn: router()(address)
+  is: '0x0f9b7aa2138bfe40f169fb13d286ffe2ec724734'
+  says: the fixed registry names the router the sponsored call requires
+  for: [notes]
+- id: sponsored-call-gate
+  call: '0x1544293ab7853b4302d51cac9bc3acb0e353ab27'
+  data: '0xdaa2d8130000000000000000000000001544293ab7853b4302d51cac9bc3acb0e353ab270000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x00000000000000000000000000000000ba5eba11'
+  reverts: true
+  says: the sponsored call reverts for a caller that is not the router
+  for: [notes]
+- id: name-in-code
+  bytecode: '0x7e6bc54553c5b2d83c03e115e9cf6c5f20b3be76'
+  has: 53706f6e736f726564373730324163636f756e74
+  says: the delegate's code holds the EIP-712 domain name string Sponsored7702Account
+  for: [name]
 sources:
 - who: skylenet:T-01a25b83-78fc-7777-90ad-18a9953ef12a (Claude)
   date: 2026-12-09
@@ -112,7 +137,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25bae-faff, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-check as another model family (Zhipu GLM vs Claude finder) after fixing the two probe checks' caller address (the filed dummy was 64 hex chars, rejected as an address; now 40 hex, and both calls genuinely revert: 0x893aa9f6 with error 0x9d26379f, 0xdaa2d813 with an empty reason). No claim changed; all checks re-ran ok at block 26588000."
+  claims: "b2d3eb983ee99cbc134f65092815cd30eedb66956804a42c7be02858c17abf7f"
 related: []
 ---
 
@@ -130,19 +161,17 @@ This account runs unverified code through an EIP-7702 delegation, which keeps wo
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to 0x7e6bc54553c5b2d83c03e115e9cf6c5f20b3be76 (unverified). From the decompiled code: the executing function (0x893aa9f6) runs only when the account calls itself; two signed entry points (0xdaa2d813, 0x3fac136c) require the caller named in the signed data; isValidSignature recovers the signer. Called on the account with the hash and signature of its own EIP-7702 authorization, isValidSignature returns 0x1626ba7e; with the same hash signed by another key it returns 0xffffffff. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending: what it holds locks.
+The address is an EOA whose code is the EIP-7702 indicator to 0x7e6bc54553c5b2d83c03e115e9cf6c5f20b3be76 (unverified, its EIP-712 domain name is Sponsored7702Account). Its five entry points, read from the decompiled code: a function (0x893aa9f6) that runs only when the account calls itself (any other caller is reverted with the custom error 0x9d26379f); isValidSignature (0x1626ba7e) recovering the signer; a sponsored call (0xdaa2d813, payable) whose only gate is the caller being the router that the fixed registry 0xd78bb282f808d497004ca902ff5e345d02e2df01 names (0x0f9b7aa2…4734, unverified) and whose decompiled body moves no value; and two view helpers (0x3fac136c and eip712Domain). Called on the account with the hash and signature of its own EIP-7702 authorization, isValidSignature returns 0x1626ba7e; with the same hash signed by another key it returns 0xffffffff. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending: what it holds locks.
 
 ### Checks
 
 - Header facts at block 26,590,000. The post-snapshot scan (#524) counted 1 new accounts delegating to 0x7e6bc54553c5b2d83c03e115e9cf6c5f20b3be76; type-4 authorizations since 2026-10-20 show 1 accounts delegating to it at the block, and this one holds the most.
 - The own-key call uses the account's authorization in transaction 0x0ef523c627ede966899606b4acfde61769cd8b86c03df35252dbba7755e38d2f: the hash keccak256(0x05 || rlp([1, delegate, 14])) and its (r, s, 27 + y_parity), which recover to the account.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
+- Entry points read in full (2026-12-09, for #852): the decompile holds exactly five selectors, listed above; the two probes and the router read pin the gates down. The sponsored call's body parses (uint256, uint256, uint256, address) and only requires; it makes no external call and moves no value.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 86 of the post-snapshot proxy rows of #524).
-
-### Questions
-
-- Not read in full: whether every other entry point of the delegate needs the account's own signature or call.
+- 2026-12-09: checked for #852 by parithosh:01a25bae-faff; closed the open question by enumerating every entry point of the delegate: no unsigned entry point other than the router-gated sponsored call, whose body moves no value; corrected the Mechanism, which had called 0xdaa2d813 and 0x3fac136c "signed entry points"; named the logic Sponsored7702Account from its EIP-712 domain string.
