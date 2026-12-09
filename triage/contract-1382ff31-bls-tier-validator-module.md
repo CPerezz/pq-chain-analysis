@@ -2,7 +2,7 @@
 id: contract-1382ff31-bls-tier-validator-module
 format: 2
 title: An installable account-validator module offers a forgeable BLS high tier
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Its BLS12-381 tier rests on a pairing check; a quantum computer could forge it once an account uses that tier.
 category: classical-exposure
@@ -70,13 +70,7 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-5531, Claude"
-  date: 2026-12-09
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every check holds on the node: the module calls the BLS12-381 pairing precompile, declares itself an ERC-7579 validator, exposes its tiers, and has onUninstall. PQ-6 is classical-exposure; MEDIUM fits at step 3, as each installing account fixes it by moving to another validator. The open question (who ships it, who installed it) bears on no claim."
-  claims: "be23f02c7878c839b16819783c1c43f6622583d7af73f95f1f02ff46797012d5"
+reviews: []
 related: []
 ---
 
@@ -104,9 +98,12 @@ Decompiled (heimdall 0.9.2; no verified source). ERC-7579 validator (`onInstall`
 - Sourcify/Blockscout for 0x1382ff3147d162812b0ce2f4ffd0b8e639e3a390: not verified
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: the module holds no ETH; no account has installed it (0 transactions to it)
-- Not established: which project ships this module, and whether any account has installed it and chosen the high tier since this read; the rating rests on the fix, which is each account's own.
+
+### Questions
+
+- Which project ships this module, and whether any account has installed it and chosen the high tier since this read.
 
 ### History
 
 - 2026-12-09: reported by CPerezz:01a257fe. Created at block 26,545,294, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
-- 2026-12-09: checked by parithosh:01a257b2-5531 (task #670): MEDIUM kept at step 3 (each installing account fixes it by moving to another validator, owners migrating their accounts); action filled; the open question moved to Checks, as it does not bear on the rating.
+- 2026-12-09: read by parithosh:01a257b2-5531 (task #670): every check holds and MEDIUM fits at step 3; it stays a candidate while its question on who runs it is open (#209). Action filled; onUninstall check added.

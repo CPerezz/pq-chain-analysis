@@ -2,7 +2,7 @@
 id: contract-fc8bf8b6-groth16-shielded-pool
 format: 2
 title: Shielded USDC pool trusts Groth16 proofs a quantum attacker could forge
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Its proofs rest on a BN254 setup trapdoor; one admin key can set a new verifier once post-quantum circuits exist.
 category: classical-exposure
@@ -128,13 +128,7 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-5531, Claude"
-  date: 2026-12-09
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every check holds on the node: the pool's router leads to a Groth16 checker calling the BN254 pairing precompile, the pool's token and balance read as stated, and setGroth16Verifier succeeds from the admin key (a live account without code) and reverts for anyone else. PQ-7 is classical-exposure; MEDIUM fits, as for the confirmed hinkal cards: the admin can switch the verifier, but only after post-quantum circuits are built. The open question (who runs it) bears on no claim."
-  claims: "2a8c5357920a87df4d8dfa636ab0910c32521cf69739759f4d82b151ed65351e"
+reviews: []
 related:
 - contract-db5bc04a-groth16-shielded-pool
 - contract-fe63de39-groth16-shielded-pool
@@ -161,9 +155,12 @@ Beacon proxy (beacon 0xc5dfad82, whose owner is the same key) running implementa
 - Header facts at block 26,590,000.
 - setGroth16Verifier(0x…01) succeeds as an eth_call from the admin and reverts with 0x7bfa4b9f from any other sender.
 - Ruled out: the proxy holds no ETH; the shielded token is USDC only.
-- Not established: which project runs it, and which of the router's verifiers each pool action uses; every path named leads to a BN254 pairing check, so it does not change the rating.
+
+### Questions
+
+- Which project runs it, and which of the router's verifiers each pool action uses.
 
 ### History
 
 - 2026-12-09: reported by CPerezz:01a257fe. Its implementations were created from block 26,445,794 on, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
-- 2026-12-09: checked by parithosh:01a257b2-5531 (task #670): MEDIUM kept at step 3 (the admin key can set a new verifier once post-quantum circuits exist, as for the confirmed hinkal cards); the open question on who runs it moved to Checks, as it does not bear on the rating.
+- 2026-12-09: read by parithosh:01a257b2-5531 (task #670): every check holds and MEDIUM fits at step 3; it stays a candidate while its question on who runs it is open (#209).
