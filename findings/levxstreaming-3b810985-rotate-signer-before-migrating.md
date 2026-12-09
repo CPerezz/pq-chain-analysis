@@ -4,7 +4,7 @@ format: 2
 title: 'LevxStreaming: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: No distribution was ever added, so signed starts cannot run. If the owner adds one, a signer with real code breaks them.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,71 @@ checks:
   - evidence-3
   - justification
   - what
+- id: start-needs-root
+  source: '0x3b8109853b983fe60a4a0a2d03296f94f4c2c026'
+  file: contracts/LevxStreaming.sol
+  lines:
+  - 91
+  - 93
+  has: 'require(wallet != address(0), "LEVX: INVALID_ROOT");'
+  says: start, which reaches the signature check, runs only for an added distribution
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: add-emits
+  source: '0x3b8109853b983fe60a4a0a2d03296f94f4c2c026'
+  file: contracts/LevxStreaming.sol
+  lines:
+  - 68
+  - 83
+  has: 'emit Add(merkleRoot, authType, deadline, wallet);'
+  says: add, the owner's function that creates a distribution, emits Add
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: no-add
+  logs: '0x3b8109853b983fe60a4a0a2d03296f94f4c2c026'
+  topic: '0x269c6df58377534b2dcae341686bf140c485388547224f47f1ae59a035cd43c6'
+  from: 13740351
+  count: 0
+  says: From its deployment to the block the contract emitted no Add, so no distribution exists
+  for:
+  - what
+  - justification
+  - evidence-3
+  - notes
+- id: owner
+  call: '0x3b8109853b983fe60a4a0a2d03296f94f4c2c026'
+  fn: owner()(address)
+  is: '0x0903f8892c06a99bf1d68088fab597a0762e0bc8'
+  says: The owner, who can add a distribution and replace the signer, is a Safe
+  for:
+  - evidence-3
+  - notes
+- id: owner-threshold
+  call: '0x0903f8892c06a99bf1d68088fab597a0762e0bc8'
+  fn: getThreshold()(uint256)
+  is: 3
+  says: The Safe acts with 3 of its owners' signatures
+  for:
+  - evidence-3
+  - notes
+- id: owner-owners
+  call: '0x0903f8892c06a99bf1d68088fab597a0762e0bc8'
+  fn: getOwners()(address[])
+  is:
+  - '0x958a306816b27efc8c5213fe76503614713bf0e1'
+  - '0x4388cb70d7e0ba4a9363f97ea08579364c60290e'
+  - '0x20561a23dc3ca2f2013b23b26b19874137629451'
+  - '0xb4244bbed9ab6f48c5aa772658e032de68ce72a1'
+  - '0x7e788c62c9ca849dce399e90f912beae14424616'
+  says: The Safe has five owners
+  for:
+  - evidence-3
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,18 +163,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _parseAuthData (LevxStreaming.sol:137) checks ECDSA.recover against stored signer with no 1271 path; changeSigner (line 62) is onlyOwner; signer 0x5b8c\u202641b5 has no code at the block."
   claims: "aec4fe54642e04456e3693c3d2da0f00a3554a864c08b0344dbf94f8854ae085"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LevxStreaming.sol:137 ECDSA-only recover vs stored signer; no Add ever emitted (0 logs 13740351-26438999) so start is dormant, but owner (3-of-5 Safe) can call add:73 to reopen it"
+  claims: "296a1cd28438de231616659be5b667c7eecd5279feea4b3d280d780948a68183"
 related: []
 ---
 
 ## What happens
 
-LevxStreaming checks an ECDSA signature in _parseAuthData and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. changeSigner changes the signer.
+LevxStreaming's start, which checks the stored signer's ECDSA signature for non-Ethereum claims, runs only for an added distribution, and none was ever added. The owner, a 3-of-5 Safe, can add one; such starts then fail if that signer takes real code. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [_parseAuthData](https://etherscan.io/address/0x3b8109853b983fe60a4a0a2d03296f94f4c2c026#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [changeSigner](https://etherscan.io/address/0x3b8109853b983fe60a4a0a2d03296f94f4c2c026#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x5b8c…41b5](https://etherscan.io/address/0x5b8c253517b6bd003369173109693b01cb6841b5), an account without code.
+- [start](https://etherscan.io/address/0x3b8109853b983fe60a4a0a2d03296f94f4c2c026#code) needs an added distribution, then recovers the signature with ECDSA against the signer it keeps in storage.
+- [add and changeSigner](https://etherscan.io/address/0x3b8109853b983fe60a4a0a2d03296f94f4c2c026#code) create a distribution and replace the signer; only the owner can call them.
+- No Add was ever emitted; the owner is a [3-of-5 Safe](https://etherscan.io/address/0x0903f8892c06a99bf1d68088fab597a0762e0bc8).
 
 ## Reviewer notes
 
@@ -121,7 +192,7 @@ _parseAuthData (contracts/LevxStreaming.sol, line 114) recovers a signer on line
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: start (lines 91-93) reverts for a merkle root with no distribution, and from its deployment (block 13,740,351) to the block the contract emitted no Add (lines 68-83), the only way a distribution is created. The owner, a Safe with threshold 3 of 5 owners, can call add (onlyOwner, line 73); the path is not closed for good. Read for task #506 (the full log range checked first by the lead on a public explorer, then as a check here).
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +200,4 @@ _parseAuthData (contracts/LevxStreaming.sol, line 114) recovers a signer on line
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states that no distribution was ever added and that the owner's add reopens start; migration notice and rating stand.
