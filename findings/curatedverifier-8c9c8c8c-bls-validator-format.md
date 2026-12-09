@@ -2,7 +2,7 @@
 id: curatedverifier-8c9c8c8c-bls-validator-format
 format: 2
 title: Curated verifier rejects every validator proof once keys turn post-quantum
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'Slashing and withdrawal reports stop at the fork; Lido''s Agent can grant the role to a fixed verifier.'
 category: breaks-at-activation
@@ -89,12 +89,58 @@ checks:
   for:
   - justification
   - action
+- id: regular-withdrawals-role
+  call: '0xda5f930ce326eb5205085d66c72a4e79d60cb8c1'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xb169cb0459e6d91326174ff566a2fcc3c7bb31ef3d4d83bec1d5679c611ab094'
+  - '0x8c9c8c8c91d6de09d256264b33e7c54794feb033'
+  is: true
+  says: the verifier holds REPORT_REGULAR_WITHDRAWN_VALIDATORS_ROLE
+  for:
+  - notes
+- id: regular-withdrawals-only
+  call: '0xda5f930ce326eb5205085d66c72a4e79d60cb8c1'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - '0xb169cb0459e6d91326174ff566a2fcc3c7bb31ef3d4d83bec1d5679c611ab094'
+  is: 1
+  says: and nobody else does
+  for:
+  - notes
+- id: non-withdrawn-keys
+  source: '0x02befd784c6c382a021774472563671ae23980c0'
+  file: src/abstract/BaseModule.sol
+  line: 511
+  has: return no.totalAddedKeys - no.totalWithdrawnKeys;
+  says: the module counts a node operator's keys not reported as withdrawn
+  for:
+  - notes
+- id: bond-by-keys
+  source: '0xb41f5d2721906b3be4fc7ae08261266c801076c2'
+  file: src/Accounting.sol
+  line: 529
+  has: uint256 nonWithdrawnKeys = MODULE.getNodeOperatorNonWithdrawnKeys(nodeOperatorId);
+  says: the module's accounting requires bond for those keys
+  for:
+  - notes
+- id: eip8530
+  ref: https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/beacon-chain.md
+  says: the pq branch's beacon-chain spec at a pinned commit, where the Validator record has a 32-byte XMSS key, vrf_root and nine fields
+  for:
+  - evidence-3
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-08
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257ad, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Eight-leaf record with 48-byte BLS key (SSZ.sol:73,83) and stored-key match (CuratedVerifier.sol:159) confirmed; module grants it VERIFIER_ROLE, Agent is admin"
+  claims: "b50b09489154970488f769c6edebd5111b01bb33adc7c53fd10c74b4ad0c6cdc"
 related: []
 ---
 
@@ -112,7 +158,7 @@ This contract proves Curated module validators' slashings, withdrawals and balan
 
 ### Mechanism
 
-Every process function reads the parent block root from EIP-4788, checks the header, compares the proven key with MODULE.getSigningKeys (line 159), and verifies the validator leaf from SSZ.hashTreeRoot(Validator), which copies a 48-byte key (line 73) and merkleises eight nodes (line 83). The pq feature's Validator container has pubkey: XMSSPubkey (Bytes32) and vrf_root second, nine fields, and fork.md gives every validator its registered XMSS key or a hash of its BLS key. Both the leaf and the key comparison then fail for every validator the module stored. The gindex of validators[0] is a constructor value (PREV/CURR with a pivot slot), which covers a state layout change but not the record format.
+Every process function reads the parent block root from EIP-4788, checks the header, compares the proven key with MODULE.getSigningKeys (line 159), and verifies the validator leaf from SSZ.hashTreeRoot(Validator), which copies a 48-byte key (line 73) and merkleises eight nodes (line 83). The pq feature's Validator container has pubkey: XMSSPubkey (Bytes32) and vrf_root second, nine fields, and fork.md gives every validator its registered XMSS key or a hash of its BLS key. Both the leaf and the key comparison then fail for every validator the module stored. The gindex of validators[0] is a constructor value (PREV/CURR with a pivot slot), which covers a state layout change but not the record format. No other path reports a regular withdrawal: this verifier is the only holder of REPORT_REGULAR_WITHDRAWN_VALIDATORS_ROLE (slashed withdrawals have a second reporter, 0xfe5986e0). Until Lido's Agent grants the roles to a fixed verifier, withdrawn validators stay counted as keys not withdrawn (BaseModule.sol 508-511), and the accounting contract (implementation 0xb41f5d27, Accounting.sol 527-534) keeps requiring bond for them, so a node operator cannot claim that bond back. A fixed verifier also has to match the module's stored BLS keys with the validators' new keys, which after the fork are a registered XMSS key or a hash of the BLS key.
 
 ### Checks
 
@@ -129,8 +175,5 @@ Every process function reads the parent block root from EIP-4788, checks the hea
 
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-08: judgment written for issue #206.
-
-### Questions
-
-- Do node operators' bonds stay locked while withdrawals cannot be reported, or can another path report them?
-- How will the module map a stored BLS key to the validator's new XMSS key? The fork keeps no BLS keys in the state.
+- 2026-12-09: CPerezz:01a257ad (task #674) answered the open questions from the module's role holders and the
+  module's and accounting's verified sources; confirmed (rating unchanged, LOW: the Agent grants the role).

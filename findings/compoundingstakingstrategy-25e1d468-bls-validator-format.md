@@ -2,7 +2,7 @@
 id: compoundingstakingstrategy-25e1d468-bls-validator-format
 format: 2
 title: 'Origin''s staking strategy cannot verify validators once keys turn post-quantum'
-status: candidate
+status: confirmed
 severity: LOW
 justification: New validators cannot be verified after the fork; the strategy is an upgradeable proxy its governor controls.
 category: breaks-at-activation
@@ -98,12 +98,39 @@ checks:
   says: the governor is a contract
   for:
   - notes
+- id: deposit-withdrawable
+  source: '0x689dd7a91cc353de2b8b1b09cd9dbd57f7546dce'
+  file: contracts/strategies/NativeStaking/CompoundingStakingStrategy.sol
+  line: 763
+  has: IBeaconProofs(BEACON_PROOFS).verifyValidatorWithdrawable(
+  says: verifyDeposit proves the deposit's validator from its record (the withdrawable epoch)
+  for:
+  - notes
+- id: balances-by-index
+  source: '0x689dd7a91cc353de2b8b1b09cd9dbd57f7546dce'
+  file: contracts/strategies/NativeStaking/CompoundingStakingStrategy.sol
+  line: 1051
+  has: .verifyValidatorBalance(
+  says: verifyBalances proves each verified validator's balance in the balances list, not from its record
+  for:
+  - notes
+- id: eip8530
+  ref: https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/beacon-chain.md
+  says: the pq branch's beacon-chain spec at a pinned commit, where the Validator record has a 32-byte XMSS key, vrf_root and nine fields
+  for:
+  - evidence-3
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-08
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257ad, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Validator record height 3, field 7, key sibling as credentials (BeaconProofsLib.sol:65,72,106) and BLS key hash (strategy:1213) all read as claimed; governor-controlled proxy"
+  claims: "de4cee45eb0d9ffd9d369e3cdb39f7ce7a6481c97d40a58ba95ea48716941b91"
 related: []
 ---
 
@@ -121,7 +148,7 @@ This strategy stakes OETH's ETH in its own validators and verifies them against 
 
 ### Mechanism
 
-verifyValidator (strategy lines 585-617) reads the EIP-4788 root and calls BeaconProofs.verifyValidator, which proves the key leaf at VALIDATOR_CONTAINER_HEIGHT 3, index 0 (lines 83-110) and takes proof[:32], the key's sibling, as the withdrawal credentials (line 106). verifyValidatorWithdrawable uses index 7 (line 72). The strategy stores validators under sha256(pubKey ++ bytes16(0)) (line 1213). In the pq Validator container the key is a 32-byte XMSS key whose leaf is the key itself, its sibling is vrf_root, and the record has nine fields, so these proofs fail.
+verifyValidator (strategy lines 585-617) reads the EIP-4788 root and calls BeaconProofs.verifyValidator, which proves the key leaf at VALIDATOR_CONTAINER_HEIGHT 3, index 0 (lines 83-110) and takes proof[:32], the key's sibling, as the withdrawal credentials (line 106). verifyValidatorWithdrawable uses index 7 (line 72). The strategy stores validators under sha256(pubKey ++ bytes16(0)) (line 1213). In the pq Validator container the key is a 32-byte XMSS key whose leaf is the key itself, its sibling is vrf_root, and the record has nine fields, so these proofs fail. Balances of validators already verified keep verifying: verifyBalances (lines 1005-1060) proves each one by index in the state's balances list (line 1051), which EIP-8530 does not change. What stops is verifyValidator for new validators, and verifyDeposit, which proves its validator is not withdrawable from field 7 of the record (line 763), so no new deposit can be verified. validatorWithdrawal (line 513) takes no proof and is not judged here.
 
 ### Checks
 
@@ -138,7 +165,5 @@ verifyValidator (strategy lines 585-617) reads the EIP-4788 root and calls Beaco
 
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-08: judgment written for issue #206.
-
-### Questions
-
-- Do balance proofs and withdrawals of already verified validators keep working (they go by index), so that only new validators and the withdrawable check stop?
+- 2026-12-09: CPerezz:01a257ad (task #674) answered the open question from the strategy's verified source;
+  confirmed (rating unchanged, LOW: an upgrade by the proxy's governor).
