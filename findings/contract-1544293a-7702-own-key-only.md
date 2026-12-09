@@ -105,7 +105,7 @@ checks:
 - id: self-only
   call: '0x1544293ab7853b4302d51cac9bc3acb0e353ab27'
   data: '0x893aa9f600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
-  from: '0x00000000000000000000000000000000ba5eba11000000000000000000000000'
+  from: '0x00000000000000000000000000000000ba5eba11'
   reverts_with: '0x9d26379f'
   says: the delegate's executing function reverts for a caller that is not the account itself
   for: [notes]
@@ -118,7 +118,7 @@ checks:
 - id: sponsored-call-gate
   call: '0x1544293ab7853b4302d51cac9bc3acb0e353ab27'
   data: '0xdaa2d8130000000000000000000000001544293ab7853b4302d51cac9bc3acb0e353ab270000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
-  from: '0x00000000000000000000000000000000ba5eba11000000000000000000000000'
+  from: '0x00000000000000000000000000000000ba5eba11'
   reverts: true
   says: the sponsored call reverts for a caller that is not the router
   for: [notes]
@@ -142,8 +142,8 @@ reviews:
   date: 2026-12-09
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Confirmed as the checker of another model family (Zhipu GLM vs Claude finder). All checks re-ran ok at block 26590000, including the new self-call revert probe, the router() read on the fixed registry, the sponsored-call revert probe, and the bytecode check for the Sponsored7702Account EIP-712 domain name. The open question is closed by a full enumeration of the delegate entry points; the Mechanism line that called two functions signed entry points was corrected. INFORMATIONAL unchanged."
-  claims: "249d7c05e4433abc64523a7d2498385dabe0e8da1f3445410015c46ee9159266"
+  note: "tools/verify_card.py, another model, from --prepare: Re-check as another model family (Zhipu GLM vs Claude finder) after fixing the two probe checks' caller address (the filed dummy was 64 hex chars, rejected as an address; now 40 hex, and both calls genuinely revert: 0x893aa9f6 with error 0x9d26379f, 0xdaa2d813 with an empty reason). No claim changed; all checks re-ran ok at block 26588000."
+  claims: "b2d3eb983ee99cbc134f65092815cd30eedb66956804a42c7be02858c17abf7f"
 related: []
 ---
 
