@@ -30,6 +30,7 @@ RECOVER_RE = re.compile(r"recover|ecrecover|isValidSignatureNow|SignatureChecker
 UNITS = {"wei": 1, "gwei": 10**9, "ether": 10**18, "seconds": 1, "minutes": 60, "hours": 3600, "days": 86400, "weeks": 604800}
 
 _reads = {}
+NODE_ERRORS = []
 
 
 def rpc(method, params):
@@ -40,10 +41,17 @@ def rpc(method, params):
 def call_raw(addr, data, block):
     k = (addr, data, block)
     if k not in _reads:
-        try:
-            _reads[k] = rpc("eth_call", [{"to": addr, "data": data}, hex(block)])
-        except Exception:
-            _reads[k] = None
+        for attempt in range(2):
+            try:
+                _reads[k] = rpc("eth_call", [{"to": addr, "data": data}, hex(block)])
+                break
+            except Exception as e:
+                _reads[k] = None
+                if "revert" in str(e).lower():
+                    break
+                if attempt:
+                    NODE_ERRORS.append(data[:10])
+                time.sleep(2)
     return _reads[k]
 
 
@@ -280,12 +288,17 @@ class Eval:
         return r
 
     def value(self, tok):
-        """int value of a state identifier, or raise KeyError."""
+        """int value of a state identifier, or raise KeyError. A private `_x` is read through a public `x()`."""
         if tok in self.read:
             return self.read[tok]
-        if tok not in self.src.public and not (tok in self.src.state and False):
-            raise KeyError(tok)
-        r = self.getter(tok)
+        if tok not in self.src.public:
+            alias = tok.lstrip("_")
+            if alias == tok or not any(fn[1] == alias and fn[6] == "function" and re.search(r"\b(public|external)\b", fn[5]) and "()" in fn[5].replace(" ", "")[:len(alias) + 12] for fn in self.src.funcs):
+                raise KeyError(tok)
+            tok_read = alias
+        else:
+            tok_read = tok
+        r = self.getter(tok_read)
         if r is None:
             raise KeyError(tok)
         v = int(r[2:66], 16)
@@ -297,6 +310,8 @@ class Eval:
         if key in self.read:
             return self.read[key]
         r = self.getter(name)
+        if r is None and name.startswith("_"):
+            r = self.getter(name.lstrip("_"))
         if r is None:
             raise KeyError(key)
         v = int(r[2:66], 16)
@@ -325,7 +340,7 @@ class Eval:
     def evaluate(self, expr):
         """(True/False, {name: value}) or (None, reason): None when it depends on a parameter or unreadable state."""
         e = expr.strip()
-        if re.search(r"_status|_notEntered|reentr|_locked\b|\blocked\b", e, re.I):
+        if re.search(r"_status|_notEntered|reentr|_locked\b|\blocked\b|\bunlocked\b|\bentered\b|\b_?lock\b", e, re.I):
             return None, "param"
         for t0 in re.findall(r"(?<![\w.])([A-Za-z_]\w*)(?![\w(])(?!\s*\()", e):
             if t0 in ("true", "false", "now", "block", "address", "uint256", "uint", "payable") or t0 in UNITS or t0 in self.src.enums:
@@ -393,6 +408,7 @@ def card_info(path):
 
 
 def analyse(path):
+    del NODE_ERRORS[:]
     fm = card_info(path)
     cid = fm["id"]; addr = fm["contract"]["address"]; block = int(fm["block"])
     row = {"id": cid, "address": addr, "block": block}
@@ -437,8 +453,8 @@ def analyse(path):
             if fn[6] == "function" and fn[1] == "constructor":
                 continue
             for cfn, cln in src.callers(fn[1]):
-                if cln is None:  # fn is a modifier used by cfn
-                    nxt.append((cfn, None, guards)); continue
+                if cln is None:  # fn is a modifier used by cfn: cfn's own top-level guards also apply
+                    nxt.append((cfn, None, guards + src.body_guards(cfn, None))); continue
                 if (cfn[0], cfn[2]) in seen:
                     continue
                 g2 = src.body_guards(cfn, cln) + [x for x in src.body_guards(cfn, None) if x[3] > cln]
@@ -449,6 +465,10 @@ def analyse(path):
         if not frontier:
             break
     if not paths:
+        views = [fn for fn in src.funcs if (fn[0], fn[2]) in seen and fn[6] == "function" and re.search(r"\b(external|public)\b", fn[5])]
+        if views:
+            return {**row, "state": "open", "guard": "no state guard", "line": f"{views[0][0]}:{views[0][2] + 1}",
+                    "note": f"only a view function reaches the recovery ({views[0][1]}): callers outside the contract use it"}
         return {**row, "state": "not-readable", "note": f"no external entry reaches {host[1]}"}
     ev = Eval(src, addr, block, {})
     shut_all, any_open, unreadable, first_shut, opened = True, False, [], None, []
@@ -492,6 +512,9 @@ def analyse(path):
         v = "; ".join(sorted({fmt_vals(o[1]) for o in opened}))[:300]
         lines = ", ".join(sorted({f"{o[2]}:{o[3] + 1}" for o in opened}))[:200]
         return {**row, "state": "open", "guard": g, "value": v, "line": lines, "note": f"{len(paths)} entries"}
+    if NODE_ERRORS:
+        del NODE_ERRORS[:]
+        return {**row, "state": "not-readable", "note": "the node did not answer a read"}
     info, gf, gl = unreadable[0] if unreadable else ("", "", -1)
     return {**row, "state": "not-readable", "guard": info, "line": f"{gf}:{gl + 1}" if gf else "", "note": "a state guard could not be read" if unreadable else "no entry evaluated"}
 
