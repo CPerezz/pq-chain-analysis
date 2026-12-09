@@ -352,9 +352,9 @@ def merge_tree(repo_root: Path, base: str, head: str) -> tuple[list[str], str | 
     moves (issue #237). A conflict gives the files and no tree id; a failure of git itself (history missing) raises."""
     r = subprocess.run(["git", "-C", str(repo_root), "merge-tree", "--write-tree", "--name-only", base, head],
                        capture_output=True, text=True)
-    if r.returncode not in (0, 1):
-        raise RuntimeError(f"git merge-tree {base[:12]} {head[:12]}: {r.stderr.strip()[-300:]}")
     lines = r.stdout.splitlines()
+    if r.returncode not in (0, 1) or not lines or not re.fullmatch(r"[0-9a-f]{40}", lines[0]):  # git itself failed: it prints no tree
+        raise RuntimeError(f"git merge-tree {base[:12]} {head[:12]}: {r.stderr.strip()[-300:]}")
     return (lines[1:lines.index("")] if "" in lines else lines[1:]) if r.returncode else [], (lines[0] if not r.returncode else None)
 
 
