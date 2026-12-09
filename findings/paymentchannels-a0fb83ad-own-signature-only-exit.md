@@ -4,7 +4,7 @@ format: 2
 title: PaymentChannels stakers must unstake before their accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a staker moves its own account to real code; both ways out need that staker's own
+justification: Breaks only if a staker moves its own account to real code; both ways out start with that staker's own
   ECDSA signature.
 category: migration-notice
 pattern: PQ-16
@@ -116,6 +116,15 @@ checks:
   says: none of the WETH is owed to claimers
   for:
   - whose
+- id: timer-first
+  source: '0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83'
+  file: src/PaymentChannels.sol
+  line: 757
+  has: 'must call startTimelockedUnstake first.'
+  says: executeTimelockedUnstake pays only once startTimelockedUnstake has set a timer; it checks no signature
+  for:
+  - notes
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -141,12 +150,18 @@ reviews:
     stake (0.5 WETH). Re-rated HIGH to INFORMATIONAL, PQ-16: a key holder''s own migration. Refuter''s only objection:
     the PQ-15 settlement issue also applies here; the reader had already added that as its own row (signature-rechecked|0xa0fb83ad),
     which this card names in ruled_out.'
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unstake and startTimelockedUnstake both recover the staker's signature (timelock-sig, unstake-sig); executeTimelockedUnstake pays only after a started timer (timer-first)"
+  claims: "80cfd13859e1fc91759fe34210d683bbf80dcdcfcfa94bca282609c82e700154"
 related: []
 ---
 
 ## What happens
 
-It holds stakers' WETH (0.5 WETH at the block). A staker gets it back only by sending the call itself with its own ECDSA signature on a commitment. A staker whose account takes real code no longer passes that check, so its stake stays here; an EIP-7702 delegation keeps working.
+It holds stakers' WETH (0.5 WETH at the block). A staker gets it back only through an exit that it starts itself with its own ECDSA signature on a commitment. A staker whose account takes real code no longer passes that check, so its stake stays here; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -156,7 +171,7 @@ It holds stakers' WETH (0.5 WETH at the block). A staker gets it back only by se
 
 ### Mechanism
 
-stake (line 534) credits WETH to stakedAmount[msg.sender] (line 540). unstake (lines 798-849) requires msg.sender to be the staker (line 804) and the staker's signature recovered with OpenZeppelin ECDSA to equal the staker (line 815), plus the stake notary's. The fallback startTimelockedUnstake (lines 689-737) also requires the staker as first caller (line 696) and its recovered signature (line 708); executeTimelockedUnstake pays only after it. Under EIP-8151 a staker account with real code recovers to nothing, so neither exit opens. WETH is excluded from the operator's token rescue (line 452). The contract is not upgradeable.
+stake (line 534) credits WETH to stakedAmount[msg.sender] (line 540). unstake (lines 798-849) requires msg.sender to be the staker (line 804) and the staker's signature recovered with OpenZeppelin ECDSA to equal the staker (line 815), plus the stake notary's. The fallback startTimelockedUnstake (lines 689-737) also requires the staker as first caller (line 696) and its recovered signature (line 708); executeTimelockedUnstake pays only after it. Under EIP-8151 a staker account with real code recovers to nothing, so it can start neither exit; only a timer it started before migrating still pays out, through executeTimelockedUnstake (lines 748-775), which checks no signature. WETH is excluded from the operator's token rescue (line 452). The contract is not upgradeable.
 
 ### Checks
 
@@ -171,3 +186,4 @@ stake (line 534) credits WETH to stakedAmount[msg.sender] (line 540). unstake (l
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: read again (issue #246): holds; the timed exit's payout needs no signature once started, which the notes now say.
