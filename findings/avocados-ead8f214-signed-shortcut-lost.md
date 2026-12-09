@@ -82,12 +82,22 @@ checks:
 - id: approve-body
   source: '0xead8f214d18073f69a068fe74fc288a42ecee4e7'
   file: Avocados.sol
-  line: 2212
+  line: 3344
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-sets
+  source: '0xead8f214d18073f69a068fe74fc288a42ecee4e7'
+  file: Avocados.sol
+  line: 3349
+  has: '_allowedFragments[msg.sender][spender] = value;'
+  says: the token's own approve sets the caller's allowance where permit sets it
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: supply
   call: '0xead8f214d18073f69a068fe74fc288a42ecee4e7'
   fn: totalSupply()(uint256)
@@ -110,7 +120,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Avocados.approve (Avocados.sol:3344) overrides ERC20.approve and writes _allowedFragments (line 3349), which permit writes (line 3435)"
+  claims: "9820e04e093ac35314c9d85c1be4fca9b4c68588671c752f3bfbeeb9cea56400"
 related: []
 ---
 
@@ -127,7 +143,7 @@ The AVOCADOS token lets a holder approve a spender with an ECDSA-signed permit o
 
 ### Mechanism
 
-permit (Avocados.sol, line 3405) builds its digest and recovers the signer on line 3434; the recovered address must equal the holder (line 3434) before the allowance is set. approve (Avocados.sol, line 2212) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (Avocados.sol, line 3405) builds its digest and recovers the signer on line 3434; the recovered address must equal the holder (line 3434) before the allowance is set. approve (Avocados.sol, line 3344), the token's own approve, sets the caller's allowance on line 3349, the allowance permit sets. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -141,3 +157,4 @@ permit (Avocados.sol, line 3405) builds its digest and recovers the signer on li
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the function that runs at this address, not another body of it in the source.

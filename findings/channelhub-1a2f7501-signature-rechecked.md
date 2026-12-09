@@ -14,6 +14,7 @@ block: 26438999
 contract:
   address: '0x1a2f750170474d4c54f8d318d9d4343588b4c4d1'
   name: ChannelHub
+  project: nitrolite
   code: verified
   code_url: https://etherscan.io/address/0x1a2f750170474d4c54f8d318d9d4343588b4c4d1#code
   copies: 1
@@ -138,6 +139,14 @@ checks:
   says: validator 1 has no ERC-1271 selector
   for:
   - evidence-2
+- id: team
+  source: '0x1a2f750170474d4c54f8d318d9d4343588b4c4d1'
+  file: src/ChannelHub.sol
+  line: 31
+  has: 'Main contract implementing the Nitrolite state channel protocol'
+  says: the source names the Nitrolite state channel protocol
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -159,6 +168,12 @@ reviews:
     to the ecrecover precompile, no SLOAD, no other CALL, no ERC-1271 selector; stateless and asked to check against
     NODE, it can accept a node signature only by recovering NODE. Evidence-2 now covers both validators, with checks
     hub-passes-node, v1-ecrecover and v1-no-1271.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Project nitrolite: src/ChannelHub.sol line 31 names the Nitrolite state channel protocol it implements; all other checks pass."
+  claims: "f1cc415ddf93d1f668564e1a068b70a595a82768f513346929ecf0f3dc950d34"
 related: []
 ---
 
@@ -179,6 +194,7 @@ _validateSignatures (ChannelHub.sol 1008-1020) checks the user's and then the no
 
 ### Checks
 
+- Team: line 31 of src/ChannelHub.sol in the verified source reads "Main contract implementing the Nitrolite state channel protocol".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: the final ERC-1271 selector 0x1626ba7e is absent from the default validator's bytecode, and the hub never asks NODE itself.
 - Ruled out: a new validator for the node: registerNodeValidator needs NODE's ECDSA signature, and each channel's approved validators are fixed in its definition.
