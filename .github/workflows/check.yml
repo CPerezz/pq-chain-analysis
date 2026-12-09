@@ -28,6 +28,7 @@ jobs:
       - run: uv run tools/copies.py --selftest
       - run: uv run python -m review.rows check
       - run: uv run --with pyyaml --with eth-abi --with pycryptodome python -m review.guards --selftest
+      - run: uv run --with pyyaml --with eth-abi --with pycryptodome python -m review.selftest
       - name: Pattern ids are reserved
         if: github.event_name == 'pull_request'
         env:
