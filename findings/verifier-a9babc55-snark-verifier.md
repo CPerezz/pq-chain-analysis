@@ -6,7 +6,7 @@ status: confirmed
 severity: CRITICAL
 justification: 'Critical: a recovered setup trapdoor forges proofs for pooled funds; the key is hard-coded, so only
   new pools fix it.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18
@@ -19,8 +19,8 @@ contract:
   copies: 1
   upgradeable: 'no'
 value:
-  usd: 0
-  basis: held
+  usd: 56
+  basis: escrow
 activity:
   txs_90d: 1
 impact: funds-loss
@@ -97,6 +97,86 @@ checks:
   for:
   - evidence-1
   - what
+- id: pool-d33949-link
+  call: '0xd33949f0ee310ba9cea702f1ddaea1a3b50e123d'
+  fn: verifier()(address)
+  is: '0xa9babc55c7da0eb203d082af0e5c1ad2c3f03743'
+  says: this pool's verifier getter returns this card's address
+  for:
+  - notes
+- id: pool-d33949-bal
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd33949f0ee310ba9cea702f1ddaea1a3b50e123d'
+  is: '100000'
+  says: USDT held by this pool, in raw token units
+  for:
+  - notes
+- id: pool-a1d00e-link
+  call: '0xa1d00e97bbf5544772820173fb09bf9acecd67ea'
+  fn: verifier()(address)
+  is: '0xa9babc55c7da0eb203d082af0e5c1ad2c3f03743'
+  says: this pool's verifier getter returns this card's address
+  for:
+  - notes
+- id: pool-a1d00e-bal
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xa1d00e97bbf5544772820173fb09bf9acecd67ea'
+  is: '100000'
+  says: USDT held by this pool, in raw token units
+  for:
+  - notes
+- id: pool-273ae4-link
+  call: '0x273ae47a5af4962a859c5f68516d4e4bc5f19467'
+  fn: verifier()(address)
+  is: '0xa9babc55c7da0eb203d082af0e5c1ad2c3f03743'
+  says: this pool's verifier getter returns this card's address
+  for:
+  - notes
+- id: pool-273ae4-bal
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x273ae47a5af4962a859c5f68516d4e4bc5f19467'
+  is: '20000000'
+  says: USDT held by this pool, in raw token units
+  for:
+  - notes
+- id: pool-cb498d-link
+  call: '0xcb498d5c9461963ea9184b2802c2a29be756a04a'
+  fn: verifier()(address)
+  is: '0xa9babc55c7da0eb203d082af0e5c1ad2c3f03743'
+  says: this pool's verifier getter returns this card's address
+  for:
+  - notes
+- id: pool-cb498d-bal
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xcb498d5c9461963ea9184b2802c2a29be756a04a'
+  is: '1297'
+  says: USDT held by this pool, in raw token units
+  for:
+  - notes
+- id: pool-9a9351-link
+  call: '0x9a9351f3f128713ea129b47e4e119022815fb551'
+  fn: verifier()(address)
+  is: '0xa9babc55c7da0eb203d082af0e5c1ad2c3f03743'
+  says: this pool's verifier getter returns this card's address
+  for:
+  - notes
+- id: pool-9a9351-bal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x9a9351f3f128713ea129b47e4e119022815fb551'
+  is: '20000000000000000'
+  says: ETH held by this pool, in wei
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -110,7 +190,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: HIGH
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all 37 CREATE addresses of deployer 0x166e5650 read: exactly 19 pools return this verifier, worth 56.27 USD by the repo valuer, matching 56"
+  claims: "ddf0228c2a1d82b856adcb8b37ffd745a6642497552ab171f629e704621fbae3"
 related: []
 ---
 
@@ -134,8 +220,10 @@ verifyProof(bytes proof, uint256[6] input) (lines 200-238) decodes eight field e
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: No owner, setter or upgrade path in the verifier
 - Ruled out: Verifier holds no funds itself
+- Escrow: the deployer 0x166e5650 created 19 pools naming this verifier (pool-*-link checks the 5 below; the other 14 were read the same way and hold nothing priced); 5 hold 0.02 ETH and 20.1 USDT, 56 USD at this block (pool-*-bal).
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: valued at the calling pools' escrow (was 0, held).

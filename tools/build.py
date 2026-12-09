@@ -7,6 +7,8 @@
 
   uv run tools/build.py             check
   uv run tools/build.py --selftest  also prove that the rules reject what they should
+  uv run tools/build.py --new-patterns BASE  print the pattern ids patterns.md adds since the commit BASE
+  uv run tools/build.py --unreserved ID...  with labels one per line on stdin, print the ids with no matching pattern:ID label
 
 templates/examples/ is checked on every run.
 """
@@ -17,6 +19,7 @@ import argparse
 import datetime as dt
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -82,6 +85,9 @@ CODE_IS = ("empty", "contract", "delegation")
 REPLAY_RUNS = ("today", "eip8151", "eip8151_signer_code", "eip8151_signer_delegated", "eip8151_self_real_code", "eip8151_more_gas",
                "eip8151_more_gas_1m")
 CHECK_ID = re.compile(r"^[a-z][a-z0-9-]*$")
+RECIPE_PHRASES = ("Written by the signer recipe", "Written by the shortcut recipe")  # review/signer.py, review/recipes.py
+RECIPE_GUARD_CUTOFF = "2026-12-10"  # recipe cards filed from this date read every guard on the signed path (review/guards.py)
+FILED_LINE = re.compile(r"^- (\d{4}-\d{2}-\d{2}): reviewed again and rewritten from checks that were re-run", re.M)  # review/submit.py
 
 
 class Loader(yaml.SafeLoader):
@@ -161,16 +167,20 @@ def public(url: str) -> bool:
 
 def load_patterns(p: Problems, path: Path = ROOT / "patterns.md") -> dict[str, dict]:
     """Pattern id -> {title, category, words}. Categories are checked against the `## Categories` list;
-    `categories()` gives the names a card shows. Ids run PQ-1, PQ-2, ... in the order of the file."""
+    `categories()` gives the names a card shows. Ids are unique and increase in the order of the file; a gap is
+    fine, because a number reserved with `/pattern` may merge before a lower one that is still open."""
     text = path.read_text(encoding="utf-8")
     parts = PATTERN_HEADING.split(text)
     cats = dict(CATEGORY_ITEM.findall(parts[0]))
     if not cats:
         p.add("patterns.md", "no `## Categories` list")
-    patterns = {}
+    patterns, last = {}, 0
     for pid, title, body in zip(parts[1::3], parts[2::3], parts[3::3]):
-        if pid != f"PQ-{len(patterns) + 1}":
-            p.add("patterns.md", f"{pid} should be PQ-{len(patterns) + 1}: ids continue the numbering, and none is reused or skipped")
+        if pid in patterns:
+            p.add("patterns.md", f"{pid} is used twice: a pattern id is never reused")
+        elif int(pid[3:]) <= last:
+            p.add("patterns.md", f"{pid} comes after PQ-{last}: ids increase in the order of the file")
+        last = max(last, int(pid[3:]))
         c, words = CATEGORY_LINE.search(body), WORDS_LINE.search(body)
         if not c or c.group(1) not in cats:
             p.add("patterns.md", f"{pid} needs a `**Category:**` line naming one of {list(cats)}")
@@ -178,6 +188,18 @@ def load_patterns(p: Problems, path: Path = ROOT / "patterns.md") -> dict[str, d
             p.add("patterns.md", f"{pid} needs an `**In words:**` line of up to 160 characters, for readers")
         patterns[pid] = {"title": title, "category": c.group(1) if c else None, "words": words.group(1) if words else ""}
     return patterns
+
+
+def new_pattern_ids(base_text: str, head_text: str) -> list[str]:
+    """The pattern ids that `head_text` of patterns.md has and `base_text` has not, in file order."""
+    had = {pid for pid, _ in PATTERN_HEADING.findall(base_text)}
+    return [pid for pid, _ in PATTERN_HEADING.findall(head_text) if pid not in had]
+
+
+def unreserved(added: list[str], labels) -> list[str]:
+    """The ids of `added` that have no `pattern:<id>` entry in `labels`: a pull request's missing reservations."""
+    labels = set(labels)
+    return [pid for pid in added if f"pattern:{pid}" not in labels]
 
 
 def categories(path: Path = ROOT / "patterns.md") -> dict[str, str]:
@@ -384,6 +406,20 @@ def check_checks(p: Problems, w: str, checks, final: bool, parts: list[str]) -> 
         p.add(w, f"a check names {part}, which the card does not have")
 
 
+def check_recipe_guards(p: Problems, w: str, body: str, checks) -> None:
+    """A card the signer or shortcut recipe wrote (review/signer.py, review/recipes.py) and review.submit filed from
+    RECIPE_GUARD_CUTOFF on carries a check per guard on its signed path (review/guards.py): at least one check whose
+    `says` starts with `guard:`. The filing date is review.submit's History line, not the first one, which is the
+    study's report date on every card; the recipe cards filed before the guard read are being corrected (#390-#397)."""
+    if not any(ph in body for ph in RECIPE_PHRASES):
+        return
+    filed = max(FILED_LINE.findall(body), default=None)
+    if not filed or filed < RECIPE_GUARD_CUTOFF:
+        return
+    if not any(isinstance(c, dict) and isinstance(c.get("says"), str) and c["says"].startswith("guard:") for c in (checks or [])):
+        p.add(w, "a recipe card needs a check per guard on its signed path (review/guards.py)")
+
+
 def load_finding2(path: Path, head: dict, body: str, patterns: dict[str, dict], studies: dict[str, dict], p: Problems,
                   pool: str, root: Path):
     """A format-2 finding (AGENTS.md); sets `patterns` and `contracts` to the list shape `cross_check` reads."""
@@ -527,6 +563,7 @@ def load_finding2(path: Path, head: dict, body: str, patterns: dict[str, dict], 
         p.add(w, "open Questions keep a finding a candidate")
     parts = ["what", "justification"] + [f"evidence-{i}" for i in range(1, len(bullets) + 1)] + (["action"] if action else [])
     check_checks(p, w, f.get("checks"), final, parts)
+    check_recipe_guards(p, w, body, f.get("checks"))
 
     f["title"] = title or str(f.get("title") or "")
     f["patterns"] = [pid] if pid in patterns else []
@@ -609,6 +646,22 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
     alone = (text.replace(f"id: {ed_id}", "id: example-no-study").replace(ed_addr, other)  # a card no study flagged
              .replace("\nstudy: top-callers-classification\n", "\nstudy:\n").replace("- study: top-callers-classification\n  who:", "- who:"))
     assert "\nstudy:\n" in alone and "- who: hand" in alone, "selftest is out of date: the example's study lines"
+    recipe_phrase = text.replace("7702 delegation it passes.\n\n### History",
+                                 "7702 delegation it passes.\n- Written by the signer recipe: the same reasoning on every card of this kind.\n\n### History")
+    assert recipe_phrase != text, "selftest is out of date: the example's Checks bullet or History heading"
+
+    def recipe_card(cid: str, addr: str, new_date: str | None = None, with_guard: bool = False) -> str:
+        t = recipe_phrase.replace(f"id: {ed_id}", f"id: {cid}").replace(ed_addr, addr)
+        filed = new_date or "2026-12-09"  # as review.submit writes it, after the study's own first line
+        t = t.replace("- 2026-11-04: classified (study top-callers-classification).",
+                      f"- 2026-11-04: classified (study top-callers-classification).\n- {filed}: reviewed again and rewritten from checks that were re-run.")
+        if with_guard:
+            t = t.replace("- id: withdraw\n", f"- id: guard-none\n  source: \"{addr}\"\n  file: EtherDelta.sol\n  lines: [252, 260]\n"
+                          "  has: function trade\n  says: 'guard: none between the entry and the recovery'\n  for: [notes]\n- id: withdraw\n")
+        return t
+    recipe_old = recipe_card("example-recipe-old", "0x" + "7" * 40)
+    recipe_new = recipe_card("example-recipe-new", "0x" + "8" * 40, new_date="2026-12-10")
+    recipe_guard = recipe_card("example-recipe-guard", "0x" + "9" * 40, new_date="2026-12-10", with_guard=True)
     repro = lambda old="", new="": {"extra": {"findings/example-reproduced.md": rep.replace(old, new)}}
     cases = [
         ("examples as they are", {}, None),
@@ -679,6 +732,9 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
         ("another study's source that names no pattern",
          {"change": (ed, "\nreviews:\n", "\n- study: eip-8151-impact\n  who: someone-else\n  date: 2026-11-19\n  by: ai-assisted\n"
                      "  verdict: confirmed\nreviews:\n")}, "names the pattern it found or checked"),
+        ("a new recipe card without a guard check", {"extra": {"findings/example-recipe-new.md": recipe_new}}, "needs a check per guard"),
+        ("a new recipe card with a guard check", {"extra": {"findings/example-recipe-guard.md": recipe_guard}}, None),
+        ("an old recipe card without a guard check", {"extra": {"findings/example-recipe-old.md": recipe_old}}, None),
     ]
     wrong = []
     for name, kw, expect in cases:
@@ -694,18 +750,23 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
     if got or set(found[ed_id]["_studies"]) != {"top-callers-classification", "eip-8151-impact"}:
         wrong.append(f"found by two studies: {got or found[ed_id]['_studies']}")
 
-    # a pull request can add a pattern together with the finding that needs it, under the next id
-    nxt = f"PQ-{len(patterns) + 1}"
+    # a pull request can add a pattern together with the finding that needs it, under a reserved id: it may skip
+    # numbers (lower ones are still open), but never reuses an id or comes before a higher one
+    nxt = "PQ-999"
     added = "\n## {}: A pattern added with its finding\n\n**Category:** quantum-exposure\n\n**In words:** A pattern added together with the finding that needs it.\n"
     with tempfile.TemporaryDirectory() as tmp:
         extended, p, skipped = Path(tmp) / "patterns.md", Problems(), Problems()
         text = (ROOT / "patterns.md").read_text(encoding="utf-8")
         extended.write_text(text + added.format(nxt), encoding="utf-8")
         patterns2 = load_patterns(p, extended)
-        for pid in ("PQ-999", "PQ-1"):  # an id that skips numbers, an id used again
-            extended.write_text(text + added.format(pid), encoding="utf-8")
+        if new_pattern_ids(text, extended.read_text(encoding="utf-8")) != [nxt]:
+            skipped.append(f"--new-patterns did not list {nxt}")
+        if unreserved([nxt], [f"pattern:{nxt}"]) != [] or unreserved([nxt], []) != [nxt]:
+            skipped.append("unreserved did not match a present/missing label")
+        for more, why in ((added.format("PQ-1"), "used twice"), (added.format(nxt) + added.format("PQ-998"), "comes after PQ-999")):
+            extended.write_text(text + more, encoding="utf-8")
             load_patterns(bad := Problems(), extended)
-            skipped += [] if any("ids continue the numbering" in x for x in bad) else [f"{pid} was taken as the next pattern"]
+            skipped += [] if any(why in x for x in bad) else [f"a pattern id that {why} was taken"]
     got, found = run(extra={"findings/etherdelta-twin.md": twin.replace("pattern: PQ-2", f"pattern: {nxt}")}, pats=patterns2)
     if p or skipped or got or found["etherdelta-twin"]["patterns"] != [nxt]:
         wrong.append(f"a new pattern: {list(p) + list(skipped) + list(got)}")
@@ -783,7 +844,17 @@ TODO: the path through the code.
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--selftest", action="store_true", help="also prove the rules reject what they should")
+    ap.add_argument("--new-patterns", metavar="BASE", help="print the pattern ids patterns.md adds since the commit BASE, one per line")
+    ap.add_argument("--unreserved", nargs="+", metavar="ID", help="read labels (one per line) on stdin; print the given ids with no matching pattern:ID label")
     args = ap.parse_args()
+    if args.new_patterns:
+        old = subprocess.run(["git", "show", f"{args.new_patterns}:patterns.md"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        new = (ROOT / "patterns.md").read_text(encoding="utf-8")
+        print("\n".join(new_pattern_ids(old, new)))
+        return 0
+    if args.unreserved:
+        print("\n".join(unreserved(args.unreserved, sys.stdin.read().split())))
+        return 0
     p = Problems()
     patterns = load_patterns(p)
     studies, findings, triage = load_tree(ROOT, patterns, p)

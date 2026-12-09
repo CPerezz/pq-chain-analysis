@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Epoch proofs rest on KZG openings with no calldata mode; only a governance vote for a new rollup
   version fixes it.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-8
 study: top-callers-classification
 as_of: 2026-11-18

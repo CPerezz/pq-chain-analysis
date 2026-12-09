@@ -6,7 +6,7 @@ status: confirmed
 severity: LOW
 justification: A forged proof could release bridged ETH and tokens; a 5-of-9 Safe can switch the verifiers by a
   setting.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18
@@ -20,9 +20,9 @@ contract:
   copies: 1
   upgradeable: 'no'
 value:
-  usd: 0
+  usd: 45801180
   whose: users
-  basis: held
+  basis: escrow
 activity:
   txs_90d: 12
 impact: funds-loss
@@ -510,6 +510,132 @@ checks:
   says: anyone can claim
   for:
   - evidence-3
+- id: weth-rollup
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd19d4b5d358258f05d7b411e21a1460d11b0876f'
+  is: '100000000000'
+  says: WETH held by LineaRollup, in raw token units
+  for:
+  - notes
+- id: tb-weeth
+  call: '0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x051f1d88f0af5763fb888ec4378b4d8b29ea3319'
+  is: '1000000000000000'
+  says: weETH held by the TokenBridge, in raw token units
+  for:
+  - notes
+- id: tb-link
+  call: '0x514910771af9ca656af840dff83e8264ecf986ca'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x051f1d88f0af5763fb888ec4378b4d8b29ea3319'
+  is: '42635575357348017336'
+  says: LINK held by the TokenBridge, in raw token units
+  for:
+  - notes
+- id: tb-usdtb
+  call: '0xc139190f447e929f090edeb554d95abb8b18ac1c'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x051f1d88f0af5763fb888ec4378b4d8b29ea3319'
+  is: '100000000000000'
+  says: USDtb held by the TokenBridge, in raw token units
+  for:
+  - notes
+- id: tb-uni
+  call: '0x1f9840a85d5af5bf1d1762f925bdaddc4201f984'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x051f1d88f0af5763fb888ec4378b4d8b29ea3319'
+  is: '718866410161203165392'
+  says: UNI held by the TokenBridge, in raw token units
+  for:
+  - notes
+- id: tb-aave
+  call: '0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x051f1d88f0af5763fb888ec4378b4d8b29ea3319'
+  is: '87865023970000000'
+  says: AAVE held by the TokenBridge, in raw token units
+  for:
+  - notes
+- id: tb-mkr
+  call: '0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x051f1d88f0af5763fb888ec4378b4d8b29ea3319'
+  is: '211113512924516667'
+  says: MKR held by the TokenBridge, in raw token units
+  for:
+  - notes
+- id: tb-ldo
+  call: '0x5a98fcbea516cf06857215779fd812ca3bef1b32'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x051f1d88f0af5763fb888ec4378b4d8b29ea3319'
+  is: '19112998800000000000000'
+  says: LDO held by the TokenBridge, in raw token units
+  for:
+  - notes
+- id: tb-shib
+  call: '0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x051f1d88f0af5763fb888ec4378b4d8b29ea3319'
+  is: '476348896969123349318382940'
+  says: SHIB held by the TokenBridge, in raw token units
+  for:
+  - notes
+- id: tb-lusd
+  call: '0x5f98805a4e8be255a32880fdec7f6728c6568ba0'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x051f1d88f0af5763fb888ec4378b4d8b29ea3319'
+  is: '5973405056775584386822'
+  says: LUSD held by the TokenBridge, in raw token units
+  for:
+  - notes
+- id: tb-usdp
+  call: '0x8e870d67f660d95d5be530380d0ec0bd388289e1'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x051f1d88f0af5763fb888ec4378b4d8b29ea3319'
+  is: '2005459719105693493'
+  says: USDP held by the TokenBridge, in raw token units
+  for:
+  - notes
+- id: tb-comp
+  call: '0xc00e94cb662c3520282e6f5717214004a7f26888'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x051f1d88f0af5763fb888ec4378b4d8b29ea3319'
+  is: '1507576290550225297703'
+  says: COMP held by the TokenBridge, in raw token units
+  for:
+  - notes
+- id: tb-1inch
+  call: '0x111111111117dc0aa78b770fa6a738034120c302'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x051f1d88f0af5763fb888ec4378b4d8b29ea3319'
+  is: '111000000000000000000'
+  says: 1INCH held by the TokenBridge, in raw token units
+  for:
+  - notes
+- id: tb-ape
+  call: '0x4d224452801aced8b2f0aebe155379bb5d594381'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x051f1d88f0af5763fb888ec4378b4d8b29ea3319'
+  is: '28936510520000000000'
+  says: APE held by the TokenBridge, in raw token units
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -549,6 +675,12 @@ reviews:
     the card no longer implies a total cap: the 10,000 ETH daily limit counts only ETH, the token bridge''s tokens
     (6.92M USDT, 674 wstETH, 28.97 WBTC, 98.8K DAI) have none, and ETH beyond the rollup''s balance is paid as LST;
     (3) whose funds: users who bridged.'
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifiers(0) is this address at the block; roots it accepts pay LineaRollup ETH and TokenBridge tokens; repo valuer sums both to 45,801,180 USD, matching value.usd"
+  claims: "89a3a1c8d6b5d1da79e7e237e76685bdcd27087958828ad038d971d0454f7e93"
 related: []
 ---
 
@@ -579,7 +711,10 @@ LineaRollup (proxy 0xd19d4b5d, implementation 0x052b73d9) finalizeBlocks (LineaR
 - Ruled out: fixing type 0 alone: proof type 1 is set to a second PlonkVerifierFull (0x1d930e3f…) with the same G2 setup point, and the operator picks the type.
 - Ruled out: a total cap: the daily limit counts only a claim's ETH; token claims through the TokenBridge are not limited, and ETH beyond the rollup's balance is paid as LST from 11,813 ETH staked through the YieldManager.
 
+- Escrow: LineaRollup's ETH, TokenBridge's 17 priced tokens (also on type 1's and the PQ-8 card).
+
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: valued at its bridge escrow (was 0, held).

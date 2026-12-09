@@ -2,7 +2,7 @@
 id: contract-af0283b5-fixed-gas-recovery
 format: 2
 title: A dice game's Provable proof check uses a fixed 3,000-gas ecrecover
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The gas is fixed in code with no setter; a failed proof refunds the bet here instead of settling
   it.
@@ -210,6 +210,12 @@ reviews:
     balance, so draws only ever refund; players are paid by contract 0x9f06...2ce8; this address''s 0.0059 ETH pays
     Provable fees (whose operator); answered by the first known sender; Provable dormant. Re-rated MEDIUM to CRITICAL
     by the PQ-14 rule (candidate). Two refuter rounds'' objections were applied; a third round agreed.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytes 60208160808360006001610bb8f1 give ecrecover 3,000 gas; the refund bytes credit the bet back when the proof check returns non-zero; owner setters only set query parameters."
+  claims: "7a4642e0f25be5243905873026bedb315ec60b136a92b8e3b50766f549d4412e"
 related: []
 ---
 

@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Proofs rest on a BN254 trusted setup a CRQC can break; only Aztec Governance can fix it, via a new
   rollup version.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18
@@ -21,7 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
-  basis: held
+  basis: escrow
 activity:
   txs_90d: 18990
 impact: funds-loss
@@ -65,6 +65,38 @@ checks:
   says: Second accumulation with ecAdd
   for:
   - what
+- id: escrow-link
+  call: '0xe37a2663cc9c119ba41572c40fab0bbb23a5402f'
+  fn: getEpochProofVerifier()(address)
+  is: '0x09ae3B0362bCce6E447ce4130c4963630b5a67db'
+  says: Rollup v3's epoch-proof verifier getter returns this card's address.
+  for:
+  - notes
+- id: escrow-portal
+  call: '0xe37a2663cc9c119ba41572c40fab0bbb23a5402f'
+  fn: getFeeAssetPortal()(address)
+  is: '0x534361be805CA30Bdb6404eC5E6cDAFFB3E9f3b3'
+  says: Rollup v3's fee-asset portal, which releases the AZTEC fee token on a proven epoch.
+  for:
+  - notes
+- id: escrow-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x534361be805CA30Bdb6404eC5E6cDAFFB3E9f3b3'
+  is: '0'
+  says: The fee portal holds no ETH.
+  for:
+  - notes
+- id: escrow-balance-aztec
+  call: '0xa27ec0006e59f245217ff08cd52a7e8b169e62d2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x534361be805CA30Bdb6404eC5E6cDAFFB3E9f3b3'
+  is: '23098217377439019832368'
+  says: AZTEC held by the fee portal, in raw token units; AZTEC has no Chainlink feed in tools/tokens.json, so it prices as $0.
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -79,7 +111,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: escrow-link: rollup v3's getEpochProofVerifier() is this address; fee portal holds 23,098 AZTEC, unpriced in tools/tokens.json, so 0 USD escrow, stated in notes"
+  claims: "aa77ab8f12abec76727f7b208882083c24705ddc0414cb922e4039bfdb9155ba"
 related: []
 ---
 
@@ -103,8 +141,10 @@ Rollup v3's EpochProofLib calls epochProofVerifier.verify(proof, publicInputs) o
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Verifier is immutable in the rollup; no setter
 - Ruled out: Rollup's own AZTEC and validator stake not reachable via forged proof
+- Escrow: a forged epoch proof releases portal funds; the identifiable portal is the FeeJuicePortal (~23,098 AZTEC). AZTEC has no Chainlink feed in tools/tokens.json, so this prices as $0; other, per-token user portals exist but are not enumerated here.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: basis set to escrow (was held); the fee portal's ~23,098 AZTEC is unpriced by tools/tokens.json, so usd stays 0.

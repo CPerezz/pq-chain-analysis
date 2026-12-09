@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Pairing-based fflonk proofs fall to a quantum attacker; ZKsync governance can repoint chains to a
   new verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

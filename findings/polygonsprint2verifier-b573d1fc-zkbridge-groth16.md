@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: A recovered setup trapdoor forges proofs; MEDIUM as Polyhedra's Safe can repoint updaters to a post-quantum
   verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18
@@ -19,8 +19,8 @@ contract:
   code_url: https://etherscan.io/address/0xb573d1fcd7f1a8528033d58998d931670a717e6d#code
   copies: 1
 value:
-  usd: 0
-  basis: held
+  usd: 68
+  basis: escrow
 activity:
   txs_90d: 0
 impact: funds-loss
@@ -93,6 +93,68 @@ checks:
   for:
   - evidence-1
   - what
+- id: active
+  call: '0xcc069839654d10ebe29229a9f44bbb0a8056b28d'
+  fn: validatorVerifier(uint8)(address)
+  args:
+  - 2
+  is: '0xb573d1fcd7f1a8528033d58998d931670a717e6d'
+  says: 'the Polygon validator-set updater''s verifier slot 2 is this address'
+  for:
+  - notes
+- id: chain-link
+  call: '0xa8a4547be2ece6dde2dd91b4a5adfe4a043b21c7'
+  fn: blockUpdaters(uint16)(address)
+  args:
+  - 4
+  is: '0xcc069839654d10ebe29229a9f44bbb0a8056b28d'
+  says: 'the zkBridge V1 endpoint routes chain id 4 (Polygon) to this updater'
+  for:
+  - notes
+- id: pool-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x89a56ff41a4be1360f780c5abfba8fd7eced2c7a'
+  is: '5083620827549272'
+  says: 'ETH held by the zkBridge Bridge/Pool contract, in wei'
+  for:
+  - notes
+- id: pool-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x89a56ff41a4be1360f780c5abfba8fd7eced2c7a'
+  is: '59106705'
+  says: 'USDT held by the zkBridge Bridge/Pool contract, in raw token units'
+  for:
+  - notes
+- id: pool-weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x89a56ff41a4be1360f780c5abfba8fd7eced2c7a'
+  is: '100000000000'
+  says: 'WETH held by the zkBridge Bridge/Pool contract, in raw token units'
+  for:
+  - notes
+- id: pool-zkj
+  call: '0xc71b5f631354be6853efe9c3ab6b9590f8302e81'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x89a56ff41a4be1360f780c5abfba8fd7eced2c7a'
+  is: '72381914185344113976372'
+  says: 'ZKJ held by the zkBridge Bridge/Pool contract, in raw token units; ZKJ is not in tools/tokens.json, so it prices as $0'
+  for:
+  - notes
+- id: pool-pay
+  source: '0xb74fc0398cd923be98fb8e27d4aea277fa4c481a'
+  file: src/Bridge.sol
+  line: 120
+  has: 'IERC20(_poolInfo[poolId].token).safeTransfer(recipient, amount);'
+  says: 'zkReceive pays the recipient from the pool''s own balance (ETH at line 118) once the endpoint accepts the block proof'
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -106,7 +168,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: active/chain-link: the updater's verifier slot is this address and endpoint 0xa8a4547b routes the chain to it; the pool's zkBridgeEndpoint() is that endpoint, zkReceive requires it; pool 68.22 USD"
+  claims: "18ac3654ceec23a557136b3b287bc6b376c4ce2408f0f81785f9d17f2a22efcc"
 related: []
 ---
 
@@ -129,8 +197,10 @@ verifyProof(a,b,c,input) (line 180) loads the constant verifying key from verify
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: The contract holds no funds and has no owner or upgrade path; it is fixed by repointing the updater.
+- Escrow: the zkBridge V1 Bridge/Pool contract (0x89a56ff4…), which pays recipients from its own ETH, USDT and WETH balance once the endpoint's `validateTransactionProof` accepts a block this verifier confirmed; also holds 72.38M ZKJ, not in tools/tokens.json. Same value on every zkBridge V1 verifier card, not additive.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: valued at the escrow a forged proof releases (was 0, held).

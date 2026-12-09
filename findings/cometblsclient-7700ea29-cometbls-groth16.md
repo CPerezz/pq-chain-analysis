@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Groth16 on BN254 breaks with a quantum computer; Union's admin can fix it by upgrading the client,
   so MEDIUM.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18
@@ -21,8 +21,8 @@ contract:
   copies: 1
   upgradeable: 'yes'
 value:
-  usd: 0
-  basis: held
+  usd: 1816
+  basis: escrow
 activity:
   txs_90d: 111
 impact: funds-loss
@@ -88,6 +88,59 @@ checks:
   - action
   - evidence-3
   - justification
+- id: client-reg
+  call: '0xee4ea8d358473f0fcebf0329feed95d56e8c04d7'
+  fn: clientRegistry(string)(address)
+  args:
+  - 'cometbls'
+  is: '0x7700ea295f62989d2c98721389a521c96fe3c4c0'
+  says: 'the IBC handler''s live cometbls client is this address'
+  for:
+  - notes
+- id: zkgm-weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x5fbe74a283f7954f10aa04c2edf55578811aeb03'
+  is: '343281563321359793'
+  says: 'WETH held by Union''s ZKGM app, in raw token units'
+  for:
+  - notes
+- id: zkgm-lbtc
+  call: '0x8236a87084f8b84306f72007f36f2618a5634494'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x5fbe74a283f7954f10aa04c2edf55578811aeb03'
+  is: '1858783'
+  says: 'LBTC held by Union''s ZKGM app, in raw token units'
+  for:
+  - notes
+- id: zkgm-u
+  call: '0xba5ed44733953d79717f6269357c77718c8ba5ed'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x5fbe74a283f7954f10aa04c2edf55578811aeb03'
+  is: '63898501161959769901712481'
+  says: 'U held by Union''s ZKGM app, in raw token units; U is not in tools/tokens.json, so it prices as $0'
+  for:
+  - notes
+- id: zkgm-unibtc
+  call: '0x004e9c3ef86bc1ca1f0bb5c7662861ee93350568'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x5fbe74a283f7954f10aa04c2edf55578811aeb03'
+  is: '7447697'
+  says: 'UNIBTC held by Union''s ZKGM app, in raw token units; UNIBTC is not in tools/tokens.json, so it prices as $0'
+  for:
+  - notes
+- id: zkgm-pay
+  source: '0x384932cb4bd2a41263713cef81b642d76eb7e5a2'
+  file: contracts/apps/ucs/03-zkgm/TokenOrder.sol
+  line: 87
+  has: 'IERC20(quoteToken).safeTransfer(receiver, quoteAmount);'
+  says: 'ZKGM pays the receiver from its own balance once a packet verifies against a client this contract anchors'
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -101,7 +154,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: client-reg; ZKGM.IBC_HANDLER() is 0xee4ea8d3, and ZKGM channel 2's connection uses client 1 of type cometbls, implementation this address; ZKGM 1,815.58 USD"
+  claims: "3d40a16ebc49739feed156d37300351ec5f279bbb87bdec62554fcf541d6dcfb"
 related: []
 ---
 
@@ -125,8 +184,10 @@ IBCHandler.updateClient calls CometblsClient.updateClient (onlyIBC), then verify
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: The client itself holds no escrow; the funds sit in Union's ZKGM app.
+- Escrow: Union's ZKGM app (0x5fbe74a2…), reached through channels whose connections resolve to this client (directly, or via a state-lens client's `l1ClientId`); holds WETH and LBTC priced, plus large U and UNIBTC balances not in tools/tokens.json, priced at $0.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: valued at ZKGM's escrow (was 0, held).

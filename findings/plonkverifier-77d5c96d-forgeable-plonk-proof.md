@@ -6,7 +6,7 @@ status: confirmed
 severity: LOW
 justification: One live account holding the rollup's verifier-removal role can delete this verifier with a single
   call.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18
@@ -18,8 +18,8 @@ contract:
   code_url: https://etherscan.io/address/0x77d5c96db33314244460cf89dd599525d7f3f847#code
   copies: 1
 value:
-  usd: 0
-  basis: held
+  usd: 3035
+  basis: escrow
 activity: {}
 impact: funds-loss
 action: Remove proof type 1 from the rollup with unsetVerifierAddress(1), from the account that holds the verifier-unsetter
@@ -207,6 +207,24 @@ checks:
   says: 'the role holder has sent transactions: a live key'
   for:
   - justification
+- id: rollup-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x2f3c205613d9451f88e19e011ed23775afe00c41'
+  is: '1681792556103443200'
+  says: ETH held by the rollup proxy, in wei
+  for:
+  - notes
+- id: rollup-weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x2f3c205613d9451f88e19e011ed23775afe00c41'
+  is: '100000000000'
+  says: WETH held by the rollup proxy, in raw token units (negligible)
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -233,6 +251,12 @@ reviews:
   rating: LOW
   note: 'kept: Second refuter (D-028) agrees on every part. Both refuters agree; Claude read the sheet. LOW, kept
     as before.'
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifiers1: the rollup's proof type 1 is this address; claim pays ETH under a stored root (L1MessageService 92-127); valuer: 3,034.90 USD, rounding to 3,035"
+  claims: "1604c38997d9cc47d44221ed794bb4c59c0fec7a243167cd5527dc0db6240506"
 related: []
 ---
 
@@ -261,8 +285,10 @@ PlonkVerifier.Verify (gnark, BN254) derives challenges, folds the openings and e
 - Ruled out: wrong-code: the verified source at this address is the gnark PlonkVerifier with the pairing call; the rollup calls Verify(bytes,uint256[]) on it.
 - Ruled out: value-whose: this address holds nothing; the money at stake is the rollup proxy's ETH (1.68 ETH read with eth_getBalance at the block, no check kind re-reads a balance, so no amount is on the card and whose is left empty).
 - Ruled out: Separate exposures, not folded in: proof type 3 (0xe067e013) is the verifier the rollup's last finalization used and has the same weakness; 0xbbef10ce, one ECDSA key that has signed, also holds VERIFIER_SETTER_ROLE and owns the ProxyAdmin.
+- Escrow: the rollup proxy's 1.6818 ETH (rollup-eth) and negligible WETH (rollup-weth) that claimMessageWithProof pays against a false finalized root, 3,035 USD; whose stays unset (not read here).
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: valued at the rollup's escrow (was 0, held).

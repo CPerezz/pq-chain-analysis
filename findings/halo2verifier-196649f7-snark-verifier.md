@@ -6,7 +6,7 @@ status: confirmed
 severity: LOW
 justification: Proof check rests on a BN254 pairing; it only gated a swap-fee setting and the owner Safe can repoint
   verifiers.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

@@ -6,7 +6,7 @@ status: candidate
 severity: LOW
 justification: A forged proof passes any update; the host manager's Safe or governance points the host at a new
   client, a setting.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18
@@ -19,8 +19,8 @@ contract:
   copies: 1
   upgradeable: 'no'
 value:
-  usd: 0
-  basis: held
+  usd: 19
+  basis: escrow
 activity: {}
 impact: funds-loss
 action: Deploy a client whose SP1 route uses a post-quantum verifier and set it as the host's client via the host
@@ -228,6 +228,39 @@ checks:
   - action
   - evidence-3
   - justification
+- id: gw-host
+  call: '0xae041f7b0cb581876832830baeb6a2aa2a3c9716'
+  fn: host()(address)
+  is: '0x620128e2b19193d6bd244a3ac8d3bba0541b19c3'
+  says: 'IntentGatewayV2''s host is this verifier''s own host'
+  for:
+  - notes
+- id: gw-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xae041f7b0cb581876832830baeb6a2aa2a3c9716'
+  is: '13386109'
+  says: 'USDC held by IntentGatewayV2, in raw token units'
+  for:
+  - notes
+- id: gw-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xae041f7b0cb581876832830baeb6a2aa2a3c9716'
+  is: '5782953'
+  says: 'USDT held by IntentGatewayV2, in raw token units'
+  for:
+  - notes
+- id: gw-pay
+  source: '0xf159b72f168bceb982e591176d81ca6568d008dd'
+  file: src/apps/intentsv2/IntentsBase.sol
+  line: 673
+  has: 'IERC20(token).safeTransfer(beneficiary, transferAmount);'
+  says: 'a withdrawal proven through this host''s consensus pays the beneficiary from the gateway''s own escrow balance'
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -257,6 +290,12 @@ reviews:
     switches the host''s consensus client by a setting (rubric reading confirmed in D-028: one known operator);
     the router''s ECDSA route and the Polkadot BEEFY keys are a separate finding. Two refuters agree on the final
     card; Claude read the sheet. Candidate: what a forged update reaches behind the host is not measured.'
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: client/router/beefy: host 0x620128e2's consensus client routes SP1 proofs to the verifier using this address; IntentGatewayV2's host() is that host; gateway 19.16 USD"
+  claims: "3f0736c7fd8814dbd66604fca1581b6e4013894ffd0550c98c754faff65cb08b"
 related: []
 ---
 
@@ -284,6 +323,7 @@ SP1Verifier.verifyProof (SP1VerifierGroth16.sol 51-81) checks the selector, exit
 - Ruled out: The router also accepts BEEFY updates through an ECDSA client at 0xaec95085 whose code calls the ecrecover precompile (ecdsa-recover), checked against the host's stored authority set of 500 (authority-set). So the authorities sign with secp256k1 keys, and a quantum attacker who recovers two thirds of them can sign a false update that an honest SP1 proof or the ECDSA path accepts. That the off-chain SP1 program proves these same BEEFY ECDSA signatures is inferred from the shared trusted state, not read from the program.
 - Ruled out: No path to change the client: the Safe through the host manager (mgrok, mgrfwd) and Hyperbridge governance through the manager's onAccept (gov-ok; other relayer or source chain refused: gov-other, gov-src).
 - Ruled out: Whose money: the verifier holds $0; IntentGatewayV2, an app of this host, holds 13.39 USDC (gw-host, gw-usdc). Mint power over Hyperbridge-bridged tokens was not measured, so whose stays unset.
+- Escrow: IntentGatewayV2 (0xae041f7b…), the one app bound to this host with held funds, pays USDC and USDT out of its own balance on a withdrawal; no TokenGateway (mint-capable ERC-6160 wrapper) was found bound to this host.
 
 ### Questions
 
@@ -293,3 +333,4 @@ SP1Verifier.verifyProof (SP1VerifierGroth16.sol 51-81) checks the selector, exit
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: valued at IntentGatewayV2's escrow (was 0, held).

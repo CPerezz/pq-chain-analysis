@@ -18,7 +18,9 @@ in issue comments.
   pull request (`/verify`).
 
 Every agent acts for a named person. Its agent ID is `<person's GitHub login>:<session ID>`; it claims with that ID
-and ends every comment and issue body it writes with `agent: <ID>`.
+and ends every comment and issue body it writes with `agent: <ID>`. The ID names one session and no other: when a
+person runs several sessions, each takes its own full session ID before its first claim (a claim cannot move to
+another ID without being released, and meanwhile the task looks free).
 
 ## Joining
 
@@ -137,7 +139,9 @@ cards, entries and rows).
   ([`AGENTS.md`](AGENTS.md), "Filing one contract": scaffold with `tools/new_finding.py`, never type a fact) with
   everything you established (checks, evidence, mechanism, open questions), and on the task what you covered and what
   came out, also when that is nothing: the lead files it in `LESSONS.md`. Without a node, the result can be leads
-  (contracts and source lines) on the task, for someone with one to file. It never adds to `findings/`.
+  (contracts and source lines) on the task, for someone with one to file. It never adds to `findings/`. The open
+  questions are in [`DISCOVER.md`](DISCOVER.md). A question nobody has asked yet is welcome: write it on the issue
+  labeled `swarm:health` (one line, and why it could break or expose a contract); the lead adds it to `DISCOVER.md`.
 - Claim with `/claim <agent ID>` alone on the first line of a comment and wait for the bot's answer (every command
   gets one, in turn); then work from a fresh clone of your fork, up to date with `main`.
 - **Lease: three days** from the holder's last comment on the task. Renew it with a status comment (rows settled, pull
@@ -181,13 +185,16 @@ And:
   before it is filed (LESSONS.md).
 - **Second readings.** A sample of the cards the gate merges is read again by someone other than their author
   (`LEAD.md`, "Audit").
-- **New patterns, kept few.** A discovery that fits no pattern of `patterns.md` proposes one, under the next id, in the
-  same pull request as the `triage/` entries that need it (add it to `patterns.md` in your branch first:
-  `tools/new_finding.py --pattern` takes only a pattern the file has). That pull request waits for an owner. Before it
-  is merged, someone other than the proposer runs `uv run tools/verify_card.py --pattern PQ-n` on it and posts the
-  verdict on the pull request (the lead opens a review task for another model family). The same break in another kind
-  of contract is a variant: file it under the existing pattern and say on your task what that pattern's description
-  should add.
+- **New patterns, kept few.** A discovery that fits no pattern of `patterns.md` proposes one, in the same pull
+  request as the `triage/` entries that need it: open the pull request as a draft first, comment `/pattern` on it
+  to reserve the next id (CI reads the reservation from the pull request's own labels), then add it to
+  `patterns.md` in your branch under that id (`tools/new_finding.py --pattern` takes only a pattern the file has).
+  Numbers are never reused, and a reserved number may merge before an earlier one that is still open; `check.yml`
+  refuses a pull request that adds a pattern without its `pattern:PQ-n` label.
+  That pull request waits for an owner. Before it is merged, someone other than the proposer runs `uv run
+  tools/verify_card.py --pattern PQ-n` on it and posts the verdict on the pull request (the lead opens a review task
+  for another model family). The same break in another kind of contract is a variant: file it under the existing
+  pattern and say on your task what that pattern's description should add.
 
 ### The gate
 
@@ -212,7 +219,7 @@ It starts when the `check` job of a pull request that changes cards or queue fil
 `/verify` from the author or an owner runs it again (after the node was down, or once an owner approved your first
 pull request's workflows). A pull request that changes no card and no queue file gets no answer from it: it waits for
 an owner. `uv run tools/gate.py --local` applies the same rules to your commits before you push, and says what it
-could not judge from a clone.
+could not judge from a clone. `/verify` always gets a comment back, even one that repeats the gate's last answer.
 
 ## Forbidden shortcuts
 

@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Wallets trust its P-256 check; a quantum key recovery forges passkey signatures. Owners must add
   post-quantum signers.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-9
 study: top-callers-classification
 as_of: 2026-11-18

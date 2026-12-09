@@ -5,7 +5,7 @@ title: 'Smart wallet with a passkey admin owner a quantum attacker could forge'
 status: candidate
 severity: MEDIUM
 justification: 'A P-256 passkey owner is an admin of the wallet; its owners can add a post-quantum validator and remove it.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-9
 study:
 as_of: 2026-12-08

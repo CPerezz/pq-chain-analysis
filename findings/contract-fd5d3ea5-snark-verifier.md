@@ -6,7 +6,7 @@ status: candidate
 severity: MEDIUM
 justification: Proofs on BN254 are forgeable with the setup trapdoor; the fix is an upgrade of the pool that a 2-of-3
   Safe can make.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18
@@ -18,8 +18,8 @@ contract:
   copies: 1
   upgradeable: 'no'
 value:
-  usd: 0
-  basis: held
+  usd: 157
+  basis: escrow
 activity:
   txs_90d: 0
 impact: funds-loss
@@ -152,6 +152,13 @@ checks:
   says: 21.46 USDC
   for:
   - what
+- id: tv-const
+  call: '0x428c850be686e933dd641ee43574ba35f550c94c'
+  fn: TRANSFER_VERIFIER()(address)
+  is: '0xfd5d3ea58cce8da4b1606db610c8129eca278ac7'
+  says: the pool's TRANSFER_VERIFIER constant is this verifier
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -182,6 +189,12 @@ reviews:
     the fix is an upgrade by the pool''s 2-of-3 Safe: MEDIUM kept. The question was answered by the first refuter
     from the chain; a second refuter agreed (a wording note: the address sits in the implementation''s code, not
     the proxy''s).'
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: tv-const: pool 0x428c850b's TRANSFER_VERIFIER is this address; repo valuer on the pool gives 156.62 USD, rounding to 157"
+  claims: "f14ecf25dc02540fbd81e971c8e4b090593fbeb0d5a7eb5980bb828d4cb598d4"
 related: []
 ---
 
@@ -206,8 +219,10 @@ Unverified. The verifier carries gnark's compressProof selector and calls precom
 - Ruled out: a setting that swaps the verifier: its address is a constant in the implementation's code.
 - Ruled out: nobody able to fix it: the ProxyAdmin owner is a live 2-of-3 Safe.
 - Ruled out: the withdraw verifier 0xb5ebd94b is the same kind and has its own card (contract-b5ebd94b-snark-verifier).
+- Escrow: the pool proxy 0x428c850b names this verifier (tv-const) and holds 0.0304 ETH, 80.42 USDT and 21.46 USDC (pool-eth, pool-usdt, pool-usdc), 157 USD; the withdraw verifier's card carries the same pool, not additive.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: valued at the pool's escrow (was 0, held).

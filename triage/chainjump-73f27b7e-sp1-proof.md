@@ -5,7 +5,7 @@ title: 'ETH-to-XMR swaps pay solvers on quantum-forgeable SP1 payment proofs'
 status: candidate
 severity: LOW
 justification: 'A forged payment proof pays a solver a swap''s ETH; the SP1 gateway''s owner can freeze the route it uses.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08
@@ -25,7 +25,7 @@ contract:
 value:
   usd: 0
   whose: users
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -102,12 +102,25 @@ checks:
   for:
   - justification
   - action
+- id: no-escrow-now
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0x73f27b7eec07f16ffd2919509093f57a0178d6fa']
+  is: '0'
+  says: ETH held by the contract at this block, in wei
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: payout: settle pays the swap's escrowed ETH after the proof check (Chainjump.sol 229, 240); no-escrow-now: 0 ETH at the block, so escrow 0 USD"
+  claims: "3f927aaf5e71651129ece84dfe31a2e752ae70ed67eca61c585c38dc0de09cc5"
 related: []
 ---
 
@@ -136,11 +149,13 @@ createIntent escrows the user's ETH; solvers bid with a bond; settle (Chainjump.
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - SP1_VERIFIER() is the gateway 0x397a5f7f; routes(0x4388a21c) is v6.1.0, unfrozen.
 - Found from XATU traces: 13 transactions in which it calls the gateway, blocks 25,940,000 to 26,588,000.
+- Escrow: createIntent escrows each swap's ETH and settle (203-241) pays it out on a proof the stored verifier accepts (no-escrow-now); the contract holds no ETH at this block, so usd stays 0 (it varies with open intents).
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #350; proposed LOW.
+- 2026-12-09: basis set to escrow (was held); the contract holds no ETH at this block, so usd stays 0.
 
 ### Questions
 

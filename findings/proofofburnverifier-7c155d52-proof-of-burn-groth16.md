@@ -6,7 +6,7 @@ status: confirmed
 severity: CRITICAL
 justification: A recovered setup trapdoor lets forged burn proofs verify; the verifier is immutable, so WORM must
   redeploy.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18
@@ -68,6 +68,40 @@ checks:
   for:
   - evidence-2
   - what
+- id: beth-link
+  call: '0x5624344235607940d4d4ee76bf8817d403eb9cf8'
+  fn: proofOfBurnVerifier()(address)
+  is: '0x7c155d52b78799d4975417a3815cde8c5aec434f'
+  says: BETH's proof-of-burn verifier is this address
+  for:
+  - evidence-1
+  - what
+- id: beth-check
+  source: '0x5624344235607940d4d4ee76bf8817d403eb9cf8'
+  file: src/BETH.sol
+  line: 222
+  has: proofOfBurnVerifier.verifyProof(_mintParams.pA, _mintParams.pB, _mintParams.pC, [commitment]),
+  says: BETH's mintCoin requires this verifier's proof before minting
+  for:
+  - evidence-1
+  - what
+- id: beth-mint
+  source: '0x5624344235607940d4d4ee76bf8817d403eb9cf8'
+  file: src/BETH.sol
+  lines:
+  - 232
+  - 236
+  has: mintAndTransfer(
+  says: after the proof check, mintCoin mints new BETH to the prover, broadcaster and receiver
+  for:
+  - what
+- id: beth-supply
+  call: '0x5624344235607940d4d4ee76bf8817d403eb9cf8'
+  fn: totalSupply()(uint256)
+  is: '80736329048278851299'
+  says: BETH supply at the block, in raw token units (18 decimals)
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -75,7 +109,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: ''
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: beth-link: BETH.proofOfBurnVerifier() is this address; mintCoin mints new BETH via mintAndTransfer (_mint, BETH.sol 112), so 0 USD held"
+  claims: "6fbb4cacbc1703aded9092798fb8d03c5edb824a9ce4b0ed509189153159c6c9"
 related: []
 ---
 
@@ -99,8 +139,10 @@ ProofOfBurnVerifier.verifyProof (line 62) takes pA, pB, pC and one public signal
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: The verifier holds no funds itself.
 - Ruled out: The verifier is not upgradeable.
+- Ruled out: a forged proof mints new BETH (beth-mint) rather than releasing a pot the contract already holds, and that is not the permit AGENTS.md's market-cap basis names, so the card stays $0 held; BETH's supply at the block is recorded (beth-supply) and BETH is not priced by tools/tokens.json.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: re-checked for an escrow or market-cap value; kept $0 held, a mint has no pot and does not fit market-cap (active link to BETH.mintCoin added; BETH supply recorded, unpriced).

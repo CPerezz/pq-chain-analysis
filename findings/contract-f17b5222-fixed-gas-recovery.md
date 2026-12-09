@@ -2,7 +2,7 @@
 id: contract-f17b5222-fixed-gas-recovery
 format: 2
 title: Unverified dice contract checks its only RandomDS proof with fixed gas
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: Only source is RandomDS, checked with a fixed 3,000-gas ecrecover; no other source exists.
 category: breaks-at-activation
@@ -223,6 +223,12 @@ reviews:
     unregistered (dormant). Depositors withdraw their own balances directly with withdraw(uint256), unsigned: liveness.
     Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). The first refuter''s objections (the sweep sentence,
     the direct withdraw) were applied by the author; a second round agreed.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytes 60208160808360006001610bb8f1 call address 1 with a literal 3,000 gas in the RandomDS proof check; URL (55524c) is absent, so random is the only source; no proxy."
+  claims: "4bb9be627827500fe81a15e53bb61610124bfd373fec681f458199738270f275"
 related: []
 ---
 

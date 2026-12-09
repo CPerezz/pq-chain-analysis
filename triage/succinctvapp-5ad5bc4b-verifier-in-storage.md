@@ -5,7 +5,7 @@ title: Succinct's prover network pays out PROVE on quantum-forgeable proofs
 status: candidate
 severity: LOW
 justification: 'A forged step proof can credit any withdrawal of the PROVE deposits; the owner can repoint the stored verifier.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08
@@ -25,7 +25,7 @@ contract:
 value:
   usd: 0
   whose: users
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -88,12 +88,25 @@ checks:
   for:
   - what
   - evidence-2
+- id: prove-balance
+  call: '0x6bef15d938d4e72056ac92ea4bdd0d76b1c4ad29'
+  fn: balanceOf(address)(uint256)
+  args: ['0x5ad5bc4b18f7c173dce17a57682cb0dc8788951f']
+  is: '658831303295380566915035'
+  says: PROVE held by the vApp, in raw token units; not in tools/tokens.json, so it prices as $0
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: payout (SuccinctVApp.sol 3281) pays PROVE out of the vApp; it holds about 658,831 PROVE (prove-balance), absent from tools/tokens.json, so escrow 0 USD"
+  claims: "cd8ef15386b5e841f93782c76b6a50fa5d7e8baee6db1482d4bea84d6b9b4f46"
 related: []
 ---
 
@@ -121,11 +134,13 @@ step (SuccinctVApp.sol line 3047, auctioneer only) calls ISP1Verifier(verifier).
 - Sourcify/Blockscout for 0xaf441118458f10a7d6104c343a17e9898c12a66c: verified, name SuccinctVApp
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Found from XATU traces: the implementation calls the SP1 gateway 0x397a5f7f in 566 transactions from block 25,890,000. PROVE is not in tools/tokens.json, so value.usd leaves out the 658,831 PROVE the vApp holds at the block.
+- Escrow: a forged step pays Withdraw receipts in PROVE out of the vApp's own balance (prove-balance); PROVE is unpriced in tools/tokens.json, so usd stays 0.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #309.
+- 2026-12-09: basis set to escrow (was held): the vApp's ~658,831 PROVE is unpriced by tools/tokens.json, so usd stays 0.
 
 ### Questions
 

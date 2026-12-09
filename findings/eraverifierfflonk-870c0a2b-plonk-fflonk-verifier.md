@@ -5,7 +5,7 @@ title: ZKsync EraVerifierFflonk accepts BN254 proofs a quantum attacker could fo
 status: confirmed
 severity: MEDIUM
 justification: Pairing-based proofs fall to a quantum attacker; ZKsync governance can repoint chains to a new verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18
@@ -56,6 +56,20 @@ checks:
   - evidence-1
   - justification
   - what
+- id: escrow-dual
+  call: '0x32400084c286cf3e17e7b677ea9583e60a000324'
+  fn: getVerifier()(address)
+  is: '0x5d5d33b16d9e79d9d9b8196ec760e70a31a44711'
+  says: Chain 324's diamond names the DualVerifier that routes proofs to this leg.
+  for:
+  - notes
+- id: escrow-leg
+  call: '0x5d5d33b16d9e79d9d9b8196ec760e70a31a44711'
+  fn: FFLONK_VERIFIER()(address)
+  is: '0x870c0a2bd4f253dd867b2239a0d8d86f87d64128'
+  says: The DualVerifier routes proofs of this type to this address.
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -69,7 +83,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: escrow-dual/escrow-leg: a live chain's getVerifier names the DualVerifier whose leg getter is this address; $0 held is right, its escrow counts once on that DualVerifier's card"
+  claims: "7e974ca23cb5c510a097a3b74e791b9fb252e7c77d6d09507a674922429b1dad"
 related: []
 ---
 
@@ -93,8 +113,10 @@ A DualVerifier's verify routes proof type 0 to its immutable FFLONK_VERIFIER, wh
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Not upgradeable; no admin slot read.
 - Ruled out: Holds no funds itself.
+- Value: proofs reach this leg through DualVerifier 0x5d5d33b1, which chain 324's diamond names; the escrow it guards ($96,733,130) is counted once, on that card, so this card keeps $0.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: value kept at $0: the escrow this leg guards is counted on its DualVerifier's card.

@@ -5,7 +5,7 @@ title: AgglayerGateway passes pessimistic proofs a quantum computer could forge
 status: candidate
 severity:
 justification:
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

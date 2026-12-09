@@ -5,7 +5,7 @@ title: 'Chainjump: trusts SP1 proofs a quantum computer could forge'
 status: candidate
 severity:
 justification:
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08
@@ -25,7 +25,7 @@ contract:
 value:
   usd: 0
   whose:
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -55,12 +55,31 @@ checks:
   has: 30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47
   says: the v6.1.0 verifier's code embeds BN254's base field modulus
   for: [what]
+- id: no-escrow-now
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0x552252a43f38fa6929cd299ec88ab12778ae1b57']
+  is: '0'
+  says: ETH held by the contract at this block, in wei
+  for: [notes]
+- id: same-code
+  code: '0x552252a43f38fa6929cd299ec88ab12778ae1b57'
+  is: contract
+  bytes: 6259
+  says: same code length as the Chainjump ETH/XMR swap (73f27b7e), with createIntent, placeBid, settle and expire activity
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: no-escrow-now: 0 ETH at the block; its runtime code hash equals 73f27b7e's (read on the node), so the same settle payout applies; escrow 0 USD"
+  claims: "e8f3039764ca3675257acbecc34c4f913474d21ca30b704c05e4dc253c0bc979"
 related: []
 ---
 
@@ -87,6 +106,7 @@ Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x
 - owner() and admin() at block 26,588,000: no answer
 - Sourcify/Blockscout for 0x552252a43f38fa6929cd299ec88ab12778ae1b57: verified, name Chainjump
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
+- Escrow: this is another Chainjump deployment (same code as 73f27b7e-sp1-proof, same selectors and activity pattern); settle pays each swap's locked ETH on a proof the stored verifier accepts. The contract holds no ETH at this block (no-escrow-now), so usd stays 0 (it varies with open intents).
 
 ### Questions
 
@@ -97,3 +117,4 @@ Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
+- 2026-12-09: basis set to escrow (was held); the contract holds no ETH at this block, so usd stays 0.

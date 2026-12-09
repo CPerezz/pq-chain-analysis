@@ -6,7 +6,7 @@ status: candidate
 severity: MEDIUM
 justification: Through this blob check exits can be frozen, not funds taken; the batch proof verifier is its own
   card. Upgrade only.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-8
 study: top-callers-classification
 as_of: 2026-11-18

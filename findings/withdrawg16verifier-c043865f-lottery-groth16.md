@@ -6,7 +6,7 @@ status: confirmed
 severity: CRITICAL
 justification: Lottery payouts rest on a fixed BN254 Groth16 key; the code has no upgrade path, so only a new deployment
   fixes it.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18
@@ -21,7 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
-  basis: held
+  basis: escrow
 activity:
   txs_90d: 0
 impact: funds-loss
@@ -60,6 +60,49 @@ checks:
   for:
   - evidence-3
   - what
+- id: foom-link
+  call: '0x239af915abcd0a5dcb8566e863088423831951f8'
+  fn: withdraw()(address)
+  is: '0xc043865fb4d542e2bc5ed5ed9a2f0939965671a6'
+  says: FoomLottery's withdraw verifier is this address
+  for:
+  - evidence-1
+  - what
+- id: foom-check
+  source: '0x239af915abcd0a5dcb8566e863088423831951f8'
+  file: src/FoomLottery.sol
+  line: 407
+  has: require(withdraw.verifyProof( _pA, _pB, _pC, [ _root, _nullifierHash, _rewardbits, uint(uint160(_recipient)), uint(uint160(_relayer)), _fee, _refund ]), "Invalid withdraw proof");
+  says: FoomLottery.collect requires this verifier's proof
+  for:
+  - evidence-1
+  - what
+- id: foom-pay
+  source: '0x239af915abcd0a5dcb8566e863088423831951f8'
+  file: src/FoomLottery.sol
+  line: 428
+  has: _withdraw(_recipient,reward - _fee);
+  says: after the proof check, collect pays the reward in FOOM from FoomLottery's own balance
+  for:
+  - what
+- id: pot-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x239af915abcd0a5dcb8566e863088423831951f8'
+  is: '0'
+  says: FoomLottery's ETH balance at the block
+  for:
+  - notes
+- id: pot-foom
+  call: '0xd0d56273290d339aaf1417d9bfa1bb8cfe8a0933'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x239af915abcd0a5dcb8566e863088423831951f8'
+  is: '15318394467147939628'
+  says: FOOM held by FoomLottery at the block, in raw token units (18 decimals), the pot a forged withdraw proof pays from
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -73,7 +116,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: HIGH
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: foom-link: FoomLottery.withdraw() is this address; collect pays via _withdraw, a token.transfer from the lottery's own FOOM (lines 428, 760): escrow, 0 USD"
+  claims: "afa6cfdf1207b910b53bfaad10b0fffd56004332bfefa0a7a6c6117c47efd677"
 related: []
 ---
 
@@ -98,8 +147,10 @@ verifyProof (line 77) range-checks the seven public signals (lines 188-200). It 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Contract holds no funds itself
 - Ruled out: No proxy or owner on the verifier
+- Value: the escrow is FoomLottery's own pot (pot-eth, pot-foom), which a forged withdraw proof pays out through collect(); FOOM is not priced by tools/tokens.json, so usd stays 0 though the basis is escrow. The same pot backs every FOOM verifier card (withdraw, update1/3/5/11): not additive across them.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: basis changed held to escrow (active link to FoomLottery.collect added, pot balances recorded; FOOM unpriced so usd stays 0; not additive with the other FOOM verifier cards' same pot).
