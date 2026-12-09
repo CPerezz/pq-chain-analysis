@@ -2,7 +2,7 @@
 id: l1escrow-2e669baf-groth16-claim
 format: 2
 title: Zilliqa's migration escrow pays ZIL claims on quantum-forgeable proofs
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged proof could redirect a migrated holder's ZIL; the fix is an implementation upgrade
   through a 48-hour timelock.
@@ -34,6 +34,24 @@ impact: funds-loss
 action: Upgrade to a post-quantum claim verifier through the 48-hour timelock before a Merkle root is set.
 evidence_level: source
 checks:
+- id: upgrade-gate
+  source: '0xa3d02e4535a195f687f4be3406f34e1d3f2aa030'
+  file: src/L1Escrow_v1.sol
+  line: 184
+  has: function _authorizeUpgrade(address) internal override onlyRole(DEFAULT_ADMIN_ROLE) {}
+  says: only the admin role, held by the timelock, can upgrade the implementation.
+  for:
+  - action
+  - justification
+- id: recipient-signal
+  source: '0xa3d02e4535a195f687f4be3406f34e1d3f2aa030'
+  file: src/L1Escrow_v1.sol
+  line: 399
+  has: recipient = address(uint160(pubSignals[1]));
+  says: the recipient of a ZK claim is a public input of the proof.
+  for:
+  - what
+  - notes
 - id: c1
   source: '0xa3d02e4535a195f687f4be3406f34e1d3f2aa030'
   file: src/verifier.sol
@@ -108,7 +126,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds on the node, including the source lines for the Groth16 pairing, the ZK claim gate, the proof-chosen recipient and the timelock-only upgrade. The card is clear, PQ-7 is classical-exposure, and MEDIUM fits: the verifier can be replaced by an upgrade through a live 48-hour timelock. The open question (when the root is set) does not bear on any claim."
+  claims: "4a99f80dc4b2e609a6511c24fc494bec36e4139c81e1af02b4b775329482062e"
 related: []
 ---
 
@@ -143,14 +167,11 @@ by a TimelockController (48-hour minimum delay) whose proposer/executor/cancelle
   new implementation can swap the verifying key or the whole check.
 - Ruled out: ZK claims already draining the escrow -- `root()` is zero and `outstanding()` is zero; no claim has
   been paid yet.
-
-### Questions
-
-- Whether the escrow's `root` will be set, and when, before quantum computers are a threat was not established
-  here.
+- Not established: whether and when the escrow's root will be set; it does not change the rating.
 
 ### History
 
 - 2026-12-09: created at block 26,549,528 (task #465: deployed after the study's snapshot). Judgment written: the
   ZK claim path trusts a BN254 Groth16 proof over an arbitrary (oldAddress, newAddress) pair, fixable only through
   the 48-hour timelock's upgrade; the escrow holds the full 21B ZIL migration supply, unpriced.
+- 2026-12-09: checked by parithosh:01a257b2-5531 (task #670): MEDIUM kept at step 3 (the timelock can upgrade the verifier); the open question on when the root is set moved to Checks, as it does not bear on the rating.

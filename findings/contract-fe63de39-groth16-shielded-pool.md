@@ -2,7 +2,7 @@
 id: contract-fe63de39-groth16-shielded-pool
 format: 2
 title: Shielded USDC pool trusts Groth16 proofs a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Its proofs rest on a BN254 setup trapdoor; one admin key can set a new verifier once post-quantum circuits exist.
 category: classical-exposure
@@ -120,7 +120,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds on the node: the pool's router leads to a Groth16 checker calling the BN254 pairing precompile, the pool's token and balance read as stated, and setGroth16Verifier succeeds from the admin key (a live account without code) and reverts for anyone else. PQ-7 is classical-exposure; MEDIUM fits, as for the confirmed hinkal cards: the admin can switch the verifier, but only after post-quantum circuits are built. The open question (who runs it) bears on no claim."
+  claims: "5d01fe01041e1016803df23c48f8141b01b5a52e2834c72a491af5ce7e4bebb2"
 related:
 - contract-fc8bf8b6-groth16-shielded-pool
 - contract-db5bc04a-groth16-shielded-pool
@@ -147,11 +153,9 @@ Beacon proxy (beacon 0x0ba556e7, owner the key 0x47f1f859) running implementatio
 - Header facts at block 26,590,000.
 - setGroth16Verifier(0x…01) succeeds as an eth_call from the admin and reverts with 0x7bfa4b9f from any other sender.
 - Ruled out: the proxy holds no ETH; Blockscout counts no direct transactions (its activity is internal calls).
-
-### Questions
-
-- Which project runs this pool, and whether it is the same deployer as 0xfc8bf8b6 and 0xdb5bc04a.
+- Not established: which project runs this pool and who deployed it; it does not change the rating.
 
 ### History
 
 - 2026-12-09: reported by CPerezz:01a257fe. Its implementation was created from block 26,445,794 on, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
+- 2026-12-09: checked by parithosh:01a257b2-5531 (task #670): MEDIUM kept at step 3 (the admin key can set a new verifier once post-quantum circuits exist, as for the confirmed hinkal cards); the open question on who runs it moved to Checks, as it does not bear on the rating.

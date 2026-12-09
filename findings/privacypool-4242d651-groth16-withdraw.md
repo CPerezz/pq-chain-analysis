@@ -2,7 +2,7 @@
 id: privacypool-4242d651-groth16-withdraw
 format: 2
 title: A Fhenix privacy pool pays withdrawals on quantum-forgeable Groth16 proofs
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged proof could withdraw others' deposits; the fix is an upgrade by the pool's 2-of-3 Safe.
 category: classical-exposure
@@ -164,7 +164,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds on the node: both Groth16 verifiers gate transact and deposit, a withdrawal pays the recipient the transaction names, and the pool is in use. PQ-7 is classical-exposure; MEDIUM fits, since the verifiers are set only at initialisation and the fix is an implementation upgrade by the ProxyAdmin's 2-of-3 Safe. The open question (encrypted balances) bears on no claim."
+  claims: "96c15d4949f3b58db778a0e4c19b246c514022ca5c98872b3435232ffdfc9617"
 related: []
 ---
 
@@ -190,11 +196,9 @@ This multi-asset privacy pool (Fhenix confidential tokens) accepts a transfer or
 - Value: the pool holds its assets as FHE-encrypted wrapper balances (eUSDC 0xc7c9099d, eWETH 0x3aaac62d), which the value tool does not price, so `value.usd` is 0. The eUSDC wrapper holds 35 USDC in total for all its holders at this block.
 - Verifiers: Groth16Verifier 0xc284f199 (2 inputs) and Groth16Verifier16 0x057f3abc (16 inputs), each verified, no consumer other than this pool; filed here, not as separate cards.
 - Ruled out: a verifier setter: no function other than `initialize` writes `verifier` or `verifier16`.
-
-### Questions
-
-- What the pool's own encrypted balances amount to was not established.
+- Not established: what the pool's own encrypted wrapper balances amount to; it does not change the rating.
 
 ### History
 
 - 2026-12-09: created at block 26,531,363 (task #465: deployed after the study's snapshot). Judgment written: BN254 Groth16 withdraw proofs in an upgradeable pool; MEDIUM as the fix is an upgrade by a 2-of-3 Safe.
+- 2026-12-09: checked by parithosh:01a257b2-5531 (task #670): MEDIUM kept at step 3 (the fix is an upgrade by the ProxyAdmin's 2-of-3 Safe); the open question on the encrypted balances moved to Checks, as it does not bear on the rating.

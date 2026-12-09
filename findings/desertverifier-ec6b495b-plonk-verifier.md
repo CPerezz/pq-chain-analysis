@@ -1,23 +1,23 @@
 ---
-id: zklighterstaterootupgradeverifier-54ceaef9-plonk-verifier
+id: desertverifier-ec6b495b-plonk-verifier
 format: 2
-title: A second ZkLighter state-root verifier accepts forged quantum-made proofs
-status: candidate
+title: ZkLighter's exit-hatch verifier accepts forged quantum-made proofs
+status: confirmed
 severity: MEDIUM
-justification: A forged state root would pass this pairing check; the fix needs the same ZkLighter upgrade as
-  its other verifiers.
+justification: ZkLighter now names this verifier its desert (exit-hatch) check; same exposure and fix as the
+  prior address.
 category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-09
 block: 26590000
 contract:
-  address: "0x54ceaef9cd1e5c87827165d39c77e62bbfcca1c3"
-  name: "ZkLighterStateRootUpgradeVerifier"
+  address: "0xec6b495b02f506fd3027e9235465f3d163c06fdc"
+  name: "DesertVerifier"
   project: lighter
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x54ceaef9cd1e5c87827165d39c77e62bbfcca1c3#code
+  code_url: https://etherscan.io/address/0xec6b495b02f506fd3027e9235465f3d163c06fdc#code
   proxy_of:
   copies: 1
   family:
@@ -25,7 +25,7 @@ contract:
   admin:
 value:
   usd: 485401908
-  whose:
+  whose: users
   basis: escrow
 activity:
   txs_90d:
@@ -34,25 +34,43 @@ impact: funds-loss
 action: Replace this pairing-based verifier with a hash-based (STARK/FRI) verifier through a ZkLighter upgrade.
 evidence_level: source
 checks:
+- id: slot5-before
+  storage: '0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7'
+  slot: 5
+  at: 26438999
+  is: '0x000000000000000000000000975210588389526a3a1def1628e7a4d7abdfd121'
+  says: at the study's block slot 5 still named 0x97521058, so ZkLighter's governance has since repointed its desert verifier.
+  for:
+  - justification
+  - action
 - id: c1
-  source: '0x54ceaef9cd1e5c87827165d39c77e62bbfcca1c3'
-  file: contracts/ZkLighterStateRootUpgradeVerifier.sol
-  line: 891
+  source: '0xec6b495b02f506fd3027e9235465f3d163c06fdc'
+  file: contracts/DesertVerifier.sol
+  line: 904
   has: let l_success := staticcall(gas(), 8, mPtr, 0x180, 0x00, 0x20)
-  says: the proof check ends in a BN254 pairing staticcall to precompile 0x08.
+  says: check_pairing_kzg calls the BN254 pairing precompile 0x08 to decide the proof.
   for:
   - action
   - evidence-1
   - justification
   - what
-- id: live-tx
-  tx: '0x32e27cb6fc11031270f7c41cc679f02e5fb48182d67a8508d5a283a1fd9e1375'
-  to: '0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7'
-  ok: true
-  says: an updateStateRoot call through ZkLighter reached this verifier and succeeded, at block 26,471,953.
+- id: c2
+  source: '0xec6b495b02f506fd3027e9235465f3d163c06fdc'
+  file: contracts/DesertVerifier.sol
+  line: 860
+  has: let check_staticcall := staticcall(gas(), 7, folded_evals_commit, 0x60, folded_evals_commit, 0x40)
+  says: KZG folding uses the BN254 scalar-multiplication precompile 0x07.
   for:
-  - evidence-1
+  - evidence-2
   - what
+- id: desert-slot
+  storage: '0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7'
+  slot: 5
+  is: '0xec6b495b02f506fd3027e9235465f3d163c06fdc'
+  says: ZkLighter now stores this address, not 0x97521058, as its desert (exit-hatch) verifier, in slot 5.
+  for:
+  - evidence-2
+  - notes
 - id: escrow-eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -476,36 +494,43 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds on the node: the gnark PLONK check ends in the BN254 pairing (line 904), ZkLighter's slot 5 names this verifier now and named 0x97521058 at the study's block, so governance repoints it. PQ-7 is classical-exposure; MEDIUM fits, as a ZkLighter upgrade replaces the verifier. whose is users (rollup deposits); the open question bears on no claim."
+  claims: "5272dfd1e415ce4cf96d264ede7eacd56d7998464476e1d4d9f2fdc585fedff9"
 related: []
 ---
 
 ## What happens
 
-ZkLighter reaches this second gnark PLONK verifier through a helper wired in its storage to update its state root. A quantum attacker who holds the BN254 setup trapdoor could forge a root this check accepts.
+ZkLighter switched its desert (exit-hatch) verifier slot to this gnark PLONK BN254 verifier. With the setup trapdoor, a quantum attacker forges a proof this check accepts for a false exit.
 
 ## Evidence
 
-- [Verify](https://etherscan.io/address/0x54ceaef9cd1e5c87827165d39c77e62bbfcca1c3#code) ends in a BN254 pairing staticcall to precompile 8, the same gnark PLONK shape as ZkLighter's other verifiers.
-- [A real updateStateRoot call](https://etherscan.io/tx/0x32e27cb6fc11031270f7c41cc679f02e5fb48182d67a8508d5a283a1fd9e1375) through ZkLighter reached this verifier and succeeded.
+- [check_pairing_kzg](https://etherscan.io/address/0xec6b495b02f506fd3027e9235465f3d163c06fdc#code) accepts a proof on the result of a BN254 pairing staticcall to precompile 8.
+- [ZkLighter's storage](https://etherscan.io/address/0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7#readProxyContract) slot 5 names this address, not the previously carded 0x975210588389526a3a1def1628e7a4d7abdfd121.
 
 ## Reviewer notes
 
 ### Mechanism
 
-A trace of ZkLighter's updateStateRoot call (the referenced tx) shows the proxy reaching this verifier through an internal helper before the call succeeds, at block 26,471,953. The check itself (line 891) is the same gnark PLONK pairing pattern as DesertVerifier and ZkLighterVerifier: a BN254 pairing precompile call decides the proof. Soundness rests on the shared BN254 SRS trapdoor; forging it lets an attacker post a false state root that the rollup then treats as valid, exposing ZkLighter's holdings to whatever that root can release downstream.
+Same gnark PLONK verifier shape as the already-carded desertverifier-97521058: check_pairing_kzg (line 904) runs `staticcall(gas(), 8, mPtr, 0x180, 0x00, 0x20)`; KZG folding (line 860) uses the BN254 scalar-multiplication precompile 0x07. ZkLighter (proxy 0x3b4d794a) at block 26,438,999's snapshot named 0x97521058 in storage slot 5; by this card's block the slot holds this address instead (created at block 26,471,608, inside the task's post-snapshot window), so the earlier card is pinned before the switch. Soundness rests on the BN254 SRS trapdoor staying unknown; a quantum attacker who computes it can forge openings that pass, letting a forged desert-mode exit claim more than a user's balance from what ZkLighter holds.
 
 ### Checks
 
-- eth_getCode at block 26,590,000: a verified PLONK verifier (gnark-generated), same shape as the sibling ZkLighter verifiers.
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone; no DELEGATECALL opcode and no upgrade selector in its own code.
-- Escrow: ZkLighter's holdings at block 26,590,000 (ETH plus every priced token with a positive balance): $485,401,908, the same basis the carded DesertVerifier and ZkLighterVerifier cards for this proxy use (not additive across the three).
-- Ruled out: this verifier itself holds no funds.
-
-### Questions
-
-- Whether this verifier is the rollup's primary state-root check or a secondary/migration path alongside ZkLighterVerifier (0x701bd48e) was not fully traced; both are reachable from ZkLighter's live storage.
+- eth_getCode at block 26,590,000: 7,263 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() and admin() at block 26,590,000: no answer
+- Sourcify/Blockscout for 0xec6b495b02f506fd3027e9235465f3d163c06fdc: verified, name DesertVerifier
+- Escrow: ZkLighter's holdings at block 26,590,000 (ETH plus every priced token with a positive balance): $485,401,908, the same basis the sibling card (desertverifier-97521058, now superseded for this slot) used.
+- Ruled out: this verifier itself holds no funds and has never been called directly.
+- Not established: whether the earlier desert verifier 0x97521058 is still reachable by another path; this card covers the address slot 5 names now, and it does not change the rating.
 
 ### History
 
-- 2026-12-09: created at block 26,471,525 (task #465: deployed after the study's snapshot). Judgment written: wired into ZkLighter's live storage (slot 7, via a helper), a real updateStateRoot call reached it and succeeded; escrow basis matches the proxy's other PQ-7 cards.
+- 2026-12-09: created at block 26,471,608 (task #465: deployed after the study's snapshot). ZkLighter's desert verifier slot (5) now names this address instead of the previously carded 0x97521058; same escrow basis.
+- 2026-12-09: checked by parithosh:01a257b2-5531 (task #670): MEDIUM kept at step 3 (slot 5 was repointed after the study's block, so a ZkLighter upgrade can replace this verifier too); value.whose set to users (rollup deposits); the open question moved to Checks, as it does not bear on the rating.
