@@ -4,7 +4,7 @@ format: 2
 title: 'COEFounderPacks: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The contract is paused at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -80,6 +80,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x392d8584ce1eafdc1a5a5f25422e4d1fe2dc9dd3'
+  file: 'COEFounderPacks.sol'
+  lines: [76, 80]
+  has: 'whenNotPaused'
+  says: 'mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x392d8584ce1eafdc1a5a5f25422e4d1fe2dc9dd3'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x392d8584ce1eafdc1a5a5f25422e4d1fe2dc9dd3'
+  file: 'COEFounderPacks.sol'
+  lines: [111, 112]
+  has: 'function unpause() public onlyOwner { _unpause();'
+  says: 'the owner can unpause it with unpause'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x392d8584ce1eafdc1a5a5f25422e4d1fe2dc9dd3'
+  fn: 'owner()(address)'
+  is: '0x6564b7706e1ffca9f13dd7c3d41c75773847a770'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -87,18 +113,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (paused() read; COEFounderPacks.sol:76); the owner can reopen it with unpause (line 111); recovery against the signer, no 1271 selector."
+  claims: "1a55880e114c6871eebb72af0679d9851b28d97f955c5e091ed6771319255e78"
 related: []
 ---
 
 ## What happens
 
-COEFounderPacks accepts a call to mint only with an ECDSA signature of its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+COEFounderPacks's mint checks its owner's ECDSA signature, and at the block mint is shut: the contract is paused. The owner can unpause it; then a signer that takes real code breaks mint. EIP-7702 delegations still work. Ownership can move first.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0x392d8584ce1eafdc1a5a5f25422e4d1fe2dc9dd3#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0x392d8584ce1eafdc1a5a5f25422e4d1fe2dc9dd3#code) changes the signer.
+- [transferOwnership and unpause](https://etherscan.io/address/0x392d8584ce1eafdc1a5a5f25422e4d1fe2dc9dd3#code) change the signer and reopen mint, which is shut at the block.
 - The signer at the block is [0x6564…a770](https://etherscan.io/address/0x6564b7706e1ffca9f13dd7c3d41c75773847a770), an account without code.
 
 ## Reviewer notes
@@ -111,7 +143,7 @@ mint (contracts/COEFounderPacks.sol, line 76) recovers a signer on line 86 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-12-01, recovering 0x6564…a770; 1 transactions called the address in the 90 days before the block.
+- The signature path is dormant: paused() is true at the block, so mint reverts (line 80). The owner, an account without code that has sent transactions, can unpause it with unpause (line 111); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +151,4 @@ mint (contracts/COEFounderPacks.sol, line 76) recovers a signer on line 86 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

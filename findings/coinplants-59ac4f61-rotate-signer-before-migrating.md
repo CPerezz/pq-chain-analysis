@@ -4,7 +4,7 @@ format: 2
 title: 'CoinPlants: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'WhitelistBuy is closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x59ac4f61c94a5646459091c9d888203d778ba34c'
+  file: 'CoinPlants.sol'
+  line: 69
+  has: 'require(currentState == SaleState.PRESALE, "NOT_LIVE");'
+  says: 'whitelistBuy reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x59ac4f61c94a5646459091c9d888203d778ba34c'
+  fn: 'currentState()(uint8)'
+  is: 0
+  says: 'currentState at the block: whitelistBuy is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x59ac4f61c94a5646459091c9d888203d778ba34c'
+  file: 'CoinPlants.sol'
+  lines: [97, 98]
+  has: 'function setState(SaleState _state) external onlyOwner { currentState = _state;'
+  says: 'the owner can set the state it needs with setState'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x59ac4f61c94a5646459091c9d888203d778ba34c'
+  fn: 'owner()(address)'
+  is: '0xc6490fb050a13f8305aee7346422b0dcb273d0b8'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,17 +124,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: whitelistBuy checks line 75 ECDSA recover == stored signer with no 1271 selector; owner-only setSigner (line 101) rotates it; signer 0xea00\u20262c37 has no code at the block."
   claims: "db90b740d84d0167076df64b38f5b1fffbd0dd18eeeb20162ab16ee2cd3e60b2"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistBuy is shut at the block (currentState() read; CoinPlants.sol:69); the owner can reopen it with setState (line 97); recovery against the signer, no 1271 selector."
+  claims: "caf3143e21680c7c82b492cb37b355f7369b474ac865b99b11d9c0424e3887dd"
 related: []
 ---
 
 ## What happens
 
-CoinPlants accepts a call to whitelistBuy only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+CoinPlants's whitelistBuy checks the stored signer's ECDSA signature and is shut at the block: currentState is not in the state whitelistBuy needs. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [whitelistBuy](https://etherscan.io/address/0x59ac4f61c94a5646459091c9d888203d778ba34c#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x59ac4f61c94a5646459091c9d888203d778ba34c#code) changes the signer; only the owner can call it.
+- [setSigner and setState](https://etherscan.io/address/0x59ac4f61c94a5646459091c9d888203d778ba34c#code) change the signer and reopen whitelistBuy, which is shut at the block.
 - The signer at the block is [0xea00…2c37](https://etherscan.io/address/0xea001cbf1389ae4cf36ae0f8b11018bc7a812c37), an account without code.
 
 ## Reviewer notes
@@ -121,7 +153,7 @@ whitelistBuy (contracts/CoinPlants.sol, line 68) recovers a signer on line 75 an
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: currentState() is 0 at the block, so whitelistBuy reverts (line 69). The owner, an account without code that has sent transactions, can set the state it needs with setState (line 97); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +161,4 @@ whitelistBuy (contracts/CoinPlants.sol, line 68) recovers a signer on line 75 an
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.
