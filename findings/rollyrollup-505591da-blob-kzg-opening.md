@@ -2,7 +2,7 @@
 id: rollyrollup-505591da-blob-kzg-opening
 format: 2
 title: "Rolly rollup's blob check rests on KZG openings a quantum computer forges"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Only the operator reaches the blob check and its batches may skip blobs; nothing can be taken through it."
 category: classical-exposure
@@ -105,7 +105,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: postBatch (onlyOp, 453) opens optional blobs via 0x0a (64, 715, 481-482) into the zkDigest (496, 511); no proxy slot; operator and nPosted=1 match the node"
+  claims: "22513e1b591813ce53c7d23f7fe8c649a12a056c9b25a0bb5ed2393fbeb0d5dc"
 related: [rollyrollup-249dedfb-blob-kzg-opening, rollyrollup-075a058b-blob-kzg-opening, rollyrollup-d31d5478-blob-kzg-opening, rollyrollup-b9f3bfb3-blob-kzg-opening, rollyrollup-d4b9d406-blob-kzg-opening, rollyrollup-8ba0c339-blob-kzg-opening]
 ---
 
@@ -132,12 +138,10 @@ A non-upgradeable copy of the Rolly rollup. postBatch (450-453, onlyOp alive) ru
 - Sourcify/Blockscout for 0x505591da8cd78e97efdeca239a650d192712d975: verified, name RollyRollup
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Operator and batch count at block 26,588,000; source lines from this contract's verified source.
+- Its own call history (Blockscout): created 2026-02-24, posted once the next day, and nothing since, over nine months to the block read.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
-
-### Questions
-
-- Whether this copy is a retired test deployment of Rolly's: nothing on chain says so.
+- 2026-12-09: checked for #681 by CPerezz:01a257f1; its call history shows one post the day after creation and nothing in the nine months since, settling the open question as dormant since shortly after deployment; operator, batch count and non-proxy status were re-read and match.

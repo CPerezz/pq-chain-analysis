@@ -2,9 +2,9 @@
 id: temomodel-8efcf905-drand-round
 format: 2
 title: "Temo's model adopts new weights on drand rounds a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: LOW
-justification: "A forged round only steers which model weights pass judgment; nothing can be taken through the check."
+justification: "drand's secret reveals each round's seed early but cannot change it; only the mole could time a proposal; nothing taken."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -24,13 +24,13 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
-impact:
-action:
+impact: funds-loss
+action: "Judge future models with randomness no single secret can predict; this pool's hook and model are immutable and cannot change."
 evidence_level: source
 checks:
 - id: judge
@@ -74,7 +74,7 @@ checks:
   line: 170
   has: "if (msg.sender != mole) revert NotMole();"
   says: "only the fixed proposer may commit new weights"
-  for: [what, justification]
+  for: [what, justification, evidence-3]
 - id: no-owner
   source: "0x8efcf9052e18ecfe3c7acb16744037ed7d973a77"
   file: "src/TemoModel.sol"
@@ -102,6 +102,34 @@ checks:
   is: "0x530f27fc312db92b4f47a4cf3c5305e6110b20cc"
   says: "this model is bound to that hook"
   for: [what, evidence-2]
+- id: round-at-commit
+  source: "0x8efcf9052e18ecfe3c7acb16744037ed7d973a77"
+  file: "src/TemoModel.sol"
+  line: 176
+  has: "uint64 round = DrandBeacon.roundAt(block.timestamp + JUDGE_DELAY);"
+  says: "the commit's own time fixes the drand round that judges it"
+  for: [what, justification, evidence-3]
+- id: unique-signature
+  source: "0x8efcf9052e18ecfe3c7acb16744037ed7d973a77"
+  file: "src/libraries/DrandBeacon.sol"
+  line: 91
+  has: "unique per round: BLS signatures are deterministic"
+  says: "a round has one valid signature, so knowing drand's secret reveals the seed but cannot change it"
+  for: [what, justification]
+- id: not-before-round
+  source: "0x8efcf9052e18ecfe3c7acb16744037ed7d973a77"
+  file: "src/TemoModel.sol"
+  line: 187
+  has: "if (block.timestamp < DrandBeacon.roundTime(p.round)) revert TooEarlyToJudge();"
+  says: "judgment cannot run before the round's time"
+  for: [notes]
+- id: hook-immutable
+  source: "0x530f27fc312db92b4f47a4cf3c5305e6110b20cc"
+  file: "src/TemoHook.sol"
+  line: 59
+  has: "ITemoModel public immutable model;"
+  says: "the hook's model is fixed for good"
+  for: [action]
 - id: team
   source: "0x8efcf9052e18ecfe3c7acb16744037ed7d973a77"
   file: "src/TemoModel.sol"
@@ -114,24 +142,31 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: judge (TemoModel 184-221) adopts weights on records sampled by a drand BLS signature checked on 0x0f (DrandBeacon 82-90); commit (170, 176) is mole-only and fixes the round"
+  claims: "23565daa12af1c1ff96b609fe3a4d5c6b03f818797a96435f076de9dfe19b88a"
 related: []
 ---
 
 ## What happens
 
-Temo's hook asks this model for a score on every trade, which sets part of the swap fee. New weights proposed by a fixed key are judged on trades sampled with a drand round, checked by a BLS12-381 pairing against drand's public key. A quantum computer forges rounds and steers which weights pass.
+Temo's hook asks this model for a score on every trade, setting part of the fee. Weights proposed by a fixed key are judged on trades sampled by a drand round, checked by a BLS12-381 pairing. drand's secret reveals seeds early: only that key, timing its proposal, could pick the sample.
 
 ## Evidence
 
 - In the [verified source](https://etherscan.io/address/0x8efcf9052e18ecfe3c7acb16744037ed7d973a77#code), judge requires a drand BLS signature, checked with the BLS12-381 pairing precompile, and adopts the new weights if they score better on the sampled trades.
 - The [hook](https://etherscan.io/address/0x530f27fc312db92b4f47a4cf3c5305e6110b20cc#code) sets a fee share from the model's score on each swap.
+- In the [verified source](https://etherscan.io/address/0x8efcf9052e18ecfe3c7acb16744037ed7d973a77#code), only the mole can commit, and the commit's time fixes the drand round that judges it.
 
 ## Reviewer notes
 
 ### Mechanism
 
-commit (169-182) lets only the fixed mole name new weights and fixes a future drand quicknet round. judge (184-221) requires DrandBeacon.verify (82-90: hash to G1, then the BLS12-381 pairing precompile 0x0f against the stored quicknet G2 key), derives a seed from the signature, samples recorded trades and adopts the new weights only if their squared error is at least 3% lower (216). With drand's group secret a forger can produce many valid-looking rounds and pick the sample that makes the mole's committed weights pass or fail. It cannot set weights of its own, and the weights only move the capsule fee between 0.2% and 1.0% of a swap (TemoHook 27, 215), paid into the capsule pool: nothing can be taken through the check, LOW. There is no owner and no proxy; the action is left empty because nobody can change the check.
+commit (169-182) lets only the fixed mole name new weights, and the commit's time fixes the drand quicknet round that judges them (176). judge (184-221) requires DrandBeacon.verify (82-90: hash to G1, then the BLS12-381 pairing precompile 0x0f against the stored quicknet G2 key), derives a seed from the signature, samples recorded trades and adopts the new weights only if their squared error is at least 3% lower (216). A BLS signature is unique per round (DrandBeacon 91), so drand's secret lets its holder compute a round's seed before drand publishes it but never choose another seed, and judgment cannot run before the round's time (187). Only the mole, which picks when to commit and so which round judges it, could use seeds learned early to pick a favourable sample for its own weights. Nobody else can set weights, and the weights only move the capsule fee between 0.2% and 1.0% of a swap (TemoHook 27, 215), paid into the capsule pool: nothing can be taken through the check, LOW. There is no owner and no proxy, and the hook's model is immutable (TemoHook 59), so the action is for future models.
 
 ### Checks
 
@@ -147,7 +182,12 @@ commit (169-182) lets only the fixed mole name new weights and fixes a future dr
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
-
-### Questions
-
-- What happens to traders if weights that score worse are adopted is not established, so impact is left empty.
+- 2026-12-09: checked for #681 by CPerezz:01a257f1; settled the open question from the Mechanism's own reasoning
+  (already on file): a forged drand round can only bias which sampled trades judge a committed weight change, so it
+  moves the per-swap capsule fee within its existing 0.2%-1.0% band (TemoHook.sol, fee and hook-uses checks);
+  nothing is locked or drained outside that pre-existing range. impact: funds-loss, whose: users (traders pay the
+  fee differential); severity kept at LOW, consistent with the existing justification.
+- 2026-12-09: corrected for #681 by CPerezz:01a257f1 after the model check rejected "forges rounds and steers which
+  weights pass" as false: a round's BLS signature is unique, so drand's secret reveals seeds early but cannot change
+  them; only the mole, timing its commit, could use that. Supersedes the line above on how the sample is biased.
+  Filled the action (the hook's model is immutable). LOW kept.

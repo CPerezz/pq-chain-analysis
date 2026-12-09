@@ -92,12 +92,24 @@ checks:
   is: "contract"
   says: "the owner is a contract, not a single key"
   for: [justification, action]
+- id: oracle-last-tx
+  tx: "0x6c105455f5b0e7da1c119281cc091bb6273ceeaeec30aeadaae4962a9b6eef2d"
+  to: "0xe014fe8c4d5c23edb7ac4011f226e869ac7ef5cc"
+  ok: true
+  says: "a fee setting sent to the oracle on 2024-05-12, the latest transaction Blockscout lists to it"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateMPT requires a BN254 Groth16 proof (ZKMptValidator.sol 32, pairing at 135); oracle 0xe014fe8c names it and passes the proven hashes to the ULN (ZkBridgeOracle.sol 70-71, 129)"
+  claims: "a8f7bdf7f457008602df95ef7763cf0f3a69fb16b5abbe79403893f364328739"
 related: []
 ---
 
@@ -130,6 +142,9 @@ validateMPT (ZKMptValidator.sol 26-35) decodes a Groth16 proof and four inputs, 
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
+- 2026-12-09: checked for #681 by CPerezz:01a257f1; the latest transaction Blockscout lists to the oracle is a fee
+  setting of 2024-05-12 (block 19,852,458), but applications reach an oracle through the endpoint's internal calls,
+  which that list does not show, so which applications still name it stays open. MEDIUM unchanged.
 
 ### Questions
 

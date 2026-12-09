@@ -2,7 +2,7 @@
 id: zkmptvalidator-8d00d755-proof-verifier
 format: 2
 title: "zkBridge receipt validator accepts Groth16 proofs a quantum computer forges"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged proof proves a false receipt to whatever reads it; fixing it needs an upgrade or a new validator."
 category: classical-exposure
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action:
+action: "Have the admin's owner Safe, who owns the other zkBridge oracles too, upgrade or retire this validator."
 evidence_level: source
 checks:
 - id: verify
@@ -66,12 +66,24 @@ checks:
   is: "0x00000000000000000000000061dfdbcc65daf1f60fb1dbe703d84940da28526c"
   says: "the proxy's admin, which can upgrade it"
   for: [justification, notes]
+- id: admin-owner
+  call: "0x61dfdbcc65daf1f60fb1dbe703d84940da28526c"
+  fn: "owner()(address)"
+  is: "0xa926f089e07a9fd7a1a9438b1bb801963807a6d7"
+  says: "the proxy admin's owner is the same Safe that owns the other zkBridge oracles"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateMPT (ZKMptValidator.sol 26-35) requires a Groth16 proof ending in pairing 0x08 (MptVerifier 135) and returns its hashes; proxy slot, admin and admin owner match the node"
+  claims: "8d1e4b74c7ee0815294397f07dad9884131e5ff6c20792f0109953710672424b"
 related: []
 ---
 
@@ -98,13 +110,18 @@ Same validator design as the zkBridge MPT validator 0x9c8bc864, in an earlier bu
 - Sourcify/Blockscout for 0xdf75790c76f38b43b331cb190efd2f3e9074fa2c: verified, name ZKMptValidator
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Implementation and admin slots at block 26,588,000; source lines from the verified implementation.
-- Not found: an oracle event naming this validator (zkBridge oracles 0xe014fe8c, 0x58ad3a43, 0x8ddf05f9).
+- Not found: an oracle event naming this validator (zkBridge oracles 0xe014fe8c, 0x58ad3a43, 0x8ddf05f9); none of
+  their per-eid or single-slot validator mappings names it at the block.
+- No activity at all: Blockscout shows no transaction to this address beyond its creation and its one upgrade, and
+  no log beyond those two events' own; admin-owner shows the same Safe (0xa926f089...) that owns the other three
+  zkBridge oracles controls this proxy's admin.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
-
-### Questions
-
-- Which contract, if any, reads this validator: without one nothing acts on its answer, and the action stays empty.
+- 2026-12-09: checked for #681 by CPerezz:01a257f1; closed the open question: none of the three zkBridge oracles
+  names this validator at the block, and Blockscout lists no transaction to it beyond its creation and upgrade. Per
+  AGENTS.md ("What an address holds and whether anything calls it decide neither whether it has a finding nor its
+  rating"), MEDIUM stays: its admin (owned by the same Safe as the other zkBridge oracles) can still upgrade it.
+  Filled the action accordingly.

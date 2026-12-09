@@ -2,7 +2,7 @@
 id: rollyrollup-249dedfb-blob-kzg-opening
 format: 2
 title: "Rolly rollup's blob check rests on KZG openings a quantum computer forges"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Only the operator reaches the blob check, its batches may skip blobs, and force-exit mode has closed posting."
 category: classical-exposure
@@ -127,7 +127,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: postBatch opens blobs via 0x0a into the proved digest (Rollup.sol 431-445, 676); forceExitMode() is true at 249dedfb and alive (278-281) blocks posting"
+  claims: "4776e67cb76867c63905fcf9a13bb0ba45b671e0d8c4ea8fe788e45e4cf71157"
 related: [rollyrollup-075a058b-blob-kzg-opening, rollyrollup-d31d5478-blob-kzg-opening, rollyrollup-b9f3bfb3-blob-kzg-opening, rollyrollup-d4b9d406-blob-kzg-opening, rollyrollup-505591da-blob-kzg-opening, rollyrollup-8ba0c339-blob-kzg-opening]
 ---
 
@@ -144,7 +150,7 @@ This Rolly rollup lets its operator post batches with EIP-4844 blobs: each blob'
 
 ### Mechanism
 
-postBatch (Rollup.sol 401-404, onlyOp alive) runs _verifyBlobs when blobProofs is not empty (431-432): for each 160-byte proof it reads BLOBHASH(i), static-calls 0x0a with the versioned hash and proof (676) and requires the BLS modulus back; the (hash, z, y) triples are hashed into blobDataHash, which enters the digest (445) that proveBatch's BN254 proof takes as its one public input (509). A forged opening lets the operator post a batch whose published blob does not hold the data the proof covers, so users could not rebuild balances for exitWithProof. Only the operator reaches the check, and it may post without blobs: LOW. This proxy entered force-exit mode, which never clears in code (723), and alive (278-281) then blocks postBatch; only an upgrade by the operator (1051-1052, 5-minute timelock) could change that. The batch and exit proof verifiers are BN254 SNARKs, not covered by this card.
+postBatch (Rollup.sol 401-404, onlyOp alive) runs _verifyBlobs when blobProofs is not empty (431-432): for each 160-byte proof it reads BLOBHASH(i), static-calls 0x0a with the versioned hash and proof (676) and requires the BLS modulus back; the (hash, z, y) triples are hashed into blobDataHash, which enters the digest (445) that proveBatch's BN254 proof takes as its one public input (509). A forged opening lets the operator post a batch whose published blob does not hold the data the proof covers, so users could not rebuild balances for exitWithProof. Only the operator reaches the check, and it may post without blobs: LOW. This proxy entered force-exit mode, which never clears in code (723), and alive (278-281) then blocks postBatch; only an upgrade by the operator (1051-1052, 5-minute timelock) could change that. The batch and exit proof verifiers are BN254 SNARKs, not covered by this card. Before force-exit, the operator posted three batches and revoked two of its own (onlyOp revokeBatches), keeping the third; nPosted stands at 1.
 
 ### Checks
 
@@ -156,12 +162,10 @@ postBatch (Rollup.sol 401-404, onlyOp alive) runs _verifyBlobs when blobProofs i
 - Sourcify/Blockscout for 0x7beba82b3dbacd4f7f437230a7639e92d9ea0d42: verified, name RollyRollup
 - value at block 26,588,000: 0.00 ETH + 1 priced token = $0
 - Force-exit, operator and implementation from the proxy at block 26,588,000; source lines from the verified implementation.
+- Three postBatch and two revokeBatches calls (the address's own call history) precede force-exit; the one posted batch's transaction (0x8ab69948…617aac21fa7) is a type-3 blob transaction naming one blob.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
-
-### Questions
-
-- Whether any posted batch carried blobs: the traces at hand do not show precompile calls.
+- 2026-12-09: checked for #681 by CPerezz:01a257f1; the kept batch's transaction names a blob, settling the open question; force-exit, operator and the posted/revoked batch history were re-read and match.

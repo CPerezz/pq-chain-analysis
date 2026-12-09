@@ -2,7 +2,7 @@
 id: rollyrollup-d31d5478-blob-kzg-opening
 format: 2
 title: "Rolly rollup's blob check rests on KZG openings a quantum computer forges"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Only the operator reaches the blob check and its batches may skip blobs; the operator can also upgrade."
 category: classical-exposure
@@ -105,7 +105,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: postBatch (src/Rollup.sol:464-467, onlyOp) opens optional blobs (493) via 0x0A (51, 720) into the digest (507); node: operator and batchVerifier 0xd5c648ba, nPosted 0"
+  claims: "2f7b5bc380fd56ebdaa45b0a6c6c9469e5c619645ab61a3199e80f8f98db336d"
 related: [rollyrollup-249dedfb-blob-kzg-opening, rollyrollup-075a058b-blob-kzg-opening, rollyrollup-b9f3bfb3-blob-kzg-opening, rollyrollup-d4b9d406-blob-kzg-opening, rollyrollup-505591da-blob-kzg-opening, rollyrollup-8ba0c339-blob-kzg-opening]
 ---
 
@@ -122,7 +128,7 @@ This Rolly rollup lets its operator post batches with EIP-4844 blobs: each blob'
 
 ### Mechanism
 
-Same design as the Rolly proxies on 0x7beba82b, in a newer implementation (0x2e9413d7): postBatch (464-467, onlyOp alive) runs _verifyBlobs when blobProofs is not empty (493), static-calls 0x0a per blob (720) and hashes the openings into the batch digest (507). A forged opening lets the operator publish a blob that does not hold the batch's data, so users could not rebuild balances for exits. Only the operator reaches the check and blobs are optional: LOW. The proxy was initialized at block 24,827,150 with the operator 0xd5c648ba as operator, batch verifier and exit verifier, and has posted nothing; the operator can upgrade (1184-1185).
+Same design as the Rolly proxies on 0x7beba82b, in a newer implementation (0x2e9413d7): postBatch (464-467, onlyOp alive) runs _verifyBlobs when blobProofs is not empty (493), static-calls 0x0a per blob (720) and hashes the openings into the batch digest (507). A forged opening lets the operator publish a blob that does not hold the batch's data, so users could not rebuild balances for exits. Only the operator reaches the check and blobs are optional: LOW. The proxy was initialized at block 24,827,150 with the operator 0xd5c648ba as operator, batch verifier and exit verifier, and has posted nothing; the operator can upgrade (1184-1185). Its own EOA as batchVerifier means any proveBatch would revert as configured (a high-level call expecting a return value, against an address with no code, under Solidity's post-0.8.10 check); the operator can still point batchVerifier elsewhere through its own proposeVerifier/executeVerifier timelock before posting.
 
 ### Checks
 
@@ -134,12 +140,10 @@ Same design as the Rolly proxies on 0x7beba82b, in a newer implementation (0x2e9
 - Sourcify/Blockscout for 0x2e9413d76faef22bb1ba6608d4ab22e5821196ab: verified, name RollyRollup
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Operator, verifier and batch count from the proxy at block 26,588,000; source lines from the verified implementation.
+- batchVerifier is not a contract (Blockscout: 0xd5c648ba is an EOA); its own call history shows one initializing call at 2026-04-07 and nothing since, over eight months to the block read.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
-
-### Questions
-
-- Whether this copy is a test deployment Rolly will not use: nothing on chain says so.
+- 2026-12-09: checked for #681 by CPerezz:01a257f1; the batch verifier is the operator's own EOA, so no batch can be proven as configured; its call history shows nothing since the 2026-04-07 initialization, settling the open question as unused rather than confirmed retired; operator, verifier and upgrade path were re-read and match.

@@ -92,12 +92,24 @@ checks:
   is: "contract"
   says: "the owner is a contract, not a single key"
   for: [justification, action]
+- id: oracle-last-tx
+  tx: "0xeb73c8abfe4effd647fd626ca9817a44b146a28349d9553688fd84383fe3cacb"
+  to: "0x58ad3a43cd7a0b1adb70814f3602f049c48ac3f8"
+  ok: true
+  says: "a transferOwnership sent to the oracle on 2024-03-13, the latest transaction Blockscout lists to it"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateMPT requires a BN254 Groth16 proof (ZKMptValidatorV2.sol 27, pairing at 135); oracle 0x58ad3a43 names it, matches the log hash and calls the receive library's verify (117-118, 151)"
+  claims: "41dabf7d40ce0e42b33a544edc90346c785e2cc3378c1f4bcb7189446d505964"
 related: []
 ---
 
@@ -130,6 +142,9 @@ validateMPT (ZKMptValidatorV2.sol 21-30) decodes a Groth16 proof and four inputs
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
+- 2026-12-09: checked for #681 by CPerezz:01a257f1; the latest transaction Blockscout lists to the oracle is a
+  transferOwnership of 2024-03-13 (block 19,423,136), but applications reach an oracle through internal calls, which
+  that list does not show, so which applications still name it stays open. MEDIUM unchanged.
 
 ### Questions
 

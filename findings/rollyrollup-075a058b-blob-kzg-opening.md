@@ -2,7 +2,7 @@
 id: rollyrollup-075a058b-blob-kzg-opening
 format: 2
 title: "Rolly rollup's blob check rests on KZG openings a quantum computer forges"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Only the operator reaches the blob check, its batches may skip blobs, and force-exit mode has closed posting."
 category: classical-exposure
@@ -127,7 +127,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: postBatch opens blobs via 0x0a into the proved digest (Rollup.sol 431-445, 676); forceExitMode() is true at 075a058b and alive (278-281) blocks posting"
+  claims: "d9defc6ef42d9ee1542d54467c46c76cbec64689f1c38e60be86592d7df85072"
 related: [rollyrollup-249dedfb-blob-kzg-opening, rollyrollup-d31d5478-blob-kzg-opening, rollyrollup-b9f3bfb3-blob-kzg-opening, rollyrollup-d4b9d406-blob-kzg-opening, rollyrollup-505591da-blob-kzg-opening, rollyrollup-8ba0c339-blob-kzg-opening]
 ---
 
@@ -156,12 +162,10 @@ postBatch (Rollup.sol 401-404, onlyOp alive) runs _verifyBlobs when blobProofs i
 - Sourcify/Blockscout for 0x7beba82b3dbacd4f7f437230a7639e92d9ea0d42: verified, name RollyRollup
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Force-exit, operator and implementation from the proxy at block 26,588,000; source lines from the verified implementation.
+- The one posted batch's transaction (0x9cdbebca…c518834) is a type-3 blob transaction naming one blob, read directly from the node.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
-
-### Questions
-
-- Whether any posted batch carried blobs: the traces at hand do not show precompile calls.
+- 2026-12-09: checked for #681 by CPerezz:01a257f1; the one posted batch's transaction names a blob, settling the open question; force-exit and the operator were re-read and match.

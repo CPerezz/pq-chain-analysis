@@ -2,7 +2,7 @@
 id: mainnetproxy-20306be1-fraud-proof-groth16
 format: 2
 title: "ZeroPool rollup's fraud proofs rest on Groth16 proofs a quantum computer forges"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged proof stops the rollup and rolls it back, locking later withdrawals; the admin can hard-fork it."
 category: classical-exposure
@@ -94,12 +94,29 @@ checks:
   has: "// zeropool.proxy.admin"
   says: "the source names ZeroPool"
   for: [notes]
+- id: alive
+  call: "0x20306be1fbb05064956514aa687f6ab1bee54e7d"
+  fn: "alive()(bool)"
+  is: true
+  says: "the rollup is still alive"
+  for: [notes]
+- id: admin-nonce
+  nonce: "0xf0ff9f63037a7f210b23db7a22957c69654b5ffb"
+  is: 16
+  says: "the admin has sent transactions, and is not a dead or zero key"
+  for: [justification, action]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Zeropool.sol 730/754 gate both challenges on BN254 Groth16 (0x08, line 164); stopRollup (706-709) cuts the tip that withdraw needs (637); admin hardfork (proxy 143) is live"
+  claims: "045691a03468a0e47e4581212d059b420589a1aa1809fc9e6a45ad40e8a845ae"
 related: []
 ---
 
@@ -132,7 +149,6 @@ Blocks are published by the relayer only (publishBlock 645-650) without proofs; 
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
-
-### Questions
-
-- Whether the rollup is still alive, and whether its admin 0xf0ff9f63 can still act: it last used the rollup at block 15,316,185.
+- 2026-12-09: checked for #681 by CPerezz:01a257f1; closed the open question: alive() is still true and the admin
+  0xf0ff9f63 has sent transactions (nonce 16, no code), so is presumed live under the admin-liveness rule; rating
+  MEDIUM unchanged.
