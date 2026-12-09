@@ -2,9 +2,9 @@
 id: ethcustodian-6bfad42c-near-validator-signatures
 format: 2
 title: Rainbow bridge custodian pays ETH on NEAR blocks a quantum computer can forge
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: Forged admin or NEAR producer keys release its funds; the admin Safe can change the logic.
+justification: Forged producer and admin keys admit false withdrawals; the admin Safe can change the verification logic.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -125,20 +125,45 @@ checks:
   is: 3
   says: the admin is a Safe needing 3 signatures
   for: [notes, evidence-2]
+- id: admin-owners
+  call: "0x2468603819bf09ed3fb6f3efeff24b1955f3cde1"
+  fn: getOwners()(address[])
+  is: ["0xed9cb50304991951cbee747900484e9a041da464", "0xf58096a602c960c841bd83a29de21c808a9c1ac9", "0xcfb9c137e21e199757ae3ce705b199cb26a3b91d", "0x1180c536465413ee05b206b3a99d4c6a9934d2b7", "0x8f3a347eb3eb62fea4975d293e052cd96abd36c6"]
+  says: the admin Safe has these five owners
+  for: [what, evidence-2, justification, notes]
+- id: owner-one-exposed
+  nonce: "0xed9cb50304991951cbee747900484e9a041da464"
+  is: 7
+  says: the first owner's transactions expose its public key
+  for: [what, justification, notes]
+- id: owner-two-exposed
+  nonce: "0xf58096a602c960c841bd83a29de21c808a9c1ac9"
+  is: 4
+  says: the second owner's transactions expose its public key
+  for: [what, justification, notes]
+- id: owner-three-exposed
+  nonce: "0xcfb9c137e21e199757ae3ce705b199cb26a3b91d"
+  is: 4
+  says: the third owner's transactions expose its public key, reaching the threshold
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-b947-72e8-b301-3725f781c131, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified withdrawal and bridge source plus pinned pause, Safe threshold and owner nonce reads establish quantum-forgeable ETH release and an admin-controlled remediation path."
+  claims: "2ad43face4891b088fb655d9f9583c44d5cc959e8c7d2cec5d357984b1450d03"
 related: []
 ---
 
 ## What happens
 
-This Rainbow bridge custodian holds 47.75 ETH and pays burns proven against NEAR blocks. Those
-blocks rest on NEAR producers' ed25519 signatures, and today on the bridge admin, a 3-of-5 Safe, the only one who may
-add blocks. Forging either set of keys with a quantum computer empties it.
+The Rainbow custodian pays ETH against NEAR block proofs. Submission is paused: a quantum forger of NEAR producer keys also needs three admin Safe owners' keys to submit false blocks and release the ETH. Those owners have exposed public keys.
 
 ## Evidence
 
@@ -160,12 +185,9 @@ passes even a challenge. The admin can replace the logic (adminDelegatecall): ME
 ### Checks
 
 - Block 26,588,000: flags of custodian (251) and bridge (13), prover wiring, admin and threshold.
-- XATU: 180 transactions in the 90 days to the block, 48 of them withdraw.
-
-### Questions
-
-- With block submission paused, is this PQ-5 (ed25519 producers) or the admin Safe's keys (PQ-12)? Both reach the funds.
+- The Safe has five owners and a threshold of three. Three owners have nonzero nonces (7, 4, 4), establishing sufficient exposed keys for the paused submission path.
 
 ### History
 
 - 2026-12-09: filed from issue #324 (foreign validator signatures) by parithosh:01a257ba-645f.
+- 2026-12-09: #453's lead retains PQ-5 and requires both producer and admin-key exposure while submission is paused; added owner and nonce checks. MEDIUM follows the admin's logic-change path.
