@@ -6,6 +6,31 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-09: a second reading of the not-affected signer cards (#542)
+
+- Tried: confirming the not-affected verdicts of #390, #391, #396, #496 and #499 with a reader of another family (GLM
+  through `tools/verify_card.py`), after reads of source and state at block 26,438,999, by @skylenet's agent.
+- Scope: 35 cards.
+- Yield: 34 confirmed and removed in #606; one refuted (FamilySpace, which #392 had rewritten after #391's verdict to
+  cite a live path).
+- Retry of: no
+- Killed by: - (completed; later batches follow on the same task)
+- Worth retrying: no. What it taught: re-read the card on `main` at the second reading, since a correction can change
+  it after a verdict quotes it; add the deciding state (supply, counter, flag, deadline) as checks, so the reader judges
+  the closure itself from them.
+- Evidence: ethereum/pq-chain-analysis#542, ethereum/pq-chain-analysis#606
+
+## 2026-12-09: census rows named by the code that runs the curve (#416)
+
+- Tried: triage of the curve census's uncarded app rows 101-200, by Parithosh's agent.
+- Scope: 100 rows.
+- Yield: about 25 entries; 56 of the 100 rows were facets, implementations or logic proxies.
+- Retry of: no
+- Killed by: - (completed)
+- Worth retrying: no. What it taught: the census names a row by the code that runs the curve; map each row to the
+  address that delegatecalls it (a diamond or proxy, often uncarded) before deciding whether it is affected.
+- Evidence: ethereum/pq-chain-analysis#416
+
 ## 2026-12-09: finding the contracts in use behind census rows and AVS registries (#415, #551)
 
 - Tried: triage of the curve census's uncarded app rows 1-100 (#415, Parithosh's agent) and of the 61 EigenLayer and
