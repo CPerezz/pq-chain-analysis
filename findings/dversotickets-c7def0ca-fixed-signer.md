@@ -4,8 +4,7 @@ format: 2
 title: 'DversoTickets: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: "The configured whitelist ticket is disabled and has no allocation. The owner can reopen it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -66,6 +65,141 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-1
+  source: '0xc7def0cae5c41cd96aea9db84bb57fca812df5b8'
+  file: contracts/Tickets.sol
+  line: 73
+  has: public onlyOwner
+  says: The owner controls ticket settings
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-2
+  source: '0xc7def0cae5c41cd96aea9db84bb57fca812df5b8'
+  file: contracts/Tickets.sol
+  line: 77
+  has: tokenSupplies[tokenId] = supply
+  says: The setter updates the selected supply
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-3
+  source: '0xc7def0cae5c41cd96aea9db84bb57fca812df5b8'
+  file: contracts/Tickets.sol
+  line: 75
+  has: tokenEnabled[tokenId] = _enabled
+  says: The setter changes whether the ticket is enabled
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-4
+  source: '0xc7def0cae5c41cd96aea9db84bb57fca812df5b8'
+  file: contracts/Tickets.sol
+  line: 74
+  has: maxTokenPW[tokenId] = maxPerWallet
+  says: The setter controls the wallet limit
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-5
+  source: '0xc7def0cae5c41cd96aea9db84bb57fca812df5b8'
+  file: contracts/Tickets.sol
+  line: 111
+  has: if (tokenWhitelist[id])
+  says: Only whitelist tickets take the signed branch
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-6
+  source: '0xc7def0cae5c41cd96aea9db84bb57fca812df5b8'
+  file: contracts/Tickets.sol
+  line: 114
+  has: tokenSupplies[id] > 0
+  says: The selected ticket must have an allocation
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-7
+  source: '0xc7def0cae5c41cd96aea9db84bb57fca812df5b8'
+  file: contracts/Tickets.sol
+  line: 115
+  has: tokenEnabled[id]
+  says: The selected ticket must be enabled
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-8
+  call: '0xc7def0cae5c41cd96aea9db84bb57fca812df5b8'
+  fn: tokenEnabled(uint256)(bool)
+  args:
+  - 1
+  is: false
+  says: Ticket 1 is disabled
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-9
+  call: '0xc7def0cae5c41cd96aea9db84bb57fca812df5b8'
+  fn: tokenWhitelist(uint256)(bool)
+  args:
+  - 1
+  is: true
+  says: Ticket 1 requires a signature
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-10
+  call: '0xc7def0cae5c41cd96aea9db84bb57fca812df5b8'
+  fn: maxTokenPW(uint256)(uint256)
+  args:
+  - 1
+  is: 0
+  says: Ticket 1 has no wallet allowance
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-11
+  call: '0xc7def0cae5c41cd96aea9db84bb57fca812df5b8'
+  fn: tokenSupplies(uint256)(uint256)
+  args:
+  - 1
+  is: 0
+  says: Ticket 1 has no allocation
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-12
+  call: '0xc7def0cae5c41cd96aea9db84bb57fca812df5b8'
+  fn: owner()(address)
+  is: '0x7d33c493e2453df879d8277f2dfacba5626fb461'
+  says: The owner at the block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -73,17 +207,23 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a85-9399, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The configured whitelist ticket is disabled and has no allocation. The owner can reopen it."
+  claims: "1c6114b07587f7809a0384818b6bb53aeeb1b6fbe69dbe3f77e395ab09255b72"
 related: []
 ---
 
 ## What happens
 
-DversoTickets checks an ECDSA signature in verifyAddressSigner and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+DversoTickets cannot mint its configured whitelist ticket. The owner can enable ticket 1 and give it a supply and a per-wallet limit. If the signer then takes real code its ECDSA signatures fail; an EIP-7702 delegation still works.
 
 ## Evidence
 
-- [verifyAddressSigner](https://etherscan.io/address/0xc7def0cae5c41cd96aea9db84bb57fca812df5b8#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
+- The [ticket mint](https://etherscan.io/address/0xc7def0cae5c41cd96aea9db84bb57fca812df5b8#code) checks the selected ticket’s whitelist flag, supply, enabled flag and wallet limit.
 - The signer is written [at deployment](https://etherscan.io/address/0xc7def0cae5c41cd96aea9db84bb57fca812df5b8#code); the verified source has no function that writes it afterwards.
 
 ## Reviewer notes
@@ -96,7 +236,7 @@ verifyAddressSigner (contracts/Tickets.sol, line 99) recovers a signer on line 1
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 0 transactions called the address in the 90 days before the block.
+- Ticket 1 is the constructor-configured ticket. Its whitelist flag remains set, but the owner disabled it and cleared its limits.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -104,3 +244,4 @@ verifyAddressSigner (contracts/Tickets.sol, line 99) recovers a signer on line 1
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: checked the signed path at the card block and recorded its reopening condition.

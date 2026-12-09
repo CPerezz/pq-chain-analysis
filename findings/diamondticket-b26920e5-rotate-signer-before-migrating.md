@@ -4,7 +4,7 @@ format: 2
 title: 'DiamondTicket: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: "The whitelist window has ended and the mint cap is full. The owner can change both."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,123 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-1
+  source: '0xb26920e53404e794cb29b39d286410fab3ad2ddd'
+  file: contracts/DiamondTicket.sol
+  line: 147
+  has: block.timestamp >= mintWhitelistEndTime
+  says: 'Verified guard or reopening control: block.timestamp >= mintWhitelistEndTime'
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-2
+  source: '0xb26920e53404e794cb29b39d286410fab3ad2ddd'
+  file: contracts/DiamondTicket.sol
+  line: 324
+  has: _totalMinted() + _quantity > maxTicketAmount
+  says: 'Verified guard or reopening control: _totalMinted() + _quantity > maxTicketAmount'
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-3
+  source: '0xb26920e53404e794cb29b39d286410fab3ad2ddd'
+  file: contracts/DiamondTicket.sol
+  line: 406
+  has: onlyOwner
+  says: 'Verified guard or reopening control: onlyOwner'
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-4
+  source: '0xb26920e53404e794cb29b39d286410fab3ad2ddd'
+  file: contracts/DiamondTicket.sol
+  line: 417
+  has: mintWhitelistEndTime = _endTime
+  says: 'Verified guard or reopening control: mintWhitelistEndTime = _endTime'
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-5
+  source: '0xb26920e53404e794cb29b39d286410fab3ad2ddd'
+  file: contracts/DiamondTicket.sol
+  line: 509
+  has: onlyOwner
+  says: 'Verified guard or reopening control: onlyOwner'
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-6
+  source: '0xb26920e53404e794cb29b39d286410fab3ad2ddd'
+  file: contracts/DiamondTicket.sol
+  line: 515
+  has: _amount > 9547
+  says: 'Verified guard or reopening control: _amount > 9547'
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-7
+  source: '0xb26920e53404e794cb29b39d286410fab3ad2ddd'
+  file: contracts/DiamondTicket.sol
+  line: 519
+  has: maxTicketAmount = _amount
+  says: 'Verified guard or reopening control: maxTicketAmount = _amount'
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-8
+  call: '0xb26920e53404e794cb29b39d286410fab3ad2ddd'
+  fn: mintWhitelistEndTime()(uint256)
+  is: 1667484001
+  says: mintWhitelistEndTime at the card block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-9
+  call: '0xb26920e53404e794cb29b39d286410fab3ad2ddd'
+  fn: maxTicketAmount()(uint256)
+  is: 5022
+  says: maxTicketAmount at the card block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-10
+  call: '0xb26920e53404e794cb29b39d286410fab3ad2ddd'
+  fn: totalMinted()(uint256)
+  is: 5022
+  says: totalMinted at the card block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-11
+  call: '0xb26920e53404e794cb29b39d286410fab3ad2ddd'
+  fn: owner()(address)
+  is: '0xe37a64a3e769b55ea24bfe58a204b0ec8bd157dc'
+  says: The owner at the block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,17 +206,23 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a85-9399, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The whitelist window has ended and the mint cap is full. The owner can change both."
+  claims: "6b5d7f599cf7720d41a504dd41454cb4df040e2c70041259cffe1c32958e9d56"
 related: []
 ---
 
 ## What happens
 
-DiamondTicket checks an ECDSA signature in verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+DiamondTicket can still check a whitelist signature, but cannot mint a ticket with it. The window has ended and the lifetime cap is full. The owner can set a new window and raise the cap. If the signer then takes real code its ECDSA signatures fail; an EIP-7702 delegation still works.
 
 ## Evidence
 
-- [verify](https://etherscan.io/address/0xb26920e53404e794cb29b39d286410fab3ad2ddd#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
+- The [whitelist mint](https://etherscan.io/address/0xb26920e53404e794cb29b39d286410fab3ad2ddd#code) enforces its time window and counts every ticket ever minted.
 - [setSigner](https://etherscan.io/address/0xb26920e53404e794cb29b39d286410fab3ad2ddd#code) changes the signer; only the owner can call it.
 - The signer at the block is [0xe37a…57dc](https://etherscan.io/address/0xe37a64a3e769b55ea24bfe58a204b0ec8bd157dc), an account without code.
 
@@ -113,7 +236,7 @@ verify (contracts/DiamondTicket.sol, line 229) recovers a signer on line 244 and
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-11-13, recovering 0xe37a…57dc; 11 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
+- 5022 tickets were minted; burning a ticket does not change the lifetime count.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +244,4 @@ verify (contracts/DiamondTicket.sol, line 229) recovers a signer on line 244 and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: checked the signed path at the card block and recorded its reopening condition.

@@ -4,7 +4,7 @@ format: 2
 title: Orion's orchestrator trades vault funds on quantum-forgeable proofs
 status: candidate
 severity: LOW
-justification: 'A forged SP1 proof sets the trades it runs with the vaults'' USDC; the admin can repoint the stored verifier.'
+justification: Forged proofs can alter authorized trades; the config owner's multisig can replace the verifier.
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,9 +30,27 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: 'Point the orchestrator at a post-quantum verifier with updateVerifier once SP1 ships one.'
+action: Replace the orchestrator's proof verification with a compatible post-quantum scheme.
 evidence_level: source
 checks:
+- id: config
+  call: '0xd1ac9305b3128635d766b68fea8f21f7de33e5bf'
+  fn: 'config()(address)'
+  is: '0xaba49f4eb48659fcb1f891b55d7a7b835c05af5e'
+  says: The config contract supplies the verifier-setting authority.
+  for: [notes, justification]
+- id: config-owner
+  call: '0xaba49f4eb48659fcb1f891b55d7a7b835c05af5e'
+  fn: 'owner()(address)'
+  is: '0x227c0703952b559404fdbeec32bbd8c8224187ed'
+  says: The config owner's address.
+  for: [notes, justification]
+- id: admin-threshold
+  call: '0x227c0703952b559404fdbeec32bbd8c8224187ed'
+  fn: 'getThreshold()(uint256)'
+  is: 2
+  says: The admin multisig threshold is two.
+  for: [notes, justification]
 - id: 'getter'
   call: '0xd1ac9305b3128635d766b68fea8f21f7de33e5bf'
   fn: 'verifier()(address)'
@@ -84,13 +102,19 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-b01a-70da-93c6-bf0cbb4c2557, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LiquidityOrchestrator.sol:476-493,719-738 gates authorized trades on proofs; pinned gateway/BN254 checks establish exposure, and lines 178-180,298-301 let the config owner replace verification."
+  claims: "7713d4c809100f450983da63d4aa4962ca11c5e40799c9414f320b33fd9d84ab"
 related: []
 ---
 
 ## What happens
 
-This orchestrator moves Orion vaults' USDC through buy and sell legs whose orders come from states proven with SP1 and checked by the verifier whose address it keeps in storage. The SP1 proof ends in a BN254 Groth16 check, so a quantum computer can forge the orders it executes.
+This orchestrator trades vault USDC on SP1-proven states submitted by an authorized trigger. Its verifier uses BN254 Groth16. A quantum attacker can forge those proofs, but executing the resulting trades also requires trigger authorization.
 
 ## Evidence
 

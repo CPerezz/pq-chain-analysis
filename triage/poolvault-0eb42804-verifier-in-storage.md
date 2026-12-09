@@ -3,8 +3,8 @@ id: poolvault-0eb42804-verifier-in-storage
 format: 2
 title: 'This privacy pool vault releases deposits on quantum-forgeable proofs'
 status: candidate
-severity: LOW
-justification: 'A forged transact or ragequit proof withdraws the vault''s funds; its upgrader role can repoint the stored verifiers.'
+severity: CRITICAL
+justification: Forged proofs release pooled deposits; no fix can be counted on until the verification's controller is established.
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: 'Replace the stored Groth16 verifiers with post-quantum ones through setVerifier and setRagequitVerifier once they exist.'
+action:
 evidence_level: source
 checks:
 - id: 'ragequit-getter'
@@ -67,7 +67,7 @@ checks:
   says: 'the upgrader role replaces the verifier'
   for:
   - justification
-  - action
+  - notes
 - id: 'bn254-ragequit'
   bytecode: '0x5a06582115953e2cabed8e6a0eeae35ba430118f'
   has: '30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47'
@@ -86,7 +86,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-b01a-70da-93c6-bf0cbb4c2557, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pinned checks identify the BN254 ragequit verifier; PoolVault.sol:206-234 verifies attacker-chosen public signals and pays the caller via lines 401-406, establishing pooled-funds exposure."
+  claims: "61f503d29e6ed663e8cddf65ba76e18ddda830523b31e8233573ff80f730b2f2"
 related: []
 ---
 
@@ -119,8 +125,10 @@ transact (PoolVault.sol line 137) checks its proof through the TransactVerifierR
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #309.
+- 2026-12-09: LOW to CRITICAL under rubric step 4, as directed by the lead on #452: upgrade authority is not established. Remains a candidate pending that fact and a supported remedy.
 
 ### Questions
 
 - Which team runs this pool? Not established from source.
 - Who holds UPGRADER_ROLE?
+- The ragequit interface fixes eight Groth16 proof words. Does replacing the proof scheme require an implementation upgrade rather than only a verifier-address change?

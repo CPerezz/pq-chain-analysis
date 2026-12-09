@@ -157,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-checked after the #364 second-reading follow-ups: every check re-read passes; the exit claim is now a question, and the added authority facts are each backed by a call or source check."
   claims: "aa68650f9d1c369db55fbe02d2f350309d9029d23a5808ae6e32e00a5e53c4c1"
+- who: "skylenet:T-01a25ad7-b947-72e8-b301-3725f781c131, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Immutable SP1 verification gates land's exit credits and withdraw pays them; pinned holdings match inChain, and the verifier's VERSION() returns v6.1.0."
+  claims: "75d87c479b7290906f43927448f89c38bd66ae41625b0490b35cb0d3cfdf12ca"
 related: []
 ---
 

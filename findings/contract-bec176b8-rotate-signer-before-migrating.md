@@ -259,6 +259,18 @@ checks:
   says: the contract holds no ETH
   for:
   - notes
+- id: authority-nonce
+  nonce: '0xeb15d7699592e1d8ddab0073499b17c515ad0630'
+  is: 0
+  says: the authority has sent no transactions
+  for: [notes]
+- id: usdc-balance
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args: ['0xbec176b8864ff75ebfe9aa0938cdd0ff803a7317']
+  is: 0
+  says: the contract holds no USDC
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -291,6 +303,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: contribute refuses a signature not from the stored authority (contrib-sig, auth8), no 1271 in code or library, and saleAuthorityUpdated can replace the authority"
   claims: "8958e52b8bd573ebbd267e8c16c9f07bc8fd30e17fab7a05a7e3cc5e05f9d9de"
+- who: "skylenet:T-01a25ad7-9948-701d-aed5-6bc66b39c13b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Runtime shows ECDSA-only contribution authorization and conductor-authenticated authority replacement; pinned checks and sales results support the stated state and dates, with no duplicate listed."
+  claims: "7fb02d3ac273fe77128d6c4f2d200d57aac5ab529d70db520b3513de79c7e226"
 related: []
 ---
 
@@ -307,15 +325,15 @@ This cross-chain token sale takes a contribution only with an ECDSA signature fr
 
 ### Mechanism
 
-The proxy delegates to unverified code 0x3112…185a6a (decompiled). contribute(saleId, tokenIndex, amount, sig) checks that the sale exists, is not aborted and is between its start and end, then hashes the contribution data, recovers the signer with ecrecover (v + 27) and requires it to equal the sale's stored authority, else reverts "unauthorized contributor". There is no ERC-1271 path. The linked library 0x869a…249a has the same check as verifySignature(bytes,bytes,address). Each sale's authority comes from initSale (a Wormhole message from the conductor on Wormhole chain 6) and can be replaced by saleAuthorityUpdated, which takes a conductor message ("newAuthority already set" if unchanged). The owner, an account with an EIP-7702 delegation, can replace the code with upgrade(uint16,address). At the block, sales 8, 10, 17, 31 and 32 exist, all with authority 0xeb15…0630 (no code, nonce 0); each ended between 2022-10-31 and 2022-11-10, so contribute now reverts "sale has ended". Nothing is held (0 ETH, 0 USDC).
+The proxy delegates to unverified code 0x3112…185a6a (decompiled). contribute(saleId, tokenIndex, amount, sig) checks that the sale exists, is not aborted and is between its start and end, then hashes the contribution data, recovers the signer with ecrecover (v + 27) and requires it to equal the sale's stored authority, else reverts "unauthorized contributor". There is no ERC-1271 path. The linked library 0x869a…249a has the same check as verifySignature(bytes,bytes,address). Each sale's authority comes from initSale (a Wormhole message from the conductor on Wormhole chain 6) and can be replaced by saleAuthorityUpdated, which takes a conductor message ("newAuthority already set" if unchanged). The owner, an account with an EIP-7702 delegation, can replace the code with upgrade(uint16,address). At the block, sales 8, 10, 17, 31 and 32 exist, all with authority 0xeb15…0630 (no code, nonce 0); each ended between 2022-10-31 and 2022-11-10, so contribute now reverts "sale has ended". The contract holds no ETH or USDC; other token balances are not established here.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: the row's claim that only an upgrade replaces the key: saleAuthorityUpdated takes a new authority per sale from a conductor message.
 - Ruled out: an ERC-1271 path: neither the code nor its library holds the 0x1626ba7e selector; a wrong signature reverts "unauthorized contributor".
-- Ruled out: a closed path: every sale ended in 2022, but initSale accepts new sales from the conductor and the owner can upgrade the code.
-- Ruled out: other sales: saleExists is true only for ids 8, 10, 17, 31 and 32 among ids 0 to 400 at the block.
+- Ruled out: a closed path: the five checked sales ended in 2022, but initSale accepts new sales from the conductor and the owner can upgrade the code.
+- Scope of sale-state checks: sales 8, 10, 17, 31 and 32; the checks do not establish that no other sale exists.
 
 ### Questions
 

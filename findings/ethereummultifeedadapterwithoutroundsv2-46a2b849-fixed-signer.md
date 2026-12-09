@@ -86,7 +86,7 @@ checks:
   - what
 - id: impl
   storage: '0x46a2b84901410a81c6421104a12d6555ca286021'
-  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a9e7cd2a7d2a7d2bbc'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
   is: '0x0000000000000000000000000000000000000000000000000000000000000000'
   says: 'no EIP-1967 implementation: the address runs its own code'
   for:
@@ -197,12 +197,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds: ecrecover maps to five constant nodes (PrimaryProd 15-21), threshold 3, nodes codeless, no proxy or upgrade, public update path, ETH feed dormant."
   claims: "8a40203402685cde5fab36f660a906e6fcaf8ae13ab92b321e541d98ace0afb5"
+- who: "skylenet:T-01a25ad7-9948-701d-aed5-6bc66b39c13b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified source enforces three of five fixed ECDSA signers with no replacement path, while refreshed reads confirm the empty correct implementation slot, codeless nodes and dormant ETH feed."
+  claims: "219b3efd79489d3d6a11e0713083f7d1703bcfd0f7c4dd759d9e79a01964e517"
 related: []
 ---
 
 ## What happens
 
-Stores prices only from packages that three of five RedStone node keys, fixed in its code, sign with ECDSA. A node with real code stops counting (an EIP-7702 delegation still does); at three, prices stop updating. Dormant since February 2025; anyone with signed packages can restart it.
+Stores prices only from packages that three of five fixed RedStone node keys sign with ECDSA. A node with real code stops counting (an EIP-7702 delegation still does); at three, prices stop updating. The ETH feed has not updated since February 2025; anyone with fresh signed packages can update it.
 
 ## Evidence
 
@@ -230,3 +236,4 @@ updateDataFeedsValuesPartial (MultiFeedAdapterWithoutRounds.sol line 68) is publ
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading limits the inactivity claim to the ETH feed, whose timestamp was checked; other feeds update independently.
