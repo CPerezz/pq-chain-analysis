@@ -238,6 +238,14 @@ def stalled(issues: list[dict], comments: list[dict], prs: dict, now: dt.datetim
     return out
 
 
+def idle_refusal(n: int, author: str, kinds: list[str], hours: float) -> str:
+    """A Waiting line for an open pull request the gate refused HOURS ago on its author's side, with no push since
+    (#784 and #811 waited 2 and 3 hours on a one-line fix, 2026-12-09): from ASK_HOURS its task's lease is at stake."""
+    step = ("quote the fix on the pull request and @mention the author" if hours < ASK_HOURS else
+            "its task's lease applies (SWARM.md, \"Lease\"): ask on the task, then mark it stale")
+    return f"- #{n} by @{author}: refused ({', '.join(kinds)}) {hours:.1f} h ago, no push since: {step}"
+
+
 def untasked(waiting: list[int], issues: list[dict]) -> list[str]:
     """The pull requests in WAITING (each waits for a reader's verdict: an owner's tier) that no open issue names in its
     title: readers take tasks, so a review asked for in a comment waits (#700 and #715, 2026-12-09)."""
@@ -526,6 +534,9 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
             waiting.append(owner_wait(f"- #{n} by @{p['author']}: the gate cannot merge it ({', '.join(sorted(set(last[0]['kinds'])))}): "
                            "an owner's or yours", age(p["created_at"])))
             reader += [n] if set(last[0]["kinds"]) & {"owner-files", "removal", "too-big"} else []
+        elif last and not last[0]["merged"] and "lane-not-held" in last[0]["kinds"]:
+            waiting.append(f"- #{n} by @{p['author']}: refused `lane-not-held`: if its lane's task was closed before this batch merged, "
+                           "reopen the task and `/verify` (LEAD.md, \"Handoffs\"); else the lane is someone else's")
         elif not last and age(p["created_at"]) > 1 / 12:
             paths = gate.gh("api", f"repos/{repo}/pulls/{n}/files", "--paginate", "--jq", ".[].filename").split()
             first = any(gate.ALLOWED.match(x) for x in paths)
@@ -533,6 +544,10 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
                            "owner's approval (a first pull request)" if first else
                            f"it changes no card and no queue file: an owner's to merge ({p['title']})"), age(p["created_at"])))
             reader += [] if first else [n]
+        elif last and not last[0]["merged"] and set(last[0]["kinds"]) - BENIGN and age(last[0]["at"]) * 24 >= 1:
+            pushed = gate.gh("api", f"repos/{repo}/commits/{p['sha']}", "--jq", ".commit.committer.date").strip()
+            if pushed < last[0]["at"]:  # a push that draws the same refusal posts nothing new: the head's date tells
+                waiting.append(idle_refusal(n, p["author"], sorted(set(last[0]["kinds"]) - BENIGN), age(last[0]["at"]) * 24))
     waiting += [f"- {x}" for x in untasked(reader, issues)]
     held = json.loads(gate.gh("api", "-X", "GET", f"repos/{repo}/actions/runs", "-f", "status=action_required", "-f", "per_page=30"))["workflow_runs"]
     waiting += [f"- run {r['id']} (`{r['name']}`, branch `{r['head_branch']}`, by @{r['actor']['login']}) waits for approval: when its author is "
@@ -759,6 +774,8 @@ def selftest() -> int:
     assert untasked([700, 715], [{"number": 777, "title": "Review #700 (PQ-24) from another model family"}]) == [
         "#715 waits for a reader's verdict and no open task names it: open its review task, ready, this round (LEAD.md, \"The round\", 4)"], \
         "a pull request waiting for a reader with no task naming it is due (#700, #715)"
+    assert idle_refusal(784, "p", ["team-unchecked"], 1.5).endswith("quote the fix on the pull request and @mention the author") and \
+        "lease applies" in idle_refusal(811, "s", ["ci-failed"], 3.2), "a refused pull request idle an hour asks its author; idle three, its task's lease"
     e = lambda k: f"triage/card{k}-0000000{k}-issue.md"
     tl = (f"@7200\tMerge pull request #900 from x/y\n{e(3)}\n\n@3600\tMerge pull request #769 from s/a\n{e(1)}\n{e(2)}\n{e(9)}\n\n"
           f"@3000\tMerge pull request #700 from s/b\n{e(4)}\n@2000\ta direct commit\n{e(5)}\n")
