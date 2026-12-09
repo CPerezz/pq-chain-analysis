@@ -6,6 +6,55 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-09: a survey of the kinds of verification not yet filed (discover stream)
+
+- Tried: a survey of the signature and proof kinds on mainnet against the registry, by `CPerezz:01a257f1`.
+- Scope: Permit2 and USDC's `permit` and EIP-3009 transfers; RSA (PQ-10), P-256 passkeys (PQ-9), trusted-setup
+  proofs and KZG (PQ-7, PQ-8), TEE attestations (SGX DCAP, Nitro, Espresso; PQ-5), Schnorr and VRF (PQ-11).
+- Yield: no new kind. Permit2 and USDC ask a signer with code (EIP-1271) before `ecrecover`, so EIP-8151 leaves them
+  working and they have no card, correctly; every other kind is already filed. What is left is instance completeness
+  (the queue) and who controls the contracts (#476).
+- Retry of: no
+- Killed by: - (a completed pass)
+- Worth retrying: yes, when a new kind of verification ships on mainnet.
+- Evidence: ethereum/pq-chain-analysis#478, ethereum/pq-chain-analysis#480, ethereum/pq-chain-analysis#482
+
+## 2026-12-09: guardians and modules that keep authority after a wallet's owner migrates
+
+- Tried: wallets whose recovery guardians or enabled modules hold an ECDSA key beside the owner (Argent, Loopring,
+  Safe recovery and the Safe AllowanceModule), as a new pattern, by `CPerezz:01a257f1`.
+- Scope: the representative wallets of each family, read at block 26,588,000.
+- Yield: no new pattern: an addendum to PQ-12 (migrating the owner alone does not protect such a wallet). No card per
+  wallet: the families run to tens of thousands of proxies, so they get one parent card and copies by script, ordered by
+  wallets whose guardian key is exposed.
+- Retry of: no
+- Killed by: - (folded into PQ-12)
+- Worth retrying: no as a pattern.
+- Evidence: ethereum/pq-chain-analysis#482
+
+## 2026-12-09: locks released by a signature to claim (atomic swaps, Bitcoin-message claims)
+
+- Tried: contracts that release a lock to whoever presents a counterparty's signature (AthanorLabs' atomic swaps,
+  Bitcoin-message claims), by `CPerezz:01a257f1`.
+- Scope: mainnet deployments of those designs.
+- Yield: none deployed on mainnet.
+- Retry of: the foreign-key search below
+- Killed by: - (a completed pass with nothing deployed)
+- Worth retrying: yes, if such a swap is deployed on mainnet.
+- Evidence: ethereum/pq-chain-analysis#261
+
+## 2026-12-09: a sanctioned protocol's contracts (Tornado Cash's encrypted notes)
+
+- Tried: a new kind of exposure in Tornado Cash's own contracts (notes encrypted on chain to a pre-quantum key), by
+  `CPerezz:01a257f1`, as a draft pattern.
+- Scope: Tornado Cash's contracts.
+- Yield: no card. The owner ruled that sanctioned contracts get none; the draft was closed and its branch deleted, and
+  Tornado Cash's verifier card was removed.
+- Retry of: no
+- Killed by: the owner's ruling, 2026-12-09 (`AGENTS.md`, Scope).
+- Worth retrying: no. A copy deployed by someone else is judged like any other contract.
+- Evidence: ethereum/pq-chain-analysis#472, ethereum/pq-chain-analysis#474
+
 ## 2026-12-09: value claimed on a Bitcoin message signature or a foreign user key, verified in Solidity
 
 - Tried: a search for mainnet contracts that pay out or authorise on a non-Ethereum key verified in Solidity

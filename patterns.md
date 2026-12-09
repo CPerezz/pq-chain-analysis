@@ -260,6 +260,15 @@ A multisig or smart account (Safe, custody wallets, ERC-4337 accounts, EIP-7702 
 secp256k1 owner keys. The fix is owners moving to post-quantum signers: in place where the wallet supports contract
 owners or modules, by moving funds where the signer set is fixed.
 
+A wallet whose recovery, or a module it has enabled, is authorised by a separate ECDSA key set that can replace the
+owner or move funds stays takeable after its owner moves to a post-quantum signer. A social-recovery guardian path
+that disallows the owner's signature (Argent `executeRecovery`, Loopring `recover` with the owner not allowed, a Safe
+recovery module's `finalizeRecovery`, often permissionless after a grace period), or an allowance or session-key
+module that lets a configured key spend, is a side authority a quantum computer forges in place of the owner: it
+seizes the owner role or drains the wallet without ever forging the migrated owner. So migrating the owner alone does
+not protect such a wallet; the fix must also remove or migrate that side authority (set a post-quantum or contract
+guardian and drop the ECDSA ones, disable the module), and a card's action says so.
+
 **Detection:** Safe and ERC-4337 selectors; `ecrecover` over an owner set.
 
 ## PQ-13: Account code checked before ECDSA (not affected)
@@ -552,6 +561,28 @@ and not public elsewhere either) is not exposed this way.
 program's source at the commit behind that key shows a signature check (an `ed25519` verify, an ECDSA recovery, a BLS
 check) of keys taken from its input. Confirmed by reading the program's dependencies at the versions its lock file
 pins.
+
+## PQ-29: A shared signature-verifier module a pre-quantum key can replace
+
+**Category:** quantum-exposure
+
+**In words:** Many accounts trust one upgradeable verifier module; whoever holds its upgrade key, forgeable by a quantum computer, sets what is valid for all of them.
+
+**Trigger:** operator-key
+
+A contract that checks signatures for many accounts or contracts (a shared signature verifier, a validator module an
+account installs) sits behind an upgradeable proxy whose upgrade key, or whose own owner, is a pre-quantum account: an
+ECDSA EOA, or a multisig of them. A quantum computer that forges that key replaces the module's code and decides what
+validates for every account on it, including an account that has moved its own signer to a post-quantum scheme,
+because the module, not the account, holds the final say. Unlike PQ-12, which is a wallet's own owner keys, this is one
+key over authentication infrastructure shared across many unrelated accounts, and no account's own migration reaches
+it; unlike PQ-4, the key does not authorise a value transfer, it replaces the code that authorises everything. The fix
+is to move the module's upgrade key to a scheme a quantum computer cannot forge, or to make the module non-upgradeable
+once its scheme set is final.
+
+**Detection:** an upgradeable signature-verifier or validator proxy that many accounts use, whose ProxyAdmin owner, or
+whose own `owner()`, is a plain ECDSA account or a multisig of them; the accounts' own migration status does not change
+what that key can do.
 
 ## PQ-30: Elliptic-curve points added to build identifiers
 
