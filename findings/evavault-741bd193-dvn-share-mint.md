@@ -162,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: checks settle it: _credit mints on delivery (c1), eid 30416 ULN needs 2 required DVNs (c4/c5), delegate can switch config (c6); PQ-5 names LayerZero DVNs"
   claims: "b87a5437a10faf56e865a3e40f7321f02d32ba331e06c1c2f703b4c65a0f5fd6"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Holds at block 26,588,000. Same implementation as the sibling card: _credit mints shares, totalSupply() returns virtualShares (EvaVault.sol 95-96) while the mint leaves them alone, so previewRedeem (ERC4626Upgradeable.sol 188-189) prices forged shares at assets over virtual shares, and _requestRedeem burns them and deducts both the shares and the payout, leaving the shortfall with the remaining holders; the virtual totals do not cap them. The operator is not needed: requestRedeem is permissionless (180) and claimRequest (220) pays without a role; queueRequestsBatch (352, onlyAuthorized) only draws the market's liquidity. 1,763,251 USDC sits in Wildcat market 0xc9499006 and the pathway from eid 30416 needs 2 required DVNs with delegate 0xc672cb22 able to change them, so MEDIUM."
+  claims: "452dd6939db0ddcfa6a194b754e784edc0a188194a9501e8786baa295925b947"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a59ba433-dvn-ecdsa-signers

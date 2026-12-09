@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: Claims settled: _credit mints shares with zero assets (c1, NestVaultOFT.sol:124), eid 30370 delivery needs 3 required DVNs (c3, c4), redeem paths requiresAuth and not public (r3, r4); PQ-5 fits."
   claims: "6951c60a2493d5c7045e7cc407deda07e2a2cda66ba74d2d2636e10ef4bb40fc"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Holds at block 26,588,000. _credit calls SHARE.enter with zero assets (NestVaultOFT.sol:124), minting shares to the recipient. instantRedeem and requestRedeem are not public capabilities (isCapabilityPublic false) and the authority 0xbe4c092a gives both to roles 7 and 12 (getRolesWithCapability = 0x1080); both pull the shares with safeTransferFrom(_owner, ...) (NestVaultCore.sol 348 and 291), so a role holder can redeem only shares whose owner approved it - a forged mint to an attacker is not redeemable by a role holder without that approval, which is what the card claims, so funds-loss is not direct. Role membership is not enumerable on chain; the registry and the vault share the owner 0xa08a0dc4, and the delegate there can change the 3 required DVNs, so MEDIUM."
+  claims: "6ff5b34037fe0c43a5d773327c06af1151bbdbd33a043c4bdafe3f41ef568062"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -208,5 +214,5 @@ NestVaultOFT (implementation 0xd282fb66) is a NestVaultCore with OFTCoreUpgradea
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #404; proposed MEDIUM.
-- 2026-12-09: the two roles read from the registry and both functions shown to pull the shares from their owner; confirmed.
 - 2026-12-09: redeem path and value basis added for issue #404 (lead, 2026-12-09: minting shares counts as a release).
+- 2026-12-09: the two roles read from the registry and both functions shown to pull the shares from their owner; confirmed.

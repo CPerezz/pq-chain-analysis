@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: c1's trace shows the endpoint's lzReceive followed by USDC.transfer from its own balance; c2-c5 confirm 1,261 USDC held, 2 required DVNs for eid 30373 and a delegate who can switch them"
   claims: "221f9b8d9c80484a2e7508cc3f4240b275dbc8522bae5edb9c79eb5fd7adaccb"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Holds at block 26,588,000. The contract is unverified bytecode, not a proxy, and its USDC moves straight out of its own balance: the cited delivery at block 26,585,754 paid USDC to 0xcb3396ee80f304f979d7305731ff9264d60298b3, and three other deliveries at blocks 26,570,630, 26,577,318 and 26,594,477 paid 1,057,797, 20,711,333 and 839,480,245 USDC to three other recipients, so the message alone sets both recipient and amount and no allowlist applies. Account 0xe54a81aa07, which has no code, refills it between deliveries, so no operator is named and project stays correctly empty. Its pathway from eid 30373 needs 2 required DVNs (the receive library 0xc02ab410 config with no optional ones) and the endpoint delegate 0x44ea6144 can change it, so the fix is a post-quantum DVN plus that config change: MEDIUM."
+  claims: "620aed8b597459183c5f66043cff647c5d6f379f0d192fd33f10e4cb5b3000e0"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a59ba433-dvn-ecdsa-signers

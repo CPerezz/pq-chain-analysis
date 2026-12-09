@@ -110,6 +110,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: Node checks c1\u2013c4 settle every claim: the traced WETH delivery, ReceiveUln302 for eid 30102 with 4 required DVNs and none optional, delegate 0x8e499a9b; PQ-5 names LayerZero DVNs."
   claims: "72f2bdcd511fcdf0d5ec4a231f318a058a35bd6f20133c15b7f4ba2752ff7047"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Holds at block 26,588,000. The cited delivery at block 26,484,971 paid 5,011,492,001,500,000 wei of WETH to 0xbb652368e1232ebefbec90d0b132d068cf7cafba out of the contract's own balance. The tokens are pushed in before the delivery it pays: 684,730,000 USDT in from 0x2dda9695 at block 26,291,091 and 682,471,007 USDT out to 0x60b1d782 at block 26,291,153, and it holds nothing between deliveries, so the new wording (a forged delivery takes what was just pushed in) is what the logs show. The unverified code makes an allowance pull impossible to exclude, which the card no longer claims; the pathway from eid 30102 needs 4 required DVNs and the delegate 0x8e499a9b can change it. MEDIUM fits a fix that needs a post-quantum DVN and the delegate's change."
+  claims: "bba03b1c65e8cf2ce8936abbe5518413ae9ebd983c64492a249fc38c0fd8c7dd"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -119,7 +125,7 @@ related:
 
 ## What happens
 
-This unverified contract receives LayerZero messages from BNB Chain and, in its deliveries, transfers USDT, WETH or USDC to recipients. It held none at the block, so what a forged delivery could take depends on where it draws those tokens from.
+This unverified contract receives LayerZero messages from BNB Chain and, in its deliveries, pays USDT, WETH or USDC out of its own balance, which other addresses fill a block or two earlier. It held none at the block, so a forged delivery takes whatever was just pushed in.
 
 ## Evidence
 

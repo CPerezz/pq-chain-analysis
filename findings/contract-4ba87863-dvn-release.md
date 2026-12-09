@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: trace shows the OApp paying USDT in a composed delivery; node confirms its sole required DVN for eid 30285 is a 2-of-3 signer set, exactly PQ-5's LayerZero DVN case"
   claims: "a7ddfd4db77bbaedba1d480631af61a0b052cbee77acaaadf17f6cb90dabc3f4"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,588,000. The contract is unverified bytecode (14,315 bytes), not a proxy, with the endpoint delegate 0xc258e0fc able to change its receive config; its BNB Chain pathway needs one DVN, 0x42a479f4, which needs a quorum of 2 of its 3 signers (quorum() = 2, getSigners() = three addresses), and those three have no code, so it recovers ECDSA signers. Its code carries the MultiSig library's MultiSig_QuorumIsZero selector 0x5f86e177, the library whose verified MultiSig.sol line 91 recovers each signature with ECDSA.tryRecover, so the quorum is forged by a quantum attacker who recovers those keys. It holds 30,566 USDT and the cited delivery paid USDT out of that balance, so the loss is the balance and whatever arrives. The operator is not named by the chain, a verified source or a registry, and project is left empty as the rules allow; the funder is a contract no verified source names. MEDIUM fits: the fix needs a post-quantum DVN and the delegate's config change, several parties acting."
+  claims: "242bdff7deeaaa37665f3234ddbcbfd30906d1d054543ac37be15c70657d10c2"
 related:
 ---
 

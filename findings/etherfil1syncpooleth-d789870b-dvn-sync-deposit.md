@@ -211,6 +211,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: source lines 215/224/227/232 show the message-named mint, liquifier deposit, wrap and lockbox transfer; c5-c9 confirm weETH out, lockbox, 4 required DVNs, delegate"
   claims: "3a9b59557c7c9d8720a0abfafe4c81e4a2f920f3e7a68bc38b0af1fb64d11432"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Holds at block 26,588,000. L1BaseSyncPoolUpgradeable.sol line 208-218 decodes tokenIn, amountIn and amountOut; _anticipatedDeposit (EtherfiL1SyncPoolETH.sol 206-235) mints the amountIn dummy token (line 224), deposits it for eETH (227) and wraps it (232), then line 301 sends the weETH to the lockbox 0xcd2eb13d. The dummy token for eid 30111, 0x6a26e889, is registered as an L2-ETH token (isL2Eth true) so the liquifier mints eETH without ETH, which makes eETH holders the losers until real ETH arrives. The only bound on a forged message is per token, not per message: 20,000 eETH per 30-minute interval (timeBoundCap, and isDepositCapReached for 20,000 is false at the block) and 2,000,000 in all with 30,911.6 already deposited (Liquifier.sol:530 compares exactly those). The delegate 0x9f26d4c9 can change the DVN config, so MEDIUM."
+  claims: "33acdc764f06a56ad41a55a1cd71023f22340972b2c3446a4289d900821a9ad9"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

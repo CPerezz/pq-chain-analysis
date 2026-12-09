@@ -207,6 +207,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: c1-c4 settle the capped mint (totalBridgedOut 540.47, decremented on delivery); c5-c7 settle 2 required DVNs for eid 30184 and the delegate; r1-r3 settle redeem from backing 0xb8ea72da"
   claims: "ac1dd7a9cb515667530d6622da802f7a7a44de9fe516c5d148f75c184dbfe370"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Holds at block 26,588,000. _credit mints (line 3334) and on the hub subtracts the amount from totalBridgedOut (line 8506) under >=0.8.0 checked arithmetic, so a mint above the 540,474,101,000,000,000,000 bridged out reverts: the outflow caps it. The backing contract 0xb8ea72da holds none of USDT, USDC, aUSDT, aUSDC, DAI or WETH at the block, so redeem yields nothing until it is funded again, which the wording now says. The pathway from eid 30184 needs 2 required DVNs and delegate 0xe22a17f5 can change them, so MEDIUM (fix needs a post-quantum DVN and the delegate)."
+  claims: "b806abbe8e1ae8c37522f5e9557025f6263b2af092f006553cc8e128fc30ce42"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -214,7 +220,7 @@ related:
 
 ## What happens
 
-This Overlayer USDT+ token mints when LayerZero delivers a transfer from Base, up to the 540 USDT+ bridged out. Any holder may redeem USDT+ for USDC, drawn from the backing contract 0xb8ea72da. A forged delivery from DVNs that check ECDSA keys could mint up to that and redeem it.
+This Overlayer USDT+ token mints when LayerZero delivers a transfer from Base, up to the 540 USDT+ bridged out. Any holder may redeem it for USDC from the backing contract 0xb8ea72da, which holds no collateral. A forged delivery from DVNs that check ECDSA keys could mint up to that amount.
 
 ## Evidence
 
@@ -242,5 +248,5 @@ OverlayerTether is an OFT over USDT collateral. _credit (lines 8499-8508) calls 
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #404; proposed MEDIUM.
-- 2026-12-09: the backing contract read at the block as holding none of the six collateral tokens; the mint cap confirmed by checked arithmetic; confirmed.
 - 2026-12-09: redeem path and value basis added for issue #404 (lead, 2026-12-09: minting shares counts as a release).
+- 2026-12-09: the backing contract read at the block as holding none of the six collateral tokens; the mint cap confirmed by checked arithmetic; confirmed.
