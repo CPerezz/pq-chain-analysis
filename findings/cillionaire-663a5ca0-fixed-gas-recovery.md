@@ -13,6 +13,7 @@ block: 26438999
 contract:
   address: '0x663a5ca0295231b0d88afb1c557a8d8f4c1b6459'
   name: Cillionaire
+  project: cillionaire
   code: verified
   code_url: https://etherscan.io/address/0x663a5ca0295231b0d88afb1c557a8d8f4c1b6459#code
   copies: 1
@@ -241,6 +242,14 @@ checks:
   says: 'unchanged since block 14,000,000 (2022-01-13): silent since early 2022'
   for:
   - what
+- id: team
+  source: '0x663a5ca0295231b0d88afb1c557a8d8f4c1b6459'
+  file: Cillionaire.sol
+  line: 1019
+  has: 'Copyright 2017 Cillionaire /u/cillionaire'
+  says: the source's copyright line names Cillionaire
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -263,6 +272,12 @@ reviews:
     gas; the proof type is set only in the constructor, no proxy: no update path. Provable dormant (senders silent
     since early 2022, unregistered). The owner''s 0.177 ETH leaves by kill: liveness. Re-rated MEDIUM to CRITICAL
     by the PQ-14 rule. Refuter agreed.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team cillionaire: Cillionaire.sol line 1019 reads Copyright 2017 Cillionaire /u/cillionaire with the owner address; other checks pass."
+  claims: "339e5dc7ccd9ab996fc50dd1d2222e31cb06471e10dc8baadcc9661fe439f9ee"
 related: []
 ---
 
@@ -283,6 +298,7 @@ donate forwards each donation, less the fee, to the round's beneficiary at once;
 
 ### Checks
 
+- Team: line 1019 of Cillionaire.sol in the verified source reads "Copyright 2017 Cillionaire /u/cillionaire".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an update path for the gas: the contract is no proxy, the gas is a literal in safer_ecrecover, and no setter changes the proof or the random source.
 - Ruled out: locked funds: the owner can withdraw or kill; donations go to the beneficiary at once.

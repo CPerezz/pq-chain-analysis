@@ -4,7 +4,7 @@ format: 2
 title: 'LOFI_DREAMERS: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The contract is paused. If the owner unpauses it, a signer with real code breaks free mints; it can be replaced first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,51 @@ checks:
   - evidence-3
   - justification
   - what
+- id: pause-condition
+  source: '0x1b5a60090a77dd47f450b27630c23f6fa54a55f0'
+  file: LOFI_DREAMERS.sol
+  lines:
+  - 1913
+  - 1914
+  has: require(!paused, "The contract is paused!"); require(isValidData(msg.sender, sig) == true, "User is not whitelisted!");
+  says: mintFree, the caller of isValidData, runs only while the contract is not paused
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: paused
+  call: '0x1b5a60090a77dd47f450b27630c23f6fa54a55f0'
+  fn: paused()(bool)
+  is: true
+  says: The contract is paused at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: pause-setter
+  source: '0x1b5a60090a77dd47f450b27630c23f6fa54a55f0'
+  file: LOFI_DREAMERS.sol
+  lines:
+  - 2011
+  - 2012
+  has: function setPaused(bool _state) public onlyOwner { paused = _state;
+  says: The owner can unpause the contract
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x1b5a60090a77dd47f450b27630c23f6fa54a55f0'
+  fn: owner()(address)
+  is: '0x3ce313dd14620c8a107eeaeff460ee0a218bb933'
+  says: The owner is an account without code
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,18 +143,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isValidData (line 1942) compares ecrecover with stored signerAddress, no 1271 selector; setSigner onlyOwner (line 1978), live EOA owner; signer 0x54da\u2026503d has no code"
   claims: "7c75bfdb5391dbca36de1745b22ff75e69f78a211550304145fb6bc61cc1ff9b"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintFree needs !paused (LOFI_DREAMERS.sol:1913) and paused() is true; the owner can unpause with setPaused (line 2011)."
+  claims: "e02dc5b56d233a64b51b07d224514e14add972d509389baffe79c1a14b2718dd"
 related: []
 ---
 
 ## What happens
 
-LOFI_DREAMERS checks an ECDSA signature in isValidData and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+LOFI_DREAMERS checks the stored signer's ECDSA signature for free mints, and the contract is paused. The owner can unpause it; then free mints fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [isValidData](https://etherscan.io/address/0x1b5a60090a77dd47f450b27630c23f6fa54a55f0#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x1b5a60090a77dd47f450b27630c23f6fa54a55f0#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x54da…503d](https://etherscan.io/address/0x54dae0b61781f3f6d292579dd74291e7be0e503d), an account without code.
+- [mintFree](https://etherscan.io/address/0x1b5a60090a77dd47f450b27630c23f6fa54a55f0#code) runs only while the contract is not paused, then checks the signature in isValidData by ECDSA recovery against the stored signer.
+- [setPaused and setSigner](https://etherscan.io/address/0x1b5a60090a77dd47f450b27630c23f6fa54a55f0#code) unpause the contract and replace the signer; only the owner can call them.
+- The contract is paused. The signer is [0x54da…503d](https://etherscan.io/address/0x54dae0b61781f3f6d292579dd74291e7be0e503d), an account without code.
 
 ## Reviewer notes
 
@@ -121,7 +172,7 @@ isValidData (LOFI_DREAMERS.sol, line 1940) recovers a signer on line 1942 and te
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: paused() is true and mintFree requires it false (line 1913). The owner, an account without code that has sent transactions, can unpause with setPaused (line 2011); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +180,4 @@ isValidData (LOFI_DREAMERS.sol, line 1940) recovers a signer on line 1942 and te
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the paused contract and the owner's way to unpause it; migration notice and rating stand.

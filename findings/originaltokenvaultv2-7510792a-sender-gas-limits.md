@@ -14,6 +14,7 @@ block: 26438999
 contract:
   address: '0x7510792a3b1969f9307f3845ce88e39578f2bae1'
   name: OriginalTokenVaultV2
+  project: celer-network
   code: verified
   code_url: https://etherscan.io/address/0x7510792a3b1969f9307f3845ce88e39578f2bae1#code
   copies: 1
@@ -176,6 +177,14 @@ checks:
   says: EIP-8151 raises the price of a recovery
   for:
   - what
+- id: team
+  source: '0x7510792a3b1969f9307f3845ce88e39578f2bae1'
+  file: 'contracts/staking/Govern.sol'
+  line: 17
+  has: 'IERC20 public immutable celerToken;'
+  says: 'the vault''s verified repository stakes the Celer token'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -200,6 +209,12 @@ reviews:
     x 3,100) and 18,743 above its limit. The replay record was copied from the Bridge''s dossier into this row''s
     dossier by the author. The sender estimates, and only 1 of 11 recent withdrawals had a tight limit, so the card
     covers tight limits estimated before activation. Consistent with both Bridge cards. Refuter agreed with no objection.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team celer-network: Govern.sol line 17 of the verified source reads \"IERC20 public immutable celerToken;\"; the card's other checks still hold on the node."
+  claims: "546e75e1f26994ed3e46d730a5ae456c2bd99461e4aa5ec3d316fec8275f089c"
 related: []
 ---
 
@@ -220,6 +235,7 @@ withdraw (OriginalTokenVaultV2.sol 143-183) has no caller check (anyone sends it
 
 ### Checks
 
+- Team: Govern.sol line 17 names celerToken.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a gas amount fixed in code (fixed-gas-recovery): the vault's call at line 150 sets no gas, ECDSA.sol line 107 is a plain ecrecover, and the +300,000 replay passes, so the sender's limit decides.
 - Ruled out: a bundled step checking the same signer: 0xd9f9...30ea calls withdraw (0xa21a9280) on this vault directly; its one signature check is the Bridge's verifySigs, and its receipt logs only the token payout and this vault's Withdrawn.
