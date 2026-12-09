@@ -156,6 +156,12 @@ reviews:
     no proxy, no DELEGATECALL, and its key-change functions go through the same check. A copy''s real transfer replays
     ok today and fails under EIP-8151. PQ-14, CRITICAL: gas fixed in code, no update path. The card is this address''s
     own (1.29 ETH); copies need their own rows. Refuter agreed with no objection.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytes 60206000608060006001610c00fa15156100d057fe STATICCALL 0x01 with 3,072 gas and hit INVALID on failure; key changes are self-only (selfonly bytes); no DELEGATECALL or proxy slot."
+  claims: "2fc5553a6c52ed7dfdcf8a1d8e65f59bb9adfdceb3e9fe80b3d86b0681679524"
 related: []
 ---
 

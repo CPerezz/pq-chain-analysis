@@ -1,0 +1,143 @@
+at	key	who	step	outcome	detail
+2026-12-08T22:53:56Z	fixed-gas-recovery|0xc22407b1f34e494b7f85187fafc2ce5d13871ffb	reader-11	take		
+2026-12-08T22:53:56Z	fixed-gas-recovery|0xc59162bbe31b2eca8e3d7d3401dc05f64e293f83	reader-11	take		
+2026-12-08T22:53:56Z	fixed-gas-recovery|0xe1813a8da9027e3d5c2d714cb7cde74350117a81	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0x04e051d8e3627a79785f8e210b1d61a877aa737a	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0x077c03716bfe0a7b834cf6c69754570787ae4e47	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0x0a3afb209b2048d8bd5d0c5d48031d1ca57db5c2	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0x1e96524f0ffc6b00806b259e0015d9ba2350b9a1	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0x227bcf60e399a2b70f2c059a865d2bdcc60d3cfd	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0x3b29c19ff2fcea0ff98d0ef5b184354d74ea74b0	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0x3b32cdaf1837e96b50542fa943046c51d5552a47	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0x48aad28c33a1bd93c2efb0c902d0b5be7d4e9d7b	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0x4c66bcda57a812237729637f53ff91cf3aa4677d	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0x5a13caa82851342e14cd2ad0257707cddb8a31b7	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0x5cdf9fa20a9f60f090799d336a0a47de458014c7	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0x6e63484daacd224c447b7e2913eaaf659c7bb8b7	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0x78517a9e0eda44742873304536071bf410628a07	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0xa36d383955340bac63f7211dcccb4f446c2b8e28	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0xa818248352c21ba16ca6238911d5e46d9a5195d3	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0xaaaaaaceeed2b24ef8083f8703c6d6f3a36e1137	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0xc84c961db83f1fc4d0d478a497c77e41103c0c88	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0xcb7f5aafc8b00d9f47ef09a2882db580a99baa49	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0xe1813a8da9027e3d5c2d714cb7cde74350117a81	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0xe311567908a3c8bde4f2b6743fd273d01960d00d	reader-11	take		
+2026-12-08T22:53:56Z	fixed-signer|0xec653ad12e24a5c5b4adc216da809c4db2fb02d7	reader-11	take		
+2026-12-08T22:53:56Z	sender-gas-limits|0x04e051d8e3627a79785f8e210b1d61a877aa737a	reader-11	take		
+2026-12-08T22:53:56Z	sender-gas-limits|0xccb9339c825198a905dc078f40fc1f8e7a1720c7	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x00000000c35c0997aa04622e8c3c9221309ebea3	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x02057e26cc35644ef68d00bece17093bfe4c2a7a	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x0608fdd96736a648c9c77f3b98791b4c4281d0b7	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x0b8f50062ae0b17ee4f88b40ece34d816329b9c3	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x1acd5898dc1e513be966b38e599a883c57e518c1	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x22964b6044bfe1b1d6c15f76485f778eb7bba566	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x248fab6348ec2839e912573ba26e5055a248db43	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x255aba6e7f08d40b19872d11313688c2ed65d1c9	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x2659f6208b53c691c8969c5f06a776f37be65e5a	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x2f08cc9d17218a8b5ee71b24c847d3374a790927	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x398a931f48f72af97997452c14be16d7e51d6d96	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x39ae5d8187f1ee24b73481b287413787ee754f6f	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x3d8cf1fa019373f792b6f73cdca654b2f7a2af9d	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x3e83b239e36017967c4c8a04be95d8ff4ce5dbbc	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x48bfc104dbd7e24555b0cfe7b46948b0e2001ec1	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x4f06a7ed7a5d3de9da4c5c6e23506975cb36dc90	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x56d3544eb3aa0b4520b2985b45f8b78317b9c747	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x5bd4c5cca8e54da0d32119590d2bb327c6ab9718	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x623a4712d95a7c61f35d22d3f0cc9a19eae0554a	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x6f9d8d815710d414abaa0e0e05a33a10c4ec9725	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x71c6f00278ffa8205331beabcec919334664f21d	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x760f9e0ed8b59439be84392301e034bc1ba3de9f	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x765ca77cb596ef919ab0494d283955ceb8ebc141	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x7d2c68d8c278cde7c62d04f299831aef2b29ce55	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x81c07e6d8a469930b928f0e5bb1a4258a7c2dfd4	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x8b69f1cd6b36e98e3df50417e5c08ab66bdbb19c	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x8bcaefbea3c37116c34a3971843969e6497a3014	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x8f6839b0acd8d7c7d2f01c1c7ecca982ca354333	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x928b536386857364191107e870d7964da2d15fef	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0x970742fadfab60fa79ca79bd37f5e7ee2778dde5	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xa2ab69a98a30050afce7e9ecd39231223d74fd09	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xa2cf41147ccb60e2b456ad204cb59ba7090cb1a4	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xabb1151f65d2145e81640181579eaf7e5eae7834	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xacc9d9d99ff62812b80056dbb04a54ae1a052ad4	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xafd76c55ff82fb73f60855730ca37eddd6446ec7	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xb4d61d73d4f66ad07132fd71b073ba67f67db149	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xb8526272a56d52c6e83af384eb372bc7e1bfd0fd	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xbf2eb744274b665605f5dbace44dd47931262427	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xc99aa85f33e67311a5d1fc900ef95bbb5111c74e	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xca0860bdf68eb2d28463a6163e3a38da5a642fe3	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xcca6bc7014a6f3de18449a359d52bc5ca64f95a1	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xccb9339c825198a905dc078f40fc1f8e7a1720c7	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xd1eb703dc966d67236fd94a66ab87fb9aeff092c	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xd920690dbce161953383d5e34e298481ed069607	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xe13df91f2fbb339e362fbcc7937d88e94ea01f0d	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xe1b9c0df920ef51b31d54ff91c95dc576c78b234	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xec4ea87b2ae4de5c8ba5bf248ff5a9def58da5b5	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xed5109ab78acb9df5ef205ebd20c016130ab863e	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xf052b0e151232b94af7416ec7c8ebd71c2506172	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xfb16233f9c64e1c60f52f1bfcac8f3e9324ef477	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xfb375e254b525633c485f7e8e89c0cb7175de22c	reader-11	take		
+2026-12-08T22:53:56Z	signer-upgrade-only|0xfd3042fa646443cae702d6d9c5bfc30a25f4d3ec	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0x1278787e804e76f760c47c300b224a9b0320a229	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0x1b52aa3d1adf142eec20e022d6e3629ae23472af	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0x2d28272ebfb04f21a675e9955df09507c6b28b25	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0x2f5b721bcd584d9505008b6c2c394f93cae5dd48	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0x4a85498143667baaee7d829374a0762ca4b84898	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0x4b770fa51ecd3628c210f6a39853fab3f454c963	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0x5eb71e5a34ec8d41f6ef487e5a61138800b02436	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0x61aeb57e855c838ccaac064f88ad3a67932ce7bd	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0x6f57ca44b9fcb73786a6572ca600b0e98fdb2c9e	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0x714ebc80a6f26955b79ca5f8f42b83bb7756c0e6	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0x7db0dc65dfd8cd6aa5100418dd7da38aac786123	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0x7ded4668f444ce644934310153749ed4aef1ad3e	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0x91b9631508f0cc0c0c90d74038c6a669e8db08a0	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0x92d41abfed94a7d77a5758e53b8d2e58970644b0	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0xab15a0ba16386f598b2e154e2e6c3d8c0907cd08	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0xb02c4f618aeaf4e43624172877a413096932aa73	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0xc60229bcf43d5ec5e6abf31a7d202f9ea355b732	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0xc72c757471c17d874fe9632bcdea24028968336b	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0xd951f22596fa1a9400fd831395c0824c4bc6cbc4	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0xdf13477ceaaa7c13fd8eb84eac24fdb1b9d2817b	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0xef492e4463daf33024502e69506b994388f1da47	reader-11	take		
+2026-12-08T22:53:56Z	wallets-fixed-signers|0xf0139a6d9e704036ebfa4e14b82fa7e828af30c3	reader-11	take		
+2026-12-08T23:02:46Z	signer-upgrade-only|0xec4ea87b2ae4de5c8ba5bf248ff5a9def58da5b5	a-ec4ea87b	author	not-affected	not-affected
+2026-12-08T23:04:30Z	signer-upgrade-only|0xec4ea87b2ae4de5c8ba5bf248ff5a9def58da5b5	r-ec4ea87b	refuter	agree	
+2026-12-08T23:04:43Z	signer-upgrade-only|0xfb375e254b525633c485f7e8e89c0cb7175de22c	a-fb375e25	author	not-affected	not-affected
+2026-12-08T23:06:24Z	signer-upgrade-only|0xec4ea87b2ae4de5c8ba5bf248ff5a9def58da5b5	r-ec4ea87b-2	refuter	agree	
+2026-12-08T23:06:42Z	signer-upgrade-only|0xfb375e254b525633c485f7e8e89c0cb7175de22c	r-fb375e25	refuter	agree	
+2026-12-08T23:07:15Z	signer-upgrade-only|0xec4ea87b2ae4de5c8ba5bf248ff5a9def58da5b5	reader-11	reader	removed	Unverified owner-signed multisig wallet code (23,599 bytes) at an address that was never set up: its one-time setup still succeeds from any caller, slots 0-9 are empty, getNonce() is 0 and it holds no ETH, so no signer key is trusted here and EIP-8151 changes nothing at this address. Not in use: no proxy points here (the family's proxy 0xbc29c0d3... points at the other direct copy 0x757bd642...). Author and two refuters agree; no corrections. The copy 0x757bd642... and its proxy are not added as rows: the study's note gives only their prefixes and I could not read their full addresses through the tools.
+2026-12-08T23:08:42Z	wallets-fixed-signers|0x1278787e804e76f760c47c300b224a9b0320a229	a-1278787e	author	finding	candidate INFORMATIONAL PQ-17 as contract-1278787e-wallets-fixed-signers
+2026-12-08T23:08:45Z	signer-upgrade-only|0xfb375e254b525633c485f7e8e89c0cb7175de22c	r-fb375e25-2	refuter	agree	
+2026-12-08T23:11:58Z	wallets-fixed-signers|0x2d28272ebfb04f21a675e9955df09507c6b28b25	a-2d28272e	author	finding	candidate INFORMATIONAL PQ-17 as contract-2d28272e-rotate-signer-before-migrating
+2026-12-08T23:12:13Z	signer-upgrade-only|0xfb375e254b525633c485f7e8e89c0cb7175de22c	reader-11	reader	removed	Unverified ERC-4337 account implementation (UUPS, judged from decompiled bytecode) not in use as an account: owner zero, initializers disabled (slot 1 = 0xff), initialize and upgradeTo revert at its own address, no ETH and no EntryPoint deposit; validateUserOp rejects every signature because no recovered signer equals the zero owner. EIP-8151 changes nothing here. Author and two refuters agree; no corrections. Open: proxies that run this code keep their own owners and would each need a row, but listing them needs a log scan the tools do not do; none is in the study's tables.
+2026-12-08T23:14:00Z	wallets-fixed-signers|0x1278787e804e76f760c47c300b224a9b0320a229	r-1278787e	refuter	agree	
+2026-12-08T23:15:30Z	wallets-fixed-signers|0x5eb71e5a34ec8d41f6ef487e5a61138800b02436	a-5eb71e5a	author	finding	candidate INFORMATIONAL PQ-17 as contract-5eb71e5a-wallets-fixed-signers
+2026-12-08T23:15:55Z	wallets-fixed-signers|0x2d28272ebfb04f21a675e9955df09507c6b28b25	r-2d28272e	refuter	unsure	rechecked-later: the signed token release 0x1d2e11b9 may be a bridge voucher a user holds after locking elsewhere (PQ-15); not settled from unverified code at one block; what-1: incomplete; the 3-of-5 quorum also gates pausing (0xd53e6ecb) and the token release (0x1d2e11b9), which the card should mention
+2026-12-08T23:16:39Z	wallets-fixed-signers|0x4a85498143667baaee7d829374a0762ca4b84898	a-4a854981	author	finding	candidate INFORMATIONAL PQ-17 as contract-4a854981-wallets-fixed-signers
+2026-12-08T23:17:41Z	wallets-fixed-signers|0x1278787e804e76f760c47c300b224a9b0320a229	reader-11	reader	re-rated	Unverified BitGo WalletSimple-style wallet (judged from bytecode): three signers fixed at deployment, no setter, no upgrade, no ERC-1271. A payout needs one signer as caller and a different signer's ECDSA signature recovered with all remaining gas, so nothing breaks at activation; payouts stop only once all three signers have real code, a migration notice (PQ-17, INFORMATIONAL), re-rated from the study's HIGH. Dormant at the block: no ETH, sequence id 1, no forwarder created. Refuter agrees; no corrections.
+2026-12-08T23:18:25Z	wallets-fixed-signers|0x2d28272ebfb04f21a675e9955df09507c6b28b25	reader-11	author	finding	candidate INFORMATIONAL PQ-17 as contract-2d28272e-rotate-signer-before-migrating
+2026-12-08T23:18:48Z	wallets-fixed-signers|0x5eb71e5a34ec8d41f6ef487e5a61138800b02436	r-5eb71e5a	refuter	agree	
+2026-12-08T23:18:59Z	wallets-fixed-signers|0x2d28272ebfb04f21a675e9955df09507c6b28b25	reader-11	reader	moved	Unverified contract (bytecode, decompiled reading) with five stored ECDSA signers and a quorum of 3, deployed by an address the explorer tags Soulink; its functions (send, tokenInfo, sentAt, isTokensReceived) read like a cross-chain token bridge. Moved from wallets-fixed-signers to rotate-signer-before-migrating (PQ-17, INFORMATIONAL, from the study's HIGH): addSigner and removeSigner replace any signer with 3 signer signatures, recovery forwards all gas, no ERC-1271. Refuter was unsure: (1) the card left out that the same quorum gates pause and the signed release 0x1d2e11b9; I added that to the mechanism; (2) whether 0x1d2e11b9 releases bridged tokens against signatures a user already holds, which could make it PQ-15. I read the decompiled function: it takes a fresh 3-of-5 attestation that the signers can issue again after rotating, so I keep the notice, and I left the question open on the card, which stays a candidate.
+2026-12-08T23:19:10Z	wallets-fixed-signers|0x5eb71e5a34ec8d41f6ef487e5a61138800b02436	reader-11	reader	re-rated	Unverified 3-of-3 wallet (bytecode only, same patterns as the Ownbit-style 0x01229270 card): the only spend needs ECDSA signatures of all three fixed owners; the only storage write is the spend counter; no owner setter, no delegatecall, no ERC-1271; recovery forwards all gas. Holds 0.48 USDT. Funds lock only once an owner moves its account to real code: a migration notice (PQ-17, INFORMATIONAL, funds-locked), re-rated from the study's HIGH. Owners have no code and nonce 0, presumed live. Refuter agrees; no corrections.
+2026-12-08T23:19:22Z	wallets-fixed-signers|0x4a85498143667baaee7d829374a0762ca4b84898	r-4a854981	refuter	agree	
+2026-12-08T23:19:30Z	wallets-fixed-signers|0x7db0dc65dfd8cd6aa5100418dd7da38aac786123	a-7db0dc65	author	not-affected	not-affected
+2026-12-08T23:19:40Z	wallets-fixed-signers|0x4a85498143667baaee7d829374a0762ca4b84898	reader-11	reader	re-rated	Unverified 2-of-3 wallet (bytecode only): three owners fixed (the only storage write is the slot-3 nonce), no delegatecall, no ERC-1271, recovery forwards all gas. Holds 0.087 USDT; six signed spends, none in 90 days. Locks only once two owners move their accounts to real code: migration notice (PQ-17, INFORMATIONAL, funds-locked), re-rated from the study's HIGH; spendERC20 and spendAny give the exit the action names. Refuter agrees; no corrections.
+2026-12-08T23:20:22Z	wallets-fixed-signers|0x6f57ca44b9fcb73786a6572ca600b0e98fdb2c9e	a-6f57ca44	author	finding	candidate INFORMATIONAL PQ-17 as contract-6f57ca44-wallets-fixed-signers
+2026-12-08T23:21:17Z	wallets-fixed-signers|0x7db0dc65dfd8cd6aa5100418dd7da38aac786123	r-7db0dc65	refuter	agree	
+2026-12-08T23:22:04Z	wallets-fixed-signers|0x91b9631508f0cc0c0c90d74038c6a669e8db08a0	a-91b96315	author	finding	confirmed INFORMATIONAL PQ-17 as dominiumowner-91b96315-rotate-signer-before-migrating
+2026-12-08T23:23:39Z	wallets-fixed-signers|0x7db0dc65dfd8cd6aa5100418dd7da38aac786123	r-7db0dc65-2	refuter	agree	
+2026-12-08T23:23:57Z	wallets-fixed-signers|0x91b9631508f0cc0c0c90d74038c6a669e8db08a0	r-91b96315	refuter	agree	
+2026-12-08T23:24:10Z	wallets-fixed-signers|0x6f57ca44b9fcb73786a6572ca600b0e98fdb2c9e	r-6f57ca44	refuter	agree	
+2026-12-08T23:26:23Z	wallets-fixed-signers|0xab15a0ba16386f598b2e154e2e6c3d8c0907cd08	a-ab15a0ba	author	finding	candidate INFORMATIONAL PQ-17 as contract-ab15a0ba-wallets-fixed-signers
+2026-12-08T23:27:25Z	wallets-fixed-signers|0x7db0dc65dfd8cd6aa5100418dd7da38aac786123	reader-11	reader	removed	Not a wallet: unverified AllianceBlock bridge router FeeExternalFacet. Its own governance member set is empty at the block (member count 0), so both signed setters revert before any signature is recovered; no function of the facet adds a member, initFeeExternal already ran and touches fee storage only; no ETH, no delegatecall. Not affected at this address. Author and two refuters agree; no corrections. Open: the router diamond that runs this facet would be a row of its own; finding it needs DiamondCut logs, not read here.
+2026-12-08T23:27:27Z	wallets-fixed-signers|0x6f57ca44b9fcb73786a6572ca600b0e98fdb2c9e	reader-11	reader	re-rated	Unverified BitGo WalletSimple-style 2-of-3 wallet (bytecode, decompile): both send paths need a signer as caller and a different signer's ECDSA signature recovered with all gas; signers fixed (only safe mode and sequence ids are written), no ERC-1271. Unused at the block (no ETH, next sequence id 1). Locks only when all three signers have real code: migration notice PQ-17 INFORMATIONAL, re-rated from HIGH. Refuter agrees; no corrections.
+2026-12-08T23:27:27Z	wallets-fixed-signers|0x91b9631508f0cc0c0c90d74038c6a669e8db08a0	reader-11	reader	moved	DominiumOwner (verified), a 2-of-3 ECDSA multisig whose owners ownerCut REPLACE swaps with two owner signatures: moved from wallets-fixed-signers to rotate-signer-before-migrating (PQ-17, INFORMATIONAL, from the study's HIGH). No ERC-1271; owners have no code; no ETH, refuses value, no calls in 90 days. Refuter agrees (wording note only: a migrated owner's signature in the set reverts the call, but the other two still reach quorum); no corrections.
+2026-12-08T23:28:43Z	signer-upgrade-only|0xec4ea87b2ae4de5c8ba5bf248ff5a9def58da5b5	reader-11	file	removed	
+2026-12-08T23:28:43Z	signer-upgrade-only|0xfb375e254b525633c485f7e8e89c0cb7175de22c	reader-11	file	removed	
+2026-12-08T23:28:43Z	wallets-fixed-signers|0x1278787e804e76f760c47c300b224a9b0320a229	reader-11	file	re-rated	findings/contract-1278787e-wallets-fixed-signers.md
+2026-12-08T23:28:43Z	wallets-fixed-signers|0x2d28272ebfb04f21a675e9955df09507c6b28b25	reader-11	file	moved	findings/contract-2d28272e-rotate-signer-before-migrating.md
+2026-12-08T23:28:43Z	wallets-fixed-signers|0x4a85498143667baaee7d829374a0762ca4b84898	reader-11	file	re-rated	findings/contract-4a854981-wallets-fixed-signers.md
+2026-12-08T23:28:43Z	wallets-fixed-signers|0x5eb71e5a34ec8d41f6ef487e5a61138800b02436	reader-11	file	re-rated	findings/contract-5eb71e5a-wallets-fixed-signers.md
+2026-12-08T23:28:43Z	wallets-fixed-signers|0x6f57ca44b9fcb73786a6572ca600b0e98fdb2c9e	reader-11	file	re-rated	findings/contract-6f57ca44-wallets-fixed-signers.md
+2026-12-08T23:28:43Z	wallets-fixed-signers|0x7db0dc65dfd8cd6aa5100418dd7da38aac786123	reader-11	file	removed	
+2026-12-08T23:28:43Z	wallets-fixed-signers|0x91b9631508f0cc0c0c90d74038c6a669e8db08a0	reader-11	file	moved	findings/dominiumowner-91b96315-rotate-signer-before-migrating.md
+2026-12-08T23:28:46Z	wallets-fixed-signers|0xab15a0ba16386f598b2e154e2e6c3d8c0907cd08	r-ab15a0ba	refuter	agree	

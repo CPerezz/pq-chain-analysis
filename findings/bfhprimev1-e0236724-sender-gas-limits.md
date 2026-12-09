@@ -13,6 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  project: double-jump-tokyo
   name: BFHPrimeV1
   code: verified
   code_url: https://etherscan.io/address/0xe02367242b348caca4bf39fd1249b212a88adcec#code
@@ -210,6 +211,14 @@ checks:
   for:
   - justification
   - what
+- id: team
+  source: '0xe02367242b348caca4bf39fd1249b212a88adcec'
+  file: BFHPrimeV1.sol
+  line: 1
+  has: 'Copyright (c) 2018-2020 double jump.tokyo inc.'
+  says: the source's copyright line names double jump.tokyo
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -236,6 +245,12 @@ reviews:
     purchases (a buyer''s first, 2026-11-15) had a limit 2,069 above the least that passes (author''s and refuter''s
     bisects) under the front end''s fixed 60,000 limit; the replay runs out of gas under EIP-8151. LOW PQ-18, liveness,
     candidate (no more-gas run). Refuter''s action and evidence-2 fixes applied by the reader; resubmitted ACCEPTED.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "62b08318332571ff400da2441c42cb8c84633fd7c660732dcb3a5a8220063ecd"
 related: []
 ---
 
@@ -257,6 +272,7 @@ buyPrimeRight (lines 277-282, payable, not paused) checks the block window (isAp
 
 ### Checks
 
+- Team: line 1 of BFHPrimeV1.sol in the verified source reads "Copyright (c) 2018-2020 double jump.tokyo inc.".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a gas amount fixed in the code: ecrecover is Solidity's builtin, given all but 1/64 of the gas left; the sender's limit decides.
 - Ruled out: a closed sale: paused() is false at the block, and purchases continue to 2026-11-15.

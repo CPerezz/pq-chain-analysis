@@ -13,6 +13,7 @@ block: 26438999
 contract:
   address: '0xdaff1f98299b12d475b4725a2635e5ba291aa651'
   name: Cillionaire
+  project: cillionaire
   code: verified
   code_url: https://etherscan.io/address/0xdaff1f98299b12d475b4725a2635e5ba291aa651#code
   copies: 1
@@ -289,6 +290,14 @@ checks:
   says: 'unchanged since block 14,000,000 (2022-01-13): silent since early 2022'
   for:
   - what
+- id: team
+  source: '0xdaff1f98299b12d475b4725a2635e5ba291aa651'
+  file: Cillionaire.sol
+  line: 1019
+  has: 'Copyright 2017 Cillionaire /u/cillionaire'
+  says: the source's copyright line names Cillionaire
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -310,6 +319,12 @@ reviews:
   note: 're-rated: Cillionaire, same code as 0x02b97cca: fixed 3,000-gas proof recovery, the only path that starts
     a round; no update path; the beneficiary is the owner and nothing was donated in the open round. Re-rated MEDIUM
     to CRITICAL by the PQ-14 rule. Refuter agreed.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team cillionaire: Cillionaire.sol line 1019 reads Copyright 2017 Cillionaire /u/cillionaire with the owner address; other checks pass."
+  claims: "8999b6c306b57c32d99c81a353a286e275d25a1ecec8c1f1119d3ebf4d8de5a2"
 related: []
 ---
 
@@ -331,6 +346,7 @@ donate (lines 1110-1122) forwards each donation, less the fee, to the current be
 
 ### Checks
 
+- Team: line 1019 of Cillionaire.sol in the verified source reads "Copyright 2017 Cillionaire /u/cillionaire".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an update path: no proxy slot, no setter for the recovery's gas or the proof type, no function that starts a round without the callback.
 - Ruled out: locked user funds: donations go to the beneficiary at once; the 0.01 ETH left is the operator's reserve, which withdraw keeps by design today too.

@@ -2,7 +2,7 @@
 id: contract-915eeb33-fixed-gas-recovery
 format: 2
 title: A Provable random-number example's fixed 3,000-gas proof check stops it for good
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The gas given to the proof check is a literal; the contract is no proxy and has no owner or setter.
 category: breaks-at-activation
@@ -241,6 +241,12 @@ reviews:
   note: 're-rated: Unverified Provable example: the proof callback recovers with a fixed 3,000 gas, no owner, setter
     or proxy; answered in 2018 by the second known sender (unregistered, silent since early 2022; the admin can
     register one: dormant). Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). Refuter agreed.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The one recovery is CALL(0x0bb8, 0x01) (gas check, no all-gas STATICCALL to 0x01); no proxy slot, dispatcher has only update() and the two callbacks, so no setter."
+  claims: "ee025520286e1d8294eb9ae5d66dbd524a256728b72052b5eb8080499469c26b"
 related: []
 ---
 
