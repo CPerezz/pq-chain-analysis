@@ -4,7 +4,7 @@ format: 2
 title: 'JustGreg: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale is off and supply is full. If both reopen, a signer with real code breaks it; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,117 @@ checks:
   - evidence-3
   - justification
   - what
+- id: phase-condition
+  source: '0x03b48ba08ea58601147607188b9f6c9ebe4e5e03'
+  file: contracts/JustGreg.sol
+  lines:
+  - 56
+  - 57
+  has: 'else if( isPresaleActive ){ require( _isAuthorizedSigner( uint(quantity).toString(), signature ),  "account not authorized" );'
+  says: mint checks the signature only in the presale branch
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: mainsale-first
+  source: '0x03b48ba08ea58601147607188b9f6c9ebe4e5e03'
+  file: contracts/JustGreg.sol
+  line: 53
+  has: if( isMainsaleActive ){
+  says: The main-sale branch comes first and checks no signature
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: presale-off
+  call: '0x03b48ba08ea58601147607188b9f6c9ebe4e5e03'
+  fn: isPresaleActive()(bool)
+  is: false
+  says: The presale is off at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: mainsale-on
+  call: '0x03b48ba08ea58601147607188b9f6c9ebe4e5e03'
+  fn: isMainsaleActive()(bool)
+  is: true
+  says: The main sale is on at the block, so mint skips the signature branch
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: supply-condition
+  source: '0x03b48ba08ea58601147607188b9f6c9ebe4e5e03'
+  file: contracts/JustGreg.sol
+  line: 64
+  has: require( supply + quantity <= MAX_SUPPLY, "mint/order exceeds supply" );
+  says: mint needs room under MAX_SUPPLY
+  for:
+  - what
+  - notes
+- id: supply
+  call: '0x03b48ba08ea58601147607188b9f6c9ebe4e5e03'
+  fn: totalSupply()(uint256)
+  is: 1234
+  says: 1,234 tokens exist at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: max-supply
+  call: '0x03b48ba08ea58601147607188b9f6c9ebe4e5e03'
+  fn: MAX_SUPPLY()(uint256)
+  is: 1234
+  says: MAX_SUPPLY is 1,234 at the block, so the supply is full
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: config-setter
+  source: '0x03b48ba08ea58601147607188b9f6c9ebe4e5e03'
+  file: contracts/JustGreg.sol
+  line: 96
+  has: function setConfig( bool isPresaleActive_, bool isMainsaleActive_,
+  says: A delegate can switch the presale on and raise MAX_SUPPLY
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: delegate-setter
+  source: '0x03b48ba08ea58601147607188b9f6c9ebe4e5e03'
+  file: contracts/Blimpie/Delegated.sol
+  line: 25
+  has: function setDelegate( address addr, bool isDelegate_ ) external onlyOwner{
+  says: The owner can make any account a delegate
+  for:
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x03b48ba08ea58601147607188b9f6c9ebe4e5e03'
+  fn: owner()(address)
+  is: '0x80b4888dc994d75135b6ead4f22409c9ec3be883'
+  says: The owner can reopen the presale and replace the signer
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x80b4888dc994d75135b6ead4f22409c9ec3be883'
+  is: empty
+  says: The owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0x80b4888dc994d75135b6ead4f22409c9ec3be883'
+  min: 1
+  says: The owner's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,19 +191,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presale off, mainsale first, supply 1,234 of 1,234 (JustGreg.sol:53-64); setConfig via a delegate reopens; setSignedConfig replaces the signer"
+  claims: "ff95b195cff91f628578b9e43b75a09c9e6245260c9715217c9f79295f1ee503"
 related: []
 ---
 
 ## What happens
 
-JustGreg checks an ECDSA signature in _isAuthorizedSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignedConfig changes the signer.
+JustGreg's signed presale is dormant: the presale is off, the main sale (no signature) is on, and all 1,234 tokens are minted. The owner can reopen both via setConfig; then presale mints need the stored signer's ECDSA signature and fail if it takes real code. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [_isAuthorizedSigner](https://etherscan.io/address/0x03b48ba08ea58601147607188b9f6c9ebe4e5e03#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignedConfig](https://etherscan.io/address/0x03b48ba08ea58601147607188b9f6c9ebe4e5e03#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0xbf5f…bb1b](https://etherscan.io/address/0xbf5f724daa9760fc231699199b00f577be09bb1b), an account without code.
+- [mint](https://etherscan.io/address/0x03b48ba08ea58601147607188b9f6c9ebe4e5e03#code) checks an ECDSA signature against the stored signer only while the presale is on and the main sale off, and needs room under MAX_SUPPLY.
+- [setConfig and setDelegate](https://etherscan.io/address/0x03b48ba08ea58601147607188b9f6c9ebe4e5e03#code) switch the phases and raise the cap; the owner can make itself a delegate and replace the signer.
+- The presale is off, 1,234 of 1,234 are minted; the owner is [0x80b4…e883](https://etherscan.io/address/0x80b4888dc994d75135b6ead4f22409c9ec3be883), an account without code.
 
 ## Reviewer notes
 
@@ -104,7 +221,7 @@ _isAuthorizedSigner (contracts/Blimpie/SignedSecret.sol, line 28) recovers a sig
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-06-14, recovering 0xbf5f…bb1b; 22 transactions called the address in the 90 days before the block.
+- The signature path is dormant: isPresaleActive is false and isMainsaleActive true, so mint (line 53) skips the signature, and totalSupply equals MAX_SUPPLY (1,234; line 64). The owner, an account without code that has sent transactions, can reopen both with setDelegate and setConfig (line 96); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +229,4 @@ _isAuthorizedSigner (contracts/Blimpie/SignedSecret.sol, line 28) recovers a sig
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states that the presale is off with the supply full and that the owner can reopen it through setConfig; migration notice and rating stand.

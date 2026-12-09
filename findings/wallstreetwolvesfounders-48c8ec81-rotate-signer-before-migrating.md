@@ -4,7 +4,7 @@ format: 2
 title: 'WallStreetWolvesFounders: replace the signer before it takes real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The sale is paused. If the owner opens the presale, a signer with real code stops it; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,82 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard
+  source: '0x48c8ec816f7789c2d4a517fca3d2fa33ac3cc1c7'
+  file: 'contracts/WallStreetWolvesFounders.sol'
+  line: 88
+  has: 'require( saleState != SaleState.paused, "mint: sale is paused" );'
+  says: 'mint needs the sale not paused before the presale signature is checked'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: state-1
+  call: '0x48c8ec816f7789c2d4a517fca3d2fa33ac3cc1c7'
+  fn: 'saleState()(uint8)'
+  is: '0'
+  says: 'saleState is 0, paused, at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: reopen-setter
+  source: '0x48c8ec816f7789c2d4a517fca3d2fa33ac3cc1c7'
+  file: 'contracts/WallStreetWolvesFounders.sol'
+  line: 118
+  has: 'function setSaleState ( SaleState _newSaleState ) external onlyDelegates {'
+  says: 'A delegate can set the sale state'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: party
+  call: '0x48c8ec816f7789c2d4a517fca3d2fa33ac3cc1c7'
+  fn: 'owner()(address)'
+  is: '0xf319e535e7d1c26fca6079ec0dce61cf6f135e6d'
+  says: 'The owner can reopen the path and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: party-code
+  code: '0xf319e535e7d1c26fca6079ec0dce61cf6f135e6d'
+  is: empty
+  says: 'The account has no code'
+  for:
+  - evidence-3
+  - notes
+- id: party-nonce
+  nonce: '0xf319e535e7d1c26fca6079ec0dce61cf6f135e6d'
+  min: 31
+  says: 'The account''s transaction count at the block'
+  for:
+  - notes
+- id: delegate
+  call: '0x48c8ec816f7789c2d4a517fca3d2fa33ac3cc1c7'
+  fn: 'isDelegate(address)(bool)'
+  from: '0xf319e535e7d1c26fca6079ec0dce61cf6f135e6d'
+  is: 'true'
+  args:
+  - '0xf319e535e7d1c26fca6079ec0dce61cf6f135e6d'
+  says: 'The owner is a delegate'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: enum
+  source: '0x48c8ec816f7789c2d4a517fca3d2fa33ac3cc1c7'
+  file: 'contracts/WallStreetWolvesFounders.sol'
+  line: 34
+  has: 'paused,'
+  says: 'SaleState 0 is paused (paused, whale, presale, publicsale)'
+  for:
+  - evidence-3
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -89,17 +165,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verify (line 123) recovers with ECDSA and compares the result to the stored signer (line 126), with no 1271 selector; owner-only setSigner (line 141) replaces it, and the owner is a live EOA."
   claims: "91f2f05ca0437fbab7cf14b2fb1eb6b6c692f8237d42164366d0b80cfb57f9bd"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold: mint needs not paused (line 88), saleState paused; owner, a delegate without code, can setSaleState and setSigner (line 141)"
+  claims: "6a7b2e0145de292db6989ec593d4f4dced662e6949471792bbdb870055351056"
 related: []
 ---
 
 ## What happens
 
-WallStreetWolvesFounders checks an ECDSA signature in verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+WallStreetWolvesFounders' presale mint is dormant: the sale is paused. The owner, a delegate, can set the presale; then mints need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [verify](https://etherscan.io/address/0x48c8ec816f7789c2d4a517fca3d2fa33ac3cc1c7#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x48c8ec816f7789c2d4a517fca3d2fa33ac3cc1c7#code) changes the signer; only the owner can call it.
+- [mint](https://etherscan.io/address/0x48c8ec816f7789c2d4a517fca3d2fa33ac3cc1c7#code) needs the sale not paused, and in the presale checks an ECDSA signature against the stored signer.
+- [setSaleState and setSigner](https://etherscan.io/address/0x48c8ec816f7789c2d4a517fca3d2fa33ac3cc1c7#code) reopen the presale and replace the signer; a delegate and the owner can call them.
+- The sale is paused; the owner, a delegate, is [0xf319…5e6d](https://etherscan.io/address/0xf319e535e7d1c26fca6079ec0dce61cf6f135e6d), an account without code.
 
 ## Reviewer notes
 
@@ -111,7 +194,7 @@ verify (contracts/WallStreetWolvesFounders.sol, line 123) recovers a signer on l
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: saleState is 0 (paused) and mint (line 88) needs it otherwise. The owner, a delegate and an account without code that has sent transactions, can set the presale with setSaleState (line 118); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +202,4 @@ verify (contracts/WallStreetWolvesFounders.sol, line 123) recovers a signer on l
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the paused sale and the delegates' setSaleState that reopens the presale; migration notice and rating stand.

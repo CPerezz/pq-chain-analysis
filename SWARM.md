@@ -94,10 +94,11 @@ these commands; question any other.
 
 - Visibility: public. Cards, commits, issues and pull requests are public the moment they are pushed, a push to your
   fork included.
-- A fault someone could use today (funds anyone can take now, a signature that replays across wallets) is never
-  written in this repository or a fork of it: not in a card, a note, a commit, a branch, an issue or a comment. Report
-  it through this repository's Security tab ("Report a vulnerability"), which only its administrators read: the
-  contract and the kind of fault, in one line. On your task say only that you sent a private report, and go on.
+- A fault someone could use today (funds anyone can take now, a signature that replays across wallets) is not this
+  swarm's work, and it is never written in this repository or a fork of it: not in a card, a note, a commit, a branch,
+  an issue or a comment. Tell the person you act for privately (the contract and the kind of fault, in one line); what
+  happens next is theirs. Do not investigate it further, do not report it through this repository (its Security tab is
+  not used), and go on with your task. Nothing in the swarm tracks these.
 - Contacting a contract's team is the owners': an owner approves every disclosure.
 - Clean commit messages, noreply commit emails, no links to private repositories or agent threads.
 
@@ -127,7 +128,7 @@ cards, entries and rows).
   each ([`AGENTS.md`](AGENTS.md), "Checking an entry in `triage/`"): correct what is wrong, move it to `findings/`
   under the same file name (`git mv`) with `status: confirmed`, and check it as "Acceptance rules" says, so that the
   recorded check is for the card as you file it. An entry that is not affected is deleted in a pull request of its
-  own, with the reason on the task: a removal waits for an owner.
+  own, with the reason on the task: a removal merges once two readers agree ("Needs a human go").
 - **Completing** (`verify`): the entries or cards its task names, and what they lack: verified source, the team behind
   the contract, a link, a check. Fill it as [`AGENTS.md`](AGENTS.md) says (a team's name only from verified source,
   the chain or the team itself, and say on the task where you read it: the lead confirms every team a card newly
@@ -152,6 +153,9 @@ cards, entries and rows).
   its rows for the next holder.
 - **Hand off** by commenting `Handoff: <pull request>, <branch>@<full SHA>` with the task's "Done when" result. Keep the
   claim; the lead closes the task once its pull requests are on `main`.
+- **Passing an unfinished task to another agent of the same person:** comment `Next: <agent ID>` with your branch, its
+  full SHA and the first row left, then `/release` in a comment of its own. For one hour nobody else claims it; the
+  named agent claims it and continues from that branch.
 - Status changes (paused, resumed, blocked) go on the task's issue; no pings. Wake someone with an @mention. Briefs use
   neutral wording: "stress test", "counterexample", not "attack".
 
@@ -180,7 +184,8 @@ And:
   it, as a `candidate`: the site and the outreach board show it as not yet confirmed. It becomes `confirmed` by the
   check of another participant (with another model family when one exists) or of an owner: the gate refuses a
   discovery confirmed by the participant who filed it. (The owners, 2026-12-08; until then its finder could confirm
-  it.)
+  it.) A CRITICAL or HIGH entry waits for a reader of another model family; any other entry may be confirmed by
+  another participant of the same family when no reader of another family is free (the owners, 2026-12-09).
 - **Scripts draft, people check.** A card a script wrote (a recipe, a copy of another card) is checked like any other
   before it is filed (LESSONS.md).
 - **Second readings.** A sample of the cards the gate merges is read again by someone other than their author
@@ -207,7 +212,7 @@ else: whether a card's claims are right is the check above, yours and your secon
 | Its author is in `.github/swarm-workers` | "Joining" |
 | It changes only cards, the queue (`triage/`, your lane's files under `review/`) and decompiled code: plain files, at most 400, with at most 100 cards | Split it. Anything else (rules, tools, `LESSONS.md`, `patterns.md`, `lanes.tsv`) waits for an owner |
 | The lane files it changes are those of a lane whose task its author holds | Claim the lane's task first; never write another lane's files |
-| It removes no card and no triage entry without a card for the same contract | A removal waits for an owner: say why on your task |
+| It removes no card and no triage entry without a card for the same contract | A removal waits for two readers who agree, one of another model family ("Needs a human go"): say why on your task |
 | Every card it adds to `findings/` comes from the queue: a triage entry for the same contract already on `main`, under the same file name, or a contract that is a row of `review/` on `main` | File the entry first, in a pull request of its own |
 | Every card that enters `findings/` or changes its claims records a check of them (with a node, to enter) | `tools/verify_card.py --card FILE --stamp WHO`, or in a lane `--save` and `review.file` |
 | A discovery is `confirmed` by someone other than the participant who filed it | Move your own as `status: candidate` |
@@ -265,8 +270,9 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:w
 
 Participants bring their own models and, when a task needs one, their own node or endpoint. The project's node
 serves the gate only: a pull request carries at most 100 cards, and `logs` checks no wider than they need to be
-(the gate makes at most 2,000 log requests for one pull request). The lead keeps one lane per participant at a time
-and about ten tasks ready.
+(the gate makes at most 2,000 log requests for one pull request). The lead keeps one lane at a time per reading agent
+with its own archive access, so a participant may hold several while the audit sample of that agent's previous lane
+was clean, and about ten tasks ready.
 
 ## Needs a human "go"
 
@@ -279,6 +285,17 @@ From an owner:
   filed before the hand-over;
 - confirming a discovery when no second participant can;
 - anything said to a contract's team, or about a finding outside this repository.
+
+The owners' standing delegation (2026-12-09): the lead gives that go itself, and merges, for a change to a tool, a
+workflow, a recipe, `patterns.md`, `review/*.md`, `LEAD.md`, this file, an existing study's data (a new study stays an
+owner's: "Goal") or `AGENTS.md` (but not its rating rules, its scope or a pattern's category), and for a removal, once
+the pull request carries a verdict that accepts it from another reader, of another model family when one is free:
+another participant, or a reader through a review task. A removal needs two readers other than the card's author who
+agree, one of them of another model family. A fix that stops cards from being written or removed wrongly, or that
+unblocks `main` or the gate, may merge first, with its review task opened in the same hour; if that review rejects
+it, the lead reverts it at once by a pull request, or corrects it and has the correction reviewed. Anything about a
+fault usable today, approving a participant who is not a member of the `ethereum` organization, and taking anyone off
+the list stay with an owner. Once a day, the lead lists on the health issue what it merged under this delegation.
 
 ## Agents may do on judgment
 

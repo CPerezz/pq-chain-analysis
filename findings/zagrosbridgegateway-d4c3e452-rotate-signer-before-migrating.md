@@ -4,7 +4,7 @@ format: 2
 title: 'ZagrosBridgeGateway: replace a signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The gateway is paused. If the owner unpauses it, a relayer with real code cannot sign claims; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,71 @@ checks:
   - evidence-2
   - justification
   - what
+- id: pause-guard
+  source: '0xd4c3e452a13fe2fd2b1fde65adf17d101eb42d25'
+  file: 'contracts/ZagrosBridgeGateway.sol'
+  line: 281
+  has: ') external nonReentrant whenNotPaused {'
+  says: 'claimTokens runs only while the gateway is not paused'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: pause-require
+  source: '0xd4c3e452a13fe2fd2b1fde65adf17d101eb42d25'
+  file: '@openzeppelin/contracts@4.9.6/security/Pausable.sol'
+  line: 72
+  has: 'require(!paused(), "Pausable: paused");'
+  says: 'whenNotPaused reverts while paused'
+  for:
+  - what
+  - notes
+- id: paused
+  call: '0xd4c3e452a13fe2fd2b1fde65adf17d101eb42d25'
+  fn: 'paused()(bool)'
+  is: 'true'
+  says: 'The gateway is paused at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: unpause
+  source: '0xd4c3e452a13fe2fd2b1fde65adf17d101eb42d25'
+  file: 'contracts/ZagrosBridgeGateway.sol'
+  lines:
+  - 206
+  - 207
+  has: 'function unpause() external onlyOwner { _unpause();'
+  says: 'The owner can unpause'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xd4c3e452a13fe2fd2b1fde65adf17d101eb42d25'
+  fn: 'owner()(address)'
+  is: '0x00000005668becb40d7eaafdae73ed6347932d49'
+  says: 'The owner can reopen the path and replace the signer'
+  for:
+  - what
+  - action
+  - notes
+  - evidence-3
+- id: owner-code
+  code: '0x00000005668becb40d7eaafdae73ed6347932d49'
+  is: 'empty'
+  says: 'The owner has no code'
+  for:
+  - notes
+  - evidence-3
+- id: owner-nonce
+  nonce: '0x00000005668becb40d7eaafdae73ed6347932d49'
+  min: 1
+  says: 'The owner''s transaction count at the block'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -71,18 +136,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gateway paused; owner EOA can unpause; claimTokens is the only claim path and checks relayer ECDSA signatures; setRelayer replaces relayers; no 1271"
+  claims: "7705df22ae19519866f2715ba8a8da24f1e2cdc9d80da899fd7440150efe6784"
 related: []
 ---
 
 ## What happens
 
-ZagrosBridgeGateway accepts a call to claimTokens only with an ECDSA signature of an address on the signer list it keeps. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setRelayer changes who may sign.
+ZagrosBridgeGateway's claims are dormant: the gateway is paused. The owner can unpause it; then each claim needs ECDSA signatures from registered relayers, and a relayer whose account takes real code no longer counts. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [claimTokens](https://etherscan.io/address/0xd4c3e452a13fe2fd2b1fde65adf17d101eb42d25#code) recovers the signature with ECDSA and accepts only an address on the signer list it keeps; the code never asks that account.
-- [setRelayer](https://etherscan.io/address/0xd4c3e452a13fe2fd2b1fde65adf17d101eb42d25#code) changes who may sign; only the owner can call it.
+- [claimTokens](https://etherscan.io/address/0xd4c3e452a13fe2fd2b1fde65adf17d101eb42d25#code) runs only while the gateway is not paused, then checks ECDSA signatures from registered relayers.
+- [unpause](https://etherscan.io/address/0xd4c3e452a13fe2fd2b1fde65adf17d101eb42d25#code) lifts the pause; only the owner can call it, and setRelayer replaces relayers.
+- The gateway is paused; the owner is [0x0000…2d49](https://etherscan.io/address/0x00000005668becb40d7eaafdae73ed6347932d49), an account without code.
 
 ## Reviewer notes
 
@@ -94,7 +166,7 @@ claimTokens (contracts/ZagrosBridgeGateway.sol, line 275) recovers a signer on l
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 6 transactions called the address in the 90 days before the block.
+- The signature path is dormant: paused() is true and claimTokens (line 281) is whenNotPaused. The owner, an account without code that has sent transactions, can call unpause (line 206); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -102,3 +174,4 @@ claimTokens (contracts/ZagrosBridgeGateway.sol, line 275) recovers a signer on l
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the pause and the owner's unpause that reopens claims; migration notice and rating stand.

@@ -73,6 +73,9 @@ For EIP-8151 (PQ-14 to PQ-23, and PQ-35), in this order:
      an operator, a signer set, a wallet's owners), PQ-17; the user named in the call or the caller, PQ-16 when that
      releases the user's own funds or rights and PQ-21 when it only lets the account enter or register; the address
      the code runs at (an account's own logic, such as EIP-7702 delegate code), PQ-20.
+   A `msg.sender == tx.origin` gate is not a loss by itself and is not filed on its own: under EIP-8141 an account with
+   code sends its own frame transaction and is `tx.origin`, so the gate locks out only an account that acts through a
+   relay (an ERC-4337 bundler), and the act stays open by a direct call (PQ-19 when a signed path beside it is lost).
 
 For a user's signature exposed to a quantum computer, by the order of the checks on its path:
 
@@ -466,19 +469,23 @@ confirmed by replaying a real bundle with code at a signer that several of its o
 
 **Trigger:** user-key
 
-The contract verifies a user's secp256k1 signature (ECDSA, Schnorr, a ring signature) with curve arithmetic in its
-own code or in a library contract it calls, never through the `ecrecover` precompile, and the signature releases or
-moves that user's funds or rights. A quantum computer recovers the key from the public key the contract stores or
-that has signed on chain, and acts as the user. Unlike PQ-1 and PQ-2, the check never reaches the precompile, so no
-change to `ecrecover` (EIP-8151 included) touches it: a migrated account's old key keeps working here, and a key
-that is not an Ethereum account at all (a mixer's one-time key, a Bitcoin key) is exposed for as long as the
-contract accepts it. Unlike PQ-11, the key is a user's and it authorises that user's own funds or rights, not
-randomness or a group's statement. A wallet's owner keys verified this way stay PQ-12, whatever the scheme. The fix
-is a new contract or an upgrade with a post-quantum scheme, or the users acting first (withdrawing, rotating).
+The contract verifies a user's elliptic-curve signature (on secp256k1: ECDSA, Schnorr, a ring signature; or ECDSA on
+another curve that is not pairing-friendly, such as the Stark curve) with curve arithmetic in its own code or in a
+library contract it calls, never through the `ecrecover` precompile, and the signature releases or moves that user's
+funds or rights. A quantum computer recovers the key from the public key the contract stores or that has signed on
+chain, and acts as the user. Unlike PQ-1 and PQ-2, the check never reaches the precompile, so no change to
+`ecrecover` (EIP-8151 included) touches it: a migrated account's old key keeps working here, and a key that is not an
+Ethereum account at all (a mixer's one-time key, a Bitcoin key) is exposed for as long as the contract accepts it.
+Unlike PQ-11, the key is a user's and it authorises that user's own funds or rights, not randomness or a group's
+statement. A wallet's owner keys verified this way stay PQ-12, whatever the scheme; P-256 signatures are PQ-9, and
+signatures on a pairing-friendly curve's group are PQ-31. The fix is a new contract or an upgrade with a post-quantum
+scheme, or the users acting first (withdrawing, rotating).
 
-**Detection:** secp256k1 constants in the runtime code (the generator, the field prime, often pushed as
-`PUSH5 0x01000003d0 NOT`) with no call to address `0x01` on the path, or a call to a library contract that holds
-them; then verified source or a decompilation showing the signature check on a path that moves value.
+**Detection:** the curve's constants in the runtime code (for secp256k1 the generator and the field prime, often
+pushed as `PUSH5 0x01000003d0 NOT`; for the Stark curve its prime 2^251 + 17·2^192 + 1) with no call to address
+`0x01` on the path, or a call to a library contract that holds them; then verified source or a decompilation showing
+the signature check on a path that moves value or rights. P-256 signatures are PQ-9; signatures on a pairing-friendly
+curve's group are PQ-31.
 
 ## PQ-25: Validator data checked against today's BLS-era format
 

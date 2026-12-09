@@ -4,7 +4,7 @@ format: 2
 title: 'DollIsland: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'PresaleMint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xa908d579dfa9b53eb432452635375b033fe673a2'
+  file: 'DollIsland.sol'
+  line: 73
+  has: 'require(presaleIsActive, "presale is not active");'
+  says: 'presaleMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xa908d579dfa9b53eb432452635375b033fe673a2'
+  fn: 'presaleIsActive()(bool)'
+  is: false
+  says: 'presaleIsActive at the block: presaleMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xa908d579dfa9b53eb432452635375b033fe673a2'
+  file: 'DollIsland.sol'
+  lines: [112, 113]
+  has: 'function setPresale(bool _presaleIsActive) external onlyOwner { presaleIsActive = _presaleIsActive;'
+  says: 'the owner can turn it on with setPresale'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xa908d579dfa9b53eb432452635375b033fe673a2'
+  fn: 'owner()(address)'
+  is: '0xc31b2417e51401b1ea69813259a214f8dae41f1d'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -107,17 +133,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verifySignature (DollIsland.sol:94-95) matches the recovered address only to stored signer; owner-only setSigner (line 124) replaces it; signer 0xfc16\u202648b5 has no code; no 1271 path."
   claims: "a8012c426fd6f3237fa2e173a1db92631bd3c1478a46e1e50f663c8e8e7e9d91"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (presaleIsActive() read; DollIsland.sol:73); the owner can reopen it with setPresale (line 112); recovery against the signer, no 1271 selector."
+  claims: "99afb45cd293dc681d4e3f9b59d35286f14ae243368b275054f6c00e3a2e1ad4"
 related: []
 ---
 
 ## What happens
 
-DollIsland checks an ECDSA signature in verifySignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+DollIsland's presaleMint checks the stored signer's ECDSA signature, and at the block presaleMint is shut: presaleIsActive is off. The owner can turn it on; then a signer that takes real code breaks presaleMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [verifySignature](https://etherscan.io/address/0xa908d579dfa9b53eb432452635375b033fe673a2#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xa908d579dfa9b53eb432452635375b033fe673a2#code) changes the signer; only the owner can call it.
+- [setSigner and setPresale](https://etherscan.io/address/0xa908d579dfa9b53eb432452635375b033fe673a2#code) change the signer and reopen presaleMint, which is shut at the block.
 - The signer at the block is [0xfc16…48b5](https://etherscan.io/address/0xfc1639410779b148bf311fb80ab59612eb9d48b5), an account without code.
 
 ## Reviewer notes
@@ -130,7 +162,7 @@ verifySignature (contracts/DollIsland.sol, line 91) recovers a signer on line 94
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: presaleIsActive() is false at the block, so presaleMint reverts (line 73). The owner, an account without code that has sent transactions, can turn it on with setPresale (line 112); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -138,3 +170,4 @@ verifySignature (contracts/DollIsland.sol, line 91) recovers a signer on line 94
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

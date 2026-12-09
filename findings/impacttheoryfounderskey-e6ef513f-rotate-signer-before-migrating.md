@@ -4,7 +4,7 @@ format: 2
 title: 'ImpactTheoryFoundersKey: replace the signer before it takes real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Its public sale is off. If the owner turns it on, a signer with real code stops mints; it can be replaced first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,73 @@ checks:
   - evidence-3
   - justification
   - what
+- id: sale-condition
+  source: '0xe6ef513f7429d92cb54ebd4c14026aeb90849a78'
+  file: ImpactTheoryFoundersKey.sol
+  lines:
+  - 2034
+  - 2038
+  has: owner() == _msgSender() || publicSaleActive,
+  says: mint runs for anyone but the owner only while the public sale is active, before the signature is checked
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: mint-guard
+  source: '0xe6ef513f7429d92cb54ebd4c14026aeb90849a78'
+  file: ImpactTheoryFoundersKey.sol
+  line: 2328
+  has: ') public payable whenOwnerOrPublicSaleActive {'
+  says: mint carries that guard
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: sale-off
+  call: '0xe6ef513f7429d92cb54ebd4c14026aeb90849a78'
+  fn: publicSaleActive()(bool)
+  is: 'false'
+  says: the public sale is not active at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: sale-setter
+  source: '0xe6ef513f7429d92cb54ebd4c14026aeb90849a78'
+  file: ImpactTheoryFoundersKey.sol
+  line: 2090
+  has: function togglePublicSaleActive() external onlyOwner {
+  says: the owner can turn the public sale on
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xe6ef513f7429d92cb54ebd4c14026aeb90849a78'
+  fn: owner()(address)
+  is: '0x681ea99a65e6f392f0f5276af396ae8cad140e6d'
+  says: the owner can turn the sale on and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x681ea99a65e6f392f0f5276af396ae8cad140e6d'
+  is: empty
+  says: the owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0x681ea99a65e6f392f0f5276af396ae8cad140e6d'
+  min: 1
+  says: the owner has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,19 +147,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is guarded by whenOwnerOrPublicSaleActive (2034-2038), publicSaleActive false; owner can toggle it on and setSignerAddress; no 1271"
+  claims: "2c044990c4c165de8ac2b8b982d4a53ebbdc46d588a8b791f4c58c4aa8d61e86"
 related: []
 ---
 
 ## What happens
 
-ImpactTheoryFoundersKey checks an ECDSA signature in matchAddressSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+ImpactTheoryFoundersKey's signed mint is dormant: buyers mint only while the public sale is on, and it is off. Once the owner turns it on, mints need the stored signer's ECDSA signature and fail if that signer takes real code; EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [matchAddressSigner](https://etherscan.io/address/0xe6ef513f7429d92cb54ebd4c14026aeb90849a78#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0xe6ef513f7429d92cb54ebd4c14026aeb90849a78#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0x4a20…0cf2](https://etherscan.io/address/0x4a2034e724034f31b46117d918e789c42ebe0cf2), an account without code.
+- [mint](https://etherscan.io/address/0xe6ef513f7429d92cb54ebd4c14026aeb90849a78#code) runs for buyers only while the public sale is active, then checks an ECDSA signature against the stored signer.
+- [togglePublicSaleActive and setSignerAddress](https://etherscan.io/address/0xe6ef513f7429d92cb54ebd4c14026aeb90849a78#code) turn the sale on and replace the signer; only the owner can call them.
+- The public sale is off; the owner is [0x681e…0e6d](https://etherscan.io/address/0x681ea99a65e6f392f0f5276af396ae8cad140e6d), an account without code.
 
 ## Reviewer notes
 
@@ -104,7 +177,7 @@ matchAddressSigner (ImpactTheoryFoundersKey.sol, line 2685) recovers a signer on
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-01-21, recovering 0x4a20…0cf2; 100 transactions called the address in the 90 days before the block.
+- The signature path is dormant: publicSaleActive is false, so whenOwnerOrPublicSaleActive (line 2034) refuses mint for every caller but the owner, whose own mints do not replace the buyers' path. The owner, an account without code that has sent transactions, can turn the sale on with togglePublicSaleActive (line 2090); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +185,4 @@ matchAddressSigner (ImpactTheoryFoundersKey.sol, line 2685) recovers a signer on
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the public sale switched off and the owner's togglePublicSaleActive that reopens it; migration notice and rating stand.

@@ -59,6 +59,24 @@ checks:
   for:
   - action
   - justification
+  - evidence-3
+- id: guardian-freeze
+  source: '0xc6217f1549cab6f22ac4ac56d42e6c248731a33d'
+  file: src/SP1Vector.sol
+  line: 146
+  has: 'function updateFreeze(bool _freeze) external onlyGuardian {'
+  says: the guardian can freeze the contract, which stops new header ranges
+  for:
+  - evidence-3
+  - action
+  - justification
+- id: avail-bridge
+  call: '0x054fd961708d8e2b9c10a63f6157c74458889f0a'
+  fn: vectorx()(address)
+  is: '0x02993cdc11213985b9b13224f3af289f03bf298d'
+  says: Avail's bridge contract reads its roots from this contract
+  for:
+  - notes
 - id: guardian
   call: '0x02993cdc11213985b9b13224f3af289f03bf298d'
   fn: hasRole(bytes32,address)(bool)
@@ -125,13 +143,13 @@ This contract records Avail headers and data roots when an SP1 proof shows that 
 
 - [commitHeaderRange](https://etherscan.io/address/0xc6217f1549cab6f22ac4ac56d42e6c248731a33d#code) records a header range when a proof of the pinned program verifies.
 - The [program](https://github.com/succinctlabs/sp1-vector/blob/d2c3bd57fc8ebb0d02e8f9cfd1f89794f1e0effb/primitives/src/justification.rs#L8-L13) verifies every GRANDPA precommit signature with Ed25519.
-- The [guardian](https://etherscan.io/address/0x02993cdc11213985b9b13224f3af289f03bf298d#readProxyContract) can only replace the program key or the verifier; the signers are Avail's validators.
+- The [guardian](https://etherscan.io/address/0x02993cdc11213985b9b13224f3af289f03bf298d#readProxyContract) can replace the program key or the verifier, or freeze the contract; the signers are Avail's validators.
 
 ## Reviewer notes
 
 ### Mechanism
 
-commitHeaderRange (line 277) verifies an SP1 proof against vectorXProgramVkey and stores the header range's commitments. The program checks a GRANDPA justification: for each precommit it verifies the authority's Ed25519 signature (justification.rs lines 8-13, called at line 78). Avail's authority keys are public. With their private keys a forger signs a justification for headers of its choosing; the program accepts it, the proof is honest, and the contract stores the false data and state roots. A post-quantum proof system would not stop it. The guardian Safe 0x7f2f87b0 can replace the program key or the verifier, and the same Safe holds the timelock role that upgrades the proxy; a safe program needs Avail's validators on post-quantum keys first.
+commitHeaderRange (line 277) verifies an SP1 proof against vectorXProgramVkey and stores the header range's commitments. The program checks a GRANDPA justification: for each precommit it verifies the authority's Ed25519 signature (justification.rs lines 8-13, called at line 78). Avail's authority keys are public. With their private keys a forger signs a justification for headers of its choosing; the program accepts it, the proof is honest, and the contract stores the false data and state roots. A post-quantum proof system would not stop it. Avail's bridge contract 0x054fd961 names this contract as its source of roots (vectorx). The guardian Safe 0x7f2f87b0 can replace the program key or the verifier, freeze the contract, or write header ranges itself (updateBlockRangeData), and the same Safe holds the timelock role that upgrades the proxy; a safe program needs Avail's validators on post-quantum keys first.
 
 ### Checks
 
@@ -151,6 +169,6 @@ commitHeaderRange (line 277) verifies an SP1 proof against vectorXProgramVkey an
 
 ### Questions
 
-- What on Ethereum trusts these roots (bridges reading verifyAttestation)? Not established, so what a forgery could release is not established; the rating follows the fix only.
+- Avail's bridge 0x054fd961 reads these roots; what a forgery could release through it is not established; the rating follows the fix only.
 - Rating: MEDIUM proposed (the guardian can freeze it or switch programs; a safe program needs Avail's validators to change keys).
 - Which team runs it: the source is Succinct's sp1-vector for Avail; not confirmed from the chain.

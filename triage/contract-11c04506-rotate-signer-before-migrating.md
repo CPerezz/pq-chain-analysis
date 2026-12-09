@@ -150,14 +150,15 @@ real code is not recovered.
 
 - Header facts at block 26,590,000; row 1910 of the post-snapshot rows (#465, task #604), family `0xdf8ead3f`, 2 rows of the post-snapshot rows run this code.
 - The three signers have nonce 0; the owner is a plain key with nonce 426. The pool holds about $189.
+- 0xd9df4000 run in eth_simulateV1 at the block from the relayer 0xd8d979cc, for PYUSD (which the pool holds), with the ecrecover precompile replaced by code that returns each signature's r and two signatures naming the signers 0x0ef9ca24 and 0xd6924909: it returns 2 and moves no PYUSD. No call to 0xd9df4000 or 0x8e208caf appears in traces from block 25,000,000 to the block; the pool has taken 17 calls of 0x095ff22d.
 
 ### Questions
 
-- What exactly does 0xd9df4000 release, and to whom (the selector is not public)? 0x8e208caf takes a single bytes
-  signature; is it a second signed path?
-- Can liquidity providers withdraw without the signers (removeLiquidity)?
+- Which function pays a swap out, and to whom? 0xd9df4000 accepted two signers' signatures in a simulation and moved nothing (it returned 2), so "releases funds on a relayer's call" is not yet backed. 0x8e208caf (nine arguments, gated by a caller flag) is the likely payout; it has never run.
+- removeLiquidity is open to liquidity providers for their own liquidity, a different act from a swap payout; it does not void the notice.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the deployed code (task #604).
+- 2026-12-09: second reading for #709 (parithosh:01a257b2-5f1e): 0xd9df4000 simulated with two accepted signatures: it pays nothing, so the payout path stays open; kept as a candidate.

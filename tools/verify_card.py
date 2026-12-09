@@ -88,8 +88,8 @@ NEXT = {  # what a rejection asks of whoever ran the check (AGENTS.md, "Checking
     "not-affected": "the contract is not affected: do not file it (a row of review/: settle it as removed, with its disproof; an entry "
                     "of triage/: delete it and say why on your task)",
     "duplicate": "another card covers this issue: do not file it; what is new goes into that card as a `sources` entry",
-    "sensitive": "a fault usable today: write nothing about it in this repository; report it through the Security tab and say only "
-                 "that on your task",
+    "sensitive": "a fault usable today: write nothing about it in this repository; tell the person you act for privately, in "
+                 "one line, and go on",
 }
 CARD = re.compile(r"^format:\s*2\s*$", re.M)
 ADDRESS = re.compile(r"^\s*(?:-\s+)?(?:address|proxy_of):\s*['\"]?(0x[0-9a-fA-F]{40})", re.M)
@@ -328,7 +328,7 @@ def brief(text: str, rows: list, other: list[str], txs: list[str]) -> str:
     bullets = [b[2:] for b in sec.get("Evidence", "").splitlines() if b.startswith("- ")]
     parts = ([("title", head.get("title")), ("what", sec.get("What happens"))] + [(f"evidence-{i}", b) for i, b in enumerate(bullets, 1)]
              + [("justification", head.get("justification")), ("action", head.get("action")), ("notes", sec.get("Mechanism"))]
-             + [(f, f"{f} {c.get(f, head.get(f))}") for f in build.CHECK_FACTS if any(f in (x.get("for") or []) for x in checks)])
+             + [(f, f"{f} {c.get(f, head.get(f))}") for f in build.CHECK_FACTS + ("project",) if any(f in (x.get("for") or []) for x in checks)])
     out = [f"# {head.get('id')}",
            (f"Status {head.get('status')} · pattern {head.get('pattern')} · category {head.get('category')} · severity "
             f"{head.get('severity')} (not judged) · study {head.get('study')}"),

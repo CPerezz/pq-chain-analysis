@@ -4,7 +4,7 @@ format: 2
 title: 'Sprawl: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The contract is paused. If the owner unpauses it, a signer with real code breaks it; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,85 @@ checks:
   - evidence-3
   - justification
   - what
+- id: link-condition
+  source: '0x29e485ce51a4df0b9f4e468855c1c9b4145bdee2'
+  file: src/Sprawl.sol
+  line: 499
+  has: 'if (paused) revert Paused();'
+  says: collectLink reverts while paused
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: entity-condition
+  source: '0x29e485ce51a4df0b9f4e468855c1c9b4145bdee2'
+  file: src/Sprawl.sol
+  line: 580
+  has: 'if (paused) revert Paused();'
+  says: collectEntity reverts while paused
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: arc-condition
+  source: '0x29e485ce51a4df0b9f4e468855c1c9b4145bdee2'
+  file: src/Sprawl.sol
+  line: 660
+  has: 'if (paused) revert Paused();'
+  says: collectArc reverts while paused
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: paused-on
+  call: '0x29e485ce51a4df0b9f4e468855c1c9b4145bdee2'
+  fn: paused()(bool)
+  is: 'true'
+  says: the contract is paused at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: pause-setter
+  source: '0x29e485ce51a4df0b9f4e468855c1c9b4145bdee2'
+  file: src/Sprawl.sol
+  lines:
+  - 979
+  - 980
+  has: 'function setPaused(bool p) external onlyOwner { paused = p;'
+  says: The owner can unpause
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x29e485ce51a4df0b9f4e468855c1c9b4145bdee2'
+  fn: owner()(address)
+  is: '0xb81bf68014f14c3ba15778bcd739579f55607cf2'
+  says: The owner can reopen the path and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xb81bf68014f14c3ba15778bcd739579f55607cf2'
+  is: empty
+  says: The owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0xb81bf68014f14c3ba15778bcd739579f55607cf2'
+  min: 1
+  says: The owner's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -99,19 +178,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: collect functions revert while paused (on) then operator ecrecover (Sprawl.sol:1133-1134); owner codeless can setPaused and setOperator"
+  claims: "572a604740083f7855a0b1c4e5b1aac316511d99b9a2967f2c5e511421e3dbc4"
 related: []
 ---
 
 ## What happens
 
-Sprawl checks an ECDSA signature in _verifyOperator and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setOperator changes the signer.
+Sprawl's signed collectLink, collectEntity and collectArc are dormant: the contract is paused. The owner can reopen them; then the stored signer's ECDSA signature is needed and fails if that account takes real code. EIP-7702 delegations still work. setOperator can replace the signer first.
 
 ## Evidence
 
-- [_verifyOperator](https://etherscan.io/address/0x29e485ce51a4df0b9f4e468855c1c9b4145bdee2#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setOperator](https://etherscan.io/address/0x29e485ce51a4df0b9f4e468855c1c9b4145bdee2#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x3d36…229f](https://etherscan.io/address/0x3d366160865bf8ae665cf89c98098c644310229f), an account without code.
+- [collectLink, collectEntity and collectArc](https://etherscan.io/address/0x29e485ce51a4df0b9f4e468855c1c9b4145bdee2#code) need the contract unpaused before their ECDSA signature against the stored signer is accepted.
+- [setPaused](https://etherscan.io/address/0x29e485ce51a4df0b9f4e468855c1c9b4145bdee2#code) reopens the path; only the owner can call it. setOperator replaces the signer.
+- The contract is paused; the owner is [0xb81b…7cf2](https://etherscan.io/address/0xb81bf68014f14c3ba15778bcd739579f55607cf2), an account without code.
 
 ## Reviewer notes
 
@@ -123,7 +208,7 @@ _verifyOperator (src/Sprawl.sol, line 1130) recovers a signer on line 1133 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: paused is on and collectLink, collectEntity and collectArc (lines 499, 580, 660) revert on it before the operator signature is checked. The owner, an account without code that has sent transactions, can reopen it with setPaused (line 979); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +216,4 @@ _verifyOperator (src/Sprawl.sol, line 1130) recovers a signer on line 1133 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the pause that is on and the owner's setPaused that reopens it; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'UsedToilets: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The sale is closed. If the owner opens the presale, a signer with real code stops its mints; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,72 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard
+  source: '0x5b15e94477148f12a4914c2f267f10af0e8e93aa'
+  file: 'UsedToilets.sol'
+  line: 2067
+  has: 'require(saleState == State.PRESALE, "Presale unavailable");'
+  says: 'presaleMint needs saleState PRESALE before the signature is checked'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: state-1
+  call: '0x5b15e94477148f12a4914c2f267f10af0e8e93aa'
+  fn: 'saleState()(uint8)'
+  is: '0'
+  says: 'saleState is 0, CLOSED (State lists CLOSED, PRESALE, PUBLIC), at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: reopen-setter
+  source: '0x5b15e94477148f12a4914c2f267f10af0e8e93aa'
+  file: 'UsedToilets.sol'
+  line: 2099
+  has: 'function setSaleState(uint256 _saleState) external onlyOwner() {'
+  says: 'The owner can set the sale state to PRESALE'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: party
+  call: '0x5b15e94477148f12a4914c2f267f10af0e8e93aa'
+  fn: 'owner()(address)'
+  is: '0x08f763458bd0f258c13e842c34b3009f7adb6a8c'
+  says: 'The owner can reopen the path and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: party-code
+  code: '0x08f763458bd0f258c13e842c34b3009f7adb6a8c'
+  is: empty
+  says: 'The account has no code'
+  for:
+  - evidence-3
+  - notes
+- id: party-nonce
+  nonce: '0x08f763458bd0f258c13e842c34b3009f7adb6a8c'
+  min: 24
+  says: 'The account''s transaction count at the block'
+  for:
+  - notes
+- id: enum
+  source: '0x5b15e94477148f12a4914c2f267f10af0e8e93aa'
+  file: 'UsedToilets.sol'
+  has: 'enum State { CLOSED,'
+  lines:
+  - 2031
+  - 2032
+  says: 'State 0 is CLOSED'
+  for:
+  - evidence-3
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -71,18 +137,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold: presaleMint needs PRESALE (UsedToilets.sol:2067), state CLOSED; owner without code can setSaleState and setSigner"
+  claims: "e1f39f204b914cd17b8c65ebad29505b83f90b6d9754a4041f319cc3b04b12f0"
 related: []
 ---
 
 ## What happens
 
-UsedToilets accepts a call to presaleMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+UsedToilets' presaleMint is dormant: the sale state is CLOSED. The owner can set it to PRESALE; then mints need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [presaleMint](https://etherscan.io/address/0x5b15e94477148f12a4914c2f267f10af0e8e93aa#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x5b15e94477148f12a4914c2f267f10af0e8e93aa#code) changes the signer; only the owner can call it.
+- [presaleMint](https://etherscan.io/address/0x5b15e94477148f12a4914c2f267f10af0e8e93aa#code) needs the sale state PRESALE, then checks an ECDSA signature against the stored signer.
+- [setSaleState and setSigner](https://etherscan.io/address/0x5b15e94477148f12a4914c2f267f10af0e8e93aa#code) reopen the presale and replace the signer; only the owner can call them.
+- The sale state is CLOSED; the owner is [0x08f7…6a8c](https://etherscan.io/address/0x08f763458bd0f258c13e842c34b3009f7adb6a8c), an account without code.
 
 ## Reviewer notes
 
@@ -94,7 +167,7 @@ presaleMint (UsedToilets.sol, line 2066) recovers a signer on line 2069 and test
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-10-01; 74 transactions called the address in the 90 days before the block. 36 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: saleState is 0 (CLOSED) and presaleMint (line 2067) needs PRESALE. The owner, an account without code that has sent transactions, can set it with setSaleState (line 2099); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -102,3 +175,4 @@ presaleMint (UsedToilets.sol, line 2066) recovers a signer on line 2069 and test
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the CLOSED sale state and the owner's setSaleState that reopens the presale; migration notice and rating stand.

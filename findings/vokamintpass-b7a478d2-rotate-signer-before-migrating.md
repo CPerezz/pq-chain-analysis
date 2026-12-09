@@ -4,7 +4,7 @@ format: 2
 title: 'VokaMintPass: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The sale is inactive. If the owner opens the presale, a signer with real code stops it; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -75,6 +75,70 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard
+  source: '0xc7b8ecc72c4b68a62d5295e9ed9bd603579c6d90'
+  file: 'contracts/VokaMintPass.sol'
+  line: 129
+  has: 'if (saleStatus != SaleStatus.PRESALE) revert SaleNotStarted();'
+  says: 'whitelistMint needs saleStatus PRESALE before the signature is checked'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: state-1
+  call: '0xb7a478d27f83438f1537f7fcb8785e6d5c77d68b'
+  fn: 'saleStatus()(uint8)'
+  is: '0'
+  says: 'saleStatus is 0, INACTIVE, at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: reopen-setter
+  source: '0xc7b8ecc72c4b68a62d5295e9ed9bd603579c6d90'
+  file: 'contracts/VokaMintPass.sol'
+  line: 288
+  has: 'function setSaleStatus(SaleStatus status) external onlyOwner {'
+  says: 'The owner can set the sale status'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: party
+  call: '0xb7a478d27f83438f1537f7fcb8785e6d5c77d68b'
+  fn: 'owner()(address)'
+  is: '0x73f2fb43ab84bb04831fe62545d954fd654a5d66'
+  says: 'The owner can reopen the path and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: party-code
+  code: '0x73f2fb43ab84bb04831fe62545d954fd654a5d66'
+  is: empty
+  says: 'The account has no code'
+  for:
+  - evidence-3
+  - notes
+- id: party-nonce
+  nonce: '0x73f2fb43ab84bb04831fe62545d954fd654a5d66'
+  min: 282
+  says: 'The account''s transaction count at the block'
+  for:
+  - notes
+- id: enum
+  source: '0xc7b8ecc72c4b68a62d5295e9ed9bd603579c6d90'
+  file: 'contracts/VokaMintPass.sol'
+  line: 50
+  has: 'INACTIVE'
+  says: 'SaleStatus 0 is INACTIVE (INACTIVE, PRESALE, PUBLIC)'
+  for:
+  - evidence-3
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -82,19 +146,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold: whitelistMint needs PRESALE (VokaMintPass.sol:129), status INACTIVE; owner without code can setSaleStatus and replace the signer"
+  claims: "d716bff0900301e90248d12a22a6a774b89933e8c23e8fe1f20b0f2a4d436c69"
 related: []
 ---
 
 ## What happens
 
-VokaMintPass accepts a call to whitelistMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+VokaMintPass's whitelistMint is dormant: the sale status is INACTIVE. The owner can set it to PRESALE; then mints need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [whitelistMint](https://etherscan.io/address/0xc7b8ecc72c4b68a62d5295e9ed9bd603579c6d90#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xc7b8ecc72c4b68a62d5295e9ed9bd603579c6d90#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0x53f8…2c31](https://etherscan.io/address/0x53f8e4f7cce272b82d361b907bd8a4f1cb7d2c31), an account without code.
+- [whitelistMint](https://etherscan.io/address/0xc7b8ecc72c4b68a62d5295e9ed9bd603579c6d90#code) needs the sale status PRESALE, then checks an ECDSA signature against the stored signer.
+- [setSaleStatus and setSigner](https://etherscan.io/address/0xc7b8ecc72c4b68a62d5295e9ed9bd603579c6d90#code) reopen the presale and replace the signer; only the owner can call them.
+- The sale status is INACTIVE; the owner is [0x73f2…5d66](https://etherscan.io/address/0x73f2fb43ab84bb04831fe62545d954fd654a5d66), an account without code.
 
 ## Reviewer notes
 
@@ -106,7 +176,7 @@ whitelistMint (contracts/VokaMintPass.sol, line 124) recovers a signer on line 1
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-11-17, recovering 0x53f8…2c31; 42 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: saleStatus is 0 (INACTIVE) and whitelistMint (line 129) needs PRESALE. The owner, an account without code that has sent transactions, can set it with setSaleStatus (line 288); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -114,3 +184,4 @@ whitelistMint (contracts/VokaMintPass.sol, line 124) recovers a signer on line 1
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the INACTIVE sale status and the owner's setSaleStatus that reopens the presale; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'tribepass: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'presaleLive is off. If the owner turns it on, a signer with real code breaks presaleBuy; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,61 @@ checks:
   - evidence-3
   - justification
   - what
+- id: dormant-condition
+  source: '0x6f7dbd1f1b238eeb29c3306d7f9ad29c43ae9851'
+  file: tribepass.sol
+  line: 1721
+  has: 'require (presaleLive, "PRESALE_CLOSED");'
+  says: 'presaleBuy requires presaleLive before the signature is checked'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: dormant-state
+  call: '0x6f7dbd1f1b238eeb29c3306d7f9ad29c43ae9851'
+  fn: 'presaleLive()(bool)'
+  is: false
+  says: 'presaleLive is off at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: dormant-setter
+  source: '0x6f7dbd1f1b238eeb29c3306d7f9ad29c43ae9851'
+  file: tribepass.sol
+  line: 1748
+  has: 'function togglePresaleStatus() external onlyOwner {'
+  says: 'Only the owner can turn presaleLive back on with togglePresaleStatus'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: dormant-owner
+  call: '0x6f7dbd1f1b238eeb29c3306d7f9ad29c43ae9851'
+  fn: 'owner()(address)'
+  is: '0x47870099eadc18dad6f85676220839afacbc322d'
+  says: 'The owner can turn the switch on and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: dormant-owner-code
+  code: '0x47870099eadc18dad6f85676220839afacbc322d'
+  is: empty
+  says: The owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: dormant-owner-nonce
+  nonce: '0x47870099eadc18dad6f85676220839afacbc322d'
+  min: 1
+  says: 'The owner has sent transactions, so its key can still call togglePresaleStatus'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,19 +135,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleBuy needs presaleLive (false); owner's togglePresaleStatus reopens, setSignerAddress rotates; no 1271"
+  claims: "a2a793de999f8805b907e52ca08e93efb3f024f202d9b0c1e77c8252d9e16208"
 related: []
 ---
 
 ## What happens
 
-tribepass checks an ECDSA signature in matchAddresSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+TribePass's presaleBuy is dormant: presaleLive is off. The owner can turn it on with togglePresaleStatus; then calls need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [matchAddresSigner](https://etherscan.io/address/0x6f7dbd1f1b238eeb29c3306d7f9ad29c43ae9851#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0x6f7dbd1f1b238eeb29c3306d7f9ad29c43ae9851#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0x5d0c…0de0](https://etherscan.io/address/0x5d0c83a6bd7bf1986e5519c766f6568d2b390de0), an account without code.
+- [presaleBuy](https://etherscan.io/address/0x6f7dbd1f1b238eeb29c3306d7f9ad29c43ae9851#code) requires presaleLive, then checks an ECDSA signature against the stored signer.
+- [togglePresaleStatus](https://etherscan.io/address/0x6f7dbd1f1b238eeb29c3306d7f9ad29c43ae9851#code) turns presaleLive back on; only the owner can call it.
+- presaleLive is off at the block; the owner is [0x4787…322d](https://etherscan.io/address/0x47870099eadc18dad6f85676220839afacbc322d), an account without code that has sent transactions.
 
 ## Reviewer notes
 
@@ -104,7 +165,7 @@ matchAddresSigner (tribepass.sol, line 1677) recovers a signer on line 1682 and 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-02-26, recovering 0x5d0c…0de0; 11 transactions called the address in the 90 days before the block.
+- The signature path is dormant: presaleLive is off at the block and presaleBuy (line 1721) requires it. The owner, an account without code that has sent transactions, can turn it on with togglePresaleStatus (line 1748); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +173,4 @@ matchAddresSigner (tribepass.sol, line 1677) recovers a signer on line 1682 and 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states presaleLive off at the block and how it reopens; migration notice and rating stand.

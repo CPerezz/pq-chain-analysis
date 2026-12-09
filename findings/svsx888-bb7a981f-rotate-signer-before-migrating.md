@@ -4,7 +4,7 @@ format: 2
 title: 'SVSx888: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Claims are off. If the owner turns them on, a signer with real code breaks it; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -72,6 +72,93 @@ checks:
   - evidence-3
   - justification
   - what
+- id: live-condition
+  source: '0xbb7a981f5f14b82ac3d3866304c8996d1d82be46'
+  file: contracts/888.sol
+  line: 38
+  has: 'require(live, "NOT_RELEASED");'
+  says: claim needs live before the signature is checked
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: live-off
+  call: '0xbb7a981f5f14b82ac3d3866304c8996d1d82be46'
+  fn: live()(bool)
+  is: 'false'
+  says: live is off at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: live-setter
+  source: '0xbb7a981f5f14b82ac3d3866304c8996d1d82be46'
+  file: contracts/888.sol
+  lines:
+  - 58
+  - 59
+  has: 'function toggle() external onlyOwner { live = !live;'
+  says: The owner can turn claims on
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xbb7a981f5f14b82ac3d3866304c8996d1d82be46'
+  fn: owner()(address)
+  is: '0x2c65908d37bf90eaa95506b42758613f6c1b9299'
+  says: The owner can reopen the path and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x2c65908d37bf90eaa95506b42758613f6c1b9299'
+  is: contract
+  says: The owner is a 1-of-1 Safe
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0x2c65908d37bf90eaa95506b42758613f6c1b9299'
+  min: 1
+  says: The owner's transaction count at the block
+  for:
+  - notes
+- id: safe-threshold
+  call: '0x2c65908d37bf90eaa95506b42758613f6c1b9299'
+  fn: getThreshold()(uint256)
+  is: '1'
+  says: The owner Safe needs one signature
+  for:
+  - evidence-3
+  - notes
+- id: safe-owners
+  call: '0x2c65908d37bf90eaa95506b42758613f6c1b9299'
+  fn: getOwners()(address[])
+  is:
+  - '0x2772a2b7b37108fc80afb864084b7897e8f232ef'
+  says: The Safe's one owner
+  for:
+  - evidence-3
+  - notes
+- id: safe-owner-code
+  code: '0x2772a2b7b37108fc80afb864084b7897e8f232ef'
+  is: empty
+  says: The Safe's owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: safe-owner-nonce
+  nonce: '0x2772a2b7b37108fc80afb864084b7897e8f232ef'
+  min: 1
+  says: The Safe's owner has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -79,19 +166,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim needs live (off, 888.sol:38) then signer ECDSA (34); owner 1-of-1 Safe with codeless active owner can toggle and setSignerAddress"
+  claims: "b93f825d2722927ca562cca65950377df20f81783293ae0a72bfc36b915e0adc"
 related: []
 ---
 
 ## What happens
 
-SVSx888 checks an ECDSA signature in verifyTransaction and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+SVSx888's signed claim is dormant: claims are off. The owner can reopen it; then the stored signer's ECDSA signature is needed and fails if that account takes real code. EIP-7702 delegations still work. setSignerAddress can replace the signer first.
 
 ## Evidence
 
-- [verifyTransaction](https://etherscan.io/address/0xbb7a981f5f14b82ac3d3866304c8996d1d82be46#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0xbb7a981f5f14b82ac3d3866304c8996d1d82be46#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0x801f…b39c](https://etherscan.io/address/0x801fd7eb0b813f0eb0e20409e23b63d3c3adb39c), an account without code.
+- [claim](https://etherscan.io/address/0xbb7a981f5f14b82ac3d3866304c8996d1d82be46#code) needs live on before its ECDSA signature against the stored signer is accepted.
+- [toggle](https://etherscan.io/address/0xbb7a981f5f14b82ac3d3866304c8996d1d82be46#code) reopens the path; only the owner can call it. setSignerAddress replaces the signer.
+- live is off; the owner is [0x2c65…9299](https://etherscan.io/address/0x2c65908d37bf90eaa95506b42758613f6c1b9299), a 1-of-1 Safe.
 
 ## Reviewer notes
 
@@ -103,7 +196,7 @@ verifyTransaction (contracts/888.sol, line 32) recovers a signer on line 34 and 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2021-12-27, recovering 0x801f…b39c; 44 transactions called the address in the 90 days before the block.
+- The signature path is dormant: live is off and claim (line 38) needs it before the signature is checked. The owner, a 1-of-1 Safe whose owner has no code and has sent transactions, can reopen it with toggle (line 58); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -111,3 +204,4 @@ verifyTransaction (contracts/888.sol, line 32) recovers a signer on line 34 and 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the live flag that is off and the owner's toggle that reopens it; migration notice and rating stand.

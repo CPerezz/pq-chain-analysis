@@ -4,7 +4,7 @@ format: 2
 title: 'Wisdomatic: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale is paused and off. If an admin reopens it, a signer with real code stops it; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,93 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard
+  source: '0x7c7cc89eac50d7a6ad9c36b0d098d34b2f6ec373'
+  file: 'contracts/Wisdomatic.sol'
+  line: 100
+  has: 'require(!_paused, "The contract is paused");'
+  says: 'The isNotPaused modifier on presaleMint needs the contract unpaused before the coupon is checked'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: state-1
+  call: '0x7c7cc89eac50d7a6ad9c36b0d098d34b2f6ec373'
+  fn: '_paused()(bool)'
+  is: 'true'
+  says: 'The contract is paused at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: reopen-setter
+  source: '0x7c7cc89eac50d7a6ad9c36b0d098d34b2f6ec373'
+  file: 'contracts/Wisdomatic.sol'
+  line: 337
+  has: 'function setPaused(bool paused) external onlyAdmin {'
+  says: 'An admin can unpause'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: party
+  call: '0x7c7cc89eac50d7a6ad9c36b0d098d34b2f6ec373'
+  fn: 'hasRole(bytes32,address)(bool)'
+  is: 'true'
+  args:
+  - '0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775'
+  - '0x6783cd9b725931014a848fac08c123344ea88036'
+  says: 'This account holds the role that reopens the path and replaces the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: party-code
+  code: '0x6783cd9b725931014a848fac08c123344ea88036'
+  is: empty
+  says: 'The account has no code'
+  for:
+  - evidence-3
+  - notes
+- id: party-nonce
+  nonce: '0x6783cd9b725931014a848fac08c123344ea88036'
+  min: 23
+  says: 'The account''s transaction count at the block'
+  for:
+  - notes
+- id: presale-flag
+  call: '0x7c7cc89eac50d7a6ad9c36b0d098d34b2f6ec373'
+  fn: '_presaleMintActive()(bool)'
+  is: 'false'
+  says: 'The presale phase is off at the block'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: presale-guard
+  source: '0x7c7cc89eac50d7a6ad9c36b0d098d34b2f6ec373'
+  file: 'contracts/Wisdomatic.sol'
+  line: 157
+  has: 'require(_presaleMintActive, "Presale mint phase is not active");'
+  says: 'presaleMint needs the presale phase on'
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: presale-setter
+  source: '0x7c7cc89eac50d7a6ad9c36b0d098d34b2f6ec373'
+  file: 'contracts/Wisdomatic.sol'
+  line: 313
+  has: 'function setPresaleMintActive(bool active) external onlyAdmin {'
+  says: 'An admin can turn the presale phase on'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -107,18 +194,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _isVerifiedCoupon recovers with ecrecover (line 406) and compares to stored _couponSigner (line 408), no 1271 selector; setCouponSigner (line 351) replaces it; signer 0xf9bf\u20263899 has no code."
   claims: "e622211aec4d392aae74e9b5b98d2fd8e4c37c5b5730770d3a5fe577d70e3640"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: paused and presale off at the block; admin 0x6783 (EOA, role held) can setPaused/setPresaleMintActive/setCouponSigner; ecrecover vs stored signer, no 1271"
+  claims: "e9eda626acacfbaf552f6d5a2615c6df187aba055884148bdf9bb7bdf36f9d89"
 related: []
 ---
 
 ## What happens
 
-Wisdomatic checks an ECDSA signature in _isVerifiedCoupon and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setCouponSigner changes the signer.
+Wisdomatic's presaleMint is dormant: the contract is paused and the presale phase is off. An admin can reopen both; then mints need the coupon signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. An admin can replace the signer first.
 
 ## Evidence
 
-- [_isVerifiedCoupon](https://etherscan.io/address/0x7c7cc89eac50d7a6ad9c36b0d098d34b2f6ec373#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setCouponSigner](https://etherscan.io/address/0x7c7cc89eac50d7a6ad9c36b0d098d34b2f6ec373#code) changes the signer; only a role holder can call it.
-- The signer at the block is [0xf9bf…3899](https://etherscan.io/address/0xf9bfa3d8055673df8c2827cdb49868c3a58a3899), an account without code.
+- [presaleMint](https://etherscan.io/address/0x7c7cc89eac50d7a6ad9c36b0d098d34b2f6ec373#code) needs the contract unpaused and the presale on, then checks a coupon signed by the stored signer.
+- [setPaused, setPresaleMintActive and setCouponSigner](https://etherscan.io/address/0x7c7cc89eac50d7a6ad9c36b0d098d34b2f6ec373#code) reopen the presale and replace the signer; only an admin can call them.
+- It is paused and the presale is off; an admin is [0x6783…8036](https://etherscan.io/address/0x6783cd9b725931014a848fac08c123344ea88036), an account without code.
 
 ## Reviewer notes
 
@@ -130,7 +223,7 @@ _isVerifiedCoupon (contracts/Wisdomatic.sol, line 402) recovers a signer on line
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: _paused is true and _presaleMintActive false; presaleMint needs both (lines 100, 157). One admin read, an account without code that has sent transactions, can call setPaused (line 337) and setPresaleMintActive (line 313); other role holders were not listed.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -138,3 +231,4 @@ _isVerifiedCoupon (contracts/Wisdomatic.sol, line 402) recovers a signer on line
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the paused contract and closed presale phase and an admin's setPaused and setPresaleMintActive that reopen them; migration notice and rating stand.
