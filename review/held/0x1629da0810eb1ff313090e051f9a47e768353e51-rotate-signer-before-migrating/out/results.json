@@ -1,0 +1,32 @@
+[
+ {
+  "id": "recover",
+  "says": "the affiliate signature is recovered with ECDSA and must equal the stored affiliate signer",
+  "status": "ok",
+  "found": "contracts/Archetype.sol lines 728-731: address signer = ECDSA.recover(signedMessagehash, signature); if (signer != affiliateSigner) { revert InvalidSignature()"
+ },
+ {
+  "id": "optional",
+  "says": "the signature is checked only when a mint names an affiliate",
+  "status": "ok",
+  "found": "contracts/Archetype.sol lines 659-664: if (affiliate != address(0)) { if (affiliate == PLATFORM || affiliate == owner() || affiliate == msg.sender) { revert In"
+ },
+ {
+  "id": "init",
+  "says": "initialize writes the whole config, the affiliate signer included",
+  "status": "ok",
+  "found": "contracts/Archetype.sol lines 181-181: config = config_;"
+ },
+ {
+  "id": "signer",
+  "says": "the stored affiliate signer",
+  "status": "ok",
+  "found": "ipfs://bafybeibp4tkkropub4c2l5hfl7gn32vqqjr4555roftabcqmyortrt5fmu/, 0x1f285dd528cf4cde3081c6d48d9df7a4f8fa9383"
+ },
+ {
+  "id": "eoa",
+  "says": "the affiliate signer has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ }
+]

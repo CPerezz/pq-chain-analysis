@@ -1,0 +1,62 @@
+[
+ {
+  "id": "recover",
+  "says": "the recovered address must equal the stored whitelist signing key",
+  "status": "ok",
+  "found": "contracts/Breeder.sol lines 1899-1900: address recoveredAddress = digest.recover(signature); require(recoveredAddress == whitelistSigningKey, \"Invalid Signatur"
+ },
+ {
+  "id": "mintwl",
+  "says": "the whitelist mint runs the signature check",
+  "status": "ok",
+  "found": "contracts/Breeder.sol lines 2235-2235: function mintWhitelistedChronic(bytes calldata signature) external payable whenNotPaused requiresWhitelist(signature) {"
+ },
+ {
+  "id": "setter",
+  "says": "the owner can replace the signing key",
+  "status": "ok",
+  "found": "contracts/Breeder.sol lines 1879-1880: function setWhitelistSigningAddress(address newSigningKey) public onlyOwner { whitelistSigningKey = newSigningKey;"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0xa86afa6b2f2583b0e4f32837a2cb1d84451be17d"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "wlblock",
+  "says": "the whitelist window ended at block 17,770,812",
+  "status": "ok",
+  "found": "17770812"
+ },
+ {
+  "id": "wlrole",
+  "says": "the owner holds the whitelister role",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "setwl",
+  "says": "the whitelist mint needs the block to be within wlBlock, which setWhitelist sets",
+  "status": "ok",
+  "found": "contracts/Breeder.sol lines 2237-2237: require(block.number <= wlBlock, \"whitelist timeline is finished\");"
+ },
+ {
+  "id": "k-bal",
+  "says": "the contract holds 1.875 ETH",
+  "status": "ok",
+  "found": "1875000000000000000"
+ },
+ {
+  "id": "k-withdraw",
+  "says": "only the finance role withdraws the contract's ETH",
+  "status": "ok",
+  "found": "contracts/Breeder.sol lines 2288-2292: function withdraw(uint256 amount) external whenNotPaused { require(hasRole(FINANCE_ROLE, msg.sender), \"Caller is not a f"
+ }
+]
