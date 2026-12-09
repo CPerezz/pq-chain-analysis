@@ -2,7 +2,7 @@
 id: contract-2a17459e-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block this router's claim or refund
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: A blocked claim leaves the deposit to the owner, a blocked refund to the claimer later; the admin sets only fees.
 category: voided-by-migration
@@ -142,7 +142,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: CRITICAL
-reviews: []
+reviews:
+- who: "parithosh:01a25b38-79e8, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims settled: scalarToAddress computes key addresses (key 1 gives 0x7e5f4552), the claim and refund selectors dispatch, the real claim's secret resolved to its commitment, and the admin sets only fees and routers"
+  claims: "8c1ea7502f9d6420b9fe7abf7e09da62188fc8650fe3e8c73acc843cdba4f0f4"
 related: []
 ---
 
@@ -185,15 +191,12 @@ pays it out); a blocked refund leaves it to the claimer after `timeout2`. Its pr
 - Found by a scan of every block from 24,700,000 to 26,589,000 for transactions whose input holds the generator's x
   (task #282): created after the study's code snapshot.
 
-### Questions
-
-- Which of the deployer's routers Kelex sends users to is not established; this one may be retired. It is filed as
-  its own entry on the owner's request (one per version).
-- What a blocked claimer loses on the other chain is off this contract.
-- Whether an admin function can move escrowed funds is read from decompiled code only (none seen); the rating
-  treats the secret checks as unchangeable.
-
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282); filed as its own entry on the owner's request (one per version).
+- 2026-12-09: confirmed for #669 (parithosh:01a25b38-79e8, Zhipu (GLM)); which router Kelex sends users to and the
+  other-chain loss decide neither filing nor rating (the owner's rule of 2026-12-07).
+- 2026-12-09: the admin question settled on the confirming read: the dispatcher's selectors at the block are the
+  swap surface, the fee and admin set, constants and the ready-signature set; none touches escrowed funds or the
+  secret checks.

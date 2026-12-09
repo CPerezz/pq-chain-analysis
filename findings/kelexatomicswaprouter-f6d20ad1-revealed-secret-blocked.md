@@ -2,7 +2,7 @@
 id: kelexatomicswaprouter-f6d20ad1-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block this router's claim or refund
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: A blocked claim leaves the deposit to the owner, a blocked refund to the claimer later; nothing can change the router.
 category: voided-by-migration
@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: CRITICAL
-reviews: []
+reviews:
+- who: "parithosh:01a25b38-79e8, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims settled: scalarToAddress uses ecrecover (410-421), claim and refund check secrets against commitments (312, 397) within the stated windows, and the router is ownerless and immutable"
+  claims: "453ad0e79ebc8f0e287c130dadd23d4473099bb284b6c09770dfeca234319bde"
 related: []
 ---
 
@@ -148,13 +154,11 @@ claims from `timeout2`. Its source names it the Kelex router before V5, which sa
 - Found by a scan of every block from 24,700,000 to 26,589,000 for transactions whose input holds the generator's x
   (task #282): created after the study's code snapshot.
 
-### Questions
-
-- Which of the deployer's routers Kelex sends users to is not established; this one may be retired. It is filed as
-  its own entry on the owner's request (one per version).
-- What a blocked claimer loses on the other chain is off this contract.
-
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282); filed as its own entry on the owner's request (one per version).
+- 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)). Which
+  router Kelex sends users to decides neither filing nor rating (the owner's rule of 2026-12-07: "file everything
+  we find"; the entry stands as its own card on the owner's one-per-version request), and the other-chain loss is
+  off this contract.
