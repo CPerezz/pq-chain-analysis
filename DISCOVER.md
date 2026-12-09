@@ -36,18 +36,24 @@ to look, never what is true (LESSONS.md).
 | User signatures verified without the precompile (secp256k1 in a contract's own code) | #205: #235 |
 | Validator keys and beacon-chain proofs when consensus leaves BLS | #206: #239 |
 | Post-quantum accounts that still accept ECDSA | #207, done (LESSONS.md) |
-| A bridge vault released by a FROST group signature checked in Solidity | #247 |
+| A bridge vault released by a FROST group signature checked in Solidity | #247: #278 |
 | A proof whose statement checks pre-quantum signatures or keys (zk light clients, in-circuit EdDSA) | #266 |
-| Stark-curve ECDSA checked in Solidity on a StarkEx exchange's registration | #267 |
+| Stark-curve ECDSA checked in Solidity on a StarkEx exchange's registration | #267: #285 |
 | Do the post-quantum verifiers on mainnet implement their scheme correctly? | #268 |
-| DNSSEC proofs in ENS: RSA, P-256 and SHA-1 on the path to a name | #269 |
+| DNSSEC proofs in ENS: RSA, P-256 and SHA-1 on the path to a name | #269: #280 |
 | Public keys published before an address signs (stealth-address registries and escrow) | #270 |
-| Classical weakening of elliptic-curve and pairing schemes (a category of its own) | in preparation (a decision for the owners) |
-| Hash-based wallets that keep an ECDSA path, or reuse a one-time key | #260 |
+| A secret revealed on chain and checked through `ecrecover`, under EIP-8151 | #282: #296 |
+| Classical weakening of elliptic-curve and pairing schemes (a category of its own) | decision #283 (draft #281); census #307; filed #297, #301, #302, #303, #305 |
+| Hash-based wallets that keep an ECDSA path, or reuse a one-time key | #260: #300 |
 | Contracts that pay for a private key or a discrete logarithm (atomic swaps with point locks, key bounties) | #261 |
 | Secrets encrypted to a pre-quantum key on chain that unlock funds (note backups, sealed bids) | #262 |
-| Keys nobody holds whose public key is on chain (keyless deployments, burned keys) holding roles or funds | #263 |
-| Passkey or post-quantum accounts with a weaker fallback (recovery guardians, ECDSA owners, session keys) | #264 |
+| Keys nobody holds whose public key is on chain (keyless deployments, burned keys) holding roles or funds | #263, done: nothing to file (LESSONS.md) |
+| Passkey or post-quantum accounts with a weaker fallback (recovery guardians, ECDSA owners, session keys) | #264, done: nothing to file (LESSONS.md) |
 | RSA groups of unknown order (VDFs, accumulators) whose modulus a quantum computer factors | #265 |
+| Elliptic-curve points used as hashes or identifiers (point sums) beyond Gnosis Conditional Tokens: the other codes that call only `ecAdd` | open (needs PQ-30, #297; leads in #307) |
+| Smart wallets with a P-256 owner that hold value (about 980 Coinbase Smart Wallets without a card) | open (leads in #307) |
+| Users of BN254 and BLS12-381 verifiers that keep the verifier's address in storage (rollups, bridges) | open (#307 sees only immutables) |
+| KZG openings in dispute systems other than OP Stack, Arbitrum and Kailua | open (#301 covers those three) |
+| Randomness from beacons on pairing curves (drand on BLS12-381, BN254 VRFs) and what draws from them | in progress (`CPerezz:01a257fe`, on #209) |
 | Control of a contract by a plain ECDSA account (admin, upgrader, minter): in scope? | a decision for the owners |
 | Ethereum tokens backed by assets held under pre-quantum keys on another chain: in scope? | a decision for the owners |
