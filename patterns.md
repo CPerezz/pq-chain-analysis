@@ -430,3 +430,26 @@ fix that needs new software ("Severity" in `AGENTS.md`).
 **Detection:** traced validation frames of an entry point that call `0x01`, grouped by the address recovered;
 confirmed by replaying a real bundle with code at a signer that several of its operations recover: today and with a
 7702 delegation the bundle passes, with code it reverts.
+
+## PQ-30: Elliptic-curve points added to build identifiers
+
+**Category:** quantum-exposure
+
+**In words:** Builds token IDs by adding elliptic-curve points; whoever can take discrete logs can give two different positions one ID.
+
+**Trigger:** discrete-log
+
+The contract hashes each part of an identifier to a point of an elliptic curve and adds the points, so that the
+identifier does not depend on the order in which its parts were combined (Gnosis's Conditional Tokens: each outcome
+collection is a BN254 point, and a nested collection is the sum, through the `ecAdd` precompile `0x06`). Two different
+sets of parts with the same sum share an identifier, and finding them is hard only while discrete logarithms are:
+whoever knows the logarithms of the hashed points can choose parts, under conditions it creates itself, whose sums
+collide. Where the identifier names a token backed by pooled collateral, one deposit then mints a token that can be
+redeemed along two paths, and the second payout comes from everyone else's collateral. No key or signature is
+involved, so nobody can rotate one: the fix is a contract whose identifiers are plain hashes, and holders moving to it.
+On a pairing curve such as BN254 each logarithm is also cheaper than on Ethereum's own curve without a quantum
+computer, through the pairing, though a collision needs many of them. Unlike PQ-7 and PQ-11, nothing is verified:
+the curve is used as a hash.
+
+**Detection:** a `STATICCALL` to `0x06` with no call to `0x07` or `0x08`, adding a point derived from a hash to a stored
+or passed identifier; Gnosis `CTHelpers.getCollectionId`.
