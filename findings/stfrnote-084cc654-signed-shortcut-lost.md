@@ -2,7 +2,7 @@
 id: stfrnote-084cc654-signed-shortcut-lost
 format: 2
 title: STFR note holder loses permit approvals if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a holder or issuer moves its account to real code; approve and forcedTransfer still work directly.
 category: migration-notice
@@ -101,7 +101,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; permit recovers with ECDSA only and approve stays a direct call with issuer-only mode off."
+  claims: "933dbe6220b8c24fda5d48cf212425c00206c2f119d9ed76abc6336246f0e6e8"
 related: []
 ---
 
@@ -142,3 +148,4 @@ signer whose account has real code is not recovered, so only the permit route is
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified logic (task #558, row 119).
+- 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): read in full against the verified source.

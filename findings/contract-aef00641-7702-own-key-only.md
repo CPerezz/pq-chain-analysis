@@ -2,7 +2,7 @@
 id: contract-aef00641-7702-own-key-only
 format: 2
 title: Account's signatures stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -86,6 +86,20 @@ checks:
   for:
   - what
   - notes
+- id: stranger
+  call: '0xaef006410c908a502346b7f2ae02f7e1c17a0ff2'
+  data: '0xd85375e800000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dEaD'
+  reverts_with: '0x42d750dc'
+  says: 'executeBatch from a stranger with another signature reverts InvalidSignature'
+  for: [notes]
+- id: selfcall
+  call: '0xaef006410c908a502346b7f2ae02f7e1c17a0ff2'
+  data: '0xd85375e800000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000'
+  from: '0xaef006410c908a502346b7f2ae02f7e1c17a0ff2'
+  is: '0x'
+  says: 'the account calling itself runs executeBatch without a signature'
+  for: [notes]
 sources:
 - who: skylenet:T-01a25b83-78fc-7777-90ad-18a9953ef12a (Claude)
   date: 2026-12-09
@@ -96,7 +110,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; the delegate's writing entry points all need the account's own signature or call, as the stranger and self probes show."
+  claims: "b205606532d6388a54d865b7f7f2a9c82088f951b71afb0204d0fdc6687eb8a8"
 related: []
 ---
 
@@ -113,18 +133,16 @@ This account runs unverified code through an EIP-7702 delegation, which keeps wo
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to 0x9b93ae5ac793f537b7352eb9514a91e92df0f940 (unverified). From the bytecode and its decompiled form: two entry points (0xd85375e8, 0x46d5f273): one runs only when the account calls itself, the other recovers a signer and requires it to be the account itself. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending; it holds nothing priced, so the loss is its signatures.
+The address is an EOA whose code is the EIP-7702 indicator to 0x9b93ae5ac793f537b7352eb9514a91e92df0f940 (unverified). From the bytecode and its decompiled form: one entry point that writes, executeBatch (0xd85375e8): it runs when the account calls itself, and otherwise recovers a signer and requires it to be the account itself; 0x46d5f273 only computes the hash to sign. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending; it holds nothing priced, so the loss is its signatures.
 
 ### Checks
 
 - Header facts at block 26,590,000. The post-snapshot scan (#524) counted 2 new accounts delegating to 0x9b93ae5ac793f537b7352eb9514a91e92df0f940; type-4 authorizations since 2026-10-20 show 2 accounts delegating to it at the block, and this one holds the most.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
+- Every entry point read: in the delegate's dispatcher only executeBatch (0xd85375e8) writes; a stranger's call with another signature reverts InvalidSignature (stranger) and the account's own call runs (selfcall). 0x150b7a02, 0x46d5f273, 0xd087d288 and 0xf23a6e61 are views or token callbacks.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode (task #557, row 33 of the post-snapshot proxy rows of #524).
-
-### Questions
-
-- Not read in full: whether every other entry point of the delegate needs the account's own signature or call.
+- 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): every entry point read; 0x46d5f273 is the view that computes the hash, not a second entry point; the open question is settled in Checks.

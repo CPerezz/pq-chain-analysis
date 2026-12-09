@@ -2,7 +2,7 @@
 id: antidrainweb-1537ab5a-7702-own-key-only
 format: 2
 title: AntidrainWeb account's signatures stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -136,7 +136,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; the delegate's writing entry points all need the account's own signature or call, as the stranger and self probes show."
+  claims: "732057043fb7923b077308ba4687ec86e5ed07f36020447aea194ec1330427a7"
 related: []
 ---
 
@@ -166,3 +172,4 @@ The address is an EOA whose code is the EIP-7702 indicator to AntidrainWeb 0x4aa
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 14 of the post-snapshot proxy rows of #524).
+- 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): read in full against the verified source.

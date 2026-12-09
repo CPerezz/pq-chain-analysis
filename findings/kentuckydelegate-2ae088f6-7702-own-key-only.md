@@ -2,7 +2,7 @@
 id: kentuckydelegate-2ae088f6-7702-own-key-only
 format: 2
 title: KentuckyDelegate account's signatures stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -120,7 +120,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; the delegate's writing entry points all need the account's own signature or call, as the stranger and self probes show."
+  claims: "a48680d998e0c9f441e00bd4111f743b8fd191a028d615746f7ffeeff0a2be55"
 related: []
 ---
 
@@ -149,3 +155,4 @@ The address is an EOA whose code is the EIP-7702 indicator to KentuckyDelegate 0
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 16 of the post-snapshot proxy rows of #524).
+- 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): read in full against the verified source.

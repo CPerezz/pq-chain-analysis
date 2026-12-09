@@ -2,7 +2,7 @@
 id: propammethereumfront-48c6efab-rotate-signer-before-migrating
 format: 2
 title: Prop AMM front's signed maker quotes stop if a maker key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a bound maker key's account takes real code; the pool operator can bind a new key.
 category: migration-notice
@@ -99,12 +99,26 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: makerkeys
+  logs: '0x48c6efab497eec8501483ceb23b6623f626d8371'
+  topic: '0x71407d6ec750d3356aac9b347654fe603f2f2888e15adca034aa4a6c5a69bfd8'
+  from: 26480547
+  to: 26590000
+  count: 0
+  says: 'no MakerKeySet from the front''s creation block to the block'
+  for: [notes]
 sources:
 - who: "skylenet:T-01a25b83-63cd-71c8-936a-45baeb9161e6 (Claude)"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; verifyPost (PropAMMKeys.sol:79) accepts only the bound maker key, which only the operator rebinds (line 353)."
+  claims: "0b65b3dde171bc3200f03579b2a107495683ecda3df599ad111e806c3b06d55d"
 related: [propammethereumfront-72bcf593-rotate-signer-before-migrating]
 ---
 
@@ -139,12 +153,10 @@ account has real code is not recovered.
 - Sourcify/Blockscout for 0x48c6efab497eec8501483ceb23b6623f626d8371: verified, name PropAMMEthereumFront
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - Block 26,590,000: deskOf(1) and doorView(1) return all zeros; the front holds nothing priced.
+- No listing has a maker key at the block: the front emitted no MakerKeySet from its creation at block 26,480,547 (makerkeys), so the signed path is dormant until an operator lists and binds.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified landing logic (task #558, row 172).
-
-### Questions
-
-- Whether any listing is live with a bound maker key at the block is not read: only desk and listing 1 were read, and the node's log range limit kept a scan of MakerKeySet out. If none is, the path is dormant until an operator lists and binds.
+- 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): MakerKeySet read from creation; the open question is settled in Checks.

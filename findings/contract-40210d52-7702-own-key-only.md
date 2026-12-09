@@ -2,7 +2,7 @@
 id: contract-40210d52-7702-own-key-only
 format: 2
 title: Account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -94,6 +94,13 @@ checks:
   for:
   - what
   - notes
+- id: signed-stranger
+  call: '0x40210d52ab10c3eb4e1d2a2ef895712c35403030'
+  data: '0x0868fb690000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000411111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dEaD'
+  reverts_with: '0xe3fb657c'
+  says: 'a stranger''s signed call with a signature that is not the account''s reverts InvalidUserSignature'
+  for: [notes]
 sources:
 - who: skylenet:T-01a25b83-78fc-7777-90ad-18a9953ef12a (Claude)
   date: 2026-12-09
@@ -104,7 +111,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; the delegate's writing entry points all need the account's own signature or call, as the stranger and self probes show."
+  claims: "6d4e0d43e1376144bbcf29bc97cb12a4897dda48a3672d2732292b71580e9f0d"
 related: []
 ---
 
@@ -127,12 +140,10 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x0000001f07f58a82
 
 - Header facts at block 26,590,000. The post-snapshot scan (#524) counted 1 new accounts delegating to 0x0000001f07f58a82d5481edcc7cc553870ab140c; type-4 authorizations since 2026-10-20 show 3 accounts delegating to it at the block, and this one holds the most.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
+- Every entry point read: in the delegate's dispatcher only 0x0868fb69 writes (0x04622c2e, 0x1dd5654f, 0x9e4e7318, 0xce03fdab and 0xf698da25 are views), and a stranger's call with another signature reverts InvalidUserSignature (signed-stranger).
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode (task #557, row 54 of the post-snapshot proxy rows of #524).
-
-### Questions
-
-- Not read in full: whether every other entry point of the delegate needs the account's own signature or call.
+- 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): every entry point read; the open question is settled in Checks.
