@@ -33,6 +33,13 @@ impact: liveness
 action: Lift a feed whose key stays secret in a new offboarder before EIP-8151 activates; the oracles' other admins can offboard meanwhile.
 evidence_level: executed
 checks:
+- id: project-chronicle
+  source: "0x967a51a9628285b94e5cef437bfd2a6bef1a0d2d"
+  file: "lib/chronicle-std/src/IChronicle.sol"
+  line: 7
+  has: "Interface for Chronicle Protocol's oracle products"
+  says: "the Scribe's own chronicle-std source names Chronicle Protocol"
+  for: [project]
 - id: feed-key
   source: "0x967a51a9628285b94e5cef437bfd2a6bef1a0d2d"
   file: script/offboard/ScribeOffboarder.sol
@@ -123,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all claims settled: the feed key is a source constant, the lift's ecrecover requires that feed, its address holds no code, and other authed admins remain"
   claims: "9fb189f81476541657d3a89589b48d24970cb81ac0cc9baae061882a63ce473c"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team line holds: the Scribe's own chronicle-std source names Chronicle Protocol's oracle products (line 7); the lift, feed-key and replay checks settle as before."
+  claims: "14bff95c1f6f2faaafed05978079f88f49e99fcfff70c612585a43dc13e9b886"
 related: []
 ---
 
