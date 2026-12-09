@@ -4,7 +4,7 @@ format: 2
 title: 'TokenUSDT: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The token is paused. Once the owner unpauses it, a signer with real code breaks mintWithSignature; it can be replaced.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,61 @@ checks:
   - evidence-3
   - justification
   - what
+- id: dormant-condition
+  source: '0x011f6f0d81bdec68a5acbf9264f08ebdb1218a89'
+  file: TokenUSDT.sol
+  line: 68
+  has: ') external whenNotPaused {'
+  says: 'mintWithSignature runs only when the token is not paused'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: dormant-state-1
+  call: '0x011f6f0d81bdec68a5acbf9264f08ebdb1218a89'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'The token is paused at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: dormant-setter
+  source: '0x011f6f0d81bdec68a5acbf9264f08ebdb1218a89'
+  file: TokenUSDT.sol
+  line: 58
+  has: 'function unpause() external onlyOwner {'
+  says: 'unpause reopens it; only the owner can call it'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: dormant-owner
+  call: '0x011f6f0d81bdec68a5acbf9264f08ebdb1218a89'
+  fn: 'owner()(address)'
+  is: '0x77e5bf16e82710e411e5b95f0d424b6d1cbf9d0b'
+  says: 'The owner can call unpause and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: dormant-owner-code
+  code: '0x77e5bf16e82710e411e5b95f0d424b6d1cbf9d0b'
+  is: empty
+  says: The owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: dormant-owner-nonce
+  nonce: '0x77e5bf16e82710e411e5b95f0d424b6d1cbf9d0b'
+  min: 1
+  says: 'The owner has sent transactions, so its key can still call unpause'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,18 +163,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Lines 90-91 compare the ECDSA-recovered address with the stored mintSigner, and the owner can change it with setMintSigner (line 49). The signer 0x77e5\u20269d0b has no code, and neither 1271 selector is in the bytecode."
   claims: "be98fb11c2d4680026a3ac2a8803c1a2546f424039bf7c237bfc942d68e1ac2b"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWithSignature is whenNotPaused and paused is true; owner's unpause reopens, setMintSigner rotates; signer has no code; no 1271"
+  claims: "5543f4a921ae96ac2f5f0b91d51c47b130defc8951e4dfcb770edc47ca196e78"
 related: []
 ---
 
 ## What happens
 
-TokenUSDT accepts a call to mintWithSignature only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setMintSigner changes the signer.
+TokenUSDT's mintWithSignature is dormant: the token is paused. The owner can unpause it; then mints need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [mintWithSignature](https://etherscan.io/address/0x011f6f0d81bdec68a5acbf9264f08ebdb1218a89#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setMintSigner](https://etherscan.io/address/0x011f6f0d81bdec68a5acbf9264f08ebdb1218a89#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x77e5…9d0b](https://etherscan.io/address/0x77e5bf16e82710e411e5b95f0d424b6d1cbf9d0b), an account without code.
+- [mintWithSignature](https://etherscan.io/address/0x011f6f0d81bdec68a5acbf9264f08ebdb1218a89#code) runs only when not paused, then checks an ECDSA signature against the stored signer.
+- [unpause](https://etherscan.io/address/0x011f6f0d81bdec68a5acbf9264f08ebdb1218a89#code) lifts the pause; only the owner can call it.
+- The token is paused at the block; the owner is [0x77e5…9d0b](https://etherscan.io/address/0x77e5bf16e82710e411e5b95f0d424b6d1cbf9d0b), an account without code that has sent transactions.
 
 ## Reviewer notes
 
@@ -131,7 +192,7 @@ mintWithSignature (TokenUSDT.sol, line 62) recovers a signer on line 90 and test
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: paused() is true at the block and mintWithSignature (line 68) is whenNotPaused. The owner, an account without code that has sent transactions, can call unpause (line 58); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +200,4 @@ mintWithSignature (TokenUSDT.sol, line 62) recovers a signer on line 90 and test
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the pause and how it reopens; migration notice and rating stand.

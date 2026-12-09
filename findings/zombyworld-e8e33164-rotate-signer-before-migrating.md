@@ -4,7 +4,7 @@ format: 2
 title: 'ZombyWorld: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The sale is off. If the owner turns it on, a signer with real code breaks it; the signer can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,82 @@ checks:
   - evidence-3
   - justification
   - what
+- id: sale-guard
+  source: '0xe8e331649506124dedd6d4da4f249336bdb66dfc'
+  file: 'contracts/Augminted/ERC721Base.sol'
+  line: 266
+  has: 'require(saleActive, "Sale is not active");'
+  says: 'mint needs saleActive, before the signature is checked'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: sale-off
+  call: '0xe8e331649506124dedd6d4da4f249336bdb66dfc'
+  fn: 'saleActive()(bool)'
+  is: 'false'
+  says: 'saleActive is false at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: sale-setter
+  source: '0xe8e331649506124dedd6d4da4f249336bdb66dfc'
+  file: 'contracts/Augminted/ERC721Base.sol'
+  lines:
+  - 256
+  - 257
+  has: 'function flipSaleActive() public lockable onlyOwner { saleActive = !saleActive;'
+  says: 'The owner can turn the sale on unless the function is locked'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: lock-check
+  source: '0xe8e331649506124dedd6d4da4f249336bdb66dfc'
+  file: 'contracts/Augminted/ERC721Base.sol'
+  line: 116
+  has: 'require(!functionLocked[msg.sig], "Function is locked");'
+  says: 'A locked function reverts'
+  for:
+  - what
+  - notes
+- id: sale-setter-unlocked
+  call: '0xe8e331649506124dedd6d4da4f249336bdb66dfc'
+  fn: 'functionLocked(bytes4)(bool)'
+  args:
+  - '0xde8b51e1'
+  is: 'false'
+  says: 'flipSaleActive (selector 0xde8b51e1) is not locked at the block'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xe8e331649506124dedd6d4da4f249336bdb66dfc'
+  fn: 'owner()(address)'
+  is: '0x3dc7123b2e40df013dfedf4c499134ba0799b8ef'
+  says: 'The owner can reopen the path and replace the signer'
+  for:
+  - what
+  - action
+  - notes
+  - evidence-3
+- id: owner-code
+  code: '0x3dc7123b2e40df013dfedf4c499134ba0799b8ef'
+  is: 'empty'
+  says: 'The owner has no code'
+  for:
+  - notes
+  - evidence-3
+- id: owner-nonce
+  nonce: '0x3dc7123b2e40df013dfedf4c499134ba0799b8ef'
+  min: 1
+  says: 'The owner''s transaction count at the block'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,19 +165,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: saleActive false; flipSaleActive not locked (functionLocked false) and owner EOA can call it; setSigner replaces signer; no 1271"
+  claims: "44cd8e022a5061b4e7e5a619393ed101eb34a515ca238f871c93b0a9b4cbd09c"
 related: []
 ---
 
 ## What happens
 
-ZombyWorld accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+ZombyWorld's signed mint is dormant: saleActive is false. The owner can turn it on, as flipSaleActive is not locked; then mints need the stored signer's ECDSA signature and fail if that signer takes real code. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [mint](https://etherscan.io/address/0xe8e331649506124dedd6d4da4f249336bdb66dfc#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xe8e331649506124dedd6d4da4f249336bdb66dfc#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x4875…16f6](https://etherscan.io/address/0x48759927f4233b842c094d571162c3f3521216f6), an account without code.
+- [mint](https://etherscan.io/address/0xe8e331649506124dedd6d4da4f249336bdb66dfc#code) needs saleActive, then checks an ECDSA signature against the stored signer.
+- [flipSaleActive](https://etherscan.io/address/0xe8e331649506124dedd6d4da4f249336bdb66dfc#code) turns the sale on and is not locked; only the owner can call it, and setSigner replaces the signer.
+- The sale is off; the owner is [0x3dc7…b8ef](https://etherscan.io/address/0x3dc7123b2e40df013dfedf4c499134ba0799b8ef), an account without code.
 
 ## Reviewer notes
 
@@ -113,7 +195,7 @@ mint (contracts/Augminted/ERC721Base.sol, line 265) recovers a signer on line 27
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-05-11, recovering 0x4875…16f6; 18 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: saleActive is false and mint (line 266) needs it. The owner, an account without code that has sent transactions, can turn it on with flipSaleActive (line 256), which is not locked; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +203,4 @@ mint (contracts/Augminted/ERC721Base.sol, line 265) recovers a signer on line 27
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states saleActive off and the owner's unlocked flipSaleActive that reopens it; migration notice and rating stand.
