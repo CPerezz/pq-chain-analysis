@@ -1,0 +1,122 @@
+---
+id: bridgecontract-b4767d8b-bls-signatures
+format: 2
+title: WGNK bridge releases funds on BLS12-381 group keys a quantum computer recovers
+status: candidate
+severity: MEDIUM
+justification: A recovered group key signs withdrawals and mints; the contract cannot change, so users move to a new one.
+category: quantum-exposure
+pattern: PQ-6
+study:
+as_of: 2026-12-08
+block: 26588000
+contract:
+  address: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  name: "BridgeContract"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0xc0ef863b1c566f82da3cd2dd083c6716963452bf"
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d: 0
+  last:
+impact: funds-loss
+action: Deploy a bridge that checks post-quantum signatures and move the funds; new BLS group keys do not help.
+evidence_level: source
+checks:
+- id: withdraw
+  source: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  file: BridgeContract.sol
+  line: 1449
+  has: "function withdraw(WithdrawalCommand calldata cmd) external nonReentrant onlyNormalOperation {"
+  says: withdraw releases ETH or tokens on a signed command
+  for: [what, evidence-1]
+- id: sig
+  source: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  file: BridgeContract.sol
+  line: 1480
+  has: "if (!_verifyBLSSignature(groupKey, messageHash, cmd.signature)) {"
+  says: the command needs the epoch group's BLS signature
+  for: [what, evidence-1]
+- id: pay
+  source: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  file: BridgeContract.sol
+  line: 1497
+  has: "IERC20(cmd.tokenContract).safeTransfer(cmd.recipient, cmd.amount);"
+  says: a verified withdrawal pays the signed recipient
+  for: [what, evidence-1]
+- id: mint
+  source: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  file: BridgeContract.sol
+  line: 1551
+  has: "_mint(cmd.recipient, cmd.amount);"
+  says: mintWithSignature mints WGNK on the same kind of signature
+  for: [what, evidence-1]
+- id: rotate
+  source: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  file: BridgeContract.sol
+  line: 1426
+  has: "require(_verifyTransitionSignature(prevGroupKeyStruct, newGroupKeyStruct, validationSig, epochId - 1), \"Invalid transition signature\");"
+  says: a new epoch's key is accepted on the previous group's signature
+  for: [notes]
+- id: pairing
+  bytecode: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  has: "600f6001600160a01b"
+  says: the code calls the BLS12-381 pairing precompile 0x0f
+  for: [what]
+- id: no-proxy
+  storage: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: not an EIP-1967 proxy
+  for: [justification, action]
+sources:
+- who: "parithosh:01a257ba-645f"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+This bridge contract holds bridged ETH and tokens and mints its wrapped WGNK token on commands signed by an epoch's
+BLS12-381 group key. A quantum computer recovers the group's secret key from its public key and signs withdrawals
+and mints of anything.
+
+## Evidence
+
+- In the [verified source](https://eth.blockscout.com/address/0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781?tab=contract), withdraw and mintWithSignature run `_verifyBLSSignature` against the epoch's group key, then pay or mint to the signed recipient.
+
+## Reviewer notes
+
+### Mechanism
+
+withdraw (BridgeContract.sol 1449-1511) checks the epoch, the request id and the group's BLS signature over the
+command, then sends ETH or tokens; mintWithSignature (1513-1559) mints WGNK the same way. submitGroupKey accepts the next
+epoch's key on a transition signature by the previous group; setGroupKey (owner) works only in admin-control mode after
+a timeout. Not a proxy. Four copies by one deployer at blocks 25,087,854-25,087,909, each filed on its own. Rated
+MEDIUM: a new deployment users move to; it holds nothing at the block.
+
+### Checks
+
+- Block 26,588,000: the source lines (Blockscout), the pairing marker, no implementation slot; the scaffold's value.
+- Activity from XATU traces.
+
+### Questions
+
+- Which chain's validators form the group, and does any of the four copies hold funds or WGNK supply later?
+
+### History
+
+- 2026-12-09: filed from issue #415 (uncarded app users of the curve census) by parithosh:01a257ba-645f.
