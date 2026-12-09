@@ -1,0 +1,56 @@
+[
+ {
+  "id": "claim-sel",
+  "says": "the code has the signed claim 0xa0f091f9",
+  "status": "ok",
+  "found": "present in 16,393 bytes"
+ },
+ {
+  "id": "self-ownerof",
+  "says": "unbind builds an ownerOf call",
+  "status": "ok",
+  "found": "present in 16,393 bytes"
+ },
+ {
+  "id": "no-ownerof",
+  "says": "the dispatcher has no entry comparing the call's selector with ownerOf, so this code does not implement it",
+  "status": "ok",
+  "found": "absent in 16,393 bytes"
+ },
+ {
+  "id": "ownerof-reverts",
+  "says": "ownerOf on this address reverts, so the code's ownerOf call on its own address cannot succeed here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "saudis",
+  "says": "the code hard-codes the Saudis diamond as the only caller of stake",
+  "status": "ok",
+  "found": "present in 16,393 bytes"
+ },
+ {
+  "id": "saudis-name",
+  "says": "that address is The Saudis token",
+  "status": "ok",
+  "found": "The Saudis"
+ },
+ {
+  "id": "route-claim",
+  "says": "the diamond routes the signed claim to no facet",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "route-unbind",
+  "says": "the diamond routes unbind to no facet",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "route-stake",
+  "says": "the diamond sends stake to another facet, not to this address",
+  "status": "ok",
+  "found": "0x2a1b48150bfc0b35099229dcfb01c7dc01fd71c8"
+ }
+]

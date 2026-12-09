@@ -1,0 +1,24 @@
+{
+ "cold_read": {"what_is_wrong": "removal: no card to read", "how_bad": "removal: no card to read", "whose_money": "removal: no card to read", "what_can_the_team_do": "removal: no card to read"},
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "Disassembly: the signed claim 0xa0f091f9 compares a recovery with the hard-coded 0xaf3f56ab... and only writes storage; the code's one CALL (0x998fa08b to slot 0x0b, which is zero) sits in unbind, which first calls ownerOf on itself and that reverts. The Saudis diamond routes none of this code's own selectors here and no facet or the diamond holds this address; the address holds no ETH.", "checks": ["diamond-no-ref", "diamond-route-20c951e2", "slot-b-empty", "eth-zero", "self-ownerof-reverts"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "does-not-apply", "note": "the dossier has no scan (no window, recovered or replays) for this row; facts show txs 0 and nothing else calls it"},
+  "unnamed-call": {"result": "tried-holds", "note": "disassembly has one CALL (unbind, selector 0x998fa08b to the address in slot 0x0b, zero at the block) and two STATICCALLs (ownerOf on itself, and precompile 0x01); no DELEGATECALL", "checks": ["slot-b-empty", "self-ownerof-reverts"]},
+  "other-contract": {"result": "tried-holds", "note": "read the code of the Saudis diamond and all 19 of its facets at the block: none contains this address. The live facet 0xa6bd45a1... hard-codes the same signer, but that is its own contract, not this one", "checks": ["diamond-no-ref", "facet-signer"]},
+  "proxies": {"result": "tried-holds", "note": "the dossier's scan.implementation_of is empty and copies is empty; the Saudis diamond's facetFunctionSelectors for this address is empty", "checks": ["diamond-route-20c951e2"]},
+  "disproof-read": {"result": "tried-holds", "note": "re-read the author's routes at block 26438999: facetAddress(0xa0f091f9) and (0x0fc9abbc) are zero, stake goes to 0x2a1b4815...; another selector unique to this code, 0x20c951e2, is also unrouted", "checks": ["diamond-route-20c951e2"]},
+  "reopened": {"result": "tried-holds", "note": "the diamond owner 0xab4ec544... could cut this facet in, but then the code would run in the diamond's storage and be a finding on the diamond, not on this address, whose own state stays unused; nothing here can be reopened by anyone to move value at this address, which holds nothing", "checks": ["eth-zero"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "diamond-no-ref", "bytecode": "0xe21ebcd28d37a67757b9bc7b290f4c4928a430b1", "has": "cb7f5aafc8b00d9f47ef09a2882db580a99baa49", "absent": true, "says": "the Saudis diamond's code does not name this address"},
+  {"id": "facet-signer", "bytecode": "0xa6bd45a103cc271f7a9e4462a18f421d1ddd0a04", "has": "cb7f5aafc8b00d9f47ef09a2882db580a99baa49", "absent": true, "says": "the diamond facet that carries the same signer does not call this address"},
+  {"id": "diamond-route-20c951e2", "call": "0xe21ebcd28d37a67757b9bc7b290f4c4928a430b1", "fn": "facetAddress(bytes4)(address)", "args": ["0x20c951e2"], "is": "0x0000000000000000000000000000000000000000", "says": "another selector of this code is not routed by the diamond"},
+  {"id": "slot-b-empty", "storage": "0xcb7f5aafc8b00d9f47ef09a2882db580a99baa49", "slot": "0xb", "is": "0x0000000000000000000000000000000000000000000000000000000000000000", "says": "the target of the code's only external CALL is unset here"},
+  {"id": "self-ownerof-reverts", "call": "0xcb7f5aafc8b00d9f47ef09a2882db580a99baa49", "fn": "ownerOf(uint256)(address)", "args": [1], "reverts": true, "says": "unbind's ownerOf call on its own address cannot succeed"},
+  {"id": "eth-zero", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0xcb7f5aafc8b00d9f47ef09a2882db580a99baa49"], "is": "0", "says": "the address holds no ETH"}
+ ]
+}
