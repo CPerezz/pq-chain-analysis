@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Groth16 on BN254 falls to a quantum attacker who recovers the setup trapdoor; EthStorage can fix
   it by a proxy upgrade.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

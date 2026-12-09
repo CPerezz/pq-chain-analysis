@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Live verifiers are BN254 Groth16; the owner can register post-quantum ones, but new circuits must
   be built first.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

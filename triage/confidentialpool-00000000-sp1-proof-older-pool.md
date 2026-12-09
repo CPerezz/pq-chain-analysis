@@ -5,7 +5,7 @@ title: 'This earlier confidential pool pays withdrawals on quantum-forgeable SP1
 status: candidate
 severity: HIGH
 justification: 'A forged proof withdraws the pool''s escrow; its verifier is immutable, so only every holder exiting protects it.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

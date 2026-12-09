@@ -5,7 +5,7 @@ title: SP1 gateway sends proofs to a BN254 verifier a quantum computer can fool
 status: candidate
 severity: MEDIUM
 justification: Forged proofs pass for every contract behind it; the fix is a new route, a freeze and new proofs.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

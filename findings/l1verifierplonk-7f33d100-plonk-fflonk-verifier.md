@@ -5,7 +5,7 @@ title: ZKsync PLONK verifier accepts BN254 proofs a quantum attacker could forge
 status: confirmed
 severity: MEDIUM
 justification: Proofs rest on BN254 pairings; ZKsync governance can swap in a new verifier via upgrade, hence MEDIUM.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

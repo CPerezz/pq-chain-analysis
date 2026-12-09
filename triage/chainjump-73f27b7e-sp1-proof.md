@@ -5,7 +5,7 @@ title: 'ETH-to-XMR swaps pay solvers on quantum-forgeable SP1 payment proofs'
 status: candidate
 severity: LOW
 justification: 'A forged payment proof pays a solver a swap''s ETH; the SP1 gateway''s owner can freeze the route it uses.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

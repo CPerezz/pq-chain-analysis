@@ -5,7 +5,7 @@ title: AAVE/ETH dynamic-fee verifier accepts KZG proofs a quantum attacker could
 status: confirmed
 severity: LOW
 justification: Forged proofs only steer a swap-fee setting, nothing can be taken; the owner can repoint the verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

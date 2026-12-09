@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: A forged pairing proof passes this verifier; INTMAX's admin can repoint the minter to a post-quantum
   verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

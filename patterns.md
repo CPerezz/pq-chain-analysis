@@ -23,10 +23,16 @@ What a reader sees. The card shows the name in quotes; `<change>` is the change 
 
 - **quantum-exposure** ("Forgeable by a quantum computer"): someone with a quantum computer could forge a signature
   or proof this contract trusts, on today's chain.
+- **classical-exposure** ("At risk without a quantum computer"): what this contract trusts rests on a curve or key
+  size that gives less security than Ethereum's own account keys even without a quantum computer, or that the
+  December 2026 advisories single out: pairing curves (BN254, which the Ethereum Foundation advised on 2026-12-06 to
+  treat as insecure against classical attackers, and BLS12-381 with the KZG ceremony), P-256 and RSA. Large classical
+  computing may be enough to forge it; a quantum computer would be.
 - **breaks-at-activation** ("Breaks when <change> goes live"): works today and fails for everyone the day the change
   activates, with nobody doing anything.
 - **voided-by-migration** ("Breaks when another party migrates"): a signature someone already relies on stops
-  counting if its signer moves its account to real code.
+  counting if its signer moves its account to real code, or a key revealed on chain stops counting once whoever
+  learned it gives its address code.
 - **migration-notice** ("Check before you migrate"): works until a key holder moves its own account to real code;
   that key then stops counting here, so the holder acts first. Always `INFORMATIONAL`.
 
@@ -41,12 +47,15 @@ upgrade); a contract that could be restarted keeps its finding and says it is do
 account with real code (not a delegation), cannot sign here today: unless a live key can set another, its path is
 closed.
 
-For EIP-8151 (PQ-14 to PQ-23), in this order:
+For EIP-8151 (PQ-14 to PQ-23, and PQ-35), in this order:
 
 0. The contract answers another chain's recovery with this chain's precompile and keeps the answer, for a later
    step that decides a dispute about that chain (a fault-proof preimage oracle): PQ-22.
    An ERC-4337 entry point, which re-checks on chain the validations a bundler simulated, so that one signer taking
    code voids every pending operation that recovers it: PQ-23.
+   The value the contract checks is a secret revealed in the same call (a scalar whose address `ecrecover` computes as
+   curve arithmetic and compares with a commitment), so whoever sees the secret can give that address code first:
+   PQ-35, whoever signed anything else on the path.
 1. Something fails with nobody migrating: a gas amount fixed in the code is PQ-14; a real transaction that fails only
    on its sender's gas limit is PQ-18.
 2. Another party already holds a signature and has acted on it in a way it cannot undo (a service delivered against a
@@ -160,7 +169,7 @@ Ed25519 verify) run over a validator or signer set.
 
 ## PQ-6: BLS aggregate signatures
 
-**Category:** quantum-exposure
+**Category:** classical-exposure
 
 **In words:** Trusts a committee's combined (BLS) signature, which a quantum computer could forge.
 
@@ -173,7 +182,7 @@ from public keys, so any quorum can be forged.
 
 ## PQ-7: SNARK verification over a pairing curve
 
-**Category:** quantum-exposure
+**Category:** classical-exposure
 
 **In words:** Trusts zero-knowledge proofs whose setup a quantum computer could break, so false proofs would pass.
 
@@ -188,7 +197,7 @@ hash-based (STARK/FRI or WHIR) verifier at several times the gas.
 
 ## PQ-8: KZG blob commitment opening
 
-**Category:** quantum-exposure
+**Category:** classical-exposure
 
 **In words:** Relies on blob data commitments (KZG) whose setup a quantum computer could break.
 
@@ -202,7 +211,7 @@ fall back to calldata data availability (switchable by its admin) can leave KZG 
 
 ## PQ-9: P-256 passkeys
 
-**Category:** quantum-exposure
+**Category:** classical-exposure
 
 **In words:** Accepts passkey (P-256) signatures, which a quantum computer could forge.
 
@@ -215,7 +224,7 @@ WebAuthn / passkey signatures on secp256r1, through the 0x100 precompile or a So
 
 ## PQ-10: RSA identity signatures
 
-**Category:** quantum-exposure
+**Category:** classical-exposure
 
 **In words:** Trusts RSA signatures from an outside issuer (email, passport, identity), which a quantum computer could forge.
 
@@ -438,3 +447,187 @@ fix that needs new software ("Severity" in `AGENTS.md`).
 **Detection:** traced validation frames of an entry point that call `0x01`, grouped by the address recovered;
 confirmed by replaying a real bundle with code at a signer that several of its operations recover: today and with a
 7702 delegation the bundle passes, with code it reverts.
+
+## PQ-24: User signature verified in the contract's own code
+
+**Category:** quantum-exposure
+
+**In words:** Checks a user's signature with its own curve maths, not Ethereum's built-in check; a quantum computer could forge it, and no protocol fix reaches it.
+
+**Trigger:** user-key
+
+The contract verifies a user's secp256k1 signature (ECDSA, Schnorr, a ring signature) with curve arithmetic in its
+own code or in a library contract it calls, never through the `ecrecover` precompile, and the signature releases or
+moves that user's funds or rights. A quantum computer recovers the key from the public key the contract stores or
+that has signed on chain, and acts as the user. Unlike PQ-1 and PQ-2, the check never reaches the precompile, so no
+change to `ecrecover` (EIP-8151 included) touches it: a migrated account's old key keeps working here, and a key
+that is not an Ethereum account at all (a mixer's one-time key, a Bitcoin key) is exposed for as long as the
+contract accepts it. Unlike PQ-11, the key is a user's and it authorises that user's own funds or rights, not
+randomness or a group's statement. A wallet's owner keys verified this way stay PQ-12, whatever the scheme. The fix
+is a new contract or an upgrade with a post-quantum scheme, or the users acting first (withdrawing, rotating).
+
+**Detection:** secp256k1 constants in the runtime code (the generator, the field prime, often pushed as
+`PUSH5 0x01000003d0 NOT`) with no call to address `0x01` on the path, or a call to a library contract that holds
+them; then verified source or a decompilation showing the signature check on a path that moves value.
+
+## PQ-25: Validator data checked against today's BLS-era format
+
+**Category:** breaks-at-activation
+
+**In words:** Checks validators against today's beacon-chain format (BLS keys, eight-field records), which the switch to post-quantum validator keys changes.
+
+The contract proves facts about validators against a beacon block root (EIP-4788) or builds deposit data itself, and
+it hard-codes the format the consensus layer uses with BLS. It rebuilds or addresses a validator record as eight
+fields with the 48-byte BLS public key first and the withdrawal credentials second; it keys validators by the hash of
+that 48-byte key, or by a key it stored before; or it checks a BLS deposit signature. EIP-8530 (ethereum/EIPs at
+`94433ac718cc93de3a0cc1ce674c019ccd4d1d5f`; consensus-specs `specs/_features/pq/beacon-chain.md` at
+`901d0903e7f59fba1243f9ad3bd8e2d490560360`) replaces BLS with XMSS. A validator's record then holds a 32-byte XMSS
+key and a new `vrf_root` as its second field, so it has nine fields and the withdrawal credentials move to the third.
+At the fork every validator takes a new key: its registered XMSS key, or a hash of its BLS key. Deposits are no longer
+signed. Proofs built the old way stop verifying, and stored BLS keys stop matching the chain, so whatever the
+contract gates on them (a withdrawal credited, a bond released, a top-up or a guarantee) stops on the fork day with
+nobody acting, until the contract is updated. The execution-layer request formats stay the same (48-byte key and
+96-byte signature fields), so a contract that only passes them through is not this pattern. Different from PQ-6: the
+contract trusts no BLS committee of its own, and nothing becomes forgeable; it checks data about Ethereum's own
+validators. Different from the EIP-8151 patterns: nothing here involves `ecrecover`. A beacon-state index that
+another fork moves (Gloas makes the state a progressive container) is that fork's change: the card names the
+validator format, which only EIP-8530 changes.
+
+**Detection:** contracts that call the beacon roots contract `0x000F3df6D732807Ef1319fB7B8bB8522d0Beac02`, from
+traces; confirmed in verified source by a validator merkleised as eight leaves or a validator tree height of 3, a
+field index for the withdrawal credentials (1) or the withdrawable epoch (7), `sha256(pubkey ++ bytes16(0))` over a
+48-byte key, a comparison with a stored 48-byte signing key, or a BLS12-381 pairing on a deposit signature.
+
+## PQ-26: Only an account without code may withdraw
+
+**Category:** migration-notice
+
+**In words:** Only an account without code can withdraw here; once the account has real code, what it left in the contract stays locked.
+
+A contract keeps a user's own funds or rights (winnings, dividends, a deposit, a vault) and pays them out only to a
+caller that has no code: it checks `extcodesize(msg.sender) == 0`, `msg.sender.code.length == 0` or OpenZeppelin's
+`isContract`. No signature is involved, so the scheme the account signs with does not matter: the check reads the
+caller's code. An account that moves to post-quantum authorisation gets code. Adoption under EIP-8298 writes regular
+code that the account cannot remove, and an EIP-7702 delegation already reads as 23 bytes of code. From then on the
+check refuses the account for good, and what the contract keeps for it is out of reach unless an administrator can
+pay it out. The holder avoids it by withdrawing before migrating; a holder that only delegated with EIP-7702 can still
+clear the delegation with its key and withdraw. A card's `impact` is `funds-locked` when the contract keeps value for
+the account.
+
+What tells it apart: PQ-16 and PQ-21 rest on the account's own ECDSA signature, which stops counting only under
+EIP-8151; here the gate is the code itself, with or without EIP-8151, and a post-quantum signature does not open it.
+PQ-20 is the account's own logic; here the logic is another contract's. A gate on `msg.sender == tx.origin` is not this
+pattern: under EIP-8141, `ORIGIN` returns a SENDER frame's caller, `tx.sender`, at every call depth, so a migrated
+account that sends frame transactions passes it, directly or through its own code. Such a gate refuses only an account
+that acts through a relay, such as an ERC-4337 bundler.
+
+**Detection:** a function that pays out a user's own balance behind a check of the caller's code size, with no other
+function that reaches the same balance; found from revert strings such as "sorry humans only" or `CALLER EXTCODESIZE`
+in runtime code. Confirmed by calling that function from an address with code, which reverts at the check, and from
+an address without code, which does not.
+
+## PQ-27: Signatures checked inside a proof
+
+**Category:** quantum-exposure
+
+**In words:** Trusts a proof that another chain's validators signed something; a quantum computer could forge their signatures, and an honest proof of the forgery would pass.
+
+**Trigger:** committee-keys
+
+The contract accepts a zero-knowledge proof (an SP1 or RISC Zero program wrapped in Groth16 or PLONK, a circuit)
+whose program checks the signatures of a set of signers that attests a fact the contract never sees signed: another
+chain's validator set signing its headers (Ed25519 in CometBFT and GRANDPA, secp256k1 in a proof-of-authority chain).
+On chain there is only the proof and its public values. A quantum computer derives the validators' private keys from
+the public keys their chain publishes and signs a false header; the program accepts the forged signatures as valid,
+so an honestly generated proof of the false statement verifies, and the contract records what the header says (a
+consensus state, a data root) for whatever trusts it. Unlike PQ-7, replacing the proof system with a post-quantum
+one does not help: the proof is true about a forged signature. Unlike PQ-5 and PQ-6, the contract does not verify the
+signatures itself, so no change to the contract alone can switch the scheme: the signers (often another chain) must
+move to post-quantum keys first, then the program and the program key the contract pins must change. A contract can
+have both this and PQ-7. An outside issuer's signature (DKIM, a passport, a JWT) is PQ-10, whether the contract
+checks it on chain or inside a proof. A signature whose public key is published nowhere (on chain only as a hash,
+and not public elsewhere either) is not exposed this way.
+
+**Detection:** a call to a proof verifier with a program key the contract pins (`verifyProof(programVKey, …)`); the
+program's source at the commit behind that key shows a signature check (an `ed25519` verify, an ECDSA recovery, a BLS
+check) of keys taken from its input. Confirmed by reading the program's dependencies at the versions its lock file
+pins.
+
+## PQ-35: A secret revealed on chain is checked through `ecrecover`
+
+**Category:** voided-by-migration
+
+**In words:** Checks a revealed secret key with the signature-recovery precompile; whoever sees the secret first can give its address code, and the check then fails for good.
+
+The contract settles something when a party reveals a secret scalar: a swap secret that releases the other side's
+funds, a private key an escrow agent must publish on time. It checks the scalar by computing the address of scalar·G
+with `ecrecover` used as curve arithmetic (hash 0, `r` the generator's x coordinate, `s` the scalar times that x
+modulo the group order) and comparing it with a committed address. The scalar is the private key of the address that
+`ecrecover` has to return. Under EIP-8151 `ecrecover` returns nothing for an address with rejected code, and whoever
+holds a key can give its address such code: an ECDSA-disabled delegation under EIP-7851 (one EIP-7702 authorization
+and one call), or code under EIP-8298's `SETCODEFROM`. So anyone who learns the secret before the reveal is included
+(the counterparty, a relayer it was handed to, a block builder, anyone reading the public mempool, or anyone once a
+first attempt failed on chain) can put such a transaction first: the reveal fails, and keeps failing, while the
+secret is public anyway. What the reveal was to settle then settles against the party that revealed: in an atomic
+swap the counterparty keeps its own funds and takes the other side with the secret; an agent that published on time
+is treated as having failed.
+
+What tells it apart: under PQ-15 the party that voids the check is the one that signed; here it is whoever saw the
+secret, and nobody signed anything. Under PQ-22 and PQ-23 an answer is kept or simulated and relied on elsewhere;
+here the check runs once, in the call that reveals, and fails because the secret it checks is also a key. When the
+scalar never leaves its holder (a VRF or Schnorr nonce), only that holder can give the address code: PQ-11 covers the
+curve arithmetic, and this pattern does not apply.
+
+**Detection:** runtime code that holds the generator's x coordinate (`PUSH32 0x79be667e…16f81798`) and calls `0x01`
+with a scalar from calldata; in verified source, `ecrecover(0, 27, gx, mulmod(scalar, gx, n))`. Confirmed by replaying
+a real reveal with code at the address of the revealed key (`eip8151_signer_code`): it reverts, and passes with an
+EIP-7702 delegation there (`eip8151_signer_delegated`).
+
+## PQ-36: A payment for knowing the key behind a published public key
+
+**Category:** quantum-exposure
+
+**In words:** Pays whoever shows the private key behind a public key it has on chain; a quantum computer could compute that key and collect.
+
+**Trigger:** published-key
+
+The contract stores, or takes in calldata, a secp256k1 public key (the point itself, not only its address) and pays
+or slashes when someone proves knowledge of the matching private key: by revealing the scalar (checked by curve
+arithmetic, often `ecrecover` used to multiply by the generator) or by a signature from that key over a message that
+names who is paid. By design only the key's holder, or someone the holder leaked it to, can do that. A quantum
+computer derives the private key from the public point and collects in the holder's place: an escrow released to
+whoever reveals the key, or a bounty or penalty paid to whoever proves the key leaked.
+
+Unlike PQ-1 and PQ-4, the key does not authorise its holder's own action: showing it is the act being paid for, and
+the payee is whoever shows it. Unlike PQ-11, the curve maths proves knowledge of a key, not randomness or a group
+signature. A release that also requires a named sender or that sender's signature (an atomic swap whose claim is
+gated to its claimer) is not this pattern; nor is a payment for a key found by search (a vanity-address bounty),
+which no discrete logarithm answers, nor one whose public key is only committed by its hash or address until the
+reveal.
+
+**Detection:** the secp256k1 generator's x (`79be667e…1798`) beside an `ecrecover` whose `r` is that x, or a public
+key argument of 64 or 65 bytes hashed into an address and compared with a recovered signer, on a path that transfers
+value to the caller or a named payee.
+
+## PQ-37: Delay proofs over an RSA group a quantum computer can open
+
+**Category:** classical-exposure
+
+**In words:** Trusts a delay proof over an RSA modulus for its randomness; a quantum computer factors the modulus and proves any outcome.
+
+**Trigger:** rsa-modulus
+
+A verifiable delay function (Wesolowski or Pietrzak) proves y = x^(2^T) in the group of integers modulo an RSA
+modulus N, usually the RSA-2048 challenge number, and the contract uses y as randomness: to pick a lottery's winning
+numbers, a draw's winner or the order in which trades run. Both proofs are sound only while the group's order is
+unknown. A quantum computer factors N, which gives the order: it then computes y at once and, worse, proves any y it
+likes for any input, so it chooses the outcome and takes whatever the outcome pays. The modulus has no holder to
+rotate; the fix is a different source of randomness, which needs the contract or the setting that names the verifier
+to change.
+
+What tells it apart: PQ-10 trusts an RSA signature by an issuer, whose key the issuer can replace; here nobody holds a
+key and the break is the modulus itself. PQ-7 and PQ-8 rest on a trusted setup of a pairing; PQ-11 on secp256k1
+curve arithmetic.
+
+**Detection:** a 256-byte modulus constant (the RSA-2048 challenge number starts `c7970ceedcc3b075`) in runtime
+code, next to calls to the modexp precompile; then the contracts that call the verifier or name it in storage.

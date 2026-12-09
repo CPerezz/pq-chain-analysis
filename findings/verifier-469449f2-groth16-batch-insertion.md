@@ -6,7 +6,7 @@ status: candidate
 severity: LOW
 justification: A forged proof sets any group 2 root; the owner Safe fixes the verifier and the operator by settings
   alone.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

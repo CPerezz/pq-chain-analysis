@@ -5,7 +5,7 @@ title: OP Stack fault proofs can be won on a forged blob opening while blobs pos
 status: candidate
 severity: LOW
 justification: A batcher setting (posting calldata, not blobs) already removes the path; no contract change needed.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-8
 study:
 as_of: 2026-11-18

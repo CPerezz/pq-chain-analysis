@@ -5,7 +5,7 @@ title: Offshift Momiji mints XFT on batch proofs a quantum attacker could forge
 status: candidate
 severity: LOW
 justification: A forged BN254 PLONK batch proof would mint XFT up to the daily cap; the owner alone can set a new verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

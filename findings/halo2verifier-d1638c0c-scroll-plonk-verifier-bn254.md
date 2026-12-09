@@ -5,7 +5,7 @@ title: Retired Scroll BN254 verifier the Scroll Safe could route batches to agai
 status: candidate
 severity: LOW
 justification: 'Dormant: one Scroll Safe, via a zero-delay timelock, can route batches here again or pause.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

@@ -6,7 +6,7 @@ status: candidate
 severity: MEDIUM
 justification: Its BN254 Groth16 check falls to a quantum attacker; pool owners can swap in post-quantum verifiers
   once circuits exist.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

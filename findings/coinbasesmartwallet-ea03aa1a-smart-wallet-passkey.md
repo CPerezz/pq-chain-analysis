@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Any single passkey or ECDSA owner controls the wallet; owners can fix it by adding a post-quantum
   signer, so MEDIUM.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-9
 study: top-callers-classification
 as_of: 2026-11-18
