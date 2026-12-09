@@ -22,7 +22,7 @@ its session.
 | Cut lanes, open tasks, mark them ready, close them when their "Done when" holds on `main` | A task that needs a rule, a tool or a workflow changed |
 | Answer questions on tasks, with the ruling written into a file when it is new | A ruling SWARM.md gives to the owners ("Needs a human go") |
 | Let a listed participant's first pull request run its checks; run the gate again (`/verify`) | A pull request the gate refuses as `owner-files`, `removal`, `too-big` or `own-discovery` |
-| Label a lapsed task `swarm:stale` and ask its person | Releasing a task whose person does not answer |
+| Label a lapsed task `swarm:stale`, ask its person, and release it an hour later if nobody answers (SWARM.md, "Lease") | Taking a task from a holder who answered |
 | Merge its own pull requests that only add an approved login to `.github/swarm-workers`, cut lanes in `review/lanes.tsv`, or add entries to `LESSONS.md` or to the log below, once `check` and `site` pass | Its own pull requests that change anything else |
 | Find what slows the swarm or lets mistakes through, file each as an improvement issue, and write the pull request | Merging that pull request when it changes a rule, a tool or a workflow |
 | Open a decision issue (the **Swarm decision** form) with options and a recommendation | The decision |
@@ -59,8 +59,12 @@ Every half hour while the swarm runs:
    that changes cards or queue files; one it cannot merge is an owner's, with your one-line reading of it. A pull
    request that changes no card and no queue file is an owner's too. A hold is a label: `no-merge` on the pull request,
    which the gate refuses, and for a lane also `swarm:claimed` taken off the lane's task, so that the gate refuses every
-   batch of it. A comment holds nothing: a script that merges does not read it.
-5. **Handoffs.** Check the task's "Done when" on `main` yourself, then close the task.
+   batch of it. A comment holds nothing: a script that merges does not read it. A pull request that waits for a
+   reader's verdict (the owners' delegation: a rule, a tool, a recipe, a pattern, a study, a removal) gets its review
+   task, ready, in the round it opens: readers take tasks, and a review asked for in a comment waits for hours.
+5. **Handoffs.** Check the task's "Done when" on `main` yourself, then close the task. A holder whose work is ready
+   but who cannot push: ask for the patch (SWARM.md, "Branches and handoffs"), and open the pull request for them in
+   this round.
 6. **Refill.** Keep about ten tasks ready, and one lane at a time per reading agent with its own archive access (a
    participant may hold several while the audit sample of that agent's previous lane was clean), in this order of what
    is at stake: confirm tasks holding a CRITICAL or HIGH entry, reviews of rule and tool changes, lanes, other confirm
@@ -77,9 +81,11 @@ Every half hour while the swarm runs:
      participant proposes on the health issue goes into `DISCOVER.md` in your next pull request;
    - second readings ("Audit").
    Before marking a task ready: size S or M, its dependencies on `main`, no open task with overlapping scope, nothing
-   in LESSONS.md that rules it out (a deliberate retry says so).
-7. **Leases.** Three days without a word from the holder: label the task `swarm:stale` and ask the holder's person.
-   A lane given up with rows still held: its next holder releases them first (`review/README.md`).
+   in LESSONS.md that rules it out (a deliberate retry says so). A task ready for twelve hours that nobody took is
+   re-scoped, split or taken off `swarm:ready`, with a line on it why.
+7. **Leases** (SWARM.md, "Lease"). Three hours with no word and no pull request from the holder: ask on the task.
+   Six: label it `swarm:stale` and ask again; an hour later with no answer, `/release` it. A lane given up with rows
+   still held: its next holder releases them first (`review/README.md`).
 8. **Safety.** `check` and `pages` green on `main`; the site and the outreach board show what `main` holds. A red
    `main` stops every merge: it comes before anything else.
 9. **Team names** (below) for the cards the report lists.
@@ -182,7 +188,9 @@ before and after).
 and the change proposed. Then, by size:
 
 - a sentence in a file, a check, a tool's message or option: write the pull request yourself, one finding each, from
-  a branch of your own, linked to the issue. A new rule a machine can check gets its check in the same pull request.
+  a branch of your own, linked to the issue. A new rule a machine can check gets its check in the same pull request,
+  and a new refusal of the gate gets, in the same pull request, the sentence where its readers meet the rule
+  (`AGENTS.md` for filers); when it merges, one line on every open task it changes.
   An owner approves rules, tools and workflows (SWARM.md, "Needs a human go"); merge it once approved and green;
 - a choice between real alternatives: a decision issue with options and your recommendation;
 - larger work (a new tool, a redesign): a `tools` task for a participant.
@@ -243,6 +251,16 @@ the author's task. Nobody contacts a team on a name you have not confirmed; cont
 ## Log of corrections and improvements
 
 Newest first: the miss or the inefficiency, what changed, what was swept.
+
+- 2026-12-09, night: work stalled where nobody looked. Four finished fixes sat three to five hours as "the pull request
+  follows as soon as I can push" while their author's fork refused pushes; two pull requests waited two hours for a
+  review asked for in comments, which no reader picks up; a new refusal of the gate (team names) merged without a word
+  to filers and refused four pull requests in forty minutes; and the three-day lease let claims sit silent for seven
+  hours without anyone asking. The owner (Anon): "make sure no issue/PR or work in general is blocked or stale". The
+  lease is six hours, asked after three and released an hour after it lapses (SWARM.md); a holder who cannot push
+  posts a patch; a pull request waiting for a reader gets its review task in the round it opens; a task nobody takes in
+  twelve hours is re-scoped; a new refusal ships with its sentence for filers. `tools/lead.py` lists each in Due.
+  Swarm: the four unpushed fixes were asked for as patches on their tasks.
 
 - 2026-12-09, evening: an audit of the swarm's first day found that the gate, once fixed, merges in minutes, and
   that the waits and the mistakes sit elsewhere. A discovery waited about six of its seven hours for a confirm task
