@@ -116,6 +116,13 @@ checks:
   ref: 'https://github.com/cosmos/eureka-ops/blob/910761fd39d1735f53c49073a1de9346d3cc6686/deployments/mainnet/1.json'
   says: the operators' deployment record names this address as the cosmoshub-0 light client implementation
   for: [notes]
+- id: team-in-source
+  source: "0x4bb8a05d5b40df7a3b97770e1943461b681b62e9"
+  file: "node_modules/@cosmos/solidity-ibc-eureka/contracts/msgs/IICS02ClientMsgs.sol"
+  line: 10
+  has: "https://github.com/cosmos/ibc/blob/"
+  says: the verified source's spec line for the client messages points into the team's cosmos org on GitHub
+  for: [project]
 - id: program-key-record
   ref: 'https://github.com/cosmos/eureka-ops/blob/910761fd39d1735f53c49073a1de9346d3cc6686/broadcast/DeploySP1ICS07Tendermint.sol/1/run-1781781072035.json'
   says: the operators' deployment broadcast for this contract pins the program key the client stores
@@ -138,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: the router registers this client for cosmoshub-0; updateClient verifies the pinned program's proof, which checks Ed25519 votes; escrow 0x0fa75c2c holds the funds."
   claims: "95d986a043068b619ac54efad59aa9726d5acbc861b41704776c726793883407"
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate's team-name rule needs a check on project; the verified source's spec line names the team's cosmos org, and the source check re-ran green."
+  claims: "bf08925196e051ec16a4632d5229fc430e04f39a59fd3291417d7041d7ea66a3"
 related: []
 ---
 
@@ -174,3 +187,4 @@ updateClient (line 111) checks that the proof is for UPDATE_CLIENT_PROGRAM_VKEY 
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #266.
 - 2026-12-09: the finder's questions are settled and closed. Rating: HIGH stands (the rubric's step 2 — the fix needs the Cosmos Hub's validator set, many independent parties outside Ethereum, to move to post-quantum keys before any client change helps; the router's authority could only switch the route off, which does not fix the escrow). Program key: the operators' deployment broadcast pins the same key the client stores (`program-key-record`), so the tag-pinned source is the deployed program. Team: the operators' own deployment record names this address (`team-record`), so `project` is `cosmos` (IBC Eureka, repo cosmos/eureka-ops).
+- 2026-12-09: the gate's team-name rule (#797) asked for a check on `project`; the verified source's spec line names the team's cosmos org, and a `source` check now backs the field.
