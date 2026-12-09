@@ -178,6 +178,7 @@ checks:
   says: the contract's author line names the Cryptoart team
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -206,6 +207,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "e554daddea151e0da092b864d6b5ae98ec11fa2a58ba2ad5c1680341b8a36d36"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cryptoart: CryptoartNFT.sol:23 reads \"@author Cryptoart Team\"; 13 checks and the header facts hold on the node, 4 replays or refs not re-run here"
+  claims: "9439debe69626c4aff784e13f8bc5cb2d9959996f74cc74179da1228548aaacb"
 related: []
 ---
 

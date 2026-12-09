@@ -240,6 +240,7 @@ checks:
   says: the source names the Raiden Network
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -290,6 +291,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: Raiden's own deployment data lists this address as OneToN (raiden-network/raiden-contracts, raiden_contracts/d"
   claims: "1569800588ff4524713bf2b8de40ec347d3886d9194780c3d6271144324916d8"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: raiden-network: OneToN.sol:62 reads \"Raiden Network\"; all 24 checks and the header facts hold on the node"
+  claims: "de435cb91dad36073f2ac43cea6166d6629daa02f58c8b8fe26e08c957f56876"
 related: []
 ---
 

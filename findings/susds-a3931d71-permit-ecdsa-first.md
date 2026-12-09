@@ -209,6 +209,7 @@ checks:
   says: the source's copyright line names the Dai Foundation (Sky)
   for:
   - notes
+  - project
 - id: chainlog
   call: '0xda0ab1e0017debcd72be8599041a2aa3ba7e740f'
   fn: getAddress(bytes32)(address)
@@ -218,6 +219,7 @@ checks:
   says: Sky's on-chain registry (ChainLog) returns this address for SUSDS
   for:
   - notes
+  - project
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -266,6 +268,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: Sky's ChainLog 0xda0ab1e0...e740f returns this address for SUSDS, and Sky's spell of 2024-09-13 names it (sky-"
   claims: "2a0f568c547cc573c66fbdf5725c8542b333209262fa81e3494914723f106d28"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sky: SUsds.sol:6 reads \"// Copyright (C) 2021 Dai Foundation\"; all 20 checks and the header facts hold on the node"
+  claims: "60dd22b65510e0969b3974779d14a59ea24eef0516fa7eb355f2eca05f5edc16"
 related: []
 ---
 

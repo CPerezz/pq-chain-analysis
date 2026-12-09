@@ -159,6 +159,7 @@ checks:
   says: the source names Zharta as its author
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -187,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 5 of ZhartaRentingContract.vy in the verified source reads \"@author [Zharta](https://zharta.io/)\"."
   claims: "a3faae0ecdf1fd09cc91860b09346f8c80cb114849431313dd09842fd776e58e"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: zharta: ZhartaRentingContract.vy:5 reads \"@author [Zharta](https://zharta.io/)\"; all 15 checks and the header facts hold on the node"
+  claims: "ed2bd1bc6bc073e72a4ebc3751178ce5c68200b672ecc218020cd87351a51bdb"
 related: []
 ---
 

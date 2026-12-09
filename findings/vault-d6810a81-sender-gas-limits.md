@@ -152,6 +152,7 @@ checks:
   says: 'the contract''s title names Onrail'
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -185,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Team onrail: Vault.sol line 5 of the verified source reads \"@title Onrail Vault\"; the card's other checks still hold on the node."
   claims: "69d14b954b58c1a491568e427cd8ba856888017c56a1d840cc69f98826c6d254"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: onrail: Vault.sol:5 reads \"@title Onrail Vault\"; 13 checks and the header facts hold on the node, 2 replays or refs not re-run here"
+  claims: "3fd0343ac0e3000c529cbb6c69144a2290ee80cb2090ef815cf7ec6c6076bc0f"
 related: []
 ---
 

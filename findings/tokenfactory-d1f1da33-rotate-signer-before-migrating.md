@@ -116,6 +116,7 @@ checks:
   says: the source titles itself Tokenry's token factory
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -146,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 9 of contracts/TokenFactory.sol in the verified source reads \"@title Tokenry token factory\"."
   claims: "553ff9cba1883923f7a70d232ecdb8f2f76296691f163da0f89d8f664a59b179"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: tokenry: TokenFactory.sol:9 reads \"@title Tokenry token factory\"; 8 checks and the header facts hold on the node, 2 replays left to CI"
+  claims: "1deccff61d288d6d937a29d0cf564550c56252132eb28bd2798b7521d5d21836"
 related: []
 ---
 

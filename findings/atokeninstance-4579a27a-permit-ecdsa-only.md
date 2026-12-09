@@ -106,6 +106,7 @@ checks:
   says: the source's title names Aave
   for:
   - notes
+  - project
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -143,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "1ed3d4b59c34eb7a794b242ee4d8a33cb4e49444f91a3f92386065e0c637312f"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: aave: ATokenInstance.sol:14 reads \"@title Aave ERC20 AToken Instance\"; all 8 checks and the header facts hold on the node"
+  claims: "4364ada8fa7c1952577735c17b0463ce276e149290ea0eae3b6de6965a87380a"
 related: []
 ---
 

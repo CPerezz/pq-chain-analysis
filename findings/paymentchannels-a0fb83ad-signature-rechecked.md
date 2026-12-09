@@ -203,6 +203,7 @@ checks:
   says: the source's copyright line names Special Mechanisms Group
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -239,6 +240,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-checked after merging #258's timed-exit correction with the team name: every check re-read passes; the corrected claims about the seven-day timer (689-737, 748-775) and the team line (PaymentChannels.sol:27) are each backed."
   claims: "4e10e58e2fb95ab56dbedcaa367afb0fb7e14a61207404fc1a840a1c944c4c0b"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: special-mechanisms-group: PaymentChannels.sol:27 reads \"Copyright (c) 2023 Special Mechanisms Group\"; all 19 checks and the header facts hold on the node"
+  claims: "68de17e17be120f41fc85c69605f871706e0e14080f1a9555fda56cb234ac6ef"
 related: []
 ---
 

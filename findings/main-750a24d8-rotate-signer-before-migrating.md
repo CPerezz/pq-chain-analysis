@@ -148,6 +148,7 @@ checks:
   says: the contract's header names Teddy Bear Squad
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -178,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 60 of Main.sol in the verified source, the header of the Main contract, reads \"// Teddy Bear Squad\"."
   claims: "19934c24d67328a657b2a781e2549373539f177549a8fd13efa3ba1f4fdaff66"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: teddy-bear-squad: Main.sol:60 reads \"// Teddy Bear Squad\"; all 14 checks and the header facts hold on the node"
+  claims: "3cde20fb913ecc93aaee0e776560cc761daac6bcd4091def4ac6108b591ef052"
 related: []
 ---
 

@@ -174,6 +174,14 @@ checks:
   says: the first fixed signer is RedStone's first production signer
   for:
   - notes
+- id: team-package
+  source: '0x46a2b84901410a81c6421104a12d6555ca286021'
+  file: contracts/ethereumMultiFeed/EthereumMultiFeedAdapterWithoutRoundsV2.sol
+  line: 6
+  has: '@redstone-finance/on-chain-relayer/contracts/price-feeds/data-services/MultiFeedAdapterWithoutRoundsPrimaryProd.sol'
+  says: the contract extends RedStone's production adapter, imported from RedStone's own package
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -217,6 +225,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: the five signers fixed in MultiFeedAdapterWithoutRoundsPrimaryProd.sol (lines 15-19) are the production signer"
   claims: "ecef1956c2f581efac6d4005804f4a6d207478f9d4f5cd2899a04dbd30204250"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redstone: EthereumMultiFeedAdapterWithoutRoundsV2.sol:6 reads \"@redstone-finance/on-chain-relayer/contracts/price-feeds/data-services/MultiFeed...\"; all 19 checks and the header facts hold on the node"
+  claims: "0631bf51d27db69e1c68ff166905daebfb1048bd000bdb0bf6050f20724ce582"
 related: []
 ---
 
