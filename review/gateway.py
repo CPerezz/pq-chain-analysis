@@ -7,10 +7,10 @@ Clients use http://127.0.0.1:8546/<name>; the name is only used for the log (DIR
 - One request goes to the node at a time, whoever asks. A batch (at most 20) is answered item by item.
 - Allowed: eth_chainId, eth_blockNumber, eth_getBlockByNumber and eth_getBlockByHash, eth_getCode, eth_getBalance,
   eth_getStorageAt, eth_getTransactionCount, eth_call, eth_getTransactionByHash, eth_getTransactionReceipt, and
-  eth_getLogs for one address over at most 2,000 blocks. A client named reader-* (the reader who settles rows) may read
-  one address and one event topic over at most 10,000 blocks per request (the node's own limit); a log request
-  refused to an agent is still answered from the cache, so an agent re-runs the reviewer's `logs` checks without
-  scanning itself.
+  eth_getLogs for one address over at most 2,000 blocks. A person's tools, under any name but an agent's (a-* and r-*,
+  the authors and refuters of review/README.md), may read one address and one event topic over at most 10,000 blocks
+  per request (the node's own limit, and tools/verify.py's window for `logs` checks); a log request refused to an
+  agent is still answered from the cache, so an agent re-runs the reviewer's `logs` checks without scanning itself.
 - A state read names its block by number or hash: 'latest' and the other tags are refused, so that every read can be
   repeated.
 - Everything else is refused: traces, simulations, filters, sends.
@@ -60,7 +60,8 @@ def refusal(method: str, params, client: str = "") -> str | None:
         if f.get("blockHash"):
             return None
         a, b = str(f.get("fromBlock") or ""), str(f.get("toBlock") or "")
-        span = REVIEWER_LOG_RANGE if client.startswith("reader-") and (f.get("topics") or [None])[0] else MAX_LOG_RANGE
+        agent = client.startswith(("a-", "r-"))
+        span = REVIEWER_LOG_RANGE if not agent and (f.get("topics") or [None])[0] else MAX_LOG_RANGE
         if not (NUMBER.match(a) and NUMBER.match(b)) or not 0 <= int(b, 16) - int(a, 16) <= span:
             return f"eth_getLogs: fromBlock and toBlock by number, at most {span:,} blocks apart"
         return None
