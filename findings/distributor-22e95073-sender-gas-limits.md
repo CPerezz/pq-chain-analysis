@@ -13,6 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x22e95073d7a924660bb7222be327c9a6737dc68f'
+  project: clique
   name: Distributor
   code: verified
   code_url: https://etherscan.io/address/0x22e95073d7a924660bb7222be327c9a6737dc68f#code
@@ -200,6 +201,14 @@ checks:
   says: the contract holds 0.298 ETH of fees
   for:
   - whose
+- id: team
+  source: '0x22e95073d7a924660bb7222be327c9a6737dc68f'
+  file: src/sub/Distributor.sol
+  line: 30
+  has: '@notice Clique Airdrop contract (Mekle + ECDSA), allows for multiple claims'
+  says: the contract's notice names it a Clique airdrop contract
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -227,6 +236,12 @@ reviews:
     and refuter''s); the held ETH is claim fees only the owner withdraws (operator). LOW PQ-18, liveness, candidate
     (no tight replay). Refuter''s whose and count fixes applied by the reader with its checks; resubmitted ACCEPTED.
     A claim through a user''s EIP-7702 account was also tight; no row (EIP-7702 accounts get none).'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "9bf5b15b782be231912e0da1b21c97afd2fe65f37605c459626b0cb58d08e28d"
 related: []
 ---
 
@@ -248,6 +263,7 @@ claim (BaseDistributor.sol 253-300) is payable and open while active; after the 
 
 ### Checks
 
+- Team: line 30 of Distributor.sol in the verified source reads "@notice Clique Airdrop contract (Mekle + ECDSA), allows for multiple claims".
 - Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
 - Ruled out: a gas amount fixed in the code: ECDSA.sol line 104 passes gas() to the precompile.
 - Ruled out: a bundled step checking the same signer: the cited claims call this address directly; their receipts log only from it and the BILL token.
