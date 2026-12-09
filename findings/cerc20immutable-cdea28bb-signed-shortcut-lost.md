@@ -1,8 +1,8 @@
 ---
-id: contract-cdea28bb-signed-shortcut-lost
+id: cerc20immutable-cdea28bb-signed-shortcut-lost
 format: 2
 title: Cozy protection token holders lose permit once their accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only a holder that moves its account to real code loses permit; approve still works for it.
 category: migration-notice
@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xcdea28bb9e923ab33cbc5cf2652b98d700d8f988'
-  code: bytecode
+  name: CErc20Immutable
+  code: verified
   code_url: https://etherscan.io/address/0xcdea28bb9e923ab33cbc5cf2652b98d700d8f988#code
   copies: 20
   family: 1af978b4357da3029f9f9d34afe25dfe
@@ -25,7 +26,7 @@ activity:
   txs_90d: 0
 impact: liveness
 action: Use approve instead of permit for any holder account that moves to real code.
-evidence_level: bytecode
+evidence_level: source
 checks:
 - id: name
   call: '0xcdea28bb9e923ab33cbc5cf2652b98d700d8f988'
@@ -65,7 +66,6 @@ checks:
   says: the direct approve function exists
   for:
   - action
-  - justification
   - what
 - id: no1271
   selector: '0xcdea28bb9e923ab33cbc5cf2652b98d700d8f988'
@@ -74,6 +74,25 @@ checks:
   says: no ERC-1271 call in the code
   for:
   - notes
+- id: permit-src
+  source: '0xcdea28bb9e923ab33cbc5cf2652b98d700d8f988'
+  file: contracts/CToken.sol
+  line: 261
+  has: require(recoveredAddress != address(0) && recoveredAddress == owner, "Invalid signature");
+  says: permit requires the recovered address to be the owner
+  for:
+  - evidence-1
+  - justification
+- id: approve-src
+  source: '0xcdea28bb9e923ab33cbc5cf2652b98d700d8f988'
+  file: contracts/CToken.sol
+  line: 205
+  has: function approve(address spender, uint256 amount) external returns (bool) {
+  says: approve sets the caller's own allowance with no signature
+  for:
+  - action
+  - evidence-1
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -85,24 +104,26 @@ reviews:
   date: 2026-12-09
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-26, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-26, the reader who settled the row (also its author)
   date: 2026-12-09
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: A Cozy protection token (unverified code): permit recovers an EIP-712 signature and requires
-    the named owner, shown by two simulated calls at the block (accepted for the signer''s own address, reverted
-    ''Invalid signature'' for another), and approve is the direct path; no ERC-1271 selector. A holder whose account
-    takes real code loses only permit: a migration notice (PQ-19), re-rated from the old LOW to INFORMATIONAL, kept
-    a candidate because the code is unverified. No tokens exist at the block (totalSupply 0). The refuter agreed.
-    Read by the reader against the sheet; no correction.'
+  note: 're-rated: A Cozy protection token (CErc20Immutable, verified on Blockscout after the study): permit requires
+    the address ECDSA recovers to be the named owner (CToken.sol line 261), shown also by two simulated calls at
+    the block, and approve (line 205) is the direct path; no ERC-1271 selector. A holder whose account takes real
+    code loses only permit: a migration notice (PQ-19), re-rated from the old LOW to INFORMATIONAL. No tokens exist
+    at the block (totalSupply 0). The refuter agreed. When filing, the local gate found the name now readable; the
+    reader refreshed the dossier''s facts with the tool''s own reader (verified, name CErc20Immutable) and, after
+    the model check rejected the card''s ''unverified'' wording, rewrote the evidence and notes on the verified
+    source; the card is now confirmed on source evidence.'
 - who: "reader-26"
   date: 2026-12-09
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit (0xd505accf) accepts a signature only when ecrecover matches the named owner (permit-ok/permit-bad checks), while approve sets allowance by direct call"
-  claims: "0e3ffd789e0d8a69a733978af69f6f616da447c1fb08192afa5a36981f015fde"
+  note: "tools/verify_card.py, another model, from --prepare: permit requires the ecrecover result to be the named owner (CToken.sol:261, both simulated permits as stated); approve (CToken.sol:205) is the direct path; no ERC-1271; code now verified"
+  claims: "c9f2b1ebfca48aa6e9d13b44e97c58eff598d112b026dae17839076f5f320f8e"
 related: []
 ---
 
@@ -112,13 +133,13 @@ This Cozy protection token lets a holder approve a spender with a signed permit,
 
 ## Evidence
 
-- [Bytecode](https://etherscan.io/address/0xcdea28bb9e923ab33cbc5cf2652b98d700d8f988#code): permit accepts a signature by the named holder and rejects the same signature for another holder.
+- [permit](https://eth.blockscout.com/address/0xcdea28bb9e923ab33cbc5cf2652b98d700d8f988?tab=contract) requires the address ECDSA recovers to be the named holder (CToken.sol line 261); approve needs no signature (line 205).
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified code. permit (0xd505accf) builds an EIP-712 digest with domain (name, chainId, verifyingContract), recovers the signer and requires it to equal the owner argument, else reverts 'Invalid signature'. A simulated permit signed by the key 0x...01 for its own address succeeds; the same signature with another owner reverts. approve (0x095ea7b3) is the direct path.
+Verified on Blockscout after the study (CErc20Immutable). permit (CToken.sol, line 261) builds an EIP-712 digest with domain (name, chainId, verifyingContract), recovers the signer and requires it to equal the owner argument, else reverts 'Invalid signature'. A simulated permit signed by the key 0x...01 for its own address succeeds; the same signature with another owner reverts. approve (0x095ea7b3) is the direct path.
 
 ### Checks
 
