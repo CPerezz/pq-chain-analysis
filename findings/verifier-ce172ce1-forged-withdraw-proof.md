@@ -1251,6 +1251,24 @@ checks:
   - evidence-2
   - notes
   - what
+- id: hasher-calls-1eth
+  bytecode: '0x47ce0c6ed5b0ce3d3a51fdb1c52dc66a7c3c2936'
+  has: '7383584f83f26af4edda9cbe8c730bc87c364b28fe9263f47d33b592604480840193829003018186803b158015610a8b57600080fd5b505af4158015610a9f573d6000803e3d6000fd5b505050506040513d6040811015610ab557600080fd5b508051602090910151909250905060008051602061133083398151915284830891507383584f83f26af4edda9cbe8c730bc87c364b28fe63f47d33b583836040518363ffffffff1660e01b81526004018083815260200182815260200192505050604080518083038186803b158015610b2d57600080fd5b505af4'
+  says: Both DELEGATECALLs target the fixed Hasher library, at byte offsets 2702 and 2864.
+  for:
+  - notes
+- id: hasher-calls-10eth
+  bytecode: '0x910cbd523d972eb0a6f4cae4618ad62622b39dbf'
+  has: '7383584f83f26af4edda9cbe8c730bc87c364b28fe9263f47d33b592604480840193829003018186803b158015610a8b57600080fd5b505af4158015610a9f573d6000803e3d6000fd5b505050506040513d6040811015610ab557600080fd5b508051602090910151909250905060008051602061133083398151915284830891507383584f83f26af4edda9cbe8c730bc87c364b28fe63f47d33b583836040518363ffffffff1660e01b81526004018083815260200182815260200192505050604080518083038186803b158015610b2d57600080fd5b505af4'
+  says: Both DELEGATECALLs target the fixed Hasher library, at byte offsets 2702 and 2864.
+  for:
+  - notes
+- id: hasher-calls-100eth
+  bytecode: '0xa160cdab225685da1d56aa342ad8841c3b53f291'
+  has: '7383584f83f26af4edda9cbe8c730bc87c364b28fe9263f47d33b592604480840193829003018186803b158015610a8b57600080fd5b505af4158015610a9f573d6000803e3d6000fd5b505050506040513d6040811015610ab557600080fd5b508051602090910151909250905060008051602061133083398151915284830891507383584f83f26af4edda9cbe8c730bc87c364b28fe63f47d33b583836040518363ffffffff1660e01b81526004018083815260200182815260200192505050604080518083038186803b158015610b2d57600080fd5b505af4'
+  says: Both DELEGATECALLs target the fixed Hasher library, at byte offsets 2702 and 2864.
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -1286,6 +1304,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Value-only review: 19 linked pools, pinned balances and Chainlink rounds establish $566,018,643 escrow; the legacy DELEGATECALL notes error is reported on #299 and awaits the lead."
   claims: "12982b890912ed1712840ac253b75c468a2ab0a3cffb8b715c9e579b5e16ab43"
+- who: "parithosh:01a257b2-4e96, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pinned checks establish $566,018,643 in 19 linked pools; three runtime spans show both fixed-Hasher DELEGATECALLs, preserving the no-upgrade and quantum-proof conclusions."
+  claims: "fe53848a91216d60c0525643116755ee321ac9b02783a466d8d17a695c48052e"
 related: []
 ---
 
@@ -1311,7 +1335,7 @@ Each pool's withdraw (TornadoCash_eth.sol 248-255 in the 100 ETH pool; ERC20Torn
 - Ruled out: unused code: all 19 pools in Tornado's instance registry return this address from verifier() at the block.
 - Ruled out: an admin path on the verifier: its only external function is verifyProof; the key is constants in a pure function, no owner, no proxy (tool facts).
 - Ruled out: a pool that can repoint: 11 pools have operator() = 0x0 (onlyOperator guards updateVerifier, changeOperator and, in the 0.1 ETH pool, migrateState); 8 pools have an immutable verifier and no updateVerifier selector; EIP-1967 implementation slot empty on all 19.
-- Ruled out: proxying in the pools: disassembly shows no DELEGATECALL in the 1, 10 and 100 ETH pools, 0x23773e (100k DAI) and 0x03893a (cDAI); the 0.1 ETH pool's two DELEGATECALLs go to the constant Hasher library 0x83584f83f26af4edda9cbe8c730bc87c364b28fe (MiMCSponge).
+- Ruled out: proxying in the pools: disassembly shows no DELEGATECALL in 0x23773e (100k DAI) and 0x03893a (cDAI). Each ETH pool has two DELEGATECALLs to the constant Hasher library 0x83584f83f26af4edda9cbe8c730bc87c364b28fe (MiMCSponge), not a replaceable implementation.
 - Escrow: pools 12d66f87, 47ce0c6e, 910cbd52, a160cdab, d4b88df4, fd8610d2, 07687e70, 23773e65, 22aaa772, 03893a7c, 2717c5e2, d21be724, d96f2b1c, 4736dcf1, 169ad27a, 0836222f, 178169b4, 610b7177 and bb93e510 return this verifier in v1-v19. Sum their ETH and priced token() balances using new_finding.Value's pinned Chainlink prices; exclude cDAI, absent from tokens.json. The verifier holds none of this value.
 - Ruled out: EIP-8151: the verifier makes no ecrecover call; nothing here depends on it.
 
@@ -1319,3 +1343,4 @@ Each pool's withdraw (TornadoCash_eth.sol 248-255 in the 100 ETH pool; ERC20Torn
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: corrected the 1/10/100 ETH pools' DELEGATECALL description; the calls use the fixed Hasher library, so the no-upgrade conclusion stands.
