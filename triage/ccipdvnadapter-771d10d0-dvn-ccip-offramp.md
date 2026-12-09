@@ -136,7 +136,7 @@ ccipReceive (CCIPDVNAdapter.sol lines 95-101) requires msg.sender == router (0x8
 - owner() and admin() at block 26,588,000: no answer
 - Sourcify/Blockscout for 0x771d10d0c86e26ea8d3b778ad4d31b30533b9cbf: verified, name CCIPDVNAdapter
 - value at block 26,588,000: 0.25 ETH + 0 priced tokens = $354
-- Found from the receive configs of the OFT adapters filed for issue #402: required by the INJ adapter 0xb3e01f50, optional for 0xb1f0cc7a and 0x7217711a.
+- Found from the receive configs of the OFT adapters filed for issue #402: required by 0x7217711a (eid 30106); one of four optional DVNs, two needed, for 0xb3e01f50 (eid 30102) and one of three, two needed, for 0xb1f0cc7a (eid 30102).
 - Call path of tx 0xa25d37ed read from XATU traces: OffRamp 0x408428bc -> CommitteeVerifier 0x7bce1a32 (0x89e364c7) -> Router 0x80226fc0 (0x3cf97983) -> this adapter (0x85572ffb) -> ReceiveUln 0xc02ab410 (0x0223536e).
 - The $354 held is fee ETH for the operator; the funds at risk sit in the OApps that use this DVN.
 
@@ -144,6 +144,7 @@ ccipReceive (CCIPDVNAdapter.sol lines 95-101) requires msg.sender == router (0x8
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #403; proposed MEDIUM.
+- 2026-12-09: corrected which adapters require this DVN and which list it as optional.
 
 ### Questions
 
