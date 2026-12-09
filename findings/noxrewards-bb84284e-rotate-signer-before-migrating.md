@@ -4,7 +4,7 @@ format: 2
 title: 'NOXRewards: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The contract holds no NOX at the block. Once it is funded, a signer with real code breaks claims.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -94,6 +94,33 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xbb84284ee52ccef27fcc915ecb28bda5dbb6809a'
+  file: 'NOXRewards.sol'
+  line: 154
+  has: 'if (noxToken.balanceOf(address(this)) < amount) revert InsufficientBalance();'
+  says: 'claimWithSignature pays only what the contract holds'
+  for: [what, justification, notes]
+- id: shut-zero
+  source: '0xbb84284ee52ccef27fcc915ecb28bda5dbb6809a'
+  file: 'NOXRewards.sol'
+  line: 136
+  has: 'if (amount == 0) revert ZeroAmount();'
+  says: 'a claim of zero reverts'
+  for: [what, notes]
+- id: shut-token
+  call: '0xbb84284ee52ccef27fcc915ecb28bda5dbb6809a'
+  fn: 'noxToken()(address)'
+  is: '0x0a26c80be4e060e688d7c23addb92cbb5d2c9eca'
+  says: 'the token it pays'
+  for: [notes]
+- id: shut-flag
+  call: '0x0a26c80be4e060e688d7c23addb92cbb5d2c9eca'
+  fn: 'balanceOf(address)(uint256)'
+  args: ['0xbb84284ee52ccef27fcc915ecb28bda5dbb6809a']
+  is: 0
+  says: 'the contract holds no NOX at the block: every claim reverts'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -109,17 +136,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: claimWithSignature compares the ECDSA-recovered address with the stored signer (NOXRewards.sol:149,151), setSigner (line 206) is owner-only, and the signer holds a 7702 delegation, as the snapshot shows."
   claims: "eeb363fe5878502c4bad0fc5e0adb5b9d8547798e3ee53f181c215b26e9e3f18"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimWithSignature reverts at line 154: noxToken balanceOf(contract) is 0 and zero amounts revert (line 136); funding reopens it"
+  claims: "82558c50ec1b76ea50a02e8cecbb3dc0528ff2e70533b6e7c983783986bbefe0"
 related: []
 ---
 
 ## What happens
 
-NOXRewards accepts a call to claimWithSignature only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+NOXRewards's claimWithSignature checks the stored signer's ECDSA signature and is shut at the block: the contract holds no NOX, so every claim reverts. Anyone who sends it NOX reopens it; then a signer with real code breaks claims. EIP-7702 delegations still work.
 
 ## Evidence
 
 - [claimWithSignature](https://etherscan.io/address/0xbb84284ee52ccef27fcc915ecb28bda5dbb6809a#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xbb84284ee52ccef27fcc915ecb28bda5dbb6809a#code) changes the signer; only the owner can call it.
+- [setSigner](https://etherscan.io/address/0xbb84284ee52ccef27fcc915ecb28bda5dbb6809a#code) changes the signer; claimWithSignature is shut at the block because the contract holds no NOX.
 - The signer at the block is [0xa12e…2b33](https://etherscan.io/address/0xa12ecf0cdfc9d53ffafbdef43696ce615e662b33), an account with an EIP-7702 delegation, which keeps working.
 
 ## Reviewer notes
@@ -132,7 +165,7 @@ claimWithSignature (NOXRewards.sol, line 130) recovers a signer on line 149 and 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: the contract holds no NOX, so claimWithSignature reverts at line 154 for any amount above zero (line 136 refuses zero). Anyone who sends it NOX reopens it; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -140,3 +173,4 @@ claimWithSignature (NOXRewards.sol, line 130) recovers a signer on line 149 and 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#589) states the shut signed path and how it reopens; migration notice and rating stand.
