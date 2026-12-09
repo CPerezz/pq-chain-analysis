@@ -6,6 +6,19 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-09: finding precompile users from XATU traces (#365)
+
+- Tried: every caller of the EIP-2537 pairing precompile (`0x0f`) since Prague in XATU's
+  `canonical_execution_traces`, to find drand verifiers and what draws from them.
+- Scope: blocks since Prague; 13 transactions called the EIP-2537 precompiles, all from plain accounts.
+- Yield: none through this path: the traces record no internal call into a precompile, so a contract that calls it
+  never shows. The four consumers of #382 came from the census codes and from deployed code that embeds a
+  verifier's address.
+- Retry of: no
+- Killed by: the table does not hold internal precompile calls.
+- Worth retrying: no; start from code (the census, an embedded verifier address).
+- Evidence: ethereum/pq-chain-analysis#365, ethereum/pq-chain-analysis#382
+
 ## 2026-12-09: signer-recipe cards that never read whether the signed function can run (#347)
 
 - Tried: the signer recipe wrote migration notices from the signer, the function that changes it and the history;
