@@ -1,0 +1,199 @@
+---
+id: contract-e1422bef-revealed-secret-blocked
+format: 2
+title: Whoever sees a revealed swap secret can block this router's claim or refund
+status: candidate
+severity: CRITICAL
+justification: A blocked claim leaves the deposit to the owner, a blocked refund to the claimer later; the admin sets only fees.
+category: voided-by-migration
+pattern: PQ-35
+study:
+as_of: 2026-12-08
+block: 26588000
+contract:
+  address: "0xe1422bef5bdcaa92d8689c89e525a17f20ccdc6d"
+  name:
+  project:
+  label:
+  code: bytecode
+  code_url: https://etherscan.io/address/0xe1422bef5bdcaa92d8689c89e525a17f20ccdc6d#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0x9507ef8aabaf7b763b0c7fd707a346a5c1ad072c"
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: Check claim and refund secrets without ecrecover in a new router before EIP-8151 activates, and move swaps to it.
+evidence_level: executed
+checks:
+- id: generator
+  bytecode: "0xe1422bef5bdcaa92d8689c89e525a17f20ccdc6d"
+  has: "7f79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f817989060405191848352601b"
+  says: the code pushes the secp256k1 generator's x and sets v to 27, the setup of the multiply-by-G use of ecrecover
+  for: [what, evidence-1]
+- id: scalar-one
+  call: "0xe1422bef5bdcaa92d8689c89e525a17f20ccdc6d"
+  fn: "scalarToAddress(bytes32)(address)"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000001"]
+  is: "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf"
+  says: scalarToAddress(1) returns the address of private key 1, so the router computes a key's address
+  for: [what, evidence-1]
+- id: claim-sel
+  selector: "0xe1422bef5bdcaa92d8689c89e525a17f20ccdc6d"
+  fn: "claim((address,address,address,uint256,address,uint16,uint16,address,address,uint64,uint64,uint256),bytes32,(address,address,bytes,address,uint256,uint256,bytes))"
+  says: the code dispatches the claim of the verified Kelex routers, with the same swap layout
+  for: [what]
+- id: refund-sel
+  selector: "0xe1422bef5bdcaa92d8689c89e525a17f20ccdc6d"
+  fn: "refund((address,address,address,uint256,address,uint16,uint16,address,address,uint64,uint64,uint256),bytes32)"
+  says: the code dispatches the owner's refund with a secret, as the verified Kelex routers
+  for: [what, justification]
+- id: real-claim
+  tx: "0xe9cfe637071f680097fa367bf73994060842f835aec26b8c9c722a3d6ed7b646"
+  to: "0xe1422bef5bdcaa92d8689c89e525a17f20ccdc6d"
+  ok: true
+  says: its one real claim, of 2026-11-29, revealed its secret and succeeded
+  for: [evidence-2]
+- id: secret-is-key
+  call: "0xe1422bef5bdcaa92d8689c89e525a17f20ccdc6d"
+  fn: "scalarToAddress(bytes32)(address)"
+  args: ["0x01c8006dd6261bd33ba6f9f83be9f2d9d22dab271ec2748d0a70a6a075b91e7e"]
+  is: "0x8d3a7f6fd8367b3e03fbbcec3bfe5da74e65bf62"
+  says: the router's own scalarToAddress says that claim's secret is the key of 0x8d3a7f6f, its claim commitment
+  for: [what, evidence-2]
+- id: key-empty
+  code: "0x8d3a7f6fd8367b3e03fbbcec3bfe5da74e65bf62"
+  is: "empty"
+  says: that address holds no code, so whoever has the secret can still give it code
+  for: [notes]
+- id: real-deposit
+  tx: "0xcde68aac93b27b435e68d4786bbd8718ad9163d4e04ff833a13b8029a540874c"
+  to: "0xe1422bef5bdcaa92d8689c89e525a17f20ccdc6d"
+  ok: true
+  says: the swap's owner 0x6c0e7159 created it and locked its own funds
+  for: [whose]
+- id: replay-today
+  replay: "0xe9cfe637071f680097fa367bf73994060842f835aec26b8c9c722a3d6ed7b646"
+  run: today
+  ok: true
+  says: the real claim succeeds when replayed as it was
+  for: [evidence-2]
+- id: replay-eip8151
+  replay: "0xe9cfe637071f680097fa367bf73994060842f835aec26b8c9c722a3d6ed7b646"
+  run: eip8151
+  ok: true
+  says: under EIP-8151 with no code at the secret's address the claim still succeeds
+  for: [evidence-2]
+- id: replay-signer-code
+  replay: "0xe9cfe637071f680097fa367bf73994060842f835aec26b8c9c722a3d6ed7b646"
+  run: eip8151_signer_code
+  ok: false
+  says: under EIP-8151 with code at the address of the revealed secret the claim reverts
+  for: [what, evidence-2, justification]
+- id: replay-signer-delegated
+  replay: "0xe9cfe637071f680097fa367bf73994060842f835aec26b8c9c722a3d6ed7b646"
+  run: eip8151_signer_delegated
+  ok: true
+  says: with a 7702 delegation there instead, the claim succeeds
+  for: [notes]
+- id: admin-fee
+  selector: "0xe1422bef5bdcaa92d8689c89e525a17f20ccdc6d"
+  fn: "setProtocolFee(uint16,address)"
+  says: the admin can set the protocol fee and its recipient
+  for: [justification]
+- id: admin-router
+  selector: "0xe1422bef5bdcaa92d8689c89e525a17f20ccdc6d"
+  fn: "setApprovedDexRouter(address,bool)"
+  says: the admin can approve the DEX routers a claim may pay through
+  for: [justification]
+- id: admin-transfer
+  selector: "0xe1422bef5bdcaa92d8689c89e525a17f20ccdc6d"
+  fn: "transferAdmin(address)"
+  says: the admin role can be handed to another address
+  for: [notes]
+- id: no-proxy
+  storage: "0xe1422bef5bdcaa92d8689c89e525a17f20ccdc6d"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: the EIP-1967 implementation slot is empty, so the address is not a proxy
+  for: [upgradeable, justification]
+- id: no-upgrade
+  selector: "0xe1422bef5bdcaa92d8689c89e525a17f20ccdc6d"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: the code has no upgradeTo function
+  for: [upgradeable, justification, action]
+- id: no-owner
+  call: "0xe1422bef5bdcaa92d8689c89e525a17f20ccdc6d"
+  fn: "owner()(address)"
+  reverts: true
+  says: the router answers no owner
+  for: [justification, action]
+sources:
+- who: "CPerezz:01a257ad (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: reported
+  rating: CRITICAL
+reviews: []
+related: []
+---
+
+## What happens
+
+Swaps here pay the claimer, or refund the owner between two deadlines, when each reveals a secret key checked with
+ecrecover. Under EIP-8151 with EIP-7851, whoever sees a secret first can give its address real code: that claim or
+refund then fails for good.
+
+## Evidence
+
+- [The unverified code](https://etherscan.io/address/0xe1422bef5bdcaa92d8689c89e525a17f20ccdc6d#code) computes a key's
+  address with `ecrecover(0, 27, gx, key·gx)` and dispatches the claim and the refund of the verified Kelex routers.
+- [Its one real claim](https://etherscan.io/tx/0xe9cfe637071f680097fa367bf73994060842f835aec26b8c9c722a3d6ed7b646) revealed a
+  key whose address holds no code; replayed with code at that address, it reverts.
+
+## Reviewer notes
+
+### Mechanism
+
+The code is unverified. Its claim (`0x201710ef`) and refund (`0x7868bd97`) selectors are those of the verified Kelex
+routers, so the swap and claim parameters have the same layout; `scalarToAddress` (`0x030e5c42`) is the same
+recovery: `ecrecover(0, 27, gx, secret·gx mod n)`. A claim (READY stage) reveals the claim secret, the owner's refund
+the refund secret; each is the private key of the commitment it must match. Under EIP-7851 whoever sees a secret
+before the transaction lands (the counterparty, the mempool, a builder) gives its address `0xef0101||delegate` with
+one authorization and one call, and EIP-8151's `ecrecover` then returns nothing for it: that claim or refund reverts
+for good. A blocked claim leaves the deposit to the owner's refund between the deadlines (after `timeout2` nothing
+pays it out); a blocked refund leaves it to the claimer after `timeout2`. Its protocol fee is 25 basis points, paid to `0x9507ef8a`.
+
+### Checks
+
+- Block 26,588,000: not a proxy, no upgrade function, no owner(). `admin()` answers `0x9507ef8a`, also the fee
+  recipient; its functions, by selector and in decompiled code, set the protocol fee (at most 25 basis points), approve
+  DEX routers and hand the role over. None was seen to move escrowed funds or change the secret checks.
+- Use: created at 26,518,312 (2026-11-28) by Kelex's deployer `0x5807a52e`. One swap: 0.0603 ETH locked by `0x6c0e7159` on 2026-11-29 and claimed the same day by the deployer, the swap's claimer.
+- Calls simulated on the node (`eth_simulateV1` on the state of block 26,588,000: an ETH swap created and set ready,
+  then each call at a later time): the claim passes before `timeout1` and from `timeout2` on and reverts between them; the owner's refund with its secret passes only between `timeout1` and `timeout2`; another caller's refund and a wrong secret revert.
+- Fork engine (execution-specs, Osaka/bpo2): the claim succeeds today and under EIP-8151, reverts with ordinary code or
+  `0xef0101` at the secret's address, and succeeds with `0xef0100` there.
+- Found by a scan of every block from 24,700,000 to 26,589,000 for transactions whose input holds the generator's x
+  (task #282): created after the study's code snapshot.
+
+### Questions
+
+- Which of the deployer's routers Kelex sends users to is not established; this one may be retired. It is filed as
+  its own entry on the owner's request (one per version).
+- What a blocked claimer loses on the other chain is off this contract.
+- Whether an admin function can move escrowed funds is read from decompiled code only (none seen); the rating
+  treats the secret checks as unchangeable.
+
+### History
+
+- 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
+- 2026-12-09: judged and checked (task #282); filed as its own entry on the owner's request (one per version).

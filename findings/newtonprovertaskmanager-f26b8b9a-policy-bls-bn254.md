@@ -1,10 +1,10 @@
 ---
 id: newtonprovertaskmanager-f26b8b9a-policy-bls-bn254
 format: 2
-title: Newton policy approvals rest on BN254 BLS quorums a quantum attacker could forge
-status: candidate
+title: Newton policy approvals rely on BN254 BLS quorums
+status: confirmed
 severity: LOW
-justification: A forged quorum only lets a wallet move its own liquidity past the policy; the owner Safe can swap the verifier. LOW.
+justification: Quantum forgery could defeat the policy check; the owner Safe can replace the signature handler by changing a setting.
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -72,6 +72,13 @@ checks:
   is: "0x9bab9886303b06c0ac9cf4b0010469efe79d9afe"
   says: the contract that checks response signatures
   for: [what, evidence-1, notes]
+- id: attestation-unpaused
+  call: "0xf26b8b9a8de7ec35635e8175613701cf155a7528"
+  fn: paused(uint8)(bool)
+  args: [3]
+  is: false
+  says: the attestation pause flag is off
+  for: [what, notes]
 - id: handler-bls
   source: "0x9bab9886303b06c0ac9cf4b0010469efe79d9afe"
   file: src/middlewares/SourceTaskResponseHandler.sol
@@ -179,15 +186,21 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a85-8c20, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: OpenAI (GPT): The unpaused attestation path checks BN254 BLS through an owner-replaceable handler, and the registered hook uses its decisions."
+  claims: "7e2dea90d9058338cc688ba7b5e0f93b425bbe2b5390dc3c1d58981c9deff126"
 related: []
 ---
 
 ## What happens
 
-Policy clients ask this task manager whether an operator quorum approved an action. On the direct path it accepts any
-response carrying a valid BN254 BLS quorum signature. A quantum attacker who recovers enough operators' BLS keys from
-their public keys can approve actions the policy refuses.
+Newton's task manager checks BN254 BLS quorum signatures on policy decisions. A quantum computer could recover enough
+operator keys to produce approvals the policy would refuse. The sanctions hook that uses those approvals still
+checks the wallet's intent and the on-chain sanctions list.
 
 ## Evidence
 
@@ -207,29 +220,22 @@ with the caller as policy client. On the optimistic path (AttestationValidator.s
 after sanity checks it calls the task response handler's verifyTaskResponse (line 346) and returns
 taskResponse.allowed (line 372). SourceTaskResponseHandler 0x9bab…9afe passes this.checkSignatures to
 OperatorVerifierLib; BLSSignatureChecker builds the signers' aggregate key from the registered BN254 keys and checks
-it with BN254.safePairing (line 216). A CRQC recovers those secret keys from the public keys; BN254 is also weaker
-than the account keys classically. Regular-path attestations come from respondToTask, which only the task generator
-may call.
+it with BN254.safePairing (line 216). A CRQC recovers those secret keys from the public keys. Regular-path
+attestations come from respondToTask, which only the task generator may call.
 
 NewtonSanctionsHook 0x6155…2aa0 calls validateAttestationDirect or validateAttestation for beforeAddLiquidity and
 beforeRemoveLiquidity. The intent must come from the acting wallet (line 525) and carry its signature, and the wallet
-and tx.origin are screened against an on-chain sanctions oracle (line 475). A forged approval lets a wallet add or
-remove its own liquidity past Newton's policy; nothing is taken from others. Swaps carry no approval.
+and tx.origin are screened against an on-chain sanctions oracle (line 475). A forged approval defeats the Newton
+policy check for that liquidity action. It does not replace the intent or the sanctions checks.
 
-Fix: the owner (Safe 0x4414…e7a2, threshold 1) can set a new handler with updateTaskResponseHandler (onlyOwner), and
-owns ProxyAdmin 0x7b0c…162e, which upgrades the task manager and the validator.
+The validator reads the signature handler address from the task manager. Its owner can set a new handler through
+updateTaskResponseHandler, so step 3 gives LOW: one operator changes a setting. The owner also owns the task
+manager's ProxyAdmin.
 
 ### Checks
 
-- Block 26,588,000. The policy client registry 0x9445…940f logged three clients: the hook, a
-  MockNewtonPolicyClient (0x61fc…ad37) and unverified 0xde1f…b23a, whose selectors are those of a policy client.
-- The hook authorized 5 actions from block 26,393,244 to 26,434,481.
-- Ruled out: the task manager holds nothing; it releases no funds itself.
-- Ruled out: the task created at block 26,559,715 is for the mock client.
-
-### Questions
-
-- Does unverified client 0xde1f…b23a gate funds on an approval? It held no ETH; its tokens were not read.
+- At block 26,588,000 the registry lists the sanctions hook as a client and the hook points to this task manager.
+- The hook authorized liquidity actions after registration. This card makes no claim about other clients' funds.
 
 ### History
 
