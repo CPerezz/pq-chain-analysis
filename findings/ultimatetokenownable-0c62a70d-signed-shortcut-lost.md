@@ -2,7 +2,7 @@
 id: ultimatetokenownable-0c62a70d-signed-shortcut-lost
 format: 2
 title: Euroc token holders whose accounts take real code lose permit
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A holder loses only the signed way, and only by moving its own account to real code; a direct approve still works.
 category: migration-notice
@@ -39,6 +39,7 @@ checks:
   absent: true
   says: the implementation holds no ERC-1271 isValidSignature selector
   for:
+  - notes
   - evidence-1
   - what
 - id: permit-src
@@ -50,6 +51,7 @@ checks:
   has: "let t := staticcall(gas(), 1, 0x00, 0x80, 0x20, 0x20)"
   says: permit recovers the signer with the ecrecover precompile alone and requires it to equal the named owner
   for:
+  - notes
   - evidence-1
   - justification
   - what
@@ -62,6 +64,7 @@ checks:
   has: "mstore(0x00, caller())"
   says: approve sets the caller's own allowance directly, with no signature
   for:
+  - notes
   - action
   - evidence-2
   - justification
@@ -86,7 +89,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Solady permit calls ecrecover and requires the named owner (443-456), no ERC-1271; approve (198-203) is not overridden. Team not established, project left empty (#209, 17:39)."
+  claims: "b98a014ba11a94be3f60e1f904c8bedca788590d9ae453cf684e17771afb6821"
 related: []
 ---
 
@@ -112,10 +121,7 @@ The clone runs Solady's ERC20 (via UltimateTokenOwnable). permit builds an EIP-7
 - Ruled out: an unused copy: totalSupply() is 10,000 EUROC (base units 1e22 at 18 decimals), symbol €.
 - Ruled out: a stored-key reading (PQ-17): permit recovers the message's own named owner argument, not a fixed operator key; any holder can use it for itself, and the direct call (approve) stays open, so this is a lost shortcut, not a notice about replacing a stored signer.
 
-### Questions
-
-- Whose token this is (its `project`) is not established: the clone is unverified and carries no on-chain name or tag beyond the shared implementation's own Etherscan listing.
-
 ### History
 
 - 2026-12-09: scaffolded and judged from the verified source and on-chain calls.
+- 2026-12-09: checked by parithosh:01a257b2-46d3; the team that runs it is not established, so `project` stays empty and the team question is dropped (the lead on #209, 17:39).
