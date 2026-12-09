@@ -12,6 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xa3a3e8304c88b017153ba5dfccdaccb7116a185f'
+  project: lbry
   name: Bridge
   code: verified
   code_url: https://etherscan.io/address/0xa3a3e8304c88b017153ba5dfccdaccb7116a185f#code
@@ -119,6 +120,14 @@ checks:
   - evidence-2
   - justification
   - what
+- id: team
+  source: '0xa3a3e8304c88b017153ba5dfccdaccb7116a185f'
+  file: contracts/Bridge.sol
+  line: 9
+  has: '@title LBRY Bridge'
+  says: the contract's title names LBRY
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -140,6 +149,12 @@ reviews:
   note: 'kept: Second refuter (D-028) agrees: a real wrap (871 gas of headroom) reverts under EIP-8151 at its sender''s
     limit and is resendable with more gas (processed is set only after the check; Claude''s replay with +300,000
     succeeds). Both refuters agree; Claude read the sheet. LOW, kept as before.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "f29da9c13808be996eee701e11ce67304880a25d3b319fa0327150e386756677"
 related: []
 ---
 
@@ -160,6 +175,7 @@ wrap (Bridge.sol 97-114) checks processed[lbcTxid], builds the digest and requir
 
 ### Checks
 
+- Team: line 9 of Bridge.sol in the verified source reads "@title LBRY Bridge".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a gas budget fixed in code: recovery goes through the ecrecover builtin, which forwards all remaining gas (ECDSA.sol line 148); the scanner also found no constant gas (ec_gas_const null).
 - Ruled out: the signer having code: signer() is 0xdc39...e658 and its code is empty at the block, so the replay failure is not a recovery returning nothing.
