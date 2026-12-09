@@ -3,8 +3,8 @@ id: lightclient-44f8457c-proof-verifier
 format: 2
 title: Succinct light client stores roots on BN254 proofs a quantum computer forges
 status: confirmed
-severity: LOW
-justification: "Never initialized and not wired into the live Telepathy router; no consumer trusts this copy."
+severity: MEDIUM
+justification: "The client has no owner or upgrade path; whoever reads it must move to another deployment instead."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 0
   last:
 impact: funds-loss
-action: "Initialize it and wire it into a router only once it checks a post-quantum proof."
+action: "Have any contract that reads it use a light client that checks a post-quantum proof; this one cannot change."
 evidence_level: source
 checks:
 - id: step
@@ -73,34 +73,47 @@ checks:
   fn: "head()(uint256)"
   is: 0
   says: the head slot is still zero; no step has ever succeeded
-  for: [what, justification, evidence-1]
+  for: [what, evidence-2]
+- id: committee-set
+  call: "0x44f8457cf6be599e5726856b632016d102c8d9ec"
+  fn: "syncCommitteePoseidons(uint256)(bytes32)"
+  args: [943]
+  is: "0x36962be9f6fae80eddf5ea3b792dc22d7bda0835d9e582c27ce38e4cba319225"
+  says: the constructor's sync committee commitment for period 943 is still stored
+  for: [what, evidence-2]
+- id: noupgrade
+  storage: "0x44f8457cf6be599e5726856b632016d102c8d9ec"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: no EIP-1967 implementation is set; this light client has no owner of its own
+  for: [justification, action, evidence-3]
 - id: router-chains
   call: "0x41ea857c32c8cb42eefa00af67862ecff4eb795a"
   fn: "sourceChainIdsLength()(uint256)"
   is: 3
   says: Telepathy's mainnet router has exactly three registered source chains
-  for: [justification, evidence-2]
+  for: [notes, evidence-2]
 - id: router-chain1
   call: "0x41ea857c32c8cb42eefa00af67862ecff4eb795a"
   fn: "lightClients(uint32)(address)"
   args: [1]
   is: "0xaa1383Ee33c81Ef2274419dd5e0Ea5cCe4baF6cC"
   says: the router's chain-1 entry is a different copy, not this one
-  for: [justification, action]
+  for: [notes]
 - id: router-chain5
   call: "0x41ea857c32c8cb42eefa00af67862ecff4eb795a"
   fn: "lightClients(uint32)(address)"
   args: [5]
   is: "0x34b5378DE786389a477b40dD710812c250185f83"
   says: the router's chain-5 entry is a different copy, not this one
-  for: [justification, action]
+  for: [notes]
 - id: router-chain100
   call: "0x41ea857c32c8cb42eefa00af67862ecff4eb795a"
   fn: "lightClients(uint32)(address)"
   args: [100]
   is: "0x3F5ab4ac5B4bf6c390cFa857DE5E524D48DA9c3B"
   says: the router's chain-100 entry is a different copy, not this one
-  for: [justification, action]
+  for: [notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -112,14 +125,15 @@ related: []
 
 ## What happens
 
-This Succinct (Telepathy) light client would store Ethereum consensus execution state roots once a Groth16 proof
-over BN254 verifies. With the setup's trapdoor a quantum computer could prove a false root, but no step has ever
-succeeded here and no router is wired to read it.
+This Succinct (Telepathy) light client stores Ethereum consensus roots once a Groth16 proof over BN254 verifies,
+once its sync committee has stepped. A quantum computer could prove a false root; anyone, now or later, may read
+this deployment, which has no owner to move it off BN254.
 
 ## Evidence
 
 - In the [verified source](https://etherscan.io/address/0x44f8457cf6be599e5726856b632016d102c8d9ec#code), step (open to anyone) verifies a Groth16 proof and stores the execution state root for the slot.
-- Its head slot is still 0 (no step ever succeeded), and Telepathy's [mainnet router](https://etherscan.io/address/0x41EA857C32c8Cb42EEFa00AF67862eCFf4eB795a#code) points its three registered chains elsewhere.
+- Its [constructor's](https://etherscan.io/address/0x44f8457cf6be599e5726856b632016d102c8d9ec#code) sync committee commitment is still stored at the block; no step has advanced its head past 0.
+- Its own [code](https://etherscan.io/address/0x44f8457cf6be599e5726856b632016d102c8d9ec#code) is not an EIP-1967 proxy and names no admin: nothing can upgrade it off BN254.
 
 ## Reviewer notes
 
@@ -127,14 +141,19 @@ succeeded here and no router is wired to read it.
 
 step and rotate (LightClient.sol 94-128) verify Groth16 proofs (StepVerifier and RotateVerifier, pairing precompile
 0x08) over the sync committee's Poseidon commitment and store finalized header and execution state roots; step is
-permissionless, but head() is still 0 here, so no step has ever succeeded (no genesis sync committee was set).
-Telepathy's mainnet TelepathyRouter has exactly three registered source chains (1, 5, 100), each pointed at a
-different LightClient address; none is this one. Three other copies of this code family exist in the census rows.
+permissionless. The constructor (line 86) called setSyncCommitteePoseidon with a period and a poseidon commitment;
+syncCommitteePoseidons(943) still returns that nonzero value at the block, so the client was initialized, not
+left blank. head() is nonetheless still 0: no step has ever advanced it, so no execution state root is stored
+today. Telepathy's mainnet TelepathyRouter has exactly three registered source chains (1, 5, 100), each pointed at
+a different LightClient address; none is this one, so the router itself does not currently read it -- but nothing
+stops any other contract from reading it, now or after a future step succeeds, and it has no EIP-1967 slot and no
+admin, so no upgrade can move it off BN254 for whoever eventually does. Three other copies of this code family
+exist in the census rows.
 
 ### Checks
 
-- Block 26,588,000: the source lines above; head(), the router's sourceChainIdsLength and its three lightClients
-  entries; the scaffold's header facts.
+- Block 26,588,000: the source lines above; head(), syncCommitteePoseidons(943), the EIP-1967 slot, the router's
+  sourceChainIdsLength and its three lightClients entries; the scaffold's header facts.
 
 ### History
 
@@ -144,3 +163,9 @@ different LightClient address; none is this one. Three other copies of this code
 - 2026-12-09: corrected for #666 by CPerezz:01a257f1; impact classified as funds-loss (what a wired step would let
   executeMessage release), matching the pattern's general shape, though nothing currently reads this copy; action
   reworded to lead with initializing it rather than "leave retired" (activity never sets a rating or its wording).
+- 2026-12-09: corrected for #666 by CPerezz:01a257f1; the model check rejected "never initialized" as false:
+  syncCommitteePoseidons(943) is nonzero, set by the constructor, and still stored at the block -- only head() = 0
+  (never stepped) holds. Dropped every never-initialized claim. Re-rated LOW -> MEDIUM: the client has no EIP-1967
+  slot and no admin, so "the router names other light clients" does not show nothing can be taken -- any contract
+  may read it, now or later, and the fix is a new deployment whoever reads it must move to (AGENTS.md MEDIUM: "a
+  new deployment that users move to"), same reasoning as zkmptvalidator-8d00d755.
