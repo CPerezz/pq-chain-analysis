@@ -29,11 +29,18 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-locked
 action: Have the owner sign a ChangeOwner action (and the guardian co-sign it) to a new plain address before the
   owner's account takes real code.
 evidence_level: source
 checks:
+- id: roles
+  source: "0x10c66f60adf0e747fa7c043e1a26f5cb32964314"
+  file: src/FamilySpace.sol
+  lines: [423, 424]
+  has: "if (_isSpend(kind) || kind == ActionKind.AddMember || kind == ActionKind.RemoveMember) return memberRole;\n        if (kind == ActionKind.ChangeOwner) return Role.Owner;"
+  says: spends need a member's signature (the owner's without a guardian), and only the owner can change the owner
+  for: [what, justification, notes]
 - id: clone
   bytecode: "0x07b8e7f26fb37516614502908fed8abb7994055c"
   has: "7310c66f60adf0e747fa7c043e1a26f5cb329643145af4"
@@ -116,8 +123,8 @@ related: []
 ## What happens
 
 This FamilySpace wallet runs every action only when plain ECDSA recovers the signer: the owner, or a member with a
-Merkle proof. There is no ERC-1271 route anywhere. If the owner takes real code, its signature stops recovering
-and the wallet needs a new owner first.
+Merkle proof. There is no ERC-1271 route anywhere, and only the owner can name a new owner. If the owner takes real
+code first, a wallet whose only member is its owner can no longer spend.
 
 ## Evidence
 
@@ -147,10 +154,13 @@ a fresh deployment.
   memberCount 1) and no pending guardian removal.
 - Ruled out: an ERC-1271 fallback: the verified source's only cryptographic calls are `ECDSA.recover` and
   `ECDSA.tryRecover`; no `isValidSignature` selector or IERC1271 import exists in the file.
-- Ruled out: a locked wallet: the wallet holds no funds today, so nothing is locked by this notice; the owner can
-  still rotate itself (and, with the guardian's co-signature) before migrating.
+- A locked wallet: this parent's only member is its owner (memberCount 1), and the guardian cannot sign alone (a
+  signer equal to the guardian is refused), so if the owner migrates first nothing can spend or change the owner.
+  It holds nothing at the block; a family copy with other members keeps spending through them.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #530, family F17 of the post-snapshot rows).
+- 2026-12-09: corrected on integration: the owner is the parent's only member and only the owner changes the owner,
+  so an unprepared migration locks spends; impact funds-locked, not liveness.
