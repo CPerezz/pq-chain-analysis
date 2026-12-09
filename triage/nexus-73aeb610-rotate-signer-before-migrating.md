@@ -2,7 +2,7 @@
 id: nexus-73aeb610-rotate-signer-before-migrating
 format: 2
 title: Nexus owner key to rotate before its account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Breaks only if the owner moves its account to real code without first becoming an ERC-1271 signer.
 category: migration-notice
