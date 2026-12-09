@@ -124,12 +124,11 @@ own owner, itself a plain ECDSA address that has also signed on-chain, can call 
   that names it as guardian.
 - Exposure is counted only where a nonce check backs it: one manager key (nonce 20,895) and the owner (nonce 2,489)
   are exposed; the other manager (nonce 0) is not counted as exposed by this card even though a key that only signs
-  relayed transactions would also show nonce 0, so this undercounts (the study lead, 2026-12-09).
-- The study lead's own census of every wallet's getGuardians(false) at this block, not independently re-run here
-  given the request-rate limit, found 37,539 of 37,540 wallets of the Loopring SmartWallet family name this
-  contract as a guardian; for 30,735 of them it is the only guardian, so it alone is a recovery majority. Those
-  30,735 wallets hold $97,038 combined, and all wallets naming this contract hold $162,700 (ETH, USDC, USDT, WETH,
-  DAI), as of the same block.
+  relayed transactions would also show nonce 0, so this undercounts (the lead, 2026-12-09).
+- Census by this card's reporter, from every wallet of the WalletFactory's WalletCreated logs, each wallet's
+  getGuardians(false) read at this block through Multicall3: 37,539 of the 37,540 Loopring SmartWallets name this
+  contract as a guardian; for 30,735 it is the only guardian, so it alone is a recovery majority. Those 30,735
+  wallets hold $98,455, and all wallets naming it $177,495 (ETH and the 50 priced tokens, at the same block).
 
 ### History
 
