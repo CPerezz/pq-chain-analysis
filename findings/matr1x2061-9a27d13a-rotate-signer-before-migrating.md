@@ -4,7 +4,7 @@ format: 2
 title: 'Matr1x2061: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Signed minting is closed and sold out; a live upgrader can change the limits before reopening it.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -94,19 +94,63 @@ checks:
   - evidence-3
   - justification
   - what
+- id: closed-state
+  call: '0x9a27d13a4896baa03843a0728dff6007d665f8ee'
+  fn: saleState()(uint8)
+  is: 4
+  says: Neither signed mint phase is active.
+  for: [what, justification, notes]
+- id: sold-out
+  call: '0x9a27d13a4896baa03843a0728dff6007d665f8ee'
+  fn: totalSupply()(uint256)
+  is: 2061
+  says: Supply exceeds both signed mint allocations.
+  for: [what, justification, notes]
+- id: signed-mint-guards
+  source: '0xee8e0e67d48238048cbe5ffa8559d0b0799cf68c'
+  file: Matr1x2061.sol
+  lines: [3689, 3734]
+  has: require(total + 1 <= (MATR1XLIST_NUM+LUCKYLIST_NUM), "LuckyList sold out");
+  says: Both signed mint paths enforce phases and fixed allocation limits.
+  for: [what, justification, notes]
+- id: upgrade-authority
+  source: '0xee8e0e67d48238048cbe5ffa8559d0b0799cf68c'
+  file: Matr1x2061.sol
+  line: 3636
+  has: function _authorizeUpgrade(address newImplementation) internal onlyRole(UPGRADER_ROLE) override {}
+  says: An upgrader can replace the logic, including mint guards.
+  for: [what, justification, notes]
+- id: live-upgrader
+  call: '0x9a27d13a4896baa03843a0728dff6007d665f8ee'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0x189ab7a9244df0848122154315af71fe140f3db0fe014031783b0946b8c9d2e3', '0x7418e7b5b8292e96acb849f9ae9e14441aeb9d4c']
+  is: true
+  says: The account retains the upgrade role.
+  for: [what, justification, notes]
+- id: upgrader-code
+  code: '0x7418e7b5b8292e96acb849f9ae9e14441aeb9d4c'
+  is: empty
+  says: The upgrader has no code preventing it from acting.
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25b83-6cf6-70e8-921f-77953ab8ad80, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Source confirms stored-signer ECDSA minting and setSigner; pinned checks show closed, exhausted phases and a live upgrader able to reopen them, supporting the conditional migration notice."
+  claims: "88287817ce84536f6babf326ddb02e9e8096a144f7e2b331a40b09aabed5c2cb"
 related: []
 ---
 
 ## What happens
 
-Matr1x2061 accepts a call to mlMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Matr1x2061's signed minting is closed and sold out. A live upgrader can change its limits and reopen it. If reopened after its signing account takes real code, signatures fail; an EIP-7702 delegation keeps working. setSigner replaces the signer.
 
 ## Evidence
 
@@ -124,11 +168,11 @@ mlMint (Matr1x2061.sol, line 3689) recovers a signer on line 3702 and tests it o
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-03-02, recovering 0xdff1…3495; 67 transactions called the address in the 90 days before the block.
-- Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
-- Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
+- saleState4 closes mlMint and llMint. Supply2061 exceeds their fixed thresholds1000 and1801. Both use the lifetime counter, which only increments; merely changing saleState cannot reopen them.
+- The proxy's live UPGRADER_ROLE holder can replace the implementation to change the exhausted guards. Its address has no code. Reopening therefore requires an upgrade, not just setStatus. No other public signed state-changing path bypasses these mint limits.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading finds both signed mint phases closed and sold out, with a live upgrade path.
