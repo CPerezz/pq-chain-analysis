@@ -52,8 +52,8 @@ contract say so by naming each other in `related`.
 3. Write only the judgment, in the style of the filled examples in `templates/examples/findings/`: `title`,
    `severity` (the reporter's proposal), `justification`, `category` (the pattern's), `impact`, `action`,
    `evidence_level`, `value.whose`, the three sections, and the `checks` that back them. A team in
-   `contract.project` needs a check with `for: [project]`, best a `source` check of the verified line that names it;
-   a `ref` links a page at a full commit hash ("Stating a fact").
+   `contract.project` needs a check with `for: [project]`: best a `source` check of the verified line that names it,
+   else a `ref` (a page at a full commit hash) or a `call` ("Checks").
 4. Run `uv run tools/build.py` (the format) and `ETH_RPC_URL=<node> uv run tools/verify.py triage/<id>.md` (the facts
    and the checks, re-read from an archive node), and fix what they report.
 5. Say on your task what you filed, and every question you left.
