@@ -3,8 +3,8 @@ id: seizkmtvalidator-35db80b4-proof-verifier
 format: 2
 title: "zkBridge Sei validator accepts Groth16 proofs a quantum computer forges"
 status: candidate
-severity: MEDIUM
-justification: "A forged proof delivers a false Sei message; the oracle's owner Safe must point it at a post-quantum validator."
+severity: LOW
+justification: "The oracle's owner Safe can point the Sei entry at another validator with setZkValidator: one known operator."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -100,6 +100,12 @@ checks:
   is: "contract"
   says: "the owner is a contract, not a single key"
   for: [justification, action]
+- id: owner-threshold
+  call: "0xa926f089e07a9fd7a1a9438b1bb801963807a6d7"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "the owner is a Gnosis Safe requiring 3 of its signers"
+  for: [justification, action]
 - id: oracle-live
   tx: "0x3e39a32835f54b15756a07faa66f35c8427effc382897472b51834a334116a13"
   to: "0x8ddf05f9a5c488b4973897e278b58895bf87cb24"
@@ -141,7 +147,7 @@ This validator checks Groth16 proofs over BN254 that a log sits in a Sei block's
 
 ### Mechanism
 
-verifyTx (SeiZkMtValidator.sol 17-27) decodes a gnark Groth16 proof, checks the log against the proof's log hash, compresses the four inputs into one and calls verifyProof (SeiZkMtVerifier 476-512, precompile 0x08 at 27). The zkBridge oracle 0x8ddf05f9 (implementation 0xdff54e8d) picks it for endpoint 30280 (getZkValidator); verify (175-190) needs the payload hash to equal the proven log hash, then _verify checks the block with the Sei block updater and calls the receive library's verify (233), which lets the packet be delivered. A forged proof of a log in a block the updater accepted delivers a false message; the Sei block verifier has its own card. The owner Safe can swap the validator (424): MEDIUM, as for the zkBridge verifiers already carded, since the fix needs a new proof system first.
+verifyTx (SeiZkMtValidator.sol 17-27) decodes a gnark Groth16 proof, checks the log against the proof's log hash, compresses the four inputs into one and calls verifyProof (SeiZkMtVerifier 476-512, precompile 0x08 at 27). The zkBridge oracle 0x8ddf05f9 (implementation 0xdff54e8d) picks it for endpoint 30280 (getZkValidator); verify (175-190) needs the payload hash to equal the proven log hash, then _verify checks the block with the Sei block updater and calls the receive library's verify (233), which lets the packet be delivered. A forged proof of a log in a block the updater accepted delivers a false message; the Sei block verifier has its own card. The owner, a 3-of-5 Gnosis Safe, can swap the validator with setZkValidator (424): LOW, one known operator changing a setting.
 
 ### Checks
 
@@ -151,7 +157,7 @@ verifyTx (SeiZkMtValidator.sol 17-27) decodes a gnark Groth16 proof, checks the 
 - owner() and admin() at block 26,588,000: no answer
 - Sourcify/Blockscout for 0x35db80b4331930c4a636b62d30cd14df71d49cea: verified, name SeiZkMtValidator
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
-- Oracle configuration and owner at block 26,588,000; source lines from the verified validator and oracle implementation.
+- Oracle configuration and owner at block 26,588,000; source lines from the verified validator and oracle implementation; the owner's getThreshold() at the block.
 
 ### History
 
@@ -160,6 +166,8 @@ verifyTx (SeiZkMtValidator.sol 17-27) decodes a gnark Groth16 proof, checks the 
 - 2026-12-09: checked for #681 by CPerezz:01a257f1; the oracle's Sei mapping is unchanged and the oracle itself took
   a call 45 days before the block, so it is not abandoned; a narrow window did not turn up a Sei-specific call, so
   which applications still receive Sei messages, and what they hold, stays open.
+- 2026-12-09: re-rated MEDIUM -> LOW by CPerezz:01a257f1 (step 3: one known operator, the oracle's owner Safe,
+  changes a setting; the lead's ruling on #666).
 
 ### Questions
 
