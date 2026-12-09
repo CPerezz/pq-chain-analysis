@@ -62,7 +62,7 @@ checks:
 - id: emergency-src
   source: "0x8873b07428f621e543ff4577e812ee7bda43a4d5"
   file: contracts/v1.0.0-beta.3/BitcoinSafeOwner.sol
-  lines: [218, 232]
+  lines: [211, 246]
   has: "function emergencyUpgradeSingleton("
   says: an emergency upgrade needs only the emergency governance's upgrader as caller
   for: [notes]
@@ -95,7 +95,7 @@ This BitcoinSafeOwner instance is an ERC-1271 signer that accepts only signature
 
 ### Mechanism
 
-The address is a Safe-style proxy whose slot 0 holds the BitcoinSafeOwner 1.0.0-beta.3 implementation 0x8873b07428f621e543ff4577e812ee7bda43a4d5, initialized with truncatedBitcoinAddress 0x5a4bf56c1c373f8700cee60570369a91de8d79ce and emergencyGovernance 0x719b4850f34d42057183e2ff78e0759307e0dcfe. Its ERC-1271 isValidSignature (validateSignature, lines 289-506) accepts a 129-byte Bitcoin-message signature, recovers the key with ecrecover (line 505), and requires the recovered key to hash to the stored address; this is the signature a Safe counts when the instance is its owner. Under EIP-8151 the recovery returns nothing once the key's account takes real code. The holder can rotate before that (upgradeSingleton, lines 163-200, signed by the same key) or afterwards only through emergencyUpgradeSingleton (lines 218-246), which needs the emergency governance's upgrader as caller. The same code is the singleton's own open review row (signer-upgrade-only, the pool).
+The address is a Safe-style proxy whose slot 0 holds the BitcoinSafeOwner 1.0.0-beta.3 implementation 0x8873b07428f621e543ff4577e812ee7bda43a4d5, initialized with truncatedBitcoinAddress 0x5a4bf56c1c373f8700cee60570369a91de8d79ce and emergencyGovernance 0x719b4850f34d42057183e2ff78e0759307e0dcfe. Its ERC-1271 isValidSignature (validateSignature, lines 289-506) accepts a 129-byte Bitcoin-message signature, recovers the key with ecrecover (line 505), and requires the recovered key to hash to the stored address; this is the signature a Safe counts when the instance is its owner. Under EIP-8151 the recovery returns nothing once the key's account takes real code. The holder can rotate before that (upgradeSingleton, lines 163-200, signed by the same key) or afterwards only through emergencyUpgradeSingleton (lines 211-246), which needs the emergency governance's upgrader as caller. The same code is the singleton's own open review row (signer-upgrade-only, the pool).
 
 ### Checks
 

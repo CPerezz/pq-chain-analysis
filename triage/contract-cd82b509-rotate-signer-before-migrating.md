@@ -12,7 +12,7 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0xcd82b509a099b69e612ebc8c20bbe9f900b17402"
-  name:
+  name: "basicaccount"
   project:
   label:
   code: bytecode

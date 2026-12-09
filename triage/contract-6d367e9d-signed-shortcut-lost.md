@@ -17,7 +17,7 @@ contract:
   label:
   code: bytecode
   code_url: https://etherscan.io/address/0xb245bfe0e8d4675cc16dd081b8b2a56dd55332f1#code
-  proxy_of:
+  proxy_of: "0xb245bfe0e8d4675cc16dd081b8b2a56dd55332f1"
   copies: 1
   family: "0x3628f947ef36e7c23fef764332410a56abff02dfa88d82c5cb2e8fe9190d5c39"
   upgradeable: "no"

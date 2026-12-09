@@ -38,11 +38,6 @@ checks:
   has: "60015afa"
   says: the code staticcalls the ecrecover precompile (PUSH1 0x01, GAS, STATICCALL)
   for: [what, evidence-1]
-- id: permit-sel
-  bytecode: "0xfdaa1124aeb19ba7f3d3aa4c1afbaf57798c0b44"
-  has: "d505accf"
-  says: the code dispatches the EIP-2612 permit selector
-  for: [what]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09

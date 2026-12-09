@@ -12,7 +12,7 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0x5690fe8c34fe8804ec3a80b2e76c342142452c4d"
-  name:
+  name: "measurementprofileregistry"
   project:
   label:
   code: bytecode

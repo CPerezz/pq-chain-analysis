@@ -20,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family: "0x4b13c2cd4309f341a439525a36c0fb83c5a53b2b9589887b054ed518d18a32d1"
-  upgradeable: "no"
+  upgradeable:
   admin: "0x8b8b06fef9da683c10ba10023ed06fd7723fdbf2"
 value:
   usd: 0

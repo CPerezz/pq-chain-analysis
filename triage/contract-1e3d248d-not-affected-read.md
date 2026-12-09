@@ -12,7 +12,7 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0x1e3d248ddef38daa90d93a398084b2cb1c983ae8"
-  name:
+  name: "fiattokenv2_2"
   project:
   label:
   code: bytecode

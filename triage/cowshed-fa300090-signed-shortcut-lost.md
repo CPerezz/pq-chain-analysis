@@ -15,7 +15,7 @@ contract:
   name: "COWShed"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xa2704cf562ad418bf0453f4b662ebf6a2489ed88#code
   proxy_of: "0xa2704cf562ad418bf0453f4b662ebf6a2489ed88"
   copies: 1

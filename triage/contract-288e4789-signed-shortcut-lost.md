@@ -12,7 +12,7 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0x288e4789d0bff776bb0c670790f5b801ff0198a8"
-  name:
+  name: "roundmanager"
   project:
   label:
   code: bytecode

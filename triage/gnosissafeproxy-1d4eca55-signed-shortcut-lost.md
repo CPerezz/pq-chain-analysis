@@ -38,7 +38,7 @@ checks:
   slot: "0x0000000000000000000000000000000000000000000000000000000000000000"
   is: "0x000000000000000000000000ad37470f6a759ad8192ac4308de78413fbcd96c5"
   says: slot 0 holds the Safe L2 singleton the proxy serves
-  for: [what]
+  for: [proxy_of, what]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09

@@ -35,7 +35,7 @@ evidence_level: source
 checks:
 - id: permit-src
   source: "0x14fa7d213317c9306e82dd92b5c75d5270c61483"
-  file: lib/aave-umbrella/src/contracts/stakeToken/extension/ERC4626StakeTokenUpgradeable.sol
+  file: lib/aave-umbrella/src/contracts/stakeToken/StakeToken.sol
   lines: [93, 119]
   has: "function cooldownWithPermit("
   says: cooldownWithPermit relays the cooldown on a signature that must recover to the named user
@@ -70,7 +70,7 @@ This Aave Umbrella-style stake token lets a relayer start a holder's cooldown wi
 
 ### Mechanism
 
-The address is a TransparentUpgradeableProxy of the StakeToken implementation 0x14fa7d213317c9306e82dd92b5c75d5270c61483 (an Aave Umbrella ERC-4626 staked token, admin slot set). cooldownWithPermit (ERC4626StakeTokenUpgradeable.sol lines 93-121) hashes the COOLDOWN_WITH_PERMIT_TYPEHASH intent with the caller, the holder's nonce and a deadline, recovers with ECDSA.recover, and requires the signer to equal the named user; there is no ERC-1271 fallback. cooldown (line 92) does the same act by direct call, and deposits also take an asset permit beside deposit. A holder whose account takes real code loses the signed paths and keeps the direct ones; nothing is locked.
+The address is a TransparentUpgradeableProxy of the StakeToken implementation 0x14fa7d213317c9306e82dd92b5c75d5270c61483 (an Aave Umbrella ERC-4626 staked token, admin slot set). cooldownWithPermit (StakeToken.sol lines 93-121) hashes the COOLDOWN_WITH_PERMIT_TYPEHASH intent with the caller, the holder's nonce and a deadline, recovers with ECDSA.recover, and requires the signer to equal the named user; there is no ERC-1271 fallback. cooldown (line 92) does the same act by direct call, and deposits also take an asset permit beside deposit. A holder whose account takes real code loses the signed paths and keeps the direct ones; nothing is locked.
 
 ### Checks
 

@@ -37,8 +37,8 @@ checks:
   call: "0x0bbb04f132ca55d11d9a6e24a79660d4efcd5cc3"
   fn: implementation()(address)
   is: "0x7423c8479fe83043b07685977c8dd85632b50fc0"
-  says: the EternalStorageProxy serves the verified ForeignAMB implementation
-  for: [proxy_of, name, what]
+  says: the EternalStorageProxy serves the verified ForeignAMB implementation and can be re-pointed by its owner
+  for: [proxy_of, name, upgradeable, what]
 - id: threshold
   call: "0x0bbb04f132ca55d11d9a6e24a79660d4efcd5cc3"
   fn: requiredSignatures()(uint256)

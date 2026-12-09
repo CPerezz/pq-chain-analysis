@@ -15,7 +15,7 @@ contract:
   name: "SmartBridgeRouter"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x410a6bb0b070781cbb249031afce7cc1f92ec650#code
   proxy_of: "0x410a6bb0b070781cbb249031afce7cc1f92ec650"
   copies: 1

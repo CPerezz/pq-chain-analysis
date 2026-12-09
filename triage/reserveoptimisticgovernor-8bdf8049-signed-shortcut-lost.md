@@ -44,7 +44,7 @@ checks:
   source: "0x55b58937b25d8540fb1d35c9eff1a53edc18cd5c"
   file: node_modules/@openzeppelin/contracts-upgradeable/governance/GovernorUpgradeable.sol
   line: 540
-  has: "function castVote(uint256 proposalId, uint8 support) external returns (uint256)"
+  has: "function castVote(uint256 proposalId, uint8 support) public virtual returns (uint256)"
   says: castVote votes by direct call from the voter, no signature
   for: [justification, action]
 sources:

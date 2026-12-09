@@ -50,8 +50,8 @@ checks:
 - id: direct-src
   source: "0x8fe8e5a6d282c4b32485c7c4df180ed95e49b3b0"
   file: src/ZenithStaking.sol
-  lines: [119, 129]
-  has: "function unstake(uint256 amount) external nonReentrant {"
+  lines: [120, 130]
+  has: "function zenithStake(uint256 amount) external nonReentrant {"
   says: stake, unstake and claim act for the caller directly, no signature
   for: [justification, action]
 sources:
@@ -77,7 +77,7 @@ This ZenithStaking instance lets a relayer stake, unstake and claim for a user o
 
 ### Mechanism
 
-The address is an EIP-1967 proxy of ZenithStaking 0x8fe8e5a6d282c4b32485c7c4df180ed95e49b3b0 with an admin slot set. The relayed paths (src/ZenithStaking.sol lines 134-150, executor-only) hash the intent with the user's nonce and deadline, then _verify (lines 167-173) recovers with ecrecover against the named user; there is no ERC-1271 path. The direct stake, unstake and claim (lines 119-129) act for msg.sender. A user whose account takes real code loses the signed paths and keeps the direct ones; nothing is locked.
+The address is an EIP-1967 proxy of ZenithStaking 0x8fe8e5a6d282c4b32485c7c4df180ed95e49b3b0 with an admin slot set. The relayed paths (src/ZenithStaking.sol lines 134-150, executor-only) hash the intent with the user's nonce and deadline, then _verify (lines 167-173) recovers with ecrecover against the named user; there is no ERC-1271 path. The direct zenithStake, zenithUnstake and zenithClaim (lines 120-130) act for msg.sender. A user whose account takes real code loses the signed paths and keeps the direct ones; nothing is locked.
 
 ### Checks
 
