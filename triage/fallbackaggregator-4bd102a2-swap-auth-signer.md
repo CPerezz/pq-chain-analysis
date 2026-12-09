@@ -142,6 +142,14 @@ checks:
   says: the owner has no code
   for:
   - notes
+- id: team
+  source: '0x9439904628f9ee0d2ea967b0976bd33ce45c4e55'
+  file: src/FallbackAggregator.sol
+  line: 2
+  has: 'Copyright (C) 2024 PancakeSwap'
+  says: the aggregator's verified source is copyright PancakeSwap
+  for:
+  - project
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09

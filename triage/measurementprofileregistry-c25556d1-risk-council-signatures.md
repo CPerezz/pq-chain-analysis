@@ -161,6 +161,14 @@ checks:
   says: three security council signatures veto
   for:
   - notes
+- id: team
+  source: '0x0332b398506ea017e26232820b57d9f6864140e5'
+  file: src/MeasurementProfileRegistry.sol
+  line: 16
+  has: 'contract MeasurementProfileRegistry is TPlusUUPSUpgradeable'
+  says: the registry's verified source builds on Tplus's upgrade base
+  for:
+  - project
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09

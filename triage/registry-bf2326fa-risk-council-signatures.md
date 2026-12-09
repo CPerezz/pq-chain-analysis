@@ -173,6 +173,14 @@ checks:
   says: a second risk council member also sits on the security council
   for:
   - notes
+- id: team
+  source: '0x0891017c65cb773daa6afd60c0e0b5375a001b09'
+  file: src/governance/GovernanceCore.sol
+  line: 24
+  has: 'keccak256("TplusGovernanceCore")'
+  says: the registry's verified governance code is named TplusGovernanceCore
+  for:
+  - project
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09

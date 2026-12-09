@@ -117,6 +117,14 @@ checks:
   says: an owner can also allow directly
   for:
   - notes
+- id: team
+  source: '0x1d6f91b4452f74765a2e0d3ad3791c9e270bc40d'
+  file: contracts/CometConfiguration.sol
+  line: 6
+  has: '@author Compound'
+  says: the market's verified source names Compound as its author
+  for:
+  - project
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09

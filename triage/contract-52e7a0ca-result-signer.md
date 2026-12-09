@@ -138,6 +138,14 @@ checks:
   for:
   - what
   - justification
+- id: team
+  source: '0x1677c40ae46d0fb8f2684a3fec8891c398911d19'
+  file: contracts/TaskManager.sol
+  line: 12
+  has: '@fhenixprotocol/cofhe-contracts/ICofhe.sol'
+  says: the task manager's verified source imports Fhenix's CoFHE contracts
+  for:
+  - project
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
