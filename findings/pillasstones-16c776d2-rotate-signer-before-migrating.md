@@ -4,7 +4,7 @@ format: 2
 title: 'PillasStones: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Minting is off. If the owner turns it on, a signer with real code breaks burn-to-mint; it can be replaced first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,50 @@ checks:
   - evidence-3
   - justification
   - what
+- id: mint-condition
+  source: '0x16c776d2ac7b7ab74dea14fd73656e96f9a3887f'
+  file: PillasStones.sol
+  line: 131
+  has: if (!mintActive) revert MintInactive();
+  says: burnToMint reverts while minting is off
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: mint-off
+  call: '0x16c776d2ac7b7ab74dea14fd73656e96f9a3887f'
+  fn: mintActive()(bool)
+  is: false
+  says: Minting is off at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: mint-setter
+  source: '0x16c776d2ac7b7ab74dea14fd73656e96f9a3887f'
+  file: PillasStones.sol
+  lines:
+  - 251
+  - 252
+  has: function setMintActive(bool active) external onlyOwner { mintActive = active;
+  says: The owner can turn minting on
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x16c776d2ac7b7ab74dea14fd73656e96f9a3887f'
+  fn: owner()(address)
+  is: '0xc555b97413b53dacf142a93399268f2a62d793f0'
+  says: The owner is an account without code
+  for:
+  - what
+  - action
+  - evidence-2
+  - evidence-3
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -103,13 +147,13 @@ related: []
 
 ## What happens
 
-PillasStones accepts a call to burnToMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+PillasStones' burnToMint, its only signed function, is off. The owner can turn it on; then burn-to-mint calls need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [burnToMint](https://etherscan.io/address/0x16c776d2ac7b7ab74dea14fd73656e96f9a3887f#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x16c776d2ac7b7ab74dea14fd73656e96f9a3887f#code) changes the signer; only the owner can call it.
-- The signer at the block is [0xe779…cdf9](https://etherscan.io/address/0xe779de6a510ea4b0aa94d73d9d4247e08e34cdf9), an account without code.
+- [burnToMint](https://etherscan.io/address/0x16c776d2ac7b7ab74dea14fd73656e96f9a3887f#code) reverts while minting is off, then recovers the signature with ECDSA against the stored signer.
+- [setMintActive](https://etherscan.io/address/0x16c776d2ac7b7ab74dea14fd73656e96f9a3887f#code) turns minting on or off; only the owner can call it.
+- Minting is off; the owner is [0xc555…93f0](https://etherscan.io/address/0xc555b97413b53dacf142a93399268f2a62d793f0), an account without code.
 
 ## Reviewer notes
 
@@ -121,7 +165,7 @@ burnToMint (src/PillasStones.sol, line 124) recovers a signer on line 139 and te
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: mintActive() is false and burnToMint reverts on line 131. The owner, an account without code that has sent transactions, can turn it on with setMintActive (line 251); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +173,4 @@ burnToMint (src/PillasStones.sol, line 124) recovers a signer on line 139 and te
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states that minting is off and the owner's way to turn it on; migration notice and rating stand.
