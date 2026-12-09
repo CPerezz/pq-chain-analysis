@@ -2,7 +2,7 @@
 id: contract-1b942526-fixed-gas-recovery
 format: 2
 title: A Provable random-number helper's fixed 3,000-gas recovery stops it for good
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The gas given to the proof check is a literal, with no proxy and no bypass.
 category: breaks-at-activation
@@ -214,6 +214,12 @@ reviews:
     (the callback returns without reverting); Provable dormant. The owner withdraws the 0.112 ETH. Re-rated MEDIUM
     to CRITICAL by the PQ-14 rule (candidate). The refuter''s objection (a failed proof returns, not reverts) was
     applied by the reader.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runtime 0x26b2: CALL(3000, 0x01) in the proof check; no DELEGATECALL or SELFDESTRUCT; node checks hold for owner-only efa7b74a"
+  claims: "9bd664b01ca1db6861943f45614800f021684e2cd5b5bba2305f211f7ea5c45c"
 related: []
 ---
 
@@ -244,3 +250,4 @@ Unverified. setGasPrice and update let the owner (store_a, slot 6) fund and size
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: confirmed by a second check of the runtime and every check.

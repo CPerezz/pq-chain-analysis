@@ -30,6 +30,7 @@ import re
 import new_finding as nf  # noqa: E402  (the registry's tools, on sys.path through the package)
 
 from . import H
+from . import guards as G
 
 PIN = H
 READER_USD = 1000  # a signed function that is off: from this much held, a reader writes the card
@@ -42,8 +43,6 @@ MODS = r"((?:(?:public|private|internal|immutable|constant|override)\s+)*)"
 STATE_ADDRESS = re.compile(rf"^\s*address\s+(?:payable\s+)?{MODS}({WORD})\s*(?:=[^;]*)?;")
 STATE_LIST = re.compile(rf"^\s*mapping\s*\(\s*address\s*(?:{WORD}\s*)?=>\s*bool\s*(?:{WORD}\s*)?\)\s*{MODS}({WORD})\s*;")
 STATE_SET = re.compile(rf"^\s*(?:EnumerableSet(?:Upgradeable)?\.AddressSet|Roles\.Role)\s+{MODS}({WORD})\s*;")
-STATE_SCALAR = re.compile(rf"^\s*(?:u?int\d*|bool|bytes\d*|string)\s+{MODS}({WORD})\s*(?:=[^;]*)?;")  # a persistent counter, cap or status flag
-GUARD = re.compile(rf"\brequire\s*\(\s*({WORD})\s*(<=|>=|==|!=|<|>)\s*({WORD}|\d[\d_]*|0x[0-9a-fA-F]+)\b")
 MEMBER = r"\.\s*(?:contains|has)\s*\("
 SETUP = r"initiali[sz]e|^__|^_init"
 NOT_ALONE = re.compile(r"implement|placeholder|template|master|proxy|logic", re.I)
@@ -68,9 +67,9 @@ def lines_of(f: dict) -> list[str]:
     return [inner(f, k) for k in range(len(f["body"]))]
 
 
-def state_of(files) -> tuple[dict, set, set, set]:
+def state_of(files) -> tuple[dict, set, set]:
     """Declared at contract level outside the libraries: address variables (name -> modifiers), address => bool lists, address sets."""
-    addresses, lists, sets, scalars = {}, set(), set(), set()
+    addresses, lists, sets = {}, set(), set()
     for path, lines in files:
         if LIBRARY.search(path):
             continue
@@ -79,29 +78,12 @@ def state_of(files) -> tuple[dict, set, set, set]:
             text = bare(line)
             if depth == 1:
                 for rx, add in ((STATE_ADDRESS, lambda m: addresses.__setitem__(m.group(2), m.group(1))), (STATE_LIST, lambda m: lists.add(m.group(2))),
-                                (STATE_SET, lambda m: sets.add(m.group(2))), (STATE_SCALAR, lambda m: scalars.add(m.group(2)))):
+                                (STATE_SET, lambda m: sets.add(m.group(2)))):
                     m = rx.match(text)
                     if m:
                         add(m)
             depth += text.count("{") - text.count("}")
-    return addresses, lists, sets, scalars
-
-
-def has_dead_guard(f: dict, skip_lines: set, scalars: set) -> bool:
-    """Whether a `require` outside the signature check itself, anywhere in the function, compares a persistent scalar
-    state variable (a counter, a cap, a status flag) with a fixed value: a sale that ended, a cap reached, a phase
-    closed for good, which the recipe does not evaluate live."""
-    params = set(re.findall(WORD, f["head"].split("(", 1)[-1].rsplit(")", 1)[0])) if "(" in f["head"] else set()
-    lines = lines_of(f)
-    for i, line in enumerate(lines):
-        if i in skip_lines:
-            continue
-        for m in GUARD.finditer(line):
-            lhs, rhs = m.group(1), m.group(3)
-            if lhs in params or lhs in ("msg", "block", "tx") or rhs == "address" or lhs not in scalars:
-                continue
-            return True
-    return False
+    return addresses, lists, sets
 
 
 def functions(files) -> list[dict]:
@@ -192,7 +174,7 @@ def signer(key: str, d: dict, folder) -> tuple[dict | None, str]:
     code = nf.rpc("eth_getCode", [logic, hex(PIN)])[2:]
     if "1626ba7e" in code or "20c13b0b" in code:
         return None, "the code holds an ERC-1271 selector: a signer with code may still be asked"
-    addresses, lists, sets, scalars = state_of(files)
+    addresses, lists, sets = state_of(files)
     fns = functions(files)
     helpers = {f["name"] for f in fns if re.search(r"returns\s*\(\s*address", f["head"]) and any(re.search(RECOVERS, x) for x in lines_of(f))}
     getters = {f["name"]: v for f in fns for v in addresses if re.search(r"\(\s*\)", f["head"]) and re.search(rf"return\s+{re.escape(v)}\s*;", " ".join(f["body"]))}
@@ -238,8 +220,10 @@ def signer(key: str, d: dict, folder) -> tuple[dict | None, str]:
     kind, var = next(iter(kinds))
     site = next(s for s in sites if (kind, var) in s["kinds"])
     f, k, eq = site["f"], site["k"], site["eq"]
-    if has_dead_guard(f, {k, eq} if eq is not None else {k}, scalars):
-        return None, "a require elsewhere in the function compares a stored counter or status flag with a fixed value (a sale that ended, a cap reached): whether it already closes the signed path is for a reader"
+    guard_checks, guard_ids, guard_text = G.read(files, f["path"], f["first"] + k, a, logic, PIN,
+        skip=[(f["path"], f["first"] + k)] + ([(f["path"], f["first"] + eq)] if eq is not None else []))
+    if guard_checks is None:
+        return None, guard_text
     getter = None
     if kind == "var":
         found = [g for g in fns if any(re.search(rf"(?<![\w.]){re.escape(var)}\s*=(?!=)", x) for x in lines_of(g)) and not re.search(SETUP, g["name"])]
@@ -326,6 +310,7 @@ def signer(key: str, d: dict, folder) -> tuple[dict | None, str]:
                        "says": ("the signer's account " if who else "the address recovered in the latest signature check on record ") + says})
     if tx:
         checks.append({"id": "signed-tx", "tx": tx, "ok": True, "says": "a transaction in which this contract recovered a signature"})
+    checks += guard_checks
     have = {c["id"] for c in checks}
     ids = lambda *names: [n for n in names if n in have]
     titled = lambda *forms: next((t for t in (f"{s}: {r}" for s in (subject, "This contract") for r in forms) if len(t) <= 80))  # never cut a title short
@@ -382,7 +367,7 @@ def signer(key: str, d: dict, folder) -> tuple[dict | None, str]:
                       + at_block + "Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers."),
         "ruled_out": [
             "an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.",
-            f"Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). {used}"
+            guard_text + f" {used}"
             + (f"; {calls:,} transactions called the address in the 90 days before the block." if calls is not None else "; calls in the last 90 days were not read.")
             + (f" {n_signers} different addresses were recovered on record (a wrong signature recovers a random one)." if n_signers > 1 else ""),
             "On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.",

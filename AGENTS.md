@@ -213,7 +213,9 @@ this contract, and what can the people who run it change without a protocol chan
 
 Scope: Ethereum mainnet contracts that verify pre-quantum cryptography on a path that moves, releases or locks value,
 or gates a user action. User EOAs themselves are out of scope; wallet contracts whose owners are ECDSA keys are in
-scope (pattern PQ-12), because the wallet code decides what an owner can change.
+scope (pattern PQ-12), because the wallet code decides what an owner can change. The contracts of a sanctioned
+protocol (Tornado Cash's own) are out of scope and never get a card (the owner, 2026-12-09); a copy deployed by
+someone else is judged like any other contract.
 
 | Rating | Rule |
 |---|---|
@@ -236,7 +238,8 @@ a key holder to move its own account to code is the same as that holder no longe
 already do; it is a migration notice, `INFORMATIONAL`, whatever it would lock. The ratings below apply to what the
 change breaks with nobody acting (a gas cost), and to a signature another party already holds and acted on, which the
 contract checks later on chain, so that its signer can void it by migrating (a payment voucher, a channel balance
-proof, a DKG result, a fraud proof). When the signer can already take back what that party relies on without
+proof, a DKG result, a fraud proof), or to a key revealed on chain that whoever learned it can void the same way (a
+swap secret, a key an agent must publish). When the signer can already take back what that party relies on without
 migrating (a channel past its timeout), migrating adds nothing: a migration notice. `patterns.md`, "Choosing between
 patterns", picks the pattern.
 

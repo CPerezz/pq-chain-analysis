@@ -2,7 +2,7 @@
 id: contract-088af5cf-fixed-gas-recovery
 format: 2
 title: A Provable pool game's fixed 3,000-gas proof check kills its callback for good
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas is a constant; no proxy, no owner function moves ETH, and the admin can only re-register
   a sender.
@@ -210,6 +210,12 @@ reviews:
     withdrew in full in 2020), and the 0.000126 ETH is unattributed dust with no exit either way; answering sender
     silent since 2021 (dormant). Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). Corrected after PR #107''s
     verifier; a third refuter round agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runtime 0x4374: CALL(3000, 0x01) in the safer_ecrecover idiom; no DELEGATECALL or SELFDESTRUCT; node: no getFund, withdraw or kill selector, pools at 0"
+  claims: "c53ddc564715f5027a2509efe91e9ecf6205403c8783e610b8ab6e7476ce6119"
 related: []
 ---
 
@@ -240,3 +246,4 @@ Unverified code. The Oraclize callback (selector 0x38bbfa50) builds the ecrecove
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: confirmed by a second check of the runtime and every check.

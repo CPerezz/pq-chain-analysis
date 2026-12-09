@@ -13,6 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83'
+  project: special-mechanisms-group
   name: PaymentChannels
   code: verified
   code_url: https://etherscan.io/address/0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83#code
@@ -194,6 +195,14 @@ checks:
   - action
   - justification
   - what
+- id: team
+  source: '0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83'
+  file: src/PaymentChannels.sol
+  line: 27
+  has: 'Copyright (c) 2023 Special Mechanisms Group'
+  says: the source's copyright line names Special Mechanisms Group
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -218,6 +227,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PaymentChannels.sol:689-737 rechecks challenges; 748-775 pays after an existing seven-day timer without recovery; fresh pinned reads confirm 0.5 WETH and zero claimable."
   claims: "d9520d59b0376e3a0b967452ee707fc2959207346a03f898052b673a2bfe26b5"
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "b94d0f8a552c6b4acda84ca652b0954914e6d26ce23cb3e4f1e76106eccbfcfa"
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-checked after merging #258's timed-exit correction with the team name: every check re-read passes; the corrected claims about the seven-day timer (689-737, 748-775) and the team line (PaymentChannels.sol:27) are each backed."
+  claims: "4e10e58e2fb95ab56dbedcaa367afb0fb7e14a61207404fc1a840a1c944c4c0b"
 related: []
 ---
 
@@ -238,6 +259,7 @@ Same code as the filed 0xaffa8300 card, re-checked here. A staker stakes WETH (s
 
 ### Checks
 
+- Team: line 27 of src/PaymentChannels.sol in the verified source reads "Copyright (c) 2023 Special Mechanisms Group".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: taken back without migrating: the staker's timelocked unstake can be challenged by the notary with a newer commitment (lines 668-680, 701), so the staker cannot take back spends alone.
 - Ruled out: an ERC-1271 path: the runtime code has no isValidSignature selector.
