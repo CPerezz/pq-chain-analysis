@@ -4,7 +4,7 @@ format: 2
 title: 'NFT: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Sold out: 3,000 of 3,000 minted. If the owner raises the cap, a signer with real code breaks buy; replace it first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,80 @@ checks:
   - evidence-3
   - justification
   - what
+- id: cap-condition
+  source: '0x9c310a63ee5352d1cdbec32439ce22f0e89d5e14'
+  file: contracts/NFT.sol
+  line: 147
+  has: require(nextTokenId + numTokens <= _getMaxSupply(), "Cannot exceed maxSupply");
+  says: Every buy mints through _mintTokens, which needs the next token id plus the amount within the stored cap
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: cap-slot
+  storage: '0x9c310a63ee5352d1cdbec32439ce22f0e89d5e14'
+  slot: 11
+  is: '0x0000000000000000000000000000000000000000000000000000000000000bb9'
+  says: _maxSupply (slot 11, low 16 bytes) is 3,001 and _locked (next byte) is false at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: next-id
+  storage: '0x9c310a63ee5352d1cdbec32439ce22f0e89d5e14'
+  slot: 2
+  is: '0x0000000000000000000000000000000000000000000000000000000000000bb9'
+  says: The _owners array (slot 2) has 3,001 entries, so the next token id is 3,001 and no positive amount fits
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: supply
+  call: '0x9c310a63ee5352d1cdbec32439ce22f0e89d5e14'
+  fn: totalSupply()(uint256)
+  is: '3000'
+  says: 3,000 tokens exist at the block
+  for:
+  - what
+  - justification
+  - evidence-3
+- id: cap-setter
+  source: '0x9c310a63ee5352d1cdbec32439ce22f0e89d5e14'
+  file: contracts/NFT.sol
+  line: 214
+  has: function updateMaxSupply(uint128 maxSupply) public onlyOwner
+  says: The owner can raise the cap while the contract is not locked
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x9c310a63ee5352d1cdbec32439ce22f0e89d5e14'
+  fn: owner()(address)
+  is: '0x16d2a9516e8ce2c3b99f6f002b643bb9d2ce8b4c'
+  says: The owner can raise the cap and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x16d2a9516e8ce2c3b99f6f002b643bb9d2ce8b4c'
+  is: empty
+  says: The owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0x16d2a9516e8ce2c3b99f6f002b643bb9d2ce8b4c'
+  min: 1
+  says: The owner has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -90,19 +164,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buy's checkSig (NFT.sol:171) is the only recover; next id 3001 = cap 3001, _locked false; live EOA owner can updateMaxSupply and changeSigner"
+  claims: "a6cabb7b32ba48eb75caaabb92454310d653e2724a4c0beb76ea022a61e53e7e"
 related: []
 ---
 
 ## What happens
 
-NFT checks an ECDSA signature in checkSig and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. changeSigner changes the signer.
+NFT sells tokens through buy, which needs the stored signer's ECDSA signature. It is dormant: all 3,000 tokens are minted and the cap is reached. The owner can raise the cap; then buys fail if the signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [checkSig](https://etherscan.io/address/0x9c310a63ee5352d1cdbec32439ce22f0e89d5e14#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [changeSigner](https://etherscan.io/address/0x9c310a63ee5352d1cdbec32439ce22f0e89d5e14#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x0ab0…02b3](https://etherscan.io/address/0x0ab094221e13a4c781b908f0916c0ba0538b02b3), an account without code.
+- [buy](https://etherscan.io/address/0x9c310a63ee5352d1cdbec32439ce22f0e89d5e14#code) checks an ECDSA signature against the stored signer, then mints only within the stored cap.
+- [updateMaxSupply and changeSigner](https://etherscan.io/address/0x9c310a63ee5352d1cdbec32439ce22f0e89d5e14#code) raise the cap and replace the signer; only the owner can call them.
+- 3,000 tokens exist and the cap is reached; the owner is [0x16d2…8b4c](https://etherscan.io/address/0x16d2a9516e8ce2c3b99f6f002b643bb9d2ce8b4c), an account without code.
 
 ## Reviewer notes
 
@@ -114,7 +194,7 @@ checkSig (contracts/NFT.sol, line 157) recovers a signer on line 171 and tests i
 
 - Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-06-19, recovering 0x0ab0…02b3; 27 transactions called the address in the 90 days before the block.
+- The signature path is dormant: buy, the only function that recovers, mints through _mintTokens (line 147), which needs the next id (3,001, the _owners length in slot 2) plus at least 1 within _maxSupply (3,001, slot 11). The owner, an account without code that has sent transactions, can raise it with updateMaxSupply (line 214) while _locked is false; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -122,3 +202,4 @@ checkSig (contracts/NFT.sol, line 157) recovers a signer on line 171 and tests i
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the reached cap of 3,000 tokens and the owner's updateMaxSupply that reopens it; migration notice and rating stand.
