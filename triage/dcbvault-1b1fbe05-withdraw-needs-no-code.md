@@ -1,7 +1,7 @@
 ---
 id: dcbvault-1b1fbe05-withdraw-needs-no-code
 format: 2
-title: Stakers who move their account to code can no longer withdraw from this DCB vault
+title: Stakers who move their account to code can no longer withdraw from this vault
 status: candidate
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a staker moves its account to code; then only an upgrade by the proxy's owner frees it."

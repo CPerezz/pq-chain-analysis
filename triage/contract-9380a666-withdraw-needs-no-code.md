@@ -1,7 +1,7 @@
 ---
 id: contract-9380a666-withdraw-needs-no-code
 format: 2
-title: Players who move their account to code can no longer take winnings from this game
+title: Players who move their account to code can no longer take winnings here
 status: candidate
 severity: INFORMATIONAL
 justification: Nothing breaks unless a player moves its account to code; its admin can still pay out the whole balance.
@@ -126,8 +126,8 @@ related: []
 ## What happens
 
 This unverified game holds 43 ETH and pays players' winnings only through take functions that refuse any caller with
-code. A player whose account moves to code, as accounts moving to post-quantum keys do, can no longer take them; only
-the game's admin, who can send out the whole balance, could still pay that player.
+code. A player whose account moves to code can no longer take them; only the game's admin, who can send out the
+whole balance, could still pay that player.
 
 ## Evidence
 
