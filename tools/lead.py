@@ -144,11 +144,12 @@ def left_behind(ahead: dict[int, tuple[str, int]]) -> list[dict]:
             for n, (b, k) in sorted(ahead.items()) if k]
 
 
-def verdicts(comments: list[dict], window: str) -> list[dict]:
+def verdicts(comments: list[dict], window: str, readings: set[int] | None = None) -> list[dict]:
     """Second readings' verdicts in WINDOW, one per card read: {issue, source, card, verdict, class, reason, family,
     model}. A comment's fenced `verdicts <source>` blocks hold tools/verify_card.py's TSV rows (ROWS); a comment with
     none, from before them, gives one verdict per line that says `**holds**`, `**false**` and so on, its source the
-    task. The gate's own comments are no reading."""
+    task, but only on an issue of READINGS (the `stream:verify` tasks) when given: a health report or a tool review
+    that quotes a verdict is no reading. The gate's own comments are no reading."""
     out = []
     for c in comments:
         if c["at"] < window or c["login"] == "github-actions[bot]":
@@ -161,7 +162,7 @@ def verdicts(comments: list[dict], window: str) -> list[dict]:
                 if line.strip() and cells[0] != ROWS[0]:
                     out.append({"issue": issue, "source": source.strip() or f"#{issue}",
                                 **dict(zip(ROWS, [x.strip() for x in cells] + [""] * len(ROWS)))})
-        for line in [] if blocks else body.splitlines():
+        for line in [] if blocks or (readings is not None and issue not in readings) else body.splitlines():
             if m := PROSE.search(line):
                 cls = "" if m.group(1).lower() in ("holds", "accept", "accepted") else m.group(1).lower().replace(" ", "-")
                 card = re.search(r"`([^`]+)`", line)
@@ -556,7 +557,8 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     signals = (same_reason(reasons) + gate_side(said, recent) + collisions({n: a for n, a in added.items() if a}, on_main)
                + left_behind(ahead) + audit_causes(comments, window) + reader_refusals(comments, window))
     tracked = file_signals(repo, signals, agent if file else None) if signals else {}
-    read = rates(verdicts(comments, window))
+    tasks = {i["number"] for i in gate.gh_list(f"repos/{repo}/issues", "{number}", "state=all", "labels=stream:verify", "per_page=100")}
+    read = rates(verdicts(comments, window, tasks))
     out += ["", "## Second readings by source", ""]
     out += ["| Source | Cards read | Wrong | Share | Readers |", "|---|---|---|---|---|", *read] if read else ["- none"]
     out += ["", "## Friction", ""]
@@ -680,6 +682,11 @@ def selftest() -> int:
     assert [(v["source"], v["card"], v["class"]) for v in said] == [
         ("reader-10", "e", ""), ("reader-10", "f", "false"), ("reader-10", "e", "unproven"), ("#701", "g", "duplicate"), ("#701", "h", "false"),
         ("#347", "a", "false"), ("#347", "b", ""), ("#347", "c", "false"), ("#335", "d", "false")], said
+    health = [{"issue": 209, "at": day(2, 0), "login": "lead", "body": "- `z`: **false**: a reader's line, quoted in the health report"},
+              {"issue": 797, "at": day(2, 0), "login": "q", "body": "Review verdict: **false** for `tools/gate.py` line 9"}]
+    scoped = verdicts(health + tsv + readings, day(1, 0), {347, 335})
+    assert [v["card"] for v in scoped] == [v["card"] for v in said], \
+        f"prose on an issue that is not a reading task (a health report, a tool review) is not counted; rows count anywhere: {scoped}"
     assert said[1]["reason"] == "the mint is paused at the block" and said[1]["family"] == "openai", "the row's columns, by name"
     assert rates(said) == ["| #335 | 1 | 1 | 100% | - |", "| #347 | 3 | 2 | 67% | - |", "| #701 | 2 | 1 | 50% | xai |",
                            "| reader-10 | 2 | 2 | 100% | openai |"], \
