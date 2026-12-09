@@ -4,7 +4,7 @@ format: 2
 title: HashKey Chain's fault proofs can be won on a forged blob opening
 status: confirmed
 severity: LOW
-justification: A batcher setting (posting calldata, not blobs) already removes the path; no contract change needed.
+justification: A batcher setting (calldata, not blobs) protects new batches; posted blobs stay disputable until windows close.
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Have the batcher post data as calldata, not type-3 blob transactions, before the KZG setup can be broken.
+action: Have the batcher post data as calldata, not blobs, and let disputes over earlier blobs run out their windows before KZG can break.
 evidence_level: source
 primitive: kzg
 checks:
@@ -127,6 +127,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:291-338 stores y once 0x0a accepts; HashKey game 0x77908cb8 -> VM 0x7447b25b -> this oracle; cited batch is type-3 from the batcherHash address"
   claims: "a1514229e39b851845441174bb20d61cbd8098126dd1e44a9dd953e738b1b5e6"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:291-338 stores y once 0x0a accepts; HashKey game 0x77908cb8 -> VM 0x7447b25b -> this oracle; cited batch is type-3 from the batcherHash address"
+  claims: "6c6a29ecd2e3e46178321804a3a63b6a1f066fda053f627b5c399b494b98f93f"
 related: [preimageoracle-5b9bef4d-fault-proof-precompile]
 ---
 
@@ -153,6 +159,7 @@ Separate root issue from [[preimageoracle-5b9bef4d-fault-proof-precompile]]: tha
 - Chain read from the study's [consumers](https://github.com/CPerezz/pq-chain-analysis/blob/86507b9d77f948595a7f41dca46bd53fe22a9f45/studies/eip-8151-impact/results/area-s/consumers-at-block.json): HashKey Chain's game uses this oracle, names a proposer (permissioned, not open to anyone).
 - Value: HashKey Chain's portal and bridge holdings from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json).
 - Rating: a dispute can only be won on a forged opening while the batcher is still posting blobs for the period in question; the batcher is one known, already-identified operator, and can post calldata instead with no contract change. LOW, matching the OP Mainnet card on the same mechanism.
+- Dispute window: switching to calldata stops new blob dependence only; a dispute that can still reference a blob posted earlier stays open to a forged opening until its window closes (#481 second reading).
 
 ### History
 

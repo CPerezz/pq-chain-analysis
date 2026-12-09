@@ -4,7 +4,7 @@ format: 2
 title: Highway bridge pays out on relayer signatures a quantum attacker could forge
 status: confirmed
 severity: MEDIUM
-justification: Forged BLS12-381 relayer signatures would release the bridge escrow; the fix is an upgrade by its admin Safe.
+justification: Forged relayer BLS keys and one relayer's operational key would release the escrow; its admin Safe can upgrade.
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -74,7 +74,26 @@ checks:
   line: 467
   has: uint32 senderRelayerId = registry.getRelayerIdByOperationalKey(msg.sender);
   says: the caller must be a registered relayer's operational account
-  for: [notes]
+  for: [notes, what]
+- id: registry-slot
+  storage: "0xc520d0260bb276ef3407979fdc54b0e85ca0cbcc"
+  slot: 3
+  is: "0x000000000000000000000000efd426a93a1e9fff9474de27b876789bdb2fded8"
+  says: the executor reads relayers from the registry at 0xefd426a9
+  for: [evidence-3]
+- id: operational-caller
+  call: "0xefd426a93a1e9fff9474de27b876789bdb2fded8"
+  fn: getRelayerIdByOperationalKey(address)(uint32)
+  args: ["0x4d6109079715c8a32dd60c57df71d0287a977e04"]
+  is: 3031
+  says: 0x4d61…7e04 is relayer 3031's registered operational account
+  for: [what, evidence-3, justification]
+- id: operational-call
+  tx: "0x25bea9f9b042dc5f8cccc425a973eff6f778d2d96ee40775f317cd5833f2980b"
+  to: "0xc520d0260bb276ef3407979fdc54b0e85ca0cbcc"
+  ok: true
+  says: that account executed a token message on the executor in block 26,358,459
+  for: [evidence-3]
 - id: escrow-slot
   storage: "0xc520d0260bb276ef3407979fdc54b0e85ca0cbcc"
   slot: 2
@@ -134,23 +153,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySignature (ExecutorLogic.sol:404-608) needs 86 of 128 committee BLS keys, pairing 0x0f; a verified message releases from escrow (line 365); proxy admin owned by a Safe"
   claims: "890fb74ae732b2885763b88a1120d6538c7e7ba968a338576988d2b74d91e80e"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignature (ExecutorLogic.sol:404-608) needs 86 of 128 BLS12-381 signers plus a registered operational caller (467; relayer 3031's 0x4d61 read on the registry); release at 365"
+  claims: "e7ca46102412cb871e854234fb5de1570c2c20bba4749f25b3ca7f675de702d9"
 related: []
 ---
 
 ## What happens
 
-This executor runs messages arriving over the Highway bridge. It accepts one when 86 of a 128-relayer committee sign it with a combined BLS12-381 signature, then releases tokens from the bridge escrow. A quantum attacker who recovers enough relayer keys can sign any message and empty the escrow.
+This executor runs Highway bridge messages. It accepts one when 86 of 128 committee relayers sign it with a combined BLS12-381 signature and a relayer's registered operational account submits it, then releases tokens from the escrow. Recovering enough relayer keys and one operational key empties it.
 
 ## Evidence
 
 - [verifySignature](https://etherscan.io/address/0xd74e8d172337815a04a86ec2edc574fc26ced313#code) accepts a message on an aggregate BLS signature checked with the BLS12-381 pairing precompile.
 - A verified message [releases tokens](https://etherscan.io/address/0xd74e8d172337815a04a86ec2edc574fc26ced313#code) from the [escrow](https://etherscan.io/address/0x8e2bfee1718e40d332916735cd107144859069a8), which holds about 73,800 USDC.
+- The sender must be a relayer's registered operational account, such as [0x4d61…7e04](https://etherscan.io/address/0x4d6109079715c8a32dd60c57df71d0287a977e04) (relayer 3031), which executed a message.
 
 ## Reviewer notes
 
 ### Mechanism
 
-`executeMessage`, `executeMessageToken` and `executeMessagePayload` call `verifyMessage` (ExecutorLogic.sol line 378), which checks replay and TTL, then `verifySignature` (line 404): the caller must be the relayer named in the proof (line 467) and in the epoch's active set; the committee is drawn from the epoch's randomness; each signer's key must hash to the registry's stored hash (line 582); at least 86 of 128 seats must sign (BLS12381.sol line 32); the keys are aggregated and the signature is checked with hash-to-G2 and the pairing precompile 0x0f (line 249). `_processInboundTokenLeg` then mints or releases from `chainConfig.bridge.escrow` (line 365). A quantum attacker recovers BLS secret keys from the registered public keys, and the secp256k1 key of one relayer's operational account, and can then release any amount.
+`executeMessage`, `executeMessageToken` and `executeMessagePayload` call `verifyMessage` (ExecutorLogic.sol line 378), which checks replay and TTL, then `verifySignature` (line 404): the caller must be the relayer named in the proof (line 467) and in the epoch's active set; the committee is drawn from the epoch's randomness; each signer's key must hash to the registry's stored hash (line 582); at least 86 of 128 seats must sign (BLS12381.sol line 32); the keys are aggregated and the signature is checked with hash-to-G2 and the pairing precompile 0x0f (line 249). `_processInboundTokenLeg` then mints or releases from `chainConfig.bridge.escrow` (line 365). A quantum attacker recovers BLS secret keys from the registered public keys, and the secp256k1 key of one relayer's operational account (such as relayer 3031's, 0x4d61…7e04), and can then release the escrow, message by message within each message's maxAmount (line 756).
 
 ### Checks
 

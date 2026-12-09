@@ -4,7 +4,7 @@ format: 2
 title: Tokamak channel vault pays out on proofs a quantum attacker could forge
 status: confirmed
 severity: MEDIUM
-justification: A forged BLS12-381 Groth16 proof would credit any balance and release the vault's TON; the owner can upgrade.
+justification: A forged BLS12-381 Groth16 proof credits an unbacked balance, paid from the vault's TON; the owner can upgrade.
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -163,12 +163,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawFromChannelVault credits the difference (L1TokenVault.sol:176) once the immutable BLS12-381 grothVerifier accepts (333-335); claimToWallet pays TON (267); UUPS onlyOwner (346)"
   claims: "b2c28e5e96a52241c88671f6b05070286ea661879f6a77cec3f96c75897b36a4"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawFromChannelVault credits once the immutable BLS12-381 Groth16 verifier accepts (L1TokenVault.sol:176, 333-335); claimToWallet pays from the TON held (267); owner upgrades (346)"
+  claims: "01a6bf12b08d1101d0ccb0a729a04ebb497f51bc5c07f3607a533b66c5c3ab4d"
 related: []
 ---
 
 ## What happens
 
-This vault holds the TON that users bring into Tokamak's zk channels. A user takes value out of a channel with a Groth16 proof over the BLS12-381 curve, and the vault then pays the user. A quantum attacker who recovers the setup trapdoor can prove a withdrawal of any amount and empty the vault.
+This vault holds the TON that users bring into Tokamak's zk channels. A user takes value out of a channel with a Groth16 proof over the BLS12-381 curve, and the vault then pays the user. With the setup trapdoor, an attacker proves an unbacked withdrawal credit, paid up to the TON the vault holds.
 
 ## Evidence
 
