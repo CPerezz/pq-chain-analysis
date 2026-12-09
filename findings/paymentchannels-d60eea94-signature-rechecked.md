@@ -13,6 +13,7 @@ block: 26438999
 contract:
   address: '0xd60eea947aae39e507430b30ce11f142304d9cb1'
   name: PaymentChannels
+  project: special-mechanisms-group
   code: verified
   code_url: https://etherscan.io/address/0xd60eea947aae39e507430b30ce11f142304d9cb1#code
   copies: 1
@@ -28,6 +29,13 @@ action: Settle stake commitments soon after they are signed, and deploy a versio
   have real code through ERC-1271.
 evidence_level: source
 checks:
+- id: project
+  source: '0xd60eea947aae39e507430b30ce11f142304d9cb1'
+  file: src/PaymentChannels.sol
+  line: 24
+  has: Copyright (c) 2023 Special Mechanisms Group
+  says: the contract's own header names Special Mechanisms Group as its copyright holder
+  for: [notes]
 - id: settle-staker
   source: '0xd60eea947aae39e507430b30ce11f142304d9cb1'
   file: src/PaymentChannels.sol
@@ -156,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PaymentChannels.sol:837-886 rechecks challenges; 897-926 pays ETH after an existing seven-day timer without recovery if the recipient accepts it; the corrected notes state this boundary."
   claims: "8175ae0bf4579fa25c15008b31b28f0c08157f04d2bd4a908ff11917934450c7"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: src/PaymentChannels.sol:24 names Special Mechanisms Group as copyright holder, author SMG on the next lines; every other check re-runs ok, claims as #258 confirmed them"
+  claims: "0150ea5369e5e6b9de4b495dc354c9973a01ba2e302d2504e0bf925197b860f2"
 related: []
 ---
 
@@ -176,6 +190,7 @@ settleStakeCommitments (750-808) requires each stakerSignature to recover to com
 
 ### Checks
 
+- Team attribution: PaymentChannels.sol:24 reads Copyright (c) 2023 Special Mechanisms Group, and the next lines credit author SMG.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: the signer taking it back without migrating: a timelocked unstake with an older commitment can be challenged by the stake notary with a newer one (line 850).
 - Ruled out: an ERC-1271 path for stakers with real code: none in settleStakeCommitments, unstake or startTimelockedUnstake (lines 778-788, 857, 967).
