@@ -57,6 +57,20 @@ checks:
   - evidence-1
   - justification
   - what
+- id: escrow-dual
+  call: '0xdbd849acc6ba61f461cb8a41bbaee2d673ca02d9'
+  fn: getVerifier()(address)
+  is: '0x47fc5273145e053a18c0bbf6d88f8d6d573c3d0e'
+  says: Chain 543210's diamond names the DualVerifier that routes proofs to this leg.
+  for:
+  - notes
+- id: escrow-leg
+  call: '0x47fc5273145e053a18c0bbf6d88f8d6d573c3d0e'
+  fn: FFLONK_VERIFIER()(address)
+  is: '0x9f5c39a2790f38542065e7854b90407371923375'
+  says: The DualVerifier routes proofs of this type to this address.
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -70,7 +84,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: escrow-dual/escrow-leg: a live chain's getVerifier names the DualVerifier whose leg getter is this address; $0 held is right, its escrow counts once on that DualVerifier's card"
+  claims: "5f76d3950a9e5a948650061ed78a08f89d945c362ea0fff179480a8d032aad38"
 related: []
 ---
 
@@ -93,8 +113,10 @@ The fflonk verifier rebuilds the proof's commitments with point_mul (line 1501, 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: The contract itself is not upgradeable and holds no funds.
+- Value: proofs reach this leg through DualVerifier 0x47fc5273, which chain 543210's diamond names; the escrow it guards ($465,780) is counted once, on that card, so this card keeps $0.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: value kept at $0: the escrow this leg guards is counted on its DualVerifier's card.

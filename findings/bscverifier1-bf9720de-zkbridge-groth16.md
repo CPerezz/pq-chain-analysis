@@ -20,8 +20,8 @@ contract:
   copies: 1
   upgradeable: 'no'
 value:
-  usd: 0
-  basis: held
+  usd: 68
+  basis: escrow
 activity:
   txs_90d: 0
 impact: funds-loss
@@ -76,6 +76,68 @@ checks:
   for:
   - evidence-3
   - what
+- id: active
+  call: '0x11732663d735db99569bd9fd19dc853fbea48696'
+  fn: blockVerifier(uint256)(address)
+  args:
+  - 1
+  is: '0xbf9720de605b7c3886bc151976a5140b1ae8a3e0'
+  says: 'the BSC block updater''s verifier slot 1 is this address'
+  for:
+  - notes
+- id: chain-link
+  call: '0xa8a4547be2ece6dde2dd91b4a5adfe4a043b21c7'
+  fn: blockUpdaters(uint16)(address)
+  args:
+  - 3
+  is: '0x11732663d735db99569bd9fd19dc853fbea48696'
+  says: 'the zkBridge V1 endpoint routes chain id 3 (BSC) to this updater'
+  for:
+  - notes
+- id: pool-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x89a56ff41a4be1360f780c5abfba8fd7eced2c7a'
+  is: '5083620827549272'
+  says: 'ETH held by the zkBridge Bridge/Pool contract, in wei'
+  for:
+  - notes
+- id: pool-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x89a56ff41a4be1360f780c5abfba8fd7eced2c7a'
+  is: '59106705'
+  says: 'USDT held by the zkBridge Bridge/Pool contract, in raw token units'
+  for:
+  - notes
+- id: pool-weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x89a56ff41a4be1360f780c5abfba8fd7eced2c7a'
+  is: '100000000000'
+  says: 'WETH held by the zkBridge Bridge/Pool contract, in raw token units'
+  for:
+  - notes
+- id: pool-zkj
+  call: '0xc71b5f631354be6853efe9c3ab6b9590f8302e81'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x89a56ff41a4be1360f780c5abfba8fd7eced2c7a'
+  is: '72381914185344113976372'
+  says: 'ZKJ held by the zkBridge Bridge/Pool contract, in raw token units; ZKJ is not in tools/tokens.json, so it prices as $0'
+  for:
+  - notes
+- id: pool-pay
+  source: '0xb74fc0398cd923be98fb8e27d4aea277fa4c481a'
+  file: src/Bridge.sol
+  line: 120
+  has: 'IERC20(_poolInfo[poolId].token).safeTransfer(recipient, amount);'
+  says: 'zkReceive pays the recipient from the pool''s own balance (ETH at line 118) once the endpoint accepts the block proof'
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -89,7 +151,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: active/chain-link: the updater's verifier slot is this address and endpoint 0xa8a4547b routes the chain to it; the pool's zkBridgeEndpoint() is that endpoint, zkReceive requires it; pool 68.22 USD"
+  claims: "2eaca6ff20a5e2fbfec5e66a97b5056c644d92a658422076abfbc17c030d2f23"
 related: []
 ---
 
@@ -113,8 +181,10 @@ verifyProof(a,b,c,input) (line 180) loads verifyingKey() (lines 167-174, constan
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Contract is not upgradeable and holds no funds itself.
+- Escrow: the zkBridge V1 Bridge/Pool contract (0x89a56ff4…), which pays recipients from its own ETH, USDT and WETH balance once the endpoint's `validateTransactionProof` accepts a block this verifier confirmed; also holds 72.38M ZKJ, not in tools/tokens.json. Same value on every zkBridge V1 verifier card, not additive.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: valued at the escrow a forged proof releases (was 0, held).

@@ -18,8 +18,8 @@ contract:
   copies: 1
   upgradeable: 'no'
 value:
-  usd: 0
-  basis: held
+  usd: 157
+  basis: escrow
 activity:
   txs_90d: 0
 impact: funds-loss
@@ -207,6 +207,12 @@ reviews:
     2-of-3 Safe 0xf3162043 can set that maximum to 0 (checked), one setting that closes forged withdrawals (its
     owners'' own keys could raise it again); the lasting fix is an upgrade: LOW (candidate). Re-rated MEDIUM to
     LOW. The first refuter''s objection was applied; a second round agreed.'
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: wv-const: pool 0x428c850b's WITHDRAW_VERIFIER is this address; repo valuer on the pool gives 156.62 USD, rounding to 157"
+  claims: "8f28e89dbaff1ee4308959f4c84c21f72f7e7184a767d2da8be247ed29a7a5af"
 related: []
 ---
 
@@ -231,8 +237,10 @@ Unverified. The verifier carries gnark's compressProof selector and calls precom
 - Ruled out: a setting that swaps the verifier: its address is a constant in the implementation's code (a withdraw maximum of 0 closes the path instead).
 - Ruled out: nobody able to fix it: the ProxyAdmin owner is a live 2-of-3 Safe.
 - Ruled out: the transfer verifier 0xfd5d3ea5 is the same kind and has its own card (contract-fd5d3ea5-snark-verifier).
+- Escrow: the pool proxy 0x428c850b's 0.0304 ETH, 80.42 USDT and 21.46 USDC (pool-eth, pool-usdt, pool-usdc), 157 USD; the transfer verifier's card carries the same pool, not additive.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: valued at the pool's escrow (was 0, held).

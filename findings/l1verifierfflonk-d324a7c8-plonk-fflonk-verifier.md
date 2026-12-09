@@ -59,6 +59,20 @@ checks:
   - evidence-1
   - justification
   - what
+- id: escrow-dual
+  call: '0xd231e2fd0dec5993fceae3e504930631876e8c63'
+  fn: getVerifier()(address)
+  is: '0x4d335c5c08fec91a39965351abb6e315ad2e9ff3'
+  says: Chain 51888's diamond names the DualVerifier that routes proofs to this leg.
+  for:
+  - notes
+- id: escrow-leg
+  call: '0x4d335c5c08fec91a39965351abb6e315ad2e9ff3'
+  fn: FFLONK_VERIFIER()(address)
+  is: '0xd324a7c8556a059371b207fb96fd77be24e2042c'
+  says: The DualVerifier routes proofs of this type to this address.
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -72,7 +86,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: escrow-dual/escrow-leg: a live chain's getVerifier names the DualVerifier whose leg getter is this address; $0 held is right, its escrow counts once on that DualVerifier's card"
+  claims: "45a2858a5c0d729aabd5222f67c8ab8f52b57de8048e16b3a03a48196ad67c1e"
 related: []
 ---
 
@@ -96,8 +116,10 @@ L1VerifierFflonk is the fflonk leg (proof type 0) of DualVerifier 0x4d335c5c, wh
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: The contract is not upgradeable and has no admin.
 - Ruled out: The contract itself holds no funds; the exposed funds sit in the shared vault.
+- Value: proofs reach this leg through DualVerifier 0x4d335c5c, which chain 51888's diamond names; the escrow it guards ($274) is counted once, on that card, so this card keeps $0.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: value kept at $0: the escrow this leg guards is counted on its DualVerifier's card.

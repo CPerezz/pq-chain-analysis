@@ -57,6 +57,20 @@ checks:
   - evidence-1
   - justification
   - what
+- id: escrow-dual
+  call: '0x7b2da4e77bae0e0d23c53c3be6650497d0576cfc'
+  fn: getVerifier()(address)
+  is: '0xcef0218c0c6db0768e48debee26e41b8dade7081'
+  says: Chain 388's diamond names the DualVerifier that routes proofs to this leg.
+  for:
+  - notes
+- id: escrow-leg
+  call: '0xcef0218c0c6db0768e48debee26e41b8dade7081'
+  fn: FFLONK_VERIFIER()(address)
+  is: '0x8470d6b3fd71b5fe3906b4ea04498d18f721ede9'
+  says: The DualVerifier routes proofs of this type to this address.
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -70,7 +84,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: escrow-dual/escrow-leg: a live chain's getVerifier names the DualVerifier whose leg getter is this address; $0 held is right, its escrow counts once on that DualVerifier's card"
+  claims: "c2e627e61cd13d3da8a1c2673ed2019211e45986ec554e399783eb3b47f8cb96"
 related: []
 ---
 
@@ -94,8 +114,10 @@ The DualVerifier that the ExecutorFacet calls routes type-0 proofs to this fflon
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: This contract holds no funds itself.
 - Ruled out: The inner Boojum STARK is hash-based; only this BN254 wrapper is pre-quantum.
+- Value: proofs reach this leg through DualVerifier 0xcef0218c, which chain 388's diamond names; the escrow it guards ($10,623,463) is counted once, on that card, so this card keeps $0.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: value kept at $0: the escrow this leg guards is counted on its DualVerifier's card.

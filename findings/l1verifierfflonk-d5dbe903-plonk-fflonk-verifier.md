@@ -58,6 +58,20 @@ checks:
   - evidence-1
   - justification
   - what
+- id: escrow-dual
+  call: '0xc8c4cb5af7c723c7efd360898b47920679f92c92'
+  fn: getVerifier()(address)
+  is: '0x53f5de9de3b2da90633a2c74beb3b9912cdd1579'
+  says: Chain 9637's diamond names the DualVerifier that routes proofs to this leg.
+  for:
+  - notes
+- id: escrow-leg
+  call: '0x53f5de9de3b2da90633a2c74beb3b9912cdd1579'
+  fn: FFLONK_VERIFIER()(address)
+  is: '0xd5dbe903f5382b052317d326fa1a7b63710c6a5b'
+  says: The DualVerifier routes proofs of this type to this address.
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -71,7 +85,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: escrow-dual/escrow-leg: a live chain's getVerifier names the DualVerifier whose leg getter is this address; $0 held is right, its escrow counts once on that DualVerifier's card"
+  claims: "31bad94f5a261045a90799349e8db904068fd2c013ca8e37a52786343daba358"
 related: []
 ---
 
@@ -95,8 +115,10 @@ L1VerifierFflonk is a fixed-key fflonk verifier used as the fflonk leg of a Dual
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Not upgradeable: no proxy or admin on this contract.
 - Ruled out: Contract holds about $0 itself; funds sit in the shared L1 vault.
+- Value: proofs reach this leg through DualVerifier 0x53f5de9d, which chain 9637's diamond names; the escrow it guards ($358) is counted once, on that card, so this card keeps $0.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: value kept at $0: the escrow this leg guards is counted on its DualVerifier's card.

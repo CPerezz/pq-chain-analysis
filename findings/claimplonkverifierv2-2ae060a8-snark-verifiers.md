@@ -21,7 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
-  basis: held
+  basis: escrow
 activity:
   txs_90d: 0
 impact: funds-loss
@@ -48,6 +48,36 @@ checks:
   - evidence-1
   - justification
   - what
+- id: escrow-link
+  call: '0x38de07d2526ae929f1903e5f109b70c50e12a8e0'
+  fn: verifier()(address)
+  is: '0x2AE060a830f2f6C7c1CC7D87ea7dE4a8bFc707cd'
+  says: MinterV1V3's verifier getter returns this card's address.
+  for:
+  - notes
+- id: escrow-impl
+  storage: '0x38de07d2526ae929f1903e5f109b70c50e12a8e0'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x9e98569942f7af96f42a8a385297156248c9a030'
+  says: The minter proxy runs MinterV1V3.
+  for:
+  - notes
+- id: escrow-token
+  call: '0x38de07d2526ae929f1903e5f109b70c50e12a8e0'
+  fn: token()(address)
+  is: '0xe24e207c6156241cafb41d025b3b5f0677114c81'
+  says: The minter pays claims in this ITX token.
+  for:
+  - notes
+- id: escrow-balance
+  call: '0xe24e207c6156241cafb41d025b3b5f0677114c81'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x38de07d2526ae929f1903e5f109b70c50e12a8e0'
+  is: '162063166395000000000000000'
+  says: ITX held by the minter, in raw token units; ITX has no Chainlink feed in tools/tokens.json, so it prices as $0.
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -61,7 +91,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: escrow-link: the minter's verifier() is this address; it holds 162.06M ITX (escrow-balance), absent from tools/tokens.json, so 0 USD escrow, stated in notes"
+  claims: "64b579430895e307989d5df0624f72e2bfca62c3a000aa5c2a6559a9c7ad1ed2"
 related: []
 ---
 
@@ -84,8 +120,10 @@ Verify (line 178) runs the gnark PLONK checks. batch_verify_multi_points multipl
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: This contract is not upgradeable and holds no funds itself.
+- Escrow: MinterV1V3.claimTokens (line 95) pays claim.amount of its own ITX balance to claim.recipient once this verifier accepts the proof; the minter holds about 162.06M ITX. ITX has no Chainlink feed in tools/tokens.json, so this prices as $0.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: basis set to escrow (was held); the minter's ~162.06M ITX is unpriced by tools/tokens.json, so usd stays 0.

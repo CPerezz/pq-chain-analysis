@@ -20,7 +20,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
-  basis: held
+  basis: escrow
 activity:
   txs_90d: 0
 impact: funds-loss
@@ -51,6 +51,56 @@ checks:
   - evidence-1
   - justification
   - what
+- id: escrow-link
+  call: '0x1f0f891fb88287091dfc6225038336207374ec79'
+  fn: redeemVerifier()(address)
+  is: '0xf3C2d0D821eC7343160adeDDD5559b745bB12BE2'
+  says: BtcTxVerifier's redeem-verifier getter returns this card's address.
+  for:
+  - notes
+- id: escrow-updateredeem
+  source: '0xf90966fd006a5b18cb0e3a0568226010ced426fd'
+  file: contracts/deposit-redeem/zkBTCBridge.sol
+  line: 359
+  has: if (!txVerifier.verifyRedeemTx(params, txid, changeAmount, minerReward, proofData, getRaiseIf(params.txBlockHash, changeAmount))) {
+  says: updateRedeem requires this verifier (via BtcTxVerifier) to accept the proof before anything else runs.
+  for:
+  - notes
+- id: escrow-reward-call
+  source: '0xf90966fd006a5b18cb0e3a0568226010ced426fd'
+  file: contracts/deposit-redeem/zkBTCBridge.sol
+  line: 375
+  has: feeAccount.splitUpdateChangeReward(minerReward, params.zkpMiner, txid);
+  says: Once the proof passes, updateRedeem pays its caller-supplied minerReward to its caller-supplied zkpMiner.
+  for:
+  - notes
+- id: escrow-reward-branch
+  source: '0x7be6f1ecac63c8562da8ff769347c45fc4590bfb'
+  file: contracts/deposit-redeem/FeePool.sol
+  lines:
+  - 362
+  - 369
+  has: zkBTCInterface.operatorTransferFrom(TEMP_HOLDER_ADDRESS, zkpMiner, minerZkbtcReward);
+  says: A minerReward above type(uint128).max pays real zkBTC out of TEMP_HOLDER_ADDRESS instead of minting L2 reward tokens.
+  for:
+  - notes
+- id: escrow-holder-const
+  source: '0x7be6f1ecac63c8562da8ff769347c45fc4590bfb'
+  file: contracts/deposit-redeem/FeePool.sol
+  line: 59
+  has: address public constant TEMP_HOLDER_ADDRESS = address(1234567890);
+  says: TEMP_HOLDER_ADDRESS is the fixed internal zkBTC holding spot this payout draws from.
+  for:
+  - notes
+- id: escrow-balance
+  call: '0x199cc8f0ac008bdc8cf0b1ccd5187f84e168c4d2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x00000000000000000000000000000000499602D2'
+  is: '0'
+  says: TEMP_HOLDER_ADDRESS holds no zkBTC at this card's block.
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -64,7 +114,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: FeePool.sol 362-369: a reward above uint128 max is paid via operatorTransferFrom from TEMP_HOLDER_ADDRESS (line 59); the bridge holds FeePool's admin role; holder has 0 zkBTC"
+  claims: "6ecbc3bfd54dda7c9b6c9095ae7432dbce81429fa4c71bf020833f8f01787374"
 related: []
 ---
 
@@ -88,8 +144,10 @@ zkBTCBridge.updateRedeem(params, txid, minerReward, proofData) calls BtcTxVerifi
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Not upgradeable: no proxy or admin functions in the bytecode.
 - Ruled out: The precompile at 0x02 is SHA-256 (transcript hashing), not BLS12-381.
+- Escrow: a forged redeem proof reaches FeePool.splitUpdateChangeReward (zkBTCBridge.sol line 375) with an attacker-chosen minerReward and zkpMiner; above type(uint128).max this pays real zkBTC out of TEMP_HOLDER_ADDRESS (FeePool.sol lines 362-369), not a reward mint. TEMP_HOLDER_ADDRESS holds 0 zkBTC at this block, and zkBTC has no Chainlink feed in tools/tokens.json, so usd stays 0 either way.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: basis set to escrow (was held): a forged redeem proof's payout path draws from TEMP_HOLDER_ADDRESS's zkBTC, which is unpriced and currently empty, so usd stays 0.

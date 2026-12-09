@@ -20,8 +20,8 @@ contract:
   copies: 1
   upgradeable: 'no'
 value:
-  usd: 0
-  basis: held
+  usd: 25850916
+  basis: escrow
 activity:
   txs_90d: 869
 impact: funds-loss
@@ -90,6 +90,271 @@ checks:
   for:
   - evidence-2
   - what
+- id: escrow-chain-verifier
+  call: '0xa13baf47339d63b743e7da8741db5456dac1e556'
+  fn: verifier()(address)
+  is: '0x4cea3e866e7c57fd75cb0ca3e9f5f1151d4ead3f'
+  says: ScrollChain checks bundle proofs through this MultipleVersionRollupVerifier.
+  for:
+  - notes
+- id: escrow-version-10
+  call: '0x4cea3e866e7c57fd75cb0ca3e9f5f1151d4ead3f'
+  fn: latestVerifier(uint256)(uint64,address)
+  args:
+  - 10
+  is: [0, '0xb15417122fb6e853d84e498517268d33d7301e74']
+  says: The rollup verifier's latest verifier for batch version 10.
+  for:
+  - notes
+- id: escrow-version-10-now
+  call: '0x4cea3e866e7c57fd75cb0ca3e9f5f1151d4ead3f'
+  fn: getVerifier(uint256,uint256)(address)
+  args:
+  - 10
+  - 520996
+  is: '0xb15417122fb6e853d84e498517268d33d7301e74'
+  says: Version 10 batches up to the last finalized one are checked by this verifier.
+  for:
+  - notes
+- id: escrow-plonk
+  call: '0xb15417122fb6e853d84e498517268d33d7301e74'
+  fn: plonkVerifier()(address)
+  is: '0x0d2a59fd7060460f07c30c2817b4e79576da01c6'
+  says: The version-10 verifier hands the proof to this card's address.
+  for:
+  - notes
+- id: escrow-plonk-call
+  source: '0xb15417122fb6e853d84e498517268d33d7301e74'
+  file: src/libraries/verifier/ZkEvmVerifierPostFeynman.sol
+  line: 84
+  has: IOpenVmHalo2Verifier(plonkVerifier).verify(
+  says: The version-10 verifier calls its plonk verifier on every bundle proof.
+  for:
+  - notes
+- id: escrow-last-finalized
+  call: '0xa13baf47339d63b743e7da8741db5456dac1e556'
+  fn: lastFinalizedBatchIndex()(uint256)
+  is: '520996'
+  says: The last batch ScrollChain finalized before the card's block.
+  for:
+  - notes
+- id: escrow-last-finalize-tx
+  tx: '0x31c56b36f08bec85393cd4034736452901740007a8040cac2d920293c9f2babc'
+  to: '0xa13baf47339d63b743e7da8741db5456dac1e556'
+  ok: true
+  says: The finalization of batch 520,996, whose batch header carries version 10.
+  for:
+  - notes
+- id: escrow-chain-impl
+  storage: '0xa13baf47339d63b743e7da8741db5456dac1e556'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000000a20703878e68e587c59204cc0ea86098b8c3ba7'
+  says: ScrollChain runs the implementation at 0x0a207038.
+  for:
+  - notes
+- id: escrow-chain-verify
+  source: '0x0a20703878e68e587c59204cc0ea86098b8c3ba7'
+  file: src/L1/rollup/ScrollChain.sol
+  line: 686
+  has: IRollupVerifier(verifier).verifyBundleProof(version, batchIndex, aggrProof, publicInputs);
+  says: ScrollChain finalizes a bundle, with its withdraw root, only after the verifier accepts its proof.
+  for:
+  - notes
+- id: escrow-chain-withdraw-root
+  source: '0x0a20703878e68e587c59204cc0ea86098b8c3ba7'
+  file: src/L1/rollup/ScrollChain.sol
+  line: 577
+  has: withdrawRoots[batchIndex] = withdrawRoot;
+  says: The proven withdraw root is stored for the finalized batch.
+  for:
+  - notes
+- id: escrow-messenger-rollup
+  call: '0x6774bcbd5cecef1336b5300fb5186a12ddd8b367'
+  fn: rollup()(address)
+  is: '0xa13baf47339d63b743e7da8741db5456dac1e556'
+  says: L1ScrollMessenger trusts this ScrollChain.
+  for:
+  - notes
+- id: escrow-messenger-impl
+  storage: '0x6774bcbd5cecef1336b5300fb5186a12ddd8b367'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x00000000000000000000000079b6eabffaa958fdf2aa2bf632878bd323dcbf69'
+  says: L1ScrollMessenger runs the implementation at 0x79b6eabf.
+  for:
+  - notes
+- id: escrow-messenger-relay
+  source: '0x79b6eabffaa958fdf2aa2bf632878bd323dcbf69'
+  file: src/L1/L1ScrollMessenger.sol
+  lines: [188, 189]
+  has: require(IScrollChain(rollup).isBatchFinalized(_proof.batchIndex), "Batch is not finalized"); bytes32 _messageRoot = IScrollChain(rollup).withdrawRoots(_proof.batchIndex);
+  says: The messenger relays an L2 message, with its ETH, against a finalized batch's withdraw root.
+  for:
+  - notes
+- id: escrow-messenger-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x6774bcbd5cecef1336b5300fb5186a12ddd8b367'
+  is: '9534059722096410311309'
+  says: ETH held by L1ScrollMessenger, in wei.
+  for:
+  - notes
+- id: escrow-gateway-impl
+  storage: '0xd8a791fe2be73eb6e6cf1eb0cb3f36adc9b3f8f9'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x000000000000000000000000ff8238be22cc583b3d69a76da9d84da7788c0ee9'
+  says: The standard ERC20 gateway runs the implementation at 0xff8238be.
+  for:
+  - notes
+- id: escrow-gateway-pay
+  source: '0xff8238be22cc583b3d69a76da9d84da7788c0ee9'
+  file: src/L1/gateways/L1ERC20Gateway.sol
+  lines: [69, 74]
+  has: IERC20Upgradeable(_l1Token).safeTransfer(_to, _amount);
+  says: A gateway pays out a withdrawal relayed by the messenger from its L2 counterpart.
+  for:
+  - notes
+- id: escrow-gateway-counterpart
+  source: '0xff8238be22cc583b3d69a76da9d84da7788c0ee9'
+  file: src/libraries/gateway/ScrollGatewayBase.sol
+  line: 59
+  has: if (counterpart != IScrollMessenger(messenger).xDomainMessageSender()) {
+  says: The gateway accepts only a message the messenger relays from its counterpart.
+  for:
+  - notes
+- id: escrow-gw-default
+  call: '0xf8b1378579659d8f7ee5f3c929c2f3e332e41fd6'
+  fn: defaultERC20Gateway()(address)
+  is: '0xd8a791fe2be73eb6e6cf1eb0cb3f36adc9b3f8f9'
+  says: Scroll's gateway router sends tokens with no gateway of their own through the standard ERC20 gateway.
+  for:
+  - notes
+- id: escrow-gw-usdc
+  call: '0xf8b1378579659d8f7ee5f3c929c2f3e332e41fd6'
+  fn: getERC20Gateway(address)(address)
+  args:
+  - '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  is: '0xf1af3b23de0a5ca3cab7261cb0061c0d779a5c7b'
+  says: Scroll's gateway router sends USDC through this gateway.
+  for:
+  - notes
+- id: escrow-gw-wsteth
+  call: '0xf8b1378579659d8f7ee5f3c929c2f3e332e41fd6'
+  fn: getERC20Gateway(address)(address)
+  args:
+  - '0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0'
+  is: '0x6625c6332c9f91f2d27c304e729b86db87a3f504'
+  says: Scroll's gateway router sends wstETH through this gateway.
+  for:
+  - notes
+- id: escrow-gw-dai
+  call: '0xf8b1378579659d8f7ee5f3c929c2f3e332e41fd6'
+  fn: getERC20Gateway(address)(address)
+  args:
+  - '0x6b175474e89094c44da98b954eedeac495271d0f'
+  is: '0x67260a8b73c5b77b55c1805218a42a7a6f98f515'
+  says: Scroll's gateway router sends DAI through this gateway.
+  for:
+  - notes
+- id: escrow-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd8a791fe2be73eb6e6cf1eb0cb3f36adc9b3f8f9'
+  is: '4129438382165'
+  says: USDT held by Scroll's standard ERC20 gateway, in raw token units.
+  for:
+  - notes
+- id: escrow-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xf1af3b23de0a5ca3cab7261cb0061c0d779a5c7b'
+  is: '3907017615715'
+  says: USDC held by Scroll's USDC gateway, in raw token units.
+  for:
+  - notes
+- id: escrow-wsteth
+  call: '0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x6625c6332c9f91f2d27c304e729b86db87a3f504'
+  is: '132725821873502182915'
+  says: wstETH held by Scroll's wstETH gateway, in raw token units.
+  for:
+  - notes
+- id: escrow-wbtc
+  call: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd8a791fe2be73eb6e6cf1eb0cb3f36adc9b3f8f9'
+  is: '379805315'
+  says: WBTC held by Scroll's standard ERC20 gateway, in raw token units.
+  for:
+  - notes
+- id: escrow-dai
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x67260a8b73c5b77b55c1805218a42a7a6f98f515'
+  is: '55701598057834655132192'
+  says: DAI held by Scroll's DAI gateway, in raw token units.
+  for:
+  - notes
+- id: escrow-weeth
+  call: '0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd8a791fe2be73eb6e6cf1eb0cb3f36adc9b3f8f9'
+  is: '2569026889957972256'
+  says: weETH held by Scroll's standard ERC20 gateway, in raw token units.
+  for:
+  - notes
+- id: escrow-reth
+  call: '0xae78736cd615f374d3085123a210448e74fc6393'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd8a791fe2be73eb6e6cf1eb0cb3f36adc9b3f8f9'
+  is: '3488656340747395088'
+  says: rETH held by Scroll's standard ERC20 gateway, in raw token units.
+  for:
+  - notes
+- id: escrow-uni
+  call: '0x1f9840a85d5af5bf1d1762f925bdaddc4201f984'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd8a791fe2be73eb6e6cf1eb0cb3f36adc9b3f8f9'
+  is: '688924870658712573328'
+  says: UNI held by Scroll's standard ERC20 gateway, in raw token units.
+  for:
+  - notes
+- id: escrow-aave
+  call: '0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd8a791fe2be73eb6e6cf1eb0cb3f36adc9b3f8f9'
+  is: '2178807450984278964'
+  says: AAVE held by Scroll's standard ERC20 gateway, in raw token units.
+  for:
+  - notes
+- id: escrow-crv
+  call: '0xd533a949740bb3306d119cc777fa900ba034cd52'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd8a791fe2be73eb6e6cf1eb0cb3f36adc9b3f8f9'
+  is: '216098245128865133065'
+  says: CRV held by Scroll's standard ERC20 gateway, in raw token units.
+  for:
+  - notes
+- id: escrow-lusd
+  call: '0x5f98805a4e8be255a32880fdec7f6728c6568ba0'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd8a791fe2be73eb6e6cf1eb0cb3f36adc9b3f8f9'
+  is: '670735457834987565074'
+  says: LUSD held by Scroll's standard ERC20 gateway, in raw token units.
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -127,7 +392,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ScrollChain verifier() -> 0x4cea3e86, version 10 (latest and at batch 520,996) -> 0xb1541712, plonkVerifier() = this; repo valuer sums messenger+4 gateways to 25,850,916 USD, matching value.usd"
+  claims: "a9093696c08b0ccacfdd7ae3d3c9e3fe3384857c71ae292b420ae6352ae0fa93"
 related: []
 ---
 
@@ -152,8 +423,10 @@ OpenVmHalo2Verifier.verify (OpenVmHalo2Verifier.sol line 61) checks lengths and 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: The contract holds no funds itself.
 - Ruled out: The contract is not upgradeable; the fix is repointing in MultipleVersionRollupVerifier.
+- Escrow: ScrollChain's verifier() names MultipleVersionRollupVerifier 0x4cea3e86, whose version-10 verifier 0xb1541712 calls this contract; batch 520,996, the last finalized, has a version-10 header. The messenger relays withdrawals against finalized withdraw roots, and the gateways pay only messages it relays. Value: the messenger's 9,534.06 ETH and the priced tokens of the standard ERC20, USDC, wstETH and DAI gateways at the block's Chainlink prices; dust under $1 and unpriced tokens left out.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: value set from 0 held to the Scroll bridge escrow this verifier guards ($25,850,916).

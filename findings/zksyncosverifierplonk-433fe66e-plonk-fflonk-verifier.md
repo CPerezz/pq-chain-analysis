@@ -81,6 +81,22 @@ checks:
   for:
   - evidence-3
   - what
+- id: escrow-dual
+  call: '0xb6d615084d7a72bf98c2bd35dd6abe824feb2dc7'
+  fn: getVerifier()(address)
+  is: '0xda5e793b8ae713241d5cb681fd987704e59f7459'
+  says: Chain 30715's diamond names the ZKsyncOSDualVerifier that routes proofs to this leg.
+  for:
+  - notes
+- id: escrow-leg
+  call: '0xda5e793b8ae713241d5cb681fd987704e59f7459'
+  fn: plonkVerifiers(uint32)(address)
+  args:
+  - 0
+  is: '0x433fe66eeb710a6a0f5c70d4cd2a815a078002b1'
+  says: The ZKsyncOSDualVerifier routes proofs of this type to this address.
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -94,7 +110,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: escrow-dual/escrow-leg: a live chain's getVerifier names the DualVerifier whose leg getter is this address; $0 held is right, its escrow counts once on that DualVerifier's card"
+  claims: "c5b4229e4c22ed69e57bbc30da51e5e5394ffd93a0b03d607a72ccd2d19fce9a"
 related: []
 ---
 
@@ -119,8 +141,10 @@ ZKsyncOSDualVerifier routes type-2 proofs to plonkVerifiers[version], which is t
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Contract is not upgradeable; no admin slot read.
 - Ruled out: Contract itself holds no funds.
+- Value: proofs reach this leg through ZKsyncOSDualVerifier 0xda5e793b, which chain 30715's diamond names; the escrow it guards ($5,766) is counted once, on that card, so this card keeps $0.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: value kept at $0: the escrow this leg guards is counted on its DualVerifier's card.
