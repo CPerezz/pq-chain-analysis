@@ -2,7 +2,7 @@
 id: silentkeyregistry-b67c702d-revealed-secret-blocked
 format: 2
 title: Whoever sees a keeper's revealed key can block its delivery and get it slashed
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: A blocked delivery leaves the keeper's bond to be slashed as late, and nothing can change the registry.
 category: voided-by-migration
@@ -107,7 +107,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: CRITICAL
-reviews: []
+reviews:
+- who: "parithosh:01a25b38-79e8, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims settled for this second deployment: deliver's key check is ecrecover (616-619, 418), reportLate slashes after the 3-day window, and no admin, proxy or upgrade exists"
+  claims: "dd6378b9c656988ce7959ec59e3725597cea6452eb88eb2b9d6b33c75e7b6d83"
 related: []
 ---
 
@@ -147,12 +153,12 @@ ERC-1271 path, so whoever holds a leaked key can also give its address code firs
 - Found by a scan of every block from 24,700,000 to 26,589,000 for transactions whose input holds the generator's x
   (task #282): this registry was created after the study's code snapshot.
 
-### Questions
-
-- Which of the two deployments the project's site sends users to is not established.
-- Whether voiding leak proofs (a keeper who leaked escapes slashing) deserves its own entry under a signature pattern.
-
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282).
+- 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)). Which
+  deployment the project sends users to decides neither filing nor rating (the owner's rule of 2026-12-07: "file
+  everything we find"; both deployments stand as their own entries). The leak-proof question is a separate issue of
+  the same contract (`reportLeak`'s ECDSA check, voidable the same way), left for its own entry under a signature
+  pattern; not part of this card's check.

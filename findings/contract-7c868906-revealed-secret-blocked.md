@@ -2,7 +2,7 @@
 id: contract-7c868906-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block this contract's claim
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A blocked claim lets the depositor refund after the deadline; the claimer, so far the contract's own operator, loses.
 category: voided-by-migration
@@ -114,7 +114,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "parithosh:01a25b38-79e8, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims settled: the bytecode holds the generator, the real claim's secret resolved to its commitment's address and paid the deploying operator, and no owner, proxy or upgrade exists"
+  claims: "0fbc734b42971a8706c79a05b398c482ddfe8c2935c2481dda385027d8fca630"
 related: []
 ---
 
@@ -159,16 +165,14 @@ address `0xef0101||delegate`, and the claim reverts from then on.
 - Activity: 22 transactions since its creation on 2026-11-16 (Blockscout), the last on 2026-12-07; swaps of 5 to 95
   USDT. It held nothing at the block.
 
-### Questions
-
-- What the claimer delivers in return, and so what a blocked claim costs it, is off this contract; the commitment
-  being a curve point suggests a swap with another chain's key, not established. If parties other than the operator
-  claim here, as users do on its earlier contract, the rating is CRITICAL (people who did nothing lose funds).
-- Whether claims go through the public mempool is not read; it decides how easily the secret is seen early.
-
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282); found among the callers of `ecrecover` with hash 0 in the study's
   traces of blocks 26,339,000 to 26,438,999.
 - 2026-12-09: claimers and swap sizes corrected from all its transactions.
+- 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)). The
+  claimer question is answered by the card's own use check: 8 of 9 claims paid the operator that deployed the
+  contract and sends its swaps, the ninth an account that swap's depositor funded, so no independent claimer had
+  claimed at the block, and the MEDIUM rating stands. The mempool question settled: it decides how easily a secret
+  is seen early, not whether the check can be blocked.

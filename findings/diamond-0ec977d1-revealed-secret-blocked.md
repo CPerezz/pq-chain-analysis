@@ -2,7 +2,7 @@
 id: diamond-0ec977d1-revealed-secret-blocked
 format: 2
 title: An archaeologist's published key can be blocked, and its bond slashed
-status: candidate
+status: confirmed
 severity: LOW
 justification: An archaeologist who publishes on time can lose its bond to the embalmer; the owner can replace the facet.
 category: voided-by-migration
@@ -132,7 +132,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25b38-79e8, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims settled: the publish check is ecrecover (LibPrivateKeys 39-52), clean slashes and pays the embalmer (139-165), a bond stays locked, and the owner can cut the facet"
+  claims: "f018a21a09bfdcbad38e3969f1c8d3ff362d331c0058efe2ef176e1c7a381de4"
 related: []
 ---
 
@@ -173,14 +179,11 @@ digging fees to the embalmer, who is the one that gains.
   publications in all, the last on 2024-08-06. SARCO is not one of the priced tokens, so `value.usd` is 0.
 - Not replayed: the engine runs the fork of the study's block, and the publications are from 2024.
 
-### Questions
-
-- Which sarcophagi still wait for resurrection is not enumerated (their ids are in the diamond's logs); the locked
-  bonds show that some were never published or cleaned.
-- Whether `accuse`, which recovers signatures made with a leaked key, can be voided the same way by the archaeologist
-  who leaked it (giving that key's address code first) is not checked here.
-
 ### History
 
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282).
+- 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)). Which
+  sarcophagi still wait is not needed for the rating, which rests on the live owner's facet upgrade; the locked
+  bonds show the exposure exists. The accuse question is a separate issue of the same contract (a leaked key's
+  recovered signature), left for its own entry; not part of this card's check.

@@ -2,7 +2,7 @@
 id: swapcreator-377ed3a6-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block the claim for good
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: A blocked claim lets the other side refund and also take the swapped funds; the contract cannot be changed.
 category: voided-by-migration
@@ -141,7 +141,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: CRITICAL
-reviews: []
+reviews:
+- who: "parithosh:01a25b38-79e8, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims settled: mulVerify checks secrets with ecrecover (16-19), verifySecret reverts InvalidSecret (330-332), the real claim revealed the secret, and no upgrade or proxy exists"
+  claims: "11a10b2f39774082e9e69b8b0f7c073be53b6a38f2573b64b12dc5f072ac6a76"
 related: []
 ---
 
@@ -190,12 +196,9 @@ claim and refund windows apart precisely so that a secret seen in the mempool ca
   separate issue: its sender's limit).
 - `mulVerify(secret, commitment)` returns true for the secrets of the claims of 2026-10-16 and 2026-11-29.
 
-### Questions
-
-- Whether the swap software sends claims through the public mempool, a private channel or a relayer is not read; it
-  decides how easily a secret is seen early, not whether the check can be blocked.
-
 ### History
 
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282).
+- 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)); the
+  mempool question settled: it decides how easily a secret is seen early, not whether the check can be blocked.

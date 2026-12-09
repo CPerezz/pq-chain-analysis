@@ -2,7 +2,7 @@
 id: contract-7df19ad2-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block this contract's claim
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: A blocked claim leaves the deposit to the owner's refund and the claimer loses; the contract cannot be changed.
 category: voided-by-migration
@@ -150,7 +150,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: CRITICAL
-reviews: []
+reviews:
+- who: "parithosh:01a25b38-79e8, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims settled: the bytecode holds the generator, the real claim's secret resolved to its commitment's address and the balances show the payout, and no owner, proxy or upgrade exists"
+  claims: "3d707126af66a1c1e87d77f170692fedf66fcfb5f87a7fb5a2f8a117580a62f1"
 related: []
 ---
 
@@ -194,12 +200,12 @@ owner, the public mempool, a builder) gives that address `0xef0101||delegate`, a
 - Found by a scan of every block from 24,700,000 to 26,589,000 for transactions whose input holds the generator's x
   (task #282): it was created at 26,484,856, after the study's code snapshot.
 
-### Questions
-
-- Who runs it and what a claimer delivers on the other chain are not established; the code is unverified.
-- Whether claims go through the public mempool is not read; it decides how easily a secret is seen early.
-
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282).
+- 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)). Who runs
+  it and what a claimer delivers on the other chain are off this contract and change neither the finding nor the
+  rating, which rests on what the checks show (no update path; claimers other than the swap's depositor lose a
+  blocked claim); the mempool question settled: it decides how easily a secret is seen early, not whether the check
+  can be blocked.

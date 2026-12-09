@@ -2,7 +2,7 @@
 id: swapcreator-63ec4864-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block this copy's claim for good
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A blocked claim leaves the deposit to its owner; its one swap so far was a test between two linked accounts.
 category: voided-by-migration
@@ -39,7 +39,7 @@ checks:
   lines: [16, 19]
   has: "address qRes = ecrecover(0, 27, bytes32(gx), bytes32(mulmod(scalar, gx, m)));"
   says: a secret is checked by computing the address of secret times G with ecrecover and comparing it with the commitment
-  for: [what, evidence-1]
+  for: [what, evidence-1, evidence-2]
 - id: claim-checks-secret
   source: "0x63ec48649150b01e015bc65008369ffac845747a"
   file: SwapCreator.sol
@@ -146,7 +146,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "parithosh:01a25b38-79e8, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims settled for this copy: mulVerify checks secrets with ecrecover (16-19, 330-332), its one claim revealed the secret, and the funding checks show the linked test accounts"
+  claims: "821c50e61af9fc359fca1a53d52358f997302eee84abf2a238499ad0d6084488"
+- who: "parithosh:01a25b38-79e8, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-checked after evidence-2 gained its backing: mulverify's ecrecover check (16-19) also settles the source bullet; all other claims unchanged and settled"
+  claims: "6c2bf682a810363d36d3eb008ec1b323d59a96ce6a1af678145cf1748c8b2816"
 related: []
 ---
 
@@ -186,12 +198,10 @@ a builder) gives the address `0xef0101||delegate`, and the claim reverts from th
 - Found by a scan of every block from 24,700,000 to 26,589,000 for transactions whose input holds the generator's x
   (task #282): created after the study's code snapshot.
 
-### Questions
-
-- If parties other than its deployer's test accounts use it, the rating is CRITICAL: a claimer who relied on the
-  secret loses.
-
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282).
+- 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)); the use
+  question is answered by the card's own check: its one swap ran between the deployer's linked test accounts, so only
+  their own money was at stake at the block, and the rating stands as of the block.

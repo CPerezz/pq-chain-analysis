@@ -2,7 +2,7 @@
 id: kelexatomicswaprouterv6-5410a746-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block this router's claim or refund
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: A blocked claim leaves the deposit to the owner's refund, a blocked refund locks it, and nothing can change the router.
 category: voided-by-migration
@@ -107,7 +107,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: CRITICAL
-reviews: []
+reviews:
+- who: "parithosh:01a25b38-79e8, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims settled: scalarToAddress uses ecrecover (412-423), claims close at timeout1 (306-308) while only the owner's checked refund continues (361, 396), and the router is ownerless and immutable"
+  claims: "aebd45da3eb8a6b182333942c0a0a988c3752dcb2dc9970c8db94153021d35fa"
 related: []
 ---
 
@@ -150,12 +156,10 @@ signature of the claimer (`_verifyClaimAuthorization`), a separate notice for cl
 - Found by a scan of every block from 24,700,000 to 26,589,000 for transactions whose input holds the generator's x
   (task #282): this router was created after the study's code snapshot.
 
-### Questions
-
-- Which of the deployer's routers Kelex sends users to is not established; the older ones may be retired.
-- What a blocked claimer loses on the other chain is off this contract (the source names Monero and Bitcoin legs).
-
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282).
+- 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)). Which
+  router Kelex sends users to decides neither filing nor rating (the owner's rule of 2026-12-07: "file everything
+  we find"), and the other-chain loss is off this contract (its source names the Monero and Bitcoin legs).

@@ -1,8 +1,8 @@
 ---
-id: scribeoptimisticoffboarder-6d46029e-revealed-secret-blocked
+id: scribeoffboarder-967a51a9-revealed-secret-blocked
 format: 2
 title: Anyone can disable this offboarder through its public feed key
-status: candidate
+status: confirmed
 severity: LOW
 justification: The feed key is public, so anyone can void its registration; the oracles' other authed admins can still offboard.
 category: voided-by-migration
@@ -11,12 +11,12 @@ study:
 as_of: 2026-12-08
 block: 26588000
 contract:
-  address: "0x6d46029ed0e451044c5147fac4df9934d3b384a1"
-  name: "ScribeOptimisticOffboarder"
+  address: "0x967a51a9628285b94e5cef437bfd2a6bef1a0d2d"
+  name: "ScribeOffboarder"
   project: chronicle
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x6d46029ed0e451044c5147fac4df9934d3b384a1#code
+  code_url: https://etherscan.io/address/0x967a51a9628285b94e5cef437bfd2a6bef1a0d2d#code
   proxy_of:
   copies: 1
   family:
@@ -34,28 +34,28 @@ action: Lift a feed whose key stays secret in a new offboarder before EIP-8151 a
 evidence_level: executed
 checks:
 - id: feed-key
-  source: "0x6d46029ed0e451044c5147fac4df9934d3b384a1"
-  file: script/offboard/ScribeOptimisticOffboarder.sol
-  lines: [79, 80]
+  source: "0x967a51a9628285b94e5cef437bfd2a6bef1a0d2d"
+  file: script/offboard/ScribeOffboarder.sol
+  lines: [53, 54]
   has: "0xf067ac0350b6ab5e39cf9138ae16508404c05af8b58676e07ae14e9a510a600e"
   says: the offboarder feed's private key is a constant in the verified source
   for: [what, evidence-1, justification]
 - id: key-public
-  source: "0x6d46029ed0e451044c5147fac4df9934d3b384a1"
-  file: script/offboard/ScribeOptimisticOffboarder.sol
-  lines: [38, 39]
+  source: "0x967a51a9628285b94e5cef437bfd2a6bef1a0d2d"
+  file: script/offboard/ScribeOffboarder.sol
+  lines: [21, 22]
   has: "is therefore publicly readable"
   says: the source states that the feed key is public by design
   for: [justification, notes]
-- id: step2-lifts
-  source: "0x6d46029ed0e451044c5147fac4df9934d3b384a1"
-  file: script/offboard/ScribeOptimisticOffboarder.sol
-  lines: [171, 174]
+- id: offboard-lifts
+  source: "0x967a51a9628285b94e5cef437bfd2a6bef1a0d2d"
+  file: script/offboard/ScribeOffboarder.sol
+  lines: [122, 125]
   has: "IScribe.ECDSAData({v: LIFT_V, r: LIFT_R, s: LIFT_S})"
   says: each offboarding lifts that feed with a fixed ECDSA registration signature
   for: [what, evidence-1]
 - id: lift-recovers
-  source: "0x7ba120dd96ac58b76508fa3b4777f76214881dc0"
+  source: "0x376d995fa69a1aaf90f641feedd6dd42cd9bd726"
   file: src/Scribe.sol
   lines: [403, 409]
   has: "require(feed == recovered);"
@@ -72,39 +72,39 @@ checks:
   is: empty
   says: the feed's address holds no code, so anyone with the public key can still give it code
   for: [notes]
-- id: real-step2
-  tx: "0x142e89f5e5732eeac31444922ce257333fd42cdf116f2e3c850181cf568d8435"
-  to: "0x6d46029ed0e451044c5147fac4df9934d3b384a1"
+- id: real-offboard
+  tx: "0x9da93ab56c43d1621e8b4d94ecee6aef0badac414fa3aafc479a579efa444a93"
+  to: "0x967a51a9628285b94e5cef437bfd2a6bef1a0d2d"
   ok: true
-  says: a real offboarding (step 2) of a Chronicle oracle succeeded on 2026-12-08
+  says: a real offboarding of a Chronicle oracle succeeded on 2026-12-08
   for: [evidence-2]
 - id: replay-today
-  replay: "0x142e89f5e5732eeac31444922ce257333fd42cdf116f2e3c850181cf568d8435"
+  replay: "0x9da93ab56c43d1621e8b4d94ecee6aef0badac414fa3aafc479a579efa444a93"
   run: today
   ok: true
   says: that offboarding succeeds when replayed as it was
   for: [evidence-2]
-- id: replay-more-gas
-  replay: "0x142e89f5e5732eeac31444922ce257333fd42cdf116f2e3c850181cf568d8435"
-  run: eip8151_more_gas
+- id: replay-eip8151
+  replay: "0x9da93ab56c43d1621e8b4d94ecee6aef0badac414fa3aafc479a579efa444a93"
+  run: eip8151
   ok: true
-  says: under EIP-8151 with 300,000 more gas and no code at the feed's address it succeeds
+  says: under EIP-8151 with no code at the feed's address it still succeeds
   for: [notes]
 - id: replay-feed-code
-  replay: "0x142e89f5e5732eeac31444922ce257333fd42cdf116f2e3c850181cf568d8435"
+  replay: "0x9da93ab56c43d1621e8b4d94ecee6aef0badac414fa3aafc479a579efa444a93"
   run: eip8151_signer_code
   ok: false
   says: under EIP-8151 with real code at the feed's address it reverts at the oracle's lift
   for: [what, evidence-2, justification]
 - id: tool-auth
-  call: "0x6d46029ed0e451044c5147fac4df9934d3b384a1"
+  call: "0x967a51a9628285b94e5cef437bfd2a6bef1a0d2d"
   fn: authed(address)(bool)
   args: ["0xcb9b31f221d8c91316f1ad0bf54e37a1fef8b8ab"]
   is: true
   says: Chronicle's deployer 0xcb9b31f2 runs this tool
   for: [whose]
 - id: other-admin
-  call: "0x7ba120dd96ac58b76508fa3b4777f76214881dc0"
+  call: "0x376d995fa69a1aaf90f641feedd6dd42cd9bd726"
   fn: authed(address)(bool)
   args: ["0x371a53bb4203ad5d7e60e220bac1876ff3ddda5b"]
   is: true
@@ -116,7 +116,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25b38-79e8, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims settled: the feed key is a source constant, the lift's ecrecover requires that feed, its address holds no code, and other authed admins remain"
+  claims: "9fb189f81476541657d3a89589b48d24970cb81ac0cc9baae061882a63ce473c"
 related: []
 ---
 
@@ -128,36 +134,37 @@ every offboarding through this tool reverts.
 
 ## Evidence
 
-- [The verified source](https://etherscan.io/address/0x6d46029ed0e451044c5147fac4df9934d3b384a1#code) holds the feed's
+- [The verified source](https://etherscan.io/address/0x967a51a9628285b94e5cef437bfd2a6bef1a0d2d#code) holds the feed's
   private key as a constant and lifts that feed with a fixed ECDSA signature in each offboarding.
-- [An offboarding of 2026-12-08](https://etherscan.io/tx/0x142e89f5e5732eeac31444922ce257333fd42cdf116f2e3c850181cf568d8435),
+- [An offboarding of 2026-12-08](https://etherscan.io/tx/0x9da93ab56c43d1621e8b4d94ecee6aef0badac414fa3aafc479a579efa444a93),
   replayed with real code at the feed's address, reverts at the oracle's signature check.
 
 ## Reviewer notes
 
 ### Mechanism
 
-`offboard_Step2` lifts the offboarder feed on the target `ScribeOptimistic` with `LIFT_V/R/S`; the oracle's `_lift`
-requires `ecrecover(feedRegistrationMessage, v, r, s)` to equal the feed's address `0x03da1db2`. The feed's private
-key is `keccak256("Chronicle.ScribeOffboarder.v1") mod Q`, a constant in the source, so anyone can sign an EIP-7702
-authorization for `0x03da1db2` and run `SETSELFDELEGATE` (EIP-7851): the address then holds `0xef0101`, EIP-8151's
-`ecrecover` returns nothing for it, and every later `offboard_Step2` reverts at the lift, for every oracle, from one
-cheap transaction made at any time. The poke's Schnorr commitment (`_signSchnorr`, `ecrecover(0, 27, gx, k·gx)`) is a
-second such point: its nonce `k = H(key ‖ message)` is computable by anyone for a predicted step-2 timestamp. If
-step 1 has run, a blocked step 2 leaves the oracle with no feeds and bar 1, still serving its last value.
+`offboard` drops the target `Scribe`'s feeds, sets bar 1 and lifts the offboarder feed with `LIFT_V/R/S`; the
+oracle's `_lift` requires `ecrecover(feedRegistrationMessage, v, r, s)` to equal the feed's address `0x03da1db2`.
+The feed's private key is `keccak256("Chronicle.ScribeOffboarder.v1") mod Q`, a constant in the source, so anyone
+can sign an EIP-7702 authorization for `0x03da1db2` and run `SETSELFDELEGATE` (EIP-7851): the address then holds
+`0xef0101`, EIP-8151's `ecrecover` returns nothing for it, and every later `offboard` reverts at the lift, for every
+oracle, from one cheap transaction made at any time. The whole offboarding is one transaction, so a revert leaves
+the oracle as it was. The poke's Schnorr commitment (`_signSchnorr`) is a second such point: its nonce
+`k = H(key ‖ message)` is computable by anyone for a predicted timestamp.
 
 ### Checks
 
-- Block 26,588,000: not a proxy, no upgrade function; `auth` is `0xcb9b31f2` alone. Holds nothing.
-- Use: created 2026-11-27; offboarded the oracle `0x7ba120dd` on 2026-12-08 (step 1 at 26,585,728, step 2 at
-  26,585,730). The older `ScribeOffboarder` (`0x967a51a9`, its own entry) lifts the same feed.
-- Fork engine (execution-specs, Osaka/bpo2): step 2 succeeds today; under EIP-8151 as sent it runs out of gas (its
-  sender's limit, a separate issue); with 300,000 more gas it succeeds, reverts with ordinary code or `0xef0101` at
-  `0x03da1db2`, and succeeds with `0xef0100` there.
-- Another path: the oracle's other authed admins (six at the block, e.g. `0x371a53bb`) can drop feeds, lift a feed
+- Block 26,588,000: not a proxy, no upgrade function; `auth` is `0xcb9b31f2`. Holds nothing.
+- Use: created at block 24,934,463; 21 events, the last an offboarding of the oracle `0x376d995f` on 2026-12-08
+  (block 26,585,708). The newer `ScribeOptimisticOffboarder` (`0x6d46029e`, its own entry) lifts the same feed.
+- Fork engine (execution-specs, Osaka/bpo2): that offboarding succeeds today and under EIP-8151, reverts with
+  ordinary code or `0xef0101` at `0x03da1db2`, and succeeds with `0xef0100` there.
+- Another path: the oracle's other authed admins (five at the block, e.g. `0x371a53bb`) can drop feeds, lift a feed
   whose key they keep, poke and set the bar themselves.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
-- 2026-12-09: judged and checked (task #282, sweep of task #465).
+- 2026-12-09: judged and checked (task #282); among the codes holding the generator's x at the study's block, set
+  aside in a first pass and read again once its newer sibling showed the public feed key.
+- 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)).

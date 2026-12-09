@@ -2,7 +2,7 @@
 id: sarcophagus-d227e63e-revealed-secret-blocked
 format: 2
 title: Whoever blocks an archaeologist's revealed key can take half its bond
-status: candidate
+status: confirmed
 severity: LOW
 justification: Blocking an on-time unwrap lets anyone clean up for half the bond; the owner can upgrade, and the contract is dormant.
 category: voided-by-migration
@@ -105,7 +105,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25b38-79e8, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims settled by the re-run checks: the key check is ecrecover (Sarcophagus.sol 1063-1078) and cleanUpSarcophagus pays half the bond to the caller (1164-1165)"
+  claims: "1fc5c0fd3e8dfefb6376d927a4a36443ca2709045aff8883047fcd6d98487b05"
 related: []
 ---
 
@@ -149,3 +155,4 @@ embalmer (lines 1146-1177). So the blocker can collect half the bond itself.
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282).
+- 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)).
