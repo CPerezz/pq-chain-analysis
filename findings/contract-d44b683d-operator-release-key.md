@@ -2,7 +2,7 @@
 id: contract-d44b683d-operator-release-key
 format: 2
 title: One renounced-owner custody contract pays out on a single ECDSA key
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: One key releases custody up to its cap; the owner renounced, so no path ever replaces that key.
 category: quantum-exposure
@@ -103,12 +103,24 @@ checks:
   says: custody holds nothing at the block; lock() remains callable and can refill it up to the cap
   for:
   - what
+- id: pushbridge
+  bytecode: "0xd44b683d391c1141a317886a12043887e9dcadb1"
+  has: 507573684272696467653a637573746f64793a7631
+  says: the code embeds the string PushBridge:custody:v1, a project marker (no verified source names it)
+  for:
+  - notes
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b38-79e8, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: releaser, owner-renounced and cap checks show a renounced-owner custody box paying on one already-signed ECDSA key; every claim is check-backed and no other finding covers the address."
+  claims: "05f9dee7f0dcff931db0c147ff640e03bcf5daedc1d8e134d93d8ce4a96c0e3f"
 related:
 - contract-96c9e763-operator-release-key
 ---
@@ -126,17 +138,15 @@ This box lets anyone lock ETH, released only by one fixed releaser key. The owne
 
 ### Mechanism
 
-Decompiled (heimdall 0.9.2; no verified source). `release(address,uint256,bytes32)` only checks `msg.sender == releaser` and a request-id commitment; it does not itself call `ecrecover`. The quantum exposure is architectural, not a signature-check bug: the releaser is a single ECDSA-keyed EOA, and a CRQC that recovers its private key from its already-published public key can send `release` transactions as that address and drain whatever `lock()` has deposited, up to `cap`. `lock()` remains open to anyone depositing more ETH after this block.
+Decompiled (heimdall 0.9.2; no verified source). `release(address,uint256,bytes32)` only checks `msg.sender == releaser` and a request-id commitment; it does not itself call `ecrecover`. The quantum exposure is architectural, not a signature-check bug: the releaser is a single ECDSA-keyed EOA, and a CRQC that recovers its private key from its already-published public key can send `release` transactions as that address and drain whatever `lock()` has deposited, up to `cap`. `lock()` remains open to anyone depositing more ETH after this block. The code embeds the string `PushBridge:custody:v1`, which names the project that deployed it; 0x96c9e763 is a byte-identical second copy.
 
 ### Checks
 
 - Header facts at block 26,590,000.
 - Ruled out: the contract is not a proxy (EIP-1967 implementation slot is zero) and exposes no `upgradeTo`/`upgradeToAndCall` selector.
 
-### Questions
-
-- Who runs this contract and what the custody is for (no verified source, no name).
-
 ### History
 
 - 2026-12-09: reported by CPerezz:01a257fe. Created at block 26,576,885, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
+- 2026-12-09: added a bytecode check for the `PushBridge:custody:v1` string; who runs the custody and what it is for stay unknown, which does not gate confirmation (lead ruling, task #209).
+- 2026-12-09: confirmed for #670 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)).
