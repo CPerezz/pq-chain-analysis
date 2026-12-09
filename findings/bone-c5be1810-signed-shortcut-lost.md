@@ -85,12 +85,22 @@ checks:
 - id: approve-body
   source: '0xc5be1810491304be6cd72e642f0cd701312e8608'
   file: BONE.sol
-  line: 2825
+  line: 3749
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-3
+- id: approve-sets
+  source: '0xc5be1810491304be6cd72e642f0cd701312e8608'
+  file: BONE.sol
+  line: 3931
+  has: '_allowances[owner][spender] = amount;'
+  says: the token's own approve sets the caller's allowance where permit sets it
+  for:
+  - action
+  - evidence-3
+  - notes
 - id: match
   source: '0xc5be1810491304be6cd72e642f0cd701312e8608'
   file: BONE.sol
@@ -169,7 +179,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the card cited ERC721.approve (BONE.sol:2825), a contract BONE does not inherit; the approve that runs is ERC20.approve (line 3749), whose _approve writes _allowances (line 3931) as permit does (li..."
+  claims: "4a15b289c44dd4e14a9f8e4d109710e929f4ad37ec5f6a48472512d61244c9a1"
 related: []
 ---
 
@@ -187,7 +203,7 @@ This token lets a holder approve a spender and delegate its votes with an ECDSA 
 
 ### Mechanism
 
-permit (BONE.sol, line 4047) builds its digest and recovers the signer on line 4062; the recovered address must equal the holder (line 4063) before the allowance is set. approve (BONE.sol, line 2825) sets the caller's own allowance. delegateBySig (BONE.sol, line 4228) recovers the signer on line 4237 and delegates that signer's votes on line 4244. delegate (BONE.sol, line 4221) delegates the caller's own votes. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (BONE.sol, line 4047) builds its digest and recovers the signer on line 4062; the recovered address must equal the holder (line 4063) before the allowance is set. approve (BONE.sol, line 3749), the token's own approve, sets the caller's allowance on line 3931, the allowance permit sets. delegateBySig (BONE.sol, line 4228) recovers the signer on line 4237 and delegates that signer's votes on line 4244. delegate (BONE.sol, line 4221) delegates the caller's own votes. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -201,3 +217,4 @@ permit (BONE.sol, line 4047) builds its digest and recovers the signer on line 4
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the function that runs at this address, not another body of it in the source.

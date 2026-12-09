@@ -13,6 +13,7 @@ block: 26438999
 contract:
   address: '0x889edc2edab5f40e902b864ad4d7ade8e412f9b1'
   name: WithdrawalQueueERC721
+  project: lido
   code: verified
   code_url: https://etherscan.io/address/0xe42c659dc09109566720ea8b2de186c2be7d94d9#code
   proxy_of: '0xe42c659dc09109566720ea8b2de186c2be7d94d9'
@@ -66,6 +67,14 @@ checks:
   - evidence-1
   - justification
   - what
+- id: team
+  source: '0xe42c659dc09109566720ea8b2de186c2be7d94d9'
+  file: 'contracts/0.8.9/WithdrawalQueueERC721.sol'
+  line: 1
+  has: 'SPDX-FileCopyrightText: 2023 Lido <info@lido.fi>'
+  says: 'the contract''s file is copyright Lido'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -88,6 +97,12 @@ reviews:
     it reverts at its sender''s gas limit. The same transaction with 300,000 more gas succeeds, so the sender''s
     limit is what fails, not the code. ''Re-estimate gas limits for these calls under EIP-8151: this call used only
     200 more gas yet failed at its LOW PQ-18 (confirmed), re-rated from the old unrated entry. Refuter agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team lido: WithdrawalQueueERC721.sol line 1 of the verified source reads \"SPDX-FileCopyrightText: 2023 Lido <info@lido.fi>\"; the card's other checks still hold on the node."
+  claims: "2198d5e67b58a457447f3d260cef0c49432b3618354b48a442931817b6d1a588"
 related: []
 ---
 
@@ -107,6 +122,7 @@ Transaction 0x64b70e9a from 0x23c62597 (gas limit 267,905) used 259,408 gas. On 
 
 ### Checks
 
+- Team: line 1 of contracts/0.8.9/WithdrawalQueueERC721.sol in the verified source reads "SPDX-FileCopyrightText: 2023 Lido <info@lido.fi>".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: A gas amount fixed in the code: the replay with 300,000 more gas succeeds.
 

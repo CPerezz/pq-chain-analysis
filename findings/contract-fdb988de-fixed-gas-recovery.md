@@ -2,7 +2,7 @@
 id: contract-fdb988de-fixed-gas-recovery
 format: 2
 title: 'Provable random-number contract stops at EIP-8151: fixed 3,000-gas proof check'
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'The 3,000 gas is a constant: no proxy, no upgrade function, and the bet always asks for a Ledger
   proof.'
@@ -228,6 +228,12 @@ reviews:
     gas, no update path; Provable dormant (senders silent since early 2022, unregistered). The 0.2349 ETH leaves
     only as Provable fees, today too: liveness. Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate: decompiled
     code). Refuter agreed.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytes 60006001610bb8f1 are the only call to 0x01, a literal 3,000 gas in the Ledger proof check, and the bet always sets proof type 0x30; no proxy, upgrade or proof setter."
+  claims: "bdcd75e3e3ae0b4d2529ad8d413c719f75d611478a5b0e695330ef4a1d408001"
 related: []
 ---
 

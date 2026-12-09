@@ -2,7 +2,7 @@
 id: contract-7e5cb2a2-fixed-gas-recovery
 format: 2
 title: 'Provable betting game stops resolving bets at EIP-8151: fixed 3,000 gas'
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'The 3,000 gas is a constant in the bytecode: the address is no proxy and has no upgrade selector.'
 category: breaks-at-activation
@@ -192,6 +192,12 @@ reviews:
     proxy or upgrade, so no bet resolves under EIP-8151; Provable''s known senders are silent since early 2022 and
     unregistered (dormant); the live owner withdraws the ETH directly. Re-rated MEDIUM to CRITICAL by the PQ-14
     rule. Refuter agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runtime 0x51f9: CALL(3000, 0x01) in the safer_ecrecover idiom; no DELEGATECALL or SELFDESTRUCT; node checks hold for the owner's withdraw"
+  claims: "dfd82cdc456dbabb398256fa2e245608533044da9516ad5a5c5ef261cc821141"
 related: []
 ---
 
@@ -221,3 +227,4 @@ The contract is unverified; decompiled.sol shows a bet() function and two callba
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: confirmed by a second check of the runtime and every check.

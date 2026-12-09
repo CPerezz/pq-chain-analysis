@@ -14,6 +14,7 @@ block: 26438999
 contract:
   address: '0xa2e39fb7a25d04fad42c3083dc5009e97ed01988'
   name: Balloons3D
+  project: kakutan
   code: verified
   code_url: https://etherscan.io/address/0xa2e39fb7a25d04fad42c3083dc5009e97ed01988#code
   copies: 1
@@ -254,6 +255,14 @@ checks:
   says: the connector has addCbAddress, the admin's way to register a callback sender
   for:
   - what
+- id: team
+  source: '0xa2e39fb7a25d04fad42c3083dc5009e97ed01988'
+  file: Balloons3D.sol
+  line: 3
+  has: '@KAKUTAN-team'
+  says: the source's header names the KAKUTAN team
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -277,6 +286,12 @@ reviews:
     stay open, so a fresh one funds the re-query and each failed proof burns 0.006 ETH of players'' money; last
     callback from the second known sender. Re-rated MEDIUM to CRITICAL by the PQ-14 rule. The first refuter''s objections
     were applied; a second round agreed.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team kakutan: Balloons3D.sol line 3 of the verified source reads @KAKUTAN-team; the fixed-gas and no-proxy checks still pass."
+  claims: "fd316c4366560cf8c361f6ecd4211dd5a80d858445dcb91e8d39a9b80512088e"
 related: []
 ---
 
@@ -297,6 +312,7 @@ __callback (line 1825) is onlyOraclize. It calls oraclize_randomDS_proofVerify__
 
 ### Checks
 
+- Team: line 3 of Balloons3D.sol in the verified source reads "@KAKUTAN-team".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An update path: the contract is not a proxy, and setOraclizeGasLimit changes the callback's gas, not the literal 3,000 gas inside safer_ecrecover.
 - Ruled out: Another randomness path: pingOracle always asks for a Ledger-proved random number, and revealWinner runs only after returnCode is 0.
