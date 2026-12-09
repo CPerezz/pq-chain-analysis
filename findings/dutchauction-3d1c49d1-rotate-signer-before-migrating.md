@@ -4,7 +4,7 @@ format: 2
 title: 'DutchAuction: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: "The only auction has ended. The owner can create another auction and change the signer."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,91 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-1
+  source: '0x3d1c49d14f2338159cce546c15edbce1e607212f'
+  file: contracts/DutchAuction.sol
+  line: 186
+  has: require(auction.isAuction
+  says: 'Verified guard or reopening control: require(auction.isAuction'
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-2
+  source: '0x3d1c49d14f2338159cce546c15edbce1e607212f'
+  file: contracts/DutchAuction.sol
+  line: 107
+  has: external onlyOwner
+  says: 'Verified guard or reopening control: external onlyOwner'
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-3
+  source: '0x3d1c49d14f2338159cce546c15edbce1e607212f'
+  file: contracts/DutchAuction.sol
+  line: 117
+  has: auctionIds++
+  says: 'Verified guard or reopening control: auctionIds++'
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-4
+  source: '0x3d1c49d14f2338159cce546c15edbce1e607212f'
+  file: contracts/DutchAuction.sol
+  line: 119
+  has: auctions[auctionIds] = Auction
+  says: 'Verified guard or reopening control: auctions[auctionIds] = Auction'
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-5
+  call: '0x3d1c49d14f2338159cce546c15edbce1e607212f'
+  fn: auctionIds()(uint256)
+  is: 1
+  says: auctionIds at the card block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-6
+  call: '0x3d1c49d14f2338159cce546c15edbce1e607212f'
+  fn: auctions(uint256)(uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,bool)
+  args:
+  - 1
+  is:
+  - 1682528219
+  - 3
+  - 3000000000000000000
+  - 2000000000000000000
+  - 2000000000000000000
+  - 100000000000000000
+  - 7
+  - 1
+  - false
+  says: Auction 1 has seven tickets left but is inactive
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-7
+  call: '0x3d1c49d14f2338159cce546c15edbce1e607212f'
+  fn: owner()(address)
+  is: '0x8426cc3b81cf17e0a1cc54b8d849dd780baac5e3'
+  says: The owner at the block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -107,16 +192,22 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verifyHashSignature recovers with ecrecover (line 413), accepts only stored secret (line 415); no 1271 selector; owner-only setSecret rotates it; secret 0xc803\u2026 has no code"
   claims: "b2f153f069d76cf2bf5cd8072dfbe8e3ff03d28973880ed3ca02582b1d608097"
+- who: "parithosh:01a25a85-9399, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The only auction has ended. The owner can create another auction and change the signer."
+  claims: "2dd56deac535ce7a6c0fb86bc8142226f151fae953abe2e016e49da4c8af756d"
 related: []
 ---
 
 ## What happens
 
-DutchAuction checks an ECDSA signature in _verifyHashSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSecret changes the signer.
+DutchAuction refuses signed bids. Its only auction has ended, even though seven tickets remain. The owner can create a new auction. If the signer then takes real code its ECDSA signatures fail; an EIP-7702 delegation still works.
 
 ## Evidence
 
-- [_verifyHashSignature](https://etherscan.io/address/0x3d1c49d14f2338159cce546c15edbce1e607212f#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
+- [Bidding](https://etherscan.io/address/0x3d1c49d14f2338159cce546c15edbce1e607212f#code) requires an active auction as well as a signature.
 - [setSecret](https://etherscan.io/address/0x3d1c49d14f2338159cce546c15edbce1e607212f#code) changes the signer; only the owner can call it.
 - The signer at the block is [0xc803…610f](https://etherscan.io/address/0xc8033181079b4a920cf5a3fd1a9f15fccc8c610f), an account without code.
 
@@ -130,7 +221,7 @@ _verifyHashSignature (contracts/DutchAuction.sol, line 385) recovers a signer on
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- Auction IDs start at one; the sole entry has isAuction set to false.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -138,3 +229,4 @@ _verifyHashSignature (contracts/DutchAuction.sol, line 385) recovers a signer on
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: checked the signed path at the card block and recorded its reopening condition.
