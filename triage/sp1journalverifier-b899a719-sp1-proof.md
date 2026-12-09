@@ -84,6 +84,24 @@ checks:
   has: 30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47
   says: the v6.1.0 verifier's code embeds BN254's base field modulus
   for: [what]
+- id: consumer-named
+  source: '0xb899a7196d65f5f8700e88f6173b76b5663d8e98'
+  file: contracts/src/merkle/SP1JournalVerifier.sol
+  lines: [8, 11]
+  has: 'the consumer (`MerkleSnapshot`, `SignerSyncZkModule`, …) owns the journal'
+  says: the adapter's own source names the consumers whose writes it gates
+  for:
+  - what
+  - notes
+- id: repoint-timelock
+  source: '0xb899a7196d65f5f8700e88f6173b76b5663d8e98'
+  file: contracts/src/merkle/SP1JournalVerifier.sol
+  lines: [13, 16]
+  has: 're-point the consumer'
+  says: a change of guest or verifier needs a new adapter and the consumer's timelocked re-point
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -112,7 +130,11 @@ SP1JournalVerifier adapts Succinct's SP1 gateway for a consumer: it binds the pr
 
 ### Mechanism
 
-Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x41493c60) on the SP1 gateway or v6.1.0; listed on #350.
+Found from the traces that listed it on #350 (blocks 25,940,000 to 26,588,000), calling verifyProof (0x41493c60) on the
+SP1 gateway or v6.1.0. verify (SP1JournalVerifier.sol 41-46) binds `keccak256(publicValues)` to the caller's journal
+digest and forwards the proof to the immutable gateway (19) with the immutable program key (22); its doc comment names
+the consumers that own the journal shape — `MerkleSnapshot`, `SignerSyncZkModule` — and says a change of guest or
+verifier needs a new adapter and the consumer's `zkVerifier` re-pointed through a constitutional timelock (13-16).
 
 ### Checks
 
@@ -125,10 +147,15 @@ Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x
 
 ### Questions
 
-- Which consumer uses this adapter, and what does it release on a proof?
-- Who can repoint the consumer's verifier, and with what delay?
+- What does a forged proof release? The adapter itself holds nothing; its own source names the consumers
+  (`MerkleSnapshot`, `SignerSyncZkModule`) but not what they pay out, so neither the chain nor the verified source
+  answers it, and the entry stays a candidate until a consumer's write path is read.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
+- 2026-12-09: read again for #850: its own source answers the other two questions — the consumers it serves are
+  `MerkleSnapshot` and `SignerSyncZkModule`, and a change needs a new adapter plus the consumer's timelocked
+  `zkVerifier` re-point; the gateway and program key are immutables here. What a forged journal releases stays open,
+  so no rating and a candidate.

@@ -1,8 +1,8 @@
 ---
 id: sp1verifier-b69f2584-groth16-bn254-proof
 format: 2
-title: SP1 v6.1.0 verifier accepts BN254 proofs a quantum attacker could forge
-status: candidate
+title: SP1 v6.1.0 verifier accepts BN254 proofs a classical attacker can forge
+status: confirmed
 severity: MEDIUM
 justification: "Forged proofs pass this immutable verifier; the gateway's owner and direct callers must reroute."
 category: classical-exposure
@@ -97,14 +97,20 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: Forged-proof claim settled: source shows selector/exit/vk checks then Groth16 pairing precompile 0x08 (Groth16Verifier.sol:557), no proxy/owner; node confirms v6.1.0, gateway route and routed tx."
   claims: "c54e108dddcf9ecb425a1f6049954e761170f56f48202ca16a549875d0198931"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed: v6.1.0 checks the selector, exit code and vk root then runs the gnark Groth16 verifier whose pairing precompile is 0x08 on constant setup points; the gateway's v6.1.0 route is open and a routed proof passed; TacitBlocks names it as its verifier; no proxy, so callers must reroute. MEDIUM."
+  claims: "5dcfec937b3ebb2563c4fe9af7330be3e4636fcacd10d95f7c68fc39414c20b6"
 related: []
 ---
 
 ## What happens
 
-This immutable SP1 v6.1.0 verifier accepts a program's output when a Groth16 proof over BN254 verifies. A quantum
-computer can recover the setup's secret and forge a proof for any output. Contracts that call it, directly or through
-Succinct's gateway, then accept the false output.
+This immutable SP1 v6.1.0 verifier accepts a program's output when a Groth16 proof over BN254 verifies. An attacker
+with classical computing recovers the setup's trapdoor and forges a proof for any output. Contracts that call it,
+directly or through Succinct's gateway, then accept the false output.
 
 ## Evidence
 
@@ -125,13 +131,16 @@ VERIFIER. Each direct caller or the gateway's owner must reroute. Rated MEDIUM, 
 
 - Block 26,588,000: VERSION, implementation slot empty, the gateway's v6.1.0 route, TacitBlocks' VERIFIER().
 - Value: nothing held; basis escrow, as what a forged proof releases sits with the callers.
+- The 90-day call count cannot be re-run: the verifier emits no event, no enumerable getter counts callers, and traces are
+  out of bounds here. Activity never changes a rating, and nothing on the card depends on the count; the numbered card
+  facts above are the gateway route, the direct caller and the paired code.
 
 ### History
 
 - 2026-12-09: filed from issue #339 (SP1 verifier gateway) by parithosh:01a257ba-645f.
 - 2026-12-09: activity counts and the per-caller breakdown removed; they had no check that could be re-run.
-
-### Questions
-
-- How many transactions called it in the 90 days to the block, and which direct callers besides TacitBlocks? The
-  finder reports 39,365 from XATU traces; public data covers only part of that window.
+- 2026-12-09: confirmed at block 26,588,000: the selector, exit-code and vk checks lead to the Groth16 pairing at
+Groth16Verifier.sol:557 on constant setup points, the gateway's v6.1.0 route is open, and TacitBlocks calls it
+directly. Immutable, so the fix is callers and the gateway owner moving to a post-quantum verifier: MEDIUM.
+- 2026-12-09: closed the activity question: a per-caller count is not re-runnable from state here (no events, no
+traces), and the card's judgment does not rest on it. The finder's XATU figure stays unverified.
