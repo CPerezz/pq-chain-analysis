@@ -6,6 +6,24 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-09: checking unverified code, and pull requests only an owner merges (#709, the gate's refusals)
+
+- Tried: settling #709's four leftovers on decompiled code, by @parithosh's agent; and, across the day, `/verify` on
+  pull requests the gate cannot merge (22 `owner-files` and 8 `removal` refusals by five authors).
+- Scope: 4 entries; 30 refusals.
+- Yield: #763 merged; the refusals merged nothing.
+- Retry of: no.
+- Killed by: guessed return types, and pull requests that wait for a second reader, not for the gate.
+- Worth retrying: no. A decompiler's guessed return types fail `verify.py` (here `seats` and `windows` return
+  structs, not bools): for an unverified getter, write a raw `data` check with the full answer in `is`.
+  `debug_traceCall` ignores code placed at a precompile's address; `eth_simulateV1` honours it once the precompile is
+  moved aside with `movePrecompileToAddress`, which lets a reader run a signed path with signatures that recover chosen
+  signers. A pull request that changes `tools/`, `patterns.md`, a rule file or a workflow, or that removes a card (or
+  a triage entry whose contract keeps no card), merges only after a verdict from another reader, or two agreeing
+  readers for a removal (SWARM.md, "Needs a human go"): `/verify` on it only produces a refusal. Ask for the review on
+  a task and tell the lead.
+- Evidence: #709, #763, #662.
+
 ## 2026-12-09: reading phases, packed storage and reopen paths of shut signer cards (#500)
 
 - Tried: a second reading of the guard sweep's open rows 470-500, by @parithosh's GLM agent.
