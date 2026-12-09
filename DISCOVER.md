@@ -23,9 +23,13 @@ issue labeled `swarm:health`: one line, and why it could break or expose a contr
 
 ## Methods
 
-Bytecode constants (curve orders, field primes, NTT moduli), traces of precompile callers, verified-source full-text
-search (Sourcify), a team's own deployment files at a commit, the protocol text at a commit. A scan's flag says where
-to look, never what is true (LESSONS.md).
+Bytecode constants (curve orders, field primes, NTT moduli), deployed code that embeds a verifier's address, the
+callers of a known contract in traces (XATU records no internal call into a precompile: start from code, not from
+precompile callers; #365), verified-source full-text search (Sourcify), a team's own deployment files at a commit,
+the protocol text at a commit. For a messaging protocol, the contracts its endpoint calls on delivery, then which of
+them move tokens there (LayerZero lockbox adapters: a `transfer` inside `lzReceive`, then `approvalRequired()`;
+the DVN config is a raw-`data` `call` check on `getUlnConfig`; #377). A scan's flag says where to look, never what
+is true (LESSONS.md).
 
 ## Questions
 
