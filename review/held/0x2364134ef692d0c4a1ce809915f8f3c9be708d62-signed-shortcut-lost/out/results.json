@@ -1,0 +1,38 @@
+[
+ {
+  "id": "fwd-entry",
+  "says": "the pool delegate-calls library function 0x148b9557 (forwarded call)",
+  "status": "ok",
+  "found": "present in 3,995 bytes"
+ },
+ {
+  "id": "fwd-sig",
+  "says": "the forwarded call hashes 'forwardTransaction' and checks it against the key in slot 19",
+  "status": "ok",
+  "found": "present in 15,236 bytes"
+ },
+ {
+  "id": "issigned",
+  "says": "the check compares the recovered address with the given key",
+  "status": "ok",
+  "found": "present in 15,236 bytes"
+ },
+ {
+  "id": "rec",
+  "says": "the recovery is a CALL to address 1 with all remaining gas",
+  "status": "ok",
+  "found": "present in 15,236 bytes"
+ },
+ {
+  "id": "signer",
+  "says": "the stored pool key is 0xaa0afc85",
+  "status": "ok",
+  "found": "0x000000000000000000000000aa0afc85bc509270345bb579e6b3f4dffe4d8777"
+ },
+ {
+  "id": "flag",
+  "says": "the deposit signature skip flag is set",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ }
+]

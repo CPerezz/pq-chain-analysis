@@ -1,0 +1,135 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "bytecode",
+ "used_decompiled": true,
+ "title": "Room share contract's signer key must rotate before taking real code",
+ "justification": {
+  "text": "New rooms stop if the signer's account takes real code; the owner can replace the key first.",
+  "checks": [
+   "signer",
+   "setsig",
+   "owner"
+  ]
+ },
+ "whose": null,
+ "action": {
+  "text": "Replace the signer key with setSigner before that key's account moves to real code.",
+  "checks": [
+   "setsig",
+   "owner"
+  ]
+ },
+ "what": [
+  {
+   "text": "This contract needs a signature from one stored signer key to create a new room; buying shares in an existing room needs none.",
+   "checks": [
+    "signer",
+    "tx",
+    "ecrec",
+    "room-branch",
+    "create-open"
+   ]
+  },
+  {
+   "text": "If that key's account takes real code, its signatures stop counting; an EIP-7702 delegation keeps working.",
+   "checks": [
+    "signer",
+    "signercode"
+   ]
+  },
+  {
+   "text": "The owner can replace the key with setSigner.",
+   "checks": [
+    "setsig",
+    "owner"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[A user's call](https://etherscan.io/tx/0xae82935def3160c17a49a5cf09dbc8be9018ae278d103e52c483f8497a56632d) carries a signature that recovers to the stored signer.",
+   "checks": [
+    "tx",
+    "signer"
+   ]
+  },
+  {
+   "text": "The [code](https://etherscan.io/address/0x67e68c27ba24c8bff087ea1d578ef755abba70c4#code) has setSigner, callable by the owner, which replaces the stored signer.",
+   "checks": [
+    "setsig",
+    "owner"
+   ]
+  }
+ ],
+ "mechanism": "Proxy (EIP-1967) to unverified implementation 0x67e68c27. Selector 0xd7a868bc (five arguments, the last a bytes signature) recovers a signature with ecrecover, forwarding all gas (DUP6 GAS STATICCALL), and the recovered address is the stored signer (slot 0x168, read by signer()). setSigner(address) (0x6c19e783) is guarded by the owner check and writes slot 0x168. The owner is an EOA with 122 transactions; the signer EOA has never sent one. Read from a decompilation; the exact message signed is not established.",
+ "ruled_out": [
+  "a fixed gas for the recovery: the only STATICCALL with a stack address in the precompile pattern passes GAS.",
+  "an ERC-1271 path: selector 0x1626ba7e is absent from the code."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "signer",
+   "call": "0x9bd0474cc4f118efe56f9f781aa8f0f03d4e7a9c",
+   "fn": "signer()(address)",
+   "is": "0x4f39a9fc358daef361badf7cafb22c7421c5d2b9",
+   "says": "the stored signer key"
+  },
+  {
+   "id": "signercode",
+   "code": "0x4f39a9fc358daef361badf7cafb22c7421c5d2b9",
+   "is": "empty",
+   "says": "the signer is a plain key account"
+  },
+  {
+   "id": "owner",
+   "call": "0x9bd0474cc4f118efe56f9f781aa8f0f03d4e7a9c",
+   "fn": "owner()(address)",
+   "is": "0xcb1d410a7a6c16d4a11f190aa35626143a0af06b",
+   "says": "the owner who can call setSigner"
+  },
+  {
+   "id": "ownernonce",
+   "nonce": "0xcb1d410a7a6c16d4a11f190aa35626143a0af06b",
+   "min": 1,
+   "says": "the owner key has sent transactions"
+  },
+  {
+   "id": "setsig",
+   "selector": "0x67e68c27ba24c8bff087ea1d578ef755abba70c4",
+   "fn": "setSigner(address)",
+   "says": "setSigner exists in the code that runs here"
+  },
+  {
+   "id": "ecrec",
+   "bytecode": "0x67e68c27ba24c8bff087ea1d578ef755abba70c4",
+   "has": "604051602081039080840390855afa",
+   "says": "the ecrecover call forwards all gas"
+  },
+  {
+   "id": "tx",
+   "tx": "0xae82935def3160c17a49a5cf09dbc8be9018ae278d103e52c483f8497a56632d",
+   "to": "0x9bd0474cc4f118efe56f9f781aa8f0f03d4e7a9c",
+   "ok": true,
+   "says": "a user's signed share call succeeded"
+  },
+  {
+   "id": "room-branch",
+   "bytecode": "0x67e68c27ba24c8bff087ea1d578ef755abba70c4",
+   "has": "866020015160001415611d1257",
+   "says": "a non-zero room id jumps past the signature check"
+  },
+  {
+   "id": "create-open",
+   "call": "0x9bd0474cc4f118efe56f9f781aa8f0f03d4e7a9c",
+   "data": "0xd7a868bc00000000000000000000000000000000000000000000000000000000000003e700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004d00000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111b00000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x1234567890123456789012345678901234567891",
+   "reverts_with": "ECDSA: invalid signature",
+   "says": "a room creation call still reaches the signature check"
+  }
+ ]
+}

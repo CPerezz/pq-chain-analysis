@@ -1,0 +1,62 @@
+[
+ {
+  "id": "validate",
+  "says": "the signature is checked only when the mint names an affiliate",
+  "status": "ok",
+  "found": "contracts/ArchetypeLogic.sol lines 177-182: if (affiliate != address(0)) { if (affiliate == PLATFORM || affiliate == owner || affiliate == msg.sender) { revert Inva"
+ },
+ {
+  "id": "recover",
+  "says": "the recovered address must equal the configured affiliate signer",
+  "status": "ok",
+  "found": "contracts/ArchetypeLogic.sol lines 298-311: function validateAffiliate( address affiliate, bytes calldata signature, address affiliateSigner ) public view { bytes32"
+ },
+ {
+  "id": "noset",
+  "says": "the configuration, with its signer, is written in initialize",
+  "status": "ok",
+  "found": "contracts/Archetype.sol lines 87-87: config = config_;"
+ },
+ {
+  "id": "signer",
+  "says": "the affiliate signer and the max supply of 5,656",
+  "status": "ok",
+  "found": "320, 0x1f285dd528cf4cde3081c6d48d9df7a4f8fa9383, 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000, 5656"
+ },
+ {
+  "id": "signercode",
+  "says": "the affiliate signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "supply",
+  "says": "no mint can pass the max supply",
+  "status": "ok",
+  "found": "contracts/ArchetypeLogic.sol lines 215-216: if ((curSupply + quantity) > config.maxSupply) { revert MaxSupplyExceeded();"
+ },
+ {
+  "id": "total",
+  "says": "5,656 tokens exist",
+  "status": "ok",
+  "found": "5656"
+ },
+ {
+  "id": "setmax",
+  "says": "the owner can raise the max supply unless locked",
+  "status": "ok",
+  "found": "contracts/Archetype.sol lines 332-347: function setMaxSupply(uint32 maxSupply, string memory password) external onlyOwner { if (keccak256(abi.encodePacked(pass"
+ },
+ {
+  "id": "options",
+  "says": "the max supply is not locked",
+  "status": "ok",
+  "found": "False, False"
+ },
+ {
+  "id": "ownernonce",
+  "says": "the owner account has sent transactions",
+  "status": "ok",
+  "found": "240"
+ }
+]

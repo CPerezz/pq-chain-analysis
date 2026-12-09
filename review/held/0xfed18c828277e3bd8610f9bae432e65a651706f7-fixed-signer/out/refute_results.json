@@ -1,0 +1,32 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the running code has no ERC-1271 selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "clone",
+  "says": "the address is a 45-byte minimal clone",
+  "status": "ok",
+  "found": "contract, 45 bytes"
+ },
+ {
+  "id": "owner",
+  "says": "the owner who can call setMaxSupply",
+  "status": "ok",
+  "found": "0xd91c8fe4ce51e400cee8a4ad49b774e7f2668200"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the affiliate signer has no code today",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "branch",
+  "says": "the signature is needed only with an affiliate",
+  "status": "ok",
+  "found": "contracts/ArchetypeLogic.sol lines 177-182: if (affiliate != address(0)) { if (affiliate == PLATFORM || affiliate == owner || affiliate == msg.sender) { revert Inva"
+ }
+]
