@@ -1,0 +1,196 @@
+---
+id: paprcontroller-3b29c19f-fixed-signer
+format: 2
+title: NFT collateral cannot be withdrawn if the oracle key moves to real code
+status: candidate
+severity: INFORMATIONAL
+justification: Breaks only if the oracle key's account moves to real code, and nothing can replace that key.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x3b29c19ff2fcea0ff98d0ef5b184354d74ea74b0'
+  name: PaprController
+  project: papr
+  code: verified
+  code_url: https://etherscan.io/address/0x3b29c19ff2fcea0ff98d0ef5b184354d74ea74b0#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x6afff2c21676a9790390a0f7518adc59b849b7c7'
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d: 0
+impact: funds-locked
+action: Ask the oracle's key holder to keep that account free of real code; no function here can replace the key.
+evidence_level: source
+checks:
+- id: ecdsa
+  source: '0x3b29c19ff2fcea0ff98d0ef5b184354d74ea74b0'
+  file: src/ReservoirOracleUnderwriter.sol
+  lines:
+  - 92
+  - 114
+  has: if (signerAddress != oracleSigner) {
+  says: the oracle message's signer is recovered with ecrecover and must equal oracleSigner
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: immutable
+  source: '0x3b29c19ff2fcea0ff98d0ef5b184354d74ea74b0'
+  file: src/ReservoirOracleUnderwriter.sol
+  line: 65
+  has: address public immutable oracleSigner;
+  says: the oracle signer is an immutable fixed at deployment
+  for:
+  - action
+  - evidence-1
+  - justification
+  - upgradeable
+  - what
+- id: signer
+  call: '0x3b29c19ff2fcea0ff98d0ef5b184354d74ea74b0'
+  fn: oracleSigner()(address)
+  is: '0xaeb1d03929bf87f69888f381e73fbf75753d75af'
+  says: the oracle key the contract checks
+  for:
+  - justification
+  - what
+- id: signercode
+  code: '0xaeb1d03929bf87f69888f381e73fbf75753d75af'
+  is: empty
+  says: the oracle key's account has no code at the block
+  for:
+  - what
+- id: remove
+  source: '0x3b29c19ff2fcea0ff98d0ef5b184354d74ea74b0'
+  file: src/PaprController.sol
+  lines:
+  - 124
+  - 129
+  has: oraclePrice = underwritePriceForCollateral(
+  says: removeCollateral underwrites an oracle price for the first NFT of every withdrawal
+  for:
+  - evidence-2
+  - what
+- id: deposit
+  source: '0x3b29c19ff2fcea0ff98d0ef5b184354d74ea74b0'
+  file: src/PaprController.sol
+  line: 107
+  has: collateralArr[i].addr.transferFrom(msg.sender, address(this), collateralArr[i].id);
+  says: the NFTs held are deposited by borrowers
+  for:
+  - whose
+- id: noproxy
+  storage: '0x3b29c19ff2fcea0ff98d0ef5b184354d74ea74b0'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the EIP-1967 implementation slot is empty
+  for:
+  - action
+  - justification
+  - upgradeable
+- id: multicall
+  source: '0x3b29c19ff2fcea0ff98d0ef5b184354d74ea74b0'
+  file: lib/solady/src/utils/Multicallable.sol
+  line: 41
+  has: delegatecall(gas(), address(),
+  says: the only delegatecall targets the contract itself
+  for:
+  - action
+  - justification
+  - upgradeable
+- id: owner
+  call: '0x3b29c19ff2fcea0ff98d0ef5b184354d74ea74b0'
+  fn: owner()(address)
+  is: '0x6afff2c21676a9790390a0f7518adc59b849b7c7'
+  says: the owner of the contract
+  for:
+  - notes
+- id: threshold
+  call: '0x6afff2c21676a9790390a0f7518adc59b849b7c7'
+  fn: getThreshold()(uint256)
+  is: '3'
+  says: the owner is a Safe with a threshold of 3
+  for:
+  - notes
+- id: setters
+  source: '0x3b29c19ff2fcea0ff98d0ef5b184354d74ea74b0'
+  file: src/PaprController.sol
+  lines:
+  - 401
+  - 430
+  has: function removeAllowedCollateral(ERC721[] calldata assets) external onlyOwner
+  says: the owner functions set the pool, the funding period and the allowed collateral
+  for:
+  - justification
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: HIGH
+  pattern: PQ-17
+reviews:
+- who: r-3b29c19f, the row's refuter
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-11, the reader who settled the row
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: PaprController (verified papr NFT lender): every NFT withdrawal, and starting a liquidation,
+    needs a price message signed by one immutable oracle key; no setter, no upgrade, no ERC-1271. The oracle key
+    has no code and nonce 0. Breaks only if that key''s holder moves to real code: migration notice PQ-17 INFORMATIONAL,
+    re-rated from HIGH. Stays a candidate: holdings beyond three collections checked and the key''s holder are open.
+    Refuter agrees; no corrections.'
+- who: "reader-11"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: source checks: immutable oracle signer gates every collateral removal; no setter, no proxy"
+  claims: "d149e7bc4aa3dd8d9d2cb7a7bc096a015ea1aceb5ea092ebc2329f5de6dfae4d"
+related: []
+---
+
+## What happens
+
+This papr lender prices NFT collateral from oracle messages signed by one ECDSA key fixed in its code. Every NFT withdrawal needs such a message, even with no debt. If that key's account takes real code, deposited NFTs cannot be withdrawn; an EIP-7702 delegation keeps working.
+
+## Evidence
+
+- The [verified source](https://etherscan.io/address/0x3b29c19ff2fcea0ff98d0ef5b184354d74ea74b0#code) recovers each oracle message with ECDSA and requires the immutable oracleSigner.
+- [removeCollateral](https://etherscan.io/address/0x3b29c19ff2fcea0ff98d0ef5b184354d74ea74b0#code) asks for an oracle price before it returns the first NFT.
+
+## Reviewer notes
+
+### Mechanism
+
+underwritePriceForCollateral (ReservoirOracleUnderwriter.sol, lines 92-114) recovers the signer of the oracle message with ecrecover and reverts unless it equals oracleSigner, an immutable set in the constructor (line 65). removeCollateral (PaprController.sol, lines 115-142) calls it for the first NFT of every withdrawal, whatever the debt; increaseDebt and startLiquidationAuction call it too. addCollateral and reduceDebt need no oracle message. The owner (a Safe with a threshold of 3) can only set the pool, the funding period and the allowed collateral; none of these touches the signer. Multicall delegatecalls only to the contract itself, so there is no upgrade path.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path for a signer with code: underwritePriceForCollateral has none (lines 92-114).
+- Ruled out: a fixed gas amount: the Solidity ecrecover forwards all gas, so nothing breaks with nobody migrating.
+- Ruled out: a key already unusable: oracleSigner 0xaeb1...75af has no code and nonce 0 at the block, so it is presumed live.
+- Ruled out: an upgrade: the EIP-1967 implementation slot is empty and the only delegatecall targets the contract itself.
+
+### Questions
+
+- Which NFTs does the contract hold at block 26,438,999? It holds no Milady, Pudgy Penguins or Moonbirds (allowed collections); other allowed collections need the AddCollateral and RemoveCollateral logs.
+- Who holds the oracle key 0xaeb1d03929bf87f69888f381e73fbf75753d75af (Reservoir's oracle, by the contract's naming), and does it still sign messages for this contract?
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-09: reviewed again and rewritten from checks that were re-run.
