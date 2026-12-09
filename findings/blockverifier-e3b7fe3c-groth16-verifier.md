@@ -20,8 +20,8 @@ contract:
   upgradeable: 'no'
   admin: '0xacd3a62f3eed1bfe4ff0ec8240d645c1f5477f82'
 value:
-  usd: 0
-  basis: held
+  usd: 158
+  basis: escrow
 activity:
   txs_90d: 0
 impact: funds-loss
@@ -72,6 +72,70 @@ checks:
   - evidence-1
   - justification
   - what
+- id: in-use
+  call: '0x9c07a72177c5a05410ca338823e790876e79d73b'
+  fn: state()(uint32,bytes32,address,address)
+  is:
+  - 1296000
+  - '0x9ebdbab57c486aeff6341b8bb14d59c88c9591e4f510481f065ce0cb288d4f0f'
+  - '0x9385acd9d78dfe854c543294770d0c94c2b07edc'
+  - '0xe3b7fe3ce0fa54c5ac7f48e7ed9e52da045be4d6'
+  says: the proxy's state.blockVerifier (4th field of the public state() getter) is this address
+  for:
+  - notes
+- id: claim-pay
+  source: '0xc56c1dfe64d21a345e3a3c715ffca1c6450b964b'
+  file: contracts/core/impl/libexchange/ExchangeWithdrawals.sol
+  line: 272
+  has: 'try S.depositContract.withdraw{gas: gasLimit}(from, to, token, amount) {'
+  says: a withdrawal processed from a verified block pays the deposit contract's held token to the owner
+  for:
+  - notes
+- id: vault-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x54d7ae423edb07282645e740c046b9373970a168'
+  is: '928341200000'
+  says: ETH held by the deposit contract, in wei
+  for:
+  - notes
+- id: vault-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x54d7ae423edb07282645e740c046b9373970a168'
+  is: '10000000'
+  says: USDT held by the deposit contract, in raw token units
+  for:
+  - notes
+- id: vault-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x54d7ae423edb07282645e740c046b9373970a168'
+  is: '147900387'
+  says: USDC held by the deposit contract, in raw token units
+  for:
+  - notes
+- id: vault-wbtc
+  call: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x54d7ae423edb07282645e740c046b9373970a168'
+  is: '530'
+  says: WBTC held by the deposit contract, in raw token units
+  for:
+  - notes
+- id: vault-ldo
+  call: '0x5a98fcbea516cf06857215779fd812ca3bef1b32'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x54d7ae423edb07282645e740c046b9373970a168'
+  is: '107400000000000'
+  says: LDO held by the deposit contract, in raw token units
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -85,7 +149,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: in-use: state() names this blockVerifier and getDepositContract() is 0x54d7ae42, which withdrawals pay from (ExchangeWithdrawals.sol 272); valuer: 158.20 USD = value.usd"
+  claims: "9a1e47d89e7760c039f2c89805ddb445a648eb761b34590cbad8a6d53c418fd6"
 related: []
 ---
 
@@ -110,7 +180,11 @@ ExchangeBlocks.submitBlocks requires blockVerifier.verifyProofs(blockType, block
 - Ruled out: The verifier itself holds no funds.
 - Ruled out: No admin function in this contract changes an existing circuit's key to fix the issue.
 
+- Escrow: the exchange's deposit contract (0x54D7…A168), which state() names this address as blockVerifier for:
+  ETH, USDT, USDC, WBTC and LDO, $158 total at the block.
+
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: valued at the deposit contract's escrow (was 0, held).
