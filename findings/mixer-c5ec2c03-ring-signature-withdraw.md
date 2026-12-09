@@ -179,7 +179,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The re-run checks hold: withdrawEther pays a deposit after a BN254 ecAdd/ecMul ring-signature check, and no owner, upgrade or proxy slot exists at the block, so the check cannot change."
+  claims: "ac281d3902d6248937a60caee4cceb35d8beed3e49baf18d23ba84b478ee1643"
 related: [mixer-d193ad7a-ring-signature-withdraw]
 ---
 
