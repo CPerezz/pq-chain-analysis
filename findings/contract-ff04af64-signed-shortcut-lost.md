@@ -166,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show ECDSA recovery compared with the slot-0 owner, no ERC-1271, and execute open to the owner directly; owner is a live codeless account at the block"
   claims: "6799a001f624a2beeca1386ec9e98cc6f06500e8d55a095585d84a3496503e7b"
+- who: "skylenet:T-01a25ad7-9948-701d-aed5-6bc66b39c13b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pinned reads and runtime control flow show ECDSA-only owner validation, surviving direct owner execution, and owner-or-self upgrades; no duplicate is listed."
+  claims: "7071f01a4fd8d4c835f24159d77613d930e991bc73d1a992b8c83bf2ea758306"
 related: []
 ---
 
@@ -182,7 +188,7 @@ This ERC-4337 wallet runs an operation sent through its entry point when the sig
 
 ### Mechanism
 
-The proxy (EIP-1967) runs unverified code. validateUserOp (0x3a871cdd), callable only by the entry point 0x2759...71a6, hashes the operation, recovers the signer through the ecrecover precompile (all remaining gas forwarded, OpenZeppelin tryRecover shape with the s upper-bound check) and compares the result with the owner in storage slot 0; a mismatch returns 1 (signature failed). The owner is written only by initialize (OpenZeppelin v5 initializer, already run: its slot holds 1); there is no transferOwnership. execute (0xb61d27f6) accepts a caller that is the entry point, the owner in slot 0, an operator approved by the operator manager in slot 1 (isOperator), or an address in a maintainer map. upgradeToAndCall is self-only, reachable through execute. So an owner whose account takes real code loses the signed entry-point path but keeps calling execute directly from its own account, and can upgrade through it.
+The proxy (EIP-1967) runs unverified code. validateUserOp (0x3a871cdd), callable only by the entry point 0x2759...71a6, hashes the operation, recovers the signer through the ecrecover precompile (all remaining gas forwarded, OpenZeppelin tryRecover shape with the s upper-bound check) and compares the result with the owner in storage slot 0; a mismatch returns 1 (signature failed). The owner is written only by initialize (OpenZeppelin v5 initializer, already run: its slot holds 1); there is no transferOwnership. execute (0xb61d27f6) accepts a caller that is the entry point, the owner in slot 0, an operator approved by the operator manager in slot 1 (isOperator), or an address in a maintainer map. upgradeToAndCall accepts either the owner or the account itself (authorization at 0x0dda-0x0df6). So an owner whose account takes real code loses the signed entry-point path but keeps direct execution and upgrade calls.
 
 ### Checks
 

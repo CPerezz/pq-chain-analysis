@@ -137,6 +137,12 @@ checks:
   says: the third whitelisted key has no code today
   for:
   - notes
+- id: admin-owner
+  call: '0x845c52bb0ef5348310af32ccb1b32e20f9082b43'
+  fn: owner()(address)
+  is: '0x5ebda6ff471a9d523c1f6d7520179dded99753e1'
+  says: the proxy admin's owner is the governor
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -167,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks at the block confirm ecrecover vs the stored 3-key whitelist, 2 required, no 1271, and governor-only setWhitelist from a live codeless account."
   claims: "b5d69b19c497dc494d45afad6738a26fc5b64adcb4499959d3873b8f30d37f3a"
+- who: "skylenet:T-01a25ad7-9948-701d-aed5-6bc66b39c13b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pinned reads and runtime control flow establish two-of-three ecrecover voting, no unsigned vote path, and governor-only whitelist replacement before signer migration."
+  claims: "5c575d04599afae50ad71b9fb076a701b459695deec8411c20b750a959e3d739"
 related: []
 ---
 

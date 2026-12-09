@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: grab recovers the signer by ecrecover (lottery.sol:235) and pays via take (262); give (265-268) pays with msg.sender as signer; what()=OXT, balance 0 on node"
   claims: "e834810d8ad6b229c3382b1fb59c9e95bcce3e8377d93dbb5f52fbbcedd5df47"
+- who: "skylenet:T-01a25ad7-9948-701d-aed5-6bc66b39c13b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: lottery.sol:235-268 establishes the lost ECDSA ticket path and surviving direct give; 187-209 and 271-301 support the corrected payout limits and escrow exit, and the brief lists no duplicate."
+  claims: "3a0b9fb6461209afe7aa140fb77fd4431d05d39aff87007b604dedea473b8eae"
 related: []
 ---
 
@@ -180,7 +186,7 @@ grab (lines 220-263) hashes the ticket, recovers the signer with ecrecover (line
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: a ticket checked later that the recipient relied on: the funder withdraws the unescrowed amount with pull at once (lines 292-293 wait only for escrow), and the signer can pay the whole pot to any address with give, so the issuer can already take back what tickets promise.
+- Ruled out: a ticket checked later that the recipient relied on: the funder withdraws the unescrowed amount with pull at once (lines 292-293 wait only for escrow), and the signer can pay that unescrowed balance to any address with give, so the issuer can already take back what tickets promise. give does not pay escrow; the funder withdraws escrow through pull after warn's one-day delay.
 - Ruled out: an ERC-1271 path for a signer with code: the runtime code has no isValidSignature selector 0x1626ba7e.
 - Ruled out: a fixed gas amount to the precompile: both STATICCALLs in the runtime code take GAS just before the call (bytes 5afa), so all gas is forwarded.
 - Ruled out: a proxy or upgrade path: the tool read no proxy slots and no DELEGATECALL; no owner.

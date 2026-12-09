@@ -221,6 +221,12 @@ checks:
   - action
   - evidence-3
   - what
+- id: configured-deposit
+  call: '0x6a3b8b754ade680068669815dd2542592cf14f04'
+  fn: deposit_contract()(address)
+  is: '0x53cc1decdd7d452c8844a5f383e23ad479a1f614'
+  says: OneToN uses the UserDeposit whose direct withdrawal path is checked here
+  for: [action, evidence-3, what, justification]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -254,6 +260,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok: claim ecrecovers the IOU and requires the sender (OneToN.sol:672,762), no ERC-1271 path; planWithdraw/withdraw stay direct; registry open, 0 registered"
   claims: "d444b7e05edc18a83aaa5380ebd9a6bbf377bb881b55a0b4bbd1581401d781cb"
+- who: "skylenet:T-01a25ad7-9948-701d-aed5-6bc66b39c13b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: OneToN.sol:672-675,739-776 requires ECDSA IOUs; lines 559-595 preserve direct withdrawal. Pinned reads show registration remains open with no past registrants; no duplicate is listed."
+  claims: "58b17b8bc2329070d6ea82f57f697eb0008eaabd1ba41329ddca8c2044d81e5f"
 related: []
 ---
 

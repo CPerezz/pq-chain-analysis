@@ -138,6 +138,13 @@ checks:
   - evidence-3
   - justification
   - what
+- id: pa-upgrade-body
+  source: '0xd4d47fa17ef476566f3f00d05799d9918918e730'
+  file: contracts/proxy/BridgeContractProxyAdmin.sol
+  lines: [37, 38]
+  has: TransparentProxy(proxy).upgradeTo(implementation);
+  says: the owner-only admin function forwards the implementation change to the proxy
+  for: [action, evidence-3, justification, what]
 - id: proxy-upgrade
   source: '0x67a5aa90efb317e0ca2c1a68abf5e67c1fb4822c'
   file: contracts/proxy/TransparentProxy.sol
@@ -195,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _verify compares stored _signerAddress with ECDSA.recover (line 190), its only write is onlyInitializing (line 19), and the node shows a code-less signer owning the ProxyAdmin"
   claims: "6a7591a9c694fd8c696eb0143b47c7391e4bf7e736e5d3d863e54f2981162eb3"
+- who: "skylenet:T-01a25ad7-9948-701d-aed5-6bc66b39c13b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All deposit paths require the initialized signer via ECDSA.recover; pinned reads establish the code-free signer and its owner-controlled proxy upgrade path, with no duplicate listed."
+  claims: "daf22bb0123742d433d9d4534613a247dc809babde482bd092fbf3364c4c6fb8"
 related: []
 ---
 

@@ -146,6 +146,27 @@ checks:
   says: the EIP-1967 implementation slot is empty
   for:
   - notes
+- id: signer0-nonce
+  nonce: '0x77b1d308d6317c95bcbf927c60196af8780f18c1'
+  is: 0
+  says: the first signer has sent no transactions
+  for: [notes]
+- id: signer1-nonce
+  nonce: '0x7fbcddfc95bb0dd7e15db7d44d1eed2ea1daa118'
+  is: 0
+  says: the second signer has sent no transactions
+  for: [notes]
+- id: signer2-nonce
+  nonce: '0x9d858f0fc75f8ba95aa7e520c29d507c0108c99e'
+  is: 0
+  says: the third signer has sent no transactions
+  for: [notes]
+- id: next-sequence
+  call: '0xb61695537801cdb6ada7390d44e887c9db7dd87d'
+  fn: getNextSequenceId()(uint256)
+  is: 5
+  says: the sequence tracker has advanced beyond its initial value of one
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -177,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node at 26438999: all bytecode fragments present, 3 codeless signers, 1000.01 ETH, runtime SSTOREs only safe mode and sequence ids, so signers cannot be replaced"
   claims: "abe6129c67cb6da5673796f6e933246b2bbb3ffa19627c90ec570383b9c766c3"
+- who: "skylenet:T-01a25ad7-9948-701d-aed5-6bc66b39c13b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pinned reads show three codeless signers and 1,000.01 ETH; runtime gates ETH withdrawal on recovery against immutable signers, with no alternative exit after all signers take real code."
+  claims: "97bdae009d5ac6c5757507e8f563a0bccde965cab7c245dea9cd24381ad245ed"
 related: []
 ---
 
