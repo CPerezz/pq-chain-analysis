@@ -113,6 +113,14 @@ checks:
   - what
   - evidence-2
   - notes
+- id: owner-safe
+  bytecode: '0x79a20cf7331f37432e078d923074e42512e3585a'
+  has: 'a619486e'
+  says: 'The owner''s code is a Safe proxy: it answers masterCopy()'
+  for:
+  - what
+  - evidence-2
+  - notes
 - id: not-closed-forever
   storage: '0x33cfae13a9486c29cd3b11391cc7eca53822e8c7'
   slot: '0xb'
@@ -136,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint needs the window (line 50) and windowCloses is April 2022; mintingClosed in slot 11 is 0; editWindows (line 82) is onlyOwner and the owner is a Safe proxy. Every claim is backed."
   claims: "d07282caf9165cc529707f184ee282c0cf35b7867e33246da01475affe6ea313"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require (block.timestamp > windowOpens && block.timestamp < windowCloses, \"Window ) that fails at the block ( fn: 'windowCloses()(uint256)'  says: 'At the block windowCloses() is 1649624400, so the guard fails' ); the owner, a Safe proxy (its code answers masterCopy), can reopen it ('function editWindows('). Every claim is backed by a check that passed on the node."
+  claims: "b51c497bd0714517d733ebd28a82beb1c48111921cf8f366a033a2a6237b99c9"
 related: []
 ---
 

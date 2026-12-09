@@ -113,6 +113,14 @@ checks:
   - what
   - evidence-2
   - notes
+- id: owner-safe
+  bytecode: '0xfb79a928c5d6c5932ba83aa8c7145cbdcdb9fd2e'
+  has: 'a619486e'
+  says: 'The owner''s code is a Safe proxy: it answers masterCopy()'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -127,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whitelistMint reverts while publicSaleActive (line 165), which is true; setPublicSaleActive (line 273) is onlyOwner and the owner is a Safe proxy. Every claim is backed."
   claims: "4058336eb06be94d481b0a286aedbdd59b85feabfc3186a3cf3612be757a9dd7"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('if (publicSaleActive) revert WhitelistNotActive();') that fails at the block ( fn: 'publicSaleActive()(bool)'  says: 'At the block publicSaleActive() is true, so the guard fails' ); the owner, a Safe proxy (its code answers masterCopy), can reopen it ('function setPublicSaleActive(bool active) external payable onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "76f27504d5db8afda9d02290cbe5fa65519f9693f2f0fbeb071899a63a9079e4"
 related: []
 ---
 

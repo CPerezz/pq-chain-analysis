@@ -131,6 +131,14 @@ checks:
   - what
   - evidence-2
   - notes
+- id: owner-safe
+  bytecode: '0xc932d6a49d2d8b77b4075e537d142ee6cc1e416a'
+  has: 'a619486e'
+  says: 'The owner''s code is a Safe proxy: it answers masterCopy()'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -145,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkWhitelist() is false, so mintNFTWhitelist reverts (line 120) and _mintNFT checks a signature only in whitelist mode; enableWhitelist (line 86) is onlyOwner and the owner is a Safe proxy. Every claim is backed."
   claims: "f9c5ca9ec84f14baa6a97d6c44a209954f799e23682f009cc2306bc76886f4af"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(checkWhitelist, \"Not whitelist mode\");') that fails at the block ( fn: 'checkWhitelist()(bool)'  says: 'At the block checkWhitelist() is false, so the whitelist mint reverts and the public mint skips the signature' ); the owner, a Safe proxy (its code answers masterCopy), can reopen it ('function enableWhitelist() public onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "8e6c433302ad56a1210287427c58effac83054e9fc1fa26ea24960e5f9c149fe"
 related: []
 ---
 
