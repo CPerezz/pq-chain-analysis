@@ -37,12 +37,16 @@ one class:
   that sentence in the reason and name the pattern that fits. Detection notes are search hints, never grounds; a
   pattern that fits less well than another but is not excluded is a note.
 - unproven: nothing in the files or on the node backs a claim the card relies on.
-- not-affected: another path does the same act (ERC-1271, a direct call from the key's own account, an owner
-  function, a timed exit that pays once its timer runs without a new signature, including a timer started before
-  the migration), the signed path is closed for good (no function and no live key can open it again), or the code is
-  not in use at this address. A card that only overstates (funds stay locked when a timed exit pays them) is false.
-  Not for a pattern whose definition is the loss of a signed path beside a surviving direct one (PQ-19, a signed
-  shortcut a migrated signer loses): there the direct call is what the card says remains, never a reason to reject.
+- not-affected: another path does the same act for the same party (ERC-1271, a direct call from the key's own
+  account, an owner function when the signature checked is that owner's own, a timed exit that pays once its timer
+  runs without a new signature, including a timer started before the migration), the signed path is closed for good
+  (no function and no live key can open it again), or the code is not in use at this address. A card that only
+  overstates (funds stay locked when a timed exit pays them) is false. A path that only another party can use is not
+  the same act: an owner's or admin's mint, airdrop, reserve or withdrawal does not replace a signed path that users
+  take with an operator's signature (PQ-17: the service stops for everyone who depends on it). A public path on other
+  terms (price, allocation, phase) is a different act. Not for a pattern whose definition is the loss of a signed path
+  beside a surviving direct one (PQ-19, a signed shortcut a migrated signer loses): there the direct call is what the
+  card says remains, never a reason to reject.
 - duplicate: a card in brief.md for this address covers the same issue (the same check failing the same way),
   whatever its pattern or wording. A different issue at the same address is not a duplicate, nor is a card for
   another address that runs the same code: each address gets its own card.
