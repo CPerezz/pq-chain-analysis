@@ -1,0 +1,153 @@
+---
+id: confidentialpool-00000000-sp1-proof-older-pool
+format: 2
+title: 'This earlier confidential pool pays withdrawals on quantum-forgeable SP1 proofs'
+status: candidate
+severity: HIGH
+justification: 'A forged proof withdraws the pool''s escrow; its verifier is immutable, so only every holder exiting protects it.'
+category: quantum-exposure
+pattern: PQ-7
+study:
+as_of: 2026-12-08
+block: 26588000
+contract:
+  address: "0x0000000098a73197b3255ad9db1ed8544410f5ba"
+  name: "ConfidentialPool"
+  project: tacit
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x0000000098a73197b3255ad9db1ed8544410f5ba#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: 'no'
+  admin:
+value:
+  usd: 8
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: 'Ask holders to exit this pool to one whose proofs a post-quantum verifier checks.'
+evidence_level: source
+checks:
+- id: verify
+  source: '0x0000000098a73197b3255ad9db1ed8544410f5ba'
+  file: src/ConfidentialPool.sol
+  line: 1760
+  has: 'SP1_VERIFIER.verifyProof(PROGRAM_VKEY, publicValues, proofBytes);'
+  says: settle checks its batch with the SP1 verifier before applying it
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: payout
+  source: '0x0000000098a73197b3255ad9db1ed8544410f5ba'
+  file: src/ConfidentialPool.sol
+  line: 2169
+  has: '_payoutCk(w.assetId, w.recipient, w.value);'
+  says: settle pays each withdrawal the proven public values name
+  for:
+  - what
+  - evidence-1
+- id: immutable-verifier
+  source: '0x0000000098a73197b3255ad9db1ed8544410f5ba'
+  file: src/ConfidentialPool.sol
+  line: 159
+  has: 'ISP1Verifier internal immutable SP1_VERIFIER;'
+  says: the verifier's address is fixed at deployment
+  for:
+  - justification
+  - notes
+- id: embeds-v6
+  bytecode: '0x0000000098a73197b3255ad9db1ed8544410f5ba'
+  has: 'b69f2584cbcff99a58c4e7002e8b89af54a6f4e2'
+  says: the runtime code holds the SP1 v6.1.0 verifier's address
+  for:
+  - what
+  - evidence-2
+- id: bn254
+  bytecode: '0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2'
+  has: '30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47'
+  says: the verifier's code embeds BN254's base field modulus
+  for:
+  - what
+  - evidence-2
+- id: no-upgrade-to
+  selector: '0x0000000098a73197b3255ad9db1ed8544410f5ba'
+  fn: upgradeTo(address)
+  absent: true
+  says: no upgradeTo function
+  for:
+  - upgradeable
+- id: no-upgrade-to-and-call
+  selector: '0x0000000098a73197b3255ad9db1ed8544410f5ba'
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: no upgradeToAndCall function
+  for:
+  - upgradeable
+- id: immutable-pool
+  source: '0x0000000098a73197b3255ad9db1ed8544410f5ba'
+  file: src/ConfidentialPool.sol
+  line: 853
+  has: 'total loss of soundness on an immutable pool'
+  says: the source calls the pool immutable
+  for:
+  - upgradeable
+  - notes
+- id: team
+  source: '0x0000000098a73197b3255ad9db1ed8544410f5ba'
+  file: src/ConfidentialPool.sol
+  line: 12
+  has: 'Tacit-recorded asset'
+  says: the source names the Tacit system
+  for:
+  - notes
+sources:
+- who: "parithosh:01a257b2-5f1e"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related:
+- confidentialpool-00000000-sp1-proof
+---
+
+## What happens
+
+This earlier version of Tacit's confidential pool holds deposits as private notes and pays withdrawals when a batch proof passes SP1's Groth16 verifier, whose address is fixed in its code. Groth16 runs on BN254, so a quantum computer can forge a batch that withdraws what it holds.
+
+## Evidence
+
+- [settle](https://etherscan.io/address/0x0000000098a73197b3255ad9db1ed8544410f5ba#code) checks the batch with the immutable SP1 verifier, then pays every withdrawal it names.
+- The pool calls the [SP1 v6.1.0 verifier](https://etherscan.io/address/0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2#code) directly, not through Succinct's gateway; its code embeds BN254's field modulus.
+
+## Reviewer notes
+
+### Mechanism
+
+settle (ConfidentialPool.sol line 1748) runs _settle, which calls SP1_VERIFIER.verifyProof(PROGRAM_VKEY, publicValues, proofBytes) (line 1760) and pays each withdrawal through _payoutCk (line 2169). SP1_VERIFIER is an immutable (line 159); the runtime code holds 0xb69f2584, the v6.1.0 Groth16 verifier, so the gateway owner cannot freeze its route for this pool. This version has no successor or steward: nothing can change it, and only holders exiting protect what it holds. Rated HIGH as the later pool 0x000000000ed1eabd is (pooled funds whose fix needs many independent parties).
+
+### Checks
+
+- eth_getCode at block 26,588,000: 24,236 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- owner() and admin() at block 26,588,000: no answer
+- Sourcify/Blockscout for 0x0000000098a73197b3255ad9db1ed8544410f5ba: verified, name ConfidentialPool
+- value at block 26,588,000: 0.01 ETH + 0 priced tokens = $8
+- Verifier: the runtime code embeds 0xb69f2584 (v6.1.0), which embeds BN254's modulus.
+- Upgradeability: no upgradeTo or upgradeToAndCall selector; the source calls the pool immutable (line 853). successor() reverts: this version has none.
+- Found from XATU traces: 136 transactions in which it calls 0xb69f2584, blocks 25,940,000 to 26,588,000, the last at block 25,982,599.
+
+### History
+
+- 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
+- 2026-12-09: judgment written for issue #350; proposed HIGH.
+
+### Questions
+
+- Can every holder exit unaided, or does exiting need the batch provers? If holders cannot all move, CRITICAL applies.
