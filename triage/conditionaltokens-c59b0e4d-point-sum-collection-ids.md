@@ -105,7 +105,7 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews: []
-related: []
+related: [conditionaltokens-7a2e8c2e-point-sum-collection-ids, conditionaltokens-51949a17-point-sum-collection-ids, conditionaltokens-e915126e-point-sum-collection-ids]
 ---
 
 ## What happens
@@ -128,7 +128,7 @@ This contract holds the collateral of every prediction market built on it. It na
 
 - Source lines above, from the verified source (Sourcify/Etherscan, `ConditionalTokens.sol`, solc 0.5.10).
 - The scaffold read at block 26,588,000: 14,771 bytes of code, no proxy slots, no DELEGATECALL, no upgrade selector, no `owner()` or `admin()`; $463,197 in priced tokens. In the 90 days to the block, 6,438 `PositionSplit` and 1,234 `PayoutRedemption` events, the last split at block 26,586,797.
-- The static census of every code at block 26,438,999 finds 31 more codes that call `0x06` and no other curve precompile, among them copies of this contract under other addresses holding a few hundred dollars at most; not filed here.
+- The static census of every code at block 26,438,999 finds 31 more codes that call `0x06` and no other curve precompile. Three are separate deployments of this code (the related entries); one more, Predict.Finance's 0x77777777…c550, lets only owner-allowed oracles prepare conditions and is not filed.
 
 ### History
 
