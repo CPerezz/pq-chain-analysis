@@ -193,6 +193,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pinned owner reads show a live P-256 owner; CoinbaseSmartWallet validates its signature and permits transfers and owner-authorized upgrades; listed related cards concern other addresses."
   claims: "c1bfbf87fac60f7f54a6aaa73b0b6e80e95a415621024121c534f04f1222d65c"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: src/CoinbaseSmartWallet.sol line 20 names @author Coinbase with its repository, and every other claim re-ran ok at the block."
+  claims: "c76596fdba62fb039ead71bf7e7edc94528f522f88ab93f24c4c118399b83603"
 related: []
 ---
 

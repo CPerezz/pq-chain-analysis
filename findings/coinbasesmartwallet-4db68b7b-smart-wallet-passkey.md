@@ -184,6 +184,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pinned owner reads show an active P-256 key; verified code accepts its signature for execution and owner-authorized upgrades, and no listed finding covers this address."
   claims: "3ff1869834ca6b8ceae42d6a990d78306ce19556a2edae4964a1a76651758047"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: src/CoinbaseSmartWallet.sol line 20 names @author Coinbase with its repository, and every other claim re-ran ok at the block."
+  claims: "ff1d35a6a6e05fe255eaf3c494a76c23f648a5026dbc534c89860d6788108edb"
 related: []
 ---
 

@@ -208,6 +208,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: finalizeUnwrap pays the KMS-signed cleartext without a separate amount bound; the pinned checks and transaction expose seven registered ECDSA signers, and the DAO can upgrade the wrapper."
   claims: "79f60c0faf78e64174c5d0b2f1736c652cc97bb2797ab384c14f7a9ec6c0ca78"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the verified source's ZamaConfig.sol names Zama as the team that deploys and maintains the FHEVM config and KMS verifier, and every other claim re-ran ok at the block."
+  claims: "c61a69a1d54db03f12e3c0f46b705cc3235cf59be40319abdea521b534124d73"
 related:
 - kmsverifier-77627828-kms-committee-ecdsa
 ---

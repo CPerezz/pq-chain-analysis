@@ -208,6 +208,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: finalizeUnwrap pays the KMS-signed cleartext without a separate burned-amount bound; pinned checks and the cited transaction establish seven exposed keys satisfying the verifier's quorum."
   claims: "cd4501fff6d0a6b7fbfdcf0f09487f8da87928c44f18bdd42048c52b36016ba3"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the verified source's ZamaConfig.sol names Zama as the team that deploys and maintains the FHEVM config and KMS verifier, and every other claim re-ran ok at the block."
+  claims: "64afc8a61df572cfe142948551719de8125ec2d020df48956833bf3141359cc6"
 related:
 - kmsverifier-77627828-kms-committee-ecdsa
 ---

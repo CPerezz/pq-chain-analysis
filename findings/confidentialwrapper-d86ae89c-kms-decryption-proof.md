@@ -208,6 +208,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: finalizeUnwrap pays the KMS-attested amount without an independent amount bound; verified source and pinned reads establish seven exposed ECDSA signers suffice and the DAO can upgrade."
   claims: "5908a4ef7d995e6c7ebfcfa093a4fea1d036c73bb1494a0b81dcd813c5e1f89d"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the verified source's ZamaConfig.sol names Zama as the team that deploys and maintains the FHEVM config and KMS verifier, and every other claim re-ran ok at the block."
+  claims: "3894a4f959d90ea8ee11e4aaf14fd9f0970088831492e43a837a9263edb25907"
 related:
 - kmsverifier-77627828-kms-committee-ecdsa
 ---

@@ -190,6 +190,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Slot 0 reads a 64-byte P-256 key, slot 1 an address (next=2); a 64-byte owner is verified by WebAuthn.verify (CoinbaseSmartWallet.sol:337,342), and one owner can execute and upgrade."
   claims: "1a1bfe69a11f99c4804a822a09dc296182aad991508afec3e54ba3cc2d4c526b"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: src/CoinbaseSmartWallet.sol line 20 names @author Coinbase with its repository, and every other claim re-ran ok at the block."
+  claims: "36b9991a3d75d41c0edda85a995a2503ce07bbee4b4215ec5ddb3e3646d391e7"
 related: []
 ---
 

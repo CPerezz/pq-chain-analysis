@@ -184,6 +184,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pinned owner reads show a live P-256 owner; CoinbaseSmartWallet.sol:170,297-331 and MultiOwnable.sol:101-125,271-274 establish single-owner spending, upgrades and signer replacement."
   claims: "0733707deb62237120a6d1b63912d4a236b239104d02d9dbfb86dcbe4d6e9fb4"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: src/CoinbaseSmartWallet.sol line 20 names @author Coinbase with its repository, and every other claim re-ran ok at the block."
+  claims: "05ca7cae495200abe45e2ba17d5048b0e600f846ea616577ef64c496a4f617da"
 related: []
 ---
 
