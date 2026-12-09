@@ -3,8 +3,8 @@ id: dreams-c1182b08-drand-round
 format: 2
 title: 'Dreams grades minds on samples from a drand round a key holder knows early'
 status: candidate
-severity: CRITICAL
-justification: 'Whoever recovers drand''s key knows each round''s samples in advance and can win the pot''s bounty; nothing can change it.'
+severity:
+justification: 'A recovered beacon key reveals the sampling seed early; an advantage over sealed competitors is not established.'
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-loss
+impact:
 action: 'No owner, setting or upgrade exists; a new Dreams with a post-quantum beacon is the only fix.'
 evidence_level: source
 checks:
@@ -98,13 +98,19 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-b947-72e8-b301-3725f781c131, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Dreams commits before the window, samples completed segments using Beacon's BLS-checked signature hash, and pays qualifying winners; the candidate does not claim a proven profitable advantage."
+  claims: "e5de1b3cc3ca8064a17b0f9331941d4828c55dc12c31ed12f8e20d72dba46f81"
 related: []
 ---
 
 ## What happens
 
-Dreams runs daily rounds in which sealed candidate trading minds are graded on trade segments drawn from a drand quicknet round; the best wins a bounty from the pool's pot and runs the pool. A quantum attacker who recovers drand's key knows the draw early and can fit a mind to it.
+Dreams grades sealed trading minds on segments sampled with a BLS-verified beacon round. Recovering the beacon key reveals the seed early, but candidates commit before the trading window and the sample also depends on the segments completed in that window.
 
 ## Evidence
 
@@ -115,7 +121,7 @@ Dreams runs daily rounds in which sealed candidate trading minds are graded on t
 
 ### Mechanism
 
-submit (Dreams.sol 195) takes a bonded, sealed candidate; seed (226-262) reads BEACON.randomness(lockRound(r), signature) (232) and draws up to four segments with it (255); score grades candidates on those segments; finalize (312-357) makes the best candidate that beats the living and default minds by 3% the pool's mind and pays its trainer a bounty from the hook's pot (344), pulled in ETH (376). The defence is that the round is unknown when candidates are sealed. A holder of drand's group key computes the round's signature early (BLS signatures are unique: it learns the draw rather than choosing it) and can submit a mind fitted to the drawn segments, winning the bounty and the pool's mind. The sealed candidates are also time-locked to the same round (LOCK_BYTES, 95), which the same key opens early. The source says there is no owner, setting, pause or upgrade (61). CRITICAL, as for the drand-settled Forecast.
+submit (195-202) takes a bonded commitment for the next window; an optional time-locked payload must name lockRound(r). seed (226-262) reads BEACON.randomness(lockRound(r), signature) and selects up to four segments using the completed segment count n (243-255). That count is not fixed when candidates commit. Early knowledge of the seed therefore does not establish an ability to fit a candidate to the eventual samples. finalize (312-357) pays the qualifying winner from the hook's pot. Whether early seed knowledge or opening rivals' optional payloads gives a profitable advantage remains open. The source states there is no owner, setting, pause or upgrade (61).
 
 ### Checks
 
@@ -125,15 +131,17 @@ submit (Dreams.sol 195) takes a bonded, sealed candidate; seed (226-262) reads B
 - owner() and admin() at block 26,588,000: no answer
 - Sourcify/Blockscout for 0xc1182b08dd2b95f1477baa1dfd0741eb06b1ce9f: verified, name Dreams
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
-- BEACON() is 0xaea57aa4; clock() is 63; entryCount is 0 for the rounds sampled (1, 2, 3, 5, 10) and finalizedThrough() is 0: no round has had a candidate yet.
+- BEACON() is 0xaea57aa4; clock() is 63. Sampling a few empty rounds does not establish that no round has had a candidate.
 - Found from the curve census (Beacon 0xaea57aa4, bls_map_fp and bls_pairing) and the contracts whose code embeds its address (XATU canonical_execution_contracts).
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #365; proposed CRITICAL.
+- 2026-12-09: withdrew CRITICAL and funds-loss at severity step 1: the sample is not fixed before candidates commit.
 
 ### Questions
 
-- No round has had a candidate: is the pot the bounty draws from (the hook 0x0ee851f1) funded? value.usd counts only Dreams itself.
+- Does early seed knowledge or opening optional time-locked payloads permit a profitable strategy despite the unknown completed segment count?
+- Is the pot the bounty draws from funded? value.usd counts only Dreams itself.
 - The Beacon's key was not compared with drand quicknet's published key here.

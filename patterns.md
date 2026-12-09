@@ -73,6 +73,9 @@ For EIP-8151 (PQ-14 to PQ-23, and PQ-35), in this order:
      an operator, a signer set, a wallet's owners), PQ-17; the user named in the call or the caller, PQ-16 when that
      releases the user's own funds or rights and PQ-21 when it only lets the account enter or register; the address
      the code runs at (an account's own logic, such as EIP-7702 delegate code), PQ-20.
+   A `msg.sender == tx.origin` gate is not a loss by itself and is not filed on its own: under EIP-8141 an account with
+   code sends its own frame transaction and is `tx.origin`, so the gate locks out only an account that acts through a
+   relay (an ERC-4337 bundler), and the act stays open by a direct call (PQ-19 when a signed path beside it is lost).
 
 For a user's signature exposed to a quantum computer, by the order of the checks on its path:
 

@@ -4,7 +4,7 @@ format: 2
 title: 'MetaBucks: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Signed minting is dormant; the owner can reopen it and replace the signer before it migrates.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,15 +64,49 @@ checks:
   - evidence-2
   - justification
   - what
-- id: signer-code
-  code: '0x428119b77275cdbcf6ed3d1d76b51d37019caaee'
+- id: owner-account
+  code: '0x811c34b3b86efda06fe847a5efb2b69125918661'
   is: empty
-  says: the address recovered in the latest signature check on record has no code
-  for:
-  - action
-  - evidence-3
-  - justification
-  - what
+  says: The owner is an account without code.
+  for: [what, justification, evidence-2, action, notes]
+- id: sale-closed
+  call: '0xb9b8f97ef48127a8915c689c0e3ebcf0d74acc53'
+  fn: isPublicSaleActive()(bool)
+  is: false
+  says: The signed public sale is disabled.
+  for: [what, justification, evidence-2, notes]
+- id: sale-guard
+  source: '0xb9b8f97ef48127a8915c689c0e3ebcf0d74acc53'
+  file: contracts/MetaBucks.sol
+  lines: [81, 83]
+  has: require(isPublicSaleActive
+  says: The public-mint modifier requires the sale to be active.
+  for: [what, justification, notes]
+- id: reopening
+  source: '0xb9b8f97ef48127a8915c689c0e3ebcf0d74acc53'
+  file: contracts/MetaBucks.sol
+  lines: [161, 163]
+  has: isPublicSaleActive = !isPublicSaleActive;
+  says: The owner can reopen the public sale.
+  for: [what, justification, evidence-2, action, notes]
+- id: live-owner
+  call: '0xb9b8f97ef48127a8915c689c0e3ebcf0d74acc53'
+  fn: owner()(address)
+  is: '0x811c34b3b86efda06fe847a5efb2b69125918661'
+  says: The configuration setters retain a nonzero owner.
+  for: [what, justification, evidence-2, action, notes]
+- id: supply
+  call: '0xb9b8f97ef48127a8915c689c0e3ebcf0d74acc53'
+  fn: totalSupply()(uint256)
+  is: 556
+  says: Supply remains below the mint cap.
+  for: [notes]
+- id: capacity
+  call: '0xb9b8f97ef48127a8915c689c0e3ebcf0d74acc53'
+  fn: MAX_SUPPLY()(uint256)
+  is: 3333
+  says: The supply cap is above current supply.
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,19 +114,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a25b83-6cf6-70e8-921f-77953ab8ad80, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: publicMint requires the stored signer's ECDSA signature; source and pinned checks show a disabled sale with spare supply and a live owner able to reopen it and replace the signer."
+  claims: "97fbffbb3c249243499b5a6ef5045d3542bde547ba987e4e87f8a2de2251dfc0"
 related: []
 ---
 
 ## What happens
 
-MetaBucks checks an ECDSA signature in isAuthorized and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+MetaBucks' signed public mint is dormant because its sale is disabled. The owner can reopen it and replace its signer. If reopened after the signing account moves to real code, its signatures fail; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
 - [isAuthorized](https://etherscan.io/address/0xb9b8f97ef48127a8915c689c0e3ebcf0d74acc53#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xb9b8f97ef48127a8915c689c0e3ebcf0d74acc53#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0x4281…aaee](https://etherscan.io/address/0x428119b77275cdbcf6ed3d1d76b51d37019caaee), an account without code.
+- [Sale controls](https://etherscan.io/address/0xb9b8f97ef48127a8915c689c0e3ebcf0d74acc53#code) show the public sale disabled; its live owner can reopen it and change the signer.
 
 ## Reviewer notes
 
@@ -104,11 +143,11 @@ isAuthorized (contracts/MetaBucks.sol, line 214) recovers a signer on line 215 a
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-06-29, recovering 0x4281…aaee; 5 transactions called the address in the 90 days before the block.
-- Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
-- Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
+- publicMint uses isSecured(4), which requires isPublicSaleActive; it is false. togglePublicMintStatus can reopen it. The owner is nonzero with no code.
+- Supply 556 remains below 3333. A fresh caller and per-signature expiry/digest avoid the wallet and reuse guards. Exact payment and a positive one-token mint pass the remaining local checks; ERC721A has no external mint hook beyond the recipient callback.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading finds the public sale dormant and reopenable by its owner.

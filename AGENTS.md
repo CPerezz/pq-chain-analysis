@@ -58,7 +58,9 @@ contract say so by naming each other in `related`.
 
 ## Checking an entry in `triage/`
 
-Anyone, person or agent, in a pull request of its own. Its finder may check it too, but only someone else confirms it:
+Anyone, person or agent, in a pull request of its own. Its finder may check it too, but only someone else confirms it.
+While a confirm task covers the entry, only its confirmer's pull request changes it, apart from one that applies the
+lead's ruling on that task; its finder posts any addition on that task:
 
 1. Read the card as someone who has never seen the contract: is it clear what is wrong, how bad, and what the team
    can do? Is every Evidence bullet a fact with its link? Check the severity against the category's rubric, and that

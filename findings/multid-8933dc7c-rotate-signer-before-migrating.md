@@ -4,7 +4,7 @@ format: 2
 title: 'MultiD: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Presale is shut: the sale stage is inactive. The owner can set it; then a signer with real code breaks presale mints.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -70,9 +70,87 @@ checks:
   says: the address recovered in the latest signature check on record has no code
   for:
   - action
-  - evidence-3
+  - notes
   - justification
   - what
+- id: stage-condition
+  source: '0x8933dc7c1b5eebc9bcb5f071e5621232126563b2'
+  file: contracts/MultiD.sol
+  line: 141
+  has: require(_stage == saleStage, "Current type of sale is not active");
+  says: preSaleMint reverts unless the stage is PRESALE
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: stage-now
+  call: '0x8933dc7c1b5eebc9bcb5f071e5621232126563b2'
+  fn: saleStage()(uint8)
+  is: 0
+  says: the stage is 0 (INACTIVE) at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: stage-setter
+  source: '0x8933dc7c1b5eebc9bcb5f071e5621232126563b2'
+  file: contracts/MultiD.sol
+  lines:
+  - 39
+  - 40
+  has: function setSaleStage(SaleStage _newStage) external onlyOwnerOrDev { saleStage = _newStage;
+  says: the owner or the developer can set the stage
+  for:
+  - what
+  - action
+  - evidence-2
+  - justification
+  - notes
+- id: presale-minted
+  call: '0x8933dc7c1b5eebc9bcb5f071e5621232126563b2'
+  fn: minted(uint8)(uint256)
+  args:
+  - 3
+  is: 72
+  says: 72 presale mints, below the presale supply
+  for:
+  - notes
+- id: presale-supply
+  call: '0x8933dc7c1b5eebc9bcb5f071e5621232126563b2'
+  fn: supply(uint8)(uint256)
+  args:
+  - 3
+  is: 1234
+  says: the presale supply is 1,234
+  for:
+  - notes
+- id: owner
+  call: '0x8933dc7c1b5eebc9bcb5f071e5621232126563b2'
+  fn: owner()(address)
+  is: '0x3243b8cc65484937c0a6adef15a9b74396c2c679'
+  says: the owner at the block
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x3243b8cc65484937c0a6adef15a9b74396c2c679'
+  is: empty
+  says: the owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-live
+  nonce: '0x3243b8cc65484937c0a6adef15a9b74396c2c679'
+  min: 1
+  says: the owner's account has sent transactions, so it can set the stage
+  for:
+  - what
+  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,19 +158,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a25b90-a716-7080-a89e-66f95bdc85da, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: Source lines 39-40, 61, 120, 141 settle every claim; stage 0 at the block with a live code-less owner; stored replaceable signer fits PQ-17"
+  claims: "a63c2dd2f13d05fbc8880db1e3a5a03e4b642789a2ed76a3b92116d8afc6039e"
 related: []
 ---
 
 ## What happens
 
-MultiD checks an ECDSA signature in _isVerifiedSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+MultiD checks the stored signer's ECDSA signature for presale mints, but preSaleMint is shut at the block: the sale stage is inactive. The owner or the developer can set the presale stage; then a signer that takes real code breaks presale mints. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [_isVerifiedSignature](https://etherscan.io/address/0x8933dc7c1b5eebc9bcb5f071e5621232126563b2#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x8933dc7c1b5eebc9bcb5f071e5621232126563b2#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0x584b…5f67](https://etherscan.io/address/0x584b74355bc22bb4969a4be588c6f2e380405f67), an account without code.
+- [preSaleMint](https://etherscan.io/address/0x8933dc7c1b5eebc9bcb5f071e5621232126563b2#code) requires the presale stage, then recovers the signature with ECDSA against the stored signer.
+- [setSaleStage and setSigner](https://etherscan.io/address/0x8933dc7c1b5eebc9bcb5f071e5621232126563b2#code) set the stage and replace the signer; the owner and the developer can call them.
+- The stage is 0 (inactive) at the block; the owner is [0x3243…c679](https://etherscan.io/address/0x3243b8cc65484937c0a6adef15a9b74396c2c679), an account without code.
 
 ## Reviewer notes
 
@@ -104,7 +188,7 @@ _isVerifiedSignature (contracts/MultiD.sol, line 109) recovers a signer on line 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-10-23, recovering 0x584b…5f67; 2 transactions called the address in the 90 days before the block.
+- The signature path is dormant: preSaleMint requires saleStage == PRESALE (validateMint, line 141), and saleStage() is 0 (INACTIVE) at the block. The owner, an account without code that has sent transactions, or the developer can set it with setSaleStage (line 39); presale mints are 72 of 1,234. The path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +196,4 @@ _isVerifiedSignature (contracts/MultiD.sol, line 109) recovers a signer on line 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#508) states the inactive sale stage and the owner's way to set it; migration notice and rating stand.
