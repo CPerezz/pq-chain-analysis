@@ -2,7 +2,7 @@
 id: contract-59c10dff-fixed-gas-recovery
 format: 2
 title: A gas-fixed proof recovery sits in a function Provable's delivery never calls
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: No update path; the recovery is CRITICAL even though Provable's own delivery never reached it.
 category: breaks-at-activation
@@ -154,6 +154,12 @@ reviews:
     ETH leaves only as Provable query fees through getRandomNumber (the PR #85 verifier traced 0.00406 ETH to the
     connector). Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). The reader restored the action after
     the verifier''s trace.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runtime 0x301f: CALL(3000, 0x01), the only recovery; no SELFDESTRUCT or DELEGATECALL; node checks hold (randomNumber 0)"
+  claims: "5a9dacbeefb271dd972588a5f216d1d5fa5125dce232cd38c56a0340c09c3de7"
 related: []
 ---
 
@@ -182,3 +188,4 @@ Unverified. Five dispatcher entries: 0x27dc297e and 0x38bbfa50 (Provable's __cal
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: confirmed by a second check of the runtime and every check.

@@ -25,7 +25,7 @@ contract:
 value:
   usd: 0
   whose:
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -63,12 +63,31 @@ checks:
   has: 30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47
   says: the v6.1.0 verifier's code embeds BN254's base field modulus
   for: [what]
+- id: reward-token
+  call: '0x955bed06ef4f8e5d212e787cb013c1792140370c'
+  fn: token()(address)
+  is: '0x240dbb78818592e5b13179b75354f798719eff70'
+  says: the contract pays its mining reward in this token
+  for: [notes]
+- id: reward-balance
+  call: '0x240dbb78818592e5b13179b75354f798719eff70'
+  fn: balanceOf(address)(uint256)
+  args: ['0x955bed06ef4f8e5d212e787cb013c1792140370c']
+  is: '20760989010989011378571445'
+  says: BTCu held by the contract, in raw token units; not in tools/tokens.json, so it prices as $0
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: reward-token/reward-balance: rewards are paid by token.transfer from the contract's own balance (TokenMining.sol); its COINU/BTCu is unpriced, so escrow 0 USD"
+  claims: "ff52d0302697a8e5592ee1dd90c4d145212d2d986f90333c6f0d8052d8b75da0"
 related: []
 ---
 
@@ -95,6 +114,7 @@ The verifier and key apply through _applyIfDue and _pushEpoch (913-921); the pro
 - admin() at block 26,588,000: 0xdc5d0503b5dc246cdd8d50e7418f44b1f5dd00a5
 - Sourcify/Blockscout for 0x955bed06ef4f8e5d212e787cb013c1792140370c: verified, name TokenMining
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
+- Escrow: the contract pays its mining reward out of its own BTCu balance (reward-token, reward-balance); BTCu is unpriced in tools/tokens.json, so usd stays 0.
 
 ### Questions
 
@@ -105,3 +125,4 @@ The verifier and key apply through _applyIfDue and _pushEpoch (913-921); the pro
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
+- 2026-12-09: basis set to escrow (was held): the contract's ~20.76M BTCu is unpriced by tools/tokens.json, so usd stays 0.
