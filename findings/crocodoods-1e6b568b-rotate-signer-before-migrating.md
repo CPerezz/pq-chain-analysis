@@ -157,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim reverts while PAUSED (Crocodoods.sol:47) and currentState() is 0; the owner can reopen it with changeContractState (line 77)."
   claims: "5a8362252e8aac65708099238c926451343fcd000a01dbe9536cbfe5a496363c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim is shut at the block (currentState() read; Crocodoods.sol:47); the owner can reopen it with changeContractState (line 77); recovery against the signer, no 1271 selector."
+  claims: "ad793ca2603ab57618fa0c3d828d4b2e216e1eb481ad88ba4d03b5533f453aba"
 related: []
 ---
 

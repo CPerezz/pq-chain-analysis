@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isOwnersSignature (lines 1477-1483) checks ecrecover against _contractOwner with no 1271 path; transferOwnership (767) replaces it; owner 0x674e\u20263d63 has no code"
   claims: "d389a0dfe80dde822610846e8f1475b0e28781958dfac08104b63531c3940b11"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWithSignature is shut at the block (fancyGirlsWeb3.sol:1021); the owner can reopen it with setPrivateSaleStarted (line 807)."
+  claims: "e756b5604c7f44abe08e4cb2fdbc3077d9603c29d4c72de3a253f64840cc24d6"
 related: []
 ---
 

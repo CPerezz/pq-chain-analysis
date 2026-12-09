@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: presaleMint (line 2223) checks ECDSA.recover against the stored signerAddress, and no isValidSignature selector exists; setSigner (line 2268, devOrOwner) replaces the signer."
   claims: "a76eb11d47690a49ef52f18d378e39fdb959a3499afc0d595f8589a142a314fb"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (presaleEnabled() read; BoredGrapes_Vines.sol:2222); the owner or the dev can reopen it with toggleMinting (line 2284); recovery against the signer, no 1271 selector."
+  claims: "5924b10f00cdd3a3c62e7518459a3e7b2ea516831dc02c3105fe66b4a684f5ab"
 related: []
 ---
 

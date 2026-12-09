@@ -174,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whitelistBuy needs PRESALE (CoinPlants.sol:68) and currentState() is 0 (CLOSED); the owner can open it with setState (line 101)."
   claims: "7cd2e528780f9a9ac612941f9d3c8fdf539bfaf128cffcf15326776c2002cb6d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistBuy is shut at the block (currentState() read; CoinPlants.sol:68); the owner can reopen it with setState (line 101); recovery against the signer, no 1271 selector."
+  claims: "cbe2083e9934789566adf2a3a7bc80b1c51d7947686fb62da03b3fc11776cf19"
 related: []
 ---
 

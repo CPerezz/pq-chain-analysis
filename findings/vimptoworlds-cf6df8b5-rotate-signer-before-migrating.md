@@ -125,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Line 136 compares the ecrecover result with the stored verificationAdmin. Neither ERC-1271 selector is in the code, and the onlyOwner setVerificationAdmin (line 116) can replace the signer; the owner is a live EOA."
   claims: "ae7526ef54eb152e310c809f7704598c8c1e64575a28507621e40bdc9c2b9213"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWhitelist is shut at the block (VimptoWorldsWithoutAuction.sol:54); the owner can reopen it with startWhitelist (line 99)."
+  claims: "df4a4bb8d31b0ac43e1d03dca1bb02f6119b55311a722f240f3326f0c6fc73b6"
 related: []
 ---
 

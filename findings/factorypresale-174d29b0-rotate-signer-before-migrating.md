@@ -191,6 +191,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presale needs isPresaleActive (FactoryPresale.sol:3922), which is false at the block; the owner can turn it on with togglePresale (line 3978)."
   claims: "104f44f571309a6a57da0c309a25e05f873286cc98782f3f8efe4dfbaf05efe1"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presale is shut at the block (isPresaleActive() read; FactoryPresale.sol:3922); the owner can reopen it with togglePresale (line 3978); recovery against the signer, no 1271 selector."
+  claims: "fa003e7a36735a13b60a0b1ccdb559eff9cd8ca3f38138d0e0fae17612ad5e06"
 related: []
 ---
 

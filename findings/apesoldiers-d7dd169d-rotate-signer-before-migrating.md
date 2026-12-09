@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: buyTokensOnPresale requires the ECDSA-recovered address to equal stored _signer (lines 96-97), with no 1271 selector; the owner's changeSignerAddress (line 169) rotates it."
   claims: "6392416b22acda2ba7b86c5076e3156d2ffaaa7aeaebd39572b2c34c6b6471d3"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyTokensOnPresale is shut at the block (preSaleActive() read; ApeSoldiers.sol:89); the owner can reopen it with triggerPresale (line 139); recovery against the signer, no 1271 selector."
+  claims: "c3075d3bc23ab772513ad83c82e8321e25422f4e0bba08d7f6616d876d653a5f"
 related: []
 ---
 

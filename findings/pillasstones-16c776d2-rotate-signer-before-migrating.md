@@ -201,6 +201,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: burnToMint (131) and burnToMintBatch (161, 168) both revert while mintActive() is false, then recover against the stored signer (139, 188); setMintActive (251) is owner-only."
   claims: "fc3083586c7b2bf5d943e3f5909963cff76b8be51b2df64b6eb7527ad224a029"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: burnToMint is shut at the block (mintActive() read; PillasStones.sol:131); the owner can reopen it with setMintActive (line 251); recovery against the signer, no 1271 selector."
+  claims: "5075908a9cf97b20b97371a00f8c78141e6919038b2b55a64261d74f04cd0a13"
 related: []
 ---
 

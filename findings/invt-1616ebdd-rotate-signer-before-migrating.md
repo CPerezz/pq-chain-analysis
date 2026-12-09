@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint needs saleIsActive (INVT.sol:1479), which is false at the block; the owner can turn it on with flipSaleState (line 1497)."
   claims: "bb26216901619fd4a789eb58af26b24d65a41e4dffd1e20e2b9dbc1b742b2403"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (saleIsActive() read; INVT.sol:1479); the owner can reopen it with flipSaleState (line 1497); recovery against the signer, no 1271 selector."
+  claims: "c9333e1a2440bd559bcc40c72db01dcb4da035e565a948bd9d54fc117bb2df24"
 related: []
 ---
 

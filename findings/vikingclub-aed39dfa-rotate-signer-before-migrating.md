@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Line 1527 compares hash.recover(signature) with the stored _signerAddress, and the bytecode has no ERC-1271 selector. setSignerAddress (line 1595, onlyOwner) rewrites that signer."
   claims: "6584ebe84fb3e867a918a393ff783d761d937ad1bca20481a31ef3ce81440d1b"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buy is shut at the block (saleLive() read; viking.sol:1531); the owner can reopen it with toggleSaleStatus (line 1591); recovery against the signer, no 1271 selector."
+  claims: "0918465fd5d523284118a14d9a47c47f55d28fdfd4615e12f83041430d41b29f"
 related: []
 ---
 

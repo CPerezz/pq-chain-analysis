@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: claimMint (Sale.sol:95) accepts only an ECDSA signature from the stored signer, with no 1271 path; owner-only setSigner (line 172) replaces it; signer() is a codeless account at the block"
   claims: "4f138368f037541bc0d03cf89a0bbd8fd7076d9702e344fb25858fd67f520aa3"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimMint is shut at the block (claimsEnabled() read; Sale.sol:88); the owner can reopen it with setClaimsEnabled (line 203); recovery against the signer, no 1271 selector."
+  claims: "a1840f0afdd7646599bf39ce9252e21d857463b48219e8c573019419693b20b3"
 related: []
 ---
 

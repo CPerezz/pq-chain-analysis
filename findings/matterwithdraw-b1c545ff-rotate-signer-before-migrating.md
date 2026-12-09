@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: withdraw (line 728) checks an ECDSA recovery against the stored withdrawSigner, an account with no code; setWithdrawSigner (line 737) replaces it; neither isValidSignature selector is in the code."
   claims: "5c80fb5a48a7a521079e96a4ebb723b216d444af28228c2ccadf12d795758ebc"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw is shut at the block (paused() read; MatterWithdraw.sol:719); the pauser can reopen it with unpause (line 169); recovery against the signer, no 1271 selector."
+  claims: "36bcbabb048fc26ba3b9401e1b92c96146cca4b238af897f36d42c39ec7c436b"
 related: []
 ---
 

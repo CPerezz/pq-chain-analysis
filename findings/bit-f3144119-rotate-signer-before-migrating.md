@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isPublicSaleValid (BIT.sol:105-110) requires ECDSA.recover == verifier with no ERC-1271; the owner can change it via setVerifier; verifier 0xdcd5\u2026fee3 has no code."
   claims: "ec7f9642766fccc88984871dc171253d3f8b27de005d2e6d6028008d2837a7b4"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: publicSaleMint is shut at the block (publicSaleActive() read; BIT.sol:121); the owner can reopen it with setPublicSaleActive (line 100); recovery against the signer, no 1271 selector."
+  claims: "f1ee0f0daacf7e995945a616a5c683b86dc0ac48ce10b5ad4e66d0cd7416bb38"
 related: []
 ---
 

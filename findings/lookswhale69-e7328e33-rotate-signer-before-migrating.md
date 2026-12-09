@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: LooksWhale.sol:75 compares an ECDSA recovery with stored captain, no 1271 selector in code; onlyOwner setSigner (line 134) rotates it and the owner is a live EOA"
   claims: "eee1bcf9ddb5d1817e2ced884ab428231d18cb4479cc77c210e89d42b9357dad"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cantBelieveYoureWastingGasLmao is shut at the block (saleStatus() read; LooksWhale.sol:72); the owner can reopen it with setWhaleOrDegenOn (line 117); recovery against the signer, no 1271 selector."
+  claims: "37c03b681cdeeee4ed6e295d15f0a88c278db97d391afb88fbd83cadf852bea6"
 related: []
 ---
 

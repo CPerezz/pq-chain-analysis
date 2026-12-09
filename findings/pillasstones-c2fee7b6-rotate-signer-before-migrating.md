@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: burnToMint (src/PillasStones.sol:132) accepts only the stored signer, an account without code, via ECDSA with no 1271 path; owner-only setSigner (229) is open since paramsSealed is false"
   claims: "59d154d5ee69a8dc3f10a8aaa181cda2fc132569cc0298466f89cdf659f4c469"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: burnToMint is shut at the block (mintActive() read; PillasStones.sol:124); the owner can reopen it with setMintActive (line 224); recovery against the signer, no 1271 selector."
+  claims: "d068ac845219fb508bd1597bc8fab3583bb986d11a3e3bbb54f4cb3d15e2b85e"
 related: []
 ---
 

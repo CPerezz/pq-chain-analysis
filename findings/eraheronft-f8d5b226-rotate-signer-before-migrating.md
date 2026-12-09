@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: bridge.sol:101-102 recovers and checks against stored signer (0x480d\u20263640, no code), no 1271 selectors; setSigner (line 36) is onlyOwner and the owner is a live EOA."
   claims: "ddb296a40c687ae56cf51a511c23d0f39b82a946618794010541fa57aa2cebc1"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BridgeClaim is shut at the block (maxSupply() read; heroNFT.sol:53); the admin can reopen it with setMaxSupply (line 79); recovery against the signer, no 1271 selector."
+  claims: "0ae967525753ec3743b833358e29d6044fe084af39f4388627e332809f929b04"
 related: []
 ---
 

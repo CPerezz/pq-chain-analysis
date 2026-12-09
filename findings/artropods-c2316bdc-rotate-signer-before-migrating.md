@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: ArtropodsN.sol:41 compares the recovered signer with stored wlSigner (no 1271 selectors), owner-only setWlSigner:44 replaces it, signer 0xd9cc\u2026a324 has no code at the block."
   claims: "6f62a58f7f4652f7162dd3829d889b882e2d8660975c2339e842560633fa1113"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: preSaleMint is shut at the block (presaleActive() read; ArtropodsN.sol:57); the owner can reopen it with togglePresaleStatus (line 167); recovery against the signer, no 1271 selector."
+  claims: "159de245d190b125e861730064690060de72d78c6394ad2d8ed060c534b697a5"
 related: []
 ---
 

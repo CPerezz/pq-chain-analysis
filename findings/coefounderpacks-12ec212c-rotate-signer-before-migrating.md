@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint carries whenNotPaused (COEFounderPacks.sol:71) and paused() is true; the owner can unpause (line 102)."
   claims: "980f6a345a2f9dd94bdf8a3e703f5f13190d5b683070982cfdeb91e4154e3b94"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (paused() read; COEFounderPacks.sol:67); the owner can reopen it with unpause (line 102); recovery against the signer, no 1271 selector."
+  claims: "0b98a27b415c6320b6e1b17340f36d4b8f0d20426305026c5655adbdc5947f18"
 related: []
 ---
 

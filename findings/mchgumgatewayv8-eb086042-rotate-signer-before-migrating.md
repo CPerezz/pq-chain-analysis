@@ -142,6 +142,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Lines 1629-1630 compare the ECDSA-recovered address with the stored validater (0x984e\u2026, no code), and setValidater (line 1524) replaces it. Neither isValidSignature selector is in the bytecode."
   claims: "087fbdce7a8a60d2380170764d237875484ac85eabf420249beb4063bbc0168b"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyGUM is shut at the block (paused() read; MCHGUMGatewayV8.sol:1557); the pauser can reopen it with unpause (line 457); recovery against the signer, no 1271 selector."
+  claims: "50662af73e03d9a6a9fdfb9971ccb5b1ee8670f89cf0d7e4f3c07c541ee07546"
 related: []
 ---
 

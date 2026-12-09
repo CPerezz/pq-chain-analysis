@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mintByGiveaway checks ecrecover == owner() (lines 187-188) with no 1271 path; transferOwnership exists; owner 0xcc2e\u20269ff4 has no code, nonce 192"
   claims: "1a3d0c16423e857fa72adc80cb08451299c2c6c6ed93e3520f67c53568ffbefa"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintByGiveaway is shut at the block (mintPaused() read; HolyShxxtSuperDraft.sol:112); the owner can reopen it with setMintPaused (line 151); recovery against the signer, no 1271 selector."
+  claims: "4e962aeb2521e4f7bca7cac9b878ec7f837d62f6409ac3d2733b5133c03ef916"
 related: []
 ---
 

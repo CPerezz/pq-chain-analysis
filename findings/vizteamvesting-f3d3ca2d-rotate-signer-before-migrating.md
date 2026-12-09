@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: purchaseTokens checks an ECDSA signature against the stored signer (lines 2033-2035), there is no 1271 path, the owner can call setSigner (1995), and the signer has no code at the block."
   claims: "f91f5554836cd792566cff96902927cd656c8892a3d82f09c47ce44901d3291e"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: purchaseTokens is shut at the block (VizTeamVesting.sol:2025); the owner can reopen it with setPresaleCloseTimestamp (line 2003)."
+  claims: "167412324d6172216fa81793e56b2531517a1570f896c7089fb6a02f82869699"
 related: []
 ---
 

@@ -112,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isWhitelisted (Metacity.sol:192) accepts only a recovered address on the stored signers list; neither isValidSignature selector is in the code; removeSigner (line 233) changes who may sign."
   claims: "d23d64ae17476544528be95e8f33a6d27b86c6cdc7eb20e8423cd6407bd7b437"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintGen0 is shut at the block (paused() read; Metacity.sol:77); the owner can reopen it with setPaused (line 216); recovery against the signer, no 1271 selector."
+  claims: "f44a92a2ce93e103a4d2b62742a19b2d2698c92bea17f8423d2c26a0f4c79f33"
 related: []
 ---
 

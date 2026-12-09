@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Dop.sol:231 compares ecrecover only with the stored signerWallet (0xc2de\u2026ec9b, no code); onlyOwner changeSigner at line 71 replaces it; no 1271 selector is in the bytecode."
   claims: "e08ac2549003059eb391c18e43017a682be22eb6b7278aecdf152899f4d8d215"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: purchaseWithEth is shut at the block (buyEnable() read; Dop.sol:101); the owner can reopen it with toggleBuyEnable (line 63); recovery against the signer, no 1271 selector."
+  claims: "e59860001e3f20f46ac6a97421207bc9fc1c803d1ffe21acb10b11d0c5dae059"
 related: []
 ---
 

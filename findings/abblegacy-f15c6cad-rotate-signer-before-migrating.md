@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Source lines 34/37 compare ECDSA.recover with stored SIGNER_WALLET, no 1271 selectors, owner-only setSignerWallet at line 428, signer 0xdf8d\u20267f17 has no code."
   claims: "09b4560940a326e8c6f1d9c3b62e78395376598aab5de85658cf030cc84f077d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: allowlistMint is shut at the block (allowlistMintEnabled() read; ABBLegacy.sol:259); the owner can reopen it with setMintingEnabled (line 388); recovery against the signer, no 1271 selector."
+  claims: "905bbc522f7958fa2086c1249218fb754685ef98e9f08501e187cacf0229bc11"
 related: []
 ---
 

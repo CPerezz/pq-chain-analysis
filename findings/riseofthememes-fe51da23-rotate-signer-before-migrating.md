@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _validateSignature (line 323-325) accepts only the stored signerAddress 0xf1ea\u2026d230 (no code), no 1271 selector; owner-only updateSignerAddress (line 402) can rotate it first."
   claims: "681126a8e6219ee3719cd183a8b286dd5ff0cd02cf897d051c2a043e063b1b47"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: deposit is shut at the block (stakingEndTime() read; RiseOfTheMemes.sol:134); the owner can reopen it with setStakingEndTime (line 417); recovery against the signer, no 1271 selector."
+  claims: "d44fe6b982ce4b602a145f8d90416168c226ed4e37c738c1fb38db88d100ebfe"
 related: []
 ---
 

@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Line 236 compares ECDSA.recover with the stored reservationSigner (0xfb6d\u20263936, no code). The bytecode has no 1271 selector, and the owner can call setReservationSigner (line 426) to replace the signer."
   claims: "a2284839b7949ca7ce26bb3d8c9de935cf3ca3cba5935a0af0c1475212561154"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: reservePositions is shut at the block (paused() read; MDHP2PlacementRegistryV3.sol:197); the owner can reopen it with unpause (line 448); recovery against the signer, no 1271 selector."
+  claims: "325da4a87ee69890f879c54406f20d2d2551063201d45453b13f0d8aedd134aa"
 related: []
 ---
 

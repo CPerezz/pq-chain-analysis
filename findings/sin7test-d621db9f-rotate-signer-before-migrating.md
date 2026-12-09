@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: allowlistMint recovers with ECDSA (Sin7.sol:103) and checks against the stored signer (:105); the code has no 1271 selector; onlyOwner setSigner (:139); signer 0xbe65\u20269f3a has no code"
   claims: "d40d53ab06fdbadb49f5ddf0d943d90eb13cfc1d0f5624f516c69e803a5ed4b9"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: allowlistMint is shut at the block (allowListMinting() read; Sin7.sol:96); the owner can reopen it with setAllowlistMintStatus (line 60); recovery against the signer, no 1271 selector."
+  claims: "ea2240fbe83760da91398dcfb32a763e9195c2575127b34b637a94b2210a105c"
 related: []
 ---
 

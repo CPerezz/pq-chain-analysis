@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _validateSignature (lines 337-340) compares ECDSA.recover with the stored adminSigner, no 1271 selector; onlyOwner setAdminSigner (line 72) rotates it; signer 0x670c\u20268b44 has no code."
   claims: "1d67b46b8ccd6bda55db7650c04fdb71608e36dadf85128f82e488a345d7f6df"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMintTWX is shut at the block (phase() read; TimelessWarriors.sol:179); the owner can reopen it with enterPhase (line 131); recovery against the signer, no 1271 selector."
+  claims: "40233a8933d8c418f4ea1710b7c035999edb1a975e2396acd608f49a37d4e52b"
 related: []
 ---
 

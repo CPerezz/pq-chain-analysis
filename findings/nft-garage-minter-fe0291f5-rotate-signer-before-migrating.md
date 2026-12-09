@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: EIP712Whitelisting.sol:56 compares an ECDSA recovery only with stored whitelistSigningKey; no 1271 selector; owner-only setWhitelistSigningAddress (line 40) can rotate it, owner is a live EOA."
   claims: "55fd95b47fd191313c76620c9f95a5bd7fa9cd2680fcb3f32d6c1244b9cd20c2"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whiteListMint is shut at the block (isWhitelist() read; NFT_Garage_Minter.sol:107); the owner can reopen it with setIsWhiteList (line 305); recovery against the signer, no 1271 selector."
+  claims: "f449832d5d354a159b2faaf1d1eba065a6d6e9bf531c003b2b88e3361bbcce89"
 related: []
 ---
 

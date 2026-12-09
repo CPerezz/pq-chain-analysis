@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verifySignature (AztecArmy.sol:1537) checks the ECDSA recovery against the stored signer; onlyOwner setSigner (:1540) replaces it; signer 0xb9db\u20269e09 has no code; no 1271 selector"
   claims: "0f70a8b54836b482d31da3e19610111e1a83e22ab859ea9b5e8e69b4abc4b2f5"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPresaleToken is shut at the block (saleTimestamp() read; AztecArmy.sol:1492); the owner can reopen it with setSaleTimestamp (line 1466); recovery against the signer, no 1271 selector."
+  claims: "123008d239652fd6585b4374d1956371b7c2a92ed0da82926b581cb4e17f7a00"
 related: []
 ---
 

@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mintByGiveaway checks ecrecover against owner() (lines 236-237) with no 1271 path; owner is a code-less EOA, and transferOwnership can replace it, so PQ-17 fits."
   claims: "dca82564faae1d7ddf2a43cdc17ff7dc0c4162f912e53ab9e4b52215eba82033"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintByGiveaway is shut at the block (mintPaused() read; NextTrialRunOrientation.sol:123); the owner can reopen it with setMintPaused (line 186); recovery against the signer, no 1271 selector."
+  claims: "acec7ce96ad4360cc085c2bb49b0cf06411d2a4ccebe643f322bdf5a5fc2d2cc"
 related: []
 ---
 

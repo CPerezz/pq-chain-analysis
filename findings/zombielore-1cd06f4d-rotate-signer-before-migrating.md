@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: setMetadataKey carries whenNotPaused (ZombieLore.sol:121) and paused() is true; the owner can unpause (line 169)."
   claims: "df42d0e249b28d3e5b26b9a0a6fc7393a8598084accbee412def8ceb37d3fb5b"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setMetadataKey is shut at the block (paused() read; ZombieLore.sol:116); the owner can reopen it with unpause (line 169); recovery against the signer, no 1271 selector."
+  claims: "c49cd7be1d55d445cdcb2df12f51f493ac4842a022793ad9ad2a1ad2e84ce054"
 related: []
 ---
 

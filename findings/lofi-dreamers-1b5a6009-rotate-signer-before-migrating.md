@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintFree needs !paused (LOFI_DREAMERS.sol:1913) and paused() is true; the owner can unpause with setPaused (line 2011)."
   claims: "e02dc5b56d233a64b51b07d224514e14add972d509389baffe79c1a14b2718dd"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintFree is shut at the block (paused() read; LOFI_DREAMERS.sol:1913); the owner can reopen it with setPaused (line 2011); recovery against the signer, no 1271 selector."
+  claims: "bbf11f172471cecb551ab0f8ab7bc7722f6a2ae09c652ebdbd78f6a62f11ece7"
 related: []
 ---
 

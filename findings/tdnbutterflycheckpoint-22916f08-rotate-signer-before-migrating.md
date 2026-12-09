@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whitelistedMint needs whitelistedMintActive (TDNButterflyCheckpoint.sol:84), which is false at the block; the owner can turn it on (line 98)."
   claims: "2969ee0b1476e7f8dadb9b09df422b0ba5207d03e9a6811d0b4b0347d164c12d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistedMint is shut at the block (TDNButterflyCheckpoint.sol:84); the owner can reopen it with setWhitelistedMintActive (line 98)."
+  claims: "cff0a0d14e372512b5d518c15dbd24660ead479bf38cbcc9824e99a095553b05"
 related: []
 ---
 

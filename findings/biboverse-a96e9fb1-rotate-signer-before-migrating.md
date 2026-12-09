@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verify (line 96-98) checks ECDSA.recover against the stored signer with no 1271 path; the owner-only setSigner (line 231) can replace it; the signer and the owner are EOAs"
   claims: "2b0b6a0e21e764b7f582ecece7f79887c5a09415da3dcdf9e27bcc99e63f7667"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWhitelist is shut at the block (haswhitelistStarted() read; BIBOVERSE .sol:104); the owner can reopen it with setSaleSwitch (line 201); recovery against the signer, no 1271 selector."
+  claims: "c21a89647d11e90505f99c35fa9701cd311322bdea6bf351720c59bd7a3a8f43"
 related: []
 ---
 

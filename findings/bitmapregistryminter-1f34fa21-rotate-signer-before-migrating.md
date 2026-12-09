@@ -173,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintDay reverts while isMintActive() is false (BitmapRegistryMinter.sol:3191); the owner can resume it with setMintActive (line 3382)."
   claims: "f422aaa7e602e775018c740f0e2e303cfa7e0c1713f1948db48e1c2f07fe6f56"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintDay is shut at the block (isMintActive() read; BitmapRegistryMinter.sol:3191); the owner can reopen it with setMintActive (line 3382); recovery against the signer, no 1271 selector."
+  claims: "13682b246f6f25a4a1c329621fd2673c5cd7bee3e8c1bb6ae4d546baac101437"
 related: []
 ---
 

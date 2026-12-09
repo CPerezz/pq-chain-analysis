@@ -135,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isAllowed (DoglinsNFT.sol:58-61) compares ECDSA.recover with stored _signer, no 1271 selector; setSigner (line 192) is onlyOwner and owner 0xc72a\u2026 is a live EOA."
   claims: "fcacffb3e4bb069c984934445abc15ed3e98b9b9d609bf30bb34b6dad3a1294a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWaveOne is shut at the block (firstWave() read; DoglinsNFT.sol:73); the owner can reopen it with toggleFirstWave (line 156); recovery against the signer, no 1271 selector."
+  claims: "cefb563b1f6bf324a5cede6b8dc714284dd38f3c9a2f3f0db665f98564c019c9"
 related: []
 ---
 

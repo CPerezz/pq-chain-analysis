@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: validateMintpass (MintpassValidator.sol:34-37) compares the ECDSA-recovered address with SIGNER_WALLET 0xdf8d\u20267f17, a code-less account; the owner can replace it via setSignerWallet (ABBLegacy.sol:391)."
   claims: "7518c26cf19d86a997e3d5a17e3875ce32f6f1ce864ce62761a7ae072c68a697"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: allowlistMint is shut at the block (allowlistMintEnabled() read; ABBLegacy.sol:250); the owner can reopen it with setMintingEnabled (line 351); recovery against the signer, no 1271 selector."
+  claims: "9579ddba7d8296b92a79da46364c023925f2b4f07b87fc1d90d7da4b90f15df3"
 related: []
 ---
 

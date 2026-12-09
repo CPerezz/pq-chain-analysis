@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: whitelistMint ecrecovers and requires the stored signerWL (lines 141-142, 182); owner-only setSignerWL (line 77) rotates it; signer 0xdaf2\u20260c19 has no code; no 1271 selector."
   claims: "3b41e1445ee95cc4341908e0ce132905e372574e483ce833cfecc4ae30b94d8d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (isWhitelistSale() read; ARHOTVERSE.sol:133); the owner can reopen it with enableWhitelistSale (line 91); recovery against the signer, no 1271 selector."
+  claims: "147aabacffb3883ca6afe9b22748674e9da5189a4c5c32a759a6466def95c4f0"
 related: []
 ---
 

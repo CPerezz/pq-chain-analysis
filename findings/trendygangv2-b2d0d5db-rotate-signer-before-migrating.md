@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: claimBySig (line 179) compares ecrecover with stored authSigner 0x6aa9\u2026e9f5 (no code); no 1271 selector; owner-only setAuthSigner (line 75) replaces it, owner is a live key"
   claims: "d7ff13d0ee4971b4fc31390770f276cc0b15b65bf7c2a240259b64159b282368"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimBySig is shut at the block (paused() read; TrendyGangV2.sol:167); the owner can reopen it with setPaused (line 252); recovery against the signer, no 1271 selector."
+  claims: "deb0c57469a4d624aec3e51ace37187e5de29311b2d24fc073d8d4867537a1bc"
 related: []
 ---
 

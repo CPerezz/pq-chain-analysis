@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: checkCorrectMint (lines 1647-1648) recovers with ECDSA, accepts only the stored signer (code-less, no 1271 selector); setSigner (line 1487) is owner-only and the owner is a live EOA."
   claims: "460b4f2a865056c45063930222c3c6c077e993091a6cb2e5bd9ea8c7e4158232"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (QuantArtsNFT.sol:1655); the owner can reopen it with setPublicStartTimestamp (line 1516)."
+  claims: "1d2152c15928c24a93264db3b4e6346f9026a66e3a9a5c1fe8c3e726e6d2adb5"
 related: []
 ---
 

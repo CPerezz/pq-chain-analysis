@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Lines 235-237 compare an ECDSA recovery with the stored signerAddress (0xf1ea\u2026d230, no code), the code has no 1271 selector, and onlyOwner updateSignerAddress (line 288) replaces the signer."
   claims: "486cf8fd856db7c93c33c7e947d02d334ca5c7cb5631a97d2f3d9cfb85e4b05f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: deposit is shut at the block (stakingLaunched() read; RiseOfTheMemes_1155.sol:95); the owner can reopen it with launchStaking (line 296); recovery against the signer, no 1271 selector."
+  claims: "c5d46c0236b29bb7587e0fb3c57d03e8c63523e52642f95033958d3a792304d1"
 related: []
 ---
 

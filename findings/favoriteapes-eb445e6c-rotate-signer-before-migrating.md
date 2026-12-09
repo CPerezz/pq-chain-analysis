@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verifySignature (FavoriteApes.sol:3254) compares an ECDSA recovery with the stored verifySigner, which the owner (a live account) can replace with setVerifySigner; the signer has no code."
   claims: "923c3371016be432a2303092e4798f61eb9d4252d9a4913539196722dde8d636"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: shop is shut at the block (isClosed() read; FavoriteApes.sol:3100); the owner can reopen it with setIsClosed (line 3195); recovery against the signer, no 1271 selector."
+  claims: "d64907daa1c94824bbd1275816a61994026fc5b5dce3cf3c308d9f1aa3e804bc"
 related: []
 ---
 

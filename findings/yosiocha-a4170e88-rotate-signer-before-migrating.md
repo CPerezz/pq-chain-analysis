@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verifyAddressSigner (YosiOcha.sol:1896) compares the ECDSA recovery only with stored signerAddress, no 1271 selector; owner-only setSignerAddress (1857) rotates it, and the owner is a live account"
   claims: "3489448cff18e31fb042dfb6951a1ece7ff7c90636bcd3769bed616fee52d645"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (isPresaleActive() read; YosiOcha.sol:1914); the owner can reopen it with setPresaleState (line 1873); recovery against the signer, no 1271 selector."
+  claims: "d6b4aa0b9c05491f60d82c908ed0789e310dd680e15df8380104179296665bc3"
 related: []
 ---
 

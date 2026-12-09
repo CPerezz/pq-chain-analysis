@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _claim compares ECDSA.recover with stored _signer (lines 2758-2761), no 1271 selector in code; setSigner (line 2689) is onlyOwner and the owner is a live EOA"
   claims: "9ddf1d831245e31c61665d5eca2b186560b8968c6cea8ebff7cef3485fb91d18"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim88C is shut at the block (IS_LIVE() read; Aliens88CMinter.sol:2718); the owner can reopen it with setContractLive (line 2705); recovery against the signer, no 1271 selector."
+  claims: "6077604f0cb36ff080f236a47cd223e46377cccf530979a322a7a33eff00fbe1"
 related: []
 ---
 

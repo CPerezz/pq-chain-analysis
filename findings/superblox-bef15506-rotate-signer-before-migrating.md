@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: checkVipSig recovers via ECDSA (line 150) and requires owner()==signer (line 153); no 1271 selector; transferOwnership exists; owner 0x3446\u20266556 has no code."
   claims: "ba373580b5df253590fcbcda31b2aaf13a84a5b7afa9966fef5f0f4cecf5b66b"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: vipMint is shut at the block (paused() read; superBLOX.sol:76); the owner can reopen it with unpause (line 52); recovery against the signer, no 1271 selector."
+  claims: "31b4abba97a4111b91a16d7534bd74e533fc77cbf66a9ac87600ba5ddd962362"
 related: []
 ---
 

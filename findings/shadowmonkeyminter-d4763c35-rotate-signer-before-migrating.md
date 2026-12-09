@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mintAllowlist requires recover == stored verifier (lines 76-77) with no 1271 path; setVerifier (line 46) rotates it, callable by 2 admin role holders; verifier 0xad1e\u20265f71 has no code."
   claims: "3e99619d3011d4be31935cda14f83936deedbe027a356279c90a37a8f3c6c09d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintAllowlist is shut at the block (isAllowlistActive() read; ShadowMonkeyMinter.sol:69); the admin can reopen it with setAllowlistActive (line 62); recovery against the signer, no 1271 selector."
+  claims: "9dc43323cd17dc5b401bf97cf078526229576b551769e2ed5a5f1958599370c5"
 related: []
 ---
 

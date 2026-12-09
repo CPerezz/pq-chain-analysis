@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mint requires signer == ECDSA.recover (line 2276), no 1271 selector; onlyOwner setSigner (line 2244) rotates it; signer 0xb3a9\u20265954 has no code, owner is a live EOA."
   claims: "78c4a36f649beb942a0c3b9a2b49d26ccbcb8f4bb75b5f8eb97806dc6f51466e"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (saleActive() read; TacticalTigers.sol:2271); the owner can reopen it with flipSaleActive (line 2261); recovery against the signer, no 1271 selector."
+  claims: "ca3bf845ce414b5e59d57323317bb0bd2c17fefe47dddb2b11c84aac746a2bd7"
 related: []
 ---
 

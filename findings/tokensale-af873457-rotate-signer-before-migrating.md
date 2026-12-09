@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: invest checks ECDSA.recover against the stored allowanceSigner (TokenSale.sol:67-68), with no 1271 path; owner-only setAllowanceSigner (line 112) rotates it; signer has no code"
   claims: "d8b1ef8d2bf144a0b58d838ca3ef65f572b4a3da4159c0f8c0dde8e302771cd9"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: invest is shut at the block (endTimestamp() read; TokenSale.sol:63); the owner can reopen it with setStartAndEndTimestamp (line 117); recovery against the signer, no 1271 selector."
+  claims: "17b38bf81d6d0cf3fcc94b736b01c97e31a6c164ef079bd8e138ffef66c1a8a4"
 related: []
 ---
 

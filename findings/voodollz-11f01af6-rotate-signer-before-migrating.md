@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presaleMint needs the presale (Voodollz.sol:56, Presalable.sol:20) and presaled() is false at the block; the owner can reopen it with presale (line 131)."
   claims: "d8c2d26ee07a796df8a0944cbda99b533259b1ac883d1fa84fba5f829cecefbb"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (presaled() read; Presalable.sol:20); the owner can reopen it with presale (line 131); recovery against the signer, no 1271 selector."
+  claims: "1632ea94509eb6f2c976a98dc9f197a3aa27c4515099bbbfebf88f39b6ccd10d"
 related: []
 ---
 

@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: matchSignerAdmin (line 264) compares an ECDSA recovery with the stored signer, there is no 1271 selector, owner-only setSigner (line 241) rotates it, and the signer 0xe506\u20265da1 has no code."
   claims: "7c315b4aeaedbb4da0892262cc09a4a99ace01ea023238a340dc97e4cb4c9160"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: allowListSale is shut at the block (allowSaleIsActive() read; Gridcraft_MintCoordinator.sol:63); the owner can reopen it with toggleAllowSale (line 219); recovery against the signer, no 1271 selector."
+  claims: "6b4affe26995a0701ee14548b106e1ef146278aaa08e841094632c78aa76b63f"
 related: []
 ---
 

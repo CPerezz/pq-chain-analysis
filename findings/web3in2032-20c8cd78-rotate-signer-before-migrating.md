@@ -157,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint needs status Started (Web3in2032.sol:64) and status() is 0 (Waiting); the owner can start it with setStatus (line 93)."
   claims: "523fc454843b60fd6c6f6b2dc2c8b3c933218d8e8a62cbbe49f290cac7ed00c9"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (status() read; Web3in2032.sol:64); the owner can reopen it with setStatus (line 93); recovery against the signer, no 1271 selector."
+  claims: "f3918428b79dae8f99e0797a5a0616bea21dad2b796dba9cb7fad7be6760ee01"
 related: []
 ---
 

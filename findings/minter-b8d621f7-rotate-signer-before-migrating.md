@@ -144,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verify (Minter.sol:276) checks ECDSA recovery against stored _signer, no 1271 selector; owner-only setSigner (line 230); signer 0xa6f6\u2026ac0d has no code and is the live owner."
   claims: "a2f4662924d12bfc25b89f9a8d3aa33feba804eb74f01220b5b736258f6b3b27"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (whitelistMintActive() read; Minter.sol:124); the owner can reopen it with toggleWhitelistMintStatus (line 53); recovery against the signer, no 1271 selector."
+  claims: "bba36b0eab5723616e29609183c0e06f8b98eff9b24f71d66d71ccbb0bf0f2db"
 related: []
 ---
 

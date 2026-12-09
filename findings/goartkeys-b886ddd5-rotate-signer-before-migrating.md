@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Line 145 of mint checks the ecrecover result against the stored adminSigner, and setAdminSigner (line 79) replaces it. The signer 0xff13\u20263847 has no code, and neither ERC-1271 selector is in the bytecode."
   claims: "71ba19849aed4096e2e28d4d6ae0305a4b601a67b54c448355db668f6f39e628"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (paused() read; GoArtKeys.sol:135); the owner can reopen it with unpause (line 255); recovery against the signer, no 1271 selector."
+  claims: "0292954ca33dd3cffbe2a4cf2919a109b3ed87052d5123709aa11d24dc7e667f"
 related: []
 ---
 

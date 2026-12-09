@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verifySignature (DollIsland.sol:84-85) checks recovery against the stored signer, has no 1271 path, and owner-only setSigner (l.114) can replace it; signer 0xfc16\u202648b5 has no code"
   claims: "e15433b23e4f07226fb7a282c6f5737ac5cec1d709fd6f6f22f2ab54eb8e7150"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (presaleIsActive() read; DollIsland.sol:63); the owner can reopen it with setPresale (line 102); recovery against the signer, no 1271 selector."
+  claims: "8fd75c5ef1c1888321a103cd2e174114d8d91f65e988810631fd255c775a70c3"
 related: []
 ---
 

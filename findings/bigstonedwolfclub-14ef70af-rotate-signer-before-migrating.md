@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presaleMint needs the presale stage (BSWC.sol:99) and workflow() is 0 (Before); the owner can reopen it with setUpPresale (line 127)."
   claims: "9fc54fe67b4212ec7ebdd550b11f82422df8374931b77a35ecd9b9e47167215b"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (workflow() read; BSWC.sol:99); the owner can reopen it with setUpPresale (line 127); recovery against the signer, no 1271 selector."
+  claims: "010d9acec8df69d552031f3afb39ddfdf9dd30f58fd5ef98d031063576b71a4f"
 related: []
 ---
 

@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: submitBatch recovers with ECDSA (line 133) and compares with stored telemetrySigner (134); setTelemetrySigner rotates it; signer 0x5333\u20265479 has no code; no 1271 selector."
   claims: "467cfce4c2c5e49f958e3f8a76b0aeb574f3e9e223d7e7263db85845d6cfec79"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submitBatch is shut at the block (paused() read; AgentMiner.sol:127); the guardian can reopen it with unpause (line 207); recovery against the signer, no 1271 selector."
+  claims: "b1de191ebbacd79eaa638994fe78266386577a2b667b9fb9041e660239a1e788"
 related: []
 ---
 

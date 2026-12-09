@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isFree recovers with ECDSA (SignatureMint.sol:90), compares to the stored whitelistSigningKey (:91), has no 1271 selector; owner-only setWhitelistSigningAddress (:48) replaces the key"
   claims: "d0ab0b9eeceb16ffb189782e7a8961ddf525beaea3e9740bb059723454710df8"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintFree is shut at the block (whitelistOnly() read; RagersCity.sol:116); the owner can reopen it with setWhitelistOnly (line 204); recovery against the signer, no 1271 selector."
+  claims: "1ec73a812fb94cc539418907468a11f35eb5cf03bd82373d80b8995fb592bc60"
 related: []
 ---
 

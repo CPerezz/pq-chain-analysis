@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: claim ecrecovers and requires owner()==signer (AirdropClaim.sol:84,93), no 1271 selector, transferOwnership present, owner 0x844c\u2026c117 has no code"
   claims: "553b1ba1354aafacf72056667e4849ab2c59f6ff2e6559eca95baad21d4f1978"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim is shut at the block (isAirdropLive() read; AirdropClaim.sol:76); the owner can reopen it with setlive (line 45); recovery against the signer, no 1271 selector."
+  claims: "db7d34c46793b7e002eeccb558ab6ef9ddc8e89772db717b50469aa39d6613c0"
 related: []
 ---
 
