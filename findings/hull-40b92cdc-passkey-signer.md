@@ -1,22 +1,22 @@
 ---
-id: hull-b026761a-passkey-signer
+id: hull-40b92cdc-passkey-signer
 format: 2
 title: 'Token and NFT vault with a passkey signer a quantum attacker could forge'
-status: candidate
-severity: MEDIUM
-justification: 'A P-256 passkey is one of three keys, any two of which move funds; two keys can rotate it to a post-quantum signer.'
+status: confirmed
+severity: LOW
+justification: 'Forging the P-256 passkey alone moves nothing: any withdrawal needs a second of the three signers.'
 category: classical-exposure
 pattern: PQ-9
 study:
 as_of: 2026-12-09
 block: 26590000
 contract:
-  address: "0xb026761a2a9a05f639707bec2fd4ca16e74e776d"
+  address: "0x40b92cdc6588649a954c7d148b53b4bb4962d8a1"
   name: "Hull"
   project:
   label:
   code: bytecode
-  code_url: https://etherscan.io/address/0xb026761a2a9a05f639707bec2fd4ca16e74e776d#code
+  code_url: https://etherscan.io/address/0x40b92cdc6588649a954c7d148b53b4bb4962d8a1#code
   proxy_of: "0xb47e03c9b3634af85403d877dabee8a65525d982"
   copies: 1
   family:
@@ -42,7 +42,7 @@ checks:
   - proxy_of
   - name
 - id: clone
-  bytecode: '0xb026761a2a9a05f639707bec2fd4ca16e74e776d'
+  bytecode: '0x40b92cdc6588649a954c7d148b53b4bb4962d8a1'
   has: '73b47e03c9b3634af85403d877dabee8a65525d9825af4'
   says: 'the hull is a minimal clone that delegates every call to the Hull implementation'
   for:
@@ -52,7 +52,7 @@ checks:
   call: '0x213ae75f2c2595ce81b58d07574caac16fa35777'
   fn: 'isHull(address)(bool)'
   args:
-  - '0xb026761a2a9a05f639707bec2fd4ca16e74e776d'
+  - '0x40b92cdc6588649a954c7d148b53b4bb4962d8a1'
   is: True
   says: 'HullFactory created this hull'
   for:
@@ -170,37 +170,37 @@ checks:
   for:
   - action
 - id: bx
-  call: '0xb026761a2a9a05f639707bec2fd4ca16e74e776d'
+  call: '0x40b92cdc6588649a954c7d148b53b4bb4962d8a1'
   fn: 'signerBx()(bytes32)'
-  is: '0x57000658b41f922b4dec08075426b93aa57c7363e1873c1f83e5a393c678a21a'
+  is: '0xafa3d2492426e0ebd34cad945492e66e1c7a5259af4f6917a8bd586772e1a339'
   says: 'signer B x coordinate is set'
   for:
   - evidence-2
   - what
 - id: by
-  call: '0xb026761a2a9a05f639707bec2fd4ca16e74e776d'
+  call: '0x40b92cdc6588649a954c7d148b53b4bb4962d8a1'
   fn: 'signerBy()(bytes32)'
-  is: '0xfbf34815028939ebd7ccddeef639f1168087f88357e26aa28663f0c0b03495e3'
+  is: '0x005104d15f934f2f104ff111d2fc2d7259b0fc3df037126b02b4fd01ecf6b540'
   says: 'signer B y coordinate is non-zero, so signer B is a passkey'
   for:
   - evidence-2
   - what
   - justification
 - id: signera
-  call: '0xb026761a2a9a05f639707bec2fd4ca16e74e776d'
+  call: '0x40b92cdc6588649a954c7d148b53b4bb4962d8a1'
   fn: 'signerA()(address)'
-  is: '0xc25db20e7bb7c7db1ae7769d673de38bfffda406'
+  is: '0xe1aec19ae4cae464ec3ffed6fe4477228ca16b87'
   says: 'signer A, the owner wallet'
   for:
   - evidence-3
 - id: a-code
-  code: '0xc25db20e7bb7c7db1ae7769d673de38bfffda406'
+  code: '0xe1aec19ae4cae464ec3ffed6fe4477228ca16b87'
   is: delegation
   says: 'signer A is an EIP-7702 account, controlled by its own ECDSA key'
   for:
   - evidence-3
 - id: signerc
-  call: '0xb026761a2a9a05f639707bec2fd4ca16e74e776d'
+  call: '0x40b92cdc6588649a954c7d148b53b4bb4962d8a1'
   fn: 'signerC()(address)'
   is: '0xa6ff25ff1dd2ef22754f90ad91bdfa265ec6ad14'
   says: 'signer C, the operator, is the factory passkey-hull operator'
@@ -214,14 +214,14 @@ checks:
   for:
   - notes
 - id: delay
-  call: '0xb026761a2a9a05f639707bec2fd4ca16e74e776d'
+  call: '0x40b92cdc6588649a954c7d148b53b4bb4962d8a1'
   fn: 'exitDelay()(uint32)'
-  is: '36'
+  is: '86400'
   says: 'the exit delay'
   for:
   - notes
 - id: created
-  tx: '0xdbbac716e86ecea5b4fa9f81c387775ccb8c93b59a363a7048808c264041fdcd'
+  tx: '0x8f3f5d81317a1f4948308557d9f69682ebc7b436c2702e1684ab86ead1915773'
   ok: True
   says: 'the transaction that created the hull succeeded'
   for:
@@ -232,7 +232,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Hull queue() takes any two of three signatures (Hull.sol line 30, 511), the passkey checked by WebAuthn P-256; no admin or upgrade; a forged passkey alone moves nothing: LOW per #209"
+  claims: "6415c20236e863a3a65970ba914bf678b14192df883fa3a30f9519783ae3d8aa"
 related: []
 ---
 
@@ -243,14 +249,14 @@ This hull holds a user's ETH, tokens and NFTs under three signers: the owner's w
 ## Evidence
 
 - The [hull code](https://eth.blockscout.com/address/0x213ae75f2c2595ce81b58d07574caac16fa35777?tab=contract) checks signer B as a P-256 WebAuthn passkey, and any two of the three signers queue an operation.
-- The [creating transaction](https://etherscan.io/tx/0xdbbac716e86ecea5b4fa9f81c387775ccb8c93b59a363a7048808c264041fdcd) set a passkey as this hull's signer B; both of its coordinates are still set.
-- Its signer A, [the owner's wallet](https://etherscan.io/address/0xc25db20e7bb7c7db1ae7769d673de38bfffda406), is an EIP-7702 account; the hull accepts that account's own ECDSA signature.
+- The [creating transaction](https://etherscan.io/tx/0x8f3f5d81317a1f4948308557d9f69682ebc7b436c2702e1684ab86ead1915773) set a passkey as this hull's signer B; both of its coordinates are still set.
+- Its signer A, [the owner's wallet](https://etherscan.io/address/0xe1aec19ae4cae464ec3ffed6fe4477228ca16b87), is an EIP-7702 account; the hull accepts that account's own ECDSA signature.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is a 44-byte clone of Hull 0xb47e03c9b3634af85403d877dabee8a65525d982, which HullFactory 0x213ae75f2c2595ce81b58d07574caac16fa35777 deploys in its constructor; the factory's verified source includes src/Hull.sol. Signers: A 0xc25db20e7bb7c7db1ae7769d673de38bfffda406 (an EIP-7702 account), B the passkey (0x57000658b41f922b..., 0xfbf34815028939eb...), C 0xa6ff25ff1dd2ef22754f90ad91bdfa265ec6ad14 (the factory's operator for passkey hulls, a contract answering ERC-1271). queue() takes any two signatures and sets an eta of now plus exitDelay (36 seconds here); execute() then runs it. expedite() takes all three and ignores locks. Either owner key may revoke a queued operation before its eta. Signer B passes through solady WebAuthn.verify, which ends in P256.verifySignature (precompile 0x100). Signers A and C pass with a raw ECDSA signature by their own key even when the address has code, else through ERC-1271. A queued RotateSigner (any two signers) replaces one signer; signer B may become a wallet address. No admin, no upgrade.
+The address is a 44-byte clone of Hull 0xb47e03c9b3634af85403d877dabee8a65525d982, which HullFactory 0x213ae75f2c2595ce81b58d07574caac16fa35777 deploys in its constructor; the factory's verified source includes src/Hull.sol. Signers: A 0xe1aec19ae4cae464ec3ffed6fe4477228ca16b87 (an EIP-7702 account), B the passkey (0xafa3d2492426e0eb..., 0x005104d15f934f2f...), C 0xa6ff25ff1dd2ef22754f90ad91bdfa265ec6ad14 (the factory's operator for passkey hulls, a contract answering ERC-1271). queue() takes any two signatures and sets an eta of now plus exitDelay (one day here); execute() then runs it. expedite() takes all three and ignores locks. Either owner key may revoke a queued operation before its eta. Signer B passes through solady WebAuthn.verify, which ends in P256.verifySignature (precompile 0x100). Signers A and C pass with a raw ECDSA signature by their own key even when the address has code, else through ERC-1271. A queued RotateSigner (any two signers) replaces one signer; signer B may become a wallet address. No admin, no upgrade.
 
 ### Checks
 
@@ -260,8 +266,7 @@ The address is a 44-byte clone of Hull 0xb47e03c9b3634af85403d877dabee8a65525d98
 
 ### History
 
-- 2026-12-09: filed for task #465: hull created at block 26,499,751, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
-
-### Questions
-
-- Which team runs Hull: the factory owner is 0xc7da1b9c96110b7ff3e32186826cf7d0abd94738; no verified source or team statement names the project.
+- 2026-12-09: filed for task #465: hull created at block 26,526,167, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
+- 2026-12-09: re-rated from MEDIUM to LOW by the lead's ruling on #209 (classical-exposure, step 3): a classical attacker who derives the passkey still needs a second signer of three, so nothing can be taken through the passkey alone.
+- 2026-12-09: the team is not established from verified source or the chain; contract.project stays empty (lead's ruling on #209).
+- 2026-12-09: confirmed for #710 by a participant other than the finder (parithosh:01a257ba-645f).
