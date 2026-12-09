@@ -2,7 +2,7 @@
 id: junkyardvoxeldogs-0c2fc91c-rotate-signer-before-migrating
 format: 2
 title: 'JunkyardVoxelDogs: move ownership before the owner account takes real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner's account takes real code; the owner can hand ownership to another key first.
 category: migration-notice
@@ -150,7 +150,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistPurchase requires the recovered signer to be owner() (JunkyardVoxelDogs 129-130) with room left; transferOwnership can move the key first."
+  claims: "21b44d0ffd64151ff3985570f7912241f3e7b15df68f5fc91418dfccf509f0a5"
 related: []
 ---
 

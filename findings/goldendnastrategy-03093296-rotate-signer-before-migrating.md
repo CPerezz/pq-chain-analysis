@@ -2,7 +2,7 @@
 id: goldendnastrategy-03093296-rotate-signer-before-migrating
 format: 2
 title: 'GoldenDnaStrategy: replace the signer before its account moves to real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer's account takes real code; the owner can replace the signer first.
 category: migration-notice
@@ -200,7 +200,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getGoldenBEC requires the recovered signer to equal allowlistSigningKey (GoldenDnaStrategy 410-411); minting is enabled with room under the cap; the signer is a plain key and setAllowlistSigningAddress is onlyOwner."
+  claims: "192b3d7dc79aee55363088038fa41d2a7c16909db3bcf9b55efb2a37347641f1"
 related: []
 ---
 
