@@ -1,8 +1,8 @@
 ---
-id: confidentialwrapper-bac6dedf-kms-decryption-proof
+id: confidentialwrapper-63a60acc-kms-decryption-proof
 format: 2
-title: "Confidential armUSDTs wrapper pays any amount a forged KMS proof states"
-status: candidate
+title: "Confidential armUSDTp wrapper pays any amount a forged KMS proof states"
+status: confirmed
 severity: MEDIUM
 justification: "Forging 7 KMS keys releases the wrapped tokens; the fix is an upgrade by the Zama DAO that owns the wrapper."
 category: quantum-exposure
@@ -11,12 +11,12 @@ study:
 as_of: 2026-12-08
 block: 26588000
 contract:
-  address: "0xbac6dedf2c10d6d381f9dbd9efd69d93ffcef50b"
+  address: "0x63a60acc304b84ef829b263f28e7b636bf77d45a"
   name: "ConfidentialWrapper"
   project: zama
   label:
   code: verified
-  code_url: https://etherscan.io/address/0xbac6dedf2c10d6d381f9dbd9efd69d93ffcef50b#code
+  code_url: https://etherscan.io/address/0x63a60acc304b84ef829b263f28e7b636bf77d45a#code
   proxy_of: "0x35e980f5fe42bba64c1ed0332aadacb98fabddad"
   copies: 1
   family:
@@ -33,14 +33,20 @@ impact: funds-loss
 action: "Upgrade the wrapper or its KMS verifier to accept only post-quantum signatures on decryption results."
 evidence_level: source
 checks:
+- id: exposed-quorum
+  tx: "0x09b0db75e108e34d965f8c0be3a12454bd617101cd9fd8581cbc52421005e438"
+  to: "0xe978f22157048e5db8e5d07971376e86671672b2"
+  ok: true
+  says: "a successful cUSDC unwrap exposes signatures from seven members of this wrapper's KMS signer set"
+  for: [what, justification, notes]
 - id: impl
-  storage: "0xbac6dedf2c10d6d381f9dbd9efd69d93ffcef50b"
+  storage: "0x63a60acc304b84ef829b263f28e7b636bf77d45a"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
   is: "0x00000000000000000000000035e980f5fe42bba64c1ed0332aadacb98fabddad"
   says: "the wrapper runs the verified ConfidentialWrapper implementation"
   for: [evidence-1, what]
 - id: kms
-  storage: "0xbac6dedf2c10d6d381f9dbd9efd69d93ffcef50b"
+  storage: "0x63a60acc304b84ef829b263f28e7b636bf77d45a"
   slot: "0x9e7b61f58c47dc699ac88507c4f5bb9f121c03808c5676a8078fe583e4649702"
   is: "0x00000000000000000000000077627828a55156b04ac0dc0eb30467f1a552bb03"
   says: "the wrapper's stored KMS verifier is Zama's KMSVerifier"
@@ -71,7 +77,7 @@ checks:
   file: "contracts/ConfidentialWrapper.sol"
   lines: [479, 483]
   has: ") public virtual override whenNotPaused {"
-  says: "finalizeUnwrap is public; only a pause stops it"
+  says: "finalizeUnwrap is public and cannot run while paused"
   for: [what, notes]
 - id: wrap
   source: "0x35e980f5fe42bba64c1ed0332aadacb98fabddad"
@@ -81,26 +87,32 @@ checks:
   says: "wrap takes the depositor's tokens and mints confidential tokens"
   for: [whose, what]
 - id: underlying
-  call: "0xbac6dedf2c10d6d381f9dbd9efd69d93ffcef50b"
+  call: "0x63a60acc304b84ef829b263f28e7b636bf77d45a"
   fn: "underlying()(address)"
-  is: "0x500ae64100d7dbdb640531085c2f5d40cdc8930d"
-  says: "the underlying token is armUSDTs"
+  is: "0xbf29043164660c60a2a72cd15ffe2304e87b6838"
+  says: "the underlying token is armUSDTp"
   for: [what, evidence-2]
 - id: symbol
-  call: "0x500ae64100d7dbdb640531085c2f5d40cdc8930d"
+  call: "0xbf29043164660c60a2a72cd15ffe2304e87b6838"
   fn: "symbol()(string)"
-  is: "armUSDTs"
+  is: "armUSDTp"
   says: "the underlying token's symbol"
   for: [what, evidence-2]
+- id: decimals
+  call: "0xbf29043164660c60a2a72cd15ffe2304e87b6838"
+  fn: "decimals()(uint8)"
+  is: 18
+  says: "the underlying token uses 18 decimals to scale its balance"
+  for: [evidence-2, whose]
 - id: balance
-  call: "0x500ae64100d7dbdb640531085c2f5d40cdc8930d"
+  call: "0xbf29043164660c60a2a72cd15ffe2304e87b6838"
   fn: "balanceOf(address)(uint256)"
-  args: ["0xbac6dedf2c10d6d381f9dbd9efd69d93ffcef50b"]
-  is: 24974555581000000000000
-  says: "the wrapper holds 24,975 armUSDTs"
+  args: ["0x63a60acc304b84ef829b263f28e7b636bf77d45a"]
+  is: 68509778000000000000
+  says: "the wrapper holds 68.51 armUSDTp"
   for: [evidence-2, whose]
 - id: paused
-  call: "0xbac6dedf2c10d6d381f9dbd9efd69d93ffcef50b"
+  call: "0x63a60acc304b84ef829b263f28e7b636bf77d45a"
   fn: "paused()(bool)"
   is: false
   says: "the wrapper is not paused"
@@ -113,10 +125,16 @@ checks:
   says: "only the owner can upgrade the wrapper"
   for: [evidence-3, justification, action]
 - id: owner
-  call: "0xbac6dedf2c10d6d381f9dbd9efd69d93ffcef50b"
+  call: "0x63a60acc304b84ef829b263f28e7b636bf77d45a"
   fn: "owner()(address)"
   is: "0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3"
   says: "the owner is the Zama DAO"
+  for: [evidence-3, justification, action]
+- id: dao-impl
+  storage: "0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x00000000000000000000000058c1f7bc62bb63fb137bc8f6d8ea6321a0501d29"
+  says: "the owner proxy runs the cited DAO implementation"
   for: [evidence-3, justification, action]
 - id: dao-exec
   source: "0x58c1f7bc62bb63fb137bc8f6d8ea6321a0501d29"
@@ -176,26 +194,32 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-c43b-7086-b9f3-081fb774a771, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: finalizeUnwrap pays the KMS-signed cleartext without a separate burnt-amount check; pinned reads establish seven-of-thirteen ECDSA signers and the cited transaction exposes seven of their keys."
+  claims: "24ca881181d5f0b60fdf5a33365e370d10f911de492927e58b936277f521d2b2"
 related:
 - kmsverifier-77627828-kms-committee-ecdsa
 ---
 
 ## What happens
 
-This wrapper holds armUSDTs that users wrapped into confidential tokens. finalizeUnwrap pays the armUSDTs amount stated in a decryption result signed by 7 of Zama's 13 KMS keys, all ECDSA. With a quantum computer, forging 7 keys lets someone unwrap more than they wrapped, up to all it holds.
+This wrapper holds armUSDTp that users wrapped into confidential tokens. finalizeUnwrap pays the armUSDTp amount stated in a decryption result signed by 7 of Zama's 13 KMS keys, all ECDSA. With a quantum computer, forging 7 keys lets someone unwrap more than they wrapped, up to all it holds.
 
 ## Evidence
 
 - [finalizeUnwrap](https://etherscan.io/address/0x35e980f5fe42bba64c1ed0332aadacb98fabddad#code) checks the KMS signatures on the decrypted amount, then pays that amount of the underlying token.
-- The wrapper holds 24,975 armUSDTs, is not paused, and stores Zama's [KMSVerifier](https://etherscan.io/address/0x77627828a55156b04ac0dc0eb30467f1a552bb03#code) as its verifier.
+- The wrapper holds 68.51 armUSDTp, is not paused, and stores Zama's [KMSVerifier](https://etherscan.io/address/0x77627828a55156b04ac0dc0eb30467f1a552bb03#code) as its verifier.
 - Only its owner, the [Zama DAO](https://etherscan.io/address/0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3), can upgrade the wrapper.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Proxy to ConfidentialWrapper (0x35e980f5). unwrap burns the caller's confidential tokens and records a request whose amount is an encrypted handle. finalizeUnwrap (public, whenNotPaused) takes a cleartext amount and a decryption proof, calls FHE.checkSignatures over the handle and that cleartext, which asks the stored KMSVerifier, then transfers cleartext times rate() of armUSDTs to the requester. The verifier accepts 7 distinct registered signers of 13, each recovered with ECDSA. Forging 7 keys lets someone finalize a small unwrap with a larger amount, up to the wrapper's balance.
+Proxy to ConfidentialWrapper (0x35e980f5). unwrap burns the caller's confidential tokens and records a request whose amount is an encrypted handle. finalizeUnwrap (public, whenNotPaused) takes a cleartext amount and a decryption proof, calls FHE.checkSignatures over the handle and that cleartext, which asks the stored KMSVerifier, then transfers cleartext times rate() of armUSDTp to the requester. The verifier accepts 7 distinct registered signers of 13, each recovered with ECDSA. Forging 7 keys lets someone finalize a small unwrap with a larger amount, up to the wrapper's balance.
 
 ### Checks
 
@@ -205,7 +229,7 @@ Proxy to ConfidentialWrapper (0x35e980f5). unwrap burns the caller's confidentia
 - Sourcify/Blockscout for 0x35e980f5fe42bba64c1ed0332aadacb98fabddad: verified, name ConfidentialWrapper
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a check of the cleartext against the burnt amount outside the proof: finalizeUnwrap trusts the signed cleartext (lines 144-163).
-- Ruled out: a fix by rotating the KMS keys: a new signer set is still ECDSA; the fix is an upgrade of the wrapper or the verifier, which the DAO owns.
+- Ruled out: a fix by rotating the KMS keys: a new signer set is still ECDSA; the wrapper owner can upgrade its verification.
 - Ruled out as a fix: the pauser can stop finalizeUnwrap (whenNotPaused), but a pause locks honest unwraps too; it is not a fix.
 - The verifier's own card covers the KMS committee; this card covers what this wrapper pays.
 
