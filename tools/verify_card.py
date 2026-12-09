@@ -350,13 +350,18 @@ def brief(text: str, rows: list, other: list[str], txs: list[str]) -> str:
     return "\n".join(out) + "\n"
 
 
+def folder(name: str) -> Path:
+    """A fresh evidence folder of its own for NAME. Sessions on one machine share the temporary directory, and a folder
+    named by the card alone let one session's reader write its answer into another's (2026-12-09)."""
+    (WORK / "cards").mkdir(parents=True, exist_ok=True)
+    return Path(tempfile.mkdtemp(prefix=f"{name}.", dir=WORK / "cards"))
+
+
 def prepare(cid: str, path: str, text: str, code: dict[str, str], idx: dict, patterns: str | None = None,
             node: bool = True) -> tuple[Path, list]:
     """The evidence folder of one card (card, brief, rules, sources, decompiled code, traces) and the node's re-run of
     its facts and checks; without a node, its source and link checks only, and no traces."""
-    ev = WORK / "cards" / cid
-    shutil.rmtree(ev, ignore_errors=True)
-    ev.mkdir(parents=True)
+    ev = folder(cid)
     (ev / "card.md").write_text(text, encoding="utf-8")
     rows = verify.verify_file(ev / "card.md", {"value": False, "names": True, "no_facts": False, "no_node": not node,
                                                "sources": WORK / "sources", "replays": {}})
@@ -391,9 +396,8 @@ def prepare(cid: str, path: str, text: str, code: dict[str, str], idx: dict, pat
 def prepare_pattern(pid: str, section: str, base: str, mine: list[str]) -> Path:
     """The evidence folder of one pattern: the pattern, the patterns without it, the rating rules of AGENTS.md, and up
     to 5 cards or triage entries filed under it."""
-    ev = WORK / "cards" / pid
-    shutil.rmtree(ev, ignore_errors=True)
-    (ev / "cards").mkdir(parents=True)
+    ev = folder(pid)
+    (ev / "cards").mkdir()
     (ev / "new.md").write_text(section + "\n", encoding="utf-8")
     (ev / "patterns.md").write_text(base, encoding="utf-8")
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
