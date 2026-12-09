@@ -41,7 +41,7 @@ checks:
 - id: gy
   bytecode: "0x2d99de1ff1381e1f5ec0dae10a6d20bd3a87857b"
   has: "7f483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8"
-  says: and its generator y, so it does curve arithmetic in plain code
+  says: and its generator y, so it does point arithmetic in plain code
   for: [what, evidence-1]
 - id: bip340-tag
   bytecode: "0x2d99de1ff1381e1f5ec0dae10a6d20bd3a87857b"
@@ -70,6 +70,11 @@ checks:
   has: "2d99de1ff1381e1f5ec0dae10a6d20bd3a87857b"
   absent: true
   says: the custody DAO 0x4e677e6d does not use this copy
+  for: [notes]
+- id: ecrecover-call
+  bytecode: "0x2d99de1ff1381e1f5ec0dae10a6d20bd3a87857b"
+  has: "60015afa"
+  says: the code also holds a call to the ecrecover precompile (address 1)
   for: [notes]
 - id: no-proxy
   storage: "0x2d99de1ff1381e1f5ec0dae10a6d20bd3a87857b"
@@ -116,7 +121,9 @@ deployment. A quantum computer could recover a group key from its public key and
 ### Mechanism
 
 `0xea0d0df0(bytes32 message, bytes key, bytes signature, string scheme)` (layout read from real calls) computes the
-BIP340 challenge with SHA-256 and the curve arithmetic with `modexp`, and returns true or false. Part of a threshold-custody stack deployed twice by `0x46cbf096` after the study's block (68 contracts, all
+BIP340 challenge with SHA-256 and checks the signature with point arithmetic in plain code and `modexp` for
+square roots and an inverse (traced with a real approval's input), and returns true or false. Its code also calls `ecrecover` on
+a path that approval does not take (the `scheme` argument may select it; not read). Part of a threshold-custody stack deployed twice by `0x46cbf096` after the study's block (68 contracts, all
 unverified): a key-generation coordinator publishes the group's x-only secp256k1 key, a signing coordinator runs
 FROST sessions, this BIP340 verifier checks signatures, and three custody DAOs (`0x4e677e6d`, `0x2ec0a5a9`,
 `0x9ad02a6b`) embed the second coordinator and verifier. A DAO's `0x370a2ab5`, open to anyone, records

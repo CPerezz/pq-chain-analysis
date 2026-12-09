@@ -41,7 +41,7 @@ checks:
 - id: gy
   bytecode: "0xf06b5cd242098956e3fc28e7a2fc361c44a052bf"
   has: "7f483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8"
-  says: and its generator y, so it does curve arithmetic in plain code
+  says: and its generator y, so it does point arithmetic in plain code
   for: [what, evidence-1]
 - id: bip340-tag
   bytecode: "0xf06b5cd242098956e3fc28e7a2fc361c44a052bf"
@@ -78,6 +78,11 @@ checks:
   is: "0x"
   at: 26576979
   says: that approval succeeds from any sender one block before it was made
+  for: [notes]
+- id: ecrecover-call
+  bytecode: "0xf06b5cd242098956e3fc28e7a2fc361c44a052bf"
+  has: "60015afa"
+  says: the code also holds a call to the ecrecover precompile (address 1)
   for: [notes]
 - id: no-proxy
   storage: "0xf06b5cd242098956e3fc28e7a2fc361c44a052bf"
@@ -125,7 +130,9 @@ key and sign any operation.
 ### Mechanism
 
 `0xea0d0df0(bytes32 message, bytes key, bytes signature, string scheme)` (layout read from real calls) computes the
-BIP340 challenge with SHA-256 and the curve arithmetic with `modexp`, and returns true or false. Part of a threshold-custody stack deployed twice by `0x46cbf096` after the study's block (68 contracts, all
+BIP340 challenge with SHA-256 and checks the signature with point arithmetic in plain code and `modexp` for
+square roots and an inverse (traced with a real approval's input), and returns true or false. Its code also calls `ecrecover` on
+a path that approval does not take (the `scheme` argument may select it; not read). Part of a threshold-custody stack deployed twice by `0x46cbf096` after the study's block (68 contracts, all
 unverified): a key-generation coordinator publishes the group's x-only secp256k1 key, a signing coordinator runs
 FROST sessions, this BIP340 verifier checks signatures, and three custody DAOs (`0x4e677e6d`, `0x2ec0a5a9`,
 `0x9ad02a6b`) embed the second coordinator and verifier. A DAO's `0x370a2ab5`, open to anyone, records

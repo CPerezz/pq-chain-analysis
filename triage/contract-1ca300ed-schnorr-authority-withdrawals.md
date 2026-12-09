@@ -41,8 +41,25 @@ checks:
 - id: order
   bytecode: "0x1ca300edbaa68159bc29a87636cc2713bbe300d1"
   has: "7ffffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141"
-  says: and the curve's order, so it does curve arithmetic in plain code
+  says: and the curve's order
   for: [what, evidence-1]
+- id: ecrecover-call
+  bytecode: "0x1ca300edbaa68159bc29a87636cc2713bbe300d1"
+  has: "600060018260001b601c"
+  says: it calls ecrecover (address 1) with v = 28 after two products modulo the order, the shape of a Schnorr check through ecrecover
+  for: [what, evidence-1]
+- id: key-1
+  call: "0x1ca300edbaa68159bc29a87636cc2713bbe300d1"
+  fn: P()(uint256)
+  is: "90841977081004710034242444071925075027860271726372431089536700057693345318756"
+  says: it stores a public key's x-coordinate
+  for: [what]
+- id: key-2
+  call: "0x1ca300edbaa68159bc29a87636cc2713bbe300d1"
+  fn: G()(uint256)
+  is: "23386960097686450990394661619982951474388828715514709110266339361199229105542"
+  says: and a second one
+  for: [what]
 - id: operator-signature
   bytecode: "0x1ca300edbaa68159bc29a87636cc2713bbe300d1"
   has: "5661756c743a20696e76616c6964207369676e6174757265"
@@ -112,13 +129,13 @@ related: []
 ## What happens
 
 This vault holds deposits for chain 51025 and releases withdrawal batches signed by an operator key and a guardian key,
-checked with secp256k1 arithmetic in plain code. A quantum computer could recover both keys from their public keys and
-sign any withdrawal.
+checked as Schnorr signatures on secp256k1 through the `ecrecover` precompile. A quantum computer could recover both
+keys from their public keys and sign any withdrawal.
 
 ## Evidence
 
-- [The code](https://etherscan.io/address/0x1ca300edbaa68159bc29a87636cc2713bbe300d1#code) holds secp256k1's generator
-  and order, and rejects a batch on an invalid operator or guardian signature.
+- [The code](https://etherscan.io/address/0x1ca300edbaa68159bc29a87636cc2713bbe300d1#code) calls `ecrecover` with
+  secp256k1's order and generator as constants, and rejects a batch on an invalid operator or guardian signature.
 - [The code](https://etherscan.io/address/0x1ca300edbaa68159bc29a87636cc2713bbe300d1#code) names chain 51025, batches of
   up to 64 withdrawals, and its predecessor vault `0x6f55d4fc`.
 
@@ -130,22 +147,27 @@ The code is unverified; its revert strings and decompiled code show a bridge vau
 withdrawals released in numbered batches (a domain, a target, a batch sequence, at most 64 per batch) on a signature
 by the operator key and one by the guardian key (they must differ), key handovers in a signed chain whose new public
 keys are checked against the curve order, public-key updates signed by both, rewards, and claims and sweeps from the
-legacy vault. The signature check is curve arithmetic over secp256k1 (the generator and the order as constants,
-`modexp`). A quantum computer recovers both secrets from the public keys the vault stores and signs any batch, so the
-deposits it holds can be taken; the handover path only moves to another secp256k1 key.
+legacy vault. The signature check is Schnorr through `ecrecover`: it refuses a key whose x is zero, at least the
+curve's order or the generator's x, computes two products modulo the order and calls `ecrecover` with v = 28
+(Chainflip's KeyManager checks its aggregate key the same way); a second `ecrecover` call takes a key's x as `r`. A
+quantum computer recovers both secrets from the public keys the vault stores and signs any batch, so the deposits it
+holds can be taken; the handover path only moves to another secp256k1 key.
 
 ### Checks
 
-- Block 26,588,000: unverified, not a proxy, no owner, no upgrade function; holds nothing; `authorityNonce()` is 1.
+- Block 26,588,000: unverified, not a proxy, no owner, no upgrade function; holds nothing; `authorityNonce()` is 1;
+  `P()` and `G()` return two valid secp256k1 x-coordinates (checked off chain).
 - Use: created on 2026-12-08 by `0x481b82d3`; no transaction to it by block 26,592,325. Its predecessor `0x6f55d4fc`
-  (created 2026-11-28 by the same deployer, live, with the same revert strings and no generator constant) is a lead
-  for task #465's other lines.
+  (created 2026-11-28 by the same deployer, live, with the same revert strings and no generator constant) is filed
+  separately under task #465.
 - Found by the post-snapshot sweep of task #465 (creations holding the generator's x).
 
 ### Questions
 
 - The exact signature scheme (Schnorr variant, key encoding) is read from bytecode only; who runs chain 51025 is not
   established.
+- If, as in Chainflip's scheme, the address `ecrecover` returns is the signature's nonce, a signer that knows its
+  nonce could void a batch it signed under EIP-8151; who submits batches is not established.
 - Whether the operator or guardian keys can be moved to a post-quantum scheme without a new vault is not established;
   the rating treats a new deployment as the fix.
 
