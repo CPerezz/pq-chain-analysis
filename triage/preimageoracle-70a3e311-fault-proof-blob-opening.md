@@ -138,7 +138,7 @@ The fault-proof program rebuilds each blob of a batcher transaction from 4,096 f
 
 ### Checks
 
-Separate root issue from [[preimageoracle-70a3e311-fault-proof-precompile]]: that card is the stored ecrecover answer (an L1 signer check); this one is the KZG opening of blob values, a different call on this same contract. BOB's dispute game factory also lists a second, KZG-based game type (`KailuaGame`, a separate root issue filed as [[kailuagame-d37b0bed-kzg-blob-proposal]]); the portal's `respectedGameType()` names type 1, this standard Cannon game, not the Kailua type.
+Separate root issue from [[preimageoracle-70a3e311-fault-proof-precompile]]: that card is the stored ecrecover answer (an L1 signer check); this one is the KZG opening of blob values, a different call on this same contract. BOB's dispute game factory also registers a KZG-based game implementation (`KailuaGame`); the portal's `respectedGameType()` names type 1, this standard Cannon game, not the Kailua type.
 
 - BOB's portal and bridge holdings from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json).
 - Rating: the batcher is one known, already-identified operator, and can post calldata instead with no contract change. LOW, matching the OP Mainnet card on the same mechanism.

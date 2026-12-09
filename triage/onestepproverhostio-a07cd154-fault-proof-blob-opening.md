@@ -41,12 +41,19 @@ checks:
   has: "address(0x0A).staticcall(kzgProof)"
   says: "a claimed blob word is accepted only once the precompile accepts the KZG proof"
   for: [what, evidence-1]
+- id: fixed-z
+  source: "0xa07cd154340cc74ecf156ffb9fb378ee29ca71cf"
+  file: src/osp/OneStepProverHostIo.sol
+  lines: [217, 219]
+  has: "require(bytes32(kzgProof[32:64]) == bytes32(z), \"KZG_PROOF_WRONG_Z\");"
+  says: "the contract derives the evaluation point z from the requested offset and requires the proof to open at that z"
+  for: [what, notes]
 - id: extracted
   source: "0xa07cd154340cc74ecf156ffb9fb378ee29ca71cf"
   file: src/osp/OneStepProverHostIo.sol
   lines: [217, 221]
   has: "extracted = kzgProof[64:96];"
-  says: "the 32 bytes the prover supplies at z become the recovered word"
+  says: "the value the proof claims at that z becomes the recovered word"
   for: [what, evidence-1]
 - id: into-memory
   source: "0xa07cd154340cc74ecf156ffb9fb378ee29ca71cf"
@@ -158,7 +165,7 @@ Arbitrum One and Nova's interactive fraud proofs read 32-byte words of L1 blob d
 
 ### Mechanism
 
-`executeReadPreImage` is one step of the one-step-proof: for an instruction asking for an Ethereum versioned-hash preimage (`argumentData == 2`), the prover supplies a KZG proof whose first 32 bytes equal the leaf's claimed hash, then calls precompile 0x0a with it; the call reverts unless the proof opens that commitment to the claimed z. The next 32 bytes of the same calldata are taken as the answer, unchecked against anything else, and written into the machine's memory. The versioned hash (the leaf) comes from the real L1 blob transaction's `blobhash`, fixed before the dispute; the ceremony's secret lets a prover open that same hash to any value at a z of its choosing.
+`executeReadPreImage` is one step of the one-step proof: for an instruction asking for an Ethereum versioned-hash preimage (`argumentData == 2`), the prover supplies a KZG proof whose first 32 bytes equal the leaf's claimed hash, and precompile 0x0a must accept it. The contract derives the evaluation point z from the requested offset (a root of unity at the bit-reversed index, lines 195-218) and requires the proof's z to equal it (line 219); the value the proof claims at that z (the next 32 bytes) becomes the answer and is written into the machine's memory. The versioned hash (the leaf) comes from the real L1 blob transaction's `blobhash`, fixed before the dispute, and z is fixed by the offset; the ceremony's secret lets a prover open that same commitment at that same z to any value it wants.
 
 ### Checks
 
@@ -171,3 +178,4 @@ Arbitrum One and Nova's interactive fraud proofs read 32-byte words of L1 blob d
 ### History
 
 - 2026-12-09: reported (KZG openings of blob preimages in Arbitrum's interactive fraud proofs).
+- 2026-12-09: second reading (#338) found the notes wrong on z: the contract fixes z from the offset (lines 195-219); corrected, the forgery at that fixed z stands; LOW unchanged.
