@@ -4,7 +4,7 @@ format: 2
 title: 'CabuCats: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The presale is closed by the public sale. If the owner reopens it, a signer with real code breaks presale mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,55 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x178f5c2cb89f051622ca38d4d305687251e3dede'
+  file: './contracts/CabuCats.sol'
+  line: 43
+  has: 'require(presaleIsOpen && !saleIsOpen, "Presale is not active");'
+  says: preSale, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x178f5c2cb89f051622ca38d4d305687251e3dede'
+  fn: 'saleIsOpen()(bool)'
+  is: true
+  says: At the block saleIsOpen() is true, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x178f5c2cb89f051622ca38d4d305687251e3dede'
+  file: './contracts/CabuCats.sol'
+  lines:
+  - 106
+  - 107
+  has: 'function flipSaleState() external onlyOwner {'
+  says: The owner can close the public sale with flipSaleState
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x178f5c2cb89f051622ca38d4d305687251e3dede'
+  fn: 'owner()(address)'
+  is: '0xa2c06202861105168e99da7f3ff5bc655ce16707'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: presale-flag
+  call: '0x178f5c2cb89f051622ca38d4d305687251e3dede'
+  fn: 'presaleIsOpen()(bool)'
+  is: true
+  says: The presale flag itself is on, so closing the public sale reopens the presale
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,18 +129,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(presaleIsOpen && !saleIsOpen, \"Presale is not active\");') that fails at the block ( fn: 'saleIsOpen()(bool)'  is: true ); the owner, an account without code, can reopen it ('function flipSaleState() external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "93bd35d90c8e72e04914599b9a8c800129feedcabfd32262d03cba1b59f07951"
 related: []
 ---
 
 ## What happens
 
-CabuCats checks an ECDSA signature in isValidSign and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+CabuCats checks the signer's ECDSA signature for presale mints, but the public sale has replaced it. The owner can close the public sale; then a signer that takes real code breaks presale mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [isValidSign](https://etherscan.io/address/0x178f5c2cb89f051622ca38d4d305687251e3dede#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x178f5c2cb89f051622ca38d4d305687251e3dede#code) changes the signer; only the owner can call it.
+- [setSigner and flipSaleState](https://etherscan.io/address/0x178f5c2cb89f051622ca38d4d305687251e3dede#code) change the signer and close the public sale, which shuts the presale; only the owner can call them.
 - The address recovered in its latest signature check on record is [0xd5c4…d7b3](https://etherscan.io/address/0xd5c4853eb42a7fbc4e3604088ab6acc3c396d7b3), an account without code.
 
 ## Reviewer notes
@@ -104,7 +159,7 @@ isValidSign (contracts/CabuCats.sol, line 88) recovers a signer on line 89 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-02-02, recovering 0xd5c4…d7b3; 7 transactions called the address in the 90 days before the block.
+- The signature path is dormant: saleIsOpen() is true, so preSale, the signed entry, reverts at line 43. The owner, an account without code that has sent transactions, can close the public sale with flipSaleState (line 106); the path is not closed for good. presaleIsOpen() is true, so the public sale alone keeps the presale shut.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +167,4 @@ isValidSign (contracts/CabuCats.sol, line 88) recovers a signer on line 89 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

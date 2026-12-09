@@ -6,7 +6,7 @@ status: candidate
 severity: MEDIUM
 justification: BN254 Groth16 falls to a recovered trapdoor; the fix is new circuits and verifiers Hinkal's pool
   owners register.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

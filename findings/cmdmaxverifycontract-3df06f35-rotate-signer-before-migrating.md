@@ -4,7 +4,7 @@ format: 2
 title: 'CMDMAXVerifyContract: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: "No signer is configured. The owner can set one before verification is needed."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,7 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: Replace the signer with setSigner before moving the current signer's account to real code.
+action: Use setSigner to configure a signing key before relying on verification; rotate it before migrating its account to real code.
 evidence_level: source
 checks:
 - id: recover
@@ -74,6 +74,59 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-1
+  source: '0x3df06f35245d0e2d4ffda81a9f332207be920b98'
+  file: CMDMAXVerifyContract.sol
+  line: 286
+  has: ECDSA.recover
+  says: recoverV4 uses checked signature recovery
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-2
+  source: '0x3df06f35245d0e2d4ffda81a9f332207be920b98'
+  file: CMDMAXVerifyContract.sol
+  line: 269
+  has: public onlyOwner
+  says: Only the owner can set the signer
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-3
+  source: '0x3df06f35245d0e2d4ffda81a9f332207be920b98'
+  file: CMDMAXVerifyContract.sol
+  line: 270
+  has: _signer = signer
+  says: The setter writes the signing address
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-4
+  storage: '0x3df06f35245d0e2d4ffda81a9f332207be920b98'
+  slot: 1
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: The signer slot is zero
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-5
+  call: '0x3df06f35245d0e2d4ffda81a9f332207be920b98'
+  fn: owner()(address)
+  is: '0xc09886ded2e4c8affb7c8d9139de199dfabac875'
+  says: The owner at the block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -89,16 +142,22 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verify (lines 295-296) accepts only the ECDSA-recovered stored _signer with no 1271 selector; setSigner (line 269) is onlyOwner and the owner is a live EOA (nonce 21)"
   claims: "18a43903a7d1e7aa42b1bb0bf3f6eefbef92e78ff14912f7fbfd4bdc18e353bb"
+- who: "parithosh:01a25a85-9399, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checked recovery rejects invalid signatures and the signer slot is zero; the owner can install a signer."
+  claims: "cb58368dbafe46e6c3658f4319677d57600a9fefe7326f8517b39cc322e3393e"
 related: []
 ---
 
 ## What happens
 
-CMDMAXVerifyContract checks an ECDSA signature in verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+CMDMAXVerifyContract has no signer, so no valid signature passes verify. The owner can configure a signer with setSigner. If the signer then takes real code its ECDSA signatures fail; an EIP-7702 delegation still works.
 
 ## Evidence
 
-- [verify](https://etherscan.io/address/0x3df06f35245d0e2d4ffda81a9f332207be920b98#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
+- [verify](https://etherscan.io/address/0x3df06f35245d0e2d4ffda81a9f332207be920b98#code) compares a recovered signer with the stored address, which is zero.
 - [setSigner](https://etherscan.io/address/0x3df06f35245d0e2d4ffda81a9f332207be920b98#code) changes the signer; only the owner can call it.
 
 ## Reviewer notes
@@ -111,7 +170,7 @@ verify (CMDMAXVerifyContract.sol, line 289) recovers a signer on line 295 and te
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The verified storage layout assigns _signer to slot 1, offset 0. recoverV4 uses ECDSA.recover, which rejects invalid recovery.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +178,4 @@ verify (CMDMAXVerifyContract.sol, line 289) recovers a signer on line 295 and te
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: checked the signed path at the card block and recorded its reopening condition.

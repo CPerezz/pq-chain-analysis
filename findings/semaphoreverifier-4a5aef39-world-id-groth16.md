@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: A forged membership proof passes World ID group 3 checks; the owner Safe must swap this verifier,
   so MEDIUM.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

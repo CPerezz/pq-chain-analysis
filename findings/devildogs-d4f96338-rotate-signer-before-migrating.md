@@ -4,7 +4,7 @@ format: 2
 title: 'DevilDogs: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale has closed at the block. If the owner, an admin, reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -65,6 +65,39 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0xd4f96338ced19882b5b186e189a9300d6934baaa'
+  file: 'DevilDogs.sol'
+  line: 1749
+  has: 'require(saleState != State.PublicSale, "Presale has closed, Check out Public Sale!");'
+  says: 'presaleMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xd4f96338ced19882b5b186e189a9300d6934baaa'
+  fn: 'saleState()(uint8)'
+  is: 2
+  says: 'saleState at the block: presaleMint is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0xd4f96338ced19882b5b186e189a9300d6934baaa'
+  file: 'DevilDogs.sol'
+  lines: [1714, 1720]
+  has: 'function setSaleState(uint state) public onlyAdmin { require(state < 3, "Invalid State!"); if (state == 0) { saleState = State.NoSale; } else if (state == 1) { saleState = State.Presale;'
+  says: 'the owner, an admin, can set the presale state again with setSaleState'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0xd4f96338ced19882b5b186e189a9300d6934baaa'
+  fn: 'owner()(address)'
+  is: '0xa53174f34407905ef4e7fd0ab75c48759b0b2031'
+  says: 'the owner is an account without code'
+  for: [what, evidence-3, notes]
+- id: shut-admin
+  call: '0xd4f96338ced19882b5b186e189a9300d6934baaa'
+  fn: 'isAdmin(address)(bool)'
+  args: ['0xa53174f34407905ef4e7fd0ab75c48759b0b2031']
+  is: true
+  says: 'the owner is an admin'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -72,18 +105,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (saleState() read; DevilDogs.sol:1749); the owner, an admin, can reopen it with setSaleState (line 1714); recovery against the signer, no 1271 selector."
+  claims: "7ca0a0b814d76852b24245ceb1e893b783d0ef6c54915ddf31379b752960b7be"
 related: []
 ---
 
 ## What happens
 
-DevilDogs checks an ECDSA signature in isValidAccessMessage and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. changeDummy changes the signer.
+DevilDogs's presaleMint checks the stored signer's ECDSA signature and is shut at the block: the presale has closed for the public sale. If the owner, an admin, reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [isValidAccessMessage](https://etherscan.io/address/0xd4f96338ced19882b5b186e189a9300d6934baaa#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [changeDummy](https://etherscan.io/address/0xd4f96338ced19882b5b186e189a9300d6934baaa#code) changes the signer; only a role holder can call it.
+- At the block presaleMint is shut; the owner, an admin, can reopen it with [setSaleState](https://etherscan.io/address/0xd4f96338ced19882b5b186e189a9300d6934baaa#code).
 
 ## Reviewer notes
 
@@ -95,7 +135,7 @@ isValidAccessMessage (DevilDogs.sol, line 1741) recovers a signer on line 1743 a
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 2 transactions called the address in the 90 days before the block.
+- The signature path is dormant: saleState() is 2 (public sale), so presaleMint reverts at line 1749. The owner, an account without code that has sent transactions and an admin, can set the presale state again with setSaleState (line 1714); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -103,3 +143,4 @@ isValidAccessMessage (DevilDogs.sol, line 1741) recovers a signer on line 1743 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

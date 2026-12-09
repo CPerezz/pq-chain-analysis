@@ -6,6 +6,94 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-09: reading the signer cards the guard sweep could not read (#396)
+
+- Tried: a reading by hand of the 240 signer-recipe cards whose guard the sweep could not read, by Parithosh's GPT
+  reader.
+- Scope: all 240 (#396).
+- Yield: 118 shut, 85 open, 3 not affected (the signed entry point belongs to another contract of the same verified
+  source: #543), 34 unresolved; corrections in #539 to #542.
+- Retry of: no
+- Killed by: - (completed)
+- Worth retrying: no. What it taught: read the round, phase or ID that the card's path selects at its block; a
+  collection-wide counter does not show that anything is still available (one collection had used all 297 places of
+  its round with 400 mints left overall).
+- Evidence: ethereum/pq-chain-analysis#396, ethereum/pq-chain-analysis#397
+
+## 2026-12-09: precompile fingerprints as leads for a pattern (#421, #422)
+
+- Tried: finding a new pattern's contracts from precompile-call fingerprints in bytecode, then reviewing the pattern
+  with a reader of another family (GPT).
+- Scope: PQ-31's two entries and the leads behind them.
+- Yield: PQ-31 accepted and merged.
+- Retry of: no
+- Killed by: - (completed)
+- Worth retrying: yes, as a lead finder only: a fingerprint says where to look; what the verifier proves and where
+  its parameters come from decide the pattern and the rating.
+- Evidence: ethereum/pq-chain-analysis#421, ethereum/pq-chain-analysis#422
+
+## 2026-12-09: second readings of oracle and beacon settings (#458)
+
+- Tried: confirming the entries of #326, #424 and #425 with a reader of another family (GPT), by Parithosh's agent.
+- Scope: four entries (SupraOraclePull, SupraSValueFeedVerifier, NewtonProverTaskManager, Forecast).
+- Yield: three confirmed LOW; Forecast left for an owner's ruling, then rated LOW (learning a unique beacon output
+  early is neither choosing it nor taking the stakes).
+- Retry of: no
+- Killed by: - (completed)
+- Worth retrying: no. What it taught: follow every route that consumes a verifier's result before calling a setting a
+  complete fix (the price store's push writer, beside the pull feed), and keep apart predicting a unique beacon
+  output, choosing it, and an established funds loss.
+- Evidence: ethereum/pq-chain-analysis#458, ethereum/pq-chain-analysis#479
+
+## 2026-12-09: a survey of the kinds of verification not yet filed (discover stream)
+
+- Tried: a survey of the signature and proof kinds on mainnet against the registry, by `CPerezz:01a257f1`.
+- Scope: Permit2 and USDC's `permit` and EIP-3009 transfers; RSA (PQ-10), P-256 passkeys (PQ-9), trusted-setup
+  proofs and KZG (PQ-7, PQ-8), TEE attestations (SGX DCAP, Nitro, Espresso; PQ-5), Schnorr and VRF (PQ-11).
+- Yield: no new kind. Permit2 and USDC ask a signer with code (EIP-1271) before `ecrecover`, so EIP-8151 leaves them
+  working and they have no card, correctly; every other kind is already filed. What is left is instance completeness
+  (the queue) and who controls the contracts (#476).
+- Retry of: no
+- Killed by: - (a completed pass)
+- Worth retrying: yes, when a new kind of verification ships on mainnet.
+- Evidence: ethereum/pq-chain-analysis#478, ethereum/pq-chain-analysis#480, ethereum/pq-chain-analysis#482
+
+## 2026-12-09: guardians and modules that keep authority after a wallet's owner migrates
+
+- Tried: wallets whose recovery guardians or enabled modules hold an ECDSA key beside the owner (Argent, Loopring,
+  Safe recovery and the Safe AllowanceModule), as a new pattern, by `CPerezz:01a257f1`.
+- Scope: the representative wallets of each family, read at block 26,588,000.
+- Yield: no new pattern: an addendum to PQ-12 (migrating the owner alone does not protect such a wallet). No card per
+  wallet: the families run to tens of thousands of proxies, so they get one parent card and copies by script, ordered by
+  wallets whose guardian key is exposed.
+- Retry of: no
+- Killed by: - (folded into PQ-12)
+- Worth retrying: no as a pattern.
+- Evidence: ethereum/pq-chain-analysis#482
+
+## 2026-12-09: locks released by a signature to claim (atomic swaps, Bitcoin-message claims)
+
+- Tried: contracts that release a lock to whoever presents a counterparty's signature (AthanorLabs' atomic swaps,
+  Bitcoin-message claims), by `CPerezz:01a257f1`.
+- Scope: mainnet deployments of those designs.
+- Yield: none deployed on mainnet.
+- Retry of: the foreign-key search below
+- Killed by: - (a completed pass with nothing deployed)
+- Worth retrying: yes, if such a swap is deployed on mainnet.
+- Evidence: ethereum/pq-chain-analysis#261
+
+## 2026-12-09: a sanctioned protocol's contracts (Tornado Cash's encrypted notes)
+
+- Tried: a new kind of exposure in Tornado Cash's own contracts (notes encrypted on chain to a pre-quantum key), by
+  `CPerezz:01a257f1`, as a draft pattern.
+- Scope: Tornado Cash's contracts.
+- Yield: no card. The owner ruled that sanctioned contracts get none; the draft was closed and its branch deleted, and
+  Tornado Cash's verifier card was removed.
+- Retry of: no
+- Killed by: the owner's ruling, 2026-12-09 (`AGENTS.md`, Scope).
+- Worth retrying: no. A copy deployed by someone else is judged like any other contract.
+- Evidence: ethereum/pq-chain-analysis#472, ethereum/pq-chain-analysis#474
+
 ## 2026-12-09: value claimed on a Bitcoin message signature or a foreign user key, verified in Solidity
 
 - Tried: a search for mainnet contracts that pay out or authorise on a non-Ethereum key verified in Solidity

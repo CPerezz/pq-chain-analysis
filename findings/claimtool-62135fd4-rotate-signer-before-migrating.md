@@ -4,7 +4,7 @@ format: 2
 title: 'ClaimTool: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: "Token claims have no mint target. The owner can configure a compatible token and change the signer."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,70 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-1
+  source: '0x62135fd4102c52aeb92ac925ecd24be2f3acc8a3'
+  file: contracts/doggy/tools/ClaimTool.sol
+  line: 70
+  has: MintInterface(tokenAddress).mint
+  says: The signed token claim calls the token target
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-2
+  source: '0x62135fd4102c52aeb92ac925ecd24be2f3acc8a3'
+  file: contracts/doggy/tools/ClaimTool.sol
+  line: 28
+  has: public onlyOwner
+  says: Only the owner can set the token target
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-3
+  source: '0x62135fd4102c52aeb92ac925ecd24be2f3acc8a3'
+  file: contracts/doggy/tools/ClaimTool.sol
+  line: 29
+  has: tokenAddress = _tokenAddress
+  says: The setter installs the target
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-4
+  source: '0x62135fd4102c52aeb92ac925ecd24be2f3acc8a3'
+  file: contracts/doggy/tools/ClaimTool.sol
+  line: 32
+  has: setNFTAddress
+  says: NFT claims have a separate target setting
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-5
+  call: '0x62135fd4102c52aeb92ac925ecd24be2f3acc8a3'
+  fn: tokenAddress()(address)
+  is: '0x0000000000000000000000000000000000000000'
+  says: No token target is configured
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-6
+  call: '0x62135fd4102c52aeb92ac925ecd24be2f3acc8a3'
+  fn: owner()(address)
+  is: '0x3f1c37a502ad5d11016098f903d21fe6d7797f70'
+  says: The owner at the block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,16 +162,22 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: claimToken (ClaimTool.sol:67) only accepts ECDSA.recover == stored signer, with no 1271 selector. The owner-only setSigner (line 95) replaces the signer, and the signer 0x1cc0\u20268a6f has no code."
   claims: "cfde5c9c80cb73ced501f15ec0329b9f600666b41f4acb5838226e309dfea4b5"
+- who: "parithosh:01a25a85-9399, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed token entry calls mint on its zero target, and the owner can set a compatible target independently of the NFT setting."
+  claims: "dd38d0006eed13b637eb1a164bf635b3f3b0d08c0b8d73062687879f6a194267"
 related: []
 ---
 
 ## What happens
 
-ClaimTool accepts a call to claimToken only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+ClaimTool cannot mint a token from a signed claim because its token address is zero. The owner can configure a token that authorizes ClaimTool to mint. NFT claims use a separate target. If the signer then takes real code its ECDSA signatures fail; an EIP-7702 delegation still works.
 
 ## Evidence
 
-- [claimToken](https://etherscan.io/address/0x62135fd4102c52aeb92ac925ecd24be2f3acc8a3#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
+- [claimToken](https://etherscan.io/address/0x62135fd4102c52aeb92ac925ecd24be2f3acc8a3#code) calls mint on the configured token. The token address is zero.
 - [setSigner](https://etherscan.io/address/0x62135fd4102c52aeb92ac925ecd24be2f3acc8a3#code) changes the signer; only the owner can call it.
 - The signer at the block is [0x1cc0…8a6f](https://etherscan.io/address/0x1cc08b296e6fb1d05966ab6a241a0837c0148a6f), an account without code.
 
@@ -121,7 +191,7 @@ claimToken (contracts/doggy/tools/ClaimTool.sol, line 55) recovers a signer on l
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The token and NFT settings are independent. Changing the NFT target does not restore a token claim.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +199,4 @@ claimToken (contracts/doggy/tools/ClaimTool.sol, line 55) recovers a signer on l
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: checked the signed path at the card block and recorded its reopening condition.

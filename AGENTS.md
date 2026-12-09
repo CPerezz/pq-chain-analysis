@@ -128,7 +128,7 @@ set its status, check it with `--stamp`, and open a pull request with that one c
 | `duplicate_of`, `repro` | | As in "Levels" |
 | `checks[]` | see "Checks" | What `tools/verify.py` re-runs. Not shown |
 | `sources[]` | `study`, `who`, `date`, `by`, `verdict`, `rating`, `pattern` | One entry per study or reporter that found or checked this card's issue, the card's own `study` first (with no study: whoever reports it, and the entry names none): another issue a study finds on the same contract is a card of its own, never a source here. An entry from another study names the `pattern` it found or checked, which is this card's. `by` is `ai-assisted`, `project-team` or `other` |
-| `reviews[]` | `who`, `date`, `by`, `verdict`, `rating`, `note`, `claims` | Checks by someone other than the reporter. `claims` is written only by `tools/verify_card.py --stamp` and `review.file`: the SHA-256 of what the card claimed when that check accepted it (everything but its id, `sources`, `reviews`, `related` and History), which is how the gate knows a card was checked as it is now |
+| `reviews[]` | `who`, `date`, `by`, `verdict`, `rating`, `note`, `claims` | Checks by someone other than the reporter. `claims` is written only by `tools/verify_card.py --stamp` and `review.file`: the SHA-256 of what the card claimed when that check accepted it (everything but its id, `sources`, `reviews`, `related`, History and the category, which is the pattern's), which is how the gate knows a card was checked as it is now |
 | `related` | ids | Other findings on the same contract or code |
 
 ### Body
@@ -197,7 +197,7 @@ line; decompiled code that someone used to judge the finding, added under `code/
 `patterns.md` gives each pattern's category. `INFORMATIONAL` is used only by the migration notices; the other ratings
 follow one of two rubrics, by category. Value and activity never change a rating: they order the findings.
 
-### Category `quantum-exposure`
+### Categories `quantum-exposure` and `classical-exposure`
 
 A finding answers: **if someone has a cryptographically relevant quantum computer (CRQC), what can they do through
 this contract, and what can the people who run it change without a protocol change?**
@@ -210,14 +210,23 @@ this contract, and what can the people who run it change without a protocol chan
   accounts with PQ signers). Protocol changes that would protect contracts without their cooperation (EIP-8151, which
   makes `ecrecover` fail for accounts with real code) are not assumed.
 - No CRQC exists today. Severity ranks what to fix first so that nothing depends on a protocol rescue, not how soon.
+- `classical-exposure` holds the patterns whose primitive gives less security than Ethereum's own account keys
+  (secp256k1, 128 bits) on published estimates even without a quantum computer, or that the December 2026 advisories
+  single out: BN254 pairings (published estimates from about 78 to 100 bits; the Ethereum Foundation advised on
+  2026-12-06 to treat BN254 as insecure against classical attackers), BLS12-381 pairings and the KZG ceremony (below
+  128 bits since exTNFS), RSA up to 2048 bits (112 bits or fewer) and P-256 (flagged by the NSA's advisory of
+  2026-12-02; Chrome stops trusting P-256 certificate authority keys from 2027-03-15). Its findings use the same
+  table: read "an attacker with that classical computing" wherever it says a CRQC. A post-quantum scheme fixes both.
 
 Scope: Ethereum mainnet contracts that verify pre-quantum cryptography on a path that moves, releases or locks value,
 or gates a user action. User EOAs themselves are out of scope; wallet contracts whose owners are ECDSA keys are in
-scope (pattern PQ-12), because the wallet code decides what an owner can change.
+scope (pattern PQ-12), because the wallet code decides what an owner can change. The contracts of a sanctioned
+protocol (Tornado Cash's own) are out of scope and never get a card (the owner, 2026-12-09); a copy deployed by
+someone else is judged like any other contract.
 
 | Rating | Rule |
 |---|---|
-| CRITICAL | Pooled funds (what the contract holds or can release) can be taken by forging one operator key, a committee, or a proof, **and** no fix can be counted on: the verification cannot be changed (immutable, no admin) and its users cannot all move |
+| CRITICAL | Pooled funds (what the contract holds or can release) can be taken by forging one operator key, a committee, or a proof, or by breaking a commitment built on such a curve, **and** no fix can be counted on: the verification cannot be changed (immutable, no admin) and its users cannot all move |
 | HIGH | No fix without a protocol change can be counted on, and funds can be taken or stuck: pooled funds whose fix needs an owner nobody can reach or many independent parties; or users' own funds that stay forgeable after they migrate their account, in a contract that cannot change; or a dependency on KZG blobs that neither an existing path nor an upgrade can replace |
 | MEDIUM | Fixable without a protocol change, but the fix is a contract upgrade, a governance vote, a new deployment that users move to, owners migrating their accounts, or several parties acting. Also: post-quantum users are locked out of a core function with no alternative |
 | LOW | An alternative path already exists and nothing can be taken through the check; or one known operator changes a setting; or the check guards only an auxiliary feature through which nothing can be taken |
@@ -236,7 +245,8 @@ a key holder to move its own account to code is the same as that holder no longe
 already do; it is a migration notice, `INFORMATIONAL`, whatever it would lock. The ratings below apply to what the
 change breaks with nobody acting (a gas cost), and to a signature another party already holds and acted on, which the
 contract checks later on chain, so that its signer can void it by migrating (a payment voucher, a channel balance
-proof, a DKG result, a fraud proof). When the signer can already take back what that party relies on without
+proof, a DKG result, a fraud proof), or to a key revealed on chain that whoever learned it can void the same way (a
+swap secret, a key an agent must publish). When the signer can already take back what that party relies on without
 migrating (a channel past its timeout), migrating adds nothing: a migration notice. `patterns.md`, "Choosing between
 patterns", picks the pattern.
 

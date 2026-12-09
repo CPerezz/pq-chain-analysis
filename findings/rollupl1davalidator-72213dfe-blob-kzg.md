@@ -5,7 +5,7 @@ title: ZK Stack blob DA validator trusts KZG openings a quantum committer could 
 status: confirmed
 severity: LOW
 justification: Forged openings only withhold data; operators can switch to calldata DA per batch now, so LOW.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-8
 study: top-callers-classification
 as_of: 2026-11-18

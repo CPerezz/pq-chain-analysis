@@ -4,7 +4,7 @@ format: 2
 title: 'CLASSOIDS: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'PresaleBuy is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,32 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0x41e29802c132d7335b62c24f4fde947c93891da1'
+  file: 'CLASSOIDS.sol'
+  line: 1734
+  has: 'require(!saleLive && presaleLive, "PRESALE_CLOSED");'
+  says: 'presaleBuy reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x41e29802c132d7335b62c24f4fde947c93891da1'
+  fn: 'presaleLive()(bool)'
+  is: false
+  says: 'presaleLive at the block: presaleBuy is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0x41e29802c132d7335b62c24f4fde947c93891da1'
+  file: 'CLASSOIDS.sol'
+  lines: [1761, 1762]
+  has: 'function togglePresaleStatus() external onlyOwner { presaleLive = !presaleLive;'
+  says: 'the owner can turn it on with togglePresaleStatus'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0x41e29802c132d7335b62c24f4fde947c93891da1'
+  fn: 'owner()(address)'
+  is: '0x65718a861664e5939b9a6af4541e73c264521a0b'
+  says: 'the owner is an account without code'
+  for: [what, evidence-3, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -79,17 +105,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: matchAddresSigner (CLASSOIDS.sol:1703) checks recover against stored _signerAddress, no 1271 selector; onlyOwner setSignerAddress (1769) rotates it and the owner is a live EOA."
   claims: "d0535254241b3e16a0f463f7389e79eb89e80d363910dd71b4187a0f8a9b820a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleBuy is shut at the block (presaleLive() read; CLASSOIDS.sol:1734); the owner can reopen it with togglePresaleStatus (line 1761); recovery against the signer, no 1271 selector."
+  claims: "1d6a27bec6ffda8dcc09b87992ce46c66de0a589148010e1a4d0fa02ff06afad"
 related: []
 ---
 
 ## What happens
 
-CLASSOIDS checks an ECDSA signature in matchAddresSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+CLASSOIDS's presaleBuy checks the stored signer's ECDSA signature, and at the block presaleBuy is shut: presaleLive is off. The owner can turn it on; then a signer that takes real code breaks presaleBuy. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [matchAddresSigner](https://etherscan.io/address/0x41e29802c132d7335b62c24f4fde947c93891da1#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [setSignerAddress](https://etherscan.io/address/0x41e29802c132d7335b62c24f4fde947c93891da1#code) changes the signer; only the owner can call it.
+- At the block presaleLive is off; the owner can turn it on with [togglePresaleStatus](https://etherscan.io/address/0x41e29802c132d7335b62c24f4fde947c93891da1#code).
 
 ## Reviewer notes
 
@@ -101,7 +134,7 @@ matchAddresSigner (CLASSOIDS.sol, line 1698) recovers a signer on line 1703 and 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: presaleLive() is false at the block, so presaleBuy reverts (line 1734). The owner, an account without code that has sent transactions, can turn it on with togglePresaleStatus (line 1761); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -109,3 +142,4 @@ matchAddresSigner (CLASSOIDS.sol, line 1698) recovers a signer on line 1703 and 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: BN254 pairing proofs are forgeable with the setup trapdoor; MEDIUM as ADI governance can swap verifiers
   by config.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

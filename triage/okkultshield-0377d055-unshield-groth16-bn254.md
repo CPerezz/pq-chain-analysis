@@ -5,7 +5,7 @@ title: Okkult shielded pool releases tokens on proofs a quantum attacker could f
 status: candidate
 severity: CRITICAL
 justification: A forged BN254 Groth16 proof would release the pool's tokens, and its verifiers are fixed with no admin.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

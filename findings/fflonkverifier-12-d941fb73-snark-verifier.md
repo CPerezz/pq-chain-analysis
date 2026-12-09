@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: 'Proof soundness rests on BN254 pairings; the chain''s timelock can repoint the rollup to a hash-based
   verifier: MEDIUM.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

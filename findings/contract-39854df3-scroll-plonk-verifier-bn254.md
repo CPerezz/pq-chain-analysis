@@ -5,7 +5,7 @@ title: Scroll version 7 and 8 bundle proofs rest on a forgeable BN254 verifier
 status: candidate
 severity: LOW
 justification: One Scroll Safe, via a zero-delay timelock, can register new version 7 and 8 verifiers or pause.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

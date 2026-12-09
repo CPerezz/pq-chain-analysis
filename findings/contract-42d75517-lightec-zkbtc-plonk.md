@@ -5,7 +5,7 @@ title: Lightec zkBTC deposit verifier accepts PLONK proofs a quantum attacker ca
 status: candidate
 severity: LOW
 justification: One live deployer key can repoint the bridge to a new transaction verifier with a single call.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

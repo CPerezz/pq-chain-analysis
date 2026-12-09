@@ -6,7 +6,7 @@ status: confirmed
 severity: LOW
 justification: 'Forged openings only withhold data; operators can switch to calldata DA and governors can upgrade
   the core: LOW.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-8
 study: top-callers-classification
 as_of: 2026-11-18

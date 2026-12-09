@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Forged batch proofs over BN254 release chain funds; MEDIUM because ZKsync governance can repoint
   verifiers by upgrade.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

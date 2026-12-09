@@ -70,7 +70,7 @@ checks:
   call: '0xc02ab410f0734efa3f14628780e6e695156024c2'
   data: '0x43ea4fa9000000000000000000000000c2e75f4db642cf1b8b5ca9a1dc0450dae95053520000000000000000000000000000000000000000000000000000000000007701'
   is: '0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b00000000000000000000000000000000000000000000000000000000000000020000000000000000000000003a4636e9ab975d28d3af808b4e1c9fd936374e3000000000000000000000000058249a2ec05c1978bf21df1f5ec1847e42455cf4'
-  says: the ULN config for endpoint 30465 requires 2 DVNs
+  says: the ULN config for endpoint 30465 needs 2 required DVNs plus 1 of 2 optional DVNs
   for:
   - what
   - evidence-2
@@ -89,26 +89,34 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-checked after the #401 second-reading follow-ups (lockbox-token value, optional-DVN threshold, operator gate): every check re-read passes and each changed claim is backed."
+  claims: "831d7cc993890866f3624c0932fa82a112cc562aa7b921d404944e17f7c3a838"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
+- dvn-3a4636e9-dvn-ecdsa-signers
+- dvn-58249a2e-dvn-ecdsa-signers
 ---
 
 ## What happens
 
-This LayerZero adapter holds 2,276,280 USDT on Ethereum and releases them when a transfer from another chain is verified. Its endpoint 30465 pathway requires 2 DVNs; 2 of them check ECDSA signer keys, which a quantum computer could forge to release the escrow.
+This LayerZero adapter holds 2,276,280 USDT and releases them on a verified cross-chain transfer. Its endpoint 30465 pathway needs 2 required DVNs plus 1 of 2 optional DVNs; 2 of the required ones check ECDSA signer keys, which a quantum computer could forge to release the escrow.
 
 ## Evidence
 
 - The [adapter](https://etherscan.io/address/0xc2e75f4db642cf1b8b5ca9a1dc0450dae9505352#readContract) is an OFT adapter for USDT and holds 2,276,280 of it.
-- Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) requires 2 DVNs for messages from endpoint 30465.
+- Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) needs 2 required DVNs plus 1 of 2 optional DVNs for messages from endpoint 30465.
 
 ## Reviewer notes
 
 ### Mechanism
 
-An OFT adapter locks the token on send and transfers it out of its balance in lzReceive, which the endpoint calls once the receive library has committed the packet. ReceiveUln302 commits a packet only when every required DVN has verified it (ReceiveUlnBase). For eid 30465 (endpoint 30465), the adapter's busiest source over the 90 days to the block, the library 0xc02ab410 (default: false) requires 2 DVNs (0x38027580, 0x589dedbd), 2 optional, 5 confirmations. 2 of them have cards showing ECDSA signer quorums; forging enough of each one's signer keys verifies a packet that transfers the escrow to the attacker. The endpoint delegate 0x8893335c can set other DVNs (EndpointV2.setConfig), so the fix is a setting once post-quantum DVNs exist; it needs those DVNs' operators to ship them first: several parties, MEDIUM.
+An OFT adapter locks the token on send and transfers it out of its balance in lzReceive, which the endpoint calls once the receive library has committed the packet. ReceiveUln302 commits a packet only when every required DVN and the optional threshold have verified it (ReceiveUlnBase, lines 90-123). For eid 30465 (endpoint 30465), the adapter's busiest source over the 90 days to the block, the library 0xc02ab410 (default: false) requires 2 DVNs (0x38027580, 0x589dedbd) and 1 of 2 optional DVNs (0x3a4636e9, 0x58249a2e), 5 confirmations. 2 of them have cards showing ECDSA signer quorums; forging enough signer keys of every required DVN and of enough optional ones verifies a packet that transfers the escrow to the attacker. The endpoint delegate 0x8893335c can set other DVNs (EndpointV2.setConfig), so the fix is a setting once post-quantum DVNs exist; it needs those DVNs' operators to ship them first: several parties, MEDIUM.
 
 ### Checks
 

@@ -4,7 +4,7 @@ format: 2
 title: 'BinaryDex: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The sale is locked. If the owner sets a sale phase, a signer with real code breaks coupon mints and reservations.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +84,55 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0xf9a42c357709dbb27c77109823d7f1641d86aee9'
+  file: 'contracts/BinaryDex.sol'
+  line: 89
+  has: 'require(phase == SalePhase.Main, "1010 mint not open for sale");'
+  says: tenTenMint, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xf9a42c357709dbb27c77109823d7f1641d86aee9'
+  fn: 'phase()(uint8)'
+  is: 0
+  says: At the block phase() is 0, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xf9a42c357709dbb27c77109823d7f1641d86aee9'
+  file: 'contracts/BinaryDex.sol'
+  lines:
+  - 156
+  - 162
+  has: 'function setPhase(SalePhase _salePhase) external onlyOwner {'
+  says: The owner can set a sale phase with setPhase
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xf9a42c357709dbb27c77109823d7f1641d86aee9'
+  fn: 'owner()(address)'
+  is: '0x77f9f3747742af91e7c2074914c73857f93fe11c'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: waitlist-flag
+  call: '0xf9a42c357709dbb27c77109823d7f1641d86aee9'
+  fn: 'canWaitlistClaimSpot()(bool)'
+  is: false
+  says: waitlistReserve, another signed entry, is off at the block too
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -91,18 +140,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(phase == SalePhase.Main, \"1010 mint not open for sale\");') that fails at the block ( fn: 'phase()(uint8)'  is: 0 ); the owner, an account without code, can reopen it ('function setPhase(SalePhase _salePhase) external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "de94928e67ea4770e69539f15063ff390a96129ed01037b45f3d8b74ecc482a0"
 related: []
 ---
 
 ## What happens
 
-BinaryDex checks an ECDSA signature in _isVerifiedCoupon and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setAdminSigner changes the signer.
+BinaryDex checks the signer's ECDSA signature for coupon mints and reservations, but the sale is locked. The owner can set a sale phase; then a signer that takes real code breaks coupon mints and reservations. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_isVerifiedCoupon](https://etherscan.io/address/0xf9a42c357709dbb27c77109823d7f1641d86aee9#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setAdminSigner](https://etherscan.io/address/0xf9a42c357709dbb27c77109823d7f1641d86aee9#code) changes the signer; only the owner can call it.
+- [setAdminSigner and setPhase](https://etherscan.io/address/0xf9a42c357709dbb27c77109823d7f1641d86aee9#code) change the signer and set a sale phase, which is locked; only the owner can call them.
 - The address recovered in its latest signature check on record is [0xaf72…aa47](https://etherscan.io/address/0xaf7275b19eb7aa9936107320ce9768915be8aa47), an account without code.
 
 ## Reviewer notes
@@ -115,7 +170,7 @@ _isVerifiedCoupon (contracts/BinaryDex.sol, line 278) recovers a signer on line 
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-03-18, recovering 0xaf72…aa47; 435 transactions called the address in the 90 days before the block.
+- The signature path is dormant: phase() is 0, Locked, so tenTenMint, the signed entry, reverts at line 89. The owner, an account without code that has sent transactions, can set a sale phase with setPhase (line 156); the path is not closed for good. The other signed entries are shut the same way: sixtySixtyMint and waitListMint need the Main and Waitlist phases (lines 102, 115), and waitlistReserve needs canWaitlistClaimSpot, which is false (line 135).
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -123,3 +178,4 @@ _isVerifiedCoupon (contracts/BinaryDex.sol, line 278) recovers a signer on line 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

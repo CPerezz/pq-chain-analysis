@@ -4,7 +4,7 @@ format: 2
 title: 'Dippies: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'No sale is live at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,32 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0x28b63b2dbb5a757e5b9e45b5a6e37e334f03e964'
+  file: 'Dippies.sol'
+  line: 45
+  has: 'require((state == Status.SALE_LIVE || state == Status.PRESALE_LIVE), "Dippies: Sale Not Live");'
+  says: 'mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x28b63b2dbb5a757e5b9e45b5a6e37e334f03e964'
+  fn: 'state()(uint8)'
+  is: 0
+  says: 'state at the block: mint is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0x28b63b2dbb5a757e5b9e45b5a6e37e334f03e964'
+  file: 'Dippies.sol'
+  lines: [62, 63]
+  has: 'function setSaleState(Status _state) external onlyOwner { state = _state;'
+  says: 'the owner can open a sale with setSaleState'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0x28b63b2dbb5a757e5b9e45b5a6e37e334f03e964'
+  fn: 'owner()(address)'
+  is: '0xe83b366c26fa0112ddd493a4567419116bd9348d'
+  says: 'the owner is an account without code'
+  for: [what, evidence-3, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -79,17 +105,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mint checks an ECDSA recovery against stored _signer (Dippies.sol:47), no 1271 selector in code, and the owner (live EOA, nonce 116) can replace it via setSigner (line 94)"
   claims: "bc4650d4d2333dcf73b752f572020a8397ed87336df268b48f41bd38c5f4528e"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (state() read; Dippies.sol:45); the owner can reopen it with setSaleState (line 62); recovery against the signer, no 1271 selector."
+  claims: "7a1743a438f36eac1af13b7ad6a2112cb43e0d21b9e851957e5872460d5e15bc"
 related: []
 ---
 
 ## What happens
 
-Dippies accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Dippies's mint checks the stored signer's ECDSA signature, and at the block mint is shut: no sale is live. The owner can open a sale; then a signer that takes real code breaks mint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0x28b63b2dbb5a757e5b9e45b5a6e37e334f03e964#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [setSigner](https://etherscan.io/address/0x28b63b2dbb5a757e5b9e45b5a6e37e334f03e964#code) changes the signer; only the owner can call it.
+- At the block no sale is live; the owner can open a sale with [setSaleState](https://etherscan.io/address/0x28b63b2dbb5a757e5b9e45b5a6e37e334f03e964#code).
 
 ## Reviewer notes
 
@@ -101,7 +134,7 @@ mint (contracts/Dippies.sol, line 44) recovers a signer on line 47 and tests it 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: state() is 0 at the block, so mint reverts (line 45). The owner, an account without code that has sent transactions, can open a sale with setSaleState (line 62); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -109,3 +142,4 @@ mint (contracts/Dippies.sol, line 44) recovers a signer on line 47 and tests it 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

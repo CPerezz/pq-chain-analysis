@@ -22,7 +22,7 @@ contract:
   upgradeable: 'yes'
   admin: '0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3'
 value:
-  usd: 7489046
+  usd: 7489044
   whose: users
   basis: escrow
 activity:
@@ -120,10 +120,11 @@ checks:
 - id: ctx-range
   source: '0x4b66f6ca0aeab874d0c1824a92a19384cb7a69b2'
   file: contracts/ProtocolConfig.sol
-  line: 983
+  lines:
+  - 980
+  - 994
   has: kmsContextId >= KMS_CONTEXT_COUNTER_BASE + 1 &&
-  says: only contexts from the base plus one up to the current id are valid, so the current one is the only valid
-    context
+  says: a context is valid only between the base plus one and the current id, and only while Active
   for:
   - what
 - id: pc-addr
@@ -148,7 +149,7 @@ checks:
   - 294
   - 299
   has: ) external virtual onlyACLOwner {
-  says: defineNewKmsContextAndEpoch, which installs a new signer set, is reserved to the ACL owner
+  says: defineNewKmsContextAndEpoch, which opens a pending signer set, is reserved to the ACL owner
   for:
   - action
   - evidence-3
@@ -194,7 +195,7 @@ checks:
   call: '0xca2e8f1f656cd25c01f05d0b243ab1ecd4a8ffb6'
   fn: owner()(address)
   is: '0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3'
-  says: the ACL owner, which can upgrade the verifier and replace its signers
+  says: the ACL owner, which can upgrade the verifier and propose new signers
   for:
   - action
   - admin
@@ -460,6 +461,151 @@ checks:
   says: multisig 0xbc860b6a needs 3 approvals
   for:
   - notes
+- id: pc-pending
+  source: '0x4b66f6ca0aeab874d0c1824a92a19384cb7a69b2'
+  file: contracts/ProtocolConfig.sol
+  line: 307
+  has: $.contextState[contextId] = ContextState.Pending;
+  says: a signer set the ACL owner defines starts as Pending, not active
+  for:
+  - evidence-3
+  - notes
+- id: pc-confirm-creation
+  source: '0x4b66f6ca0aeab874d0c1824a92a19384cb7a69b2'
+  file: contracts/ProtocolConfig.sol
+  lines:
+  - 354
+  - 384
+  has: function confirmKmsContextCreation(uint256 kmsContextId) external virtual {
+  says: a pending set moves on only through confirmKmsContextCreation by the committees
+  for:
+  - evidence-3
+  - notes
+- id: pc-confirm-epoch
+  source: '0x4b66f6ca0aeab874d0c1824a92a19384cb7a69b2'
+  file: contracts/ProtocolConfig.sol
+  lines:
+  - 395
+  - 474
+  has: function confirmEpochActivation(
+  says: the new set becomes active only after confirmEpochActivation by its signers
+  for:
+  - evidence-3
+  - notes
+- id: unwrap-event
+  logs: '0xe978f22157048e5db8e5d07971376e86671672b2'
+  topic: '0x87061fd1a5b3714805472c94c9eb8a6b8491992ee77791aa2594be67b92fd962'
+  from: 26587728
+  to: 26587728
+  count: 1
+  has: 1c87ebf1eb7726334f71b2c94fcf4745ccb07b3566ff00000000000000010500
+  says: in that transaction cUSDC emitted UnwrapFinalized, so the 7-signature decryption proof passed the verifier
+  for:
+  - notes
+- id: recovered-1
+  call: '0xd8236b57394f90726b26ab25d38ceac776e1a7c4'
+  fn: isKmsSignerForContext(uint256,address)(bool)
+  args:
+  - '3166189940082864718613269121331309980362851143201109172953918312716374638593'
+  - '0x41b19eb4585450db79ac03ba9503106ec7895905'
+  is: true
+  says: an address the cited transaction's signatures recover to is a registered signer of the current context
+  for:
+  - notes
+- id: recovered-2
+  call: '0xd8236b57394f90726b26ab25d38ceac776e1a7c4'
+  fn: isKmsSignerForContext(uint256,address)(bool)
+  args:
+  - '3166189940082864718613269121331309980362851143201109172953918312716374638593'
+  - '0xb7978e602d2af68258da614af949e014bf0de0eb'
+  is: true
+  says: an address the cited transaction's signatures recover to is a registered signer of the current context
+  for:
+  - notes
+- id: recovered-3
+  call: '0xd8236b57394f90726b26ab25d38ceac776e1a7c4'
+  fn: isKmsSignerForContext(uint256,address)(bool)
+  args:
+  - '3166189940082864718613269121331309980362851143201109172953918312716374638593'
+  - '0xbf05c17beb0bf2f2c78cd491a53a148e035279c3'
+  is: true
+  says: an address the cited transaction's signatures recover to is a registered signer of the current context
+  for:
+  - notes
+- id: recovered-4
+  call: '0xd8236b57394f90726b26ab25d38ceac776e1a7c4'
+  fn: isKmsSignerForContext(uint256,address)(bool)
+  args:
+  - '3166189940082864718613269121331309980362851143201109172953918312716374638593'
+  - '0xe9f7ecff21a2e0ca58ea26ae869fef38ab49ed6f'
+  is: true
+  says: an address the cited transaction's signatures recover to is a registered signer of the current context
+  for:
+  - notes
+- id: recovered-5
+  call: '0xd8236b57394f90726b26ab25d38ceac776e1a7c4'
+  fn: isKmsSignerForContext(uint256,address)(bool)
+  args:
+  - '3166189940082864718613269121331309980362851143201109172953918312716374638593'
+  - '0xdfc9dcb3d206aa164770874f36a4b5ad2ee5194f'
+  is: true
+  says: an address the cited transaction's signatures recover to is a registered signer of the current context
+  for:
+  - notes
+- id: recovered-6
+  call: '0xd8236b57394f90726b26ab25d38ceac776e1a7c4'
+  fn: isKmsSignerForContext(uint256,address)(bool)
+  args:
+  - '3166189940082864718613269121331309980362851143201109172953918312716374638593'
+  - '0x6016dca5e91e62826e3fea1fb0a763602dc1e385'
+  is: true
+  says: an address the cited transaction's signatures recover to is a registered signer of the current context
+  for:
+  - notes
+- id: recovered-7
+  call: '0xd8236b57394f90726b26ab25d38ceac776e1a7c4'
+  fn: isKmsSignerForContext(uint256,address)(bool)
+  args:
+  - '3166189940082864718613269121331309980362851143201109172953918312716374638593'
+  - '0x6e5f02cd4b33f0cf4ed5326ac9ee25e5aa8c4921'
+  is: true
+  says: an address the cited transaction's signatures recover to is a registered signer of the current context
+  for:
+  - notes
+- id: usdc-dust
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xae0207c757aa2b4019ad96edd0092ddc63ef0c50'
+  is: 1010000
+  says: cUSDT also holds 1.01 USDC, which finalizeUnwrap cannot pay since it pays only underlying(), USDT
+  for:
+  - notes
+- id: revoked-grant
+  logs: '0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3'
+  topic: '0x3ca48185ec3f6e47e24db18b13f1c65b1ce05da1659f9c1c4fe717dda5f67524'
+  from: 23790777
+  to: 23790777
+  topics:
+  - '0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d'
+  - null
+  - '0x00000000000000000000000001e2580dec8d2d4478363e80718d683273536a6b'
+  count: 1
+  says: the DAO revoked EXECUTE from 0x01e2580d in block 23,790,777
+  for:
+  - notes
+- id: revoked-now
+  call: '0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3'
+  fn: hasPermission(address,address,bytes32,bytes)(bool)
+  args:
+  - '0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3'
+  - '0x01e2580dec8d2d4478363e80718d683273536a6b'
+  - '0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d'
+  - '0x'
+  is: false
+  says: 0x01e2580d does not hold EXECUTE at the block
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: Review09 (finding review)
@@ -491,6 +637,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by checks re-run at block 26,588,000: the v0.4.0 implementation recovers each KMS signature with ECDSA, needs 7 distinct registered signers of 13 and has no ERC-1271 path; cUSDT stores this verifier, holds 4,343,338 USDT and pays the signed amount; the ACL owner, the Zama DAO, can upgrade the verifier and define new contexts. The cited transaction recovers 7 registered signers."
   claims: "1c54ed50ca414c2524d4bf1ca49e1a7f477ab25421db491a4b48466ca006d36a"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by checks re-run at block 26,588,000. The verifier recovers ECDSA against the 7-of-13 set; the ACL owner, the Zama DAO, can upgrade it and can open a pending signer set that only committee confirmations activate (ProtocolConfig lines 307, 354, 395). The escrow counts each wrapper underlying() balance only; cUSDT 1.01 USDC is excluded. The cited unwrap emitted UnwrapFinalized and its 7 recovered signers are registered; the revoked third EXECUTE grant is shown by its log and hasPermission false."
+  claims: "3f1549d8f9b566d9ce8b3990a25d31968ccc289a17a1d0059b9e4d45af9b4fce"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by checks re-run at block 26,588,000. The verifier recovers ECDSA against the 7-of-13 set; the ACL owner, the Zama DAO, can upgrade it and can open a pending signer set that only committee confirmations activate (ProtocolConfig lines 307, 354, 395). The escrow counts each wrapper underlying() balance only; cUSDT 1.01 USDC is excluded. The cited unwrap emitted UnwrapFinalized and its 7 recovered signers are registered; the revoked third EXECUTE grant is shown by its log and hasPermission false."
+  claims: "45b6ee8c62190fbaa40b8e487cae06678b1f5666767b11d50cc332dd80cb988d"
 related:
 - confidentialwrapper-1f6a9371-kms-decryption-proof
 - confidentialwrapper-2ebbd099-kms-decryption-proof
@@ -528,29 +686,30 @@ Zama's KMSVerifier accepts a decryption result when 7 of its 13 registered signe
 
 - [The signature check](https://etherscan.io/address/0x920e494dda62c2e07fdc23434c6b5084c218da43#code) recovers each signature with ECDSA, needs 7 distinct registered signers and has no ERC-1271 path.
 - The [cUSDT wrapper](https://etherscan.io/address/0xae0207c757aa2b4019ad96edd0092ddc63ef0c50#code) holds 4,343,338 USDT, is not paused, uses this verifier and pays the signed amount in finalizeUnwrap.
-- The owner of Zama's ACL, a [DAO contract](https://etherscan.io/address/0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3), can upgrade the verifier and replace its signer set.
+- The owner of Zama's ACL, a [DAO contract](https://etherscan.io/address/0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3), can upgrade the verifier, and can propose a new signer set that the KMS committees must confirm.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Proxy to KMSVerifier v0.4.0 (upgraded at block 26,493,783). verifyDecryptionEIP712KMSSignatures (from line 142) splits the proof into 65-byte signatures and extra data, hashes an EIP-712 PublicDecryptVerification over handles, cleartexts and extra data, and picks the KMS context. _verifySignaturesDigestForContext (from line 343) recovers each signature with ECDSA.recover (line 423), reverts on an address that is not a signer of the context in ProtocolConfig, and passes at the threshold of distinct signers: 7 of 13 plain accounts in the only valid context. A wrapper's finalizeUnwrap calls FHE.checkSignatures over the request's handle and the cleartext amount, which calls this verifier (stored in the wrapper), then transfers that amount times rate() of the underlying. Forging 7 keys lets someone finalize a small unwrap request with a larger amount. Verifier and ProtocolConfig upgrades and new signer sets are onlyACLOwner: the owner of ACL 0xca2e...ffb6, a proxy to Aragon OSx's DAO. A new signer set is still ECDSA; the fix is an upgrade.
+Proxy to KMSVerifier v0.4.0 (upgraded at block 26,493,783). verifyDecryptionEIP712KMSSignatures (from line 142) hashes an EIP-712 PublicDecryptVerification over handles, cleartexts and extra data. _verifySignaturesDigestForContext (from line 343) recovers each signature with ECDSA.recover (line 423), reverts on an address that is not a signer of the context in ProtocolConfig, and passes at the threshold of distinct signers: 7 of 13 plain accounts in the only valid context. A wrapper's finalizeUnwrap checks the cleartext amount through this verifier, then pays that amount times rate() of the underlying. Forging 7 keys lets someone finalize a small unwrap request with a larger amount. Verifier and ProtocolConfig upgrades are onlyACLOwner: the owner of ACL 0xca2e...ffb6, a proxy to Aragon OSx's DAO. The ACL owner can also open a pending signer set, which becomes active only after committee confirmations. A new signer set is still ECDSA; the fix is an upgrade.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,588,000.
-- Ruled out: an ERC-1271 or code-size path for signers: _recoverSigner is ECDSA.recover only, and its comment says contract signatures are not supported (lines 417-423).
-- Ruled out: an unused implementation: this address is the proxy users call, with 6,800 transactions in 90 days; the cUSDT wrapper stores it as its verifier.
-- Ruled out: an older signer set: the current context id is the counter base plus one, the first context.
+- Ruled out: an ERC-1271 or code-size path: _recoverSigner is ECDSA.recover only (lines 417-423).
+- Ruled out: an unused implementation: this address is the proxy users call, with 6,800 transactions in the 90 days to block 26,438,999 (study data, not re-counted here; an external index shows about 11,900 to block 26,588,000); the cUSDT wrapper stores it as its verifier.
+- Ruled out: an older signer set: the current context is the first one.
 - Ruled out: signers already contracts: all 13 have no code at the block.
-- Ruled out: a key rotation as the fix: defineNewKmsContext installs new ECDSA signer addresses, which a quantum computer forges the same way.
-- Value: escrow, $7,489,046: the total of the 26 wrapper cards filed for #375 (priced tokens only, block 26,588,000); this address itself holds nothing.
-- Signers' keys: cUSDC finalizeUnwrap 0x09b0db75 succeeded with 7 KMS signatures, so 7 signers' public keys are on chain although their nonces are 0.
-- Upgrade control: DAO.execute needs EXECUTE_PERMISSION_ID, held at the block by Aragon multisigs 0xe43c73aa (9 of 17) and 0xbc860b6a (3 of 6); a third grant, to 0x01e2580d, was revoked.
-- Ruled out: a separate EIP-8151 issue: replay 0xed1ebfde... (cUSDT finalizeUnwrap, limit 450,628, 426,887 used today) reverts under EIP-8151 alone at 443,850 gas, about 1/64 of the limit left: likely the sender's limit; no more-gas run in the dossier. It belongs to the cUSDT wrapper's row; main reviewer to replay.
+- Ruled out: a key rotation as the fix: a new signer set is ECDSA too.
+- Value: escrow, $7,489,044: each wrapper's underlying() balance at block 26,588,000 times its tools/tokens.json price, summed and rounded once; unpriced underlyings are left out, and so is cUSDT's 1.01 USDC, which unwrap cannot pay. This address holds nothing.
+- Signers' keys: cUSDC finalizeUnwrap 0x09b0db75 passed the verifier (UnwrapFinalized); its 7 signatures recover to 7 registered signers, so their public keys are recoverable from chain data although their nonces are 0.
+- Upgrade control: DAO.execute needs EXECUTE_PERMISSION_ID, held at the block by Aragon multisigs 0xe43c73aa (9 of 17) and 0xbc860b6a (3 of 6); a third grant, to 0x01e2580d, was revoked in block 23,790,777.
+- Ruled out: a separate EIP-8151 issue here: the cUSDT unwrap that fails at its sender's gas limit has its own card at the wrapper.
 
 ### History
 
 - 2026-11-17: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: refreshed for #376 at block 26,588,000: v0.4.0 lines, ProtocolConfig's new implementation, escrow value of the wrapper cards, signers' keys on chain, DAO EXECUTE holders.
+- 2026-12-09: second reading (GPT) kept MEDIUM; escrow now counts only what unwrap can pay, the DAO proposes rather than sets signers, and the signer and revocation claims carry their own checks.

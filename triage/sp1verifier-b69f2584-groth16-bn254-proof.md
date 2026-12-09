@@ -5,7 +5,7 @@ title: SP1 v6.1.0 verifier accepts BN254 proofs a quantum attacker could forge
 status: candidate
 severity: MEDIUM
 justification: "Forged proofs pass this immutable verifier; the gateway's owner and direct callers must reroute."
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

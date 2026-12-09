@@ -5,7 +5,7 @@ title: Jovay's old P-256 verifier checks Intel collateral a quantum attacker for
 status: confirmed
 severity: LOW
 justification: Intel collateral is signed with P-256; Jovay's owner can require ZK proofs too; low value at stake.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-9
 study: top-callers-classification
 as_of: 2026-11-18

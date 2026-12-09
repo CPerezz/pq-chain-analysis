@@ -4,7 +4,7 @@ format: 2
 title: 'DigiMiners: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The public sale window has ended at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,24 +64,57 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0xeca22c0fd4ac62d81a5633eb547e6797c9579462'
+  file: 'main.sol'
+  line: 3005
+  has: 'require(whenPublicSaleIsOn() == true, "DIGI: Public Sale Not Started Yet");'
+  says: 'publicMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xeca22c0fd4ac62d81a5633eb547e6797c9579462'
+  fn: 'PUBLIC_SALE_END_TIME()(uint256)'
+  is: 1670767200
+  says: 'PUBLIC_SALE_END_TIME at the block: publicMint is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0xeca22c0fd4ac62d81a5633eb547e6797c9579462'
+  file: 'main.sol'
+  lines: [2975, 2980]
+  has: 'function changePublicSaleTime(uint256 startTime, uint256 endTime) public onlyOwner { PUBLIC_SALE_START_TIME = startTime; PUBLIC_SALE_END_TIME = endTime;'
+  says: 'the owner can set a new window with changePublicSaleTime'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0xeca22c0fd4ac62d81a5633eb547e6797c9579462'
+  fn: 'owner()(address)'
+  is: '0xb3f7eabd1298299e5a2512afb5f5251e775021af'
+  says: 'the owner is an account without code'
+  for: [what, evidence-3, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: publicMint is shut at the block (PUBLIC_SALE_END_TIME() read; main.sol:3005); the owner can reopen it with changePublicSaleTime (line 2975); recovery against the signer, no 1271 selector."
+  claims: "3aa3eb5fb7be121c175e3bc6419cae8c3fe5c9f047ba563d73a7214e03361849"
 related: []
 ---
 
 ## What happens
 
-DigiMiners accepts a call to publicMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+DigiMiners's publicMint checks the stored signer's ECDSA signature, and at the block publicMint is shut: the public sale window has ended. The owner can set a new window; then a signer that takes real code breaks publicMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [publicMint](https://etherscan.io/address/0xeca22c0fd4ac62d81a5633eb547e6797c9579462#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [setSigner](https://etherscan.io/address/0xeca22c0fd4ac62d81a5633eb547e6797c9579462#code) changes the signer; only the owner can call it.
+- At the block the public sale window has ended; the owner can set a new window with [changePublicSaleTime](https://etherscan.io/address/0xeca22c0fd4ac62d81a5633eb547e6797c9579462#code).
 
 ## Reviewer notes
 
@@ -93,7 +126,7 @@ publicMint (main.sol, line 3004) recovers a signer on line 3010 and tests it on 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 113 transactions called the address in the 90 days before the block.
+- The signature path is dormant: PUBLIC_SALE_END_TIME() is 1670767200 at the block, so publicMint reverts (line 3005). The owner, an account without code that has sent transactions, can set a new window with changePublicSaleTime (line 2975); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -101,3 +134,4 @@ publicMint (main.sol, line 3004) recovers a signer on line 3010 and tests it on 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

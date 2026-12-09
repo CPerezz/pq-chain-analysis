@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: A quantum computer can forge the proof and the prover's key; the fix needs the timelock owner to
   upgrade or reconfigure.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18
