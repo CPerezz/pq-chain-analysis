@@ -2,7 +2,7 @@
 id: cowshed-012d7570-signed-shortcut-lost
 format: 2
 title: COWShed user loses signed hooks if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the user moves its account to real code; the admin can still run hooks directly.
 category: migration-notice
@@ -160,7 +160,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: authenticateHooks asks ERC-1271 for code and ECDSA otherwise (LibAuthenticatedHooks 43-51); trustedExecuteHooks runs the admin's calls directly; checks ok."
+  claims: "2a9375659c9985aabe7fe31da5d847dc47d0858ed80dfe4b6e8abcecb7113cd2"
 related: []
 ---
 

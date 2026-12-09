@@ -2,7 +2,7 @@
 id: contract-0c2bb147-signed-shortcut-lost
 format: 2
 title: A trading bot's holder loses its signed order route if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only the signed relay route breaks, and only if the holder's account takes real code; its direct call still works.
 category: migration-notice
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: Call mevBuy or mevSell directly, or have a new holder key take over, before the holder's account takes real code.
+action: Call mevBuy or mevSell directly, with no signature, before the holder's account takes real code.
 evidence_level: bytecode
 checks:
 - id: owner
@@ -118,7 +118,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: holderBuy reaches ecrecover against the stored holder; mevBuy takes the holder's direct call (checked on chain); the action now offers only the direct call."
+  claims: "b762919103f8e2976223964a266f83db9fbd2ec3b8ac30d6de09ed25ba9cc93e"
 related: []
 ---
 
@@ -147,3 +153,4 @@ The clone is a 45-byte EIP-1167 proxy of an unverified implementation (0xaad3...
 ### History
 
 - 2026-12-09: scaffolded and judged from a disassembly of the unverified implementation and on-chain calls.
+- 2026-12-09: confirmed by parithosh:01a257b2-46d3 (#672); the action no longer offers a holder change, since the decompiled code has no function that writes the holder.

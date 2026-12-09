@@ -2,7 +2,7 @@
 id: stash-18caf718-fixed-signer
 format: 2
 title: Stash's immutable owner must keep answering ERC-1271 to keep signing punk bids
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner's account takes real code that does not answer ERC-1271; the owner cannot be replaced.
 category: migration-notice
@@ -133,6 +133,7 @@ checks:
   has: function withdraw(address tokenAddress, uint256 amount) external onlyOwner {
   says: withdrawing funds checks only the caller's address, not a signature, so it is unaffected and stays open to the owner
   for:
+  - evidence-3
   - notes
 - id: onlyowner-src
   source: "0x00000000000060d035a8002956b5fb02e3968eec"
@@ -141,6 +142,7 @@ checks:
   has: if (msg.sender != owner) revert CallerNotAuction();
   says: onlyOwner checks the caller's address, not a signature
   for:
+  - evidence-3
   - notes
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
@@ -154,7 +156,13 @@ sources:
   verdict: reported
   rating: INFORMATIONAL
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: processPunkBid needs the immutable owner's signature via SignatureCheckerLib (line 675); owner is set only by initialize (173-178); withdraw is onlyOwner; checks ok."
+  claims: "af5ce3d1e25e54c6db148d49dec9e98b8add585d3476f2eb56021c657ebd1fb9"
 related: []
 ---
 

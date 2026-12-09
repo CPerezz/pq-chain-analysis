@@ -2,7 +2,7 @@
 id: cfhelpersvaulttemplatev1-1-245cfb3e-rotate-signer-before-migrating
 format: 2
 title: CFHelpers vault policy signers must rotate before taking real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a signer's account takes real code; there is no ERC-1271 route for policy approvals.
 category: migration-notice
@@ -38,47 +38,47 @@ checks:
   bytecode: "0x245cfb3eaf23c15ead4587aba5faa4afa595b1a7"
   has: "730d922f158392ba241a87eae907ce785f851548275af4"
   says: the account is a clone that delegates every call to the vault template implementation
-  for: [proxy_of, name, what, upgradeable]
+  for: [proxy_of, name, what, upgradeable, notes]
 - id: clientid
   call: "0x245cfb3eaf23c15ead4587aba5faa4afa595b1a7"
   fn: clientId()(bytes32)
   is: "0xb05b99f12d562572c95636c305b3de04ccff5f2e9b9f238614a70f7a22538ba8"
   says: the clone is initialized, with a client id set
-  for: [what]
+  for: [what, notes]
 - id: state-addr
   call: "0x245cfb3eaf23c15ead4587aba5faa4afa595b1a7"
   fn: state()(address)
   is: "0xd59efc1803fb72231db0b6a872a9c22d8a0102c0"
   says: the clone reads policies and signers from this state contract
-  for: [what]
+  for: [what, notes]
 - id: checksigners-src
   source: "0x0d922f158392ba241a87eae907ce785f85154827"
   file: contracts/CFHelpersVaultTemplatev1.sol
   line: 242
   has: "address signer = ECDSA.recover(digest, signatures[i]);"
   says: each policy signature is recovered with plain ECDSA, with no ERC-1271 call on this path
-  for: [what, evidence-1, justification]
+  for: [what, evidence-1, justification, notes]
 - id: resolve-src
   source: "0x0d922f158392ba241a87eae907ce785f85154827"
   file: contracts/CFHelpersVaultTemplatev1.sol
   line: 246
   has: "(bool ok, ) = state.resolvePolicySigner("
   says: each recovered address is resolved against the state contract's current policy signer set
-  for: [what, evidence-1]
+  for: [what, evidence-1, notes]
 - id: executetransfer-src
   source: "0x0d922f158392ba241a87eae907ce785f85154827"
   file: contracts/CFHelpersVaultTemplatev1.sol
   line: 270
   has: "function executeTransfer("
   says: executeTransfer moves tokens once enough policy signers' signatures recover
-  for: [what, evidence-2]
+  for: [what, evidence-2, notes]
 - id: rotate-src
   source: "0xd59efc1803fb72231db0b6a872a9c22d8a0102c0"
   file: contracts/CFHelpersStatev1.sol
   line: 294
   has: "function rotateUser("
   says: a user's signing address, and so a policy signer's address, can be rotated in the state contract
-  for: [action, evidence-2]
+  for: [action, evidence-2, notes]
 - id: resolve-current
   source: "0xd59efc1803fb72231db0b6a872a9c22d8a0102c0"
   file: contracts/CFHelpersStatev1.sol
@@ -100,7 +100,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _checkSigners recovers each policy signature with ECDSA.recover (line 242) and resolves it via the state contract; rotateUser (line 294) re-points a signer."
+  claims: "5bb3a6f70d04a64f5f9971ec731056714f56ffb3ea7a18dabdf2b8cb66a1283d"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: roles-032772bb-signed-shortcut-lost
 format: 2
 title: Zodiac Roles relayed module calls lost once a module takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only the relayed shortcut; the module's own direct call still works if it still sends one.
 category: migration-notice
@@ -37,34 +37,34 @@ checks:
   bytecode: "0x032772bb6a911cb76e06f98caf6b512a5b6be4a6"
   has: "73f2964ce6161ce0e75964fe7927ce114cb0b283d55af4"
   says: the account is a clone that delegates every call to the Roles implementation
-  for: [proxy_of, name, what, upgradeable]
+  for: [proxy_of, name, what, upgradeable, notes]
 - id: owner-call
   call: "0x032772bb6a911cb76e06f98caf6b512a5b6be4a6"
   fn: owner()(address)
   is: "0xe8d5496117d8b946b6372f446caa92b7268e2366"
   says: the clone is initialized, with an owner set
-  for: [what, admin]
+  for: [what, admin, notes]
 - id: modules-list
   call: "0x032772bb6a911cb76e06f98caf6b512a5b6be4a6"
   fn: getModulesPaginated(address,uint256)(address[],address)
   args: ["0x0000000000000000000000000000000000000001", "10"]
   is: [["0xdc330704f57607f0e018d1d6fb1657ab382aad78", "0x22cd537c39690f757b60cc1fc0747a17660a3fae"], "0x0000000000000000000000000000000000000001"]
   says: two modules are enabled on this clone, each a stored address that can call directly or sign on its own behalf
-  for: [what, evidence-1]
+  for: [what, evidence-1, notes]
 - id: moduleonly-src
   source: "0xf2964ce6161ce0e75964fe7927ce114cb0b283d5"
   file: contracts/PermissionChecker.sol
   line: 27
   has: ") internal moduleOnly returns (Consumption[] memory) {"
   says: every module call is gated by moduleOnly before checking role membership
-  for: [what]
+  for: [what, notes]
 - id: moduleonly-direct
   source: "0xf2964ce6161ce0e75964fe7927ce114cb0b283d5"
   file: "@gnosis.pm/zodiac/contracts/core/Modifier.sol"
   line: 79
   has: "if (modules[msg.sender] == address(0)) {"
   says: a caller that is itself a registered module passes outright, with no signature required at all
-  for: [what, evidence-2, action, justification]
+  for: [what, evidence-2, action, justification, notes]
 - id: moduleonly-fallback
   source: "0xf2964ce6161ce0e75964fe7927ce114cb0b283d5"
   file: "@gnosis.pm/zodiac/contracts/core/Modifier.sol"
@@ -72,21 +72,21 @@ checks:
   has: "modifier moduleOnly() {"
   says: a different caller may instead relay the call with a signature from a registered module; the recovered
     signer must be a registered module
-  for: [what, evidence-1, justification]
+  for: [what, evidence-1, justification, notes]
 - id: ecrecover-src
   source: "0xf2964ce6161ce0e75964fe7927ce114cb0b283d5"
   file: "@gnosis.pm/zodiac/contracts/signature/SignatureChecker.sol"
   line: 64
   has: "return (hash, ecrecover(hash, v, r, s));"
   says: a relayed call's appended signature with a non-zero v recovers the signer by plain ecrecover
-  for: [what, evidence-1, justification]
+  for: [what, evidence-1, justification, notes]
 - id: erc1271-src
   source: "0xf2964ce6161ce0e75964fe7927ce114cb0b283d5"
   file: "@gnosis.pm/zodiac/contracts/signature/SignatureChecker.sol"
   lines: [50, 59]
   has: "address signer = address(uint160(uint256(r)));"
   says: v set to zero instead names a signer directly and asks it through ERC-1271, with no ecrecover
-  for: [what, action]
+  for: [what, action, notes]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -101,7 +101,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: moduleOnly passes a registered module calling directly (Modifier.sol 79) and only falls back to an appended ecrecover signature (SignatureChecker 64) for relays; v=0 asks ERC-1271."
+  claims: "042a74899f0847b214a6747493ab49b1b1a0243801c5b92a5fc4576afc3a67be"
 related: []
 ---
 

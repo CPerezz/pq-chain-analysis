@@ -2,7 +2,7 @@
 id: singleownermsca-710c8ec6-signed-shortcut-lost
 format: 2
 title: SingleOwnerMSCA owner loses user operations if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner's account takes real code that does not answer ERC-1271; it can still call execute directly.
 category: migration-notice
@@ -170,7 +170,13 @@ sources:
   verdict: reported
   rating: INFORMATIONAL
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The native-owner branch runs SignatureChecker (ECDSA, then ERC-1271) against the owner (line 245); execute passes a direct owner call (326-333); checks ok."
+  claims: "c512f9f3f790a625fc79bfdd3a81be4593f616f5577d9397d6cf5712fca0c239"
 related: []
 ---
 

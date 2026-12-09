@@ -2,7 +2,7 @@
 id: contract-09d98364-own-signature-only-exit
 format: 2
 title: SkyEscrow recovery locks if its recovery account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the recovery account moves to real code answering no ERC-1271; the route itself still runs.
 category: migration-notice
@@ -143,7 +143,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Recovery is authorized only by the committed account (RecoveryAuthLib 24, 31-36: ECDSA if no code, else ERC-1271); held shares are redeemed by the factory route."
+  claims: "125a9a5ab3a1a174d0090e5d9fd8c423732855ecbf497e9896d4be9d420fb452"
 related: []
 ---
 

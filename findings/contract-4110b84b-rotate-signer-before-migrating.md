@@ -2,7 +2,7 @@
 id: contract-4110b84b-rotate-signer-before-migrating
 format: 2
 title: LegionPreLiquidSaleV2's investment signer must rotate before migrating
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if Legion's signer account takes real code; Legion can rotate the signer first.
 category: migration-notice
@@ -159,7 +159,13 @@ sources:
   verdict: reported
   rating: INFORMATIONAL
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: invest requires a plain-ECDSA Legion signature against stored legionSigner; the bouncer can syncLegionAddresses from the registry, whose owner can set a new signer."
+  claims: "044341e0bd29e7be0a8006c1d758119828519c99fe1a4c9ee40e070c1e2d0f93"
 related: []
 ---
 

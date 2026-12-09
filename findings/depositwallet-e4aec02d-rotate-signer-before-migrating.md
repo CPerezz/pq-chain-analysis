@@ -2,7 +2,7 @@
 id: depositwallet-e4aec02d-rotate-signer-before-migrating
 format: 2
 title: DepositWallet owner must start a key rotation before its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner's account takes real code; the owner can start a transfer to a new key first.
 category: migration-notice
@@ -154,7 +154,13 @@ sources:
   verdict: reported
   rating: INFORMATIONAL
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute is the only entry and its signer check is always ECDSA (lines 442-451, comment line 449); transferOwnership is self-only; checks ok."
+  claims: "c70011ce1d5d5d0ac64fbbc1eb19333ec85a37323ba084a20d75eeda7bbceb87"
 related: []
 ---
 

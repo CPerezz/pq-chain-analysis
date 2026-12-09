@@ -2,7 +2,7 @@
 id: contract-7993c1c8-signed-shortcut-lost
 format: 2
 title: 0xSplits split owner loses ERC-1271 confirmations once its account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner moves its account to real code; execCalls still runs its direct calls.
 category: migration-notice
@@ -144,7 +144,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature tries ECDSA on the owner then ERC-1271 (SplitWalletV2 131-132); execCalls takes a direct owner call; owner 0xa660 plain, all checks ok."
+  claims: "723fbc4b7d093f7325ffed2c3fa1785e27e26fd60498f46735f67895d2ff3eff"
 related: []
 ---
 

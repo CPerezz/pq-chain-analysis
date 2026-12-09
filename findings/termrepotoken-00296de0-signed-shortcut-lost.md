@@ -2,7 +2,7 @@
 id: termrepotoken-00296de0-signed-shortcut-lost
 format: 2
 title: TermRepoToken holders whose accounts take real code lose permit
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A holder loses only the signed way, and only by moving its account to real code; a direct approve still works.
 category: migration-notice
@@ -39,6 +39,7 @@ checks:
   absent: true
   says: the code holds no ERC-1271 isValidSignature selector
   for:
+  - notes
   - evidence-1
   - what
 - id: permit-src
@@ -50,6 +51,7 @@ checks:
   has: "address signer = ECDSA.recover(hash, v, r, s);"
   says: permit recovers the signer with ECDSA alone and requires it to equal the named owner
   for:
+  - notes
   - evidence-1
   - justification
   - what
@@ -62,6 +64,7 @@ checks:
   has: "function approve(address spender, uint256 value) public virtual returns (bool) {"
   says: approve sets the caller's own allowance directly, with no signature
   for:
+  - notes
   - action
   - evidence-2
   - justification
@@ -72,6 +75,7 @@ checks:
   is: TermRepoToken
   says: the token names itself TermRepoToken
   for:
+  - notes
   - what
   - name
 - id: nonces
@@ -82,13 +86,20 @@ checks:
   is: "0"
   says: the account answers EIP-2612 nonces, so permit is live on this address
   for:
+  - notes
   - what
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers the named owner by ECDSA only (ERC20PermitUpgradeable 66-68), no 1271 selector; approve sets the caller's own allowance; checks ok."
+  claims: "b26538a122e3da34594bea166e9f82b88d482c55744c651c689dcd3dd7aa62f7"
 related: []
 ---
 

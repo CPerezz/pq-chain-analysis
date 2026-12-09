@@ -2,7 +2,7 @@
 id: tokenizedstrategy-25e69d52-signed-shortcut-lost
 format: 2
 title: ysUSDC holders whose accounts take real code lose permit
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A holder loses only the signed way, and only by moving its account to real code; a direct approve still works.
 category: migration-notice
@@ -39,6 +39,7 @@ checks:
   absent: true
   says: the code holds no ERC-1271 isValidSignature selector
   for:
+  - notes
   - evidence-1
   - what
 - id: permit-src
@@ -50,6 +51,7 @@ checks:
   has: "address recoveredAddress = ecrecover("
   says: permit recovers the signer with ECDSA alone
   for:
+  - notes
   - evidence-1
   - justification
   - what
@@ -62,6 +64,7 @@ checks:
   has: "recoveredAddress != address(0) && recoveredAddress == owner"
   says: the recovered address must equal the named owner before the allowance is set
   for:
+  - notes
   - evidence-1
   - justification
   - what
@@ -72,6 +75,7 @@ checks:
   has: "_approve(_strategyStorage(), msg.sender, spender, amount);"
   says: approve sets the caller's own allowance directly, with no signature
   for:
+  - notes
   - action
   - evidence-2
   - justification
@@ -82,6 +86,7 @@ checks:
   is: ysUSDC
   says: the vault's symbol is ysUSDC
   for:
+  - notes
   - what
   - name
 - id: supply
@@ -90,13 +95,20 @@ checks:
   is: "10002389412"
   says: the vault has a nonzero share supply, so it is in use
   for:
+  - notes
   - what
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers by ecrecover and must equal the named owner (3311-3338), no 1271 selector; approve is direct (3080-3083); other cards are other addresses."
+  claims: "5a006efe73c88f3dc52996c4e02ee1cc062035632e3d89de2d39f6d5c8c80e95"
 related: []
 ---
 

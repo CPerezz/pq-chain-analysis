@@ -2,7 +2,7 @@
 id: account-bc57294c-signed-shortcut-lost
 format: 2
 title: thirdweb Account loses signed user operations if its admin takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only the signed/gasless path; the admin can still call execute directly.
 category: migration-notice
@@ -152,7 +152,13 @@ sources:
   verdict: reported
   rating: INFORMATIONAL
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validateSignature recovers an admin by plain ECDSA (AccountCore 214-215); execute/executeBatch accept a direct admin call (Account.sol 45-48, 111-128)."
+  claims: "2febc6037af840f08d9934f6111737a89dfd1e9ff83ea2ca3f9662623c199df1"
 related: []
 ---
 
