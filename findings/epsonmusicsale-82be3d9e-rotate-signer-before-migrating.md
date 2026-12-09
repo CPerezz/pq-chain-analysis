@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isInWhitelist recovers via ECDSA (line 113) and requires owner() (line 114), with no 1271 path; owner 0x8fcd\u2026f400 has no code and transferOwnership can replace it"
   claims: "98d86516afdb674fa1fcf65eab591ab6ea14664acccfd6a8e4bc313036a0d529"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: purchase is shut at the block (publicSaleActive() read; PublicSale.sol:16); the owner can reopen it with startPublicSale (line 22); recovery against the signer, no 1271 selector."
+  claims: "24dadeb205e6040edcd89493cf0ea6c15b376af7c67375625bcc5551624e6531"
 related: []
 ---
 

@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: matchAddresSigner (line 1565) compares the recovery with stored _signerAddress, no 1271 selector; onlyOwner setSignerAddress (line 1608) rotates it and the owner is a live EOA"
   claims: "8a75025b0fc2944f15d0006018af6d3d22a0a1f9fdf93be9665c60635f2ec93e"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (saleActive() read; CommunalCats.sol:1573); the owner can reopen it with toggleSale (line 1604); recovery against the signer, no 1271 selector."
+  claims: "70ab9c3ec4a4e493868f3d4b03d9156616626cfebec42aa1a24f73e39523da4f"
 related: []
 ---
 

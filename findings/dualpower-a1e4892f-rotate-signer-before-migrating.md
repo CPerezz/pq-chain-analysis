@@ -125,7 +125,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: allowlistMint is shut at the block (mintConfig() read; DualPower.sol:169); the owner can reopen it with configureMint (line 242); recovery against the signer, no 1271 selector."
+  claims: "e912eb4e0c2ee3d95c11182c6732610a4d6ed9779ac9d5575d0f5c874abe0fe6"
 related: []
 ---
 

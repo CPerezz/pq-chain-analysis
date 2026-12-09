@@ -96,7 +96,13 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: publicMint is shut at the block (PUBLIC_SALE_END_TIME() read; main.sol:3005); the owner can reopen it with changePublicSaleTime (line 2975); recovery against the signer, no 1271 selector."
+  claims: "3aa3eb5fb7be121c175e3bc6419cae8c3fe5c9f047ba563d73a7214e03361849"
 related: []
 ---
 

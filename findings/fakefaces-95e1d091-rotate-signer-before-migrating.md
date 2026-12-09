@@ -122,6 +122,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mint requires _recoverSigner(signature) == owner() (FakeFaces.sol:104), no 1271 selector, transferOwnership present, and owner 0xd386\u2026256f has no code at the block."
   claims: "8b0b2b5917992aa15010dca921f696c92202a156b90d2bd3dce92af242aa685d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (paused() read; FakeFaces.sol:87); the owner can reopen it with unpause (line 74); recovery against the signer, no 1271 selector."
+  claims: "d63191e752c86f10fbdea8ca7d2bb9982aea088922713ddcf190157bfadbab88"
 related: []
 ---
 

@@ -125,7 +125,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimPresale is shut at the block (presaleStarted() read; cmasq.sol:133); the owner can reopen it with togglePresaleStarted (line 33); recovery against the signer, no 1271 selector."
+  claims: "7b248a4cc5e3a39f27f8257575247d46999ec64175d65becd6e24ac4f936404f"
 related: []
 ---
 

@@ -107,7 +107,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (workflow() read; FamousApeMovieClub.sol:101); the owner can reopen it with setUpPresale (line 129); recovery against the signer, no 1271 selector."
+  claims: "b5aa7fe9401a0c9a88baeeeb5b329f22ee58a415ffcf97af4b14e458250bf756"
 related: []
 ---
 

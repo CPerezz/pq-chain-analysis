@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _validSignature recovers via ECDSA and compares only to stored claimSigner (lines 1614-1616), no 1271 selector; updateClaimSigner is onlyOwner; signer 0x738d\u2026773c has no code."
   claims: "6e7bebed8a019540f750c69d593f3ca0b4fce63d8f6a9884e813accc06d3cc4d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim is shut at the block (deadline() read; EZSwapToken.sol:1630); the owner can reopen it with updateDeadline (line 1702); recovery against the signer, no 1271 selector."
+  claims: "40669c0e5c868471f5364149bae45f84da97dce2e683aadceea1187c695186d8"
 related: []
 ---
 

@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPublicWithASH is shut at the block (mintPublicActiveTs() read; DATA_BLOCK.sol:80); the owner can reopen it with activatePublicMint (line 229); recovery against the signer, no 1271 selector."
+  claims: "ac0a1ff310a0f8307c19f3fe28514508f7358a8ae132546730c59acd33ca174f"
 related: []
 ---
 

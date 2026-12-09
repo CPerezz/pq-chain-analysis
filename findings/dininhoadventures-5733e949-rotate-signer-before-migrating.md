@@ -112,7 +112,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (maxWhitelistSupply() read; DininhoAdventures.sol:43); the owner can reopen it with setMaxWhitelistSupply (line 99); recovery against the signer, no 1271 selector."
+  claims: "29cf49907149d78eb58725e68bcfee8944f894650f3513ba4ac1687823d7d280"
 related: []
 ---
 

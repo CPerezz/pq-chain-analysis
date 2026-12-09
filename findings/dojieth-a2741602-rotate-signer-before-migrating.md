@@ -125,7 +125,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintFree is shut at the block (freeMintLive() read; DojiEth.sol:102); the owner can reopen it with startFreeMint (line 62); recovery against the signer, no 1271 selector."
+  claims: "c95e29f23e839dea5f78470006d6ffdc24a154dea84a7cd206f8fe0114fbeb7c"
 related: []
 ---
 

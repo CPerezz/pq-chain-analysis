@@ -131,7 +131,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintTokens is shut at the block (enableExternalMinting() read; CollectionCore.sol:1883); the owner can reopen it with setSignerAddress (line 1840); recovery against the signer, no 1271 selector."
+  claims: "2a3e7e2222f9b3dccfb3d9f13c7c58955ac2442c6e4df71456e844d9bd8c531c"
 related: []
 ---
 

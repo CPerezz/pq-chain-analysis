@@ -116,7 +116,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimDPC is shut at the block (isSale() read; DogePoundChristmas.sol:153); the owner can reopen it with setSaleStatus (line 87); recovery against the signer, no 1271 selector."
+  claims: "5c1df48123f53d5a3e120906037ff6a79ee7d871836eae5269bc729fb51d1280"
 related: []
 ---
 

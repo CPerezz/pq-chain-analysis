@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimCookies is shut at the block (currentState() read; CookiesNKicks.sol:72); the owner can reopen it with changeContractState (line 55); recovery against the signer, no 1271 selector."
+  claims: "e0bafc8f5558a4b844ed762e2ff49132366125d5058535004a7bcd6a631110c4"
 related: []
 ---
 

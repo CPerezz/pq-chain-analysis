@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Lines 129 and 131 compare the ecrecover result with the stored secret, there is no 1271 path, the owner can call setSecret (line 89), and the signer 0xc803\u2026610f has no code."
   claims: "730271e35d33894975d93b42764968ef10044babf1dc529e19e3dd8d54372209"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: requestRefund is shut at the block (isRefundActive() read; ETHRefund.sol:48); the owner can reopen it with setRefundStatus (line 96); recovery against the signer, no 1271 selector."
+  claims: "0c10e4577fdbdb918845f9b44a69de1aff31e41260414fb1dc44ce27c1ed6230"
 related: []
 ---
 

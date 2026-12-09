@@ -125,7 +125,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: deposit is shut at the block (stakingEndTime() read; Cyberia_1155.sol:116); the owner can reopen it with setStakingEndTime (line 322); recovery against the signer, no 1271 selector."
+  claims: "477f8a4d67541d9f685ea0479bd5b6b707d196687a8aae18677609bdf65ba4cf"
 related: []
 ---
 

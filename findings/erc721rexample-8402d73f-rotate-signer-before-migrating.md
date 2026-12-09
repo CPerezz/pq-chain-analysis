@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Line 38 accepts only the stored wlSigner (0xd9cc\u2026a324, no code) and has no ERC-1271 path; setWlSigner (line 41) is owner-only, and the owner is a live account with no code."
   claims: "5e07e45a858aa0baafefc03baa41b05ae8da4b4da1ea5ae867fa4f2698508dbf"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: preSaleMint is shut at the block (presaleActive() read; ArtropodsN.sol:50); the owner can reopen it with togglePresaleStatus (line 160); recovery against the signer, no 1271 selector."
+  claims: "285d71d6e2f05a980ada9b53c4a9ff1b533a4192c776e50d14c8857844165a38"
 related: []
 ---
 

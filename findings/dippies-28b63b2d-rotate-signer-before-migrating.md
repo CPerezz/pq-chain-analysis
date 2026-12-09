@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mint checks an ECDSA recovery against stored _signer (Dippies.sol:47), no 1271 selector in code, and the owner (live EOA, nonce 116) can replace it via setSigner (line 94)"
   claims: "bc4650d4d2333dcf73b752f572020a8397ed87336df268b48f41bd38c5f4528e"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (state() read; Dippies.sol:45); the owner can reopen it with setSaleState (line 62); recovery against the signer, no 1271 selector."
+  claims: "7a1743a438f36eac1af13b7ad6a2112cb43e0d21b9e851957e5872460d5e15bc"
 related: []
 ---
 

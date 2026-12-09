@@ -119,6 +119,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isValidSigner (MentaportVerify.sol:108-110) recovers via ECDSA.tryRecover, checks hasRole(SIGNER_ROLE); no 1271 selector; SIGNER_ROLE admin is CONTRACT_ADMIN via grantRole"
   claims: "dbf9e610166f3ba5e94ebabf1deda4d8f479c32051e8957f5219900ca52236cd"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWithLocationProps is shut at the block (paused() read; EnsembleArt.sol:98); the contract's admin can reopen it with unpause (line 131); recovery against the signer, no 1271 selector."
+  claims: "dee03e66d609b50318952a4dff4ccebdf57f7924793810a42d033eec16510beb"
 related: []
 ---
 

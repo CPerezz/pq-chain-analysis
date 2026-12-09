@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verify (cyberdad.sol:90) compares the ECDSA recovery only with stored signerAddress, setSignerAddress (line 65) replaces it, no 1271 selector, signer 0x7e47\u202642c8 has no code."
   claims: "dace2e4c93d7be4af27493c954347874fb773d4debb0062f3b7bb9defd6edf22"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (maxSupply() read; cyberdad.sol:105); the owner or its manager can reopen it with setMaxSupply (line 69); recovery against the signer, no 1271 selector."
+  claims: "aafc3da0eb5aa28aa0e7afcec6bbd49da0d621fb59c56c8704912bb6482e54d7"
 related: []
 ---
 

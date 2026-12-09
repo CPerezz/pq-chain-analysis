@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: preSaleMint is shut at the block (preSaleIsActive() read; CodeGreenHealPass.sol:1703); the owner can reopen it with setPreSaleState (line 1659); recovery against the signer, no 1271 selector."
+  claims: "db411609ff1597ba39e9c907204d352fc191cdfb7f076b69f04e204fce66ed5f"
 related: []
 ---
 

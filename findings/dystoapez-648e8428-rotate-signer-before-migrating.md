@@ -105,7 +105,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWhitelist is shut at the block (preSaleStarted() read; DystoApez.sol:1504); the owner can reopen it with setPreSaleStarted (line 1578); recovery against the signer, no 1271 selector."
+  claims: "cde33a69706a492fbd9e9e4701b712e850f07cebd1a55ca07feec96d7b977e22"
 related: []
 ---
 

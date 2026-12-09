@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Line 223 compares an ECDSA recovery with the stored signerPublicAddress (0xe5b3\u2026bb19, an account with no code), neither 1271 selector is in the bytecode, and the owner-only setSignerPublicAddress (line 155) replaces it."
   claims: "ffdadb13fa960a1ecef481e5a97d4e27bd8bc4d787658980b9dba056c99a7d27"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintAllowlist is shut at the block (whitelistSaleOpen() read; DiamondsClub.sol:77); the owner can reopen it with setWhitelistSaleOpen (line 110); recovery against the signer, no 1271 selector."
+  claims: "4f7e9e6ef60e56c9cafa8202b7994fc670bfaa262e2eb7f6c4410e02b4a9031d"
 related: []
 ---
 

@@ -115,7 +115,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (pausedMint() read; CryptoWhalesNFT.sol:77); the owner can reopen it with pauseMint (line 199); recovery against the signer, no 1271 selector."
+  claims: "4cdb9a45f64d4e535e10c3e013292adb586b09b1dc777613207551ea13350dfc"
 related: []
 ---
 

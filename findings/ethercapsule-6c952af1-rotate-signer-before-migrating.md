@@ -115,7 +115,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: freeAllowlistMint is shut at the block (saleState() read; EtherCapsule.sol:110); the owner can reopen it with setSaleState (line 234); recovery against the signer, no 1271 selector."
+  claims: "c9f3b0a76cae0c2acadf132710fcc3cea96667c670db734d91169f6b821eed8f"
 related: []
 ---
 

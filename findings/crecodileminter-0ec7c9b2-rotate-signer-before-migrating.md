@@ -133,6 +133,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Lines 93-94 compare the recovered signer with the stored verifier and there is no 1271 path. Only the owner can call setVerifier (line 52), and verifier 0x4973\u20269ef5 has no code."
   claims: "a9d9fe03e5184a24df24600909bcf51ff0605eda555643503232a51704baa4c0"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPreSaleWithMetadataStrict is shut at the block (PresaleMinter.sol:84); the owner can reopen it with setPreSaleActive (line 56)."
+  claims: "531ba9565cb86da69b56b62e1aea46d207a5d074ea980eb1e37a3fe34fa343dd"
 related: []
 ---
 

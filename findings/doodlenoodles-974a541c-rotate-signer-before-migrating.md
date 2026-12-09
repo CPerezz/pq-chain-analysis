@@ -126,7 +126,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMintNoodle is shut at the block (presaleActive() read; DoodleNoodles.sol:675); the owner can reopen it with activatePresale (line 730); recovery against the signer, no 1271 selector."
+  claims: "61a4406370eddea9472d08e2e3cd93e93edaf8dd9fdbf4fef99d397b83331d2a"
 related: []
 ---
 

@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimDemiGods is shut at the block (currentState() read; DemiGodsUniverse.sol:77); the owner can reopen it with changeContractState (line 60); recovery against the signer, no 1271 selector."
+  claims: "983ebd671d2ba708fed2554ab529220556df0f3f78493555b34921e246c06aa5"
 related: []
 ---
 

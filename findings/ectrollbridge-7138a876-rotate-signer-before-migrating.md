@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Line 179 compares digest.recover with the stored signer. setSigner (line 197) is onlyOwner, and the owner and signer is a code-less account with nonce 21. No 1271 selector is present."
   claims: "c909cb0b0b504b850a67497e5026a4266bdb9507f80d968b0480033a0e603b1e"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw is shut at the block (status() read; ECTrollBridge.sol:160); the owner can reopen it with setStatus (line 201); recovery against the signer, no 1271 selector."
+  claims: "9eb0138dc10e12591ee79ce82e42dea3eb95e763fa493c8e729e57e36875fd7c"
 related: []
 ---
 

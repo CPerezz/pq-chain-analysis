@@ -107,7 +107,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: freeMint is shut at the block (paused() read; CircleLineNFT.sol:69); the owner can reopen it with setPaused (line 134); recovery against the signer, no 1271 selector."
+  claims: "245dd1507d2f91d41d5dfc61c8e901501092438a7b0db5e4cb48ed6861e70eca"
 related: []
 ---
 

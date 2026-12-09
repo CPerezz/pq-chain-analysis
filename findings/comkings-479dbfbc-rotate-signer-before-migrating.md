@@ -133,6 +133,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _validateSignature (ComKings.sol:1535-1536) compares ECDSA.recover with the stored signerAddress and has no 1271 path; the onlyOwner setSignerAddress (1505) rotates it; the signer is an account without code."
   claims: "acbbe2be3a6a625d94e9f30cf2a52e1e456ae25e7ebf221e4a75ce93d9d62f71"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintCardsWL is shut at the block (WLSaleIsActive() read; ComKings.sol:1467); the owner can reopen it with updateWLSaleStatus (line 1485); recovery against the signer, no 1271 selector."
+  claims: "fe0ebabbcd871c2107551204f8ca50c6a2196e42e08ede56ab53953ff1169c6c"
 related: []
 ---
 

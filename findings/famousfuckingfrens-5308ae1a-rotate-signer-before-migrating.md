@@ -97,7 +97,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: AlistersOnly is shut at the block (_pausedWL() read; FamousFuckingFrens.sol:62); the owner can reopen it with pauseWhitelist (line 129); recovery against the signer, no 1271 selector."
+  claims: "3d901431421b51e65c3c35ca09d1265c28ccb6625f452c270ffb6514e6dcf0fe"
 related: []
 ---
 

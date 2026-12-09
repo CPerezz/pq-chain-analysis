@@ -125,7 +125,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: deposit is shut at the block (depositPaused() read; CBCStaking.sol:109); the owner can reopen it with pauseDeposit (line 393); recovery against the signer, no 1271 selector."
+  claims: "0320bb6c4453638172f284662aa0d4685456780099a16aaf4a96d40819536a20"
 related: []
 ---
 

@@ -125,7 +125,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: deposit is shut at the block (stakingEndTime() read; ShibaDogeWarzone.sol:106); the owner can reopen it with setStakingEndTime (line 327); recovery against the signer, no 1271 selector."
+  claims: "44552c3edd6abfc6f5c62e6bd2eae78f2cf94bc8bebf6f9921f04a9b04c84701"
 related: []
 ---
 

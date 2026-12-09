@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: earlyMint is shut at the block (earlyMintIsActive() read; DigitalDistortion.sol:58); the owner can reopen it with flipEarlyMintState (line 36); recovery against the signer, no 1271 selector."
+  claims: "fabb477ff64a8ed824fe5f8573b44e4c883bdf8e0481a1a11bdfa26f3a51dd0d"
 related: []
 ---
 

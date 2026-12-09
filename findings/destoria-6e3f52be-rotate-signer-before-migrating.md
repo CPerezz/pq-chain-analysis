@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verify (Destoria.sol:115) checks ECDSA only against stored signer, no 1271; owner-only setSigner (line 130) replaces it; signer 0xfaf5\u20267c68 has no code; owner is a live EOA."
   claims: "b65fabf5715c4332212efa3b8aa8ac38e13323cadc59b6e0f2732fdb6ac47545"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPrivate is shut at the block (privateMint() read; Destoria.sol:73); the owner can reopen it with setPrivateMint (line 146); recovery against the signer, no 1271 selector."
+  claims: "c2bf2782ebcd7ad2b3f55612b9d4742999ba03e33b63458fb2d6fb3c458ebd12"
 related: []
 ---
 

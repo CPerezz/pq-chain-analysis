@@ -115,7 +115,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: premint is shut at the block (presaleActive() read; CryptoDocs.sol:1434); the owner can reopen it with setpreSale (line 1551); recovery against the signer, no 1271 selector."
+  claims: "379e9d988c6eaa6bb484fe41a1fb0519f2caa3ae0917cd2b51698b549216aca2"
 related: []
 ---
 

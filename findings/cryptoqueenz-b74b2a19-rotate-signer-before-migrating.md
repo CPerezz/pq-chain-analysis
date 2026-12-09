@@ -125,7 +125,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyPresale is shut at the block (presaleConfig() read; CryptoQueenz.sol:249); the owner can reopen it with configurePresale (line 445); recovery against the signer, no 1271 selector."
+  claims: "78f07f7c9be293f3785708be87f5ac348371f8175fda168448066ee9782d24ab"
 related: []
 ---
 

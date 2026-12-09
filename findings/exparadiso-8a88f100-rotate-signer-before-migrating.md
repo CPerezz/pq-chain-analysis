@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verifyAddressSigner (ExParadiso.sol:130) compares an ECDSA recovery with stored signerAddress; no 1271 selector in code; onlyOwner setSignerAddress (line 84) can replace it; owner is a live EOA."
   claims: "1ca381e749e9fe3020e63d52a0beb705376b5c1159a54cbbbfd50edf1fd669d1"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (isPresaleActive() read; ExParadiso.sol:156); the owner can reopen it with setPresaleState (line 68); recovery against the signer, no 1271 selector."
+  claims: "5af7ad7acb7efbb5a06c4dde3556d8d42bcd0281f207c804d25a66c50d24fee0"
 related: []
 ---
 

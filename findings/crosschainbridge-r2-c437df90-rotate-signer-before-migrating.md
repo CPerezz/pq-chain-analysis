@@ -120,7 +120,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw is shut at the block (paused() read; CrossChainBridge_R2.sol:337); the owner can reopen it with unpause (line 524); recovery against the signer, no 1271 selector."
+  claims: "ece71717675d99af57d8f9266534e575a718de8db11f73da2dc77e6105e97610"
 related: []
 ---
 

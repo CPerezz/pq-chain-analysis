@@ -115,7 +115,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presale is shut at the block (publicSaleStartTimestamp() read; Dickpunkbutts.sol:82); the owner can reopen it with configure (line 43); recovery against the signer, no 1271 selector."
+  claims: "be67ec2295f761717b2e41aef1e340c07a1030465daeb66f8acef87a38ec845e"
 related: []
 ---
 

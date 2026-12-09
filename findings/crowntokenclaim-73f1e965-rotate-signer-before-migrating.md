@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Line 94 compares ecrecover with the stored verifier and no 1271 selector exists; setVerifier (line 43) is onlyOwner; verifier 0x9f6b\u2026b68d has no code; owner is a live EOA."
   claims: "7ea897c699bda832db5c2c141bb79c18c006602c8ed78e6f1bce889a4993f12a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim is shut at the block (endTime() read; CrownTokenClaim.sol:27); the owner can reopen it with setActiveTime (line 48); recovery against the signer, no 1271 selector."
+  claims: "b9a79cb6abc561495446c3038a4d0ee46610afe80d18c1a2a5cb5aacae24ac00"
 related: []
 ---
 

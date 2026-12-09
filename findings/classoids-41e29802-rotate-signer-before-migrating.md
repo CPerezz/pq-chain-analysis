@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: matchAddresSigner (CLASSOIDS.sol:1703) checks recover against stored _signerAddress, no 1271 selector; onlyOwner setSignerAddress (1769) rotates it and the owner is a live EOA."
   claims: "d0535254241b3e16a0f463f7389e79eb89e80d363910dd71b4187a0f8a9b820a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleBuy is shut at the block (presaleLive() read; CLASSOIDS.sol:1734); the owner can reopen it with togglePresaleStatus (line 1761); recovery against the signer, no 1271 selector."
+  claims: "1d6a27bec6ffda8dcc09b87992ce46c66de0a589148010e1a4d0fa02ff06afad"
 related: []
 ---
 

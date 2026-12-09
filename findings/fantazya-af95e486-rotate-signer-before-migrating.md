@@ -128,7 +128,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presale is shut at the block (paused() read; Fantazya.sol:69); the owner can reopen it with togglePaused (line 168); recovery against the signer, no 1271 selector."
+  claims: "d948c187d98a563eccb8997ca53dd656d61eb8721b9013b910715702f7a29db7"
 related: []
 ---
 

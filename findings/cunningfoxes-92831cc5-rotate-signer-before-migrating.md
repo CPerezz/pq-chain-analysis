@@ -115,7 +115,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: freeMint is shut at the block (isPresaleActive() read; CunningFoxes.sol:2407); the owner can reopen it with setDates (line 2437); recovery against the signer, no 1271 selector."
+  claims: "9c22f25f5625def393bca9d11cf30b21b1397dd9c39c80bc108f5242550da126"
 related: []
 ---
 

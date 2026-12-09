@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintEthernals is shut at the block (_paused() read; Ethernals.sol:50); the owner can reopen it with pause (line 126); recovery against the signer, no 1271 selector."
+  claims: "18cf2ae981f2b1d55a29039cfc045aadd1937d95b0e91d422f8989b491ced9df"
 related: []
 ---
 

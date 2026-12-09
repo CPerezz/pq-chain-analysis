@@ -118,7 +118,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: createDigitalMediaAndReleases is shut at the block (paused() read; DigitalMediaCore.sol:603); the owner can reopen it with unpause (line 2257); recovery against the signer, no 1271 selector."
+  claims: "5c94bd5922e4af11ab1f0c6e9fa48e4d0fb536c680c586dc44f780a94df3e97d"
 related: []
 ---
 

@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: whitelistBuy checks line 75 ECDSA recover == stored signer with no 1271 selector; owner-only setSigner (line 101) rotates it; signer 0xea00\u20262c37 has no code at the block."
   claims: "db90b740d84d0167076df64b38f5b1fffbd0dd18eeeb20162ab16ee2cd3e60b2"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistBuy is shut at the block (currentState() read; CoinPlants.sol:69); the owner can reopen it with setState (line 97); recovery against the signer, no 1271 selector."
+  claims: "caf3143e21680c7c82b492cb37b355f7369b474ac865b99b11d9c0424e3887dd"
 related: []
 ---
 

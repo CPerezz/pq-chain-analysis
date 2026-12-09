@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Fate.sol:79 compares the stored _SIGNER_ADDRESS with an ECDSA recovery, with no 1271 selector in the code; the owner (live EOA) can replace it with setSignerAddress (line 99)."
   claims: "b4093f0a7ee8b5a8931d66bf745f8bee7e248f73236368322ef868a64f0d8538"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (publicLive() read; Fate.sol:51); the owner can reopen it with setPublicStatus (line 95); recovery against the signer, no 1271 selector."
+  claims: "86d5afda88f45fbb3c6cfb8412fadec365146c7da64d8ebfa15fc108348cfb74"
 related: []
 ---
 

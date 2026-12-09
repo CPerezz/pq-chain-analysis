@@ -105,7 +105,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (saleState() read; DevilDogs.sol:1749); the owner, an admin, can reopen it with setSaleState (line 1714); recovery against the signer, no 1271 selector."
+  claims: "7ca0a0b814d76852b24245ceb1e893b783d0ef6c54915ddf31379b752960b7be"
 related: []
 ---
 

@@ -125,7 +125,13 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (isWlOpen() read; EthernalElves.sol:147); the admin can reopen it with flipWhitelist (line 635); recovery against the signer, no 1271 selector."
+  claims: "2bd2fc95c02d9e7c760f68eefd39d1c37ca26ae6ab506a1ea9fe2e78d0c3dcfb"
 related: []
 ---
 

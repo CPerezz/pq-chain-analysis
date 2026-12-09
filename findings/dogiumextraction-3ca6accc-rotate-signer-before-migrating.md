@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Lines 281-282 check the ECDSA signer against signerAddress, updateSignerAddress (line 340) is owner-only, the signer has no code, and no isValidSignature selector exists."
   claims: "8b48a596001dc57ebb911da7537578781baa6490b85760e83ce4c78518181abe"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: deposit is shut at the block (stakingEndTime() read; DogiumExtraction.sol:137); the owner can reopen it with setStakingEndTime (line 358); recovery against the signer, no 1271 selector."
+  claims: "a908817ec69c767da46d57d357877c4d92fb0c0a7ec657a44ee7f55cbbea662e"
 related: []
 ---
 

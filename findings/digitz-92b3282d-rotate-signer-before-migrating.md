@@ -106,7 +106,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleBuy is shut at the block (presaleLive() read; Digitz.sol:1726); the owner can reopen it with togglePresaleStatus (line 1753); recovery against the signer, no 1271 selector."
+  claims: "2c7be2e2248493b4179ba7511a81b7381a2fc58677e88bb4c46aff8eb6fecba8"
 related: []
 ---
 

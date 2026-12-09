@@ -125,7 +125,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: allowlistMint is shut at the block (PresaleIsActive() read; Cyclops_PFP.sol:52); the owner can reopen it with togglePresale (line 176); recovery against the signer, no 1271 selector."
+  claims: "b5987bc52cd3c82fcf743495eb8f413034ec610b2899158f56ce9b5d73ba6a65"
 related: []
 ---
 

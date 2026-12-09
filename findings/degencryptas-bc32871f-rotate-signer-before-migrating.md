@@ -132,7 +132,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: holderMint is shut at the block (mintConfig() read; degENCRYPTAS.sol:177); the owner can reopen it with updateConfig (line 121); recovery against the signer, no 1271 selector."
+  claims: "b0babf7c39e1f83f5c053b31702b03ef41da5dcb9c5a7d4ef7ab28a6b1e4239e"
 related: []
 ---
 

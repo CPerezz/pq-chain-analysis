@@ -125,7 +125,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (saleState() read; SkullDungeon.sol:132); the owner can reopen it with startWhitelistSale (line 215); recovery against the signer, no 1271 selector."
+  claims: "922b7694b63211f843ea597c62c18c180fd54c7a2e1913395e35232c3359e382"
 related: []
 ---
 
