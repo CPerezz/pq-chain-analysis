@@ -2,7 +2,7 @@
 id: contract-10a4623d-withdraw-groth16-bn254
 format: 2
 title: Tornado-style USDT pool pays out on proofs a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: A forged BN254 Groth16 proof would release the pool's deposits; its verifier is fixed and it has no admin.
 category: classical-exposure
@@ -15,8 +15,8 @@ contract:
   name:
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x10a4623d679dc62c4ec9df3cb9d446b3ba58a23b#code
+  code: decompiled
+  code_url: code/0x5d6d828982f96159113e6eebc43dc3099f340210a698825e741b017958a4400d.sol
   proxy_of:
   copies: 1
   family:
@@ -111,7 +111,19 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompiled withdraw checks nullifier and root, calls immutable verifier 0xd200 (BN254 precompile 8, fixed key) then pays; no DELEGATECALL/SELFDESTRUCT/owner/upgrade in bytecode"
+  claims: "9bdc01bddedd8e78eea3218c9d93b0d833ce5c1da7b1656b7665fc2b7bfe9506"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompiled withdraw checks nullifier and root, calls immutable verifier 0xd200 (BN254 precompile 8, fixed key) then pays; no DELEGATECALL/SELFDESTRUCT/owner/upgrade in bytecode"
+  claims: "12e0465b499f7d51fda70196bd45edda64c2b07fdbd610bd5aceb884be5b8b26"
 related: []
 ---
 
@@ -121,7 +133,7 @@ This unverified copy of Tornado Cash's pool for 100-USDT notes pays a withdrawal
 
 ## Evidence
 
-- The [pool's code](https://etherscan.io/address/0x10a4623d679dc62c4ec9df3cb9d446b3ba58a23b#code) has Tornado's withdraw function and calls the verifier at a fixed address.
+- The [pool's decompiled code](code/0x5d6d828982f96159113e6eebc43dc3099f340210a698825e741b017958a4400d.sol) has Tornado's withdraw function and calls the verifier at a fixed address.
 - The [verifier](https://etherscan.io/address/0xd20092c90ff2b71d80357f34cab9202788c49b3e#code) has a fixed key and decides with the BN254 pairing precompile.
 
 ## Reviewer notes
@@ -139,3 +151,4 @@ The runtime code (7,533 bytes, unverified) exposes Tornado's interface: `deposit
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000; filed as a candidate, CRITICAL (exposure rubric: immutable verification, users' pooled funds).
+- 2026-12-09: the heimdall decompilation used to judge it added under code/ (second reading, #338); confirmed for #457.

@@ -2,9 +2,9 @@
 id: preimageoracle-1e1d7353-fault-proof-blob-opening
 format: 2
 title: OP Stack fault proofs can be won on a forged blob opening while blobs post
-status: candidate
+status: confirmed
 severity: LOW
-justification: A batcher setting (posting calldata, not blobs) already removes the path; no contract change needed.
+justification: A batcher setting (calldata, not blobs) protects new batches; posted blobs stay disputable until windows close.
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Have each chain's batcher post data as calldata, not type-3 blob transactions, before the KZG setup can be broken.
+action: Have each batcher post data as calldata, not blobs, and let disputes over earlier blobs run out their windows before KZG can break.
 evidence_level: source
 primitive: kzg
 checks:
@@ -161,12 +161,34 @@ checks:
   ref: "https://github.com/op-rs/kona/blob/2586fc56ea0b0f17a8b47c44196012e33a321ea7/crates/proof/proof/src/l1/blob_provider.rs#L58-L84"
   says: "kona's client rebuilds each blob the same way and returns it unchecked"
   for: [notes]
+- id: calldata-path
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/blob_data_source.go#L128-L131"
+  says: "the rollup node reads a batcher's non-blob transactions as calldata batches: blobs can stop with no contract change"
+  for: [action, justification]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:346-393 stores y once 0x0a accepts; OP Mainnet game -> VM -> this oracle, permissionless, batcher posts type-3; op-node reads non-blob batcher txs as calldata"
+  claims: "d74b33cba2dbe58cb9b23c352acb44650f11786d09ef60e805afca69239a78de"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:346-393 stores y once 0x0a accepts; OP Mainnet game -> VM -> this oracle, permissionless, batcher posts type-3; op-node reads non-blob batcher txs as calldata"
+  claims: "90614e29a0841104eece9d566f82c9c21b8c27572c06021c615454a5639f389c"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:346-393 stores y once 0x0a accepts; OP Mainnet game -> VM -> this oracle, permissionless, batcher posts type-3; op-node reads non-blob batcher txs as calldata"
+  claims: "ec66dea4eb2d7d8e8b1432f8ee0d405bd5c4f4e4bbb5cb1e36cd4ac887ce2398"
 related: [preimageoracle-1e1d7353-fault-proof-precompile]
 ---
 
@@ -193,6 +215,7 @@ Separate root issue from [[preimageoracle-1e1d7353-fault-proof-precompile]]: tha
 - Chains read from the study's [consumers](https://github.com/CPerezz/pq-chain-analysis/blob/86507b9d77f948595a7f41dca46bd53fe22a9f45/studies/eip-8151-impact/results/area-s/consumers-at-block.json): 24 chains' games use this oracle. Each batcher (SystemConfig `batcherHash`) had its last 50 transactions before the block read on Blockscout: 15 chains post type-3 blob batches (OP Mainnet, Unichain, Ink permissionless; 12 more permissioned: World Chain, Zora, Mode, Boba, Shape, Metal and others in the consumers file); 9 post type-2 calldata, where no opening is checked.
 - Value: OP Mainnet, Unichain and Ink's portal, lockbox and bridge holdings alone, from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json): $565,297,877 + $21,575,587 + $41,665,072 (the permissionless chains); the 12 permissioned chains add roughly $14M more, not summed here.
 - Rating: a dispute game can only be won on a forged opening while the chain's batcher is still posting blobs for the period in question; each chain's batcher is one known, already-identified operator, and can post calldata instead with no contract change (the program already derives calldata batches without 0x0a). A dispute open when the switch happens, or already settled by then, is unaffected either way once its clock runs out, so this needs no new prestate, unlike the ecrecover issue. LOW.
+- Dispute window: switching to calldata stops new blob dependence only; a dispute that can still reference a blob posted earlier stays open to a forged opening until its window closes (#481 second reading).
 
 ### History
 

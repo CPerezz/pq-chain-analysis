@@ -2,7 +2,7 @@
 id: automatadcapv3attestation-8d7c9549-sgx-attestation-p256
 format: 2
 title: Taiko's reth SGX attester trusts Intel P-256 keys a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged quote adds an SGX prover only through Taiko's registrar, and each proof also needs a ZK proof
 category: classical-exposure
@@ -185,7 +185,19 @@ sources:
   date: 2026-12-08
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: P-256 chain to Intel root (AutomataDcapV3Attestation.sol:308-317,345-350); reth SgxVerifier 0x9d3c595b registers only via registrar Safe; ZkRequiredVerifier.sol:44-50 needs a ZK leg"
+  claims: "65bd0d28a46722a34896f8b853820cbb14cae8529d9b726655e174aa264ac956"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: P-256 chain to Intel root (AutomataDcapV3Attestation.sol:308-317,345-350); reth SgxVerifier 0x9d3c595b registers only via registrar Safe; ZkRequiredVerifier.sol:44-50 needs a ZK leg"
+  claims: "5dcd173eada82cbe8e4d687640cfd6a660d07de002b32392c7b1776aa13d3c7a"
 related:
 - automatadcapv3attestation-0ffa4a62-sgx-attestation-p256
 ---

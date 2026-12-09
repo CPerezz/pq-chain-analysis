@@ -2,9 +2,9 @@
 id: preimageoracle-1fb8cdfc-fault-proof-blob-opening
 format: 2
 title: 8 OP Stack chains' fault proofs can be won on a forged blob opening
-status: candidate
+status: confirmed
 severity: LOW
-justification: A batcher setting (posting calldata, not blobs) already removes the path; no contract change needed.
+justification: A batcher setting (calldata, not blobs) protects new batches; posted blobs stay disputable until windows close.
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Have each chain's batcher post data as calldata, not type-3 blob transactions, before the KZG setup can be broken.
+action: Have each batcher post data as calldata, not blobs, and let disputes over earlier blobs run out their windows before KZG can break.
 evidence_level: source
 primitive: kzg
 checks:
@@ -243,12 +243,34 @@ checks:
   ok: true
   says: "a batch to chain 3111's inbox, sent as a type-3 transaction with one blob"
   for: [notes]
+- id: calldata-path
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/blob_data_source.go#L128-L131"
+  says: "the rollup node reads a batcher's non-blob transactions as calldata batches: blobs can stop with no contract change"
+  for: [action, justification]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:346-393 stores y once 0x0a accepts; all 8 chains game -> VM -> this oracle checked; batcherHash senders of the cited txs match, each tx type-3 (node read)"
+  claims: "8fe2b71ce7942586379ca09990508f053bddd42debcc94111fd43340308ccd67"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:346-393 stores y once 0x0a accepts; all 8 chains game -> VM -> this oracle checked; batcherHash senders of the cited txs match, each tx type-3 (node read)"
+  claims: "2e4e7da0733d0a39916d85ef97e8cbd83fe7e6023952d79a738c5444d087acb3"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:346-393 stores y once 0x0a accepts; all 8 chains game -> VM -> this oracle checked; batcherHash senders of the cited txs match, each tx type-3 (node read)"
+  claims: "a3e43aa2bff54081153c6853e7bd8f519afec8578847d25c3dcd068328f5ab2a"
 related: [preimageoracle-1fb8cdfc-fault-proof-precompile]
 ---
 
@@ -275,6 +297,7 @@ Separate root issue from [[preimageoracle-1fb8cdfc-fault-proof-precompile]]: tha
 - 10 chains in the study's [consumers](https://github.com/CPerezz/pq-chain-analysis/blob/86507b9d77f948595a7f41dca46bd53fe22a9f45/studies/eip-8151-impact/results/area-s/consumers-at-block.json) use this oracle; each batcher's last 50 transactions before the block were read on Blockscout: 8 post type-3 blob batches (all permissioned proposers, read above), 2 post calldata or have no identified batcher (not listed here, nothing to forge there).
 - Value: the 8 blob chains' portal and bridge holdings from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json), each small; combined $695.
 - Rating: each chain's batcher is one known, already-identified operator, and can post calldata instead with no contract change. LOW, matching the OP Mainnet card on the same mechanism.
+- Dispute window: switching to calldata stops new blob dependence only; a dispute that can still reference a blob posted earlier stays open to a forged opening until its window closes (#481 second reading).
 
 ### History
 
