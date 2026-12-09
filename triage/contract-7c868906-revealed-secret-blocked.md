@@ -140,9 +140,8 @@ claimer, claim commitment (an address), a zero word, deadline, two zero words, s
 depositor's tokens from a per-swap CREATE2 deposit address into the contract against an ECDSA authorization. The claim
 (`0x5d868bc8`) takes the swap and a 32-byte secret, calls `0x01` with hash 0, v 27, `r` the generator's x and `s` the
 secret times x, compares the answer with the commitment and pays the claimer. The revealed secret is the private key
-of the commitment's address; under EIP-7851 whoever sees it gives that address `0xef0101||delegate` (one 7702
-authorization, one call) and the claim reverts from then on. Who sees it before the claim lands: the depositor and
-anyone reading the mempool, or a builder.
+of the commitment's address; under EIP-7851 whoever sees it first (the depositor, the mempool, a builder) gives that
+address `0xef0101||delegate`, and the claim reverts from then on.
 
 ### Checks
 
@@ -152,20 +151,19 @@ anyone reading the mempool, or a builder.
   any caller after it; `0x2d7337fa`, which the claimer alone may call, sends the deposit back at any time (real use:
   2026-11-19). So once a claim is blocked, the deposit goes back to the depositor after the deadline.
 - Fork engine (execution-specs, Osaka/bpo2): the claims of 2026-12-07 and 2026-11-26 succeed today and under
-  EIP-8151, revert with ordinary code or with `0xef0101` and an address at the secret's address, and succeed with
-  `0xef0100` and an address there.
+  EIP-8151, revert with ordinary code or `0xef0101` at the secret's address, and succeed with `0xef0100` there.
 - Not upgradeable: no proxy slot, no upgrade selector, no owner; storage holds only EIP-712 strings and swap states.
-- Who claims: in both claims seen, the claimer was 0x693baed4, which deployed the contract (Blockscout), or
-  0x8ef97109, funded by that swap's own depositor. The deployer's earlier contract 0x5683472d runs the same claim and
-  is a row of `review/`.
-- Activity: 22 transactions since its creation on 2026-11-16 (Blockscout), the last on 2026-12-07; swaps of 5 USDT.
-  It held nothing at the block.
+- Who claims: 8 of its 9 claims paid 0x693baed4, which deployed the contract and sent them; one paid 0x8ef97109,
+  funded by that swap's depositor. On the deployer's earlier contract 0x5683472d (a `review/` row), it also deposits
+  for users since 2026-11-20, paid by claims it sends.
+- Activity: 22 transactions since its creation on 2026-11-16 (Blockscout), the last on 2026-12-07; swaps of 5 to 95
+  USDT. It held nothing at the block.
 
 ### Questions
 
 - What the claimer delivers in return, and so what a blocked claim costs it, is off this contract; the commitment
   being a curve point suggests a swap with another chain's key, not established. If parties other than the operator
-  claim, the rating is CRITICAL (people who did nothing lose funds).
+  claim here, as users do on its earlier contract, the rating is CRITICAL (people who did nothing lose funds).
 - Whether claims go through the public mempool is not read; it decides how easily the secret is seen early.
 
 ### History
@@ -173,3 +171,4 @@ anyone reading the mempool, or a builder.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282); found among the callers of `ecrecover` with hash 0 in the study's
   traces of blocks 26,339,000 to 26,438,999.
+- 2026-12-09: claimers and swap sizes corrected from all its transactions.
