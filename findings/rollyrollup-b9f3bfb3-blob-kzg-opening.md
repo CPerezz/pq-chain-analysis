@@ -1,8 +1,8 @@
 ---
-id: rollyrollup-d4b9d406-blob-kzg-opening
+id: rollyrollup-b9f3bfb3-blob-kzg-opening
 format: 2
 title: "Rolly rollup's blob check rests on KZG openings a quantum computer forges"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Only the operator reaches the blob check and its batches may skip blobs; nothing can be taken through it."
 category: classical-exposure
@@ -11,12 +11,12 @@ study:
 as_of: 2026-12-08
 block: 26588000
 contract:
-  address: "0xd4b9d40689057821c5e7cc9ecbe4390b47f3f9cd"
+  address: "0xb9f3bfb39cfce57eb677f4e168e22245c1c19096"
   name: "RollyRollup"
   project: rolly
   label:
   code: verified
-  code_url: https://etherscan.io/address/0xd4b9d40689057821c5e7cc9ecbe4390b47f3f9cd#code
+  code_url: https://etherscan.io/address/0xb9f3bfb39cfce57eb677f4e168e22245c1c19096#code
   proxy_of:
   copies: 1
   family:
@@ -34,67 +34,67 @@ action: "Post batches without blob proofs; the blob check is fixed in this contr
 evidence_level: source
 checks:
 - id: kzg
-  source: "0xd4b9d40689057821c5e7cc9ecbe4390b47f3f9cd"
+  source: "0xb9f3bfb39cfce57eb677f4e168e22245c1c19096"
   file: "Rollup.sol"
   line: 715
   has: "(bool ok, bytes memory ret) = BLOB_EVAL_ADDR.staticcall("
   says: "each blob proof is checked by a static call to the evaluation address"
   for: [what, evidence-1]
 - id: eval-addr
-  source: "0xd4b9d40689057821c5e7cc9ecbe4390b47f3f9cd"
+  source: "0xb9f3bfb39cfce57eb677f4e168e22245c1c19096"
   file: "Rollup.sol"
   line: 64
   has: "address constant BLOB_EVAL_ADDR = address(0x0A);"
   says: "that address is the point-evaluation precompile 0x0a"
   for: [what, evidence-1]
 - id: into-digest
-  source: "0xd4b9d40689057821c5e7cc9ecbe4390b47f3f9cd"
+  source: "0xb9f3bfb39cfce57eb677f4e168e22245c1c19096"
   file: "Rollup.sol"
   line: 496
   has: "blobDataHash"
   says: "the hash of the opened values enters the batch digest"
   for: [what, evidence-1]
 - id: only-op
-  source: "0xd4b9d40689057821c5e7cc9ecbe4390b47f3f9cd"
+  source: "0xb9f3bfb39cfce57eb677f4e168e22245c1c19096"
   file: "Rollup.sol"
   line: 453
   has: ") external onlyOp alive {"
   says: "postBatch is for the operator only"
   for: [evidence-1, justification]
 - id: optional
-  source: "0xd4b9d40689057821c5e7cc9ecbe4390b47f3f9cd"
+  source: "0xb9f3bfb39cfce57eb677f4e168e22245c1c19096"
   file: "Rollup.sol"
   lines: [481, 482]
   has: "if (data.blobProofs.length > 0) { blobDataHash = _verifyBlobs(data.blobProofs);"
   says: "a batch may carry no blob proofs at all"
   for: [evidence-1, justification, action]
 - id: no-proxy
-  storage: "0xd4b9d40689057821c5e7cc9ecbe4390b47f3f9cd"
+  storage: "0xb9f3bfb39cfce57eb677f4e168e22245c1c19096"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
   is: 0
   says: "the EIP-1967 implementation slot is empty"
   for: [what, action]
 - id: operator
-  call: "0xd4b9d40689057821c5e7cc9ecbe4390b47f3f9cd"
+  call: "0xb9f3bfb39cfce57eb677f4e168e22245c1c19096"
   fn: "operator()(address)"
   is: "0xd5c648ba92b758220333f8cb5438f408efa86638"
   says: "the operator, set in the constructor"
   for: [notes]
 - id: swap
-  source: "0xd4b9d40689057821c5e7cc9ecbe4390b47f3f9cd"
+  source: "0xb9f3bfb39cfce57eb677f4e168e22245c1c19096"
   file: "Rollup.sol"
   line: 888
   has: "function swapVerifier(address v) external onlyOp {"
   says: "the operator can replace the batch proof verifier, but not the blob check"
   for: [notes]
 - id: posted
-  call: "0xd4b9d40689057821c5e7cc9ecbe4390b47f3f9cd"
+  call: "0xb9f3bfb39cfce57eb677f4e168e22245c1c19096"
   fn: "nPosted()(uint64)"
-  is: 2
+  is: 1
   says: "the number of batches posted"
   for: [notes]
 - id: team
-  source: "0xd4b9d40689057821c5e7cc9ecbe4390b47f3f9cd"
+  source: "0xb9f3bfb39cfce57eb677f4e168e22245c1c19096"
   file: "Rollup.sol"
   line: 23
   has: "Rolly on-chain casino"
@@ -106,7 +106,7 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews: []
-related: [rollyrollup-249dedfb-blob-kzg-opening, rollyrollup-075a058b-blob-kzg-opening, rollyrollup-d31d5478-blob-kzg-opening, rollyrollup-b9f3bfb3-blob-kzg-opening, rollyrollup-505591da-blob-kzg-opening, rollyrollup-8ba0c339-blob-kzg-opening]
+related: [rollyrollup-249dedfb-blob-kzg-opening, rollyrollup-075a058b-blob-kzg-opening, rollyrollup-d31d5478-blob-kzg-opening, rollyrollup-d4b9d406-blob-kzg-opening, rollyrollup-505591da-blob-kzg-opening, rollyrollup-8ba0c339-blob-kzg-opening]
 ---
 
 ## What happens
@@ -115,13 +115,13 @@ This Rolly rollup lets its operator post batches with EIP-4844 blobs: each blob'
 
 ## Evidence
 
-- In the [verified source](https://etherscan.io/address/0xd4b9d40689057821c5e7cc9ecbe4390b47f3f9cd#code), postBatch (operator only) opens each blob with precompile 0x0a and hashes the result into the batch digest; blobs are optional.
+- In the [verified source](https://etherscan.io/address/0xb9f3bfb39cfce57eb677f4e168e22245c1c19096#code), postBatch (operator only) opens each blob with precompile 0x0a and hashes the result into the batch digest; blobs are optional.
 
 ## Reviewer notes
 
 ### Mechanism
 
-A non-upgradeable copy of the Rolly rollup. postBatch (450-453, onlyOp alive) runs _verifyBlobs only when blobProofs is not empty (481-482); each proof is checked by a static call to 0x0a (715) and the openings are hashed into the digest (496) the BN254 batch proof covers. A forged opening lets the operator publish a blob that does not hold the batch's data, so users could not rebuild balances for exits. Only the operator 0xd5c648ba reaches the check and may post without blobs: LOW. It can swap the batch verifier (888) but not the blob check. It has posted 2 batches.
+A non-upgradeable copy of the Rolly rollup. postBatch (450-453, onlyOp alive) runs _verifyBlobs only when blobProofs is not empty (481-482); each proof is checked by a static call to 0x0a (715) and the openings are hashed into the digest (496) the BN254 batch proof covers. A forged opening lets the operator publish a blob that does not hold the batch's data, so users could not rebuild balances for exits. Only the operator 0xd5c648ba reaches the check and may post without blobs: LOW. It can swap the batch verifier (888) but not the blob check. It has posted 1 batch.
 
 ### Checks
 
@@ -129,15 +129,13 @@ A non-upgradeable copy of the Rolly rollup. postBatch (450-453, onlyOp alive) ru
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,588,000: no answer
-- Sourcify/Blockscout for 0xd4b9d40689057821c5e7cc9ecbe4390b47f3f9cd: verified, name RollyRollup
+- Sourcify/Blockscout for 0xb9f3bfb39cfce57eb677f4e168e22245c1c19096: verified, name RollyRollup
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Operator and batch count at block 26,588,000; source lines from this contract's verified source.
+- Its own call history (Blockscout): created and posted once within minutes on 2026-02-24, nothing since, over nine months to the block read.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
-
-### Questions
-
-- Whether this copy is a retired test deployment of Rolly's: nothing on chain says so.
+- 2026-12-09: checked for #681 by CPerezz:01a257f1; its call history shows one post minutes after creation and nothing in the nine months since, settling the open question as dormant since shortly after deployment; operator, batch count and non-proxy status were re-read and match.

@@ -2,7 +2,7 @@
 id: zklighter-14e4cb8e-blob-kzg-opening
 format: 2
 title: "Early Lighter rollup deployment commits batches only through KZG blob openings"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Through this blob check exits can be frozen, not funds taken; only an upgrade by its gatekeeper changes it."
 category: classical-exposure
@@ -120,12 +120,10 @@ The same design as Lighter's main rollup 0x3b4d794a (carded): commitBatch (142-)
 - Sourcify/Blockscout for 0xe2fcb8eb7f1192495a8b5487a4d4b74bfd78bafe: verified, name ZkLighter
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Target and master at block 26,588,000; source lines from the verified proxy and implementation; deployment calls from XATU traces.
+- The gatekeeper 0x5e05eb4c has had no transaction at all (Blockscout); its own master, an EOA (0x04AfB7Bf…4Eed3), has never called it either.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
-
-### Questions
-
-- Who controls the gatekeeper 0x5e05eb4c now, and whether Lighter considers this deployment retired.
+- 2026-12-09: checked for #681 by CPerezz:01a257f1; the gatekeeper has never been called and its own master is an EOA, settling who could act; whether the team itself still calls this deployment retired is not a chain fact, but nothing on either contract has moved since initialization, consistent with the existing judgment. Target, master and MEDIUM rating re-read and match.
