@@ -34,6 +34,14 @@ action: Have the batcher post data as calldata, not blobs, and let disputes over
 evidence_level: source
 primitive: kzg
 checks:
+- id: project-registry
+  ref: "https://github.com/ethereum-optimism/superchain-registry/blob/0faa380d124eeaacbc0560d960ac72da3622cb03/superchain/extra/addresses/addresses.json#L928"
+  says: "the Superchain Registry at this commit gives this address as chain 60808's PreimageOracle (line 928)"
+  for: [project]
+- id: project-chain
+  ref: "https://github.com/ethereum-optimism/superchain-registry/blob/0faa380d124eeaacbc0560d960ac72da3622cb03/superchain/configs/mainnet/bob.toml#L1"
+  says: "the same commit's bob.toml gives chain 60808 the name BOB (name at line 1, chain_id at line 7)"
+  for: [project]
 - id: loader
   selector: "0x70a3e3112467e177585ef070b63521c9368f9aa1"
   fn: loadBlobPreimagePart(uint256,uint256,bytes,bytes,uint256)
@@ -153,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: the superchain-registry lists this address as the PreimageOracle of chain 60808, which its configs/mainnet/bob"
   claims: "949acd4ca22d196346511e998043a32e51cd9506825002d00388d5f0c07ab8a9"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team is pinned: the Superchain Registry gives this address as chain 60808's PreimageOracle and bob.toml names chain 60808 BOB; the oracle's other checks re-run at the block."
+  claims: "2986c2b13ebd042abae1f64096aad24e9548be6ca469f21cf348dfe5ca763164"
 related: [preimageoracle-70a3e311-fault-proof-precompile]
 ---
 

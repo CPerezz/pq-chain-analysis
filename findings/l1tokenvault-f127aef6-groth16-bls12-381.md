@@ -33,6 +33,10 @@ impact: funds-loss
 action: Upgrade the vault to accept only a hash-based (STARK or WHIR) proof for withdrawals from a channel.
 evidence_level: source
 checks:
+- id: project-repo
+  ref: "https://github.com/tokamak-network/Tokamak-zk-EVM-contracts/blob/d6162851fe260a34dac70a112d831596a1f11889/bridge/CHANGELOG.md#L49"
+  says: "Tokamak Network's own changelog lists this vault proxy at line 49 and its implementation at line 50"
+  for: [project]
 - id: channel-manager
   call: "0x992e2ae206620d811832a8f697c526c4f95974b6"
   fn: getChannelManager(uint256)(address)
@@ -175,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: Tokamak Network's own repository lists this address as the L1TokenVault proxy and 0xff78b439 as its implementa"
   claims: "bee45159e5a541ae81d9c007262477c770a990e2ff4f164c4a804dca997d31bd"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team is pinned: Tokamak Network's own changelog lists this address as the L1TokenVault proxy and its implementation at a full commit; the vault's other checks re-run at the block."
+  claims: "0d2e8694804741f652eafc55cb3721b529039b66194e05e33a518077e1fefc9c"
 related: []
 ---
 
