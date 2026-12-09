@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Groth16 soundness falls to a quantum-recovered trapdoor; Hyperbridge's host manager Safe can move
   to a PQ client.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

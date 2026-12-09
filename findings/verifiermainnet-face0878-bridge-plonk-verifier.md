@@ -5,7 +5,7 @@ title: Vara bridge PLONK verifier trusts a BN254 setup a quantum attacker could 
 status: confirmed
 severity: MEDIUM
 justification: Forged proofs pass this check; Vara governance must upgrade the bridge queue to a post-quantum verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

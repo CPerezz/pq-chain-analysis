@@ -5,7 +5,7 @@ title: 'POQ pays each night''s release on a drand round a key holder knows early
 status: candidate
 severity: CRITICAL
 justification: 'Whoever recovers drand''s key knows each night''s shutter in advance and can aim at the paid band; nothing can change it.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

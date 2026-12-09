@@ -5,7 +5,7 @@ title: Taiko's reth SGX attester trusts Intel P-256 keys a quantum attacker coul
 status: candidate
 severity: LOW
 justification: A forged quote adds an SGX prover only through Taiko's registrar, and each proof also needs a ZK proof
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-9
 study:
 as_of: 2026-12-08

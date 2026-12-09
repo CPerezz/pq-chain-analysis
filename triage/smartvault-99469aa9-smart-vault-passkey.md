@@ -5,7 +5,7 @@ title: 'Splits Smart Vault whose passkey signers a quantum attacker could forge'
 status: candidate
 severity: MEDIUM
 justification: 'Two P-256 passkeys move the funds; the signers can add a post-quantum signer and remove the passkeys.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-9
 study:
 as_of: 2026-12-08

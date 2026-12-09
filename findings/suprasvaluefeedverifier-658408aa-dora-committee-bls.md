@@ -5,7 +5,7 @@ title: Supra price reports pass on a BLS committee key a quantum computer can re
 status: confirmed
 severity: LOW
 justification: False reports can pass; one owner can replace the verifier in both the pull and storage settings.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

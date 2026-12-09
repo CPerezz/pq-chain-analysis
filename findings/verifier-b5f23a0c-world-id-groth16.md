@@ -5,7 +5,7 @@ title: World ID insertion verifier trusts a Groth16 setup a quantum attacker can
 status: confirmed
 severity: MEDIUM
 justification: A recovered setup trapdoor forges insertion proofs; only the owner Safe can swap this verifier out.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

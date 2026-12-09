@@ -5,7 +5,7 @@ title: Batch order and prize draw rest on a delay proof a quantum computer can f
 status: candidate
 severity: CRITICAL
 justification: A forged delay proof picks the trade order and the draw winner; the hook is immutable and has no admin.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-37
 study:
 as_of: 2026-12-08

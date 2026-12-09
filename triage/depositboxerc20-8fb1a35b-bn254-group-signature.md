@@ -5,7 +5,7 @@ title: SKALE bridge box pays out ERC-20 tokens on a forgeable BN254 chain signat
 status: candidate
 severity: MEDIUM
 justification: A forged SKALE chain BLS signature on BN254 releases bridged tokens; SKALE can fix it only by an upgrade.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

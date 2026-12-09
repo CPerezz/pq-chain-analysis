@@ -6,7 +6,7 @@ status: candidate
 severity: LOW
 justification: Only the operator posts batches, and it can already post one without blobs, so a forged opening adds
   nothing.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-8
 study: top-callers-classification
 as_of: 2026-11-18

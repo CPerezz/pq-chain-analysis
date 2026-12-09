@@ -5,7 +5,7 @@ title: Supra's pull oracle trusts a BN254 BLS committee for fresh prices
 status: confirmed
 severity: LOW
 justification: A recovered committee key can authenticate false prices; one owner can change the pull's verifier setting.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

@@ -5,7 +5,7 @@ title: 'Tacit blocks land on quantum-forgeable SP1 proofs and pay out its TAC'
 status: candidate
 severity: HIGH
 justification: 'A forged block proof pays out all its TAC; the verifier is immutable, so only holders leaving protect it.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

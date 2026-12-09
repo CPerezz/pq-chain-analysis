@@ -5,7 +5,7 @@ title: Newton policy approvals rely on BN254 BLS quorums
 status: confirmed
 severity: LOW
 justification: Quantum forgery could defeat the policy check; the owner Safe can replace the signature handler by changing a setting.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

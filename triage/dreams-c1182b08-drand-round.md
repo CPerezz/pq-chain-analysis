@@ -5,7 +5,7 @@ title: 'Dreams grades minds on samples from a drand round a key holder knows ear
 status: candidate
 severity: CRITICAL
 justification: 'Whoever recovers drand''s key knows each round''s samples in advance and can win the pot''s bounty; nothing can change it.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

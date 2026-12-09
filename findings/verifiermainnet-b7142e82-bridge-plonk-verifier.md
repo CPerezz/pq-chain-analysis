@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: BN254 KZG setup trapdoor is quantum-recoverable; Vara governance can fix it by upgrading the queue's
   verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

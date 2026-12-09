@@ -5,7 +5,7 @@ title: "Lottery's winning numbers rest on a delay proof a quantum computer can f
 status: candidate
 severity: CRITICAL
 justification: A forged delay proof sets the winning numbers; the open game is bound to this verifier and has no refund.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-37
 study:
 as_of: 2026-12-08

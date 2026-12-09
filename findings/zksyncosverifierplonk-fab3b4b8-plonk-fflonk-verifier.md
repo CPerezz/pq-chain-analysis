@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: A forged batch proof passes the pairing check; ZKsync governance can repoint chains to a new verifier,
   no Ethereum fork.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

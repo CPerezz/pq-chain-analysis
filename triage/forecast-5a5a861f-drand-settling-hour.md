@@ -5,7 +5,7 @@ title: Forecast's settling hour rests on a BLS key a quantum attacker could reco
 status: candidate
 severity:
 justification:
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08
