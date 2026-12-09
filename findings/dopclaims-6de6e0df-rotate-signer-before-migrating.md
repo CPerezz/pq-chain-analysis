@@ -4,7 +4,7 @@ format: 2
 title: 'DopClaims: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: "The payout wallet has no DOP. The owner can select a funded wallet with an allowance."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +84,94 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-1
+  source: '0x6de6e0df4f1d1cdb78dbbd8ec1d246da00266778'
+  file: contracts/DopClaims.sol
+  line: 143
+  has: DOP.safeTransferFrom(dopWallet
+  says: 'Verified condition: DOP.safeTransferFrom(dopWallet'
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-2
+  source: '0x6de6e0df4f1d1cdb78dbbd8ec1d246da00266778'
+  file: contracts/DopClaims.sol
+  line: 150
+  has: onlyOwner
+  says: 'Verified condition: onlyOwner'
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-3
+  source: '0x6de6e0df4f1d1cdb78dbbd8ec1d246da00266778'
+  file: contracts/DopClaims.sol
+  line: 157
+  has: dopWallet = newDopWallet
+  says: 'Verified condition: dopWallet = newDopWallet'
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-4
+  call: '0x6de6e0df4f1d1cdb78dbbd8ec1d246da00266778'
+  fn: DOP()(address)
+  is: '0x97a9a15168c22b3c137e6381037e1499c8ad0978'
+  says: The required token
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-5
+  call: '0x6de6e0df4f1d1cdb78dbbd8ec1d246da00266778'
+  fn: dopWallet()(address)
+  is: '0x6e97eac711f309bf18d536a92428b13280d6f6e7'
+  says: The payout wallet
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-6
+  call: '0x97a9a15168c22b3c137e6381037e1499c8ad0978'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x6e97eac711f309bf18d536a92428b13280d6f6e7'
+  is: 0
+  says: The wallet holds no DOP
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-7
+  call: '0x97a9a15168c22b3c137e6381037e1499c8ad0978'
+  fn: allowance(address,address)(uint256)
+  args:
+  - '0x6e97eac711f309bf18d536a92428b13280d6f6e7'
+  - '0x6de6e0df4f1d1cdb78dbbd8ec1d246da00266778'
+  is: 195316851405897482755620000
+  says: Wallet allowance at the block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-8
+  call: '0x6de6e0df4f1d1cdb78dbbd8ec1d246da00266778'
+  fn: owner()(address)
+  is: '0x4607c83b39690c3a8ada0a03cc920514e48d2c8f'
+  says: The owner at the block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -99,16 +187,22 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verifySign (DopClaims.sol:204) checks ECDSA.recover against stored signerWallet, which has no code; owner-only changeSigner (:162) replaces it; no 1271 selector."
   claims: "b5afb10273f1214c21afd8c9943812c6c7c62e62b543e9b652912a4b83a4bd37"
+- who: "parithosh:01a25a85-9399, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The payout wallet has no DOP. The owner can select a funded wallet with an allowance."
+  claims: "50ad27be8348c1ef2ae8ef20d923b2f72d2763120fe9cba3945bf60235090c74"
 related: []
 ---
 
 ## What happens
 
-DopClaims checks an ECDSA signature in _verifySign and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. changeSigner changes the signer.
+DopClaims cannot pay a positive signed DOP claim because its payout wallet holds no DOP. The owner can select a funded wallet that approves this contract. If the signer then takes real code its ECDSA signatures fail; an EIP-7702 delegation still works.
 
 ## Evidence
 
-- [_verifySign](https://etherscan.io/address/0x6de6e0df4f1d1cdb78dbbd8ec1d246da00266778#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
+- [DOP claims](https://etherscan.io/address/0x6de6e0df4f1d1cdb78dbbd8ec1d246da00266778#code) transfer tokens from the payout wallet; the owner can change that wallet.
 - [changeSigner](https://etherscan.io/address/0x6de6e0df4f1d1cdb78dbbd8ec1d246da00266778#code) changes the signer; only the owner can call it.
 - The signer at the block is [0xc2fc…fbf4](https://etherscan.io/address/0xc2fc26805e9c3201cbeced85f8759f38426dfbf4), an account without code.
 
@@ -122,7 +216,7 @@ _verifySign (contracts/DopClaims.sol, line 202) recovers a signer on line 204 an
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- This closure concerns positive DOP payouts only.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -130,3 +224,4 @@ _verifySign (contracts/DopClaims.sol, line 202) recovers a signer on line 204 an
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: checked the signed path at the card block and recorded its reopening condition.

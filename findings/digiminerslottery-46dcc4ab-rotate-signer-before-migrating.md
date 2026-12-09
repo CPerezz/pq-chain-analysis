@@ -4,7 +4,7 @@ format: 2
 title: 'DigiMinersLottery: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: "Round 5 has ended. The owner can start another round and rotate the ticket signer."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,76 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-1
+  source: '0x46dcc4abb1971ae5619695bd0fb067db2a74dd8b'
+  file: DigiMinersLottery.sol
+  line: 1495
+  has: if(round.endTime < block.timestamp)
+  says: 'Verified guard or reopening control: if(round.endTime < block.timestamp)'
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-2
+  source: '0x46dcc4abb1971ae5619695bd0fb067db2a74dd8b'
+  file: DigiMinersLottery.sol
+  line: 1457
+  has: function startRound
+  says: 'Verified guard or reopening control: function startRound'
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-3
+  source: '0x46dcc4abb1971ae5619695bd0fb067db2a74dd8b'
+  file: DigiMinersLottery.sol
+  line: 1460
+  has: RoundDetails[LotteryRounds] = LotteryRound
+  says: 'Verified guard or reopening control: RoundDetails[LotteryRounds] = LotteryRound'
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-4
+  call: '0x46dcc4abb1971ae5619695bd0fb067db2a74dd8b'
+  fn: currentRound()(uint256)
+  is: 5
+  says: currentRound at the card block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-5
+  call: '0x46dcc4abb1971ae5619695bd0fb067db2a74dd8b'
+  fn: RoundDetails(uint256)(uint256,uint256,uint256,uint256,uint256)
+  args:
+  - 5
+  is:
+  - 5
+  - 1673863200
+  - 1674467999
+  - 0
+  - 0
+  says: The selected round and its start, end, sales and claims
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-6
+  call: '0x46dcc4abb1971ae5619695bd0fb067db2a74dd8b'
+  fn: owner()(address)
+  is: '0xb3f7eabd1298299e5a2512afb5f5251e775021af'
+  says: The owner at the block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -81,17 +151,23 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a85-9399, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Round 5 has ended. The owner can start another round and rotate the ticket signer."
+  claims: "35d7f4521c54b6b4c45ad40ecfdd96b1b6e9c42d7621eb8b6625b50c566a186b"
 related: []
 ---
 
 ## What happens
 
-DigiMinersLottery accepts a call to buyTickets only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. changeSignerwallet changes the signer.
+Round 5 has ended, so the lottery refuses signed ticket purchases. The owner can start a new round. If the signer then takes real code its ECDSA signatures fail; an EIP-7702 delegation still works.
 
 ## Evidence
 
-- [buyTickets](https://etherscan.io/address/0x46dcc4abb1971ae5619695bd0fb067db2a74dd8b#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
+- [Ticket purchases](https://etherscan.io/address/0x46dcc4abb1971ae5619695bd0fb067db2a74dd8b#code) use the current round and stop after its end time.
 - [changeSignerwallet](https://etherscan.io/address/0x46dcc4abb1971ae5619695bd0fb067db2a74dd8b#code) changes the signer; only the owner can call it.
 - The address recovered in its latest signature check on record is [0xd214…4f5c](https://etherscan.io/address/0xd2149d74486e2c1b1c8d5a35984835f2b6184f5c), an account without code.
 
@@ -105,7 +181,7 @@ buyTickets (DigiMinersLottery.sol, line 1475) recovers a signer on line 1485 and
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-01-26, recovering 0xd214…4f5c; 0 transactions called the address in the 90 days before the block.
+- Round 5 has ended. The owner can start another round and rotate the ticket signer.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +189,4 @@ buyTickets (DigiMinersLottery.sol, line 1475) recovers a signer on line 1485 and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: checked the signed path at the card block and recorded its reopening condition.
