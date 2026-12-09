@@ -24,9 +24,11 @@ shortcut  issue signed-shortcut-lost: a token whose permit and/or delegateBySig 
           only other deployers' own deployments, a token whose whole supply sits at the zero address (a pair whose
           liquidity left, which reviewers removed as retired), a token whose symbol or name is one of the registry's
           priced tokens at another address (a fake: its card's title would read as the real token's), code whose
-          name says implementation, template, master, proxy or logic, and an approve or delegate with more than one
+          name says implementation, template, master, proxy or logic, an approve or delegate with more than one
           body in the source (a card must cite the one that runs, the most derived override: two of #200's sampled
-          cards cited the base approve).
+          cards cited the base approve), and a delegateBySig whose votes do not read the token's own delegation: a
+          votes getter with more than one body (an override, as TokenTapas sums other tokens' votes: #290, #318), or
+          none that reads the token's checkpoints.
 
           What else runs a row's code at the block comes from the study's scan (data/runs.tsv.gz, run_by()): the
           proxies that point at the address; of its code family, the other direct copies and how many its own
@@ -221,6 +223,31 @@ def direct(files, name: str):
     return next(((path, first) for path, first, body in bodies(files, name) if ACTS_FOR_CALLER.search("\n".join(code_of(body)))), None)
 
 
+VOTES = re.compile(r"get\w*Votes\w*")  # getVotes, getPastVotes, getCurrentVotes, getPriorVotes, getVotesAtBlock
+CHECKPOINTS = re.compile(r"\b\w*[cC]heckpoints?\w*\s*\[")  # a read of checkpoint storage (_checkpoints[a], checkpoints[a][n]), not a cast to ICompCheckpointable
+
+
+def own_votes(files) -> str | None:
+    """Why a delegation card cannot be written from FILES, or None: the votes a delegation moves must be the ones this
+    token's votes getters report. Every body of an overridden getter must read the token's checkpoints or call a base
+    contract's getter (`super.`, `ERC20Votes.`), as Blur's adds locked tokens to ERC20Votes.getVotes; TokenTapas's sums
+    other tokens' votes and never reads its own delegation (#290, #318). And one getter must read the checkpoints,
+    itself or through another getter it calls unqualified (OpenZeppelin's getCurrentVotes calls getVotes)."""
+    bases = "|".join(re.escape(n) for n in set(re.findall(r"\bcontract\s+(\w+)", "\n".join(x for _, lines in files for x in lines)))) or "super"
+    found = {}
+    for path, name, first, body in functions(files):
+        if VOTES.fullmatch(name):
+            found.setdefault(name, []).append("\n".join(code_of(body)))
+    if not found:
+        return "no votes getter in the source (its votes may be kept by another contract): whether its delegation counts is for a reader"
+    for name, texts in found.items():
+        if len(texts) > 1 and not all(CHECKPOINTS.search(t) or re.search(rf"\b(?:super|{bases})\s*\.\s*{name}\s*\(", t) for t in texts):
+            return f"{name} has an override that neither reads this token's checkpoints nor calls its base: whether its delegation counts is for a reader"
+    reads = {n for n, ts in found.items() if any(CHECKPOINTS.search(t) for t in ts)}
+    reads |= {n for n, ts in found.items() if any(re.search(rf"(?<![\w.]){m}\s*\(", t) for t in ts for m in reads if m != n)}
+    return None if reads else "no votes getter in the source reads this token's checkpoints: whether its delegation counts is for a reader"
+
+
 def library_recovers(files) -> tuple[set[str], set[str]]:
     """(paths, names): the files that declare `library ECDSA` (OpenZeppelin, Solady), and the names of their functions
     that recover a signature, directly or through another such function (tryRecoverCalldata calls tryRecover)."""
@@ -344,6 +371,9 @@ def shortcut(key: str, d: dict, folder) -> tuple[dict | None, str]:
             return None, why
         if len(bodies(files, "delegate")) > 1:
             return None, "delegate has more than one body in the source (an override, or another contract's): which one runs is for a reader"
+        why = own_votes(files)
+        if why:
+            return None, why
         dele = direct(files, "delegate")
         if not dele:
             return None, "no delegate body that acts for the caller in the source"
