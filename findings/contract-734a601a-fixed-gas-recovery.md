@@ -2,7 +2,7 @@
 id: contract-734a601a-fixed-gas-recovery
 format: 2
 title: A standalone signature-recovery check will die for good once EIP-8151 is live
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: No admin, owner or upgrade path exists anywhere in this code, so the fixed-gas check cannot be fixed.
 category: breaks-at-activation
@@ -42,7 +42,7 @@ checks:
   bytecode: "0x734a601a7d8ea8395dfbbfa18f3bfad27e4fae2d"
   has: "6103e081526004361015610013575f80fd5b5f3560e01c63c7247b4914610026575f80fd5b"
   says: the dispatcher has exactly one selector, 0xc7247b49, and rejects every other call
-  for: [what, notes]
+  for: [what, evidence-2, notes]
 - id: no-proxy
   storage: "0x734a601a7d8ea8395dfbbfa18f3bfad27e4fae2d"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
@@ -72,7 +72,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25bae-faff, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The bytecode's 3,000-gas literal to ecrecover is below EIP-8151's 3,200 warm minimum, and the single-selector code has no update path; bytecode-only evidence is allowed."
+  claims: "98f0fd00e29c210a29bd7c43be69686320e19a29742ed66baeffacb9459eef07"
 related: []
 ---
 
@@ -95,14 +101,10 @@ The contract exposes one external function, selector `0xc7247b49` (five words of
 
 - `eth_getCode` at block 26,590,000: 24,574 bytes, one selector in the dispatcher (`0xc7247b49`); not verified on Sourcify or Blockscout.
 - No EIP-1967, EIP-1822, beacon or ZeppelinOS proxy slots; no `upgradeTo`, `upgradeToAndCall` or `owner` selector anywhere in the single-selector code: no live key or path can change this contract or move its logic elsewhere.
-- Created at block 26,445,158 by an EOA (0x47da8dbA29f6eD62fCD95aCDAaEDa07d6a947147) that has gone on to deploy and call many other, unrelated contracts; this address itself has received no transaction and no internal call since (Blockscout: 0 direct and 0 internal transactions to it), and has emitted no event. Holds 0 ETH and no priced token.
-- Not established: who, if anyone, meant to call this once; `action` and the deployer's intent are left open below.
-
-### Questions
-
-- Nothing has ever called this address, so there is no transaction to replay with the new gas price to show the wrong verdict in practice; the evidence rests on the bytecode's gas constant alone, as PQ-14's Detection note allows.
-- Who the deployer (0x47da8dbA…) is and whether this was meant to go live is not established.
+- Created at block 26,445,158 by an EOA (0x47da8dbA29f6eD62fCD95aCDAaEDa07d6a947147) that has gone on to deploy and call many other, unrelated contracts; this address itself has received no transaction and no internal call since (Blockscout: 0 direct and 0 internal transactions to it), and has emitted no event. Holds 0 ETH and no priced token. Nothing has ever called it, so there is no transaction to replay with the new gas price; the evidence rests on the bytecode's gas constant alone, as PQ-14's Detection note allows.
+- Not established: who the deployer is and who, if anyone, meant to call this once; `contract.project` stays empty and no claim on the card depends on it.
 
 ### History
 
 - 2026-12-09: reported; created at block 26,445,158, deployed after the study's snapshot (task #465).
+- 2026-12-09: confirmed for #671 by a participant other than the finder (parithosh:01a25bae-faff). Settled both questions: with zero calls ever, bytecode-only evidence is what PQ-14's Detection note allows, and the unknown deployer leaves `contract.project` empty, which no claim depends on.

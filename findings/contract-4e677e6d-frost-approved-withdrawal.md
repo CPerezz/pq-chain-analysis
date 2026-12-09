@@ -2,7 +2,7 @@
 id: contract-4e677e6d-frost-approved-withdrawal
 format: 2
 title: A custody contract releases vault withdrawals on a forgeable FROST signature
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: A forged FROST signature gets any operation approved for the vault; the contract has no admin to fix it.
 category: quantum-exposure
@@ -104,7 +104,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25bae-faff, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A real FROST-approved operation is recorded approved and executed and the vault's claim transaction succeeded; no update path exists, so the exposure is as claimed."
+  claims: "f9c483b247b9ae84f693e2ca6425ed3df7d2bc7d9dbb3b724926a3d900fcd6fb"
 related: []
 ---
 
@@ -129,10 +135,7 @@ This contract records operations a 2-of-2 FROST group has approved, and lets the
 - The vault (`0xad083319...`), the coordinator (`0x1e7aaacb...`), the BIP-340 verifier (`0xf06b5cd2...`) and the group-key registry (`0x94185d6b...`) are the same system; the latter three are reported separately (triage `contract-1e7aaacb-frost-signing-sessions`, `contract-f06b5cd2-bip340-schnorr-verifier`, `contract-94185d6b-frost-group-key`), which do the curve arithmetic this contract trusts without doing any of its own.
 - Not established: the real-dollar value the vault will hold once funded; at block 26,590,000 the vault holds $0 (its share token has 0 supply), so `value.usd` here is $0 and `whose` is the custody operator's design, not yet any depositor's money.
 
-### Questions
-
-- Whether the FROST group behind coordinator `0x1e7aaacb...` could ever be replaced in place (a new DKG ceremony reusing the same coordinator address) is a question for that contract's own finding; from this contract's own code, the coordinator address is immutable and there is no way to point this one at a different coordinator or group.
-
 ### History
 
 - 2026-12-09: reported; created at block 26,574,117, in the same transaction as the vault (`0x3fF8a8cb...` as the immediate deployer via the factory), deployed after the study's snapshot (task #465).
+- 2026-12-09: confirmed for #671 by a participant other than the finder (parithosh:01a25bae-faff). Settled the one question: whether the coordinator's group can be replaced belongs to the coordinator's own finding; this contract cannot be repointed (no owner, upgrade function or proxy).

@@ -2,7 +2,7 @@
 id: contract-ad083319-frost-gated-vault
 format: 2
 title: A Bitcoin-yield vault's operator actions gate on a forgeable FROST signature
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: A forged FROST signature gets any vault operation approved and claimed; the vault has no admin to fix it.
 category: quantum-exposure
@@ -94,7 +94,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25bae-faff, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The vault consumes the custody DAO's FROST-approved operations (claim transaction and event) and has no owner, upgrade or proxy slot to repoint; the rating follows the rubric."
+  claims: "f64147a5c7d69c07e0adfd853ab8c94d26c26b053227d4aceab96ad667e94437"
 related:
 - contract-4e677e6d-frost-approved-withdrawal
 ---
@@ -123,3 +129,4 @@ The vault's bytecode computes an operation id by calling `0x4e677e6d...` (the cu
 ### History
 
 - 2026-12-09: reported; created at block 26,574,117, deployed after the study's snapshot (task #465).
+- 2026-12-09: confirmed for #671 by a participant other than the finder (parithosh:01a25bae-faff), as filed.
