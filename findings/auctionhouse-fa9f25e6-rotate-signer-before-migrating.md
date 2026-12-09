@@ -4,7 +4,7 @@ format: 2
 title: 'AuctionHouse: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The allowlist window ended in May 2023. If the owner sets a new window, a signer with real code breaks allowlist mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,48 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0xfa9f25e6e7065ae49705cc1a1e5a261462c2295a'
+  file: 'contracts/artist/10_jon_waltz/AuctionHouse.sol'
+  lines:
+  - 586
+  - 588
+  has: 'block.timestamp >= allowListStartDateTime &&'
+  says: 'allowlistMint, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xfa9f25e6e7065ae49705cc1a1e5a261462c2295a'
+  fn: 'allowListEndDateTime()(uint256)'
+  is: 1683743400
+  says: 'At the block allowListEndDateTime() is 1683743400, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xfa9f25e6e7065ae49705cc1a1e5a261462c2295a'
+  file: 'contracts/artist/10_jon_waltz/AuctionHouse.sol'
+  lines:
+  - 336
+  - 339
+  has: 'function setTimes(uint256 allowListStart, uint256 _duration) public onlyOwner{'
+  says: 'The owner can set a new window with setTimes'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xfa9f25e6e7065ae49705cc1a1e5a261462c2295a'
+  fn: 'owner()(address)'
+  is: '0x9daf56fb5d08b1dad7e6a46e0d5e814f41d1b7f9'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,17 +150,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verifySignature (AuctionHouse.sol:487-489) accepts only the stored allowlistSigner, a codeless account; no 1271 selector; setAllowlistSigner (351) is onlyAdmin, held by a live EOA."
   claims: "763400f021131f3bce0556a5f2205c26d6a43f0012057b979aa4efcb0b05253e"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's dormant reading holds on the node: allowlistMint, the signed entry, reverts unless this guard holds; At the block allowListEndDateTime() is 1683743400, so the guard fails; The owner can set a new window with setTimes; The owner is an account without code that can reopen it. Every claim of the card is backed by a check that passed; the migration notice and rating stand."
+  claims: "83f051c7cfec44103e2c166a0ce7cd3ca2532bb2b28eb9b86d1dbeab273b484d"
 related: []
 ---
 
 ## What happens
 
-AuctionHouse checks an ECDSA signature in verifySignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setAllowlistSigner changes the signer.
+AuctionHouse checks the signer's ECDSA signature for allowlist mints, but the allowlist window ended in May 2023. The owner can set a new window; then a signer that takes real code breaks allowlist mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [verifySignature](https://etherscan.io/address/0xfa9f25e6e7065ae49705cc1a1e5a261462c2295a#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setAllowlistSigner](https://etherscan.io/address/0xfa9f25e6e7065ae49705cc1a1e5a261462c2295a#code) changes the signer; only a role holder can call it.
+- [setAllowlistSigner and setTimes](https://etherscan.io/address/0xfa9f25e6e7065ae49705cc1a1e5a261462c2295a#code) change the signer and set a new allowlist window, which ended in May 2023; a role holder and the owner can call them.
 - The signer at the block is [0xa8ea…fb91](https://etherscan.io/address/0xa8eaa9dc2d49624d0ca0bdefa30a6e2a957efb91), an account without code.
 
 ## Reviewer notes
@@ -131,7 +179,7 @@ verifySignature (contracts/artist/10_jon_waltz/AuctionHouse.sol, line 483) recov
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: allowListEndDateTime() is 1683743400, in May 2023, so allowlistMint, the signed entry, reverts at lines 586-588. The owner, an account without code that has sent transactions, can set a new window with setTimes (line 336); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +187,4 @@ verifySignature (contracts/artist/10_jon_waltz/AuctionHouse.sol, line 483) recov
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the reading for #587 states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'This contract: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'AllowListSale is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xaad6f0367060019eef598a62c53df34df11a4472'
+  file: 'Gridcraft_MintCoordinator.sol'
+  line: 63
+  has: 'require (allowSaleIsActive, "Not active");'
+  says: 'allowListSale reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xaad6f0367060019eef598a62c53df34df11a4472'
+  fn: 'allowSaleIsActive()(bool)'
+  is: false
+  says: 'allowSaleIsActive at the block: allowListSale is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xaad6f0367060019eef598a62c53df34df11a4472'
+  file: 'Gridcraft_MintCoordinator.sol'
+  lines: [219, 220]
+  has: 'function toggleAllowSale() external onlyOwner { allowSaleIsActive = !allowSaleIsActive;'
+  says: 'the owner can turn it on with toggleAllowSale'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xaad6f0367060019eef598a62c53df34df11a4472'
+  fn: 'owner()(address)'
+  is: '0xddd29670c4b424df5b79c879e37c8939ecc835e7'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,17 +124,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: matchSignerAdmin (line 264) compares an ECDSA recovery with the stored signer, there is no 1271 selector, owner-only setSigner (line 241) rotates it, and the signer 0xe506\u20265da1 has no code."
   claims: "7c315b4aeaedbb4da0892262cc09a4a99ace01ea023238a340dc97e4cb4c9160"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: allowListSale is shut at the block (allowSaleIsActive() read; Gridcraft_MintCoordinator.sol:63); the owner can reopen it with toggleAllowSale (line 219); recovery against the signer, no 1271 selector."
+  claims: "6b4affe26995a0701ee14548b106e1ef146278aaa08e841094632c78aa76b63f"
 related: []
 ---
 
 ## What happens
 
-This contract checks an ECDSA signature in matchSignerAdmin and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Gridcraft_MintCoordinator's allowListSale checks the stored signer's ECDSA signature and is shut at the block: allowSaleIsActive is off. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [matchSignerAdmin](https://etherscan.io/address/0xaad6f0367060019eef598a62c53df34df11a4472#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xaad6f0367060019eef598a62c53df34df11a4472#code) changes the signer; only the owner can call it.
+- [setSigner and toggleAllowSale](https://etherscan.io/address/0xaad6f0367060019eef598a62c53df34df11a4472#code) change the signer and reopen allowListSale, which is shut at the block.
 - The signer at the block is [0xe506…5da1](https://etherscan.io/address/0xe506dbca845412c04b6d4f7210d64098f58c5da1), an account without code.
 
 ## Reviewer notes
@@ -121,7 +153,7 @@ matchSignerAdmin (contracts/Gridcraft_MintCoordinator.sol, line 263) recovers a 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: allowSaleIsActive() is false at the block, so allowListSale reverts (line 63). The owner, an account without code that has sent transactions, can turn it on with toggleAllowSale (line 219); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +161,4 @@ matchSignerAdmin (contracts/Gridcraft_MintCoordinator.sol, line 263) recovers a 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

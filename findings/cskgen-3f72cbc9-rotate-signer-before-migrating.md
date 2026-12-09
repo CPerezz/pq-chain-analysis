@@ -4,7 +4,7 @@ format: 2
 title: 'CSKGen: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Every mint window ended in 2023, so the NFT mint reverts. The admin can set new ones; then real code breaks mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,113 @@ checks:
   - evidence-3
   - justification
   - what
+- id: mint-path
+  source: '0x3f72cbc959e11833019b6263c96b5fd0c6e03242'
+  file: contracts/CSKGen.sol
+  line: 214
+  has: nftCore.mint(msg.sender, results, INFTCORE.MintType.Mint);
+  says: genToken's state change is the mint call to its NFT core
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: mint-permission
+  source: '0x0d7d3a744da812c51b489e0b2e5b88fc38a84256'
+  file: contracts/CSKNFT.sol
+  line: 295
+  has: require(cskGen == _msgSender(), "permission denied");
+  says: The NFT's mint accepts only the gen its cskGen names
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: gen-wiring
+  call: '0x0d7d3a744da812c51b489e0b2e5b88fc38a84256'
+  fn: cskGen()(address)
+  is: '0x9e0d557041c9ef5eed9c2a10db28b449d41aafc1'
+  says: The NFT's cskGen is another copy of the gen at the block, so this gen's mint calls revert on the permission check too
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: mint-window
+  source: '0x0d7d3a744da812c51b489e0b2e5b88fc38a84256'
+  file: contracts/CSKNFT.sol
+  line: 302
+  has: require(block.timestamp <= mintDates.MINT_END_DATE, "ended.");
+  says: The NFT's mint requires its window to be open (the same shape guards the whitelist and waitlist branches)
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: windows-ended
+  call: '0x0d7d3a744da812c51b489e0b2e5b88fc38a84256'
+  fn: mintDates()(uint256,uint256,uint256,uint256,uint256,uint256)
+  is: [1687618800, 1687633199, 1687633200, 1687651199, 1687651200, 1687662000]
+  says: Every window (whitelist, waitlist, mint) ended on 2023-06-25, so the NFT's mint reverts at the block
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: periods-setter
+  source: '0x0d7d3a744da812c51b489e0b2e5b88fc38a84256'
+  file: contracts/CSKNFT.sol
+  lines:
+  - 241
+  - 248
+  has: function setPeriods(
+  says: A TIMELOCK_DEV_ROLE holder can set new windows and reopen the mint
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: gen-setter
+  source: '0x0d7d3a744da812c51b489e0b2e5b88fc38a84256'
+  file: contracts/CSKNFT.sol
+  lines:
+  - 349
+  - 353
+  has: function setCSKGen(address newCSKGen) public onlyRole(TIMELOCK_DEV_ROLE) {
+  says: A TIMELOCK_DEV_ROLE holder can point the NFT's cskGen back at this copy
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: admin-role
+  call: '0x0d7d3a744da812c51b489e0b2e5b88fc38a84256'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0xd7e32913932a04e9d13c490bfbabbff848dec706'
+  is: true
+  says: The NFT's deployer 0xd7e32913932a04e9d13c490bfbabbff848dec706 holds its DEFAULT_ADMIN_ROLE, so it can grant TIMELOCK_DEV_ROLE
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: admin-code
+  code: '0xd7e32913932a04e9d13c490bfbabbff848dec706'
+  is: empty
+  says: 'the admin''s account has no code: an ECDSA key controls it'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: admin-live
+  nonce: '0xd7e32913932a04e9d13c490bfbabbff848dec706'
+  min: 1
+  says: The admin's account has sent transactions, so it can grant the role
+  for:
+  - what
+  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -107,18 +214,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: genToken checks the ECDSA recovery against stored signWallet (CSKGen.sol:259-260), which has no code. The timelock holds TIMELOCK_DEV_ROLE, so setSignWallet (line 135) can still rotate the signer."
   claims: "b4d0010c583d41b3941e8795d64ffacc6b0cb7ff909221cc213e8c6c33eb9fea"
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The NFT's mint (CSKNFT.sol:290) needs open windows (line 302, all ended 2023-06-25) and its wired gen (line 295) is 0x9e0d5570, not this copy; the NFT admin can setPeriods (line 241) and setCSKGen (line 349)."
+  claims: "e6126ae04a72e7a1617b2902d400f17748b93bf2660fd3db873c4200dde5543f"
 related: []
 ---
 
 ## What happens
 
-CSKGen accepts a call to genToken only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignWallet changes the signer.
+CSKGen checks the stored signer's ECDSA signature for genToken mints, but the NFT it mints to ended its windows (2023) and now serves another gen copy. The NFT admin can set new windows and rewire; then real code breaks mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
-- [genToken](https://etherscan.io/address/0x3f72cbc959e11833019b6263c96b5fd0c6e03242#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignWallet](https://etherscan.io/address/0x3f72cbc959e11833019b6263c96b5fd0c6e03242#code) changes the signer; only a role holder can call it.
-- The signer at the block is [0xf12c…711a](https://etherscan.io/address/0xf12cd914a5e1c74408014b83022ba16f8e95711a), an account without code.
+- [genToken](https://etherscan.io/address/0x3f72cbc959e11833019b6263c96b5fd0c6e03242#code) recovers the signature with ECDSA against the stored signer; its mint call (line 214) lands in the NFT's [mint](https://etherscan.io/address/0x0d7d3a744da812c51b489e0b2e5b88fc38a84256#code), which accepts only its wired gen (line 295) inside its windows (line 302).
+- [setSignWallet](https://etherscan.io/address/0x3f72cbc959e11833019b6263c96b5fd0c6e03242#code) changes the signer; [setPeriods and setCSKGen](https://etherscan.io/address/0x0d7d3a744da812c51b489e0b2e5b88fc38a84256#code) set new windows and rewire the gen, both TIMELOCK_DEV_ROLE.
+- Every NFT window ended on 2023-06-25 and its cskGen is [0x9e0d…afc1](https://etherscan.io/address/0x9e0d557041c9ef5eed9c2a10db28b449d41aafc1). The NFT's admin is [0xd7e3…c706](https://etherscan.io/address/0xd7e32913932a04e9d13c490bfbabbff848dec706), an account without code.
 
 ## Reviewer notes
 
@@ -130,7 +243,7 @@ genToken (contracts/CSKGen.sol, line 252) recovers a signer on line 259 and test
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: the NFT's mint (CSKNFT.sol, line 290) requires its windows (line 302; all ended 2023-06-25) and admits only its wired gen (line 295), which is 0x9e0d5570, not this copy. The NFT's admin, an account without code that has sent transactions, can grant TIMELOCK_DEV_ROLE and then set new windows and rewiring (lines 241, 349); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -138,3 +251,4 @@ genToken (contracts/CSKGen.sol, line 252) recovers a signer on line 259 and test
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the ended NFT mint windows and this copy's lost gen wiring, and the NFT admin's way to reopen both; migration notice and rating stand.

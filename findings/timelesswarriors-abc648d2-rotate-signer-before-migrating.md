@@ -4,7 +4,7 @@ format: 2
 title: 'TimelessWarriors: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The signed sales are locked at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,39 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xabc648d23c3674fcd80dd9cfc6486ee96a0cca2e'
+  file: 'TimelessWarriors.sol'
+  line: 179
+  has: 'require(phase == SalePhase.PreSale, "TW: Presale event is not active.");'
+  says: 'presaleMintTWX reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xabc648d23c3674fcd80dd9cfc6486ee96a0cca2e'
+  fn: 'phase()(uint8)'
+  is: 0
+  says: 'phase at the block: presaleMintTWX is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xabc648d23c3674fcd80dd9cfc6486ee96a0cca2e'
+  file: 'TimelessWarriors.sol'
+  lines: [131, 132]
+  has: 'function enterPhase(SalePhase _phase) external onlyOwner { phase = _phase;'
+  says: 'the owner can enter a sale phase with enterPhase'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xabc648d23c3674fcd80dd9cfc6486ee96a0cca2e'
+  fn: 'owner()(address)'
+  is: '0x670c0544c2dbe8615017f34746b197ec94488b44'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-also-1
+  source: '0xabc648d23c3674fcd80dd9cfc6486ee96a0cca2e'
+  file: 'TimelessWarriors.sol'
+  lines: [232, 235]
+  has: 'require( phase == SalePhase.LimitedSale, "TW: Limited sale is not active." );'
+  says: 'reserveMintTWX, another signed entry, reverts unless this holds'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,17 +141,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _validateSignature (lines 337-340) compares ECDSA.recover with the stored adminSigner, no 1271 selector; onlyOwner setAdminSigner (line 72) rotates it; signer 0x670c\u20268b44 has no code."
   claims: "1d67b46b8ccd6bda55db7650c04fdb71608e36dadf85128f82e488a345d7f6df"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMintTWX is shut at the block (phase() read; TimelessWarriors.sol:179); the owner can reopen it with enterPhase (line 131); recovery against the signer, no 1271 selector."
+  claims: "40233a8933d8c418f4ea1710b7c035999edb1a975e2396acd608f49a37d4e52b"
 related: []
 ---
 
 ## What happens
 
-TimelessWarriors checks an ECDSA signature in _validateSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setAdminSigner changes the signer.
+TimelessWarriors's presaleMintTWX checks the stored signer's ECDSA signature, and at the block presaleMintTWX is shut: the sale phase is Locked. The owner can enter a sale phase; then a signer that takes real code breaks presaleMintTWX. The signer can be replaced first.
 
 ## Evidence
 
 - [_validateSignature](https://etherscan.io/address/0xabc648d23c3674fcd80dd9cfc6486ee96a0cca2e#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setAdminSigner](https://etherscan.io/address/0xabc648d23c3674fcd80dd9cfc6486ee96a0cca2e#code) changes the signer; only the owner can call it.
+- [setAdminSigner and enterPhase](https://etherscan.io/address/0xabc648d23c3674fcd80dd9cfc6486ee96a0cca2e#code) change the signer and reopen presaleMintTWX, which is shut at the block.
 - The signer at the block is [0x670c…8b44](https://etherscan.io/address/0x670c0544c2dbe8615017f34746b197ec94488b44), an account without code.
 
 ## Reviewer notes
@@ -131,7 +170,7 @@ _validateSignature (contracts/TimelessWarriors.sol, line 334) recovers a signer 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: phase() is 0, Locked, so presaleMintTWX reverts at line 179 and reserveMintTWX at line 232. The owner, an account without code that has sent transactions, can enter a sale phase with enterPhase (line 131); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +178,4 @@ _validateSignature (contracts/TimelessWarriors.sol, line 334) recovers a signer 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

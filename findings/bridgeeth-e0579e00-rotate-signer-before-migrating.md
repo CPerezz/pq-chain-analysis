@@ -4,7 +4,7 @@ format: 2
 title: 'BridgeEth: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The bridge is paused. If the owner unpauses it, a signer with real code breaks signed bridge transfers.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0xe0579e00dcbf6d5a3b9c22dad4741594aca10c80'
+  file: 'contracts/BridgeEth.sol'
+  line: 66
+  has: 'require(!paused(), "ERC20Pausable: token transfer while contract paused");'
+  says: 'burn, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xe0579e00dcbf6d5a3b9c22dad4741594aca10c80'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'At the block paused() is true, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xe0579e00dcbf6d5a3b9c22dad4741594aca10c80'
+  file: 'contracts/BridgeBase.sol'
+  lines:
+  - 60
+  - 61
+  has: 'function unPauseContract() external virtual onlyOwner {'
+  says: 'The owner can unpause it with unPauseContract'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xe0579e00dcbf6d5a3b9c22dad4741594aca10c80'
+  fn: 'owner()(address)'
+  is: '0xbd132b0a0a82906cbfac226eaebb87297bac4509'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,17 +138,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: burn (BridgeEth.sol:18) accepts only ecrecover == stored admin, no 1271 selector; owner-only setAdmin rotates it; admin 0xa810\u20267b47 has no code; owner is a live account."
   claims: "eabbc00bcff8ea83f68bc942f88e388f89f301210a6c886f314d43f9dc643338"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's dormant reading holds on the node: burn, the signed entry, reverts unless this guard holds; At the block paused() is true, so the guard fails; The owner can unpause it with unPauseContract; The owner is an account without code that can reopen it. Every claim of the card is backed by a check that passed; the migration notice and rating stand."
+  claims: "bcc29517f0e216341a254e0b0ae3f1732e944d823e3c94e9177337ad90f36943"
 related: []
 ---
 
 ## What happens
 
-BridgeEth accepts a call to burn only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setAdmin changes the signer.
+BridgeEth checks the signer's ECDSA signature for signed bridge transfers, but the bridge is paused. The owner can unpause it; then a signer that takes real code breaks signed bridge transfers. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [burn](https://etherscan.io/address/0xe0579e00dcbf6d5a3b9c22dad4741594aca10c80#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setAdmin](https://etherscan.io/address/0xe0579e00dcbf6d5a3b9c22dad4741594aca10c80#code) changes the signer; only the owner can call it.
+- [setAdmin and unPauseContract](https://etherscan.io/address/0xe0579e00dcbf6d5a3b9c22dad4741594aca10c80#code) change the signer and unpause the bridge, which is paused; only the owner can call them.
 - The signer at the block is [0xa810…7b47](https://etherscan.io/address/0xa810f74c7df59dd4504a34f28a686cae23417b47), an account without code.
 
 ## Reviewer notes
@@ -121,7 +167,7 @@ burn (contracts/BridgeEth.sol, line 9) recovers a signer on line 18 and tests it
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: paused() is true, so burn and mint, the signed entries, revert in _beforeTokenTransfer at line 66. The owner, an account without code that has sent transactions, can unpause the bridge with unPauseContract (BridgeBase.sol, line 60); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +175,4 @@ burn (contracts/BridgeEth.sol, line 9) recovers a signer on line 18 and tests it
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the reading for #587 states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

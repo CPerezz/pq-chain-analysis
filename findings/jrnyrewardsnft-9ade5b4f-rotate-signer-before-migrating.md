@@ -4,7 +4,7 @@ format: 2
 title: 'JRNYRewardsNFT: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'No signer is set. If the admin sets one, a signer with real code breaks signed mints; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,71 @@ checks:
   - evidence-2
   - justification
   - what
+- id: zero-refused
+  source: '0x9ade5b4f0e8370db23e1934eba3c0b93804dc174'
+  file: JRNYRewardsNFT.sol
+  lines:
+  - 219
+  - 220
+  has: 'if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature);'
+  says: The ECDSA library refuses a signature that recovers no address, so a signer of zero matches nothing
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: admin-slot
+  storage: '0x9ade5b4f0e8370db23e1934eba3c0b93804dc174'
+  slot: 3
+  is: '0x0000000000000000000000000b49a0289242e82d831970253f0d25776408e427'
+  says: Slot 3 holds admin, so the contract's own variables start at slot 3 and signer is slot 9
+  for:
+  - notes
+- id: signer-zero
+  storage: '0x9ade5b4f0e8370db23e1934eba3c0b93804dc174'
+  slot: 9
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: signer (slot 9) is zero at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: signer-setter
+  source: '0x9ade5b4f0e8370db23e1934eba3c0b93804dc174'
+  file: JRNYRewardsNFT.sol
+  lines:
+  - 1671
+  - 1672
+  has: 'function changeApprovedSigner(address newSigner) external onlyAdmin { signer = newSigner;'
+  says: The admin can set the signer
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: admin
+  call: '0x9ade5b4f0e8370db23e1934eba3c0b93804dc174'
+  fn: admin()(address)
+  is: '0x0b49a0289242e82d831970253f0d25776408e427'
+  says: The admin can set the signer
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: admin-code
+  code: '0x0b49a0289242e82d831970253f0d25776408e427'
+  is: empty
+  says: The admin has no code
+  for:
+  - evidence-3
+  - notes
+- id: admin-nonce
+  nonce: '0x0b49a0289242e82d831970253f0d25776408e427'
+  min: 1
+  says: The admin's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -71,18 +136,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signer slot 9 is zero and ECDSA refuses a zero recovery (lines 219-220); the admin can changeApprovedSigner (1671); no 1271"
+  claims: "ab04a5abfba7069a45c5097058921c2f827f97643103ca4728f5bf696b1f712f"
 related: []
 ---
 
 ## What happens
 
-JRNYRewardsNFT checks an ECDSA signature in matchSignerAdmin and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. changeApprovedSigner changes the signer.
+JRNYRewardsNFT's authorizedMint is dormant: its stored signer is zero, and the ECDSA library refuses a signature that recovers no address. The admin can set a signer; then mints need its ECDSA signature and fail if that signer takes real code. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [matchSignerAdmin](https://etherscan.io/address/0x9ade5b4f0e8370db23e1934eba3c0b93804dc174#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [changeApprovedSigner](https://etherscan.io/address/0x9ade5b4f0e8370db23e1934eba3c0b93804dc174#code) changes the signer; only a role holder can call it.
+- [authorizedMint](https://etherscan.io/address/0x9ade5b4f0e8370db23e1934eba3c0b93804dc174#code) checks an ECDSA signature in matchSignerAdmin against the stored signer; the library refuses a recovery of zero.
+- [changeApprovedSigner](https://etherscan.io/address/0x9ade5b4f0e8370db23e1934eba3c0b93804dc174#code) sets the signer; only the admin can call it.
+- The signer (slot 9) is zero at the block; the admin is [0x0b49…e427](https://etherscan.io/address/0x0b49a0289242e82d831970253f0d25776408e427), an account without code.
 
 ## Reviewer notes
 
@@ -94,7 +166,7 @@ matchSignerAdmin (JRNYRewardsNFT.sol, line 1659) recovers a signer on line 1660 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 17 transactions called the address in the 90 days before the block.
+- The signature path is dormant: signer (slot 9) is zero, and the ECDSA library (line 219) refuses a signature that recovers no address, so authorizedMint (line 1607) always reverts. The admin, an account without code that has sent transactions, can set a signer with changeApprovedSigner (line 1671); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -102,3 +174,4 @@ matchSignerAdmin (JRNYRewardsNFT.sol, line 1659) recovers a signer on line 1660 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states that no signer is set and that the admin can set one with changeApprovedSigner; migration notice and rating stand.

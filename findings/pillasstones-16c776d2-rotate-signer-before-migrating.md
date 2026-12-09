@@ -4,7 +4,7 @@ format: 2
 title: 'PillasStones: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Minting is off. If the owner turns it on, a signer with real code breaks both burn-to-mint calls.
+justification: 'BurnToMint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -148,6 +148,32 @@ checks:
   has: 'if (ECDSA.recover(digest, sig) != signer) revert BadSignature();'
   says: burnToMintBatch recovers each signature with ECDSA against the stored signer
   for: [what, evidence-1, notes]
+- id: shut-condition
+  source: '0x16c776d2ac7b7ab74dea14fd73656e96f9a3887f'
+  file: 'PillasStones.sol'
+  line: 131
+  has: 'if (!mintActive) revert MintInactive();'
+  says: 'burnToMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x16c776d2ac7b7ab74dea14fd73656e96f9a3887f'
+  fn: 'mintActive()(bool)'
+  is: false
+  says: 'mintActive at the block: burnToMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x16c776d2ac7b7ab74dea14fd73656e96f9a3887f'
+  file: 'PillasStones.sol'
+  lines: [251, 252]
+  has: 'function setMintActive(bool active) external onlyOwner { mintActive = active;'
+  says: 'the owner can turn it on with setMintActive'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x16c776d2ac7b7ab74dea14fd73656e96f9a3887f'
+  fn: 'owner()(address)'
+  is: '0xc555b97413b53dacf142a93399268f2a62d793f0'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -175,17 +201,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: burnToMint (131) and burnToMintBatch (161, 168) both revert while mintActive() is false, then recover against the stored signer (139, 188); setMintActive (251) is owner-only."
   claims: "fc3083586c7b2bf5d943e3f5909963cff76b8be51b2df64b6eb7527ad224a029"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: burnToMint is shut at the block (mintActive() read; PillasStones.sol:131); the owner can reopen it with setMintActive (line 251); recovery against the signer, no 1271 selector."
+  claims: "5075908a9cf97b20b97371a00f8c78141e6919038b2b55a64261d74f04cd0a13"
 related: []
 ---
 
 ## What happens
 
-PillasStones' two signed functions, burnToMint and burnToMintBatch, are off. The owner can turn them on; then they need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
+PillasStones's burnToMint checks the stored signer's ECDSA signature, and at the block burnToMint is shut: mintActive is off. The owner can turn it on; then a signer that takes real code breaks burnToMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [burnToMint and burnToMintBatch](https://etherscan.io/address/0x16c776d2ac7b7ab74dea14fd73656e96f9a3887f#code) revert while minting is off, then recover each signature with ECDSA against the stored signer.
-- [setMintActive](https://etherscan.io/address/0x16c776d2ac7b7ab74dea14fd73656e96f9a3887f#code) turns minting on or off; only the owner can call it.
+- At the block mintActive is off; the owner can turn it on with [setMintActive](https://etherscan.io/address/0x16c776d2ac7b7ab74dea14fd73656e96f9a3887f#code).
 - Minting is off; the owner is [0xc555…93f0](https://etherscan.io/address/0xc555b97413b53dacf142a93399268f2a62d793f0), an account without code.
 
 ## Reviewer notes
@@ -202,9 +234,12 @@ burnToMint (src/PillasStones.sol, line 124) recovers a signer on line 139 and te
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
+- The signature path is dormant: mintActive() is false at the block, so burnToMint reverts (line 131). The owner, an account without code that has sent transactions, can turn it on with setMintActive (line 251); the path is not closed for good.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading states that minting is off and the owner's way to turn it on; migration notice and rating stand.
 - 2026-12-09: a second reading (#371) adds burnToMintBatch, the second signed function behind the same switch; migration notice and rating stand.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.
