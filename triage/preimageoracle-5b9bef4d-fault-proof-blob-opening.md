@@ -1,0 +1,143 @@
+---
+id: preimageoracle-5b9bef4d-fault-proof-blob-opening
+format: 2
+title: HashKey Chain's fault proofs can be won on a forged blob opening
+status: candidate
+severity: LOW
+justification: A batcher setting (posting calldata, not blobs) already removes the path; no contract change needed.
+category: quantum-exposure
+pattern: PQ-8
+study:
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: "0x5b9bef4d8c36fb013c70d0a6f455807c6bd5270b"
+  name: "PreimageOracle"
+  project: hashkey
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x5b9bef4d8c36fb013c70d0a6f455807c6bd5270b#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin:
+value:
+  usd: 1282300
+  whose: users
+  basis: escrow
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: Have the batcher post data as calldata, not type-3 blob transactions, before the KZG setup can be broken.
+evidence_level: source
+primitive: kzg
+checks:
+- id: loader
+  selector: "0x5b9bef4d8c36fb013c70d0a6f455807c6bd5270b"
+  fn: loadBlobPreimagePart(uint256,uint256,bytes,bytes,uint256)
+  says: "the contract has the function that loads one value of a blob"
+  for: [what, evidence-1]
+- id: kzg-call
+  source: "0x5b9bef4d8c36fb013c70d0a6f455807c6bd5270b"
+  file: src/cannon/PreimageOracle.sol
+  lines: [291, 307]
+  has: "0x0A, // point evaluation precompile address"
+  says: "the value is accepted when the point-evaluation precompile accepts its KZG opening, and refused otherwise"
+  for: [what, evidence-1]
+- id: stores-y
+  source: "0x5b9bef4d8c36fb013c70d0a6f455807c6bd5270b"
+  file: src/cannon/PreimageOracle.sol
+  lines: [319, 338]
+  has: "mstore(add(ptr, 0x08), _y)"
+  says: "the claimed value y is what gets stored as the preimage"
+  for: [what, evidence-1]
+- id: read
+  source: "0x5b9bef4d8c36fb013c70d0a6f455807c6bd5270b"
+  file: src/cannon/PreimageOracle.sol
+  lines: [111, 124]
+  has: "dat_ = preimageParts[_key][_offset];"
+  says: "readPreimage returns the stored value"
+  for: [what]
+- id: vm-reads
+  source: "0x7447b25b91336127042cc6899b2c15668a1ab8ba"
+  file: src/cannon/libraries/MIPSSyscalls.sol
+  line: 227
+  has: "_args.oracle.readPreimage(_args.preimageKey, _args.preimageOffset)"
+  says: "the VM's on-chain step takes the preimage from its oracle"
+  for: [what, notes]
+- id: vm-oracle
+  call: "0x7447b25b91336127042cc6899b2c15668a1ab8ba"
+  fn: oracle()(address)
+  is: "0x5b9bef4d8c36fb013c70d0a6f455807c6bd5270b"
+  says: "that VM's oracle is this contract"
+  for: [what, evidence-2]
+- id: game-vm
+  call: "0x77908cb841e2a35f38f626efdf70ecef932304ac"
+  fn: vm()(address)
+  is: "0x7447b25b91336127042cc6899b2c15668a1ab8ba"
+  says: "a game of HashKey Chain created before the block runs this VM"
+  for: [what, evidence-2]
+- id: permissioned
+  call: "0x77908cb841e2a35f38f626efdf70ecef932304ac"
+  fn: proposer()(address)
+  is: "0xf660e0982b3720bc01692f9d10c647f688fd07ba"
+  says: "HashKey Chain's game names a proposer: only permissioned actors play it"
+  for: [justification, evidence-2]
+- id: in-use
+  logs: "0x04ec030f362ce5a0b5fe2d4b4219f287c2ebde50"
+  topic: "0x5b565efe82411da98814f356d0e7bcb8f0219b8d970307c5afb4a6903a8b2e35"
+  from: 26431999
+  to: 26438999
+  min: 1
+  says: "the factory of HashKey Chain created dispute games in the day before the block"
+  for: [justification, notes]
+- id: batcher
+  call: "0x43f8defe3e9286d152e91bb16a248808e7247198"
+  fn: batcherHash()(bytes32)
+  is: "0x0000000000000000000000005e70713222faf60c9e9fb69240d06ae6d688563a"
+  says: "HashKey Chain's SystemConfig names its batcher"
+  for: [evidence-3, notes]
+- id: blob
+  tx: "0x65cd23d9df8908eb81efd634656cb2052560ec5bb821a6c0a2ac93542c65f223"
+  to: "0x0004cb44c80b6fbf8ceb1d80af688c9f7c0b2ab5"
+  ok: true
+  says: "a batch to HashKey Chain's inbox before the block, sent by that batcher as a type-3 transaction with one blob"
+  for: [evidence-3, what]
+sources:
+- who: "CPerezz:01a257fe"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: [preimageoracle-5b9bef4d-fault-proof-precompile]
+---
+
+## What happens
+
+HashKey Chain's fault proofs read L1 blob data from this contract, which stores a value once the KZG point-evaluation check accepts it. Whoever holds the setup's secret can store a false value for a batch posted as a blob, and the dispute follows it.
+
+## Evidence
+
+- Lines 251-338 of the [verified source](https://sourcify.dev/server/repo-ui/1/0x5b9bef4d8c36fb013c70d0a6f455807c6bd5270b) store the claimed value once precompile 0x0a accepts its KZG opening.
+- HashKey Chain's game runs a VM that reads this contract, and names a permissioned proposer ([game](https://etherscan.io/address/0x77908cb841e2a35f38f626efdf70ecef932304ac#readContract)).
+- HashKey Chain's batcher posts its batches as blobs ([a batch before the block](https://etherscan.io/tx/0x65cd23d9df8908eb81efd634656cb2052560ec5bb821a6c0a2ac93542c65f223)).
+
+## Reviewer notes
+
+### Mechanism
+
+The fault-proof program rebuilds each blob of a batcher transaction from 4,096 field elements, each asked by a type-5 key (commitment and evaluation point). `loadBlobPreimagePart` stores y for that key once precompile 0x0a accepts the opening (commitment, z, y, proof); nothing else checks y. The MIPS VM's step reads the stored value through `readPreimage`, and the game's last step settles on it. With the ceremony's secret, an opening for any y verifies, so a player can make the program see fabricated blob data and defend a false output root or counter an honest one, on a path that releases the portal's funds.
+
+### Checks
+
+Separate root issue from [[preimageoracle-5b9bef4d-fault-proof-precompile]]: that card is the stored ecrecover answer (an L1 signer check); this one is the KZG opening of blob values, a different call on this same contract.
+
+- Chain read from the study's [consumers](https://github.com/CPerezz/pq-chain-analysis/blob/86507b9d77f948595a7f41dca46bd53fe22a9f45/studies/eip-8151-impact/results/area-s/consumers-at-block.json): HashKey Chain's game uses this oracle, names a proposer (permissioned, not open to anyone).
+- Value: HashKey Chain's portal and bridge holdings from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json).
+- Rating: a dispute can only be won on a forged opening while the batcher is still posting blobs for the period in question; the batcher is one known, already-identified operator, and can post calldata instead with no contract change. LOW, matching the OP Mainnet card on the same mechanism.
+
+### History
+
+- 2026-12-09: reported (KZG openings in fault proofs, a root issue separate from the ecrecover card on the same contract).
