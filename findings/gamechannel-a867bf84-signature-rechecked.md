@@ -13,6 +13,7 @@ block: 26438999
 contract:
   address: '0xa867bf8447ec6f614ea996057e3d769b76a8aa0e'
   name: GameChannel
+  project: dicether
   code: verified
   code_url: https://etherscan.io/address/0xa867bf8447ec6f614ea996057e3d769b76a8aa0e#code
   copies: 2
@@ -130,6 +131,14 @@ checks:
   says: the contract's whole ETH balance equals the house stake
   for:
   - whose
+- id: team
+  source: '0xa867bf8447ec6f614ea996057e3d769b76a8aa0e'
+  file: GameChannelBase.sol
+  line: 15
+  has: '@author dicether'
+  says: the source names dicether as its author
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -157,6 +166,12 @@ reviews:
     twice, both accepted: whose is the operator''s (the 0.117 ETH held equals houseStake, no game open), and what-2
     said players lose ''what they owed'', reversed to the winnings the server signed. Checks house-stake and eth-bal
     added from the refuter.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team dicether: GameChannelBase.sol line 15 reads @author dicether; all other checks pass."
+  claims: "8de1472545cedc16768dd8d475dfff17c13a55aae40ba307c3a566c87166ce4d"
 related: []
 ---
 
@@ -177,6 +192,7 @@ userEndGame (GameChannel.sol 133-161) and userEndGameConflict (GameChannelConfli
 
 ### Checks
 
+- Team: line 15 of GameChannelBase.sol in the verified source reads "@author dicether".
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-size path: verify is pure and has none (GameChannelBase.sol 413-425).
 - Ruled out: the server taking back without migrating: serverForceGameEnd needs SERVER_INITIATED_END, and the player can answer within the timeout with userEndGameConflict and the server-signed state.

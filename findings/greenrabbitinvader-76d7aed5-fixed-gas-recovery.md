@@ -13,6 +13,7 @@ block: 26438999
 contract:
   address: '0x76d7aed5ab1c4a5e210d0ccac747d097f9d58966'
   name: GreenRabbitInvader
+  project: greenrabbit
   code: verified
   code_url: https://etherscan.io/address/0x76d7aed5ab1c4a5e210d0ccac747d097f9d58966#code
   copies: 1
@@ -27,6 +28,13 @@ impact: liveness
 action: Withdraw the balance from the admin account and warn players that attacks paid after EIP-8151 never land.
 evidence_level: source
 checks:
+- id: project
+  source: '0x76d7aed5ab1c4a5e210d0ccac747d097f9d58966'
+  file: GreenRabbitInvader.sol
+  line: 2
+  has: https://GreenRabbit.site
+  says: the contract's own header links the GreenRabbit project
+  for: [notes]
 - id: gas
   source: '0x76d7aed5ab1c4a5e210d0ccac747d097f9d58966'
   file: GreenRabbitInvader.sol
@@ -316,6 +324,12 @@ reviews:
     EIP-8151; Provable dormant. Attacks are dormant today too (0 kingdoms; a forwarded attack reverts); the game
     was restarted by the live admin, who withdraws: liveness. Re-rated MEDIUM to CRITICAL by the PQ-14 rule. The
     first refuter''s objection (the dormancy) was applied by the author; a second round agreed.'
+- who: "parithosh:01a257b2-4e96, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: GreenRabbitInvader.sol:2 names the project; 1172 fixes recovery gas, 1260-1275 gates attacks on the proof, and pinned reads confirm the dormant game and admin withdrawal."
+  claims: "146f758d206cdc6b4dd8aa22324f0220ac1e6bccad6d4fa24de7a8d8e8309e21"
 related: []
 ---
 
@@ -338,6 +352,7 @@ attackKingdom (line 1279, payable, no pause) takes exactly attackCost (0.01 ETH)
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
+- Team attribution: GreenRabbitInvader.sol:2 links https://GreenRabbit.site in the contract's own header.
 - Ruled out: an update path for the gas: no proxy, the gas is a literal in safer_ecrecover, setKingdomAddress is one-time and the kingdom hard-codes this invader.
 - Ruled out: locked funds: the admin can withdraw the whole balance with withdraw (simulated), without a signature.
 - Ruled out: the fixed Ledger key (row fixed-signer on this address): it is checked through the same fixed-gas call, so it is covered by this card.

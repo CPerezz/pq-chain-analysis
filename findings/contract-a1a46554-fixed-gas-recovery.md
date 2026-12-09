@@ -2,7 +2,7 @@
 id: contract-a1a46554-fixed-gas-recovery
 format: 2
 title: A donation-round game's fixed 3,000-gas recovery stops every draw for good
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas is a literal with no proxy or setter; the only exit, a 2,300-gas sweep, never clears
   its 0.01 ETH floor.
@@ -182,6 +182,12 @@ reviews:
     the change, its 0.002 ETH has no exit: the owner''s sweep needs more than 0.01 ETH and plain ETH is refused.
     Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). The first refuter''s objections were applied by the
     author; the second round''s (impact is liveness, not funds-locked: the lock predates EIP-8151) by the reader.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytes 60208160808360006001610bb8f1 call address 1 with 3,000 gas behind the cbAddress gate; the owner sweep (sweepreq bytes) needs over 0.01 ETH; no proxy or setter."
+  claims: "75a4f2f46f8350d88765bcbf279bc80ad9bc22bca1350487cdc2ac3e35bc1a60"
 related: []
 ---
 

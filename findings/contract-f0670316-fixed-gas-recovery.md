@@ -2,7 +2,7 @@
 id: contract-f0670316-fixed-gas-recovery
 format: 2
 title: 'Provable randomDS proof check fails for good: ecrecover gets a fixed 3,000 gas'
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The runtime code calls the ecrecover precompile with a literal 3,000 gas, and the bytecode has no
   proxy slot.
@@ -205,6 +205,12 @@ reviews:
     answered by the second known sender, now unregistered). Only the creator deposits and withdraws: whose operator.
     Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). The first refuter''s objections (whose; not a game)
     were applied by the author; a second round agreed.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytes 6001610bb8f1 send a literal 3,000 gas to address 1 in the Ledger proof check; no proxy slot and none of the ten selectors sets that gas."
+  claims: "2b69144d0348d68e48ad3edee174fd208f6425cf77635cab6dfb14790d321c4f"
 related: []
 ---
 
