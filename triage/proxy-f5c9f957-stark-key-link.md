@@ -4,8 +4,7 @@ format: 2
 title: Stark keys not yet linked lose their funds to a forged Stark-curve signature
 status: candidate
 severity: MEDIUM
-justification: A quantum attacker can link an unlinked Stark key to itself and take its funds; a live governor can
-  upgrade the check.
+justification: A quantum attacker links an unlinked Stark key and takes its funds; the exchange must unfreeze before the check changes.
 category: quantum-exposure
 pattern: PQ-24
 study:
@@ -31,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Upgrade the link check to a post-quantum scheme, or close it once the remaining keys are linked another way.
+action: Have unlinked-key holders register their own address before a quantum computer; unfreeze the exchange before upgrading the link check.
 evidence_level: source
 checks:
 - id: implementation
@@ -137,6 +136,22 @@ checks:
   says: an upgrade takes effect 0 seconds after it is announced
   for:
   - notes
+- id: upgrade-notfrozen
+  source: '0xf5c9f957705bea56a7e806943f98f7777b995826'
+  file: Proxy.sol
+  line: 278
+  has: notFrozen
+  says: upgradeTo carries notFrozen, so a frozen exchange cannot be upgraded until it is unfrozen
+  for:
+  - justification
+  - action
+- id: unfreeze-time
+  storage: '0xf5c9f957705bea56a7e806943f98f7777b995826'
+  slot: 5
+  is: 1780329227
+  says: the exchange can be unfrozen only from 2026-06-01 (slot 5, unFreezeTime)
+  for:
+  - notes
 - id: recent-links
   logs: '0xf5c9f957705bea56a7e806943f98f7777b995826'
   topic: '0xcab1cf17c190e4e2195a7b8f7b362023246fa774390432b4704ab6b29d56b07b'
@@ -170,7 +185,7 @@ This StarkEx exchange pays a Stark key's withdrawals, escapes and cancelled depo
 
 ### Mechanism
 
-getSubContract(0xbea84187) sends registerEthAddress to 0x613ee54c. registerEthAddress takes a Stark key only while no address is linked to it, then requires an ECDSA signature by that key over ("UserRegistration:", ethKey, starkKey) on the Stark curve, computed with ecMul in Solidity (modexp is the only precompile, for the on-curve test); ecrecover is never called, so no change to it reaches this check. Withdrawals pay strictGetEthKey(ownerKey), which reverts for a key with no link. The exchange is frozen at the block, so for a key not yet linked this link is the only way out: anyone can escape its vault with a proof, and the escaped amount is then paid to the linked address. A quantum computer derives a Stark private key from its public key, which deposits and the published vault data show, so a forger links every key not yet linked to its own address. Keys already linked are not affected on this path. The proxy's governor 0x5918481f (an account with no code) can upgrade it; the upgrade delay is 0 seconds.
+getSubContract(0xbea84187) sends registerEthAddress to 0x613ee54c. registerEthAddress takes a Stark key only while no address is linked to it, then requires an ECDSA signature by that key over ("UserRegistration:", ethKey, starkKey) on the Stark curve, computed with ecMul in Solidity (modexp is the only precompile, for the on-curve test); ecrecover is never called, so no change to it reaches this check. Withdrawals pay strictGetEthKey(ownerKey), which reverts for a key with no link. The exchange is frozen at the block, so for a key not yet linked this link is the only way out: anyone can escape its vault with a proof, and the escaped amount is then paid to the linked address. A quantum computer derives a Stark private key from its public key, which deposits and the published vault data show, so a forger links every key not yet linked to its own address. Keys already linked are not affected on this path. The governor 0x5918481f can upgrade only when the exchange is not frozen (upgradeTo is notFrozen, Proxy.sol:278); it is frozen at the block, so the fix is each user registering its own address first, or an unfreeze (unFreezeTime 2026-06-01, already past) followed by the governor's upgrade.
 
 ### Checks
 

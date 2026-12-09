@@ -138,7 +138,7 @@ related: []
 
 ## What happens
 
-This StarkEx exchange pays a Stark key's withdrawals, escapes and cancelled deposits only to the address linked to that key. Linking a key not yet linked needs only that key's Stark-curve signature, checked in Solidity; a quantum attacker who derives the key links it to itself and takes its funds.
+This migrated StarkEx bridge pays a Stark key's funds only through withdraw, to the address linked to that key. Linking a key not yet linked needs only that key's Stark-curve signature, checked in Solidity; a quantum attacker who derives the key links it to itself and takes its pending withdrawal.
 
 ## Evidence
 
@@ -150,7 +150,7 @@ This StarkEx exchange pays a Stark key's withdrawals, escapes and cancelled depo
 
 ### Mechanism
 
-the implementation 0x273b65a7 holds registerEthAddress itself (a migrated bridge, ported from StarkEx's Users.sol). registerEthAddress takes a Stark key only while no address is linked to it, then requires an ECDSA signature by that key over ("UserRegistration:", ethKey, starkKey) on the Stark curve, computed with ecMul in Solidity (modexp is the only precompile, for the on-curve test); ecrecover is never called, so no change to it reaches this check. Withdrawals pay strictGetEthKey(ownerKey), which reverts for a key with no link. The exchange is not frozen: a key's holder can also act through the operator, and this path adds the pending withdrawals and cancelled deposits of keys not yet linked, and every escape if the exchange freezes. A quantum computer derives a Stark private key from its public key, which deposits and the published vault data show, so a forger links every key not yet linked to its own address. Keys already linked are not affected on this path. The proxy's governor 0xd2c37fc6 (a contract (a multisig)) can upgrade it; the upgrade delay is 1,209,600 seconds.
+the implementation 0x273b65a7 holds registerEthAddress itself (a migrated bridge, ported from StarkEx's Users.sol, keeping only withdraw, registerEthAddress and registerSender; isFrozen is a pure function that always returns false, and the escape and deposit-cancel flows no longer exist here). registerEthAddress takes a Stark key only while no address is linked to it, then requires an ECDSA signature by that key over ("UserRegistration:", ethKey, starkKey) on the Stark curve, computed with ecMul in Solidity (modexp is the only precompile, for the on-curve test); ecrecover is never called, so no change to it reaches this check. Withdrawals pay strictGetEthKey(ownerKey), which reverts for a key with no link; a key not yet linked has only this path to its pending withdrawal. A quantum computer derives a Stark private key from its public key, which deposits and the published vault data show, so a forger links every key not yet linked to its own address. Keys already linked are not affected on this path. The exchange is not frozen, so the multisig governor 0xd2c37fc6 can upgrade after its 14-day (1,209,600-second) delay.
 
 ### Checks
 

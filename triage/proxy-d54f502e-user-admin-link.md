@@ -4,7 +4,7 @@ format: 2
 title: One user admin's key can link any unlinked Stark key on this frozen exchange
 status: candidate
 severity: MEDIUM
-justification: Forging one user admin's ECDSA key sends unlinked keys' escaped funds to the forger; governance can upgrade.
+justification: Forging one user admin's ECDSA key sends unlinked keys' funds to the forger; unfreeze before governance can upgrade.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Upgrade registration so that no single ECDSA key can link a Stark key, before any user admin's key is exposed.
+action: Upgrade registration so no single key can link a Stark key; unfreeze the exchange before upgrading, or act before an admin key leaks.
 evidence_level: source
 checks:
 - id: implementation
@@ -119,6 +119,22 @@ checks:
   says: an upgrade takes effect as soon as it is announced
   for:
   - notes
+- id: upgrade-notfrozen
+  source: '0xd54f502e184b6b739d7d27a6410a67dc462d69c8'
+  file: Proxy.sol
+  line: 260
+  has: notFrozen
+  says: upgradeTo carries notFrozen, so a frozen exchange cannot be upgraded until it is unfrozen
+  for:
+  - justification
+  - action
+- id: unfreeze-time
+  storage: '0xd54f502e184b6b739d7d27a6410a67dc462d69c8'
+  slot: 5
+  is: 1761833999
+  says: the exchange can be unfrozen only from 2025-10-30 (slot 5, unFreezeTime)
+  for:
+  - notes
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-08
@@ -143,7 +159,7 @@ This frozen StarkEx exchange pays a Stark key's escaped funds only to the addres
 
 ### Mechanism
 
-The dispatcher's subcontract 2 (storage) is 0x3fed7bf5, which holds registerUser. registerUser takes a Stark key only while no address is linked to it (line 88), recovers the signer of ("UserRegistration:", ethKey, starkKey) with ecrecover (line 104) and accepts it if isUserAdmin(signer) (line 105). The user's own Stark key does not sign. Withdrawals pay strictGetEthKey(ownerKey), which reverts for a key with no link (KeyGetters line 30). The exchange is frozen at the block, so a key not yet linked leaves only through an escape and this link. One user admin's key, once a quantum computer derives it from a signature it made, links every such key to the forger. The governor 0xa306989b (a contract) can upgrade with no delay.
+The dispatcher's subcontract 2 (storage) is 0x3fed7bf5, which holds registerUser. registerUser takes a Stark key only while no address is linked to it (line 88), recovers the signer of ("UserRegistration:", ethKey, starkKey) with ecrecover (line 104) and accepts it if isUserAdmin(signer) (line 105). The user's own Stark key does not sign. Withdrawals pay strictGetEthKey(ownerKey), which reverts for a key with no link (KeyGetters line 30). The exchange is frozen at the block, so a key not yet linked leaves only through an escape and this link. One user admin's key, once a quantum computer derives it from a signature it made, links every such key to the forger. The governor 0xa306989b (a contract) can upgrade only when the exchange is not frozen (upgradeTo is notFrozen, Proxy.sol:260); it is frozen at the block, so the fix needs an unfreeze (unFreezeTime 2025-10-30, already past) followed by the governor's upgrade.
 
 ### Checks
 
