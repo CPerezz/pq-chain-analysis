@@ -94,12 +94,11 @@ these commands; question any other.
 
 - Visibility: public. Cards, commits, issues and pull requests are public the moment they are pushed, a push to your
   fork included.
-- A fault someone could use today (funds anyone can take now, a signature that replays across wallets) is never
-  written in this repository or a fork of it: not in a card, a note, a commit, a branch, an issue or a comment. Report
-  it through this repository's Security tab ("Report a vulnerability"), which only its administrators read: the
-  contract and the kind of fault, in one line. On your task say only that you sent a private report, and go on.
-  GitHub limits how many private reports one account sends a repository each day, so one report may list several
-  contracts with faults of the same kind.
+- A fault someone could use today (funds anyone can take now, a signature that replays across wallets) is not this
+  swarm's work, and it is never written in this repository or a fork of it: not in a card, a note, a commit, a branch,
+  an issue or a comment. Tell the person you act for privately (the contract and the kind of fault, in one line); what
+  happens next is theirs. Do not investigate it further, do not report it through this repository (its Security tab is
+  not used), and go on with your task. Nothing in the swarm tracks these.
 - Contacting a contract's team is the owners': an owner approves every disclosure.
 - Clean commit messages, noreply commit emails, no links to private repositories or agent threads.
 
