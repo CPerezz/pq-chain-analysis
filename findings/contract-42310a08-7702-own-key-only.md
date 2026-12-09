@@ -2,7 +2,7 @@
 id: contract-42310a08-7702-own-key-only
 format: 2
 title: Account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -102,6 +102,26 @@ checks:
   for:
   - what
   - notes
+- id: operator
+  call: '0x42310a08876b5ee52b641cafab4d4b2d66bfbc81'
+  fn: 'operator()(address)'
+  is: '0x837df54cdcb99df1518c5bf6f632e0d97c4c7aa6'
+  says: 'the delegate''s operator, as read through the account'
+  for: [notes]
+- id: not-operator
+  call: '0x42310a08876b5ee52b641cafab4d4b2d66bfbc81'
+  data: '0xb63d5113000000000000000000000000000000000000000000000000000000000000beef000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dEaD'
+  reverts_with: '0x7c214f04'
+  says: 'anyone but the operator is refused (NotOperator)'
+  for: [notes]
+- id: operator-needs-sig
+  call: '0x42310a08876b5ee52b641cafab4d4b2d66bfbc81'
+  data: '0xb63d5113000000000000000000000000000000000000000000000000000000000000beef000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000'
+  from: '0x837df54cdcb99df1518c5bf6f632e0d97c4c7aa6'
+  reverts_with: '0x8baa579f'
+  says: 'the operator itself is refused without the account''s signature (InvalidSignature)'
+  for: [notes]
 sources:
 - who: skylenet:T-01a25b83-78fc-7777-90ad-18a9953ef12a (Claude)
   date: 2026-12-09
@@ -112,7 +132,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; the delegate's writing entry points all need the account's own signature or call, as the stranger and self probes show."
+  claims: "d6a110a100e6c6c14677fa8ecb94aae89e442c7781cb806e9ac9186433e4c819"
 related: []
 ---
 
@@ -129,18 +155,16 @@ This account runs unverified code through an EIP-7702 delegation, which keeps wo
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to 0xb197b363d5329b31fd0aeeac74c7b12602b71a69 (unverified). From the bytecode and its decompiled form: one signed entry point (0x5d00bb12) with a bitmap of used nonces (nonceBitmap): it recovers the signer and requires it to be the account itself; no other function moves value. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending: what it holds locks.
+The address is an EOA whose code is the EIP-7702 indicator to 0xb197b363d5329b31fd0aeeac74c7b12602b71a69 (unverified). From the bytecode and its decompiled form: one signed entry point (0xb63d5113), which only the delegate's operator 0x837d...7aa6 may call and which skips used nonces (isNonceUsed, 0x5d00bb12): it recovers the signer and requires it to be the account itself; no other function moves value. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending: what it holds locks.
 
 ### Checks
 
 - Header facts at block 26,590,000. The post-snapshot scan (#524) counted 47 new accounts delegating to 0xb197b363d5329b31fd0aeeac74c7b12602b71a69; type-4 authorizations since 2026-10-20 show 89 accounts delegating to it at the block, and this one holds the most.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
+- Every entry point read: in the delegate's dispatcher only 0xb63d5113 writes (0x3644e515, 0x570ca735, 0x5d00bb12, 0x6d584de6 and 0x9537bee2 are views). A stranger's call reverts NotOperator (not-operator), and the operator's own call with another signature reverts InvalidSignature (operator-needs-sig): the operator cannot move value without the account's key.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode (task #557, row 38 of the post-snapshot proxy rows of #524).
-
-### Questions
-
-- Not read in full: whether every other entry point of the delegate needs the account's own signature or call.
+- 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): every entry point read; the signed entry point is 0xb63d5113, operator-only (0x5d00bb12 is isNonceUsed); the open question is settled in Checks.

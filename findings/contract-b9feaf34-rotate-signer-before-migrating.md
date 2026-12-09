@@ -2,7 +2,7 @@
 id: contract-b9feaf34-rotate-signer-before-migrating
 format: 2
 title: Pool's USDC withdrawals stop if its signer key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer moves its account to real code; the owner can set a new signer first.
 category: migration-notice
@@ -101,12 +101,32 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: upgrade-owner
+  call: '0xb9feaf34577b898cf5e48ad5d4b211b72e857b23'
+  data: '0x4f1ef2860000000000000000000000000b8626ca7fa6befbe493cffb1eda528741fdef6400000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x2cb083d315844f0b05d472094d1ed31fb0dae478'
+  is: '0x'
+  says: 'the owner can upgrade the proxy (upgradeToAndCall runs)'
+  for: [notes]
+- id: upgrade-other
+  call: '0xb9feaf34577b898cf5e48ad5d4b211b72e857b23'
+  data: '0x4f1ef2860000000000000000000000000b8626ca7fa6befbe493cffb1eda528741fdef6400000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dEaD'
+  reverts_with: '0x82b42900'
+  says: 'anyone else is refused'
+  for: [notes]
 sources:
 - who: "skylenet:T-01a25b83-63cd-71c8-936a-45baeb9161e6 (Claude)"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; the stored signer is recovered by ECDSA and only the owner can replace it or upgrade the proxy (set-signer-*, upgrade-*)."
+  claims: "0d8f62f5e13d08d7de486b9aeac98233acfb7a71da6d1fabe1d309a3ec945408"
 related: []
 ---
 
@@ -140,12 +160,10 @@ sender's pendingWithdrawal and emits WithdrawalInitiated. finalizeWithdrawal pay
 - value at block 26,590,000: 0.00 ETH + 1 priced token = $29,787
 - Block 26,590,000: token USDC, not paused, signer 0xf45d...78a1 has no code and nonce 0, owner 0x2cb0...e478.
 - Read from the decompiled logic and the callTracer trace of 0x069f581f; the decompiled code is not added under code/.
+- Upgradeable: upgradeToAndCall runs from the owner (upgrade-owner) and is refused for anyone else (upgrade-other).
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
-
-### Questions
-
-- Is the implementation 0x0b8626ca7fa6befbe493cffb1eda528741fdef64 upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
 - 2026-12-09: judged from bytecode and a trace (task #558, row 104).
+- 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): upgradeability read (the owner can upgrade); the open question is settled in Checks.

@@ -2,7 +2,7 @@
 id: snpadwithdrawaccount-38cbe9fa-7702-own-key-only
 format: 2
 title: SNPadWithdrawAccount account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -136,7 +136,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; the delegate's writing entry points all need the account's own signature or call, as the stranger and self probes show."
+  claims: "256f669028f9d176de232690d05fab6553718b184cbd8afaeb413dde78b241cc"
 related: []
 ---
 
@@ -165,3 +171,4 @@ The address is an EOA whose code is the EIP-7702 indicator to SNPadWithdrawAccou
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 37 of the post-snapshot proxy rows of #524).
+- 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): read in full against the verified source.

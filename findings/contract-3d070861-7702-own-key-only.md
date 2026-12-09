@@ -2,7 +2,7 @@
 id: contract-3d070861-7702-own-key-only
 format: 2
 title: Account's signatures stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -86,6 +86,26 @@ checks:
   for:
   - what
   - notes
+- id: pool
+  call: '0x3d07086162e6dfde0beedefc686bfd692ff895c0'
+  fn: 'POOL()(address)'
+  is: '0xd94e5264cb3af8b9255fff5af6cb89ade2f29e04'
+  says: 'the pool the sweep pays'
+  for: [notes]
+- id: other-receiver
+  call: '0x3d07086162e6dfde0beedefc686bfd692ff895c0'
+  data: '0x44302e68000000000000000000000000d94e5264cb3af8b9255fff5af6cb89ade2f29e0400000000000000000000000000000000000000000000000000000000000001000000000000000000000000003d07086162e6dfde0beedefc686bfd692ff895c00000000000000000000000000000000000000000000000000000000000001234000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dEaD'
+  reverts_with: '0x4164d5b20000000000000000000000000000000000000000000000000000000000001234'
+  says: 'a sweep to any receiver but the pool is refused (BadReceiver)'
+  for: [notes]
+- id: sig
+  call: '0x3d07086162e6dfde0beedefc686bfd692ff895c0'
+  data: '0x44302e68000000000000000000000000d94e5264cb3af8b9255fff5af6cb89ade2f29e0400000000000000000000000000000000000000000000000000000000000001000000000000000000000000003d07086162e6dfde0beedefc686bfd692ff895c0000000000000000000000000d94e5264cb3af8b9255fff5af6cb89ade2f29e04000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dEaD'
+  reverts_with: '0x28b751ea00000000000000000000000000000000000000000000000000000000000000000000000000000000000000003d07086162e6dfde0beedefc686bfd692ff895c0'
+  says: 'a sweep to the pool with another signature is refused, naming the account as the signer it expects'
+  for: [notes]
 sources:
 - who: skylenet:T-01a25b83-78fc-7777-90ad-18a9953ef12a (Claude)
   date: 2026-12-09
@@ -96,7 +116,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; the delegate's writing entry points all need the account's own signature or call, as the stranger and self probes show."
+  claims: "bf8421919ecbab863072d5a025bf8ec8a4c7295fe5173e9db68d115ecd1b046d"
 related: []
 ---
 
@@ -113,19 +139,16 @@ This account runs unverified code through an EIP-7702 delegation, which keeps wo
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to 0xd2bc5c2823856ae0fa5c79744cf09c3e9a9ff35b (unverified). From the bytecode and its decompiled form: signed sweep functions with their own nonce (sweepNonce): each recovers the signer and requires it to be the account itself. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending; it holds nothing priced, so the loss is its signatures.
+The address is an EOA whose code is the EIP-7702 indicator to 0xd2bc5c2823856ae0fa5c79744cf09c3e9a9ff35b (unverified). From the bytecode and its decompiled form: one signed sweep (0x44302e68) with its own nonce (sweepNonce): it recovers the signer and requires it to be the account itself. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending; it holds nothing priced, so the loss is its signatures.
 
 ### Checks
 
 - Header facts at block 26,590,000. The post-snapshot scan (#524) counted 16 new accounts delegating to 0xd2bc5c2823856ae0fa5c79744cf09c3e9a9ff35b; type-4 authorizations since 2026-10-20 show 16 accounts delegating to it at the block, and this one holds the most.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
+- Every entry point read: in the delegate's dispatcher only the sweep 0x44302e68 writes; the rest are views or token callbacks. A sweep pays only the pool 0xd94e5264 (pool, other-receiver) and with another signature is refused against the account as expected signer (sig).
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode (task #557, row 50 of the post-snapshot proxy rows of #524).
-
-### Questions
-
-- Where the signed sweeps send what they move.
-- Not read in full: whether every other entry point of the delegate needs the account's own signature or call.
+- 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): every entry point read; the sweep pays only the pool; both open questions are settled in Checks.

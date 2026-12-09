@@ -2,7 +2,7 @@
 id: contract-17e5658f-7702-own-key-only
 format: 2
 title: Account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -86,6 +86,20 @@ checks:
   for:
   - what
   - notes
+- id: self-only
+  call: '0x17e5658fe4b761814c3dc34f0b2c33d893ab9298'
+  data: '0x4dbd58fa00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dEaD'
+  reverts_with: '0x48f5c3ed'
+  says: 'a stranger''s call to 0x4dbd58fa reverts InvalidCaller'
+  for: [notes]
+- id: signed-stranger
+  call: '0x17e5658fe4b761814c3dc34f0b2c33d893ab9298'
+  data: '0x0868fb690000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000411111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dEaD'
+  reverts_with: '0xe3fb657c'
+  says: 'a stranger''s signed call with a signature that is not the account''s reverts InvalidUserSignature'
+  for: [notes]
 sources:
 - who: skylenet:T-01a25b83-78fc-7777-90ad-18a9953ef12a (Claude)
   date: 2026-12-09
@@ -96,7 +110,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; the delegate's writing entry points all need the account's own signature or call, as the stranger and self probes show."
+  claims: "c91c9683a722baeef66b7a77a82f7803ad667480220bda6d453268d4faf8d888"
 related: []
 ---
 
@@ -119,12 +139,10 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x000000000f10ac3b
 
 - Header facts at block 26,590,000. The post-snapshot scan (#524) counted 3 new accounts delegating to 0x000000000f10ac3b84799437332e3167319e9f13; type-4 authorizations since 2026-10-20 show 4 accounts delegating to it at the block, and this one holds the most.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
+- Every entry point read: in the delegate's dispatcher only 0x0868fb69 and 0x4dbd58fa write; a stranger's call to 0x4dbd58fa reverts InvalidCaller (self-only) and to 0x0868fb69 with another signature InvalidUserSignature (signed-stranger). 0x04622c2e, 0x1dd5654f, 0x9e4e7318, 0xce03fdab, 0xf698da25 and 0xf93cf590 are views.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode (task #557, row 31 of the post-snapshot proxy rows of #524).
-
-### Questions
-
-- Not read in full: whether every other entry point of the delegate needs the account's own signature or call.
+- 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): every entry point read; the open question is settled in Checks.

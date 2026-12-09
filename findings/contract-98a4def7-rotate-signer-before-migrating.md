@@ -2,7 +2,7 @@
 id: contract-98a4def7-rotate-signer-before-migrating
 format: 2
 title: Vault's signed withdrawals stop if its signer key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer moves its account to real code; the owner can set a new signer first.
 category: migration-notice
@@ -92,12 +92,32 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: upgrade-owner
+  call: '0x98a4def73d8c5ad31c513ca7f8a8008840508cad'
+  data: '0x4f1ef286000000000000000000000000f825e70c23668b55d92f52f466f7323195aab48c00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x47697ccf47bce2e9fcf07915ebdbfb29ec27b859'
+  is: '0x'
+  says: 'the owner can upgrade the proxy (upgradeToAndCall runs)'
+  for: [notes]
+- id: upgrade-other
+  call: '0x98a4def73d8c5ad31c513ca7f8a8008840508cad'
+  data: '0x4f1ef286000000000000000000000000f825e70c23668b55d92f52f466f7323195aab48c00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dEaD'
+  reverts_with: '0x118cdaa7'
+  says: 'anyone else is refused'
+  for: [notes]
 sources:
 - who: "skylenet:T-01a25b83-63cd-71c8-936a-45baeb9161e6 (Claude)"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; the stored signer is recovered by ECDSA and only the owner can replace it or upgrade the proxy (set-signer-*, upgrade-*)."
+  claims: "323460e9c523ae3d96d904b5b043548f1a1c1668bc1fdef21c78f725e154dff5"
 related: []
 ---
 
@@ -133,12 +153,10 @@ account has real code is not recovered.
 - Block 26,590,000: about 13.59 ETH held; signer 0x4ee9...7969 has no code and nonce 0; owner 0x4769...b859 called the setter three times.
 - Read from the decompiled logic and the callTracer trace of 0x2bc37f3a; the decompiled code is not added under code/.
 - The user's own signature is also recovered with ECDSA; a user whose account has real code loses this withdrawal route. Whether the hub offers that user another route was not read.
+- Upgradeable: upgradeToAndCall runs from the owner (upgrade-owner) and is refused for anyone else (upgrade-other).
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
-
-### Questions
-
-- Is the implementation 0xf825e70c23668b55d92f52f466f7323195aab48c upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
 - 2026-12-09: judged from bytecode and a trace (task #558, row 155).
+- 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): upgradeability read (the owner can upgrade); the open question is settled in Checks.

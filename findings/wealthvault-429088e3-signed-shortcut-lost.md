@@ -2,7 +2,7 @@
 id: wealthvault-429088e3-signed-shortcut-lost
 format: 2
 title: WealthVault depositor loses relayed redemption if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a depositor moves its account to real code; it can still call redeem directly.
 category: migration-notice
@@ -94,7 +94,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; the signed redemption recovers the owner with ECDSA (line 355) and redeem stays open to the owner directly (line 405)."
+  claims: "a7907d79528b72361a9c6b2047747e31a10a251483c081156027ff959b084d01"
 related: []
 ---
 
@@ -135,3 +141,4 @@ has real code is not recovered, so relayed redemption and renewal stop; direct r
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified logic (task #558, rows 139-142).
+- 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): read in full against the verified source.
