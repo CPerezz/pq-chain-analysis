@@ -2,7 +2,7 @@
 id: familyspace-ddf2a664-owner-keys
 format: 2
 title: 'FamilySpace: a family wallet run by ECDSA member, owner and guardian keys'
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged owner and guardian keys spend the wallet; its signers can only be ECDSA keys, so the fix is moving funds.
 category: quantum-exposure
@@ -125,7 +125,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute recovers the signer and guardian with ECDSA (FamilySpace.sol:233, 437-439), the code has neither isValidSignature selector, and the relayed action carries both keys' signatures."
+  claims: "381ed9690a10a4f88c9f2cd123ba5a6ec46231cfb45b7279dc3cbcbdf52b32cb"
 related:
 - familyspace-ddf2a664-rotate-signer-before-migrating
 ---
@@ -155,3 +161,4 @@ The address is an EIP-1167 clone of FamilySpace 0x10c66f60adf0e747fa7c043e1a26f5
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26438999.
 - 2026-12-09: filed MEDIUM: forged owner (or member) and guardian keys spend the wallet (step 1); only its signers moving the funds fixes it, since the wallet accepts only ECDSA signers (steps 2 and 3).
+- 2026-12-09: confirmed at block 26,438,999: the clone code and every selector check, the owner and guardian reads, the relayed action's calldata and the signatures it carries, and no isValidSignature selector in the code; no open question was left.
