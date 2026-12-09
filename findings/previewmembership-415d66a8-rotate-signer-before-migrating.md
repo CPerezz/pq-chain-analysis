@@ -4,7 +4,7 @@ format: 2
 title: 'PreviewMembership: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Mint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x415d66a89497ce04eb40e647ea937689859ad8d6'
+  file: 'PreviewMembership.sol'
+  line: 199
+  has: 'require(open, "Contract closed");'
+  says: 'mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x415d66a89497ce04eb40e647ea937689859ad8d6'
+  fn: 'open()(bool)'
+  is: false
+  says: 'open at the block: mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x415d66a89497ce04eb40e647ea937689859ad8d6'
+  file: 'PreviewMembership.sol'
+  lines: [266, 267]
+  has: 'function setOpen(bool _open) external onlyOwner { open = _open;'
+  says: 'the owner can turn it on with setOpen'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x415d66a89497ce04eb40e647ea937689859ad8d6'
+  fn: 'owner()(address)'
+  is: '0xa36e1159815689e914d42a21bf991b855fa70742'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -113,12 +139,12 @@ related: []
 
 ## What happens
 
-PreviewMembership checks an ECDSA signature in _verifyHashSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+PreviewMembership's mint checks the stored signer's ECDSA signature, and at the block mint is shut: open is off. The owner can turn it on; then a signer that takes real code breaks mint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_verifyHashSignature](https://etherscan.io/address/0x415d66a89497ce04eb40e647ea937689859ad8d6#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x415d66a89497ce04eb40e647ea937689859ad8d6#code) changes the signer; only the owner can call it.
+- [setSigner and setOpen](https://etherscan.io/address/0x415d66a89497ce04eb40e647ea937689859ad8d6#code) change the signer and turn on mint, which is shut at the block; only the owner can call them.
 - The signer at the block is [0x720c…df34](https://etherscan.io/address/0x720c6a7ec5e9050a0de2bf58a87846b99bc6df34), an account without code.
 
 ## Reviewer notes
@@ -131,7 +157,7 @@ _verifyHashSignature (contracts/PreviewMembership.sol, line 298) recovers a sign
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: open() is false at the block, so mint reverts (line 199). The owner, an account without code that has sent transactions, can turn it on with setOpen (line 266); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +165,4 @@ _verifyHashSignature (contracts/PreviewMembership.sol, line 298) recovers a sign
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'Rebels: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'WhitelistedMint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x98ce7effebd16f58c7dd48fe842316cd1ca0be4b'
+  file: 'Rebels.sol'
+  line: 124
+  has: 'require(whitelistedSaleEnabled, "Whitelisted sale disabled");'
+  says: 'whitelistedMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x98ce7effebd16f58c7dd48fe842316cd1ca0be4b'
+  fn: 'whitelistedSaleEnabled()(bool)'
+  is: false
+  says: 'whitelistedSaleEnabled at the block: whitelistedMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x98ce7effebd16f58c7dd48fe842316cd1ca0be4b'
+  file: 'Rebels.sol'
+  lines: [156, 157]
+  has: 'function enableWhitelistedSale() external onlyOwner { whitelistedSaleEnabled = true;'
+  says: 'the owner can turn it on with enableWhitelistedSale'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x98ce7effebd16f58c7dd48fe842316cd1ca0be4b'
+  fn: 'owner()(address)'
+  is: '0xf733f5a42cdb10235a79bb443560b9624acd91b9'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -105,12 +131,12 @@ related: []
 
 ## What happens
 
-Rebels accepts a call to whitelistedMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setWhitelistSigner changes the signer.
+Rebels's whitelistedMint checks the stored signer's ECDSA signature, and at the block whitelistedMint is shut: whitelistedSaleEnabled is off. The owner can turn it on; then a signer that takes real code breaks whitelistedMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [whitelistedMint](https://etherscan.io/address/0x98ce7effebd16f58c7dd48fe842316cd1ca0be4b#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setWhitelistSigner](https://etherscan.io/address/0x98ce7effebd16f58c7dd48fe842316cd1ca0be4b#code) changes the signer; only the owner can call it.
+- [setWhitelistSigner and enableWhitelistedSale](https://etherscan.io/address/0x98ce7effebd16f58c7dd48fe842316cd1ca0be4b#code) change the signer and reopen whitelistedMint, which is shut at the block.
 - The signer at the block is [0x3fa0…16fb](https://etherscan.io/address/0x3fa063fba5033e30a40fb9cca253296c092c16fb), an account without code.
 
 ## Reviewer notes
@@ -123,7 +149,7 @@ whitelistedMint (contracts/Rebels.sol, line 123) recovers a signer on line 128 a
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-02-26, recovering 0x3fa0…16fb; 100 transactions called the address in the 90 days before the block.
+- The signature path is dormant: whitelistedSaleEnabled() is false at the block, so whitelistedMint reverts (line 124). The owner, an account without code that has sent transactions, can turn it on with enableWhitelistedSale (line 156); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +157,4 @@ whitelistedMint (contracts/Rebels.sol, line 123) recovers a signer on line 128 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

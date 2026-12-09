@@ -4,7 +4,7 @@ format: 2
 title: 'PhoenixBurn: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'RiseFromTheAshes is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x5caf53fe97a0e2e1568feac340d78f7a5b3dad1a'
+  file: 'PhoenixBurn.sol'
+  line: 133
+  has: 'if (!REBIRTH_CYCLE) revert BadTiming();'
+  says: 'riseFromTheAshes reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x5caf53fe97a0e2e1568feac340d78f7a5b3dad1a'
+  fn: 'REBIRTH_CYCLE()(bool)'
+  is: false
+  says: 'REBIRTH_CYCLE at the block: riseFromTheAshes is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x5caf53fe97a0e2e1568feac340d78f7a5b3dad1a'
+  file: 'PhoenixBurn.sol'
+  lines: [107, 108]
+  has: 'function startRebirthCycle() public onlyOwner { REBIRTH_CYCLE = true;'
+  says: 'the owner can turn it on with startRebirthCycle'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x5caf53fe97a0e2e1568feac340d78f7a5b3dad1a'
+  fn: 'owner()(address)'
+  is: '0x029e4c95c75eb16ef63ca4aace870d0bf444d909'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -86,12 +112,12 @@ related: []
 
 ## What happens
 
-PhoenixBurn checks an ECDSA signature in verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+PhoenixBurn's riseFromTheAshes checks the stored signer's ECDSA signature, and at the block riseFromTheAshes is shut: REBIRTH_CYCLE is off. The owner can turn it on; then a signer that takes real code breaks riseFromTheAshes. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [verify](https://etherscan.io/address/0x5caf53fe97a0e2e1568feac340d78f7a5b3dad1a#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x5caf53fe97a0e2e1568feac340d78f7a5b3dad1a#code) changes the signer; only the owner can call it.
+- [setSigner and startRebirthCycle](https://etherscan.io/address/0x5caf53fe97a0e2e1568feac340d78f7a5b3dad1a#code) change the signer and reopen riseFromTheAshes, which is shut at the block.
 - The address recovered in its latest signature check on record is [0x3557…81ab](https://etherscan.io/address/0x35575575fe6038c0d9867f181aa39a0b616481ab), an account without code.
 
 ## Reviewer notes
@@ -104,7 +130,7 @@ verify (PhoenixBurn.sol, line 208) recovers a signer on line 219 and tests it on
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-10-01, recovering 0x3557…81ab; 1 transactions called the address in the 90 days before the block.
+- The signature path is dormant: REBIRTH_CYCLE() is false at the block, so riseFromTheAshes reverts (line 133). The owner, an account without code that has sent transactions, can turn it on with startRebirthCycle (line 107); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +138,4 @@ verify (PhoenixBurn.sol, line 208) recovers a signer on line 219 and tests it on
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

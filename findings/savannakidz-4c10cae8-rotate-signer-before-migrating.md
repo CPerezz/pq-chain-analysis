@@ -4,7 +4,7 @@ format: 2
 title: 'SavannaKidz: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'PresaleMint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -81,6 +81,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x4c10cae88afb3bd6d8f4b7490d0013eaad69cb16'
+  file: 'SavannaKidz.sol'
+  line: 109
+  has: 'require(isPresaleActive, "Presale is not active.");'
+  says: 'presaleMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x4c10cae88afb3bd6d8f4b7490d0013eaad69cb16'
+  fn: 'isPresaleActive()(bool)'
+  is: false
+  says: 'isPresaleActive at the block: presaleMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x4c10cae88afb3bd6d8f4b7490d0013eaad69cb16'
+  file: 'SavannaKidz.sol'
+  lines: [97, 98]
+  has: 'function togglePresale() external onlyOwner { isPresaleActive = !isPresaleActive;'
+  says: 'the owner can turn it on with togglePresale'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x4c10cae88afb3bd6d8f4b7490d0013eaad69cb16'
+  fn: 'owner()(address)'
+  is: '0x98714debf8c3114cffbdf04bb49c2e24c899c932'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -101,12 +127,12 @@ related: []
 
 ## What happens
 
-SavannaKidz checks an ECDSA signature in verify and accepts only its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+SavannaKidz's presaleMint checks its owner's ECDSA signature, and at the block presaleMint is shut: isPresaleActive is off. The owner can turn it on; then a signer that takes real code breaks presaleMint. EIP-7702 delegations still work. Ownership can move first.
 
 ## Evidence
 
 - [verify](https://etherscan.io/address/0x4c10cae88afb3bd6d8f4b7490d0013eaad69cb16#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0x4c10cae88afb3bd6d8f4b7490d0013eaad69cb16#code) changes the signer; only the owner can call it.
+- [transferOwnership and togglePresale](https://etherscan.io/address/0x4c10cae88afb3bd6d8f4b7490d0013eaad69cb16#code) change the signer and reopen presaleMint, which is shut at the block.
 - The signer at the block is [0x9871…c932](https://etherscan.io/address/0x98714debf8c3114cffbdf04bb49c2e24c899c932), an account without code.
 
 ## Reviewer notes
@@ -119,7 +145,7 @@ verify (src/contracts/SavannaKidz.sol, line 158) recovers a signer on line 166 a
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: isPresaleActive() is false at the block, so presaleMint reverts (line 109). The owner, an account without code that has sent transactions, can turn it on with togglePresale (line 97); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -127,3 +153,4 @@ verify (src/contracts/SavannaKidz.sol, line 158) recovers a signer on line 166 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.

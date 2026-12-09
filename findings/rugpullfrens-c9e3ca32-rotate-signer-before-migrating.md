@@ -4,8 +4,7 @@ format: 2
 title: 'RugPullFrens: its signer is a contract, so no signature is accepted now'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing can break while the signer is a contract; a key set later can be replaced before it moves
-  to real code.
+justification: 'MintPresaleFrens is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -90,6 +89,38 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xc9e3ca32caaa6ee67476c5d35d4b8ec64f58d4ad'
+  file: 'RugPullFrens.sol'
+  line: 121
+  has: 'require(isPresaleActive, "PRESALE_NOT_ACTIVE");'
+  says: 'mintPresaleFrens reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xc9e3ca32caaa6ee67476c5d35d4b8ec64f58d4ad'
+  fn: 'isPresaleActive()(bool)'
+  is: false
+  says: 'isPresaleActive at the block: mintPresaleFrens is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xc9e3ca32caaa6ee67476c5d35d4b8ec64f58d4ad'
+  file: 'RugPullFrens.sol'
+  lines: [169, 171]
+  has: 'function setPresaleStatus(bool _isPreSaleActive) external onlyOwner { require(isPresaleActive != _isPreSaleActive,"SETTING_TO_CURRENT_STATE"); isPresaleActive = _isPreSaleActive;'
+  says: 'the owner can turn it on with setPresaleStatus'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xc9e3ca32caaa6ee67476c5d35d4b8ec64f58d4ad'
+  fn: 'owner()(address)'
+  is: '0xe7604c000011444793e7021b41448f0753972719'
+  says: 'the owner is a Safe with a threshold of 3'
+  for: [what, evidence-2, notes]
+- id: shut-owner-threshold
+  call: '0xe7604c000011444793e7021b41448f0753972719'
+  fn: 'getThreshold()(uint256)'
+  is: 3
+  says: 'the owner is a Safe with a threshold of 3'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -103,12 +134,12 @@ related: []
 
 ## What happens
 
-RugPullFrens checks an ECDSA signature in isPresaleEligible and accepts only its owner. That signer is a contract at the block, which no ECDSA signature can match, so none is accepted now. transferOwnership can set a key again; replace that key before its account takes real code.
+RugPullFrens's mintPresaleFrens checks its owner's ECDSA signature, and at the block mintPresaleFrens is shut: isPresaleActive is off. The owner can turn it on; then a signer that takes real code breaks mintPresaleFrens. EIP-7702 delegations still work. Ownership can move first.
 
 ## Evidence
 
 - [isPresaleEligible](https://etherscan.io/address/0xc9e3ca32caaa6ee67476c5d35d4b8ec64f58d4ad#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0xc9e3ca32caaa6ee67476c5d35d4b8ec64f58d4ad#code) changes the signer; only the owner can call it.
+- [transferOwnership and setPresaleStatus](https://etherscan.io/address/0xc9e3ca32caaa6ee67476c5d35d4b8ec64f58d4ad#code) change the signer and reopen mintPresaleFrens, which is shut at the block.
 - The signer at the block is [0xe760…2719](https://etherscan.io/address/0xe7604c000011444793e7021b41448f0753972719), a contract.
 
 ## Reviewer notes
@@ -121,7 +152,7 @@ isPresaleEligible (contracts/RugPullFrens.sol, line 158) recovers a signer on li
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-02-11, recovering 0x5bba…7dbc; 26 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: isPresaleActive() is false at the block, so mintPresaleFrens reverts (line 121). The owner, a Safe with a threshold of 3, can turn it on with setPresaleStatus (line 169); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +160,4 @@ isPresaleEligible (contracts/RugPullFrens.sol, line 158) recovers a signer on li
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.
