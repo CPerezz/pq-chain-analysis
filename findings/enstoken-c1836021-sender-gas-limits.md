@@ -12,6 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xc18360217d8f7ab5e7c516566761ea12ce7f9d72'
+  project: ens
   name: ENSToken
   code: verified
   code_url: https://etherscan.io/address/0xc18360217d8f7ab5e7c516566761ea12ce7f9d72#code
@@ -128,6 +129,14 @@ checks:
   says: another permit sent directly here (limit 78,574, used 77,683)
   for:
   - notes
+- id: team
+  source: '0xc18360217d8f7ab5e7c516566761ea12ce7f9d72'
+  file: contracts/ENSToken.sol
+  line: 44
+  has: 'ERC20("Ethereum Name Service", "ENS")'
+  says: the token's name is Ethereum Name Service
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -150,6 +159,12 @@ reviews:
     had a limit 823 above the least that passes (author''s and refuter''s bisects) and runs out of gas in the EIP-8151
     replay. LOW PQ-18, liveness, candidate (no more-gas run). Refuter agreed; the reader unset whose because the
     card''s $592 is USDC stuck at the token address.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "637ea6457b89650555054ca0cf912305c45667a8640b2f6bbe420495a5455525"
 related: []
 ---
 
@@ -170,6 +185,7 @@ permit (draft-ERC20Permit.sol 40-59) recovers the signer once through ECDSA.reco
 
 ### Checks
 
+- Team: line 44 of ENSToken.sol in the verified source reads "ERC20("Ethereum Name Service", "ENS")".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a gas amount fixed in the code: ECDSA.sol line 170 is a plain ecrecover, which forwards the gas left.
 - Ruled out: a bundled step that checks the same signer: 0x98888325 calls permit on this address directly; its receipt has one log, this address's Approval.

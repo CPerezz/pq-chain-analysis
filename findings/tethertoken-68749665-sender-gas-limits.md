@@ -14,6 +14,7 @@ block: 26438999
 contract:
   address: '0x68749665ff8d2d112fa859aa293f07a622782f38'
   name: TetherToken
+  project: tether
   code: verified
   code_url: https://etherscan.io/address/0x4c0d2c74a8d26f1e4f5653021c521f5471f9e566#code
   proxy_of: '0x4c0d2c74a8d26f1e4f5653021c521f5471f9e566'
@@ -129,6 +130,14 @@ checks:
   - evidence-2
   - justification
   - what
+- id: team
+  source: '0x4c0d2c74a8d26f1e4f5653021c521f5471f9e566'
+  file: 'project:/contracts/Tether/TetherToken.sol'
+  line: 10
+  has: 'Copyright Tether.to 2020'
+  says: 'the token''s source is copyright Tether.to'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -153,6 +162,12 @@ reviews:
     (cold, +3,100) with no fixed gas; permit 0x499a5279 had a limit 53 above the least that passes (author''s and
     refuter''s bisects) and reverts in the EIP-8151 replay. LOW PQ-18, liveness, candidate (no more-gas run). Refuter
     objected only to whose (stray tokens at the token address); the reader unset it and resubmitted ACCEPTED.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team tether: TetherToken.sol line 10 of the verified source reads \"Copyright Tether.to 2020\"; the card's other checks still hold on the node."
+  claims: "838d1902b99c827c53abebe7be87a23ea1dcbf38127d177c1e4f1b0e7303904e"
 related: []
 ---
 
@@ -173,6 +188,7 @@ Transparent ERC-1967 proxy; its implementation slot holds TetherToken (0x4c0d...
 
 ### Checks
 
+- Team: line 10 of contracts/Tether/TetherToken.sol in the verified source reads "Copyright Tether.to 2020".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: other tight permits from this sender: Approval logs of this address with spender 0x6f8f2e14805371aa87004b02b08f3b2459ee1cb4, blocks 26,200,000 to 26,438,999 in 2,000-block windows (its nonce is 0 at 26,200,000 and 83 at 26,438,999), show two: this permit and a transferFrom at block 26,353,713 (selector 0x23b872dd, limit 72,121, no recovery). This sender sent one permit here; other permit senders were not surveyed (Approval logs do not tell a permit from an approve).
 - Ruled out: a gas amount fixed in the code: the recovery is Solidity's plain ecrecover (ECDSAUpgradeable line 107), which sets no fixed gas amount.
