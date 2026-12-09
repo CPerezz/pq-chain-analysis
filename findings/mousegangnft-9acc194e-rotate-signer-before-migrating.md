@@ -4,7 +4,7 @@ format: 2
 title: 'MouseGangNFT: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Buying is shut: both the presale and the sale are off. The owner can turn one on; then a coded signer breaks buys.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -81,7 +81,7 @@ checks:
   says: The signer it keeps in storage is 0x23bb980a09613f502b1346dac1f15c23e31bb386 at the block
   for:
   - action
-  - evidence-3
+  - notes
   - justification
   - what
 - id: signer-code
@@ -90,9 +90,84 @@ checks:
   says: 'the signer''s account has no code: an ECDSA key controls it'
   for:
   - action
-  - evidence-3
+  - notes
   - justification
   - what
+- id: sale-condition
+  source: '0x9acc194ee16c3e804458d68ec60fbb1f6b88868b'
+  file: src/contracts/MouseGangNFT.sol
+  line: 54
+  has: 'require(isPresale ? presale : sale, "MG_SALE_NOT_LIVE");'
+  says: buy reverts unless the chosen sale is on
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: presale-off
+  call: '0x9acc194ee16c3e804458d68ec60fbb1f6b88868b'
+  fn: presale()(bool)
+  is: false
+  says: the presale is off at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: sale-off
+  call: '0x9acc194ee16c3e804458d68ec60fbb1f6b88868b'
+  fn: sale()(bool)
+  is: false
+  says: the sale is off at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: sale-setter
+  source: '0x9acc194ee16c3e804458d68ec60fbb1f6b88868b'
+  file: src/contracts/MouseGangNFT.sol
+  line: 108
+  has: function toggleState(bool _presale, bool _sale) external onlyOwner {
+  says: the owner can turn either sale on
+  for:
+  - what
+  - action
+  - evidence-2
+  - justification
+  - notes
+- id: minted
+  call: '0x9acc194ee16c3e804458d68ec60fbb1f6b88868b'
+  fn: tokenCount()(uint256)
+  is: 174
+  says: 174 are minted, below the 10,000 cap
+  for:
+  - notes
+- id: owner
+  call: '0x9acc194ee16c3e804458d68ec60fbb1f6b88868b'
+  fn: owner()(address)
+  is: '0x94023d47c4d836cf055090dec71ef297018e27aa'
+  says: the owner at the block
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x94023d47c4d836cf055090dec71ef297018e27aa'
+  is: empty
+  says: the owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-live
+  nonce: '0x94023d47c4d836cf055090dec71ef297018e27aa'
+  min: 1
+  says: the owner's account has sent transactions, so it can turn a sale on
+  for:
+  - what
+  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,18 +183,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: buy compares the ECDSA-recovered signer with the stored signerAddress (lines 62-63), with no 1271 path; the owner-only setSignerAddress (line 165) replaces it; the signer has no code."
   claims: "5d6156af4ff11187917a6c9be921532f9189dc1b227575f78b2ef072dc1789ba"
+- who: "skylenet:T-01a25b90-a716-7080-a89e-66f95bdc85da, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: buy recovers ECDSA against stored signerAddress (lines 62-63), no 1271 selector; setSignerAddress (165) rotates the key; sales off but live owner's toggleState reopens"
+  claims: "3b8c81e70865d8763599fbe7d429ff82778fe1d4c2ba855b2cee1d570f1640c8"
 related: []
 ---
 
 ## What happens
 
-MouseGangNFT accepts a call to buy only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+MouseGangNFT checks the stored signer's ECDSA signature for buys, but buy is shut at the block: both the presale and the sale are off. The owner can turn either on; then a signer that takes real code breaks buys. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
-- [buy](https://etherscan.io/address/0x9acc194ee16c3e804458d68ec60fbb1f6b88868b#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0x9acc194ee16c3e804458d68ec60fbb1f6b88868b#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x23bb…b386](https://etherscan.io/address/0x23bb980a09613f502b1346dac1f15c23e31bb386), an account without code.
+- [buy](https://etherscan.io/address/0x9acc194ee16c3e804458d68ec60fbb1f6b88868b#code) requires the presale or the sale to be on, then recovers the signature with ECDSA against the stored signer.
+- [toggleState and setSignerAddress](https://etherscan.io/address/0x9acc194ee16c3e804458d68ec60fbb1f6b88868b#code) turn the sales on and replace the signer; only the owner can call them.
+- Both flags are off at the block; the owner is [0x9402…27aa](https://etherscan.io/address/0x94023d47c4d836cf055090dec71ef297018e27aa), an account without code.
 
 ## Reviewer notes
 
@@ -131,7 +212,7 @@ buy (src/contracts/MouseGangNFT.sol, line 53) recovers a signer on line 62 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: buy requires presale or sale, by the caller's choice (line 54), and presale() and sale() are both false at the block. The owner, an account without code that has sent transactions, can turn either on with toggleState (line 108); 174 of 10,000 are minted. The path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +220,4 @@ buy (src/contracts/MouseGangNFT.sol, line 53) recovers a signer on line 62 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#508) states the closed sales and the owner's way to open them; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'MLAReward: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Payouts are shut: the contract holds no ETH to pay. An admin can fund it; then a signer with real code breaks payouts.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,82 @@ checks:
   - evidence-2
   - justification
   - what
+- id: balance-condition
+  source: '0x398fbeadf5a8bdd47493cf23221767a8c10ffb8d'
+  file: contracts/MLAReward.sol
+  lines:
+  - 97
+  - 98
+  has: 'uint256 balance = address(this).balance; require(_amount <= balance, "MLAReward: Not enough balance");'
+  says: payout reverts unless the amount fits the contract's ETH balance
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: balance-now
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x398fbeadf5a8bdd47493cf23221767a8c10ffb8d'
+  is: 0
+  says: the contract's ETH balance is 0 at the block (Multicall3)
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: deposit
+  source: '0x398fbeadf5a8bdd47493cf23221767a8c10ffb8d'
+  file: contracts/MLAReward.sol
+  lines:
+  - 61
+  - 62
+  has: 'function deposit() public payable onlyAdmin { require(msg.value > 0, "MLAReward: Not a valid amount");'
+  says: an admin can fund the contract
+  for:
+  - what
+  - action
+  - evidence-2
+  - justification
+  - notes
+- id: admin-setter
+  source: '0x398fbeadf5a8bdd47493cf23221767a8c10ffb8d'
+  file: contracts/MLAReward.sol
+  lines:
+  - 53
+  - 54
+  has: function addAdminRole(address _address) external onlyOwner { admins[_address] = true;
+  says: the owner names admins
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x398fbeadf5a8bdd47493cf23221767a8c10ffb8d'
+  fn: owner()(address)
+  is: '0xd5d5fc39d3de4dd134f3730af41de3b5c8d57bfd'
+  says: the owner at the block
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xd5d5fc39d3de4dd134f3730af41de3b5c8d57bfd'
+  is: empty
+  says: the owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-live
+  nonce: '0xd5d5fc39d3de4dd134f3730af41de3b5c8d57bfd'
+  min: 1
+  says: the owner's account has sent transactions, so it can name an admin
+  for:
+  - what
+  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -89,17 +165,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: payout recovers with ECDSA and must match stored signerAddress (MLAReward.sol:101-102), no 1271 selector in code; owner-only updateSignerAddress (line 130) can rotate it, owner is a live EOA"
   claims: "5ce321d2d5c1c9c6a4be6ca1a4e5eea613d05bdb7134d621f50279d7119a5791"
+- who: "skylenet:T-01a25b90-a716-7080-a89e-66f95bdc85da, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: checks settle it: payout recovers ECDSA vs stored signerAddress (MLAReward.sol:101-102), no 1271 selector, updateSignerAddress (130) rotates it; balance 0 but deposit reopens the path"
+  claims: "78a94fc4d2d7db9708c2bddc9de33d28de76c3127b43ec1aad3b7d503859cdf3"
 related: []
 ---
 
 ## What happens
 
-MLAReward accepts a call to payout only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateSignerAddress changes the signer.
+MLAReward checks the stored signer's ECDSA signature for ETH payouts, but payout is shut at the block: the contract holds no ETH, so no positive payout fits. An admin can fund it, and the owner names admins; then a signer that takes real code breaks payouts. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [payout](https://etherscan.io/address/0x398fbeadf5a8bdd47493cf23221767a8c10ffb8d#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [updateSignerAddress](https://etherscan.io/address/0x398fbeadf5a8bdd47493cf23221767a8c10ffb8d#code) changes the signer; only the owner can call it.
+- [payout](https://etherscan.io/address/0x398fbeadf5a8bdd47493cf23221767a8c10ffb8d#code) requires the amount to fit the contract's ETH balance, then recovers the signature with ECDSA against the stored signer.
+- [deposit, addAdminRole and updateSignerAddress](https://etherscan.io/address/0x398fbeadf5a8bdd47493cf23221767a8c10ffb8d#code) fund it, name admins and replace the signer; admins and the owner call them.
+- The ETH balance is 0 at the block; the owner is [0xd5d5…7bfd](https://etherscan.io/address/0xd5d5fc39d3de4dd134f3730af41de3b5c8d57bfd), an account without code.
 
 ## Reviewer notes
 
@@ -111,7 +194,7 @@ payout (contracts/MLAReward.sol, line 96) recovers a signer on line 101 and test
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: payout requires _amount <= address(this).balance (line 98) and pays in ETH, and the balance is 0 at the block (read through Multicall3 getEthBalance), so no positive payout fits. An admin can fund it with deposit (line 61); the owner, an account without code that has sent transactions, names admins with addAdminRole (line 53). The path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +202,4 @@ payout (contracts/MLAReward.sol, line 96) recovers a signer on line 101 and test
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#508) states the empty balance and the way to fund it; migration notice and rating stand.
