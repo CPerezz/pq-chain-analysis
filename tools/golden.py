@@ -250,7 +250,7 @@ def selftest() -> int:
 
     def shown(f, *a, **k) -> tuple[int, str]:
         buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):  # run() reports progress and refusals on stderr
             code = f(*a, **k)
         return code, buf.getvalue()
 
