@@ -117,24 +117,43 @@ def reopened_keeps_refutation():
     assert not any((S.out_dir(key) / f).exists() for f in ("refute.json", "refute-before-edit.json")), "a redo's old refutation survived submit"
 
 
+def finding_draft(issue: str, pattern: str, **extra) -> dict:
+    text = lambda t: {"text": t, "checks": ["src"]}
+    return {"verdict": "finding", "pattern": pattern, "issue": issue, "severity": "INFORMATIONAL",
+            "impact": "liveness", "evidence_level": "source", "title": "A scratch signer must rotate before moving to code",
+            "justification": text("A scratch justification."), "action": text("Rotate the scratch signer first."),
+            "whose": {"value": "users", "checks": ["src"]}, "what": [text("A scratch sentence.")],
+            "evidence": [text("[A scratch bullet](https://example.org/selftest).")], "mechanism": "A scratch mechanism, forty characters or more.",
+            "ruled_out": [], "questions": [], "checks": CHECKS, **extra}
+
+
 def submit_keeps_related():
     """A link made with review.file --link (the draft's `related`) is in the finding submit writes."""
     key = row("rotate-signer-before-migrating")
-    text = lambda t: {"text": t, "checks": ["src"]}
-    submit(key, {"verdict": "finding", "pattern": "PQ-17", "issue": "rotate-signer-before-migrating", "severity": "INFORMATIONAL",
-                 "impact": "liveness", "evidence_level": "source", "title": "A scratch signer must rotate before moving to code",
-                 "justification": text("A scratch justification."), "action": text("Rotate the scratch signer first."),
-                 "whose": {"value": "users", "checks": ["src"]}, "what": [text("A scratch sentence.")],
-                 "evidence": [text("[A scratch bullet](https://example.org/selftest).")], "mechanism": "A scratch mechanism, forty characters or more.",
-                 "ruled_out": [], "questions": [], "checks": CHECKS, "related": ["selftest-other-card"]})
+    submit(key, finding_draft("rotate-signer-before-migrating", "PQ-17", related=["selftest-other-card"]))
     finding = (S.out_dir(key) / "finding.md").read_text()
     assert "\nrelated: [selftest-other-card]\n" in finding, "submit did not write the draft's related on one line, where review.file edits it"
+
+
+def submit_reads_implementation():
+    """A proxy whose older dossier names proxy_of but has no implementation block: `contract.code` is the
+    implementation's verification, not the proxy's own (#730)."""
+    impl = "0x" + "1a2b3c4d" * 5
+    key = row("signer-upgrade-only")
+    ROWS[key]["facts"].update(verified=False, proxy_of=impl)
+    old, S.verify.nf.verification = S.verify.nf.verification, lambda a: (a == impl, None)
+    try:
+        submit(key, finding_draft("signer-upgrade-only", "PQ-17"))
+    finally:
+        S.verify.nf.verification = old
+    finding = (S.out_dir(key) / "finding.md").read_text()
+    assert "\n  code: verified\n" in finding and f"{impl}#code" in finding, "submit wrote the proxy's verification for the code a proxy runs"
 
 
 def main():
     scratch()
     failed = []
-    for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related):
+    for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_implementation):
         try:
             test()
             print(f"ok    {test.__name__}")

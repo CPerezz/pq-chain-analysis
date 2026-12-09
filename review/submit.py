@@ -228,8 +228,12 @@ def render(draft: dict, d: dict, backs: dict[str, set]) -> tuple[str, str, dict]
     # verified = the code that runs is verified: behind a proxy, clone or delegation, the implementation's
     if stated and stated != f.get("proxy_of"):
         verified = verify.nf.verification(stated)[0]
+    elif d.get("implementation"):
+        verified = (d["implementation"].get("facts") or {}).get("verified")
+    elif runs != r["address"]:  # an older dossier names proxy_of but has no implementation block (#730)
+        verified = verify.nf.verification(runs)[0]
     else:
-        verified = ((d.get("implementation") or {}).get("facts") or {}).get("verified") if d.get("implementation") else f["verified"]
+        verified = f["verified"]
     decompiled = bool(draft.get("used_decompiled")) and not verified and d.get("decompiled")
     code_hash = ((d.get("implementation") or {}).get("facts") or f)["code_hash"]
     solo = (r.get("copies") or 1) == 1
