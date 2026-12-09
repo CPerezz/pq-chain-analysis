@@ -212,7 +212,7 @@ It starts when the `check` job of a pull request that changes cards or queue fil
 `/verify` from the author or an owner runs it again (after the node was down, or once an owner approved your first
 pull request's workflows). A pull request that changes no card and no queue file gets no answer from it: it waits for
 an owner. `uv run tools/gate.py --local` applies the same rules to your commits before you push, and says what it
-could not judge from a clone.
+could not judge from a clone. `/verify` always gets a comment back, even one that repeats the gate's last answer.
 
 ## Forbidden shortcuts
 
