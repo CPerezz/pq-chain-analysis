@@ -2,7 +2,7 @@
 id: temomodel-8efcf905-drand-round
 format: 2
 title: "Temo's model adopts new weights on drand rounds a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged round only steers which model weights pass judgment; nothing can be taken through the check."
 category: classical-exposure
@@ -24,12 +24,12 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
-impact:
+impact: funds-loss
 action:
 evidence_level: source
 checks:
@@ -147,7 +147,8 @@ commit (169-182) lets only the fixed mole name new weights and fixes a future dr
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
-
-### Questions
-
-- What happens to traders if weights that score worse are adopted is not established, so impact is left empty.
+- 2026-12-09: checked for #681 by CPerezz:01a257f1; settled the open question from the Mechanism's own reasoning
+  (already on file): a forged drand round can only bias which sampled trades judge a committed weight change, so it
+  moves the per-swap capsule fee within its existing 0.2%-1.0% band (TemoHook.sol, fee and hook-uses checks);
+  nothing is locked or drained outside that pre-existing range. impact: funds-loss, whose: users (traders pay the
+  fee differential); severity kept at LOW, consistent with the existing justification.

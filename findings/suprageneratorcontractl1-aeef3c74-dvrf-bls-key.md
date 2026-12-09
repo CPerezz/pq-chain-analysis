@@ -2,7 +2,7 @@
 id: suprageneratorcontractl1-aeef3c74-dvrf-bls-key
 format: 2
 title: "Early Supra dVRF generator checks rounds with a BLS key a quantum computer finds"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Supra's router takes callbacks only from its current generator, and the owner can set a new key here."
 category: classical-exposure
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact:
+impact: liveness
 action: "Retire this generator: remove its whitelisted nodes, or set a post-quantum key, so nothing relies on its rounds."
 evidence_level: source
 checks:
@@ -94,6 +94,12 @@ checks:
   is: "0x000000000000000000000001b24efe202dfcd2c0aed293d0078863fbcb84f9eb"
   says: "the router accepts callbacks only from the current generator 0xb24efe20"
   for: [what, evidence-2, justification]
+- id: deposit-trusts
+  call: "0xeac4a79c6a97c312604eafdccbc18171fb9c83b0"
+  fn: "generator()(address)"
+  is: "0xb24efe202dfcd2c0aed293d0078863fbcb84f9eb"
+  says: "the deposit contract set here also pays fees only to the current generator, the same address the router trusts, not this one"
+  for: [what, action, justification, notes]
 - id: key-set
   source: "0xaeef3c744e07b4ceeb7469460f220c697b8fb8bc"
   file: "src/SupraGeneratorContract.sol"
@@ -146,13 +152,13 @@ generateRngCallback (142) runs _generateRngCallback: a whitelisted node (235), a
 - owner() at block 26,588,000: 0x872262026dc7c6ece9039a9bcdd3e4f87d7940e1
 - Sourcify/Blockscout for 0xaeef3c744e07b4ceeb7469460f220c697b8fb8bc: verified, name SupraGeneratorContractL1
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
-- Key, router and owner at block 26,588,000; the router's slot 4 as read for the current generator's card.
+- Key, router and owner at block 26,588,000; the router's slot 4 as read for the current generator's card; the
+  deposit contract's generator() read directly here.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
-
-### Questions
-
-- Whether the deposit contract set here still pays fees to this generator's calls.
+- 2026-12-09: checked for #681 by CPerezz:01a257f1; settled the open question: the deposit contract's own generator
+  is also the current generator 0xb24efe20, so collectFund reverts for this old generator just as the router
+  already refuses its callback; nothing can be taken through either path. Kept LOW.
