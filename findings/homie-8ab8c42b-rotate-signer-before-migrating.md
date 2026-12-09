@@ -4,7 +4,7 @@ format: 2
 title: 'Homie: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Sold out at its cap of 1,888. If the owner raises it, a signer with real code breaks the sale; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,82 @@ checks:
   - evidence-3
   - justification
   - what
+- id: supply-condition
+  source: '0x8ab8c42bf87ef3deaa33d2efebdc1e6d675ae32f'
+  file: Homie.sol
+  line: 80
+  has: "require(_totalMinted() + quantity <= maxSupply, 'Out of stock!');"
+  says: Every mint, the signed one included, must stay within maxSupply
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: max-supply
+  call: '0x8ab8c42bf87ef3deaa33d2efebdc1e6d675ae32f'
+  fn: maxSupply()(uint16)
+  is: '1888'
+  says: The cap is 1,888 at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: supply
+  call: '0x8ab8c42bf87ef3deaa33d2efebdc1e6d675ae32f'
+  fn: totalSupply()(uint256)
+  is: '1888'
+  says: 1,888 tokens exist at the block, so the minted count has reached the cap
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: supply-setter
+  source: '0x8ab8c42bf87ef3deaa33d2efebdc1e6d675ae32f'
+  file: Homie.sol
+  lines:
+  - 172
+  - 174
+  has: maxSupply = value;
+  says: The owner can raise the cap while it is not locked
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: supply-unlocked
+  call: '0x8ab8c42bf87ef3deaa33d2efebdc1e6d675ae32f'
+  fn: maxSupplyLocked()(bool)
+  is: 'false'
+  says: The cap is not locked at the block
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x8ab8c42bf87ef3deaa33d2efebdc1e6d675ae32f'
+  fn: owner()(address)
+  is: '0xe0c8c5dc83df3f215516259a380bc756321b1842'
+  says: The owner can raise the cap and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xe0c8c5dc83df3f215516259a380bc756321b1842'
+  is: empty
+  says: The owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0xe0c8c5dc83df3f215516259a380bc756321b1842'
+  min: 1
+  says: The owner's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -99,19 +175,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: totalSupply 1888 = maxSupply 1888, unlocked setMaxSupply and setSigner onlyOwner; signer EOA checked at Homie.sol:133, no 1271"
+  claims: "e704a032a13e675f7d60e8e0a8dc0f2e81f47045e30b88d693ce534efd17cb47"
 related: []
 ---
 
 ## What happens
 
-Homie checks an ECDSA signature in _validateSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Homie's signed sale is dormant: 1,888 tokens exist and the cap is 1,888. The owner can raise the cap; then mints need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [_validateSignature](https://etherscan.io/address/0x8ab8c42bf87ef3deaa33d2efebdc1e6d675ae32f#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x8ab8c42bf87ef3deaa33d2efebdc1e6d675ae32f#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x5f56…c6f9](https://etherscan.io/address/0x5f56e5ade609d0869351bd43b768568bc690c6f9), an account without code.
+- [mint](https://etherscan.io/address/0x8ab8c42bf87ef3deaa33d2efebdc1e6d675ae32f#code) checks an ECDSA signature against the stored signer in the signed sale states, and every mint must stay within the cap.
+- [setMaxSupply and setSigner](https://etherscan.io/address/0x8ab8c42bf87ef3deaa33d2efebdc1e6d675ae32f#code) raise the cap (not locked) and replace the signer; only the owner can call them.
+- 1,888 tokens exist and the cap is 1,888; the owner is [0xe0c8…1842](https://etherscan.io/address/0xe0c8c5dc83df3f215516259a380bc756321b1842), an account without code.
 
 ## Reviewer notes
 
@@ -123,7 +205,7 @@ _validateSignature (Homie.sol, line 130) recovers a signer on line 132 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-02-06, recovering 0x80c2…3c69; 11 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
+- Ruled out: The signature path is dormant: mint is the only function that recovers, and 1,888 tokens exist against a cap of 1,888; the owner (no code, 117 transactions) can raise the cap with setMaxSupply, which is not locked.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +213,4 @@ _validateSignature (Homie.sol, line 130) recovers a signer on line 132 and tests
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the cap reached (1,888 of 1,888) and how it reopens; migration notice and rating stand.
