@@ -133,7 +133,8 @@ sources:
   verdict: reported
   rating: LOW
 reviews: []
-related: []
+related:
+- diamond-0ec977d1-key-reward
 ---
 
 ## What happens
