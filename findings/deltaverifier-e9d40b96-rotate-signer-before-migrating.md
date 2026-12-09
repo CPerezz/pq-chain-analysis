@@ -4,7 +4,7 @@ format: 2
 title: 'DeltaVerifier: replace a signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The contract is paused at the block. If the default admin reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -63,6 +63,46 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0xe9d40b96703391464bc6b0ea0b4f0404399aace7'
+  file: 'DeltaVerifier.sol'
+  line: 423
+  has: 'external nonReentrant whenNotPaused onlyRole(SUBMITTER_ROLE) returns (uint256) {'
+  says: 'submitMintRequest reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xe9d40b96703391464bc6b0ea0b4f0404399aace7'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: submitMintRequest is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0xe9d40b96703391464bc6b0ea0b4f0404399aace7'
+  file: 'DeltaVerifier.sol'
+  lines: [889, 890]
+  has: 'function unpause() external onlyRole(DEFAULT_ADMIN_ROLE) { _unpause();'
+  says: 'the default admin can unpause it with unpause'
+  for: [what, evidence-3, notes]
+- id: shut-admin-role
+  call: '0xe9d40b96703391464bc6b0ea0b4f0404399aace7'
+  fn: 'hasRole(bytes32,address)(bool)'
+  args: ['0x0000000000000000000000000000000000000000000000000000000000000000', '0x158b985cc667b4e022ad05b99e89007790da66e2']
+  is: true
+  says: '0x158b…66e2 holds the default admin role'
+  for: [what, notes]
+- id: shut-admin-unpause
+  call: '0xe9d40b96703391464bc6b0ea0b4f0404399aace7'
+  data: '0x3f4ba83a'
+  from: '0x158b985cc667b4e022ad05b99e89007790da66e2'
+  is: '0x'
+  says: 'unpause succeeds from the default admin'
+  for: [what, notes]
+- id: shut-admin-threshold
+  call: '0x158b985cc667b4e022ad05b99e89007790da66e2'
+  fn: 'getThreshold()(uint256)'
+  is: 2
+  says: 'the default admin is a Safe with a threshold of 2'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -76,12 +116,13 @@ related: []
 
 ## What happens
 
-DeltaVerifier checks an ECDSA signature in _verifyAttestation and accepts only an address on the signer list it keeps. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. addAttester changes who may sign.
+DeltaVerifier's submitMintRequest checks the stored signer's ECDSA signature and is shut at the block: the contract is paused. If the default admin reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [_verifyAttestation](https://etherscan.io/address/0xe9d40b96703391464bc6b0ea0b4f0404399aace7#code) recovers the signature with ECDSA and accepts only an address on the signer list it keeps; the code never asks that account.
 - [addAttester](https://etherscan.io/address/0xe9d40b96703391464bc6b0ea0b4f0404399aace7#code) changes who may sign; only a role holder can call it.
+- At the block the contract is paused; the default admin can unpause it with [unpause](https://etherscan.io/address/0xe9d40b96703391464bc6b0ea0b4f0404399aace7#code).
 
 ## Reviewer notes
 
@@ -93,7 +134,7 @@ _verifyAttestation (contracts/DeltaVerifier.sol, line 1005) recovers a signer on
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 1 transactions called the address in the 90 days before the block.
+- The signature path is dormant: paused() is true, so submitMintRequest reverts in whenNotPaused (line 423). Its default admin, a Safe with a threshold of 2 (0x158b…66e2), can unpause it with unpause (line 889): an eth_call from it succeeds; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -101,3 +142,4 @@ _verifyAttestation (contracts/DeltaVerifier.sol, line 1005) recovers a signer on
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

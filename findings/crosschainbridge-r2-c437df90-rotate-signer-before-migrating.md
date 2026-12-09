@@ -4,7 +4,7 @@ format: 2
 title: 'CrossChainBridge_R2: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The bridge is paused at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -81,6 +81,38 @@ checks:
   says: a transaction in which this contract recovered a signature
   for:
   - evidence-3
+- id: shut-condition
+  source: '0x85ea08796eb66820379039cab034722e69e4e16c'
+  file: 'CrossChainBridge_R2.sol'
+  line: 337
+  has: 'external nonReentrant whenNotPaused override {'
+  says: 'withdraw reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xc437df90b37c1db6657339e31bfe54627f0e7181'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: withdraw is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x85ea08796eb66820379039cab034722e69e4e16c'
+  file: 'CrossChainBridge_R2.sol'
+  lines: [524, 525]
+  has: 'function unpause() public onlyOwner { _unpause();'
+  says: 'the owner can unpause it with unpause'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xc437df90b37c1db6657339e31bfe54627f0e7181'
+  fn: 'owner()(address)'
+  is: '0xa3464e1b86ee6941a600f9f69c61a47322af918f'
+  says: 'the owner is a Safe with a threshold of 3'
+  for: [what, evidence-2, notes]
+- id: shut-owner-threshold
+  call: '0xa3464e1b86ee6941a600f9f69c61a47322af918f'
+  fn: 'getThreshold()(uint256)'
+  is: 3
+  says: 'the owner is a Safe with a threshold of 3'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -94,12 +126,12 @@ related: []
 
 ## What happens
 
-CrossChainBridge_R2 accepts a call to withdraw only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. changeConsensus changes the signer.
+CrossChainBridge_R2's withdraw checks the stored signer's ECDSA signature, and at the block withdraw is shut: the bridge is paused. The owner can unpause it; then a signer that takes real code breaks withdraw. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [withdraw](https://etherscan.io/address/0x85ea08796eb66820379039cab034722e69e4e16c#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [changeConsensus](https://etherscan.io/address/0x85ea08796eb66820379039cab034722e69e4e16c#code) changes the signer; only the owner can call it.
+- [changeConsensus and unpause](https://etherscan.io/address/0xc437df90b37c1db6657339e31bfe54627f0e7181#code) change the signer and reopen withdraw, which is shut at the block.
 - Its latest signed [transaction](https://etherscan.io/tx/0x7310af5d53e08259915bc3547daf343d188b9c36db8dd6b3ff3b5e70565e88df) on record recovered [0x4069…7362](https://etherscan.io/address/0x4069d8a3de3a72eca86ca5e0a4b94619085e7362), an account without code.
 
 ## Reviewer notes
@@ -112,7 +144,7 @@ withdraw (project:/contracts/upgrades/CrossChainBridge_R2.sol, line 333) recover
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-09, recovering 0x4069…7362; 20 transactions called the address in the 90 days before the block.
+- The signature path is dormant: paused() is true, so withdraw reverts in whenNotPaused (line 337). The owner, a Safe with a threshold of 3, can unpause it with unpause (line 524); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -120,3 +152,4 @@ withdraw (project:/contracts/upgrades/CrossChainBridge_R2.sol, line 333) recover
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

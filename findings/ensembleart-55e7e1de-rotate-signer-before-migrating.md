@@ -4,7 +4,7 @@ format: 2
 title: 'EnsembleArt: replace a signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The contract is paused at the block. If the contract''s admin reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -72,6 +72,38 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0x55e7e1de3ffa33f43740c592bbc6032cad60fbc9'
+  file: 'EnsembleArt.sol'
+  line: 98
+  has: 'whenNotPaused()'
+  says: 'mintWithLocationProps reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x55e7e1de3ffa33f43740c592bbc6032cad60fbc9'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: mintWithLocationProps is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0x55e7e1de3ffa33f43740c592bbc6032cad60fbc9'
+  file: 'MentaportERC721.sol'
+  lines: [131, 132]
+  has: 'function unpause() external whenPaused onlyContractAdmin { _unpause();'
+  says: 'the contract''s admin can unpause it with unpause'
+  for: [what, evidence-3, notes]
+- id: shut-admin-unpause
+  call: '0x55e7e1de3ffa33f43740c592bbc6032cad60fbc9'
+  data: '0x3f4ba83a'
+  from: '0x94c5d1d0e682ebefcfffef1645f40947e572e54a'
+  is: '0x'
+  says: 'unpause succeeds from the contract''s admin'
+  for: [what, notes]
+- id: shut-admin-code
+  code: '0x94c5d1d0e682ebefcfffef1645f40947e572e54a'
+  is: 'empty'
+  says: 'that admin is an account without code'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -92,12 +124,13 @@ related: []
 
 ## What happens
 
-EnsembleArt checks an ECDSA signature in isValidSigner and accepts only a holder of its signing role. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. grantRole changes who may sign.
+EnsembleArt's mintWithLocationProps checks the stored signer's ECDSA signature and is shut at the block: the contract is paused (and mintLocation always reverts). If the contract's admin reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [isValidSigner](https://etherscan.io/address/0x55e7e1de3ffa33f43740c592bbc6032cad60fbc9#code) recovers the signature with ECDSA and accepts only a holder of its signing role; the code never asks that account.
 - [grantRole](https://etherscan.io/address/0x55e7e1de3ffa33f43740c592bbc6032cad60fbc9#code) changes who may sign.
+- At the block the contract is paused (and mintLocation always reverts); the contract's admin can unpause it with [unpause](https://etherscan.io/address/0x55e7e1de3ffa33f43740c592bbc6032cad60fbc9#code).
 
 ## Reviewer notes
 
@@ -109,7 +142,7 @@ isValidSigner (contracts/smart-contracts-dev/main/MentaportVerify.sol, line 98) 
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: paused() is true, so mintWithLocationProps reverts in whenNotPaused (line 98), and mintLocation reverts on require(false) (line 86). Its default admin 0x94c5…e54a, an account without code that has sent transactions, can unpause it: an eth_call of unpause (line 131) from it succeeds; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -117,3 +150,4 @@ isValidSigner (contracts/smart-contracts-dev/main/MentaportVerify.sol, line 98) 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.
