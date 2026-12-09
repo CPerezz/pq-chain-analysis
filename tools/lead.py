@@ -317,10 +317,13 @@ def named(log: str) -> list[tuple[str, str, str]]:
 
 
 def teams(days: int) -> list[tuple[str, str, str]]:
-    """The teams that cards merged in the last DAYS days newly name. No tool re-reads `contract.project`: the lead
-    confirms each (LEAD.md, "Team names")."""
-    return named(subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "-m", f"--since={days}.days", "-U0", "-G", "^  project: *[a-z0-9'\"]",
-                                 "--format=@%H\t%s", "--", "findings"], capture_output=True, text=True, check=True).stdout)
+    """The teams that cards merged in the last DAYS days newly name and still name with no check behind the name: a
+    name the gate checked (#797) is re-run like any other check, and `null` or a removed card names nobody. The lead
+    has a reader confirm the rest (LEAD.md, "Team names")."""
+    log = subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "-m", f"--since={days}.days", "-U0", "-G", "^  project: *[a-z0-9'\"]",
+                          "--format=@%H\t%s", "--", "findings"], capture_output=True, text=True, check=True).stdout
+    return [(who, path, name) for who, path, name in named(log)
+            if (f := ROOT / path).exists() and gate.team(text := f.read_text(encoding="utf-8")) and not gate.team_checked(text)]
 
 
 def sample(by_author: dict[str, list[str]], n: int, seed: int) -> list[tuple[str, str]]:
