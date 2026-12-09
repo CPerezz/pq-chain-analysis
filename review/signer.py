@@ -169,6 +169,10 @@ def signer(key: str, d: dict, folder) -> tuple[dict | None, str]:
     files = files_of(folder, logic)
     if not files:
         return None, "no verified source for the code that runs"
+    target = ((d.get("implementation") or {}).get("facts") or {}).get("name") if logic != a else facts.get("name")
+    whole, files = files, G.scope(files, target)  # only the contract the address runs and what it inherits (#543)
+    if files is None:
+        return None, f"the contract the address runs ({target or 'no name'}) is not declared in its verified source: a reader"
     if logic == a and not alone(run) and any(re.search(r"\b(?:function|def)\s+initialize\s*\(", line) for _, lines in files for line in lines):
         return None, "upgradeable code at its own address (it declares initialize): whether a proxy or beacon runs it is for a reader"
     code = nf.rpc("eth_getCode", [logic, hex(PIN)])[2:]
@@ -221,7 +225,7 @@ def signer(key: str, d: dict, folder) -> tuple[dict | None, str]:
     site = next(s for s in sites if (kind, var) in s["kinds"])
     f, k, eq = site["f"], site["k"], site["eq"]
     guard_checks, guard_ids, guard_text = G.read(files, f["path"], f["first"] + k, a, logic, PIN,
-        skip=[(f["path"], f["first"] + k)] + ([(f["path"], f["first"] + eq)] if eq is not None else []))
+        skip=[(f["path"], f["first"] + k)] + ([(f["path"], f["first"] + eq)] if eq is not None else []), types=whole)
     if guard_checks is None:
         return None, guard_text
     getter = None

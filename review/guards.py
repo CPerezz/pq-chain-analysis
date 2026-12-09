@@ -81,6 +81,142 @@ def top_split(s, sep):
     return out
 
 
+def declarations(files):
+    """(file, kind, name, bases, first, last) of every contract, library and interface of the Solidity files: 0-based
+    lines of the declaration and of its closing brace, and the bases named after `is`, without constructor arguments."""
+    out = []
+    for f, lines in files:
+        if not f.endswith(".sol"):
+            continue
+        L = [re.sub(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'', '""', x) for x in strip_comments("\n".join(lines)).split("\n")]
+        i = 0
+        while i < len(L):
+            m = re.match(r"\s*(?:abstract\s+)?(contract|library|interface)\s+(\w+)\b", L[i])
+            if not m:
+                i += 1
+                continue
+            head, j = L[i][m.end():], i
+            while "{" not in head and j + 1 < len(L):
+                j += 1
+                head += " " + L[j]
+            if "{" not in head:
+                break
+            bm = re.search(r"\bis\b(.*)", head[:head.find("{")], re.S)
+            bases = [re.sub(r"\(.*", "", b, flags=re.S).strip().split(".")[-1] for b in top_split(bm.group(1), ",")] if bm else []
+            depth, k, text = 0, j, L[j][L[j].find("{"):]
+            while True:
+                depth += text.count("{") - text.count("}")
+                if depth <= 0 or k + 1 >= len(L):
+                    break
+                k += 1
+                text = L[k]
+            out.append((f, m.group(1), m.group(2), [b for b in bases if b], i, k))
+            i = k + 1
+    return out
+
+
+def scope(files, target):
+    """FILES with every contract that TARGET (the contract the address runs, its verified source's compilation target)
+    neither is nor inherits blanked out, line numbers kept, so that a signed path is read only in the code the address
+    runs: a verified source can hold other contracts, with entry points the address does not have (#543). Libraries,
+    interfaces and free functions stay. FILES as they are when they declare no Solidity contract (Vyper); None when no
+    Solidity contract is named TARGET."""
+    decl = declarations(files)
+    if not any(d[1] == "contract" for d in decl):
+        return files
+    named = {}
+    for d in decl:
+        named.setdefault(d[2], []).append(d)
+    if not target or not any(d[1] == "contract" for d in named.get(target, [])):
+        return None
+    keep, todo = set(), [target]
+    while todo:
+        n = todo.pop()
+        if n not in keep:
+            keep.add(n)
+            todo += [b for d in named.get(n, []) for b in d[3]]
+    cut = {}
+    for f, kind, name, _, first, last in decl:
+        if kind == "contract" and name not in keep:
+            cut.setdefault(f, []).append((first, last))
+    return [(f, ["" if any(a <= i <= b for a, b in cut.get(f, ())) else x for i, x in enumerate(lines)]) for f, lines in files]
+
+
+ELEMENTARY = re.compile(r"address|bool|string|bytes(?:[1-9]|[12]\d|3[0-2])?|u?int(?:\d{1,3})?")
+
+
+def signature(files, name, head, file=None, line=None):
+    """The ABI signature `name(types)` of a function, from its header (in FILE at 0-based LINE) and the types its source
+    declares: a struct as a tuple, an enum as uint8, a contract, interface or library as address, a user-defined value
+    type as its own type, an array length named by a constant as its number. A struct name resolves as the compiler
+    does here: the one a qualifier names, else the one declared beside the function (its contract, then its file), else
+    the only definition; None when a type is none of these, so that no check is written for a signature it cannot know."""
+    decl = declarations(files)
+
+    def container(f, ln):
+        inside = [d for d in decl if d[0] == f and d[4] <= ln <= d[5]]
+        return min(inside, key=lambda d: d[5] - d[4])[2] if inside else None
+    structs, consts, udvt, enums, names = {}, {}, {}, set(), set()
+    for f, lines in files:
+        if not f.endswith(".sol"):
+            continue
+        t = strip_comments("\n".join(lines))
+        for m in re.finditer(r"\bstruct\s+(\w+)\s*\{([^}]*)\}", t):
+            members = [" ".join(x.split()[:-1]) for x in m.group(2).split(";") if len(x.split()) > 1]
+            structs.setdefault(m.group(1), []).append((f, container(f, t.count("\n", 0, m.start())), members))
+        consts.update((k, int(v.replace("_", ""))) for k, v in re.findall(r"\bu?int\d*\s+(?:\w+\s+)*?constant\s+(?:\w+\s+)*?(\w+)\s*=\s*([\d_]+)\s*;", t))
+        udvt.update(re.findall(r"\btype\s+(\w+)\s+is\s+(\w+)\s*;", t))
+        enums.update(re.findall(r"\benum\s+(\w+)", t))
+        names.update(re.findall(r"\b(?:contract|interface|library)\s+(\w+)", t))
+
+    def abi(t, ctx, seen=()):
+        m = re.fullmatch(r"\s*([\w.]+)\s*((?:\[\s*\w*\s*\]\s*)*)", " ".join(w for w in t.split() if w not in ("memory", "calldata", "storage", "payable")))
+        if not m:
+            return None
+        qual, base = m.group(1).rsplit(".", 1) if "." in m.group(1) else (None, m.group(1))
+        dims = ""
+        for n in re.findall(r"\[\s*(\w*)\s*\]", m.group(2)):
+            if n and not n.isdigit() and n not in consts:
+                return None
+            dims += f"[{consts.get(n, n)}]"
+        base = {"uint": "uint256", "int": "int256", "byte": "bytes1"}.get(base, base)
+        if ELEMENTARY.fullmatch(base):
+            out = base
+        elif base in udvt:
+            out = abi(udvt[base], ctx, seen)
+        elif base in enums:
+            out = "uint8"
+        elif base in structs and base not in seen:
+            c = structs[base]
+            pick = ([x for x in c if qual and x[1] == qual] or [x for x in c if not qual and x[0] == ctx[0] and x[1] == ctx[1]]
+                    or [x for x in c if not qual and x[0] == ctx[0]] or (c if len({tuple(x[2]) for x in c}) == 1 else []))
+            if not pick:
+                return None
+            parts = [abi(x, (pick[0][0], pick[0][1]), seen + (base,)) for x in pick[0][2]]
+            out = None if not parts or None in parts else "(" + ",".join(parts) + ")"
+        elif base in names:
+            out = "address"
+        else:
+            return None
+        return out + dims if out else None
+
+    m = re.search(rf"\bfunction\s+{re.escape(name)}\s*(\()", head)
+    inner = balanced(head[m.start(1):]) if m else None
+    if inner is None:
+        return None
+    ctx = (file, container(file, line) if file is not None and line is not None else None)
+    types = []
+    for param in filter(str.strip, top_split(inner, ",")):
+        words = [w for w in param.split() if w not in ("memory", "calldata", "storage", "payable")]
+        if len(words) > 1 and re.fullmatch(r"[A-Za-z_]\w*", words[-1]):
+            words = words[:-1]  # the parameter's name
+        t = abi(" ".join(words), ctx)
+        if t is None:
+            return None
+        types.append(t)
+    return f"{name}({','.join(types)})"
+
+
 class Src:
     """Functions, modifiers, state variables and enums of the Solidity files, comments blanked, line numbers kept."""
 
@@ -484,7 +620,7 @@ def walk(files, file, line, address, block, skip=(), call=None, time=None):
         rec = {r for g in src.funcs if g[3] is not None for r, x in locals_of(src, g).items() if RECOVERY.search(x)}
         rec |= {m.group(1) for g in src.funcs if g[3] is not None for k in range(g[3], g[4] + 1)
                 for m in [re.search(r"(\w+)\s*=\s*[^=;]*" + RECOVERY.pattern, src.lines[g[0]][k])] if m}
-        path = {"entry": fn[1], "file": fn[0], "first": fn[2] + 1, "last": fn[4] + 1, "state": "open", "guards": [], "why": ""}
+        path = {"entry": fn[1], "file": fn[0], "first": fn[2] + 1, "last": fn[4] + 1, "head": fn[5], "state": "open", "guards": [], "why": ""}
         for kind, expr, gf, gl in dict.fromkeys(gs):
             if (gf, gl) in skip:
                 continue
@@ -515,10 +651,11 @@ def quoted(line: str) -> str:
     return re.sub(r"\s+//.*$", "", line).strip()[:110]
 
 
-def read(files, file, line, address, logic, block, skip=(), tag="", call=None, time=None):
+def read(files, file, line, address, logic, block, skip=(), tag="", call=None, time=None, types=None):
     """(checks, ids, said) for the first entry path open at the block with every guard read, or (None, None, reason)
-    naming the guard that left none open. Checks: a call per value read (the guard holds), a source check per guard
-    line; a path with no guard gets one source check of its entry function."""
+    naming the guard that left none open. Checks: the entry's selector in the code that runs, a call per value read (the
+    guard holds), a source check per guard line; a path with no guard gets one source check of its entry function.
+    TYPES: the whole source when FILES is scoped (scope()): a type stays visible in another contract's declaration."""
     paths = walk(files, file, line, address, block, skip, call, time)
     if isinstance(paths, str):
         return None, None, paths
@@ -527,7 +664,11 @@ def read(files, file, line, address, logic, block, skip=(), tag="", call=None, t
         p = next((p for p in paths if p["state"] == "unread"), None) or paths[0]
         return None, None, (f"the signed path through {p['entry']} is shut: {p['why']}" if p["state"] == "shut" else
                             f"a guard on the signed path{' through ' + p['entry'] if p['entry'] else ''} is not read: {p['why']}") + "; a reader"
-    checks, said = [], []
+    sig = signature(types or files, path["entry"], path.get("head") or "", path["file"], path["first"] - 1)
+    if not sig:
+        return None, None, f"the entry {path['entry']} takes a parameter whose ABI type the walk cannot write: a reader"
+    # the entry must be a function of the code that runs: a verified source can hold another contract's (#543)
+    checks, said = [{"id": f"entry{tag}", "selector": logic, "fn": sig, "says": f"the code has {path['entry']}, the function the signed path enters through"}], []
     for i, g in enumerate(path["guards"], 1):
         says = f"guard: {re.sub(r'\s+', ' ', g['expr'])}"[:122] + " holds at the block"
         for j, (name, v, how) in enumerate(g["reads"]):
@@ -608,7 +749,8 @@ contract Sale {
     got = read(files, "Sale.sol", rec("mint"), a, a, 1, call=state(), time=clock)
     assert got[0] and {c["says"] for c in got[0]} >= {"guard: !paused holds at the block", "guard: block.timestamp <= _end holds at the block"}, got
     assert any(c.get("fn") == "end()(uint256)" and c["is"] == 2000 for c in got[0]), got[0]  # the private _end, read through end()
-    assert all(c["says"].startswith("guard:") for c in got[0]) and all("source" in c or "call" in c for c in got[0])
+    assert all(c["says"].startswith("guard:") for c in got[0][1:]) and all("source" in c or "call" in c for c in got[0][1:])
+    assert got[0][0] == {"id": "entry", "selector": a, "fn": "mint(uint256,bytes)", "says": "the code has mint, the function the signed path enters through"}, got[0][0]
     assert read(files, "Sale.sol", rec("mint"), a, a, 1, call=state(paused=1), time=clock)[2].startswith("the signed path through mint is shut"), "paused"
     assert "shut" in read(files, "Sale.sol", rec("mint"), a, a, 1, call=state(end=10), time=clock)[2], "ended"
     why = read(files, "Sale.sol", rec("claim"), a, a, 1, call=state(), time=clock)[2]
@@ -617,11 +759,27 @@ contract Sale {
     assert "shut" in read(files, "Sale.sol", rec("open"), a, a, 1, call=state(phase=0), time=clock)[2], "phase closed"
     assert "shut" in read(files, "Sale.sol", rec("open"), a, a, 1, call=state(own="0x" + "00" * 20), time=clock)[2], "owner renounced"
     none = read(files, "Sale.sol", rec("free"), a, a, 1, call=state(), time=clock)
-    assert [c["says"] for c in none[0]] == ["guard: none between the entry and the recovery"], none
+    assert [c["says"] for c in none[0][1:]] == ["guard: none between the entry and the recovery"], none
     assert "no getter answers" in read(files, "Sale.sol", rec("mint"), a, a, 1, call=lambda to, data: None, time=clock)[2]
     assert Reader(None, a, "0x1936d57").block == 26438999 and Reader(None, a, 26438999).block == 26438999, "a block given as hex or int"
     cached = read(files, "Sale.sol", rec("cached"), a, a, 1, call=state(), time=clock)
-    assert cached[0] and [c["says"] for c in cached[0]] == ["guard: none between the entry and the recovery"], cached  # a callee's early return gates nothing
+    assert cached[0] and [c["says"] for c in cached[0][1:]] == ["guard: none between the entry and the recovery"], cached  # a callee's early return gates nothing
+    multi = [("Core.sol", ["pragma solidity ^0.8.0;", "abstract contract Base {", "    address public owner;", "}",
+                           "contract Core is Base(1) {", "    function ping() external {}", "}"]),
+             ("Lab.sol", ["pragma solidity ^0.8.0;", "contract Lab {", "    struct Order { address maker; uint256[] ids; }",
+                          "    enum Kind { A, B }", "    function setName(Order calldata o, Kind k, IERC20 t, address payable to, bytes calldata sig, Fee[] memory fees, uint256[COUNT] calldata xs, Other.Meta calldata me) external {",
+                          "        address who = ecrecover(0, 0, 0, 0);", "    }", "    uint256 public constant COUNT = 3;", "}",
+                          "interface IERC20 { function totalSupply() external view returns (uint256); }",
+                          "struct Fee { address payable recipient; uint96 value; }"]),
+             ("Lib.sol", ["pragma solidity ^0.8.0;", "library Lib {", "    struct Order { uint8 x; }", "}", "contract Other {", "    struct Meta { uint32 z; }", "}"])]
+    core = scope(multi, "Core")
+    assert core and not any("setName" in x for _, lines in core for x in lines), "another contract of the source is out of scope"
+    assert all(any(s in x for _, lines in core for x in lines) for s in ("function ping", "address public owner", "interface IERC20")), "the target, its base, interfaces stay"
+    assert scope(multi, "Nowhere") is None and scope([("V.vy", ["def f():"])], "V") == [("V.vy", ["def f():"])], "an absent target; Vyper"
+    lab = scope(multi, "Lab")
+    got = read(lab, "Lab.sol", 6, a, a, 1, call=state(), time=clock, types=multi)
+    assert got[0] and got[0][0]["fn"] == "setName((address,uint256[]),uint8,address,address,bytes,(address,uint96)[],uint256[3],(uint32))", got
+    assert "cannot write" in read(lab, "Lab.sol", 6, a, a, 1, call=state(), time=clock)[2], "a struct of an out-of-scope contract needs the whole source"
     print("guards selftest passed")
 
 
