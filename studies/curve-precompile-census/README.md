@@ -78,7 +78,7 @@ What the numbers say:
   a passkey makes an account as weak as P-256. Twelve wallets that do have a P-256 owner: #303.
 - **KZG decides disputes.** The point-evaluation precompile is called by OP Stack's `PreimageOracle`, Arbitrum's
   `OneStepProverHostIo` and Kailua's fault-proof game to load blob data during a dispute, where a forged opening
-  changes the verdict. The registry's KZG cards were all rollups' own data-availability checks; six entries: #301.
+  changes the verdict. The registry's KZG cards were all rollups' own data-availability checks; five entries: #301 (Kailua's address read was an implementation, not a game in use).
 - **A curve used as a hash.** 32 codes call `ecAdd` and no other curve precompile. Gnosis's Conditional Tokens builds
   position IDs as sums of BN254 points: collision resistance rests on discrete logs (PQ-30, proposed in #297).
 - **Attestation on P-256.** Taiko's SGX attesters verify Intel's DCAP certificate chain with P-256 (#302).
