@@ -288,6 +288,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed: checkSignatures recovers ECDSA votes and needs 2/3+1 (533, 748); the checkpoint replay passes only at the block before it; the burn-only exit reads the checkpoint root alone (WithdrawManager 422) and the deposit manager pays (1484-1498); all four proxies share owner 0xbab4, so the fix is an upgrade, MEDIUM."
   claims: "d5d785ce76e4b31d709b9152704eb150df7cd76d48e9569414ec3a06701cde41"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed: checkSignatures recovers ECDSA votes and needs 2/3+1 (533, 748); the checkpoint replay passes only at the block before it; the burn-only exit reads the checkpoint root alone (WithdrawManager 422) and the deposit manager pays (1484-1498); all four proxies share owner 0xbab4, so the fix is an upgrade, MEDIUM."
+  claims: "af87a7b0670242a3be8ebce208c597bc3aee9bc2bab9822c77c0c0654ffe758d"
 related: [stakemanagerproxy-65218a41-rotate-signer-before-migrating]
 ---
 
@@ -313,7 +319,7 @@ The owner 0xbab4 controls the StakeManager and RootChain proxies and the RootCha
 
 ### Checks
 
-- Block 26,588,000: matic implementation and owner slots plus implementation() of the StakeManager proxy; RootChain owner; proxyOwner of RootChainManager and the predicate (all 0xbab4, no code); 11 validators, 9.86M stake; the six EIP-1967 slots are zero.
+- Block 26,588,000: matic implementation and owner slots plus implementation() of the StakeManager proxy; RootChain owner; proxyOwner of RootChainManager and the predicate (all 0xbab4, no code); 11 validators, 9.86M stake; the EIP-1967, EIP-1822 and ZeppelinOS slots are zero.
 - Checkpoint tx 0xa530... at block 26,587,922: nine signatures; ecrecover over keccak256(0x01 || data) gives validators 1-8 and 11, 8,267,058,313,838,953,333,091,275 of 9,862,331,366,816,530,225,201,355 stake, 83.8%. Its calldata replayed at block 26,587,921 returns success; at the pinned block it reverts INCORRECT_HEADER_DATA.
 - Exit path re-read in verified source: startExitWithBurntTokens (34-45), WithdrawManager 422, DepositManager 45-58; predicates(0xdaf149...) = 1, BONE -> 0xdaf149..., child 0x1010.
 - The root chain manager path is blocked: predicate 0x6aca's MANAGER_ROLE is 0x80cc222e (no code, hasRole false) and SHIB and WBTC are not mapped.
