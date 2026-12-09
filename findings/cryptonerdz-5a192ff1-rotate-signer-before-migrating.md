@@ -4,7 +4,7 @@ format: 2
 title: 'CryptoNerdz: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale is off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x5a192ff14810ecea58b977f7479f893ae919c55d'
+  file: 'Cryptonerdz.sol'
+  line: 58
+  has: 'require(presaleActive, "PresaleNotLive");'
+  says: 'presaleMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x5a192ff14810ecea58b977f7479f893ae919c55d'
+  fn: 'presaleActive()(bool)'
+  is: false
+  says: 'presaleActive at the block: presaleMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x5a192ff14810ecea58b977f7479f893ae919c55d'
+  file: 'Cryptonerdz.sol'
+  lines: [174, 175]
+  has: 'function togglePresale() external onlyOwner { presaleActive = !presaleActive;'
+  says: 'the owner can turn it on with togglePresale'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x5a192ff14810ecea58b977f7479f893ae919c55d'
+  fn: 'owner()(address)'
+  is: '0x772220ae1553ac5f37b3475d1312a199a840c549'
+  says: 'the owner is a contract'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -99,18 +125,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (presaleActive() read; Cryptonerdz.sol:58); the owner can reopen it with togglePresale (line 174); recovery against the signer, no 1271 selector."
+  claims: "462e6e4c4d7a9bf761a67439d2be3e1818534a726a35470c6cde8da5464560c4"
 related: []
 ---
 
 ## What happens
 
-CryptoNerdz checks an ECDSA signature in isValidAccessMessage and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+CryptoNerdz's presaleMint checks the stored signer's ECDSA signature, and at the block presaleMint is shut: the presale is off. The owner can turn it on; then a signer that takes real code breaks presaleMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [isValidAccessMessage](https://etherscan.io/address/0x5a192ff14810ecea58b977f7479f893ae919c55d#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0x5a192ff14810ecea58b977f7479f893ae919c55d#code) changes the signer; only the owner can call it.
+- [setSignerAddress and togglePresale](https://etherscan.io/address/0x5a192ff14810ecea58b977f7479f893ae919c55d#code) change the signer and reopen presaleMint, which is shut at the block.
 - The signer at the block is [0x5b2d…86b6](https://etherscan.io/address/0x5b2dd4138b38377590432b4ec777463ac35d86b6), an account without code.
 
 ## Reviewer notes
@@ -123,7 +155,7 @@ isValidAccessMessage (contracts/ControlledAccess.sol, line 45) recovers a signer
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-07-09, recovering 0x5b2d…86b6; 8 transactions called the address in the 90 days before the block.
+- The signature path is dormant: presaleActive() is false, so presaleMint reverts at line 58. The owner, a contract (how it calls was not read), can turn it on with togglePresale (line 174); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +163,4 @@ isValidAccessMessage (contracts/ControlledAccess.sol, line 45) recovers a signer
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

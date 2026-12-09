@@ -4,8 +4,7 @@ format: 2
 title: 'BoringAmigos: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: The holder stage is over. If the owner sets it back, a signer with real code breaks holder claims.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +83,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x3f8caf8b4b10cb5d6b047d00157cd652c495faab'
+  file: 'contracts/BoringAmigos.sol'
+  line: 84
+  has: 'require(stage == Stage.Holder, "Not in the holder mint stage!");'
+  says: claim, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x3f8caf8b4b10cb5d6b047d00157cd652c495faab'
+  fn: 'stage()(uint8)'
+  is: 2
+  says: At the block stage() is 2, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x3f8caf8b4b10cb5d6b047d00157cd652c495faab'
+  file: 'contracts/BoringAmigos.sol'
+  lines:
+  - 120
+  - 121
+  has: 'function setStage(Stage _stage) public onlyOwner {'
+  says: The owner can set it back with setStage
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x3f8caf8b4b10cb5d6b047d00157cd652c495faab'
+  fn: 'owner()(address)'
+  is: '0xbe99b78ca224b0b5fa3d71fecdd08c24ab0cdd75'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -91,18 +130,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(stage == Stage.Holder, \"Not in the holder mint stage!\");') that fails at the block ( fn: 'stage()(uint8)'  is: 2 ); the owner, an account without code, can reopen it ('function setStage(Stage _stage) public onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "367cfd2c3b159b787f1e8f55f92b63f86419139f8ae842a37a0548ed9644c02d"
 related: []
 ---
 
 ## What happens
 
-BoringAmigos checks an ECDSA signature in _isVerifiedHolder and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+BoringAmigos checks the signer's ECDSA signature for holder claims, but the holder stage is over. The owner can set it back; then a signer that takes real code breaks holder claims. EIP-7702 delegations still work.
 
 ## Evidence
 
 - [_isVerifiedHolder](https://etherscan.io/address/0x3f8caf8b4b10cb5d6b047d00157cd652c495faab#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x3f8caf8b4b10cb5d6b047d00157cd652c495faab#code); the verified source has no function that writes it afterwards.
+- The signer is written [at deployment](https://etherscan.io/address/0x3f8caf8b4b10cb5d6b047d00157cd652c495faab#code) and nothing rewrites it; the holder stage is over, and the owner can set it back with setStage.
 - The address recovered in its latest signature check on record is [0xac2c…4488](https://etherscan.io/address/0xac2c8d1c733109fc2de90809cc6e97d7e9864488), an account without code.
 
 ## Reviewer notes
@@ -115,7 +160,7 @@ _isVerifiedHolder (contracts/BoringAmigos.sol, line 136) recovers a signer on li
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-07-08, recovering 0xac2c…4488; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: stage() is 2, Public, so claim, the signed entry, reverts at line 84. The owner, an account without code that has sent transactions, can set it back with setStage (line 120); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -123,3 +168,4 @@ _isVerifiedHolder (contracts/BoringAmigos.sol, line 136) recovers a signer on li
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

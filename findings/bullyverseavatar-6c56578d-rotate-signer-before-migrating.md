@@ -4,7 +4,7 @@ format: 2
 title: 'BullyverseAvatar: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The allowlist window has ended. If the owner sets new mint times, a signer with real code breaks allowlist mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -75,6 +75,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x6e8ee9e2ca1f3ffb355102a465985a679f496d69'
+  file: 'contracts/BullyverseAvatar.sol'
+  line: 109
+  has: 'if (allowlistMintStartTime == 0 || block.timestamp < allowlistMintStartTime || block.timestamp >= allowlistMintEndTime) revert AllowlistMintNotStarted();'
+  says: mintAllowlist, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x6c56578d790ce7d0d63b16ecf0046eb95cd9c73b'
+  fn: 'allowlistMintEndTime()(uint256)'
+  is: 1701288015
+  says: At the block allowlistMintEndTime() is 1701288015, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x6e8ee9e2ca1f3ffb355102a465985a679f496d69'
+  file: 'contracts/BullyverseAvatar.sol'
+  lines:
+  - 398
+  - 405
+  has: 'function setMintStartTime('
+  says: The owner can set new mint times with setMintStartTime
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x6c56578d790ce7d0d63b16ecf0046eb95cd9c73b'
+  fn: 'owner()(address)'
+  is: '0x810939c7fd3c975740b536e673ab221f4e94d032'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -82,18 +122,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('if (allowlistMintStartTime == 0 || block.timestamp < allowlistMintStartTime || blo) that fails at the block ( fn: 'allowlistMintEndTime()(uint256)'  is: 1701288015 ); the owner, an account without code, can reopen it ('function setMintStartTime('). Every claim is backed by a check that passed on the node."
+  claims: "785654aeeb91bcdc9c1b32ffe88c3bd72ffefee50353f1c7549ebea584d455a5"
 related: []
 ---
 
 ## What happens
 
-BullyverseAvatar accepts a call to mintAllowlist only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+BullyverseAvatar checks the signer's ECDSA signature for allowlist mints, but the allowlist window ended in November 2023. The owner can set new mint times; then a signer that takes real code breaks allowlist mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mintAllowlist](https://etherscan.io/address/0x6e8ee9e2ca1f3ffb355102a465985a679f496d69#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x6e8ee9e2ca1f3ffb355102a465985a679f496d69#code) changes the signer; only the owner can call it.
+- [setSigner and setMintStartTime](https://etherscan.io/address/0x6e8ee9e2ca1f3ffb355102a465985a679f496d69#code) change the signer and set new mint times; the allowlist window ended in November 2023; only the owner can call them.
 - The address recovered in its latest signature check on record is [0xf77b…a6b4](https://etherscan.io/address/0xf77b0d21322e315bcc19e20ebb6c77c49ba9a6b4), an account without code.
 
 ## Reviewer notes
@@ -106,7 +152,7 @@ mintAllowlist (contracts/BullyverseAvatar.sol, line 108) recovers a signer on li
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-12-06, recovering 0xf77b…a6b4; 20 transactions called the address in the 90 days before the block.
+- The signature path is dormant: allowlistMintEndTime() is 1701288015, a time in November 2023, so mintAllowlist, the signed entry, reverts at line 109. The owner, an account without code that has sent transactions, can set new mint times with setMintStartTime (line 398); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -114,3 +160,4 @@ mintAllowlist (contracts/BullyverseAvatar.sol, line 108) recovers a signer on li
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

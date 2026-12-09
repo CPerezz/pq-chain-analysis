@@ -244,7 +244,8 @@ must move to post-quantum keys before the contract can.
 **Trigger:** operator-key
 
 `ecrecover` or `modexp` used as a curve-arithmetic gadget: ECVRF randomness (Chainlink VRF), Schnorr or FROST
-threshold signatures. Forging the key lets an attacker choose randomness or sign as the group.
+threshold signatures. Forging the key lets an attacker choose randomness or sign as the group. The same signatures
+on a pairing curve's group (BN254, BLS12-381) are PQ-31.
 
 **Detection:** `ecrecover` plus secp256k1-field `modexp` in one contract.
 
@@ -259,6 +260,15 @@ threshold signatures. Forging the key lets an attacker choose randomness or sign
 A multisig or smart account (Safe, custody wallets, ERC-4337 accounts, EIP-7702 delegates) is controlled by
 secp256k1 owner keys. The fix is owners moving to post-quantum signers: in place where the wallet supports contract
 owners or modules, by moving funds where the signer set is fixed.
+
+A wallet whose recovery, or a module it has enabled, is authorised by a separate ECDSA key set that can replace the
+owner or move funds stays takeable after its owner moves to a post-quantum signer. A social-recovery guardian path
+that disallows the owner's signature (Argent `executeRecovery`, Loopring `recover` with the owner not allowed, a Safe
+recovery module's `finalizeRecovery`, often permissionless after a grace period), or an allowance or session-key
+module that lets a configured key spend, is a side authority a quantum computer forges in place of the owner: it
+seizes the owner role or drains the wallet without ever forging the migrated owner. So migrating the owner alone does
+not protect such a wallet; the fix must also remove or migrate that side authority (set a post-quantum or contract
+guardian and drop the ECDSA ones, disable the module), and a card's action says so.
 
 **Detection:** Safe and ERC-4337 selectors; `ecrecover` over an owner set.
 
@@ -552,6 +562,112 @@ and not public elsewhere either) is not exposed this way.
 program's source at the commit behind that key shows a signature check (an `ed25519` verify, an ECDSA recovery, a BLS
 check) of keys taken from its input. Confirmed by reading the program's dependencies at the versions its lock file
 pins.
+
+## PQ-29: A shared signature-verifier module a pre-quantum key can replace
+
+**Category:** quantum-exposure
+
+**In words:** Many accounts trust one upgradeable verifier module; whoever holds its upgrade key, forgeable by a quantum computer, sets what is valid for all of them.
+
+**Trigger:** operator-key
+
+A contract that checks signatures for many accounts or contracts (a shared signature verifier, a validator module an
+account installs) sits behind an upgradeable proxy whose upgrade key, or whose own owner, is a pre-quantum account: an
+ECDSA EOA, or a multisig of them. A quantum computer that forges that key replaces the module's code and decides what
+validates for every account on it, including an account that has moved its own signer to a post-quantum scheme,
+because the module, not the account, holds the final say. Unlike PQ-12, which is a wallet's own owner keys, this is one
+key over authentication infrastructure shared across many unrelated accounts, and no account's own migration reaches
+it; unlike PQ-4, the key does not authorise a value transfer, it replaces the code that authorises everything. The fix
+is to move the module's upgrade key to a scheme a quantum computer cannot forge, or to make the module non-upgradeable
+once its scheme set is final.
+
+**Detection:** an upgradeable signature-verifier or validator proxy that many accounts use, whose ProxyAdmin owner, or
+whose own `owner()`, is a plain ECDSA account or a multisig of them; the accounts' own migration status does not change
+what that key can do.
+
+## PQ-30: Elliptic-curve points added to build identifiers
+
+**Category:** classical-exposure
+
+**In words:** Builds token IDs by adding elliptic-curve points; whoever can take discrete logs can give two different positions one ID.
+
+**Trigger:** discrete-log
+
+The contract hashes each part of an identifier to a point of an elliptic curve and adds the points, so that the
+identifier does not depend on the order in which its parts were combined (Gnosis's Conditional Tokens: each outcome
+collection is a BN254 point, and a nested collection is the sum, through the `ecAdd` precompile `0x06`). Two different
+sets of parts with the same sum share an identifier, and finding them is hard only while discrete logarithms are:
+whoever knows the logarithms of the hashed points can choose parts, under conditions it creates itself, whose sums
+collide. Where the identifier names a token backed by pooled collateral, one deposit then mints a token that can be
+redeemed along two paths, and the second payout comes from everyone else's collateral. No key or signature is
+involved, so nobody can rotate one: the fix is a contract whose identifiers are plain hashes, and holders moving to it.
+On a pairing curve such as BN254 each logarithm is also cheaper than on Ethereum's own curve without a quantum
+computer, through the pairing, though a collision needs many of them. Unlike PQ-7 and PQ-11, nothing is verified:
+the curve is used as a hash.
+
+**Detection:** a `STATICCALL` to `0x06` with no call to `0x07` or `0x08`, adding a point derived from a hash to a stored
+or passed identifier; Gnosis `CTHelpers.getCollectionId`.
+
+## PQ-31: Discrete logarithms in a pairing-friendly curve's group: setup-free proofs, signatures, key bounties
+
+**Category:** classical-exposure
+
+**In words:** Trusts curve maths on a pairing curve with no secret setup (privacy proofs, signatures, a prize for a key); one discrete logarithm fakes them.
+
+**Trigger:** discrete-log
+
+A check whose security rests only on a discrete logarithm in a group of a pairing-friendly curve (BN254, BLS12-381),
+computed with point addition and scalar multiplication and no pairing: on Ethereum `ecAdd` and `ecMul` (0x06, 0x07)
+on BN254, or the BLS12-381 G1 and G2 addition and multi-scalar-multiplication precompiles. The pairing moves a
+discrete logarithm of these groups into a finite field, where it is classically weaker than Ethereum's own keys
+(BN254: about 100 bits). Three shapes:
+
+- Proofs with no trusted setup: Bulletproofs range and inner-product arguments and Sigma protocols (one-out-of-many,
+  equality, bit proofs) over Pedersen commitments and ElGamal-encrypted balances, as in Zether-style confidential
+  pools. The generators are made by hashing to the curve, so nobody holds a trapdoor; soundness rests on nobody
+  knowing a discrete logarithm between them. Whoever computes one opens a commitment to two amounts, so a proof of a
+  false balance passes and the pool pays out what was never paid in. The discrete logarithm of an account's public
+  key also spends that account and decrypts its balances, past ones included, which no upgrade can hide again.
+- Signatures over such a group: Schnorr signatures, ring signatures (LSAG) and key proofs that stand for an
+  operator's, a group's or one deposit's key. Recovering that key from its public point forges it.
+- A payment for the discrete logarithm of a published point: whoever shows a scalar `k` with `k·G` equal to a stored
+  point is paid or takes an asset.
+
+The fix is an upgrade, a new deployment or a migration to checks that do not rest on discrete logarithms in these
+groups (hash-based proofs, or keys on secp256k1 until post-quantum ones).
+
+Not PQ-6 or PQ-7: those are checked by a pairing, a BLS signature against its signers' keys and a SNARK against
+the trapdoor of its setup ceremony; here no pairing is computed. Not PQ-11 or PQ-36: those are the same signatures
+and payments on secp256k1, Ethereum's own curve, whose keys are as strong as the account keys. Not PQ-30: there
+curve points name or hash positions, and no proof or signature is checked.
+
+**Detection:** `ecAdd`/`ecMul` calls on BN254, or BLS12-381 G1/G2 addition or multi-scalar multiplication, with no
+pairing check (0x08, or BLS12-381's 0x0f), usually beside `modexp` for inverses and square roots. Proofs: generators
+from a hash-to-curve loop (`mapInto`) and revert strings such as "Inner product proof failed" or "Sigma protocol".
+Signatures: a challenge hashed from a point and a message, then `s·G` compared with `R + e·P`. Payments: a scalar from
+calldata multiplied by the generator and compared with a stored point. Confirmed from verified source, or from the
+checks in bytecode, that value moves or a right is granted on such a check.
+
+## PQ-32: Hardware attestation chains rooted in pre-quantum vendor keys
+
+**Category:** quantum-exposure
+
+**In words:** Admits an enclave key through a hardware vendor's P-384 certificate chain, which a quantum computer could forge.
+
+**Trigger:** issuer-key
+
+The contract checks an attestation document from a hardware vendor (AWS Nitro Enclaves) against a certificate chain
+that ends at the vendor's root key, pinned in the code, with every signature ECDSA on P-384. It then trusts the key
+the document names: a TEE signer, a prover, an operator. A quantum computer recovers the root or an intermediate key
+from its public certificate and signs a document that names a key of its own, with any measurement the contract
+accepts. Only the vendor can issue post-quantum attestation; the contract can change its root only by an upgrade or a
+new deployment. Unlike PQ-9, the key is a vendor's root, not a user's passkey; unlike PQ-10, the signature vouches for
+a machine, not a person. A vendor chain signed with P-256 (Intel SGX and TDX quotes) is PQ-9, and one signed with RSA
+(Intel's EPID attestation reports) is PQ-10.
+
+**Detection:** the P-384 curve constants and SHA-384 in the bytecode, beside CBOR (COSE) parsing; a pinned AWS Nitro
+root certificate hash; `CertVerified` events of a certificate cache; a function that registers a key after the
+attestation passes.
 
 ## PQ-35: A secret revealed on chain is checked through `ecrecover`
 

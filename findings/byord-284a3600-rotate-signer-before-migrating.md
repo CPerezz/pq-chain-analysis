@@ -4,7 +4,7 @@ format: 2
 title: 'Byord: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The honorary sale is off. If the owner turns it on, a signer with real code breaks honorary mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x284a36005a6724dd4a0f7d86c4771d17a56b9328'
+  file: 'Byord.sol'
+  line: 1933
+  has: 'require(honoraryListMintEnabled, ''The honoraries sale is not enabled!'');'
+  says: honoraryMint, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x284a36005a6724dd4a0f7d86c4771d17a56b9328'
+  fn: 'honoraryListMintEnabled()(bool)'
+  is: false
+  says: At the block honoraryListMintEnabled() is false, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x284a36005a6724dd4a0f7d86c4771d17a56b9328'
+  file: 'Byord.sol'
+  lines:
+  - 2048
+  - 2049
+  has: 'function setHonoraryListMintEnabled(bool _state) public onlyOwner {'
+  says: The owner can turn it on with setHonoraryListMintEnabled
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x284a36005a6724dd4a0f7d86c4771d17a56b9328'
+  fn: 'owner()(address)'
+  is: '0x226898680e38d21ceacd4385caa35bab11dbe308'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,18 +129,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(honoraryListMintEnabled, ''The honoraries sale is not enabled!'');') that fails at the block ( fn: 'honoraryListMintEnabled()(bool)'  is: false ); the owner, an account without code, can reopen it ('function setHonoraryListMintEnabled(bool _state) public onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "dbb4c9222a20765bb8d2c31cbe5530f1ba7adc27ec03a356e3cbd333f98df334"
 related: []
 ---
 
 ## What happens
 
-Byord checks an ECDSA signature in verifyQuant and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Byord checks the signer's ECDSA signature for honorary mints, but the honorary sale is off. The owner can turn it on; then a signer that takes real code breaks honorary mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [verifyQuant](https://etherscan.io/address/0x284a36005a6724dd4a0f7d86c4771d17a56b9328#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x284a36005a6724dd4a0f7d86c4771d17a56b9328#code) changes the signer; only the owner can call it.
+- [setSigner and setHonoraryListMintEnabled](https://etherscan.io/address/0x284a36005a6724dd4a0f7d86c4771d17a56b9328#code) change the signer and turn the honorary sale on, which is off; only the owner can call them.
 - The signer at the block is [0x6412…7134](https://etherscan.io/address/0x6412745280a56143716373035244432110357134), an account without code.
 
 ## Reviewer notes
@@ -113,7 +159,7 @@ verifyQuant (Byord.sol, line 2102) recovers a signer on line 2110 and tests it o
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-07-20, recovering 0x6412…7134; 28 transactions called the address in the 90 days before the block.
+- The signature path is dormant: honoraryListMintEnabled() is false, so honoraryMint, the signed entry, reverts at line 1933. The owner, an account without code that has sent transactions, can turn it on with setHonoraryListMintEnabled (line 2048); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +167,4 @@ verifyQuant (Byord.sol, line 2102) recovers a signer on line 2110 and tests it o
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

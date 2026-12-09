@@ -4,8 +4,7 @@ format: 2
 title: 'DogZone721: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: 'FreeMint is switched off at the block. If the owner reopens it, a signer with real code breaks it for good.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -65,6 +64,32 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0x4178e73f2f942b814ca454a77706429f53dfae10'
+  file: 'DogZone721.sol'
+  line: 1901
+  has: 'require(giveawayAllowed, "Giveaway not enabled");'
+  says: 'freeMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x4178e73f2f942b814ca454a77706429f53dfae10'
+  fn: 'giveawayAllowed()(bool)'
+  is: false
+  says: 'giveawayAllowed at the block: freeMint is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0x4178e73f2f942b814ca454a77706429f53dfae10'
+  file: 'DogZone721.sol'
+  lines: [1890, 1892]
+  has: 'function enableGiveaway() public onlyOwner { require(!giveawayFrozen, "Giveaway can not be enabled, it is frozen!"); giveawayAllowed = true;'
+  says: 'the owner can turn it on with enableGiveaway'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0x4178e73f2f942b814ca454a77706429f53dfae10'
+  fn: 'owner()(address)'
+  is: '0xfb38b903bca8426f65a600aa239fdcccf9a3c911'
+  says: 'the owner is an account without code'
+  for: [what, evidence-3, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -72,18 +97,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: freeMint is shut at the block (giveawayAllowed() read; DogZone721.sol:1901); the owner can reopen it with enableGiveaway (line 1890); recovery against the signer, no 1271 selector."
+  claims: "743c63e6214eba4fc9fc529d18bc0af166e9f326c482caa048ae6f078f82692c"
 related: []
 ---
 
 ## What happens
 
-DogZone721 accepts a call to freeMint only with an ECDSA signature of a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+DogZone721's freeMint checks the ECDSA signature of a signer fixed at deployment and is shut at the block: giveawayAllowed is off. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [freeMint](https://etherscan.io/address/0x4178e73f2f942b814ca454a77706429f53dfae10#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
 - The signer is written [at deployment](https://etherscan.io/address/0x4178e73f2f942b814ca454a77706429f53dfae10#code); the verified source has no function that writes it afterwards.
+- At the block giveawayAllowed is off; the owner can turn it on with [enableGiveaway](https://etherscan.io/address/0x4178e73f2f942b814ca454a77706429f53dfae10#code).
 
 ## Reviewer notes
 
@@ -95,7 +127,7 @@ freeMint (DogZone721.sol, line 1900) recovers a signer on line 1908 and tests it
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: giveawayAllowed() is false at the block, so freeMint reverts (line 1901). The owner, an account without code that has sent transactions, can turn it on with enableGiveaway (line 1890); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -103,3 +135,4 @@ freeMint (DogZone721.sol, line 1900) recovers a signer on line 1908 and tests it
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

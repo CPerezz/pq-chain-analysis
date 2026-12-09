@@ -1,13 +1,13 @@
 ---
 id: oxodexpool-3d18ad73-lsag-ring-sig-bn254
 format: 2
-title: 0xODex pool accepts BN254 ring signatures a quantum attacker could forge
+title: 0xODex pool accepts BN254 ring signatures an attacker could forge
 status: confirmed
 severity: MEDIUM
 justification: Withdrawals rest on BN254 discrete-log keys; MEDIUM because the admin can upgrade the pool to a post-quantum
   scheme.
-category: quantum-exposure
-pattern: PQ-11
+category: classical-exposure
+pattern: PQ-31
 study: top-callers-classification
 as_of: 2026-11-18
 block: 26438999
@@ -91,13 +91,19 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PQ-31 fits: withdraw calls LSAG.verify (OxODexPool.sol 279-284), which uses BN254 ecAdd/ecMul (AltBn128.sol 34, 49) and no pairing; the ring keys gate the payout"
+  claims: "49cb4ab0ba2308520bd02ba21e7ef881ddba1a6cb0fb8039065f4ed4c96126d0"
 related: []
 ---
 
 ## What happens
 
-OxODexPool is an ETH mixer that releases a deposit when an LSAG ring signature over the depositors' BN254 public keys verifies. A quantum attacker can derive a depositor's key from its public point and sign a withdrawal of an unclaimed deposit to their own address.
+OxODexPool is an ETH mixer that releases a deposit when an LSAG ring signature over the depositors' BN254 public keys verifies. An attacker can derive a depositor's key from its public point and sign a withdrawal of an unclaimed deposit to their own address.
 
 ## Evidence
 
@@ -109,7 +115,7 @@ OxODexPool is an ETH mixer that releases a deposit when an LSAG ring signature o
 
 ### Mechanism
 
-deposit(_amount, uint256[4] _publicKey) stores BN254 G1 public keys per ring. withdraw(recipient, withdrawalData, relayerGasCharge) calls LSAG.verify(abi.encodePacked(ring.ringHash, recipient, withdrawalData.token), c0, keyImage, s, publicKeys) at OxODexPool.sol lines 279-284; LSAG.verify (LSAG.sol line 98, Liu-Wei-Wong LSAG) uses AltBn128.ecAdd (precompile 0x06, line 34), ecMul (0x07, line 49) and powmod (0x05). Knowing the scalar of either ring public key lets one sign; a CRQC recovers it from the stored point, so any ring not yet withdrawn can be withdrawn to the attacker. The key image only prevents a second withdrawal from the same ring.
+deposit(_amount, uint256[4] _publicKey) stores BN254 G1 public keys per ring. withdraw(recipient, withdrawalData, relayerGasCharge) calls LSAG.verify(abi.encodePacked(ring.ringHash, recipient, withdrawalData.token), c0, keyImage, s, publicKeys) at OxODexPool.sol lines 279-284; LSAG.verify (LSAG.sol line 98, Liu-Wei-Wong LSAG) uses AltBn128.ecAdd (precompile 0x06, line 34), ecMul (0x07, line 49) and powmod (0x05). Knowing the scalar of either ring public key lets one sign; whoever computes a BN254 discrete log recovers it from the stored point, so any ring not yet withdrawn can be withdrawn to the attacker. The key image only prevents a second withdrawal from the same ring.
 
 ### Checks
 
@@ -121,3 +127,4 @@ deposit(_amount, uint256[4] _publicKey) stores BN254 G1 public keys per ring. wi
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: moved from PQ-11 to PQ-31 (category classical-exposure) when PQ-31 was widened to signatures over pairing-curve groups; MEDIUM kept (the fix is unchanged), wording no longer assumes a quantum computer.

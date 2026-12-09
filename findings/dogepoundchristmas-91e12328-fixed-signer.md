@@ -4,8 +4,7 @@ format: 2
 title: 'DogePoundChristmas: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: 'ClaimDPC is switched off at the block. If the owner reopens it, a signer with real code breaks it for good.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +83,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x91e12328a89db3771451a38781e45f20b8097e39'
+  file: 'DogePoundChristmas.sol'
+  line: 153
+  has: 'require(isSale, "Sale must be active to mint");'
+  says: 'claimDPC reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x91e12328a89db3771451a38781e45f20b8097e39'
+  fn: 'isSale()(bool)'
+  is: false
+  says: 'isSale at the block: claimDPC is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x91e12328a89db3771451a38781e45f20b8097e39'
+  file: 'DogePoundChristmas.sol'
+  lines: [87, 88]
+  has: 'function setSaleStatus(bool _isSale) external onlyOwner { isSale = _isSale;'
+  says: 'the owner can turn it on with setSaleStatus'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x91e12328a89db3771451a38781e45f20b8097e39'
+  fn: 'owner()(address)'
+  is: '0xbd992598ab8a4a646e51ad21b4f6149d8c164ac5'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -91,18 +116,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimDPC is shut at the block (isSale() read; DogePoundChristmas.sol:153); the owner can reopen it with setSaleStatus (line 87); recovery against the signer, no 1271 selector."
+  claims: "5c1df48123f53d5a3e120906037ff6a79ee7d871836eae5269bc729fb51d1280"
 related: []
 ---
 
 ## What happens
 
-DogePoundChristmas accepts a call to claimDPC only with an ECDSA signature of a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+DogePoundChristmas's claimDPC checks the ECDSA signature of a signer fixed at deployment and is shut at the block: isSale is off. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [claimDPC](https://etherscan.io/address/0x91e12328a89db3771451a38781e45f20b8097e39#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x91e12328a89db3771451a38781e45f20b8097e39#code); the verified source has no function that writes it afterwards.
+- At the block isSale is off; the owner can turn it on with [setSaleStatus](https://etherscan.io/address/0x91e12328a89db3771451a38781e45f20b8097e39#code).
 - The address recovered in its latest signature check on record is [0xbbfe…aa28](https://etherscan.io/address/0xbbfeaeaee7d61f4be4074e2053d194c52c45aa28), an account without code.
 
 ## Reviewer notes
@@ -115,7 +146,7 @@ claimDPC (contracts/DogePoundChristmas.sol, line 152) recovers a signer on line 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-03-18, recovering 0xbbfe…aa28; 35 transactions called the address in the 90 days before the block.
+- The signature path is dormant: isSale() is false at the block, so claimDPC reverts (line 153). The owner, an account without code that has sent transactions, can turn it on with setSaleStatus (line 87); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -123,3 +154,4 @@ claimDPC (contracts/DogePoundChristmas.sol, line 152) recovers a signer on line 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

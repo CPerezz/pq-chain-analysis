@@ -1,13 +1,12 @@
 ---
 id: privatedex-23c5e2e0-bn254-schnorr
 format: 2
-title: PrivateDEX deposits rest on BN254 proofs a quantum attacker could forge
+title: PrivateDEX deposits rest on BN254 proofs an attacker could forge
 status: confirmed
 severity: HIGH
-justification: Deposit proofs rest on BN254 discrete logs a quantum computer breaks; the code is immutable, so a
-  redeploy fixes it.
-category: quantum-exposure
-pattern: PQ-11
+justification: Deposit proofs rest on BN254 discrete logs; the code is immutable, so only a redeploy fixes it.
+category: classical-exposure
+pattern: PQ-31
 study: top-callers-classification
 as_of: 2026-11-18
 block: 26438999
@@ -65,13 +64,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: ''
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PQ-31 fits: WithdrawERC20 calls VerifyProof, a Schnorr check R + e*B == z*A using only BN254.mul/pointAdd (precompiles 7, 6); CryptoCore calls no pairing"
+  claims: "979ed6ef2211df30825636e6ee2b413916e8e95f09e44d1210ec32e4f72a3841"
 related: []
 ---
 
 ## What happens
 
-PrivateDEX holds token deposits and releases them on Schnorr-style proofs checked with BN254 curve addition and multiplication. A quantum attacker who solves the BN254 discrete log of a deposit's points forges a valid proof and withdraws that deposit.
+PrivateDEX holds token deposits and releases them on Schnorr-style proofs checked with BN254 curve addition and multiplication. Whoever solves the BN254 discrete log of a deposit's points forges a valid proof and withdraws that deposit.
 
 ## Evidence
 
@@ -82,7 +87,7 @@ PrivateDEX holds token deposits and releases them on Schnorr-style proofs checke
 
 ### Mechanism
 
-WithdrawERC20 in PrivateDEX.sol (lines 458-495) looks up the deposit by D.A.X and hashes the operation with sha256. It calls CryptoCore.VerifyProof (CryptoCore.sol lines 75-90), which checks R + e·D.B == z·D.A on BN254 G1 using BN254.mul (ecMul precompile 7, line 153) and BN254.pointAdd (ecAdd precompile 6, line 134). This is a Schnorr proof of knowledge of x with D.B = x·D.A. VerifyPoK and VerifyProofPrivate (an OR-composition with a nullifier) follow the same pattern for the private withdraw, transfer and aggregate paths. Recovering x by a quantum discrete-log attack lets anyone produce a valid proof, and the function then transfers nTokens to any address. Ownable only controls the whitelist, and the contract has no proxy, so the verifier cannot be replaced.
+WithdrawERC20 in PrivateDEX.sol (lines 458-495) looks up the deposit by D.A.X and hashes the operation with sha256. It calls CryptoCore.VerifyProof (CryptoCore.sol lines 75-90), which checks R + e·D.B == z·D.A on BN254 G1 using BN254.mul (ecMul precompile 7, line 153) and BN254.pointAdd (ecAdd precompile 6, line 134). This is a Schnorr proof of knowledge of x with D.B = x·D.A. VerifyPoK and VerifyProofPrivate (an OR-composition with a nullifier) follow the same pattern for the private withdraw, transfer and aggregate paths. Recovering x by a BN254 discrete-log attack lets anyone produce a valid proof, and the function then transfers nTokens to any address. Ownable only controls the whitelist, and the contract has no proxy, so the verifier cannot be replaced.
 
 ### Checks
 
@@ -94,3 +99,4 @@ WithdrawERC20 in PrivateDEX.sol (lines 458-495) looks up the deposit by D.A.X an
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: moved from PQ-11 to PQ-31 (category classical-exposure) when PQ-31 was widened to signatures over pairing-curve groups; HIGH kept (the fix is unchanged), wording no longer assumes a quantum computer.

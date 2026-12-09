@@ -4,7 +4,7 @@ format: 2
 title: 'CYBERUNNERS: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The supply cap is reached at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,38 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xf29e10b0a331d649acac6c919e6c0634318cccd7'
+  file: 'CyberRunners.sol'
+  line: 61
+  has: 'require(totalSupply < NFT_MAX, "OUT_OF_STOCK");'
+  says: 'mintGift reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xf29e10b0a331d649acac6c919e6c0634318cccd7'
+  fn: 'NFT_MAX()(uint256)'
+  is: 555
+  says: 'NFT_MAX at the block: mintGift is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xf29e10b0a331d649acac6c919e6c0634318cccd7'
+  file: 'CyberRunners.sol'
+  lines: [181, 182]
+  has: 'function setNFTMax(uint256 max) external onlyOwner { NFT_MAX = max;'
+  says: 'the owner can raise the cap with setNFTMax'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xf29e10b0a331d649acac6c919e6c0634318cccd7'
+  fn: 'owner()(address)'
+  is: '0x5834dab667d032ccd8cee2f1150077278e10fbf2'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-supply
+  call: '0xf29e10b0a331d649acac6c919e6c0634318cccd7'
+  fn: 'totalSupply()(uint256)'
+  is: 557
+  says: '557 tokens are minted'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,18 +121,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintGift is shut at the block (NFT_MAX() read; CyberRunners.sol:61); the owner can reopen it with setNFTMax (line 181); recovery against the signer, no 1271 selector."
+  claims: "295b1ec783f4f1febc305ccdce3c1d9abd99df040f9447379670c82828c75130"
 related: []
 ---
 
 ## What happens
 
-CYBERUNNERS checks an ECDSA signature in matchSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setVerifiedSigner changes the signer.
+CYBERUNNERS's mintGift checks the stored signer's ECDSA signature, and at the block mintGift is shut: the supply cap is reached. The owner can raise the cap; then a signer that takes real code breaks mintGift. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [matchSigner](https://etherscan.io/address/0xf29e10b0a331d649acac6c919e6c0634318cccd7#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setVerifiedSigner](https://etherscan.io/address/0xf29e10b0a331d649acac6c919e6c0634318cccd7#code) changes the signer; only the owner can call it.
+- [setVerifiedSigner and setNFTMax](https://etherscan.io/address/0xf29e10b0a331d649acac6c919e6c0634318cccd7#code) change the signer and reopen mintGift, which is shut at the block.
 - The signer at the block is [0xfa95…0921](https://etherscan.io/address/0xfa9500c2f2d397e95de8e67a0d78eeac98340921), an account without code.
 
 ## Reviewer notes
@@ -113,7 +151,7 @@ matchSigner (contracts/CyberRunners.sol, line 123) recovers a signer on line 128
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-02-03, recovering 0xfa95…0921; 1 transactions called the address in the 90 days before the block.
+- The signature path is dormant: totalSupply() is 557, above NFT_MAX() of 555, so mintGift reverts at line 61. The owner, an account without code that has sent transactions, can raise the cap with setNFTMax (line 181); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +159,4 @@ matchSigner (contracts/CyberRunners.sol, line 123) recovers a signer on line 128
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

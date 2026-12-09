@@ -4,7 +4,7 @@ format: 2
 title: 'BackpackboyzClubNFT: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The presale is off. If the owner turns it on, a signer with real code breaks presale mints and claims.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0xade8e7920e3425dc569fd1dab0ebff73a8a66472'
+  file: 'BackpackboyzClubNFT.sol'
+  line: 1918
+  has: 'require(presaleLive, "Presale not live");'
+  says: presaleMint, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xade8e7920e3425dc569fd1dab0ebff73a8a66472'
+  fn: 'presaleLive()(bool)'
+  is: false
+  says: At the block presaleLive() is false, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xade8e7920e3425dc569fd1dab0ebff73a8a66472'
+  file: 'BackpackboyzClubNFT.sol'
+  lines:
+  - 2063
+  - 2064
+  has: 'function setPresaleLive(bool live) external onlyOwner {'
+  says: The owner can turn it on with setPresaleLive
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xade8e7920e3425dc569fd1dab0ebff73a8a66472'
+  fn: 'owner()(address)'
+  is: '0x408c51d28976237c630017d00481c91252d86000'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -81,18 +121,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(presaleLive, \"Presale not live\");') that fails at the block ( fn: 'presaleLive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function setPresaleLive(bool live) external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "23ee470ffb233fa3c3b7f31119211d98d728acc231dab18f9e3ce6e1564e2826"
 related: []
 ---
 
 ## What happens
 
-BackpackboyzClubNFT checks an ECDSA signature in matchAddresSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+BackpackboyzClubNFT checks the signer's ECDSA signature for presale mints and claims, but the presale is off. The owner can turn it on; then a signer that takes real code breaks presale mints and claims. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [matchAddresSigner](https://etherscan.io/address/0xade8e7920e3425dc569fd1dab0ebff73a8a66472#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0xade8e7920e3425dc569fd1dab0ebff73a8a66472#code) changes the signer; only the owner can call it.
+- [setSignerAddress and setPresaleLive](https://etherscan.io/address/0xade8e7920e3425dc569fd1dab0ebff73a8a66472#code) change the signer and turn the presale on, which is off; only the owner can call them.
 - The address recovered in its latest signature check on record is [0x0cdd…0c0e](https://etherscan.io/address/0x0cdd91b897e5cad7d3af7811f38fdbfe4b360c0e), an account without code.
 
 ## Reviewer notes
@@ -105,7 +151,7 @@ matchAddresSigner (BackpackboyzClubNFT.sol, line 2006) recovers a signer on line
 
 - Header facts: this address alone, at block 26,438,999; 6 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-08-07, recovering 0x0cdd…0c0e; 1 transactions called the address in the 90 days before the block.
+- The signature path is dormant: presaleLive() is false, so presaleMint, the signed entry, reverts at line 1918. The owner, an account without code that has sent transactions, can turn it on with setPresaleLive (line 2063); the path is not closed for good. Both signed entries (lines 1946 and 1961) go through the presaleValid modifier, so both are shut.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +159,4 @@ matchAddresSigner (BackpackboyzClubNFT.sol, line 2006) recovers a signer on line
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

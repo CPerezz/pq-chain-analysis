@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "0x4250d9f2916a729b4f16b4b4856cc9f6b0aefb1f"
 value:
-  usd: 37665915
+  usd: 37665914
   whose: users
   basis: held
 activity:
@@ -89,7 +89,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-checked after the #401 second-reading follow-ups (lockbox-token value, optional-DVN threshold, operator gate): every check re-read passes and each changed claim is backed."
+  claims: "183a94479667188b25cf1a6a18ce715d0036a55a88ca958b47cbe323f8b46f4e"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a59ba433-dvn-ecdsa-signers
@@ -121,6 +127,7 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - value at block 26,588,000: 0.00 ETH + 2 priced tokens = $37,665,915
 - Found from XATU traces: the endpoint called lzReceive on it, and it called WBTC.transfer in 1904 transactions, blocks 25,940,000 to 26,588,000.
 - Config read for eid 30390 only; owner() is 0x4250d9f2916a729b4f16b4b4856cc9f6b0aefb1f.
+- value.usd counts only the lockbox token, WBTC; the small cbBTC balance at the address is left out.
 
 ### History
 

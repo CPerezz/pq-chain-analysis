@@ -4,8 +4,8 @@ format: 2
 title: ENS claims of DNS names rest on DNSSEC keys a quantum attacker could forge
 status: candidate
 severity: MEDIUM
-justification: A forged DNSSEC chain gives any DNS name's ENS name to the forger; only an ENS DAO vote can switch the
-  verifiers off.
+justification: A forged DNSSEC chain gives any name under a suffix it serves to the forger; only an ENS DAO vote
+  switches it off.
 category: classical-exposure
 pattern: PQ-10
 study:
@@ -81,6 +81,15 @@ checks:
   for:
   - what
   - evidence-1
+- id: public-suffix
+  source: '0xb32cb5677a7c971689228ec835800432b339ba2b'
+  file: contracts/dnsregistrar/DNSRegistrar.sol
+  line: 168
+  has: if (!suffixes.isPublicSuffix(domain)) {
+  says: the registrar serves only names under a public suffix on its list
+  for:
+  - what
+  - notes
 - id: owner-record
   source: '0xb32cb5677a7c971689228ec835800432b339ba2b'
   file: contracts/dnsregistrar/DNSClaimChecker.sol
@@ -193,7 +202,7 @@ related:
 
 ## What happens
 
-This registrar gives a DNS name's ENS name to whatever address the name's DNSSEC-signed `_ens` TXT record names, and a later proof replaces the current owner. The chain is signed with RSA and P-256 keys from the DNS root down; a quantum attacker who forges one takes any DNS name in ENS.
+This registrar sets the ENS owner of a DNS name to the address in its DNSSEC-signed `_ens` TXT record, and a later proof replaces the current owner. The chain is signed with RSA and P-256 keys from the root down; a quantum attacker who forges one takes any name under a suffix it serves.
 
 ## Evidence
 

@@ -6,6 +6,45 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-09: reading the signer cards the guard sweep could not read (#396)
+
+- Tried: a reading by hand of the 240 signer-recipe cards whose guard the sweep could not read, by Parithosh's GPT
+  reader.
+- Scope: all 240 (#396).
+- Yield: 118 shut, 85 open, 3 not affected (the signed entry point belongs to another contract of the same verified
+  source: #543), 34 unresolved; corrections in #539 to #542.
+- Retry of: no
+- Killed by: - (completed)
+- Worth retrying: no. What it taught: read the round, phase or ID that the card's path selects at its block; a
+  collection-wide counter does not show that anything is still available (one collection had used all 297 places of
+  its round with 400 mints left overall).
+- Evidence: ethereum/pq-chain-analysis#396, ethereum/pq-chain-analysis#397
+
+## 2026-12-09: precompile fingerprints as leads for a pattern (#421, #422)
+
+- Tried: finding a new pattern's contracts from precompile-call fingerprints in bytecode, then reviewing the pattern
+  with a reader of another family (GPT).
+- Scope: PQ-31's two entries and the leads behind them.
+- Yield: PQ-31 accepted and merged.
+- Retry of: no
+- Killed by: - (completed)
+- Worth retrying: yes, as a lead finder only: a fingerprint says where to look; what the verifier proves and where
+  its parameters come from decide the pattern and the rating.
+- Evidence: ethereum/pq-chain-analysis#421, ethereum/pq-chain-analysis#422
+
+## 2026-12-09: second readings of oracle and beacon settings (#458)
+
+- Tried: confirming the entries of #326, #424 and #425 with a reader of another family (GPT), by Parithosh's agent.
+- Scope: four entries (SupraOraclePull, SupraSValueFeedVerifier, NewtonProverTaskManager, Forecast).
+- Yield: three confirmed LOW; Forecast left for an owner's ruling, then rated LOW (learning a unique beacon output
+  early is neither choosing it nor taking the stakes).
+- Retry of: no
+- Killed by: - (completed)
+- Worth retrying: no. What it taught: follow every route that consumes a verifier's result before calling a setting a
+  complete fix (the price store's push writer, beside the pull feed), and keep apart predicting a unique beacon
+  output, choosing it, and an established funds loss.
+- Evidence: ethereum/pq-chain-analysis#458, ethereum/pq-chain-analysis#479
+
 ## 2026-12-09: a survey of the kinds of verification not yet filed (discover stream)
 
 - Tried: a survey of the signature and proof kinds on mainnet against the registry, by `CPerezz:01a257f1`.

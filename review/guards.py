@@ -197,7 +197,10 @@ class Src:
                 cond = balanced(after)
                 rest = after[len(cond) + 2:].strip() if cond is not None else ""
                 nxt = next((L[k].strip() for k in range(ln + 1, min(ln + 4, len(L))) if L[k].strip()), "")
-                if cond is not None and (re.match(r"\{?\s*(revert|throw|return)\b", rest) or (rest.startswith("{") and len(rest) < 2 and re.match(r"(revert|throw|return)\b", nxt))):
+                # an early return gates the path only in a function on it: in a callee (depth > 0) it ends the callee, and
+                # the caller goes on (OpenZeppelin's EIP712._domainSeparatorV4 returns its cached separator that way)
+                ends = r"(revert|throw)\b" if depth else r"(revert|throw|return)\b"
+                if cond is not None and (re.match(r"\{?\s*" + ends, rest) or (rest.startswith("{") and len(rest) < 2 and re.match(ends, nxt))):
                     cur.append(("revert", cond, f, ln))
                 elif cond is not None and rest.startswith("{"):
                     negs = (closed[0] + [closed[1]]) if im.group(2) and closed else []
@@ -278,6 +281,7 @@ class Reader:
     """Reads stored values at the block: one eth_call at a time, each kept."""
 
     def __init__(self, src, address, block, call=None, time=None):
+        block = int(block, 16) if isinstance(block, str) else block  # the shortcut recipe passes its block as hex (PIN), the signer recipe as an int
         self.src, self.address, self.block = src, address, block
         self.call = call or (lambda to, data: nf.call(to, data, hex(block)))
         self.time = time or (lambda: nf.block_time(block)[1])
@@ -574,6 +578,19 @@ contract Sale {
         address who = recoverSigner(sig);
     }
     function recoverSigner(bytes calldata sig) internal pure returns (address) { return ecrecover(0, 0, 0, 0); }
+    address private immutable _cachedThis;
+    bytes32 private immutable _cachedSeparator;
+    function _separator() internal view returns (bytes32) {
+        if (address(this) == _cachedThis) {
+            return _cachedSeparator;
+        } else {
+            return keccak256("x");
+        }
+    }
+    function cached(bytes calldata sig) external {
+        bytes32 d = _separator();
+        address who = recoverSigner(sig);
+    }
 }
 """
     files = [("Sale.sol", sol.split("\n"))]
@@ -602,6 +619,9 @@ contract Sale {
     none = read(files, "Sale.sol", rec("free"), a, a, 1, call=state(), time=clock)
     assert [c["says"] for c in none[0]] == ["guard: none between the entry and the recovery"], none
     assert "no getter answers" in read(files, "Sale.sol", rec("mint"), a, a, 1, call=lambda to, data: None, time=clock)[2]
+    assert Reader(None, a, "0x1936d57").block == 26438999 and Reader(None, a, 26438999).block == 26438999, "a block given as hex or int"
+    cached = read(files, "Sale.sol", rec("cached"), a, a, 1, call=state(), time=clock)
+    assert cached[0] and [c["says"] for c in cached[0]] == ["guard: none between the entry and the recovery"], cached  # a callee's early return gates nothing
     print("guards selftest passed")
 
 
