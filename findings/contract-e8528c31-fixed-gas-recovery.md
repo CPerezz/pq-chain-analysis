@@ -55,10 +55,13 @@ checks:
   for:
   - what
 - id: answered
-  tx: '0x340f3ba8b6227816e69a22b379b4a297724380507869097b1138eb3b4fd5daa4'
-  to: '0xe8528c3139b571c8a306c08c4a6861d47622b968'
-  ok: true
-  says: a callback with a proof from sender 0x95bc...9631 succeeded in 2017
+  logs: '0xe8528c3139b571c8a306c08c4a6861d47622b968'
+  topic: '0x88ba43bea5909be5fe990658de4d56cbd49145c551890d6b3fa443841e2702b8'
+  from: 3809476
+  to: 3809476
+  count: 1
+  says: in the block of the 2017 callback from sender 0x95bc...9631, the contract emitted newRandomNumber(bytes), so
+    the callback ran to completion
   for:
   - evidence-2
   - what
@@ -209,6 +212,12 @@ reviews:
     2018; the sender that answered it in 2017 is no longer listed; the connector''s admin can register a sender
     (dormant). Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). The first refuter''s objection (the date)
     was applied; a second round agreed.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytes 6001610bb8f1 are its only call to 0x01, a literal 3,000 gas; no proxy, owner or upgrade selector; the 2017 callback emitted newRandomNumber(bytes) (logs check)."
+  claims: "6bf2992a2033b7681a75353dd68829bdcdbd2c5414c5175bd542c66cd1a8364d"
 related: []
 ---
 
@@ -245,3 +254,4 @@ Unverified code with three functions: update() (payable) sends a Provable 'rando
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: the 2017 callback is backed by its log instead of its receipt status, which a pre-Byzantium receipt lacks (issue #225).

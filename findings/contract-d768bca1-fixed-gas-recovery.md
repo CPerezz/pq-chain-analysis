@@ -2,7 +2,7 @@
 id: contract-d768bca1-fixed-gas-recovery
 format: 2
 title: Pot game's fixed 3,000-gas recovery stops every draw for good
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas is fixed in code, with no proxy and no function that changes the proof check.
 category: breaks-at-activation
@@ -287,6 +287,12 @@ reviews:
     EIP-8151 the proof callback reverts and no pot is drawn; Provable dormant. The owner (EOA) takes the 0.05 ETH,
     all its own entries, with Kill (which since EIP-6780 leaves the code): liveness. Re-rated MEDIUM to CRITICAL
     by the PQ-14 rule (candidate). Refuter agreed.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytes 6001610bb8f1 are the only recovery call, a literal 3,000 gas; on a failed proof 8015156108625760006000fd reverts; no proxy or setter for the proof, gas or owner."
+  claims: "fd9cb858f13fdcc9532a684ebc20fb616ee365bda36a8d55b5e8f46b01f03c16"
 related: []
 ---
 
