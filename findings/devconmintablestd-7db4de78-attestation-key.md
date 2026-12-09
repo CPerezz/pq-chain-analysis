@@ -2,7 +2,7 @@
 id: devconmintablestd-7db4de78-attestation-key
 format: 2
 title: Devcon ticket NFT mints on attestor keys a quantum computer could forge
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged attestation mints a souvenir ticket NFT; nothing is taken, and the owner can replace the keys.
 category: quantum-exposure
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d: 0
   last:
-impact:
-action: Replace the ECDSA attestation with a post-quantum signature before relying on these NFTs for access.
+impact: liveness
+action: "Replace the ECDSA attestation with a post-quantum signature if these NFTs are ever relied on for access or value."
 evidence_level: source
 checks:
 - id: mint
@@ -75,12 +75,24 @@ checks:
   has: "success := staticcall (not(0), 0x07, i, 0x60, retP, 0x40)"
   says: the equality proof uses BN254 multiplication
   for: [notes]
+- id: name
+  call: "0x7db4de78e6b9a98752b56959611e4cfda52269d2"
+  fn: "name()(string)"
+  is: "Devconnect 2022 Co-Work Ticket Stub"
+  says: "the token names a conference that already took place in 2022, years before this card's block"
+  for: [what, justification]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintUsingAttestation (DevconMintableSTD.sol 69-81) mints once ecrecover'd attestor and issuer match the stored keys (VerifyAttestation 95, 408); keys set at slots 17-18"
+  claims: "8438bda4558ea4c698ae29403519b248710c3f4ad243f964a453b3da8cd2e62d"
 related: []
 ---
 
@@ -100,18 +112,19 @@ ticket; the NFT holds no value of its own.
 
 mintUsingAttestation (DevconMintableSTD.sol 69-81) calls verifyTicketAttestation, which recovers the attestor and
 issuer with ecrecover and checks a commitment equality proof with BN254 ecMul and ecAdd, then mints the ticket id to
-the subject. The owner can change both keys. Rated LOW: an auxiliary feature through which nothing can be taken.
-Calls in 2023-2025 (XATU), none in the 90 days to the block.
+the subject. The owner can change both keys. The token's own name records a conference held in 2022, years before
+this card's block; no other contract was found that reads ownership of this collection to grant access or value.
+Rated LOW: an auxiliary feature through which nothing can be taken.
 
 ### Checks
 
 - Block 26,588,000: the source lines above; the scaffold's header facts.
-- Activity from XATU traces, grouped by call type.
-
-### Questions
-
-- Does anything grant access or value to holders of these ticket NFTs?
+- name() called directly at the block.
 
 ### History
 
 - 2026-12-09: filed from issue #416 (uncarded app users of the curve census) by parithosh:01a257ba-645f.
+- 2026-12-09: checked for #666 by CPerezz:01a257f1; settled the open question: the token's own name dates the
+  conference it represents to 2022; no other on-chain contract reads ownership of this collection to grant access
+  or value, so forging the attestation keys mints a collectible with no further consequence. impact: liveness.
+  Severity kept at LOW.
