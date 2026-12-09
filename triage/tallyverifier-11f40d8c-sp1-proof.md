@@ -33,6 +33,26 @@ impact:
 action:
 evidence_level: source
 checks:
+- id: not-paused
+  call: '0x11f40d8c061c10661577d47eccefb5a153ce0190'
+  fn: paused()(bool)
+  is: false
+  says: tally submission is not paused
+  for: [what, notes]
+- id: groth16-verification
+  source: '0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2'
+  file: SP1VerifierGroth16.sol
+  line: 80
+  has: this.verifyProof(proof, inputs);
+  says: the v6.1.0 verifier checks the Groth16 proof against the public inputs
+  for: [what, evidence-2, notes]
+- id: gateway-routing
+  source: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
+  file: SP1VerifierGateway.sol
+  line: 33
+  has: ISP1Verifier(route.verifier).verifyProof(programVKey, publicValues, proofBytes);
+  says: the gateway enforces the verifier selected by the proof prefix
+  for: [what, evidence-2]
 - id: verify-122
   source: '0x11f40d8c061c10661577d47eccefb5a153ce0190'
   file: TallyVerifier.sol
@@ -75,13 +95,19 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-cd08-7525-ac55-8cf75701e02b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: TallyVerifier.sol:97-132 gates tally submission by prover permission and SP1 verification; pinned route checks and SP1VerifierGroth16.sol:80 establish the live Groth16 path."
+  claims: "ff77efe467a96a3ef0f3c71d87bf384f7f7e3417e772f6f75deb3bfb58330b8e"
 related: []
 ---
 
 ## What happens
 
-TallyVerifier accepts a vote tally when an SP1 proof passes Succinct's SP1 gateway, whose v6.1.0 route runs Groth16 on BN254. A quantum computer could forge such a proof and post a false tally. The gateway address is fixed; the owner can pause the contract.
+TallyVerifier accepts tallies from its authorized prover after checking SP1 proofs through Succinct's gateway. Its v6.1.0 route uses Groth16 on BN254. A quantum computer could forge proofs, but submitting a tally still requires the prover's permission. The owner can pause the contract.
 
 ## Evidence
 
