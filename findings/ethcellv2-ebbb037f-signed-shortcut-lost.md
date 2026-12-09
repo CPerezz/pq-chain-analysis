@@ -1,8 +1,8 @@
 ---
-id: ethcellv2-be7393c1-signed-shortcut-lost
+id: ethcellv2-ebbb037f-signed-shortcut-lost
 format: 2
 title: Signed release approvals stop for owners whose code answers no ERC-1271
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if an owner's account takes real code that answers no ERC-1271; the owner can still approve directly.
 category: migration-notice
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-09
 block: 26590000
 contract:
-  address: "0xbe7393c1902d25fc07212f9921c70935280e25b1"
+  address: "0xebbb037f5113bfabb9f4870b764a48b981dc18c7"
   name: "EthCellV2"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0xbe7393c1902d25fc07212f9921c70935280e25b1#code
+  code_url: https://etherscan.io/address/0xebbb037f5113bfabb9f4870b764a48b981dc18c7#code
   proxy_of:
   copies: 1
   family:
   upgradeable: "no"
   admin:
 value:
-  usd: 4
+  usd: 2
   whose:
   basis: held
 activity:
@@ -34,34 +34,34 @@ action: Owners whose accounts take real code approve with approveRelease, or giv
 evidence_level: source
 checks:
 - id: permit
-  source: "0xbe7393c1902d25fc07212f9921c70935280e25b1"
+  source: "0xebbb037f5113bfabb9f4870b764a48b981dc18c7"
   file: src/v2/CellCoreV2.sol
   line: 368
   has: "if (!SignatureChecker.isValidSignatureNow(owner, digest, sig)) revert BadSignature();"
   says: permitRelease checks the owner's signature with OpenZeppelin's SignatureChecker
   for: [what, evidence-1]
 - id: code-first
-  source: "0xbe7393c1902d25fc07212f9921c70935280e25b1"
+  source: "0xebbb037f5113bfabb9f4870b764a48b981dc18c7"
   file: lib/openzeppelin-contracts/contracts/utils/cryptography/SignatureChecker.sol
   lines: [23, 27]
   has: "return isValidERC1271SignatureNow(signer, hash, signature);"
   says: an owner with code is asked through ERC-1271, one without is recovered with ECDSA
   for: [what, justification, action]
 - id: permit-foreign
-  call: "0xbe7393c1902d25fc07212f9921c70935280e25b1"
+  call: "0xebbb037f5113bfabb9f4870b764a48b981dc18c7"
   data: "0xb252705b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000000713fb30000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000004179be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f8179800000000000000000000000000000000000000000000000000000000000000011b00000000000000000000000000000000000000000000000000000000000000"
   reverts_with: "0x5cd5d233"
   says: a permit whose signature recovers anyone but a code-less owner is refused (BadSignature)
   for: [evidence-1]
 - id: approve-src
-  source: "0xbe7393c1902d25fc07212f9921c70935280e25b1"
+  source: "0xebbb037f5113bfabb9f4870b764a48b981dc18c7"
   file: src/v2/CellCoreV2.sol
   line: 350
   has: "function approveRelease(uint256 releaseId, address operator) external {"
   says: approveRelease is the direct path
   for: [action, evidence-2]
 - id: approve
-  call: "0xbe7393c1902d25fc07212f9921c70935280e25b1"
+  call: "0xebbb037f5113bfabb9f4870b764a48b981dc18c7"
   data: "0x1a6652850000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000beef"
   from: "0x000000000000000000000000000000000000dead"
   is: "0x"
@@ -81,7 +81,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permitRelease uses SignatureChecker (CellCoreV2.sol 368): ECDSA for a code-less owner, ERC-1271 otherwise; approveRelease (350) sets the caller's operator directly."
+  claims: "0e2b83ef6ae4e33cbc51dfab5c33f9f09889cbf88736de621e6372d73dfd77be"
 related: []
 ---
 
@@ -93,9 +99,9 @@ the signed approval; the direct one stays.
 
 ## Evidence
 
-- [permitRelease](https://etherscan.io/address/0xbe7393c1902d25fc07212f9921c70935280e25b1#code) checks the owner's signature with OpenZeppelin's
+- [permitRelease](https://etherscan.io/address/0xebbb037f5113bfabb9f4870b764a48b981dc18c7#code) checks the owner's signature with OpenZeppelin's
   SignatureChecker.
-- [approveRelease](https://etherscan.io/address/0xbe7393c1902d25fc07212f9921c70935280e25b1#code) sets the caller's own operator without a signature.
+- [approveRelease](https://etherscan.io/address/0xebbb037f5113bfabb9f4870b764a48b981dc18c7#code) sets the caller's own operator without a signature.
 
 ## Reviewer notes
 
@@ -108,7 +114,7 @@ owner whose account takes real code is asked through ERC-1271. No other function
 
 ### Checks
 
-- Header facts at block 26,590,000; row 1732 of the post-snapshot rows (#465, task #604), family `0x986aa8be`.
+- Header facts at block 26,590,000; row 1461 of the post-snapshot rows (#465, task #604), family `0x38c62e3e`.
 - A permit with a foreign signature reverts BadSignature; approveRelease from any address succeeds.
 - The code is checked before any recovery, so the break follows the owner's migration, as on the registry's other
   SignatureChecker cards.

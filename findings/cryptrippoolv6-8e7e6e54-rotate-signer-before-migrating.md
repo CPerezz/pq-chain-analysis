@@ -2,7 +2,7 @@
 id: cryptrippoolv6-8e7e6e54-rotate-signer-before-migrating
 format: 2
 title: NFT pool's signed deposits stop if its quote signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the quote signer's account takes real code; the owner can set another signer.
 category: migration-notice
@@ -92,7 +92,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: batchDepositNFTs requires ECDSA.recover to equal quoteSigner (line 141); setQuoteSigner is the owner's (131-132); the signer is a plain key; ownerBatchSeed is the owner's own path."
+  claims: "2fbb43f0b32bd21aeb5cf3098d06f12b77f8dab92d6b748617a8c3db2225548b"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: svault-87c1f1b5-rotate-signer-before-migrating
 format: 2
 title: Swap vault's payouts stop if its signing keys take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the withdrawer or authorizer key's account takes real code; the owner can set new keys.
 category: migration-notice
@@ -123,7 +123,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _checkSignature (SVault.sol 215-216) recovers with ECDSA only, no 1626ba7e; deposits, deliveries and withdrawals all use it; setAuthorizer and setWithdrawer are onlyOwner."
+  claims: "cfcb98ab8f5351c26eb095e270dbb0b5331286d06d5a75245b12db5a5be09504"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: curvetwocryptooptimized-e689585a-signed-shortcut-lost
 format: 2
 title: Curve pool LP permits stop for holders whose accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if an LP holder's account takes real code; that holder can still approve directly.
 category: migration-notice
@@ -86,7 +86,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit asserts ecrecover returns the holder (line 1406) with no 1626ba7e in the code; approve (1352) stays as the direct path."
+  claims: "adb42fa5ec670955c8673048c1fdb5ab799e13ab3609ef72243f0db72fbe2bb2"
 related: []
 ---
 
