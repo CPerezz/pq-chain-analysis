@@ -4,7 +4,7 @@ format: 2
 title: 'KKBB: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'WhitelistMint is closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xe6af3172505a65d12879ac91c27f7727aadc6597'
+  file: 'KKBB.sol'
+  line: 104
+  has: 'require(saleState == Period.WHITELIST, "Sale period not active");'
+  says: 'whitelistMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xe6af3172505a65d12879ac91c27f7727aadc6597'
+  fn: 'saleState()(uint8)'
+  is: 2
+  says: 'saleState at the block: whitelistMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xe6af3172505a65d12879ac91c27f7727aadc6597'
+  file: 'KKBB.sol'
+  lines: [291, 293]
+  has: 'function setSaleState(uint256 _state) external onlyOwner { require(_state < 3, "Incorrect state"); saleState = Period(_state);'
+  says: 'the owner can set the state it needs with setSaleState'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xe6af3172505a65d12879ac91c27f7727aadc6597'
+  fn: 'owner()(address)'
+  is: '0xd58a1b270ab34ba01d851c012093727ef0ce95b1'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -103,12 +129,12 @@ related: []
 
 ## What happens
 
-KKBB accepts a call to whitelistMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+KKBB's whitelistMint checks the stored signer's ECDSA signature and is shut at the block: saleState is not in the state whitelistMint needs. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [whitelistMint](https://etherscan.io/address/0xe6af3172505a65d12879ac91c27f7727aadc6597#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0xe6af3172505a65d12879ac91c27f7727aadc6597#code) changes the signer; only the owner can call it.
+- [setSignerAddress and setSaleState](https://etherscan.io/address/0xe6af3172505a65d12879ac91c27f7727aadc6597#code) change the signer and reopen whitelistMint, which is shut at the block.
 - The signer at the block is [0xa6a0…9830](https://etherscan.io/address/0xa6a0fe9ecdbb9ef784a4fa0355fd4fa829a79830), an account without code.
 
 ## Reviewer notes
@@ -121,7 +147,7 @@ whitelistMint (src/KKBB.sol, line 98) recovers a signer on line 118 and tests it
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: saleState() is 2 at the block, so whitelistMint reverts (line 104). The owner, an account without code that has sent transactions, can set the state it needs with setSaleState (line 291); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +155,4 @@ whitelistMint (src/KKBB.sol, line 98) recovers a signer on line 118 and tests it
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

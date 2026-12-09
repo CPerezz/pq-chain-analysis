@@ -4,7 +4,7 @@ format: 2
 title: 'INVT: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: The sale is off. If the owner turns it on, a signer with real code breaks mints; it can be replaced first.
+justification: 'Mint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -108,6 +108,32 @@ checks:
   - evidence-2
   - evidence-3
   - notes
+- id: shut-condition
+  source: '0x1616ebdd7d3a0eacfd34492099c144220ba75223'
+  file: 'INVT.sol'
+  line: 1479
+  has: 'require(saleIsActive, "Sale must be active to mint nft");'
+  says: 'mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x1616ebdd7d3a0eacfd34492099c144220ba75223'
+  fn: 'saleIsActive()(bool)'
+  is: false
+  says: 'saleIsActive at the block: mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x1616ebdd7d3a0eacfd34492099c144220ba75223'
+  file: 'INVT.sol'
+  lines: [1497, 1498]
+  has: 'function flipSaleState() public onlyOwner { saleIsActive = !saleIsActive;'
+  says: 'the owner can turn it on with flipSaleState'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x1616ebdd7d3a0eacfd34492099c144220ba75223'
+  fn: 'owner()(address)'
+  is: '0x24e6fe25af87ca24a67c62284e353f30f9d9de8f'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -134,12 +160,12 @@ related: []
 
 ## What happens
 
-INVT's mint, its only signed function, is off. The owner can turn the sale on; then mints need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
+INVT's mint checks the stored signer's ECDSA signature, and at the block mint is shut: saleIsActive is off. The owner can turn it on; then a signer that takes real code breaks mint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0x1616ebdd7d3a0eacfd34492099c144220ba75223#code) runs only while the sale is on, then recovers the signature with ECDSA against the stored signer.
-- [flipSaleState](https://etherscan.io/address/0x1616ebdd7d3a0eacfd34492099c144220ba75223#code) turns the sale on or off; only the owner can call it.
+- At the block saleIsActive is off; the owner can turn it on with [flipSaleState](https://etherscan.io/address/0x1616ebdd7d3a0eacfd34492099c144220ba75223#code).
 - The sale is off; the owner is [0x24e6…de8f](https://etherscan.io/address/0x24e6fe25af87ca24a67c62284e353f30f9d9de8f), an account without code.
 
 ## Reviewer notes
@@ -156,8 +182,11 @@ mint (INVT.sol, line 1477) recovers a signer on line 1484 and tests it on line 1
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
+- The signature path is dormant: saleIsActive() is false at the block, so mint reverts (line 1479). The owner, an account without code that has sent transactions, can turn it on with flipSaleState (line 1497); the path is not closed for good.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading states the sale that is off and the owner's way to turn it on; migration notice and rating stand.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

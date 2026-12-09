@@ -4,7 +4,7 @@ format: 2
 title: 'HolyShootSuperDraft: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The contract is paused at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -91,6 +91,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xde945e157d8a5f5d9c583d8e719c4dc151c4a1f1'
+  file: 'HolyShxxtSuperDraft.sol'
+  lines: [112, 115]
+  has: 'require( !mintPaused, "Store is closed" );'
+  says: 'mintByGiveaway reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xde945e157d8a5f5d9c583d8e719c4dc151c4a1f1'
+  fn: 'mintPaused()(bool)'
+  is: true
+  says: 'mintPaused at the block: mintByGiveaway is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xde945e157d8a5f5d9c583d8e719c4dc151c4a1f1'
+  file: 'HolyShxxtSuperDraft.sol'
+  lines: [151, 152]
+  has: 'function setMintPaused(bool _mintPaused) external onlyOwner{ mintPaused = _mintPaused;'
+  says: 'the owner can unpause it with setMintPaused'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xde945e157d8a5f5d9c583d8e719c4dc151c4a1f1'
+  fn: 'owner()(address)'
+  is: '0xcc2e70f7f7e8a81276a6194ea50daa30fd359ff4'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -111,12 +137,12 @@ related: []
 
 ## What happens
 
-HolyShootSuperDraft accepts a call to mintByGiveaway only with an ECDSA signature of its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+HolyShootSuperDraft's mintByGiveaway checks its owner's ECDSA signature, and at the block mintByGiveaway is shut: the contract is paused. The owner can unpause it; then a signer that takes real code breaks mintByGiveaway. EIP-7702 delegations still work. Ownership can move first.
 
 ## Evidence
 
 - [mintByGiveaway](https://etherscan.io/address/0xde945e157d8a5f5d9c583d8e719c4dc151c4a1f1#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0xde945e157d8a5f5d9c583d8e719c4dc151c4a1f1#code) changes the signer; only the owner can call it.
+- [transferOwnership and setMintPaused](https://etherscan.io/address/0xde945e157d8a5f5d9c583d8e719c4dc151c4a1f1#code) change the signer and reopen mintByGiveaway, which is shut at the block.
 - The signer at the block is [0xcc2e…9ff4](https://etherscan.io/address/0xcc2e70f7f7e8a81276a6194ea50daa30fd359ff4), an account without code.
 
 ## Reviewer notes
@@ -129,7 +155,7 @@ mintByGiveaway (contracts/HolyShxxtSuperDraft.sol, line 171) recovers a signer o
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: mintPaused() is true at the block, so mintByGiveaway reverts (line 112). The owner, an account without code that has sent transactions, can unpause it with setMintPaused (line 151); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -137,3 +163,4 @@ mintByGiveaway (contracts/HolyShxxtSuperDraft.sol, line 171) recovers a signer o
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

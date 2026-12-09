@@ -4,7 +4,7 @@ format: 2
 title: 'GoArtKeys: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The contract is paused at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xb886ddd5e27231952933b6d02e83f011932136dc'
+  file: 'GoArtKeys.sol'
+  lines: [135, 139]
+  has: 'whenNotPaused'
+  says: 'mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xb886ddd5e27231952933b6d02e83f011932136dc'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xb886ddd5e27231952933b6d02e83f011932136dc'
+  file: 'GoArtKeys.sol'
+  lines: [255, 256]
+  has: 'function unpause() public onlyOwner whenPaused { _unpause();'
+  says: 'the owner can unpause it with unpause'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xb886ddd5e27231952933b6d02e83f011932136dc'
+  fn: 'owner()(address)'
+  is: '0xff135a51abb0aceb94bb4b0f9456a8d9d2023847'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -103,12 +129,12 @@ related: []
 
 ## What happens
 
-GoArtKeys accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setAdminSigner changes the signer.
+GoArtKeys's mint checks the stored signer's ECDSA signature, and at the block mint is shut: the contract is paused. The owner can unpause it; then a signer that takes real code breaks mint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0xb886ddd5e27231952933b6d02e83f011932136dc#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setAdminSigner](https://etherscan.io/address/0xb886ddd5e27231952933b6d02e83f011932136dc#code) changes the signer; only the owner can call it.
+- [setAdminSigner and unpause](https://etherscan.io/address/0xb886ddd5e27231952933b6d02e83f011932136dc#code) change the signer and unpause mint, which is shut at the block; only the owner can call them.
 - The signer at the block is [0xff13…3847](https://etherscan.io/address/0xff135a51abb0aceb94bb4b0f9456a8d9d2023847), an account without code.
 
 ## Reviewer notes
@@ -121,7 +147,7 @@ mint (contracts/GoArtKeys.sol, line 135) recovers a signer on line 145 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: paused() is true at the block, so mint reverts (line 139). The owner, an account without code that has sent transactions, can unpause it with unpause (line 255); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +155,4 @@ mint (contracts/GoArtKeys.sol, line 135) recovers a signer on line 145 and tests
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

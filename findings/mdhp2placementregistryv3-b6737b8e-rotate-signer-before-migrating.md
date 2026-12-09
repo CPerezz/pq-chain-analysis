@@ -4,7 +4,7 @@ format: 2
 title: 'MDHP2PlacementRegistryV3: replace the signer before it takes real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The contract is paused at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xb6737b8e0969039636d8dda2a6c6f8eedeb638de'
+  file: 'MDHP2PlacementRegistryV3.sol'
+  lines: [197, 201]
+  has: 'whenNotPaused'
+  says: 'reservePositions reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xb6737b8e0969039636d8dda2a6c6f8eedeb638de'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: reservePositions is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xb6737b8e0969039636d8dda2a6c6f8eedeb638de'
+  file: 'MDHP2PlacementRegistryV3.sol'
+  lines: [448, 449]
+  has: 'function unpause() external onlyOwner { _unpause();'
+  says: 'the owner can unpause it with unpause'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xb6737b8e0969039636d8dda2a6c6f8eedeb638de'
+  fn: 'owner()(address)'
+  is: '0xf6643e60b9cf3bfb8ad9d06333800ed32839574d'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -103,12 +129,12 @@ related: []
 
 ## What happens
 
-MDHP2PlacementRegistryV3 accepts a call to reservePositions only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setReservationSigner changes the signer.
+MDHP2PlacementRegistryV3's reservePositions checks the stored signer's ECDSA signature and is shut at the block: the contract is paused. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [reservePositions](https://etherscan.io/address/0xb6737b8e0969039636d8dda2a6c6f8eedeb638de#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setReservationSigner](https://etherscan.io/address/0xb6737b8e0969039636d8dda2a6c6f8eedeb638de#code) changes the signer; only the owner can call it.
+- [setReservationSigner and unpause](https://etherscan.io/address/0xb6737b8e0969039636d8dda2a6c6f8eedeb638de#code) change the signer and reopen reservePositions, which is shut at the block.
 - The signer at the block is [0xfb6d…3936](https://etherscan.io/address/0xfb6d2cb5f81173eb76d97bd46f40dd283e613936), an account without code.
 
 ## Reviewer notes
@@ -121,7 +147,7 @@ reservePositions (contracts/MDHP2PlacementRegistryV3.sol, line 197) recovers a s
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: paused() is true at the block, so reservePositions reverts (line 201). The owner, an account without code that has sent transactions, can unpause it with unpause (line 448); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +155,4 @@ reservePositions (contracts/MDHP2PlacementRegistryV3.sol, line 197) recovers a s
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

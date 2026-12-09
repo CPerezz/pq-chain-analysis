@@ -4,7 +4,7 @@ format: 2
 title: 'CoinPlants: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: The sale is closed. If the owner opens the presale, a signer with real code breaks whitelist buys.
+justification: 'WhitelistBuy is closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -127,6 +127,32 @@ checks:
   - evidence-2
   - evidence-3
   - notes
+- id: shut-condition
+  source: '0x13288fd0e2a2aa38a58e44057b2cb4642a47dbf3'
+  file: 'CoinPlants.sol'
+  line: 68
+  has: 'require(currentState == SaleState.PRESALE, "NOT_LIVE");'
+  says: 'whitelistBuy reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x13288fd0e2a2aa38a58e44057b2cb4642a47dbf3'
+  fn: 'currentState()(uint8)'
+  is: 0
+  says: 'currentState at the block: whitelistBuy is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x13288fd0e2a2aa38a58e44057b2cb4642a47dbf3'
+  file: 'CoinPlants.sol'
+  lines: [101, 102]
+  has: 'function setState(SaleState _state) external onlyOwner { currentState = _state;'
+  says: 'the owner can set the state it needs with setState'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x13288fd0e2a2aa38a58e44057b2cb4642a47dbf3'
+  fn: 'owner()(address)'
+  is: '0xc6490fb050a13f8305aee7346422b0dcb273d0b8'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -153,12 +179,12 @@ related: []
 
 ## What happens
 
-CoinPlants' whitelistBuy runs only in the presale, and the sale is closed. The owner can open the presale; then whitelist buys need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
+CoinPlants's whitelistBuy checks the stored signer's ECDSA signature and is shut at the block: currentState is not in the state whitelistBuy needs. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [whitelistBuy](https://etherscan.io/address/0x13288fd0e2a2aa38a58e44057b2cb4642a47dbf3#code) runs only in the presale and recovers the signature with ECDSA against the stored signer.
-- [setState](https://etherscan.io/address/0x13288fd0e2a2aa38a58e44057b2cb4642a47dbf3#code) opens the presale, and the owner can replace the signer; only the owner can call them.
+- [setState and setState](https://etherscan.io/address/0x13288fd0e2a2aa38a58e44057b2cb4642a47dbf3#code) change the signer and reopen whitelistBuy, which is shut at the block.
 - The sale is closed; the owner is [0xc649…d0b8](https://etherscan.io/address/0xc6490fb050a13f8305aee7346422b0dcb273d0b8), an account without code.
 
 ## Reviewer notes
@@ -175,8 +201,11 @@ whitelistBuy (contracts/CoinPlants.sol, line 67) recovers a signer on line 74 an
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
+- The signature path is dormant: currentState() is 0 at the block, so whitelistBuy reverts (line 68). The owner, an account without code that has sent transactions, can set the state it needs with setState (line 101); the path is not closed for good.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading states the closed sale and the owner's way to open the presale; migration notice and rating stand.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

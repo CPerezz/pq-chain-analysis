@@ -4,7 +4,7 @@ format: 2
 title: 'ARHOTVERSE: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'WhitelistMint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xd1a3f480597118725b89c43c3de9f5e3111d0f19'
+  file: 'ARHOTVERSE.sol'
+  line: 133
+  has: 'require(isWhitelistSale, "Whitelist sale not start yet");'
+  says: 'whitelistMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xd1a3f480597118725b89c43c3de9f5e3111d0f19'
+  fn: 'isWhitelistSale()(bool)'
+  is: false
+  says: 'isWhitelistSale at the block: whitelistMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xd1a3f480597118725b89c43c3de9f5e3111d0f19'
+  file: 'ARHOTVERSE.sol'
+  lines: [91, 92]
+  has: 'function enableWhitelistSale() external onlyOwner{ isWhitelistSale = true;'
+  says: 'the owner can turn it on with enableWhitelistSale'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xd1a3f480597118725b89c43c3de9f5e3111d0f19'
+  fn: 'owner()(address)'
+  is: '0x123456e22cef7b6f677c8544778f2fab04d6c305'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -113,12 +139,12 @@ related: []
 
 ## What happens
 
-ARHOTVERSE accepts a call to whitelistMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerWL changes the signer.
+ARHOTVERSE's whitelistMint checks the stored signer's ECDSA signature, and at the block whitelistMint is shut: isWhitelistSale is off. The owner can turn it on; then a signer that takes real code breaks whitelistMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [whitelistMint](https://etherscan.io/address/0xd1a3f480597118725b89c43c3de9f5e3111d0f19#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerWL](https://etherscan.io/address/0xd1a3f480597118725b89c43c3de9f5e3111d0f19#code) changes the signer; only the owner can call it.
+- [setSignerWL and enableWhitelistSale](https://etherscan.io/address/0xd1a3f480597118725b89c43c3de9f5e3111d0f19#code) change the signer and reopen whitelistMint, which is shut at the block.
 - The signer at the block is [0xdaf2…0c19](https://etherscan.io/address/0xdaf2ff8ebe2396df7065835f631dce6feffa0c19), an account without code.
 
 ## Reviewer notes
@@ -131,7 +157,7 @@ whitelistMint (contracts/ARHOTVERSE.sol, line 131) recovers a signer on line 141
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: isWhitelistSale() is false at the block, so whitelistMint reverts (line 133). The owner, an account without code that has sent transactions, can turn it on with enableWhitelistSale (line 91); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +165,4 @@ whitelistMint (contracts/ARHOTVERSE.sol, line 131) recovers a signer on line 141
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

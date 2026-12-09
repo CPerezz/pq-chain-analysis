@@ -4,7 +4,7 @@ format: 2
 title: 'Sin7Test: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'AllowlistMint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xd621db9fdea911d48065e14324327b246245542c'
+  file: 'Sin7.sol'
+  line: 96
+  has: 'if (!allowListMinting) revert AllowListMintClosedError();'
+  says: 'allowlistMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xd621db9fdea911d48065e14324327b246245542c'
+  fn: 'allowListMinting()(bool)'
+  is: false
+  says: 'allowListMinting at the block: allowlistMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xd621db9fdea911d48065e14324327b246245542c'
+  file: 'Sin7.sol'
+  lines: [60, 61]
+  has: 'function setAllowlistMintStatus() external onlyOwner { allowListMinting = !allowListMinting;'
+  says: 'the owner can turn it on with setAllowlistMintStatus'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xd621db9fdea911d48065e14324327b246245542c'
+  fn: 'owner()(address)'
+  is: '0xbe65debf3506ce82462ac40a692a0e8f1dda9f3a'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -113,12 +139,12 @@ related: []
 
 ## What happens
 
-Sin7Test accepts a call to allowlistMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Sin7Test's allowlistMint checks the stored signer's ECDSA signature, and at the block allowlistMint is shut: allowListMinting is off. The owner can turn it on; then a signer that takes real code breaks allowlistMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [allowlistMint](https://etherscan.io/address/0xd621db9fdea911d48065e14324327b246245542c#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xd621db9fdea911d48065e14324327b246245542c#code) changes the signer; only the owner can call it.
+- [setSigner and setAllowlistMintStatus](https://etherscan.io/address/0xd621db9fdea911d48065e14324327b246245542c#code) change the signer and reopen allowlistMint, which is shut at the block.
 - The signer at the block is [0xbe65…9f3a](https://etherscan.io/address/0xbe65debf3506ce82462ac40a692a0e8f1dda9f3a), an account without code.
 
 ## Reviewer notes
@@ -131,7 +157,7 @@ allowlistMint (contracts/Sin7.sol, line 91) recovers a signer on line 103 and te
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: allowListMinting() is false at the block, so allowlistMint reverts (line 96). The owner, an account without code that has sent transactions, can turn it on with setAllowlistMintStatus (line 60); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +165,4 @@ allowlistMint (contracts/Sin7.sol, line 91) recovers a signer on line 103 and te
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

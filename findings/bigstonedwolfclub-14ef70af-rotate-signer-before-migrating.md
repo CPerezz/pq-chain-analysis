@@ -4,7 +4,7 @@ format: 2
 title: 'BigStonedWolfClub: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: The presale is closed. If the owner reopens it, a signer with real code breaks presale mints; it can be replaced first.
+justification: 'PresaleMint is closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -108,6 +108,32 @@ checks:
   - evidence-2
   - evidence-3
   - notes
+- id: shut-condition
+  source: '0x14ef70af996c9d437b7b532bd275a94583c7eb0e'
+  file: 'BSWC.sol'
+  line: 99
+  has: 'require(workflow == WorkflowStatus.Presale, "BSWC: Presale is not started yet!");'
+  says: 'presaleMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x14ef70af996c9d437b7b532bd275a94583c7eb0e'
+  fn: 'workflow()(uint8)'
+  is: 0
+  says: 'workflow at the block: presaleMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x14ef70af996c9d437b7b532bd275a94583c7eb0e'
+  file: 'BSWC.sol'
+  lines: [127, 128]
+  has: 'function setUpPresale() external onlyOwner { workflow = WorkflowStatus.Presale;'
+  says: 'the owner can set the state it needs with setUpPresale'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x14ef70af996c9d437b7b532bd275a94583c7eb0e'
+  fn: 'owner()(address)'
+  is: '0x5352b6b05ca22af3e8e507290fd19fc36a467290'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -134,12 +160,12 @@ related: []
 
 ## What happens
 
-BigStonedWolfClub's presale, its only signed function, is closed: the sale stage is "before". The owner can reopen it; then presale mints need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
+BigStonedWolfClub's presaleMint checks the stored signer's ECDSA signature and is shut at the block: workflow is not in the state presaleMint needs. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [presaleMint](https://etherscan.io/address/0x14ef70af996c9d437b7b532bd275a94583c7eb0e#code) runs only in the presale stage and recovers the signature with ECDSA against the stored signer.
-- [setSignerAddress and setUpPresale](https://etherscan.io/address/0x14ef70af996c9d437b7b532bd275a94583c7eb0e#code) replace the signer and reopen the presale; only the owner can call them.
+- At the block workflow is not in the state presaleMint needs; the owner can set the state it needs with [setUpPresale](https://etherscan.io/address/0x14ef70af996c9d437b7b532bd275a94583c7eb0e#code).
 - The sale stage is "before"; the owner is [0x5352…7290](https://etherscan.io/address/0x5352b6b05ca22af3e8e507290fd19fc36a467290), an account without code.
 
 ## Reviewer notes
@@ -156,8 +182,11 @@ isValidData (BSWC.sol, line 48) recovers a signer on line 50 and tests it on lin
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
+- The signature path is dormant: workflow() is 0 at the block, so presaleMint reverts (line 99). The owner, an account without code that has sent transactions, can set the state it needs with setUpPresale (line 127); the path is not closed for good.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading states the closed presale and the owner's way to reopen it; migration notice and rating stand.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

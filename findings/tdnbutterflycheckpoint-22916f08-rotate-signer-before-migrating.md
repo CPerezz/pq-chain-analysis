@@ -4,7 +4,7 @@ format: 2
 title: 'TDNButterflyCheckpoint: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: The whitelist mint is off. If the owner turns it on, a signer with real code breaks it; it can be replaced first.
+justification: 'WhitelistedMint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -108,6 +108,32 @@ checks:
   - evidence-2
   - evidence-3
   - notes
+- id: shut-condition
+  source: '0x22916f08c234188e31dba79884cb25ae2d01e483'
+  file: 'TDNButterflyCheckpoint.sol'
+  line: 84
+  has: 'require(whitelistedMintActive, "mint not live");'
+  says: 'whitelistedMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x22916f08c234188e31dba79884cb25ae2d01e483'
+  fn: 'whitelistedMintActive()(bool)'
+  is: false
+  says: 'whitelistedMintActive at the block: whitelistedMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x22916f08c234188e31dba79884cb25ae2d01e483'
+  file: 'TDNButterflyCheckpoint.sol'
+  lines: [98, 99]
+  has: 'function setWhitelistedMintActive(bool active) external onlyOwner { whitelistedMintActive = active;'
+  says: 'the owner can turn it on with setWhitelistedMintActive'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x22916f08c234188e31dba79884cb25ae2d01e483'
+  fn: 'owner()(address)'
+  is: '0x4d4cfb7f59b46eee72ad922c79a4da9dbba318ad'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -134,12 +160,12 @@ related: []
 
 ## What happens
 
-TDNButterflyCheckpoint's whitelistedMint, its only signed function, is off. The owner can turn it on; then whitelist mints need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
+TDNButterflyCheckpoint's whitelistedMint checks the stored signer's ECDSA signature and is shut at the block: whitelistedMintActive is off. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [whitelistedMint](https://etherscan.io/address/0x22916f08c234188e31dba79884cb25ae2d01e483#code) runs only while the whitelist mint is on, then recovers the signature with ECDSA against the stored signer.
-- [setWhitelistedMintActive](https://etherscan.io/address/0x22916f08c234188e31dba79884cb25ae2d01e483#code) turns the whitelist mint on or off; only the owner can call it.
+- At the block whitelistedMintActive is off; the owner can turn it on with [setWhitelistedMintActive](https://etherscan.io/address/0x22916f08c234188e31dba79884cb25ae2d01e483#code).
 - The whitelist mint is off; the owner is [0x4d4c…18ad](https://etherscan.io/address/0x4d4cfb7f59b46eee72ad922c79a4da9dbba318ad), an account without code.
 
 ## Reviewer notes
@@ -156,8 +182,11 @@ matchAddresSigner (TDNButterflyCheckpoint.sol, line 146) recovers a signer on li
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
+- The signature path is dormant: whitelistedMintActive() is false at the block, so whitelistedMint reverts (line 84). The owner, an account without code that has sent transactions, can turn it on with setWhitelistedMintActive (line 98); the path is not closed for good.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading states that the whitelist mint is off and the owner's way to turn it on; migration notice and rating stand.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.
