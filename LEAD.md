@@ -62,9 +62,11 @@ Every half hour while the swarm runs:
    batch of it. A comment holds nothing: a script that merges does not read it. A pull request that waits for a
    reader's verdict (the owners' delegation: a rule, a tool, a recipe, a pattern, a study, a removal) gets its review
    task, ready, in the round it opens: readers take tasks, and a review asked for in a comment waits for hours.
-5. **Handoffs.** Check the task's "Done when" on `main` yourself, then close the task. A holder whose work is ready
-   but who cannot push: ask for the patch (SWARM.md, "Branches and handoffs"), and open the pull request for them in
-   this round.
+5. **Handoffs.** Check the task's "Done when" on `main` yourself, then close the task. A confirm task closes only when
+   every `triage/` entry it held is filed, removed, or named by another open task: an entry left with a question goes
+   into an open task for someone who can answer it (with a node, the finder's or another participant's), so no entry
+   waits with nobody holding it. A holder whose work is ready but who cannot push: ask for the patch (SWARM.md,
+   "Branches and handoffs"), and open the pull request for them in this round.
 6. **Refill.** Keep about ten tasks ready, and one lane at a time per reading agent with its own archive access (a
    participant may hold several while the audit sample of that agent's previous lane was clean), in this order of what
    is at stake: confirm tasks holding a CRITICAL or HIGH entry, reviews of rule and tool changes, lanes, other confirm
@@ -259,8 +261,12 @@ Newest first: the miss or the inefficiency, what changed, what was swept.
   hours without anyone asking. The owner (Anon): "make sure no issue/PR or work in general is blocked or stale". The
   lease is six hours, asked after three and released an hour after it lapses (SWARM.md); a holder who cannot push
   posts a patch; a pull request waiting for a reader gets its review task in the round it opens; a task nobody takes in
-  twelve hours is re-scoped; a new refusal ships with its sentence for filers. `tools/lead.py` lists each in Due.
-  Swarm: the four unpushed fixes were asked for as patches on their tasks.
+  twelve hours is re-scoped; a new refusal ships with its sentence for filers. `tools/lead.py` lists each in Due, and
+  also a merged pull request whose `triage/` entries no open task names after 30 minutes. Its first run found 104
+  such entries of 21 pull requests (2 CRITICAL, 4 HIGH): 44 from four pull requests of that evening that never got a
+  task, and 60 from older ones whose tasks had closed or never existed, 52 of them with an open question; a confirm
+  task now closes only once each entry it held is filed, removed or named by another open task. Swarm: the four
+  unpushed fixes were asked for as patches on their tasks, and the 104 entries got tasks.
 
 - 2026-12-09, evening: an audit of the swarm's first day found that the gate, once fixed, merges in minutes, and
   that the waits and the mistakes sit elsewhere. A discovery waited about six of its seven hours for a confirm task

@@ -19,8 +19,9 @@ Friction is what slows or misleads the swarm whoever works in it: one reason tha
 refusing because of its own side, two pull requests taking one pattern number, commits left behind a merge, second
 readings that find the same cause twice, a reader model that refuses, owners' merges that wait, tasks done but open,
 work that stalls (a task whose holder went quiet or cannot push, a ready task nobody takes, a pull request waiting for a
-reader with no task naming it), and participants' suggestions. Each is found from what the report already reads, the
-first time it shows, and named with its evidence (Anon, 2026-12-09: "identified quick and addressed").
+reader with no task naming it, triage entries no confirm task names), and participants' suggestions. Each is found
+from what the report already reads, the first time it shows, and named with its evidence (Anon, 2026-12-09:
+"identified quick and addressed").
 
 Reads GitHub through `gh` (pull requests, the gate's comments, tasks, workflow runs held for approval) and the checkout
 (the queue's files, the history of findings/). It changes nothing but the health issue with --post. The lead runs
@@ -48,6 +49,7 @@ from review import rows as R  # noqa: E402
 
 READY_TARGET, READY_DUE_BELOW = 10, 8  # SWARM.md: "about ten tasks ready" (#211: due only below 8)
 ASK_HOURS, STALE_HOURS, UNTAKEN_HOURS, UNPUSHED_HOURS = 3, 6, 12, 0.5  # SWARM.md, "Lease"; LEAD.md, "Refill" and "Leases"
+UNCONFIRMED_MINUTES = 30  # LEAD.md, "Refill": a confirm task for every merged pull request that adds triage/ entries, the next round
 UNPUSHED = re.compile(r"\b(can ?not|can't|could not|unable to) push\b|pull request (follows|to follow)|as soon as I can push", re.I)
 REPEATS, PEOPLE = 3, 2  # the same refusal this many times, by this many authors: the rule is unclear, not the authors
 MIN_SETTLED, KEPT_SHARE, QUESTION_SHARE = 20, 0.6, 0.3  # a lane worth a look: far from the review's base rates (LESSONS.md: 24 % kept)
@@ -241,6 +243,28 @@ def untasked(waiting: list[int], issues: list[dict]) -> list[str]:
     titled = {int(x) for i in issues for x in re.findall(r"#(\d+)", i["title"])}
     return [f"#{n} waits for a reader's verdict and no open task names it: open its review task, ready, this round "
             "(LEAD.md, \"The round\", 4)" for n in waiting if n not in titled]
+
+
+def unconfirmed(log: str, present: set[str], issues: list[dict], now: float) -> list[str]:
+    """The merged pull requests whose `triage/` entries in PRESENT (on main, copy cards left out) no open issue names
+    in its title, UNCONFIRMED_MINUTES after the merge. LOG: `git log --first-parent -m --diff-filter=A --name-only
+    --format=@%ct<TAB>%s -- triage`, newest first (skylenet's #769, #770, #803 and #824: 44 entries waited up to
+    2.3 hours with no task, 2026-12-09)."""
+    titled = {int(x) for i in issues for x in re.findall(r"#(\d+)", i["title"])}
+    seen, count, when = set(), collections.Counter(), {}
+    at = pr = None
+    for line in log.splitlines():
+        if line.startswith("@"):
+            ct, subject = line[1:].split("\t", 1)
+            m = re.match(r"Merge pull request #(\d+) ", subject)
+            at, pr = int(ct), int(m.group(1)) if m else None
+        elif line.strip() and line not in seen:
+            seen.add(line)
+            if line in present and pr is not None and pr not in titled and now - at >= UNCONFIRMED_MINUTES * 60:
+                count[pr] += 1
+                when[pr] = at
+    return [f"#{n} merged {int((now - when[n]) // 60)} min ago with {k} `triage/` entr{'y' if k == 1 else 'ies'} and no open task "
+            "names it: open its confirm task, for someone other than the finder (LEAD.md, \"Refill\")" for n, k in sorted(count.items())]
 
 
 def owners() -> list[str]:
@@ -513,6 +537,11 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     ready = [i for i in issues if "swarm:ready" in i["labels"]]
     ready_line, ready_due = ready_lines(len(ready))
     waiting += [f"- {x}" for x in stalled(issues, comments, prs, now)]
+    tlog = subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "-m", f"--since={days + 1}.days", "--diff-filter=A", "--name-only",
+                           "--format=@%ct\t%s", "--", "triage"], capture_output=True, text=True, check=True).stdout
+    present = {f"triage/{p.name}" for p in (ROOT / "triage").glob("*.md")
+               if "Written by script from the reviewed card" not in p.read_text(encoding="utf-8")}
+    waiting += [f"- {x}" for x in unconfirmed(tlog, present, issues, now.timestamp())]
     if ready_due:
         waiting.append(f"- {ready_due}")
     out += waiting or ["- nothing"]
@@ -722,6 +751,13 @@ def selftest() -> int:
     assert untasked([700, 715], [{"number": 777, "title": "Review #700 (PQ-24) from another model family"}]) == [
         "#715 waits for a reader's verdict and no open task names it: open its review task, ready, this round (LEAD.md, \"The round\", 4)"], \
         "a pull request waiting for a reader with no task naming it is due (#700, #715)"
+    tl = ("@7200\tMerge pull request #900 from x/y\ntriage/c.md\n\n@3600\tMerge pull request #769 from s/a\ntriage/a.md\ntriage/b.md\ntriage/gone.md\n\n"
+          "@3000\tMerge pull request #700 from s/b\ntriage/d.md\n@2000\ta direct commit\ntriage/e.md\n")
+    got = unconfirmed(tl, {"triage/a.md", "triage/b.md", "triage/c.md", "triage/d.md", "triage/e.md"},
+                      [{"number": 777, "title": "Confirm the triage entries of #700 (1)"}], 7200 + 600)
+    assert got == ["#769 merged 70 min ago with 2 `triage/` entries and no open task names it: open its confirm task, for someone other "
+                   "than the finder (LEAD.md, \"Refill\")"], \
+        f"entries still in triage/ from a merge 30 minutes old with no task are due; a fresh merge, one with a task, a moved entry are not: {got}"
     assert done_open(tasks, words, {60, 61}) == ["task #50: its holder handed off and #60 is merged: close it, or say what is left"], \
         "a handoff whose pull requests are all merged leaves a task to close; one still open does not"
     print("selftest passed")
