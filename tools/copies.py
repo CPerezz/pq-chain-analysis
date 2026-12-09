@@ -193,11 +193,11 @@ def relocate(c: dict, ctx: dict, shifts: set = frozenset()) -> dict | None:
 
 
 def eth_amount(wei: int, loose: bool = True) -> str:
-    """A pattern for WEI written in ETH as a card's text may show it, then " ETH": any rounding from 0 to 6 decimals
-    (LOOSE, to find it), or only the exact amount and roundings with two significant digits or more (to replace it
-    without touching other amounts)."""
+    """A pattern for WEI written in ETH as a card's text may show it, then " ETH": the exact amount or any rounding of
+    it to 0 to 18 decimals (LOOSE, to find it), or only the exact amount and roundings with two significant digits or
+    more (to replace it without touching other amounts)."""
     d = Decimal(wei) / Decimal(10 ** 18)
-    forms = {eth_text(wei)} | {format(d.quantize(Decimal(1).scaleb(-p), rounding=ROUND_HALF_UP).normalize(), "f") for p in range(7)}
+    forms = {eth_text(wei)} | {format(d.quantize(Decimal(1).scaleb(-p), rounding=ROUND_HALF_UP).normalize(), "f") for p in range(19)}
     forms = {f for f in forms if (wei == 0 or Decimal(f) != 0)
              and (loose or Decimal(f) == d or len(f.replace(".", "").lstrip("0")) >= 2)}
     assert forms, wei  # eth_text(wei) is always one: an empty pattern would match every " ETH"
@@ -571,6 +571,11 @@ def selftest() -> int:
         bad.append(f"a copy card states the card's balance, in some rounding, as its own: {why}")
     if re.sub(eth_amount(2 * 10 ** 16, loose=False), "0 ETH", "it holds no ETH; its 0.02 ETH stays") != "it holds no ETH; its 0 ETH stays":
         bad.append("an exact balance of one significant digit is not replaced, or other text is touched")
+    long_wei = 123456789123456789
+    text_ = f"holds 0.123456789123456789 ETH, about 0.12345679 ETH, not 0.2 ETH"
+    if re.sub(eth_amount(long_wei, loose=False), "7 ETH", text_) != "holds 7 ETH, about 7 ETH, not 0.2 ETH" \
+            or not re.search(eth_amount(long_wei), "it held 0.123456789123 ETH"):
+        bad.append("a balance written with more than six decimals survives in a copy's text")
     cid, _, why = card(h3, body.replace("## Evidence", "It holds 0.546 ETH." + " x" * 120 + "\n\n## Evidence", 1), a, facts, facts,
                        asked + [bal | {"args": [a], "is": "899000000"}], {P: a, ("n", 546 * 10 ** 15): 899000000}, facts["code_hash"], "2026-12-09")
     if cid or not any("characters" in w for w in why):
