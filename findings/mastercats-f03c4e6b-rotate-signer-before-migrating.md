@@ -24,7 +24,7 @@ value:
 activity:
   txs_90d: 73
 impact: liveness
-action: Replace the signer with setSigner before moving the current signer's account to real code.
+action: Keep badge claims disabled until the signer is replaced with setSigner before its account moves to real code.
 evidence_level: source
 checks:
 - id: recover
@@ -64,15 +64,45 @@ checks:
   - evidence-2
   - justification
   - what
-- id: signer-code
-  code: '0x41c9e80faa5e12ac1d61549267fb497041f0efb8'
+- id: badge-guard
+  source: '0xf03c4e6b6187aca96b18162cbb4468fc6e339120'
+  file: contracts/MasterCats/MasterCats.sol
+  lines: [125, 134]
+  has: 'require( cfg.saleState & badgeState == badgeState, "badge sale is disabled" );'
+  says: Signed badge claims require the badge sale bit and an unused badge balance.
+  for: [what, evidence-1, action, notes]
+- id: sale-config
+  call: '0xf03c4e6b6187aca96b18162cbb4468fc6e339120'
+  fn: CONFIG()(uint64,uint16,uint16,uint16,uint16,uint8,bool)
+  is: [19000000000000000, 0, 0, 0, 9000, 0, false]
+  says: The sale state is zero, disabling signed badge claims.
+  for: [what, evidence-1, action, notes]
+- id: config-setters
+  source: '0xf03c4e6b6187aca96b18162cbb4468fc6e339120'
+  file: contracts/MasterCats/MasterCats.sol
+  lines: [222, 232]
+  has: 'CONFIG = config;'
+  says: Delegates can change the sale configuration, badge contract and signer.
+  for: [what, evidence-2, action, notes]
+- id: owner
+  call: '0xf03c4e6b6187aca96b18162cbb4468fc6e339120'
+  fn: owner()(address)
+  is: '0xfbc7ab8ecfb1e0a6741876a9be8414ecb8d62954'
+  says: The owner is nonzero.
+  for: [notes, action]
+- id: owner-delegate
+  call: '0xf03c4e6b6187aca96b18162cbb4468fc6e339120'
+  fn: isDelegate(address)(bool)
+  args: ['0xfbc7ab8ecfb1e0a6741876a9be8414ecb8d62954']
+  from: '0xfbc7ab8ecfb1e0a6741876a9be8414ecb8d62954'
+  is: true
+  says: The owner is an enabled delegate who can change the configuration.
+  for: [notes, what, action, evidence-2]
+- id: owner-code
+  code: '0xfbc7ab8ecfb1e0a6741876a9be8414ecb8d62954'
   is: empty
-  says: the address recovered in the latest signature check on record has no code
-  for:
-  - action
-  - evidence-3
-  - justification
-  - what
+  says: The owner has no code restricting its ability to call the setters.
+  for: [notes, action, evidence-2]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,19 +110,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a25b83-6cf6-70e8-921f-77953ab8ad80, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim requires ECDSA for badge claims; saleState=0 disables them, while the enabled owner can reopen via setConfig and rotate via setSigner (MasterCats.sol:125-134,222-232)."
+  claims: "9896a342f5ca325fc0b2bde8655acdd39af9056a5ea0d03730a1bd9ec5e135c4"
 related: []
 ---
 
 ## What happens
 
-MasterCats checks an ECDSA signature in _isAuthorizedSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+MasterCats disables signed badge claims. Its owner can reopen them through the sale configuration. If reopened after the signer moves to real code, EIP-8151 refuses its signatures; an EIP-7702 delegation still works. Replace the signer before reopening.
 
 ## Evidence
 
-- [_isAuthorizedSigner](https://etherscan.io/address/0xf03c4e6b6187aca96b18162cbb4468fc6e339120#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xf03c4e6b6187aca96b18162cbb4468fc6e339120#code) changes the signer (through _setSigner).
-- The address recovered in its latest signature check on record is [0x41c9…efb8](https://etherscan.io/address/0x41c9e80faa5e12ac1d61549267fb497041f0efb8), an account without code.
+- [claim](https://etherscan.io/address/0xf03c4e6b6187aca96b18162cbb4468fc6e339120#code) requires the badge sale bit before checking the signature. The sale state is zero.
+- [setConfig and setSigner](https://etherscan.io/address/0xf03c4e6b6187aca96b18162cbb4468fc6e339120#code) let enabled delegates reopen claims and replace the signer; the owner is an enabled delegate.
 
 ## Reviewer notes
 
@@ -104,11 +139,11 @@ _isAuthorizedSigner (contracts/MasterCats/Signed.sol, line 21) recovers a signer
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-09-15, recovering 0x41c9…efb8; 73 transactions called the address in the 90 days before the block.
-- Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
-- Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
+- claim is the only caller of _isAuthorizedSigner. Its badge branch is disabled by CONFIG.saleState=0. The unsigned alpha, beta and public mint branches do not bypass that guard for a badge claim.
+- The owner has no code and is an enabled delegate. setConfig can enable the badge bit; setPrincipal can replace the badge dependency. Reopened claims still require an unused badge balance and unused token IDs. No fixed window or public-mint supply cap applies to claim.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: guard review identifies disabled badge claims and the owner's configuration path to reopen them.
