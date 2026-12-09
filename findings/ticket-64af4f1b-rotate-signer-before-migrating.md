@@ -4,7 +4,7 @@ format: 2
 title: 'Ticket: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'No signer is set yet. If the owner sets one, a signer with real code breaks claims; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,112 @@ checks:
   - evidence-2
   - justification
   - what
+- id: signer-condition
+  source: '0x64af4f1b9d0fc1a45e047c1f2010a3920152c1ae'
+  file: 'Catddle/contracts/Ticket.sol'
+  line: 142
+  has: 'if (_signer == address(0)) revert InvalidSignerAddress();'
+  says: 'A claim reverts while the stored signer is zero'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: signer-zero
+  storage: '0x64af4f1b9d0fc1a45e047c1f2010a3920152c1ae'
+  slot: 2
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: 'The stored signer is zero at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: operator-condition
+  source: '0x64af4f1b9d0fc1a45e047c1f2010a3920152c1ae'
+  file: 'Catddle/contracts/Ticket.sol'
+  line: 27
+  has: 'require(msg.sender == operator, "Ticket: Only Operator");'
+  says: 'Only the operator may call the claim'
+  for:
+  - what
+  - notes
+- id: operator-zero
+  call: '0x64af4f1b9d0fc1a45e047c1f2010a3920152c1ae'
+  fn: 'operator()(address)'
+  is: '0x0000000000000000000000000000000000000000'
+  says: 'No operator is set'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: groups-empty
+  storage: '0x64af4f1b9d0fc1a45e047c1f2010a3920152c1ae'
+  slot: 1
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: 'No claim spots are set'
+  for:
+  - what
+  - notes
+- id: signer-setter
+  source: '0x64af4f1b9d0fc1a45e047c1f2010a3920152c1ae'
+  file: 'Catddle/contracts/Ticket.sol'
+  lines:
+  - 130
+  - 131
+  has: 'function setSigner(address signer_) public onlyOwner {'
+  says: 'The owner can set the signer'
+  for:
+  - what
+  - action
+  - evidence-2
+  - justification
+  - notes
+- id: operator-setter
+  source: '0x64af4f1b9d0fc1a45e047c1f2010a3920152c1ae'
+  file: 'Catddle/contracts/Ticket.sol'
+  lines:
+  - 114
+  - 115
+  has: 'function setOperator(address operator_) public onlyOwner {'
+  says: 'The owner can set the operator'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: groups-setter
+  source: '0x64af4f1b9d0fc1a45e047c1f2010a3920152c1ae'
+  file: 'Catddle/contracts/Ticket.sol'
+  line: 118
+  has: 'function setClaimGroups(uint256 numSlots) public onlyOwner {'
+  says: 'The owner can set the claim spots'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x64af4f1b9d0fc1a45e047c1f2010a3920152c1ae'
+  fn: 'owner()(address)'
+  is: '0xecbb05303a362d03250a5917ce8050a9f8507f0f'
+  says: 'The owner can reopen the path and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xecbb05303a362d03250a5917ce8050a9f8507f0f'
+  is: 'empty'
+  says: 'The owner has no code'
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0xecbb05303a362d03250a5917ce8050a9f8507f0f'
+  min: 1
+  says: 'The owner''s transaction count at the block'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -79,17 +185,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verify (Ticket.sol:144) compares an ECDSA-recovered address with stored _signer, no 1271 selector; setSigner (line 130) is onlyOwner and the owner is a live EOA."
   claims: "ddcacb30533dd1daca1f8ac8d6269c7b72089cbec11b005402c0da65320f47cc"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verify (Ticket.sol:144) checks stored _signer, which is zero (slot 2); owner EOA can set signer, operator, groups (:114-131); no 1271"
+  claims: "c1dd76a94905714be1ee5f1ca156d55de7af3eada8c41c996c28ceed048f748e"
 related: []
 ---
 
 ## What happens
 
-Ticket checks an ECDSA signature in _verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Ticket's allowlist claim, its only signed function, is dormant: no signer, operator or claim spots are set. The owner can set them; then claims need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [_verify](https://etherscan.io/address/0x64af4f1b9d0fc1a45e047c1f2010a3920152c1ae#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x64af4f1b9d0fc1a45e047c1f2010a3920152c1ae#code) changes the signer; only the owner can call it.
+- [claimAllowlistSpot](https://etherscan.io/address/0x64af4f1b9d0fc1a45e047c1f2010a3920152c1ae#code) reverts while the stored signer is zero, then checks an ECDSA signature against it.
+- [setSigner, setOperator and setClaimGroups](https://etherscan.io/address/0x64af4f1b9d0fc1a45e047c1f2010a3920152c1ae#code) set the signer, operator and spots; only the owner can call them.
+- The signer and operator are zero; the owner is [0xecbb…7f0f](https://etherscan.io/address/0xecbb05303a362d03250a5917ce8050a9f8507f0f), an account without code.
 
 ## Reviewer notes
 
@@ -101,7 +214,7 @@ _verify (Catddle/contracts/Ticket.sol, line 137) recovers a signer on line 144 a
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: _signer (slot 2) is zero and _verify (line 142) reverts for it; operator() is zero, so onlyOperator (line 27) admits no caller, and _claimGroups (slot 1) is empty. The owner, an account without code that has sent transactions, can set all three with setSigner (line 130), setOperator and setClaimGroups; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -109,3 +222,4 @@ _verify (Catddle/contracts/Ticket.sol, line 137) recovers a signer on line 144 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the unset signer, operator and claim spots and the owner's setters that open the claim; migration notice and rating stand.

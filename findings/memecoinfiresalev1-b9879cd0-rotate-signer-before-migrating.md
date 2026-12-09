@@ -4,7 +4,7 @@ format: 2
 title: 'MemecoinFiresaleV1: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The firesale and refunds are closed. If the owner reopens one, a signer with real code breaks it; it can be replaced.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +84,104 @@ checks:
   - evidence-3
   - justification
   - what
+- id: reserve-condition
+  source: '0x8726e455769d5c58c4ad8453c0c4b7ae116f3113'
+  file: 'contracts/firesale/MemecoinFiresaleV1.sol'
+  line: 221
+  has: 'if (firesaleState != FiresaleState.OPENING) revert FiresaleNotOpening();'
+  says: 'A reserve runs only while the firesale is opening'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: finished
+  call: '0xb9879cd06c904c2fdbc75d03534929b5e842f3a0'
+  fn: 'firesaleState()(uint8)'
+  is: 2
+  says: 'The firesale is FINISHED at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: refund-condition
+  source: '0x8726e455769d5c58c4ad8453c0c4b7ae116f3113'
+  file: 'contracts/firesale/MemecoinFiresaleV1.sol'
+  line: 114
+  has: 'if (block.timestamp > refundStartDate + _MAX_REFUND_PERIOD) revert RefundExpired();'
+  says: 'A refund runs only within 69 days of the refund start'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: refund-start
+  call: '0xb9879cd06c904c2fdbc75d03534929b5e842f3a0'
+  fn: 'refundStartDate()(uint256)'
+  is: 1698998400
+  says: 'The refund window started long before the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: state-setter
+  source: '0x8726e455769d5c58c4ad8453c0c4b7ae116f3113'
+  file: 'contracts/firesale/MemecoinFiresaleV1.sol'
+  lines:
+  - 162
+  - 163
+  has: 'function setFiresaleState(FiresaleState _state) external onlyOwner {'
+  says: 'The owner can reopen the firesale'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: refund-setter
+  source: '0x8726e455769d5c58c4ad8453c0c4b7ae116f3113'
+  file: 'contracts/firesale/MemecoinFiresaleV1.sol'
+  lines:
+  - 170
+  - 173
+  has: 'function setRefundStartDate(uint256 _refundStartDate) external onlyOwner {'
+  says: 'The owner can start a new refund window'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xb9879cd06c904c2fdbc75d03534929b5e842f3a0'
+  fn: 'owner()(address)'
+  is: '0x21e14f503b03f43ebc4b779261d787183a54ec4b'
+  says: 'The owner can reopen the paths and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x21e14f503b03f43ebc4b779261d787183a54ec4b'
+  is: 'contract'
+  says: 'The owner is a contract'
+  for:
+  - evidence-3
+  - notes
+- id: owner-threshold
+  call: '0x21e14f503b03f43ebc4b779261d787183a54ec4b'
+  fn: 'getThreshold()(uint256)'
+  is: 2
+  says: 'The owner multisig needs two signatures'
+  for:
+  - notes
+- id: owner-safe-nonce
+  call: '0x21e14f503b03f43ebc4b779261d787183a54ec4b'
+  fn: 'nonce()(uint256)'
+  is: 11
+  says: 'The owner multisig has executed transactions'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -91,19 +189,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _checkValidity (MemecoinFiresaleV1.sol:147) checks stored EOA signer, no 1271; state FINISHED, refund window expired; owner Safe can reset both and setSigner"
+  claims: "4ed902d1a4d7b1fea74e502ca219e9364e2eb8c7ef6a19deb1c4f183387f8bb3"
 related: []
 ---
 
 ## What happens
 
-MemecoinFiresaleV1 checks an ECDSA signature in _checkValidity and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+MemecoinFiresaleV1's signed reserve and refund are shut: the firesale is finished and the refund window is over. The owner can reopen either; then both need the stored signer's ECDSA signature, and fail if it takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [_checkValidity](https://etherscan.io/address/0x8726e455769d5c58c4ad8453c0c4b7ae116f3113#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x8726e455769d5c58c4ad8453c0c4b7ae116f3113#code) changes the signer; only the owner can call it.
-- The signer at the block is [0xe582…ebef](https://etherscan.io/address/0xe582e9da118f5752ad5971c12989702d5470ebef), an account without code.
+- [reserve and refund](https://etherscan.io/address/0x8726e455769d5c58c4ad8453c0c4b7ae116f3113#code) need the opening or finished state, refund also its window, then the stored signer's ECDSA signature.
+- [setFiresaleState, setRefundStartDate, setSigner](https://etherscan.io/address/0x8726e455769d5c58c4ad8453c0c4b7ae116f3113#code) reopen either path and replace the signer; only the owner can call them.
+- The firesale is finished and refunds expired; the owner is [0x21e1…ec4b](https://etherscan.io/address/0x21e14f503b03f43ebc4b779261d787183a54ec4b), a multisig contract.
 
 ## Reviewer notes
 
@@ -115,7 +219,7 @@ _checkValidity (contracts/firesale/MemecoinFiresaleV1.sol, line 139) recovers a 
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2024-01-17, recovering 0xe582…ebef; 0 transactions called the address in the 90 days before the block.
+- The signature paths are dormant: firesaleState() is 2 (FINISHED) and reserve (line 221) needs OPENING; refund needs refundStartDate (1,698,998,400) plus 69 days to be ahead (line 114), long passed. The owner, a Safe-style 2-of-3 multisig with Safe nonce 11, can reopen reserve with setFiresaleState (line 162) or refunds with a later setRefundStartDate (line 170); the paths are not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -123,3 +227,4 @@ _checkValidity (contracts/firesale/MemecoinFiresaleV1.sol, line 139) recovers a 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the finished firesale and expired refund window and the owner's setters that reopen them; migration notice and rating stand.

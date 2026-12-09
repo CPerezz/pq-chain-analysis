@@ -4,7 +4,7 @@ format: 2
 title: 'MetaBountyBabies: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The sale is paused and sold out. If the owner reopens it, a signer with real code breaks mints until replaced.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,129 @@ checks:
   - evidence-3
   - justification
   - what
+- id: pause-condition
+  source: '0xcb80807cab428c2deb00fc7dc31d5363dd6fc0ee'
+  file: contracts/MBHBabies.sol
+  line: 82
+  has: 'require(!PAUSE, "MBB: Sales not open");'
+  says: 'mint runs only while the sale is not paused'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: cap-condition
+  source: '0xcb80807cab428c2deb00fc7dc31d5363dd6fc0ee'
+  file: contracts/MBHBabies.sol
+  line: 158
+  has: 'require(total + _tokenAmount <= MAX_ELEMENTS, "MBB: Max limit");'
+  says: 'mint also needs the minted count plus the amount within MAX_ELEMENTS'
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: mint-reverts
+  call: '0xcb80807cab428c2deb00fc7dc31d5363dd6fc0ee'
+  fn: mint(uint256,uint256,bytes)
+  args:
+  - '1'
+  - '1'
+  - '0x'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: 'MBB: Sales not open'
+  says: 'The sale is paused at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: total
+  call: '0xcb80807cab428c2deb00fc7dc31d5363dd6fc0ee'
+  fn: totalToken()(uint256)
+  is: 8888
+  says: '8,888 tokens are minted'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: max
+  call: '0xcb80807cab428c2deb00fc7dc31d5363dd6fc0ee'
+  fn: MAX_ELEMENTS()(uint256)
+  is: 8888
+  says: 'The supply cap is 8,888, so no positive amount fits either'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: pause-setter
+  source: '0xcb80807cab428c2deb00fc7dc31d5363dd6fc0ee'
+  file: contracts/MBHBabies.sol
+  lines:
+  - 268
+  - 269
+  has: 'function setPause(bool _pause) public onlyAdmin { PAUSE = _pause;'
+  says: 'An admin can lift the pause'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: cap-setter
+  source: '0xcb80807cab428c2deb00fc7dc31d5363dd6fc0ee'
+  file: contracts/MBHBabies.sol
+  lines:
+  - 282
+  - 283
+  has: 'function setMaxElement(uint256 _max) public onlyOwner { MAX_ELEMENTS = _max;'
+  says: 'An owner can raise the cap'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner-admin
+  call: '0xcb80807cab428c2deb00fc7dc31d5363dd6fc0ee'
+  fn: hasAdminRole(address)(bool)
+  args:
+  - '0x377cd1a239dd56a79307ffad7e05034efaa4af90'
+  is: true
+  says: 'The owner holds the admin role'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: freemint-cap
+  source: '0xcb80807cab428c2deb00fc7dc31d5363dd6fc0ee'
+  file: contracts/MBHBabies.sol
+  line: 188
+  has: 'require(total + _tokenAmount <= MAX_ELEMENTS, "MBB: Max limit");'
+  says: 'freeMint, the other signed function, needs the same room under the cap'
+  for:
+  - what
+  - notes
+- id: owner
+  call: '0xcb80807cab428c2deb00fc7dc31d5363dd6fc0ee'
+  fn: owner()(address)
+  is: '0x377cd1a239dd56a79307ffad7e05034efaa4af90'
+  says: 'The owner can lift the pause, raise the cap and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x377cd1a239dd56a79307ffad7e05034efaa4af90'
+  is: empty
+  says: 'The owner has no code'
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0x377cd1a239dd56a79307ffad7e05034efaa4af90'
+  min: 1
+  says: 'The owner''s transaction count at the block'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -90,19 +213,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint (MBHBabies.sol:164-170) checks stored signer, no 1271; paused (Sales not open revert), 8888/8888; owner holds admin, can unpause, raise cap, replace signer"
+  claims: "b5726f54005a0754d36c0dc5b33bb09021f030dc0faff7cc9b1f3516a2d7ef3b"
 related: []
 ---
 
 ## What happens
 
-MetaBountyBabies accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateSignerAddress changes the signer.
+MetaBountyBabies's signed mints are dormant: the sale is paused and all 8,888 tokens are minted. The owner can reopen it; then mints need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [mint](https://etherscan.io/address/0xcb80807cab428c2deb00fc7dc31d5363dd6fc0ee#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [updateSignerAddress](https://etherscan.io/address/0xcb80807cab428c2deb00fc7dc31d5363dd6fc0ee#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0x2626…1f08](https://etherscan.io/address/0x26260112a8506c11f88ca59a1aae44c626c51f08), an account without code.
+- [mint](https://etherscan.io/address/0xcb80807cab428c2deb00fc7dc31d5363dd6fc0ee#code) runs only while unpaused and under the cap, and checks an ECDSA signature against the stored signer.
+- [setPause, setMaxElement and updateSignerAddress](https://etherscan.io/address/0xcb80807cab428c2deb00fc7dc31d5363dd6fc0ee#code) reopen the sale and replace the signer; the owner can call them.
+- The sale is paused, 8,888 of 8,888 minted; the owner is [0x377c…af90](https://etherscan.io/address/0x377cd1a239dd56a79307ffad7e05034efaa4af90), an account without code.
 
 ## Reviewer notes
 
@@ -114,7 +243,7 @@ mint (contracts/MBHBabies.sol, line 151) recovers a signer on line 164 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-08-04, recovering 0x2626…1f08; 49 transactions called the address in the 90 days before the block.
+- The signature path is dormant: the sale is paused (a one-token mint reverts with "MBB: Sales not open", line 82), and totalToken() and MAX_ELEMENTS are both 8,888, so mint (line 158) and freeMint (line 188) would also stop at the cap. The owner, an account without code that has sent transactions and holds the admin role, can lift the pause with setPause (line 268) and raise the cap with setMaxElement (line 282); the path is not closed for good. Other admins were not listed; only the owner's role was read.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -122,3 +251,4 @@ mint (contracts/MBHBabies.sol, line 151) recovers a signer on line 164 and tests
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the paused, sold-out sale and the owner's setPause and setMaxElement that reopen it; migration notice and rating stand.

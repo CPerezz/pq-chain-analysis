@@ -4,7 +4,7 @@ format: 2
 title: 'MoneyBags: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Minting is closed. If the owner reopens a coupon phase, a signer with real code breaks them; it can be replaced first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -75,6 +75,63 @@ checks:
   - evidence-2
   - justification
   - what
+- id: phase-condition
+  source: '0xbdc327eee4e54779a3337ee18da164e5755e78e6'
+  file: MoneyBags.sol
+  line: 118
+  has: 'require(mintingPhase > 0, "Error: Minting Closed");'
+  says: The coupon branch of mint, the only caller of _isVerifiedCoupon, runs only in phase 1 or 2; phase 0 is closed
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: phase-closed
+  storage: '0xbdc327eee4e54779a3337ee18da164e5755e78e6'
+  slot: 20
+  is: '0x0000000000000000000000000000000000000000000000000000000001010000'
+  says: mintingPhase, the low two bytes of slot 20, is 0 at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: phase-setter
+  source: '0xbdc327eee4e54779a3337ee18da164e5755e78e6'
+  file: MoneyBags.sol
+  lines:
+  - 292
+  - 293
+  has: 'function selectMintingPhase(uint16 phase) external onlyOwner { mintingPhase = phase;'
+  says: The owner can set the phase back to 1 or 2
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xbdc327eee4e54779a3337ee18da164e5755e78e6'
+  fn: owner()(address)
+  is: '0xa46f04cdb4930e95c5ec01cf3ceb750296672449'
+  says: The owner can reopen the coupon phases and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xa46f04cdb4930e95c5ec01cf3ceb750296672449'
+  is: empty
+  says: The owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0xa46f04cdb4930e95c5ec01cf3ceb750296672449'
+  min: 1
+  says: The owner's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -82,18 +139,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _isVerifiedCoupon (MoneyBags.sol:329-331) compares ecrecover to adminSigner, no 1271; mintingPhase (low 2 bytes of slot 20) is 0; owner can selectMintingPhase and setAdminSigner"
+  claims: "a981ca32bcfa8c2533c5a79d127b6ff93f14c15c79df03a274baa1d11286e866"
 related: []
 ---
 
 ## What happens
 
-MoneyBags checks an ECDSA signature in _isVerifiedCoupon and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setAdminSigner changes the signer.
+MoneyBags' coupon mint, its only signed path, is closed: the minting phase is 0. The owner can reopen phase 1 or 2; then mints need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [_isVerifiedCoupon](https://etherscan.io/address/0xbdc327eee4e54779a3337ee18da164e5755e78e6#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setAdminSigner](https://etherscan.io/address/0xbdc327eee4e54779a3337ee18da164e5755e78e6#code) changes the signer; only the owner can call it.
+- [mint](https://etherscan.io/address/0xbdc327eee4e54779a3337ee18da164e5755e78e6#code) checks a coupon in phases 1 and 2 with an ECDSA signature against the stored signer; phase 0 is closed.
+- [selectMintingPhase and setAdminSigner](https://etherscan.io/address/0xbdc327eee4e54779a3337ee18da164e5755e78e6#code) set the phase and replace the signer; only the owner can call them.
+- The phase is 0; the owner is [0xa46f…2449](https://etherscan.io/address/0xa46f04cdb4930e95c5ec01cf3ceb750296672449), an account without code.
 
 ## Reviewer notes
 
@@ -105,7 +169,7 @@ _isVerifiedCoupon (MoneyBags.sol, line 324) recovers a signer on line 329 and te
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-06-16; 7 transactions called the address in the 90 days before the block. 112 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: mintingPhase (low two bytes of slot 20) is 0 and mint (line 118) needs a phase above 0; phase 3 skips the coupon and is the public sale on other terms (3 per address). The owner, an account without code with nonce 230, can set phase 1 or 2 with selectMintingPhase (line 292); the path is not closed for good. totalSupply() is 311, under the 5,555 cap.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +177,4 @@ _isVerifiedCoupon (MoneyBags.sol, line 324) recovers a signer on line 329 and te
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the closed minting phase 0 and the owner's selectMintingPhase that reopens it; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'TheOrdiApeCamp: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The price has expired. If an admin renews it, a signer with real code breaks mints; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -81,6 +81,76 @@ checks:
   - evidence-3
   - justification
   - what
+- id: price-condition
+  source: '0x993c090c029b506ae2311175b1936b04337970c0'
+  file: 'TheOrdiApeCamp.sol'
+  line: 122
+  has: 'require(block.timestamp <= _priceValidUntil, "TheOrdiApeCamp: The price has expired");'
+  says: 'A mint needs the stored price to be valid at the block time'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: price-expired
+  storage: '0x993c090c029b506ae2311175b1936b04337970c0'
+  slot: 13
+  is: '0x00000000000000000000000000000000000000000000000000000000646f3ddf'
+  says: '_priceValidUntil is 1,685,011,935, before the block time'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: price-setter
+  source: '0x993c090c029b506ae2311175b1936b04337970c0'
+  file: 'TheOrdiApeCamp.sol'
+  lines:
+  - 80
+  - 82
+  has: 'function setPrice(uint256 mintPrice, uint256 priceValidUntil) public onlyRole(DEFAULT_ADMIN_ROLE) {'
+  says: 'An admin can renew the price'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: admin-count
+  call: '0x993c090c029b506ae2311175b1936b04337970c0'
+  fn: 'getRoleMemberCount(bytes32)(uint256)'
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  is: 1
+  says: 'One account holds the admin role'
+  for:
+  - evidence-3
+  - notes
+- id: admin
+  call: '0x993c090c029b506ae2311175b1936b04337970c0'
+  fn: 'getRoleMember(bytes32,uint256)(address)'
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0'
+  is: '0xce2d98c0693dbf1e9f6365399d1ff669d0348e08'
+  says: 'The admin can renew the price and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: admin-code
+  code: '0xce2d98c0693dbf1e9f6365399d1ff669d0348e08'
+  is: 'empty'
+  says: 'The admin has no code'
+  for:
+  - evidence-3
+  - notes
+- id: admin-nonce
+  nonce: '0xce2d98c0693dbf1e9f6365399d1ff669d0348e08'
+  min: 1
+  says: 'The admin''s transaction count at the block'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -88,19 +158,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint recovers against stored signer (TheOrdiApeCamp.sol:145); price expired (slot 13); admin 0xce2d\u2026 EOA can setPrice and changeSigner (:80,:92); no 1271"
+  claims: "66b21b9e1fac31a72dde7857497038233ef886d800d9cabe89687a8619f5b3b6"
 related: []
 ---
 
 ## What happens
 
-TheOrdiApeCamp checks an ECDSA signature in _canMint and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. changeSigner changes the signer.
+TheOrdiApeCamp's mint, its only signed function, is dormant: the stored price has expired. An admin can set a new one; then mints need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. An admin can replace the signer first.
 
 ## Evidence
 
-- [_canMint](https://etherscan.io/address/0x993c090c029b506ae2311175b1936b04337970c0#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [changeSigner](https://etherscan.io/address/0x993c090c029b506ae2311175b1936b04337970c0#code) changes the signer; only a role holder can call it.
-- The signer at the block is [0x0dfa…fcf3](https://etherscan.io/address/0x0dfa87c18e85c388f68568341865d9e08e55fcf3), an account without code.
+- [mint](https://etherscan.io/address/0x993c090c029b506ae2311175b1936b04337970c0#code) needs an unexpired stored price and an ECDSA signature from the stored signer.
+- [setPrice and changeSigner](https://etherscan.io/address/0x993c090c029b506ae2311175b1936b04337970c0#code) renew the price and replace the signer; only an admin can call them.
+- The price expired before the block; the only admin is [0xce2d…8e08](https://etherscan.io/address/0xce2d98c0693dbf1e9f6365399d1ff669d0348e08), an account without code.
 
 ## Reviewer notes
 
@@ -112,7 +188,7 @@ _canMint (TheOrdiApeCamp.sol, line 144) recovers a signer on line 145 and tests 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-04-26, recovering 0x0dfa…fcf3; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: _priceValidUntil (slot 13) is 1,685,011,935, before the block's time, and mint (line 122) needs block.timestamp <= it; the caller's own deadline cannot change it. The only DEFAULT_ADMIN_ROLE member, an account without code that has sent transactions, can renew it with setPrice (line 80); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -120,3 +196,4 @@ _canMint (TheOrdiApeCamp.sol, line 144) recovers a signer on line 145 and tests 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the expired stored price and the admin's setPrice that renews it; migration notice and rating stand.

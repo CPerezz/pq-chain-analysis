@@ -4,7 +4,7 @@ format: 2
 title: 'Generations: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The private sale is off; the owner can reopen it with flipPrivateSaleStatus before a signer takes code.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -80,6 +80,39 @@ checks:
   - evidence-3
   - justification
   - what
+- id: presale-condition
+  source: '0x41f3fdf1e752d9554f572b8ddc388d9be6a1cd0c'
+  file: 'contracts/Generations.sol'
+  line: 279
+  has: 'require(_isPrivateSaleActive, "Generations: private sale is not active");'
+  says: 'mintPresale, the signed entry, requires the private sale active'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: presale-closed
+  call: '0x41f3fdf1e752d9554f572b8ddc388d9be6a1cd0c'
+  fn: 'getPrivateSaleStatus()(bool)'
+  is: 'False'
+  says: 'The private sale is off at the block'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: presale-setter
+  source: '0x41f3fdf1e752d9554f572b8ddc388d9be6a1cd0c'
+  file: 'contracts/Generations.sol'
+  lines:
+  - 190
+  - 192
+  has: 'function flipPrivateSaleStatus() external onlyOwner {'
+  says: 'The owner can reopen the private sale'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -87,19 +120,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: brief checks hold: mintPresale needs private sale, off; owner signs and is live (no code, nonce 92 on node), can flipPrivateSaleStatus and transferOwnership"
+  claims: "fb96d1a76aab5990df0281582d0a2119f44bbc671a136cd61769041e843ada40"
 related: []
 ---
 
 ## What happens
 
-Generations checks an ECDSA signature in _checkSignature and accepts only its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+Generations checks an ECDSA signature in _checkSignature and accepts only its owner. mintPresale, the only signed entry, needs the private sale active; it is off, and so is the public sale. The owner can turn it back on and replace the owner first.
 
 ## Evidence
 
 - [_checkSignature](https://etherscan.io/address/0x41f3fdf1e752d9554f572b8ddc388d9be6a1cd0c#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0x41f3fdf1e752d9554f572b8ddc388d9be6a1cd0c#code) changes the signer.
-- The signer at the block is [0x510e…ef38](https://etherscan.io/address/0x510e7a2a607dbb41264aac3175bded4b32a7ef38), an account without code.
+- [flipPrivateSaleStatus and transferOwnership](https://etherscan.io/address/0x41f3fdf1e752d9554f572b8ddc388d9be6a1cd0c#code) reopen the private sale and replace the owner; only the owner can call them.
+- The private sale is off; the owner is [0x510e…ef38](https://etherscan.io/address/0x510e7a2a607dbb41264aac3175bded4b32a7ef38), an account without code.
 
 ## Reviewer notes
 
@@ -111,7 +150,7 @@ _checkSignature (contracts/Generations.sol, line 349) recovers a signer on line 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-05-27, recovering 0x510e…ef38; 23 transactions called the address in the 90 days before the block.
+- The signature path is dormant: getPrivateSaleStatus() is false and mintPresale (line 279) needs it true. The owner, an account without code that has sent transactions, can reopen it with flipPrivateSaleStatus (line 190); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +158,4 @@ _checkSignature (contracts/Generations.sol, line 349) recovers a signer on line 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states private sale off and owner can reopen and how it reopens; migration notice and rating stand.

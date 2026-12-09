@@ -4,7 +4,7 @@ format: 2
 title: 'HaloNFT: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The whitelist limit is 0. If the owner raises it, a signer with real code breaks the sale; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,63 @@ checks:
   - evidence-3
   - justification
   - what
+- id: limit-condition
+  source: '0x9d20cff2db7e1c23c3fc6ef000ea0f36b428e3f5'
+  file: contracts/HaloNFT.sol
+  line: 95
+  has: '<= MINT_LIMIT, "purchase over limit"'
+  says: A whitelist purchase must keep the buyer's mints within MINT_LIMIT, before the signature is checked
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: limit-zero
+  storage: '0x9d20cff2db7e1c23c3fc6ef000ea0f36b428e3f5'
+  slot: 12
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: MINT_LIMIT (slot 12) is 0 at the block, so no positive amount fits
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: limit-setter
+  source: '0x9d20cff2db7e1c23c3fc6ef000ea0f36b428e3f5'
+  file: contracts/HaloNFT.sol
+  lines:
+  - 191
+  - 192
+  has: 'function updateMintLimit(uint256 limit_) external onlyOwner { MINT_LIMIT = limit_;'
+  says: The owner can raise the limit
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x9d20cff2db7e1c23c3fc6ef000ea0f36b428e3f5'
+  fn: owner()(address)
+  is: '0xed903811c396d5fcc136372e287aa83e13798743'
+  says: The owner can raise the limit and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xed903811c396d5fcc136372e287aa83e13798743'
+  is: empty
+  says: The owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0xed903811c396d5fcc136372e287aa83e13798743'
+  min: 1
+  says: The owner's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,19 +137,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: brief checks hold: MINT_LIMIT is 0 so purchaseWhitelist fails before verify; owner (no code, nonce 14) can updateMintLimit and updateSigner"
+  claims: "5dbd0ce578601b9ad5217ca5bb5ad1c84e82592384b19976441d91d65f0be6a3"
 related: []
 ---
 
 ## What happens
 
-HaloNFT checks an ECDSA signature in verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateSigner changes the signer.
+HaloNFT's whitelist sale, its only signed function, is dormant: the per-wallet limit is 0. The owner can raise it; then purchases need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [verify](https://etherscan.io/address/0x9d20cff2db7e1c23c3fc6ef000ea0f36b428e3f5#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [updateSigner](https://etherscan.io/address/0x9d20cff2db7e1c23c3fc6ef000ea0f36b428e3f5#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0x7828…5f38](https://etherscan.io/address/0x7828570e9e8c468a213dabb6c37ddaadb5ef5f38), an account without code.
+- [purchaseWhitelist](https://etherscan.io/address/0x9d20cff2db7e1c23c3fc6ef000ea0f36b428e3f5#code) needs the buyer's mints within the limit, then checks an ECDSA signature against the stored signer.
+- [updateMintLimit and updateSigner](https://etherscan.io/address/0x9d20cff2db7e1c23c3fc6ef000ea0f36b428e3f5#code) raise the limit and replace the signer; only the owner can call them.
+- The limit is 0; the owner is [0xed90…8743](https://etherscan.io/address/0xed903811c396d5fcc136372e287aa83e13798743), an account without code.
 
 ## Reviewer notes
 
@@ -104,7 +167,7 @@ verify (contracts/HaloNFT.sol, line 221) recovers a signer on line 224 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-07-01, recovering 0x7828…5f38; 10 transactions called the address in the 90 days before the block.
+- The signature path is dormant: MINT_LIMIT (slot 12) is 0 and purchaseWhitelistValidator (line 95) needs prior mints plus a positive amount within it. The owner, an account without code that has sent transactions, can raise it with updateMintLimit (line 191); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +175,4 @@ verify (contracts/HaloNFT.sol, line 221) recovers a signer on line 224 and tests
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the whitelist limit of 0 and the owner's updateMintLimit that reopens it; migration notice and rating stand.

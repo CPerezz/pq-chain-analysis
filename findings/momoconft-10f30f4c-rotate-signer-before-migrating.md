@@ -4,7 +4,7 @@ format: 2
 title: 'MomocoNFT: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The whitelist sale is over. If the owner reopens it, a signer with real code breaks it; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,101 @@ checks:
   - evidence-3
   - justification
   - what
+- id: sale-condition
+  source: '0x10f30f4c0ae16ebc5ff761f55ae5d5611897e2b4'
+  file: 'contracts/MomocoNFT.sol'
+  line: 94
+  has: 'require(_public_sell_start == 0, "Private sale is over");'
+  says: 'purchaseWhitelist, the caller of verify, runs only while the public sale start is zero'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: sell-type
+  source: '0x10f30f4c0ae16ebc5ff761f55ae5d5611897e2b4'
+  file: 'contracts/MomocoNFT.sol'
+  lines:
+  - 81
+  - 82
+  has: 'if (_public_sell_start > 0) { return 2;'
+  says: 'querySellType returns 2 when the public sale start is set'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: sale-closed
+  call: '0x10f30f4c0ae16ebc5ff761f55ae5d5611897e2b4'
+  fn: 'querySellType()(uint256)'
+  is: '2'
+  says: 'The public sale start is set at the block, so the whitelist sale is over'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: public-start
+  storage: '0x10f30f4c0ae16ebc5ff761f55ae5d5611897e2b4'
+  slot: '0xd'
+  is: '0x00000000000000000000000000000000000000000000000000000000625c2b70'
+  says: 'The public sale start time is set'
+  for:
+  - notes
+- id: mint-limit
+  storage: '0x10f30f4c0ae16ebc5ff761f55ae5d5611897e2b4'
+  slot: '0xb'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: 'The per-wallet mint limit is zero'
+  for:
+  - notes
+- id: sale-setter
+  source: '0x10f30f4c0ae16ebc5ff761f55ae5d5611897e2b4'
+  file: 'contracts/MomocoNFT.sol'
+  lines:
+  - 200
+  - 201
+  has: 'function updatePublicSale(uint256 time_) external onlyOwner { _public_sell_start = time_;'
+  says: 'The owner can clear the public sale start and reopen the whitelist sale'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: limit-setter
+  source: '0x10f30f4c0ae16ebc5ff761f55ae5d5611897e2b4'
+  file: 'contracts/MomocoNFT.sol'
+  lines:
+  - 192
+  - 193
+  has: 'function updateMintLimit(uint256 limit_) external onlyOwner { MINT_LIMIT = limit_;'
+  says: 'The owner can raise the mint limit'
+  for:
+  - notes
+- id: owner
+  call: '0x10f30f4c0ae16ebc5ff761f55ae5d5611897e2b4'
+  fn: 'owner()(address)'
+  is: '0xe0c6fbeec7ce01a1614c81e04ddd7e909a88419d'
+  says: 'The owner can reopen the path and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-2
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xe0c6fbeec7ce01a1614c81e04ddd7e909a88419d'
+  is: 'empty'
+  says: 'The owner is an account without code'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0xe0c6fbeec7ce01a1614c81e04ddd7e909a88419d'
+  min: 1
+  says: 'The owner has sent transactions'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,19 +175,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify (MomocoNFT.sol:211) recovers vs stored signer, no 1271; purchaseWhitelist needs public start 0, it is set; owner can updatePublicSale and updateSigner"
+  claims: "0039e0ef1fcb02c31d7c828adaea7f9d7d147ad891a0c96900e57a3b23d49a46"
 related: []
 ---
 
 ## What happens
 
-MomocoNFT checks an ECDSA signature in verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateSigner changes the signer.
+MomocoNFT's whitelist sale, its only signed function, is over: the public sale start is set. The owner can reopen it; then whitelist mints need the stored signer's ECDSA signature and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [verify](https://etherscan.io/address/0x10f30f4c0ae16ebc5ff761f55ae5d5611897e2b4#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [updateSigner](https://etherscan.io/address/0x10f30f4c0ae16ebc5ff761f55ae5d5611897e2b4#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0xe0c6…419d](https://etherscan.io/address/0xe0c6fbeec7ce01a1614c81e04ddd7e909a88419d), an account without code.
+- [purchaseWhitelist](https://etherscan.io/address/0x10f30f4c0ae16ebc5ff761f55ae5d5611897e2b4#code) runs only while the public sale start is zero and checks an ECDSA signature against the stored signer.
+- [updateSigner and updatePublicSale](https://etherscan.io/address/0x10f30f4c0ae16ebc5ff761f55ae5d5611897e2b4#code) replace the signer and reopen the whitelist sale; only the owner can call them.
+- The sale type is 2 (public); the owner is [0xe0c6…419d](https://etherscan.io/address/0xe0c6fbeec7ce01a1614c81e04ddd7e909a88419d), an account without code.
 
 ## Reviewer notes
 
@@ -104,7 +205,7 @@ verify (contracts/MomocoNFT.sol, line 208) recovers a signer on line 211 and tes
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-05-19, recovering 0xe0c6…419d; 1 transactions called the address in the 90 days before the block.
+- The signature path is dormant: querySellType() returns 2, the public sale start (slot 13) is set, and purchaseWhitelistValidator needs it zero (line 94); the per-wallet MINT_LIMIT (slot 11) is also 0. The owner, an account without code that has sent transactions and is also the stored signer, can reopen it with updatePublicSale (line 200) and updateMintLimit (line 192); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +213,4 @@ verify (contracts/MomocoNFT.sol, line 208) recovers a signer on line 211 and tes
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the ended whitelist sale (public sale start set, mint limit zero) and the owner's setters that reopen it; migration notice and rating stand.

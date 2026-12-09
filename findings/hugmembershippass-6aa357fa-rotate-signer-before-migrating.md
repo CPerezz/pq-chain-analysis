@@ -4,7 +4,7 @@ format: 2
 title: 'HUGMembershipPass: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Minting is disabled; the owner can enable it with setMintEnabled before a signer takes code.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -75,6 +75,59 @@ checks:
   - evidence-2
   - justification
   - what
+- id: enabled-condition
+  source: '0x6aa357fa6b59bfd8c31576f2c92031d575a6bca7'
+  file: 'contracts/HUGMembershipPass.sol'
+  line: 68
+  has: 'if (!mintEnabled) revert MintNotEnabled();'
+  says: 'mintHUG, the signed entry, requires minting enabled'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: enabled-closed
+  storage: '0x6aa357fa6b59bfd8c31576f2c92031d575a6bca7'
+  slot: 8
+  is: '0x00000000000000000000000022ff7c8da8bbe6f7729ae7b608c712521f967b13'
+  says: 'the byte that holds mintEnabled is 0 (disabled) at the block'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: enabled-setter
+  source: '0x6aa357fa6b59bfd8c31576f2c92031d575a6bca7'
+  file: 'contracts/HUGMembershipPass.sol'
+  lines:
+  - 201
+  - 202
+  has: 'function setMintEnabled(bool _mintEnabled) public onlyOwner {'
+  says: 'The owner can enable minting'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x6aa357fa6b59bfd8c31576f2c92031d575a6bca7'
+  fn: 'owner()(address)'
+  is: '0x22ff7c8da8bbe6f7729ae7b608c712521f967b13'
+  says: 'Its owner is 0x22ff7c8d…21f967b13 at the block'
+  for:
+  - action
+  - evidence-2
+  - evidence-3
+  - notes
+  - what
+- id: owner-code
+  code: '0x22ff7c8da8bbe6f7729ae7b608c712521f967b13'
+  is: 'empty'
+  says: 'the owner''s account has no code: an ECDSA key controls it'
+  for:
+  - action
+  - evidence-2
+  - evidence-3
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -82,18 +135,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: brief checks hold: mintEnabled byte in slot 8 (packed after Ownable owner) is 0; owner (no code, nonce 195 on node) can setMintEnabled and setHugApprovalSigner"
+  claims: "7f98c627341e81b0a8805a412f6fc8a4939cc74103896bc2da92756cc727c5a0"
 related: []
 ---
 
 ## What happens
 
-HUGMembershipPass checks an ECDSA signature in verifySenderApproved and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setHugApprovalSigner changes the signer.
+HUGMembershipPass checks an ECDSA signature in verifySenderApproved and accepts only the signer it keeps in storage. mintHUG, the only mint entry, is disabled. The owner can enable it and replace the signer first; an EIP-7702 delegation would still recover.
 
 ## Evidence
 
 - [verifySenderApproved](https://etherscan.io/address/0x6aa357fa6b59bfd8c31576f2c92031d575a6bca7#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setHugApprovalSigner](https://etherscan.io/address/0x6aa357fa6b59bfd8c31576f2c92031d575a6bca7#code) changes the signer; only the owner can call it.
+- [setMintEnabled and setHugApprovalSigner](https://etherscan.io/address/0x6aa357fa6b59bfd8c31576f2c92031d575a6bca7#code) enable mintHUG and replace the signer; only the owner can call them.
+- Minting is disabled; the owner is [0x22ff…7b13](https://etherscan.io/address/0x22ff7c8da8bbe6f7729ae7b608c712521f967b13), an account without code.
 
 ## Reviewer notes
 
@@ -105,7 +165,7 @@ verifySenderApproved (contracts/HUGMembershipPass.sol, line 150) recovers a sign
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: mintEnabled (storage slot 8) is false and mintHUG (line 68) reverts when it is. The owner, an account without code, can enable it with setMintEnabled (line 201); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +173,4 @@ verifySenderApproved (contracts/HUGMembershipPass.sol, line 150) recovers a sign
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states mintHUG disabled and owner can enable and how it reopens; migration notice and rating stand.
