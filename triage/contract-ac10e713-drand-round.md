@@ -5,7 +5,7 @@ title: Unverified pot game seeds draws with drand rounds a quantum computer fore
 status: candidate
 severity:
 justification:
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

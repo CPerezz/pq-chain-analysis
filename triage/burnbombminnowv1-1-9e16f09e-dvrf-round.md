@@ -5,7 +5,7 @@ title: BurnBomb picks its winning slot from Supra rounds a quantum computer fore
 status: candidate
 severity: LOW
 justification: A recovered Supra key foresees the winning slot; the owner can switch oracles by a setting.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

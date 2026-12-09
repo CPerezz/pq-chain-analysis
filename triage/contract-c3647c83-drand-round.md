@@ -5,7 +5,7 @@ title: Unverified drand relay pays on rounds a quantum computer can foresee for 
 status: candidate
 severity:
 justification:
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

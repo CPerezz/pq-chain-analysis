@@ -5,7 +5,7 @@ title: Unverified drand round checker uses a BLS key a quantum computer can reco
 status: candidate
 severity: MEDIUM
 justification: A recovered drand key gives foresight of rounds; the code has no owner or upgrade, so users must move.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08
