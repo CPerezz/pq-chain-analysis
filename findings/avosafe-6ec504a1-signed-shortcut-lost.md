@@ -2,7 +2,7 @@
 id: avosafe-6ec504a1-signed-shortcut-lost
 format: 2
 title: Avocado wallet's relayed casts stop if its owner's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner moves its account to real code; the owner can still call cast directly.
 category: migration-notice
@@ -96,7 +96,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Second reading: cast's forwarder branch needs an ECDSA signature recovering the stored owner with no ERC-1271 branch, and the owner's own call takes none; owner and code state re-read at the block."
+  claims: "1af5457e1948ef4a064e3ce410aeb225a4b518e5c40294a155c45213e21ec77c"
 related: []
 ---
 

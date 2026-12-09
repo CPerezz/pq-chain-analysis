@@ -2,9 +2,9 @@
 id: propammethereumfront-72bcf593-rotate-signer-before-migrating
 format: 2
 title: Prop AMM front's signed maker quotes stop if a maker key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a bound maker key's account takes real code; the pool operator can bind a new key.
+justification: Dormant (no listing is bound); breaks only once an operator binds a maker key whose account later takes real code.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -94,6 +94,24 @@ checks:
   says: deskOf(1) is empty at the block
   for:
   - notes
+- id: no-makerkey-set
+  logs: '0x72bcf59370f5404b392b71fb737464eda4e3f3ab'
+  topic: '0x71407d6ec750d3356aac9b347654fe603f2f2888e15adca034aa4a6c5a69bfd8'
+  from: 26443245
+  count: 0
+  says: the front emitted no MakerKeySet in its life to the block
+  for:
+  - what
+  - justification
+- id: no-listing-bound
+  logs: '0x72bcf59370f5404b392b71fb737464eda4e3f3ab'
+  topic: '0xf5cc5bb8a1919534f806b0c81cd8c171e46e9e835c983c2053cabb4d9bde0d3c'
+  from: 26443245
+  count: 0
+  says: and no ListingBound, so no listing is bound at the block
+  for:
+  - what
+  - justification
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -104,15 +122,21 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Second reading: posts and firm quotes recover with ECDSA against the epoch's maker key; the front's whole log history shows no MakerKeySet and no ListingBound, so no listing is bound and the path is dormant."
+  claims: "95c63f1d86cffe4f551a3e302b4a54e72dff6501e7958a6e57232f3fcbf77e28"
 related: []
 ---
 
 ## What happens
 
 This front lets market makers post depth and firm quotes for their listings, each signed by the epoch's maker key
-and recovered with ECDSA. If a maker key's account takes real code, its quotes stop counting until the pool's
-operator binds a new key.
+and recovered with ECDSA. No listing is bound at the block; once one is, a maker key whose account takes real code
+stops its quotes until the pool's operator binds a new key.
 
 ## Evidence
 
@@ -138,13 +162,10 @@ account has real code is not recovered.
 - owner() and admin() at block 26,590,000: no answer
 - Sourcify/Blockscout for 0x72bcf59370f5404b392b71fb737464eda4e3f3ab: verified, name PropAMMEthereumFront
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
-- Block 26,590,000: deskOf(1) and doorView(1) return all zeros; the front holds nothing priced.
+- Block 26,590,000: deskOf(1) and doorView(1) return all zeros; the front (created at block 26,443,245) emitted no MakerKeySet and no ListingBound in its life to the block, so no listing is live with a bound maker key and the signed path is dormant; the front holds nothing priced.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified landing logic (task #558, row 105).
-
-### Questions
-
-- Whether any listing is live with a bound maker key at the block is not read: only desk and listing 1 were read, and the node's log range limit kept a scan of MakerKeySet out. If none is, the path is dormant until an operator lists and binds.
+- 2026-12-09: confirmed by a second reading: the front's whole log history (blocks 26,443,245 to 26,590,000) shows no MakerKeySet and no ListingBound, so no listing is bound and the signed path is dormant.
