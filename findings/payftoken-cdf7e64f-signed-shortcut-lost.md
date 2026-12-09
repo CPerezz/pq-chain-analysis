@@ -81,13 +81,23 @@ checks:
   - what
 - id: approve-body
   source: '0xcdf7e64f5dbb8bc7aa8aded78e0bd42e0d71e1b5'
-  file: '@openzeppelin/contracts/token/ERC20/ERC20.sol'
-  line: 120
+  file: Payf.sol
+  line: 90
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-sets
+  source: '0xcdf7e64f5dbb8bc7aa8aded78e0bd42e0d71e1b5'
+  file: '@openzeppelin/contracts/token/ERC20/ERC20.sol'
+  line: 280
+  has: '_allowances[owner][spender] = value;'
+  says: the token's own approve sets the caller's allowance where permit sets it
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: match
   source: '0xcdf7e64f5dbb8bc7aa8aded78e0bd42e0d71e1b5'
   file: '@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol'
@@ -113,7 +123,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PAYFToken.approve (Payf.sol:90) forwards to an upgraded token only when deprecated, which is false at the block (upgradedAddress is zero); otherwise _approve writes _allowances (ERC20.sol:280) as p..."
+  claims: "bdb9abd2f592d8a94ab7f9bd525b140802abc5e0e4d2a7abeafd76cc62ae3d3b"
 related: []
 ---
 
@@ -130,7 +146,7 @@ This token lets a holder approve a spender with an ECDSA-signed permit or with a
 
 ### Mechanism
 
-permit (@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol, line 42) builds its digest and recovers the signer on line 59; the recovered address must equal the holder (line 60) before the allowance is set. approve (@openzeppelin/contracts/token/ERC20/ERC20.sol, line 120) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol, line 42) builds its digest and recovers the signer on line 59; the recovered address must equal the holder (line 60) before the allowance is set. approve (Payf.sol, line 90), the token's own approve, sets the caller's allowance on line 280 of @openzeppelin/contracts/token/ERC20/ERC20.sol, the allowance permit sets. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -144,3 +160,4 @@ permit (@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol, line 42)
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the function that runs at this address, not another body of it in the source.

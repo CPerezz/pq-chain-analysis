@@ -82,12 +82,22 @@ checks:
 - id: approve-body
   source: '0x05763b092b45e6519c4f734b7ef118049c5173e7'
   file: Geggs.sol
-  line: 2224
+  line: 3356
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-sets
+  source: '0x05763b092b45e6519c4f734b7ef118049c5173e7'
+  file: Geggs.sol
+  line: 3361
+  has: _allowedFragments[msg.sender][spender] = value;
+  says: the token's own approve sets the caller's allowance in the mapping permit writes
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: supply
   call: '0x05763b092b45e6519c4f734b7ef118049c5173e7'
   fn: totalSupply()(uint256)
@@ -110,7 +120,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Geggs.approve (Geggs.sol:3356) overrides ERC20.approve and sets _allowedFragments (line 3361), the mapping permit writes after requiring owner == ecrecover (line 3446)"
+  claims: "442202e8fe7d989274ccf2c54161f39ad18ad0665e1e9972782a77e0cf88ca1a"
 related: []
 ---
 
@@ -127,7 +143,7 @@ The GEGGS token lets a holder approve a spender with an ECDSA-signed permit or w
 
 ### Mechanism
 
-permit (Geggs.sol, line 3417) builds its digest and recovers the signer on line 3446; the recovered address must equal the holder (line 3446) before the allowance is set. approve (Geggs.sol, line 2224) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (Geggs.sol, line 3417) builds its digest and recovers the signer on line 3446; the recovered address must equal the holder (line 3446) before the allowance is set. approve (Geggs.sol, line 3356), which overrides the base ERC20 approve, sets the caller's own allowance on line 3361, in the mapping permit writes on line 3447. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -141,3 +157,4 @@ permit (Geggs.sol, line 3417) builds its digest and recovers the signer on line 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the token's own function, not the base ERC20 one it overrides.
