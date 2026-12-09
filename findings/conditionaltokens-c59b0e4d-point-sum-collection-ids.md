@@ -2,7 +2,7 @@
 id: conditionaltokens-c59b0e4d-point-sum-collection-ids
 format: 2
 title: Market collateral can be redeemed twice once BN254 discrete logs fall
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: Pooled collateral pays twice once discrete logs fall; immutable, no admin, and holders cannot all move.
 category: classical-exposure
@@ -99,12 +99,31 @@ checks:
   min: 6000
   says: "more than 6,000 positions were split here in the 90 days to the block (PositionSplit events): the contract is in use"
   for: [justification, notes]
+- id: conditions-90d
+  logs: "0xc59b0e4de5f1248c1140964e0ff287b192407e0c"
+  topic: "0xab3760c3bd2bb38b5bcf54dc79802ed67338b4cf29f3054ded67ed24661e4177"
+  from: 25940000
+  count: 0
+  says: "no condition has been prepared here in the 90 days to the block: no front end creates new markets here today"
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: getCollectionId adds BN254 points with ecAdd, getPositionId hashes only collateral and ID; no owner function, and 6,430 recent splits show it in use."
+  claims: "9edc6b56fbba550bd75adb67fefc80c48195d8ecce447c32aaae5a5262464a1c"
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: getCollectionId adds BN254 points with ecAdd, getPositionId hashes only collateral and ID; no owner function, and 6,430 recent splits show it in use."
+  claims: "f869760dc7db92cda526b01637ef179511c73bd2a95e52de000daf8bc41e9dc3"
 related: [conditionaltokens-7a2e8c2e-point-sum-collection-ids, conditionaltokens-51949a17-point-sum-collection-ids, conditionaltokens-e915126e-point-sum-collection-ids]
 ---
 
@@ -133,7 +152,4 @@ This contract holds the collateral of every prediction market built on it. It na
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000; mechanism read from the verified source; proposed CRITICAL (pooled funds, immutable, no admin).
-
-### Questions
-
-- Whether Gnosis can reach the holders of unredeemed positions, and which front ends create markets here today.
+- 2026-12-09: the finder's question is settled and closed. No condition has been prepared here in the 90 days to the block (`conditions-90d`), so no front end creates markets here today; the users at stake are the holders of positions already outstanding, who cannot all redeem while their conditions are unresolved and have no migration path. The rating rests on the contract being immutable with no admin (`no-owner`), not on whether Gnosis reaches the holders.

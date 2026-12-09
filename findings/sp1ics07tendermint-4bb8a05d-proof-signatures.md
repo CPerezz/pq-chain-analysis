@@ -2,7 +2,7 @@
 id: sp1ics07tendermint-4bb8a05d-proof-signatures
 format: 2
 title: Cosmos Hub light client trusts validator votes a quantum computer could forge
-status: candidate
+status: confirmed
 severity: HIGH
 justification: Forged Ed25519 votes give an honest proof of a false header; no fix exists until the Hub's validators change keys.
 category: quantum-exposure
@@ -13,7 +13,7 @@ block: 26588000
 contract:
   address: "0x4bb8a05d5b40df7a3b97770e1943461b681b62e9"
   name: "SP1ICS07Tendermint"
-  project:
+  project: cosmos
   label:
   code: verified
   code_url: https://etherscan.io/address/0x4bb8a05d5b40df7a3b97770e1943461b681b62e9#code
@@ -53,6 +53,7 @@ checks:
   for:
   - what
   - evidence-3
+  - action
   - notes
 - id: program-key
   call: '0x4bb8a05d5b40df7a3b97770e1943461b681b62e9'
@@ -111,12 +112,32 @@ checks:
   - evidence-2
   - what
   - justification
+- id: team-record
+  ref: 'https://github.com/cosmos/eureka-ops/blob/910761fd39d1735f53c49073a1de9346d3cc6686/deployments/mainnet/1.json'
+  says: the operators' deployment record names this address as the cosmoshub-0 light client implementation
+  for: [notes]
+- id: program-key-record
+  ref: 'https://github.com/cosmos/eureka-ops/blob/910761fd39d1735f53c49073a1de9346d3cc6686/broadcast/DeploySP1ICS07Tendermint.sol/1/run-1781781072035.json'
+  says: the operators' deployment broadcast for this contract pins the program key the client stores
+  for: [notes]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: the router registers this client for cosmoshub-0; updateClient verifies the pinned program's proof, which checks Ed25519 votes; escrow 0x0fa75c2c holds the funds."
+  claims: "f3989500faf80412f394e52738c52605bfc10815fefcefcbde27f5c5f85ec92b"
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks settle it: the router registers this client for cosmoshub-0; updateClient verifies the pinned program's proof, which checks Ed25519 votes; escrow 0x0fa75c2c holds the funds."
+  claims: "95d986a043068b619ac54efad59aa9726d5acbc861b41704776c726793883407"
 related: []
 ---
 
@@ -152,9 +173,4 @@ updateClient (line 111) checks that the proof is for UPDATE_CLIENT_PROGRAM_VKEY 
 
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #266.
-
-### Questions
-
-- Rating: HIGH (pooled escrow; the fix needs the Cosmos Hub's validators, many independent parties outside Ethereum, to move to new keys) or MEDIUM (the router's authority can switch the route off or to another client)? Proposed HIGH.
-- The program key is tied to the source by the Solidity tag the operators pin, not by rebuilding the program; a rebuild would confirm it.
-- Which team runs it: the source is lfdt-ibc/ibc-contracts (Cosmos IBC Eureka); not confirmed from the chain.
+- 2026-12-09: the finder's questions are settled and closed. Rating: HIGH stands (the rubric's step 2 — the fix needs the Cosmos Hub's validator set, many independent parties outside Ethereum, to move to post-quantum keys before any client change helps; the router's authority could only switch the route off, which does not fix the escrow). Program key: the operators' deployment broadcast pins the same key the client stores (`program-key-record`), so the tag-pinned source is the deployed program. Team: the operators' own deployment record names this address (`team-record`), so `project` is `cosmos` (IBC Eureka, repo cosmos/eureka-ops).
