@@ -19,15 +19,467 @@ contract:
   copies: 1
   upgradeable: 'no'
 value:
-  usd: 0
+  usd: 566018643
   whose: users
-  basis: held
+  basis: escrow
 activity: {}
 impact: funds-loss
 action: Warn depositors to withdraw their notes before a quantum computer exists; these pools cannot switch to a
   new verifier.
 evidence_level: source
 checks:
+- id: escrow-asset-5
+  call: '0xd4b88df4d29f5cedd6857912842cff3b20c8cfa3'
+  fn: token()(address)
+  is: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  says: The pool pays this ERC-20 token.
+  for:
+  - notes
+- id: escrow-balance-5
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd4b88df4d29f5cedd6857912842cff3b20c8cfa3'
+  is: '8300007220066588158626'
+  says: DAI held by this pool, in raw token units.
+  for:
+  - notes
+- id: escrow-asset-6
+  call: '0xfd8610d20aa15b7b2e3be39b396a1bc3516c7144'
+  fn: token()(address)
+  is: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  says: The pool pays this ERC-20 token.
+  for:
+  - notes
+- id: escrow-balance-6
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xfd8610d20aa15b7b2e3be39b396a1bc3516c7144'
+  is: '127000001400000000000000'
+  says: DAI held by this pool, in raw token units.
+  for:
+  - notes
+- id: escrow-asset-7
+  call: '0x07687e702b410fa43f4cb4af7fa097918ffd2730'
+  fn: token()(address)
+  is: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  says: The pool pays this ERC-20 token.
+  for:
+  - notes
+- id: escrow-balance-7
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x07687e702b410fa43f4cb4af7fa097918ffd2730'
+  is: '1060000011636945196677788'
+  says: DAI held by this pool, in raw token units.
+  for:
+  - notes
+- id: escrow-asset-8
+  call: '0x23773e65ed146a459791799d01336db287f25334'
+  fn: token()(address)
+  is: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  says: The pool pays this ERC-20 token.
+  for:
+  - notes
+- id: escrow-balance-8
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x23773e65ed146a459791799d01336db287f25334'
+  is: '6800000012349075985243513'
+  says: DAI held by this pool, in raw token units.
+  for:
+  - notes
+- id: escrow-asset-9
+  call: '0x22aaa7720ddd5388a3c0a3333430953c68f1849b'
+  fn: token()(address)
+  is: '0x5d3a536e4d6dbd6114cc1ead35777bab948e3643'
+  says: The pool pays this ERC-20 token.
+  for:
+  - notes
+- id: escrow-balance-9
+  call: '0x5d3a536e4d6dbd6114cc1ead35777bab948e3643'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x22aaa7720ddd5388a3c0a3333430953c68f1849b'
+  is: '1000000000000'
+  says: cDAI held by this pool, in raw token units.
+  for:
+  - notes
+- id: escrow-asset-10
+  call: '0x03893a7c7463ae47d46bc7f091665f1893656003'
+  fn: token()(address)
+  is: '0x5d3a536e4d6dbd6114cc1ead35777bab948e3643'
+  says: The pool pays this ERC-20 token.
+  for:
+  - notes
+- id: escrow-balance-10
+  call: '0x5d3a536e4d6dbd6114cc1ead35777bab948e3643'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x03893a7c7463ae47d46bc7f091665f1893656003'
+  is: '0'
+  says: cDAI held by this pool, in raw token units.
+  for:
+  - notes
+- id: escrow-asset-11
+  call: '0x2717c5e28cf931547b621a5dddb772ab6a35b701'
+  fn: token()(address)
+  is: '0x5d3a536e4d6dbd6114cc1ead35777bab948e3643'
+  says: The pool pays this ERC-20 token.
+  for:
+  - notes
+- id: escrow-balance-11
+  call: '0x5d3a536e4d6dbd6114cc1ead35777bab948e3643'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x2717c5e28cf931547b621a5dddb772ab6a35b701'
+  is: '100000000000000'
+  says: cDAI held by this pool, in raw token units.
+  for:
+  - notes
+- id: escrow-asset-12
+  call: '0xd21be7248e0197ee08e0c20d4a96debdac3d20af'
+  fn: token()(address)
+  is: '0x5d3a536e4d6dbd6114cc1ead35777bab948e3643'
+  says: The pool pays this ERC-20 token.
+  for:
+  - notes
+- id: escrow-balance-12
+  call: '0x5d3a536e4d6dbd6114cc1ead35777bab948e3643'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd21be7248e0197ee08e0c20d4a96debdac3d20af'
+  is: '0'
+  says: cDAI held by this pool, in raw token units.
+  for:
+  - notes
+- id: escrow-asset-13
+  call: '0xd96f2b1c14db8458374d9aca76e26c3d18364307'
+  fn: token()(address)
+  is: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  says: The pool pays this ERC-20 token.
+  for:
+  - notes
+- id: escrow-balance-13
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd96f2b1c14db8458374d9aca76e26c3d18364307'
+  is: '4600000100'
+  says: USDC held by this pool, in raw token units.
+  for:
+  - notes
+- id: escrow-asset-14
+  call: '0x4736dcf1b7a3d580672cce6e7c65cd5cc9cfba9d'
+  fn: token()(address)
+  is: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  says: The pool pays this ERC-20 token.
+  for:
+  - notes
+- id: escrow-balance-14
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x4736dcf1b7a3d580672cce6e7c65cd5cc9cfba9d'
+  is: '26000000100'
+  says: USDC held by this pool, in raw token units.
+  for:
+  - notes
+- id: escrow-asset-15
+  call: '0x169ad27a470d064dede56a2d3ff727986b15d52b'
+  fn: token()(address)
+  is: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  says: The pool pays this ERC-20 token.
+  for:
+  - notes
+- id: escrow-balance-15
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x169ad27a470d064dede56a2d3ff727986b15d52b'
+  is: '10592524116'
+  says: USDT held by this pool, in raw token units.
+  for:
+  - notes
+- id: escrow-asset-16
+  call: '0x0836222f2b2b24a3f36f98668ed8f0b38d1a872f'
+  fn: token()(address)
+  is: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  says: The pool pays this ERC-20 token.
+  for:
+  - notes
+- id: escrow-balance-16
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x0836222f2b2b24a3f36f98668ed8f0b38d1a872f'
+  is: '27010015526'
+  says: USDT held by this pool, in raw token units.
+  for:
+  - notes
+- id: escrow-asset-17
+  call: '0x178169b423a011fff22b9e3f3abea13414ddd0f1'
+  fn: token()(address)
+  is: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
+  says: The pool pays this ERC-20 token.
+  for:
+  - notes
+- id: escrow-balance-17
+  call: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x178169b423a011fff22b9e3f3abea13414ddd0f1'
+  is: '30000000'
+  says: WBTC held by this pool, in raw token units.
+  for:
+  - notes
+- id: escrow-asset-18
+  call: '0x610b717796ad172b316836ac95a2ffad065ceab4'
+  fn: token()(address)
+  is: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
+  says: The pool pays this ERC-20 token.
+  for:
+  - notes
+- id: escrow-balance-18
+  call: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x610b717796ad172b316836ac95a2ffad065ceab4'
+  is: '300000000'
+  says: WBTC held by this pool, in raw token units.
+  for:
+  - notes
+- id: escrow-asset-19
+  call: '0xbb93e510bbcd0b7beb5a853875f9ec60275cf498'
+  fn: token()(address)
+  is: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
+  says: The pool pays this ERC-20 token.
+  for:
+  - notes
+- id: escrow-balance-19
+  call: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xbb93e510bbcd0b7beb5a853875f9ec60275cf498'
+  is: '8000000000'
+  says: WBTC held by this pool, in raw token units.
+  for:
+  - notes
+- id: escrow-symbol-dai
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  fn: symbol()(string)
+  is: DAI
+  says: The priced token has the symbol required by tools/tokens.json.
+  for:
+  - notes
+- id: escrow-decimals-dai
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  fn: decimals()(uint8)
+  is: 18
+  says: Decimal scale used to value the token balance.
+  for:
+  - notes
+- id: escrow-symbol-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: symbol()(string)
+  is: USDC
+  says: The priced token has the symbol required by tools/tokens.json.
+  for:
+  - notes
+- id: escrow-decimals-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: decimals()(uint8)
+  is: 6
+  says: Decimal scale used to value the token balance.
+  for:
+  - notes
+- id: escrow-symbol-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: symbol()(string)
+  is: USDT
+  says: The priced token has the symbol required by tools/tokens.json.
+  for:
+  - notes
+- id: escrow-decimals-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: decimals()(uint8)
+  is: 6
+  says: Decimal scale used to value the token balance.
+  for:
+  - notes
+- id: escrow-symbol-wbtc
+  call: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
+  fn: symbol()(string)
+  is: WBTC
+  says: The priced token has the symbol required by tools/tokens.json.
+  for:
+  - notes
+- id: escrow-decimals-wbtc
+  call: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
+  fn: decimals()(uint8)
+  is: 8
+  says: Decimal scale used to value the token balance.
+  for:
+  - notes
+- id: escrow-feed-1-pair
+  call: '0xf4030086522a5beea4988f8ca5b36dbc97bee88c'
+  fn: description()(string)
+  is: BTC / USD
+  says: Chainlink price pair for the BTC / USD conversion.
+  for:
+  - notes
+- id: escrow-feed-1-decimals
+  call: '0xf4030086522a5beea4988f8ca5b36dbc97bee88c'
+  fn: decimals()(uint8)
+  is: 8
+  says: Decimal scale of the Chainlink price.
+  for:
+  - notes
+- id: escrow-feed-1-round
+  call: '0xf4030086522a5beea4988f8ca5b36dbc97bee88c'
+  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
+  is:
+  - '129127208515966887512'
+  - '6427317869057'
+  - '1794967105'
+  - '1794967127'
+  - '129127208515966887512'
+  says: Pinned BTC / USD round; positive answer and at most two days old, as new_finding.Value requires.
+  for:
+  - notes
+- id: escrow-feed-2-pair
+  call: '0xaed0c38402a5d19df6e4c03f4e2dced6e29c1ee9'
+  fn: description()(string)
+  is: DAI / USD
+  says: Chainlink price pair for the DAI / USD conversion.
+  for:
+  - notes
+- id: escrow-feed-2-decimals
+  call: '0xaed0c38402a5d19df6e4c03f4e2dced6e29c1ee9'
+  fn: decimals()(uint8)
+  is: 8
+  says: Decimal scale of the Chainlink price.
+  for:
+  - notes
+- id: escrow-feed-2-round
+  call: '0xaed0c38402a5d19df6e4c03f4e2dced6e29c1ee9'
+  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
+  is:
+  - '129127208515966880172'
+  - '99951300'
+  - '1794968604'
+  - '1794968627'
+  - '129127208515966880172'
+  says: Pinned DAI / USD round; positive answer and at most two days old, as new_finding.Value requires.
+  for:
+  - notes
+- id: escrow-feed-3-pair
+  call: '0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419'
+  fn: description()(string)
+  is: ETH / USD
+  says: Chainlink price pair for the ETH / USD conversion.
+  for:
+  - notes
+- id: escrow-feed-3-decimals
+  call: '0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419'
+  fn: decimals()(uint8)
+  is: 8
+  says: Decimal scale of the Chainlink price.
+  for:
+  - notes
+- id: escrow-feed-3-round
+  call: '0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419'
+  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
+  is:
+  - '129127208515966897254'
+  - '180456000258'
+  - '1794966675'
+  - '1794966695'
+  - '129127208515966897254'
+  says: Pinned ETH / USD round; positive answer and at most two days old, as new_finding.Value requires.
+  for:
+  - notes
+- id: escrow-feed-4-pair
+  call: '0x8fffffd4afb6115b954bd326cbe7b4ba576818f6'
+  fn: description()(string)
+  is: USDC / USD
+  says: Chainlink price pair for the USDC / USD conversion.
+  for:
+  - notes
+- id: escrow-feed-4-decimals
+  call: '0x8fffffd4afb6115b954bd326cbe7b4ba576818f6'
+  fn: decimals()(uint8)
+  is: 8
+  says: Decimal scale of the Chainlink price.
+  for:
+  - notes
+- id: escrow-feed-4-round
+  call: '0x8fffffd4afb6115b954bd326cbe7b4ba576818f6'
+  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
+  is:
+  - '73786976294838206532'
+  - '99974673'
+  - '1794952559'
+  - '1794952571'
+  - '73786976294838206532'
+  says: Pinned USDC / USD round; positive answer and at most two days old, as new_finding.Value requires.
+  for:
+  - notes
+- id: escrow-feed-5-pair
+  call: '0x3e7d1eab13ad0104d2750b8863b489d65364e32d'
+  fn: description()(string)
+  is: USDT / USD
+  says: Chainlink price pair for the USDT / USD conversion.
+  for:
+  - notes
+- id: escrow-feed-5-decimals
+  call: '0x3e7d1eab13ad0104d2750b8863b489d65364e32d'
+  fn: decimals()(uint8)
+  is: 8
+  says: Decimal scale of the Chainlink price.
+  for:
+  - notes
+- id: escrow-feed-5-round
+  call: '0x3e7d1eab13ad0104d2750b8863b489d65364e32d'
+  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
+  is:
+  - '73786976294838206529'
+  - '99900870'
+  - '1794927229'
+  - '1794927251'
+  - '73786976294838206529'
+  says: Pinned USDT / USD round; positive answer and at most two days old, as new_finding.Value requires.
+  for:
+  - notes
+- id: escrow-feed-6-pair
+  call: '0xfdfd9c85ad200c506cf9e21f1fd8dd01932fbb23'
+  fn: description()(string)
+  is: WBTC / BTC
+  says: Chainlink price pair for the WBTC / BTC conversion.
+  for:
+  - notes
+- id: escrow-feed-6-decimals
+  call: '0xfdfd9c85ad200c506cf9e21f1fd8dd01932fbb23'
+  fn: decimals()(uint8)
+  is: 8
+  says: Decimal scale of the Chainlink price.
+  for:
+  - notes
+- id: escrow-feed-6-round
+  call: '0xfdfd9c85ad200c506cf9e21f1fd8dd01932fbb23'
+  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
+  is:
+  - '36893488147419104096'
+  - '100029337'
+  - '1794951442'
+  - '1794951467'
+  - '36893488147419104096'
+  says: Pinned WBTC / BTC round; positive answer and at most two days old, as new_finding.Value requires.
+  for:
+  - notes
 - id: brand
   source: '0xce172ce1f20ec0b3728c9965470eaf994a03557a'
   file: Verifier.sol
@@ -766,6 +1218,7 @@ checks:
   is: '654200000000000000000'
   says: ETH held by pool 0x12D66f87A04A9E220743712cE6d9bB1B5616B8Fc
   for:
+  - notes
   - what
 - id: b2
   call: '0xca11bde05977b3631167028862be2a173976ca11'
@@ -775,6 +1228,7 @@ checks:
   is: '4232000000000000000000'
   says: ETH held by pool 0x47CE0C6eD5B0Ce3d3A51fdb1C52DC66a7c3c2936
   for:
+  - notes
   - what
 - id: b3
   call: '0xca11bde05977b3631167028862be2a173976ca11'
@@ -784,6 +1238,7 @@ checks:
   is: '23340000000000000000000'
   says: ETH held by pool 0x910Cbd523D972eb0a6f4cAe4618aD62622b39DbF
   for:
+  - notes
   - what
 - id: b4
   call: '0xca11bde05977b3631167028862be2a173976ca11'
@@ -794,6 +1249,7 @@ checks:
   says: ETH held by pool 0xA160cdAB225685dA1d56aa342Ad8841c3b53f291
   for:
   - evidence-2
+  - notes
   - what
 sources:
 - study: top-callers-classification
@@ -824,6 +1280,12 @@ reviews:
     operator gone); a quantum computer that computes the discrete logs behind the verifying key can forge withdrawal
     proofs; the four ETH pools hold 306,226.2 ETH, owned by depositors who cannot all move (2,780 unspent 100 ETH
     notes). Two refuters agree; Claude read the sheet. Waits for the study lead''s sign-off.'
+- who: "parithosh:01a257b2-4e96, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Value-only review: 19 linked pools, pinned balances and Chainlink rounds establish $566,018,643 escrow; the legacy DELEGATECALL notes error is reported on #299 and awaits the lead."
+  claims: "12982b890912ed1712840ac253b75c468a2ab0a3cffb8b715c9e579b5e16ab43"
 related: []
 ---
 
@@ -850,7 +1312,7 @@ Each pool's withdraw (TornadoCash_eth.sol 248-255 in the 100 ETH pool; ERC20Torn
 - Ruled out: an admin path on the verifier: its only external function is verifyProof; the key is constants in a pure function, no owner, no proxy (tool facts).
 - Ruled out: a pool that can repoint: 11 pools have operator() = 0x0 (onlyOperator guards updateVerifier, changeOperator and, in the 0.1 ETH pool, migrateState); 8 pools have an immutable verifier and no updateVerifier selector; EIP-1967 implementation slot empty on all 19.
 - Ruled out: proxying in the pools: disassembly shows no DELEGATECALL in the 1, 10 and 100 ETH pools, 0x23773e (100k DAI) and 0x03893a (cDAI); the 0.1 ETH pool's two DELEGATECALLs go to the constant Hasher library 0x83584f83f26af4edda9cbe8c730bc87c364b28fe (MiMCSponge).
-- Ruled out: value: the verifier itself holds nothing; the money at stake is the pools' (users' deposits). Token pool balances (DAI, cDAI, USDC, USDT, WBTC) were not re-read here; the card counts only the four ETH pools.
+- Escrow: pools 12d66f87, 47ce0c6e, 910cbd52, a160cdab, d4b88df4, fd8610d2, 07687e70, 23773e65, 22aaa772, 03893a7c, 2717c5e2, d21be724, d96f2b1c, 4736dcf1, 169ad27a, 0836222f, 178169b4, 610b7177 and bb93e510 return this verifier in v1-v19. Sum their ETH and priced token() balances using new_finding.Value's pinned Chainlink prices; exclude cDAI, absent from tokens.json. The verifier holds none of this value.
 - Ruled out: EIP-8151: the verifier makes no ecrecover call; nothing here depends on it.
 
 ### History
