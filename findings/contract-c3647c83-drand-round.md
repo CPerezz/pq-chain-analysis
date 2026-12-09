@@ -2,9 +2,9 @@
 id: contract-c3647c83-drand-round
 format: 2
 title: Unverified drand relay pays on rounds a quantum computer can foresee for a hook
-status: candidate
-severity:
-justification:
+status: confirmed
+severity: LOW
+justification: Its token has no code, so its hook and payout cannot resolve, and the round decides nothing that can be taken here.
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d: 0
   last:
-impact:
-action:
+impact: liveness
+action: Nothing to fix while its token has no code; if that address is ever given a hook, move the round source to a post-quantum one.
 evidence_level: bytecode
 checks:
 - id: m-600f6001
@@ -67,7 +67,13 @@ checks:
   code: "0x3158923e41b6242c772d72efff863c508bb14d4c"
   is: empty
   says: the token whose hook it reads has no code at the block, so its payout calls cannot run yet
-  for: [notes]
+  for: [notes, what]
+- id: hook-reverts
+  call: "0xc3647c83679ae638f26cadf5f22bac852e611375"
+  fn: "hook()(address)"
+  reverts: true
+  says: reading the token's hook reverts at the block, so no round can be paid through this copy
+  for: [what, justification, evidence-2, action]
 - id: no-proxy
   storage: "0xc3647c83679ae638f26cadf5f22bac852e611375"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
@@ -79,20 +85,27 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Its token 0x3158...923e holds no code, so hook() reverts and no round can be paid through this copy at the block: LOW, with the token address as the reopening condition."
+  claims: "dd1d07b60db67f7508ef0307559ef9d8414b44a6c0374ac74dda8b92b2412055"
 related: []
 ---
 
 ## What happens
 
-This unverified contract records drand rounds for a token's hook after checking them with a BLS12-381 pairing, and
-pays UNI from the hook's fee vault. A quantum computer that recovers drand's key knows each round in advance; what a
-round decides in the hook is not established.
+This unverified contract checks a drand round's BLS12-381 signature, then reads the token's hook and its fee
+vault to pay UNI. That token has no code at the block, so hook() reverts and no round can be paid here at all:
+the round decides nothing anyone can take.
 
 ## Evidence
 
 - Its [bytecode](https://etherscan.io/address/0xc3647c83679ae638f26cadf5f22bac852e611375#code) calls the BLS12-381 pairing and map-to-G1 precompiles and carries the BLS signature domain tag.
-- It reads the hook of [a token](https://etherscan.io/address/0x3158923e41b6242c772d72efff863c508bb14d4c) and pays UNI (0x1f98...f984).
+- Its token [0x3158…923e](https://etherscan.io/address/0x3158923e41b6242c772d72efff863c508bb14d4c) has no code at the block, so the relay's hook() call reverts
+  and no round can be paid through this copy.
 
 ## Reviewer notes
 
@@ -107,11 +120,9 @@ the 90 days to the block. The token address has no code at the block.
 - Block 26,588,000: the bytecode markers and calls above; the heimdall 0.9.2 decompile under code/.
 - Activity from XATU traces of the 90 days to the block.
 
-### Questions
-
-- What does a round decide in the hook, and who is paid? Severity and impact wait on that.
-- Is this copy in use while its token has no code?
 
 ### History
 
 - 2026-12-09: filed from issue #383 (beacon contracts #365 left out) by parithosh:01a257ba-645f.
+- 2026-12-09: question answered at block 26,588,000: the round only decides the hook's devFeeOf and who the caller names to be paid; the token at 0x3158923e41b6242c772d72efff863c508bb14d4c has no code, so hook() reverts and nothing can be paid.
+- 2026-12-09: confirmed LOW; the token address is the reopening condition, since code deployed there later would make the payout path run.

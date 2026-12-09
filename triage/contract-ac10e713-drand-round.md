@@ -55,6 +55,12 @@ checks:
   is: 0
   says: not an EIP-1967 proxy
   for: [notes]
+- id: round-now
+  call: "0xac10e7132e2fb3e72751873d760f3bed4ddc56b3"
+  fn: "roundNow()(uint256)"
+  is: 34653363
+  says: "the round it reads is quicknet's (genesis 1,692,803,367, period 3s): the view returns that round at the block"
+  for: [what]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -90,9 +96,11 @@ before the seed. 8 transactions called it in the 90 days to the block, from the 
 
 ### Questions
 
-- Is the round known before players commit, so that foresight lets someone pick winning shares? Severity and impact
-  wait on that.
+- Do commits close before the round the seed is taken from is fixed? The seed setter 0xb0fb5363 rejects a round whose
+  period has already passed and commits are recorded before it, so the rating turns on whether a commit can still be
+  added after that round is fixed.
 
 ### History
 
 - 2026-12-09: filed from issue #383 (beacon contracts #365 left out) by parithosh:01a257ba-645f.
+- 2026-12-09: re-read at block 26,588,000: roundNow() returns quicknet round 34,653,363 (genesis 1,692,803,367, 3-second period), the seed setter 0xb0fb5363 takes a round and its signature, and commits are recorded before the seed; the ordering of the commit cutoff against the seed's round is still unestablished, so it stays a candidate.

@@ -2,7 +2,7 @@
 id: burnbombminnowv1-1-9e16f09e-dvrf-round
 format: 2
 title: BurnBomb picks its winning slot from Supra rounds a quantum computer foresees
-status: candidate
+status: confirmed
 severity: LOW
 justification: A recovered Supra key foresees the winning slot; the owner can switch oracles by a setting.
 category: classical-exposure
@@ -20,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: config-only
   admin: "0x634989990acb7f95d07ac09a6c35491ac8dfa3cf"
 value:
   usd: 0
@@ -72,7 +72,7 @@ checks:
   line: 1357
   has: "function disableOracle(uint8 oracle) external onlyOwner adminNotFrozen {"
   says: the owner can disable an oracle (after enabling the other)
-  for: [justification, action]
+  for: [action, justification, upgradeable]
 - id: owner
   call: "0x9e16f09ef9d1b122d90cca704fdb9415207b2f8c"
   fn: owner()(address)
@@ -97,13 +97,47 @@ checks:
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
   is: 0
   says: not an EIP-1967 proxy
-  for: [notes]
+  for: [notes, upgradeable]
+- id: entry-closed
+  source: "0x9e16f09ef9d1b122d90cca704fdb9415207b2f8c"
+  file: LifecycleLib.sol
+  line: 95
+  has: "if (p != P_SEEDING && p != P_ACTIVE && p != P_FINAL_COUNTDOWN) revert WrongPhase();"
+  says: no one can take a slot once the round leaves its entry phases
+  for: [what, notes]
+- id: closes-to-request
+  source: "0x9e16f09ef9d1b122d90cca704fdb9415207b2f8c"
+  file: LifecycleLib.sol
+  line: 178
+  has: "r.phase = P_READY_TO_REQUEST_RANDOMNESS;"
+  says: the round closes for entry just before settle() requests the word
+  for: [what, notes]
+- id: retry-needs-timeout
+  source: "0x9e16f09ef9d1b122d90cca704fdb9415207b2f8c"
+  file: AdminLib.sol
+  line: 118
+  has: "if (block.timestamp < r.vrfRequestedAt + vrfRetryTimeout) revert VrfTooEarly();"
+  says: a stuck round can be re-requested only after the 30-minute timeout, and a retry asks for a new word
+  for: [justification, notes]
+- id: stuck-refundable
+  source: "0x9e16f09ef9d1b122d90cca704fdb9415207b2f8c"
+  file: AdminLib.sol
+  line: 140
+  has: "if (block.timestamp < r.firstVrfRequestedAt + emergencyRefundDelay) revert EmergencyTooEarly();"
+  says: after the emergency delay anyone can move a stuck round to a refund instead of a payout
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The phase gate (LifecycleLib 95) and the request that follows it (178) close entry before the word exists; the retry needs 30 minutes and a new word (AdminLib 118), and the owner can switch oracles. LOW holds."
+  claims: "fbb10ba8294de5d19c80356f80d0ef5680df8a9c71b85622c3b0faa3882d0f9a"
 related: []
 ---
 
@@ -133,10 +167,8 @@ request block, so it is known only once requested. The owner 0x6349...a3cf can e
 - Block 26,588,000: the bytecode markers and calls above; the heimdall 0.9.2 decompile under code/.
 - Activity from XATU traces of the 90 days to the block.
 
-### Questions
-
-- Can anyone act on a round after its request (a refund or a retry), so that foresight pays?
-
 ### History
 
 - 2026-12-09: filed from issue #383 (beacon contracts #365 left out) by parithosh:01a257ba-645f.
+- 2026-12-09: question settled at block 26,588,000: a slot can be taken only while the round is in SEEDING, ACTIVE or FINAL_COUNTDOWN (LifecycleLib.sol 95) and the word is requested after that; a stuck round's retry needs 30 minutes and asks for a new word (AdminLib.sol 118), and past the emergency delay anyone may refund it instead (AdminLib.sol 140).
+- 2026-12-09: confirmed LOW; upgradeable set to config-only (owner-only oracle switches, no proxy).

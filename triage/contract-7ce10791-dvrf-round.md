@@ -111,8 +111,10 @@ they are known only once requested. 10 calls from block 20,840,955 to 20,856,855
 
 ### Questions
 
-- Can a player join, leave or settle after the request, so that foresight pays? Severity and impact wait on that.
+- Does the word fulfillBattleRandomWords records decide which side wins the battle and so who is paid the staked
+  token? The callback is router-only and USDT stakes are held, so the rating and impact turn on that one link.
 
 ### History
 
 - 2026-12-09: filed from issue #383 (beacon contracts #365 left out) by parithosh:01a257ba-645f.
+- 2026-12-09: re-read at block 26,588,000: the randomness callback is gated on Supra's router, the stake token is USDT (slot 2), and setVRFConfig moves only the gas settings; what the word settles is still unestablished, so it stays a candidate.

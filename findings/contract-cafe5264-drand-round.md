@@ -2,9 +2,9 @@
 id: contract-cafe5264-drand-round
 format: 2
 title: Unverified drand relay pays on rounds a quantum computer can foresee for a hook
-status: candidate
-severity:
-justification:
+status: confirmed
+severity: LOW
+justification: The round's fee is 0 for every round sampled, and any caller can relay a published round, so a key holder gains nothing.
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d: 18
   last: 2026-10-21
-impact:
-action:
+impact: liveness
+action: "Watch the hook's devFeeOf: while it returns 0 nothing is at stake, and a nonzero fee needs a post-quantum round source."
 evidence_level: bytecode
 checks:
 - id: m-600f6001
@@ -68,6 +68,26 @@ checks:
   is: contract
   says: the token it serves has code (UN1Token, verified)
   for: [notes, evidence-2]
+- id: hook
+  call: "0xcafe5264de62c9a33e21a7005978b4a022863d5b"
+  fn: "hook()(address)"
+  is: "0xbe3ee88690d4c4999fff908d151823715b6325cc"
+  says: the hook it reads through the token
+  for: [what, evidence-2]
+- id: fee-zero
+  call: "0xbe3ee88690d4c4999fff908d151823715b6325cc"
+  fn: "devFeeOf(uint64)(uint256)"
+  args: [34653363]
+  is: 0
+  says: the hook pays no developer fee for that round, so the payout path pays 0
+  for: [what, justification, evidence-2, action]
+- id: paid-once
+  call: "0xcafe5264de62c9a33e21a7005978b4a022863d5b"
+  fn: "paidOf(uint64)(uint256)"
+  args: [34653363]
+  is: 0
+  says: a round is paid at most once, and this one has paid nothing
+  for: [notes]
 - id: no-proxy
   storage: "0xcafe5264de62c9a33e21a7005978b4a022863d5b"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
@@ -79,20 +99,26 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: hook() is 0xbe3e..., devFeeOf of the round at the block is 0, paidOf blocks a second payment and any caller can relay a published round, so a key holder gains nothing: LOW."
+  claims: "fcc090a92c00ff5a0edd7c56a9ff1aca6168c1e7833dc519156afe4a3086b61f"
 related: []
 ---
 
 ## What happens
 
-This unverified contract records drand rounds for a token's hook after checking them with a BLS12-381 pairing, and
-pays UNI from the hook's fee vault. A quantum computer that recovers drand's key knows each round in advance; what a
-round decides in the hook is not established.
+This unverified contract checks a drand round's BLS12-381 signature and then pays the hook's devFeeOf(round) in
+UNI to an address its caller names. That fee is 0 for every round sampled at the block, so a key holder gains
+nothing here; the round's other use is the token's own card.
 
 ## Evidence
 
 - Its [bytecode](https://etherscan.io/address/0xcafe5264de62c9a33e21a7005978b4a022863d5b#code) calls the BLS12-381 pairing and map-to-G1 precompiles and carries the BLS signature domain tag.
-- It reads the hook of [a token](https://etherscan.io/address/0x03edbab5c3a0456567d61ab7f34f3b7e490ef512) and pays UNI (0x1f98...f984).
+- The [hook](https://etherscan.io/address/0xBe3ee88690D4C4999fff908d151823715B6325CC) returns 0 from devFeeOf for the round sampled at the block, and the relay holds 3.08 UNI of fees it has not paid out.
 
 ## Reviewer notes
 
@@ -107,10 +133,9 @@ the 90 days to the block.
 - Block 26,588,000: the bytecode markers and calls above; the heimdall 0.9.2 decompile under code/.
 - Activity from XATU traces of the 90 days to the block.
 
-### Questions
-
-- What does a round decide in the hook, and who is paid? Severity and impact wait on that.
 
 ### History
 
 - 2026-12-09: filed from issue #383 (beacon contracts #365 left out) by parithosh:01a257ba-645f.
+- 2026-12-09: question answered at block 26,588,000: the hook's devFeeOf(round) decides the UNI amount (0 for every round sampled) and the caller names who is paid; paidOf blocks a second payment, so foresight of a round buys nothing a caller of the same published round does not get.
+- 2026-12-09: confirmed LOW.
