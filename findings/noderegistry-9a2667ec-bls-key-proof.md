@@ -2,7 +2,7 @@
 id: noderegistry-9a2667ec-bls-key-proof
 format: 2
 title: "Covenants node registry trusts BLS12-381 key proofs a quantum computer forges"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged key proof lets someone claim a node's key first and block it; nothing can be taken through it."
 category: classical-exposure
@@ -94,7 +94,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: registerNode and rotateKey call _verifyPop (NodeRegistry.sol:362,412), a Schnorr check with G1MSM 0x0c and no pairing; a key is marked mpkUsed for good"
+  claims: "493b393fc2369552a5712eda0ac7a478b728e19b7fb2d4301022ff4024712ef4"
 related: []
 ---
 
@@ -117,7 +123,10 @@ _verifyPop (lines 631-654): the challenge c hashes the operator binding, the com
 z·P1 == R + c·mpk with G1MSM (0x0c) and G1ADD (0x0b); then mpkUsed marks the key for good. rotateKey does the same,
 bound to the node id. The proof exists to stop front-running of a victim's key; with the key's discrete logarithm a
 forger defeats it. Nothing is paid or released on the check; registerNode also pulls the caller's own stake. The
-registry is a UUPS proxy upgraded by UPGRADER_ROLE, held by a Safe. Rated LOW: an auxiliary check, nothing to take.
+registry is a UUPS proxy upgraded by UPGRADER_ROLE, held by a Safe. Whatever the registered BLS12-381 key protects
+off chain (identity-based encryption for the market) is outside this contract's path; the on-chain check only
+gates registration and rotation, releases nothing, and a forged proof at most front-runs a victim's own registration.
+Rated LOW: an auxiliary check, nothing to take.
 
 ### Checks
 
@@ -133,12 +142,10 @@ registry is a UUPS proxy upgraded by UPGRADER_ROLE, held by a Safe. Rated LOW: a
   from the deployer 0x3046cf25 by block 26,091,296.
 - Team from the source title (NodeRegistry.sol line 52): Covenants, formerly Nillion Dusk (lines 136-139).
 
-### Questions
-
-- What do the registered keys protect off chain (identity-based encryption for the market), and would a recovered key
-  expose more than registration?
-
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #417.
+- 2026-12-09: second reading: the Schnorr proof-of-possession check, the key-burn, the UPGRADER_ROLE Safe; what the
+  key protects off chain does not change the on-chain claim. Rated LOW at step 3 of the quantum-exposure table (the
+  check guards only an auxiliary feature through which nothing can be taken).

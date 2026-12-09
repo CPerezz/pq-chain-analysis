@@ -2,9 +2,9 @@
 id: onestepproverhostio-93f64468-fault-proof-blob-opening
 format: 2
 title: Arbitrum-stack chain disputes can be won on a forged blob opening
-status: candidate
+status: confirmed
 severity: LOW
-justification: A sequencer setting (calldata, not blobs) protects new batches; posted blobs stay disputable until windows close.
+justification: The sequencer has posted only calldata (no blob in 120,000 blocks checked); its setting already keeps it so.
 category: classical-exposure
 pattern: PQ-8
 study:
@@ -24,14 +24,15 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Have each sequencer post batches as calldata, not blobs, and let disputes over earlier blobs run out their windows before KZG can break.
+action: Keep the sequencer posting calldata, not blobs, while the KZG setup is pre-quantum.
 evidence_level: source
+primitive: kzg
 checks:
 - id: kzg-call
   source: "0x93f64468ff52ba8b92ca574284e960ee8e4ecd76"
@@ -78,6 +79,25 @@ checks:
   is: "0x6fa8b24c85409a4fcb541c9964766862aa007f39"
   says: the sequencer inbox 0xb7d188eb belongs to that rollup
   for: [evidence-2, evidence-3]
+- id: whitelist
+  call: "0x6fa8b24c85409a4fcb541c9964766862aa007f39"
+  fn: validatorWhitelistDisabled()(bool)
+  is: false
+  says: "the rollup's validator whitelist is not disabled: only whitelisted validators can play a dispute"
+  for: [notes]
+- id: bridge
+  call: "0x6fa8b24c85409a4fcb541c9964766862aa007f39"
+  fn: bridge()(address)
+  is: "0x69ab55146bc52a0b31f74dbdc527b8b7e9c7c27c"
+  says: the rollup names its bridge
+  for: [what, notes]
+- id: bridge-balance
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0x69ab55146bc52a0b31f74dbdc527b8b7e9c7c27c"]
+  is: 115346244524431328292
+  says: the bridge holds 115.346244524431328292 ETH at the block (Multicall3, not this prover's own balance)
+  for: [notes]
 - id: batch
   tx: "0x89c4ad54077834164a850f77dee71564166ed3a8e779747984f20dc23e8afb94"
   to: "0xb7d188eb30e7984f93bec34ee8b45a148bd594c6"
@@ -100,7 +120,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: KZG opening via 0x0A (lines 199,235,237) and the entry/challenge manager/rollup/inbox chain to this prover all re-read ok at block 26588000; blob/calldata posture stated"
+  claims: "54c625309e7877713a19d840cf156b62aa117dc439a7a40fc614e470f72e9f86"
 related: []
 ---
 
@@ -112,7 +138,7 @@ This prover settles single steps of Arbitrum-stack chains' fraud proofs. A 32-by
 
 - Lines 199-237 of the [verified source](https://sourcify.dev/server/repo-ui/1/0x93f64468ff52ba8b92ca574284e960ee8e4ecd76) accept a blob word once precompile 0x0a accepts its KZG proof.
 - The [inbox](https://etherscan.io/address/0xb7d188eb30e7984f93bec34ee8b45a148bd594c6) belongs to a rollup whose challenge manager's one-step-proof entry uses this prover.
-- The chain [posts batches as calldata](https://etherscan.io/tx/0x89c4ad54077834164a850f77dee71564166ed3a8e779747984f20dc23e8afb94); a blob batch would open this path.
+- The chain [posts batches as calldata](https://etherscan.io/tx/0x89c4ad54077834164a850f77dee71564166ed3a8e779747984f20dc23e8afb94), and none of the batches in the 120,000 blocks checked used a blob.
 
 ## Reviewer notes
 
@@ -127,17 +153,23 @@ executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2)
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,588,000: no answer
 - Sourcify/Blockscout for 0x93f64468ff52ba8b92ca574284e960ee8e4ecd76: verified, name OneStepProverHostIo
-- value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
-
 - Found from the SequencerInboxes that took a batch from block 24,500,000 (XATU traces), each walked at block 26,588,000 through rollup(), challengeManager(), osp() or oneStepProofEntry(), and proverHostIo().
-- Not read: whether each rollup lets anyone dispute, or only whitelisted validators.
+- Second reading: this address holds 0 ETH (value.usd/basis left as filed; the bridge figure below is notes only).
+Re-read entry-hostio through inbox-impl and calldata-path; re-ran the three source lines against the fetched
+verified source (same family hash as onestepproverhostio-0003a96b). validatorWhitelistDisabled() on the rollup
+reads false. The rollup's bridge() 0x69ab5514...c27c holds 115.346244524431328292 ETH at the block (Multicall3
+getEthBalance, a checked read; its own code is a 4,296-byte proxy, not read further; no USD conversion is checked
+here, so none is given). Scanned the inbox's SequencerBatchDelivered logs back 120,000 blocks (60 windows of
+1,999, the node's cap): 98 batches, all calldata, none a type-3 blob transaction.
+- Not read: who runs this chain; other priced tokens or gateways at the bridge (as left in onestepproverhostio-a07cd154).
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #417, as a candidate, LOW (as onestepproverhostio-a07cd154: a sequencer setting).
-
-### Questions
-
-- Which chains these rollups are, and who runs them: the team is not established from verified source.
-- Whether each rollup's validators are whitelisted, which decides who could play a forged step.
+- 2026-12-09: second reading: confirmed the source and chain-of-calls checks; added a validatorWhitelistDisabled
+check (false) and a checked bridge-balance read (Multicall3: 115.346244524431328292 ETH), kept only in notes
+(value.usd/basis left as filed, 0/held: this prover's own balance, since no check backs a USD price); scanned
+120,000 blocks of the inbox's batch log, no blob batch, so corrected the justification and action to "no blob
+exists today to forge". Rated LOW at the fix step (one known operator, the sequencer, already supports a
+calldata-only path with no contract change).

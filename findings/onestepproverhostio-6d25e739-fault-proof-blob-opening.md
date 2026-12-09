@@ -2,7 +2,7 @@
 id: onestepproverhostio-6d25e739-fault-proof-blob-opening
 format: 2
 title: EigenDA-Arbitrum chain disputes rest on KZG openings a forger could fake
-status: candidate
+status: confirmed
 severity: LOW
 justification: A sequencer setting (calldata, not blobs) protects new batches; posted blobs stay disputable until windows close.
 category: classical-exposure
@@ -32,6 +32,7 @@ activity:
 impact: funds-loss
 action: Have each sequencer post batches as calldata, not blobs, and let disputes over earlier blobs run out their windows before KZG can break.
 evidence_level: source
+primitive: kzg
 checks:
 - id: kzg-call
   source: "0x6d25e739016f42b70885e63629c7356c2e29a2d7"
@@ -92,6 +93,19 @@ checks:
   is: "0x451bd7813909b899da6ebec55e8ff823c057e14a"
   says: the sequencer inbox 0x12ad349e belongs to that rollup
   for: [evidence-2, evidence-3]
+- id: whitelist
+  call: "0x451bd7813909b899da6ebec55e8ff823c057e14a"
+  fn: validatorWhitelistDisabled()(bool)
+  is: true
+  says: "the rollup's validator whitelist is disabled: anyone can post and confirm assertions"
+  for: [notes]
+- id: batch-poster
+  call: "0x12ad349e5d72b582856290736e0f13fe5fa57aa4"
+  fn: "isBatchPoster(address)(bool)"
+  args: ["0x54dd1659c232dec31386c52507982a4983d9bcb8"]
+  is: true
+  says: the sender of the cited blob batch is an authorized batch poster
+  for: [evidence-3, notes]
 - id: batch
   tx: "0x7810e5cf77b67905f5d9e4383766a544e0cb0814c7bdf4b0f262982fa3a0e0d5"
   to: "0x12ad349e5d72b582856290736e0f13fe5fa57aa4"
@@ -114,7 +128,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: KZG opening via 0x0A (lines 199,235,237) and the entry/challenge manager/rollup/inbox chain to this prover all re-read ok at block 26588000; blob/calldata posture stated"
+  claims: "f891f6ece0647721ced5d3ef4e747b38cf5430acbdce349073a1c3ccf5217d80"
 related: []
 ---
 
@@ -126,13 +146,13 @@ This prover settles single steps of an EigenDA-based Arbitrum-stack chain's frau
 
 - Lines 288-326 of the [verified source](https://sourcify.dev/server/repo-ui/1/0x6d25e739016f42b70885e63629c7356c2e29a2d7) accept a blob word once precompile 0x0a accepts its KZG proof.
 - The [inbox](https://etherscan.io/address/0x12ad349e5d72b582856290736e0f13fe5fa57aa4) belongs to a rollup whose challenge manager's one-step-proof entry uses this prover.
-- The chain [posts batches as blobs](https://etherscan.io/tx/0x7810e5cf77b67905f5d9e4383766a544e0cb0814c7bdf4b0f262982fa3a0e0d5).
+- The chain [posts batches as blobs](https://etherscan.io/tx/0x7810e5cf77b67905f5d9e4383766a544e0cb0814c7bdf4b0f262982fa3a0e0d5), from an authorized batch poster.
 
 ## Reviewer notes
 
 ### Mechanism
 
-executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2): the KZG proof's first word must equal the leaf's hash, the evaluation point z is derived from the requested offset and checked (line 324), and the value claimed at z (line 326) is written into machine memory once precompile 0x0a accepts the proof (line 288). For argumentData 3 the contract opens an EigenDA blob commitment with its own BN254 KZG pairing check (VerifyKzgProofWithG1Equivalence, lines 76-112, called at line 382) and uses the claimed value (line 415). The leaf comes from the real batch, fixed before the dispute; the setup's secret lets a prover open that commitment at that z to any value. one rollup's inbox reaches it: inbox 0x12ad349e, rollup 0x451bd781, challenge manager 0xabf29882, entry 0xa8aa9784. Its chain took 50,681 blob batches from block 25,000,000, the last in block 25,628,295.
+executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2): the KZG proof's first word must equal the leaf's hash, the evaluation point z is derived from the requested offset and checked (line 324), and the value claimed at z (line 326) is written into machine memory once precompile 0x0a accepts the proof (line 288). For argumentData 3 the contract opens an EigenDA blob commitment with its own BN254 KZG pairing check (VerifyKzgProofWithG1Equivalence, lines 76-112, called at line 382) and uses the claimed value (line 415). The leaf comes from the real batch, fixed before the dispute; the setup's secret lets a prover open that commitment at that z to any value. one rollup's inbox reaches it: inbox 0x12ad349e, rollup 0x451bd781, challenge manager 0xabf29882, entry 0xa8aa9784.
 
 ### Checks
 
@@ -142,16 +162,21 @@ executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2)
 - owner() and admin() at block 26,588,000: no answer
 - Sourcify/Blockscout for 0x6d25e739016f42b70885e63629c7356c2e29a2d7: verified, name OneStepProverHostIo
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
-
 - Found from the SequencerInboxes that took a batch from block 24,500,000 (XATU traces), each walked at block 26,588,000 through rollup(), challengeManager(), osp() or oneStepProofEntry(), and proverHostIo().
-- Not read: whether each rollup lets anyone dispute, or only whitelisted validators.
+- Second reading: re-read entry-hostio through inbox-impl and calldata-path; re-ran all five source lines against
+the fetched verified source (this address's own family: 845 lines, the EigenDA branch, distinct from the other five
+entries in this batch). The cited batch tx is type-3 with 1 blob versioned hash (eth_getTransactionByHash), from
+0x54dd1659..., which isBatchPoster() confirms authorized; validatorWhitelistDisabled() on the rollup reads true
+(permissionless, matching onestepproverhostio-a07cd154's Arbitrum One). calldata-path (0x8f111f3c) is present in
+the inbox's own implementation.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #417, as a candidate, LOW (as onestepproverhostio-a07cd154: a sequencer setting).
-
-### Questions
-
-- Which chains these rollups are, and who runs them: the team is not established from verified source.
-- Whether each rollup's validators are whitelisted, which decides who could play a forged step.
+- 2026-12-09: second reading: confirmed the source (both the Ethereum-blob and EigenDA branches) and chain-of-calls
+checks, the blob batch's type and sender, and added a validatorWhitelistDisabled check (true: permissionless).
+Blobs are live on this chain today, and the justification stands unchanged: a dispute over an already-posted blob
+stays open to a forged opening until its window closes, even after the sequencer switches to calldata. Rated LOW
+at the fix step (one known operator, the sequencer, already supports a calldata path with no contract change);
+permissionless disputes don't raise this past LOW, matching Arbitrum One's precedent.

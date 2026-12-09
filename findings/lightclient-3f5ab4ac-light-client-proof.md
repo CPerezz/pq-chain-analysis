@@ -2,7 +2,7 @@
 id: lightclient-3f5ab4ac-light-client-proof
 format: 2
 title: Telepathy light client stores Gnosis roots on forgeable BN254 proofs
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged proof lets the router run false messages; the router's timelock can upgrade away from this client.
 category: classical-exposure
@@ -122,12 +122,68 @@ checks:
   has: "bytes32 headerRoot = lightClients[message.sourceChainId].headers(srcSlot);"
   says: executeMessageFromLog proves a message against the light client's header root
   for: [notes]
+- id: timelock-role
+  call: "0x41ea857c32c8cb42eefa00af67862ecff4eb795a"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xf66846415d2bf9eabda9e84793ff9c0ea96d87f50fc41e66aa16469c6a442f05", "0xe9d09b2fc172a6c1803ebceed78dd2d0ef44ddc8"]
+  is: true
+  says: the timelock contract 0xe9d09b2f holds the router's TIMELOCK_ROLE
+  for: [justification, action, notes]
+- id: timelock-delay
+  call: "0xe9d09b2fc172a6c1803ebceed78dd2d0ef44ddc8"
+  fn: "getMinDelay()(uint256)"
+  is: 604800
+  says: the timelock waits at least seven days before it executes a change
+  for: [notes]
+- id: set-client
+  source: "0x137af7904f6c9f5667a31f50639eea4907f3923c"
+  file: src/amb/TelepathyAccess.sol
+  line: 109
+  has: "function setLightClientAndBroadcaster(uint32 chainId, address lightclient, address broadcaster)"
+  says: the timelock can point chain 100 at another light client
+  for: [action, notes]
+- id: not-frozen
+  call: "0x41ea857c32c8cb42eefa00af67862ecff4eb795a"
+  fn: "frozen(uint32)(bool)"
+  args: [100]
+  is: false
+  says: messages from chain 100 are not frozen at the block
+  for: [what, notes]
+- id: guardian-freeze
+  source: "0x137af7904f6c9f5667a31f50639eea4907f3923c"
+  file: src/amb/TelepathyAccess.sol
+  line: 82
+  has: "function freeze(uint32 chainId) external onlyGuardian {"
+  says: the guardian can freeze chain 100, which stops the router reading this client
+  for: [notes]
+- id: executed
+  logs: "0x41ea857c32c8cb42eefa00af67862ecff4eb795a"
+  topic: "0x1f26985f3389d5ee1e49b37cdef193b3e98c927d7dd8b6a1f9cddd17a1fe8947"
+  topics: ["0x0000000000000000000000000000000000000000000000000000000000000064"]
+  from: 16838432
+  to: 16840431
+  count: 29
+  says: the router executed 29 messages from chain 100 in these 2,000 blocks
+  for: [notes]
+- id: receiver
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xc4b779fe807c55ef2567554e3e5d838ee9687f97"]
+  is: 0
+  says: the receiver of 39 of the 41 messages holds no ETH at the block
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: step() requires a Groth16 proof (pairing 0x08) and stores roots; the Telepathy router reads chain 100 from this client, is not frozen, and executes messages proved against it"
+  claims: "25f0891eb43c0d5e535764c47c15cc31a723b01db31bedc2112f14098ac23022"
 related: [lightclient-927fd4f3-light-client-proof, lightclient-dec8643c-light-client-proof]
 ---
 
@@ -168,13 +224,16 @@ a contract upgrade of the router, no protocol change.
 - The scaffold left upgradeable empty; the source has no upgrade or admin function and the EIP-1967 slot is empty.
 - Author from the source header (LightClient.sol line 32): Succinct Labs.
 - Blockscout lists 421 transactions; the last update was rotate at block 17,119,520 (2023-04-24).
-
-### Questions
-
-- Which contracts receive messages from this router for chain 100, and what do they release on one?
-- Who holds the router's timelock role today, and is the router still meant to be live?
+- Router at block 26,588,000: TIMELOCK_ROLE held by the TimelockController 0xe9d09b2f (7-day minimum delay), which
+  can upgrade the router or set another light client for chain 100; the guardian 0xd1999b56 can freeze the chain;
+  chain 100 is not frozen and the router's version is 1.
+- ExecutedMessage logs of the router for chain 100, from its deployment (block 16,830,432) to block 17,140,000 in
+  2,000-block windows: 41 messages, 39 to 0xc4b779fe and one each to 0xf8f09298 and another address; both named
+  receivers are small contracts holding no ETH at the block. Any contract that trusts chain-100 senders through this
+  router is exposed; none holding value was found.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #417.
+- 2026-12-09: second reading: step and rotate Groth16 checks, the router's read and execution paths, its timelock role and delay, the chain-100 freeze flag and the receivers of its past chain-100 messages; rated MEDIUM at step 3.

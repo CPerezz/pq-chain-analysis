@@ -2,7 +2,7 @@
 id: zkbridgeoraclev2-8ddf05f9-dvn-groth16-receipt
 format: 2
 title: 'zkBridge DVN verifies packets in BSC blocks a forged Groth16 proof could import'
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'A forged BN254 proof imports a fake block that verifies fake packets. MEDIUM: the owner can repoint updaters or upgrade'
 category: classical-exposure
@@ -173,12 +173,26 @@ checks:
   for:
   - justification
   - notes
+- {"id": "tx-validator", "call": "0x8ddf05f9a5c488b4973897e278b58895bf87cb24", "fn": "getTxValidator(uint32)(address)", "args": [30102], "is": "0x38c967856d17e900042af447b3346bff26c8ed4b", "says": "verifyByTx for BSC uses the MPT validator 0x38c96785", "for": ["notes"]}
+- {"id": "zk-validator", "call": "0x8ddf05f9a5c488b4973897e278b58895bf87cb24", "fn": "getZkValidator(uint32)(address)", "args": [30102], "is": "0x276816f1931afac123bdaea54aff02be6fd73e14", "says": "verify for BSC uses the receipt validator 0x276816f1", "for": ["notes"]}
+- {"id": "bn254-1", "bytecode": "0xbf9720de605b7c3886bc151976a5140b1ae8a3e0", "has": "30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47", "says": "the 1-block verifier also embeds BN254's base field modulus", "for": ["notes"]}
+- {"id": "no-old-updater", "call": "0x11732663d735db99569bd9fd19dc853fbea48696", "fn": "oldBlockUpdater()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "the BSC updater has no fallback updater, so only imported blocks count", "for": ["what", "notes"]}
+- {"id": "updater-owner", "call": "0x11732663d735db99569bd9fd19dc853fbea48696", "fn": "owner()(address)", "is": "0xa926f089e07a9fd7a1a9438b1bb801963807a6d7", "says": "the BSC updater has the same owner as the oracle", "for": ["justification", "notes"]}
+- {"id": "owner-safe", "call": "0xa926f089e07a9fd7a1a9438b1bb801963807a6d7", "fn": "getThreshold()(uint256)", "is": 3, "says": "the owner is a Safe with threshold 3", "for": ["justification", "notes"]}
+- {"id": "receive-lib-nrs", "call": "0x1a44076050125825900e736c501f859c50fe728c", "fn": "getReceiveLibrary(address,uint32)(address,bool)", "args": ["0xd4423795fd904d9b87554940a95fb7016f172773", 30102], "is": ["0xc02ab410f0734efa3f14628780e6e695156024c2", false], "says": "the receive library for that OApp and eid is ReceiveUln302 0xc02ab410", "for": ["what", "notes"]}
+- {"id": "uln-nrs", "call": "0xc02ab410f0734efa3f14628780e6e695156024c2", "data": "0x43ea4fa9000000000000000000000000d4423795fd904d9b87554940a95fb7016f1727730000000000000000000000000000000000000000000000000000000000007596", "is": "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001900000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc0000000000000000000000000000000000000000000000000000000000000003000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d0000000000000000000000008ddf05f9a5c488b4973897e278b58895bf87cb240000000000000000000000008fafae7dd957044088b3d0f67359c327c6200d18", "says": "ReceiveUln302 getUlnConfig for 0xd4423795 and eid 30102 lists this oracle among 3 optional DVNs with threshold 1, beside 3 required DVNs", "for": ["what", "notes"]}
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyByTx/verify need blockUpdater confirmation (line 223) then ULN verify (233); BSC updater importBlock is open and gated only by a BN254 Groth16 proof (line 99)"
+  claims: "66f06006eee13454e714aa0b786b6760ee0d8fdac56dd272a8dcf01c4fc04648"
 related:
 - bscverifier1-bf9720de-zkbridge-groth16
 - evmzkmptvalidator-276816f1-proof-verifier
@@ -212,12 +226,10 @@ verifyByTx (ZkBridgeOracleV2.sol line 192) proves a receipt with the MPT validat
 - Live: XATU traces show verifyByTx up to block 26,259,865 (tx 0x3e39a328: MPT validator, updater 0x11732663, ReceiveUln 0xc02ab410) and BSC importBlock up to block 25,498,494 (tx 0x8a55d35c, verifier 0xec90dba0).
 - Owner of the oracle and of the BSC updater is 0xa926f089; the proxy admin is 0xe16d201c.
 
+- Second reading: oldBlockUpdater of 0x11732663 is zero, so checkBlockConfirmation accepts only blocks importBlock stored. For NRSAdapter 0xd4423795 (eid 30102) this oracle is one of three optional DVNs with threshold 1, beside three required DVNs. The owner of both is a Safe with threshold 3. The Base path (eid 30184) runs through an optimistic updater and is outside this card.
+
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #403; proposed MEDIUM.
-
-### Questions
-
-- Base (eid 30184) uses OptimisticBlockUpdater 0xb5a6da0c, whose importBlock only its blockRouter 0x7d09d649 may call. What does that router check? The card does not cover the Base path.
-- Who operates this DVN? Other cards name Polyhedra for the BSC verifiers, but nothing read here names the team, so contract.project is empty.
+- 2026-12-09: second reading: verifyByTx/verify into _verify and ReceiveUln302.verify, the BSC updater (no fallback updater, open importBlock gated by a Groth16 verifyProof, BN254 verifiers for 1 and 8 blocks), the owner Safe and the config of 0xd4423795; rated MEDIUM at step 3 (the owner must deploy a post-quantum updater and repoint).

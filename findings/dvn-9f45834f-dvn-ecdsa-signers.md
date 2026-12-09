@@ -2,7 +2,7 @@
 id: dvn-9f45834f-dvn-ecdsa-signers
 format: 2
 title: 'LayerZero DVN verifies packets on one ECDSA key a quantum attacker could forge'
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'A forged ECDSA signature verifies fake packets. MEDIUM: the operator deploys a post-quantum DVN, no protocol change'
 category: quantum-exposure
@@ -144,18 +144,26 @@ checks:
   for:
   - what
   - notes
+- {"id": "receive-lib", "call": "0x1a44076050125825900e736c501f859c50fe728c", "fn": "getReceiveLibrary(address,uint32)(address,bool)", "args": ["0x2699e194dfdb0d560928d6a41ed229ee0ac0b0cf", 30302], "is": ["0xc02ab410f0734efa3f14628780e6e695156024c2", false], "says": "the receive library for that OApp and eid is ReceiveUln302 0xc02ab410", "for": ["what", "notes"]}
+- {"id": "admin-role", "call": "0x9f45834f0c8042e36935781b944443e906886a87", "fn": "hasRole(bytes32,address)(bool)", "args": ["0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775", "0xb52fa54fc261398058c3ac7b8dd442d7d8b9f0b6"], "is": true, "says": "the deployer 0xb52fa54f holds ADMIN_ROLE", "for": ["notes"]}
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MultiSig.sol:82-95 uses ecrecover with a 1-of-1 quorum (signer 0x5fbeaf1c); adapter 0x2699e194 lists this DVN among its optional DVNs for eid 30302"
+  claims: "af8b53dcf9f71b691b07135c74a36a816d02359679808be3731a1abf4989b1f6"
 related: []
 ---
 
 ## What happens
 
-This DVN marks a LayerZero packet verified when a quorum of its signers signs it with secp256k1 keys, checked with ecrecover. Its quorum is one key. A quantum attacker who recovers that key can verify fabricated packets for the OApps that count this DVN.
+This DVN marks a LayerZero packet verified when a quorum of its signers signs it with secp256k1 keys, checked with ecrecover. Its quorum is one key. A quantum attacker who recovers that key can make it verify fabricated packets, which count for the OApps that list this DVN.
 
 ## Evidence
 
@@ -167,7 +175,7 @@ This DVN marks a LayerZero packet verified when a quorum of its signers signs it
 
 ### Mechanism
 
-Anyone may call quorumChangeAdmin (DVN.sol line 132); it checks expiration, target, vid, the quorum signatures and usedHashes, then grants ADMIN_ROLE to the address in callData (line 154). An admin calls execute (line 171), which checks the same signatures per instruction and calls the target, in practice ReceiveUln302.verify. verifySignatures (MultiSig.sol lines 82-95) requires quorum x 65 bytes and runs ECDSA.tryRecover, i.e. ecrecover, on each slice. At block 26,588,000 the quorum is 1 of 1 with signer 0x5fbeaf1cacb6af4d8757660801e9e8976e1f7e2d. So one secp256k1 key both makes an attacker admin and verifies any packet. setSigner and setQuorum are onlySelf and take addresses, so the operator can rotate keys but stays on ECDSA. The adapter configs show the OFT adapter 0x2699e194 (as an optional DVN for eid 30302) lists this DVN. Rated MEDIUM like the other MultiSig DVN cards: the operator can deploy a post-quantum DVN and the OApp owners can switch to it, with no protocol change.
+Anyone may call quorumChangeAdmin (DVN.sol line 132); it checks expiration, target, vid, the quorum signatures and usedHashes, then grants ADMIN_ROLE to the address in callData (line 154). An admin calls execute (line 171), which checks the same signatures per instruction and calls the target, in practice ReceiveUln302.verify. verifySignatures (MultiSig.sol lines 82-95) requires quorum x 65 bytes and runs ECDSA.tryRecover, i.e. ecrecover, on each slice. At block 26,588,000 the quorum is 1 of 1 with signer 0x5fbeaf1cacb6af4d8757660801e9e8976e1f7e2d. So one secp256k1 key both makes an attacker admin and verifies any packet as this DVN; it commits once the other DVNs of the OApp verify it too. setSigner and setQuorum are onlySelf and take addresses, so the operator can rotate keys but stays on ECDSA. The adapter configs show the OFT adapter 0x2699e194 (as an optional DVN for eid 30302) lists this DVN. Rated MEDIUM like the other MultiSig DVN cards: the operator can deploy a post-quantum DVN and the OApp owners can switch to it, with no protocol change.
 
 ### Checks
 
@@ -184,11 +192,10 @@ Anyone may call quorumChangeAdmin (DVN.sol line 132); it checks expiration, targ
 - Ruled out: no proxy; the DVN holds no funds.
 - getUlnConfig(0x2699e194, 30302) on ReceiveUln302: 2 required DVNs (0x589dedbd, 0xa59ba433), 4 optional (0x38027580, 0x3a4636e9, this DVN, 0xa4fe5a5b), threshold 2. A forged verification from this DVN counts toward the threshold.
 
+- Second reading: 0x2699e194 receives eid 30302 through ReceiveUln302 0xc02ab410; the deployer 0xb52fa54f holds ADMIN_ROLE; nothing read names the team.
+
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #403; proposed MEDIUM.
-
-### Questions
-
-- Who operates this DVN? Neither the source nor the chain names the team, so contract.project is empty.
+- 2026-12-09: second reading: ECDSA verify path, quorum 1 of 1 and its signer, admin path, config of 0x2699e194; rated MEDIUM at step 3 (only ECDSA keys rotate; OApps must move DVN).

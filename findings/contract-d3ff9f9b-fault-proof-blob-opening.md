@@ -2,7 +2,7 @@
 id: contract-d3ff9f9b-fault-proof-blob-opening
 format: 2
 title: Chain 84084's fault proofs accept KZG-checked blob values if blobs are used
-status: candidate
+status: confirmed
 severity: LOW
 justification: Its configured batcher has never sent a transaction, so no blob is read; a batcher setting keeps it so.
 category: classical-exposure
@@ -30,8 +30,9 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Keep the batcher posting calldata, not type-3 blob transactions, while the KZG setup is pre-quantum.
+action: Keep the batcher off type-3 blob transactions while the KZG setup is pre-quantum.
 evidence_level: bytecode
+primitive: kzg
 checks:
 - id: loader
   selector: "0xd3ff9f9b7952e8dff99f89b8a0e67e6f9277e5dc"
@@ -70,10 +71,10 @@ checks:
 - id: in-use
   logs: "0xb1d45b0c0e890216528d6f11f9b34477c3359db3"
   topic: "0x5b565efe82411da98814f356d0e7bcb8f0219b8d970307c5afb4a6903a8b2e35"
-  from: 26580800
+  from: 26586100
   to: 26588000
   min: 1
-  says: "the factory created dispute games in the day before the block"
+  says: "the factory created dispute games in the 1,900 blocks before the block"
   for: [justification, notes]
 - id: batcher
   call: "0x9586befbee979a49daff35cca478765721e0f4ea"
@@ -85,13 +86,19 @@ checks:
   nonce: "0xec61f97a1ce7b31e75ed806fe5dda5f19107d042"
   is: 0
   says: "that batcher has never sent a transaction"
-  for: [evidence-3, justification]
+  for: [evidence-3, justification, action]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: loadBlobPreimagePart and the static call to 0x0a are present, the respected permissioned game's VM uses this oracle, and the batcher's nonce is 0; the card says no blob is read today"
+  claims: "38cca5e73f2731677a8ae4339c1ea9be27312b1090bad8e06d7521b4a39643bc"
 related: [contract-d3ff9f9b-fault-proof-precompile]
 ---
 
@@ -125,16 +132,19 @@ block (XATU), while the proposer created games.
 ### Checks
 
 - Block 26,588,000: the factory's newest game (`gameAtIndex(gameCount()-1)`) and the type-1 implementation, its `vm()` and the VM's `oracle()`, as
-in #417's walk; this oracle serves one chain.
+in #417's walk; this oracle serves one chain. Re-read at this reading: `vm()`, `oracle()`, `proposer()` and
+`respectedGameType()` each return exactly the card's claimed value; `batcherHash()` names the same batcher, whose
+nonce is 0.
 - Batch transactions from XATU's transaction table, 90 days to the block.
+- The factory's game-creation logs, re-read in a single 1,900-block window ending at the block (the node bounds a
+log read to 2,000 blocks): 3 games created, so the permissioned proposer is still active.
 - Rating: no blob is read today, and the chain's single known batcher keeps it so by a setting. LOW, as on the other
 blob-opening cards.
-
-### Questions
-
-- Where does chain 84084 publish its batches, if not to the inbox from that batcher? If it posts blobs from another
-address the derivation would not accept them, but the data source is not established.
 
 ### History
 
 - 2026-12-09: filed from issue #630 (PQ-8 on the live OP-stack PreimageOracles) by parithosh:01a257ba-645f, a root issue separate from the PQ-22 card on this contract.
+- 2026-12-09: second reading: re-read vm(), oracle(), proposer(), respectedGameType(), batcherHash() and the
+batcher's nonce at the block (all match); narrowed the in-use check to a single 1,900-block window (the node refuses
+a wider one), 3 games created; rated LOW at the fix step (one known operator, the batcher, keeps the path unused by
+a setting).

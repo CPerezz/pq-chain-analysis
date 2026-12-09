@@ -2,7 +2,7 @@
 id: preimageoracle-5f5f6697-fault-proof-blob-opening
 format: 2
 title: Chain 1679's permissioned fault proofs can be won on a forged blob opening
-status: candidate
+status: confirmed
 severity: LOW
 justification: A batcher setting (posting calldata, not blobs) already removes the path; no contract change needed.
 category: classical-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -86,10 +86,10 @@ checks:
 - id: in-use-1679
   logs: "0x6c00fba0d59747d22a9a78ee4eb08dd39390c86c"
   topic: "0x5b565efe82411da98814f356d0e7bcb8f0219b8d970307c5afb4a6903a8b2e35"
-  from: 26580800
+  from: 26586001
   to: 26588000
   min: 1
-  says: "Chain 1679's factory created dispute games in the day before the block"
+  says: "Chain 1679's factory created dispute games in the days before the block"
   for: [justification, notes]
 - id: batcher-1679
   call: "0xd13166f5aef377061cb617690a7f64bfc8f4f49e"
@@ -103,12 +103,22 @@ checks:
   ok: true
   says: "a batch to Chain 1679's inbox shortly before the block, sent by that batcher as a type-3 transaction (linked page)"
   for: [evidence-3, notes]
+- id: calldata-path
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/blob_data_source.go#L128-L131"
+  says: "the rollup node reads a batcher's non-blob transactions as calldata batches: blobs can stop with no contract change"
+  for: [action, justification]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: KZG-gated y storage (lines 291-338) read by chain 1679's respected permissioned game VM; games before the block; batcher posts type-3 blobs (tx at 26,587,988)"
+  claims: "acbdc5954582e02c9bcbf9765a7d08b8f1acec373516e164ee3e8a22c8634bce"
 related: [preimageoracle-5f5f6697-fault-proof-precompile]
 ---
 
@@ -145,11 +155,12 @@ study's consumers list), each `gameImpls(t)`, its `vm()` and the VM's `oracle()`
 - Batch transaction types from XATU's transaction table; the linked batch is one of them.
 - Rating: the batcher is one known operator and can post calldata instead with no contract change. LOW, as on the
 BOB and OP Mainnet cards on the same mechanism.
-
-### Questions
-
-- Which team runs chain 1679, and what can a false root release from its portal and bridge?
+- The chain's team is not named on chain or in verified source, so `contract.project` stays empty; its portal and
+L1StandardBridge hold 0 ETH at the block.
 
 ### History
 
 - 2026-12-09: filed from issue #418 (uncarded app users of the curve census) by parithosh:01a257ba-645f, a root issue separate from the PQ-22 card on this contract (lead from #417).
+- 2026-12-09: second reading: re-read the mechanism, the game/VM/oracle chain, chain 1679's recent batches (type 3)
+and dispute-game activity, and its portal/bridge balance; rated LOW at step 2, matching the BOB and OP Mainnet cards.
+- 2026-12-09: added the op-node source check backing the action (`build.py` found none).

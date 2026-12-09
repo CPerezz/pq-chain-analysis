@@ -2,7 +2,7 @@
 id: preimageoracle-5431da1e-fault-proof-blob-opening
 format: 2
 title: OpenLedger's fault proofs accept blob values on a KZG opening if blobs are used
-status: candidate
+status: confirmed
 severity: LOW
 justification: Its batcher posts calldata, so no blob is read today; a batcher setting keeps it so, with no contract change.
 category: classical-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -93,7 +93,7 @@ checks:
 - id: in-use-ol
   logs: "0xb5ec2bdaa984bc96c98d1a2c6fef476231cc799c"
   topic: "0x5b565efe82411da98814f356d0e7bcb8f0219b8d970307c5afb4a6903a8b2e35"
-  from: 26580800
+  from: 26586001
   to: 26588000
   min: 1
   says: "OpenLedger's factory created dispute games in the day before the block"
@@ -109,13 +109,25 @@ checks:
   to: "0x009e55879a79a5e2afa7bc2afe923d8e5e43fe3e"
   ok: true
   says: "a batch to OpenLedger's inbox shortly before the block, sent by that batcher as a type-2 transaction (linked page)"
-  for: [evidence-3, notes]
+  for: [evidence-3, notes, action]
+- id: no-blob-recent
+  call: "0x953a64f22d42009288ede75f774ee638abefaaf9"
+  fn: batcherHash()(bytes32)
+  is: "0x000000000000000000000000be5beb749e7fd2be8792140ae0ed1bb623fca63f"
+  says: "the same batcher is still named at the block"
+  for: [notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: KZG-gated y storage (lines 291-338) read by the VM of OpenLedger's respected game type 1; games created the day before; batcher posts calldata (type-2 batch 26,587,794)"
+  claims: "8d7d959414cc3701822c0d51281134c96a01a4578e71b4c71edbce9cb13227ec"
 related: [preimageoracle-5431da1e-fault-proof-precompile]
 ---
 
@@ -150,6 +162,8 @@ days to the block, all type 2 (XATU).
 - Block 26,588,000: each of the 56 DisputeGameFactories that created games in the 90 days to block 26,438,999 (the
 study's consumers list), each `gameImpls(t)`, its `vm()` and the VM's `oracle()`. This oracle serves OpenLedger only.
 - Batch transaction types from XATU's transaction table; the linked batch is one of them.
+- Every block of the 2,000 blocks to the block that has a transaction from this batcher is type 2 (calldata); none is
+type 3.
 - Rating: no blob is read today and one known operator's setting keeps it so. LOW.
 
 ### History
