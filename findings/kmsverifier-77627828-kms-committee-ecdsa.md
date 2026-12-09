@@ -9,22 +9,22 @@ justification: Forged KMS signatures would release wrapped tokens; fixing it tak
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-08
+block: 26588000
 contract:
   address: '0x77627828a55156b04ac0dc0eb30467f1a552bb03'
   name: KMSVerifier
   project: zama
   code: verified
-  code_url: https://etherscan.io/address/0x390683dea46a61786f4f0807bf3559038cf43fa4#code
-  proxy_of: '0x390683dea46a61786f4f0807bf3559038cf43fa4'
+  code_url: https://etherscan.io/address/0x920e494dda62c2e07fdc23434c6b5084c218da43#code
+  proxy_of: '0x920e494dda62c2e07fdc23434c6b5084c218da43'
   copies: 1
   upgradeable: 'yes'
   admin: '0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3'
 value:
-  usd: 0
+  usd: 7489046
   whose: users
-  basis: held
+  basis: escrow
 activity:
   txs_90d: 6800
 impact: funds-loss
@@ -33,9 +33,9 @@ action: Upgrade the verifier to require post-quantum KMS signatures; replacing t
 evidence_level: source
 checks:
 - id: ecdsa
-  source: '0x390683dea46a61786f4f0807bf3559038cf43fa4'
+  source: '0x920e494dda62c2e07fdc23434c6b5084c218da43'
   file: contracts/KMSVerifier.sol
-  line: 412
+  line: 423
   has: address signerRecovered = ECDSA.recover(message, signature);
   says: each KMS signature is recovered with ECDSA
   for:
@@ -44,29 +44,29 @@ checks:
   - justification
   - what
 - id: no1271
-  source: '0x390683dea46a61786f4f0807bf3559038cf43fa4'
+  source: '0x920e494dda62c2e07fdc23434c6b5084c218da43'
   file: contracts/KMSVerifier.sol
-  line: 406
+  line: 417
   has: It does not support contract signature (EIP-1271).
   says: the recovery has no ERC-1271 path
   for:
   - evidence-1
   - what
 - id: registered
-  source: '0x390683dea46a61786f4f0807bf3559038cf43fa4'
+  source: '0x920e494dda62c2e07fdc23434c6b5084c218da43'
   file: contracts/KMSVerifier.sol
-  line: 351
+  line: 362
   has: if (!PROTOCOL_CONFIG.isKmsSignerForContext(kmsContextId, signerRecovered)) {
   says: a recovered address that is not a registered signer of the context makes the check revert
   for:
   - evidence-1
   - what
 - id: distinct
-  source: '0x390683dea46a61786f4f0807bf3559038cf43fa4'
+  source: '0x920e494dda62c2e07fdc23434c6b5084c218da43'
   file: contracts/KMSVerifier.sol
   lines:
-  - 354
-  - 361
+  - 365
+  - 372
   has: if (uniqueValidCount >= threshold) {
   says: the check passes once the threshold of distinct registered signers is reached
   for:
@@ -118,18 +118,16 @@ checks:
   for:
   - what
 - id: ctx-range
-  source: '0x25c76298fb4d15bfadce4798519a7b37ac0076e7'
+  source: '0x4b66f6ca0aeab874d0c1824a92a19384cb7a69b2'
   file: contracts/ProtocolConfig.sol
-  lines:
-  - 409
-  - 410
-  has: kmsContextId >= KMS_CONTEXT_COUNTER_BASE + 1 && kmsContextId <= $.currentKmsContextId &&
+  line: 983
+  has: kmsContextId >= KMS_CONTEXT_COUNTER_BASE + 1 &&
   says: only contexts from the base plus one up to the current id are valid, so the current one is the only valid
     context
   for:
   - what
 - id: pc-addr
-  source: '0x390683dea46a61786f4f0807bf3559038cf43fa4'
+  source: '0x920e494dda62c2e07fdc23434c6b5084c218da43'
   file: addresses/FHEVMHostAddresses.sol
   line: 15
   has: address constant protocolConfigAdd = 0xD8236B57394f90726b26aB25D38CeAC776E1a7C4;
@@ -139,25 +137,25 @@ checks:
 - id: pc-impl
   storage: '0xd8236b57394f90726b26ab25d38ceac776e1a7c4'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
-  is: '0x25c76298fb4d15bfadce4798519a7b37ac0076e7'
+  is: '0x4b66f6ca0aeab874d0c1824a92a19384cb7a69b2'
   says: ProtocolConfig runs the verified implementation cited here
   for:
   - what
 - id: pc-define
-  source: '0x25c76298fb4d15bfadce4798519a7b37ac0076e7'
+  source: '0x4b66f6ca0aeab874d0c1824a92a19384cb7a69b2'
   file: contracts/ProtocolConfig.sol
   lines:
-  - 139
-  - 142
+  - 294
+  - 299
   has: ) external virtual onlyACLOwner {
-  says: defineNewKmsContext, which installs a new signer set, is reserved to the ACL owner
+  says: defineNewKmsContextAndEpoch, which installs a new signer set, is reserved to the ACL owner
   for:
   - action
   - evidence-3
 - id: upgrade
-  source: '0x390683dea46a61786f4f0807bf3559038cf43fa4'
+  source: '0x920e494dda62c2e07fdc23434c6b5084c218da43'
   file: contracts/KMSVerifier.sol
-  line: 371
+  line: 382
   has: function _authorizeUpgrade(address _newImplementation) internal virtual override onlyACLOwner {}
   says: upgrading the verifier is reserved to the ACL owner
   for:
@@ -166,14 +164,14 @@ checks:
   - evidence-3
   - justification
 - id: upgrade-fn
-  selector: '0x390683dea46a61786f4f0807bf3559038cf43fa4'
+  selector: '0x920e494dda62c2e07fdc23434c6b5084c218da43'
   fn: upgradeToAndCall(address,bytes)
   says: the implementation has the UUPS upgrade function
   for:
   - action
   - evidence-3
 - id: aclowner-mod
-  source: '0x390683dea46a61786f4f0807bf3559038cf43fa4'
+  source: '0x920e494dda62c2e07fdc23434c6b5084c218da43'
   file: contracts/shared/ACLOwnable.sol
   line: 26
   has: if (msg.sender != Ownable2StepUpgradeable(aclAdd).owner()) {
@@ -184,7 +182,7 @@ checks:
   - evidence-3
   - justification
 - id: acl-addr
-  source: '0x390683dea46a61786f4f0807bf3559038cf43fa4'
+  source: '0x920e494dda62c2e07fdc23434c6b5084c218da43'
   file: addresses/FHEVMHostAddresses.sol
   line: 3
   has: address constant aclAdd = 0xcA2E8f1F656CD25C01F05d0b243Ab1ecd4a8ffb6;
@@ -229,14 +227,14 @@ checks:
 - id: impl
   storage: '0x77627828a55156b04ac0dc0eb30467f1a552bb03'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
-  is: '0x390683dea46a61786f4f0807bf3559038cf43fa4'
+  is: '0x920e494dda62c2e07fdc23434c6b5084c218da43'
   says: the verifier runs the verified KMSVerifier implementation
   for:
   - evidence-1
 - id: zama
-  source: '0x390683dea46a61786f4f0807bf3559038cf43fa4'
+  source: '0x920e494dda62c2e07fdc23434c6b5084c218da43'
   file: contracts/KMSVerifier.sol
-  line: 22
+  line: 23
   has: https://github.com/zama-ai/fhevm/blob/main/SECURITY.md
   says: the verified source names Zama's fhevm repository as its security contact
   for:
@@ -309,8 +307,8 @@ checks:
   fn: balanceOf(address)(uint256)
   args:
   - '0xae0207c757aa2b4019ad96edd0092ddc63ef0c50'
-  is: 6099162038551
-  says: the cUSDT wrapper holds 6,099,162.038551 USDT
+  is: 4343337825044
+  says: the cUSDT wrapper holds 4,343,337.825044 USDT
   for:
   - evidence-2
   - whose
@@ -399,6 +397,69 @@ checks:
   says: KMS signer 13 has no code
   for:
   - notes
+- id: keys-onchain
+  tx: '0x09b0db75e108e34d965f8c0be3a12454bd617101cd9fd8581cbc52421005e438'
+  to: '0xe978f22157048e5db8e5d07971376e86671672b2'
+  ok: true
+  says: a cUSDC finalizeUnwrap carrying 7 KMS signatures succeeded, so those signers' public keys are on chain
+  for:
+  - notes
+- id: dao-exec-1
+  call: '0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3'
+  fn: hasPermission(address,address,bytes32,bytes)(bool)
+  args:
+  - '0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3'
+  - '0xe43c73aab2b6abbad6d0461997ce1cfea5abe66f'
+  - '0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d'
+  - '0x'
+  is: true
+  says: the multisig 0xe43c73aa holds the DAO's EXECUTE permission
+  for:
+  - notes
+- id: dao-exec-2
+  call: '0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3'
+  fn: hasPermission(address,address,bytes32,bytes)(bool)
+  args:
+  - '0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3'
+  - '0xbc860b6a4c860c5424b84a056e53acfb2c99a38f'
+  - '0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d'
+  - '0x'
+  is: true
+  says: the multisig 0xbc860b6a holds the DAO's EXECUTE permission
+  for:
+  - notes
+- id: ms1-members
+  call: '0xe43c73aab2b6abbad6d0461997ce1cfea5abe66f'
+  fn: addresslistLength()(uint256)
+  is: 17
+  says: multisig 0xe43c73aa has 17 members
+  for:
+  - notes
+- id: ms1-min
+  call: '0xe43c73aab2b6abbad6d0461997ce1cfea5abe66f'
+  fn: multisigSettings()(bool,uint16)
+  is:
+  - false
+  - 9
+  says: multisig 0xe43c73aa needs 9 approvals
+  for:
+  - notes
+- id: ms2-members
+  call: '0xbc860b6a4c860c5424b84a056e53acfb2c99a38f'
+  fn: addresslistLength()(uint256)
+  is: 6
+  says: multisig 0xbc860b6a has 6 members
+  for:
+  - notes
+- id: ms2-min
+  call: '0xbc860b6a4c860c5424b84a056e53acfb2c99a38f'
+  fn: multisigSettings()(bool,uint16)
+  is:
+  - false
+  - 3
+  says: multisig 0xbc860b6a needs 3 approvals
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: Review09 (finding review)
@@ -433,30 +494,31 @@ Zama's KMSVerifier accepts a decryption result when 7 of its 13 registered signe
 
 ## Evidence
 
-- [The signature check](https://etherscan.io/address/0x390683dea46a61786f4f0807bf3559038cf43fa4#code) recovers each signature with ECDSA, needs 7 distinct registered signers and has no ERC-1271 path.
-- The [cUSDT wrapper](https://etherscan.io/address/0xae0207c757aa2b4019ad96edd0092ddc63ef0c50#code) holds 6,099,162 USDT, is not paused, uses this verifier and pays the signed amount in finalizeUnwrap.
+- [The signature check](https://etherscan.io/address/0x920e494dda62c2e07fdc23434c6b5084c218da43#code) recovers each signature with ECDSA, needs 7 distinct registered signers and has no ERC-1271 path.
+- The [cUSDT wrapper](https://etherscan.io/address/0xae0207c757aa2b4019ad96edd0092ddc63ef0c50#code) holds 4,343,338 USDT, is not paused, uses this verifier and pays the signed amount in finalizeUnwrap.
 - The owner of Zama's ACL, a [DAO contract](https://etherscan.io/address/0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3), can upgrade the verifier and replace its signer set.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Proxy to KMSVerifier v0.3.0. verifyDecryptionEIP712KMSSignatures (lines 141-185) splits the proof into 65-byte signatures and extra data, hashes an EIP-712 PublicDecryptVerification over handles, cleartexts and extra data, and picks the KMS context. _verifySignaturesDigestForContext (lines 332-366) recovers each signature with ECDSA.recover (line 412), reverts on an address that is not a signer of the context in ProtocolConfig, and passes at the threshold of distinct signers: 7 of 13 plain accounts in the only valid context. A wrapper's finalizeUnwrap calls FHE.checkSignatures over the request's handle and the cleartext amount, which calls this verifier (stored in the wrapper), then transfers that amount times rate() of the underlying. Forging 7 keys lets someone finalize a small unwrap request with a larger amount. Verifier and ProtocolConfig upgrades and new signer sets are onlyACLOwner: the owner of ACL 0xca2e...ffb6, a proxy to Aragon OSx's DAO. A new signer set is still ECDSA; the fix is an upgrade.
+Proxy to KMSVerifier v0.4.0 (upgraded at block 26,493,783). verifyDecryptionEIP712KMSSignatures (from line 142) splits the proof into 65-byte signatures and extra data, hashes an EIP-712 PublicDecryptVerification over handles, cleartexts and extra data, and picks the KMS context. _verifySignaturesDigestForContext (from line 343) recovers each signature with ECDSA.recover (line 423), reverts on an address that is not a signer of the context in ProtocolConfig, and passes at the threshold of distinct signers: 7 of 13 plain accounts in the only valid context. A wrapper's finalizeUnwrap calls FHE.checkSignatures over the request's handle and the cleartext amount, which calls this verifier (stored in the wrapper), then transfers that amount times rate() of the underlying. Forging 7 keys lets someone finalize a small unwrap request with a larger amount. Verifier and ProtocolConfig upgrades and new signer sets are onlyACLOwner: the owner of ACL 0xca2e...ffb6, a proxy to Aragon OSx's DAO. A new signer set is still ECDSA; the fix is an upgrade.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 or code-size path for signers: _recoverSigner is ECDSA.recover only, and its comment says contract signatures are not supported (lines 406-412).
+- Header facts: this address alone, at block 26,588,000.
+- Ruled out: an ERC-1271 or code-size path for signers: _recoverSigner is ECDSA.recover only, and its comment says contract signatures are not supported (lines 417-423).
 - Ruled out: an unused implementation: this address is the proxy users call, with 6,800 transactions in 90 days; the cUSDT wrapper stores it as its verifier.
-- Ruled out: an older, weaker signer set: the current context id is the counter base plus one, and only ids from the base plus one to the current one are valid, so one context exists.
-- Ruled out: signers already contracts or unset: all 13 registered signers have no code at the block.
-- Ruled out: a pause: KMSVerifier has none; the cUSDT wrapper is not paused at the block.
+- Ruled out: an older signer set: the current context id is the counter base plus one, the first context.
+- Ruled out: signers already contracts: all 13 have no code at the block.
 - Ruled out: a key rotation as the fix: defineNewKmsContext installs new ECDSA signer addresses, which a quantum computer forges the same way.
-- Ruled out: value: this address holds nothing; the earlier escrow total over about 25 wrappers was not re-read here, only the cUSDT wrapper's balance is checked.
-- Ruled out: the owner's ability to act: DAO.execute needs EXECUTE_PERMISSION_ID; its holder needs logs and was not read; the owner is presumed able to act.
+- Value: escrow, $7,489,046: the total of the 26 wrapper cards filed for #375 (priced tokens only, block 26,588,000); this address itself holds nothing.
+- Signers' keys: cUSDC finalizeUnwrap 0x09b0db75 succeeded with 7 KMS signatures, so 7 signers' public keys are on chain although their nonces are 0.
+- Upgrade control: DAO.execute needs EXECUTE_PERMISSION_ID, held at the block by Aragon multisigs 0xe43c73aa (9 of 17) and 0xbc860b6a (3 of 6); a third grant, to 0x01e2580d, was revoked.
 - Ruled out: a separate EIP-8151 issue: replay 0xed1ebfde... (cUSDT finalizeUnwrap, limit 450,628, 426,887 used today) reverts under EIP-8151 alone at 443,850 gas, about 1/64 of the limit left: likely the sender's limit; no more-gas run in the dossier. It belongs to the cUSDT wrapper's row; main reviewer to replay.
 
 ### History
 
 - 2026-11-17: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: refreshed for #376 at block 26,588,000: v0.4.0 lines, ProtocolConfig's new implementation, escrow value of the wrapper cards, signers' keys on chain, DAO EXECUTE holders.
