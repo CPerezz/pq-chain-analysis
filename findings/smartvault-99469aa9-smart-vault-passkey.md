@@ -2,7 +2,7 @@
 id: smartvault-99469aa9-smart-vault-passkey
 format: 2
 title: 'Splits Smart Vault whose passkey signers a quantum attacker could forge'
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'Two P-256 passkeys move the funds; the signers can add a post-quantum signer and remove the passkeys.'
 category: quantum-exposure
@@ -237,7 +237,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Threshold 2, 3 signers all with both P-256 words set; passkeys verified by WebAuthn (Signer.sol:93-94, PasskeySigner.sol:51); a threshold user op runs executeBatch and onlySelf signer changes."
+  claims: "8884844b7c43ae0fe899e80480407e5bf8b0c7e683381c0d655b50a164162e84"
 related: []
 ---
 

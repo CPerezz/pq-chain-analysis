@@ -2,7 +2,7 @@
 id: zasset-f0000101-redeem-groth16-bn254
 format: 2
 title: Union zUSDC mints on redeem proofs a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged BN254 Groth16 proof and attestor signature would mint unbacked zUSDC; the fix is an upgrade.
 category: quantum-exposure
@@ -150,7 +150,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeem (ZAsset.sol:211-296) checks the ECDSA attestor (245-249) and a Groth16 proof that reverts on failure (907-915, precompile 0x08), then mints (290) or unwraps USDC; upgrade restricted to Safe"
+  claims: "b237c4384ecd404ee442652faac5bc76a84a8a1a3c468281a71b9a56d213a9c6"
 related: []
 ---
 

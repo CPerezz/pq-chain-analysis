@@ -2,7 +2,7 @@
 id: preimageoracle-5b9bef4d-fault-proof-blob-opening
 format: 2
 title: HashKey Chain's fault proofs can be won on a forged blob opening
-status: candidate
+status: confirmed
 severity: LOW
 justification: A batcher setting (posting calldata, not blobs) already removes the path; no contract change needed.
 category: quantum-exposure
@@ -105,12 +105,22 @@ checks:
   ok: true
   says: "a batch to HashKey Chain's inbox before the block, sent by that batcher as a type-3 transaction with one blob"
   for: [evidence-3, what]
+- id: calldata-path
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/blob_data_source.go#L128-L131"
+  says: "the rollup node reads a batcher's non-blob transactions as calldata batches: blobs can stop with no contract change"
+  for: [action, justification]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:291-338 stores y once 0x0a accepts; HashKey game 0x77908cb8 -> VM 0x7447b25b -> this oracle; cited batch is type-3 from the batcherHash address"
+  claims: "cf5c2aef1752cbf062a48baeb66a33a69c92b39c7a047fad781c066ddc02f9f7"
 related: [preimageoracle-5b9bef4d-fault-proof-precompile]
 ---
 

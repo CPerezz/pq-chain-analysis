@@ -2,7 +2,7 @@
 id: onestepproverhostio-a07cd154-fault-proof-blob-opening
 format: 2
 title: Arbitrum One and Nova disputes can be won on a forged blob opening
-status: candidate
+status: confirmed
 severity: LOW
 justification: A sequencer setting (posting calldata, not blobs) already removes the path; no contract change needed.
 category: quantum-exposure
@@ -142,12 +142,25 @@ checks:
   ok: true
   says: "a batch to Nova's inbox before the block, type-3 with 1 blob"
   for: [notes]
+- id: calldata-path
+  source: "0x98a58adab0f8a66a1bf4544d804bc0475dff32c7"
+  file: src/bridge/SequencerInbox.sol
+  lines: [330, 342]
+  has: "addSequencerL2BatchFromCalldataImpl("
+  says: "One's SequencerInbox still takes a batch poster's batch as calldata: blobs can stop with no contract change"
+  for: [action, justification]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: OneStepProverHostIo.sol:182-221 takes the word from kzgProof[64:96] once 0x0a accepts at fixed z; both rollups chain to it; SequencerInbox.sol:330-342 keeps a calldata path"
+  claims: "12732c3090480d756681b660a49240fc7e3a273632b36ab2041fd7b34e1faa6b"
 related: []
 ---
 

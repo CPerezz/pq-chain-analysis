@@ -2,7 +2,7 @@
 id: executorlogic-c520d026-bls12-381-committee
 format: 2
 title: Highway bridge pays out on relayer signatures a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged BLS12-381 relayer signatures would release the bridge escrow; the fix is an upgrade by its admin Safe.
 category: quantum-exposure
@@ -121,7 +121,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignature (ExecutorLogic.sol:404-608) needs 86 of 128 committee BLS keys, pairing 0x0f; a verified message releases from escrow (line 365); proxy admin owned by a Safe"
+  claims: "26047303c5e5472d01cb42cd65a4e234888440b7a622404ddda09d7b699c5a8c"
 related: []
 ---
 

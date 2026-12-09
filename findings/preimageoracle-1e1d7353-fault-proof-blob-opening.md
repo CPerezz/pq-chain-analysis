@@ -2,7 +2,7 @@
 id: preimageoracle-1e1d7353-fault-proof-blob-opening
 format: 2
 title: OP Stack fault proofs can be won on a forged blob opening while blobs post
-status: candidate
+status: confirmed
 severity: LOW
 justification: A batcher setting (posting calldata, not blobs) already removes the path; no contract change needed.
 category: quantum-exposure
@@ -161,12 +161,22 @@ checks:
   ref: "https://github.com/op-rs/kona/blob/2586fc56ea0b0f17a8b47c44196012e33a321ea7/crates/proof/proof/src/l1/blob_provider.rs#L58-L84"
   says: "kona's client rebuilds each blob the same way and returns it unchecked"
   for: [notes]
+- id: calldata-path
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/blob_data_source.go#L128-L131"
+  says: "the rollup node reads a batcher's non-blob transactions as calldata batches: blobs can stop with no contract change"
+  for: [action, justification]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:346-393 stores y once 0x0a accepts; OP Mainnet game -> VM -> this oracle, permissionless, batcher posts type-3; op-node reads non-blob batcher txs as calldata"
+  claims: "d74b33cba2dbe58cb9b23c352acb44650f11786d09ef60e805afca69239a78de"
 related: [preimageoracle-1e1d7353-fault-proof-precompile]
 ---
 

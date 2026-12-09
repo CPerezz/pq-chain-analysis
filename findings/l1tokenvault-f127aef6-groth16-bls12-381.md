@@ -2,7 +2,7 @@
 id: l1tokenvault-f127aef6-groth16-bls12-381
 format: 2
 title: Tokamak channel vault pays out on proofs a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged BLS12-381 Groth16 proof would credit any balance and release the vault's TON; the owner can upgrade.
 category: quantum-exposure
@@ -150,7 +150,13 @@ sources:
   date: 2026-12-08
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawFromChannelVault credits the difference (L1TokenVault.sol:176) once the immutable BLS12-381 grothVerifier accepts (333-335); claimToWallet pays TON (267); UUPS onlyOwner (346)"
+  claims: "73791be7bc8b99d60ce57c571b933743a85e263418f427ab780c4d5d55fa0af8"
 related: []
 ---
 
