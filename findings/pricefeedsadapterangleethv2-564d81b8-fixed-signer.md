@@ -180,6 +180,13 @@ checks:
   says: the first fixed signer is RedStone's first production signer
   for:
   - notes
+- id: team-line
+  source: "0x564d81b839573761b38ceeb4c0142d1222c588b5"
+  file: contracts/core/RedstoneConstants.sol
+  line: 7
+  has: "* @author The Redstone Oracles team"
+  says: the verified source carries the Redstone Oracles team as its author
+  for: [project]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -217,6 +224,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: the five signers fixed in PriceFeedsAdapterAngleEth.sol (lines 37-41) are the production signers in RedStone's"
   claims: "286698e25421a3311ebc0bb2fd08decb17613130db1efdeed5c93451fe7c9100"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: a price needs three of five constant signers and SignatureLib recovers with all gas; the verified source names the Redstone Oracles team, which now backs the project"
+  claims: "c1756aeb43507f9aff50b76ab1a039fc8109c7ceb34172fc6c10b046abb46f41"
 related: []
 ---
 

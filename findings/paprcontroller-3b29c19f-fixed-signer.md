@@ -136,6 +136,13 @@ checks:
   has: 'contract PaprController is'
   says: 'the verified source is papr''s PaprController'
   for: [notes]
+- id: team-line
+  source: "0x3b29c19ff2fcea0ff98d0ef5b184354d74ea74b0"
+  file: src/PaprController.sol
+  line: 18
+  has: "contract PaprController is"
+  says: the verified source names the controller Papr
+  for: [project]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -172,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
   claims: "fd7eb611b5bccf1ea9658b2d62f1bc815c1a16740c439519c9619d0908c49fba"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawing collateral needs a signed price from the oracle key; the verified source names the controller Papr, which backs the project"
+  claims: "b3e64360dfa97354f91b4251c6e786bab53c9d5aec4cbfd1809727f0c33194ef"
 related: []
 ---
 

@@ -380,6 +380,13 @@ checks:
   says: the verified source is the LI.FI diamond
   for:
   - notes
+- id: team-line
+  source: "0x1231deb6f5749ef6ce6943a275a1d3e7486f4eae"
+  file: src/LiFiDiamond.sol
+  line: 8
+  has: "contract LiFiDiamond {"
+  says: the verified source names the diamond LiFi
+  for: [project]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -426,6 +433,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: LI.FI's own repository lists this address as LiFiDiamond (lifinance/contracts, deployments/mainnet.json line 7"
   claims: "b989c5fd12efa3b3e9e8f89fc1debbcaee4818e25c1442c900720e4c9b38e0bb"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the diamond delegatecalls a facet by selector and six facets check a backend ECDSA quote; the verified source names the diamond LiFi, which backs the project"
+  claims: "4e62a500695adc9429a564dc67eac39042f9caab9d6a1b05bf3be2e0159cc405"
 related: []
 ---
 

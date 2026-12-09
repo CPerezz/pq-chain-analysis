@@ -115,6 +115,13 @@ checks:
   has: 'https://isobarv4.xyz'
   says: 'the verified source''s header names Isobar and its site'
   for: [notes]
+- id: team-line
+  source: "0x5a5a861f258f51735291794894d60da6822031d4"
+  file: isobar/Forecast.sol
+  line: 3
+  has: "// web https://isobarv4.xyz"
+  says: the verified source header names isobar and its site
+  for: [project]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -139,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
   claims: "9724ba41bd583db52cc21d084e40b2800f67f4c335b9c55146a60e693338a9a5"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settling reads a drand BLS round; the verified source header names isobar and its site, which backs the project"
+  claims: "5cc8a245aad5fb8496b04508def1fb787c88d3e6bdacf38d8f88ac1ab5944eee"
 related: []
 ---
 

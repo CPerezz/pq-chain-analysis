@@ -159,6 +159,13 @@ checks:
   has: '@author Legion'
   says: 'the implementation''s verified source names Legion as author'
   for: [notes]
+- id: team-line
+  source: "0x11077eddfc6db5abfdb9e019a64172b5d8e81a3a"
+  file: src/LegionPreLiquidSaleV2.sol
+  line: 29
+  has: "* @author Legion"
+  says: the verified source names Legion as its author
+  for: [project]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
@@ -179,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
   claims: "ee2c518c838729d879c9693cf1eda63e4c56596dff4aac89b6298a35ffd7a5de"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the investment signature is checked before the sale records it; the verified source names Legion as author, backing the project"
+  claims: "78059758f5db3f5450a55a1cf5ddc7a7b7dcb0e15923ea69f2ac5a0430ad8f3b"
 related: []
 ---
 
