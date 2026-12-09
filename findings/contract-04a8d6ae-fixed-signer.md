@@ -101,6 +101,11 @@ checks:
   says: the admin key has sent 28 transactions
   for:
   - what
+- id: admin-code
+  code: '0x2866b60b7c65a222b9d20d00a0d8ef23a1079188'
+  is: empty
+  says: the admin has no code, so its role belongs to a directly acting key
+  for: [what, action, notes]
 - id: listok
   call: '0x04a8d6aec65a336e9ba637122215f84c799e15e3'
   from: '0x2866b60b7c65a222b9d20d00a0d8ef23a1079188'
@@ -141,12 +146,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node checks at the block show the recovered address compared with a constant signer that holds no code; no token is listed; a live ADMIN_ROLE key can list one, so the path stays open."
   claims: "4e20ce8c921238cc28dd299c3334ad2c9b6b7eefa70b1810de7f5c9ca571e587"
+- who: "skylenet:T-01a25ad7-9948-701d-aed5-6bc66b39c13b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Runtime enforces recovery against the fixed signer; pinned reads establish an empty token list and a code-free ADMIN_ROLE holder whose listing call succeeds, so the bridge is dormant, not closed."
+  claims: "c27fc92ed8dcd5528e26afd5eb594d82f9b320843fd1c68aaf32f797cb21d5d2"
 related: []
 ---
 
 ## What happens
 
-Bridge-ins pay out only on a voucher signed with ECDSA by one address fixed in the code. If that account takes real code, bridge-ins stop; an EIP-7702 delegation keeps working. It lists no token and holds nothing; a live admin key can list one.
+Bridge-ins pay out only on a voucher signed with ECDSA by one address fixed in the code. If that account takes real code, bridge-ins stop; an EIP-7702 delegation keeps working. It lists no token and holds no ETH; a live admin key can list one.
 
 ## Evidence
 
@@ -173,3 +184,4 @@ Unverified code; selectors match bridgeIn(address,uint256,address,uint256,bytes)
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading narrows the holdings claim to ETH; an empty token list does not establish token balances.

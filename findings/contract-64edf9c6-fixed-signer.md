@@ -223,6 +223,24 @@ checks:
   says: the code has no upgrade function
   for:
   - notes
+- id: withdrawn
+  storage: '0x64edf9c69a046e84382f6df2a2a092bbe8c95988'
+  slot: '0x4'
+  is: 0
+  says: the withdrawn-amount counter is zero
+  for: [notes]
+- id: payment-token
+  call: '0x64edf9c69a046e84382f6df2a2a092bbe8c95988'
+  data: '0x3013ce29'
+  is: '0x00000000000000000000000072cf8983ee2aa9a46d8f30d15e08f88a2b254938'
+  says: the balance is denominated in the token at 0x72cf8983ee2aa9a46d8f30d15e08f88a2b254938
+  for: [what, notes]
+- id: payment-decimals
+  call: '0x72cf8983ee2aa9a46d8f30d15e08f88a2b254938'
+  fn: decimals()(uint8)
+  is: 18
+  says: the checked raw balance represents 50 tokens with 18 decimals
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -259,6 +277,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node at 26438999: bytecode compares the recovered signer with payer constant 0x1704\u202624ff, no ERC-1271 or upgrade; payer has no code, nonce 202; channel open; bad signatures revert"
   claims: "5a50558064fc20253003eb6ac8d38cedd6e5235bd268627f2f0400e9e2ef047e"
+- who: "skylenet:T-01a25ad7-9948-701d-aed5-6bc66b39c13b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Runtime and pinned reads establish fixed-payer recovery on both recipient exits, immediate owner-controlled voucher blocking, payer-only timeout proceeds, and the 50-token balance."
+  claims: "51d4292045d0207925e023d8591b22bad82d3458feca0991f4507817107c69fa"
 related: []
 ---
 

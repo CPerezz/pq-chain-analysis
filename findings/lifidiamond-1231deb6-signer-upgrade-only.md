@@ -367,6 +367,11 @@ checks:
   says: Eco verifies on every call
   for:
   - what
+- id: backend-nonce
+  nonce: '0xaf4b7a83591a6c4c8b9d1341c3f08bbc3b800fc5'
+  is: 0
+  says: the backend signer has sent no transactions
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -401,6 +406,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Six routed facets compare ECDSA recovery with the immutable key 0xaf4b7a83 (code empty); only the owner timelock (3h delay) can cut new facets; all checks re-ran ok"
   claims: "03c96c689f2500a0c01f0b28b66eb3668e2e6db5b4fa34fcd45faf588ddf787c"
+- who: "skylenet:T-01a25ad7-9948-701d-aed5-6bc66b39c13b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Six routed facets enforce ECDSA recovery against one immutable backend key; pinned reads show its account is empty and the owner timelock can replace facets with a 10,800-second delay."
+  claims: "e80fa69679099550a560a59e2132cbe61d320c938a78de145a38cb45251194f1"
 related: []
 ---
 
