@@ -2,7 +2,7 @@
 id: contract-c3fb8811-dvn-release
 format: 2
 title: "Unverified LayerZero app pays tokens out on forgeable DVN signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Its deliveries pay out USDT, USDC and WETH; forged DVN signatures would too. The delegate can switch DVNs."
 category: quantum-exposure
@@ -67,6 +67,37 @@ checks:
   for:
   - justification
   - action
+- id: out-weth
+  logs: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 26484971
+  to: 26484971
+  has: "bb652368e1232ebefbec90d0b132d068cf7cafba"
+  says: "the cited delivery paid 5,011,492,001,500,000 wei of WETH to 0xbb652368e1232ebefbec90d0b132d068cf7cafba"
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: in-usdt
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 26291091
+  to: 26291091
+  has: "c3fb881129fce03f350a1e25e2dffae2a709c186"
+  says: "684,730,000 USDT was pushed into it from 0x2dda9695cb23d5e9b39a8b9d70efb15063f6deee"
+  for:
+  - what
+  - notes
+- id: out-usdt
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 26291153
+  to: 26291153
+  has: "60b1d7826262111b7d0b6f67aab887389d3be9be"
+  says: "a delivery two blocks later paid 682,471,007 of it to 0x60b1d7826262111b7d0b6f67aab887389d3be9be"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -99,7 +130,7 @@ This unverified contract receives LayerZero messages from BNB Chain and, in its 
 
 ### Mechanism
 
-Unverified code behind a delegate-call to 0xca2179a7 and a library 0x484368c2. XATU traces show 53 deliveries from eid 30102 in blocks 25,940,000 to 26,588,000, with USDT transfers to 13 recipients in 50 of them, WETH in 2 and USDC in 1. Its other transactions pull a token 0x5c8bd960 from its delegate 0x8e499a9b and pay out of it, so funds pass through rather than sit here. For eid 30102, its busiest source over the 90 days to the block, ReceiveUln302 requires DVNs 0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433 and no optional ones; the endpoint delegate 0x8e499a9b can change that config.
+Unverified code behind a delegate-call to 0xca2179a7 and a library 0x484368c2. XATU traces show 53 deliveries from eid 30102 in blocks 25,940,000 to 26,588,000, with USDT transfers to 13 recipients in 50 of them, WETH in 2 and USDC in 1. Its deliveries are executed by its delegate 0x8e499a9b and pay out of its own balance, which other addresses fill one or two blocks earlier (684,730,000 USDT in at block 26,291,091, 682,471,007 out at 26,291,153), so funds pass through rather than sit here. For eid 30102, its busiest source over the 90 days to the block, ReceiveUln302 requires DVNs 0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433 and no optional ones; the endpoint delegate 0x8e499a9b can change that config.
 
 ### Checks
 
@@ -110,14 +141,11 @@ Unverified code behind a delegate-call to 0xca2179a7 and a library 0x484368c2. X
 - Sourcify/Blockscout for 0xc3fb881129fce03f350a1e25e2dffae2a709c186: not verified
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Found for issue #404 from XATU traces of lzReceive calls by EndpointV2, blocks 25,940,000 to 26,588,000.
+- Its Transfer logs show the paid tokens in its balance at each delivery, pushed in one or two blocks earlier by other addresses (USDT from 0x2dda9695, 0xf3e3b9e3, 0xb07d6a91 and 0x503fcc70 in blocks 26.28M to 26.29M); it holds nothing between deliveries, so a forged delivery takes what was just pushed in. No verified source or registry names an operator: `project` stays empty.
 - USDT, USDC, WETH and ETH balances at the block: 0.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #404; proposed MEDIUM.
-
-### Questions
-
-- Where do the paid-out tokens come from during a delivery? If from 0x5c8bd960 or another pool, that pool is what a forged delivery drains.
-- Who operates it? contract.project is empty.
+- 2026-12-09: the pass-through shown by its own Transfer logs, replacing a trace note about a pull from its delegate; operator not established; confirmed.

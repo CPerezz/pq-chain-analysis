@@ -2,7 +2,7 @@
 id: stakingvaultoftupgradeablehyperlane-e24a3dc8-dvn-release
 format: 2
 title: "sUSN staking vault unlocks its bridged shares on forgeable DVN signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged DVN signatures unlock the sUSN this vault holds for bridged shares; the delegate can switch DVNs."
 category: quantum-exposure
@@ -101,6 +101,40 @@ checks:
   for:
   - justification
   - action
+- id: limiter-window
+  call: "0xe8c94fa4fedfa21b1d0d0dd78e41bce9d99d959f"
+  fn: "getRateLimit(address,uint8,uint32,bool)(uint256,uint256,uint256)"
+  args: ["0xe24a3dc889621612422a64e6388927901608b91d", 0, 30165, false]
+  is: [4000000000000000000000000, 28800, 4000000000000000000000000]
+  says: "4,000,000 sUSN per 28,800-second window, all of it unused at the block"
+  for:
+  - what
+  - justification
+  - notes
+- id: limiter-owner
+  call: "0xe8c94fa4fedfa21b1d0d0dd78e41bce9d99d959f"
+  fn: "owner()(address)"
+  is: "0x398dcddae394198e6f81d6d8f827cf93b60fb5ae"
+  says: "the rate limiter's owner can raise or reset the window"
+  for:
+  - justification
+  - notes
+- id: limiter-zero
+  source: "0xe8c94fa4fedfa21b1d0d0dd78e41bce9d99d959f"
+  file: "contracts/BridgeRateLimiter.sol"
+  line: 127
+  has: "if (rl.limit == 0) return;"
+  says: "an unset bucket would let anything through, so the 4,000,000 window is the whole bound"
+  for:
+  - what
+  - notes
+- id: asset
+  call: "0xe24a3dc889621612422a64e6388927901608b91d"
+  fn: "asset()(address)"
+  is: "0xda67b4284609d2d48e5d10cfac411572727dc1ed"
+  says: "the vault's asset is the USN token"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -142,6 +176,7 @@ The vault (proxy, implementation 0xef2ea425) is an ERC-4626 over USN and its own
 - Sourcify/Blockscout for 0xe24a3dc889621612422a64e6388927901608b91d: verified, name TransparentUpgradeableProxy
 - Sourcify/Blockscout for 0xef2ea4250b7ce4d0aa9ca70607ecef278c6eab15: verified, name StakingVaultOFTUpgradeableHyperlane
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
+- The rate limiter 0xe8c94fa4 allows 4,000,000 sUSN per 28,800-second window for eid 30165 with all of it unused at the block, and its owner 0x398dcdda (the vault's endpoint delegate) can change that. The vault's asset is USN; neither its verified source nor the chain names an operator (the explorer tags the USN token "Noon USN", a lead only), so `project` stays empty.
 - Found for issue #404 from XATU traces of lzReceive calls by EndpointV2, blocks 25,940,000 to 26,588,000.
 - The same release runs from Hyperlane in handle (lines 353-382), behind its own ISM; this card covers the LayerZero path only.
 
@@ -149,8 +184,4 @@ The vault (proxy, implementation 0xef2ea425) is an ERC-4626 over USN and its own
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #404; proposed MEDIUM.
-
-### Questions
-
-- How much does the rate limiter 0xe8c94fa4 let through per window from eid 30165? That bounds a forged release.
-- Who operates the vault? contract.project is empty.
+- 2026-12-09: the rate limiter's window read at the block and the operator not established; confirmed.

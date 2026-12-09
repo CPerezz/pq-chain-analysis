@@ -2,7 +2,7 @@
 id: overlayertether-b17ee7d0-dvn-share-mint
 format: 2
 title: "Overlayer USDT+ hub mints on forgeable DVN signatures, capped by outflow"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged delivery mints USDT+ up to what was bridged out; the delegate can switch DVNs."
 category: quantum-exposure
@@ -118,6 +118,83 @@ checks:
   for:
   - what
   - notes
+- id: backing-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb8ea72da327dd398c4d0b050562a93539730c79c"]
+  is: 0
+  says: "the backing contract holds no USDT"
+  for:
+  - what
+  - justification
+  - notes
+- id: backing-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb8ea72da327dd398c4d0b050562a93539730c79c"]
+  is: 0
+  says: "the backing contract holds no USDC"
+  for:
+  - what
+  - justification
+  - notes
+- id: backing-ausdt
+  call: "0x23878914efe38d27c4d67ab83ed1b93a74d4086a"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb8ea72da327dd398c4d0b050562a93539730c79c"]
+  is: 0
+  says: "the backing contract holds no aUSDT"
+  for:
+  - what
+  - justification
+  - notes
+- id: backing-ausdc
+  call: "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb8ea72da327dd398c4d0b050562a93539730c79c"]
+  is: 0
+  says: "the backing contract holds no aUSDC"
+  for:
+  - what
+  - justification
+  - notes
+- id: backing-dai
+  call: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb8ea72da327dd398c4d0b050562a93539730c79c"]
+  is: 0
+  says: "the backing contract holds no DAI"
+  for:
+  - what
+  - justification
+  - notes
+- id: backing-weth
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb8ea72da327dd398c4d0b050562a93539730c79c"]
+  is: 0
+  says: "the backing contract holds no WETH"
+  for:
+  - what
+  - justification
+  - notes
+- id: backing-code
+  code: "0xb8ea72da327dd398c4d0b050562a93539730c79c"
+  is: contract
+  bytes: 21397
+  says: "the backing contract is deployed, 21,397 bytes, unverified"
+  for:
+  - notes
+- id: arith
+  source: "0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc"
+  file: "OverlayerTether.sol"
+  line: 9
+  has: "pragma solidity >=0.8.0;"
+  says: "checked arithmetic, so the totalBridgedOut decrement reverts below zero and caps a mint at what was bridged out"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -158,14 +235,12 @@ OverlayerTether is an OFT over USDT collateral. _credit (lines 8499-8508) calls 
 - owner() at block 26,588,000: 0xe22a17f54546e5742deca509cdfa6df55a9a2131
 - Sourcify/Blockscout for 0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc: verified, name OverlayerTether
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
+- The backing contract 0xb8ea72da holds 0 USDT, USDC, aUSDT, aUSDC, DAI and WETH at the block, so a forged USDT+ redeems for nothing until it is funded. The mint itself is capped at totalBridgedOut (540.47 by the block) because _credit decrements it under checked arithmetic and reverts below zero.
 - Found for issue #404 from XATU traces of lzReceive calls by EndpointV2, blocks 25,940,000 to 26,588,000.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #404; proposed MEDIUM.
+- 2026-12-09: the backing contract read at the block as holding none of the six collateral tokens; the mint cap confirmed by checked arithmetic; confirmed.
 - 2026-12-09: redeem path and value basis added for issue #404 (lead, 2026-12-09: minting shares counts as a release).
-
-### Questions
-
-- What does the backing contract 0xb8ea72da hold? It is unverified and held no USDC or aUSDC at the block, so the value behind redemption is not established.

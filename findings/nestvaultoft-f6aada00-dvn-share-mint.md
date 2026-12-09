@@ -2,7 +2,7 @@
 id: nestvaultoft-f6aada00-dvn-share-mint
 format: 2
 title: "Plume Nest vault mints shares on forgeable DVN signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged delivery mints vault shares, but holders cannot start a redemption at the block; the delegate can switch DVNs."
 category: quantum-exposure
@@ -114,6 +114,52 @@ checks:
   for:
   - what
   - evidence-1
+- id: authority
+  call: "0xf6aada00bc2a206f06bce86ddd8348b70daa1059"
+  fn: "authority()(address)"
+  is: "0xbe4c092a785b5c929fb1d2eda63b41ccc497601f"
+  says: "the registry that decides who may call the vault"
+  for:
+  - what
+  - notes
+- id: roles-instant
+  call: "0xbe4c092a785b5c929fb1d2eda63b41ccc497601f"
+  fn: "getRolesWithCapability(address,bytes4)(bytes32)"
+  args: ["0xf6aada00bc2a206f06bce86ddd8348b70daa1059", "0x77a84317"]
+  is: "0x0000000000000000000000000000000000000000000000000000000000001080"
+  says: "instantRedeem belongs to roles 7 and 12"
+  for:
+  - what
+  - justification
+  - notes
+- id: roles-request
+  call: "0xbe4c092a785b5c929fb1d2eda63b41ccc497601f"
+  fn: "getRolesWithCapability(address,bytes4)(bytes32)"
+  args: ["0xf6aada00bc2a206f06bce86ddd8348b70daa1059", "0x7d41c86e"]
+  is: "0x0000000000000000000000000000000000000000000000000000000000001080"
+  says: "requestRedeem belongs to the same two roles"
+  for:
+  - what
+  - notes
+- id: pull-instant
+  source: "0xd282fb66e56cf2873a75fbb2e15d785c5901c0b2"
+  file: "contracts/NestVaultCore.sol"
+  line: 348
+  has: "ERC20(address(SHARE)).safeTransferFrom(_owner, address(this), _shares);"
+  says: "instantRedeem pulls the shares from their owner, so it needs that owner's approval"
+  for:
+  - what
+  - justification
+  - notes
+- id: pull-request
+  source: "0xd282fb66e56cf2873a75fbb2e15d785c5901c0b2"
+  file: "contracts/NestVaultCore.sol"
+  line: 291
+  has: "ERC20(address(SHARE)).safeTransferFrom(_owner, address(this), _shares);"
+  says: "requestRedeem pulls them the same way"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -155,14 +201,12 @@ NestVaultOFT (implementation 0xd282fb66) is a NestVaultCore with OFTCoreUpgradea
 - Sourcify/Blockscout for 0xf6aada00bc2a206f06bce86ddd8348b70daa1059: verified, name TransparentUpgradeableProxy
 - Sourcify/Blockscout for 0xd282fb66e56cf2873a75fbb2e15d785c5901c0b2: verified, name NestVaultOFT
 - value at block 26,588,000: 0.00 ETH + 1 priced token = $1
+- The authority 0xbe4c092a grants instantRedeem and requestRedeem to roles 7 and 12 (bitmask 0x1080) and to nobody publicly; both functions pull the shares with safeTransferFrom(_owner, ...) (NestVaultCore.sol 291 and 348), so a role holder can redeem only shares their owner has approved. A forged delivery minted to an attacker is therefore not redeemable by a role holder without the attacker's approval; role membership is not enumerable on chain, and the registry and the vault share the owner 0xa08a0dc4.
 - Found for issue #404 from XATU traces of lzReceive calls by EndpointV2, blocks 25,940,000 to 26,588,000.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #404; proposed MEDIUM.
+- 2026-12-09: the two roles read from the registry and both functions shown to pull the shares from their owner; confirmed.
 - 2026-12-09: redeem path and value basis added for issue #404 (lead, 2026-12-09: minting shares counts as a release).
-
-### Questions
-
-- Which roles may call instantRedeem and requestRedeem here, and would they redeem shares a forged delivery minted? Without a public redeem path the card claims no direct loss.
