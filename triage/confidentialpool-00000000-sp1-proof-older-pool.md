@@ -106,6 +106,24 @@ checks:
   says: the source names the Tacit system
   for:
   - notes
+- id: own-proof
+  source: '0x0000000098a73197b3255ad9db1ed8544410f5ba'
+  file: src/ConfidentialPool.sol
+  line: 315
+  has: 'That proof is the depositor''s OWN wrap/shield op'
+  says: a holder's exit proof is its own operation, made from its own note material
+  for:
+  - justification
+  - notes
+- id: settle-open
+  source: '0x0000000098a73197b3255ad9db1ed8544410f5ba'
+  file: src/ConfidentialPool.sol
+  lines: [1748, 1751]
+  has: 'nonReentrant'
+  says: settle takes only a reentrancy guard, no caller role
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -129,7 +147,7 @@ This earlier version of Tacit's confidential pool holds deposits as private note
 
 ### Mechanism
 
-settle (ConfidentialPool.sol line 1748) runs _settle, which calls SP1_VERIFIER.verifyProof(PROGRAM_VKEY, publicValues, proofBytes) (line 1760) and pays each withdrawal through _payoutCk (line 2169). SP1_VERIFIER is an immutable (line 159); the runtime code holds 0xb69f2584, the v6.1.0 Groth16 verifier, so the gateway owner cannot freeze its route for this pool. This version has no successor or steward: nothing can change it, and only holders exiting protect what it holds. Rated HIGH as the later pool 0x000000000ed1eabd is (pooled funds whose fix needs many independent parties).
+settle (ConfidentialPool.sol line 1748) runs _settle, which calls SP1_VERIFIER.verifyProof(PROGRAM_VKEY, publicValues, proofBytes) (line 1760) and pays each withdrawal through _payoutCk (line 2169). SP1_VERIFIER is an immutable (line 159); the runtime code holds 0xb69f2584, the v6.1.0 Groth16 verifier, so the gateway owner cannot freeze its route for this pool. This version has no successor or steward: nothing can change it, and only holders exiting protect what it holds. Rated HIGH as the later pool 0x000000000ed1eabd is (pooled funds whose fix needs many independent parties). A holder needs no one else to exit: settle has no caller role (1748-1751), and the exit proof is the holder's own operation, made from its own note material (315-317), so every holder can move: HIGH, not CRITICAL.
 
 ### Checks
 
@@ -142,12 +160,10 @@ settle (ConfidentialPool.sol line 1748) runs _settle, which calls SP1_VERIFIER.v
 - Verifier: the runtime code embeds 0xb69f2584 (v6.1.0), which embeds BN254's modulus.
 - Upgradeability: no upgradeTo or upgradeToAndCall selector; the source calls the pool immutable (line 853). successor() reverts: this version has none.
 - Found from XATU traces: 136 transactions in which it calls 0xb69f2584, blocks 25,940,000 to 26,588,000, the last at block 25,982,599.
+- Exit: settle carries only nonReentrant; line 315 says the consuming proof is the depositor's own op.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #350; proposed HIGH.
-
-### Questions
-
-- Can every holder exit unaided, or does exiting need the batch provers? If holders cannot all move, CRITICAL applies.
+- 2026-12-09: established that a holder can exit with a proof it makes itself (lead's question on #364); HIGH stands.

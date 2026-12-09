@@ -133,6 +133,24 @@ checks:
   says: the source names the Tacit system
   for:
   - notes
+- id: own-proof
+  source: '0x000000000ed1eabd231be41d93b719056f7febfc'
+  file: src/ConfidentialPool.sol
+  line: 308
+  has: 'That proof is the depositor''s OWN wrap/shield op'
+  says: a holder's exit proof is its own operation, made from its own note material
+  for:
+  - justification
+  - notes
+- id: settle-open
+  source: '0x000000000ed1eabd231be41d93b719056f7febfc'
+  file: src/ConfidentialPool.sol
+  lines: [1757, 1760]
+  has: 'nonReentrant'
+  says: settle takes only a reentrancy guard, no caller role
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -156,7 +174,7 @@ This pool holds deposits of ETH and tokens as private notes and pays withdrawals
 
 ### Mechanism
 
-settle (ConfidentialPool.sol line 1757) runs _settle, which calls SP1_VERIFIER.verifyProof(PROGRAM_VKEY, publicValues, proofBytes) (line 1769), decodes the public values, and pays each withdrawal through _payoutCk (line 2177) and the fees to the caller (line 2181). SP1_VERIFIER and PROGRAM_VKEY are immutables (lines 154-155); the runtime code holds 0xb69f2584, the v6.1.0 Groth16 verifier, so Succinct's gateway owner cannot freeze its route for this pool. A reserve floor (line 2173) bounds total spends to leaves ever created, not the value a forged withdrawal names. The only privileged role is the lineage steward, which can deploy one successor generation (createNextGen, line 1129) and retire this one; it cannot touch escrow, and exits stay open after retirement (lines 1089, 1104-1106). So a successor with a post-quantum verifier protects only holders who exit to it: rated HIGH (pooled funds whose fix needs many independent parties).
+settle (ConfidentialPool.sol line 1757) runs _settle, which calls SP1_VERIFIER.verifyProof(PROGRAM_VKEY, publicValues, proofBytes) (line 1769), decodes the public values, and pays each withdrawal through _payoutCk (line 2177) and the fees to the caller (line 2181). SP1_VERIFIER and PROGRAM_VKEY are immutables (lines 154-155); the runtime code holds 0xb69f2584, the v6.1.0 Groth16 verifier, so Succinct's gateway owner cannot freeze its route for this pool. A reserve floor (line 2173) bounds total spends to leaves ever created, not the value a forged withdrawal names. The only privileged role is the lineage steward, which can deploy one successor generation (createNextGen, line 1129) and retire this one; it cannot touch escrow, and exits stay open after retirement (lines 1089, 1104-1106). So a successor with a post-quantum verifier protects only holders who exit to it: rated HIGH (pooled funds whose fix needs many independent parties). A holder needs no one else to exit: settle has no caller role (1757-1760), and the exit proof is the holder's own operation, made from its own note material (308-310), so every holder can move: HIGH, not CRITICAL.
 
 ### Checks
 
@@ -170,13 +188,14 @@ settle (ConfidentialPool.sol line 1757) runs _settle, which calls SP1_VERIFIER.v
 - Upgradeability: no upgradeTo or upgradeToAndCall selector; the source calls the pool immutable (line 872). The DELEGATECALL the scaffold saw goes to ReflectionLib.
 - successor() is zero at block 26,588,000.
 - Found from XATU traces: 28,031 transactions in which it calls 0xb69f2584, blocks 25,940,000 to 26,588,000.
+- Exit: settle carries only nonReentrant; line 308 says the consuming proof is the depositor's own op.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #350; proposed HIGH.
+- 2026-12-09: established that a holder can exit with a proof it makes itself (lead's question on #364); HIGH stands.
 
 ### Questions
 
 - Who is the lineage steward? LINEAGE_STEWARD is an internal immutable; zero would mean the pool can never retire.
-- Can every holder exit unaided (a forced exit), or does exiting need the batch provers? If holders cannot all move, CRITICAL applies.

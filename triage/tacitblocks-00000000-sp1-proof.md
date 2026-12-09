@@ -118,6 +118,33 @@ checks:
   says: the source names Tacit
   for:
   - notes
+- id: anyone-lands
+  source: '0x00000000000a9147ffd8d41d152d730ca5f84e6c'
+  file: TacitBlocks.sol
+  line: 581
+  has: 'anyone may then land a block that reaches it'
+  says: once a queued entry waits past FORCE_DELAY + WINDOW, anyone may land a block
+  for:
+  - justification
+  - notes
+- id: public-state
+  source: '0x00000000000a9147ffd8d41d152d730ca5f84e6c'
+  file: TacitBlocks.sol
+  line: 88
+  has: 'Anyone can rebuild the chain''s state from these lists alone.'
+  says: the chain's state is public, so anyone can prove the next block
+  for:
+  - justification
+  - notes
+- id: force
+  source: '0x00000000000a9147ffd8d41d152d730ca5f84e6c'
+  file: TacitBlocks.sol
+  line: 532
+  has: 'function force(bytes calldata payload) external nonReentrant {'
+  says: a holder posts its own spend to the queue
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -141,7 +168,7 @@ This contract lands the blocks of Tacit's private chain and holds the TAC its no
 
 ### Mechanism
 
-land (TacitBlocks.sol 579-676) calls VERIFIER.verifyProof(BLOCK_VKEY, publicValues, proof) (587), checks the block follows the state, time and queue the contract keeps, then credits each exit to owed (643); withdraw (701-707) transfers the owed TAC. VERIFIER is an immutable (163) and VERIFIER() returns 0xb69f2584, the v6.1.0 verifier; the deploy comment (320) says it is never an upgradeable gateway, so the gateway owner cannot freeze its route. The contract is no proxy and all configuration is immutable. A forged proof for a block whose exits name the attacker drains the TAC. The fix is a successor that holders move their notes to: pooled funds whose fix needs many independent parties, HIGH. The current turn's leader lands first; after WINDOW without a block, anyone may land.
+land (TacitBlocks.sol 579-676) calls VERIFIER.verifyProof(BLOCK_VKEY, publicValues, proof) (587), checks the block follows the state, time and queue the contract keeps, then credits each exit to owed (643); withdraw (701-707) transfers the owed TAC. VERIFIER is an immutable (163) and VERIFIER() returns 0xb69f2584, the v6.1.0 verifier; the deploy comment (320) says it is never an upgradeable gateway, so the gateway owner cannot freeze its route. The contract is no proxy and all configuration is immutable. A forged proof for a block whose exits name the attacker drains the TAC. The fix is a successor that holders move their notes to: pooled funds whose fix needs many independent parties, HIGH. The current turn's leader lands first; after WINDOW without a block, anyone may land. A holder needs no one else to exit: it posts its spend with force (532), and once that entry has waited FORCE_DELAY + WINDOW anyone may land a block reaching it (580-581), proven from the published lists (88), so every holder can move: HIGH, not CRITICAL.
 
 ### Checks
 
@@ -155,12 +182,10 @@ land (TacitBlocks.sol 579-676) calls VERIFIER.verifyProof(BLOCK_VKEY, publicValu
 - TAC held 660,604.59, equal to inChain(); TAC is unpriced, so value.usd is 0.
 - Found from XATU traces: 2,508 transactions in which it calls 0xb69f2584, blocks 25,940,000 to 26,588,000.
 - Not this card: the KZG blob openings, under their own pattern (tacitblocks-00000000-blob-kzg-opening, open).
+- Exit: force (line 532) queues a holder's spend; line 581 lets anyone land a block reaching an overdue entry; line 88 says the state is public.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #350; proposed HIGH.
-
-### Questions
-
-- Can every holder exit unaided (force, line 532, queues an entry a later block must reach, but a block still needs a proof)? If holders cannot all move, CRITICAL applies.
+- 2026-12-09: established that a holder can exit by forcing its spend and landing the block itself (lead's question on #364); HIGH stands.

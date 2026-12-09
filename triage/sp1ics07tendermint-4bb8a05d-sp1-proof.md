@@ -23,9 +23,9 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 0
+  usd: 431680
   whose: users
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -190,16 +190,16 @@ updateClient (SP1ICS07Tendermint.sol 111-145) checks the update program key, sto
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - VERIFIER() is the gateway 0x397a5f7f; routes(0x4388a21c) is v6.1.0, unfrozen.
 - Router getClient(cosmoshub-0) is this client; getIBCApp(transfer) is 0xa348cfe7, whose cosmoshub-0 escrow is 0x0fa75c2c.
-- Escrow at block 26,588,000: 25.98 WETH, 7.13 WBTC, 4,379 USDT, 138 USDC; no ETH. value.usd counts what the client holds ($0).
+- Escrow at block 26,588,000: 25.98 WETH, 7.13 WBTC, 4,379 USDT, 138 USDC; no ETH. value.usd ($431,680, basis escrow) is the escrow's ETH and priced tokens (11 of them), read by tools/new_finding.py's value reader on 0x0fa75c2c; the client itself holds $0. The escrowed tokens are users': what they sent to the Cosmos Hub over IBC.
 - Found from XATU traces: 1,703 transactions in which it calls the gateway, blocks 25,940,000 to 26,588,000; the router is its caller.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #350; proposed LOW.
+- 2026-12-09: value.basis set to escrow, value.usd to the cosmoshub-0 escrow's priced holdings (lead on #364).
 
 ### Questions
 
 - Who holds the router's authority (its AccessManager), and the PROOF_SUBMITTER and relayer roles?
-- Should value.basis be escrow, counting the cosmoshub-0 escrow, rather than what the client holds?
 - Which team runs this deployment? Not established from source.
