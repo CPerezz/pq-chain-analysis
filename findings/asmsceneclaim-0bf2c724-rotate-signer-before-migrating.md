@@ -97,7 +97,7 @@ checks:
   call: '0x0bf2c724b3cdf1eeb9e0ebce2f4bcfdeded4bcd9'
   fn: 'state()(uint8)'
   is: 0
-  says: At the block state() is false, so the guard fails
+  says: At the block state() is 0, so the guard fails
   for:
   - what
   - evidence-2
@@ -143,7 +143,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(state == State.PrivateClaim, \"claim is not active\");') that fails at the block ( fn: 'state()(uint8)'  is: 0 ); the owner, an account without code, can reopen it ('function setClaimToPrivate() public onlyOwner {'). Every claim is backed by a check that passed on the node."
-  claims: "d062ec01dc683d140836d1c86dac02a7b12ce9e12155b200edd501784c3be3e3"
+  claims: "e54c29f875f4b49a65df7eaf10ec437e571255b65dcdf4492ac7d2457283eb61"
 related: []
 ---
 
@@ -167,7 +167,7 @@ _verify (contracts/Contract.sol, line 86) recovers a signer on line 91 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- The signature path is dormant: state() is false, Closed, so privateClaim, the signed entry, reverts at line 110. The owner, an account without code that has sent transactions, can reopen them with setClaimToPrivate (line 57); the path is not closed for good.
+- The signature path is dormant: state() is 0, Closed, so privateClaim, the signed entry, reverts at line 110. The owner, an account without code that has sent transactions, can reopen them with setClaimToPrivate (line 57); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 

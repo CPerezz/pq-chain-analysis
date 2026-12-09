@@ -106,7 +106,7 @@ checks:
   call: '0x89b215381cec720b0f01e1479a77f3dffea59f36'
   fn: 'phase()(uint8)'
   is: 1
-  says: At the block phase() is true, so the guard fails
+  says: At the block phase() is 1, so the guard fails
   for:
   - what
   - evidence-2
@@ -145,7 +145,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(phase == SalePhase.Whitelist, \"Whitelist Not Active\");') that fails at the block ( fn: 'phase()(uint8)'  is: 1 ); the owner, an account without code, can reopen it ('function setSalePhase(SalePhase _phase) external onlyOwner {'). Every claim is backed by a check that passed on the node."
-  claims: "506fc14fd2762c4edfe013eb754bbb48de4a550db6f9a3e5d64bcad06dd7085b"
+  claims: "fba04bcb2d0d767a59e78e17575a7c3bd217ba34a908265cd3c3d933165423f2"
 related: []
 ---
 
@@ -169,7 +169,7 @@ _isVerifiedCoupon (contracts/Atmospace.sol, line 185) recovers a signer on line 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- The signature path is dormant: phase() is true, Reserve, so mintWhitelist, the signed entry, reverts at line 258. The owner, an account without code that has sent transactions, can set the whitelist phase with setSalePhase (line 86); the path is not closed for good.
+- The signature path is dormant: phase() is 1, Reserve, so mintWhitelist, the signed entry, reverts at line 258. The owner, an account without code that has sent transactions, can set the whitelist phase with setSalePhase (line 86); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
