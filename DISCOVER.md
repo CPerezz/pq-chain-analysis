@@ -55,5 +55,7 @@ to look, never what is true (LESSONS.md).
 | Users of BN254 and BLS12-381 verifiers that keep the verifier's address in storage (rollups, bridges) | #309 |
 | KZG openings in dispute systems other than OP Stack, Arbitrum and Kailua | #310 |
 | Randomness from beacons on pairing curves (drand on BLS12-381, BN254 VRFs) and what draws from them | in progress (`CPerezz:01a257fe`, on #209) |
+| Another chain's validator signatures checked directly on Ethereum (bridges, light clients) | #324 |
+| Paymasters and relayers that pay on an operator's ECDSA signature | #325 |
 | Control of a contract by a plain ECDSA account (admin, upgrader, minter): in scope? | a decision for the owners |
 | Ethereum tokens backed by assets held under pre-quantum keys on another chain: in scope? | a decision for the owners |
