@@ -4,7 +4,7 @@ format: 2
 title: 'NFT721A: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The supply is full. If the owner raises the cap, a signer with real code breaks mints; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,74 @@ checks:
   - evidence-3
   - justification
   - what
+- id: cap-condition
+  source: '0x87937af71fb58217a7aad3674b69c60795cec4bc'
+  file: contracts/NFT721A.sol
+  line: 58
+  has: _currentIndex + quantity <= maxCount,
+  says: mint needs the next tokens within maxCount
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: cap
+  call: '0x87937af71fb58217a7aad3674b69c60795cec4bc'
+  fn: maxCount()(uint256)
+  is: '1960'
+  says: The cap is 1,960 tokens
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: minted
+  storage: '0x87937af71fb58217a7aad3674b69c60795cec4bc'
+  slot: 0
+  is: '0x00000000000000000000000000000000000000000000000000000000000007a8'
+  says: _currentIndex (slot 0) is 1,960, so no quantity fits
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: cap-setter
+  source: '0x87937af71fb58217a7aad3674b69c60795cec4bc'
+  file: contracts/NFT721A.sol
+  lines:
+  - 21
+  - 23
+  has: 'function setMaxCount(uint256 _maxCount) public onlyOwner {'
+  says: The owner can raise the cap
+  for:
+  - what
+  - action
+  - evidence-2
+  - justification
+  - notes
+- id: owner
+  call: '0x87937af71fb58217a7aad3674b69c60795cec4bc'
+  fn: owner()(address)
+  is: '0xdcdce122475376927f82f2b3d2cc43fca271a6a1'
+  says: The owner can raise the cap and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xdcdce122475376927f82f2b3d2cc43fca271a6a1'
+  is: empty
+  says: The owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0xdcdce122475376927f82f2b3d2cc43fca271a6a1'
+  min: 1
+  says: The owner has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,18 +166,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mint checks ecrecover against stored signer (NFT721A.sol:110,118) with no 1271 path; owner-only setSigner (line 31) rotates it; signer 0x956e\u2026ecc8 has no code and the owner is live"
   claims: "11c210263a3341df710ed1c2a3dde13a217070ba3367bb44d3e8b6e05e857602"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint's matchAddressSigner (NFT721A.sol:110) is the only recover; _currentIndex 1960 = maxCount; live EOA owner can setMaxCount and setSigner"
+  claims: "25e37ca2d0e56b0ac981586ee380244e435db755c80099f4e685d33da3654bc6"
 related: []
 ---
 
 ## What happens
 
-NFT721A checks an ECDSA signature in matchAddressSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+NFT721A's mint, its only signed function, is dormant: all 1,960 tokens of the cap exist. The owner can raise the cap; then mints need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [matchAddressSigner](https://etherscan.io/address/0x87937af71fb58217a7aad3674b69c60795cec4bc#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x87937af71fb58217a7aad3674b69c60795cec4bc#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x956e…ecc8](https://etherscan.io/address/0x956e09208c07caacab72f2cca39b3ed0769fecc8), an account without code.
+- [mint](https://etherscan.io/address/0x87937af71fb58217a7aad3674b69c60795cec4bc#code) needs the new tokens within the cap, then checks an ECDSA signature against the stored signer.
+- [setMaxCount and setSigner](https://etherscan.io/address/0x87937af71fb58217a7aad3674b69c60795cec4bc#code) raise the cap and replace the signer; only the owner can call them.
+- The cap is 1,960 and 1,960 tokens exist; the owner is [0xdcdc…a6a1](https://etherscan.io/address/0xdcdce122475376927f82f2b3d2cc43fca271a6a1), an account without code.
 
 ## Reviewer notes
 
@@ -121,7 +195,7 @@ matchAddressSigner (contracts/NFT721A.sol, line 105) recovers a signer on line 1
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: mint (line 58) needs _currentIndex + quantity <= maxCount; both are 1,960 at the block, and _currentIndex never falls. matchAddressSigner is called only from mint. The owner (no code, has sent transactions) can raise the cap with setMaxCount (lines 21 to 23).
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +203,4 @@ matchAddressSigner (contracts/NFT721A.sol, line 105) recovers a signer on line 1
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the full supply (1,960 of a 1,960 cap) and how it reopens; migration notice and rating stand.

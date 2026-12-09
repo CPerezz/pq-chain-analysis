@@ -4,7 +4,7 @@ format: 2
 title: 'MysticWizards: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Presale is off (isPublic is true). If the owner reopens it, a signer with real code breaks it; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,98 @@ checks:
   - evidence-3
   - justification
   - what
+- id: presale-condition
+  source: '0xbe6a2f5960b27c7fde12e073d61b962d9c6c3cb7'
+  file: MysticWizards.sol
+  line: 82
+  has: 'require(!isPublic, "is_public");'
+  says: The signed shop runs only while the public sale is off, before the signature is checked
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: public-on
+  call: '0xbe6a2f5960b27c7fde12e073d61b962d9c6c3cb7'
+  fn: isPublic()(bool)
+  is: 'true'
+  says: The public sale is on at the block, so the signed shop reverts
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: closed-flag
+  call: '0xbe6a2f5960b27c7fde12e073d61b962d9c6c3cb7'
+  fn: isClosed()(bool)
+  is: 'false'
+  says: The sale is not closed
+  for:
+  - notes
+- id: supply-next
+  call: '0xbe6a2f5960b27c7fde12e073d61b962d9c6c3cb7'
+  fn: nextToken()(uint256)
+  is: '752'
+  says: 752 tokens minted
+  for:
+  - notes
+- id: supply-max
+  call: '0xbe6a2f5960b27c7fde12e073d61b962d9c6c3cb7'
+  fn: maxTokens()(uint256)
+  is: '7777'
+  says: The cap is 7,777
+  for:
+  - notes
+- id: public-price
+  call: '0xbe6a2f5960b27c7fde12e073d61b962d9c6c3cb7'
+  fn: price()(uint256)
+  is: '60000000000000000'
+  says: The public price is 0.06 ETH while the public sale is on
+  for:
+  - notes
+- id: presale-price
+  call: '0xbe6a2f5960b27c7fde12e073d61b962d9c6c3cb7'
+  fn: presalePrice()(uint256)
+  is: '50000000000000000'
+  says: The presale price is 0.05 ETH
+  for:
+  - notes
+- id: public-setter
+  source: '0xbe6a2f5960b27c7fde12e073d61b962d9c6c3cb7'
+  file: Hashku.sol
+  lines:
+  - 225
+  - 226
+  has: 'function setIsPublic(bool _public) external virtual onlyOwner { isPublic = _public;'
+  says: The owner can turn the public sale off and the presale back on
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xbe6a2f5960b27c7fde12e073d61b962d9c6c3cb7'
+  fn: owner()(address)
+  is: '0xc2491bcfb6c05c8596bf35352ca99367aae0aaf9'
+  says: The owner can reopen the presale and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xc2491bcfb6c05c8596bf35352ca99367aae0aaf9'
+  is: empty
+  says: The owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0xc2491bcfb6c05c8596bf35352ca99367aae0aaf9'
+  min: 1
+  says: The owner's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,19 +181,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signed shop needs !isPublic (MysticWizards.sol:82), isPublic true; live EOA owner can setIsPublic(false) and setVerifySigner (Hashku.sol:225,273)"
+  claims: "824d8fea130d187f7c98e88b634793cb9c24639f08abbc2e91d1aa4489434fa4"
 related: []
 ---
 
 ## What happens
 
-MysticWizards checks an ECDSA signature in verifySignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setVerifySigner changes the signer.
+MysticWizards's presale shop, its only signed function, is closed while the public sale is on. The owner can reopen the presale; then shop needs the stored signer's ECDSA signature and fails if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [verifySignature](https://etherscan.io/address/0xbe6a2f5960b27c7fde12e073d61b962d9c6c3cb7#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setVerifySigner](https://etherscan.io/address/0xbe6a2f5960b27c7fde12e073d61b962d9c6c3cb7#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x9441…0df7](https://etherscan.io/address/0x9441ac38201d9249ae2568b5fa4dddd8f6850df7), an account without code.
+- [shop(amount, signature)](https://etherscan.io/address/0xbe6a2f5960b27c7fde12e073d61b962d9c6c3cb7#code) runs only while isPublic is false, then checks an ECDSA signature against the stored signer.
+- [setIsPublic and setVerifySigner](https://etherscan.io/address/0xbe6a2f5960b27c7fde12e073d61b962d9c6c3cb7#code) reopen the presale and replace the signer; only the owner can call them.
+- isPublic is true at the block; the owner is [0xc249…0af9](https://etherscan.io/address/0xc2491bcfb6c05c8596bf35352ca99367aae0aaf9), an account without code.
 
 ## Reviewer notes
 
@@ -113,7 +211,7 @@ verifySignature (Hashku.sol, line 279) recovers a signer on line 284 and tests i
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-01-29, recovering 0x9441…0df7; 20 transactions called the address in the 90 days before the block.
+- The signature path is dormant: isPublic() is true and shop(amount, signature) requires !isPublic (MysticWizards.sol line 82); recovery runs only in verifySignature. isClosed is false and supply leaves room (752 of 7,777). The unsigned public shop costs 0.06 ETH against the presale's 0.05 ETH, so it is not the same terms. The owner, an account without code that has sent transactions, can call setIsPublic(false) (Hashku.sol lines 225-226); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +219,4 @@ verifySignature (Hashku.sol, line 279) recovers a signer on line 284 and tests i
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the presale closed while isPublic is true and the owner's setIsPublic to reopen it; migration notice and rating stand.

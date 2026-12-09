@@ -4,7 +4,7 @@ format: 2
 title: 'FinnCotton: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The signed mint is closed: both of its phases are paused. The owner reopens it with setPauses.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,84 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-1
+  source: '0x96dd2668e6bf33ead3f1ea87f02a2f4327983068'
+  file: FinnCotton.sol
+  lines: [2065, 2069]
+  has: 'if(!whiteListPause && mintStatus == 2){'
+  says: The whitelist branch needs whiteListPause false
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-2
+  source: '0x96dd2668e6bf33ead3f1ea87f02a2f4327983068'
+  file: FinnCotton.sol
+  lines: [2069, 2074]
+  has: 'revert("INVALID_SPECIAL_MINT_1");'
+  says: With both phases paused every specialMint reverts
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-3
+  call: '0x96dd2668e6bf33ead3f1ea87f02a2f4327983068'
+  fn: whiteListPause()(bool)
+  is: true
+  says: The whitelist phase is paused at the block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-4
+  call: '0x96dd2668e6bf33ead3f1ea87f02a2f4327983068'
+  fn: freeMintPause()(bool)
+  is: true
+  says: The freemint phase is paused at the block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-5
+  source: '0x96dd2668e6bf33ead3f1ea87f02a2f4327983068'
+  file: FinnCotton.sol
+  line: 2170
+  has: function setPauses(bool publicPause_, bool whiteListPause_,bool freeMintPause_) public onlyOwner
+  says: Only the owner can unpause the phases
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-6
+  call: '0x96dd2668e6bf33ead3f1ea87f02a2f4327983068'
+  fn: owner()(address)
+  is: '0xc1de4fb90446c8c8cc92cc8ae270e8ae3d7dcc9a'
+  says: The owner at the block
+  for:
+  - action
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-7
+  code: '0xc1de4fb90446c8c8cc92cc8ae270e8ae3d7dcc9a'
+  is: empty
+  says: The owner is an account without code
+  for:
+  - action
+  - notes
+- id: guard-8
+  nonce: '0xc1de4fb90446c8c8cc92cc8ae270e8ae3d7dcc9a'
+  is: 73
+  says: The owner has sent 73 transactions
+  for:
+  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,17 +167,23 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25b38-79e8, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: source shows specialMint recovers the signer (FinnCotton.sol:2062) then hits the else revert (:2074) while both phases are paused, and the node reads whiteListPause true and freeMintPause true at the block"
+  claims: "69b23c4b70474d77ca548aa62a1f976108a40032c5f5d7ae1eda2735c6dde7e6"
 related: []
 ---
 
 ## What happens
 
-FinnCotton accepts a call to specialMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+FinnCotton's specialMint takes an ECDSA signature and then reverts: both of its mint phases are paused. The owner reopens them with setPauses. If the signer then takes real code its ECDSA signatures fail; an EIP-7702 delegation still works.
 
 ## Evidence
 
-- [specialMint](https://etherscan.io/address/0x96dd2668e6bf33ead3f1ea87f02a2f4327983068#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
+- [specialMint](https://etherscan.io/address/0x96dd2668e6bf33ead3f1ea87f02a2f4327983068#code) takes a signature but reverts while both of its phases are paused; the owner unpauses them with setPauses.
 - [setSigner](https://etherscan.io/address/0x96dd2668e6bf33ead3f1ea87f02a2f4327983068#code) changes the signer; only the owner can call it.
 - The signer at the block is [0x00a5…8baf](https://etherscan.io/address/0x00a5bac26c0be6a598d0e524725c85ad8f188baf), an account without code.
 
@@ -113,6 +197,7 @@ specialMint (FinnCotton.sol, line 2058) recovers a signer on line 2062 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
+- Dormant: specialMint reverts at the block after the signature check: whiteListPause and freeMintPause are both true, so both branches fail and line 2073 reverts "INVALID_SPECIAL_MINT_1". The owner 0xc1de…cc9a (no code, nonce 73) reopens it with setPauses (line 2170).
 - Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-10-24, recovering 0x00a5…8baf; 2 transactions called the address in the 90 days before the block.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
@@ -121,3 +206,4 @@ specialMint (FinnCotton.sol, line 2058) recovers a signer on line 2062 and tests
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: states the signed mint closed at the card block (both phases paused) and its reopening condition.

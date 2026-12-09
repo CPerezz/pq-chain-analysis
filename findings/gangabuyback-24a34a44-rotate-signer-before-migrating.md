@@ -4,7 +4,7 @@ format: 2
 title: 'GangaBuyback: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The buyback holds no ETH at the block. If the owner, through an admin, reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,40 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0x24a34a4422a9a053b7fe7238ca7b3a6860c433c1'
+  file: 'GangaBuyback.sol'
+  line: 85
+  has: 'require(_amount <= balance, "GangaBuyback: Not enough balance");'
+  says: 'buyback reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: 'getEthBalance(address)(uint256)'
+  args: ['0x24a34a4422a9a053b7fe7238ca7b3a6860c433c1']
+  is: 0
+  says: 'the buyback holds 0 ETH: buyback is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0x24a34a4422a9a053b7fe7238ca7b3a6860c433c1'
+  file: 'GangaBuyback.sol'
+  lines: [61, 62]
+  has: 'function deposit() public payable onlyAdmin { require(msg.value > 0, "GangaBuyback: Not a valid amount");'
+  says: 'the owner, through an admin, can deposit ETH with deposit'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0x24a34a4422a9a053b7fe7238ca7b3a6860c433c1'
+  fn: 'owner()(address)'
+  is: '0x377cd1a239dd56a79307ffad7e05034efaa4af90'
+  says: 'the owner is an account without code'
+  for: [what, evidence-3, notes]
+- id: shut-add-admin
+  source: '0x24a34a4422a9a053b7fe7238ca7b3a6860c433c1'
+  file: 'GangaBuyback.sol'
+  lines: [53, 54]
+  has: 'function addAdminRole(address _address) external onlyOwner { admins[_address] = true;'
+  says: 'the owner can make an account an admin'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -89,17 +123,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: buyback recovers with ECDSA.recover and requires signerAddress (lines 88-89, no 1271 selector); updateSignerAddress (line 112) is onlyOwner and the owner is a live EOA (nonce 351)."
   claims: "525614135f0c742221c82f1207d2fa789806534b0bad45c6b44a086968679827"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyback is shut at the block (owner() read; GangaBuyback.sol:85); the owner, through an admin, can reopen it with deposit (line 61); recovery against the signer, no 1271 selector."
+  claims: "77c2fb39458181716d80111beac28f27204838f01f9cc17e138ac570b8af35aa"
 related: []
 ---
 
 ## What happens
 
-GangaBuyback accepts a call to buyback only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateSignerAddress changes the signer.
+GangaBuyback's buyback checks the stored signer's ECDSA signature, and at the block buyback is shut: the contract holds no ETH. The owner, through an admin, can deposit ETH; then a signer that takes real code breaks buyback. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [buyback](https://etherscan.io/address/0x24a34a4422a9a053b7fe7238ca7b3a6860c433c1#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [updateSignerAddress](https://etherscan.io/address/0x24a34a4422a9a053b7fe7238ca7b3a6860c433c1#code) changes the signer; only the owner can call it.
+- At the block the contract holds no ETH; the owner, through an admin, can deposit ETH with [deposit](https://etherscan.io/address/0x24a34a4422a9a053b7fe7238ca7b3a6860c433c1#code).
 
 ## Reviewer notes
 
@@ -111,7 +152,7 @@ buyback (contracts/GangaBuyback.sol, line 83) recovers a signer on line 88 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: the contract holds 0 ETH, so buyback reverts at line 85 for any amount above 0, and it has no receive function: only an admin can refill it with deposit (line 61). The owner, an account without code that has sent transactions, can make any account an admin with addAdminRole (line 53); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +160,4 @@ buyback (contracts/GangaBuyback.sol, line 83) recovers a signer on line 88 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#588) states the shut signed path and how it reopens; migration notice and rating stand.

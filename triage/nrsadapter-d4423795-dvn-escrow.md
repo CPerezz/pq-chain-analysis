@@ -96,6 +96,7 @@ related:
 - verifiernetwork-d56e4eab-dvn-ecdsa-signers
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-8fafae7d-dvn-ecdsa-signers
+- zkbridgeoraclev2-8ddf05f9-dvn-groth16-receipt
 ---
 
 ## What happens
@@ -123,6 +124,7 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Found from XATU traces: the endpoint called lzReceive on it, and it called AIN.transfer in 68 transactions, blocks 25,940,000 to 26,588,000.
 - Config read for eid 30102 only; owner() is 0xaa80e7d05f861968fe3235cabfbf5a9a695bf6ce.
+- The optional DVN 0x8ddf05f9 has its own card: zkbridgeoraclev2-8ddf05f9-dvn-groth16-receipt.
 
 ### History
 
@@ -132,4 +134,3 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 ### Questions
 
 - Other pathways (eids) may require other DVNs; only eid 30102 was read.
-- Optional DVNs without a card here: 0x8ddf05f9. Do they verify ECDSA signatures?

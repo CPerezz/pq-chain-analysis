@@ -96,12 +96,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source and node checks settle it: OFT adapter holds 945,433 OVR, releases it in _credit on lzReceive, and eid 30302 uses 2 required + 2-of-4 optional DVNs; delegate 0x50e8160f can change them."
   claims: "1306216211e80cdc695b6466cd7df8e7e877ebd86bdfd477c6894596933c5c41"
+- who: "CPerezz:01a1f881, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: OFTAdapter._credit safeTransfers escrow on lzReceive; checks confirm 945,433 OVR, lib 0xc02ab410, 2 required + 2-of-4 optional DVNs for eid 30302, delegate can change; PQ-5 fits."
+  claims: "0fbb7cfd1ccc0e793fc86e51fd52b79a04d2fcb320485fdf9b032206fe66b1c0"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a59ba433-dvn-ecdsa-signers
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-3a4636e9-dvn-ecdsa-signers
 - dvn-a4fe5a5b-dvn-ecdsa-signers
+- dvn-9f45834f-dvn-ecdsa-signers
 ---
 
 ## What happens
@@ -129,9 +136,10 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Found from XATU traces: the endpoint called lzReceive on it, and it called OVR.transfer in 24 transactions, blocks 25,940,000 to 26,588,000.
 - Config read for eid 30302 only; owner() is 0x50e8160fb41f097910369491cd22877e5ff6698b.
+- The optional DVN 0x9f45834f has its own card: dvn-9f45834f-dvn-ecdsa-signers.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #377; proposed MEDIUM.
-- 2026-12-09: read again by CPerezz:01a1f881 (Claude, the same family as the finder's agent, by another participant): tools/verify.py passes; every required DVN has a confirmed ECDSA-quorum card, and so do three of the four optional ones, so the threshold of 2 is met without 0x9f45834f, which has no card; other pathways are outside this claim, so the questions are closed.
+- 2026-12-09: read again by CPerezz:01a1f881 (Claude, the same family as the finder's agent, by another participant): tools/verify.py passes; every required DVN has a confirmed ECDSA-quorum card, and so do three of the four optional ones, so the threshold of 2 is met without 0x9f45834f, whose own card (a candidate from #656) is a single ECDSA key; other pathways are outside this claim, so the questions are closed.
