@@ -12,10 +12,10 @@ as_of: 2026-12-08
 block: 26588000
 contract:
   address: "0x837e999606bd4b637d88e73380ac42862421e345"
-  name:
+  name: "Chainjump"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x837e999606bd4b637d88e73380ac42862421e345#code
   proxy_of:
   copies: 1
@@ -66,11 +66,11 @@ related: []
 
 ## What happens
 
-Contract 0x837e9996 checks SP1 proofs through Succinct's SP1 gateway, whose v6.1.0 route runs Groth16 on BN254. A quantum computer could forge such a proof. What it releases or records on a forged proof, and who can repoint its verifier, are not established.
+Chainjump (0x837e9996) checks SP1 proofs through Succinct's SP1 gateway, whose v6.1.0 route runs Groth16 on BN254. A quantum computer could forge such a proof. What it releases or records on a forged proof, and who can repoint its verifier, are not established.
 
 ## Evidence
 
-- [Contract 0x837e9996](https://etherscan.io/address/0x837e999606bd4b637d88e73380ac42862421e345#code) calls SP1's verifyProof (seen in its bytecode).
+- [Chainjump](https://etherscan.io/address/0x837e999606bd4b637d88e73380ac42862421e345#code) calls SP1's verifyProof (seen in its bytecode).
 - Its verifier is the [SP1 gateway](https://etherscan.io/address/0x397a5f7f3dbd538f23de225b51f532c34448da9b#code), whose v6.1.0 route goes to a Groth16 verifier over BN254.
 
 ## Reviewer notes
@@ -85,7 +85,7 @@ Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,588,000: no answer
-- Sourcify/Blockscout for 0x837e999606bd4b637d88e73380ac42862421e345: not verified
+- Sourcify/Blockscout for 0x837e999606bd4b637d88e73380ac42862421e345: verified since the scaffold, name Chainjump
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 
 ### Questions
@@ -97,3 +97,4 @@ Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
+- 2026-12-09: the address was verified after scaffolding; name Chainjump and code verified now match tools/new_finding.py.
