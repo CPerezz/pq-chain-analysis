@@ -13,6 +13,7 @@ block: 26438999
 contract:
   address: '0x0bc146385d4a1b64bf214279d7b84784f1ade72b'
   name: MZT1
+  project: mizhen
   code: verified
   code_url: https://etherscan.io/address/0x0bc146385d4a1b64bf214279d7b84784f1ade72b#code
   copies: 1
@@ -26,6 +27,13 @@ activity:
 impact: funds-locked
 evidence_level: source
 checks:
+- id: project
+  source: '0x0bc146385d4a1b64bf214279d7b84784f1ade72b'
+  file: MZT1.sol
+  line: 20
+  has: Mizhen Team
+  says: the contract's own header names the Mizhen Team
+  for: [notes]
 - id: gas
   source: '0x0bc146385d4a1b64bf214279d7b84784f1ade72b'
   file: MZT1.sol
@@ -222,6 +230,12 @@ reviews:
   rating: CRITICAL
   note: 'kept: the study lead (2026-12-01): the card now also says Provable''s two known callback senders are silent since
     early 2022 (REFUTER.md rule), backed by the sender nonce checks; nothing else changed. CRITICAL PQ-14 kept.'
+- who: "parithosh:01a257b2-4e96, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MZT1.sol:20 names Mizhen Team; 1186 fixes recovery gas, 1546-1561 gates winnerCheck on proof success, and 2081 opens the pot; pinned reads confirm the pot and credited fees."
+  claims: "0a309643400fe60bd56a0e62dd7c1431501b7b94ab0741931c42c01c0aa72e4f"
 related: []
 ---
 
@@ -243,6 +257,7 @@ guessColor adds each bet, after a 10% fee, to _totalProfitPot (line 2021) and bo
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
+- Team attribution: MZT1.sol:20 names the Mizhen Team, following the description of this game as part of the Mizhen family.
 - Ruled out: an administrator path out: administrators set names, times, gas fees and extension addresses; no administrator function moves ETH, and extendFunctionUpdate writes only block data.
 - Ruled out: other payouts: setColor and buyBlock credit block owners from the new payment, not from the existing pot; withdraw pays only dividendsOf, which grows from winningPerShare_ after a pot opening or from those block payments, and no block is painted (paintedBlockNumber 0).
 - Ruled out: an update path for the gas: the contract is no proxy and the gas is a literal in safer_ecrecover; setGasFee sets only the oracle's callback gas and price.
