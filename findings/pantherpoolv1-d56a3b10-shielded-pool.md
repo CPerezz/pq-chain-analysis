@@ -127,7 +127,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: onboardBusQueue caches a forest root after a BN254 Groth16 check (BusTree.sol 205); pool 0x5335839b inserts only on cached roots (ForestTree.sol 68-77) and spends via main; 2-of-5 Safe owns both"
+  claims: "4f994c6865bca2fe728bc0bb0d93bc602796554579ff8b5aa7e454efd465c81f"
 related: [pantherpoolv1-5335839b-groth16-bn254]
 ---
 

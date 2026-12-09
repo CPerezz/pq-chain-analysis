@@ -122,7 +122,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Dividend checks proofs with the BN254 pairing (Dividend.sol 600); ACE still maps 66561 to it and has not disabled it (disabledValidators false); owner can invalidateProof (ACE.sol 2367)"
+  claims: "549cc48f2e75778ab07b5d6a3507a2611aca0398474f2bc038154184828e6728"
 related: []
 ---
 

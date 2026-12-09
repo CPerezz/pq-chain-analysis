@@ -129,7 +129,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ACE routes 65793 here (BN254 pairing, JoinSplit.sol 593) and pays kPublic from its own balance (ACE.sol 1700); 9 registries, ACE holds 1.62 DAI and 0 WETH at 26588000"
+  claims: "bf86ad7692578ed9acad7477d53d3a122ad02a94fe0671e2616892f28fb86796"
 related: []
 ---
 

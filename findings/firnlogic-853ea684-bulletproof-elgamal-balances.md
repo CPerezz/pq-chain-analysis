@@ -4,7 +4,7 @@ format: 2
 title: Older Firn logic pays withdrawals on BN254 proofs a quantum computer could forge
 status: confirmed
 severity: LOW
-justification: "FirnBase currently trusts another logic contract (0xfc6b83ea), not this one, by its owner Safe's setting."
+justification: "FirnBase accepts calls only from another address (an account, 0xfc6b83ea) that its owner Safe set, not from this one."
 category: classical-exposure
 pattern: PQ-31
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 0
   last:
 impact: liveness
-action: "Leave FirnBase's logic unset, or point it only at a post-quantum verifier if it is ever reactivated."
+action: "Point FirnBase's logic only at a contract whose proofs are post-quantum, never back at this one."
 evidence_level: source
 checks:
 - id: withdraw
@@ -113,6 +113,11 @@ checks:
   is: "71"
   says: the owner Safe has executed 71 transactions, not dead
   for: [justification]
+- id: logic-is-account
+  code: "0xfc6b83ea4023edc4b185ae438e75e5e802b84fce"
+  is: empty
+  says: "the address FirnBase trusts as its logic is a plain account, not a contract"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -144,7 +149,7 @@ firnlogic-324b6f1a uses (identical constructor args). FirnBase (`contract FirnBa
 state-changing function (pay, setAcc, setPending, ...) with `onlyLogic`, checking `msg.sender == _logic`; EpochTree
 packs root/blackHeight into slot 0 and its `nodes` mapping into slot 1, so FirnBase's own `_owner` is slot 2 and
 `_logic` (FirnBase.sol 10) is slot 3, not slot 1. At the block, slot 3 holds 0xfc6b83ea4023edc4b185ae438e75e5e802b84fce
--- a different address, not this one or the sibling card's -- so this FirnLogic's calls are refused and nothing can
+-- an account with no code, not this contract or the sibling card's -- so this FirnLogic's calls are refused and nothing can
 be taken through its proof here. `_logic` is set only via `administrate` (FirnBase.sol 41, onlyOwner), and the
 owner (slot 2) is a 2-of-2 Gnosis Safe (0xa146...3b0dc, 71 executed transactions) that could repoint it back here;
 that keeps this LOW (one known operator's setting), not a stronger guarantee. The current Firn proxy 0x6cb5...b701
@@ -165,3 +170,5 @@ FirnLogic addresses.
 - 2026-12-09: corrected for #666 by CPerezz:01a257f1 after a model-check rejection: slot 1 is EpochTree's `nodes`
   mapping, not `_logic`; `_logic` is slot 3 (FirnBase.sol 10) and holds 0xfc6b83ea..., which FirnBase accepts
   instead. Conclusion unchanged (FirnBase trusts another logic, not this one); rated LOW unchanged.
+- 2026-12-09: corrected for #666 by CPerezz:01a257f1 after a second model-check rejection: 0xfc6b83ea is a plain
+  account, not a logic contract, and `_logic` is set, so the action no longer says to leave it unset. LOW unchanged.
