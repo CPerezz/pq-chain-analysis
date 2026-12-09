@@ -4,7 +4,7 @@ format: 2
 title: 'MCHGUMGatewayV8: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The gateway is paused at the block. If the pauser reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,40 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xeb0860422043a0b8541356a7b6f671cba9e8f85a'
+  file: 'MCHGUMGatewayV8.sol'
+  line: 1557
+  has: ') external payable whenNotPaused() {'
+  says: 'buyGUM reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xeb0860422043a0b8541356a7b6f671cba9e8f85a'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: buyGUM is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xeb0860422043a0b8541356a7b6f671cba9e8f85a'
+  file: 'MCHGUMGatewayV8.sol'
+  lines: [457, 458]
+  has: 'function unpause() public onlyPauser whenPaused { _paused = false;'
+  says: 'the pauser can unpause it with unpause'
+  for: [what, evidence-2, notes]
+- id: shut-pauser
+  call: '0xeb0860422043a0b8541356a7b6f671cba9e8f85a'
+  fn: 'isPauser(address)(bool)'
+  args: ['0xe7af11370c3bab51230d8307454350bdf6d68f4a']
+  is: true
+  says: 'the owner''s account is a pauser'
+  for: [what, notes]
+- id: shut-pauser-unpause
+  call: '0xeb0860422043a0b8541356a7b6f671cba9e8f85a'
+  data: '0x3f4ba83a'
+  from: '0xe7af11370c3bab51230d8307454350bdf6d68f4a'
+  is: '0x'
+  says: 'unpause succeeds from that pauser'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -113,12 +147,12 @@ related: []
 
 ## What happens
 
-MCHGUMGatewayV8 checks an ECDSA signature in validateSig and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setValidater changes the signer.
+MCHGUMGatewayV8's buyGUM checks the stored signer's ECDSA signature, and at the block buyGUM is shut: the gateway is paused. The pauser can unpause it; then a signer that takes real code breaks buyGUM. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [validateSig](https://etherscan.io/address/0xeb0860422043a0b8541356a7b6f671cba9e8f85a#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setValidater](https://etherscan.io/address/0xeb0860422043a0b8541356a7b6f671cba9e8f85a#code) changes the signer; only the owner can call it.
+- [setValidater and unpause](https://etherscan.io/address/0xeb0860422043a0b8541356a7b6f671cba9e8f85a#code) change the signer and reopen buyGUM, which is shut at the block.
 - The signer at the block is [0x984e…7c06](https://etherscan.io/address/0x984e7b0f2cb06b847dd465eec65a3a41c1e27c06), an account without code.
 
 ## Reviewer notes
@@ -131,7 +165,7 @@ validateSig (MCHGUMGatewayV8.sol, line 1627) recovers a signer on line 1629 and 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: paused() is true, so buyGUM, which is whenNotPaused (line 1557), reverts. The pauser, the owner's account with an EIP-7702 delegation, can unpause it (line 457); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +173,4 @@ validateSig (MCHGUMGatewayV8.sol, line 1627) recovers a signer on line 1629 and 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

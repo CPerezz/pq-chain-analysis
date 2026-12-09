@@ -4,7 +4,7 @@ format: 2
 title: 'QuakeMiner: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Settlement is paused at the block. If the guardian reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,39 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xf21dd797446ebfa24176bc71d20c743ebb34e148'
+  file: 'QuakeMiner.sol'
+  line: 121
+  has: 'if (paused) revert IsPaused();'
+  says: 'settle reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xf21dd797446ebfa24176bc71d20c743ebb34e148'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: settle is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xf21dd797446ebfa24176bc71d20c743ebb34e148'
+  file: 'QuakeMiner.sol'
+  lines: [198, 200]
+  has: 'function unpause() external { if (msg.sender != guardian) revert Unauthorized(msg.sender); paused = false;'
+  says: 'the guardian can unpause it with unpause'
+  for: [what, evidence-2, notes]
+- id: shut-guardian
+  call: '0xf21dd797446ebfa24176bc71d20c743ebb34e148'
+  fn: 'guardian()(address)'
+  is: '0x7fce27fea365403950c8db8df99a3321c5748044'
+  says: 'the guardian is an account without code'
+  for: [what, notes]
+- id: shut-guardian-unpause
+  call: '0xf21dd797446ebfa24176bc71d20c743ebb34e148'
+  data: '0x3f4ba83a'
+  from: '0x7fce27fea365403950c8db8df99a3321c5748044'
+  is: '0x'
+  says: 'unpause succeeds from the guardian'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -112,12 +145,12 @@ related: []
 
 ## What happens
 
-QuakeMiner accepts a call to settle only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setOracle changes the signer.
+QuakeMiner's settle checks the stored signer's ECDSA signature, and at the block settle is shut: settlement is paused. The guardian can unpause it; then a signer that takes real code breaks settle. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [settle](https://etherscan.io/address/0xf21dd797446ebfa24176bc71d20c743ebb34e148#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setOracle](https://etherscan.io/address/0xf21dd797446ebfa24176bc71d20c743ebb34e148#code) changes the signer.
+- [setOracle and unpause](https://etherscan.io/address/0xf21dd797446ebfa24176bc71d20c743ebb34e148#code) change the signer and unpause settle, which is shut at the block; only the guardian can call them.
 - The signer at the block is [0x7c5b…b3d5](https://etherscan.io/address/0x7c5bf1d40fe37f8c64c079b1e914708cf043b3d5), an account without code.
 
 ## Reviewer notes
@@ -130,7 +163,7 @@ settle (src/QuakeMiner.sol, line 120) recovers a signer on line 127 and tests it
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: paused() is true, so settle reverts at line 121. The guardian, an account without code that has sent transactions, can unpause it (line 198); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -138,3 +171,4 @@ settle (src/QuakeMiner.sol, line 120) recovers a signer on line 127 and tests it
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

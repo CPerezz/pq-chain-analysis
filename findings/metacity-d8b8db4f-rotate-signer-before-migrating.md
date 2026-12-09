@@ -4,7 +4,7 @@ format: 2
 title: 'Metacity: replace a signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Minting is paused at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,39 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0xd8b8db4f9df323fc0bb7757b5ea84a8ac22538d1'
+  file: 'Metacity.sol'
+  line: 77
+  has: 'function mintGen0(uint256 amount, bytes memory sig) external payable nonReentrant whenNotPaused {'
+  says: 'mintGen0 reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xd8b8db4f9df323fc0bb7757b5ea84a8ac22538d1'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: mintGen0 is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0xd8b8db4f9df323fc0bb7757b5ea84a8ac22538d1'
+  file: 'Metacity.sol'
+  lines: [216, 218]
+  has: 'function setPaused(bool _paused) external onlyOwner { if (_paused) _pause(); else _unpause();'
+  says: 'the owner can unpause it with setPaused'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0xd8b8db4f9df323fc0bb7757b5ea84a8ac22538d1'
+  fn: 'owner()(address)'
+  is: '0x0f4ba5c29ce6775cdaa56de08e9dbc446164268f'
+  says: 'the owner is an account without code'
+  for: [what, evidence-3, notes]
+- id: shut-also-1
+  source: '0xd8b8db4f9df323fc0bb7757b5ea84a8ac22538d1'
+  file: 'Metacity.sol'
+  line: 91
+  has: 'function mintGen1(bytes memory sig) external payable nonReentrant whenNotPaused {'
+  says: 'mintGen1, another signed entry, reverts unless this holds'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -84,12 +117,13 @@ related: []
 
 ## What happens
 
-Metacity checks an ECDSA signature in isWhitelisted and accepts only an address on the signer list it keeps. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. removeSigner changes who may sign.
+Metacity's mintGen0 checks the stored signer's ECDSA signature, and at the block mintGen0 is shut: minting is paused. The owner can unpause it; then a signer that takes real code breaks mintGen0. The signer can be replaced first. Its other signed function, mintGen1, is shut too.
 
 ## Evidence
 
 - [isWhitelisted](https://etherscan.io/address/0xd8b8db4f9df323fc0bb7757b5ea84a8ac22538d1#code) recovers the signature with ECDSA and accepts only an address on the signer list it keeps; the code never asks that account.
 - [removeSigner](https://etherscan.io/address/0xd8b8db4f9df323fc0bb7757b5ea84a8ac22538d1#code) changes who may sign; only the owner can call it.
+- At the block minting is paused; the owner can unpause it with [setPaused](https://etherscan.io/address/0xd8b8db4f9df323fc0bb7757b5ea84a8ac22538d1#code).
 
 ## Reviewer notes
 
@@ -101,7 +135,7 @@ isWhitelisted (contracts/Metacity.sol, line 191) recovers a signer on line 192 a
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: paused() is true, so mintGen0 and mintGen1, both whenNotPaused (lines 77 and 91), revert. The owner, an account without code that has sent transactions, can unpause it with setPaused (line 216); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -109,3 +143,4 @@ isWhitelisted (contracts/Metacity.sol, line 191) recovers a signer on line 192 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

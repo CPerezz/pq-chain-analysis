@@ -4,7 +4,7 @@ format: 2
 title: 'fancyGirlsWeb3: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The private sale is off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,39 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xcb56441411d989026a4952c57eaa9f4887f4d094'
+  file: 'fancyGirlsWeb3.sol'
+  lines: [1021, 1024]
+  has: 'require( _privateSaleStarted, "Private sale has not yet started" );'
+  says: 'mintWithSignature reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xcb56441411d989026a4952c57eaa9f4887f4d094'
+  fn: 'privateSaleStarted()(bool)'
+  is: false
+  says: 'privateSaleStarted at the block: mintWithSignature is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xcb56441411d989026a4952c57eaa9f4887f4d094'
+  file: 'fancyGirlsWeb3.sol'
+  lines: [807, 817]
+  has: 'function setPrivateSaleStarted('
+  says: 'the owner can start it with setPrivateSaleStarted'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xcb56441411d989026a4952c57eaa9f4887f4d094'
+  fn: 'owner()(address)'
+  is: '0x674e9933f9e813ca6d68766716c3516049153d63'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-also-1
+  source: '0xcb56441411d989026a4952c57eaa9f4887f4d094'
+  file: 'fancyGirlsWeb3.sol'
+  lines: [1044, 1047]
+  has: 'require( _privateSaleStarted, "Private sale has not yet started" );'
+  says: 'safeMintWithSignature, another signed entry, reverts unless this holds'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -113,12 +146,12 @@ related: []
 
 ## What happens
 
-fancyGirlsWeb3 checks an ECDSA signature in isOwnersSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+fancyGirlsWeb3's mintWithSignature checks the stored signer's ECDSA signature, and at the block mintWithSignature is shut: the private sale has not started. The owner can start it; then a signer that takes real code breaks mintWithSignature. The signer can be replaced first.
 
 ## Evidence
 
 - [isOwnersSignature](https://etherscan.io/address/0xcb56441411d989026a4952c57eaa9f4887f4d094#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0xcb56441411d989026a4952c57eaa9f4887f4d094#code) changes the signer; only the owner can call it.
+- [transferOwnership and setPrivateSaleStarted](https://etherscan.io/address/0xcb56441411d989026a4952c57eaa9f4887f4d094#code) change the signer and reopen mintWithSignature, which is shut at the block.
 - The signer at the block is [0x674e…3d63](https://etherscan.io/address/0x674e9933f9e813ca6d68766716c3516049153d63), an account without code.
 
 ## Reviewer notes
@@ -131,7 +164,7 @@ isOwnersSignature (fancyGirlsWeb3.sol, line 1469) recovers a signer on line 1477
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: privateSaleStarted() is false, so mintWithSignature and safeMintWithSignature revert at lines 1021 and 1044. The owner, an account without code that has sent no transaction and is presumed live, can start it with setPrivateSaleStarted (line 807); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +172,4 @@ isOwnersSignature (fancyGirlsWeb3.sol, line 1469) recovers a signer on line 1477
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

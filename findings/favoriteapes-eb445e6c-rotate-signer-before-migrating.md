@@ -4,7 +4,7 @@ format: 2
 title: 'FavoriteApes: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The shop is closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,39 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xeb445e6c4897b89686138c2366221b5f29d6300f'
+  file: 'FavoriteApes.sol'
+  line: 3100
+  has: 'require(!isClosed, "closed");'
+  says: 'shop reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xeb445e6c4897b89686138c2366221b5f29d6300f'
+  fn: 'isClosed()(bool)'
+  is: true
+  says: 'isClosed at the block: shop is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xeb445e6c4897b89686138c2366221b5f29d6300f'
+  file: 'FavoriteApes.sol'
+  lines: [3195, 3196]
+  has: 'function setIsClosed(bool _closed) external onlyOwner { isClosed = _closed;'
+  says: 'the owner can open it with setIsClosed'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xeb445e6c4897b89686138c2366221b5f29d6300f'
+  fn: 'owner()(address)'
+  is: '0x0301a9703b493c1dc12fa938613333480c0613aa'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-also-1
+  source: '0xeb445e6c4897b89686138c2366221b5f29d6300f'
+  file: 'FavoriteApes.sol'
+  line: 3127
+  has: 'require(!isClosed, "closed");'
+  says: 'shopToken, another signed entry, reverts unless this holds'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -103,12 +136,12 @@ related: []
 
 ## What happens
 
-FavoriteApes checks an ECDSA signature in verifySignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setVerifySigner changes the signer.
+FavoriteApes's shop checks the stored signer's ECDSA signature, and at the block shop is shut: the shop is closed. The owner can open it; then a signer that takes real code breaks shop. The signer can be replaced first. Its other signed function, shopToken, is shut too.
 
 ## Evidence
 
 - [verifySignature](https://etherscan.io/address/0xeb445e6c4897b89686138c2366221b5f29d6300f#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setVerifySigner](https://etherscan.io/address/0xeb445e6c4897b89686138c2366221b5f29d6300f#code) changes the signer; only the owner can call it.
+- [setVerifySigner and setIsClosed](https://etherscan.io/address/0xeb445e6c4897b89686138c2366221b5f29d6300f#code) change the signer and reopen shop, which is shut at the block.
 - The signer at the block is [0x9441…0df7](https://etherscan.io/address/0x9441ac38201d9249ae2568b5fa4dddd8f6850df7), an account without code.
 
 ## Reviewer notes
@@ -121,7 +154,7 @@ verifySignature (FavoriteApes.sol, line 3249) recovers a signer on line 3254 and
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: isClosed() is true, so shop and shopToken revert at lines 3100 and 3127. The owner, an account without code that has sent transactions, can open it with setIsClosed (line 3195); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +162,4 @@ verifySignature (FavoriteApes.sol, line 3249) recovers a signer on line 3254 and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

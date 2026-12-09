@@ -4,7 +4,7 @@ format: 2
 title: 'TokenSale: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The sale has ended at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,38 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xaf8734576ac37f45ae2dcce82582456968cd11a2'
+  file: 'TokenSale.sol'
+  line: 63
+  has: 'require(block.timestamp <= endTimestamp, SaleHasEnded());'
+  says: 'invest reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xaf8734576ac37f45ae2dcce82582456968cd11a2'
+  fn: 'endTimestamp()(uint48)'
+  is: 1735578000
+  says: 'endTimestamp at the block: invest is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xaf8734576ac37f45ae2dcce82582456968cd11a2'
+  file: 'TokenSale.sol'
+  lines: [117, 120]
+  has: 'function setStartAndEndTimestamp(uint48 newStartTimestamp, uint48 newEndTimestamp) external onlyOwner { require(newStartTimestamp < newEndTimestamp, StartTimestampMustBeBeforeEndTimestamp()); startTimestamp = newStartTimestamp;'
+  says: 'the owner can set new times with setStartAndEndTimestamp'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xaf8734576ac37f45ae2dcce82582456968cd11a2'
+  fn: 'owner()(address)'
+  is: '0x04a11d3453ef2e7174a95a07fcae749a182a3f07'
+  says: 'the owner is a Safe with a threshold of 2'
+  for: [what, evidence-2, notes]
+- id: shut-owner-threshold
+  call: '0x04a11d3453ef2e7174a95a07fcae749a182a3f07'
+  fn: 'getThreshold()(uint256)'
+  is: 2
+  says: 'the owner is a Safe with a threshold of 2'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -113,12 +145,12 @@ related: []
 
 ## What happens
 
-TokenSale accepts a call to invest only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setAllowanceSigner changes the signer.
+TokenSale's invest checks the stored signer's ECDSA signature, and at the block invest is shut: the sale ended in December 2024. The owner can set new times; then a signer that takes real code breaks invest. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [invest](https://etherscan.io/address/0xaf8734576ac37f45ae2dcce82582456968cd11a2#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setAllowanceSigner](https://etherscan.io/address/0xaf8734576ac37f45ae2dcce82582456968cd11a2#code) changes the signer; only the owner can call it.
+- [setAllowanceSigner and setStartAndEndTimestamp](https://etherscan.io/address/0xaf8734576ac37f45ae2dcce82582456968cd11a2#code) change the signer and reopen invest, which is shut at the block.
 - The signer at the block is [0x28f5…5c8a](https://etherscan.io/address/0x28f5500291deb91b3f690ea10dde48ead3d15c8a), an account without code.
 
 ## Reviewer notes
@@ -131,7 +163,7 @@ invest (contracts/TokenSale.sol, line 60) recovers a signer on line 67 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: endTimestamp() is 1735578000 (December 2024), so invest reverts at line 63. The owner, a Safe with a threshold of 2, can set new times with setStartAndEndTimestamp (line 117); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +171,4 @@ invest (contracts/TokenSale.sol, line 60) recovers a signer on line 67 and tests
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

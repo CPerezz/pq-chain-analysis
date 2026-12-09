@@ -4,7 +4,7 @@ format: 2
 title: 'AztecArmy: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale window has closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xa341c65d98f3fd0d1703375b4857fa0bfa7ee5b1'
+  file: 'AztecArmy.sol'
+  line: 1492
+  has: 'require(isPresaleActive(), "Presale not active");'
+  says: 'mintPresaleToken reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xa341c65d98f3fd0d1703375b4857fa0bfa7ee5b1'
+  fn: 'saleTimestamp()(uint256)'
+  is: 1697563800
+  says: 'saleTimestamp at the block: mintPresaleToken is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xa341c65d98f3fd0d1703375b4857fa0bfa7ee5b1'
+  file: 'AztecArmy.sol'
+  lines: [1466, 1468]
+  has: 'function setSaleTimestamp(uint _saleTimestamp) external onlyOwner { require(presaleTimestamp < _saleTimestamp, "presaleTimestamp >= saleTimestamp"); saleTimestamp = _saleTimestamp;'
+  says: 'the owner can move the dates with setSaleTimestamp'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xa341c65d98f3fd0d1703375b4857fa0bfa7ee5b1'
+  fn: 'owner()(address)'
+  is: '0xb9db8ee2ed9cfa3dfd6c3b5f19f9e5430cd29e09'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -103,12 +129,12 @@ related: []
 
 ## What happens
 
-AztecArmy checks an ECDSA signature in verifySignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+AztecArmy's mintPresaleToken checks the stored signer's ECDSA signature and is shut at the block: the presale window closed in October 2023, when the sale started. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [verifySignature](https://etherscan.io/address/0xa341c65d98f3fd0d1703375b4857fa0bfa7ee5b1#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xa341c65d98f3fd0d1703375b4857fa0bfa7ee5b1#code) changes the signer; only the owner can call it.
+- [setSigner and setSaleTimestamp](https://etherscan.io/address/0xa341c65d98f3fd0d1703375b4857fa0bfa7ee5b1#code) change the signer and reopen mintPresaleToken, which is shut at the block.
 - The signer at the block is [0xb9db…9e09](https://etherscan.io/address/0xb9db8ee2ed9cfa3dfd6c3b5f19f9e5430cd29e09), an account without code.
 
 ## Reviewer notes
@@ -121,7 +147,7 @@ verifySignature (AztecArmy.sol, line 1536) recovers a signer on line 1537 and te
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: isPresaleActive() is false, since saleTimestamp() (October 2023) has passed, so mintPresaleToken reverts at line 1492. The owner, an account without code that has sent transactions, can move the dates with setSaleTimestamp (line 1466) and setPresaleTimestamp; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +155,4 @@ verifySignature (AztecArmy.sol, line 1536) recovers a signer on line 1537 and te
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

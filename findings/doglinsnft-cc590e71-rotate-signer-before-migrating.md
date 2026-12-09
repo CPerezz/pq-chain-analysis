@@ -4,7 +4,7 @@ format: 2
 title: 'DoglinsNFT: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The signed waves are closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,52 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0xcc590e715a0d01e0b612709a083bc65982d1731e'
+  file: 'DoglinsNFT.sol'
+  line: 73
+  has: 'require(firstWave, "This wave is closed");'
+  says: 'mintWaveOne reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xcc590e715a0d01e0b612709a083bc65982d1731e'
+  fn: 'firstWave()(bool)'
+  is: false
+  says: 'firstWave at the block: mintWaveOne is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0xcc590e715a0d01e0b612709a083bc65982d1731e'
+  file: 'DoglinsNFT.sol'
+  lines: [156, 157]
+  has: 'function toggleFirstWave() external onlyOwner { firstWave = !firstWave;'
+  says: 'the owner can open a wave with toggleFirstWave'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0xcc590e715a0d01e0b612709a083bc65982d1731e'
+  fn: 'owner()(address)'
+  is: '0xc72ac10a366c8424cc5d1d419703adace7534907'
+  says: 'the owner is an account without code'
+  for: [what, evidence-3, notes]
+- id: shut-also-1
+  source: '0xcc590e715a0d01e0b612709a083bc65982d1731e'
+  file: 'DoglinsNFT.sol'
+  line: 88
+  has: 'require(thirdWave, "This wave is closed");'
+  says: 'mintWaveThree, another signed entry, reverts unless this holds'
+  for: [what, notes]
+- id: shut-also-1-flag
+  call: '0xcc590e715a0d01e0b612709a083bc65982d1731e'
+  fn: 'thirdWave()(bool)'
+  is: false
+  says: 'the switch mintWaveThree needs is off at the block'
+  for: [what, notes]
+- id: shut-also-1-setter
+  source: '0xcc590e715a0d01e0b612709a083bc65982d1731e'
+  file: 'DoglinsNFT.sol'
+  lines: [164, 165]
+  has: 'function toggleThirdWave() external onlyOwner { thirdWave = !thirdWave;'
+  says: 'the owner can reopen mintWaveThree'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -94,12 +140,13 @@ related: []
 
 ## What happens
 
-DoglinsNFT checks an ECDSA signature in isAllowed and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+DoglinsNFT's mintWaveOne checks the stored signer's ECDSA signature, and at the block mintWaveOne is shut: waves one and three are closed. The owner can open a wave; then a signer that takes real code breaks mintWaveOne. The signer can be replaced first.
 
 ## Evidence
 
 - [isAllowed](https://etherscan.io/address/0xcc590e715a0d01e0b612709a083bc65982d1731e#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [setSigner](https://etherscan.io/address/0xcc590e715a0d01e0b612709a083bc65982d1731e#code) changes the signer; only the owner can call it.
+- At the block waves one and three are closed; the owner can open a wave with [toggleFirstWave](https://etherscan.io/address/0xcc590e715a0d01e0b612709a083bc65982d1731e#code).
 
 ## Reviewer notes
 
@@ -111,7 +158,7 @@ isAllowed (contracts/DoglinsNFT.sol, line 57) recovers a signer on line 58 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: firstWave() and thirdWave() are false, so mintWaveOne reverts at line 73 and mintWaveThree at line 88. The owner, an account without code that has sent transactions, can open them with toggleFirstWave (line 156) or toggleThirdWave (line 164); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +166,4 @@ isAllowed (contracts/DoglinsNFT.sol, line 57) recovers a signer on line 58 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

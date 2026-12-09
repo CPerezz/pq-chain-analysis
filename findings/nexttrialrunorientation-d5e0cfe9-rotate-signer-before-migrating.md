@@ -4,7 +4,7 @@ format: 2
 title: 'NextTrialRunOrientation: replace the signer before it takes real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The giveaway window has closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -91,6 +91,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xd5e0cfe9aa48bd48e7004fef98268f1328ea2c42'
+  file: 'NextTrialRunOrientation.sol'
+  lines: [135, 138]
+  has: 'require( block.timestamp < openingHours, "Store is closed for giveaway mints" );'
+  says: 'mintByGiveaway reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xd5e0cfe9aa48bd48e7004fef98268f1328ea2c42'
+  fn: 'openingHours()(uint256)'
+  is: 1650686400
+  says: 'openingHours at the block: mintByGiveaway is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xd5e0cfe9aa48bd48e7004fef98268f1328ea2c42'
+  file: 'NextTrialRunOrientation.sol'
+  lines: [196, 197]
+  has: 'function setOpeningHours(uint256 _openingHours) external onlyOwner { openingHours = _openingHours;'
+  says: 'the owner can move the opening hours with setOpeningHours'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xd5e0cfe9aa48bd48e7004fef98268f1328ea2c42'
+  fn: 'owner()(address)'
+  is: '0x38e352cdb93f823728641dca793b9b1e3bd4a779'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -111,12 +137,12 @@ related: []
 
 ## What happens
 
-NextTrialRunOrientation accepts a call to mintByGiveaway only with an ECDSA signature of its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+NextTrialRunOrientation's mintByGiveaway checks its owner's ECDSA signature and is shut at the block: the giveaway window closed in April 2022. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [mintByGiveaway](https://etherscan.io/address/0xd5e0cfe9aa48bd48e7004fef98268f1328ea2c42#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0xd5e0cfe9aa48bd48e7004fef98268f1328ea2c42#code) changes the signer; only the owner can call it.
+- [transferOwnership and setOpeningHours](https://etherscan.io/address/0xd5e0cfe9aa48bd48e7004fef98268f1328ea2c42#code) change the signer and reopen mintByGiveaway, which is shut at the block.
 - The signer at the block is [0x38e3…a779](https://etherscan.io/address/0x38e352cdb93f823728641dca793b9b1e3bd4a779), an account without code.
 
 ## Reviewer notes
@@ -129,7 +155,7 @@ mintByGiveaway (contracts/NextTrialRunOrientation.sol, line 221) recovers a sign
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: openingHours() is 1650686400 (April 2022), so the whenGiveawayOpened modifier on mintByGiveaway reverts at line 135. The owner, an account without code that has sent transactions, can move it with setOpeningHours (line 196); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -137,3 +163,4 @@ mintByGiveaway (contracts/NextTrialRunOrientation.sol, line 221) recovers a sign
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.
