@@ -13,7 +13,7 @@ block: 26590000
 contract:
   address: "0x2cb431010e2b2254312693f70f349a4cc8f9f7ba"
   name: "BackingOracle"
-  project: gvnr
+  project:
   label:
   code: verified
   code_url: https://etherscan.io/address/0x304b12e592fa96beda4342a34016576102b7aae0#code
@@ -134,6 +134,7 @@ The address is an EIP-1967 proxy of BackingOracle, the GVNR Diamond Hands contra
 
 ### Checks
 
+- The team that has to act, read from its own documentation only (docs.gvnr.xyz for UCD/Diamond Hands, docs.tplus.cx for the deposit vault), is named on the task, not on the card.
 - Header facts at block 26,590,000; row 205 of the post-snapshot proxy rows (#524, task #559), family `0xd8e9cd28`, 1 address of the sweep run this code.
 
 

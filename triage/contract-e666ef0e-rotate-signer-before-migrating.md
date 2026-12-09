@@ -13,7 +13,7 @@ block: 26590000
 contract:
   address: "0xe666ef0e88dd54e845802024a6cadbb17be0d8d7"
   name:
-  project: tplus
+  project:
   label:
   code: bytecode
   code_url: https://etherscan.io/address/0xe666ef0e88dd54e845802024a6cadbb17be0d8d7#code
@@ -103,6 +103,7 @@ The address is an EIP-1967 proxy of a Tplus DepositVault, the contract that hold
 
 ### Checks
 
+- The team that has to act, read from its own documentation only (docs.gvnr.xyz for UCD/Diamond Hands, docs.tplus.cx for the deposit vault), is named on the task, not on the card.
 - Header facts at block 26,590,000; row 231 of the post-snapshot proxy rows (#524, task #559), family `0xfc9a6957`, 1 address of the sweep run this code.
 
 
