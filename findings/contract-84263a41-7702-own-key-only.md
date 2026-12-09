@@ -2,7 +2,7 @@
 id: contract-84263a41-7702-own-key-only
 format: 2
 title: Account's signatures stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -89,12 +89,22 @@ checks:
   for:
   - evidence-2
   - notes
-- id: fwd
+- id: gate-in-code
   bytecode: '0x64d9de27a6d769712148e6e14118c253bbfc1633'
   has: 00000000000000000000000095b6b59ca57825eb85ff8c37242acd3fffba5b60
   says: the delegate holds the fixed receiver 0x95b6b59c
   for:
   - notes
+- id: recv-code
+  code: '0x95b6b59ca57825eb85ff8c37242acd3fffba5b60'
+  is: empty
+  says: the fixed receiver is an EOA, not a contract
+  for: [notes]
+- id: recv-nonce
+  nonce: '0x95b6b59ca57825eb85ff8c37242acd3fffba5b60'
+  is: 130
+  says: the receiver's key has sent 130 transactions
+  for: [notes]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -118,7 +128,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25bae-faff, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Confirmed as the checker of another model family (Zhipu GLM vs Claude finder). All checks re-ran ok at block 26590000, including the new code and nonce checks on the fixed receiver (an EOA with 130 transactions). Both open questions are closed in the Reviewer notes; INFORMATIONAL unchanged."
+  claims: "119eaad33e43a55fc6e279815023cb9f20d1c0badde04017b3c39c41c2ca50e6"
 related: []
 ---
 
@@ -136,21 +152,18 @@ This account runs unverified code through an EIP-7702 delegation, which keeps wo
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to 0x64d9de27a6d769712148e6e14118c253bbfc1633 (unverified). From the decompiled code: two functions (0x398f3653, 0x0c3abb81) run only when the account calls itself; sweep, flush and 0x9a1d745d, open to any caller, send the account's ETH and the token named to the fixed address 0x95b6b59ca57825eb85ff8c37242acd3fffba5b60; isValidSignature recovers the signer. Called on the account with the hash and signature of its own EIP-7702 authorization, isValidSignature returns 0x1626ba7e; with the same hash signed by another key it returns 0xffffffff. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending; its sweeps would still forward what it holds to the fixed receiver.
+The address is an EOA whose code is the EIP-7702 indicator to 0x64d9de27a6d769712148e6e14118c253bbfc1633 (unverified). From the decompiled code: two functions (0x398f3653, 0x0c3abb81) run only when the account calls itself; sweep, flush and 0x9a1d745d, open to any caller, send the account's ETH and the token named to the fixed address 0x95b6b59ca57825eb85ff8c37242acd3fffba5b60, an EOA whose key has sent 130 transactions; isValidSignature recovers the signer. The delegate's other entry points are the three token-receiver hooks (onERC721Received, onERC1155Received, onERC1155BatchReceived) and supportsInterface, so every unsigned path either needs the account's own call or forwards to the fixed receiver. Called on the account with the hash and signature of its own EIP-7702 authorization, isValidSignature returns 0x1626ba7e; with the same hash signed by another key it returns 0xffffffff. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending; its sweeps would still forward what it holds to the fixed receiver.
 
 ### Checks
 
 - Header facts at block 26,590,000. The post-snapshot scan (#524) counted 8 new accounts delegating to 0x64d9de27a6d769712148e6e14118c253bbfc1633; type-4 authorizations since 2026-10-20 show 55 accounts delegating to it at the block, and this one holds the most.
 - The own-key call uses the account's authorization in transaction 0x2ae9c351a3c0f62d5bf413e957e7318ed7f0545f48eb4913b9e697b56cca8e99: the hash keccak256(0x05 || rlp([1, delegate, 266])) and its (r, s, 27 + y_parity), which recover to the account.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
-- The fixed receiver is in the bytecode (check fwd): anything sent to the account can be forwarded there.
+- The fixed receiver is in the bytecode (check gate-in-code): anything sent to the account can be forwarded there.
+- The receiver and entry points read in full (2026-12-09, for #852): 0x95b6b59c…5b60 is an EOA with 130 transactions (checks recv-code, recv-nonce); the decompile holds ten selectors, the ones listed above. The sweeps forward ETH and, for the token named, its whole balance, always to the fixed receiver.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 79 of the post-snapshot proxy rows of #524).
-
-### Questions
-
-- Who controls 0x95b6b59ca57825eb85ff8c37242acd3fffba5b60, which receives what the account holds.
-- Not read in full: whether every other entry point of the delegate needs the account's own signature or call.
+- 2026-12-09: checked for #852 by parithosh:01a25bae-faff; closed both open questions: the fixed receiver is an EOA key with 130 transactions (who holds that key is not on chain), and every entry point of the delegate is enumerated above.
