@@ -86,7 +86,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintUsingAttestation (DevconMintableSTD.sol 69-81) mints once ecrecover'd attestor and issuer match the stored keys (VerifyAttestation 95, 408); keys set at slots 17-18"
+  claims: "8438bda4558ea4c698ae29403519b248710c3f4ad243f964a453b3da8cd2e62d"
 related: []
 ---
 

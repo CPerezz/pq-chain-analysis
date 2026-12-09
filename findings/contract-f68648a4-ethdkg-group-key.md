@@ -126,7 +126,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Master key set (isMasterPublicKeySet true); Snapshots 0x4c6ecbc9 resolves this ETHDKG as its key source; reserved Deposit, BridgePool and accusation addresses hold no code"
+  claims: "bda97d845bd6ca00a256a165906fd7f396b92de95cc2bf227fee6133dffa44f7"
 related: []
 ---
 

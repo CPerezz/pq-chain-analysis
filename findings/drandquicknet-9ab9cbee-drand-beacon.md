@@ -76,7 +76,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify (DrandQuicknet.sol 34-47) runs BLS2.verifySingle, an EIP-2537 BLS12-381 pairing, against a key fixed in _publicKey (49); no owner, no proxy slot"
+  claims: "433161f8c3fb6c1e4c6040cb2ae9274516089cd90fd5060a0421067b9ba91782"
 related: []
 ---
 
