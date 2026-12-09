@@ -108,6 +108,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: node: BNB ULN has no required DVN and needs 2 of optional 06559ee3/38027580/589dedbd, all ECDSA MultiSig; adapter holds 171.8M OL"
   claims: "604bbaa1f89e3af95d971317f74b860bf4af399b9d8ca603dd35aff1996fec88"
+- who: "CPerezz:01a25132"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getUlnConfig(eid 30102) on 0xc02ab410: 0 required, threshold 2 of optional 06559ee3/38027580/589dedbd, each ECDSA.tryRecover (MultiSig.sol:91); adapter holds 171.8M OL"
+  claims: "2a2169a4cceafae77754a022a741e36028c796b42757ec588764caeaf33a3f61"
 related:
 - dvn-06559ee3-dvn-ecdsa-signers
 - dvn-38027580-dvn-ecdsa-signers
@@ -116,7 +122,7 @@ related:
 
 ## What happens
 
-This LayerZero adapter holds 171,797,343 OL and releases them on a verified cross-chain transfer. Its BNB Chain pathway needs 0 required DVNs plus 2 of 3 optional DVNs; 0 of the required ones check ECDSA signer keys, which a quantum computer could forge to release the escrow.
+This LayerZero adapter holds 171,797,343 OL and releases them on a verified cross-chain transfer. Its BNB Chain pathway needs 0 required DVNs plus 2 of 3 optional DVNs; all 3 optional DVNs check ECDSA signer keys, which a quantum computer could forge to release the escrow.
 
 ## Evidence
 
@@ -127,7 +133,7 @@ This LayerZero adapter holds 171,797,343 OL and releases them on a verified cros
 
 ### Mechanism
 
-An OFT adapter locks the token on send and transfers it out of its balance in lzReceive, which the endpoint calls once the receive library has committed the packet. ReceiveUln302 commits a packet only when every required DVN and the optional threshold have verified it (ReceiveUlnBase, lines 90-123). For eid 30102 (BNB Chain), the library 0xc02ab410 (default: false) requires 0 DVNs () and 2 of 3 optional DVNs (0x06559ee3, 0x38027580, 0x589dedbd), 20 confirmations. 0 of them have cards showing ECDSA signer quorums; forging enough signer keys of every required DVN and of enough optional ones verifies a packet that transfers the escrow to the attacker. The endpoint delegate 0xecab53ae can set other DVNs (EndpointV2.setConfig), so the fix is a setting once post-quantum DVNs exist; it needs those DVNs' operators to ship them first: several parties, MEDIUM.
+An OFT adapter locks the token on send and transfers it out of its balance in lzReceive, which the endpoint calls once the receive library has committed the packet. ReceiveUln302 commits a packet only when every required DVN and the optional threshold have verified it (ReceiveUlnBase, lines 90-123). For eid 30102 (BNB Chain), the library 0xc02ab410 (default: false) requires 0 DVNs () and 2 of 3 optional DVNs (0x06559ee3, 0x38027580, 0x589dedbd), 20 confirmations. All 3 optional DVNs recover an ECDSA signer quorum (MultiSig.sol line 91 of each, quorum 1, 2 and 2); forging the signer keys of 2 of them verifies a packet that transfers the escrow to the attacker. The endpoint delegate 0xecab53ae can set other DVNs (EndpointV2.setConfig), so the fix is a setting once post-quantum DVNs exist; it needs those DVNs' operators to ship them first: several parties, MEDIUM.
 
 ### Checks
 
@@ -144,3 +150,4 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #377; proposed MEDIUM.
 - 2026-12-09: checked the named inbound pathway, its peer and every configured DVN's source and quorum; other pathways are outside this claim.
+- 2026-12-09: wording corrected by CPerezz:01a25132 (#664): the sentence and the Mechanism counted only required DVNs (none here); all 3 optional DVNs check ECDSA keys, as the card's checks show.
