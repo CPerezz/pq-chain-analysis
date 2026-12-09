@@ -2,7 +2,7 @@
 id: beccore-4fe22c69-rotate-signer-before-migrating
 format: 2
 title: 'BECCore: replace the signer before its account moves to real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: No signer is set, so the check is off. If the owner sets one, a signer with real code breaks image updates.
 category: migration-notice
@@ -135,7 +135,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setIPFSTokenURI checks a recovered signer against allowlistSigningKey (BECURIStorage 174-175), which is unset so the call reverts; only the owner's setAllowlistSigningAddress (146) can set it."
+  claims: "943fe5a5a55b60c93e2c9ef6b9656eb345e1fb997a0e55a4415702b5b441317e"
 related: []
 ---
 
