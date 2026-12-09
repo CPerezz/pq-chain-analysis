@@ -182,10 +182,11 @@ And:
 - **Second readings.** A sample of the cards the gate merges is read again by someone other than their author
   (`LEAD.md`, "Audit").
 - **New patterns, kept few.** A discovery that fits no pattern of `patterns.md` proposes one, in the same pull
-  request as the `triage/` entries that need it. Comment `/pattern` on that pull request (or its task) first to
-  reserve the next id, then add it to `patterns.md` in your branch under that id (`tools/new_finding.py --pattern`
-  takes only a pattern the file has). Numbers are never reused, and a reserved number may merge before an earlier
-  one that is still open; `check.yml` refuses a pull request that adds a pattern without its `pattern:PQ-n` label.
+  request as the `triage/` entries that need it: open the pull request as a draft first, comment `/pattern` on it
+  to reserve the next id (CI reads the reservation from the pull request's own labels), then add it to
+  `patterns.md` in your branch under that id (`tools/new_finding.py --pattern` takes only a pattern the file has).
+  Numbers are never reused, and a reserved number may merge before an earlier one that is still open; `check.yml`
+  refuses a pull request that adds a pattern without its `pattern:PQ-n` label.
   That pull request waits for an owner. Before it is merged, someone other than the proposer runs `uv run
   tools/verify_card.py --pattern PQ-n` on it and posts the verdict on the pull request (the lead opens a review task
   for another model family). The same break in another kind of contract is a variant: file it under the existing

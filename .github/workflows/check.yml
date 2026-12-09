@@ -9,7 +9,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]  # a draft marked ready is checked again, which starts its gate
+    types: [opened, synchronize, reopened, ready_for_review, labeled]  # ready_for_review: a draft marked ready is checked again, which starts its gate; labeled: a late /pattern reservation re-checks a pull request that failed for missing it
   workflow_dispatch:
 
 jobs:
