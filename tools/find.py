@@ -31,7 +31,7 @@ def field(rx: re.Pattern, head: str) -> str:
 def scan(addresses: list[str]) -> dict[str, list[dict]]:
     """{address: [{folder, file, id, status, severity, patterns: [..], title}]}; addresses lowercase."""
     want = [a.lower() for a in addresses]
-    rx = {a: re.compile(rf'address:\s*"?{a}"?') for a in want}
+    rx = {a: re.compile(rf"address:\s*[\"']?{a}[\"']?") for a in want}  # YAML quotes either way, or none
     hits = {a: [] for a in want}
     for folder in ("findings", "triage"):
         for f in sorted((ROOT / folder).glob("*.md")):

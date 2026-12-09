@@ -2,7 +2,7 @@
 id: contract-199daaad-fixed-gas-recovery
 format: 2
 title: A Provable helper's fixed 3,000-gas recovery kills its randomness for good
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas is a literal in runtime code; the dispatcher has only 3 selectors, none a setter or
   a withdraw.
@@ -207,6 +207,12 @@ reviews:
     0.00087 ETH prepaid fee can leave only bundled into a Provable query fee, never returned (liveness). Re-rated
     MEDIUM to CRITICAL by the PQ-14 rule (candidate). The first refuter''s objection was applied; a second round
     agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runtime 0x21d0: CALL(3000, 0x01) in the safer_ecrecover idiom; no proxy slot or setter; node checks hold for the three-selector dispatcher and the balance"
+  claims: "6df9a1be6d3a66e1a4c65341a9e571f4e8c1aae3c2e21c1ec0d299896aae3e98"
 related: []
 ---
 
@@ -237,3 +243,4 @@ Runtime bytecode at offset 0x21c9 reads `PUSH1 0x00 PUSH1 0x01 PUSH2 0x0bb8 CALL
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: confirmed by a second check of the runtime and every check.
