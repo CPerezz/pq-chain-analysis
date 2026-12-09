@@ -90,7 +90,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: respond (LPNRegistryV0 185-200, no caller gate) needs a Groth16 proof (Extensions 133, pairing 613) and calls lpnCallback; node: Solady ERC1967Factory adminOf(proxy) is the owner Safe"
+  claims: "e80ae63dbc921507b5cac3403fbc0c1a8b377e7a3df55ea39586ab60dd26438c"
 related: []
 ---
 

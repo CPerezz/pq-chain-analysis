@@ -99,7 +99,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Dividend checks proofs with the BN254 pairing (Dividend.sol 600) against the CRS t2 point; ACE still maps 66561 to it, not disabled; owner may invalidateProof (ACE.sol 2367)"
+  claims: "160085c8a08a76310a337fb1ae140db0bb305be25226937ba99d54a5e32048b4"
 related: []
 ---
 

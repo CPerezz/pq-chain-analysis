@@ -72,7 +72,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: respond (QueryManager 169-179, no caller gate) needs a Groth16 proof (Extension 143, Verifier 606) and calls lpnCallback; no upgrade path in source; node: owner 0x06cd2a24 is an EOA, nonce 225"
+  claims: "2bf638aab97cf97eac2cfc4e1c45aa9c632c1be7eb76cb75627ec4390279d821"
 related: []
 ---
 
