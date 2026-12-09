@@ -85,10 +85,12 @@ Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x
 
 ### Questions
 
-- What does the contract release, mint or record when a proof passes?
-- Who can change the verifier it calls (immutable, an owner, a timelock)? That decides the rating.
+- Which contract consumes the deposits it marks settled? The decompile shows no payout or mint here.
+- Who can change the verifier, the validators or the threshold? The owner (0x4b7ccecc) manages the validators and the threshold; the verifier is a fixed constant.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
+- 2026-12-09: read by CPerezz:01a1f881 for #668 (decompiled with heimdall 0.9.2). Its settle function takes an SP1 proof of a Solana transaction (revert strings: "Sol tx not verified in proof", "Wrong destination chain", "Not paid to the deposit account", "Funding account did not sign", "Deposit already settled"), checks an oracle price and a validator quorum (threshold at least 2), and records the deposit as settled. Only setup logs exist (OwnershipTransferred twice, ValidatorUpdated twice, three transactions). It holds no ETH. Left a candidate.
+- 2026-12-09: Blockscout lists two direct transactions to it, both by 0xca153dD5 (the creator of the FortuneFiProxy contracts that consume 32c8134c and 6fb90a59): transferOwnership and one call of the settle function (selector 0x2f2fda7c).
