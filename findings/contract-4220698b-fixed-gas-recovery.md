@@ -162,7 +162,29 @@ sources:
   verdict: reported
   rating: HIGH
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-4220698b-b, the row's refuter
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-17, the reader who settled the row (also its author)
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  rating: CRITICAL
+  note: 'moved: Unverified, non-upgradeable betting game. Its Provable proof check recovers through a call to precompile
+    1 with a constant 3,000 gas, so under EIP-8151 every callback reverts and no draw completes, with nobody migrating.
+    That makes it PQ-14 fixed-gas-recovery, not a fixed signer, and PQ-14 with no update path is CRITICAL (was HIGH).
+    It holds no ETH and has no open bet, and Provable''s known senders have been silent since January 2022. I trimmed
+    the mechanism to the proof path and resubmitted; a fresh refuter agreed. Filed as a candidate (option A on #661);
+    its check by another participant is listed on #209.'
+- who: "reader-17"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gas shows a constant 3,000 gas call to address 1; proofrevert and setwinner show the callback reverts on a failed proof before the draw; noproxy and noupgrade show no update path"
+  claims: "d053e47e63ab347c00d7fc393bcea501a1e48b1b6d1a10b9fff41b8fa5c6be8c"
 related: []
 ---
 
@@ -179,7 +201,7 @@ This betting game sets its winning number in Provable's callback, after a proof 
 
 ### Mechanism
 
-Unverified code, read from the disassembly. Selector 0x38bbfa50, __callback(bytes32,string,bytes), runs the Oraclize randomDS modifier at 0x03fa: it reverts unless the proof starts with 'L','P',1, then calls the proof check (0x0e23) and reverts at 0x061f when it returns false. The proof check verifies the session key and the result with verifySig (0x1d34), which recovers through safer_ecrecover at 0x2e72: CALL to address 1 with the constant gas 0x0bb8 (3,000), its success flag ignored. Under EIP-8151 a successful recovery costs 3,200 warm or 6,100 cold, so the call fails and the compared address is never the proof's key. Only after the proof passes, and only when numberOfBets (slot 8) is at least maxAmountOfBets (slot 9), does the callback require msg.sender to be the connector's cbAddress (read through the resolver 0x1d3b...06ed on each call), write numberWinner (slot 0x0a) from keccak256 of the result mod 10 plus 1, and call distributePrizes. There is no DELEGATECALL, no proxy slot and no upgrade function, so the 3,000 gas cannot change.
+Unverified code, read from the disassembly. Selector 0x38bbfa50, __callback(bytes32,string,bytes), runs the Oraclize randomDS modifier at 0x03fa: it reverts unless the proof starts with 'L','P',1, then calls the proof check (0x0e23) and reverts at 0x061f when it returns false. The proof check verifies the session key and the result with verifySig (0x1d34), which recovers through safer_ecrecover at 0x2e72: CALL to address 1 with the constant gas 0x0bb8 (3,000), its success flag ignored. Under EIP-8151 a successful recovery costs 3,200 warm or 6,100 cold, so the call fails and the compared address is never the proof's key. Only after the proof passes does the callback set the winning number (slot 0x0a). There is no DELEGATECALL, no proxy slot and no upgrade function, so the 3,000 gas cannot change.
 
 ### Checks
 
