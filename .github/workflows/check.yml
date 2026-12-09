@@ -15,6 +15,9 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -23,6 +26,27 @@ jobs:
       - run: uv run tools/verify_card.py --selftest
       - run: uv run tools/lead.py --selftest
       - run: uv run python -m review.rows check
+      - name: Pattern ids are reserved
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -Eeuo pipefail
+          git fetch --depth=1 origin "$BASE_SHA"
+          added=$(uv run tools/build.py --new-patterns "$BASE_SHA")
+          if [ -z "$added" ]; then exit 0; fi
+          labels=$(gh pr view "$PR" --repo "$REPO" --json labels --jq '.labels[].name')
+          # shellcheck disable=SC2086
+          missing=$(uv run tools/build.py --unreserved $added <<<"$labels")
+          if [ -z "$missing" ]; then exit 0; fi
+          while read -r pid; do
+            if [ -z "$pid" ]; then continue; fi
+            echo "::error::$pid is not reserved: reserve it: comment \`/pattern\` on this pull request"
+          done <<<"$missing"
+          exit 1
 
   site:
     runs-on: ubuntu-latest
