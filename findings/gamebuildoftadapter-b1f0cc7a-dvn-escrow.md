@@ -121,6 +121,7 @@ related:
 - dvn-a4fe5a5b-dvn-ecdsa-signers
 - dvn-a59ba433-dvn-ecdsa-signers
 - dvn-06559ee3-dvn-ecdsa-signers
+- ccipdvnadapter-771d10d0-dvn-ccip-offramp
 ---
 
 ## What happens
@@ -147,6 +148,7 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - Sourcify/Blockscout for 0xb1f0cc7a1bfe763534a67f77562fde688a35fb30: verified, name GameBuildOFTAdapter
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Config read for eid 30102 only; owner() is 0x35e0e1381c6c8089e0f1568932af9bf8a1d241da.
+- The optional DVN 0x771d10d0 has its own card: ccipdvnadapter-771d10d0-dvn-ccip-offramp.
 
 ### History
 

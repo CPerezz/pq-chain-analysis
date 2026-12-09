@@ -117,6 +117,7 @@ related:
 - dvn-06559ee3-dvn-ecdsa-signers
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-a59ba433-dvn-ecdsa-signers
+- ccipdvnadapter-771d10d0-dvn-ccip-offramp
 ---
 
 ## What happens
@@ -143,6 +144,7 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - Sourcify/Blockscout for 0xb3e01f50c16a08658f8008f1711b5b8e7bc72301: verified, name InjectiveOFTAdapter
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Config read for eid 30102 only; owner() is 0xc50948686d863a7e66dfdb0dd740ff12d2d5cc1b.
+- The optional DVN 0x771d10d0 has its own card: ccipdvnadapter-771d10d0-dvn-ccip-offramp.
 
 ### History
 

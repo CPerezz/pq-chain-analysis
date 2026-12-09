@@ -59,6 +59,17 @@ checks:
   for:
   - action
   - justification
+  - evidence-3
+- id: guardian-freeze
+  source: '0x46ebfc399d3913bb9b99e73675722417f9c5d416'
+  file: src/SP1Blobstream.sol
+  line: 102
+  has: 'function updateFreeze(bool _freeze) external onlyGuardian {'
+  says: the guardian can freeze the contract, which stops new header ranges
+  for:
+  - evidence-3
+  - action
+  - justification
 - id: guardian
   call: '0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae'
   fn: hasRole(bytes32,address)(bool)
@@ -133,7 +144,7 @@ This contract records Celestia data roots when an SP1 proof shows that Celestia'
 
 - [commitHeaderRange](https://etherscan.io/address/0x46ebfc399d3913bb9b99e73675722417f9c5d416#code) records a header range when a proof of the pinned program verifies.
 - The [program](https://github.com/succinctlabs/sp1-blobstream/blob/32bfa21071cd20675f90472745ea2ae982ca3fb1/primitives/src/lib.rs#L11-L20) checks validator votes with tendermint's verifier, which uses [Ed25519](https://github.com/cometbft/tendermint-rs/blob/c7025490235ccfae3757a543607baf2d1109123a/tendermint/src/crypto/default/signature.rs#L8-L20).
-- The [guardian](https://etherscan.io/address/0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae#readProxyContract) can only replace the program key, the verifier, or freeze it; the signers are Celestia's validators.
+- The [guardian](https://etherscan.io/address/0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae#readProxyContract) can replace the program key or the verifier, or freeze it; the signers are Celestia's validators.
 
 ## Reviewer notes
 

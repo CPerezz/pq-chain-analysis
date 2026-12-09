@@ -117,6 +117,7 @@ reviews:
 related:
 - dvn-3b0531eb-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
+- dvn-f9d2c091-dvn-ecdsa-signers
 ---
 
 ## What happens

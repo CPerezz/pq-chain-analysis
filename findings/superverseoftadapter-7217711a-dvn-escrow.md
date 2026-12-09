@@ -121,6 +121,7 @@ reviews:
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - verifiernetwork-d56e4eab-dvn-ecdsa-signers
+- ccipdvnadapter-771d10d0-dvn-ccip-offramp
 ---
 
 ## What happens
@@ -148,6 +149,7 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Found from XATU traces: the endpoint called lzReceive on it, and it called SUPER.transfer in 113 transactions, blocks 25,940,000 to 26,588,000.
 - Config read for eid 30106 only; owner() is 0x5ab3dc65a9c5a3c478912da08b5f89a2f3f98dc6.
+- The required DVN 0x771d10d0 has its own card: ccipdvnadapter-771d10d0-dvn-ccip-offramp.
 
 ### History
 

@@ -4,7 +4,7 @@ format: 2
 title: 'ShadowDropV1: replace a signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The contract holds nothing to pay at the block. Once funded, a trusted signer with real code breaks harvests.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,26 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0xd1c60e41d0e6041e36ae720c455a50cb083f5477'
+  file: 'ShadowDropV1.sol'
+  lines: [626, 627]
+  has: 'require(_amount > 0, "Amount must positive number"); require(token.balanceOf(address(this)) >= _amount, "Insufficient funds");'
+  says: 'harvest pays a positive amount from what the contract holds'
+  for: [what, justification, notes]
+- id: shut-token
+  call: '0xd1c60e41d0e6041e36ae720c455a50cb083f5477'
+  fn: 'token()(address)'
+  is: '0x08037036451c768465369431da5c671ad9b37dbc'
+  says: 'the token it pays'
+  for: [notes]
+- id: shut-flag
+  call: '0x08037036451c768465369431da5c671ad9b37dbc'
+  fn: 'balanceOf(address)(uint256)'
+  args: ['0xd1c60e41d0e6041e36ae720c455a50cb083f5477']
+  is: 0
+  says: 'the contract holds none of it at the block: every harvest reverts'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -89,17 +109,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: harvest recovers with ECDSA (line 637) and checks trustedSigner (line 638), with no 1271 selector; onlyOwner setTrustedSigner (line 675) is held by a live EOA owner (nonce 40)."
   claims: "82d254a6b8b11278329c8da4b9db8a65edc3a6609b95e68decfc2837c08f96fc"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: harvest needs amount>0 and token balance >= amount (lines 626-627); the token balance is 0; funding reopens it"
+  claims: "01747402cb6dd62dcdb7edf25f76805f3f68827f8c0e3be03bf0590a53b8681f"
 related: []
 ---
 
 ## What happens
 
-ShadowDropV1 accepts a call to harvest only with an ECDSA signature of an address on the signer list it keeps. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setTrustedSigner changes who may sign.
+ShadowDropV1's harvest checks a trusted signer's ECDSA signature and is shut at the block: the contract holds none of the token it pays, so every harvest reverts. Anyone who sends it tokens reopens it; then a signer with real code breaks harvests. EIP-7702 delegations still work.
 
 ## Evidence
 
 - [harvest](https://etherscan.io/address/0xd1c60e41d0e6041e36ae720c455a50cb083f5477#code) recovers the signature with ECDSA and accepts only an address on the signer list it keeps; the code never asks that account.
-- [setTrustedSigner](https://etherscan.io/address/0xd1c60e41d0e6041e36ae720c455a50cb083f5477#code) changes who may sign; only the owner can call it.
+- [setTrustedSigner](https://etherscan.io/address/0xd1c60e41d0e6041e36ae720c455a50cb083f5477#code) changes who may sign; harvest is shut at the block because the contract holds none of its token.
 
 ## Reviewer notes
 
@@ -111,7 +137,7 @@ harvest (ShadowDropV1.sol, line 625) recovers a signer on line 637 and tests it 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: the contract holds none of its token, so harvest reverts at line 627 for any amount, and line 626 refuses zero. Anyone who sends it tokens reopens it; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +145,4 @@ harvest (ShadowDropV1.sol, line 625) recovers a signer on line 637 and tests it 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#589) states the shut signed path and how it reopens; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'KazuTreasury: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'No signer, signature or token is set, so unlock can''t run. If the owner sets them, a real-code signer breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,108 @@ checks:
   - evidence-2
   - justification
   - what
+- id: d-token-cond
+  source: '0x5e9877f74a3734ef8cb0cd44e1d710c937188370'
+  file: KazuTreasury.sol
+  line: 461
+  has: 'require(IERC20(kazu).balanceOf(sender) >= MIN_THRESHOLD'
+  says: unlock reads the caller's balance of the token kazu
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: d-signer-cond
+  source: '0x5e9877f74a3734ef8cb0cd44e1d710c937188370'
+  file: KazuTreasury.sol
+  line: 471
+  has: 'return (receivedAddress != address(0) && receivedAddress == source);'
+  says: validate needs a nonzero recovery equal to source
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: d-source
+  storage: '0x5e9877f74a3734ef8cb0cd44e1d710c937188370'
+  slot: 2
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: source (slot 2) is unset
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: d-message
+  storage: '0x5e9877f74a3734ef8cb0cd44e1d710c937188370'
+  slot: 3
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: The stored signature (slot 3) is empty
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: d-kazu
+  storage: '0x5e9877f74a3734ef8cb0cd44e1d710c937188370'
+  slot: 4
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: kazu (slot 4) is the zero address
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: d-set-kazu
+  source: '0x5e9877f74a3734ef8cb0cd44e1d710c937188370'
+  file: KazuTreasury.sol
+  line: 441
+  has: 'function setKazu(address newKazu) external onlyOwner'
+  says: The owner can set the token
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: d-set-source
+  source: '0x5e9877f74a3734ef8cb0cd44e1d710c937188370'
+  file: KazuTreasury.sol
+  line: 449
+  has: 'function setSource(address newSource) external onlyOwner'
+  says: The owner can set the signer
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: d-set-message
+  source: '0x5e9877f74a3734ef8cb0cd44e1d710c937188370'
+  file: KazuTreasury.sol
+  line: 453
+  has: 'function setMessage(bytes calldata newMessage) external onlyOwner'
+  says: The owner can set the signature
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: d-owner
+  call: '0x5e9877f74a3734ef8cb0cd44e1d710c937188370'
+  fn: owner()(address)
+  is: '0xc19bf9bfd4463d3976a209da73e8db4f14f25468'
+  says: The owner
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: d-owner-code
+  code: '0xc19bf9bfd4463d3976a209da73e8db4f14f25468'
+  is: empty
+  says: The owner's code at the block
+  for:
+  - evidence-3
+  - notes
+- id: d-owner-nonce
+  nonce: '0xc19bf9bfd4463d3976a209da73e8db4f14f25468'
+  min: 66
+  says: The owner has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -89,17 +191,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: validate (KazuTreasury.sol:470-471) recovers with ECDSA and requires the stored source; no 1271 selector; owner-only setSource (line 449) and the owner is a live code-less account"
   claims: "c844081efe65bd312605787fd1764387a16b887af6c108e38ad105d8d6d8ecf7"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unlock's validate (KazuTreasury.sol:470) is the only recovery; source, message and kazu are zero at the block and setSource/setMessage/setKazu are onlyOwner"
+  claims: "5b80e124365147e41ad637725a8dc648d1ba6f8ee5f8e58f967a1cc27b5f5f13"
 related: []
 ---
 
 ## What happens
 
-KazuTreasury checks an ECDSA signature in validate and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSource changes the signer.
+KazuTreasury's unlock, its only signed function, is dormant: the signer (source), the stored signature and the token it checks are all unset. The owner can set them; unlock then needs a signature recovering to that signer and fails if it has real code. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [validate](https://etherscan.io/address/0x5e9877f74a3734ef8cb0cd44e1d710c937188370#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSource](https://etherscan.io/address/0x5e9877f74a3734ef8cb0cd44e1d710c937188370#code) changes the signer; only the owner can call it.
+- [unlock](https://etherscan.io/address/0x5e9877f74a3734ef8cb0cd44e1d710c937188370#code) calls the token set by setKazu, then needs the stored signature to recover to the stored signer.
+- [setSource, setMessage and setKazu](https://etherscan.io/address/0x5e9877f74a3734ef8cb0cd44e1d710c937188370#code) set the signer, the signature and the token; only the owner can call them.
+- The signer, signature and token are unset; the owner is [0xc19b…5468](https://etherscan.io/address/0xc19bf9bfd4463d3976a209da73e8db4f14f25468), an account without code.
 
 ## Reviewer notes
 
@@ -111,7 +220,7 @@ validate (KazuTreasury.sol, line 466) recovers a signer on line 470 and tests it
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: unlock (line 461) calls balanceOf on kazu, which is the zero address (slot 4), and validate (line 471) needs a recovery equal to source, which is zero (slot 2); the stored signature (slot 3) is empty. The owner, an account without code that has sent transactions, can set all three (lines 441, 449, 453); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +228,4 @@ validate (KazuTreasury.sol, line 466) recovers a signer on line 470 and tests it
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the unset signer, signature and token that keep unlock from running, and the owner's setters that reopen it; migration notice and rating stand.
