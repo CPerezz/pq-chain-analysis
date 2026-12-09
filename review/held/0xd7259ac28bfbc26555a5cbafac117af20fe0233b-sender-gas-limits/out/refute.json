@@ -1,0 +1,32 @@
+{
+ "cold_read": {
+  "what_is_wrong": "removal: no card to read",
+  "how_bad": "removal: no card to read",
+  "whose_money": "removal: no card to read",
+  "what_can_the_team_do": "removal: no card to read"
+ },
+ "parts": [
+  {"part": "disproof", "holds": true, "why": "The only replayed failing transaction 0x845f3e09 is sent to 0x4890dcaa (gas limit 1,372,143, used 1,348,404 today) with root selector 0x015e3066, which 0x4890dcaa's implementation 0x0c303bf2 dispatches and neither this proxy nor its implementation 0x6a40efe7 does. The disassembly of 0x6a40efe7 has exactly two GAS opcodes, one before a CALL and one before the STATICCALL to address 1: both forward all remaining gas, so no gas amount is fixed here. The gas limit is the sender's to 0x4890dcaa, and 0x4890dcaa has its own sender-gas-limits row (review/added/reader-19.jsonl), so a card here would repeat that one.", "checks": ["fail-to", "sel-there", "nosel-impl", "nosel-proxy", "impl", "allgas-ec", "allgas-call"]}
+ ],
+ "attempts": {
+  "recoveries-seen": {"result": "tried-holds", "note": "Recoveries by this code are seen (1,956 calls, two signers), but every sampled one and the one failing replay run under transactions to 0x4890dcaa with selector 0x015e3066; the window shows no failed recovery, and no transaction to this address fails at its sender's gas limit", "checks": ["fail-to", "s-sig1", "s-sig2", "nosel-proxy"]},
+  "unnamed-call": {"result": "tried-holds", "note": "scan.codes: target_unknown 0, ec_like_unknown 0, delegatecalls 0; the code's only two calls both pass GAS (all remaining gas)", "checks": ["allgas-ec", "allgas-call"]},
+  "other-contract": {"result": "does-not-apply", "note": "This code does its own recovery (STATICCALL to address 1); the dependency runs the other way, from 0x4890dcaa to this address, and that is 0x4890dcaa's row"},
+  "proxies": {"result": "tried-holds", "note": "scan.implementation_of is empty: no proxy in the study's table points at this address; dossier copies is empty", "checks": []},
+  "disproof-read": {"result": "tried-holds", "note": "Re-read at block 26,438,999: this proxy's EIP-1967 slot is 0x6a40efe7, the failing transaction's target is 0x4890dcaa, and 0x015e3066 is dispatched by 0x4890dcaa's implementation, not by this code", "checks": ["impl", "fail-to", "sel-there", "nosel-impl"]},
+  "reopened": {"result": "does-not-apply", "note": "The removal does not rest on anything closed or unset; it rests on who sets the gas limit and that this code fixes no gas amount"}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "fail-to", "tx": "0x845f3e09050920b092d408836abc87496159c73476906e8a74aa8ff3fa005488", "to": "0x4890dcaa8c59e102390ed6196acaf9968f6bd20a", "ok": true, "says": "the only failing replayed transaction is sent to 0x4890dcaa and succeeded today"},
+  {"id": "s-sig1", "tx": "0x442fe04407de0fe07388cf4e98718320b2c49ddf09114af863b5911284900407", "to": "0x4890dcaa8c59e102390ed6196acaf9968f6bd20a", "ok": true, "says": "the first signer's sample recovery runs under a transaction to 0x4890dcaa"},
+  {"id": "s-sig2", "tx": "0x6b58c25066d2148442bf9f0699ceb8c635b054b3423d13ebbee92a70d6278cd4", "to": "0x4890dcaa8c59e102390ed6196acaf9968f6bd20a", "ok": true, "says": "the second signer's sample recovery runs under a transaction to 0x4890dcaa"},
+  {"id": "sel-there", "bytecode": "0x0c303bf2e117403563eea0dd4d3e6a1b603eb53f", "has": "63015e3066", "says": "0x4890dcaa's implementation dispatches the selector 0x015e3066 of the failing transaction"},
+  {"id": "nosel-impl", "bytecode": "0x6a40efe72c9d51188604b4d83724fd3baf7d3589", "has": "63015e3066", "absent": true, "says": "this address's implementation does not dispatch 0x015e3066"},
+  {"id": "nosel-proxy", "bytecode": "0xd7259ac28bfbc26555a5cbafac117af20fe0233b", "has": "63015e3066", "absent": true, "says": "nor does this proxy's own code"},
+  {"id": "impl", "storage": "0xd7259ac28bfbc26555a5cbafac117af20fe0233b", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x0000000000000000000000006a40efe72c9d51188604b4d83724fd3baf7d3589", "says": "this proxy runs the code at 0x6a40efe7"},
+  {"id": "allgas-ec", "bytecode": "0x6a40efe72c9d51188604b4d83724fd3baf7d3589", "has": "60019060a0016020604051602081039080840390855afa", "says": "the recovery is a STATICCALL to address 1 given all remaining gas (GAS)"},
+  {"id": "allgas-call", "bytecode": "0x6a40efe72c9d51188604b4d83724fd3baf7d3589", "has": "60006040518083038185885af1", "says": "the code's only other call also passes all remaining gas (GAS)"}
+ ]
+}
