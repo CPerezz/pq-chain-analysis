@@ -310,8 +310,11 @@ class Src:
         return g
 
     def body_guards(self, fn, stop, depth=0):
-        """Guards a call at line STOP inside FN must pass (the whole body when STOP is None): (kind, expr, file, line).
-        kind: require (expr must hold), revert (expr must not hold), if (an if-block around the call: expr must hold)."""
+        """Guards a call at line STOP inside FN must pass (the whole body when STOP is None): (kind, expr, file, line, scope).
+        kind: require (expr must hold), revert (expr must not hold), if (an if-block around the call: expr must hold).
+        scope: the function whose names the expression is in. A callee's guard is lifted into FN's scope, its parameters
+        replaced by FN's arguments, unless it names a local of the callee, which FN does not know: it then keeps the
+        callee's scope, where such a guard stays unread."""
         f, L = fn[0], self.lines[fn[0]]
         end = fn[4] if stop is None else stop
         stack, cur, pending, closed = [], [], None, None  # closed: (negations before it, own condition) of the last if-block that closed
@@ -325,7 +328,7 @@ class Src:
                 st = self.stmt(f, ln, head=t)
                 inner = st[st.find("(") + 1:]
                 inner = top_split(inner, ",")[0] if len(top_split(inner, ",")) > 1 else inner.rsplit(")", 1)[0]
-                cur.append(("require", inner, f, ln))
+                cur.append(("require", inner, f, ln, fn))
             im = re.match(r"(\}\s*)?(else\s+)?if\s*\(", s)
             if im:
                 st = self.stmt(f, ln, head=t)
@@ -337,7 +340,7 @@ class Src:
                 # the caller goes on (OpenZeppelin's EIP712._domainSeparatorV4 returns its cached separator that way)
                 ends = r"(revert|throw)\b" if depth else r"(revert|throw|return)\b"
                 if cond is not None and (re.match(r"\{?\s*" + ends, rest) or (rest.startswith("{") and len(rest) < 2 and re.match(ends, nxt))):
-                    cur.append(("revert", cond, f, ln))
+                    cur.append(("revert", cond, f, ln, fn))
                 elif cond is not None and rest.startswith("{"):
                     negs = (closed[0] + [closed[1]]) if im.group(2) and closed else []
                     pending = ("if", " && ".join([f"!({n})" for n in negs] + [f"({cond})"]), negs + [cond])
@@ -352,8 +355,10 @@ class Src:
                 hf = [x for x in self.funcs if x[1] == h and x[3] is not None and x[6] == "function" and re.search(r"\b(internal|private)\b", x[5])]
                 if hf and depth < 3 and (stop is None or ln < stop):
                     alias = dict(zip(param_order(hf[0][5]), (a.strip() for a in top_split(argtext, ",")))) if argtext.strip() else {}
-                    for kind, expr, gf, gl in self.body_guards(hf[0], None, depth + 1):
-                        cur.append((kind, substitute(expr, alias), gf, gl))
+                    mine = set(locals_of(self, hf[0]))
+                    for kind, expr, gf, gl, gx in self.body_guards(hf[0], None, depth + 1):
+                        lift = gx == hf[0] and not any(re.search(rf"\b{re.escape(n)}\b", expr) for n in mine)
+                        cur.append((kind, substitute(expr, alias), gf, gl, fn if lift else gx))
             for ch in t:
                 if ch == "{":
                     stack.append((pending, cur)); cur = []
@@ -362,11 +367,11 @@ class Src:
                     cond, outer = stack.pop()
                     if cond:
                         closed = (cond[2][:-1], cond[2][-1]) if cond[2] else None
-                    cur = outer + ([("if", cond[1], f, ln)] if cond and ln == end and stop is not None else []) + cur
+                    cur = outer + ([("if", cond[1], f, ln, fn)] if cond and ln == end and stop is not None else []) + cur
             ln += 1
         out = []
         for cond, outer in stack:
-            out += outer + ([("if", cond[1], f, cond_line(L, fn, cond))] if cond else [])
+            out += outer + ([("if", cond[1], f, cond_line(L, fn, cond), fn)] if cond else [])
         return out + cur
 
 
@@ -377,6 +382,7 @@ def cond_line(L, fn, cond):
 
 
 KEYWORDS = {"require", "assert", "revert", "emit", "return", "if", "for", "while", "delete", "unchecked", "do"}
+SAFE_MATH = {"safe32", "safe96", "add96", "sub96"}  # COMP's, UNI's and Nouns' arithmetic helpers: the widths and underflows of their arguments
 CALL_STMT = re.compile(r"(?<![\w.])([_a-zA-Z]\w*)\s*\(([^;{}]*)\)\s*;")
 
 
@@ -621,10 +627,13 @@ def walk(files, file, line, address, block, skip=(), call=None, time=None):
         rec |= {m.group(1) for g in src.funcs if g[3] is not None for k in range(g[3], g[4] + 1)
                 for m in [re.search(r"(\w+)\s*=\s*[^=;]*" + RECOVERY.pattern, src.lines[g[0]][k])] if m}
         path = {"entry": fn[1], "file": fn[0], "first": fn[2] + 1, "last": fn[4] + 1, "head": fn[5], "state": "open", "guards": [], "why": ""}
-        for kind, expr, gf, gl in dict.fromkeys(gs):
+        for kind, expr, gf, gl, gx in dict.fromkeys(gs):
             if (gf, gl) in skip:
                 continue
-            gfn = src.host(gf, gl) or fn
+            h = src.host(gf, gl)
+            if h and h[1] in SAFE_MATH:
+                continue  # Compound's arithmetic helpers check the width or underflow of their arguments, never a switch
+            gfn = gx or h or fn  # the scope body_guards gives it: the caller's, for a callee's guard on its arguments
             parts = top_split(expr, "||") if kind == "revert" else top_split(expr, "&&")
             for p in filter(str.strip, parts):
                 got, info = part(p, kind, src, gfn, reader, rec)
@@ -780,6 +789,63 @@ contract Sale {
     got = read(lab, "Lab.sol", 6, a, a, 1, call=state(), time=clock, types=multi)
     assert got[0] and got[0][0]["fn"] == "setName((address,uint256[]),uint8,address,address,bytes,(address,uint96)[],uint256[3],(uint32))", got
     assert "cannot write" in read(lab, "Lab.sol", 6, a, a, 1, call=state(), time=clock)[2], "a struct of an out-of-scope contract needs the whole source"
+    comp = """pragma solidity ^0.8.0;
+contract Comp {
+    uint256 public supply;
+    uint256 public total;
+    mapping(address => uint96) internal balances;
+    mapping(address => address) public delegates;
+    function permit(address owner, uint rawAmount, uint deadline, uint8 v) external {
+        uint96 amount = safe96(rawAmount, "96 bits");
+        _checkDeadline(deadline);
+        address signatory = ecrecover(0, v, 0, 0);
+        require(signatory == owner, "unauthorized");
+    }
+    function delegateBySig(address delegatee, uint8 v) external {
+        address signatory = ecrecover(0, v, 0, 0);
+        require(signatory != address(0), "invalid signature");
+        _delegate(signatory, delegatee);
+    }
+    function _delegate(address delegator, address delegatee) internal {
+        uint96 delegatorBalance = balances[delegator];
+        _moveDelegates(delegates[delegator], delegatee, delegatorBalance);
+    }
+    function _moveDelegates(address srcRep, address dstRep, uint96 amount) internal {
+        uint96 srcRepOld = 0;
+        uint96 srcRepNew = sub96(srcRepOld, amount, "underflows");
+    }
+    function capped(uint8 v) external {
+        _cap();
+        address signatory = ecrecover(0, v, 0, 0);
+    }
+    function _checkDeadline(uint256 deadline_) internal view { require(block.timestamp <= deadline_, "expired"); }
+    function _cap() internal view {
+        uint256 supply = total + 1;
+        require(supply < 5);
+    }
+    function capped2(uint8 v) external {
+        _cap2();
+        address signatory = ecrecover(0, v, 0, 0);
+    }
+    function _cap2() internal view {
+        uint256 supply = total + 1;
+        _atMost(supply);
+    }
+    function _atMost(uint256 x) internal pure {
+        require(x < 5);
+    }
+    function safe96(uint n, string memory errorMessage) internal pure returns (uint96) { require(n < 2**96, errorMessage); return uint96(n); }
+    function sub96(uint96 a, uint96 b, string memory errorMessage) internal pure returns (uint96) { require(b <= a, errorMessage); return a - b; }
+}
+"""
+    C = comp.split("\n")
+    rc = lambda name: next(i + 1 for i in range(next(i for i, x in enumerate(C) if f"function {name}(" in x), len(C)) if "ecrecover(" in C[i])
+    for name in ("permit", "delegateBySig"):  # a callee's guard on the caller's argument; Compound's arithmetic helpers
+        got = read([("Comp.sol", C)], "Comp.sol", rc(name), a, a, 1, call=state(), time=clock)
+        assert got[0] and [c["says"] for c in got[0][1:]] == ["guard: none between the entry and the recovery"], (name, got)
+    for name in ("capped", "capped2"):  # a callee's own local, or an intermediate callee's, is not the stored supply
+        why = read([("Comp.sol", C)], "Comp.sol", rc(name), a, a, 1, call=state(), time=clock)[2]
+        assert "a local value computed from state (supply)" in why, (name, why)
     print("guards selftest passed")
 
 
