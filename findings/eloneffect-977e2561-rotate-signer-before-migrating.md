@@ -4,7 +4,7 @@ format: 2
 title: 'ElonEffect: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The signed presale mint is closed while both sale flags are off. Delegates reopen it with setActive.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,100 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-1
+  source: '0x977e25619f0068a9150e2a99abebcee559133ae1'
+  file: contracts/ElonEffect.sol
+  line: 93
+  has: 'revert( "ElonEffect: sale is not active" );'
+  says: Mint rejects every order while no sale flag is on
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-2
+  source: '0x977e25619f0068a9150e2a99abebcee559133ae1'
+  file: contracts/ElonEffect.sol
+  line: 89
+  has: else if( isPresaleActive ){
+  says: The signature check runs only in the presale branch
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-3
+  source: '0x977e25619f0068a9150e2a99abebcee559133ae1'
+  file: contracts/ElonEffect.sol
+  line: 130
+  has: function setActive(bool isClaimActive_, bool isPresaleActive_, bool isMainsaleActive_) external onlyDelegates
+  says: Only delegates can switch the sale flags
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-3b
+  source: '0x977e25619f0068a9150e2a99abebcee559133ae1'
+  file: contracts/Blimpie/Delegated.sol
+  line: 16
+  has: _delegates[owner()] = true;
+  says: The owner is a delegate by construction
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-4
+  call: '0x977e25619f0068a9150e2a99abebcee559133ae1'
+  fn: isPresaleActive()(bool)
+  is: false
+  says: Presale flag at the block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-5
+  call: '0x977e25619f0068a9150e2a99abebcee559133ae1'
+  fn: isMainsaleActive()(bool)
+  is: false
+  says: Mainsale flag at the block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-6
+  call: '0x977e25619f0068a9150e2a99abebcee559133ae1'
+  fn: totalSupply()(uint256)
+  is: 137
+  says: Supply at the block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-6b
+  call: '0x977e25619f0068a9150e2a99abebcee559133ae1'
+  fn: MAX_SUPPLY()(uint256)
+  is: 8888
+  says: Supply cap at the block, 137 of 8,888 remain
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-7
+  call: '0x977e25619f0068a9150e2a99abebcee559133ae1'
+  fn: owner()(address)
+  is: '0x9ff7f56df5d80337a580c61c611a70f7de47cf0e'
+  says: The owner at the block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -89,16 +183,22 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Signed.sol:29-30 recovers with ECDSA against stored _signer, no 1271 selector in code; setSignedConfig (line 15, onlyOwner) rotates it and the owner is a live EOA (nonce 22)."
   claims: "46ba3134cd69cce913fc593563a4242960c544147fd4b32a06155b28a06e2485"
+- who: "parithosh:01a25aa1-74eb, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both sale flags off close the presale mint and delegates reopen it with setActive; the signer compared at Signed.sol:30 is stored and onlyOwner-replaceable"
+  claims: "51e5a4636f0f7ae79c2acc7988d01de67771436482a33df1ecdbbdbb7dd1312d"
 related: []
 ---
 
 ## What happens
 
-ElonEffect checks an ECDSA signature in isAuthorizedSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignedConfig changes the signer.
+ElonEffect's mint reverts while both sale flags are off, so its signature branch cannot run. Delegates reopen the presale with setActive. If the signer then takes real code its ECDSA signatures fail; an EIP-7702 delegation still works.
 
 ## Evidence
 
-- [isAuthorizedSigner](https://etherscan.io/address/0x977e25619f0068a9150e2a99abebcee559133ae1#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
+- [mint](https://etherscan.io/address/0x977e25619f0068a9150e2a99abebcee559133ae1#code) rejects every order while no sale flag is on; the signature branch needs the presale flag, and delegates reopen it with setActive.
 - [setSignedConfig](https://etherscan.io/address/0x977e25619f0068a9150e2a99abebcee559133ae1#code) changes the signer; only the owner can call it.
 
 ## Reviewer notes
@@ -111,7 +211,7 @@ isAuthorizedSigner (contracts/Blimpie/Signed.sol, line 28) recovers a signer on 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- Dormant: the signed presale mint reverts "sale is not active" at the block: both flags are off. 137 of 8,888 remain, so supply does not close it; delegates reopen with setActive (onlyDelegates).
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +219,4 @@ isAuthorizedSigner (contracts/Blimpie/Signed.sol, line 28) recovers a signer on 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: checked the signed path at the card block and recorded its reopening condition.
