@@ -4,7 +4,7 @@ format: 2
 title: 'ECTrollBridge: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Withdraw is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x7138a87697d75e7014bcf9b6985f2ca053afeab4'
+  file: 'ECTrollBridge.sol'
+  lines: [160, 163]
+  has: 'require( status, "Error: status is not available" );'
+  says: 'withdraw reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x7138a87697d75e7014bcf9b6985f2ca053afeab4'
+  fn: 'status()(bool)'
+  is: false
+  says: 'status at the block: withdraw is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x7138a87697d75e7014bcf9b6985f2ca053afeab4'
+  file: 'ECTrollBridge.sol'
+  lines: [201, 202]
+  has: 'function setStatus(bool status_) public onlyOwner { status = status_;'
+  says: 'the owner can turn it on with setStatus'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x7138a87697d75e7014bcf9b6985f2ca053afeab4'
+  fn: 'owner()(address)'
+  is: '0xd4afb7e4b3fc6c47077cf3f10aa502a58ded667f'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -103,12 +129,12 @@ related: []
 
 ## What happens
 
-ECTrollBridge accepts a call to withdraw only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+ECTrollBridge's withdraw checks the stored signer's ECDSA signature, and at the block withdraw is shut: status is off. The owner can turn it on; then a signer that takes real code breaks withdraw. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [withdraw](https://etherscan.io/address/0x7138a87697d75e7014bcf9b6985f2ca053afeab4#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x7138a87697d75e7014bcf9b6985f2ca053afeab4#code) changes the signer; only the owner can call it.
+- [setSigner and setStatus](https://etherscan.io/address/0x7138a87697d75e7014bcf9b6985f2ca053afeab4#code) change the signer and reopen withdraw, which is shut at the block.
 - The signer at the block is [0xd4af…667f](https://etherscan.io/address/0xd4afb7e4b3fc6c47077cf3f10aa502a58ded667f), an account without code.
 
 ## Reviewer notes
@@ -121,7 +147,7 @@ withdraw (ECTrollBridge.sol, line 159) recovers a signer on line 179 and tests i
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: status() is false at the block, so withdraw reverts (line 160). The owner, an account without code that has sent transactions, can turn it on with setStatus (line 201); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +155,4 @@ withdraw (ECTrollBridge.sol, line 159) recovers a signer on line 179 and tests i
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

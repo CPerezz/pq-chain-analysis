@@ -4,7 +4,7 @@ format: 2
 title: 'DoodleNoodles: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'PresaleMintNoodle is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x974a541c59287b8368a450ac121d275f028fc27b'
+  file: 'DoodleNoodles.sol'
+  line: 675
+  has: 'require(presaleActive);'
+  says: 'presaleMintNoodle reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x974a541c59287b8368a450ac121d275f028fc27b'
+  fn: 'presaleActive()(bool)'
+  is: false
+  says: 'presaleActive at the block: presaleMintNoodle is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x974a541c59287b8368a450ac121d275f028fc27b'
+  file: 'DoodleNoodles.sol'
+  lines: [730, 731]
+  has: 'function activatePresale() public onlyOwner { presaleActive = true;'
+  says: 'the owner can turn it on with activatePresale'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x974a541c59287b8368a450ac121d275f028fc27b'
+  fn: 'owner()(address)'
+  is: '0x5916cbaf66a7bfa2b0f2bf60c05cb16763f051f8'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -106,12 +132,12 @@ related: []
 
 ## What happens
 
-DoodleNoodles checks an ECDSA signature in isValidAccessMessage and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+DoodleNoodles's presaleMintNoodle checks the stored signer's ECDSA signature, and at the block presaleMintNoodle is shut: presaleActive is off. The owner can turn it on; then a signer that takes real code breaks presaleMintNoodle. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [isValidAccessMessage](https://etherscan.io/address/0x974a541c59287b8368a450ac121d275f028fc27b#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0x974a541c59287b8368a450ac121d275f028fc27b#code) changes the signer; only the owner can call it.
+- [setSignerAddress and activatePresale](https://etherscan.io/address/0x974a541c59287b8368a450ac121d275f028fc27b#code) change the signer and reopen presaleMintNoodle, which is shut at the block.
 - The signer at the block is [0x5916…51f8](https://etherscan.io/address/0x5916cbaf66a7bfa2b0f2bf60c05cb16763f051f8), an account without code.
 
 ## Reviewer notes
@@ -124,7 +150,7 @@ isValidAccessMessage (contracts/DoodleNoodles.sol, line 528) recovers a signer o
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-03-17, recovering 0x5916…51f8; 2 transactions called the address in the 90 days before the block.
+- The signature path is dormant: presaleActive() is false at the block, so presaleMintNoodle reverts (line 675). The owner, an account without code that has sent transactions, can turn it on with activatePresale (line 730); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -132,3 +158,4 @@ isValidAccessMessage (contracts/DoodleNoodles.sol, line 528) recovers a signer o
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

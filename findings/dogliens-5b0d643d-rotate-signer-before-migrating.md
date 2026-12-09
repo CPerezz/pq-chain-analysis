@@ -4,7 +4,7 @@ format: 2
 title: 'DOGLIENS: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'MintWhitelist is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x5b0d643def5fa4b07c37dc5e5c9faacc0e1422ea'
+  file: 'DOGLIENS.sol'
+  line: 1242
+  has: 'require(whitelistMintEnabled, "Whitelist mint is not active yet!");'
+  says: 'mintWhitelist reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x5b0d643def5fa4b07c37dc5e5c9faacc0e1422ea'
+  fn: 'whitelistMintEnabled()(bool)'
+  is: false
+  says: 'whitelistMintEnabled at the block: mintWhitelist is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x5b0d643def5fa4b07c37dc5e5c9faacc0e1422ea'
+  file: 'DOGLIENS.sol'
+  lines: [1389, 1390]
+  has: 'function setWLMintState(bool _state) public onlyOwner { whitelistMintEnabled = _state;'
+  says: 'the owner can turn it on with setWLMintState'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x5b0d643def5fa4b07c37dc5e5c9faacc0e1422ea'
+  fn: 'owner()(address)'
+  is: '0x00ffb2153e8f2475328898fdf9df0ee9d3cd92f4'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -95,12 +121,12 @@ related: []
 
 ## What happens
 
-DOGLIENS checks an ECDSA signature in isValidData and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+DOGLIENS's mintWhitelist checks the stored signer's ECDSA signature, and at the block mintWhitelist is shut: whitelistMintEnabled is off. The owner can turn it on; then a signer that takes real code breaks mintWhitelist. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [isValidData](https://etherscan.io/address/0x5b0d643def5fa4b07c37dc5e5c9faacc0e1422ea#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x5b0d643def5fa4b07c37dc5e5c9faacc0e1422ea#code) changes the signer; only the owner can call it.
+- [setSigner and setWLMintState](https://etherscan.io/address/0x5b0d643def5fa4b07c37dc5e5c9faacc0e1422ea#code) change the signer and reopen mintWhitelist, which is shut at the block.
 - The signer at the block is [0x87ab…f6c5](https://etherscan.io/address/0x87abbcd352f36d88c3763ff53bf96063f432f6c5), an account without code.
 
 ## Reviewer notes
@@ -113,7 +139,7 @@ isValidData (DOGLIENS.sol, line 1268) recovers a signer on line 1270 and tests i
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-10-22, recovering 0x87ab…f6c5; 24 transactions called the address in the 90 days before the block. 4 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: whitelistMintEnabled() is false at the block, so mintWhitelist reverts (line 1242). The owner, an account without code that has sent transactions, can turn it on with setWLMintState (line 1389); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +147,4 @@ isValidData (DOGLIENS.sol, line 1268) recovers a signer on line 1270 and tests i
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.
