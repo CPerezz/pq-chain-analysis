@@ -4,7 +4,7 @@ format: 2
 title: 'Aibo_Adventures: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Sales are off. If the owner reopens a signed sale, a signer with real code breaks those mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: sale-condition
+  source: '0x06d64eb560f15148ce358239f3bc1c62545b6d70'
+  file: 'contracts/Aibo.sol'
+  line: 132
+  has: 'if(saleStatus != SaleStatus.WHITELIST) revert SaleNotStarted();'
+  says: The whitelist mint, which checks the signature, runs only in the whitelist stage
+  for:
+  - what
+  - justification
+  - notes
+- id: sale-flag
+  call: '0x06d64eb560f15148ce358239f3bc1c62545b6d70'
+  fn: 'saleStatus()(uint8)'
+  is: 0
+  says: The sale stage is INACTIVE at the block, so signed mints revert
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: sale-setter
+  source: '0x06d64eb560f15148ce358239f3bc1c62545b6d70'
+  file: 'contracts/Aibo.sol'
+  lines:
+  - 296
+  - 297
+  has: 'function setWhitelistOn() external onlyOwner {'
+  says: The owner can reopen the whitelist sale
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x06d64eb560f15148ce358239f3bc1c62545b6d70'
+  fn: 'owner()(address)'
+  is: '0x4f15a2b84df893309e2aa8bb6f57d92a6e104368'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,18 +120,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The whitelist and raffle mints recover with ECDSA against the stored signer and require their sale stage (lines 132, 174); saleStatus() is 0, INACTIVE; the owner can reopen with setWhitelistOn (line 296). Every claim is backed."
+  claims: "e2bf62a0b2232ff02f597e9583e444526bfc51f262f1d5019b075763aca0ca3d"
 related: []
 ---
 
 ## What happens
 
-Aibo_Adventures accepts a call to whitelistMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Aibo checks the stored signer's ECDSA signature for whitelist and raffle mints, but sales are off. The owner can reopen them; then a signer that takes real code breaks those mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [whitelistMint](https://etherscan.io/address/0x06d64eb560f15148ce358239f3bc1c62545b6d70#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x06d64eb560f15148ce358239f3bc1c62545b6d70#code) changes the signer; only the owner can call it.
+- [setSigner and setWhitelistOn](https://etherscan.io/address/0x06d64eb560f15148ce358239f3bc1c62545b6d70#code) change the signer and reopen the whitelist sale, which is off; only the owner can call them.
 - The address recovered in its latest signature check on record is [0x6884…08a9](https://etherscan.io/address/0x6884efd53b2650679996d3ea206d116356da08a9), an account without code.
 
 ## Reviewer notes
@@ -104,7 +150,7 @@ whitelistMint (contracts/Aibo.sol, line 118) recovers a signer on line 136 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-11-27, recovering 0x6884…08a9; 17 transactions called the address in the 90 days before the block.
+- The signature path is dormant: saleStatus() is 0 (INACTIVE), so the whitelist and raffle mints, which recover at lines 136 and 179, revert at lines 132 and 174. The owner, an account without code that has sent transactions, can reopen them with setWhitelistOn (line 296) or setPublicRaffleOn; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +158,4 @@ whitelistMint (contracts/Aibo.sol, line 118) recovers a signer on line 136 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

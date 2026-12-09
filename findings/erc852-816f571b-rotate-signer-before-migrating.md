@@ -1,0 +1,131 @@
+---
+id: erc852-816f571b-rotate-signer-before-migrating
+format: 2
+title: 'ERC852: replace the signer before its account moves to real code'
+status: confirmed
+severity: INFORMATIONAL
+justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x816f571b089824b34d467217af407be7caa8e5bb'
+  name: ERC852
+  code: verified
+  code_url: https://etherscan.io/address/0x816f571b089824b34d467217af407be7caa8e5bb#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0xdcd8829af941af8b9eb0e6b4d317d3a8bb7c4aa0'
+value:
+  usd: 0
+  basis: held
+activity:
+  txs_90d: 0
+impact: liveness
+action: Replace the signer with setSignerAddress before moving the current signer's account to real code.
+evidence_level: source
+checks:
+- id: recover
+  source: '0x816f571b089824b34d467217af407be7caa8e5bb'
+  file: contracts/ERC852.sol
+  line: 55
+  has: check(_to, _id, _quantity, _signature) == signerAddress,
+  says: claim recovers a signer with ECDSA
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: no-1271
+  bytecode: '0x816f571b089824b34d467217af407be7caa8e5bb'
+  has: 1626ba7e
+  absent: true
+  says: the code holds no ERC-1271 isValidSignature selector
+  for:
+  - evidence-1
+  - what
+- id: no-1271-legacy
+  bytecode: '0x816f571b089824b34d467217af407be7caa8e5bb'
+  has: 20c13b0b
+  absent: true
+  says: the code holds no legacy isValidSignature selector
+  for:
+  - evidence-1
+  - what
+- id: setter
+  source: '0x816f571b089824b34d467217af407be7caa8e5bb'
+  file: contracts/ERC852.sol
+  line: 124
+  has: function setSignerAddress
+  says: setSignerAddress changes the signer
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: signer
+  call: '0x816f571b089824b34d467217af407be7caa8e5bb'
+  fn: signerAddress()(address)
+  is: '0xc13336ca37bcacd2071863c08301282089dccb29'
+  says: The signer it keeps in storage is 0xc13336ca37bcacd2071863c08301282089dccb29 at the block
+  for:
+  - action
+  - evidence-3
+  - justification
+  - what
+- id: signer-code
+  code: '0xc13336ca37bcacd2071863c08301282089dccb29'
+  is: empty
+  says: 'the signer''s account has no code: an ECDSA key controls it'
+  for:
+  - action
+  - evidence-3
+  - justification
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: LOW
+  pattern: PQ-17
+reviews:
+- who: "reader-12"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: claim (ERC852.sol:55) compares an ECDSA recovery with the stored signerAddress, has no 1271 path; owner-only setSignerAddress (line 124) rotates it; the signer 0xc133\u2026cb29 has no code"
+  claims: "52c83575385688fef05f6c30d9d4b996892b8a37d115176cee57acd39d929dce"
+related: []
+---
+
+## What happens
+
+ERC852 accepts a call to claim only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+
+## Evidence
+
+- [claim](https://etherscan.io/address/0x816f571b089824b34d467217af407be7caa8e5bb#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
+- [setSignerAddress](https://etherscan.io/address/0x816f571b089824b34d467217af407be7caa8e5bb#code) changes the signer; only the owner can call it.
+- The signer at the block is [0xc133…cb29](https://etherscan.io/address/0xc13336ca37bcacd2071863c08301282089dccb29), an account without code.
+
+## Reviewer notes
+
+### Mechanism
+
+claim (contracts/ERC852.sol, line 37) recovers a signer on line 55 and tests it on line 55 against the signer it keeps in storage (signerAddress() returns 0xc13336ca37bcacd2071863c08301282089dccb29). Neither isValidSignature selector is in the code, so that account is never asked. setSignerAddress (contracts/ERC852.sol, line 124) writes it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
+- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
+- Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-09: reviewed again and rewritten from checks that were re-run.
