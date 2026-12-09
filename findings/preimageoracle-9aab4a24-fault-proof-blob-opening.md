@@ -2,7 +2,7 @@
 id: preimageoracle-9aab4a24-fault-proof-blob-opening
 format: 2
 title: Aevo's fault proofs accept KZG-checked blob values if blobs are used
-status: candidate
+status: confirmed
 severity: LOW
 justification: Its batcher posts no blobs, so no blob is read today; a batcher setting keeps it so, with no contract change.
 category: classical-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -93,10 +93,10 @@ checks:
 - id: in-use
   logs: "0x0c0105334a50db16b51b2911c9956539753a2cf8"
   topic: "0x5b565efe82411da98814f356d0e7bcb8f0219b8d970307c5afb4a6903a8b2e35"
-  from: 26580800
+  from: 26586001
   to: 26588000
   min: 1
-  says: "Aevo's factory created dispute games in the day before the block"
+  says: "Aevo's factory created a dispute game in the days before the block"
   for: [justification, notes]
 - id: batcher
   call: "0xf761cc49bb127ab666899b41cdc4e62fa50cd9ca"
@@ -109,13 +109,25 @@ checks:
   to: "0x253887577420cb7e7418cd4d50147743c8041b28"
   ok: true
   says: "a batch to Aevo's inbox, sent by that batcher as a type-2 transaction (linked page)"
-  for: [evidence-3, justification]
+  for: [evidence-3, justification, action]
+- id: game-resolved
+  call: "0x5a255e82a2c9f389173bbc605a5045e3b6b689a9"
+  fn: status()(uint8)
+  is: 2
+  says: "Aevo's newest game at the block has resolved: the chain's fault-proof system is live, not stalled"
+  for: [notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: KZG-gated y storage (lines 346-393) read by Aevo's respected permissioned game VM; games created and resolved before the block; batcher posts calldata"
+  claims: "32471283b7dd437046fae241c27169d8d4cf20409835c3538cc9aec516f616a9"
 related: [preimageoracle-9aab4a24-fault-proof-precompile]
 ---
 
@@ -149,9 +161,12 @@ Aevo (chain 2999): factory 0x0c01...9cf8, portal 0x787a...e320, SystemConfig 0xf
 - Block 26,588,000: the factory's newest game (`gameAtIndex(gameCount()-1)`), its `vm()` and the VM's `oracle()`, as
 in #417's walk; this oracle serves one chain.
 - Batch transactions from XATU's transaction table, 90 days to the block.
+- The newest game resolved, unlike chain 2436000's: Aevo's fault-proof system is active, just reading no blob today.
 - Rating: no blob is read today, and the chain's single known batcher keeps it so by a setting. LOW, as on the other
 blob-opening cards.
 
 ### History
 
 - 2026-12-09: filed from issue #630 (PQ-8 on the live OP-stack PreimageOracles) by parithosh:01a257ba-645f, a root issue separate from the PQ-22 card on this contract.
+- 2026-12-09: second reading: re-read the game/VM/oracle chain, the recent batches (all type 2) and that the newest
+game at the block had already resolved; rated LOW at step 1.

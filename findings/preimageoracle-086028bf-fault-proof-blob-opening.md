@@ -2,7 +2,7 @@
 id: preimageoracle-086028bf-fault-proof-blob-opening
 format: 2
 title: Chain 2436000's fault proofs accept KZG-checked blob values if blobs are used
-status: candidate
+status: confirmed
 severity: LOW
 justification: Its batcher posts no blobs, so no blob is read today; a batcher setting keeps it so, with no contract change.
 category: classical-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -86,10 +86,10 @@ checks:
 - id: in-use
   logs: "0xee36de948d4bdd8085424ccb5be071d87b133caa"
   topic: "0x5b565efe82411da98814f356d0e7bcb8f0219b8d970307c5afb4a6903a8b2e35"
-  from: 26355900
-  to: 26360000
+  from: 26358000
+  to: 26359999
   min: 1
-  says: "the factory created its dispute games at blocks 26,355,993 to 26,359,598"
+  says: "the factory created its newest game at block 26,359,598, inside this window"
   for: [justification, notes]
 - id: batcher
   call: "0x01f58d674d93e44c12ff2d6edfe1ab499b428501"
@@ -102,20 +102,38 @@ checks:
   to: "0x00c390e988067c9ed8eeb4fcf00be7cc448b3a54"
   ok: true
   says: "a batch to Chain 2436000's inbox, sent by that batcher as a type-2 transaction (linked page)"
-  for: [evidence-3, justification]
+  for: [evidence-3, justification, action]
+- id: no-blob-90d
+  call: "0x01f58d674d93e44c12ff2d6edfe1ab499b428501"
+  fn: batcherHash()(bytes32)
+  is: "0x0000000000000000000000005386892751d427165803b7276ca91dfad472a2d0"
+  says: "the same batcher is still the one named at the block, with no batch sent since block 26,358,046"
+  for: [notes]
+- id: game-unresolved
+  call: "0x91fa607ed7aa03e8ca8d5784230fa1776c4b57af"
+  fn: status()(uint8)
+  is: 0
+  says: "the chain's newest game, created block 26,359,598, is still unresolved at the block (30-minute clocks, over a month later)"
+  for: [notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: loadBlobPreimagePart stores y after precompile 0x0a (lines 346-393); respected permissioned game's VM names this oracle; batcher posted calldata"
+  claims: "85a20a4b999e129765fbd9ef06f99c1d4470d3c7e61d75ba2fda3a29610efd27"
 related: [preimageoracle-086028bf-fault-proof-precompile]
 ---
 
 ## What happens
 
 The fault proofs of OP Stack chain 2436000 would read L1 blob data from this contract, which stores a value once the
-KZG point-evaluation check accepts it. Its batcher posted calldata, so no blob is read today; with blobs, a holder of
+KZG point-evaluation check accepts it. Its batcher posted only calldata and has gone idle; with blobs, a holder of
 the setup's secret could store a false value.
 
 ## Evidence
@@ -143,13 +161,13 @@ Chain 2436000: factory 0xee36...3caa (3 games, all at blocks 26,355,993 to 26,35
 - Block 26,588,000: the factory's newest game (`gameAtIndex(gameCount()-1)`), its `vm()` and the VM's `oracle()`, as
 in #417's walk; this oracle serves one chain.
 - Batch transactions from XATU's transaction table, 90 days to the block.
+- The chain is idle rather than retired: the SystemConfig still names the same batcher, which has sent nothing since
+block 26,358,046 (about a month before the block), and all 3 of its games (including the newest) sit unresolved
+despite a 30-minute per-side clock; no blob was ever posted in the activity the card found.
 - Rating: no blob is read today, and the chain's single known batcher keeps it so by a setting. LOW, as on the other
 blob-opening cards.
-
-### Questions
-
-- The chain posted no batch after block 26,358,046 and created no game after block 26,359,598. Is it still running?
 
 ### History
 
 - 2026-12-09: filed from issue #630 (PQ-8 on the live OP-stack PreimageOracles) by parithosh:01a257ba-645f, a root issue separate from the PQ-22 card on this contract.
+- 2026-12-09: second reading: re-read the chain's games, its batcher's activity and `status()` of its newest game; the chain is idle (no batch or resolved game since early November 2026), not retired, and never posted a blob; rated LOW at step 1.

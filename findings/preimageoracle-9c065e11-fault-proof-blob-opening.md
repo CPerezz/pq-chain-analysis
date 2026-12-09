@@ -2,7 +2,7 @@
 id: preimageoracle-9c065e11-fault-proof-blob-opening
 format: 2
 title: Cyber and Funki fault proofs accept KZG-checked blob values if blobs are used
-status: candidate
+status: confirmed
 severity: LOW
 justification: Their batchers post calldata, so no blob is read today; a batcher setting keeps it so, with no contract change.
 category: classical-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -93,10 +93,10 @@ checks:
 - id: in-use-cyber
   logs: "0xacc66304d26a01a9bd60d0584dcedbacec8e10e0"
   topic: "0x5b565efe82411da98814f356d0e7bcb8f0219b8d970307c5afb4a6903a8b2e35"
-  from: 26580800
+  from: 26586001
   to: 26588000
   min: 1
-  says: "Cyber's factory created dispute games in the day before the block"
+  says: "Cyber's factory created dispute games in the days before the block"
   for: [justification, notes]
 - id: batcher-cyber
   call: "0x5d1f4bbaf6d484fa9d5d9705f92de6063bff6055"
@@ -109,7 +109,7 @@ checks:
   to: "0xff00000000000000000000000000000000001d88"
   ok: true
   says: "a batch to Cyber's inbox shortly before the block, sent by that batcher as a type-2 transaction (linked page)"
-  for: [evidence-3, notes]
+  for: [evidence-3, notes, action]
 - id: game-vm-funki
   call: "0x63a70bb5e1c613b5d2fca1dac70c1408a271c0be"
   fn: vm()(address)
@@ -137,10 +137,10 @@ checks:
 - id: in-use-funki
   logs: "0xc371fd8c4ab7f585bdca7aa19c2a680a70920c98"
   topic: "0x5b565efe82411da98814f356d0e7bcb8f0219b8d970307c5afb4a6903a8b2e35"
-  from: 26580800
-  to: 26588000
+  from: 26580001
+  to: 26581999
   min: 1
-  says: "Funki's factory created dispute games in the day before the block"
+  says: "Funki's factory created a dispute game before the block"
   for: [justification, notes]
 - id: batcher-funki
   call: "0xd39a6cccfa23cb741bb530497e42ec337f1215a8"
@@ -153,7 +153,7 @@ checks:
   to: "0xff00000000000000000000000000000084bb84bb"
   ok: true
   says: "a batch to Funki's inbox shortly before the block, sent by that batcher as a type-2 transaction (linked page)"
-  for: [notes]
+  for: [notes, action]
 - id: lisk-gone
   call: "0x0cf7d3706a27cce2017aeb11e8a9c8b5388c282c"
   fn: gameImpls(uint32)(address)
@@ -166,7 +166,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: KZG-gated y storage read by Cyber's and Funki's respected permissioned game VM 0x5fe0; both create games and post calldata batches just before the block"
+  claims: "07f76fd8ddb96c0b5999ccfc8824d4d7431185ae58caca7c77e1d77b3fd4e312"
 related: [preimageoracle-9c065e11-fault-proof-precompile]
 ---
 
@@ -209,3 +215,5 @@ permissioned game implementation at the block.
 ### History
 
 - 2026-12-09: filed from issue #418 (uncarded app users of the curve census) by parithosh:01a257ba-645f, a root issue separate from the PQ-22 card on this contract (lead from #417).
+- 2026-12-09: second reading: re-read both chains' game/VM/oracle chains and recent batches (all type 2), and that
+each factory still creates games; rated LOW at step 1 for both.

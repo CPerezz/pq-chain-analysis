@@ -2,7 +2,7 @@
 id: onestepproverhostio-8c65b044-fault-proof-blob-opening
 format: 2
 title: Arbitrum-stack chain disputes can be won on a forged blob opening
-status: candidate
+status: confirmed
 severity: LOW
 justification: A sequencer setting (calldata, not blobs) protects new batches; posted blobs stay disputable until windows close.
 category: classical-exposure
@@ -32,6 +32,7 @@ activity:
 impact: funds-loss
 action: Have each sequencer post batches as calldata, not blobs, and let disputes over earlier blobs run out their windows before KZG can break.
 evidence_level: source
+primitive: kzg
 checks:
 - id: kzg-call
   source: "0x8c65b044283d6423e9a4359ad79d711f9930f948"
@@ -78,6 +79,19 @@ checks:
   is: "0x2d16b1ca78079a1c3e79c93d017558c7d685e57f"
   says: the sequencer inbox 0xa150ff19 belongs to that rollup
   for: [evidence-2, evidence-3]
+- id: whitelist
+  call: "0x2d16b1ca78079a1c3e79c93d017558c7d685e57f"
+  fn: validatorWhitelistDisabled()(bool)
+  is: false
+  says: "the rollup's validator whitelist is not disabled: only whitelisted validators can play a dispute"
+  for: [notes]
+- id: batch-poster
+  call: "0xa150ff19a31e1054f950098869834affe9bc6fdc"
+  fn: "isBatchPoster(address)(bool)"
+  args: ["0xbe7f4edb6257b4d2c77293c380f19ce96a4fa41e"]
+  is: true
+  says: the sender of the cited blob batch is an authorized batch poster
+  for: [evidence-3, notes]
 - id: batch
   tx: "0xfe7b9c1ce7e6a3148c2b0e3fcb861914ff5542a7dba8cd4bae55d3102a744e7d"
   to: "0xa150ff19a31e1054f950098869834affe9bc6fdc"
@@ -100,7 +114,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: KZG opening via 0x0A (lines 199,235,237) and the entry/challenge manager/rollup/inbox chain to this prover all re-read ok at block 26588000; blob/calldata posture stated"
+  claims: "9034ad59438052a18304b136bb313c83d868a0c35bb83dbcaf095bea2d6622b1"
 related: []
 ---
 
@@ -112,7 +132,7 @@ This prover settles single steps of Arbitrum-stack chains' fraud proofs. A 32-by
 
 - Lines 199-237 of the [verified source](https://sourcify.dev/server/repo-ui/1/0x8c65b044283d6423e9a4359ad79d711f9930f948) accept a blob word once precompile 0x0a accepts its KZG proof.
 - The [inbox](https://etherscan.io/address/0xa150ff19a31e1054f950098869834affe9bc6fdc) belongs to a rollup whose challenge manager's one-step-proof entry uses this prover.
-- The chain [posts batches as blobs](https://etherscan.io/tx/0xfe7b9c1ce7e6a3148c2b0e3fcb861914ff5542a7dba8cd4bae55d3102a744e7d).
+- The chain [posts batches as blobs](https://etherscan.io/tx/0xfe7b9c1ce7e6a3148c2b0e3fcb861914ff5542a7dba8cd4bae55d3102a744e7d), from an authorized batch poster.
 
 ## Reviewer notes
 
@@ -128,16 +148,19 @@ executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2)
 - owner() and admin() at block 26,588,000: no answer
 - Sourcify/Blockscout for 0x8c65b044283d6423e9a4359ad79d711f9930f948: verified, name OneStepProverHostIo
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
-
 - Found from the SequencerInboxes that took a batch from block 24,500,000 (XATU traces), each walked at block 26,588,000 through rollup(), challengeManager(), osp() or oneStepProofEntry(), and proverHostIo().
-- Not read: whether each rollup lets anyone dispute, or only whitelisted validators.
+- Second reading: re-read entry-hostio through inbox-impl and calldata-path; re-ran the three source lines against
+the fetched verified source (same family hash as onestepproverhostio-0003a96b). The cited batch tx is type-3 with 2
+blob versioned hashes (eth_getTransactionByHash), from 0xbe7f4edb..., which isBatchPoster() confirms authorized;
+validatorWhitelistDisabled() on the rollup reads false (permissioned validators). calldata-path (0x8f111f3c) is
+present in the inbox's own implementation, so the same deployed contract can switch to calldata with no upgrade.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #417, as a candidate, LOW (as onestepproverhostio-a07cd154: a sequencer setting).
-
-### Questions
-
-- Which chains these rollups are, and who runs them: the team is not established from verified source.
-- Whether each rollup's validators are whitelisted, which decides who could play a forged step.
+- 2026-12-09: second reading: confirmed the source and chain-of-calls checks, the blob batch's type and sender, and
+added a validatorWhitelistDisabled check (false). Blobs are live on this chain today (1,455 blob batches since
+block 25,000,000) and the justification stands unchanged: a dispute over an already-posted blob stays open to a
+forged opening until its window closes, even after the sequencer switches to calldata. Rated LOW at the fix step
+(one known operator, the sequencer, already supports a calldata path with no contract change).

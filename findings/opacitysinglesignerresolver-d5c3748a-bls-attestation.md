@@ -2,7 +2,7 @@
 id: opacitysinglesignerresolver-d5c3748a-bls-attestation
 format: 2
 title: "Opacity attestations rest on BN254 BLS signatures a quantum computer forges"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged operator signature records a false attestation; nothing is paid or released on it here."
 category: classical-exposure
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact:
+impact: liveness
 action: "Deploy a resolver that checks post-quantum operator signatures and register a new schema that uses it."
 evidence_level: source
 checks:
@@ -80,12 +80,25 @@ checks:
   has: "contract OpacitySingleSignerResolver is SchemaResolver {"
   says: the verified source names Opacity
   for: [notes]
+- id: schema
+  call: "0xa7b39296258348c78294f95b872b282326a97bdf"
+  fn: "getSchema(bytes32)((bytes32,address,bool,string))"
+  args: ["0x8c204c54e4e534dbad8642097239564211ae4631d3046207b8adc485a75e4eb2"]
+  is: ["0x8c204c54e4e534dbad8642097239564211ae4631d3046207b8adc485a75e4eb2", "0xd5c3748ac244f8ff924bf582c3dccf6c7d815661", true, "uint256 msgPointX,uint256 msgPointY,uint256 apkG1X,uint256 apkG1Y,uint256 apkG2X0,uint256 apkG2X1,uint256 apkG2Y0,uint256 apkG2Y1,uint256 sigmaX,uint256 sigmaY"]
+  says: the EAS schema registry names this resolver for exactly one registered schema
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BN254 BLS check settled: onAttest line 35 requires a registered operator key, line 43 returns the pairing result (BN254.sol:262); EAS-only, no owner, no proxy"
+  claims: "06e0ba80f6c0caa86764b16c0644d9716e9d92ba8d85c0e739a112b31268f330"
 related: []
 ---
 
@@ -103,12 +116,13 @@ false attestations recorded; nothing is paid or released here.
 
 ### Mechanism
 
+
 EAS calls onAttest (lines 32-44) when an attestation uses the schema this resolver guards. It decodes the message
 point, the G1 and G2 keys and the signature, requires the key's operator to be registered in the EigenLayer registry
 coordinator, and runs trySignatureAndApkVerification (lines 62-79): one BN254 pairing through BN254.safePairing.
-Revocation is refused. The resolver has no owner and is not a proxy; the registries are fixed in the constructor.
-What reads these attestations, and what it decides on them, is off this contract. Rated LOW: the check guards only a
-record; nothing can be taken through it.
+What reads these attestations, and what it decides on them, is off this contract: EAS recorded this schema's one
+known attestation at block 21,002,028. The resolver has no owner and is not a proxy; the registries are fixed in
+the constructor. Rated LOW: the check guards only a record; nothing can be taken through it.
 
 ### Checks
 
@@ -119,15 +133,13 @@ record; nothing can be taken through it.
 - Sourcify/Blockscout for 0xd5c3748ac244f8ff924bf582c3dccf6c7d815661: verified, name OpacitySingleSignerResolver
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Source lines above, from the verified source (Sourcify and Blockscout). owner() and the proxy slot at block 26,588,000.
-- EAS (0xa1207f3b) called it twice, both at block 21,002,028 (XATU traces).
+- EAS (0xa1207f3b) called it once, at block 21,002,028 (XATU traces).
 - Team from the contract's name (line 17): Opacity.
-
-### Questions
-
-- Which schema uses this resolver, and does any contract or service act on its attestations?
-- Has Opacity replaced it with a newer resolver?
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #417.
+- 2026-12-09: second reading: the operator lookup and BN254 pairing check, and the schema registry entry naming
+  this resolver for its one schema. Rated LOW at step 3 of the quantum-exposure table (the check guards only a
+  record through which nothing can be taken).

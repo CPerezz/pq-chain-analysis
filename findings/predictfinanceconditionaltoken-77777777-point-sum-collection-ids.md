@@ -2,7 +2,7 @@
 id: predictfinanceconditionaltoken-77777777-point-sum-collection-ids
 format: 2
 title: "Predict.finance tokens name positions by adding BN254 points"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Colliding IDs redeem collateral twice; only owner-allowed oracles make conditions, so the owner's key decides."
 category: classical-exposure
@@ -94,12 +94,23 @@ checks:
   has: 'string public constant name = "Predict.finance Conditional Token";'
   says: the verified source names Predict.finance
   for: [notes]
+- id: owner-live
+  nonce: "0xf502325ad3f940891ce8b0cb38c8b66a6b7421c3"
+  min: 1
+  says: the owner account has sent transactions and is presumed live
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CTHelpers lines 32/52/71 hash to BN254 points, sum via ecAdd and key the token on the sum; redeem pays shared collateral; oracles gated by owner (line 159/697)"
+  claims: "51cf36b1ae509ecab43e606614ab087b5cdbef47065858204be556a742b8c447"
 related: []
 ---
 
@@ -125,7 +136,10 @@ attacker finds two chains of conditions with equal sums, splits one deposit down
 paid from the collateral every market shares. Unlike Gnosis's open deployments, prepareCondition here needs an
 oracle the owner allowed, and split asks the oracle's canSplit; the attacker needs such an oracle, or the owner's or an
 allowed oracle's key, which a quantum computer also forges. The ID scheme cannot change (no proxy). Rated MEDIUM: the
-owner and allowed oracles keeping their keys out of reach (migrating) stops the attack.
+owner and allowed oracles keeping their keys out of reach (migrating) stops the attack. The only condition ever
+prepared (one FIFA 2022 market, block 16,680,574) came through the one oracle ever allowed, 0xc273de87, a contract
+whose own createCondition is gated by this same owner key; no event marks allowlist changes, so other oracles that
+were allowed but never used cannot be ruled out on chain.
 
 ### Checks
 
@@ -141,12 +155,11 @@ owner and allowed oracles keeping their keys out of reach (migrating) stops the 
 - Team from the token's name (PredictFinanceConditionalToken.sol line 7): Predict.finance.
 - The last call in XATU traces is at block 16,680,574.
 
-### Questions
-
-- Which oracles are allowed today, and are they contracts whose own keys could be forged?
-- Is the owner key still held, and can Predict.finance reach the holders of open positions?
-
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #417.
+- 2026-12-09: second reading: the point-sum and position-id derivation, the oracle gate and its one ever-used
+  oracle, the owner's active nonce (presumed live). Which other oracles were ever allowed cannot be checked on
+  chain (no event marks it) but does not change the rating, which rests on the fix needing a new, hash-based
+  deployment and migration. Rated MEDIUM at step 3 of the quantum-exposure table.
