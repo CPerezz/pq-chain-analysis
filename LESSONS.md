@@ -6,6 +6,22 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-09: keys nobody holds whose public key is on chain (#263)
+
+- Tried: the senders of keyless deployments (signatures with chosen `r` and `s`, no chain ID), for a role in any
+  contract or funds.
+- Scope: nine keyless senders confirmed on the node (the deterministic deployment proxy, the ERC-820, ERC-1820 and
+  ERC-2470 deployers, a keyless CREATE2 factory, the system contracts of EIP-4788, EIP-2935, EIP-7002 and EIP-7251);
+  XATU `storage_diffs` from block 6,000,000 for any slot holding them; the 2,031 nonce-0 legacy creations at 100 or
+  1,000 gwei for senders their own deployment made owner.
+- Yield: no entries. None holds a role; the deployed contracts have no owner; the funds are in plain accounts,
+  which AGENTS.md, "Scope", leaves out. In code they appear only as the funding target of Arbitrum's `DeployHelper`.
+- Retry of: no
+- Killed by: nothing to file. Multicall3, CreateX and the other "keyless-looking" deployers were signed with a chain
+  ID and a random `r`: ordinary keys.
+- Worth retrying: no.
+- Evidence: ethereum/pq-chain-analysis#263
+
 ## 2026-12-09: recipe cards that cite an overridden function (#231, #232)
 
 - Tried: every card of the permit recipe (#191) whose cited `approve` or `delegate` has a second body in the verified
