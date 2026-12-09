@@ -1,0 +1,182 @@
+---
+id: contract-524514dd-smart-wallet-passkey
+format: 2
+title: 'Smart wallet with a passkey admin owner a quantum attacker could forge'
+status: candidate
+severity: MEDIUM
+justification: 'A P-256 passkey owner is an admin of the wallet; its owners can add a post-quantum validator and remove it.'
+category: quantum-exposure
+pattern: PQ-9
+study:
+as_of: 2026-12-08
+block: 26588000
+contract:
+  address: "0x524514dd67ddd277777095db9c9eebd8320f715f"
+  name:
+  project:
+  label:
+  code: decompiled
+  code_url: code/0x9488536b675798f1feac388d5b2bd6166b1b988f454673c5f990cc5fd9596b2e.sol
+  proxy_of: "0x36d3cbd83961868398d056efbf50f5ce15528c0d"
+  copies: 1
+  family:
+  upgradeable: "yes"
+  admin:
+value:
+  usd: 2
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: 'Add an owner with a post-quantum validator, then remove the passkey and ECDSA owners.'
+evidence_level: bytecode
+checks:
+- id: logic
+  storage: '0x524514dd67ddd277777095db9c9eebd8320f715f'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x00000000000000000000000036d3cbd83961868398d056efbf50f5ce15528c0d'
+  says: 'the wallet is an ERC-1967 proxy to the unverified wallet logic'
+  for:
+  - what
+  - whose
+- id: vdisp
+  bytecode: '0x36d3cbd83961868398d056efbf50f5ce15528c0d'
+  has: '5f5f196001600160a01b03871601611cee57611ce785858585612e5056'
+  says: 'the logic takes validator 1 as ECDSA; any other validator is a P-256 branch or an outside validator contract (pc 0x1cca)'
+  for:
+  - what
+  - evidence-1
+- id: vsel
+  selector: '0x47f00fd16ccfdcec08617373f524a5e68ac8a29a'
+  fn: 'validateSignature(bytes32,bytes32,bytes)'
+  says: 'the outside validator implements validateSignature(bytes32,bytes32,bytes), the call the wallet makes to it'
+  for:
+  - evidence-1
+  - what
+- id: vimpl
+  storage: '0xa9215f1afa5e2a5bb924f53186934b5da3459fe8'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x00000000000000000000000047f00fd16ccfdcec08617373f524a5e68ac8a29a'
+  says: 'the outside validator is an ERC-1967 proxy to unverified code'
+  for:
+  - evidence-1
+  - notes
+- id: vp
+  bytecode: '0x47f00fd16ccfdcec08617373f524a5e68ac8a29a'
+  has: 'ffffffff00000001000000000000000000000000ffffffffffffffffffffffff'
+  says: 'the validator code carries the P-256 field prime'
+  for:
+  - evidence-1
+  - what
+- id: vn
+  bytecode: '0x47f00fd16ccfdcec08617373f524a5e68ac8a29a'
+  has: 'ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551'
+  says: 'the validator code carries the P-256 group order'
+  for:
+  - evidence-1
+  - what
+- id: vg
+  bytecode: '0x47f00fd16ccfdcec08617373f524a5e68ac8a29a'
+  has: '6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296'
+  says: 'the validator code carries the P-256 generator x coordinate'
+  for:
+  - evidence-1
+- id: added
+  logs: '0x524514dd67ddd277777095db9c9eebd8320f715f'
+  topic: '0xa4715788e87597f0794c5c3d35a25a5357d7ed7eb7f09f1ca1270964a44b6e36'
+  from: 25728508
+  to: 25728508
+  has: '3a3783c34c4143bb1f015f0eb5af7202e42006f7294582a3486c5969eeb0b9cf000000000000000000000000a9215f1afa5e2a5bb924f53186934b5da3459fe80000000000000100'
+  says: 'the wallet emitted OwnerAdded for this key hash with the outside validator and admin settings when it was created'
+  for:
+  - evidence-2
+- id: createtx
+  tx: '0x08d8d97d83933b93d8d6ecda19708af9d642a2131a5be5176cde8bef87010894'
+  to: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  ok: True
+  says: 'the user operation that created the wallet, added the owner and carried the passkey assertion succeeded'
+  for:
+  - evidence-2
+  - notes
+- id: settings
+  call: '0x524514dd67ddd277777095db9c9eebd8320f715f'
+  fn: 'getOwnerSettings(bytes32)(address,address,uint40,bool,bool)'
+  args:
+  - '0x3a3783c34c4143bb1f015f0eb5af7202e42006f7294582a3486c5969eeb0b9cf'
+  is:
+  - '0xa9215f1afa5e2a5bb924f53186934b5da3459fe8'
+  - '0x0000000000000000000000000000000000000000'
+  - 0
+  - True
+  - False
+  says: 'at the block the owner uses the outside validator, has no hook or expiry, is an admin and is not expired'
+  for:
+  - evidence-3
+  - justification
+  - what
+- id: count
+  call: '0x524514dd67ddd277777095db9c9eebd8320f715f'
+  fn: 'ownerCount()(uint256)'
+  is: '2'
+  says: 'the wallet has two owners'
+  for:
+  - evidence-3
+  - notes
+- id: vreg
+  call: '0xa9215f1afa5e2a5bb924f53186934b5da3459fe8'
+  data: '0xa88fadd7000000000000000000000000524514dd67ddd277777095db9c9eebd8320f715f'
+  is: '0x000000000000000000000000583c80c863d7e93c86ffd7d6a176e8289c9de1ba'
+  says: 'the outside validator has this wallet registered, paired with an address'
+  for:
+  - notes
+- id: vowner
+  call: '0xa9215f1afa5e2a5bb924f53186934b5da3459fe8'
+  fn: 'owner()(address)'
+  is: '0xa07ae4bdfa7ba8bc0e8a8525bcc768300a8970bb'
+  says: 'the outside validator has an owner, who can upgrade it'
+  for:
+  - notes
+  - justification
+sources:
+- who: "CPerezz:01a257fe"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+This wallet accepts a user operation signed by any one owner, each checked by the validator it was added with. Its admin owner is a passkey, checked by an outside validator that carries P-256 code. A quantum attacker who derives that passkey's private key could sign for the wallet.
+
+## Evidence
+
+- The [wallet logic](https://etherscan.io/address/0x36d3cbd83961868398d056efbf50f5ce15528c0d#code) hands an owner's signature to the owner's validator; this owner's [validator](https://etherscan.io/address/0x47f00fd16ccfdcec08617373f524a5e68ac8a29a#code) carries P-256 curve code.
+- The [user operation that created the wallet](https://etherscan.io/tx/0x08d8d97d83933b93d8d6ecda19708af9d642a2131a5be5176cde8bef87010894) added this owner as an admin with that validator.
+- The [wallet](https://etherscan.io/address/0x524514dd67ddd277777095db9c9eebd8320f715f) still lists the owner as an admin with that validator and no expiry.
+
+## Reviewer notes
+
+### Mechanism
+
+The address is an ERC-1967 proxy to unverified wallet logic 0x36d3cbd83961868398d056efbf50f5ce15528c0d (eip712Domain SmartWallet 1.0.0; deployed by the same factory as the verified SmartWalletEntry, whose 1.1.0 source shows the same owner model). Owners are key hashes, each with a validator: 1 is built-in ECDSA, 2 a built-in passkey check, any other address an outside validator called with validateSignature(keyHash, hash, data) (pc 0x1cca). Owner 0x3a3783c34c4143bb1f015f0eb5af7202e42006f7294582a3486c5969eeb0b9cf was added as an admin with outside validator 0xa9215f1afa5e2a5bb924f53186934b5da3459fe8, an ERC-1967 proxy to unverified code 0x47f00fd16ccfdcec08617373f524a5e68ac8a29a that carries the P-256 prime, order and generator. The validator also maps this wallet to address 0x583c80c863d7e93c86ffd7d6a176e8289c9de1ba. The second owner, 0x65a86a86dc0ea5c2787d8ccf46667f75bd92f23ff175277d00bca907878d6d21, uses the ECDSA validator and is an admin too. Owners are added and removed only by the wallet itself, through a signed user operation.
+
+### Checks
+
+- The creating transaction's input (handleOps on EntryPoint v0.7) holds a user-operation signature with a 64-byte point (x 0x851e07b5530deeef59774deff6f1f0250fa1ea7b73a11284fcac3de2e23ca636, y 0x6482375d6e3664a7b89af435a721ccf77ae27811ec0b9730680b60a077449260). Computed locally: the point is on P-256 and keccak256(x, y) is the owner's key hash. The signature carries a WebAuthn assertion (type webauthn.get, origin an Android app, package com.okinc.okex.gp) and a 65-byte ECDSA signature.
+- Replaying validateUserOp with that operation by eth_call from the EntryPoint returned failure at every block tried; reason not found.
+- Sampled: the 96 accounts on this logic holding $1,000 or more at block 26,438,999. Only this one has an owner besides its own key; none uses the built-in passkey validator.
+- Value at block 26,588,000: $2 (about $1,000 at block 26,438,999). This address alone. Proxy code 797 bytes; logic and validator not verified.
+
+### History
+
+- 2026-12-09: filed from a scan of this logic's accounts for passkey owners; scaffolded at block 26,588,000.
+
+### Questions
+
+- Does the outside validator accept the passkey signature alone, or also need a signature from the address it pairs with this wallet? Its code is unverified.
+- Which team runs this wallet and validator: the assertion names an exchange's Android app; no verified source or team statement names it.
+- How many of the logic's proxies and EIP-7702 accounts have a passkey owner.
