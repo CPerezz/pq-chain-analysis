@@ -2,7 +2,7 @@
 id: contract-beac0377-drand-beacon
 format: 2
 title: DrandRegistry checks drand rounds with a key a quantum computer can recover
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A recovered drand key gives foresight of rounds; the code has no owner or upgrade, so users must move.
 category: classical-exposure
@@ -47,6 +47,13 @@ checks:
   has: "Permissionless, immutable contract"
   says: the verified source names the contract DrandRegistry and declares it immutable
   for: [name, notes]
+- id: open-to-anyone
+  source: "0xbeac0377d6fe8b753767616749aee539e80f6be6"
+  file: DrandRegistry.sol
+  line: 58
+  has: "function postBeacon(uint64 _round, bytes calldata _signature) external {"
+  says: postBeacon takes no caller check, so any contract may use it as its round verifier
+  for: [what, notes]
 - id: m-600f5afa
   bytecode: "0xbeac0377d6fe8b753767616749aee539e80f6be6"
   has: 600f5afa
@@ -85,6 +92,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: postBeacon (DrandRegistry.sol:61) verifies a BLS12-381 signature against the pinned quicknet key; no owner or proxy; pairing and map-to-G1 calls confirmed in bytecode"
   claims: "c55938bcbdc54d0b3fe2a8bd9f7ff66051db176b2e70f02112d71c81d6d32fc4"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: postBeacon has no caller check (DrandRegistry.sol 58) and the contract is immutable with no proxy, so the verifier is public and MEDIUM stands; the earlier stamp recorded the same claims."
+  claims: "e413c9f4b28b30f8a480c47eeee1d98edbbd41dad32806ed18777d905a3e197d"
 related: []
 ---
 
@@ -112,10 +125,8 @@ to the block and no consumer found whose code embeds it. Rated MEDIUM as an immu
 - Block 26,588,000: the bytecode markers, source lines and calls above. The contract was verified after this entry was scaffolded; the name and code fields now follow the verified source.
 - Activity from XATU traces of the 90 days to the block.
 
-### Questions
-
-- Does any contract read rounds from it, and what does a round decide there?
-
 ### History
 
 - 2026-12-09: filed from issue #383 (beacon contracts #365 left out) by parithosh:01a257ba-645f.
+- 2026-12-09: question closed: postBeacon has no caller check (DrandRegistry.sol 58), so the verifier is public to any consumer, known or not, and the rating rests on that and on its immutability rather than on one identified reader; the study's code search found no consumer.
+- 2026-12-09: confirmed MEDIUM with its earlier stamp kept only as history; re-read at the block and stamped again.

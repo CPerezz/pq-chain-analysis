@@ -85,8 +85,9 @@ No call in the 90 days to the block; it holds no ETH at the block.
 
 ### Questions
 
-- What a day's round decides (which seal pays), and whether it is known before entries close.
+- What a day's quicknet round decides (which seal pays), and whether the day's round is fixed before entries close?
 
 ### History
 
 - 2026-12-09: filed from issue #383 (beacon contracts #365 left out) by parithosh:01a257ba-645f.
+- 2026-12-09: re-read at block 26,588,000: the day-to-round mapping (Beacon.roundAt through 0x7e78...c0c5) and the 0.004 ETH payout to the caller are as filed; what the round selects is still unestablished, so it stays a candidate.
