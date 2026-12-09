@@ -13,6 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xdc035d45d973e3ec169d2276ddab16f1e407384f'
+  project: sky
   name: Usds
   code: verified
   code_url: https://etherscan.io/address/0x1923dfee706a8e78157416c29cbccfde7cdf4102#code
@@ -139,6 +140,14 @@ checks:
   says: actions through the pause wait 48 hours
   for:
   - evidence-2
+- id: team
+  source: '0x1923dfee706a8e78157416c29cbccfde7cdf4102'
+  file: src/Usds.sol
+  line: 6
+  has: '// Copyright (C) 2023 Dai Foundation'
+  says: the source's copyright line names the Dai Foundation (Sky)
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -175,6 +184,12 @@ reviews:
     before the ERC-1271 branch, so a holder that migrates in place stays forgeable; the fix is a ward-gated UUPS
     upgrade behind Sky''s 48-hour pause proxy. Token supply affected (upper bound) $5.24B. Action corrected by Claude
     after the first refuter; two refuters agree on the final card; Claude read the sheet.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "677cd7ddbf58ae0c26e8ea610b826205e03b5cba3a1130a5a5689b4b9f14664e"
 related: []
 ---
 
@@ -195,6 +210,7 @@ permit(owner, spender, value, deadline, bytes) (Usds.sol 220-251; the v,r,s over
 
 ### Checks
 
+- Team: line 6 of src/Usds.sol in the verified source reads "// Copyright (C) 2023 Dai Foundation".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271 rescue: the ERC-1271 branch exists (lines 210-217) but runs only after the ECDSA branch fails, so it does not stop a forged ECDSA permit for a migrated address.
 - Ruled out: Unused implementation: this address is the proxy users call; its implementation slot holds 0x1923…4102 and totalSupply() is 5.24 billion USDS at the block.

@@ -2,6 +2,7 @@
 # gate may merge (.github/workflows/gate.yml). One per line. Being listed gives no access to this repository: work is
 # pushed to forks and arrives by pull request. The lead adds the logins it approves (SWARM.md, "Joining"); any other
 # change is an owner's.
+casparschwa
 CPerezz
 jochem-brouwer
 kevaundray

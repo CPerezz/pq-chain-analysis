@@ -6,6 +6,143 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-09: value claimed on a Bitcoin message signature or a foreign user key, verified in Solidity
+
+- Tried: a search for mainnet contracts that pay out or authorise on a non-Ethereum key verified in Solidity
+  (Bitcoin message signatures or UTXO ownership; Cosmos or Solana user signatures), by `CPerezz:01a257f1`.
+- Scope: airdrops to a Bitcoin address holder who signs, Ordinals and BRC-20 bridges, Stacks and Babylon "bring a BTC
+  balance" claims, BIP340 verifiers; Sourcify full-text and web search; reads at block 26,588,000.
+- Yield: none new. The one cluster, NEAR's Rainbow bridge (NEAR validators' Ed25519 verified in Solidity), is already
+  filed under PQ-5, whose wording (secp256k1) does not fit it: a question for the owners. Otherwise only demo
+  repositories and ordinary `\x19Ethereum Signed Message` airdrops (PQ-1).
+- Retry of: no
+- Killed by: - (a completed pass with nothing deployed that holds value)
+- Worth retrying: yes, if a wrapped-BTC or Babylon-style product ships a claim on a foreign key.
+- Evidence: the NEAR entries `triage/nearbridge-3fefc5a4-*`, `triage/erc20locker-23ddd3e3-*`, `triage/ethcustodian-6bfad42c-*`
+  (ethereum/pq-chain-analysis#387)
+
+## 2026-12-09: finding precompile users from XATU traces (#365)
+
+- Tried: every caller of the EIP-2537 pairing precompile (`0x0f`) since Prague in XATU's
+  `canonical_execution_traces`, to find drand verifiers and what draws from them.
+- Scope: blocks since Prague; 13 transactions called the EIP-2537 precompiles, all from plain accounts.
+- Yield: none through this path: the traces record no internal call into a precompile, so a contract that calls it
+  never shows. The four consumers of #382 came from the census codes and from deployed code that embeds a
+  verifier's address.
+- Retry of: no
+- Killed by: the table does not hold internal precompile calls.
+- Worth retrying: no; start from code (the census, an embedded verifier address).
+- Evidence: ethereum/pq-chain-analysis#365, ethereum/pq-chain-analysis#382
+
+## 2026-12-09: signer-recipe cards that never read whether the signed function can run (#347)
+
+- Tried: the signer recipe wrote migration notices from the signer, the function that changes it and the history;
+  whether the signed function can run at the block was "Not read here".
+- Scope: a second reading of the 100 cards of #329 (block 26,438,999).
+- Yield: 24 false, all a signed path described as live while a switch keeps it shut (a pause, a sale, presale or mint
+  flag off, an ended window, an airdrop phase never set up). A live owner can reopen each, so each stays a migration
+  notice, rewritten as dormant (#371, #348). A script that walks from the recover line to its external callers and
+  reads the getters of their guards found all 24 in minutes.
+- Retry of: no
+- Killed by: the guards were never read; about one card in four was wrong.
+- Worth retrying: yes, with the guards read at the block (#372); the recipe's other batches need the same sweep.
+- Evidence: ethereum/pq-chain-analysis#347, ethereum/pq-chain-analysis#371, ethereum/pq-chain-analysis#372
+
+## 2026-12-09: secrets encrypted to a pre-quantum key on chain that unlock funds (#262)
+
+- Tried: XATU logs from block 9,000,000 for encrypted-backup events (`EncryptedNote(address,bytes)`,
+  `Echo(address,bytes)`), grouped by emitter.
+- Scope: 19 emitters, about 299,000 note transactions on Tornado Cash's three routers and 12 forks.
+- Yield: no entries. A backup's plaintext is a note that spends a deposit, but every pool behind them uses a Groth16
+  verifier nothing can change, so PQ-7 already covers them (the Tornado verifier's card; #299 values it by the pools).
+- Retry of: no
+- Killed by: PQ-7 dominates. Not read in depth: Railgun, Aztec Connect, Umbra, sealed bids, escrowed keys, where a
+  ciphertext reveals a note but a separate key spends it.
+- Worth retrying: for those systems, if one turns out to spend with the ciphertext alone.
+- Evidence: ethereum/pq-chain-analysis#262
+
+## 2026-12-09: secrets revealed on chain and checked through ecrecover (#282)
+
+- Tried: a scan of every runtime code for PUSH32 of secp256k1's generator x, then traces of each address's recent
+  transactions for a call to 0x01 with r = gx.
+- Scope: the study's code store at block 26,438,999 (3,039,017 runtime codes): 61 codes on 80 addresses.
+- Yield: two triage entries and pattern PQ-35 (#296); three rows already in the pool under PQ-19 have this mechanism
+  (listed on #282).
+- Retry of: no
+- Killed by: -
+- Worth retrying: yes, for code that takes the generator from calldata or storage, which the scan cannot see.
+- Evidence: ethereum/pq-chain-analysis#282, ethereum/pq-chain-analysis#296
+
+## 2026-12-09: capped gas on a call to a signature checker (#282)
+
+- Tried: calls with a constant gas cap near ERC-1271 and permit selectors (isValidSignature{gas: N} and alike), where
+  3,100 more gas per recovery could break a valid signature.
+- Scope: the same 3,039,017 runtime codes; 74 codes with such a call.
+- Yield: 0. The real caps are 100,000 gas (two contracts); GSN v1's 50,000 acceptRelayedCall does not break.
+- Retry of: no
+- Killed by: -
+- Worth retrying: no.
+- Evidence: ethereum/pq-chain-analysis#282
+
+## 2026-12-09: evidence and commits that a migrating key could void (#282)
+
+- Tried: fraud and slashing paths that recover the accused key (tBTC v2 fraud challenge, URC, Bolt, mev-commit, The
+  Graph's L1 disputes, Hyperlane checkpoint fraud), and L1 contracts that re-check an L2 user's ECDSA signature when a
+  batch lands (zkSync Lite, Loopring, DeGate, StarkEx, Hermez, OMG).
+- Scope: those contracts, read in source and on the node at block 26,588,000.
+- Yield: 0 entries. tBTC v2 has the shape, but fraud is switched off (fraudParameters: slashing 0, reward 0); zkSync
+  Lite has it, but is in exodus mode; the others do not recover such a key on mainnet.
+- Retry of: no
+- Killed by: dormant or absent on mainnet.
+- Worth retrying: yes, if tBTC governance turns fraud challenges on.
+- Evidence: ethereum/pq-chain-analysis#282
+
+## 2026-12-09: keys nobody holds whose public key is on chain (#263)
+
+- Tried: the senders of keyless deployments (signatures with chosen `r` and `s`, no chain ID), for a role in any
+  contract or funds.
+- Scope: nine keyless senders confirmed on the node (the deterministic deployment proxy, the ERC-820, ERC-1820 and
+  ERC-2470 deployers, a keyless CREATE2 factory, the system contracts of EIP-4788, EIP-2935, EIP-7002 and EIP-7251);
+  XATU `storage_diffs` from block 6,000,000 for any slot holding them; the 2,031 nonce-0 legacy creations at 100 or
+  1,000 gwei for senders their own deployment made owner.
+- Yield: no entries. None holds a role; the deployed contracts have no owner; the funds are in plain accounts,
+  which AGENTS.md, "Scope", leaves out. In code they appear only as the funding target of Arbitrum's `DeployHelper`.
+- Retry of: no
+- Killed by: nothing to file. Multicall3, CreateX and the other "keyless-looking" deployers were signed with a chain
+  ID and a random `r`: ordinary keys.
+- Worth retrying: no.
+- Evidence: ethereum/pq-chain-analysis#263
+
+## 2026-12-09: recipe cards that cite an overridden function (#231, #232)
+
+- Tried: every card of the permit recipe (#191) whose cited `approve` or `delegate` has a second body in the verified
+  source, read with the token's inheritance resolved.
+- Scope: 52 cards flagged by a sweep of all 2,167.
+- Yield: 33 cited a body that does not run (the base ERC20 one the token overrides, or one in a contract it does not
+  inherit); 19 cited the right one. None is not affected; all 33 are corrected (#248, #254). One more card's `approve`
+  adds to the allowance instead of setting it (corrected); three TokenTapas cards may not be affected (#290).
+- Retry of: the sample of #200, which found the first two.
+- Killed by: nothing; the cards stand. A recipe that cites a function must resolve the deployed contract's
+  inheritance order and the exact selector, and cite the most derived body: "the first `function approve(` in the
+  file" was wrong one time in 65, and overloads with another selector (`delegate(address,address)`) look like second
+  bodies too. The recipe now sends a token with more than one body to a reader (#238).
+- Worth retrying: no.
+- Evidence: ethereum/pq-chain-analysis#231, ethereum/pq-chain-analysis#232, ethereum/pq-chain-analysis#238
+
+## 2026-12-09: passkey accounts with a weaker fallback (#264)
+
+- Tried: smart accounts whose strongest signer is a P-256 passkey, for an ECDSA owner, guardian or session key that
+  acts alone beside it.
+- Scope: the Coinbase Smart Wallet implementation and its factory `0x0BA5ED0c6AA8c49038F819E587E2633c4A9F428a`; the
+  post-quantum signers through #207's lattice-verifier callers.
+- Yield: no entries. A P-256 passkey is itself a pre-quantum key whose public key the account stores on chain, so an
+  ECDSA path beside it adds no exposure for a quantum attacker (AGENTS.md, "Category quantum-exposure").
+- Retry of: no
+- Killed by: the question. "A weaker fallback" means something only when the strongest signer is post-quantum: those
+  accounts are #207's (lattice verifiers) and #260's (hash-based wallets).
+- Worth retrying: no.
+- Evidence: ethereum/pq-chain-analysis#264
+
 ## 2026-12-08: contracts that check validator data in the BLS-era format (#206)
 
 - Tried: the contracts that read EIP-4788 beacon roots (XATU traces, the last ~690,000 blocks), read for proofs of

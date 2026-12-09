@@ -12,6 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xa3931d71877c0e7a3148cb7eb4463524fec27fbd'
+  project: sky
   name: SUsds
   code: verified
   code_url: https://etherscan.io/address/0x4e7991e5c547ce825bdeb665ee14a3274f9f61e0#code
@@ -200,6 +201,14 @@ checks:
   says: SPBEAM is also a ward
   for:
   - notes
+- id: team
+  source: '0x4e7991e5c547ce825bdeb665ee14a3274f9f61e0'
+  file: src/SUsds.sol
+  line: 6
+  has: '// Copyright (C) 2021 Dai Foundation'
+  says: the source's copyright line names the Dai Foundation (Sky)
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -236,6 +245,12 @@ reviews:
     it reaches ERC-1271, so a holder that migrates in place stays forgeable; the fix (ERC-1271 only for owners with
     code) is a ward-gated UUPS upgrade through Sky''s 48-hour pause proxy. Token supply affected (upper bound) $3.68B.
     Both refuters agree; Claude read the sheet.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "291fe13695774f82a01bbc33d144ee1eb238be83b3ee708978b139cba6cb6762"
 related: []
 ---
 
@@ -257,6 +272,7 @@ The address is an ERC-1967 proxy (implementation slot = 0x4e7991e5...61e0, SUsds
 
 ### Checks
 
+- Team: line 6 of src/SUsds.sol in the verified source reads "// Copyright (C) 2021 Dai Foundation".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path that protects migrated holders: it exists (lines 429-436) but is reached only after the ECDSA branch failed, so a forged ECDSA signature never reaches it.
 - Ruled out: a direct path that makes permit unnecessary: approve (lines 274-280) exists, but it does not stop anyone from submitting a forged permit; the risk is forgery, not a lost shortcut.

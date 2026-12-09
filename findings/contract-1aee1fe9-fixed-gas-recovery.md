@@ -2,7 +2,7 @@
 id: contract-1aee1fe9-fixed-gas-recovery
 format: 2
 title: An owner's Provable random draw with fixed 3,000-gas proof checks stops for good
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The gas given to the proof check is a literal; the contract is no proxy and its owner has no setter
   for the check.
@@ -257,6 +257,12 @@ reviews:
     reverts at the block without ETH sent (the owner must fund it) and a draw pays only if Provable answers again;
     the ETH leaves only as oracle fees. Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). The first refuter''s
     objection was applied by the author; a second round agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runtime 0x25c0: the only call to 0x01 is CALL(3000); no DELEGATECALL; node checks hold for owner, slots and generateN"
+  claims: "f6c51a80708f8ce909d1d7a1a0715c1fb8c74df9c53f6146b9ca1071edb9e8f8"
 related: []
 ---
 
@@ -287,3 +293,4 @@ Unverified. Slot 0 holds the Provable resolver, slot 1 the connector, slot 5 the
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: confirmed by a second check of the runtime and every check.

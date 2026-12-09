@@ -1,0 +1,79 @@
+# Reserve the next pattern id with a comment, so several pull requests can each file a new
+# pattern without colliding on the number (SWARM.md, "New patterns, kept few"). Self-contained,
+# like claim.yml: it calls no other workflow.
+#
+#   /pattern  alone on the first line of a comment on an issue or a pull request: reserves the
+#             next PQ-n. A pull request proposing two patterns comments `/pattern` twice.
+#
+# Reply starts with <!-- swarm:pattern login=L number=PQ-n --> so an agent can find its own
+# reservation. The number is never reused: it is 1 + the highest of every `## PQ-n` heading in
+# patterns.md on main and every `pattern:PQ-n` label the repo already has, so a merged pattern
+# and a still-open reservation both count. A `pattern:PQ-n` label on the issue or pull request
+# is the reservation itself; check.yml requires it before the pull request can add that heading.
+name: swarm pattern
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  pattern:
+    # Exact command only, so `/patterns` or a reply quoting it doesn't queue a run.
+    if: >-
+      github.event.comment.body == '/pattern' ||
+      startsWith(github.event.comment.body, format('/pattern{0}', fromJSON('"\n"'))) ||
+      startsWith(github.event.comment.body, format('/pattern{0}', fromJSON('"\r"')))
+    runs-on: ubuntu-latest
+    # Global: two /pattern commands anywhere in the repo never compute the same next number.
+    concurrency:
+      group: pattern-numbers
+      queue: max
+    steps:
+      - name: Reserve a pattern number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          ACTOR: ${{ github.event.comment.user.login }}
+          IS_PR: ${{ github.event.issue.pull_request != null }}
+        run: |
+          set -Eeuo pipefail
+          api() { gh api "$@"; }
+          reply() { api "repos/$REPO/issues/$ISSUE/comments" -f body="$1" >/dev/null; }
+          # The actor's role_name: folds maintain and admin; anything else (including write) refuses.
+          access() { api "repos/$REPO/collaborators/$ACTOR/permission" --jq '.role_name'; }
+          # Listed in .github/swarm-workers on main (one login per line, `#` starts a comment):
+          # 0 = listed, 1 = not listed, 2 = the file could not be read.
+          listed() {
+            local list
+            list=$(api "repos/$REPO/contents/.github/swarm-workers" -H "Accept: application/vnd.github.raw") || return 2
+            grep -qixF -- "$ACTOR" <<<"$(sed -E 's/#.*//; s/[[:space:]]+//g' <<<"$list")"
+          }
+          listed && ok=0 || ok=$?
+          if [ "$ok" = 2 ]; then
+            reply "@$ACTOR could not read \`.github/swarm-workers\` (see the workflow log); nothing reserved."
+            exit 1
+          fi
+          if [ "$ok" != 0 ] && ! [[ "$(access || echo "")" =~ ^(admin|maintain)$ ]]; then
+            reply "@$ACTOR refused: your login is not in \`.github/swarm-workers\` and you are not a repo maintainer or admin."
+            exit 0
+          fi
+
+          # Highest PQ-n in patterns.md on main, and in every pattern:PQ-n label (merged and still-reserved).
+          from_file=$(api "repos/$REPO/contents/patterns.md" -H "Accept: application/vnd.github.raw" \
+            | grep -oE '^## PQ-[0-9]+:' | grep -oE '[0-9]+')
+          from_labels=$(api --paginate "repos/$REPO/labels" --jq '.[].name' | grep -oE '^pattern:PQ-[0-9]+$' | grep -oE '[0-9]+')
+          highest=$(printf '%s\n' "$from_file" "$from_labels" 0 | sort -n | tail -n1)
+          next="PQ-$((highest + 1))"
+          label="pattern:$next"
+
+          api "repos/$REPO/labels" -f name="$label" -f description="reserved on #$ISSUE" >/dev/null
+          api "repos/$REPO/issues/$ISSUE/labels" -f "labels[]=$label" >/dev/null
+          what="task"; if [ "$IS_PR" = "true" ]; then what="pull request"; fi
+          reply "<!-- swarm:pattern login=$ACTOR number=$next -->
+          $next is reserved for this $what: use it in patterns.md; the label is the reservation."

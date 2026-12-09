@@ -20,8 +20,8 @@ contract:
   copies: 1
   upgradeable: 'no'
 value:
-  usd: 0
-  basis: held
+  usd: 1743
+  basis: escrow
 activity:
   txs_90d: 0
 impact: funds-loss
@@ -76,6 +76,92 @@ checks:
   for:
   - evidence-2
   - what
+- id: in-use
+  call: '0x09e01425780094a9754b2bd8a3298f73ce837cf9'
+  fn: getVerifier()(address)
+  is: '0x23369a60e5a8f422e38d799ed55e7ad8ed4a86ce'
+  says: the zkTrueUp diamond's active verifier is this address
+  for:
+  - notes
+- id: verify-gate
+  source: '0x955cdd2e56ca2776a101a552a318d28fe311398d'
+  file: contracts/zkTrueUp/rollup/RollupLib.sol
+  line: 70
+  has: if (!verifier.verifyProof(proof.a, proof.b, proof.c, proof.commitment)) revert InvalidProof(proof);
+  says: a block is accepted only if this verifier accepts its proof
+  for:
+  - notes
+- id: claim-pay
+  source: '0x8d0fc76595e42f38c771ecee627da5654ca2e75a'
+  file: contracts/zkTrueUp/account/AccountFacet.sol
+  line: 248
+  has: Utils.tokenTransfer(token, payable(accountAddr), amount, assetConfig.isTsbToken);
+  says: withdraw pays out the diamond's held token after an executed block credits it
+  for:
+  - notes
+- id: vault-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x09e01425780094a9754b2bd8a3298f73ce837cf9'
+  is: '600102836'
+  says: USDT held by the diamond, in raw token units
+  for:
+  - notes
+- id: vault-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x09e01425780094a9754b2bd8a3298f73ce837cf9'
+  is: '76633941'
+  says: USDC held by the diamond, in raw token units
+  for:
+  - notes
+- id: vault-weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x09e01425780094a9754b2bd8a3298f73ce837cf9'
+  is: '564970579008103430'
+  says: WETH held by the diamond, in raw token units
+  for:
+  - notes
+- id: vault-wsteth
+  call: '0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x09e01425780094a9754b2bd8a3298f73ce837cf9'
+  is: '3463952848'
+  says: wstETH held by the diamond, in raw token units
+  for:
+  - notes
+- id: vault-wbtc
+  call: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x09e01425780094a9754b2bd8a3298f73ce837cf9'
+  is: '26447'
+  says: WBTC held by the diamond, in raw token units
+  for:
+  - notes
+- id: vault-dai
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x09e01425780094a9754b2bd8a3298f73ce837cf9'
+  is: '30364342116600000000'
+  says: DAI held by the diamond, in raw token units
+  for:
+  - notes
+- id: vault-crvusd
+  call: '0xf939e0a03fb07f59a73314e73794be0e57ac1b4e'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x09e01425780094a9754b2bd8a3298f73ce837cf9'
+  is: '100000000000000'
+  says: crvUSD held by the diamond, in raw token units
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -89,7 +175,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: in-use: the diamond's getVerifier() is this address; blocks need its proof (RollupLib.sol 70); withdraw pays the diamond's tokens (AccountFacet.sol 248); valuer: 1,743.00 USD = value.usd"
+  claims: "2c41c8bfc3e06a72ec033c63393ce1d30af883f16b32fdf35d1c3854ba3b404f"
 related: []
 ---
 
@@ -114,7 +206,11 @@ verifyProof (line 62) runs checkField on the single public signal (line 164), th
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: The verifier has no owner or storage; it cannot be upgraded itself.
 
+- Escrow: the zkTrueUp diamond (0x09E0…37CF9), whose getVerifier() names this address: USDT, USDC, WETH, wstETH,
+  WBTC, DAI and crvUSD, $1,743 total at the block.
+
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: valued at the diamond's escrow (was 0, held).

@@ -245,6 +245,13 @@ checks:
   for:
   - action
   - what
+- id: esp-supply
+  call: '0x031de51f3e8016514bd0963d0b2ab825a591db9a'
+  fn: totalSupply()(uint256)
+  is: '3610350961399251745851674230'
+  says: ESP supply at the block, in raw token units (18 decimals)
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -271,6 +278,12 @@ reviews:
   rating: MEDIUM
   note: 'kept: Second refuter (D-028) agrees on every part. Both refuters agree; Claude read the sheet. MEDIUM,
     kept as before.'
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: rc-lc links RewardClaim to it; rc-mint (RewardClaim.sol 254-259) mints new ESP after the root check, so no pot; trimmed notes keep every fact (the 35.9M cap stays in rc-limit)"
+  claims: "6358eaa44f3565cd935636da5c4f0eb0d3e4d333225dfe712d1744952b00b797"
 related: []
 ---
 
@@ -295,13 +308,14 @@ Proxy 0x95ca91ce (EIP-1967 slot -> LightClientV3 0x0177b586, getVersion 3.0.0). 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: unused implementation: this is the proxy users call; its implementation slot holds 0x0177b586 and finalizedState and authRoot are set at the block.
 - Ruled out: key-state: permissioned-prover mode is on and the prover is an account without code with nonce 2,643, so a quantum computer can derive its key from its signatures.
-- Ruled out: path closed: the light client has no pause and RewardClaim's paused() is false at the block.
+- Ruled out: path closed: no pause on the light client; RewardClaim's paused() is false at the block.
 - Ruled out: LOW rating: setting a post-quantum prover account removes outside forgery, but needs the prover's operator to move to such an account and the timelock to act; the pairing verification itself changes only by upgrade, so MEDIUM.
-- Ruled out: who holds the timelock's proposer roles (Safes in the old finding) was not re-read: no wide log scan; not needed for the card.
-- Ruled out: the dollar value is the row's escrow figure: one day's 35.9M ESP mint cap at the ESP price of 2026-11-17. The light client itself holds nothing; the cap is re-read here, the price is not.
-- Ruled out: that only RewardClaim can mint ESP: the ESP token proxy 0x031de51f runs implementation 0x0500e355, whose source is not in hand, so the card does not claim it; rewardClaim() on the token returns this RewardClaim.
+- Ruled out: timelock proposer roles were not re-read (Safes, old finding): no wide log scan; not needed here.
+- Value: a forged root mints new ESP (rc-mint), not a pot release; AGENTS.md's market-cap basis names a permit, which this is not, so usd stays 0 held. ESP supply recorded (esp-supply), unpriced.
+- Ruled out: only RewardClaim mints ESP: the ESP proxy 0x031de51f's impl 0x0500e355 has no source in hand, so the card does not claim it; rewardClaim() returns this RewardClaim.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: re-checked escrow/market-cap; kept $0 held, a mint has no pot (ESP supply recorded, unpriced).
