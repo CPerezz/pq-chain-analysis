@@ -569,3 +569,29 @@ curve arithmetic, and this pattern does not apply.
 with a scalar from calldata; in verified source, `ecrecover(0, 27, gx, mulmod(scalar, gx, n))`. Confirmed by replaying
 a real reveal with code at the address of the revealed key (`eip8151_signer_code`): it reverts, and passes with an
 EIP-7702 delegation there (`eip8151_signer_delegated`).
+
+## PQ-36: A payment for knowing the key behind a published public key
+
+**Category:** quantum-exposure
+
+**In words:** Pays whoever shows the private key behind a public key it has on chain; a quantum computer could compute that key and collect.
+
+**Trigger:** published-key
+
+The contract stores, or takes in calldata, a secp256k1 public key (the point itself, not only its address) and pays
+or slashes when someone proves knowledge of the matching private key: by revealing the scalar (checked by curve
+arithmetic, often `ecrecover` used to multiply by the generator) or by a signature from that key over a message that
+names who is paid. By design only the key's holder, or someone the holder leaked it to, can do that. A quantum
+computer derives the private key from the public point and collects in the holder's place: an escrow released to
+whoever reveals the key, or a bounty or penalty paid to whoever proves the key leaked.
+
+Unlike PQ-1 and PQ-4, the key does not authorise its holder's own action: showing it is the act being paid for, and
+the payee is whoever shows it. Unlike PQ-11, the curve maths proves knowledge of a key, not randomness or a group
+signature. A release that also requires a named sender or that sender's signature (an atomic swap whose claim is
+gated to its claimer) is not this pattern; nor is a payment for a key found by search (a vanity-address bounty),
+which no discrete logarithm answers, nor one whose public key is only committed by its hash or address until the
+reveal.
+
+**Detection:** the secp256k1 generator's x (`79be667e…1798`) beside an `ecrecover` whose `r` is that x, or a public
+key argument of 64 or 65 bytes hashed into an address and compared with a recovered signer, on a path that transfers
+value to the caller or a named payee.
