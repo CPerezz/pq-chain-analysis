@@ -68,6 +68,29 @@ checks:
   - evidence-2
   - justification
   - what
+- id: type-8-link
+  call: '0x5132a183e9f3cb7c848b0aac5ae0c4f0491b7ab2'
+  fn: rollupTypeMap(uint32)(address,address,uint64,uint8,bool,bytes32,bytes32)
+  args:
+  - 8
+  is:
+  - '0x427113ae6f319bffb4459bff96eb8b6bde1a127f'
+  - '0x455ac63e96e6a64ea59c6da0d8f90fca3f1535ab'
+  - 13
+  - 0
+  - false
+  - '0xe3a7d8bae497945ba8ddc51c69564f60ad4c1a990b9c7bdbd27f7929bfa8f272'
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: rollup type 8 still names this verifier and is not obsoleted, but no live rollup carries that type.
+  for:
+  - notes
+- id: no-live-rollup
+  call: '0x5132a183e9f3cb7c848b0aac5ae0c4f0491b7ab2'
+  fn: rollupCount()(uint32)
+  is: 31
+  says: all 31 current rollups were checked; none names rollupTypeID 8 or this address as its verifier.
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -81,7 +104,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enumerated all 31 AgglayerManager rollups: none names this verifier, so it stays 0 USD held, unvalued as the notes say"
+  claims: "5385952fb6badb43c95850fdf49c9b4a255828d19d5f568ca1799b8b565dbb25"
 related: []
 ---
 
@@ -106,8 +135,13 @@ verifyProof (line 162) runs checkInput, computeChallenges, inversions, Lagrange,
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: The contract holds no funds itself.
 - Ruled out: The contract is not upgradeable; the fix is repointing at the rollup manager.
+- Escrow: re-checked for this task (2026-12-09): the manager's 31 current rollups (type-8-link, no-live-rollup
+  checks) point at either 0x0775…df81, 0x9b96…86d or no verifier; none names this address or rollupTypeID 8.
+  No chain can be drained through an unused verifier, so this stays basis: held at usd: 0.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: re-checked for the escrow pass on sibling verifiers: still no live rollup uses rollupTypeID 8;
+  stays usd 0, basis held.

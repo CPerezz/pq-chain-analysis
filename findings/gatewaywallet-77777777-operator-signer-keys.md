@@ -13,6 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x77777777dcc4d5a8b6e418fd04d8997ef11000ee'
+  project: circle
   name: GatewayWallet
   code: verified
   code_url: https://etherscan.io/address/0xf7a6d9d7df917c072ac8987a820c58aa27a0e798#code
@@ -466,6 +467,14 @@ checks:
   says: 0xfd88e666… is a registered TEE signer at the block
   for:
   - notes
+- id: team
+  source: '0xf7a6d9d7df917c072ac8987a820c58aa27a0e798'
+  file: src/GatewayWallet.sol
+  line: 2
+  has: 'Copyright 2025 Circle Internet Group, Inc.'
+  says: the source's copyright line names Circle
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -499,6 +508,12 @@ reviews:
     the reader read them (logreads/circle-gateway-signers.md) and wrote the card from the author''s checks (D-029:
     no second author). Refuter R-77777777 agreed with no objection on that card. Not claimed: the second path, a
     TEE signer''s key with the burn signer''s.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "ecc865f127425399d1cab4f3de00d2990c4d3ef449e2455b3db18a2fafdd9721"
 related: []
 ---
 
@@ -520,6 +535,7 @@ submitBatch (Batches.sol 119-240) recovers the signer of the batch calldata with
 
 ### Checks
 
+- Team: GatewayWallet.sol line 2 names Circle.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: the burn signer alone: gatewayBurn also needs, for each burn intent, the depositor's or an ever-authorized delegate's own ECDSA signature, a registered TEE signer's, or an ERC-1271 answer from an ever-allowlisted contract (Burns.sol 326-349, 491). The old finding named the burn signer; that key alone debits nobody.
 - Ruled out: a second path, not this card's claim: two TEE signers are registered at the block (0x7fd464ae…, 0xfd88e666…), and a TEE signer's signature stands in for any source signer, so a TEE key together with the burn signer's key burns any depositor's balance. That needs two keys and destroys the USDC rather than taking it.

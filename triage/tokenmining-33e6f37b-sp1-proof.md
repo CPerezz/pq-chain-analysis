@@ -25,7 +25,7 @@ contract:
 value:
   usd: 0
   whose:
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -56,12 +56,31 @@ checks:
   has: 30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47
   says: the v6.1.0 verifier's code embeds BN254's base field modulus
   for: [what]
+- id: reward-token
+  call: '0x33e6f37b94fe52051f95676a413262969d061d04'
+  fn: token()(address)
+  is: '0x2626e20855fa4a797556ff74b9e55f2c712f6457'
+  says: the contract pays its mining reward in this token
+  for: [notes]
+- id: reward-balance
+  call: '0x2626e20855fa4a797556ff74b9e55f2c712f6457'
+  fn: balanceOf(address)(uint256)
+  args: ['0x33e6f37b94fe52051f95676a413262969d061d04']
+  is: '20769230769230770000000010'
+  says: COINU held by the contract, in raw token units; not in tools/tokens.json, so it prices as $0
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: reward-token/reward-balance: rewards are paid by token.transfer from the contract's own balance (TokenMining.sol); its COINU/BTCu is unpriced, so escrow 0 USD"
+  claims: "7ea8a14c599e82afe6888428c4880501cb31e135125ecc983d8bd91ea9f8a39b"
 related: []
 ---
 
@@ -88,6 +107,7 @@ Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x
 - admin() at block 26,588,000: 0x004801097c4eeadda41d710c390bb97448220d81
 - Sourcify/Blockscout for 0x33e6f37b94fe52051f95676a413262969d061d04: verified, name TokenMining
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
+- Escrow: the contract pays its mining reward out of its own COINU balance (reward-token, reward-balance); COINU is unpriced in tools/tokens.json, so usd stays 0.
 
 ### Questions
 
@@ -98,3 +118,4 @@ Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
+- 2026-12-09: basis set to escrow (was held): the contract's ~20.77M COINU is unpriced by tools/tokens.json, so usd stays 0.

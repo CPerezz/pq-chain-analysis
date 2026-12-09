@@ -1,0 +1,611 @@
+"""The guards on a signed path, read at the block, for the signer and shortcut recipes (review/signer.py, review/recipes.py).
+
+Ported from the guard walk of Parithosh's sweep of the signer recipe's cards (#373, result in #389): the script
+review/sweeps/signer_guards.py at commit 88513df8ec2aa205efa51288ab91204f0f58448d on work/373-sweep-script, by
+parithosh:01a257b2-46d3. The sweep found 596 of 3,267 signer cards whose signed path was shut at their block.
+
+From the line that recovers a signature, walk to the external functions that are not view and reach it (callers up to
+six hops), and collect the guards on each path: the modifiers, the require and if-revert lines of every function on the
+way (in the function that recovers, those after the recovery too), and the if-blocks around the call. Each guard is
+split into its parts, and each part is:
+- passed over when it is the signature check itself (it recovers, verifies, or names the recovered address) or a
+  reentrancy lock;
+- passed over when it reads only the caller's own inputs (arguments, msg.sender, block time against an argument): the
+  caller meets it. An if-block around the recovery that branches on an argument is not evaluated;
+- read at the block when it reads only stored state, constants and the block: a public getter, a private `_x` through
+  a public `x()`, a function without arguments that returns one value, a constant written as a number in the source;
+- read as holding when it compares the caller with a stored address that is not zero (`msg.sender == owner`);
+- passed over when it is a used-key mark a fresh key meets (`!used[hash]`, `nonce == nonces[signer]`).
+Anything else is not read and names the reason: a gate picked by a mapping or array entry, a part mixing an argument
+with stored state, a call with arguments, a field of a stored struct, a value no getter returns, a local variable
+computed from state. A path is shut when one part is false, not read when a part could not be read, else open.
+Storage slots are not read from the layout: a private variable without a getter is not read, and its path goes to a
+reader. Vyper is not walked.
+"""
+
+import re
+
+import new_finding as nf  # noqa: E402  (the registry's tools, on sys.path through the package)
+
+RECOVERY = re.compile(r"\b\w*(?:recover|Recover|verif|Verif|[sS]ignature|isValidSig)\w*\s*\(")
+LOCK = re.compile(r"_status|_notEntered|reentr|_locked\b|\blocked\b|\bunlocked\b|\bentered\b|\b_?lock\b", re.I)
+UNITS = {"wei": 1, "gwei": 10**9, "ether": 10**18, "seconds": 1, "minutes": 60, "hours": 3600, "days": 86400, "weeks": 604800}
+CASTS = re.compile(r"^(?:address|payable|u?int\d*|bytes\d*|bool|string|keccak256|sha256|type|abi\.\w+)$")
+CALLER = re.compile(r"\bmsg\.sender\b|\b_?msgSender\(\s*\)|\btx\.origin\b")
+WORDS = {"true", "false", "now", "this", "msg", "tx", "block", "abi", "type", "address", "payable", "bool", "string"} | set(UNITS)
+VALUE = re.compile(r"^(?:bool|address|address payable|u?int\d*|bytes(?:[1-9]|[12]\d|3[0-2])|[A-Z]\w*)$")  # one ABI word (a capitalised name: an enum or a contract)
+
+
+def strip_comments(text):
+    out, i, n = [], 0, len(text)
+    while i < n:
+        if text.startswith("//", i):
+            j = text.find("\n", i)
+            j = n if j < 0 else j
+            out.append(" " * (j - i)); i = j
+        elif text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            out.append(re.sub(r"[^\n]", " ", text[i:j])); i = j
+        elif text[i] in "\"'":
+            q, j = text[i], i + 1
+            while j < n and text[j] != q and text[j] != "\n":
+                j += 2 if text[j] == "\\" else 1
+            out.append(text[i:j + 1]); i = j + 1
+        else:
+            out.append(text[i]); i += 1
+    return "".join(out)
+
+
+def balanced(s):
+    s = s.lstrip()
+    if not s.startswith("("):
+        return None
+    d = 0
+    for i, ch in enumerate(s):
+        d += ch == "("; d -= ch == ")"
+        if d == 0:
+            return s[1:i]
+    return None
+
+
+def top_split(s, sep):
+    out, d, cur, i = [], 0, "", 0
+    while i < len(s):
+        ch = s[i]
+        d += ch in "([{"; d -= ch in ")]}"
+        if d == 0 and s.startswith(sep, i):
+            out.append(cur); cur = ""; i += len(sep); continue
+        cur += ch; i += 1
+    out.append(cur)
+    return out
+
+
+class Src:
+    """Functions, modifiers, state variables and enums of the Solidity files, comments blanked, line numbers kept."""
+
+    def __init__(self, files):
+        self.raw = {k: v for k, v in files if k.endswith(".sol")}
+        self.lines = {k: strip_comments("\n".join(v)).split("\n") for k, v in self.raw.items()}
+        self.funcs = []  # (file, name, start, body_start, end, header, kind), 0-based lines
+        self.state, self.fixed, self.enums, self.public, self.type, self.literal = set(), set(), {}, set(), {}, {}
+        for f, L in self.lines.items():
+            self._scan(f, L)
+
+    def _scan(self, f, L):
+        depth, i = 0, 0
+        while i < len(L):
+            line = L[i]
+            m = re.match(r"\s*(function|modifier)\s+(\w+)", line)
+            if m:
+                hdr, j, d, body = [], i, depth, None
+                while j < len(L):
+                    t = L[j]
+                    if body is None:
+                        k = t.find("{")
+                        hdr.append(t if k < 0 else t[:k])
+                        if k >= 0:
+                            body = j
+                        elif t.strip().endswith(";"):
+                            break
+                    d += t.count("{") - t.count("}")
+                    if body is not None and d <= depth:
+                        break
+                    j += 1
+                self.funcs.append((f, m.group(2), i, body, j, " ".join(x.strip() for x in hdr), m.group(1)))
+                i = j + 1
+                continue
+            em = re.match(r"\s*enum\s+(\w+)\s*\{([^}]*)\}?", line)
+            if em:
+                body, j = em.group(2), i
+                while "}" not in L[j] and j + 1 < len(L):
+                    j += 1; body += L[j]
+                self.enums[em.group(1)] = [x.strip() for x in body.split("}")[0].split(",") if x.strip()]
+            if depth == 1:
+                dm = re.match(r"\s*(mapping\s*\(.*\)|[\w.]+(?:\s+payable)?(?:\[\d*\])*)\s+((?:(?:public|private|internal|constant|immutable|override)\s+)*)(\w+)\s*(=\s*([^;]*))?;", line)
+                if dm and dm.group(1) not in ("return", "emit", "using", "event", "error", "delete"):
+                    name = dm.group(3)
+                    (self.fixed if re.search(r"\b(constant|immutable)\b", dm.group(2)) else self.state).add(name)
+                    if "public" in dm.group(2):
+                        self.public.add(name)
+                    self.type[name] = dm.group(1)
+                    if dm.group(5) is not None:
+                        self.literal[name] = dm.group(5).strip()
+            depth += line.count("{") - line.count("}")
+            i += 1
+
+    def host(self, f, line0):
+        c = [x for x in self.funcs if x[0] == f and x[3] is not None and x[2] <= line0 <= x[4]]
+        return min(c, key=lambda x: x[4] - x[2]) if c else None
+
+    def callers(self, name):
+        out = []
+        for fn in self.funcs:
+            if fn[3] is None or fn[1] == name:
+                continue
+            L = self.lines[fn[0]]
+            for ln in range(fn[3], fn[4] + 1):
+                t = L[ln] if ln != fn[3] else L[ln][L[ln].find("{"):]
+                if re.search(r"(?<![\w.])" + name + r"\s*\(", t) or re.search(r"\bthis\." + name + r"\s*\(", t):
+                    out.append((fn, ln))
+                    break
+        for fn in self.funcs:  # functions that use NAME as a modifier
+            if fn[6] == "function" and re.search(r"\)\s*[^{]*\b" + name + r"\b", fn[5]):
+                out.append((fn, None))
+        return out
+
+    def stmt(self, f, ln, head=None):
+        """The statement starting at line LN, joined until its parentheses balance (at most 12 lines). HEAD overrides
+        line LN's own text (the text after an opening brace shares a line with a one-line modifier's declaration)."""
+        L, s, j = self.lines[f], "", ln
+        while j < len(L) and j < ln + 12:
+            s += " " + (head if j == ln and head is not None else L[j]).strip()
+            if s.count("(") <= s.count(")") and (";" in s or "{" in s):
+                break
+            j += 1
+        return s.strip()
+
+    def modifier_guards(self, fn):
+        g = []
+        for mod in re.findall(r"\b(\w+)\b", fn[5].split(")", 1)[1] if ")" in fn[5] else ""):
+            md = [x for x in self.funcs if x[6] == "modifier" and x[1] == mod and x[3] is not None]
+            if md:
+                g += self.body_guards(md[0], None, depth=1)
+        return g
+
+    def body_guards(self, fn, stop, depth=0):
+        """Guards a call at line STOP inside FN must pass (the whole body when STOP is None): (kind, expr, file, line).
+        kind: require (expr must hold), revert (expr must not hold), if (an if-block around the call: expr must hold)."""
+        f, L = fn[0], self.lines[fn[0]]
+        end = fn[4] if stop is None else stop
+        stack, cur, pending, closed = [], [], None, None  # closed: (negations before it, own condition) of the last if-block that closed
+        ln = fn[3]
+        while ln <= end:
+            t = L[ln] if ln != fn[3] else L[ln][L[ln].find("{") + 1:]
+            s = t.strip()
+            if stop is None and s.startswith("_;"):
+                break
+            if re.match(r"(require|assert)\s*\(", s):
+                st = self.stmt(f, ln, head=t)
+                inner = st[st.find("(") + 1:]
+                inner = top_split(inner, ",")[0] if len(top_split(inner, ",")) > 1 else inner.rsplit(")", 1)[0]
+                cur.append(("require", inner, f, ln))
+            im = re.match(r"(\}\s*)?(else\s+)?if\s*\(", s)
+            if im:
+                st = self.stmt(f, ln, head=t)
+                after = st[st.find("if") + 2:].lstrip()
+                cond = balanced(after)
+                rest = after[len(cond) + 2:].strip() if cond is not None else ""
+                nxt = next((L[k].strip() for k in range(ln + 1, min(ln + 4, len(L))) if L[k].strip()), "")
+                if cond is not None and (re.match(r"\{?\s*(revert|throw|return)\b", rest) or (rest.startswith("{") and len(rest) < 2 and re.match(r"(revert|throw|return)\b", nxt))):
+                    cur.append(("revert", cond, f, ln))
+                elif cond is not None and rest.startswith("{"):
+                    negs = (closed[0] + [closed[1]]) if im.group(2) and closed else []
+                    pending = ("if", " && ".join([f"!({n})" for n in negs] + [f"({cond})"]), negs + [cond])
+            elif re.match(r"\}?\s*else\s*\{", s) and closed:
+                pending = ("if", " && ".join(f"!({n})" for n in closed[0] + [closed[1]]), None)
+            if s and not re.match(r"\}?\s*else\b", s) and not im:
+                closed = None if not s.startswith("}") else closed
+            for m in CALL_STMT.finditer(s):
+                h, argtext = m.group(1), m.group(2)
+                if h in KEYWORDS:
+                    continue
+                hf = [x for x in self.funcs if x[1] == h and x[3] is not None and x[6] == "function" and re.search(r"\b(internal|private)\b", x[5])]
+                if hf and depth < 3 and (stop is None or ln < stop):
+                    alias = dict(zip(param_order(hf[0][5]), (a.strip() for a in top_split(argtext, ",")))) if argtext.strip() else {}
+                    for kind, expr, gf, gl in self.body_guards(hf[0], None, depth + 1):
+                        cur.append((kind, substitute(expr, alias), gf, gl))
+            for ch in t:
+                if ch == "{":
+                    stack.append((pending, cur)); cur = []
+                    pending = None
+                elif ch == "}" and stack:
+                    cond, outer = stack.pop()
+                    if cond:
+                        closed = (cond[2][:-1], cond[2][-1]) if cond[2] else None
+                    cur = outer + ([("if", cond[1], f, ln)] if cond and ln == end and stop is not None else []) + cur
+            ln += 1
+        out = []
+        for cond, outer in stack:
+            out += outer + ([("if", cond[1], f, cond_line(L, fn, cond))] if cond else [])
+        return out + cur
+
+
+def cond_line(L, fn, cond):
+    """The line of the if that opened a block: the last `if (` line whose text holds the block's own condition."""
+    own = re.sub(r"\s", "", cond[2][-1]) if cond[2] else ""
+    return next((k for k in range(fn[4], fn[2] - 1, -1) if re.search(r"\bif\s*\(", L[k]) and own[:20] in re.sub(r"\s", "", L[k])), fn[2])
+
+
+KEYWORDS = {"require", "assert", "revert", "emit", "return", "if", "for", "while", "delete", "unchecked", "do"}
+CALL_STMT = re.compile(r"(?<![\w.])([_a-zA-Z]\w*)\s*\(([^;{}]*)\)\s*;")
+
+
+def param_order(header):
+    """The parameter names of a function or modifier header, in order."""
+    inner = balanced(header[header.find("("):]) if "(" in header else ""
+    return [re.findall(r"\w+", p)[-1] for p in top_split(inner or "", ",") if len(re.findall(r"\w+", p)) > 1]
+
+
+def params(header):
+    """The parameter names of a function or modifier header."""
+    return set(param_order(header))
+
+
+def substitute(expr, alias):
+    """EXPR with each of ALIAS's parameter names replaced by its bound call-site argument text (parenthesised unless
+    the argument is itself a plain name, number or member access)."""
+    if not alias:
+        return expr
+    def repl(m):
+        val = alias.get(m.group(0))
+        if val is None:
+            return m.group(0)
+        return val if re.fullmatch(r"[\w.\[\]]+|\d[\d_]*|0x[0-9a-fA-F]+", val) else f"({val})"
+    return re.sub(r"\b[A-Za-z_]\w*\b", repl, expr)
+
+
+def locals_of(src, fn):
+    """Local variables of FN: name -> the expression it is set to."""
+    out = {}
+    for k in range(fn[3] or fn[2], fn[4] + 1):
+        for m in re.finditer(r"\b[\w.]+(?:\[\])?\s+(?:memory\s+|storage\s+|calldata\s+)?(\w+)\s*=\s*([^;]*);", src.lines[fn[0]][k]):
+            out.setdefault(m.group(1), m.group(2))
+    return out
+
+
+class Reader:
+    """Reads stored values at the block: one eth_call at a time, each kept."""
+
+    def __init__(self, src, address, block, call=None, time=None):
+        self.src, self.address, self.block = src, address, block
+        self.call = call or (lambda to, data: nf.call(to, data, hex(block)))
+        self.time = time or (lambda: nf.block_time(block)[1])
+        self.seen = {}
+
+    def returns(self, name):
+        """The one ABI value type a getter NAME() returns, or None."""
+        if name in self.src.type:
+            t = self.src.type[name]
+            return t if VALUE.match(t) and not t.startswith("mapping") else None
+        fn = [x for x in self.src.funcs if x[1] == name and x[6] == "function" and re.search(r"\b(public|external)\b", x[5])
+              and re.search(r"\(\s*\)", x[5][:x[5].find(")") + 1])]
+        m = fn and re.search(r"returns\s*\(\s*([\w.]+(?:\s+payable)?)(?:\s+\w+)?\s*\)", fn[0][5])
+        return m.group(1) if m and VALUE.match(m.group(1)) else None
+
+    def get(self, name):
+        """(value, how) of a stored variable or a function without arguments; KeyError when no getter answers."""
+        if name in self.seen:
+            return self.seen[name]
+        if self.src.literal.get(name) and name in self.src.fixed:
+            v = number(self.src.literal[name])
+            if v is not None:
+                self.seen[name] = (v, {"constant": name})
+                return self.seen[name]
+        for getter in dict.fromkeys([name, name.lstrip("_")]):
+            t = self.returns(getter) if getter in self.src.public or getter not in self.src.type else None
+            if not t:
+                continue
+            raw = self.call(self.address, nf.sel(getter + "()"))
+            if raw is None or len(raw) != 32:
+                continue
+            v = int.from_bytes(raw, "big")
+            abi = "bool" if t == "bool" else "address" if t.startswith("address") or (t[0].isupper() and t not in self.src.enums) else "uint256"
+            self.seen[name] = (v, {"fn": f"{getter}()({abi})", "is": bool(v) if abi == "bool" else "0x%040x" % v if abi == "address" else v})
+            return self.seen[name]
+        raise KeyError(name)
+
+
+def number(text):
+    """A constant written as a number (with units, `*` and `**`), or None."""
+    t = text.strip()
+    if not re.fullmatch(r"[\d_xa-fA-F\s.*()e+]+(?:\s*(?:wei|gwei|ether|seconds|minutes|hours|days|weeks))?|[\d_]+\s*(?:wei|gwei|ether|seconds|minutes|hours|days|weeks)", t):
+        return None
+    for u, n in UNITS.items():
+        t = re.sub(rf"\b{u}\b", f"*{n}", t)
+    try:
+        v = eval(t.replace("_", ""), {"__builtins__": {}})
+        return int(v) if isinstance(v, (int, float)) else None
+    except Exception:
+        return None
+
+
+def part(p, kind, src, fn, reader, recovered):
+    """One part of a guard: ("pass", why) | ("holds" | "fails", reads) | ("unread", why)."""
+    e = re.sub(r"\s+", " ", p.strip())
+    if RECOVERY.search(e) or any(re.search(rf"\b{re.escape(r)}\b", e) for r in recovered):
+        return "pass", "the signature check"
+    if LOCK.search(e):
+        return "pass", "a reentrancy lock"
+    args, loc = params(fn[5]), locals_of(src, fn)
+    state, argy, unknown = [], False, []
+    if re.search(r"\b(?:msg|tx)\.\w+|\b_?msgSender\(\s*\)", e):
+        argy = True
+    for m in re.finditer(r"(?<![\w.])([A-Za-z_]\w*)(?:\s*\.\s*(\w+))?(\s*\()?(\s*\[)?", e):
+        name, member, called, indexed = m.group(1), m.group(2), m.group(3), m.group(4)
+        if name in ("msg", "tx", "_msgSender", "msgSender") or name in WORDS and name not in ("now", "block"):
+            continue
+        if name in ("now", "block"):
+            continue  # the block's own values
+        if name in src.enums:
+            if member not in src.enums[name]:
+                return "unread", f"a value of {name} not in its declaration"
+            continue
+        if member and not called and member == "length" and name in args:
+            argy = True; continue
+        if called and CASTS.match(name):
+            continue
+        if called:
+            if member:
+                return "unread", f"a call to another contract or library ({name}.{member})"
+            if not re.match(r"\(\s*\)", e[m.end() - 1:]):
+                return "unread", f"a call with arguments ({name})"
+            state.append(name); continue
+        if member and not (name in args and not indexed):
+            return "unread", f"a field of a stored struct or a member ({name}.{member})"
+        if indexed:
+            if name in src.state:
+                if used_mark(e, name):
+                    return "pass", "a used-key mark a fresh key meets"
+                return "unread", f"a gate picked by a mapping or array entry ({name}[...])"
+            if name in args:
+                argy = True; continue
+        if name in args:
+            argy = True
+        elif name in loc:
+            if re.search(r"\(|\[", loc[name]) and not re.fullmatch(r"[\w\s,()+\-*/.]*", loc[name]) or any(
+                    w in src.state or w in src.fixed for w in re.findall(r"\b[A-Za-z_]\w*\b", loc[name])) or re.search(r"\w\s*\(", loc[name]):
+                if RECOVERY.search(loc[name]):
+                    return "pass", "the signature check"
+                return "unread", f"a local value computed from state ({name})"
+            argy = True
+        elif name in src.state or name in src.fixed:
+            state.append(name)
+        else:
+            unknown.append(name)
+    if unknown:
+        return "unread", f"a name the walk does not place ({unknown[0]})"
+    if state and argy:
+        caller = re.fullmatch(r"(?:\b(?:msg\.sender|tx\.origin|_?msgSender\(\s*\))\s*==\s*(\w+)(?:\s*\(\s*\))?|(\w+)(?:\s*\(\s*\))?\s*==\s*(?:msg\.sender|tx\.origin|_?msgSender\(\s*\)))", e)
+        if caller:
+            try:
+                v, how = reader.get(caller.group(1) or caller.group(2))
+            except KeyError:
+                return "unread", f"no getter answers for {caller.group(1) or caller.group(2)}"
+            return ("holds" if v else "fails"), [(caller.group(1) or caller.group(2), v, how)]
+        return "unread", "it mixes an argument with stored state"
+    if not state:
+        if argy and kind == "if":
+            return "unread", "a branch on an argument"
+        if argy or kind != "if" and not re.search(r"\bblock\.|\bnow\b", e) and not re.search(r"\d", e):
+            return "pass", "the caller's own inputs"
+    return evaluate(e, src, reader)
+
+
+def used_mark(e, name):
+    """`!m[k]`, `m[k] == false|0` or `x == m[k]` (a nonce): a key never used before passes."""
+    idx = rf"{re.escape(name)}\s*(?:\[[^\]]*\])+(?:\s*\+\+)?"
+    return bool(re.fullmatch(rf"!\s*{idx}|{idx}\s*==\s*(?:false|0)|\w+\s*==\s*{idx}|{idx}\s*==\s*\w+", e))
+
+
+def evaluate(e, src, reader):
+    """("holds" | "fails", reads) of a part on stored state, constants and the block; ("unread", why) otherwise."""
+    out, reads = [], []
+    toks = re.findall(r"0x[0-9a-fA-F]+|\d[\d_]*(?:\.\d+)?(?:e\d+)?|[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*(?:\s*\(\s*\))?|&&|\|\||==|!=|<=|>=|\*\*|[<>!()+\-*/%]|\S", e)
+    for t in toks:
+        t0 = re.sub(r"\s", "", t)
+        try:
+            if t0 == "&&": out.append(" and ")
+            elif t0 == "||": out.append(" or ")
+            elif t0 == "!": out.append(" not ")
+            elif t0 in ("==", "!=", "<=", ">=", "<", ">", "(", ")", "+", "-", "*", "%", "**"): out.append(t0)
+            elif t0 == "/": out.append("//")
+            elif re.fullmatch(r"0x[0-9a-fA-F]+", t0): out.append(str(int(t0, 16)))
+            elif re.fullmatch(r"\d[\d_]*", t0): out.append(t0.replace("_", ""))
+            elif re.fullmatch(r"\d[\d_]*(\.\d+)?e\d+", t0): out.append(str(int(float(t0.replace("_", "")))))
+            elif t0 in UNITS: out.append("*" + str(UNITS[t0]))
+            elif t0 in ("true", "false"): out.append("1" if t0 == "true" else "0")
+            elif t0 in ("block.timestamp", "now"): out.append(str(reader.time()))
+            elif t0 == "block.number": out.append(str(reader.block))
+            elif CASTS.match(t0): continue
+            elif re.fullmatch(r"(\w+)\.(\w+)", t0) and t0.split(".")[0] in src.enums: out.append(str(src.enums[t0.split(".")[0]].index(t0.split(".")[1])))
+            elif re.fullmatch(r"\w+(\(\))?", t0):
+                v, how = reader.get(t0.removesuffix("()"))
+                reads.append((t0, v, how)); out.append(str(v))
+            else:
+                return "unread", f"a term the walk does not evaluate ({t0})"
+        except KeyError as k:
+            return "unread", f"no getter answers for {k.args[0]}"
+    try:
+        return ("holds" if eval("".join(out), {"__builtins__": {}}) else "fails"), reads
+    except Exception:
+        return "unread", "an expression the walk does not evaluate"
+
+
+def walk(files, file, line, address, block, skip=(), call=None, time=None):
+    """The entry paths to the recovery on FILE:LINE (1-based), each with its state and the guards read on it; or a reason
+    when there is no path. skip: (file, line) of the signature check itself, which is passed over."""
+    src = Src(files)
+    if file not in src.lines:
+        return "the recovery is not in Solidity source: the guard walk reads Solidity only"
+    ln = line - 1
+    host = src.host(file, ln)
+    if not host:
+        return "the recovery is in no function the guard walk finds"
+    guards = src.body_guards(host, ln) + ([x for x in src.body_guards(host, None) if x[3] > ln and x[0] == "require"] if host[6] == "function" else [])
+    frontier, paths, seen = [(host, guards)], [], set()
+    for _ in range(7):
+        nxt = []
+        for fn, gs in frontier:
+            if (fn[0], fn[2]) in seen:
+                continue
+            seen.add((fn[0], fn[2]))
+            hdr = fn[5]
+            if fn[6] == "function" and not re.search(r"\b(internal|private|view|pure|constant)\b", hdr):
+                paths.append((fn, src.modifier_guards(fn) + gs))
+            for cfn, cln in src.callers(fn[1]):
+                if cln is None:  # FN is a modifier CFN uses
+                    nxt.append((cfn, gs + src.body_guards(cfn, None)))
+                elif (cfn[0], cfn[2]) not in seen:
+                    nxt.append((cfn, src.body_guards(cfn, cln) + [x for x in src.body_guards(cfn, None) if x[3] > cln and x[0] == "require"] + gs))
+        frontier = nxt
+        if not frontier:
+            break
+    if not paths:
+        return f"no external function that changes state reaches the recovery in {host[1]}"
+    reader = Reader(src, address, block, call, time)
+    skip = {(f, n - 1) for f, n in skip} | {(file, ln)}
+    out = []
+    for fn, gs in paths[:20]:
+        rec = {r for g in src.funcs if g[3] is not None for r, x in locals_of(src, g).items() if RECOVERY.search(x)}
+        rec |= {m.group(1) for g in src.funcs if g[3] is not None for k in range(g[3], g[4] + 1)
+                for m in [re.search(r"(\w+)\s*=\s*[^=;]*" + RECOVERY.pattern, src.lines[g[0]][k])] if m}
+        path = {"entry": fn[1], "file": fn[0], "first": fn[2] + 1, "last": fn[4] + 1, "state": "open", "guards": [], "why": ""}
+        for kind, expr, gf, gl in dict.fromkeys(gs):
+            if (gf, gl) in skip:
+                continue
+            gfn = src.host(gf, gl) or fn
+            parts = top_split(expr, "||") if kind == "revert" else top_split(expr, "&&")
+            for p in filter(str.strip, parts):
+                got, info = part(p, kind, src, gfn, reader, rec)
+                if got == "pass":
+                    continue
+                if got == "unread":
+                    path["state"], path["why"] = "unread", f"{info}, in `{re.sub(chr(10) + '|\\s+', ' ', p.strip())[:80]}` ({gf}, line {gl + 1})"
+                    break
+                ok = (got == "holds") != (kind == "revert")
+                path["guards"].append({"expr": (p.strip() if kind != "revert" else f"!({p.strip()})"), "reads": info, "file": gf, "line": gl + 1,
+                                       "text": src.raw[gf][gl].strip(), "holds": ok})
+                if not ok:
+                    path["state"], path["why"] = "shut", f"`{path['guards'][-1]['expr'][:80]}` is false at the block ({gf}, line {gl + 1})"
+                    break
+            if path["state"] != "open":
+                break
+        out.append(path)
+    if len(paths) > 20:
+        out.append({"entry": "", "state": "unread", "why": f"{len(paths)} entry paths, the walk reads 20"})
+    return out
+
+
+def quoted(line: str) -> str:
+    return re.sub(r"\s+//.*$", "", line).strip()[:110]
+
+
+def read(files, file, line, address, logic, block, skip=(), tag="", call=None, time=None):
+    """(checks, ids, said) for the first entry path open at the block with every guard read, or (None, None, reason)
+    naming the guard that left none open. Checks: a call per value read (the guard holds), a source check per guard
+    line; a path with no guard gets one source check of its entry function."""
+    paths = walk(files, file, line, address, block, skip, call, time)
+    if isinstance(paths, str):
+        return None, None, paths
+    path = next((p for p in paths if p["state"] == "open"), None)
+    if not path:
+        p = next((p for p in paths if p["state"] == "unread"), None) or paths[0]
+        return None, None, (f"the signed path through {p['entry']} is shut: {p['why']}" if p["state"] == "shut" else
+                            f"a guard on the signed path{' through ' + p['entry'] if p['entry'] else ''} is not read: {p['why']}") + "; a reader"
+    checks, said = [], []
+    for i, g in enumerate(path["guards"], 1):
+        says = f"guard: {re.sub(r'\s+', ' ', g['expr'])}"[:122] + " holds at the block"
+        for j, (name, v, how) in enumerate(g["reads"]):
+            if "fn" in how:
+                checks.append({"id": f"guard{tag}-{i}{'abcdefgh'[j]}", "call": address, "fn": how["fn"], "is": how["is"], "says": says})
+        checks.append({"id": f"guard{tag}-{i}", "source": logic, "file": g["file"], "line": g["line"], "has": quoted(g["text"]), "says": says})
+        said.append(f"{g['expr']} ({g['file']}, line {g['line']}" + "".join(f"; {n} is {h.get('is', v)}" for n, v, h in g["reads"]) + ")")
+    if not path["guards"]:
+        checks.append({"id": f"guard{tag}-none", "source": logic, "file": path["file"], "lines": [path["first"], path["last"]],
+                       "has": f"function {path['entry']}", "says": "guard: none between the entry and the recovery"})
+    text = (f"The signed path through {path['entry']} is open at the block: " + ("; ".join(said) + " hold" if said else
+            "no guard on stored state stands between it and the recovery") + ".")
+    return checks, [c["id"] for c in checks], text
+
+
+def selftest():
+    sol = """pragma solidity ^0.8.0;
+contract Sale {
+    enum Phase { Closed, Open }
+    address public owner;
+    bool public paused;
+    uint256 private _end;
+    uint256 public constant MAX = 100;
+    uint256 public sold;
+    mapping(address => bool) public used;
+    mapping(uint256 => bool) public active;
+    Phase public phase;
+    function end() public view returns (uint256) { return _end; }
+    modifier whenNotPaused() { require(!paused, "paused"); _; }
+    modifier onlyOwner() { require(msg.sender == owner); _; }
+    function mint(uint256 qty, bytes calldata sig) external whenNotPaused {
+        require(block.timestamp <= _end);
+        require(qty <= 5);
+        require(!used[msg.sender]);
+        address who = recoverSigner(sig);
+        require(who == owner, "bad");
+        sold += qty;
+    }
+    function claim(uint256 id, bytes calldata sig) external {
+        require(active[id]);
+        address who = recoverSigner(sig);
+    }
+    function open(bytes calldata sig) external onlyOwner {
+        if (phase != Phase.Open) revert();
+        address who = recoverSigner(sig);
+    }
+    function free(bytes calldata sig) public {
+        address who = recoverSigner(sig);
+    }
+    function recoverSigner(bytes calldata sig) internal pure returns (address) { return ecrecover(0, 0, 0, 0); }
+}
+"""
+    files = [("Sale.sol", sol.split("\n"))]
+    L = sol.split("\n")
+    at = lambda name: next(i + 1 for i, x in enumerate(L) if re.search(rf"function {name}\b", x)) + 0
+    rec = lambda name: next(i + 1 for i in range(at(name), len(L)) if "recoverSigner(sig)" in L[i])
+    owner, a = "0x" + "11" * 20, "0x" + "22" * 20
+
+    def state(paused=0, end=2000, phase=1, own=owner):
+        vals = {"paused()": paused, "end()": end, "phase()": phase, "owner()": int(own, 16)}
+        sels = {nf.sel(k): v for k, v in vals.items()}
+        return lambda to, data: sels[data].to_bytes(32, "big") if data in sels else None
+
+    clock = lambda: 1000
+    got = read(files, "Sale.sol", rec("mint"), a, a, 1, call=state(), time=clock)
+    assert got[0] and {c["says"] for c in got[0]} >= {"guard: !paused holds at the block", "guard: block.timestamp <= _end holds at the block"}, got
+    assert any(c.get("fn") == "end()(uint256)" and c["is"] == 2000 for c in got[0]), got[0]  # the private _end, read through end()
+    assert all(c["says"].startswith("guard:") for c in got[0]) and all("source" in c or "call" in c for c in got[0])
+    assert read(files, "Sale.sol", rec("mint"), a, a, 1, call=state(paused=1), time=clock)[2].startswith("the signed path through mint is shut"), "paused"
+    assert "shut" in read(files, "Sale.sol", rec("mint"), a, a, 1, call=state(end=10), time=clock)[2], "ended"
+    why = read(files, "Sale.sol", rec("claim"), a, a, 1, call=state(), time=clock)[2]
+    assert "a gate picked by a mapping or array entry" in why, why
+    assert read(files, "Sale.sol", rec("open"), a, a, 1, call=state(), time=clock)[0], "owner set, phase open"
+    assert "shut" in read(files, "Sale.sol", rec("open"), a, a, 1, call=state(phase=0), time=clock)[2], "phase closed"
+    assert "shut" in read(files, "Sale.sol", rec("open"), a, a, 1, call=state(own="0x" + "00" * 20), time=clock)[2], "owner renounced"
+    none = read(files, "Sale.sol", rec("free"), a, a, 1, call=state(), time=clock)
+    assert [c["says"] for c in none[0]] == ["guard: none between the entry and the recovery"], none
+    assert "no getter answers" in read(files, "Sale.sol", rec("mint"), a, a, 1, call=lambda to, data: None, time=clock)[2]
+    print("guards selftest passed")
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] == ["--selftest"]:
+        selftest()
