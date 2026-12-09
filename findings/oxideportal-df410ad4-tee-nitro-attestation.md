@@ -33,6 +33,13 @@ impact: funds-loss
 action: Deploy a portal that does not trust AWS Nitro attestation, and have depositors withdraw through it instead of this one.
 evidence_level: source
 checks:
+- id: project-oxide
+  source: "0xdf410ad448a0f7165181fbdb32f8896f4a0d9449"
+  file: "src/core/OxidePortal.sol"
+  line: 28
+  has: "contract OxidePortal is Caps, Ownable, ReentrancyGuardTransient, IOxidePortal {"
+  says: "the verified source is Oxide's OxidePortal"
+  for: [project]
 - id: cert-manager
   call: "0xdf410ad448a0f7165181fbdb32f8896f4a0d9449"
   fn: TEE_CERT_MANAGER()(address)
@@ -159,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified source settles the P-384 attestation chain into registerTee and the TEE-gated withdrawals; the renounced owner and immutable trust roots leave a new portal as the only fix."
   claims: "db57ac4e874feadc1286a8e7a1cc000904c964ba0ba02f423b2dcad6d639ceba"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team line holds: the verified source is Oxide's OxidePortal, and the trust roots, register and refund checks re-run at the block."
+  claims: "da49467dd5efca27bf9833e7f824c770db353ec4e38319b2d73a5b14115cde85"
 related: []
 ---
 

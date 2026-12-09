@@ -33,6 +33,13 @@ impact: funds-loss
 action: Check claim and refund secrets without ecrecover in a new router before EIP-8151 activates, and move swaps to it.
 evidence_level: source
 checks:
+- id: project-kelex
+  source: "0x5410a7466409ea17f353ebb8d0e1f130294bb050"
+  file: "src/v6/KelexAtomicSwapRouterV6.sol"
+  line: 5
+  has: "atomic swap router for Kelex"
+  says: "the router's own source names Kelex as the project it serves"
+  for: [project]
 - id: scalar
   source: "0x5410a7466409ea17f353ebb8d0e1f130294bb050"
   file: src/v6/KelexAtomicSwapRouterV6.sol
@@ -114,6 +121,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all claims settled: scalarToAddress uses ecrecover (412-423), claims close at timeout1 (306-308) while only the owner's checked refund continues (361, 396), and the router is ownerless and immutable"
   claims: "aebd45da3eb8a6b182333942c0a0a988c3752dcb2dc9970c8db94153021d35fa"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team line holds: the router's own source names Kelex as the project it serves (line 5); the swap, claim, refund and ownerless checks re-run at the block."
+  claims: "b211cdb3b58d7d550a0f4b7ed55c99abf1edd666f8feb929ddff0b2cbe9e4ce0"
 related: []
 ---
 

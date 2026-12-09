@@ -34,6 +34,10 @@ action: Have the sequencer post batches as calldata, not blobs, and let disputes
 evidence_level: source
 primitive: kzg
 checks:
+- id: project-repo
+  ref: "https://github.com/OffchainLabs/nitro-contracts/blob/b60e33f44b839f3609da4004862970d12d914ffa/scripts/files/arb1DeployedContracts.json#L13"
+  says: "Offchain Labs' own Arbitrum One deployment file names this address proverHostIo at line 13"
+  for: [project]
 - id: kzg-call
   source: "0xa07cd154340cc74ecf156ffb9fb378ee29ca71cf"
   file: src/osp/OneStepProverHostIo.sol
@@ -199,6 +203,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: Offchain Labs lists this address as Arbitrum One's proverHostIo (OffchainLabs/nitro-contracts, scripts/files/a"
   claims: "32f4516bd95e824be9835f2ac24c762954a7f72738a7b8d85311933848147ce9"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team is pinned: Offchain Labs' own Arbitrum One deployment file names this address proverHostIo at a full commit; the KZG, rollup and batcher checks re-run at the block."
+  claims: "e6c104d73ca6dc9013e51fb609cd1fde39be0ef7514082a4a574a59ac722a0ef"
 related: []
 ---
 

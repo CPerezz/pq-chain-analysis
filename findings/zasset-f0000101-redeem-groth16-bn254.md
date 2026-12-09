@@ -33,6 +33,10 @@ impact: funds-loss
 action: Upgrade redeem to a hash-based (STARK or WHIR) proof and a post-quantum attestor signature.
 evidence_level: source
 checks:
+- id: project-repo
+  ref: "https://github.com/unionlabs/union/blob/031785bb6dc6b957c624e62bc64c184409c97d7b/deployments/deployments.json#L592"
+  says: "Union's own deployment list names this token's manager at line 592 and its IBC handler at 638"
+  for: [project]
 - id: redeem-proof
   source: "0x410e4b64d6333a20bc8bcad4e38c3b2fb8f0d4e4"
   file: contracts/ZAsset.sol
@@ -183,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: this token's authority() and ibcHandler() are 0x40cdff51...d9f4 and 0xee4ea8d3...04d7, which Union's own deplo"
   claims: "0275f8ae4b2e53de06e5791ce81b31a7851445db4598b08fa6657ee8361eeda1"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team is pinned: Union's own deployment list names this token's manager and IBC handler at a full commit; the redeem, attestor, pairing and authority checks re-run at the block."
+  claims: "ea5fa1e2b68e46a40fe9b5faedb35710d822a1d079e0cf6afb1759d78cd2a389"
 related: []
 ---
 

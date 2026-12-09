@@ -143,6 +143,7 @@ checks:
   says: the source names the Highway Bridge Protocol
   for:
   - notes
+  - project
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -173,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 6 of src/libraries/BridgeTypes.sol in the verified source reads \"Shared type definitions for the Highway"
   claims: "4e4e3b1fe9b69524c4c942b0747d63bdb7c33abc4d6b559962cd642e5b98fc05"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team line holds: the bridge's own library header names the Highway Bridge Protocol (line 6); the executor, escrow, committee and Safe checks re-run at the block."
+  claims: "02bcaeead7ddc8fad5039793f3d2934a4d36c49037d5050f2858a62300622b1a"
 related: []
 ---
 

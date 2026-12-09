@@ -188,6 +188,7 @@ checks:
   says: the verified source names Taiko's security contact
   for:
   - notes
+  - project
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
@@ -212,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 23 of AutomataDcapV3Attestation.sol in the verified source reads \"@custom:security-contact security@taiko"
   claims: "4738fb2b12d2f73d0a69bd2e8d3c16675f658f41dad231534773a78bf5b0d5e9"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team line holds: the implementation's verified source names Taiko's security contact (line 23), and Taiko's own verifier calls read this address; every other check re-runs at the block."
+  claims: "28e4b5b2ee618143a3046d775321d60d9cded991cd9b3dc4e996a68b589ed03d"
 related:
 - automatadcapv3attestation-0ffa4a62-sgx-attestation-p256
 ---

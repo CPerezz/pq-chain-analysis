@@ -35,6 +35,10 @@ action: Each TacVault owner can queueOracle/executeOracle (3-day delay) to a pos
   relying on this one.
 evidence_level: source
 checks:
+- id: project-repo
+  ref: "https://github.com/z0r0z/tacit/blob/a1342ad15b09fe53902ba74da648ab238ba8b0f1/worker/src/oracle-proof.js#L12"
+  says: "Tacit's own repository names this address the oracle both TacVaults price from (line 12)"
+  for: [project]
 - id: c1
   source: '0x0000000000008fcd92818fd5f9930a7feced0b2a'
   file: src/TacProvenOracle.sol
@@ -146,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; team check (TacProvenOracle.sol:7) and vault1-oracle back the oracle serving Tacit's TAC vaults."
   claims: "a715b6f191f92f52f6325fbe375c653dddfc1761ddc1ad475c3d3f0932b62abc"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team is pinned: Tacit's own repository names this address the oracle both TacVaults price from, at a full commit; the proof, vault and owner checks re-run at the block."
+  claims: "cbf3f998bc8f8a73508b361680e8a8806485c479592b39e47446bffad0381a8c"
 related: []
 ---
 
