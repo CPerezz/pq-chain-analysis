@@ -2,7 +2,7 @@
 id: depositboxeth-49f583d2-bn254-group-signature
 format: 2
 title: SKALE bridge box pays out ETH on a forgeable BN254 chain signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged SKALE chain BLS signature on BN254 releases bridged ETH; SKALE can fix it only by an upgrade.
 category: classical-exposure
@@ -126,7 +126,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: postIncomingMessages needs a BN254 BLS signature against the chain key (Schains.sol 292-298); postMessage pays the message amount (91-101); SKALE's 3-of-n Safe can upgrade: MEDIUM"
+  claims: "49c0336a095a424b5c538ec2ff8def594b4c87095a91bc25c6c9898afcd769c6"
 related: [skaleverifier-32f50e2a-bls-bn254]
 ---
 
@@ -170,3 +176,4 @@ it; a classical attack on BN254 alone would still need a node's key.
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged from verified source: MEDIUM, an upgrade by SKALE's Safe fixes it.
+- 2026-12-09: confirmed for #675 by a participant other than the finder (parithosh:01a257ba-645f).

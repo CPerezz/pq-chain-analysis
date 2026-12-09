@@ -2,7 +2,7 @@
 id: depositboxerc20-8fb1a35b-bn254-group-signature
 format: 2
 title: SKALE bridge box pays out ERC-20 tokens on a forgeable BN254 chain signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged SKALE chain BLS signature on BN254 releases bridged tokens; SKALE can fix it only by an upgrade.
 category: classical-exposure
@@ -93,7 +93,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: same message proxy and BN254 chain-key check as the ETH box; this box's postMessage releases the named tokens; SKALE's 3-of-n Safe owns both ProxyAdmins, so an upgrade fixes it: MEDIUM"
+  claims: "d63f7e2f7e7fa2249faa2eabe7ca7c24dbdf2dceb24c31759d34ac248db78ecb"
 related: [depositboxeth-49f583d2-bn254-group-signature, skaleverifier-32f50e2a-bls-bn254]
 ---
 
@@ -134,3 +140,4 @@ the delay only lets the schain owner raise an objection on one route, and most s
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged from verified source, same mechanism as the ETH box: MEDIUM.
+- 2026-12-09: confirmed for #675 by a participant other than the finder (parithosh:01a257ba-645f).

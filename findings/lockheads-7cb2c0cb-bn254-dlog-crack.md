@@ -2,7 +2,7 @@
 id: lockheads-7cb2c0cb-bn254-dlog-crack
 format: 2
 title: An NFT game hands any token still locked to whoever solves its BN254 key
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One BN254 discrete log takes a Locked token; only its holder paying to migrate it protects it.
 category: classical-exposure
@@ -80,7 +80,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: revealCrack transfers a Locked token on ecMul(G,k) equal to its BN254 lock point; migrate() for the fee protects it; immutable, so only holders acting fix it: MEDIUM"
+  claims: "c3bc6eae7968271b10c3330d271ce5fbb54038f38d3e31d989b838dd3cbe2e7a"
 related: []
 ---
 
@@ -112,3 +118,4 @@ Lock point: x from keccak of a domain tag, the token id and a counter, y by a sq
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged under PQ-31, MEDIUM.
+- 2026-12-09: confirmed for #675 by a participant other than the finder (parithosh:01a257ba-645f).
