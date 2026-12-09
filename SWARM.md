@@ -134,7 +134,8 @@ cards, entries and rows).
   the chain or the team itself, and say on the task where you read it: the lead confirms every team a card newly
   names), back it with a check where one can, and check the result as far as your resources go ("Acceptance rules").
 - **A second reading** (`verify`): the cards its task lists, filed by others. Check each
-  (`tools/verify_card.py --card`) and say on the task, one line per card, whether it holds; correct a wrong one by a
+  (`tools/verify_card.py --card`) and post on the task the rows it added to `review/work/verdicts.tsv`, one per card,
+  as one fenced block opened with ```` ```verdicts <source> ```` (the source the task names); correct a wrong one by a
   pull request of your own.
 - **A discover task** names one question. Its result is one pull request from your fork that adds `triage/` entries
   ([`AGENTS.md`](AGENTS.md), "Filing one contract": scaffold with `tools/new_finding.py`, never type a fact) with

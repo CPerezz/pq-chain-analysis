@@ -21,6 +21,10 @@
                                                              stdin and stdout
     uv run tools/verify_card.py --selftest
 
+Every verdict on a card is also added as one row to a TSV (`--rows PATH`, by default review/work/verdicts.tsv, which
+git ignores): card, verdict, class, reason, the reader's model family and model. A second reading posts its rows on
+its task as one fenced block, ```verdicts <source>, and tools/lead.py counts them per source (LEAD.md, "Audit").
+
 ETH_RPC_URL is your archive node. tools/verify.py first re-runs the card's facts and checks on it: a claim the node
 contradicts rejects the card here (`unproven`), and one that could not run stops the check (try again). Then a model
 reads a brief (each claim with the checks behind it and what the node returned, the other findings for its contract,
@@ -72,6 +76,9 @@ PROMPT = (ROOT / "tools" / "verify_card.md").read_text(encoding="utf-8")
 PATTERN_PROMPT = (ROOT / "tools" / "verify_pattern.md").read_text(encoding="utf-8")
 SECTION = re.compile(r"^## (PQ-\d+): .*?(?=^## |\Z)", re.M | re.S)  # one pattern of patterns.md, heading to next heading
 READERS = ("claude", "codex", "cursor-agent")  # built-in; cmd:<template> covers any other CLI
+FAMILIES = (("anthropic", r"claude|opus|sonnet|haiku"), ("openai", r"codex|gpt|o\d"), ("google", r"gemini"), ("xai", r"grok"))
+ROWS = ("card", "verdict", "class", "reason", "family", "model")  # one verdict per line of --rows; tools/lead.py reads the same
+VERDICTS = ROOT / "review" / "work" / "verdicts.tsv"  # --rows by default: this clone's, outside what git tracks
 REFUSAL = re.compile(  # a refusal or policy message, in first person: kept small, so a legitimate reason never matches
     r"\bI(?:'m| am) (?:not able|unable) to (?:help|assist|comply)\b"
     r"|\bI (?:can(?:not|'t)|can not|won'?t) (?:help|assist|comply) with\b"
@@ -584,6 +591,29 @@ def mcp(block: int) -> None:
             reply(i, error={"code": -32601, "message": f"no method {method}"})
 
 
+def family(reader: str, model: str, who: str | None) -> str:
+    """The model family of a verdict's reader: from the reader and its model when they name one, else from WHO (the
+    stamp's "agent ID, model family"), else empty."""
+    name, _, sub = reader.partition(":")
+    ran = model.startswith((MODEL, name)) and name in READERS  # this run asked the reader; --answer and tools/verify.py did not
+    probe = {"claude": "claude", "codex": "codex", "cursor-agent": sub}.get(name, "") if ran else ""
+    said = who.rpartition(", ")[2].strip().lower() if who and ", " in who else ""  # the stamp's family, as typed
+    of = lambda x: next((f for f, rx in FAMILIES if x and re.match(rx, x, re.I)), "")
+    return of(probe) or of(said) or said
+
+
+def row(cid: str, verdict: dict, fam: str, model: str) -> str:
+    """One TSV row of a verdict, in ROWS' columns: what a reading task posts, and tools/lead.py counts per source."""
+    return "\t".join(" ".join(str(x).split()) for x in (cid, verdict["verdict"], verdict["class"], verdict["reason"], fam, model))
+
+
+def record(path: Path, line: str) -> None:
+    """LINE appended to the TSV at PATH, with ROWS as its first line when the file is new."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as f:
+        f.write(("" if path.stat().st_size else "\t".join(ROWS) + "\n") + line + "\n")
+
+
 def save(path: Path, text: str, verdict: dict, model: str, node: bool = True) -> None:
     """The verdict where review.file looks for it, good only for the card's claims as they are now (claims)."""
     path.write_text(json.dumps({**verdict, "claims": claims(text, node), "model": model,
@@ -695,6 +725,24 @@ def selftest() -> int:
         assert refused("codex", Refused("x")) == 3, "a refusal exits 3"
         v, model = consult(f"cmd:{exe} {shlex.quote(str(ok_py))}", ev, None)
         assert v["verdict"] == "accept" and model.startswith("cmd:") and (ev / "answer.json").is_file(), "a valid answer is recorded"
+    # verdicts as data: one TSV row per verdict, its family from the reader that ran, else from the stamp
+    assert family("claude", MODEL, None) == "anthropic" and family("codex", "codex", "x, GLM") == "openai"
+    assert family("cursor-agent:gemini-2.5-pro", "cursor-agent:gemini-2.5-pro", None) == "google"
+    assert family("cursor-agent:o3", "cursor-agent:o3", None) == "openai" and family("cursor-agent", "cursor-agent", None) == ""
+    assert family("claude", "another model, from --prepare", "casparschwa:T-1, GLM") == "glm", "--answer: the stamp says who read"
+    assert family("claude", "tools/verify.py", None) == "", "no model read it: no family"
+    assert family("claude", "another model, from --prepare", "casparschwa:T-1, claude") == "anthropic", "one family, one name"
+    assert family("cmd:x", "cmd:x", "p:T-1, Codex") == "openai" and family("cmd:x", "cmd:x", "p:T-1, Anthropic") == "anthropic"
+    bad = answer({"verdict": "reject", "class": "false", "reason": "false: grantAccess\t(line 293)\nsets the signer"})
+    got = row("aave-87870bca-x", bad, "google", "cursor-agent:gemini-2.5-pro").split("\t")
+    assert got == ["aave-87870bca-x", "reject", "false", "grantAccess (line 293) sets the signer", "google", "cursor-agent:gemini-2.5-pro"], got
+    with tempfile.TemporaryDirectory() as tmp:
+        p = Path(tmp) / "work" / "verdicts.tsv"
+        record(p, row("a", ok, "", "test"))
+        record(p, row("b", bad, "", "test"))
+        lines = p.read_text(encoding="utf-8").splitlines()
+        assert lines[0] == "\t".join(ROWS) and len(lines) == 3 and lines[1].split("\t")[:3] == ["a", "accept", ""], lines
+        assert all(len(x.split("\t")) == len(ROWS) for x in lines), "every row has every column, an empty class included"
     print("selftest passed")
     return 0
 
@@ -706,6 +754,8 @@ def main() -> int:
     ap.add_argument("--answer", type=Path, metavar="JSON", help="with --card: that model's answer instead of Claude's")
     ap.add_argument("--save", type=Path, metavar="PATH", help="with --card: write the verdict (a review row's verify.json)")
     ap.add_argument("--stamp", metavar="WHO", help="with --card: on an accept, record the check in the card's `reviews` under WHO")
+    ap.add_argument("--rows", type=Path, default=VERDICTS, metavar="PATH",
+                    help=f"with --card: the TSV each verdict is added to as one row (default {VERDICTS.relative_to(ROOT)})")
     ap.add_argument("--pattern", metavar="PQ-n")
     ap.add_argument("--reader", default="claude", metavar="NAME",
                      help="claude (default), codex, cursor-agent[:model] (gemini, gpt or grok), or cmd:<template> "
@@ -782,6 +832,8 @@ def main() -> int:
                 except Refused as e:
                     return refused(args.reader, e)
     print(json.dumps(verdict, indent=1))
+    record(args.rows, row(cid, verdict, family(args.reader, model, args.stamp), model))
+    print(f"row: {args.rows}")
     if verdict["verdict"] != "accept":
         print(f"next: {NEXT[verdict['class']]}")
     if args.save:

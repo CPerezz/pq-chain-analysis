@@ -7,7 +7,8 @@
     uv run tools/lead.py [--days 2]                 the report: who waits for the lead or an owner, main, the gate's
                                                     answers by kind, how fast pull requests merge, the lanes and their
                                                     pace, cards changed after they were filed, the teams cards newly
-                                                    name, and what is due
+                                                    name, second readings' wrong cards per source (the ```verdicts
+                                                    blocks tasks post), and what is due
     uv run tools/lead.py --post [--file]            the lead, every round: the same, also kept in one issue labeled
                                                     swarm:health for the owners, with a comment when something new is due;
                                                     --file: each new friction signal also opens a stream:tools issue
@@ -60,6 +61,10 @@ CAUSES = {  # what a second reading's `false` verdict says went wrong, by the re
     "upgrade": r"upgrad|UUPS|authorizeUpgrade|ProxyAdmin",
     "value": r"value\.usd|\bheld\b|escrow|priced|market-cap",
 }
+ROWS = ("card", "verdict", "class", "reason", "family", "model")  # tools/verify_card.py's verdict rows, in its order
+ROWS_BLOCK = re.compile(r"^```verdicts[ \t]*([^\n`]*)\n(.*?)^```", re.M | re.S)  # a reading task's rows; the info string names its source
+PROSE = re.compile(r"\*\*(holds|accept(?:ed)?|false|unproven|not[- ]affected|duplicate|sensitive)\*\*", re.I)  # before the rows
+WRONG = {"false", "unproven", "not-affected"}  # what an audit counts as wrong, of a verdict's classes (LEAD.md, "Audit")
 REFUSED = re.compile(r"safety (filter|system)|content (policy|filter)|usage polic|refus\w* (to|by|from) (the )?(model|openai|gpt|codex|claude|gemini)|"
                      r"declined to (answer|continue|help)|policy violation", re.I)
 SUGGESTS = re.compile(r"\b(I suggest|suggestion:|we should|proposal:|propose that|for LESSONS\.md|for the tools|tool bug|it would help)\b", re.I)
@@ -139,20 +144,54 @@ def left_behind(ahead: dict[int, tuple[str, int]]) -> list[dict]:
             for n, (b, k) in sorted(ahead.items()) if k]
 
 
+def verdicts(comments: list[dict], window: str) -> list[dict]:
+    """Second readings' verdicts in WINDOW, one per card read: {issue, source, card, verdict, class, reason, family,
+    model}. A comment's fenced `verdicts <source>` blocks hold tools/verify_card.py's TSV rows (ROWS); a comment with
+    none, from before them, gives one verdict per line that says `**holds**`, `**false**` and so on, its source the
+    task. The gate's own comments are no reading."""
+    out = []
+    for c in comments:
+        if c["at"] < window or c["login"] == "github-actions[bot]":
+            continue
+        body, issue = c["body"] or "", c["issue"]
+        blocks = ROWS_BLOCK.findall(body)
+        for source, text in blocks:
+            for line in text.splitlines():
+                cells = line.split("\t")
+                if line.strip() and cells[0] != ROWS[0]:
+                    out.append({"issue": issue, "source": source.strip() or f"#{issue}",
+                                **dict(zip(ROWS, [x.strip() for x in cells] + [""] * len(ROWS)))})
+        for line in [] if blocks else body.splitlines():
+            if m := PROSE.search(line):
+                cls = "" if m.group(1).lower() in ("holds", "accept", "accepted") else m.group(1).lower().replace(" ", "-")
+                card = re.search(r"`([^`]+)`", line)
+                out.append({"issue": issue, "source": f"#{issue}", "card": card.group(1) if card else line.strip()[:80],
+                            "verdict": "reject" if cls else "accept", "class": cls, "reason": line.strip(), "family": "", "model": ""})
+    return out
+
+
+def rates(said: list[dict]) -> list[str]:
+    """One table row per source of second readings: cards read (the last verdict per card), how many were wrong (a
+    claim false, unproven or not affected: LEAD.md, "Audit"), the share, and the readers' families."""
+    last = {(v["source"], v["card"]): v for v in said}
+    by = collections.defaultdict(list)
+    for (source, _), v in last.items():
+        by[source].append(v)
+    return [f"| {s} | {len(vs)} | {sum(v['class'] in WRONG for v in vs)} | {sum(v['class'] in WRONG for v in vs) / len(vs):.0%} | "
+            f"{', '.join(sorted({v['family'] for v in vs if v['family']})) or '-'} |" for s, vs in sorted(by.items())]
+
+
 def audit_causes(comments: list[dict], window: str) -> list[dict]:
     """Second readings' `false` verdicts in WINDOW, grouped by the read their reason says was skipped: SAME_CAUSE or
     more cards with one cause are a recipe or a tool that skips that read (#372: a paused path written live, 24 in 100;
     #318: an overridden function cited; #345: an upgrade hook that always reverts)."""
     hits = collections.defaultdict(list)
-    for c in comments:
-        if c["at"] < window:
-            continue
-        for line in (c["body"] or "").splitlines():
-            if re.search(r"\*\*false\*\*", line):
-                for cause, rx in CAUSES.items():
-                    if re.search(rx, line, re.I):
-                        hits[cause].append((c["issue"], line.strip()[:120]))
-                        break
+    for v in verdicts(comments, window):
+        if v["class"] == "false":
+            for cause, rx in CAUSES.items():
+                if re.search(rx, v["reason"], re.I):
+                    hits[cause].append((v["issue"], v["reason"][:120]))
+                    break
     return [signal(f"audit-{cause}", f"second readings found {len(h)} cards false for one cause ({cause}), e.g. #{h[0][0]}: "
                    f"\"{h[0][1]}\": the recipe or tool behind them skips that read; make it read it, with a check per read")
             for cause, h in sorted(hits.items()) if len(h) >= SAME_CAUSE]
@@ -517,6 +556,9 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     signals = (same_reason(reasons) + gate_side(said, recent) + collisions({n: a for n, a in added.items() if a}, on_main)
                + left_behind(ahead) + audit_causes(comments, window) + reader_refusals(comments, window))
     tracked = file_signals(repo, signals, agent if file else None) if signals else {}
+    read = rates(verdicts(comments, window))
+    out += ["", "## Second readings by source", ""]
+    out += ["| Source | Cards read | Wrong | Share | Readers |", "|---|---|---|---|---|", *read] if read else ["- none"]
     out += ["", "## Friction", ""]
     out += [f"- {s['text']}" + (f" (#{tracked[s['key']]})" if s["key"] in tracked else "") for s in signals] or ["- none found"]
     due += [f"{s['text']}" + (f" (#{tracked[s['key']]})" if s["key"] in tracked else "") for s in signals]
@@ -622,11 +664,27 @@ def selftest() -> int:
     two = same_reason({n: [bad.format(30 + n), "selftest: a new pattern: " + bad.format(30 + n)] for n in (1, 2, 3)})
     assert len(two) == 1, f"one cause printed as two lines on the same pull requests is named once: {two}"
     assert [s["key"] for s in left_behind({406: ("work/388", 3), 7: ("x", 0)})] == ["left-behind-406"], "only a branch with commits main lacks (#410)"
-    verdicts = [{"issue": 347, "at": day(2, 0), "login": "p", "body": "- `a`: **false**: the mint is paused at the block\n- `b`: **holds**: fine"},
+    readings = [{"issue": 347, "at": day(2, 0), "login": "p", "body": "- `a`: **false**: the mint is paused at the block\n- `b`: **holds**: fine"},
                 {"issue": 347, "at": day(2, 0), "login": "p", "body": "- `c`: **false**: presaleActive is off, written as live"},
                 {"issue": 335, "at": day(2, 0), "login": "p", "body": "- `d`: **false**: _authorizeUpgrade always reverts"}]
-    got = audit_causes(verdicts, day(1, 0))
+    got = audit_causes(readings, day(1, 0))
     assert [s["key"] for s in got] == ["audit-guard"], "two false cards with one skipped read are a signal; one is not (#372)"
+    rows = ("```verdicts reader-10\ncard\tverdict\tclass\treason\tfamily\tmodel\n"
+            "e\taccept\t\tevery claim holds\tgoogle\tcursor-agent:gemini\n"
+            "f\treject\tfalse\tthe mint is paused at the block\topenai\tcodex\n"
+            "e\treject\tunproven\tno check backs the admin\topenai\tcodex\n```\n- `x`: **false**: prose beside rows is not counted")
+    tsv = [{"issue": 700, "at": day(2, 0), "login": "p", "body": "Rows:\n\n" + rows},
+           {"issue": 701, "at": day(2, 0), "login": "p", "body": "```verdicts\ng\treject\tduplicate\tsame as h\txai\tgrok\nh\treject\tfalse\tpresale window shut\txai\tgrok\n```"},
+           {"issue": 702, "at": day(2, 0), "login": "github-actions[bot]", "body": rows}]
+    said = verdicts(tsv + readings, day(1, 0))
+    assert [(v["source"], v["card"], v["class"]) for v in said] == [
+        ("reader-10", "e", ""), ("reader-10", "f", "false"), ("reader-10", "e", "unproven"), ("#701", "g", "duplicate"), ("#701", "h", "false"),
+        ("#347", "a", "false"), ("#347", "b", ""), ("#347", "c", "false"), ("#335", "d", "false")], said
+    assert said[1]["reason"] == "the mint is paused at the block" and said[1]["family"] == "openai", "the row's columns, by name"
+    assert rates(said) == ["| #335 | 1 | 1 | 100% | - |", "| #347 | 3 | 2 | 67% | - |", "| #701 | 2 | 1 | 50% | xai |",
+                           "| reader-10 | 2 | 2 | 100% | openai |"], \
+        f"per source, the last verdict per card; a duplicate is not counted wrong: {rates(said)}"
+    assert [s["key"] for s in audit_causes(tsv, day(1, 0))] == ["audit-guard"], "two rows false for one cause are a signal, as two prose lines are"
     stopped = [{"issue": 202, "at": day(2, 0), "login": "p", "body": "The GPT reader stopped: OpenAI's safety filter blocked it after 120 cards."}]
     assert reader_refusals(stopped, day(1, 0)) and not reader_refusals(stopped, day(2, 1)), "a reader stopped by its provider's policy (Pari, 2026-12-09)"
     talk = [{"issue": 209, "at": day(2, 0), "login": "p", "body": "Status.\n\nWe should reserve pattern numbers with a bot command."},

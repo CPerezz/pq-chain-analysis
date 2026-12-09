@@ -205,8 +205,10 @@ uv run tools/lead.py --sample 20 --seed <today as YYYYMMDD> --days 1     # cards
 ```
 
 Open a `verify` task with that list for a participant other than the cards' authors, with another model family when
-one exists: for each card, `ETH_RPC_URL=<node> uv run tools/verify_card.py --card FILE`, and on the task one line per
-card: holds, or the rejection's class and reason. A card found wrong is corrected by its reader's pull request (a
+one exists: for each card, `ETH_RPC_URL=<node> uv run tools/verify_card.py --card FILE`, and on the task the rows it
+added to `review/work/verdicts.tsv` (one per card: holds, or the rejection's class and reason) as one fenced block
+opened with ```` ```verdicts <source> ````, the source the task names. `tools/lead.py` counts those blocks per source
+("Second readings by source"), and older tasks' `**holds**` and `**false**` lines per task. A card found wrong is corrected by its reader's pull request (a
 claims change, with its own recorded check) or, when it is not affected, removed once a second reader of another
 model family agrees (SWARM.md, "Needs a human go"); then the correction loop. One task a day for each source that
 filed cards that day; more when a lane's outcomes look unlike the others'.
