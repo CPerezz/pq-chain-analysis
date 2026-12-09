@@ -6,6 +6,55 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-09: secrets encrypted to a pre-quantum key on chain that unlock funds (#262)
+
+- Tried: XATU logs from block 9,000,000 for encrypted-backup events (`EncryptedNote(address,bytes)`,
+  `Echo(address,bytes)`), grouped by emitter.
+- Scope: 19 emitters, about 299,000 note transactions on Tornado Cash's three routers and 12 forks.
+- Yield: no entries. A backup's plaintext is a note that spends a deposit, but every pool behind them uses a Groth16
+  verifier nothing can change, so PQ-7 already covers them (the Tornado verifier's card; #299 values it by the pools).
+- Retry of: no
+- Killed by: PQ-7 dominates. Not read in depth: Railgun, Aztec Connect, Umbra, sealed bids, escrowed keys, where a
+  ciphertext reveals a note but a separate key spends it.
+- Worth retrying: for those systems, if one turns out to spend with the ciphertext alone.
+- Evidence: ethereum/pq-chain-analysis#262
+
+## 2026-12-09: secrets revealed on chain and checked through ecrecover (#282)
+
+- Tried: a scan of every runtime code for PUSH32 of secp256k1's generator x, then traces of each address's recent
+  transactions for a call to 0x01 with r = gx.
+- Scope: the study's code store at block 26,438,999 (3,039,017 runtime codes): 61 codes on 80 addresses.
+- Yield: two triage entries and pattern PQ-35 (#296); three rows already in the pool under PQ-19 have this mechanism
+  (listed on #282).
+- Retry of: no
+- Killed by: -
+- Worth retrying: yes, for code that takes the generator from calldata or storage, which the scan cannot see.
+- Evidence: ethereum/pq-chain-analysis#282, ethereum/pq-chain-analysis#296
+
+## 2026-12-09: capped gas on a call to a signature checker (#282)
+
+- Tried: calls with a constant gas cap near ERC-1271 and permit selectors (isValidSignature{gas: N} and alike), where
+  3,100 more gas per recovery could break a valid signature.
+- Scope: the same 3,039,017 runtime codes; 74 codes with such a call.
+- Yield: 0. The real caps are 100,000 gas (two contracts); GSN v1's 50,000 acceptRelayedCall does not break.
+- Retry of: no
+- Killed by: -
+- Worth retrying: no.
+- Evidence: ethereum/pq-chain-analysis#282
+
+## 2026-12-09: evidence and commits that a migrating key could void (#282)
+
+- Tried: fraud and slashing paths that recover the accused key (tBTC v2 fraud challenge, URC, Bolt, mev-commit, The
+  Graph's L1 disputes, Hyperlane checkpoint fraud), and L1 contracts that re-check an L2 user's ECDSA signature when a
+  batch lands (zkSync Lite, Loopring, DeGate, StarkEx, Hermez, OMG).
+- Scope: those contracts, read in source and on the node at block 26,588,000.
+- Yield: 0 entries. tBTC v2 has the shape, but fraud is switched off (fraudParameters: slashing 0, reward 0); zkSync
+  Lite has it, but is in exodus mode; the others do not recover such a key on mainnet.
+- Retry of: no
+- Killed by: dormant or absent on mainnet.
+- Worth retrying: yes, if tBTC governance turns fraud challenges on.
+- Evidence: ethereum/pq-chain-analysis#282
+
 ## 2026-12-09: keys nobody holds whose public key is on chain (#263)
 
 - Tried: the senders of keyless deployments (signatures with chosen `r` and `s`, no chain ID), for a role in any
