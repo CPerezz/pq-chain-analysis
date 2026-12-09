@@ -144,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode checks: library calls ecrecover with 3,000 gas and returns false, proxyUpgrade relies on it, direct upgrade() needs no signature"
   claims: "156faadd6b202a0801c87f6d474c98db2cd41e191b11be7b6b9f88b4ace064e9"
+- who: "CPerezz:lead-01a252b1"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran at the block: the library's fixed 3,000-gas recovery, proxyUpgrade's call and false branch, upgrade()'s direct path, upgradeCount 0."
+  claims: "f2537f4610649b2e694f6afccd88b8bf79da4262c28825ec27751ee2a0c21c8c"
 related: []
 ---
 
