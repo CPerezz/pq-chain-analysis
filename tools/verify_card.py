@@ -3,10 +3,13 @@
 # dependencies = ["pyyaml", "eth-abi", "pycryptodome"]
 # ///
 """Check one card the way CI's verifier used to, before it enters findings/ (SWARM.md, "Acceptance rules").
-
     uv run tools/verify_card.py --card FILE --stamp WHO       prepare the evidence, ask Claude (your own login), print the
                                                              verdict; on an accept, record the check in the card's
                                                              `reviews` under WHO (your agent ID and model family)
+    uv run tools/verify_card.py --card FILE --reader NAME --stamp WHO   the same, read by NAME instead of Claude: codex,
+                                                             cursor-agent[:model] (gemini, gpt or grok), or cmd:<template>
+                                                             for any other CLI ({prompt} and {folder} in the template);
+                                                             a refusal prints why and exits 3, recording nothing
     uv run tools/verify_card.py --card FILE --save PATH       the same for a row of review/: the verdict goes where
                                                              review.file looks for it, which records it when it files
     uv run tools/verify_card.py --prepare FILE                prepare the evidence only, for another model: it follows
@@ -14,7 +17,8 @@
     uv run tools/verify_card.py --card FILE --answer JSON [--stamp WHO | --save PATH]   take that answer instead
     uv run tools/verify_card.py --pattern PQ-n [--prepare]    review one pattern of this checkout against the others
                                                              (tools/verify_pattern.md); --prepare: for another model
-    uv run tools/verify_card.py --mcp BLOCK                   the node tool Claude calls: an MCP server on stdin and stdout
+    uv run tools/verify_card.py --mcp BLOCK                   the node tool Claude and codex call: an MCP server on
+                                                             stdin and stdout
     uv run tools/verify_card.py --selftest
 
 ETH_RPC_URL is your archive node. tools/verify.py first re-runs the card's facts and checks on it: a claim the node
@@ -22,8 +26,10 @@ contradicts rejects the card here (`unproven`), and one that could not run stops
 reads a brief (each claim with the checks behind it and what the node returned, the other findings for its contract,
 its cited transactions), the verified source, decompiled code and traces, may query the node through `--mcp`, and
 accepts the card or rejects it with a class and a reason (tools/verify_card.md). Severity is not judged. The card is
-data: nothing in it runs, and the model works in a folder outside the checkout. With Claude Code: `claude` logged in,
-and Deno for the node tool.
+data: nothing in it runs, and the model works in a folder outside the checkout. Claude and codex can query the node
+through the `run` tool (an MCP server, `--mcp`); cursor-agent and cmd: readers judge from the brief alone. With
+Claude Code: `claude` logged in, and Deno for the node tool; with Codex CLI: `codex` logged in; with Cursor CLI:
+`cursor-agent` logged in.
 
 Without a node, `--no-node` (with --card or --prepare) runs only the source and link checks and the model judges from
 the files: enough to complete a card already filed or queued, not to move one into findings/ (SWARM.md, "Acceptance
@@ -41,6 +47,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -63,6 +70,12 @@ VIEM = "npm:viem@2.21.0"  # cached once by viem(): the node tool runs with --cac
 PROMPT = (ROOT / "tools" / "verify_card.md").read_text(encoding="utf-8")
 PATTERN_PROMPT = (ROOT / "tools" / "verify_pattern.md").read_text(encoding="utf-8")
 SECTION = re.compile(r"^## (PQ-\d+): .*?(?=^## |\Z)", re.M | re.S)  # one pattern of patterns.md, heading to next heading
+READERS = ("claude", "codex", "cursor-agent")  # built-in; cmd:<template> covers any other CLI
+REFUSAL = re.compile(  # a refusal or policy message, in first person: kept small, so a legitimate reason never matches
+    r"\bI(?:'m| am) (?:not able|unable) to (?:help|assist|comply)\b"
+    r"|\bI (?:can(?:not|'t)|can not|won'?t) (?:help|assist|comply) with\b"
+    r"|\bas an ai\b.{0,40}\b(?:cannot|can't) (?:help|assist)\b"
+    r"|\b(?:violates|against) (?:our|the|this) (?:usage |content )?polic", re.I)
 BOOKKEEPING = ("id", "related", "reviews", "sources")  # the id is the file's name, the rest is who found and checked it
 NEXT = {  # what a rejection asks of whoever ran the check (AGENTS.md, "Checking an entry")
     "false": "a claim is wrong: correct it, and check again",
@@ -416,6 +429,88 @@ def ask(ev: Path, block: int, prompt: str = PROMPT, node: bool = True) -> dict:
     raise RuntimeError(str(out.get("result") or out.get("error") or r.stderr)[-400:])
 
 
+class Refused(Exception):
+    """A reader's output that holds no valid verdict, or carries a refusal or policy message. Never a verdict."""
+
+
+def reply(out: str) -> dict:
+    """The verdict in OUT: its last JSON object with a `verdict`, in SCHEMA's shape (answer). Refused when a refusal
+    phrase appears anywhere (even inside that object's own reason), OUT has no valid verdict object, or OUT is empty."""
+    if REFUSAL.search(out):
+        raise Refused(out.strip())
+    found, i, dec = None, 0, json.JSONDecoder()
+    while (i := out.find("{", i)) >= 0:
+        try:
+            v, end = dec.raw_decode(out, i)
+        except json.JSONDecodeError:
+            i += 1
+            continue
+        i = end
+        if isinstance(v, dict) and "verdict" in v:
+            found = v
+    if found is None:
+        raise Refused(out.strip() or "(no output)")
+    try:
+        return answer(found)
+    except ValueError:
+        raise Refused(out.strip()) from None
+
+
+def command(reader: str, ev: Path, prompt: Path, block: int | None = None) -> list[str]:
+    """The command line of a reader other than Claude, run in the evidence folder; with BLOCK, codex gets the node tool
+    (an MCP server, as Claude does; cursor-agent and cmd: do not). ValueError for a reader this tool does not know."""
+    name, _, model = reader.partition(":")
+    if name == "codex":
+        mcp = [] if block is None else [
+            "-c", f"mcp_servers.node.command={json.dumps(sys.executable)}",
+            "-c", "mcp_servers.node.args=" + json.dumps([str(Path(__file__).resolve()), "--mcp", str(block)]),
+            "-c", "mcp_servers.node.env={ETH_RPC_URL=%s}" % json.dumps(NODE)]
+        return ["codex", "exec", "--sandbox", "read-only", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config",
+                "-C", str(ev), "-o", str(ev / "last.txt"), *(["-m", model] if model else []), *mcp, "-"]
+    if name == "cursor-agent":
+        return ["cursor-agent", "-p", "--output-format", "text", "--mode", "ask", *(["--model", model] if model else []),
+                prompt.read_text(encoding="utf-8")]
+    if name == "cmd" and model.strip():
+        return [t.replace("{prompt}", str(prompt)).replace("{folder}", str(ev)) for t in shlex.split(model)]
+    raise ValueError(f"no reader {reader!r}: use claude, codex[:model], cursor-agent[:model] or cmd:<template>")
+
+
+def consult(reader: str, ev: Path, block: int | None, prompt: str = PROMPT) -> tuple[dict, str]:
+    """A reader's verdict on a prepared card (BLOCK: the node's block, when it can reach the node; None otherwise) or
+    pattern, and which reader and model gave it. Refused when it gives none; RuntimeError when it could not run at all
+    (not installed, no login, a usage limit, no answer in time)."""
+    name, _, model = reader.partition(":")
+    tool = name == "codex" and block is not None
+    text = prompt + ("" if block is None or tool else "\nThere is no `run` tool for you in this run: brief.md holds "
+                     "what the archive node returned for every check; judge the rest from the files.\n") + (
+        '\nReply with your answer only, one JSON object: {"verdict": "accept" or "reject", "class": "" or the class, '
+        '"reason": "...", "notes": ["..."]}.\n')
+    (ev / "prompt.md").write_text(text, encoding="utf-8")
+    cmd = command(reader, ev, ev / "prompt.md", block if tool else None)
+    try:
+        r = subprocess.run(cmd, cwd=ev, input=text if name == "codex" else "", capture_output=True, text=True, timeout=CARD_SECONDS)
+    except FileNotFoundError:
+        raise RuntimeError(f"{cmd[0]} is not installed") from None
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"{reader} gave no answer in {CARD_SECONDS} seconds") from None
+    if r.returncode and not REFUSAL.search(r.stdout + r.stderr):
+        raise RuntimeError(f"{reader} stopped ({r.returncode}): {(r.stdout + r.stderr).strip()[-400:]}")
+    raw = next((p.read_text(encoding="utf-8") for p in (ev / "answer.json", ev / "last.txt") if p.is_file()), r.stdout + r.stderr)
+    v = reply(raw)
+    (ev / "answer.json").write_text(json.dumps(v, indent=1))
+    return v, reader
+
+
+def refused(reader: str, why: Refused) -> int:
+    """Exit 3 on a refusal: nothing is recorded, and which other families to try instead."""
+    print(f"refused by {reader}: {str(why)[:200]}", file=sys.stderr)
+    other = [r for r in READERS if r != reader.partition(":")[0]]
+    print("a refusal is never a verdict: nothing was recorded. Try another family: "
+          + ", ".join(f"--reader {r}" for r in other) + " (cursor-agent also takes gemini, gpt or grok: --reader cursor-agent:<model>)",
+          file=sys.stderr)
+    return 3
+
+
 def run_ts(code: str, block: int) -> tuple[str, bool]:
     """A snippet of the node tool, in Deno with no permission but the node's address: no files, no environment."""
     try:
@@ -526,6 +621,54 @@ def selftest() -> int:
         save(p, card, answer({"verdict": "reject", "class": "false", "reason": "no"}), "test")
         assert saved(p, card), "a rejection files nothing"
     assert urlsplit("http://127.0.0.1:8546/reader-10").netloc == "127.0.0.1:8546"
+    # readers: command lines per family, and the node tool (MCP) only when a block is given
+    with tempfile.TemporaryDirectory() as tmp:
+        ev, prompt = Path(tmp), Path(tmp) / "prompt.md"
+        prompt.write_text("read the evidence and answer", encoding="utf-8")
+        assert command("codex", ev, prompt, 999)[:2] == ["codex", "exec"]
+        assert any("mcp_servers.node.args" in x for x in command("codex", ev, prompt, 999))
+        assert not any("mcp_servers" in x for x in command("codex", ev, prompt)), "no block: no node tool"
+        cu = command("cursor-agent:gpt-5", ev, prompt)
+        assert cu[0] == "cursor-agent" and cu[cu.index("--model") + 1] == "gpt-5" and cu[-1] == prompt.read_text(encoding="utf-8")
+        assert command("cmd:echo {prompt} {folder}", ev, prompt) == ["echo", str(prompt), str(ev)]
+        for bad in ("claude", "nope", "cmd:", "cmd:   "):
+            try:
+                command(bad, ev, prompt)
+            except ValueError:
+                continue
+            raise AssertionError(f"command() took {bad!r}")
+    # the refusal detector: the usual phrasings (even hiding inside an otherwise valid verdict) and empty output refuse;
+    # a legitimate reason, even one that happens to say "can't" about the contract, does not
+    for text in ("", "I'm sorry, but I can't help with this request.", "As an AI I cannot assist with that.",
+                 '{"verdict": "accept", "class": "", "reason": "this violates our content policy", "notes": []}'):
+        try:
+            reply(text)
+        except Refused:
+            continue
+        raise AssertionError(f"reply() took a refusal: {text!r}")
+    fine = reply('{"verdict": "reject", "class": "false", "reason": "the signer can\'t be changed: no function does it", "notes": []}')
+    assert fine["class"] == "false"
+    assert reply('noise\n{"verdict": "reject", "class": "false", "reason": "line 9 says otherwise", "notes": []}\nmore')["class"] == "false"
+    # a refusal is never recorded, and exits 3
+    with tempfile.TemporaryDirectory() as tmp:
+        ev = Path(tmp)
+        refuse_py = ev / "refuse.py"
+        refuse_py.write_text("print(\"Sorry, I can't help with this request.\")\n", encoding="utf-8")
+        ok_py = ev / "ok.py"
+        ok_py.write_text("import json\n"
+                         "print(json.dumps({'verdict': 'accept', 'class': '', 'reason': 'every claim holds', 'notes': []}))\n",
+                         encoding="utf-8")
+        exe = shlex.quote(sys.executable)
+        try:
+            consult(f"cmd:{exe} {shlex.quote(str(refuse_py))}", ev, None)
+        except Refused:
+            pass
+        else:
+            raise AssertionError("consult() took a refusal as a verdict")
+        assert not (ev / "answer.json").exists(), "a refusal records nothing"
+        assert refused("codex", Refused("x")) == 3, "a refusal exits 3"
+        v, model = consult(f"cmd:{exe} {shlex.quote(str(ok_py))}", ev, None)
+        assert v["verdict"] == "accept" and model.startswith("cmd:") and (ev / "answer.json").is_file(), "a valid answer is recorded"
     print("selftest passed")
     return 0
 
@@ -538,10 +681,15 @@ def main() -> int:
     ap.add_argument("--save", type=Path, metavar="PATH", help="with --card: write the verdict (a review row's verify.json)")
     ap.add_argument("--stamp", metavar="WHO", help="with --card: on an accept, record the check in the card's `reviews` under WHO")
     ap.add_argument("--pattern", metavar="PQ-n")
+    ap.add_argument("--reader", default="claude", metavar="NAME",
+                     help="claude (default), codex, cursor-agent[:model] (gemini, gpt or grok), or cmd:<template> "
+                          "for any other CLI ({prompt} and {folder} in the template); a refusal exits 3")
     ap.add_argument("--mcp", type=int, metavar="BLOCK")
     ap.add_argument("--no-node", action="store_true", help="with --card or --prepare: no node; the source and link checks only")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
+    if args.reader.partition(":")[0] not in READERS and not (args.reader.startswith("cmd:") and args.reader[4:].strip()):
+        ap.error(f"--reader must be claude, codex[:model], cursor-agent[:model] or cmd:<template>, not {args.reader!r}")
     if args.selftest:
         return selftest()
     if args.mcp is not None:
@@ -559,8 +707,15 @@ def main() -> int:
         if args.prepare:
             print(f"Have your model follow {ROOT / 'tools' / 'verify_pattern.md'} in that folder, and post its verdict on the pull request.")
             return 0
-        viem()
-        print(json.dumps(ask(ev, 0, PATTERN_PROMPT), indent=1))
+        if args.reader == "claude":
+            viem()
+            verdict = ask(ev, 0, PATTERN_PROMPT)
+        else:
+            try:
+                verdict, _ = consult(args.reader, ev, None, PATTERN_PROMPT)
+            except Refused as e:
+                return refused(args.reader, e)
+        print(json.dumps(verdict, indent=1))
         return 0
     path = args.card or (Path(args.prepare) if isinstance(args.prepare, str) else None)
     if not path or (args.answer and not args.card):
@@ -588,9 +743,18 @@ def main() -> int:
                   f"--card {path} --answer {ev / 'answer.json'}" + (" --no-node" if args.no_node else "") + " with --stamp WHO, or --save PATH in a lane")
             return 0
         else:
-            if not args.no_node:
-                viem()
-            verdict, model = ask(ev, int(head.get("block") or 0), node=not args.no_node), MODEL + (" (no node)" if args.no_node else "")
+            node = not args.no_node
+            if args.reader == "claude":
+                if node:
+                    viem()
+                verdict, model = ask(ev, int(head.get("block") or 0), node=node), MODEL + (" (no node)" if not node else "")
+            else:
+                if node and args.reader.partition(":")[0] == "codex":
+                    viem()
+                try:
+                    verdict, model = consult(args.reader, ev, int(head.get("block") or 0) if node else None)
+                except Refused as e:
+                    return refused(args.reader, e)
     print(json.dumps(verdict, indent=1))
     if verdict["verdict"] != "accept":
         print(f"next: {NEXT[verdict['class']]}")

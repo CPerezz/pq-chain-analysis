@@ -4,7 +4,7 @@ format: 2
 title: 'CoinPlants: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The sale is closed. If the owner opens the presale, a signer with real code breaks whitelist buys.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,50 @@ checks:
   - evidence-3
   - justification
   - what
+- id: presale-condition
+  source: '0x13288fd0e2a2aa38a58e44057b2cb4642a47dbf3'
+  file: CoinPlants.sol
+  line: 68
+  has: require(currentState == SaleState.PRESALE, "NOT_LIVE");
+  says: whitelistBuy runs only in the presale
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: sale-closed
+  call: '0x13288fd0e2a2aa38a58e44057b2cb4642a47dbf3'
+  fn: currentState()(uint8)
+  is: 0
+  says: The sale state is the first one, CLOSED, at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: state-setter
+  source: '0x13288fd0e2a2aa38a58e44057b2cb4642a47dbf3'
+  file: CoinPlants.sol
+  lines:
+  - 101
+  - 102
+  has: function setState(SaleState _state) external onlyOwner { currentState = _state;
+  says: The owner can open the presale
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x13288fd0e2a2aa38a58e44057b2cb4642a47dbf3'
+  fn: owner()(address)
+  is: '0xc6490fb050a13f8305aee7346422b0dcb273d0b8'
+  says: The owner is an account without code
+  for:
+  - what
+  - action
+  - evidence-2
+  - evidence-3
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,18 +142,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: whitelistBuy compares ECDSA recover with stored signer (CoinPlants.sol:74), no 1271 selectors; owner-only setSigner (line 105) rotates it; signer 0xea00\u20262c37 has no code."
   claims: "7326227338ed06a5d94713149768068c57d13bbd6e1733887350fe661a401727"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistBuy needs PRESALE (CoinPlants.sol:68) and currentState() is 0 (CLOSED); the owner can open it with setState (line 101)."
+  claims: "7cd2e528780f9a9ac612941f9d3c8fdf539bfaf128cffcf15326776c2002cb6d"
 related: []
 ---
 
 ## What happens
 
-CoinPlants accepts a call to whitelistBuy only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+CoinPlants' whitelistBuy runs only in the presale, and the sale is closed. The owner can open the presale; then whitelist buys need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [whitelistBuy](https://etherscan.io/address/0x13288fd0e2a2aa38a58e44057b2cb4642a47dbf3#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x13288fd0e2a2aa38a58e44057b2cb4642a47dbf3#code) changes the signer; only the owner can call it.
-- The signer at the block is [0xea00…2c37](https://etherscan.io/address/0xea001cbf1389ae4cf36ae0f8b11018bc7a812c37), an account without code.
+- [whitelistBuy](https://etherscan.io/address/0x13288fd0e2a2aa38a58e44057b2cb4642a47dbf3#code) runs only in the presale and recovers the signature with ECDSA against the stored signer.
+- [setState](https://etherscan.io/address/0x13288fd0e2a2aa38a58e44057b2cb4642a47dbf3#code) opens the presale, and the owner can replace the signer; only the owner can call them.
+- The sale is closed; the owner is [0xc649…d0b8](https://etherscan.io/address/0xc6490fb050a13f8305aee7346422b0dcb273d0b8), an account without code.
 
 ## Reviewer notes
 
@@ -121,7 +171,7 @@ whitelistBuy (contracts/CoinPlants.sol, line 67) recovers a signer on line 74 an
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: currentState() is 0 (CLOSED) and whitelistBuy requires PRESALE (line 68). The owner, an account without code that has sent transactions, can open it with setState (line 101); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +179,4 @@ whitelistBuy (contracts/CoinPlants.sol, line 67) recovers a signer on line 74 an
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the closed sale and the owner's way to open the presale; migration notice and rating stand.

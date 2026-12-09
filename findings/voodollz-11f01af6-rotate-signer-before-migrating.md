@@ -4,7 +4,7 @@ format: 2
 title: 'Voodollz: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The presale is closed. If the owner reopens it, an owner with real code breaks presale mints; ownership can move first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -91,6 +91,60 @@ checks:
   - evidence-3
   - justification
   - what
+- id: presale-modifier
+  source: '0x11f01af6471354cf42768d85e57bf959273b8439'
+  file: Voodollz.sol
+  line: 56
+  has: function presaleMint(uint256 _amount, bytes memory _signature) public payable whenPresaled whenNotPaused {
+  says: presaleMint runs only during the presale
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: presale-condition
+  source: '0x11f01af6471354cf42768d85e57bf959273b8439'
+  file: Presalable.sol
+  line: 20
+  has: require(_presaled, "Sale closed");
+  says: The presale modifier reverts while the presale is closed
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: presale-closed
+  call: '0x11f01af6471354cf42768d85e57bf959273b8439'
+  fn: presaled()(bool)
+  is: false
+  says: The presale is closed at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: presale-setter
+  source: '0x11f01af6471354cf42768d85e57bf959273b8439'
+  file: Voodollz.sol
+  lines:
+  - 131
+  - 132
+  has: function presale() public onlyOwner { _presale();
+  says: The owner can reopen the presale
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x11f01af6471354cf42768d85e57bf959273b8439'
+  fn: owner()(address)
+  is: '0xfffb8c8d2d06b6db5c8ea97fc30fc0a14ddf8346'
+  says: The owner, whose signature presaleMint checks, is an account without code
+  for:
+  - what
+  - action
+  - evidence-2
+  - evidence-3
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -106,18 +160,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: presaleMint checks a recovered ECDSA signer against owner() with no ERC-1271 path (Voodollz.sol:57-59); transferOwnership can replace it; the owner 0xfffb\u20268346 has no code."
   claims: "e31a6d19acd418e6a68e52fc88bdc53024fb75b6981ab19048a8378197591b65"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint needs the presale (Voodollz.sol:56, Presalable.sol:20) and presaled() is false at the block; the owner can reopen it with presale (line 131)."
+  claims: "d8c2d26ee07a796df8a0944cbda99b533259b1ac883d1fa84fba5f829cecefbb"
 related: []
 ---
 
 ## What happens
 
-Voodollz accepts a call to presaleMint only with an ECDSA signature of its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+Voodollz' presaleMint, its only signed function, is closed. The owner can reopen the presale; then presale mints need the owner's ECDSA signature, and fail if the owner's account takes real code. EIP-7702 delegations still work. The owner can transfer ownership first.
 
 ## Evidence
 
-- [presaleMint](https://etherscan.io/address/0x11f01af6471354cf42768d85e57bf959273b8439#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0x11f01af6471354cf42768d85e57bf959273b8439#code) changes the signer; only the owner can call it.
-- The signer at the block is [0xfffb…8346](https://etherscan.io/address/0xfffb8c8d2d06b6db5c8ea97fc30fc0a14ddf8346), an account without code.
+- [presaleMint](https://etherscan.io/address/0x11f01af6471354cf42768d85e57bf959273b8439#code) runs only during the presale, then recovers the signature with ECDSA and accepts only the owner.
+- [presale](https://etherscan.io/address/0x11f01af6471354cf42768d85e57bf959273b8439#code) reopens the presale; only the owner can call it.
+- The presale is closed; the owner is [0xfffb…8346](https://etherscan.io/address/0xfffb8c8d2d06b6db5c8ea97fc30fc0a14ddf8346), an account without code.
 
 ## Reviewer notes
 
@@ -129,7 +189,7 @@ presaleMint (contracts/Voodollz.sol, line 56) recovers a signer on line 57 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: presaled() is false and presaleMint needs it (Voodollz.sol:56, Presalable.sol:20). The owner, an account without code that has sent transactions, can reopen it with presale (line 131); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -137,3 +197,4 @@ presaleMint (contracts/Voodollz.sol, line 56) recovers a signer on line 57 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the closed presale and the owner's way to reopen it; migration notice and rating stand.
