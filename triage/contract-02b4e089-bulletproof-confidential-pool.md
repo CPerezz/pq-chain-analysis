@@ -5,7 +5,7 @@ title: This confidential pool's BN254 proofs are forgeable by a quantum computer
 status: candidate
 severity: HIGH
 justification: Deposit and transfer proofs rest on BN254 discrete logs; the contract is immutable, so only a redeploy fixes it.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-31
 study:
 as_of: 2026-12-08

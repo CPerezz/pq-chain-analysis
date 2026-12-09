@@ -5,7 +5,7 @@ title: Firn's confidential payments rest on BN254 proofs a quantum computer coul
 status: candidate
 severity: MEDIUM
 justification: Its balances and withdrawal proofs rest on BN254 discrete logs; a live Safe admin can still upgrade the proxy.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-31
 study:
 as_of: 2026-12-08
