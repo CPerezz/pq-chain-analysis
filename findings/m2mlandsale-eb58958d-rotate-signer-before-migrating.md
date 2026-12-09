@@ -2,7 +2,7 @@
 id: m2mlandsale-eb58958d-rotate-signer-before-migrating
 format: 2
 title: Land sale's signed mints stop if its mint signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer key's account takes real code; the owner can set another signer.
 category: migration-notice
@@ -39,7 +39,7 @@ checks:
   line: 338
   has: "if (ECDSA.recover(_hashTypedDataV4(structHash), signature) != mintSigner) revert InvalidSignature();"
   says: every mint recovers the mint signer's signature with ECDSA
-  for: [what, evidence-1]
+  for: [what, evidence-1, notes]
 - id: signed-other-key
   call: "0xeb58958de101de186d5b3f18245875f8cccd5629"
   data: "0x3d268c6100000000000000000000000000000000000000000000000000000000713fb300000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000713fb30000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000713fb300000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000713fb30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041937c8bdccd6711f9b10968beb454057bc73e7b2bc1601dc13052078370e657be359672546d141730ddbc4b6b52483f52b8fa723d2197285e55e059eefcc8daf91b00000000000000000000000000000000000000000000000000000000000000"
@@ -64,7 +64,7 @@ checks:
   line: 715
   has: "function setMintSigner(address signer) external onlyOwner {"
   says: the owner replaces the signer
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: setter-other
   call: "0xeb58958de101de186d5b3f18245875f8cccd5629"
   data: "0xe84a9728000000000000000000000000000000000000000000000000000000000000dead"
@@ -111,7 +111,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint, mintBatch and exemptMint all call _verifySigner (ECDSA.recover == mintSigner, line 338); setMintSigner is the owner's (715), accepted on chain."
+  claims: "1a4cdeba98b582e231e2ac6f2d458a6145397f0400f9f5743a34dc2242f725bf"
 related: []
 ---
 

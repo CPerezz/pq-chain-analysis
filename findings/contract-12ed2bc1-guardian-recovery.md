@@ -2,7 +2,7 @@
 id: contract-12ed2bc1-guardian-recovery
 format: 2
 title: Loopring wallet's sole guardian is a shared ECDSA-keyed contract
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: The owner can remove the shared guardian and move funds directly; fixable without a protocol change.
 category: quantum-exposure
@@ -178,7 +178,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sole guardian is OfficialGuardian (ERC-1271 by ECDSA manager keys, one exposed); one guardian meets the majority; owner can removeGuardian directly: MEDIUM."
+  claims: "5301ea33dafa00d5bc5ddbfd0cc6ad523c7f4fbf641e11ab81c8581b15d61374"
 related: []
 ---
 

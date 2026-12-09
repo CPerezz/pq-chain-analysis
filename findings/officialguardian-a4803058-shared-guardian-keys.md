@@ -2,7 +2,7 @@
 id: officialguardian-a4803058-shared-guardian-keys
 format: 2
 title: Loopring's OfficialGuardian is a shared ECDSA-keyed recovery signer
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged manager key recovers the wallets it guards; Loopring can upgrade it and each owner can remove it.
 category: quantum-exposure
@@ -51,19 +51,19 @@ checks:
   line: 33
   has: "return isManager(_signHash.recoverECDSASigner(_signature))?"
   says: this contract answers ERC-1271 true for any signature that recovers to one of its manager keys
-  for: [what]
+  for: [what, evidence-1]
 - id: managers-call
   call: "0xa4803058963e1314a938dbb4d9027d156e034f6f"
   fn: managers()(address[])
   is: ["0xdae82cab062453468965f1e3955a6387739c09da", "0xfa2ff833b556d23b96df5d8ad65730b97294333b"]
   says: at the block there are two manager keys
-  for: [what]
+  for: [what, evidence-2]
 - id: manager1-nonce
   nonce: "0xfa2ff833b556d23b96df5d8ad65730b97294333b"
   min: 1
   is: "20895"
   says: this manager key has sent 20,895 transactions, so it has signed on-chain and is exposed
-  for: [what]
+  for: [what, evidence-2]
 - id: manager2-nonce
   nonce: "0xdae82cab062453468965f1e3955a6387739c09da"
   is: "0"
@@ -133,7 +133,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature answers true for an ECDSA manager key (line 33), one with 20,895 txs; a 2-of-3 Safe can upgrade it and wallet owners can remove it: MEDIUM."
+  claims: "48c04c78554d2bae9a2de78e4ffd0c3cef0813e3fb4324e77ab334e29d802f52"
 related: []
 ---
 

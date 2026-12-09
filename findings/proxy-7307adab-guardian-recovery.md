@@ -2,7 +2,7 @@
 id: proxy-7307adab-guardian-recovery
 format: 2
 title: Argent wallet's exposed guardian majority can replace its owner
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One already-exposed guardian meets the 1-of-2 majority needed to replace the owner and drain the wallet.
 category: quantum-exposure
@@ -196,7 +196,13 @@ sources:
   verdict: reported
   rating: MEDIUM
   pattern: PQ-12
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Argent recovery needs a guardian majority recovered by ECDSA, owner signature disallowed; the exposed guardians meet it; the owner can revoke them: MEDIUM."
+  claims: "0fcc8f4b7fe4f3a9e998a1ca491188b7c3ec0738f6792238311c588e39373c59"
 related: []
 ---
 

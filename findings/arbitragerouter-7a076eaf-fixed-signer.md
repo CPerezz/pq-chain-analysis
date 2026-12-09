@@ -2,7 +2,7 @@
 id: arbitragerouter-7a076eaf-fixed-signer
 format: 2
 title: Arbitrage router's relayed batches stop if its fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer key's account takes real code; it is fixed in the code.
 category: migration-notice
@@ -39,7 +39,7 @@ checks:
   lines: [127, 128]
   has: "address recoveredSigner = ECDSA.recover(digest, signature); require(recoveredSigner == signer, \"SelfCallRelayer: invalid signature\");"
   says: relay recovers the batch's signature with ECDSA and requires the signer
-  for: [what, evidence-1]
+  for: [what, evidence-1, notes]
 - id: signed-other-key
   call: "0x7a076eafd9d437b6056aca426b6029ce91d0130d"
   data: "0x1a6ed3f8000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000713fb300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000415db38eda13dcc4fea84ad5d0658a6ef9219bbff243cb33bc0589e4021e08ff67604c4e37d89b04f484bea38ec272ea2e2e8643773180a507864f769f9395d2101c00000000000000000000000000000000000000000000000000000000000000"
@@ -70,18 +70,38 @@ checks:
   line: 63
   has: "address public immutable signer;"
   says: the signer is an immutable that cannot be rotated
-  for: [what, justification, evidence-2]
+  for: [what, justification, evidence-2, notes, action]
 - id: submitter
   source: "0x7a076eafd9d437b6056aca426b6029ce91d0130d"
   file: "contracts/ArbitrageRouter.sol"
   line: 76
   has: "require(msg.sender == signer, \"ArbitrageRouter: unauthorized submitter\");"
   says: relay also requires the signer as sender
-  for: [what]
+  for: [what, evidence-1, notes]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: swap-only-self
+  source: "0x7a076eafd9d437b6056aca426b6029ce91d0130d"
+  file: contracts/ArbitrageRouter.sol
+  line: 103
+  has: ") external onlySelf {"
+  says: swapWbtcToVault runs only as the router's own call, which only relay makes
+  for: [notes]
+- id: swap-pulls
+  source: "0x7a076eafd9d437b6056aca426b6029ce91d0130d"
+  file: contracts/ArbitrageRouter.sol
+  line: 108
+  has: "IERC20(wbtc).safeTransferFrom(payer, address(this), preview.amountExitBtcToAcquire);"
+  says: a swap pulls the WBTC from the payer, so the router itself holds none
+  for: [notes]
+- id: no-owner
+  selector: "0x7a076eafd9d437b6056aca426b6029ce91d0130d"
+  fn: owner()
+  absent: true
+  says: the code has no owner() function
+  for: [notes, action]
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -92,7 +112,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: relay requires ECDSA.recover == immutable signer (SelfCallRelayer 127-128) and the signer as sender (line 76); no owner, no rotation; a wrong key reverts on chain."
+  claims: "2e206c1743f452a8f8581c5ccd38925576150f7617b57111679a70f3afe7ba28"
 related: []
 ---
 
