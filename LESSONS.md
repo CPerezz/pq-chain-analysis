@@ -6,6 +6,21 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-09: value claimed on a Bitcoin message signature or a foreign user key, verified in Solidity
+
+- Tried: a search for mainnet contracts that pay out or authorise on a non-Ethereum key verified in Solidity
+  (Bitcoin message signatures or UTXO ownership; Cosmos or Solana user signatures), by `CPerezz:01a257f1`.
+- Scope: airdrops to a Bitcoin address holder who signs, Ordinals and BRC-20 bridges, Stacks and Babylon "bring a BTC
+  balance" claims, BIP340 verifiers; Sourcify full-text and web search; reads at block 26,588,000.
+- Yield: none new. The one cluster, NEAR's Rainbow bridge (NEAR validators' Ed25519 verified in Solidity), is already
+  filed under PQ-5, whose wording (secp256k1) does not fit it: a question for the owners. Otherwise only demo
+  repositories and ordinary `\x19Ethereum Signed Message` airdrops (PQ-1).
+- Retry of: no
+- Killed by: - (a completed pass with nothing deployed that holds value)
+- Worth retrying: yes, if a wrapped-BTC or Babylon-style product ships a claim on a foreign key.
+- Evidence: the NEAR entries `triage/nearbridge-3fefc5a4-*`, `triage/erc20locker-23ddd3e3-*`, `triage/ethcustodian-6bfad42c-*`
+  (ethereum/pq-chain-analysis#387)
+
 ## 2026-12-09: finding precompile users from XATU traces (#365)
 
 - Tried: every caller of the EIP-2537 pairing precompile (`0x0f`) since Prague in XATU's
