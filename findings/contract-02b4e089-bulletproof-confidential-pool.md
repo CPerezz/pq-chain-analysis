@@ -2,7 +2,7 @@
 id: contract-02b4e089-bulletproof-confidential-pool
 format: 2
 title: This confidential pool's BN254 proofs are forgeable by a quantum computer
-status: candidate
+status: confirmed
 severity: HIGH
 justification: Deposit and transfer proofs rest on BN254 discrete logs; the contract is immutable, so only a redeploy fixes it.
 category: classical-exposure
@@ -38,7 +38,7 @@ checks:
   slot: 0
   is: "0xa4ce902da7a007dbaa2bdfab82b64f3738d609ad"
   says: slot 0 holds an address that every "Only admin can change ..." check in the code compares the caller to
-  for: [admin, justification]
+  for: [admin, justification, action]
 - id: ecadd
   bytecode: "0x02b4e089e96a0a672de0a0d93e2869b899b15a44"
   has: "60065afa"
@@ -70,7 +70,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25bae-faff, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecAdd/ecMul with no ecPairing and the proof revert strings settle the BN254 claims; the admin cannot change the proofs, so only a redeploy fixes it."
+  claims: "2168a49e917a2a6a8cb93eaa099d9c22fd81276cbaa2a98cb6df67091df2b5ff"
 related: []
 ---
 
@@ -97,8 +103,8 @@ argument, over one curve with no pairing. The bytecode calls `STATICCALL` on the
 precompiles (two sites each, near offsets 8,010 and 8,150) and never on ecPairing (0x08) anywhere in its 16,718
 bytes, ruling out a pairing-based (PQ-7) SNARK. As in PQ-31 generally: a discrete log between the Pedersen
 generators these proofs share lets an attacker open a committed amount two ways and pass a transfer or burn proof
-for more than its real balance, releasing funds the pool never received. Slot 0 holds a single admin address (not
-an EIP-1967 proxy admin, not a Safe: an EOA, nonce 65 at this block) that every admin-only setter checks; none of
+for more than its real balance, releasing funds the pool never received. Slot 0 holds a single admin address (an
+EOA, nonce 65 at this block) that every admin-only setter checks; none of
 its four admin-gated setters touches the proof system itself, so this admin cannot swap in a fixed verifier.
 
 ### Checks
@@ -111,8 +117,7 @@ its four admin-gated setters touches the proof system itself, so this admin cann
   getter.
 - Two `STATICCALL`s in the disassembled code target gas-forwarded calls preceded by `PUSH1 0x06` (offset 8,016) and
   two by `PUSH1 0x07` (offset 8,157); no `STATICCALL` in the code is preceded by `PUSH1 0x08`.
-- Sourcify (`/server/v2/contract/1/<address>`) and Blockscout (`/api/v2/smart-contracts/<address>`): neither has a
-  match, so `code: bytecode` and `name`/`project` stay empty.
+- Sourcify and Blockscout both report no match for this address, so `code: bytecode` and `name`/`project` stay empty.
 - Value at block 26,588,000: 0.01 ETH plus one priced token, $14 total; last transaction block 25,388,306
   (2026-06-24), 152 transactions total, 0 in the 90 days to this block.
 
@@ -121,4 +126,6 @@ its four admin-gated setters touches the proof system itself, so this admin cann
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for the discrete-log-proof discover task #411 (from the census of #307, the unnamed
   `bn254_add`/`bn254_mul`-without-pairing codes); rated HIGH, matching the PrivateDEX PQ-11 precedent for an
-  immutable BN254 proof verifier with no admin control of the proof system.
+  immutable BN254 verifier whose proofs the admin cannot change.
+- 2026-12-09: confirmed for #675 by a participant other than the finder (parithosh:01a25bae-faff), as filed; HIGH
+  matches the confirmed PrivateDEX PQ-31 cards with the same fix.

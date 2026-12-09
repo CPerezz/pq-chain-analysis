@@ -2,7 +2,7 @@
 id: oxideportal-df410ad4-tee-nitro-attestation
 format: 2
 title: Oxide's L1 bridge trusts AWS Nitro to admit the key that pays withdrawals
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Ownership is renounced and the Nitro verifier is immutable; only a new portal users move to can fix it
 category: quantum-exposure
@@ -133,14 +133,14 @@ checks:
   fn: owner()(address)
   is: "0x0000000000000000000000000000000000000000"
   says: ownership of this instance is renounced
-  for: [justification, action]
+  for: [evidence-3, justification, action]
 - id: cert-manager-immutable
   source: "0xdf410ad448a0f7165181fbdb32f8896f4a0d9449"
   file: src/core/OxidePortal.sol
   lines: [44, 45]
   has: ICertManager public immutable TEE_CERT_MANAGER; INitroValidator public immutable TEE_NITRO_VALIDATOR;
   says: the trusted certificate cache and attestation validator are set once at deployment and cannot be changed
-  for: [justification, action]
+  for: [evidence-3, justification, action]
 - id: not-proxy
   storage: "0xdf410ad448a0f7165181fbdb32f8896f4a0d9449"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
@@ -152,7 +152,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25bae-faff, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified source settles the P-384 attestation chain into registerTee and the TEE-gated withdrawals; the renounced owner and immutable trust roots leave a new portal as the only fix."
+  claims: "db57ac4e874feadc1286a8e7a1cc000904c964ba0ba02f423b2dcad6d639ceba"
 related: []
 ---
 
@@ -186,3 +192,6 @@ This bridge pays withdrawals and refunds only on a TEE key admitted through an A
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written from verified source and reads at block 26,588,000.
+- 2026-12-09: confirmed for #675 by a participant other than the finder (parithosh:01a25bae-faff), as filed. Rating
+  checked against the rubric: the fix is a new deployment that depositors move to and the honest TEE path is a
+  working exit today, so MEDIUM stands and CRITICAL's "its users cannot all move" does not apply.
