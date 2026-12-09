@@ -15,7 +15,7 @@ contract:
   name: "fiattokenv2_2"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x1d8b40fb66cb5ff5127f9003347a0f0e0eba4b86#code
   proxy_of:
   copies: 1

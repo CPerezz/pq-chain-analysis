@@ -15,7 +15,7 @@ contract:
   name: "roundmanager"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xddc47f47180db5da25609e419beaa77e772f1b1e#code
   proxy_of:
   copies: 1

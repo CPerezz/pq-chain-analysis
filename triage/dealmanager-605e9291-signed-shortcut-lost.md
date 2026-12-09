@@ -36,21 +36,21 @@ checks:
 - id: relay-src
   source: "0x605e9291fa32bae6bf8255d91d59d635a4f4bed9"
   file: src/storage/SecondaryTradeStorage.sol
-  lines: [453, 456]
-  has: "function postOffer(PostOfferParams calldata params, address forAddr, uint256 nonce, bytes memory sig) external returns (bytes32 offerId) {"
+  lines: [159, 162]
+  has: "function postOffer(PostOfferParams calldata params, address forAddr, uint256 nonce, bytes memory sig) external"
   says: the relayer overload of postOffer attributes the offer to forAddr on its EIP-712 signature
   for: [what, evidence-1, justification]
 - id: verify-src
   source: "0x605e9291fa32bae6bf8255d91d59d635a4f4bed9"
   file: src/storage/SecondaryTradeStorage.sol
-  lines: [821, 826]
+  lines: [827, 828]
   has: "if (!EIP712Lib.verifySignature(EIP712_NAME, EIP712_VERSION, address(this), forAddr, structHash, sig))"
   says: the authorization recovers to forAddr with ecrecover, no ERC-1271 path
   for: [what, justification]
 - id: direct-src
   source: "0x605e9291fa32bae6bf8255d91d59d635a4f4bed9"
   file: src/storage/SecondaryTradeStorage.sol
-  line: 459
+  line: 165
   has: "function postOffer(PostOfferParams calldata params) external returns (bytes32 offerId) {"
   says: postOffer has a direct overload attributing the offer to the caller, no signature
   for: [justification, action]
@@ -77,7 +77,7 @@ This DealManager lets a relayer post, cancel and accept secondary-market offers 
 
 ### Mechanism
 
-A standalone DealManager (verified source, no proxy) whose storage links through SecondaryTradeStorage. The relayer overloads of postOffer, cancelOffer and acceptOffer (src/storage/SecondaryTradeStorage.sol lines 453-456, 575-578, 621-624) build a struct hash over the params, forAddr and an unordered nonce, then _verifyForAuth (lines 821-827) requires EIP712Lib.verifySignature — ecrecover against forAddr, no ERC-1271 path. The direct overloads (postOffer at line 459, cancelOffer at line 586) do the same acts from the caller. A principal whose account takes real code loses the relayed paths and keeps the direct ones; nothing is locked.
+A standalone DealManager (verified source, no proxy) whose storage links through SecondaryTradeStorage. The relayer overloads of postOffer, cancelOffer and acceptOffer (src/storage/SecondaryTradeStorage.sol lines 159-162, 575-578, 621-624) build a struct hash over the params, forAddr and an unordered nonce, then _verifyForAuth (lines 815-827) requires EIP712Lib.verifySignature — ecrecover against forAddr, no ERC-1271 path. The direct overloads (postOffer at line 165, cancelOffer at line 586) do the same acts from the caller. A principal whose account takes real code loses the relayed paths and keeps the direct ones; nothing is locked.
 
 ### Checks
 

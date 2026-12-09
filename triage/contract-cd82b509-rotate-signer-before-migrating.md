@@ -15,7 +15,7 @@ contract:
   name: "basicaccount"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x3500b5a7b73d691b32cec7bb7346dc16e78808a3#code
   proxy_of:
   copies: 1

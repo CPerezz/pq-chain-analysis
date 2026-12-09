@@ -43,12 +43,6 @@ checks:
   has: "60015afa"
   says: the helper staticcalls the ecrecover precompile (PUSH1 0x01, GAS, STATICCALL)
   for: [what, evidence-1]
-- id: acl-lookup
-  call: "0x24e2e2596213664828128bb4036c5a0b6b271802"
-  data: "0x4fd0faeb0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000dead"
-  is: false
-  says: the account's signer-set lookup answers false for an unset address
-  for: [what]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09

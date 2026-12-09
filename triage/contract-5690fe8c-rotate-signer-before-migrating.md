@@ -15,7 +15,7 @@ contract:
   name: "measurementprofileregistry"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xddaafe2ba7d7b09b371be6b4d9e2b71e2ceb17c5#code
   proxy_of:
   copies: 1

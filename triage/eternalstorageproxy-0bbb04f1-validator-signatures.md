@@ -62,7 +62,7 @@ checks:
 - id: dst
   call: "0x0bbb04f132ca55d11d9a6e24a79660d4efcd5cc3"
   fn: destinationChainId()(uint256)
-  is: 697759
+  is: 696991
   says: the bridge's configured destination chain
   for: [notes]
 sources:

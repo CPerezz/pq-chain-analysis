@@ -35,8 +35,8 @@ evidence_level: bytecode
 checks:
 - id: eip712
   bytecode: "0x376bec09f9fb60da30649cc15e7641453da8a561"
-  has: "60015afa"
-  says: the code staticcalls the ecrecover precompile (PUSH1 0x01, GAS, STATICCALL)
+  has: "1626ba7e"
+  says: the implementation dispatches the ERC-1271 isValidSignature selector
   for: [what, evidence-1]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
