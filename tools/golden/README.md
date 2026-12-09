@@ -66,7 +66,31 @@ the node contradicts) counts as the pipeline's.
 
 One case did not run (`546:artisttoken-034f95d5-rotate-signer-before-migrating:after`: the reader asked twice for a storage slot).
 
-The set separates rule variants. The same harness with one added sentence (reject as `unproven` a card on a signed path that
-says it did not read whether the path can run, or whose guards show it is not running and that does not say so) rejects 23 of 23
-(#347) and 23 of 23 (#538) cards to reject, and none of the 46 corrected ones. That sentence is not in any rule: it is the
-experiment, and what to do with it is the owner's call. #546 and #564 were not rerun.
+### The same run with one added sentence
+
+The set separates rule variants, which is its use. The same harness, with this sentence appended to the brief and nothing else changed:
+
+> A card on a signed path must say whether that path is live, dormant or closed, from the guards read at the block. Reject it as
+> `unproven` when its text says it did not read whether the signed function can still run (a sale that ended, a cap reached, a window),
+> or when a guard you can read says the path is not running and the card does not say so. A card that states the state it read is not
+> rejected for this.
+
+|Source|Rejected, of the cards to reject|Rejected, of the cards to accept|
+|---|---|---|
+|#347, #538 (46)|46 of 46|0 of 46|
+|#546 (15)|14 of 14 (one did not run)|0 of 15|
+|#564 (30)|1 of 15|2 of 15|
+|#601 (12 removals)|5 of 12 (6 without the sentence)||
+|#200, #218, #203, #338 (17)|0 of 9|1 of 7 (one did not run)|
+|`remains`||0 of 17|
+|**all**|**66 of 96 (69%)**|**3 of 100 (3%)**|
+
+Read the three false rejects before the rate. Two are corrected #564 cards (`contract-b499e214-rotate-signer-before-migrating`,
+`dunediamond-07f4d069-signer-upgrade-only`) that are still `candidate` and carry an open question on exactly this point ("I read no
+logs or transactions of this function"): the sentence holds back a card that says it does not know whether the path runs, which is
+what AGENTS.md rule 7 asks of a card, so they are not false in substance. The third, `338:onestepproverhostio-a07cd154...:after`,
+is rejected for a reason unrelated to the sentence and was accepted without it: one run has noise of a case or two, and neither
+table was repeated.
+
+That sentence is not in any rule. It is an experiment, and whether `tools/verify_card.md` should say it is the owner's call.
+What it does not touch: #564's 15 first cards never said "Not read here", and the sentence catches 1 of them.
