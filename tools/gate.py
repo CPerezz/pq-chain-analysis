@@ -216,7 +216,8 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
     orphans = sorted(p for p in gone if (p.startswith("findings/") and address(old.get(p, "")) not in kept)
                      or (p.startswith("triage/") and address(old.get(p, "")) not in anywhere))
     if orphans:
-        why.append("it removes cards or triage entries and leaves their contract without one (a removal waits for an owner): "
+        why.append("it removes cards or triage entries and leaves their contract without one (a removal waits for two readers "
+                   "who agree, one of another model family: SWARM.md, \"Needs a human go\"): "
                    + ", ".join(f"`{p}`" for p in orphans[:10]))
     from_triage = {(Path(p).stem, address(old[p])) for p in gone if p.startswith("triage/") and p in old}
     entering = {p for p in cards if p not in before or p in moved}  # not this contract's card on main
