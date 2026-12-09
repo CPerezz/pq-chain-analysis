@@ -4,7 +4,7 @@ format: 2
 title: 'AngryPitbullClub: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The whitelist stage is over. If the owner sets the stage back, a signer with real code breaks whitelist claims.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x05fee3b8e939acbb4e8073d784e3ec0977509770'
+  file: '/contracts/AngryPitbullClub.sol'
+  line: 65
+  has: 'require(currentState == ContractState.PRESALE, "The whitelist is not active yet. Stay tuned.");'
+  says: claimAngryPitbulls, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x05fee3b8e939acbb4e8073d784e3ec0977509770'
+  fn: 'currentState()(uint8)'
+  is: 2
+  says: At the block currentState() is 2, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x05fee3b8e939acbb4e8073d784e3ec0977509770'
+  file: '/contracts/AngryPitbullClub.sol'
+  lines:
+  - 60
+  - 61
+  has: 'function changeContractState(ContractState _state) external onlyOwner {'
+  says: The owner can set the stage back with changeContractState
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x05fee3b8e939acbb4e8073d784e3ec0977509770'
+  fn: 'owner()(address)'
+  is: '0xaf8834d600fa3555719ecb39e4775028945fdf76'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,18 +120,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(currentState == ContractState.PRESALE, \"The whitelist is not active yet. S) that fails at the block ( fn: 'currentState()(uint8)'  is: 2 ); the owner, an account without code, can reopen it ('function changeContractState(ContractState _state) external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "33abc1e33bc4ffccf465dc69365e0beb7620b6416e959802724ae2ab82d9f56c"
 related: []
 ---
 
 ## What happens
 
-AngryPitbullClub checks an ECDSA signature in _verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateSigner changes the signer.
+AngryPitbullClub checks the signer's ECDSA signature for whitelist claims, but the whitelist stage is over. The owner can set the stage back; then a signer that takes real code breaks whitelist claims. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_verify](https://etherscan.io/address/0x05fee3b8e939acbb4e8073d784e3ec0977509770#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [updateSigner](https://etherscan.io/address/0x05fee3b8e939acbb4e8073d784e3ec0977509770#code) changes the signer; only the owner can call it.
+- [updateSigner and changeContractState](https://etherscan.io/address/0x05fee3b8e939acbb4e8073d784e3ec0977509770#code) change the signer and set the stage back to the whitelist, which is over; only the owner can call them.
 - The address recovered in its latest signature check on record is [0xaf88…df76](https://etherscan.io/address/0xaf8834d600fa3555719ecb39e4775028945fdf76), an account without code.
 
 ## Reviewer notes
@@ -104,7 +150,7 @@ _verify (contracts/AngryPitbullClub.sol, line 54) recovers a signer on line 57 a
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-02-05, recovering 0xaf88…df76; 58 transactions called the address in the 90 days before the block.
+- The signature path is dormant: currentState() is 2, past the presale stage, so claimAngryPitbulls, the signed entry, reverts at line 65. The owner, an account without code that has sent transactions, can set the stage back with changeContractState (line 60); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +158,4 @@ _verify (contracts/AngryPitbullClub.sol, line 54) recovers a signer on line 57 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

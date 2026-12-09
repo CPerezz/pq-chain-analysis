@@ -4,7 +4,7 @@ format: 2
 title: 'AnimApes: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The contract is paused. If the owner unpauses it, a signer with real code breaks voucher mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,46 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-condition
+  source: '0xb9252199a4c33399f5dcdca04d972b8c727b1cfe'
+  file: 'AnimApes.sol'
+  line: 1839
+  has: 'require(!paused, "The contract is paused!");'
+  says: mint, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xb9252199a4c33399f5dcdca04d972b8c727b1cfe'
+  fn: 'paused()(bool)'
+  is: true
+  says: At the block paused() is true, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xb9252199a4c33399f5dcdca04d972b8c727b1cfe'
+  file: 'AnimApes.sol'
+  lines:
+  - 2122
+  - 2123
+  has: 'function setPaused(bool _state) public onlyOwner {'
+  says: The owner can unpause it with setPaused
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xb9252199a4c33399f5dcdca04d972b8c727b1cfe'
+  fn: 'owner()(address)'
+  is: '0xaf0aac36a4852c33c1262f7343b9974c8537a1a9'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -71,18 +111,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(!paused, \"The contract is paused!\");') that fails at the block ( fn: 'paused()(bool)'  is: true ); the owner, an account without code, can reopen it ('function setPaused(bool _state) public onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "c3c149889fc737bba9d34c5ed199c1bcf125d86c48df1e644e8287a36b3a60ff"
 related: []
 ---
 
 ## What happens
 
-AnimApes accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+AnimApes checks the signer's ECDSA signature for voucher mints, but the contract is paused. The owner can unpause it; then a signer that takes real code breaks voucher mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0xb9252199a4c33399f5dcdca04d972b8c727b1cfe#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xb9252199a4c33399f5dcdca04d972b8c727b1cfe#code) changes the signer; only the owner can call it.
+- [setSigner and setPaused](https://etherscan.io/address/0xb9252199a4c33399f5dcdca04d972b8c727b1cfe#code) change the signer and unpause the contract, which is paused; only the owner can call them.
 
 ## Reviewer notes
 
@@ -94,7 +140,7 @@ mint (AnimApes.sol, line 1838) recovers a signer on line 1868 and tests it on li
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-06-12; 1 transactions called the address in the 90 days before the block. 153 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: paused() is true, so mint, the signed entry, reverts at line 1839. The owner, an account without code that has sent transactions, can unpause it with setPaused (line 2122); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -102,3 +148,4 @@ mint (AnimApes.sol, line 1838) recovers a signer on line 1868 and tests it on li
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
