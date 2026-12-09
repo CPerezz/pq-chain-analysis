@@ -4,10 +4,10 @@ format: 2
 title: Signature check breaks if its fixed signer's account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Signed ERC-1271 answers work until the fixed key's account takes real code; nothing can replace the
-  key.
+justification: Only signatures stop once the key's account takes real code; it still acts by its direct 0x3d006abd
+  call.
 category: migration-notice
-pattern: PQ-17
+pattern: PQ-19
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -24,8 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: Deploy a replacement with a new signer before the key's account takes real code, if counterparties still
-  rely on its signatures.
+action: Deploy a new signer before the key takes real code, if still relied on; the key still acts via 0x3d006abd.
 evidence_level: bytecode
 checks:
 - id: sel-1271
@@ -72,19 +71,28 @@ checks:
   has: 633d006abd
   says: selector 0x3d006abd is dispatched
   for:
+  - action
+  - justification
   - notes
+  - what
 - id: owner-gate-direct
   bytecode: '0x7d8e61e59b68c787e358404998941cbbef272331'
   has: 319273ffffffffffffffffffffffffffffffffffffffff7f000000000000000000000000315b47a8c3780434b153667588db4ca628526e201633036105735781
   says: in 0x3d006abd the caller must be the fixed address (CALLER, not a signature)
   for:
+  - action
+  - justification
   - notes
+  - what
 - id: direct-call
   bytecode: '0x7d8e61e59b68c787e358404998941cbbef272331'
   has: 8337810182815203925af1612003613606565b50156103
   says: that function copies call data from calldata and makes a CALL with all gas, reverting on failure
   for:
+  - action
+  - justification
   - notes
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -122,12 +130,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidSignature (0x26c0) compares ecrecover only with PUSH32 0x315b\u20266e20 (0x2747); no other key on that path, signer EOA, no proxy, per bytecode and node checks"
   claims: "c1d7b8a42c334087c9ec7af291fbf9b4a06f600dbce0e9841dc023962583d3a0"
+- who: "reader-23"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature recovers to constant 0x315b\u20266e20 (fixed); 0x3d006abd is CALLER-gated on that same constant and CALLs listed targets with calldata (owner-gate-direct, direct-call)"
+  claims: "703cde0dfcfdfd19d436367e76b2c29d922c4e1d9c56fa0fdc2b1dff775ecfb4"
 related: []
 ---
 
 ## What happens
 
-The contract answers isValidSignature with a yes only when an ECDSA recovery returns one address written into its code. If that key's account takes real code, every signature check fails; an EIP-7702 delegation keeps working. It holds no ETH at the block.
+isValidSignature answers yes only when ECDSA recovers the one key written into its code. If that account takes real code, signatures stop; an EIP-7702 delegation keeps working. The key still moves funds by calling 0x3d006abd directly. It holds no ETH at the block.
 
 ## Evidence
 
@@ -145,7 +159,7 @@ Selector 0x1626ba7e (isValidSignature(bytes32,bytes)) jumps to 0x26c0. It accept
 - Ruled out: signer-upgrade-only (the row's old issue): the contract is not a proxy and has no upgrade path, so the key is fixed in the code, not replaceable by an upgrade.
 - Ruled out: fixed gas to the precompile: the recovery forwards all remaining gas (GAS before STATICCALL).
 - Ruled out: an ERC-1271 fallback for a signer with code: the compare is a plain equality with the recovered address; no call to the signer follows.
-- Ruled out: signed-shortcut-lost (PQ-19): the key keeps a direct path (0x3d006abd, an owner-gated arbitrary-call batch), which lets it trade as a taker; a resting order a counterparty fills against the contract's signature is a different act (#591; the lead's ruling for this lane's bot rows), so the card names the fixed key (PQ-17).
+- Ruled out: fixed-signer (PQ-17): the key keeps a direct path for the same act (0x3d006abd, an owner-gated arbitrary-call batch that moves or approves the contract's tokens), so only the signed shortcut is lost (PQ-19).
 
 ### Questions
 
@@ -155,3 +169,4 @@ Selector 0x1626ba7e (isValidSignature(bytes32,bytes)) jumps to 0x26c0. It accept
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: moved PQ-17 to PQ-19 by reader-23: the key holder keeps a direct path for the same act (patterns.md, step 3; the lead's correction on #776).
