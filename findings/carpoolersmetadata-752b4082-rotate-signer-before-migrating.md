@@ -4,7 +4,7 @@ format: 2
 title: 'CarpoolersMetadata: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The NFT rejects score updates from this contract. The owner can reopen scoring and replace the signer first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +84,51 @@ checks:
   - evidence-3
   - justification
   - what
+- id: score-switch
+  call: '0x752b40828e443fadcfbe31997750b64f6cc39bd2'
+  fn: scoreEnabled()(bool)
+  is: true
+  says: Score submission is enabled locally
+  for: [what, notes]
+- id: nft-pointer
+  call: '0x752b40828e443fadcfbe31997750b64f6cc39bd2'
+  fn: nftContract()(address)
+  is: '0x6689138052228f46851ae7f5c4947892ca766343'
+  says: This NFT receives the required metadata update
+  for: [what, evidence-1, justification, notes]
+- id: callback
+  source: '0x752b40828e443fadcfbe31997750b64f6cc39bd2'
+  file: contracts/arcade-v2/CarpoolersMetadata.sol
+  line: 237
+  has: ICarpoolersSeaDrop(nftContract).emitMetadataUpdate(tokenId);
+  says: Submitting a score calls the configured NFT
+  for: [what, evidence-1, justification]
+- id: callback-check
+  source: '0x6689138052228f46851ae7f5c4947892ca766343'
+  file: contracts/arcade-v2/CarpoolersSeaDrop.sol
+  line: 106
+  has: if (msg.sender != metadataContract) revert OnlyMetadataContract();
+  says: The NFT rejects updates from any other metadata contract
+  for: [what, evidence-1, justification]
+- id: callback-caller
+  call: '0x6689138052228f46851ae7f5c4947892ca766343'
+  fn: metadataContract()(address)
+  is: '0x79a14f94791f6215a6ae4188ca0b00f90c275aa7'
+  says: The NFT expects a different caller
+  for: [what, evidence-1, justification, notes]
+- id: nft-setter
+  source: '0x752b40828e443fadcfbe31997750b64f6cc39bd2'
+  file: contracts/arcade-v2/CarpoolersMetadata.sol
+  lines: [259, 260]
+  has: nftContract = nft_;
+  says: The owner can clear the NFT pointer to skip the callback
+  for: [what, evidence-2, justification, notes]
+- id: owner
+  call: '0x752b40828e443fadcfbe31997750b64f6cc39bd2'
+  fn: owner()(address)
+  is: '0x5cb8d03ac40f952c394564981d809559417bada0'
+  says: The contract has a nonzero owner
+  for: [what, evidence-2, justification, notes]
 - id: signer-code
   code: '0x30b4473aea7f72b78322a9cab9d0b2e49dd86db1'
   is: empty
@@ -101,18 +146,24 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "parithosh:01a25a85-9399, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The NFT rejects the score callback from this address; the metadata owner can disable the optional callback."
+  claims: "626afdd84ec9f4c16277fd816bb1e68d5998f8703c90e8774a63bc03d66c6cd2"
 related: []
 ---
 
 ## What happens
 
-CarpoolersMetadata accepts a call to submitScore only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Score submissions fail because the NFT expects updates from another contract. The owner can clear the NFT setting to reopen scoring. Scores then need the stored signer's ECDSA signature. If that account takes real code its signatures fail; a delegation still works.
 
 ## Evidence
 
-- [submitScore](https://etherscan.io/address/0x752b40828e443fadcfbe31997750b64f6cc39bd2#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x752b40828e443fadcfbe31997750b64f6cc39bd2#code) changes the signer; only the owner can call it.
+- After checking the signature, submitScore calls the [NFT](https://etherscan.io/address/0x6689138052228f46851ae7f5c4947892ca766343#code), which allows only another metadata contract to send updates.
+- The [owner's setters](https://etherscan.io/address/0x752b40828e443fadcfbe31997750b64f6cc39bd2#code) can clear the NFT setting and replace the signer.
 - The signer at the block is [0x30b4…6db1](https://etherscan.io/address/0x30b4473aea7f72b78322a9cab9d0b2e49dd86db1), an account without code.
 
 ## Reviewer notes
@@ -125,7 +176,7 @@ submitScore (contracts/arcade-v2/CarpoolersMetadata.sol, line 200) recovers a si
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- scoreEnabled is true, but the NFT rejects this sender, reverting the submission. Setting nftContract to zero skips the NFT existence check and both update calls.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -133,3 +184,4 @@ submitScore (contracts/arcade-v2/CarpoolersMetadata.sol, line 200) recovers a si
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: checked the NFT callback and how the owner can reopen score submission.
