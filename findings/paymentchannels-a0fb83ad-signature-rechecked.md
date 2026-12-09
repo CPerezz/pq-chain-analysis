@@ -128,6 +128,27 @@ checks:
   for:
   - evidence-2
   - what
+- id: execute-timelock
+  source: '0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83'
+  file: src/PaymentChannels.sol
+  lines:
+  - 748
+  - 775
+  has: WETH.safeTransfer(_stakerAddress, unstakeAmount);
+  says: after an already-started timelock expires, anyone pays the recorded unspent stake without another signature
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: timelock-duration
+  source: '0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83'
+  file: src/PaymentChannels.sol
+  line: 728
+  has: block.timestamp + 7 days;
+  says: starting or challenging an exit sets a seven-day timer
+  for:
+  - what
+  - notes
 - id: weth-unrecoverable
   source: '0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83'
   file: src/PaymentChannels.sol
@@ -191,23 +212,29 @@ reviews:
     no claim and no settlement, and that staker''s stakeSpentAmount and commitment nonce are 0, so only the operator''s
     own side relies on served spends (AGENTS.md: only the operator''s own money at stake). The refuter''s objection
     (unsure on whose and the rating) is resolved by these checks.'
+- who: "parithosh:01a257b2-4e96, OpenAI (GPT)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PaymentChannels.sol:689-737 rechecks challenges; 748-775 pays after an existing seven-day timer without recovery; fresh pinned reads confirm 0.5 WETH and zero claimable."
+  claims: "d9520d59b0376e3a0b967452ee707fc2959207346a03f898052b673a2bfe26b5"
 related: []
 ---
 
 ## What happens
 
-It holds 0.5 WETH, none claimable, and pays stakers' spends co-signed off chain by the staker and a notary. Settling rechecks the staker's ECDSA signature, so a staker whose account takes real code voids served spends; EIP-7702 delegation still works. Every exit needs its signature too.
+Stakers pay with co-signed spends settled by ECDSA recovery. A staker that starts a timed exit then takes real code blocks the notary's newer challenge and withdraws after seven days without another signature. It holds 0.5 WETH, none claimable.
 
 ## Evidence
 
 - [settleStakeCommitments](https://etherscan.io/address/0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83#code) recovers the staker's signature and requires it to match the staker.
-- [unstake and startTimelockedUnstake](https://etherscan.io/address/0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83#code) also require the staker's ECDSA signature; WETH is excluded from the operator's rescue.
+- [startTimelockedUnstake and executeTimelockedUnstake](https://etherscan.io/address/0xa0fb83ad673bb6f0c8ce0a0024451888dddb0e83#code) recheck signatures on challenges, but not on the final payout.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Same code as the filed 0xaffa8300 card, re-checked here. A staker stakes WETH (stake, line 534, credited at line 540). Off chain the staker and the stake notary co-sign StakeCommitments with the cumulative amount spent. settleStakeCommitments (lines 602-660), callable by anyone (line 592), recovers both signatures with OpenZeppelin ECDSA and requires the first to equal commitment.stakerAddress (line 634) before crediting totalClaimableAmount, paid to claimers on the claim notary's signature (settleClaim, lines 908-946). The notary's challenge in startTimelockedUnstake (lines 689-737) rechecks the staker signature (line 708); unstake (line 815) needs it too. Under EIP-8151 a staker with real code recovers to nothing, so its served spends cannot be settled and its stake cannot leave. WETH is unrecoverable by the operator (line 452). Not upgradeable. At the block it holds 0.5 WETH and totalClaimableAmount is 0; both notaries are 0xf7f99125..., an EOA with nonce 212.
+Same code as the filed 0xaffa8300 card, re-checked here. A staker stakes WETH (stake, line 534, credited at line 540). Off chain the staker and the stake notary co-sign StakeCommitments with cumulative spend. settleStakeCommitments (602-660), callable by anyone, requires the staker's ECDSA signature (634) before crediting totalClaimableAmount, paid to claimers on the claim notary's signature (908-946). startTimelockedUnstake (689-737) rechecks the staker signature (708), including on a notary challenge with a newer spend. A staker can start that timer on an older commitment before migrating. EIP-8151 then voids the newer signature the notary holds, but executeTimelockedUnstake (748-775) pays the stored unspent amount after seven days without recovery. Migration before starting any timer instead prevents starting one; instant unstake (815) also needs the signature. EIP-7702 delegation still recovers. WETH is unrecoverable by the operator (452). No upgrade. At the block it holds 0.5 WETH, totalClaimableAmount is 0, and both notaries are EOA 0xf7f99125... with nonce 212.
 
 ### Checks
 
@@ -221,3 +248,4 @@ Same code as the filed 0xaffa8300 card, re-checked here. A staker stakes WETH (s
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: OpenAI second reading corrects the exit claim: an already-started timelock pays without another signature.

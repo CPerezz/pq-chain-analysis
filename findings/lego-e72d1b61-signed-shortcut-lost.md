@@ -1,0 +1,158 @@
+---
+id: lego-e72d1b61-signed-shortcut-lost
+format: 2
+title: LEGO holders whose accounts take real code lose permit
+status: confirmed
+severity: INFORMATIONAL
+justification: A holder loses only the signed way, and only by moving its account to real code; the direct call
+  still works.
+category: migration-notice
+pattern: PQ-19
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xe72d1b612feb7a6dd3c1626b45227b1c56afd804'
+  name: Lego
+  code: verified
+  code_url: https://etherscan.io/address/0xe72d1b612feb7a6dd3c1626b45227b1c56afd804#code
+  copies: 2
+  family: aecf37c55c2d567233e2f432738df9ac
+  upgradeable: 'no'
+value:
+  usd: 0
+  basis: held
+activity: {}
+impact: liveness
+action: Tell holders that permit stops once their account takes real code; a direct approve call keeps working.
+evidence_level: source
+checks:
+- id: no-1271
+  bytecode: '0xe72d1b612feb7a6dd3c1626b45227b1c56afd804'
+  has: 1626ba7e
+  absent: true
+  says: the code holds no ERC-1271 isValidSignature selector
+  for:
+  - evidence-1
+  - what
+- id: no-1271-legacy
+  bytecode: '0xe72d1b612feb7a6dd3c1626b45227b1c56afd804'
+  has: 20c13b0b
+  absent: true
+  says: the code holds no legacy isValidSignature selector
+  for:
+  - evidence-1
+  - what
+- id: permit-fn
+  selector: '0xe72d1b612feb7a6dd3c1626b45227b1c56afd804'
+  fn: permit(address,address,uint256,uint256,uint8,bytes32,bytes32)
+  says: the code has the permit function
+  for:
+  - what
+- id: approve-fn
+  selector: '0xe72d1b612feb7a6dd3c1626b45227b1c56afd804'
+  fn: approve(address,uint256)
+  says: the code has a direct approve
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: permit-body
+  source: '0xe72d1b612feb7a6dd3c1626b45227b1c56afd804'
+  file: Lego.sol
+  line: 2079
+  has: permit
+  says: permit is defined here
+  for:
+  - evidence-1
+  - what
+- id: recover
+  source: '0xe72d1b612feb7a6dd3c1626b45227b1c56afd804'
+  file: Lego.sol
+  line: 2096
+  has: address signer = ECDSA.recover(hash, v, r, s);
+  says: permit recovers the signer with ECDSA
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: approve-body
+  source: '0xe72d1b612feb7a6dd3c1626b45227b1c56afd804'
+  file: Lego.sol
+  line: 1804
+  has: approve
+  says: approve is a direct call of the holder
+  for:
+  - action
+  - evidence-2
+- id: match
+  source: '0xe72d1b612feb7a6dd3c1626b45227b1c56afd804'
+  file: Lego.sol
+  line: 2097
+  has: if (signer != owner) {
+  says: the recovered address must be the holder
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: supply
+  call: '0xe72d1b612feb7a6dd3c1626b45227b1c56afd804'
+  fn: totalSupply()(uint256)
+  is: 1000000000000000000000000000
+  says: the token has a supply at this address
+  for:
+  - what
+- id: symbol
+  call: '0xe72d1b612feb7a6dd3c1626b45227b1c56afd804'
+  fn: symbol()(string)
+  is: LEGO
+  says: the token's symbol is LEGO
+  for:
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: LOW
+  pattern: PQ-19
+reviews:
+- who: "reader-13"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: permit (Lego.sol:2079) checks ECDSA.recover (2096) == owner (2097) with no ERC-1271 path, and approve (1804) remains a direct call for the same act: PQ-19."
+  claims: "2548b36a08dcc3d0b38cdd35f63bc8c395b7baaffe91d4f6bfa9e51656492f71"
+related: []
+---
+
+## What happens
+
+The LEGO token lets a holder approve a spender with an ECDSA-signed permit or with a direct approve call. A holder whose account takes real code can no longer use permit; an EIP-7702 delegation keeps working.
+
+## Evidence
+
+- [permit](https://etherscan.io/address/0xe72d1b612feb7a6dd3c1626b45227b1c56afd804#code) recovers the signer with ECDSA and requires it to equal the holder; the code never asks the holder's account.
+- [approve](https://etherscan.io/address/0xe72d1b612feb7a6dd3c1626b45227b1c56afd804#code) sets the caller's own allowance without a signature.
+
+## Reviewer notes
+
+### Mechanism
+
+permit (Lego.sol, line 2079) builds its digest and recovers the signer on line 2096; the recovered address must equal the holder (line 2097) before the allowance is set. approve (Lego.sol, line 1804) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Ruled out: an ERC-1271 or code-test path for holders with code: neither selector is in the code, and the source of permit has no such branch.
+- Ruled out: another signed function left out of this card: no function in the source recovers a signature except permit and the ECDSA library they call.
+- Ruled out: an unused copy: totalSupply() at this address is 1,000,000,000,000,000,000,000,000,000 base units.
+- Ruled out: Written by the shortcut recipe: the reasoning is that of the permit and delegateBySig cards authors wrote and refuters checked; the source lines, the symbol and the supply were read at this contract and every check was run here. No author or refuter read this contract.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-09: reviewed again and rewritten from checks that were re-run.

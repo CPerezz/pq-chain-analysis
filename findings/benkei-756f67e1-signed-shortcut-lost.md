@@ -82,12 +82,22 @@ checks:
 - id: approve-body
   source: '0x756f67e1cd4a1e3df71786f2215fe7106ac3e7aa'
   file: Benkei.sol
-  line: 2212
+  line: 3344
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-sets
+  source: '0x756f67e1cd4a1e3df71786f2215fe7106ac3e7aa'
+  file: Benkei.sol
+  line: 3349
+  has: '_allowedFragments[msg.sender][spender] = value;'
+  says: the token's own approve sets the caller's allowance where permit sets it
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: supply
   call: '0x756f67e1cd4a1e3df71786f2215fe7106ac3e7aa'
   fn: totalSupply()(uint256)
@@ -110,7 +120,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Benkei.approve (Benkei.sol:3344) overrides ERC20.approve and writes _allowedFragments (line 3349), which permit writes (line 3435)"
+  claims: "e9fcb3092797f1f9affa0573d5da88558f578a7feb51d133147a6b8e494c01af"
 related: []
 ---
 
@@ -127,7 +143,7 @@ The BNK token lets a holder approve a spender with an ECDSA-signed permit or wit
 
 ### Mechanism
 
-permit (Benkei.sol, line 3405) builds its digest and recovers the signer on line 3434; the recovered address must equal the holder (line 3434) before the allowance is set. approve (Benkei.sol, line 2212) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (Benkei.sol, line 3405) builds its digest and recovers the signer on line 3434; the recovered address must equal the holder (line 3434) before the allowance is set. approve (Benkei.sol, line 3344), the token's own approve, sets the caller's allowance on line 3349, the allowance permit sets. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -141,3 +157,4 @@ permit (Benkei.sol, line 3405) builds its digest and recovers the signer on line
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the function that runs at this address, not another body of it in the source.
