@@ -14,6 +14,7 @@ block: 26438999
 contract:
   address: '0x4a120309140c49203f884bbae4907876d95191b7'
   name: SettlementSale
+  project: echo
   code: verified
   code_url: https://etherscan.io/address/0xb8563f7bee7fbf68f8b09c97ee4a13dc6c6943ee#code
   proxy_of: '0xb8563f7bee7fbf68f8b09c97ee4a13dc6c6943ee'
@@ -190,6 +191,14 @@ checks:
   says: under EIP-8151 a successful recovery costs more than today
   for:
   - what
+- id: team
+  source: '0xb8563f7bee7fbf68f8b09c97ee4a13dc6c6943ee'
+  file: 'src/sales/SettlementSale.sol'
+  line: 122
+  has: '@custom:security-contact security@echo.xyz'
+  says: 'the contract''s security contact is at echo.xyz'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -214,6 +223,12 @@ reviews:
     candidate (no more-gas run). Narrowed to bids estimated before activation with little spare; action: re-estimate,
     resend before the permit expires or get a new permit. Supersedes the removed implementation card. Refuter agreed
     with no objection.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team echo: SettlementSale.sol line 122 of the verified source reads \"@custom:security-contact security@echo.xyz\"; the card's other checks still hold on the node."
+  claims: "d917fbf8c5b22015c434253748aeb2b198387644c7e543724d8e29ed143fe28f"
 related: []
 ---
 
@@ -235,6 +250,7 @@ The clone DELEGATECALLs SettlementSale 0xb856…43ee with GAS: the sale code get
 
 ### Checks
 
+- Team: SettlementSale.sol line 122 reads "security@echo.xyz".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a gas amount fixed in the code: the recovery is the ecrecover builtin with all remaining gas, and the clone delegates with GAS.
 - Ruled out: a bundled signed step: both bids call replaceBidWithApproval, which checks only the purchase permit; the token transferFrom checks no signature.

@@ -13,6 +13,7 @@ block: 26438999
 contract:
   address: '0xda5e1988097297dcdc1f90d4dfe7909e847cbef6'
   name: WorldLibertyFinancialV4
+  project: world-liberty-financial
   code: verified
   code_url: https://etherscan.io/address/0x73fe14ff5a25e4363a72828cccd8444f0748fde7#code
   proxy_of: '0x73fe14ff5a25e4363a72828cccd8444f0748fde7'
@@ -81,6 +82,14 @@ checks:
   for:
   - evidence-1
   - what
+- id: team
+  source: '0x73fe14ff5a25e4363a72828cccd8444f0748fde7'
+  file: 'contracts/wlfi/WorldLibertyFinancialV4.sol'
+  line: 12
+  has: '@title WorldLibertyFinancialV4'
+  says: 'the contract''s title is World Liberty Financial''s'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -103,6 +112,12 @@ reviews:
     a real election sent with today''s gas limit fails; the same call with more gas succeeds. Re-estimate gas limits
     for voucher calls under EIP-8151; this election used 3,100 more gas, 1,192 above LOW PQ-18 (confirmed), re-rated
     from the old unrated entry. Refuter agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team world-liberty-financial: WorldLibertyFinancialV4.sol line 12 of the verified source reads \"@title WorldLibertyFinancialV4\"; the card's other checks still hold on the node."
+  claims: "8d143522f15901eefeb9a563e70f0a0f8df2005c7a9573f1f4bba9adb4bb4ef0"
 related: []
 ---
 
@@ -122,6 +137,7 @@ electVestingUpdate (WorldLibertyFinancialV3.sol lines 66-73) hashes the election
 
 ### Checks
 
+- Team: line 12 of contracts/wlfi/WorldLibertyFinancialV4.sol in the verified source reads "@title WorldLibertyFinancialV4".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a gas amount fixed in the code: the recovery forwards all remaining gas.
 - Ruled out: the authorized signer's own migration: that is the token's separate signer notice.

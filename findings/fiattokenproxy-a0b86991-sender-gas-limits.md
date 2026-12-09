@@ -13,6 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  project: circle
   name: FiatTokenV2_2
   code: verified
   code_url: https://etherscan.io/address/0x43506849d7c04f9138d1a2050bbf3a0c054402dd#code
@@ -218,6 +219,14 @@ checks:
   for:
   - action
   - evidence-3
+- id: team
+  source: '0x43506849d7c04f9138d1a2050bbf3a0c054402dd'
+  file: contracts/v2/FiatTokenV2_2.sol
+  line: 4
+  has: 'Copyright (c) 2023, Circle Internet Financial, LLC.'
+  says: the source's copyright line names Circle
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -241,6 +250,12 @@ reviews:
     yet failing about 745 below their limits. A third relayer''s permit (0x9f2b80e0…) fails the same way. Claude
     corrected the action twice and evidence-3 once after refuters; a fresh refuter agrees on the final card, the
     second refuter on the rest. Claude read the sheet.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "eb869d406ced907369ddd0a315712b5faecf6cc6c786c702213ef99a7ad2107f"
 related: []
 ---
 
@@ -262,6 +277,7 @@ The proxy delegates every call with all gas to the implementation in the zeppeli
 
 ### Checks
 
+- Team: line 4 of FiatTokenV2_2.sol in the verified source reads "Copyright (c) 2023, Circle Internet Financial, LLC.".
 - Header facts: this address alone, at block 26,438,999; 126 addresses run this code.
 - Ruled out: a gas amount fixed in code: the proxy delegatecall forwards all gas, SignatureChecker staticcalls the signer without a gas argument, and both replays pass under EIP-8151 with 300,000 more gas.
 - Ruled out: another signed step failing in the same transaction: both transactions are direct calls to USDC with a single transferWithAuthorization and one signer.
