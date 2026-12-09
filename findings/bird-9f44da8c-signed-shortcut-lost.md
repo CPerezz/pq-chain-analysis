@@ -82,12 +82,22 @@ checks:
 - id: approve-body
   source: '0x9f44da8cda4fce00f144a8a8fee04902971da889'
   file: BIRD.sol
-  line: 3056
+  line: 4138
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-sets
+  source: '0x9f44da8cda4fce00f144a8a8fee04902971da889'
+  file: BIRD.sol
+  line: 4143
+  has: '_allowances[msg.sender][spender] = value;'
+  says: the token's own approve sets the caller's allowance where permit sets it
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: supply
   call: '0x9f44da8cda4fce00f144a8a8fee04902971da889'
   fn: totalSupply()(uint256)
@@ -110,7 +120,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BIRD.approve (BIRD.sol:4138) overrides ERC20.approve and writes _allowances (line 4143), which permit writes (line 4229)"
+  claims: "6db1b2d21ff622240145d70670d595bfa2e15839b1f54b39b63f518e72de6360"
 related: []
 ---
 
@@ -127,7 +143,7 @@ The BIRD token lets a holder approve a spender with an ECDSA-signed permit or wi
 
 ### Mechanism
 
-permit (BIRD.sol, line 4199) builds its digest and recovers the signer on line 4228; the recovered address must equal the holder (line 4228) before the allowance is set. approve (BIRD.sol, line 3056) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (BIRD.sol, line 4199) builds its digest and recovers the signer on line 4228; the recovered address must equal the holder (line 4228) before the allowance is set. approve (BIRD.sol, line 4138), the token's own approve, sets the caller's allowance on line 4143, the allowance permit sets. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -141,3 +157,4 @@ permit (BIRD.sol, line 4199) builds its digest and recovers the signer on line 4
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the function that runs at this address, not another body of it in the source.
