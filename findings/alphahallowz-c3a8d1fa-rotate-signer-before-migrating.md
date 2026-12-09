@@ -4,7 +4,7 @@ format: 2
 title: 'AlphaHallowz: replace a signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Signed claims are sold out. If the admin raises the cap, claim signatures from a signer with real code fail.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -80,6 +80,44 @@ checks:
   - evidence-3
   - justification
   - what
+- id: claim-cap
+  source: '0xc3a8d1fa3ff6f5b9394d265951416285a366841e'
+  file: contracts/AlphaHallowz.sol
+  lines: [86, 95]
+  has: totalSupply() + amount > collectionSize
+  says: A signed claim must fit under the collection cap
+  for: [what, evidence-1, justification, notes]
+- id: minted
+  call: '0xc3a8d1fa3ff6f5b9394d265951416285a366841e'
+  fn: totalSupply()(uint256)
+  is: 5500
+  says: Supply is 5,500
+  for: [what, evidence-1, justification, notes]
+- id: cap
+  call: '0xc3a8d1fa3ff6f5b9394d265951416285a366841e'
+  fn: collectionSize()(uint256)
+  is: 5500
+  says: The collection cap is 5,500
+  for: [what, evidence-1, justification, notes]
+- id: cap-setter
+  source: '0xc3a8d1fa3ff6f5b9394d265951416285a366841e'
+  file: contracts/AlphaHallowz.sol
+  lines: [125, 127]
+  has: collectionSize = _collectionSize;
+  says: The default admin can raise the cap
+  for: [what, evidence-2, justification, notes]
+- id: cap-admin
+  call: '0xc3a8d1fa3ff6f5b9394d265951416285a366841e'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0x0000000000000000000000000000000000000000000000000000000000000000', '0xa998ef3143df1abccf48acf4f62175e6ba330901']
+  is: true
+  says: This account holds the default admin role
+  for: [what, evidence-2, notes]
+- id: cap-admin-code
+  code: '0xa998ef3143df1abccf48acf4f62175e6ba330901'
+  is: empty
+  says: The default admin is an account without code
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -87,18 +125,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a85-9399, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 5,500 claim slots are filled; the verified cap setter is controlled by a live default administrator."
+  claims: "d6ca3bf16e6cb359f50f9f68f64cc9a30276d536891fea1e299d5031e7f0dc58"
 related: []
 ---
 
 ## What happens
 
-AlphaHallowz checks an ECDSA signature in _validateClaim and accepts only a holder of its signing role. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. grantRole changes who may sign.
+AlphaHallowz's signed claims are sold out. The admin can raise the cap. If claims reopen, a signer that takes real code cannot authorize them. The admin can grant the signing role to another key first, and EIP-7702 delegations still work.
 
 ## Evidence
 
-- [_validateClaim](https://etherscan.io/address/0xc3a8d1fa3ff6f5b9394d265951416285a366841e#code) recovers the signature with ECDSA and accepts only a holder of its signing role; the code never asks that account.
-- [grantRole](https://etherscan.io/address/0xc3a8d1fa3ff6f5b9394d265951416285a366841e#code) changes who may sign.
+- [Claim](https://etherscan.io/address/0xc3a8d1fa3ff6f5b9394d265951416285a366841e#code) checks an ECDSA signature and the exhausted 5,500-token collection cap.
+- The admin can [raise the cap and grant the signing role](https://etherscan.io/address/0xc3a8d1fa3ff6f5b9394d265951416285a366841e#code).
 - The address recovered in its latest signature check on record is [0x98cb…90b0](https://etherscan.io/address/0x98cb0466d9fa05e13ee052cc101ef63ae7aa90b0), an account without code.
 
 ## Reviewer notes
@@ -111,7 +155,7 @@ _validateClaim (contracts/AlphaHallowz.sol, line 188) recovers a signer on line 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-09-01, recovering 0x98cb…90b0; 1 transactions called the address in the 90 days before the block.
+- No positive signed claim fits under the cap at line 88: supply and cap are both 5,500. An account without code holds the default admin role and can raise the cap (125–127). Unsigned mint spends Soulz; it does not redeem a signed claim.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +163,4 @@ _validateClaim (contracts/AlphaHallowz.sol, line 188) recovers a signer on line 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: recorded the sold-out signed claims and the admin's ability to raise the cap.

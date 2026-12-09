@@ -4,7 +4,7 @@ format: 2
 title: 'Claiming: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: "The claim contract has no THINK to pay out. Funding it can reopen the signed claim."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,72 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-1
+  source: '0x97b267dccef3d777518f3f36428df24428125075'
+  file: src/Claiming.sol
+  line: 85
+  has: ThinkToken.safeTransfer(receiver, amount)
+  says: The direct claim pays from this contract
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-2
+  source: '0x97b267dccef3d777518f3f36428df24428125075'
+  file: src/Claiming.sol
+  line: 97
+  has: ThinkToken.safeTransfer
+  says: The staking path draws on the same balance
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-3
+  source: '0x97b267dccef3d777518f3f36428df24428125075'
+  file: src/Claiming.sol
+  line: 146
+  has: onlyRole(MANAGER_ROLE)
+  says: A manager can deposit
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-4
+  source: '0x97b267dccef3d777518f3f36428df24428125075'
+  file: src/Claiming.sol
+  line: 147
+  has: ThinkToken.safeTransferFrom
+  says: Deposits fund this contract
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-5
+  call: '0x97b267dccef3d777518f3f36428df24428125075'
+  fn: ThinkToken()(address)
+  is: '0xf9ff95468cb9a0cd57b8542bbc4c148e290ff465'
+  says: The token both paths transfer
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-6
+  call: '0xf9ff95468cb9a0cd57b8542bbc4c148e290ff465'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x97b267dccef3d777518f3f36428df24428125075'
+  is: 0
+  says: The contract holds none of the required token
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -107,16 +173,22 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verifySignature (src/Cryptography.sol:22-23) compares the ECDSA recovery with the stored signer 0xafb3\u2026f69d, which has no code; MULTISIG_ROLE can change it with setSigner (src/Claiming.sol:129)."
   claims: "61f08c7cd837bb1cfaeab257331b8b2fe373abe93908dba4b47e8168fddc835b"
+- who: "parithosh:01a25a85-9399, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both payout paths draw from the same empty THINK balance; deposits replenish that balance."
+  claims: "0b3bb38b6a741f822aa84f2343721a671a4eb1e156a0ae8d55b54325e7e35cf1"
 related: []
 ---
 
 ## What happens
 
-Claiming checks an ECDSA signature in verifySignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Neither a direct claim nor a claim to stake can transfer a positive amount because Claiming holds no THINK. Funding the contract restores the balance needed for a signed claim. If the signer then takes real code its ECDSA signatures fail; an EIP-7702 delegation still works.
 
 ## Evidence
 
-- [verifySignature](https://etherscan.io/address/0x97b267dccef3d777518f3f36428df24428125075#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
+- [claim and claimToStake](https://etherscan.io/address/0x97b267dccef3d777518f3f36428df24428125075#code) both transfer THINK from the claim contract, which has a zero balance.
 - [setSigner](https://etherscan.io/address/0x97b267dccef3d777518f3f36428df24428125075#code) changes the signer; only a role holder can call it.
 - The signer at the block is [0xafb3…f69d](https://etherscan.io/address/0xafb3aa16e3e420f5c9e0cf1bf8db42fb81abf69d), an account without code.
 
@@ -130,7 +202,7 @@ verifySignature (src/Cryptography.sol, line 17) recovers a signer on line 22 and
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The ordinary claim avoids the staking vault but still transfers the same token. A manager can deposit THINK; direct token funding also supplies the balance.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -138,3 +210,4 @@ verifySignature (src/Cryptography.sol, line 17) recovers a signer on line 22 and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: checked the signed path at the card block and recorded its reopening condition.

@@ -1,0 +1,171 @@
+---
+id: preimageoracle-70a3e311-fault-proof-blob-opening
+format: 2
+title: BOB's standard fault proofs can be won on a forged blob opening
+status: confirmed
+severity: LOW
+justification: A batcher setting (calldata, not blobs) protects new batches; posted blobs stay disputable until windows close.
+category: classical-exposure
+pattern: PQ-8
+study:
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: "0x70a3e3112467e177585ef070b63521c9368f9aa1"
+  name: "PreimageOracle"
+  project: bob
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x70a3e3112467e177585ef070b63521c9368f9aa1#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin:
+value:
+  usd: 1731881
+  whose: users
+  basis: escrow
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: Have the batcher post data as calldata, not blobs, and let disputes over earlier blobs run out their windows before KZG can break.
+evidence_level: source
+primitive: kzg
+checks:
+- id: loader
+  selector: "0x70a3e3112467e177585ef070b63521c9368f9aa1"
+  fn: loadBlobPreimagePart(uint256,uint256,bytes,bytes,uint256)
+  says: "the contract has the function that loads one value of a blob"
+  for: [what, evidence-1]
+- id: kzg-call
+  source: "0x70a3e3112467e177585ef070b63521c9368f9aa1"
+  file: src/cannon/PreimageOracle.sol
+  lines: [346, 362]
+  has: "0x0A, // point evaluation precompile address"
+  says: "the value is accepted when the point-evaluation precompile accepts its KZG opening, and refused otherwise"
+  for: [what, evidence-1]
+- id: stores-y
+  source: "0x70a3e3112467e177585ef070b63521c9368f9aa1"
+  file: src/cannon/PreimageOracle.sol
+  lines: [374, 393]
+  has: "mstore(add(ptr, 0x08), _y)"
+  says: "the claimed value y is what gets stored as the preimage"
+  for: [what, evidence-1]
+- id: read
+  source: "0x70a3e3112467e177585ef070b63521c9368f9aa1"
+  file: src/cannon/PreimageOracle.sol
+  lines: [134, 147]
+  has: "dat_ = preimageParts[_key][_offset];"
+  says: "readPreimage returns the stored value"
+  for: [what]
+- id: vm-reads
+  source: "0xb6b6342ff75b4213cbf101c135f1fc33695acc13"
+  file: src/cannon/libraries/MIPS64Syscalls.sol
+  line: 286
+  has: "_args.oracle.readPreimage(_args.preimageKey, _args.preimageOffset)"
+  says: "the VM's on-chain step takes the preimage from its oracle"
+  for: [what, notes]
+- id: vm-oracle
+  call: "0xb6b6342ff75b4213cbf101c135f1fc33695acc13"
+  fn: oracle()(address)
+  is: "0x70a3e3112467e177585ef070b63521c9368f9aa1"
+  says: "that VM's oracle is this contract"
+  for: [what, evidence-2]
+- id: game-vm
+  call: "0x8220ce00471974d924e4914a849266b0daf8ed67"
+  fn: vm()(address)
+  is: "0xb6b6342ff75b4213cbf101c135f1fc33695acc13"
+  says: "BOB's game created before the block runs this VM"
+  for: [what, evidence-2]
+- id: permissioned
+  call: "0x8220ce00471974d924e4914a849266b0daf8ed67"
+  fn: proposer()(address)
+  is: "0x7cb1022d30b9860c36b243e7b181a1d46f618c69"
+  says: "BOB's standard Cannon game names a proposer: only permissioned actors play it"
+  for: [justification, evidence-2]
+- id: respected
+  call: "0x8adee124447435fe03e3cd24df3f4cae32e65a3e"
+  fn: respectedGameType()(uint32)
+  is: 1
+  says: "BOB's portal currently trusts game type 1, the standard Cannon game that uses this oracle"
+  for: [justification, notes]
+- id: in-use
+  logs: "0x96123dbfc3253185b594c6a7472ee5a21e9b1079"
+  topic: "0x5b565efe82411da98814f356d0e7bcb8f0219b8d970307c5afb4a6903a8b2e35"
+  from: 26431999
+  to: 26438999
+  min: 1
+  says: "BOB's factory created dispute games in the day before the block"
+  for: [justification, notes]
+- id: batcher
+  call: "0xacb886b75d76d1c8d9248cfddfa09b70c71c5393"
+  fn: batcherHash()(bytes32)
+  is: "0x00000000000000000000000008f9f14ff43e112b18c96f0986f28cb1878f1d11"
+  says: "BOB's SystemConfig names its batcher"
+  for: [evidence-3, notes]
+- id: blob
+  tx: "0xc3498730248adebf4f6308ca17d3d89be28f9f52921d645f30266ebe157061bd"
+  to: "0x3a75346f81302aac0333fb5dcdd407e12a6cfa83"
+  ok: true
+  says: "a batch to BOB's inbox before the block, sent by that batcher as a type-3 transaction with one blob"
+  for: [evidence-3, what]
+- id: calldata-path
+  ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/blob_data_source.go#L128-L131"
+  says: "the rollup node reads a batcher's non-blob transactions as calldata batches: blobs can stop with no contract change"
+  for: [action, justification]
+sources:
+- who: "CPerezz:01a257fe"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:346-393 stores y once 0x0a accepts; BOB respectedGameType 1 game -> VM 0xb6b6342f -> this oracle; cited batch is type-3 from BOB's batcher"
+  claims: "1648f0c870ef536ae46aeaf0fd50478e1f4b23c79aaa4134e9194843d362c698"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:346-393 stores y once 0x0a accepts; BOB respectedGameType 1 game -> VM 0xb6b6342f -> this oracle; cited batch is type-3 from BOB's batcher"
+  claims: "e0077b1e8160b0dfb038e98c991eb50328d5898bb9a249824784a6df44573729"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:346-393 stores y once 0x0a accepts; BOB respectedGameType 1 game -> VM 0xb6b6342f -> this oracle; cited batch is type-3 from BOB's batcher"
+  claims: "db9fb75d9e0cc4dbaa7e1557ca978f0ca1621bdbd0e5aa567223965b40bdc4f0"
+related: [preimageoracle-70a3e311-fault-proof-precompile]
+---
+
+## What happens
+
+BOB's fault proofs read L1 blob data from this contract, which stores a value once the KZG point-evaluation check accepts it. Whoever holds the setup's secret can store a false value for a batch posted as a blob, and the dispute follows it.
+
+## Evidence
+
+- Lines 306-393 of the [verified source](https://sourcify.dev/server/repo-ui/1/0x70a3e3112467e177585ef070b63521c9368f9aa1) store the claimed value once precompile 0x0a accepts its KZG opening.
+- BOB's standard game runs a VM that reads this contract and names a permissioned proposer ([game](https://etherscan.io/address/0x8220ce00471974d924e4914a849266b0daf8ed67#readContract)).
+- BOB's batcher posts its batches as blobs ([a batch before the block](https://etherscan.io/tx/0xc3498730248adebf4f6308ca17d3d89be28f9f52921d645f30266ebe157061bd)).
+
+## Reviewer notes
+
+### Mechanism
+
+The fault-proof program rebuilds each blob of a batcher transaction from 4,096 field elements, each asked by a type-5 key (commitment and evaluation point). `loadBlobPreimagePart` stores y for that key once precompile 0x0a accepts the opening (commitment, z, y, proof); nothing else checks y. The MIPS64 VM's step reads the stored value through `readPreimage`, and the game's last step settles on it. With the ceremony's secret, an opening for any y verifies, so a player can make the program see fabricated blob data.
+
+### Checks
+
+Separate root issue from [[preimageoracle-70a3e311-fault-proof-precompile]]: that card is the stored ecrecover answer (an L1 signer check); this one is the KZG opening of blob values, a different call on this same contract. BOB's dispute game factory also registers a KZG-based game implementation (`KailuaGame`); the portal's `respectedGameType()` names type 1, this standard Cannon game, not the Kailua type.
+
+- BOB's portal and bridge holdings from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json).
+- Rating: the batcher is one known, already-identified operator, and can post calldata instead with no contract change. LOW, matching the OP Mainnet card on the same mechanism.
+- Dispute window: switching to calldata stops new blob dependence only; a dispute that can still reference a blob posted earlier stays open to a forged opening until its window closes (#481 second reading).
+
+### History
+
+- 2026-12-09: reported (KZG openings in fault proofs, a root issue separate from the ecrecover card on the same contract).

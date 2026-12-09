@@ -249,7 +249,9 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:w
 ```
 
 - Open the pull request when it is ready: a draft never starts the gate (marking it ready does). Your first pull
-  request waits until the lead lets its checks run (GitHub holds a first-time contributor's workflows).
+  request waits until the lead lets its checks run (GitHub holds a first-time contributor's workflows). Keep it a
+  draft while you still add to it: once it is ready the gate may merge it within minutes, and a commit pushed after
+  the merge stays out of `main`. Anything you find after that goes in a new pull request.
 - Pull requests of different participants never touch the same file: a lane writes only its rows' cards and its own
   queue files (under its name in `review/state/`, `review/ledger/` and `review/added/`). One open pull request per lane
   at a time.

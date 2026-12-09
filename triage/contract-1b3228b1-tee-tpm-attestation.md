@@ -1,0 +1,250 @@
+---
+id: contract-1b3228b1-tee-tpm-attestation
+format: 2
+title: TPM attestation gate admits a prover on a forged Google RSA root certificate
+status: candidate
+severity: MEDIUM
+justification: The gate admits TEE provers on Google's RSA-rooted TPM chain; a real fix needs Google's PQ roots plus contract changes
+category: classical-exposure
+pattern: PQ-10
+study:
+as_of: 2026-12-08
+block: 26588000
+contract:
+  address: "0x1b3228b15f34d1e08181c5740a9475226e5c465b"
+  name:
+  project:
+  label:
+  code: decompiled
+  code_url: code/b1238e41ec64f5573a264804c54808261a688eac4d25e87304e7601a4eb24c68.sol
+  proxy_of: "0xe0e862f25d6209d48164a4f0da7ea624152e7432"
+  copies: 1
+  family:
+  upgradeable: "yes"
+  admin: "0xb083baa19681eefad1ce0a0d90b887f00948fbc3"
+value:
+  usd: 0
+  whose:
+  basis: held
+activity:
+  txs_90d: 20
+  last: 2026-12-01
+impact: funds-loss
+action: Re-pin the TPM root and swap the quote verifiers once Google and Intel issue post-quantum certificate chains.
+evidence_level: bytecode
+primitive: rsa
+checks:
+- id: proxy-code
+  code: "0x1b3228b15f34d1e08181c5740a9475226e5c465b"
+  is: contract
+  bytes: 184
+  says: the proxy is a thin 184-byte contract that holds no logic
+  for: [what]
+- id: impl-slot
+  storage: "0x1b3228b15f34d1e08181c5740a9475226e5c465b"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0xe0e862f25d6209d48164a4f0da7ea624152e7432"
+  says: the standard EIP-1967 implementation slot holds the unverified gate logic
+  for: [what, proxy_of]
+- id: gate-owner
+  call: "0x1b3228b15f34d1e08181c5740a9475226e5c465b"
+  fn: owner()(address)
+  is: "0xb083baa19681eefad1ce0a0d90b887f00948fbc3"
+  says: one owner key controls the gate
+  for: [justification, admin, evidence-3]
+- id: owner-nonce
+  nonce: "0xb083baa19681eefad1ce0a0d90b887f00948fbc3"
+  is: 9
+  says: the owner key has sent nine transactions, so it is live
+  for: [justification, evidence-3]
+- id: dcap-dep
+  call: "0x1b3228b15f34d1e08181c5740a9475226e5c465b"
+  fn: dcapAttestation()(address)
+  is: "0x0387ab2edab2a138a43437e36af63689bb7030f4"
+  says: the gate's Intel DCAP quote verifier
+  for: [what]
+- id: tpm-dep
+  call: "0x1b3228b15f34d1e08181c5740a9475226e5c465b"
+  fn: tpmAttestation()(address)
+  is: "0x8efe171739157aed847415714d1069764f8bb4f7"
+  says: the gate's TPM attestation verifier, the contract that pins the root
+  for: [what]
+- id: snp-dep
+  call: "0x1b3228b15f34d1e08181c5740a9475226e5c465b"
+  fn: snpAttestation()(address)
+  is: "0x000000000000000000000000000000000000dead"
+  says: the AMD SEV-SNP verifier slot is disabled
+  for: [notes]
+- id: entry
+  selector: "0xe0e862f25d6209d48164a4f0da7ea624152e7432"
+  fn: verifyAttestationAndGetMeasurementHash(uint8,uint8,uint8,bytes,(bytes,bytes,(uint256,bytes32,bytes32[],uint256[],bool)[],bytes,bytes,bytes[]))
+  says: the gate's entry takes a TEE report and returns its measurement hash
+  for: [what]
+- id: tpm-quote-fn
+  selector: "0xe0e862f25d6209d48164a4f0da7ea624152e7432"
+  fn: verifyTpmQuote(bytes,bytes,bytes[])
+  says: the gate forwards a TPM quote, its signature and its certificate chain
+  for: [what, evidence-2]
+- id: pcr-fn
+  selector: "0xe0e862f25d6209d48164a4f0da7ea624152e7432"
+  fn: checkPcrMeasurements(bytes,(uint256,bytes32,bytes32[],uint256[],bool)[])
+  says: the gate checks the report's PCR measurements
+  for: [what]
+- id: final-hash-fn
+  selector: "0xe0e862f25d6209d48164a4f0da7ea624152e7432"
+  fn: toFinalMeasurement((uint256,bytes32,bytes32[],uint256[],bool)[])
+  says: the verifier computes the final measurement hash the gate returns
+  for: [what]
+- id: update-deps
+  selector: "0xe0e862f25d6209d48164a4f0da7ea624152e7432"
+  fn: updateDependencies(address,address,address)
+  says: an owner-only function can swap all three verifiers without an upgrade
+  for: [justification, action, evidence-3]
+- id: upgrade
+  selector: "0xe0e862f25d6209d48164a4f0da7ea624152e7432"
+  fn: upgradeTo(address)
+  says: the gate logic is UUPS-upgradeable
+  for: [justification, upgradeable, evidence-3]
+- id: dcap-call
+  bytecode: "0xe0e862f25d6209d48164a4f0da7ea624152e7432"
+  has: "0x631c6c240560e11b"
+  says: the gate computes selector 0x38d8480a verifyAndAttestOnChain(bytes) as a shifted constant, for its call to the DCAP verifier
+  for: [what, evidence-2]
+- id: pinned-root
+  call: "0x8efe171739157aed847415714d1069764f8bb4f7"
+  fn: verifiedCA(bytes32)(bool)
+  args: ["0x34819dc9e0ba50b51d5db55436c6a1c87e0e1105774e2b65ca8a1321986493e8"]
+  is: true
+  says: the TPM verifier trusts the keccak256 of Google's EK/AK CA Root certificate
+  for: [what, evidence-1]
+- id: tpm-owner
+  call: "0x8efe171739157aed847415714d1069764f8bb4f7"
+  fn: owner()(address)
+  is: "0xdd0ea8f770ce80e49fd51951185f55048f200217"
+  says: the account that pinned the root through addCA, which is owner-only
+  for: [notes, evidence-3]
+- id: addca-tx
+  tx: "0x66c9d5a314f914a944606f8a1b4401ad18ad936c6ef9d977d77ea321949c9c61"
+  to: "0x8efe171739157aed847415714d1069764f8bb4f7"
+  ok: true
+  says: the transaction that pinned the root, sent by the verifier's owner
+  for: [evidence-3]
+- id: addca-logs
+  logs: "0x8efe171739157aed847415714d1069764f8bb4f7"
+  topic: "0xd461c913fce314baf01ff0a42420ced03018026a298b95ad3ec46f4604ec451c"
+  from: 26089860
+  count: 1
+  says: exactly one root CA certificate has ever been pinned, and none removed
+  for: [evidence-1]
+- id: quote-verified-logs
+  logs: "0x8efe171739157aed847415714d1069764f8bb4f7"
+  topic: "0x2c17d3d94d8af4f1c0c204587ea9a4b36d46e7de6c5cd7a60789cfee51d2f54b"
+  from: 26091663
+  count: 18
+  says: 18 TPM quotes have been verified between the first attestation and the pinned block
+  for: [what, evidence-2]
+- id: relay-tx
+  tx: "0xb3114fa97f5d0c94f273afeb5fdc2ffbcd49e175e38595814bbdcbd042eef3b5"
+  to: "0xd7259ac28bfbc26555a5cbafac117af20fe0233b"
+  ok: true
+  says: a prover's attestation submitted through the messenger that calls this gate succeeded
+  for: [evidence-2]
+- id: messenger-verifier
+  call: "0xd7259ac28bfbc26555a5cbafac117af20fe0233b"
+  fn: verifier()(address)
+  is: "0x1b3228b15f34d1e08181c5740a9475226e5c465b"
+  says: the messenger routes every attestation through this gate
+  for: [what, evidence-2]
+- id: tpm-ak-from-chain
+  source: "0x8efe171739157aed847415714d1069764f8bb4f7"
+  file: src/TpmAttestation.sol
+  line: 81
+  has: CertPubkey memory akPub = verifyCertChain(akCertchain);
+  says: the key that signs the quote must come from a verified certificate chain
+  for: [what, evidence-1]
+- id: quote-sig
+  source: "0x8efe171739157aed847415714d1069764f8bb4f7"
+  file: src/TpmAttestation.sol
+  lines: [306, 307]
+  has: "address verifier = sigAlgo.scheme == TPMConstants.TPM_ALG_ECDSA ? p256 : address(0); bool result = akPub.verifySignature(sigAlgo, tpmQuote, sig, verifier);"
+  says: the attestation key signs the quote, RSA or P-256 according to its key
+  for: [what]
+- id: sig-event
+  source: "0x8efe171739157aed847415714d1069764f8bb4f7"
+  file: src/TpmAttestation.sol
+  line: 267
+  has: emit TpmSignatureVerified(keccak256(tpmQuote));
+  says: one event is emitted per verified quote, the 18 counted on chain
+  for: [evidence-2]
+- id: addca
+  source: "0x8efe171739157aed847415714d1069764f8bb4f7"
+  file: src/bases/CertChainRegistry.sol
+  lines: [92, 101]
+  has: function addCA(bytes calldata ca) public override onlyOwner { bytes32 key = keccak256(ca); _verifyCertificateConstraints(ca, false, 0); _requireCertificateNotRevoked(ca, _computeRevocationScope(ca)); CertPubkey memory issuer = LibX509.getPubkey(ca); bool result = verifyCertSignature(ca, issuer); require(result, InvalidSignature()); verifiedCA[key] = true; emit AddCA(ca);
+  says: only the owner can pin a root certificate, by the keccak256 of its DER bytes
+  for: [evidence-1, evidence-3]
+- id: chain-root-check
+  source: "0x8efe171739157aed847415714d1069764f8bb4f7"
+  file: src/bases/CertChainRegistry.sol
+  lines: [385, 391]
+  has: function verifyCertChain(bytes[] calldata certs) public returns (CertPubkey memory) { uint256 certLen = certs.length; require(certLen > 0 && certLen < 5, InvalidCertChainLength()); bytes32[] memory bindingHashes = LibX509.getCertChainHashes(certs); if (!verifiedCA[bindingHashes[bindingHashes.length - 1]]) { revert RootCaNotAtEndOfChain();
+  says: a chain is accepted only when its last certificate's hash is a pinned root
+  for: [evidence-1]
+- id: rsa-branch
+  source: "0x8efe171739157aed847415714d1069764f8bb4f7"
+  file: src/lib/LibX509Verify.sol
+  lines: [69, 78]
+  has: if (key.algo == TPMConstants.TPM_ALG_RSA) { if (sigAlgo.scheme == TPMConstants.TPM_ALG_RSASSA) { // Extract RSA public key parameters (bytes memory n, bytes memory e) = key.rsa(); // Validate signature length matches modulus size require(signature.length == n.length, RsaSignatureSizeMismatchModulusSize()); // RSASSA (PKCS#1 v1.5) verification return RSA.pkcs1Sha256(digest, signature, e, n);
+  says: a certificate signed by an RSA key is checked with PKCS#1 v1.5 over SHA-256, modular exponentiation
+  for: [evidence-1]
+- id: p256-branch
+  source: "0x8efe171739157aed847415714d1069764f8bb4f7"
+  file: src/lib/LibX509Verify.sol
+  lines: [80, 90]
+  has: "} else if (key.algo == TPMConstants.TPM_ALG_ECC) { // Validate signature scheme is ECDSA if (sigAlgo.scheme == TPMConstants.TPM_ALG_ECDSA && key.params == TPMConstants.TPM_ECC_NIST_P256) { // Decode DER-encoded ECDSA signature into r and s components (bytes32 r, bytes32 s) = LibX509.decodeEcdsaSignature(signature); // Extract P-256 public key coordinates (bytes32 x, bytes32 y) = key.ecP256(); // Verify ECDSA signature using P256 verifier return ecdsaVerify(ecdsaP256Verifier, digest, r, s, x, y);"
+  says: a P-256 key's signature is checked through the p256 verifier, as the attestation key's own signature is
+  for: [what, notes]
+sources:
+- who: "parithosh:01a25aa1-74eb"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+This gate returns the measurement hash that admits a TEE prover, after checking an Intel TDX quote and a TPM attestation whose Google root certificate the verifier pins. Whoever forges that root can vouch for any prover with any measurement.
+
+## Evidence
+
+- [TpmAttestation](https://etherscan.io/address/0x8efe171739157aed847415714d1069764f8bb4f7#code) accepts a certificate chain only when its last certificate is the pinned root, Google's RSA-4096 EK/AK CA, and checks each link with RSA.
+- The [decompiled gate](code/b1238e41ec64f5573a264804c54808261a688eac4d25e87304e7601a4eb24c68.sol) sends the TPM quote, signature and chain to that verifier and the TDX report to Intel's DCAP one, returning a measurement hash; [a prover's attestation](https://etherscan.io/tx/0xb3114fa97f5d0c94f273afeb5fdc2ffbcd49e175e38595814bbdcbd042eef3b5) produced the 18th on chain.
+- The verifier's owner pinned the root with `addCA` ([onlyOwner](https://etherscan.io/tx/0x66c9d5a314f914a944606f8a1b4401ad18ad936c6ef9d977d77ea321949c9c61)), and the gate's owner can swap the verifiers or upgrade, but only Google and Intel can issue post-quantum chains.
+
+## Reviewer notes
+
+### Mechanism
+
+Standard EIP-1967 proxy over the unverified implementation 0xe0e862f2…, heimdall 0.9.2 decompile (linked): entry 0x1a39c807, verifyTpmQuote 0x1e350f49, checkPcrMeasurements 0x29a061f5, toFinalMeasurement 0xd357cb6b, owner-gated updateDependencies 0xd1e71a28 (writes the verifier slots), UUPS upgradeTo 0x3659cfe6. DCAP call site: PUSH4 1c6c2405, PUSH1 e1, SHL = selector 0x38d8480a verifyAndAttestOnChain(bytes).
+
+The sample transaction's trace (EOA → messenger 0xd7259ac2…, whose verifier() is this gate): the gate calls 0x0387ab2e (Automata's DCAP verifier) verifyAndAttestOnChain on the 8,000-byte TDX report, then verifyTpmQuote on the 145-byte quote, its 72-byte P-256 signature and the 3-certificate chain, then checkPcrMeasurements and toFinalMeasurement; the returned hash is relayed by the messenger's event.
+
+The AK key must come from verifyCertChain (TpmAttestation.sol:81): the chain's last certificate's keccak256(DER) must be pinned in verifiedCA (CertChainRegistry.sol:385-391), owner addCA only (92-101). One root was ever pinned: Google LLC's "EK/AK CA Root", RSA-4096, self-signed, CA:TRUE, 2022-2122. RSA links check by pkcs1Sha256 modular exponentiation (LibX509Verify.sol:69-78), P-256 by the p256 verifier (80-90). The sample chain is sha256WithRSAEncryption at every link: a P-256 AK leaf with OU "puffer-unifi-mainnet-p" ← an RSA-4096 intermediate ← the pinned root, byte-identical. The AK key signs the quote over SHA-256 (281, 306-307).
+
+Holding the root's key, sign a chain for your own AK key over any quote and measurements; the gate returns the hash its caller expects. Nothing here moves funds: the hash is admission input downstream.
+### Checks
+
+- heimdall 0.9.2 decompile (runtime keccak 0xb1238e41…); selectors recomputed from the PUSH4s with cast sig; state and the sample transaction's trace read with cast and Blockscout's keyless API at block 26,588,000.
+- openssl read the root and the sample chain; the root is byte-identical to the pinned DER. A verifyCertChain replay stayed in session notes, not pinned.
+- Ruled out: the SNP path (0x…dEaD), other callers (the 18 events are the 18 messenger transactions), a second pinned root (one AddCA log).
+### History
+
+- 2026-12-09: scaffolded at block 26588000 as the #427 lead; two earlier readers had stopped without a verdict.
+- 2026-12-09: judged from the heimdall decompile and the TPM verifier's verified source; checks written.
+### Questions
+
+- Project: the implementation matches Automata's automata-tee-workload-measurement repository and the sample leaf's OU says "puffer-unifi-mainnet-p"; nothing verified names the project, so contract.project is empty.
+- Pattern fit: PQ-10 as the issue's deliverable (every chain link RSA); the P-256 AK signature and DCAP path are PQ-9 territory. One card, or one per primitive?
+- Downstream: whether a forged prover moves funds, and whose, is not on this chain; value.whose empty, impact funds-loss is the reporter's proposal.

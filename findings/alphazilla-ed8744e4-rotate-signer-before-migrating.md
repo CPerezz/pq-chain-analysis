@@ -24,7 +24,7 @@ value:
 activity:
   txs_90d: 20
 impact: liveness
-action: Replace the signer with sudoUpdateSigner before moving the current signer's account to real code.
+action: Replace the signer with sudoUpdateSigner if a burn reopens minting and the current signer plans to move its account to real code.
 evidence_level: source
 checks:
 - id: recover
@@ -92,6 +92,39 @@ checks:
   - evidence-3
   - justification
   - what
+- id: mint-cap
+  source: '0xed8744e4d80bf06e29dc52d831a8608b92f92dd6'
+  file: Alphazilla.sol
+  line: 2924
+  has: 'totalSupply() + quantity <= collectionSize'
+  says: A positive mint needs room under the collection cap.
+  for: [what, evidence-3, notes]
+- id: supply
+  call: '0xed8744e4d80bf06e29dc52d831a8608b92f92dd6'
+  fn: totalSupply()(uint256)
+  is: 1000
+  says: All 1,000 supply slots are occupied.
+  for: [what, evidence-3, notes]
+- id: cap
+  call: '0xed8744e4d80bf06e29dc52d831a8608b92f92dd6'
+  fn: collectionSize()(uint256)
+  is: 1000
+  says: The collection cap is 1,000.
+  for: [what, evidence-3, notes]
+- id: circulating-supply
+  source: '0xed8744e4d80bf06e29dc52d831a8608b92f92dd6'
+  file: Alphazilla.sol
+  line: 569
+  has: 'return _currentIndex - _burnCounter - _startTokenId();'
+  says: The supply used for the cap excludes burns.
+  for: [what, evidence-3, action, notes]
+- id: holder-burn
+  source: '0xed8744e4d80bf06e29dc52d831a8608b92f92dd6'
+  file: Alphazilla.sol
+  lines: [1734, 1737]
+  has: '_burn(tokenId, true);'
+  says: A token holder can burn a token and free a slot.
+  for: [what, evidence-3, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -99,19 +132,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a85-9399, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Supply equals the 1,000 cap and subtracts burns; a holder burn can make room for a signed mint."
+  claims: "2786f6a082084e478a5be389a2fc7633604980e7de59b1374a83abad687ac2de"
 related: []
 ---
 
 ## What happens
 
-Alphazilla accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. sudoUpdateSigner changes the signer.
+Alphazilla is at its mint cap. A holder can burn a token to make room. If minting reopens, it needs the stored signer's ECDSA signature, which fails if the signer moves to real code. The owner can replace the signer first.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0xed8744e4d80bf06e29dc52d831a8608b92f92dd6#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [sudoUpdateSigner](https://etherscan.io/address/0xed8744e4d80bf06e29dc52d831a8608b92f92dd6#code) changes the signer; only the owner can call it.
-- The signer at the block is [0xd900…ea7f](https://etherscan.io/address/0xd9001e9f2a277d1fc4dceba1af82d9e73a02ea7f), an account without code.
+- [Mint cap and burn](https://etherscan.io/address/0xed8744e4d80bf06e29dc52d831a8608b92f92dd6#code): all 1,000 slots are filled; burning reduces the supply counted against the cap.
 
 ## Reviewer notes
 
@@ -123,7 +162,7 @@ mint (Alphazilla.sol, line 2916) recovers a signer on line 2935 and tests it on 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-12-30, recovering 0xd900…ea7f; 20 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signed mint requires `totalSupply() + quantity <= collectionSize`, with both reads returning 1,000. Alphazilla inherits holder-accessible `burn`; `totalSupply()` subtracts burned tokens, so a holder burn can reopen minting without a cap setter.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +170,4 @@ mint (Alphazilla.sol, line 2916) recovers a signer on line 2935 and tests it on 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: signer-guard sweep checked the full cap and the holder burn that can reopen minting.

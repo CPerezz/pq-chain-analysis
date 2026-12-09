@@ -4,7 +4,7 @@ format: 2
 title: 'ArtsDaoClaim: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: "Signed ETH claims cannot pay from an empty balance. A deposit can reopen payouts."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,61 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-1
+  source: '0x43f98200937419edbc6da9ebade90f02025535e2'
+  file: contracts/ArtsDaoClaim.sol
+  line: 47
+  has: claimed[msg.sender] < value
+  says: Claims require an increased allocation
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-2
+  source: '0x43f98200937419edbc6da9ebade90f02025535e2'
+  file: contracts/ArtsDaoClaim.sol
+  line: 53
+  has: address(this).balance >= difference
+  says: All of the increase must be covered
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-3
+  source: '0x43f98200937419edbc6da9ebade90f02025535e2'
+  file: contracts/ArtsDaoClaim.sol
+  line: 34
+  has: public payable
+  says: The contract accepts deposits
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-4
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x43f98200937419edbc6da9ebade90f02025535e2'
+  is: 0
+  says: The contract holds no ETH
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-5
+  call: '0x43f98200937419edbc6da9ebade90f02025535e2'
+  fn: owner()(address)
+  is: '0x33c9f9146a7f719c6e4bb6d4e17428b6419c1833'
+  says: The owner at the block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -90,17 +145,23 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a85-9399, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims must pay a positive difference and the historical ETH balance is zero. The public payable deposit can restore backing."
+  claims: "e5917a04706c718683e7b0158983876101370269f6210051a93b98ac331651ba"
 related: []
 ---
 
 ## What happens
 
-ArtsDaoClaim checks an ECDSA signature in verifyAddressSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+ArtsDaoClaim has no ETH to pay a positive claim. Anyone can deposit ETH; a funded claim still requires the stored signer’s signature. The owner can replace that signer. If the signer then takes real code its ECDSA signatures fail; an EIP-7702 delegation still works.
 
 ## Evidence
 
-- [verifyAddressSigner](https://etherscan.io/address/0x43f98200937419edbc6da9ebade90f02025535e2#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
+- [claim](https://etherscan.io/address/0x43f98200937419edbc6da9ebade90f02025535e2#code) requires a positive increase covered by the contract balance. That balance is zero.
 - [setSignerAddress](https://etherscan.io/address/0x43f98200937419edbc6da9ebade90f02025535e2#code) changes the signer; only the owner can call it.
 - The signer at the block is [0xda0e…6fa1](https://etherscan.io/address/0xda0ec837d9dc48075827c702bdd6f784653f6fa1), an account without code.
 
@@ -114,7 +175,7 @@ verifyAddressSigner (contracts/ArtsDaoClaim.sol, line 26) recovers a signer on l
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-03-16, recovering 0xda0e…6fa1; 0 transactions called the address in the 90 days before the block.
+- The claim transfers only the difference from the previous signed amount. The payable deposit accepts additional backing.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -122,3 +183,4 @@ verifyAddressSigner (contracts/ArtsDaoClaim.sol, line 26) recovers a signer on l
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: checked the signed path at the card block and recorded its reopening condition.
