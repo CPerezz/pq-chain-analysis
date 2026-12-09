@@ -124,12 +124,26 @@ checks:
   for:
   - justification
   - notes
+- id: strand-cases
+  source: '0x0000000098a73197b3255ad9db1ed8544410f5ba'
+  file: src/ConfidentialPool.sol
+  line: 317
+  has: 'operational (lost witness / prover unavailable / a guest format change), not a contract-forced loss.'
+  says: the source names a lost witness and an unavailable prover as cases that strand a deposit
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-checked after the #364 second-reading follow-ups: every check re-read passes; the exit claim is now a question, and the added authority facts are each backed by a call or source check."
+  claims: "3f39a40e5304d7ecdc7c1f7fe16573604698b2881f32e4bcade574ad219de1ef"
 related:
 - confidentialpool-00000000-sp1-proof
 ---
@@ -147,7 +161,7 @@ This earlier version of Tacit's confidential pool holds deposits as private note
 
 ### Mechanism
 
-settle (ConfidentialPool.sol line 1748) runs _settle, which calls SP1_VERIFIER.verifyProof(PROGRAM_VKEY, publicValues, proofBytes) (line 1760) and pays each withdrawal through _payoutCk (line 2169). SP1_VERIFIER is an immutable (line 159); the runtime code holds 0xb69f2584, the v6.1.0 Groth16 verifier, so the gateway owner cannot freeze its route for this pool. This version has no successor or steward: nothing can change it, and only holders exiting protect what it holds. Rated HIGH as the later pool 0x000000000ed1eabd is (pooled funds whose fix needs many independent parties). A holder needs no one else to exit: settle has no caller role (1748-1751), and the exit proof is the holder's own operation, made from its own note material (315-317), so every holder can move: HIGH, not CRITICAL.
+settle (ConfidentialPool.sol line 1748) runs _settle, which calls SP1_VERIFIER.verifyProof(PROGRAM_VKEY, publicValues, proofBytes) (line 1760) and pays each withdrawal through _payoutCk (line 2169). SP1_VERIFIER is an immutable (line 159); the runtime code holds 0xb69f2584, the v6.1.0 Groth16 verifier, so the gateway owner cannot freeze its route for this pool. This version has no successor or steward: nothing can change it, and only holders exiting protect what it holds. Rated HIGH as the later pool 0x000000000ed1eabd is (pooled funds whose fix needs many independent parties). Anyone may submit an exit (settle has no caller role (1748-1751)), and the source describes the consuming proof as the holder's own operation (315-317). It does not show that every holder can produce that SP1 proof and keeps the witness data for every exit class; line 317 itself names a lost witness and an unavailable prover as cases that strand a deposit. HIGH is provisional: if holders cannot all move, CRITICAL applies.
 
 ### Checks
 
@@ -167,3 +181,7 @@ settle (ConfidentialPool.sol line 1748) runs _settle, which calls SP1_VERIFIER.v
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #350; proposed HIGH.
 - 2026-12-09: established that a holder can exit with a proof it makes itself (lead's question on #364); HIGH stands.
+- 2026-12-09: second reading on #364: the exit claim made a question; HIGH kept provisionally.
+
+### Questions
+- Can every holder produce the SP1 exit proof itself and does it keep the witness data, for every exit class (withdrawals, cross-outs, LP and CDP positions)? If not, CRITICAL applies.

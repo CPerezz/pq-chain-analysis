@@ -100,12 +100,25 @@ checks:
   for:
   - justification
   - notes
+- id: owner-threshold
+  call: '0xfc135a861eff65b7644fb03d9f851251546c0835'
+  fn: getThreshold()(uint256)
+  is: 5
+  says: the owner is a Safe that needs 5 signatures
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-checked after the #364 second-reading follow-ups: every check re-read passes; the exit claim is now a question, and the added authority facts are each backed by a call or source check."
+  claims: "67eaf66a992fb2563f696415caeedce4fae9f16f572c1287b493e63ddb0cb3dd"
 related: []
 ---
 
@@ -122,7 +135,7 @@ Aligned's aggregation service checks one SP1 proof over a batch of proofs, throu
 
 ### Mechanism
 
-verifyAggregationSP1 (AlignedProofAggregationService.sol 67-81), callable only by the aligned aggregator, checks that the program commitment is allowed for SP1, calls verifyProof on sp1VerifierAddress (77) and sets isMerkleRootVerified[root] (79). isProofVerified (118-126) recomputes a root from a proof commitment and a Merkle path and returns whether it is recorded. With a forged aggregation proof, any statement an app checks here passes. The service holds nothing; what it gates is in the apps that call isProofVerified, not established here. setSP1VerifierAddress (161) and upgrades (_authorizeUpgrade, 129-132) are the owner's: one known operator, LOW. The aggregator role is an ECDSA account a quantum computer also recovers.
+verifyAggregationSP1 (AlignedProofAggregationService.sol 67-81), callable only by the aligned aggregator, checks that the program commitment is allowed for SP1, calls verifyProof on sp1VerifierAddress (77) and sets isMerkleRootVerified[root] (79). isProofVerified (118-126) recomputes a root from a proof commitment and a Merkle path and returns whether it is recorded. With a forged aggregation proof, any statement an app checks here passes. The service holds nothing; what it gates is in the apps that call isProofVerified, not established here (no contract called it in the 90 days to the block). setSP1VerifierAddress (161) and upgrades (_authorizeUpgrade, 129-132) are the owner's: one known operator, LOW. The aggregator role is an ECDSA account a quantum computer also recovers.
 
 ### Checks
 
@@ -135,12 +148,15 @@ verifyAggregationSP1 (AlignedProofAggregationService.sol 67-81), callable only b
 - sp1VerifierAddress() is the gateway 0x397a5f7f; routes(0x4388a21c) is v6.1.0, unfrozen.
 - owner() is 0xfc135a86, a contract; alignedAggregatorAddress() is 0x57628fe9.
 - Found from XATU traces: 71 transactions in which it calls the gateway, blocks 25,940,000 to 26,588,000.
+- Owner: 0xfc135a86 is a Safe with 8 owners and threshold 5 (getOwners, getThreshold at block 26,588,000).
+- Dependents: in XATU traces of blocks 25,940,000 to 26,588,000 the proxy was called only by the aggregator 0x57628fe9 (71 transactions, verifyAggregation) and by its owner (2); no contract called isProofVerified.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #350; proposed LOW.
+- 2026-12-09: second reading on #364: the owner (a 5-of-8 Safe) and the absence of on-chain callers of isProofVerified recorded; LOW kept provisionally.
 
 ### Questions
 
-- Which contracts call isProofVerified, and what do they release on it? impact is left empty until that is read.
+- No contract called isProofVerified in the 90 days to the block: which apps, on chain or off, rely on its verified roots, and what do they release? impact is left empty until that is read.
