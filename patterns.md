@@ -430,3 +430,26 @@ fix that needs new software ("Severity" in `AGENTS.md`).
 **Detection:** traced validation frames of an entry point that call `0x01`, grouped by the address recovered;
 confirmed by replaying a real bundle with code at a signer that several of its operations recover: today and with a
 7702 delegation the bundle passes, with code it reverts.
+
+## PQ-37: Delay proofs over an RSA group a quantum computer can open
+
+**Category:** quantum-exposure
+
+**In words:** Trusts a delay proof over an RSA modulus for its randomness; a quantum computer factors the modulus and proves any outcome.
+
+**Trigger:** rsa-modulus
+
+A verifiable delay function (Wesolowski or Pietrzak) proves y = x^(2^T) in the group of integers modulo an RSA
+modulus N, usually the RSA-2048 challenge number, and the contract uses y as randomness: to pick a lottery's winning
+numbers, a draw's winner or the order in which trades run. Both proofs are sound only while the group's order is
+unknown. A quantum computer factors N, which gives the order: it then computes y at once and, worse, proves any y it
+likes for any input, so it chooses the outcome and takes whatever the outcome pays. The modulus has no holder to
+rotate; the fix is a different source of randomness, which needs the contract or the setting that names the verifier
+to change.
+
+What tells it apart: PQ-10 trusts an RSA signature by an issuer, whose key the issuer can replace; here nobody holds a
+key and the break is the modulus itself. PQ-7 and PQ-8 rest on a trusted setup of a pairing; PQ-11 on secp256k1
+curve arithmetic.
+
+**Detection:** a 256-byte modulus constant (the RSA-2048 challenge number starts `c7970ceedcc3b075`) in runtime
+code, next to calls to the modexp precompile; then the contracts that call the verifier or name it in storage.
