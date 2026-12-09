@@ -4,7 +4,7 @@ format: 2
 title: 'Mehtaverse: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The private sale is set to start in 2050. If the owner reopens it, a signer with real code breaks private purchases.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,51 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x46c878d4b9394468657dbb2881148564a9759859'
+  file: 'contracts/Mehtaverse.sol'
+  line: 139
+  has: 'require(block.timestamp >= _saleConfig.privateSaleStartTime && block.timestamp < _saleConfig.preSaleStartTime, "Private sale not active");'
+  says: 'buyPrivateSale, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x46c878d4b9394468657dbb2881148564a9759859'
+  fn: 'saleConfig()(uint32,uint32,uint32,uint16,uint8)'
+  is:
+  - 2527309320
+  - 2527395720
+  - 2527482120
+  - 1
+  - 1
+  says: 'At the block the private sale is set to start at 2527309320, in 2050, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x46c878d4b9394468657dbb2881148564a9759859'
+  file: 'contracts/Mehtaverse.sol'
+  lines:
+  - 110
+  - 127
+  has: 'function configureSales('
+  says: 'The owner can set earlier sale times with configureSales'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x46c878d4b9394468657dbb2881148564a9759859'
+  fn: 'owner()(address)'
+  is: '0x07666ac59d43dfaf938cd603cbc40c6e4600c5bf'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,17 +153,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: buyPrivateSale requires ECDSA recovery to equal stored whitelistSigner (line 148), no 1271 selector, signer 0x5280\u202689b6 has no code, owner-only setWhiteListSigner (line 101) rotates it."
   claims: "bcbb7cd42ded36222e47c211ecc0108c8cd30f7c03aebb9e2640628d43043560"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(block.timestamp >= _saleConfig.privateSaleStartTime && block.timestamp < _) that fails at the block ( fn: 'saleConfig()(uint32,uint32,uint32,uint16,uint8)'  is: ); the owner, an account without code, can reopen it ('function configureSales('). Every claim is backed by a check that passed on the node."
+  claims: "d76d2c4fa92b0ab32ccf77afcc26881f1b4860cb88e853a74a91c3013969a52e"
 related: []
 ---
 
 ## What happens
 
-Mehtaverse accepts a call to buyPrivateSale only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setWhiteListSigner changes the signer.
+Mehtaverse checks the signer's ECDSA signature for private purchases, but every sale is set to start in 2050. The owner can set earlier sale times; then a signer that takes real code breaks private purchases. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [buyPrivateSale](https://etherscan.io/address/0x46c878d4b9394468657dbb2881148564a9759859#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setWhiteListSigner](https://etherscan.io/address/0x46c878d4b9394468657dbb2881148564a9759859#code) changes the signer; only the owner can call it.
+- [setWhiteListSigner and configureSales](https://etherscan.io/address/0x46c878d4b9394468657dbb2881148564a9759859#code) change the signer and set earlier sale times; every sale is set for 2050; only the owner can call them.
 - The signer at the block is [0x5280…89b6](https://etherscan.io/address/0x5280158b30e39515ac8b64da895960ba08f889b6), an account without code.
 
 ## Reviewer notes
@@ -131,7 +182,7 @@ buyPrivateSale (contracts/Mehtaverse.sol, line 136) recovers a signer on line 14
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: saleConfig() sets the private sale to start at 2527309320, in 2050, so buyPrivateSale, the signed entry, reverts at line 139. The owner, an account without code that has sent transactions, can set earlier times with configureSales (line 110); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +190,4 @@ buyPrivateSale (contracts/Mehtaverse.sol, line 136) recovers a signer on line 14
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

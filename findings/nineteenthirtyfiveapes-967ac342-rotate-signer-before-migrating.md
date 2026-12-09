@@ -4,7 +4,7 @@ format: 2
 title: 'NineteenThirtyFiveApes: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The OG mint is paused. If the owner unpauses it, a signer with real code breaks OG mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x967ac34262b25cf0fb02df5e6f850c27e272dd7c'
+  file: 'contracts/1935Apes.sol'
+  line: 63
+  has: 'require(!OGpaused, "The contract is paused!");'
+  says: 'OGmint, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x967ac34262b25cf0fb02df5e6f850c27e272dd7c'
+  fn: 'OGpaused()(bool)'
+  is: true
+  says: 'At the block OGpaused() is true, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x967ac34262b25cf0fb02df5e6f850c27e272dd7c'
+  file: 'contracts/1935Apes.sol'
+  lines:
+  - 117
+  - 119
+  has: 'function setPaused(bool _paused, bool _OGpaused) public onlyOwner {'
+  says: 'The owner can unpause it with setPaused'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x967ac34262b25cf0fb02df5e6f850c27e272dd7c'
+  fn: 'owner()(address)'
+  is: '0x6433cadcb7b9fe18b2c91cf926296f7e69046a8a'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,18 +129,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(!OGpaused, \"The contract is paused!\");') that fails at the block ( fn: 'OGpaused()(bool)'  is: true ); the owner, an account without code, can reopen it ('function setPaused(bool _paused, bool _OGpaused) public onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "d51eb4706cd0d0d219da603c3a9b5d38a39da064c5810351a96d552724631550"
 related: []
 ---
 
 ## What happens
 
-NineteenThirtyFiveApes accepts a call to OGmint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+NineteenThirtyFiveApes checks the signer's ECDSA signature for OG mints, but the OG mint is paused. The owner can unpause it; then a signer that takes real code breaks OG mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [OGmint](https://etherscan.io/address/0x967ac34262b25cf0fb02df5e6f850c27e272dd7c#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x967ac34262b25cf0fb02df5e6f850c27e272dd7c#code) changes the signer; only the owner can call it.
+- [setSigner and setPaused](https://etherscan.io/address/0x967ac34262b25cf0fb02df5e6f850c27e272dd7c#code) change the signer and unpause the OG mint, which is paused; only the owner can call them.
 - The signer at the block is [0xd9ea…e32d](https://etherscan.io/address/0xd9ea7b04d32e3c05326fcbd43064bac5bc80e32d), an account without code.
 
 ## Reviewer notes
@@ -113,7 +159,7 @@ OGmint (contracts/1935Apes.sol, line 62) recovers a signer on line 67 and tests 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-08-27, recovering 0xd9ea…e32d; 4 transactions called the address in the 90 days before the block.
+- The signature path is dormant: OGpaused() is true, so OGmint, the signed entry, reverts at line 63. The owner, an account without code that has sent transactions, can unpause it with setPaused (line 117); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +167,4 @@ OGmint (contracts/1935Apes.sol, line 62) recovers a signer on line 67 and tests 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

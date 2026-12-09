@@ -4,7 +4,7 @@ format: 2
 title: 'MZS: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The presale is over. If the owner sets it back, a signer with real code breaks presale mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x7a40f0d4674bad90d8dd0c4d355e52347d861931'
+  file: 'contracts/MZS.sol'
+  line: 262
+  has: 'require(state == 1, "Presale is paused");'
+  says: 'presaleMint, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x7a40f0d4674bad90d8dd0c4d355e52347d861931'
+  fn: 'state()(uint256)'
+  is: 2
+  says: 'At the block state() is 2, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x7a40f0d4674bad90d8dd0c4d355e52347d861931'
+  file: 'contracts/MZS.sol'
+  lines:
+  - 161
+  - 162
+  has: 'function setState(uint256 val) external onlyOwner {'
+  says: 'The owner can set it back with setState'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x7a40f0d4674bad90d8dd0c4d355e52347d861931'
+  fn: 'owner()(address)'
+  is: '0x5b1e4a8cbb5509dc45ee7591d58dcf059ce8c828'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -81,18 +121,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(state == 1, \"Presale is paused\");') that fails at the block ( fn: 'state()(uint256)'  is: 2 ); the owner, an account without code, can reopen it ('function setState(uint256 val) external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "cd5946be3c156ec1e5a6a6eca67b801aed4a75b71e48347822fec32cdf3771b6"
 related: []
 ---
 
 ## What happens
 
-MZS accepts a call to presaleMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+MZS checks the signer's ECDSA signature for presale mints, but the presale is over. The owner can set it back; then a signer that takes real code breaks presale mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [presaleMint](https://etherscan.io/address/0x7a40f0d4674bad90d8dd0c4d355e52347d861931#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0x7a40f0d4674bad90d8dd0c4d355e52347d861931#code) changes the signer; only the owner can call it.
+- [setSignerAddress and setState](https://etherscan.io/address/0x7a40f0d4674bad90d8dd0c4d355e52347d861931#code) change the signer and set the presale state, which is over; only the owner can call them.
 - The address recovered in its latest signature check on record is [0x622f…25aa](https://etherscan.io/address/0x622fe6e149d0bd12c88a1188213b27608e5825aa), an account without code.
 
 ## Reviewer notes
@@ -105,7 +151,7 @@ presaleMint (contracts/MZS.sol, line 261) recovers a signer on line 265 and test
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2021-12-16, recovering 0x622f…25aa; 3 transactions called the address in the 90 days before the block.
+- The signature path is dormant: state() is 2, so presaleMint, the signed entry, reverts at line 262. The owner, an account without code that has sent transactions, can set it back with setState (line 161); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +159,4 @@ presaleMint (contracts/MZS.sol, line 261) recovers a signer on line 265 and test
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

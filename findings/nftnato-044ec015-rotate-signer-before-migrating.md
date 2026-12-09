@@ -4,7 +4,7 @@ format: 2
 title: 'NFTNato: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The free Platinum sale is off. If the owner turns it on, a signer with real code breaks free Platinum mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x044ec0152b9f253f0e71e567aaf40b37297886a6'
+  file: 'contracts/NFTNato.sol'
+  line: 166
+  has: 'require(saleIsActivePlatinumFree, "SALE_NOT_ACTIVE");'
+  says: 'mintPlatinumFree, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x044ec0152b9f253f0e71e567aaf40b37297886a6'
+  fn: 'saleIsActivePlatinumFree()(bool)'
+  is: false
+  says: 'At the block saleIsActivePlatinumFree() is false, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x044ec0152b9f253f0e71e567aaf40b37297886a6'
+  file: 'contracts/NFTNato.sol'
+  lines:
+  - 82
+  - 84
+  has: 'function setPlatinumFreeSaleState(bool newState) public onlyOwner {'
+  says: 'The owner can turn it on with setPlatinumFreeSaleState'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x044ec0152b9f253f0e71e567aaf40b37297886a6'
+  fn: 'owner()(address)'
+  is: '0xb1555ddb19a422ffbd99d066f919b46572cfb3fc'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,18 +120,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(saleIsActivePlatinumFree, \"SALE_NOT_ACTIVE\");') that fails at the block ( fn: 'saleIsActivePlatinumFree()(bool)'  is: false ); the owner, an account without code, can reopen it ('function setPlatinumFreeSaleState(bool newState) public onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "98cfe5e1b2eb0aacb19137f39af9b7d698b6e338b9b174937d944b36d8c6318e"
 related: []
 ---
 
 ## What happens
 
-NFTNato checks an ECDSA signature in verifyAddressSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setFreeSignerAddress changes the signer.
+NFTNato checks the signer's ECDSA signature for free Platinum mints, but the free Platinum sale is off. The owner can turn it on; then a signer that takes real code breaks free Platinum mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [verifyAddressSigner](https://etherscan.io/address/0x044ec0152b9f253f0e71e567aaf40b37297886a6#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setFreeSignerAddress](https://etherscan.io/address/0x044ec0152b9f253f0e71e567aaf40b37297886a6#code) changes the signer; only the owner can call it.
+- [setFreeSignerAddress and setPlatinumFreeSaleState](https://etherscan.io/address/0x044ec0152b9f253f0e71e567aaf40b37297886a6#code) change the signer and turn the free Platinum sale on, which is off; only the owner can call them.
 - The address recovered in its latest signature check on record is [0x1e26…544c](https://etherscan.io/address/0x1e2646181a24e2eeef56ad7fa29aaa260d35544c), an account without code.
 
 ## Reviewer notes
@@ -104,7 +150,7 @@ verifyAddressSigner (contracts/NFTNato.sol, line 105) recovers a signer on line 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-02-16, recovering 0x1e26…544c; 8 transactions called the address in the 90 days before the block.
+- The signature path is dormant: saleIsActivePlatinumFree() is false, so mintPlatinumFree, the signed entry, reverts at line 166. The owner, an account without code that has sent transactions, can turn it on with setPlatinumFreeSaleState (line 82); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +158,4 @@ verifyAddressSigner (contracts/NFTNato.sol, line 105) recovers a signer on line 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

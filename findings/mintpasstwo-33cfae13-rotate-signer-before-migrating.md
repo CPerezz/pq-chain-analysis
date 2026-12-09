@@ -4,7 +4,7 @@ format: 2
 title: 'MintPassTwo: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The mint window has closed. If the owner sets a new window, a signer with real code breaks signed mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,63 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x33cfae13a9486c29cd3b11391cc7eca53822e8c7'
+  file: 'contracts/MintPassTwo.sol'
+  line: 50
+  has: 'require (block.timestamp > windowOpens && block.timestamp < windowCloses, "Window closed");'
+  says: 'mint, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x33cfae13a9486c29cd3b11391cc7eca53822e8c7'
+  fn: 'windowCloses()(uint256)'
+  is: 1649624400
+  says: 'At the block windowCloses() is 1649624400, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x33cfae13a9486c29cd3b11391cc7eca53822e8c7'
+  file: 'contracts/MintPassTwo.sol'
+  lines:
+  - 82
+  - 89
+  has: 'function editWindows('
+  says: 'The owner can set a new window with editWindows'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x33cfae13a9486c29cd3b11391cc7eca53822e8c7'
+  fn: 'owner()(address)'
+  is: '0x79a20cf7331f37432e078d923074e42512e3585a'
+  says: 'The owner is a Safe multisig that can set a new window'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner-safe
+  bytecode: '0x79a20cf7331f37432e078d923074e42512e3585a'
+  has: 'a619486e'
+  says: 'The owner''s code is a Safe proxy: it answers masterCopy()'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: not-closed-forever
+  storage: '0x33cfae13a9486c29cd3b11391cc7eca53822e8c7'
+  slot: '0xb'
+  is: '0x000000000000000000000101d07597b64b4878add0965bb1727247ced90c6ce8'
+  says: 'mintingClosed, the byte after the two redeem flags packed above redeemContract in slot 11, is 0: closeMintingForever was never called'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,18 +137,30 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint needs the window (line 50) and windowCloses is April 2022; mintingClosed in slot 11 is 0; editWindows (line 82) is onlyOwner and the owner is a Safe proxy. Every claim is backed."
+  claims: "d07282caf9165cc529707f184ee282c0cf35b7867e33246da01475affe6ea313"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require (block.timestamp > windowOpens && block.timestamp < windowCloses, \"Window ) that fails at the block ( fn: 'windowCloses()(uint256)'  says: 'At the block windowCloses() is 1649624400, so the guard fails' ); the owner, a Safe proxy (its code answers masterCopy), can reopen it ('function editWindows('). Every claim is backed by a check that passed on the node."
+  claims: "b51c497bd0714517d733ebd28a82beb1c48111921cf8f366a033a2a6237b99c9"
 related: []
 ---
 
 ## What happens
 
-MintPassTwo checks an ECDSA signature in _verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+MintPassTwo checks the signer's ECDSA signature for signed mints, but the mint window closed in April 2022. The owner can set a new window; then a signer that takes real code breaks signed mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_verify](https://etherscan.io/address/0x33cfae13a9486c29cd3b11391cc7eca53822e8c7#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x33cfae13a9486c29cd3b11391cc7eca53822e8c7#code) changes the signer (through _setSigner); only the owner can call it.
+- [setSigner and editWindows](https://etherscan.io/address/0x33cfae13a9486c29cd3b11391cc7eca53822e8c7#code) change the signer and set a new mint window, which closed in April 2022; only the owner can call them.
 - The address recovered in its latest signature check on record is [0xfd64…0d00](https://etherscan.io/address/0xfd64b63d4a54e6b1a0aa88e6623046c54f960d00), an account without code.
 
 ## Reviewer notes
@@ -104,7 +173,7 @@ _verify (contracts/PvSignedAllowlist.sol, line 14) recovers a signer on line 21 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-05-13, recovering 0xfd64…0d00; 171 transactions called the address in the 90 days before the block. 4 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: windowCloses() is 1649624400, a time in April 2022, so mint, the signed entry, reverts at line 50. The owner, a Safe multisig, can set a new window with editWindows (line 82); the path is not closed for good. mintingClosed is still false (slot 11), so closeMintingForever has not been called.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +181,4 @@ _verify (contracts/PvSignedAllowlist.sol, line 14) recovers a signer on line 21 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

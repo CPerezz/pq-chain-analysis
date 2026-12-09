@@ -4,8 +4,7 @@ format: 2
 title: 'Metahelmet: no signer is set; replace a later one before it takes real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing can break while no signer is set; one set later can be replaced before its account moves
-  to real code.
+justification: No whitelist signer is set. If the owner sets one, a signer with real code breaks pre-mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -75,6 +74,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0xbd888e50969748805cdf77bcf283febe493f190c'
+  file: 'Metahelmet.sol'
+  line: 1492
+  has: 'require(WHITELIST_SIGNER != address(0), "Pre-Mint is not available yet");'
+  says: 'preMintMetahelmet, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xbd888e50969748805cdf77bcf283febe493f190c'
+  fn: 'WHITELIST_SIGNER()(address)'
+  is: '0x0000000000000000000000000000000000000000'
+  says: 'At the block WHITELIST_SIGNER() is the zero address, so the guard fails'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: guard-setter
+  source: '0xbd888e50969748805cdf77bcf283febe493f190c'
+  file: 'Metahelmet.sol'
+  lines:
+  - 1455
+  - 1456
+  has: 'function setWhiteListSigner(address signer) public onlyOwner {'
+  says: 'The owner can set one with setWhiteListSigner'
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: owner
+  call: '0xbd888e50969748805cdf77bcf283febe493f190c'
+  fn: 'owner()(address)'
+  is: '0x468ccd8cda9d4f9414a41220f6b08e8d5e9f3d16'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-3
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -82,13 +121,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(WHITELIST_SIGNER != address(0), \"Pre-Mint is not available yet\");') that fails at the block ( fn: 'WHITELIST_SIGNER()(address)'  is: '0x0000000000000000000000000000000000000000' ); the owner, an account without code, can reopen it ('function setWhiteListSigner(address signer) public onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "37759d0d0ec3405b1a329d27f7237ac011f7ed8823eae21e1b09a330bb9a13c4"
 related: []
 ---
 
 ## What happens
 
-Metahelmet accepts a call to preMintMetahelmet only with an ECDSA signature of the signer it keeps in storage. No signer is set at the block; setWhiteListSigner sets one. A signer set later is refused once its account takes real code; an EIP-7702 delegation keeps working.
+Metahelmet checks the whitelist signer's ECDSA signature for pre-mints, but no signer is set. The owner can set one; then a signer that takes real code breaks pre-mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
@@ -106,7 +151,7 @@ preMintMetahelmet (Metahelmet.sol, line 1490) recovers a signer on line 1506 and
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2021-11-30, recovering 0xbd1e…ac45; 43 transactions called the address in the 90 days before the block.
+- The signature path is dormant: WHITELIST_SIGNER() is the zero address, so preMintMetahelmet, the signed entry, reverts at line 1492. The owner, an account without code that has sent transactions, can set one with setWhiteListSigner (line 1455); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -114,3 +159,4 @@ preMintMetahelmet (Metahelmet.sol, line 1490) recovers a signer on line 1506 and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

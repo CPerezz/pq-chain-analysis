@@ -4,7 +4,7 @@ format: 2
 title: 'LoomiSidekicks: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Sales are off. If the owner turns the holder sale on, a signer with real code breaks holder mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0xceaf911fc2c989e7a65685af2e9fd491babba917'
+  file: 'Loomi Sidekicks.sol'
+  line: 63
+  has: 'if(saleStatus != SaleStatus.HOLDER) revert SaleNotStarted();'
+  says: 'holderMint, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xceaf911fc2c989e7a65685af2e9fd491babba917'
+  fn: 'saleStatus()(uint8)'
+  is: 0
+  says: 'At the block saleStatus() is 0, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xceaf911fc2c989e7a65685af2e9fd491babba917'
+  file: 'Loomi Sidekicks.sol'
+  lines:
+  - 106
+  - 107
+  has: 'function setHolderMintOn() external onlyOwner {'
+  says: 'The owner can turn the holder sale on with setHolderMintOn'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xceaf911fc2c989e7a65685af2e9fd491babba917'
+  fn: 'owner()(address)'
+  is: '0x8053272e9236f65c57bd7eb5cee11186db10c101'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,18 +120,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('if(saleStatus != SaleStatus.HOLDER) revert SaleNotStarted();') that fails at the block ( fn: 'saleStatus()(uint8)'  is: 0 ); the owner, an account without code, can reopen it ('function setHolderMintOn() external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "50bebf5e7481fbd2a5751cbffef2a0dbf1a1f6e3e77a5364b96e8c73cb604c7c"
 related: []
 ---
 
 ## What happens
 
-LoomiSidekicks accepts a call to holderMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+LoomiSidekicks checks the signer's ECDSA signature for holder mints, but sales are off. The owner can turn the holder sale on; then a signer that takes real code breaks holder mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [holderMint](https://etherscan.io/address/0xceaf911fc2c989e7a65685af2e9fd491babba917#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xceaf911fc2c989e7a65685af2e9fd491babba917#code) changes the signer; only the owner can call it.
+- [setSigner and setHolderMintOn](https://etherscan.io/address/0xceaf911fc2c989e7a65685af2e9fd491babba917#code) change the signer and turn the holder sale on, which is off; only the owner can call them.
 - The address recovered in its latest signature check on record is [0x6884…08a9](https://etherscan.io/address/0x6884efd53b2650679996d3ea206d116356da08a9), an account without code.
 
 ## Reviewer notes
@@ -104,7 +150,7 @@ holderMint (Loomi Sidekicks.sol, line 62) recovers a signer on line 66 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-08-18, recovering 0x6884…08a9; 19 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: saleStatus() is 0, INACTIVE, so holderMint, the signed entry, reverts at line 63. The owner, an account without code that has sent transactions, can turn the holder sale on with setHolderMintOn (line 106); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +158,4 @@ holderMint (Loomi Sidekicks.sol, line 62) recovers a signer on line 66 and tests
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

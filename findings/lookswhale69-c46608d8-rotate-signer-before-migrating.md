@@ -4,7 +4,7 @@ format: 2
 title: 'LooksWhale69: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Sales are off. If the owner turns the signed sale on, a signer with real code breaks whale and degen mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,46 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-condition
+  source: '0xc46608d8281a974905a6bdec48f671b76d5f22be'
+  file: 'contracts/LooksWhale.sol'
+  line: 72
+  has: 'if(saleStatus != SaleStatus.WHALE_OR_DEGEN) revert SaleNotStarted();'
+  says: 'cantBelieveYoureWastingGasLmao, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xc46608d8281a974905a6bdec48f671b76d5f22be'
+  fn: 'saleStatus()(uint8)'
+  is: 0
+  says: 'At the block saleStatus() is 0, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xc46608d8281a974905a6bdec48f671b76d5f22be'
+  file: 'contracts/LooksWhale.sol'
+  lines:
+  - 118
+  - 119
+  has: 'function setWhaleOrDegenOn() external onlyOwner {'
+  says: 'The owner can turn the signed sale on with setWhaleOrDegenOn'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xc46608d8281a974905a6bdec48f671b76d5f22be'
+  fn: 'owner()(address)'
+  is: '0xec19af89f554b66c1ff80d353cdb2919b784bb41'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -71,18 +111,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('if(saleStatus != SaleStatus.WHALE_OR_DEGEN) revert SaleNotStarted();') that fails at the block ( fn: 'saleStatus()(uint8)'  is: 0 ); the owner, an account without code, can reopen it ('function setWhaleOrDegenOn() external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "3d81dafa581316a8229a9b7bd2d251f61b75ba02b9bc9231cfa45bc09568156c"
 related: []
 ---
 
 ## What happens
 
-LooksWhale69 accepts a call to cantBelieveYoureWastingGasLmao only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+LooksWhale69 checks the signer's ECDSA signature for whale and degen mints, but sales are off. The owner can turn the signed sale on; then a signer that takes real code breaks whale and degen mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [cantBelieveYoureWastingGasLmao](https://etherscan.io/address/0xc46608d8281a974905a6bdec48f671b76d5f22be#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xc46608d8281a974905a6bdec48f671b76d5f22be#code) changes the signer; only the owner can call it.
+- [setSigner and setWhaleOrDegenOn](https://etherscan.io/address/0xc46608d8281a974905a6bdec48f671b76d5f22be#code) change the signer and turn the signed sale on, which is off; only the owner can call them.
 
 ## Reviewer notes
 
@@ -94,7 +140,7 @@ cantBelieveYoureWastingGasLmao (contracts/LooksWhale.sol, line 71) recovers a si
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-09-21; 72 transactions called the address in the 90 days before the block. 14 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: saleStatus() is 0, INACTIVE, so cantBelieveYoureWastingGasLmao, the signed entry, reverts at line 72. The owner, an account without code that has sent transactions, can turn the signed sale on with setWhaleOrDegenOn (line 118); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -102,3 +148,4 @@ cantBelieveYoureWastingGasLmao (contracts/LooksWhale.sol, line 71) recovers a si
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'MercedesOnchainTransfer: replace a signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The sale ended in November 2024. If the owner sets a new end date, a signer with real code breaks signed purchases.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,72 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-condition
+  source: '0x9465e023c15052ff6ef4ed3b08627a92d5e6b253'
+  file: 'contracts/mojito/onchain/MercedesOnchainTransfer.sol'
+  lines:
+  - 182
+  - 185
+  has: 'listing.endDate == 0 || listing.endDate >= block.timestamp,'
+  says: 'buy, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x9465e023c15052ff6ef4ed3b08627a92d5e6b253'
+  fn: 'listing()(uint64,uint64,address,uint64,uint64,uint64,uint8,uint256,(address,address,uint16),bool,address)'
+  is:
+  - 1
+  - 50
+  - '0x8be650e7b51c7da20ecd3a57de4178c053658e0f'
+  - 1731681000
+  - 1732467600
+  - 50
+  - 5
+  - 1
+  - - '0x574d01400b22ebcb3a2c77e55adf2565db88db64'
+    - '0x9fd1620fb2e589d1b08812b5e9cee4f0a31a5b50'
+    - 100
+  - true
+  - '0x4289467906b88a729647403efc0ff6b1602d024f'
+  says: 'At the block the listing ends at 1732467600, in November 2024, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x9465e023c15052ff6ef4ed3b08627a92d5e6b253'
+  file: 'contracts/mojito/onchain/MercedesOnchainTransfer.sol'
+  lines:
+  - 364
+  - 397
+  has: 'function updateContractlisting('
+  says: 'An admin can set a new end date with updateContractlisting'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x9465e023c15052ff6ef4ed3b08627a92d5e6b253'
+  fn: 'owner()(address)'
+  is: '0xda13c84aaa609d760b2fa13e1cd19fada078e635'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner-admin
+  call: '0x9465e023c15052ff6ef4ed3b08627a92d5e6b253'
+  fn: 'isAdmin(address)(bool)'
+  args:
+  - '0xda13c84aaa609d760b2fa13e1cd19fada078e635'
+  is: true
+  says: 'The owner is an admin, which updateContractlisting needs'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -89,17 +155,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: buy line 199 ECDSA-recovers and line 201 requires isAdmin(signer); approveAdmin (onlyOwner, live EOA owner nonce 250) changes the set; no 1271 selector in code."
   claims: "ec259928c35ae877dfcfd2868b18a449037f41103435ee87597b76bdc859a690"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buy requires the listing's endDate to be 0 or in the future (lines 182-185); listing() ends at 1732467600, in November 2024. updateContractlisting (line 364) is adminRequired, and the owner, an account without code, is an admin, so it can set a new end date. Every claim is backed by a check that passed on the node."
+  claims: "76d0c83c51746b563d75d6542d3e4c24dca1b411aaeb52bf9682634c2ea4d8bb"
 related: []
 ---
 
 ## What happens
 
-MercedesOnchainTransfer accepts a call to buy only with an ECDSA signature of an address in the signer set it keeps. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. approveAdmin changes who may sign.
+MercedesOnchainTransfer checks the signer's ECDSA signature for signed purchases, but the sale ended in November 2024. The owner can set a new end date; then a signer that takes real code breaks signed purchases. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [buy](https://etherscan.io/address/0x9465e023c15052ff6ef4ed3b08627a92d5e6b253#code) recovers the signature with ECDSA and accepts only an address in the signer set it keeps; the code never asks that account.
-- [approveAdmin](https://etherscan.io/address/0x9465e023c15052ff6ef4ed3b08627a92d5e6b253#code) changes who may sign; only the owner can call it.
+- [approveAdmin and updateContractlisting](https://etherscan.io/address/0x9465e023c15052ff6ef4ed3b08627a92d5e6b253#code) change who may sign and set a new end date for the sale, which ended in November 2024; the owner can call both.
 
 ## Reviewer notes
 
@@ -111,7 +183,7 @@ buy (contracts/mojito/onchain/MercedesOnchainTransfer.sol, line 174) recovers a 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: listing() ends the sale at 1732467600, in November 2024, so buy, the signed entry, reverts at lines 182-185. The owner, an account without code that has sent transactions and is an admin, can set a new end date with updateContractlisting (line 364); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +191,4 @@ buy (contracts/mojito/onchain/MercedesOnchainTransfer.sol, line 174) recovers a 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

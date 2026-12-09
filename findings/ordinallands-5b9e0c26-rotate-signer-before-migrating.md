@@ -4,7 +4,7 @@ format: 2
 title: 'OrdinalLands: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The sale is locked. If the owner sets the access-list phase, a signer with real code breaks plot claims.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x5b9e0c264cf40ea550fc2da4ea5fa6db59bcc970'
+  file: 'contracts/OrdinalLands.sol'
+  line: 59
+  has: 'require(phase == SalePhase.AccessList, "sale not started");'
+  says: 'claimPlots, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x5b9e0c264cf40ea550fc2da4ea5fa6db59bcc970'
+  fn: 'phase()(uint8)'
+  is: 0
+  says: 'At the block phase() is 0, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x5b9e0c264cf40ea550fc2da4ea5fa6db59bcc970'
+  file: 'contracts/OrdinalLands.sol'
+  lines:
+  - 86
+  - 87
+  has: 'function setSalePhase(SalePhase _phase) external onlyOwner {'
+  says: 'The owner can set the access-list phase with setSalePhase'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x5b9e0c264cf40ea550fc2da4ea5fa6db59bcc970'
+  fn: 'owner()(address)'
+  is: '0x4f7993fdfbef06b594926da672df795eed5ecd26'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -99,18 +139,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(phase == SalePhase.AccessList, \"sale not started\");') that fails at the block ( fn: 'phase()(uint8)'  is: 0 ); the owner, an account without code, can reopen it ('function setSalePhase(SalePhase _phase) external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "0e3c00f389ba8ffe78a85c4b26b3143cdab068be8ceaa7c791a6c70cdc58bc2c"
 related: []
 ---
 
 ## What happens
 
-OrdinalLands checks an ECDSA signature in verifyTitleDeed and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setLandLord changes the signer.
+OrdinalLands checks the signer's ECDSA signature for plot claims, but the sale is locked. The owner can set the access-list phase; then a signer that takes real code breaks plot claims. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [verifyTitleDeed](https://etherscan.io/address/0x5b9e0c264cf40ea550fc2da4ea5fa6db59bcc970#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setLandLord](https://etherscan.io/address/0x5b9e0c264cf40ea550fc2da4ea5fa6db59bcc970#code) changes the signer; only the owner can call it.
+- [setLandLord and setSalePhase](https://etherscan.io/address/0x5b9e0c264cf40ea550fc2da4ea5fa6db59bcc970#code) change the signer and set the access-list phase, which is locked; only the owner can call them.
 - The signer at the block is [0x045a…49f3](https://etherscan.io/address/0x045ab4c1652e97deaf8fc8236c3cbfd7b66449f3), an account without code.
 
 ## Reviewer notes
@@ -123,7 +169,7 @@ verifyTitleDeed (contracts/OrdinalLands.sol, line 50) recovers a signer on line 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-02-27, recovering 0x045a…49f3; 2 transactions called the address in the 90 days before the block.
+- The signature path is dormant: phase() is 0, Locked, so claimPlots, the signed entry, reverts at line 59. The owner, an account without code that has sent transactions, can set the access-list phase with setSalePhase (line 86); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +177,4 @@ verifyTitleDeed (contracts/OrdinalLands.sol, line 50) recovers a signer on line 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

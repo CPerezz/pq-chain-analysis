@@ -4,8 +4,7 @@ format: 2
 title: 'This contract: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: The allowlist stage is over. If the owner sets it back, a signer with real code breaks allowlist mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -75,6 +74,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x00ce9df6205ed87ba7c85f5a54de725c58064914'
+  file: 'contracts/MasterchefMasatoshiJunior.sol'
+  line: 91
+  has: 'require(mintStatus == MintStatus.AllowList && !paused, "s");'
+  says: 'mintAllowList, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x00ce9df6205ed87ba7c85f5a54de725c58064914'
+  fn: 'mintStatus()(uint8)'
+  is: 2
+  says: 'At the block mintStatus() is 2, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x00ce9df6205ed87ba7c85f5a54de725c58064914'
+  file: 'contracts/MasterchefMasatoshiJunior.sol'
+  lines:
+  - 81
+  - 83
+  has: 'function changeMintStatus(MintStatus _status) external onlyOwner {'
+  says: 'The owner can set it back with changeMintStatus'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x00ce9df6205ed87ba7c85f5a54de725c58064914'
+  fn: 'owner()(address)'
+  is: '0x8c226390bc13eb2c88a55205a5ea3f658bf8072a'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -82,18 +121,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(mintStatus == MintStatus.AllowList && !paused, \"s\");') that fails at the block ( fn: 'mintStatus()(uint8)'  is: 2 ); the owner, an account without code, can reopen it ('function changeMintStatus(MintStatus _status) external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "ff59962d5c201a2339174837a4d60668bf8983df4955c2a39be85c9788e9d83c"
 related: []
 ---
 
 ## What happens
 
-This contract checks an ECDSA signature in verifyAddressSigner and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+MasterchefMasatoshiJunior checks the signer's ECDSA signature for allowlist mints, but the sale is in its public stage. The owner can set it back; then a signer that takes real code breaks allowlist mints. EIP-7702 delegations still work.
 
 ## Evidence
 
 - [verifyAddressSigner](https://etherscan.io/address/0x00ce9df6205ed87ba7c85f5a54de725c58064914#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x00ce9df6205ed87ba7c85f5a54de725c58064914#code); the verified source has no function that writes it afterwards.
+- The signer is written [at deployment](https://etherscan.io/address/0x00ce9df6205ed87ba7c85f5a54de725c58064914#code) and nothing rewrites it; the allowlist stage is over, and the owner can set it back with changeMintStatus.
 - The address recovered in its latest signature check on record is [0xe9a3…ed6c](https://etherscan.io/address/0xe9a347e4bfbe5a219f3497b1ca3ac8568a99ed6c), an account without code.
 
 ## Reviewer notes
@@ -106,7 +151,7 @@ verifyAddressSigner (contracts/MasterchefMasatoshiJunior.sol, line 150) recovers
 
 - Header facts: this address alone, at block 26,438,999; 24 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-07-20, recovering 0xe9a3…ed6c; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: mintStatus() is 2, Public, so mintAllowList, the signed entry, reverts at line 91. The owner, an account without code that has sent transactions, can set it back with changeMintStatus (line 81); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -114,3 +159,4 @@ verifyAddressSigner (contracts/MasterchefMasatoshiJunior.sol, line 150) recovers
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

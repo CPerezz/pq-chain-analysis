@@ -4,7 +4,7 @@ format: 2
 title: 'MetaBeasts: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The private sale is closed. If the team wallet reopens it, a signer with real code breaks private buys.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x62cf887b0084ea2adbce95f15dd6e8547ab53f50'
+  file: 'MetaBeasts.sol'
+  line: 1741
+  has: 'require(privateLive, "MINT_CLOSED");'
+  says: 'privateBuy, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x62cf887b0084ea2adbce95f15dd6e8547ab53f50'
+  fn: 'privateLive()(bool)'
+  is: false
+  says: 'At the block privateLive() is false, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x62cf887b0084ea2adbce95f15dd6e8547ab53f50'
+  file: 'MetaBeasts.sol'
+  lines:
+  - 1872
+  - 1873
+  has: 'function togglePrivateStatus() external onlyTeam {'
+  says: 'The owner can reopen it with togglePrivateStatus'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: team-wallet
+  call: '0x62cf887b0084ea2adbce95f15dd6e8547ab53f50'
+  fn: 'teamWallet()(address)'
+  is: '0x8f2232d2c9480fd38570562dc2b437c9e9c7f944'
+  says: 'The team wallet is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,18 +120,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: privateBuy requires privateLive (line 1741), which is false; togglePrivateStatus is onlyTeam and teamWallet() is an account without code. Every claim is backed."
+  claims: "33fcaaf06ab1f81a8b0704b051f26630a47ac6e7e04818619cff24b0a4a23b77"
 related: []
 ---
 
 ## What happens
 
-MetaBeasts checks an ECDSA signature in matchAddresSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+MetaBeasts checks the signer's ECDSA signature for private buys, but the private sale is closed. The team wallet can reopen it; then a signer that takes real code breaks private buys. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [matchAddresSigner](https://etherscan.io/address/0x62cf887b0084ea2adbce95f15dd6e8547ab53f50#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x62cf887b0084ea2adbce95f15dd6e8547ab53f50#code) changes the signer.
+- [setSigner and togglePrivateStatus](https://etherscan.io/address/0x62cf887b0084ea2adbce95f15dd6e8547ab53f50#code) change the signer and reopen the private sale, which is closed; the team wallet can reopen it.
 - The address recovered in its latest signature check on record is [0x717a…2cf2](https://etherscan.io/address/0x717ad60d9de30f63bf75df899155c332e4552cf2), an account without code.
 
 ## Reviewer notes
@@ -104,7 +150,7 @@ matchAddresSigner (MetaBeasts.sol, line 1679) recovers a signer on line 1681 and
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-08-09, recovering 0x717a…2cf2; 60 transactions called the address in the 90 days before the block.
+- The signature path is dormant: privateLive() is false, so privateBuy and the other signed entry revert at lines 1741 and 1753. togglePrivateStatus (line 1872) needs the team wallet, an account without code that has sent transactions; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +158,4 @@ matchAddresSigner (MetaBeasts.sol, line 1679) recovers a signer on line 1681 and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

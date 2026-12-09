@@ -4,7 +4,7 @@ format: 2
 title: 'Meltdown: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The signed mint phase is not on. If the owner sets the phase, a signer with real code breaks OG and whitelist mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,46 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-condition
+  source: '0x506433c161f65bea6f488e595d08853a0a9c897f'
+  file: 'Meltdown.sol'
+  line: 1711
+  has: 'require(PHASE > 1, "OG and WL mint hasn''t started yet. Please check back later and follow us on Discord or Twitter: @MeltdownNFT");'
+  says: 'mint, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x506433c161f65bea6f488e595d08853a0a9c897f'
+  fn: 'PHASE()(uint8)'
+  is: 0
+  says: 'At the block PHASE() is 0, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x506433c161f65bea6f488e595d08853a0a9c897f'
+  file: 'Meltdown.sol'
+  lines:
+  - 1791
+  - 1792
+  has: 'function setPhase(uint8 phase) external onlyOwner {'
+  says: 'The owner can set the phase with setPhase'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x506433c161f65bea6f488e595d08853a0a9c897f'
+  fn: 'owner()(address)'
+  is: '0xd5df4f518a41cf27fe019ec34f7b1b9361b12b66'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -89,17 +129,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _isVerifiedCoupon (Meltdown.sol:1674-1676) compares the recovered address with stored COUPON_SIGNER; owner-only setCouponSigner (1803) replaces it; the owner has no code and nonce 118."
   claims: "5d2d1c0b92224a5ccec40fa4b1946d50cd7664b177535ef7dd4001e3440e4d20"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(PHASE > 1, \"OG and WL mint hasn''t started yet. Please check back later an) that fails at the block ( fn: 'PHASE()(uint8)'  is: 0 ); the owner, an account without code, can reopen it ('function setPhase(uint8 phase) external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "ffd0a0ac19a2a2f6ec9f2664991bc702d96c4e8919b7fd2841f8116a7472b137"
 related: []
 ---
 
 ## What happens
 
-Meltdown checks an ECDSA signature in _isVerifiedCoupon and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setCouponSigner changes the signer.
+Meltdown checks the signer's ECDSA signature for OG and whitelist mints, but the mint phase has not started. The owner can set the phase; then a signer that takes real code breaks OG and whitelist mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_isVerifiedCoupon](https://etherscan.io/address/0x506433c161f65bea6f488e595d08853a0a9c897f#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setCouponSigner](https://etherscan.io/address/0x506433c161f65bea6f488e595d08853a0a9c897f#code) changes the signer; only the owner can call it.
+- [setCouponSigner and setPhase](https://etherscan.io/address/0x506433c161f65bea6f488e595d08853a0a9c897f#code) change the signer and set the mint phase, which is 0; only the owner can call them.
 
 ## Reviewer notes
 
@@ -111,7 +157,7 @@ _isVerifiedCoupon (Meltdown.sol, line 1673) recovers a signer on line 1674 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: PHASE() is 0, so mint, the signed entry, reverts at line 1711. The owner, an account without code that has sent transactions, can set the phase with setPhase (line 1791); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +165,4 @@ _isVerifiedCoupon (Meltdown.sol, line 1673) recovers a signer on line 1674 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

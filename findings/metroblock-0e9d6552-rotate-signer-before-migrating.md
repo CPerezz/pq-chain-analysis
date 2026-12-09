@@ -4,7 +4,7 @@ format: 2
 title: 'MetroBlock: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Whitelist mode is off. If the owner turns it on, a signer with real code breaks whitelist mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -91,6 +91,54 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x0e9d6552b85be180d941f1ca73ae3e318d2d4f1f'
+  file: 'contracts/MetroBlock.sol'
+  line: 120
+  has: 'require(checkWhitelist, "Not whitelist mode");'
+  says: 'mintNFTWhitelist, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x0e9d6552b85be180d941f1ca73ae3e318d2d4f1f'
+  fn: 'checkWhitelist()(bool)'
+  is: false
+  says: 'At the block checkWhitelist() is false, so the whitelist mint reverts and the public mint skips the signature'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x0e9d6552b85be180d941f1ca73ae3e318d2d4f1f'
+  file: 'contracts/MetroBlock.sol'
+  lines:
+  - 86
+  - 87
+  has: 'function enableWhitelist() public onlyOwner {'
+  says: 'The owner can turn it on with enableWhitelist'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x0e9d6552b85be180d941f1ca73ae3e318d2d4f1f'
+  fn: 'owner()(address)'
+  is: '0xc932d6a49d2d8b77b4075e537d142ee6cc1e416a'
+  says: 'The owner is a Safe multisig that can turn whitelist mode on'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner-safe
+  bytecode: '0xc932d6a49d2d8b77b4075e537d142ee6cc1e416a'
+  has: 'a619486e'
+  says: 'The owner''s code is a Safe proxy: it answers masterCopy()'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -98,18 +146,30 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkWhitelist() is false, so mintNFTWhitelist reverts (line 120) and _mintNFT checks a signature only in whitelist mode; enableWhitelist (line 86) is onlyOwner and the owner is a Safe proxy. Every claim is backed."
+  claims: "f9c5ca9ec84f14baa6a97d6c44a209954f799e23682f009cc2306bc76886f4af"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(checkWhitelist, \"Not whitelist mode\");') that fails at the block ( fn: 'checkWhitelist()(bool)'  says: 'At the block checkWhitelist() is false, so the whitelist mint reverts and the public mint skips the signature' ); the owner, a Safe proxy (its code answers masterCopy), can reopen it ('function enableWhitelist() public onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "8e6c433302ad56a1210287427c58effac83054e9fc1fa26ea24960e5f9c149fe"
 related: []
 ---
 
 ## What happens
 
-MetroBlock checks an ECDSA signature in _mintNFT and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+MetroBlock checks the signer's ECDSA signature for whitelist mints, but whitelist mode is off, so mints skip the signature check. The owner can turn it on; then a signer that takes real code breaks whitelist mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_mintNFT](https://etherscan.io/address/0x0e9d6552b85be180d941f1ca73ae3e318d2d4f1f#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0x0e9d6552b85be180d941f1ca73ae3e318d2d4f1f#code) changes the signer; only the owner can call it.
+- [setSignerAddress and enableWhitelist](https://etherscan.io/address/0x0e9d6552b85be180d941f1ca73ae3e318d2d4f1f#code) change the signer and turn whitelist mode on, which is off; only the owner can call them.
 - The signer at the block is [0x2f6c…c332](https://etherscan.io/address/0x2f6c47459a02cde6c331505db2194db6af68c332), an account without code.
 
 ## Reviewer notes
@@ -122,7 +182,7 @@ _mintNFT (contracts/MetroBlock.sol, line 137) recovers a signer on line 146 and 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-03-01, recovering 0x2f6c…c332; 87 transactions called the address in the 90 days before the block. 4 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: checkWhitelist() is false, so mintNFTWhitelist reverts at line 120 and the public mint calls _mintNFT, which checks a signature only in whitelist mode (line 144). The owner, a Safe multisig, can turn whitelist mode on with enableWhitelist (line 86); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -130,3 +190,4 @@ _mintNFT (contracts/MetroBlock.sol, line 137) recovers a signer on line 146 and 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

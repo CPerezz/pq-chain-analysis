@@ -4,7 +4,7 @@ format: 2
 title: 'NFT_Garage_Minter: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Minting is paused. If the owner unpauses it, a signer with real code breaks whitelist mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,46 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-condition
+  source: '0x0370e60707df4b75afc409cd4ee2537c8a7285ba'
+  file: 'contracts/NFT_Garage_Minter.sol'
+  line: 215
+  has: 'require(!isPaused,  "Minting is paused");'
+  says: 'whiteListMint, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x0370e60707df4b75afc409cd4ee2537c8a7285ba'
+  fn: 'isPaused()(bool)'
+  is: true
+  says: 'At the block isPaused() is true, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x0370e60707df4b75afc409cd4ee2537c8a7285ba'
+  file: 'contracts/NFT_Garage_Minter.sol'
+  lines:
+  - 306
+  - 307
+  has: 'function setPaused(bool _state) external onlyOwner {'
+  says: 'The owner can unpause it with setPaused'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x0370e60707df4b75afc409cd4ee2537c8a7285ba'
+  fn: 'owner()(address)'
+  is: '0x68685230ad0f1491d0e0a680e9818a4c23e5071c'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -79,17 +119,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: checkWhitelist compares the ECDSA-recovered address only with stored whitelistSigningKey (EIP712Whitelisting.sol:56), no 1271 selectors; owner-only setWhitelistSigningAddress (line 40) replaces it"
   claims: "89740d15b3de3b8db5a69f999023c16c29e883c08ffbf55e98d8f093898c8894"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(!isPaused,  \"Minting is paused\");') that fails at the block ( fn: 'isPaused()(bool)'  is: true ); the owner, an account without code, can reopen it ('function setPaused(bool _state) external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "19efe8225fcfcb6c514084a608d6f8080a89f6f2e09990314671f898564b7cd1"
 related: []
 ---
 
 ## What happens
 
-NFT_Garage_Minter checks an ECDSA signature in checkWhitelist and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setWhitelistSigningAddress changes the signer.
+NFT_Garage_Minter checks the signer's ECDSA signature for whitelist mints, but minting is paused. The owner can unpause it; then a signer that takes real code breaks whitelist mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [checkWhitelist](https://etherscan.io/address/0x0370e60707df4b75afc409cd4ee2537c8a7285ba#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setWhitelistSigningAddress](https://etherscan.io/address/0x0370e60707df4b75afc409cd4ee2537c8a7285ba#code) changes the signer; only the owner can call it.
+- [setWhitelistSigningAddress and setPaused](https://etherscan.io/address/0x0370e60707df4b75afc409cd4ee2537c8a7285ba#code) change the signer and unpause minting, which is paused; only the owner can call them.
 
 ## Reviewer notes
 
@@ -101,7 +147,7 @@ checkWhitelist (contracts/common/EIP712Whitelisting.sol, line 44) recovers a sig
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: isPaused() is true, so whiteListMint, the signed entry, reverts at line 215. The owner, an account without code that has sent transactions, can unpause it with setPaused (line 306); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -109,3 +155,4 @@ checkWhitelist (contracts/common/EIP712Whitelisting.sol, line 44) recovers a sig
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

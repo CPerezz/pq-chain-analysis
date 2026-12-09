@@ -4,7 +4,7 @@ format: 2
 title: 'MetroPass: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The sale is off. If the owner starts it, a signer with real code breaks pass mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -91,6 +91,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0xdfe071702852081a82818f404f1e745cbf6ac527'
+  file: 'contracts/nfts/metro-pass/MetroPass.sol'
+  line: 54
+  has: 'require(saleActive, "Sale is not active");'
+  says: 'mintPass, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xdfe071702852081a82818f404f1e745cbf6ac527'
+  fn: 'saleActive()(bool)'
+  is: false
+  says: 'At the block saleActive() is false, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xdfe071702852081a82818f404f1e745cbf6ac527'
+  file: 'contracts/nfts/metro-pass/MetroPass.sol'
+  lines:
+  - 45
+  - 46
+  has: 'function startSale() public onlyOwner {'
+  says: 'The owner can start it with startSale'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xdfe071702852081a82818f404f1e745cbf6ac527'
+  fn: 'owner()(address)'
+  is: '0x2f6c47459a02cde6c331505db2194db6af68c332'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -98,18 +138,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(saleActive, \"Sale is not active\");') that fails at the block ( fn: 'saleActive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function startSale() public onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "72e3954cafe66b22990beb4ff233e10f95c4b0e698fce23ddf457526b7208186"
 related: []
 ---
 
 ## What happens
 
-MetroPass accepts a call to mintPass only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+MetroPass checks the signer's ECDSA signature for pass mints, but the sale is off. The owner can start it; then a signer that takes real code breaks pass mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mintPass](https://etherscan.io/address/0xdfe071702852081a82818f404f1e745cbf6ac527#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0xdfe071702852081a82818f404f1e745cbf6ac527#code) changes the signer; only the owner can call it.
+- [setSignerAddress and startSale](https://etherscan.io/address/0xdfe071702852081a82818f404f1e745cbf6ac527#code) change the signer and start the sale, which is off; only the owner can call them.
 - The signer at the block is [0x5e12…1fe0](https://etherscan.io/address/0x5e12ca601e60ace7376453c4c434665b33541fe0), an account without code.
 
 ## Reviewer notes
@@ -122,7 +168,7 @@ mintPass (contracts/nfts/metro-pass/MetroPass.sol, line 53) recovers a signer on
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-06-06, recovering 0x5e12…1fe0; 10 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: saleActive() is false, so mintPass, the signed entry, reverts at line 54. The owner, an account without code that has sent transactions, can start it with startSale (line 45); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -130,3 +176,4 @@ mintPass (contracts/nfts/metro-pass/MetroPass.sol, line 53) recovers a signer on
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
