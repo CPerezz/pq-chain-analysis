@@ -4,7 +4,7 @@ format: 2
 title: 'MojoGalaxyNFT: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: No sale is open. If a delegate opens the presale, a signer with real code breaks presale mints.
+justification: 'The sale is not active at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -124,6 +124,32 @@ checks:
   - evidence-2
   - evidence-3
   - notes
+- id: shut-condition
+  source: '0x12a1bab489f5a75e0ae74ddfdd497e62d63aca7a'
+  file: 'MojoGalaxyNFT.sol'
+  lines: [77, 82]
+  has: 'else if( cfg.saleState == SaleState.PRESALE ){ require( _signer != address(0), "Invalid signer" ); require( _isAuthorizedSigner( abi.encodePacked(quantity), signature ), "Account not authorized" ); } else{ revert( "sale is not active" );'
+  says: 'mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x12a1bab489f5a75e0ae74ddfdd497e62d63aca7a'
+  fn: 'config()(uint64,uint16,uint16,uint16,uint8)'
+  is: [0, 2, 2, 5555, 0]
+  says: 'config at the block: mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x12a1bab489f5a75e0ae74ddfdd497e62d63aca7a'
+  file: 'MojoGalaxyNFT.sol'
+  line: 112
+  has: 'function setConfig( MintConfig calldata newConfig ) external onlyDelegates{'
+  says: 'the owner can set the presale state with setConfig'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x12a1bab489f5a75e0ae74ddfdd497e62d63aca7a'
+  fn: 'owner()(address)'
+  is: '0x05934c15217e85c3ccc54d610d4491c8d2ef2b6a'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -150,12 +176,12 @@ related: []
 
 ## What happens
 
-MojoGalaxyNFT checks the stored signer's ECDSA signature only for presale mints, and no sale is open. A delegate of the owner can open the presale; then presale mints fail if that signer takes real code. EIP-7702 delegations still work. The signer can be replaced first.
+MojoGalaxyNFT's mint checks the stored signer's ECDSA signature, and at the block mint is shut: the sale state is NONE. The owner can set the presale state; then a signer that takes real code breaks mint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0x12a1bab489f5a75e0ae74ddfdd497e62d63aca7a#code) checks the signature only in the presale and reverts when no sale is open.
-- [setConfig](https://etherscan.io/address/0x12a1bab489f5a75e0ae74ddfdd497e62d63aca7a#code) sets the sale state; the delegates the owner names can call it.
+- At the block the sale state is NONE; the owner can set the presale state with [setConfig](https://etherscan.io/address/0x12a1bab489f5a75e0ae74ddfdd497e62d63aca7a#code).
 - No sale is open; the owner is [0x0593…2b6a](https://etherscan.io/address/0x05934c15217e85c3ccc54d610d4491c8d2ef2b6a), an account without code.
 
 ## Reviewer notes
@@ -172,8 +198,11 @@ _isAuthorizedSigner (contracts/MojoGalaxyNFT/Signed.sol, line 21) recovers a sig
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
+- The signature path is dormant: config() has saleState 0, NONE, so mint reverts at line 82 ("sale is not active"). The owner, an account without code that has sent transactions and a delegate, can set PRESALE with setConfig (line 112); the path is not closed for good.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading states that no sale is open and how a delegate can open the presale; migration notice and rating stand.
+- 2026-12-09: second reading (#588) states the shut signed path and how it reopens; migration notice and rating stand.

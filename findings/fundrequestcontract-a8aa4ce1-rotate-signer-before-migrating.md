@@ -4,7 +4,7 @@ format: 2
 title: 'FundRequestContract: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'No fund repository is set at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xa8aa4ce1bcd0d78bf19889f389cd030dfc96275e'
+  file: 'FundRequestContract.sol'
+  line: 1235
+  has: 'uint256 tokenCount = fundRepository.getFundedTokenCount(platform, platformId);'
+  says: 'claim reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xa8aa4ce1bcd0d78bf19889f389cd030dfc96275e'
+  fn: 'fundRepository()(address)'
+  is: '0x0000000000000000000000000000000000000000'
+  says: 'fundRepository at the block: claim is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xa8aa4ce1bcd0d78bf19889f389cd030dfc96275e'
+  file: 'FundRequestContract.sol'
+  lines: [1279, 1280]
+  has: 'function setFundRepository(address _repositoryAddress) public onlyOwner { fundRepository = FundRepository(_repositoryAddress);'
+  says: 'the owner can set a repository with setFundRepository'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xa8aa4ce1bcd0d78bf19889f389cd030dfc96275e'
+  fn: 'owner()(address)'
+  is: '0x1bb0451dffddc80236e9208efb790957740ad32d'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -113,12 +139,12 @@ related: []
 
 ## What happens
 
-FundRequestContract checks an ECDSA signature in validClaim and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setClaimSignerAddress changes the signer.
+FundRequestContract's claim checks the stored signer's ECDSA signature, and at the block claim is shut: no fund repository is set. The owner can set a repository; then a signer that takes real code breaks claim. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [validClaim](https://etherscan.io/address/0xa8aa4ce1bcd0d78bf19889f389cd030dfc96275e#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setClaimSignerAddress](https://etherscan.io/address/0xa8aa4ce1bcd0d78bf19889f389cd030dfc96275e#code) changes the signer; only the owner can call it.
+- [setClaimSignerAddress and setFundRepository](https://etherscan.io/address/0xa8aa4ce1bcd0d78bf19889f389cd030dfc96275e#code) change the signer and reopen claim, which is shut at the block.
 - The signer at the block is [0x938e…c1b7](https://etherscan.io/address/0x938e84016b062a11380323c079fc8b44ef21c1b7), an account without code.
 
 ## Reviewer notes
@@ -131,7 +157,7 @@ validClaim (FundRequestContract.sol, line 1251) recovers a signer on line 1253 a
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: fundRepository() is the zero address, so claim's call to getFundedTokenCount (line 1235) reaches an account without code and reverts (Solidity 0.4.24). The owner, an account without code that has sent transactions, can set a repository with setFundRepository (line 1279); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +165,4 @@ validClaim (FundRequestContract.sol, line 1251) recovers a signer on line 1253 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#588) states the shut signed path and how it reopens; migration notice and rating stand.

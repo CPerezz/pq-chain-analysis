@@ -4,7 +4,7 @@ format: 2
 title: 'Eyecons: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing is open to mint. If the owner adds supply, a signer with real code breaks mints; it can be replaced first.
+justification: 'Nothing is left to mint at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -139,6 +139,38 @@ checks:
   says: Nothing has been minted, so supply is left to open
   for:
   - notes
+- id: shut-condition
+  source: '0x170cca7976ef9b0848d862fe2daae5d183ac6420'
+  file: 'Eyecons.sol'
+  line: 167
+  has: 'if (amount_ > availableAmountToMint || amount_ == 0) {'
+  says: 'mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x170cca7976ef9b0848d862fe2daae5d183ac6420'
+  fn: 'availableAmountToMint()(uint256)'
+  is: 0
+  says: 'availableAmountToMint at the block: mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x170cca7976ef9b0848d862fe2daae5d183ac6420'
+  file: 'Eyecons.sol'
+  lines: [126, 135]
+  has: 'function increaseAvailableAmountToMint(uint256 amount_) external onlyOwner {'
+  says: 'the owner can raise the amount available with increaseAvailableAmountToMint'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x170cca7976ef9b0848d862fe2daae5d183ac6420'
+  fn: 'owner()(address)'
+  is: '0x1302818823b63b8c8313a1d1444b07110cccf99b'
+  says: 'the owner is a Safe with a threshold of 2'
+  for: [what, evidence-2, notes]
+- id: shut-owner-threshold
+  call: '0x1302818823b63b8c8313a1d1444b07110cccf99b'
+  fn: 'getThreshold()(uint256)'
+  is: 2
+  says: 'the owner is a Safe with a threshold of 2'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -165,12 +197,12 @@ related: []
 
 ## What happens
 
-Eyecons' mint, its only signed function, reverts: nothing is open to mint. The owner can add an amount; then mints outside the public period need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
+Eyecons's mint checks the stored signer's ECDSA signature, and at the block mint is shut: nothing is left to mint. The owner can raise the amount available; then a signer that takes real code breaks mint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0x170cca7976ef9b0848d862fe2daae5d183ac6420#code) reverts above the amount open to mint, then recovers the signature with ECDSA against the stored signer.
-- [increaseAvailableAmountToMint](https://etherscan.io/address/0x170cca7976ef9b0848d862fe2daae5d183ac6420#code) opens an amount to mint; only the owner can call it.
+- At the block nothing is left to mint; the owner can raise the amount available with [increaseAvailableAmountToMint](https://etherscan.io/address/0x170cca7976ef9b0848d862fe2daae5d183ac6420#code).
 - The amount open to mint is zero; the owner is [0x1302…f99b](https://etherscan.io/address/0x1302818823b63b8c8313a1d1444b07110cccf99b), a contract.
 
 ## Reviewer notes
@@ -187,8 +219,11 @@ mint (contracts/Eyecons.sol, line 158) recovers a signer on line 175 and tests i
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
+- The signature path is dormant: availableAmountToMint() is 0, so mint reverts at line 167 for any amount. The owner, a Safe with a threshold of 2, can raise it with increaseAvailableAmountToMint (line 126); the path is not closed for good.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading states that nothing is open to mint and the owner's way to open it; migration notice and rating stand.
+- 2026-12-09: second reading (#588) states the shut signed path and how it reopens; migration notice and rating stand.

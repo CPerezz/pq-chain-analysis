@@ -4,7 +4,7 @@ format: 2
 title: 'MinterPro: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Minting is paused at the block. If the manager reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xf700013344d33a24c5d7907969b84cba9c6468f0'
+  file: 'MinterPro.sol'
+  line: 102
+  has: ') external payable whenPaid(msg.value) whenNotExpired(expiry) nonZeroAddress(to) whenNotPaused {'
+  says: 'mintPro reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xf700013344d33a24c5d7907969b84cba9c6468f0'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: mintPro is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xf700013344d33a24c5d7907969b84cba9c6468f0'
+  file: 'MinterPro.sol'
+  lines: [327, 328]
+  has: 'function unpause() external onlyRole(MANAGER_ROLE) { _unpause();'
+  says: 'the manager can unpause it with unpause'
+  for: [what, evidence-2, notes]
+- id: shut-manager
+  call: '0xf700013344d33a24c5d7907969b84cba9c6468f0'
+  fn: 'hasRole(bytes32,address)(bool)'
+  args: ['0x241ecf16d79d0f8dbfb92cbc07fe17840425976cf0667f022fe9877caa831b08', '0xd2a3d88f31315ea9442d7d25cd30871bed0044ff']
+  is: true
+  says: '0xd2a3…44ff holds MANAGER_ROLE'
+  for: [what, notes]
+- id: shut-manager-threshold
+  call: '0xd2a3d88f31315ea9442d7d25cd30871bed0044ff'
+  fn: 'getThreshold()(uint256)'
+  is: 2
+  says: 'the manager is a Safe with a threshold of 2'
+  for: [what, notes]
+- id: shut-manager-unpause
+  call: '0xf700013344d33a24c5d7907969b84cba9c6468f0'
+  data: '0x3f4ba83a'
+  from: '0xd2a3d88f31315ea9442d7d25cd30871bed0044ff'
+  is: '0x'
+  says: 'unpause succeeds from the manager'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -112,12 +152,12 @@ related: []
 
 ## What happens
 
-MinterPro checks an ECDSA signature in _verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+MinterPro's mintPro checks the stored signer's ECDSA signature, and at the block mintPro is shut: minting is paused. The manager can unpause it; then a signer that takes real code breaks mintPro. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_verify](https://etherscan.io/address/0xf700013344d33a24c5d7907969b84cba9c6468f0#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xf700013344d33a24c5d7907969b84cba9c6468f0#code) changes the signer; only a role holder can call it.
+- [setSigner and unpause](https://etherscan.io/address/0xf700013344d33a24c5d7907969b84cba9c6468f0#code) change the signer and unpause mintPro, which is shut at the block; only the manager can call them.
 - The signer at the block is [0x5a0c…a83f](https://etherscan.io/address/0x5a0c717085ff891ad0940612b403035d425ba83f), an account without code.
 
 ## Reviewer notes
@@ -130,7 +170,7 @@ _verify (contracts/MinterPro.sol, line 175) recovers a signer on line 176 and te
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: paused() is true, so mintPro, which is whenNotPaused (line 102), reverts. The manager, a Safe with a threshold of 2, can unpause it (line 327); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -138,3 +178,4 @@ _verify (contracts/MinterPro.sol, line 175) recovers a signer on line 176 and te
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#588) states the shut signed path and how it reopens; migration notice and rating stand.

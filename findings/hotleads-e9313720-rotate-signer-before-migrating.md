@@ -4,7 +4,7 @@ format: 2
 title: 'Hotleads: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The sale is closed and empty at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -63,6 +63,39 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0xe93137209d3cee26b5eca4b406798cdcd4b1f180'
+  file: 'Hotleads.sol'
+  line: 62
+  has: 'require(opened || msg.sender == owner(), "Not opened");'
+  says: 'commitACrime reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xe93137209d3cee26b5eca4b406798cdcd4b1f180'
+  fn: 'opened()(bool)'
+  is: false
+  says: 'opened at the block: commitACrime is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0xe93137209d3cee26b5eca4b406798cdcd4b1f180'
+  file: 'Hotleads.sol'
+  lines: [118, 119]
+  has: 'function setOpened(bool _flag) external onlyOwner { opened = _flag;'
+  says: 'the owner can open it and stock it with setOpened'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0xe93137209d3cee26b5eca4b406798cdcd4b1f180'
+  fn: 'owner()(address)'
+  is: '0x95cc8265edf5ab14427f027c4be0746e513b3468'
+  says: 'the owner is an account without code'
+  for: [what, evidence-3, notes]
+- id: shut-empty
+  call: '0xe93137209d3cee26b5eca4b406798cdcd4b1f180'
+  data: '0xf3e290d200000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x95cc8265edf5ab14427f027c4be0746e513b3468'
+  reverts_with: 'No more...'
+  says: 'a simulated commitACrime from the owner fails at line 63: no crime report is left'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -83,12 +116,13 @@ related: []
 
 ## What happens
 
-Hotleads accepts a call to commitACrime only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setAddresses changes the signer.
+Hotleads's commitACrime checks the stored signer's ECDSA signature and is shut at the block: the sale is not opened and no crime report is left. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [commitACrime](https://etherscan.io/address/0xe93137209d3cee26b5eca4b406798cdcd4b1f180#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [setAddresses](https://etherscan.io/address/0xe93137209d3cee26b5eca4b406798cdcd4b1f180#code) changes the signer; only the owner can call it.
+- At the block the sale is not opened and no crime report is left; the owner can open it and stock it with [setOpened](https://etherscan.io/address/0xe93137209d3cee26b5eca4b406798cdcd4b1f180#code).
 
 ## Reviewer notes
 
@@ -100,7 +134,7 @@ commitACrime (contracts/Hotleads.sol, line 61) recovers a signer on line 65 and 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: opened() is false, so only the owner may call commitACrime (line 62), and the contract holds no crime report, so even the owner's call reverts "No more..." at line 63. The owner, an account without code that has sent transactions, can open it with setOpened (line 118) and stock it by sending reports; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -108,3 +142,4 @@ commitACrime (contracts/Hotleads.sol, line 61) recovers a signer on line 65 and 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#588) states the shut signed path and how it reopens; migration notice and rating stand.

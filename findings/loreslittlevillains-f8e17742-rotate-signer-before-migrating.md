@@ -4,7 +4,7 @@ format: 2
 title: 'LoresLittleVillains: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The signed presale is over at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,32 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0xf8e17742e6d1f95c688f2c1d6ac10316275f4478'
+  file: 'LoresLittleVillains.sol'
+  lines: [82, 83]
+  has: 'if (saleState == SaleState.preSale) { require( verify(quantity, signature), "Mint: Invalid Address." );'
+  says: 'mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xf8e17742e6d1f95c688f2c1d6ac10316275f4478'
+  fn: 'saleState()(uint8)'
+  is: 2
+  says: 'saleState at the block: mint is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0xf8e17742e6d1f95c688f2c1d6ac10316275f4478'
+  file: 'LoresLittleVillains.sol'
+  lines: [143, 145]
+  has: 'function setSaleState (SaleState newSaleState) external onlyDelegates {'
+  says: 'the owner can set the presale state with setSaleState'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0xf8e17742e6d1f95c688f2c1d6ac10316275f4478'
+  fn: 'owner()(address)'
+  is: '0x353d9cb9b5707faaea1f259ac42101b93e1a5439'
+  says: 'the owner is an account without code'
+  for: [what, evidence-3, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -94,12 +120,13 @@ related: []
 
 ## What happens
 
-LoresLittleVillains checks an ECDSA signature in verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+LoresLittleVillains's mint checks the stored signer's ECDSA signature and is shut at the block: the sale is public, and the signature is checked only in the presale. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [verify](https://etherscan.io/address/0xf8e17742e6d1f95c688f2c1d6ac10316275f4478#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [setSigner](https://etherscan.io/address/0xf8e17742e6d1f95c688f2c1d6ac10316275f4478#code) changes the signer; only the owner can call it.
+- At the block mint is shut; the owner can reopen it with [setSaleState](https://etherscan.io/address/0xf8e17742e6d1f95c688f2c1d6ac10316275f4478#code).
 
 ## Reviewer notes
 
@@ -111,7 +138,7 @@ verify (contracts/LoresLittleVillains.sol, line 51) recovers a signer on line 52
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: saleState() is 2, publicSale, and mint checks the signature only in the preSale branch (lines 82-83). The owner, an account without code that has sent transactions and a delegate, can set preSale with setSaleState (line 143); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +146,4 @@ verify (contracts/LoresLittleVillains.sol, line 51) recovers a signer on line 52
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#588) states the shut signed path and how it reopens; migration notice and rating stand.

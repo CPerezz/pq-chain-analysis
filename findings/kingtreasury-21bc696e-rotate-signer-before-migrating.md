@@ -4,7 +4,7 @@ format: 2
 title: 'KingTreasury: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The treasury is empty at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,33 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x21bc696e1f04ba63f633ad08ae9d33cd467efe0a'
+  file: 'KingTreasury.sol'
+  line: 37
+  has: 'require(kingToken.transfer(msg.sender, amount), "Transfer failed");'
+  says: 'withdraw reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x149d8290f653deb8e34c037d239d3d8eee9de5ad'
+  fn: 'balanceOf(address)(uint256)'
+  args: ['0x21bc696e1f04ba63f633ad08ae9d33cd467efe0a']
+  is: 0
+  says: 'the treasury holds no KING: withdraw is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x21bc696e1f04ba63f633ad08ae9d33cd467efe0a'
+  file: 'KingTreasury.sol'
+  line: 37
+  has: 'require(kingToken.transfer(msg.sender, amount), "Transfer failed");'
+  says: 'withdraw pays from the treasury''s own KING balance, so a KING transfer to it reopens the path'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x21bc696e1f04ba63f633ad08ae9d33cd467efe0a'
+  fn: 'owner()(address)'
+  is: '0x5deb99c7e9fd914defc449a64c0604ebb14e6523'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -113,12 +140,12 @@ related: []
 
 ## What happens
 
-KingTreasury accepts a call to withdraw only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+KingTreasury's withdraw checks the stored signer's ECDSA signature, and at the block withdraw is shut: the treasury holds no KING. The owner can send it KING; then a signer that takes real code breaks withdraw. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [withdraw](https://etherscan.io/address/0x21bc696e1f04ba63f633ad08ae9d33cd467efe0a#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x21bc696e1f04ba63f633ad08ae9d33cd467efe0a#code) changes the signer; only the owner can call it.
+- [setSigner and a KING transfer](https://etherscan.io/address/0x21bc696e1f04ba63f633ad08ae9d33cd467efe0a#code) change the signer and reopen withdraw, which is shut at the block.
 - The signer at the block is [0x8249…c146](https://etherscan.io/address/0x82493b83265a0b395e4ee930139a0b95c698c146), an account without code.
 
 ## Reviewer notes
@@ -131,7 +158,7 @@ withdraw (contracts/KingTreasury.sol, line 25) recovers a signer on line 33 and 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: the treasury holds 0 KING (0x149d…e5ad), so withdraw's transfer at line 37 fails for any amount above 0. It reopens when the owner, an account without code that has sent transactions, or anyone sends it KING; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +166,4 @@ withdraw (contracts/KingTreasury.sol, line 25) recovers a signer on line 33 and 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#588) states the shut signed path and how it reopens; migration notice and rating stand.

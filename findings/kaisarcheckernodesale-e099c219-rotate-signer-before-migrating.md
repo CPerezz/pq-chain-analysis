@@ -4,7 +4,7 @@ format: 2
 title: 'KaisarCheckerNodeSale: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The sale windows have ended at the block. If the governance reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,52 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xe099c219ab02a5e9e6c3b49e4dbada6b574c8153'
+  file: 'KaisarCheckerNodeSale.sol'
+  lines: [69, 72]
+  has: 'require( block.timestamp < commitBatch.end, "KaisarCheckerNodeSale: commitment period has ended" );'
+  says: 'commitWithRef reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xe099c219ab02a5e9e6c3b49e4dbada6b574c8153'
+  fn: 'commitBatch()(uint256,uint256)'
+  is: [1736812800, 1740794400]
+  says: 'commitBatch at the block: commitWithRef is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xe099c219ab02a5e9e6c3b49e4dbada6b574c8153'
+  file: 'KaisarCheckerNodeSale.sol'
+  lines: [303, 307]
+  has: 'function setCommitBatch('
+  says: 'the governance can set new batches with setCommitBatch'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xe099c219ab02a5e9e6c3b49e4dbada6b574c8153'
+  fn: 'governance()(address)'
+  is: '0x970a0ad5b9eca515595c22e3a881aac6417acf82'
+  says: 'the governance is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-sale-batch
+  call: '0xe099c219ab02a5e9e6c3b49e4dbada6b574c8153'
+  fn: 'saleBatch()(uint256,uint256)'
+  is: [1743811200, 1743811200]
+  says: 'the sale batch opens and ends at the same moment'
+  for: [what, notes]
+- id: shut-also-1
+  source: '0xe099c219ab02a5e9e6c3b49e4dbada6b574c8153'
+  file: 'KaisarCheckerNodeSale.sol'
+  lines: [90, 93]
+  has: 'require( block.timestamp < saleBatch.end, "KaisarCheckerNodeSale: sale period has ended" );'
+  says: 'buyWithRef, another signed entry, reverts unless this holds'
+  for: [what, notes]
+- id: shut-also-1-setter
+  source: '0xe099c219ab02a5e9e6c3b49e4dbada6b574c8153'
+  file: 'KaisarCheckerNodeSale.sol'
+  lines: [310, 314]
+  has: 'function setSaleBatch( uint256 start, uint256 end ) external onlyGovernanceOrOperator { _setSaleBatch(start, end);'
+  says: 'the owner can reopen buyWithRef'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -112,12 +158,12 @@ related: []
 
 ## What happens
 
-KaisarCheckerNodeSale checks an ECDSA signature in isValidRefBySignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+KaisarCheckerNodeSale's commitWithRef and buyWithRef check the stored signer's ECDSA signature, and both are shut at the block: their sale windows have ended. Governance can set new ones; then a signer that takes real code breaks them. The signer can be replaced first.
 
 ## Evidence
 
 - [isValidRefBySignature](https://etherscan.io/address/0xe099c219ab02a5e9e6c3b49e4dbada6b574c8153#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xe099c219ab02a5e9e6c3b49e4dbada6b574c8153#code) changes the signer (through _setSigner).
+- [setSigner and setCommitBatch](https://etherscan.io/address/0xe099c219ab02a5e9e6c3b49e4dbada6b574c8153#code) change the signer and reopen commitWithRef, which is shut at the block.
 - The signer at the block is [0xa367…6b41](https://etherscan.io/address/0xa367a4cf6717a201e4d12940727bd2f141136b41), an account without code.
 
 ## Reviewer notes
@@ -130,7 +176,7 @@ isValidRefBySignature (contracts/checker-license/KaisarCheckerNodeSale.sol, line
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: commitBatch() ended 1740794400 (March 2025) and saleBatch() opens and ends at 1743811200, so commitWithRef and buyWithRef revert in their window modifiers (lines 70 and 91). Governance, an account without code that has sent transactions, can set new batches with setCommitBatch (line 303) and setSaleBatch (line 310); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -138,3 +184,4 @@ isValidRefBySignature (contracts/checker-license/KaisarCheckerNodeSale.sol, line
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#588) states the shut signed path and how it reopens; migration notice and rating stand.
