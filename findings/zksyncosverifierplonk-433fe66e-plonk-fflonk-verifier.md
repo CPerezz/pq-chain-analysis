@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Pairing-based BN254 proof check falls to a quantum attacker; ZKsync governance can swap the verifier,
   so MEDIUM.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

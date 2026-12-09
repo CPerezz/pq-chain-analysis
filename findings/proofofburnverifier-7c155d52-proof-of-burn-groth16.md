@@ -6,7 +6,7 @@ status: confirmed
 severity: CRITICAL
 justification: A recovered setup trapdoor lets forged burn proofs verify; the verifier is immutable, so WORM must
   redeploy.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

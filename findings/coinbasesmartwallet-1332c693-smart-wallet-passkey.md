@@ -5,7 +5,7 @@ title: 'Coinbase Smart Wallet with a passkey owner a quantum attacker could forg
 status: confirmed
 severity: MEDIUM
 justification: 'One P-256 passkey owner controls the wallet; its owners can fix it by adding a PQ signer and removing the passkey.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-9
 study:
 as_of: 2026-12-08

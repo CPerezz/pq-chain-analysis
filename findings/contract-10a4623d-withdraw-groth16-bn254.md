@@ -5,7 +5,7 @@ title: Tornado-style USDT pool pays out on proofs a quantum attacker could forge
 status: confirmed
 severity: CRITICAL
 justification: A forged BN254 Groth16 proof would release the pool's deposits; its verifier is fixed and it has no admin.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

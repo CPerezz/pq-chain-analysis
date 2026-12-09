@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Its proof legs rest on a BN254 trapdoor; ZKsync governance can repoint chains to a new verifier,
   so MEDIUM.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18
