@@ -246,11 +246,12 @@ def untasked(waiting: list[int], issues: list[dict]) -> list[str]:
 
 
 def unconfirmed(log: str, present: set[str], issues: list[dict], now: float) -> list[str]:
-    """The merged pull requests whose `triage/` entries in PRESENT (on main, copy cards left out) no open issue names
-    in its title, UNCONFIRMED_MINUTES after the merge. LOG: `git log --first-parent -m --diff-filter=A --name-only
-    --format=@%ct<TAB>%s -- triage`, newest first (skylenet's #769, #770, #803 and #824: 44 entries waited up to
-    2.3 hours with no task, 2026-12-09)."""
+    """The merged pull requests whose `triage/` entries in PRESENT (on main, copy cards left out) no open issue names,
+    by the pull request in its title or the entry's file name in its body, UNCONFIRMED_MINUTES after the merge. LOG:
+    `git log --first-parent -m --diff-filter=A --name-only --format=@%ct<TAB>%s -- triage`, newest first (skylenet's
+    #769, #770, #803 and #824: 44 entries waited up to 2.3 hours with no task, 2026-12-09)."""
     titled = {int(x) for i in issues for x in re.findall(r"#(\d+)", i["title"])}
+    bodies = "\n".join(i.get("body") or "" for i in issues)
     seen, count, when = set(), collections.Counter(), {}
     at = pr = None
     for line in log.splitlines():
@@ -260,7 +261,8 @@ def unconfirmed(log: str, present: set[str], issues: list[dict], now: float) -> 
             at, pr = int(ct), int(m.group(1)) if m else None
         elif line.strip() and line not in seen:
             seen.add(line)
-            if line in present and pr is not None and pr not in titled and now - at >= UNCONFIRMED_MINUTES * 60:
+            if (line in present and pr is not None and pr not in titled and Path(line).stem not in bodies
+                    and now - at >= UNCONFIRMED_MINUTES * 60):
                 count[pr] += 1
                 when[pr] = at
     return [f"#{n} merged {int((now - when[n]) // 60)} min ago with {k} `triage/` entr{'y' if k == 1 else 'ies'} and no open task "
@@ -501,7 +503,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
                                                 "labels: [.labels[].name], head: .head.ref, sha: .head.sha, same: (.head.repo.full_name == .base.repo.full_name)}",
                                                 "state=all", "sort=updated", "direction=desc", "per_page=100")}
     issues = gate.gh_list(f"repos/{repo}/issues", "select(.pull_request | not) | {number, title, labels: [.labels[].name], assignees: "
-                          "[.assignees[].login], updated_at, created_at}", "state=open", "per_page=100")
+                          "[.assignees[].login], updated_at, created_at, body}", "state=open", "per_page=100")
     comments = gate.gh_list(f"repos/{repo}/issues/comments", "{issue: (.issue_url | split(\"/\") | last | tonumber), login: .user.login, "
                             "at: .created_at, body}", f"since={since}", "sort=created", "per_page=100")
     listed = gate.workers((ROOT / ".github" / "swarm-workers").read_text(encoding="utf-8"))
@@ -751,13 +753,15 @@ def selftest() -> int:
     assert untasked([700, 715], [{"number": 777, "title": "Review #700 (PQ-24) from another model family"}]) == [
         "#715 waits for a reader's verdict and no open task names it: open its review task, ready, this round (LEAD.md, \"The round\", 4)"], \
         "a pull request waiting for a reader with no task naming it is due (#700, #715)"
-    tl = ("@7200\tMerge pull request #900 from x/y\ntriage/c.md\n\n@3600\tMerge pull request #769 from s/a\ntriage/a.md\ntriage/b.md\ntriage/gone.md\n\n"
-          "@3000\tMerge pull request #700 from s/b\ntriage/d.md\n@2000\ta direct commit\ntriage/e.md\n")
-    got = unconfirmed(tl, {"triage/a.md", "triage/b.md", "triage/c.md", "triage/d.md", "triage/e.md"},
-                      [{"number": 777, "title": "Confirm the triage entries of #700 (1)"}], 7200 + 600)
-    assert got == ["#769 merged 70 min ago with 2 `triage/` entries and no open task names it: open its confirm task, for someone other "
+    e = lambda k: f"triage/card{k}-0000000{k}-issue.md"
+    tl = (f"@7200\tMerge pull request #900 from x/y\n{e(3)}\n\n@3600\tMerge pull request #769 from s/a\n{e(1)}\n{e(2)}\n{e(9)}\n\n"
+          f"@3000\tMerge pull request #700 from s/b\n{e(4)}\n@2000\ta direct commit\n{e(5)}\n")
+    got = unconfirmed(tl, {e(k) for k in (1, 2, 3, 4, 5)},
+                      [{"number": 777, "title": "Confirm the triage entries of #700 (1)"},
+                       {"number": 778, "title": "Answer the open questions", "body": "- `card3-00000003-issue` (#900)"}], 7200 + 600 + 1800)
+    assert got == ["#769 merged 100 min ago with 2 `triage/` entries and no open task names it: open its confirm task, for someone other "
                    "than the finder (LEAD.md, \"Refill\")"], \
-        f"entries still in triage/ from a merge 30 minutes old with no task are due; a fresh merge, one with a task, a moved entry are not: {got}"
+        f"entries still in triage/ from a merge 30 minutes old with no task are due; a fresh merge, one with a task (by title, or by the entry's name in its body), a moved entry are not: {got}"
     assert done_open(tasks, words, {60, 61}) == ["task #50: its holder handed off and #60 is merged: close it, or say what is left"], \
         "a handoff whose pull requests are all merged leaves a task to close; one still open does not"
     print("selftest passed")
