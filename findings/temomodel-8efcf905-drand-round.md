@@ -119,7 +119,7 @@ checks:
 - id: not-before-round
   source: "0x8efcf9052e18ecfe3c7acb16744037ed7d973a77"
   file: "src/TemoModel.sol"
-  line: 190
+  line: 187
   has: "if (block.timestamp < DrandBeacon.roundTime(p.round)) revert TooEarlyToJudge();"
   says: "judgment cannot run before the round's time"
   for: [notes]
@@ -160,7 +160,7 @@ Temo's hook asks this model for a score on every trade, setting part of the fee.
 
 ### Mechanism
 
-commit (169-182) lets only the fixed mole name new weights, and the commit's time fixes the drand quicknet round that judges them (176). judge (184-221) requires DrandBeacon.verify (82-90: hash to G1, then the BLS12-381 pairing precompile 0x0f against the stored quicknet G2 key), derives a seed from the signature, samples recorded trades and adopts the new weights only if their squared error is at least 3% lower (216). A BLS signature is unique per round (DrandBeacon 91), so drand's secret lets its holder compute a round's seed before drand publishes it but never choose another seed, and judgment cannot run before the round's time (190). Only the mole, which picks when to commit and so which round judges it, could use seeds learned early to pick a favourable sample for its own weights. Nobody else can set weights, and the weights only move the capsule fee between 0.2% and 1.0% of a swap (TemoHook 27, 215), paid into the capsule pool: nothing can be taken through the check, LOW. There is no owner and no proxy, and the hook's model is immutable (TemoHook 59), so the action is for future models.
+commit (169-182) lets only the fixed mole name new weights, and the commit's time fixes the drand quicknet round that judges them (176). judge (184-221) requires DrandBeacon.verify (82-90: hash to G1, then the BLS12-381 pairing precompile 0x0f against the stored quicknet G2 key), derives a seed from the signature, samples recorded trades and adopts the new weights only if their squared error is at least 3% lower (216). A BLS signature is unique per round (DrandBeacon 91), so drand's secret lets its holder compute a round's seed before drand publishes it but never choose another seed, and judgment cannot run before the round's time (187). Only the mole, which picks when to commit and so which round judges it, could use seeds learned early to pick a favourable sample for its own weights. Nobody else can set weights, and the weights only move the capsule fee between 0.2% and 1.0% of a swap (TemoHook 27, 215), paid into the capsule pool: nothing can be taken through the check, LOW. There is no owner and no proxy, and the hook's model is immutable (TemoHook 59), so the action is for future models.
 
 ### Checks
 

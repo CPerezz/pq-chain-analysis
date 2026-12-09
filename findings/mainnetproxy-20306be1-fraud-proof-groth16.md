@@ -110,7 +110,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Zeropool.sol 730/754 gate both challenges on BN254 Groth16 (0x08, line 164); stopRollup (706-709) cuts the tip that withdraw needs (637); admin hardfork (proxy 143) is live"
+  claims: "045691a03468a0e47e4581212d059b420589a1aa1809fc9e6a45ad40e8a845ae"
 related: []
 ---
 

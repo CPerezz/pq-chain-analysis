@@ -103,7 +103,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateMPT requires a BN254 Groth16 proof (ZKMptValidatorV2.sol 27, pairing at 135); oracle 0x58ad3a43 names it, matches the log hash and calls the receive library's verify (117-118, 151)"
+  claims: "41dabf7d40ce0e42b33a544edc90346c785e2cc3378c1f4bcb7189446d505964"
 related: []
 ---
 

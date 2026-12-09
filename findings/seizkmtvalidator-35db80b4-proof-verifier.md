@@ -118,7 +118,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyTx (SeiZkMtValidator 17-27) checks a Groth16 proof on 0x08 (verifier 27, 512); node: oracle maps eid 30280 here, verify (175-190) passes it to the ULN (233), owner Safe can reset"
+  claims: "8ade729bce58b576598ded96f5ca05b9edd17171072e89012a8ba1294d56a3c7"
 related: []
 ---
 

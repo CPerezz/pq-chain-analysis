@@ -119,7 +119,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: main and swapZAsset require a Groth16 pairing check on 0x08 (Verifier 39-49, EllipticCurveMath 105) before vault unlocks; node: diamondCut is routed and passes only for owner Safe"
+  claims: "2ec1ac1b6a401dc44b7ac7769403f7bb6a26708e7a24a9ab7d9a8526180c0151"
 related: []
 ---
 

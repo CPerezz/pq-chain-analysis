@@ -99,7 +99,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: reveal is seller-only (SizeSealed.sol:190) and checks the key against the BN254 point (194-195); finalize decrypts via ecMul on 0x07 (260, 264); refund owner-only (351); no proxy or owner"
+  claims: "9bb05627d88d711faec000c4cb99da7eb80bd371442e9f6af4d3152d745e96b0"
 related: [sizesealed-00000051-sealed-bid-ecdh]
 ---
 
