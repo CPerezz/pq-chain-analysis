@@ -1,0 +1,10 @@
+primitive,what,codes,accounts_direct,accounts_proxy,accounts_in_registry,eth,usdc_usdt_dai,weth,wbtc,usd_study_valuation
+bn254,BN254 pairing or arithmetic precompiles (0x06-0x08),2371,2960,207,173,3.4,56540921.0,22296.3,32.65,246.0
+bn254-const,"BN254 field constants, no curve precompile (verifiers in Solidity, BN254-field hashes such as MiMC and Poseidon)",819,1346,82,24,807.2,7303821.0,30.0,0.058,153852.0
+p256,P-256 (0x100 or P-256 constants),466,513,253514,52,3228.9,0.0,0.0,0.0,17469096.0
+modexp-only,"modexp (0x05) only: RSA or curve arithmetic, not told apart",456,585,71,34,490.7,26211.0,0.0,0.0,1095135.0
+kzg,KZG point evaluation (0x0a),155,273,17,11,30850.9,462981443.0,0.0,0.0,0.0
+bls12381,BLS12-381 precompiles (0x0b-0x11),68,102,8,7,3.0,884813.0,0.0,0.0,0.0
+ed25519,Ed25519 constants,25,28,3,1,0.2,0.0,0.0,0.0,0.0
+bls-const,"BLS12-381 constants, no precompile",21,21,1,0,1.0,0.0,0.0,0.0,0.0
+other,BLAKE2 (0x09) only,15,15,2,4,0.0,0.0,0.0,0.0,0.0

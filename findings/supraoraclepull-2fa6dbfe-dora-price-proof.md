@@ -1,10 +1,10 @@
 ---
 id: supraoraclepull-2fa6dbfe-dora-price-proof
 format: 2
-title: Supra's pull oracle delivers a price batch once a BN254 BLS signature verifies
-status: candidate
+title: Supra's pull oracle trusts a BN254 BLS committee for fresh prices
+status: confirmed
 severity: LOW
-justification: A recovered committee key forges any batch the pull returns; its owner, one account, can repoint or upgrade it.
+justification: A recovered committee key can authenticate false prices; one owner can change the pull's verifier setting.
 category: quantum-exposure
 pattern: PQ-6
 study:
@@ -39,7 +39,7 @@ checks:
   file: src/SupraOraclePull_V2.sol
   lines: [126, 126]
   has: "requireRootVerified(oracle.data[i].root, oracle.data[i].sigs, oracle.data[i].committee_id);"
-  says: verifyOracleProof checks each batch's Merkle root before trusting any price in it
+  says: verifyOracleProof checks each previously unseen batch root before trusting prices in it
   for: [what, evidence-1]
 - id: require-root
   source: "0xdee317b28dcce292859bd82f517de2037cc46b98"
@@ -53,8 +53,15 @@ checks:
   file: src/SupraOraclePull_V2.sol
   lines: [381, 386]
   has: "supraSValueFeedStorage.restrictedSetSupraStorage(_pair, bytes32(r));"
-  says: a verified batch's prices are written to Supra's storage and returned to the caller
+  says: packData writes qualifying price updates to Supra's storage
   for: [what, evidence-1]
+- id: freshness
+  source: "0xdee317b28dcce292859bd82f517de2037cc46b98"
+  file: src/SupraOraclePull_V2.sol
+  lines: [145, 159]
+  has: "round > lastRound"
+  says: a leaf updates storage and supplies the returned price only when its round is newer and within the allowlisted time window
+  for: [what, notes]
 - id: verifier
   call: "0x2fa6dbfe4291136cf272e1a3294362b6651e8517"
   fn: checkSupraSValueVerifier()(address)
@@ -97,15 +104,21 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a85-8c20, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: OpenAI (GPT): The active pull checks fresh roots through the configured BLS verifier; its owner can replace the verifier by changing one setting."
+  claims: "6261531642fdaef28528a6edc37672bda6366b02facc7a0af765ecc0dba512f8"
 related: [suprasvaluefeedverifier-658408aa-dora-committee-bls]
 ---
 
 ## What happens
 
-Anyone can push a Supra price batch here; it stores the prices only after a BN254 BLS signature over the batch's
-root verifies against a stored committee key. A quantum computer recovers that key and signs any prices, which this
-contract then stores and hands to its caller as verified.
+Supra's pull oracle checks new price batches against a BN254 BLS committee key. A quantum computer could recover that
+key and authenticate false prices. The pull can store and return them if they pass its freshness checks. A consumer
+that relies on those prices could lose funds.
 
 ## Evidence
 
@@ -119,28 +132,18 @@ contract then stores and hands to its caller as verified.
 
 ### Mechanism
 
-verifyOracleProof and verifyOracleProofV2 (SupraOraclePull_V2.sol 118-370) loop over each submitted root, skip a root
-already in merkleSet, and otherwise call requireRootVerified (469), a staticcall into the verifier's
-requireHashVerified_V2; a failing call reverts (DataNotVerified, 474). Each cluster's leaves are then checked against
-the root (verifyMultileafMerkleProof, 390) and each pair's price is written through packData (151, 381-386,
-restrictedSetSupraStorage) into Supra's storage and returned in the function's result. The verifier's own finding
-(suprasvaluefeedverifier-658408aa) covers the BLS check itself; a forged root here is accepted the same way a genuine
-one is, for any pair and price the attacker chooses. The owner 0xa0c7...b3d5, the same account that owns the
-verifier, can repoint it (updateSupraSValueVerifier, 456) or upgrade this contract (UUPS, 106): one known operator,
-LOW, matching the verifier's and Supra's dVRF generator's rating.
+verifyOracleProof checks previously unseen roots through requireRootVerified, a staticcall to the configured verifier
+that reverts on failure. The pull checks each cluster's leaves against the root. It stores and returns fresh prices;
+old rounds can return a stored price instead, and too-far-future rounds revert. The related verifier finding covers
+the BLS check itself. At this address the fix is a setting: the owner can repoint the pull to a replacement verifier
+through updateSupraSValueVerifier. That gives LOW at rating step 3. No downstream loss is asserted as an observed fact.
 
 ### Checks
 
 - Block 26,588,000: implementation, owner, the verifier it uses.
 - Supra's docs list this address as Ethereum mainnet's pull contract
   (docs.supra.com/oracles/data-feeds/pull-oracle/networks).
-- Blockscout: three verifyOracleProof(V2) calls total (2024-08-22, 2025-08-09, 2025-12-04), all sent directly by
-  accounts without code and all succeeded; no call in the 90 days to the block.
-
-### Questions
-
-- No mainnet contract calling this pull or reading Supra's storage is known; if one is found, this card's value and
-  impact should move to the consumer.
+- The December 2025 transaction succeeded at this address. An inventory of downstream users is outside this card.
 
 ### History
 

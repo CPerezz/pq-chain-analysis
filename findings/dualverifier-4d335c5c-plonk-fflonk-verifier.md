@@ -20,8 +20,8 @@ contract:
   copies: 1
   upgradeable: 'no'
 value:
-  usd: 0
-  basis: held
+  usd: 274
+  basis: escrow
 activity:
   txs_90d: 0
 impact: funds-loss
@@ -84,6 +84,141 @@ checks:
   says: The legs are set only at deployment.
   for:
   - what
+- id: escrow-router
+  call: '0x303a465b659cbb0ab36ee643ea362c509eeb5213'
+  fn: assetRouter()(address)
+  is: '0x8829ad80e425c646dab305381ff105169feece56'
+  says: The Bridgehub's asset router, which pays out withdrawals from its chains.
+  for:
+  - notes
+- id: escrow-ntv
+  call: '0x8829ad80e425c646dab305381ff105169feece56'
+  fn: nativeTokenVault()(address)
+  is: '0xbed1eb542f9a5aa6419ff3deb921a372681111f6'
+  says: The router's native token vault, which holds the chains' bridged ETH and tokens.
+  for:
+  - notes
+- id: escrow-tracker
+  call: '0xbed1eb542f9a5aa6419ff3deb921a372681111f6'
+  fn: l1AssetTracker()(address)
+  is: '0x7fd8b995fc27ad7de97853e65b17cacfc0a573cc'
+  says: The vault's asset tracker, which keeps each chain's balance.
+  for:
+  - notes
+- id: escrow-ntv-impl
+  storage: '0xbed1eb542f9a5aa6419ff3deb921a372681111f6'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000005418e080b7c2cdc00b3bbbbed67fbd401a34ae68'
+  says: The vault runs this implementation.
+  for:
+  - notes
+- id: escrow-tracker-impl
+  storage: '0x7fd8b995fc27ad7de97853e65b17cacfc0a573cc'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x00000000000000000000000027f48ae3cc302b32d174d6e444bd7016da2e2a2f'
+  says: The tracker runs this implementation.
+  for:
+  - notes
+- id: escrow-release
+  source: '0x5418e080b7c2cdc00b3bbbbed67fbd401a34ae68'
+  file: contracts/bridge/ntv/L1NativeTokenVault.sol
+  lines:
+  - 328
+  - 329
+  has: 'function _handleBridgeFromChain(uint256 _chainId, bytes32 _assetId, uint256 _amount) internal override { l1AssetTracker.handleChainBalanceDecreaseOnL1({_chainId:
+    _chainId, _assetId: _assetId, _amount: _amount});'
+  says: A withdrawal from a chain is paid by the vault and charged to that chain's balance.
+  for:
+  - notes
+- id: escrow-cap
+  source: '0x27f48ae3cc302b32d174d6e444bd7016da2e2a2f'
+  file: contracts/bridge/asset-tracker/AssetTrackerBase.sol
+  lines:
+  - 123
+  - 124
+  has: if (chainBalance[_chainId][_assetId] < _amount) { revert InsufficientChainBalance(_chainId, _assetId, _amount);
+  says: A withdrawal above the chain's recorded balance reverts.
+  for:
+  - notes
+- id: escrow-chain-51888
+  call: '0x303a465b659cbb0ab36ee643ea362c509eeb5213'
+  fn: getZKChain(uint256)(address)
+  args:
+  - 51888
+  is: '0xd231e2fd0dec5993fceae3e504930631876e8c63'
+  says: The Bridgehub lists this diamond as chain 51888.
+  for:
+  - notes
+- id: escrow-verifier-51888
+  call: '0xd231e2fd0dec5993fceae3e504930631876e8c63'
+  fn: getVerifier()(address)
+  is: '0x4d335c5c08fec91a39965351abb6e315ad2e9ff3'
+  says: Chain 51888's diamond names this verifier.
+  for:
+  - notes
+- id: escrow-settles-51888
+  call: '0x303a465b659cbb0ab36ee643ea362c509eeb5213'
+  fn: settlementLayer(uint256)(uint256)
+  args:
+  - 51888
+  is: '1'
+  says: Chain 51888 settles on Ethereum, so its withdrawals are charged to its own balance.
+  for:
+  - notes
+- id: escrow-id-eth
+  call: '0xbed1eb542f9a5aa6419ff3deb921a372681111f6'
+  fn: assetId(address)(bytes32)
+  args:
+  - '0x0000000000000000000000000000000000000001'
+  is: '0x05e1c3ae4b9732444ae25217ac7666e46fa365fee1768de00c9fcb65532b7609'
+  says: The asset id of ETH.
+  for:
+  - notes
+- id: escrow-eth-51888
+  call: '0x7fd8b995fc27ad7de97853e65b17cacfc0a573cc'
+  fn: chainBalance(uint256,bytes32)(uint256)
+  args:
+  - 51888
+  - '0x05e1c3ae4b9732444ae25217ac7666e46fa365fee1768de00c9fcb65532b7609'
+  is: '152036711009829085'
+  says: Chain 51888's ETH balance in the vault, in wei.
+  for:
+  - notes
+- id: escrow-vault-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xbed1eb542f9a5aa6419ff3deb921a372681111f6'
+  is: '43203900084978521228369'
+  says: ETH the vault holds for all chains, in wei; at least the sum counted here.
+  for:
+  - notes
+- id: escrow-feed-eth-usd-pair
+  call: '0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419'
+  fn: description()(string)
+  is: ETH / USD
+  says: Chainlink price pair for the ETH / USD conversion.
+  for:
+  - notes
+- id: escrow-feed-eth-usd-decimals
+  call: '0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419'
+  fn: decimals()(uint8)
+  is: 8
+  says: Decimal scale of the Chainlink price.
+  for:
+  - notes
+- id: escrow-feed-eth-usd-round
+  call: '0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419'
+  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
+  is:
+  - '129127208515966897254'
+  - '180456000258'
+  - '1794966675'
+  - '1794966695'
+  - '129127208515966897254'
+  says: Pinned ETH / USD round; positive answer and at most two days old, as new_finding.Value requires.
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -97,7 +232,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bridgehub enumeration: only chains 51888 name it via getVerifier, all settle on L1; their tracker chainBalances at repo prices sum to 274 USD, equal to value.usd"
+  claims: "745c18b64037ee29caf0c393d67663b15dd9227a5b1e085bbc3133f260c7aea0"
 related: []
 ---
 
@@ -121,8 +262,10 @@ The chain's ExecutorFacet calls getVerifier(), which returns this DualVerifier f
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: The contract has no owner and no upgrade path; its legs cannot be swapped in place.
 - Ruled out: The contract itself holds no funds.
+- Escrow: chain 51888 returns this address from getVerifier() and settles on Ethereum; vault 0xbed1eb54 charges each withdrawal to its chain's balance in tracker 0x7fd8b995 and reverts above it. Each chain counts at its own chainBalance: 0.15 ETH and no priced token, $274 at pinned Chainlink prices, all held by the vault. Base tokens and unpriced tokens are left out.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: valued by escrow: its chains' balances in the shared vault, $274.
