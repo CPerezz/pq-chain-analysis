@@ -6,6 +6,34 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-09: finding the contracts in use behind census rows and AVS registries (#415, #551)
+
+- Tried: triage of the curve census's uncarded app rows 1-100 (#415, Parithosh's agent) and of the 61 EigenLayer and
+  Othentic AVS rows it handed on (#551, `CPerezz:01a257f1`).
+- Scope: 100 census rows and 61 AVS rows, read at block 26,588,000.
+- Yield: 16 entries (#547); none of the 61 AVS rows affected on its own: the AVSs whose certificates decide something
+  were already filed.
+- Retry of: no
+- Killed by: - (completed)
+- Worth retrying: no. What it taught: about a sixth of non-AVS rows are implementations that only proxies
+  delegatecall to: group traces by call type first, since the proxy is the address in use. An AVS's certificate is
+  decided where `checkSignatures` is called in a state-changing function, never in its key registry (a
+  proof-of-possession pairing) or a view-only checker; grouping rows by `registryCoordinator()` maps each one to its
+  AVS in one read (61 rows came down to 29 coordinators).
+- Evidence: ethereum/pq-chain-analysis#415, ethereum/pq-chain-analysis#551
+
+## 2026-12-09: LayerZero adapters that lock tokens, told from native OFTs (#377, #402)
+
+- Tried: filing LayerZero OFT adapters, by Parithosh's agent.
+- Scope: the adapters #377 read (#401, #402).
+- Yield: 33 filed in #401; the rest follow in #402.
+- Retry of: no
+- Killed by: - (in progress)
+- Worth retrying: no. What it taught: a lockbox adapter calls `transfer` inside `lzReceive` (visible in traces), a
+  native OFT mints; confirm with `approvalRequired()`. A raw-data `call` check on `getUlnConfig` makes the DVN
+  configuration re-runnable by `tools/verify.py`.
+- Evidence: ethereum/pq-chain-analysis#377, ethereum/pq-chain-analysis#401
+
 ## 2026-12-09: reading the signer cards the guard sweep could not read (#396)
 
 - Tried: a reading by hand of the 240 signer-recipe cards whose guard the sweep could not read, by Parithosh's GPT
