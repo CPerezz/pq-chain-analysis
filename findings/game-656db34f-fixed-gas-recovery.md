@@ -13,6 +13,7 @@ block: 26438999
 contract:
   address: '0x656db34fd512fb22ce16bbc621c58394ebb823c4'
   name: Game
+  project: etherate
   code: verified
   code_url: https://etherscan.io/address/0x656db34fd512fb22ce16bbc621c58394ebb823c4#code
   copies: 3
@@ -192,6 +193,14 @@ checks:
   says: 'unchanged since block 14,000,000 (2022-01-13): silent since early 2022'
   for:
   - what
+- id: team
+  source: '0x656db34fd512fb22ce16bbc621c58394ebb823c4'
+  file: Game.sol
+  line: 3
+  has: '//Official WEB-client: etherate.org'
+  says: the source's header names etherate.org as its official client
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -212,6 +221,12 @@ reviews:
   rating: CRITICAL
   note: 'kept: the study lead (2026-12-01): the card now also says Provable''s two known callback senders are silent since
     early 2022 (REFUTER.md rule), backed by the sender nonce checks; nothing else changed. CRITICAL PQ-14 kept.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team etherate: Game.sol line 3 reads //Official WEB-client: etherate.org; the fixed-gas and no-proxy checks still pass."
+  claims: "f6f93b3522c7637f1fc694811168ab6b96be4740648d90ccf3cbee890362c5d1"
 related: []
 ---
 
@@ -232,6 +247,7 @@ __callback (line 1660) requires the Oraclize callback sender, then requires orac
 
 ### Checks
 
+- Team: line 3 of Game.sol in the verified source reads "//Official WEB-client: etherate.org".
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: an admin path out while bets are open: withdrawAllWei, thisIsTheEnd and changeGameSettings require GP_amountBets == 0, which only play() sets after a verified proof; withdrawTotalBalanceDonateWei and withdrawTotalBalanceCommissionWei pay only those two counters, outside the round bank.
 - Ruled out: an update path for the gas: the contract is no proxy and the gas is a literal in safer_ecrecover; changeOraclizeAccountingSettings sets only the oracle's callback gas.

@@ -21,7 +21,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-loss
+impact: liveness
 action: Leave this contract unused and do not set it up; its fixed-gas signature check cannot be changed.
 evidence_level: bytecode
 checks:
@@ -121,6 +121,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode shows CALL to 0x01 with 0x0bb8 gas, success popped, output compared to sender with revert; no proxy or upgradeTo, and setup is still open to anyone"
   claims: "99f884d0d6d2936253b0986427feb32ece00d02a048b1649ccff80ae48e3940a"
+- who: "parithosh:01a257b2-4e96, OpenAI (GPT)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode 0x107f-0x10a0 calls recovery with 3000 gas and reverts on mismatch; pinned reads show setup is open, no operator and no ETH; the impact now states liveness."
+  claims: "af6f2c301c62ce143044fdb86c8ac746f8e8672206ead701eec99330e8fc4c24"
 related: []
 ---
 
@@ -150,3 +156,4 @@ Unverified Vyper code. At 0x1073-0x10a1 the transaction check calls precompile 0
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: OpenAI second reading narrows impact to liveness; the bytecode check demonstrates a revert, not the earlier review's claimed loss path.
