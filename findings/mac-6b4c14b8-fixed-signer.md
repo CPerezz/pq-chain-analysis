@@ -4,8 +4,7 @@ format: 2
 title: 'MAC: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: The presale is over. If the owner reopens it, a signer with real code breaks presale mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +83,77 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x6b4c14b83d1343c2db2b6b95d5f65a146e39a1c6'
+  file: 'contracts/MAC.sol'
+  line: 185
+  has: 'require(isSale, "Sale must be active to mint");'
+  says: 'preMintMAC, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x6b4c14b83d1343c2db2b6b95d5f65a146e39a1c6'
+  fn: 'isSale()(bool)'
+  is: false
+  says: 'At the block isSale() is false, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x6b4c14b83d1343c2db2b6b95d5f65a146e39a1c6'
+  file: 'contracts/MAC.sol'
+  lines:
+  - 112
+  - 113
+  has: 'function setSaleStatus(bool _isSale) external onlyOwner {'
+  says: 'The owner can reopen it with setSaleStatus'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x6b4c14b83d1343c2db2b6b95d5f65a146e39a1c6'
+  fn: 'owner()(address)'
+  is: '0x9cdbaa763086b6e92dcf11d0139b716e3915a5c9'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: public-flag
+  call: '0x6b4c14b83d1343c2db2b6b95d5f65a146e39a1c6'
+  fn: 'isPublicSale()(bool)'
+  is: true
+  says: 'The public sale flag is on, so the presale is over too'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: public-condition
+  source: '0x6b4c14b83d1343c2db2b6b95d5f65a146e39a1c6'
+  file: 'contracts/MAC.sol'
+  line: 186
+  has: 'require(!isPublicSale, "Presale is over.");'
+  says: 'preMintMAC also needs the public sale flag off'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: public-setter
+  source: '0x6b4c14b83d1343c2db2b6b95d5f65a146e39a1c6'
+  file: 'contracts/MAC.sol'
+  lines:
+  - 119
+  - 120
+  has: 'function setPublicSaleStatus(bool _isPublicSale) external onlyOwner {'
+  says: 'The owner can turn the public sale flag off'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -91,18 +161,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(isSale, \"Sale must be active to mint\");') that fails at the block ( fn: 'isSale()(bool)'  is: false ); the owner, an account without code, can reopen it ('function setSaleStatus(bool _isSale) external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "ec67b937244082ecc51eaa6ab03b3f59192ed7cbe16bebf8b998b167b61e7490"
 related: []
 ---
 
 ## What happens
 
-MAC accepts a call to preMintMAC only with an ECDSA signature of a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+MAC checks the signer's ECDSA signature for presale mints, but the sale is off and the presale is over. The owner can reopen it; then a signer that takes real code breaks presale mints. EIP-7702 delegations still work.
 
 ## Evidence
 
 - [preMintMAC](https://etherscan.io/address/0x6b4c14b83d1343c2db2b6b95d5f65a146e39a1c6#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x6b4c14b83d1343c2db2b6b95d5f65a146e39a1c6#code); the verified source has no function that writes it afterwards.
+- The signer is written [at deployment](https://etherscan.io/address/0x6b4c14b83d1343c2db2b6b95d5f65a146e39a1c6#code) and nothing rewrites it; the sale is off and the presale over, and the owner can reopen both.
 - The address recovered in its latest signature check on record is [0x5360…85b7](https://etherscan.io/address/0x536054d3e91bae0b09aabaf28ababc0b6ef685b7), an account without code.
 
 ## Reviewer notes
@@ -115,7 +191,7 @@ preMintMAC (contracts/MAC.sol, line 180) recovers a signer on line 193 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-02-22, recovering 0x5360…85b7; 5 transactions called the address in the 90 days before the block.
+- The signature path is dormant: isSale() is false, so preMintMAC, the signed entry, reverts at line 185. The owner, an account without code that has sent transactions, can reopen it with setSaleStatus (line 112); the path is not closed for good. preMintMAC also needs isPublicSale() off (line 186), which is true; setPublicSaleStatus (line 119) clears it.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -123,3 +199,4 @@ preMintMAC (contracts/MAC.sol, line 180) recovers a signer on line 193 and tests
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

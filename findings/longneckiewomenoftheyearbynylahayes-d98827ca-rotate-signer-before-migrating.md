@@ -4,7 +4,7 @@ format: 2
 title: 'This contract: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: All tokens are minted. If the owner raises the token total, a signer with real code breaks signed mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,56 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0xd98827cad6c190ecc5bff92cdceae8b167f468c2'
+  file: '/contracts/LongNeckieWomenOfTheYearByNylaHayes.sol'
+  line: 163
+  has: 'require(getAvailableTokens() > 0, "No tokens left to be minted");'
+  says: 'mint, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xd98827cad6c190ecc5bff92cdceae8b167f468c2'
+  fn: 'getAvailableTokens()(uint16)'
+  is: 0
+  says: 'At the block getAvailableTokens() is 0, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xd98827cad6c190ecc5bff92cdceae8b167f468c2'
+  file: '/contracts/LongNeckieWomenOfTheYearByNylaHayes.sol'
+  lines:
+  - 101
+  - 106
+  has: 'function setTotalTokens(uint16 _totalTokens)'
+  says: 'The owner can raise the token total with setTotalTokens'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xd98827cad6c190ecc5bff92cdceae8b167f468c2'
+  fn: 'owner()(address)'
+  is: '0x029d9e6d5f1391437b21469a7dbd5527fc016e06'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: raise-owner
+  call: '0xd98827cad6c190ecc5bff92cdceae8b167f468c2'
+  data: '0xd31dd6b000000000000000000000000000000000000000000000000000000000000007d0'
+  from: '0x029d9e6d5f1391437b21469a7dbd5527fc016e06'
+  is: '0x'
+  says: 'The owner can still raise the total: the contract is not frozen'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -99,18 +149,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(getAvailableTokens() > 0, \"No tokens left to be minted\");') that fails at the block ( fn: 'getAvailableTokens()(uint16)'  is: 0 ); the owner, an account without code, can reopen it ('function setTotalTokens(uint16 _totalTokens)'). Every claim is backed by a check that passed on the node."
+  claims: "fd06b1e5ae4dfe60c42d1216b78a1cf5167e07eef3e4072527b2c304dac1dad2"
 related: []
 ---
 
 ## What happens
 
-This contract accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+LongNeckieWomenOfTheYearByNylaHayes checks the signer's ECDSA signature for signed mints, but all tokens are minted. The owner can raise the token total; then a signer that takes real code breaks signed mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0xd98827cad6c190ecc5bff92cdceae8b167f468c2#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0xd98827cad6c190ecc5bff92cdceae8b167f468c2#code) changes the signer; only the owner can call it.
+- [setSignerAddress and setTotalTokens](https://etherscan.io/address/0xd98827cad6c190ecc5bff92cdceae8b167f468c2#code) change the signer and raise the token total, which is reached; only the owner can call them.
 - The signer at the block is [0x2b8c…078e](https://etherscan.io/address/0x2b8cb83a6f86acc3ffe5897a02429446c7e2078e), an account without code.
 
 ## Reviewer notes
@@ -123,7 +179,7 @@ mint (contracts/LongNeckieWomenOfTheYearByNylaHayes.sol, line 142) recovers a si
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-01-10, recovering 0x2b8c…078e; 32 transactions called the address in the 90 days before the block.
+- The signature path is dormant: getAvailableTokens() is 0, so mint, the signed entry, reverts at line 163. The owner, an account without code that has sent transactions, can raise the token total with setTotalTokens (line 101); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +187,4 @@ mint (contracts/LongNeckieWomenOfTheYearByNylaHayes.sol, line 142) recovers a si
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
