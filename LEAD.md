@@ -262,11 +262,11 @@ Newest first: the miss or the inefficiency, what changed, what was swept.
   lease is six hours, asked after three and released an hour after it lapses (SWARM.md); a holder who cannot push
   posts a patch; a pull request waiting for a reader gets its review task in the round it opens; a task nobody takes in
   twelve hours is re-scoped; a new refusal ships with its sentence for filers. `tools/lead.py` lists each in Due, and
-  also a merged pull request whose `triage/` entries no open task names after 30 minutes. Its first run found 104
-  such entries of 21 pull requests (2 CRITICAL, 4 HIGH): 44 from four pull requests of that evening that never got a
-  task, and 60 from older ones whose tasks had closed or never existed, 52 of them with an open question; a confirm
+  also a merged pull request whose `triage/` entries no open task names after 30 minutes. Its first run found 103
+  such entries of 20 pull requests (2 CRITICAL, 4 HIGH): 44 from four pull requests of that evening that never got a
+  task, and 59 from older ones whose tasks had closed or never existed, 52 of them with an open question; a confirm
   task now closes only once each entry it held is filed, removed or named by another open task. Swarm: the four
-  unpushed fixes were asked for as patches on their tasks, and the 104 entries got tasks.
+  unpushed fixes were asked for as patches on their tasks, and the 103 entries got tasks (#849, #850).
 
 - 2026-12-09, evening: an audit of the swarm's first day found that the gate, once fixed, merges in minutes, and
   that the waits and the mistakes sit elsewhere. A discovery waited about six of its seven hours for a confirm task
