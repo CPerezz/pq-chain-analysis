@@ -107,6 +107,15 @@ checks:
   says: the pot holds 0.00115 ETH at the block
   for:
   - notes
+- id: quicknet-key
+  source: '0xdf994128a26dd123a07f86ef2ebb7462322498cc'
+  file: src/libs/Drand.sol
+  lines: [85, 88]
+  has: '5ed66304de9cf809bd274ca73bab4af5a6e9c76a4bc09e76eae8991ef5ece45a'
+  says: the key the library pins is quicknet's published public key, limb by limb
+  for:
+  - evidence-2
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -160,9 +169,14 @@ measure (512-560) verifies the beacon signature (532), derives a measuring momen
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #365; proposed CRITICAL.
 - 2026-12-09: withdrew CRITICAL and funds-loss at severity step 1: advance knowledge of the winning house was not established.
+- 2026-12-09: read again for #850: the key question is answered — the four 32-byte limbs at Drand.sol:85-88 are drand
+  quicknet's published public key (0x83cf0f…5ece45a from the chain's info endpoint), and `pot()` is 0.00115 ETH at the
+  block, so the beacon and the prize are real; the profitability question stays open, so no rating and a candidate.
 
 ### Questions
 
-- Can early knowledge of the measuring moment and seed produce a profitable strategy after stake timing and changing register state are accounted for?
-- The key constants in libs/Drand.sol were not compared with drand quicknet's published key here.
+- Can early knowledge of the measuring moment and seed produce a profitable strategy once stake timing and the register
+  the shooter trades are accounted for? The landed house is sampled from the trading register at the measuring moment,
+  which trades still change before it, so whether a final trade can fix the landed house — and so the rating — is not
+  established from the source or the chain.
 - Which team runs it? The source names none.

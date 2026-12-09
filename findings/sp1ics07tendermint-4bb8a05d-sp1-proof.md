@@ -1,8 +1,8 @@
 ---
 id: sp1ics07tendermint-4bb8a05d-sp1-proof
 format: 2
-title: 'This IBC light client trusts quantum-forgeable SP1 proofs of the Cosmos Hub'
-status: candidate
+title: 'This IBC client trusts SP1 proofs of the Cosmos Hub a BN254 attacker can forge'
+status: confirmed
 severity: LOW
 justification: 'A forged proof lets the IBC router release bridged escrow; the router''s authority can migrate the client.'
 category: classical-exposure
@@ -239,6 +239,61 @@ checks:
   says: the timelock waits three days before it executes
   for:
   - notes
+- id: proposer-role
+  call: '0xb3999b2d30dd8c9faece5a8a503fae42b8b1b614'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1', '0x7b96cd54aa750ef83ca90ea487e0ba321707559a']
+  is: true
+  says: the timelock's proposer role is held by that Safe at the block
+  for:
+  - notes
+- id: proposer-grant
+  logs: '0xb3999b2d30dd8c9faece5a8a503fae42b8b1b614'
+  topic: '0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d'
+  topics: ['0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1', '0x0000000000000000000000007b96cd54aa750ef83ca90ea487e0ba321707559a']
+  from: 22188631
+  to: 22188631
+  count: 1
+  says: the proposer role was granted once, to that Safe, in the timelock's creation block
+  for:
+  - notes
+- id: proposer-safe
+  call: '0x7b96cd54aa750ef83ca90ea487e0ba321707559a'
+  fn: getThreshold()(uint256)
+  is: 4
+  says: the proposer is a Safe that needs 4 of its owners
+  for:
+  - notes
+- id: freeze-route
+  source: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
+  file: src/SP1VerifierGateway.sol
+  line: 54
+  has: 'function freezeRoute(bytes4 selector) external onlyOwner {'
+  says: the gateway's owner can freeze the route a forged proof would use
+  for:
+  - justification
+  - notes
+- id: no-proxy-admin
+  storage: '0x4bb8a05d5b40df7a3b97770e1943461b681b62e9'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: 0
+  says: the EIP-1967 admin slot is empty
+  for:
+  - notes
+- id: no-proxy-beacon
+  storage: '0x4bb8a05d5b40df7a3b97770e1943461b681b62e9'
+  slot: '0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50'
+  is: 0
+  says: the beacon slot is empty, so no beacon upgrade reaches the client
+  for:
+  - notes
+- id: no-upgrade-and-call
+  selector: '0x4bb8a05d5b40df7a3b97770e1943461b681b62e9'
+  fn: 'upgradeToAndCall(address,bytes)'
+  absent: true
+  says: the code has no upgrade-and-call function either
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -257,12 +312,20 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: every claim's check passed: VERIFIER is the immutable gateway (0x397a5f7f) routing to the unfrozen v6.1.0 Groth16/BN254 verifier, and the router releases the checked escrow on verified membership"
   claims: "0d55f820f85af4526f6bf575d6d1367082641fbd4c882f791b4c4875aab424c3"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: the immutable gateway routes to the BN254 verifier, a verified packet releases the escrow, and one Safe (4 of 7) behind a 3-day timelock, or the gateway's owner, can close the path."
+  claims: "63a5590e4067ba9429dc019ea9858a47b36fa831897e93ce790d9844340b6a0e"
 related: []
 ---
 
 ## What happens
 
-This light client lets Ethereum's IBC router trust the Cosmos Hub: it stores the Hub's state and verifies packets once SP1 proofs pass, through Succinct's gateway to a Groth16 verifier. Groth16 runs on BN254, so a quantum computer can forge a packet that releases the router's escrowed tokens.
+This light client lets Ethereum's IBC router trust the Cosmos Hub: it verifies packets with SP1 proofs, through
+Succinct's gateway to a Groth16 verifier on BN254, whose pairing is weaker than Ethereum's own keys. A forged proof
+releases the router's escrowed tokens.
 
 ## Evidence
 
@@ -274,30 +337,41 @@ This light client lets Ethereum's IBC router trust the Cosmos Hub: it stores the
 
 ### Mechanism
 
-updateClient (SP1ICS07Tendermint.sol 111-145) checks the update program key, stores the new consensus state hash (135) and verifies the proof (142); verifyMembership and verifyNonMembership go through _membership, which verifies an SP1 proof (274, 329). _verifySP1Proof calls VERIFIER.verifyProof (524); VERIFIER (40) is immutable and is the gateway 0x397a5f7f, whose route 0x4388a21c goes to v6.1.0. The ICS26 router (proxy 0x3af13430, implementation 0x17fa3a98) calls getClient(destClient).verifyMembership on recvPacket (line 172); the transfer app then releases escrowed tokens for a returning denomination. With a forged update and membership proof, a packet the Hub never sent releases the cosmoshub-0 escrow. Submission is gated by roles (onlyProofSubmitter; recvPacket is restricted), held by ECDSA keys a quantum computer also recovers. The router's authority can repoint the client with migrateClient (ICS02ClientUpgradeable.sol 142-148): migrateClient (0xcce0b265) needs the admin role of AccessManager 0x3fa3f45a, which TimelockController 0xb3999b2d holds, with a three-day delay. One known operator, LOW.
+updateClient (111-145) checks the update program key, stores the new consensus state hash (135) and verifies the proof
+(142); verifyMembership and verifyNonMembership go through _membership (274, 329) to _verifySP1Proof, which calls
+VERIFIER.verifyProof (524). VERIFIER (40) is immutable: the gateway 0x397a5f7f, whose route 0x4388a21c goes to v6.1.0.
+The ICS26 router (proxy 0x3af13430, implementation 0x17fa3a98) calls getClient(destClient).verifyMembership on
+recvPacket (172), and the transfer app releases escrowed tokens for a returning denomination, so a forged update and
+membership proof releases the cosmoshub-0 escrow. Submission is gated by AccessManager roles held by ECDSA keys a
+quantum computer also recovers. The router's authority can repoint the client: migrateClient (0xcce0b265) needs the
+AccessManager 0x3fa3f45a admin role, held by TimelockController 0xb3999b2d with a three-day delay, whose proposer is
+one Safe (0x7b96cd54…559a, 4 of 7). The gateway's owner can also freeze the route. One known operator at each step.
 
 ### Checks
 
 - eth_getCode at block 26,588,000: 12,029 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- not a proxy: the EIP-1967 implementation, admin and beacon slots are zero at the block, and the code has no
+  upgradeTo or upgradeToAndCall selector
 - owner() and admin() at block 26,588,000: no answer
-- Sourcify/Blockscout for 0x4bb8a05d5b40df7a3b97770e1943461b681b62e9: verified, name SP1ICS07Tendermint
+- Sourcify/Blockscout: verified, name SP1ICS07Tendermint
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
-- VERIFIER() is the gateway 0x397a5f7f; routes(0x4388a21c) is v6.1.0, unfrozen.
-- Router getClient(cosmoshub-0) is this client; getIBCApp(transfer) is 0xa348cfe7, whose cosmoshub-0 escrow is 0x0fa75c2c.
-- Escrow at block 26,588,000: 25.98 WETH, 7.13 WBTC, 4,379 USDT, 138 USDC; no ETH. value.usd ($431,680, basis escrow) is the escrow's ETH and priced tokens (11 of them), read by tools/new_finding.py's value reader on 0x0fa75c2c; the client itself holds $0. The escrowed tokens are users': what they sent to the Cosmos Hub over IBC.
-- Router submission and an exposed authorized relayer are established by pinned role reads.
-- Migration: role 0 was granted (XATU RoleGranted logs) to 0x28c252bd, since revoked, and to the timelock.
+- VERIFIER() is the gateway; routes(0x4388a21c) is v6.1.0, unfrozen
+- Router getClient(cosmoshub-0) is this client; getIBCApp(transfer) is 0xa348cfe7, whose cosmoshub-0 escrow is
+  0x0fa75c2c, holding 25.98 WETH, 7.13 WBTC, 4,379 USDT and 138 USDC; value.usd ($431,680, basis escrow) is that
+  escrow's ETH and priced holdings, users' tokens sent to the Hub over IBC
+- the timelock's proposer is the Safe 0x7b96cd54…559a (4 of 7): PROPOSER_ROLE was granted once, in block 22,188,631,
+  and no later RoleGranted or RoleRevoked touches it
+- the gateway's owner can freeze the v6.1.0 route (SP1VerifierGateway.sol:54)
+- migration: the AccessManager admin role went to the timelock; an earlier holder 0x28c252bd has since been revoked
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #350; proposed LOW.
 - 2026-12-09: value.basis set to escrow, value.usd to the cosmoshub-0 escrow's priced holdings (lead on #364).
-- 2026-12-09: second reading on #364: the migration authority (AccessManager admin role, held by a three-day timelock) recorded; LOW kept provisionally.
-
-### Questions
-
-- Who are the timelock's proposers? The client accepts proofs from the router; recvPacket requires role 1, held by the exposed relayer 0xc4c09a23ddbd1ff0f313885265113f83622284c2.
-- Which team runs this deployment? Not established from source.
+- 2026-12-09: second reading on #364: the migration authority recorded; LOW kept provisionally.
+- 2026-12-09: confirmed for #850. The proposer question is answered at the block: one Safe with 4 of 7 owners,
+  granted once in its creation block. The team is not named (`project` empty; the source is the
+  @cosmos/solidity-ibc-eureka package). Title and What happens now say what a BN254 attacker can do, not what a
+  quantum computer could. LOW kept: users' $431,680 escrow is released by a forged proof, and the 3-day timelock or
+  the gateway's owner can close the path.

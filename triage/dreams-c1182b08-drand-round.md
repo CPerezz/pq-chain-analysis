@@ -92,6 +92,20 @@ checks:
   is: 63
   says: Dreams is 63 rounds past its genesis
   for:
+  - notes- id: hook
+  call: '0xc1182b08dd2b95f1477baa1dfd0741eb06b1ce9f'
+  fn: HOOK()(address)
+  is: '0x0ee851f1fe2f4bdba79fee78969e329c136ca0cc'
+  says: Dreams pays its bounty out of this hook's pot
+  for:
+  - evidence-1
+  - notes
+- id: hook-pot
+  call: '0x0ee851f1fe2f4bdba79fee78969e329c136ca0cc'
+  fn: pot()(uint256,uint256)
+  is: [229278149451068461, 229278149451068461]
+  says: the pot the bounty draws on holds 0.2293 ETH at the block
+  for:
   - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
@@ -139,9 +153,14 @@ submit (195-202) takes a bonded commitment for the next window; an optional time
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #365; proposed CRITICAL.
 - 2026-12-09: withdrew CRITICAL and funds-loss at severity step 1: the sample is not fixed before candidates commit.
+- 2026-12-09: read again for #850: the pot question is answered — HOOK() is 0x0Ee851f1…A0cc and its `pot()` is
+  0.2293 ETH owed and cumulative at the block, so the bounty is funded; the profitable-strategy question stays open, so
+  no rating and a candidate.
 
 ### Questions
 
-- Does early seed knowledge or opening optional time-locked payloads permit a profitable strategy despite the unknown completed segment count?
-- Is the pot the bounty draws from funded? value.usd counts only Dreams itself.
-- The Beacon's key was not compared with drand quicknet's published key here.
+- Does early seed knowledge or opening optional time-locked payloads permit a profitable strategy despite the unknown
+  completed segment count, which is not fixed when candidates submit? That decides the rating, and neither the source
+  nor the chain settles it.
+- The Beacon's key was not compared with drand quicknet's published key here: ENGRAM's Beacon keeps it as a
+  constructor-set value rather than a constant in the readable source.

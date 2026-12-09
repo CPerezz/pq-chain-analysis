@@ -50,6 +50,41 @@ checks:
   has: 30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47
   says: the v6.1.0 verifier's code embeds BN254's base field modulus
   for: [what]
+- id: no-proxy-admin
+  storage: '0xf3a9412bb9abb3caeef3d4397e728564bc521196'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: 0
+  says: the EIP-1967 admin slot is empty
+  for:
+  - notes
+- id: no-proxy-beacon
+  storage: '0xf3a9412bb9abb3caeef3d4397e728564bc521196'
+  slot: '0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50'
+  is: 0
+  says: the beacon slot is empty
+  for:
+  - notes
+- id: no-owner-getter
+  selector: '0xf3a9412bb9abb3caeef3d4397e728564bc521196'
+  fn: 'owner()'
+  absent: true
+  says: the code has no owner getter
+  for:
+  - notes
+- id: no-upgrade-and-call
+  selector: '0xf3a9412bb9abb3caeef3d4397e728564bc521196'
+  fn: 'upgradeToAndCall(address,bytes)'
+  absent: true
+  says: the code has no upgrade-and-call function either
+  for:
+  - notes
+- id: no-proof-selector
+  selector: '0xf3a9412bb9abb3caeef3d4397e728564bc521196'
+  fn: 'verifyProof(bytes32,bytes,bytes)'
+  absent: true
+  says: the code holds the gateway's address but not the selector of the function it would call
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -85,10 +120,15 @@ Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x
 
 ### Questions
 
-- What does the contract release, mint or record when a proof passes?
-- Who can change the verifier it calls (immutable, an owner, a timelock)? That decides the rating.
+- What does the contract release, mint or record when a proof passes? Its source is not verified, so neither the chain
+  nor the verified source answers it, and the entry stays a candidate until a decompilation shows the money path.
+- How does it reach the gateway at all? Its code holds the gateway's address but not the verifyProof selector, so the
+  call path is not established either; a decompilation has to show both.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
+- 2026-12-09: read again for #850: the gateway's address is a constant in the code (no storage slot 0 to 15 is set),
+  and there is no owner, admin or upgrade path, so only a new deployment changes it; but the code holds no
+  verifyProof selector either, so how it calls the gateway is still open, as is the release question: a candidate.

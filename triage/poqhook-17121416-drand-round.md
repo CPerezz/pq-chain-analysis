@@ -141,8 +141,13 @@ develop (565-626) reads DRAND.entropy, derives shutter and image, and finds the 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #365; proposed CRITICAL.
 - 2026-12-09: withdrew CRITICAL and funds-loss at severity step 1: the capped payout and changing dimmest band leave profit unestablished.
+- 2026-12-09: read again for #850: the prize reserve (0.047 ETH) and the pairing check stand, but the key was not
+  compared (it is a constructor immutable) and the profit question stays open, so no rating and a candidate.
 
 ### Questions
 
-- Can foresight produce a profitable strategy after photon fees, the payout cap and the attacker's effect on the dimmest band?
-- The DrandVerifier's key was not compared with drand quicknet's published key here.
+- Can foresight produce a profitable strategy after photon fees, the payout cap and the attacker's own effect on the
+  dimmest band? The payout is min(release, limit) and the attacker's photons change which band is dimmest, so neither
+  the source nor the chain settles it, and it decides the rating.
+- The DrandVerifier's key was not compared with drand quicknet's published key here: it keeps the key as a
+  constructor-set immutable, so it is not a constant in the readable source.
