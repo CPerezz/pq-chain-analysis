@@ -452,3 +452,31 @@ is a new contract or an upgrade with a post-quantum scheme, or the users acting 
 **Detection:** secp256k1 constants in the runtime code (the generator, the field prime, often pushed as
 `PUSH5 0x01000003d0 NOT`) with no call to address `0x01` on the path, or a call to a library contract that holds
 them; then verified source or a decompilation showing the signature check on a path that moves value.
+
+## PQ-25: Validator data checked against today's BLS-era format
+
+**Category:** breaks-at-activation
+
+**In words:** Checks validators against today's beacon-chain format (BLS keys, eight-field records), which the switch to post-quantum validator keys changes.
+
+The contract proves facts about validators against a beacon block root (EIP-4788) or builds deposit data itself, and
+it hard-codes the format the consensus layer uses with BLS. It rebuilds or addresses a validator record as eight
+fields with the 48-byte BLS public key first and the withdrawal credentials second; it keys validators by the hash of
+that 48-byte key, or by a key it stored before; or it checks a BLS deposit signature. EIP-8530 (ethereum/EIPs at
+`94433ac718cc93de3a0cc1ce674c019ccd4d1d5f`; consensus-specs `specs/_features/pq/beacon-chain.md` at
+`901d0903e7f59fba1243f9ad3bd8e2d490560360`) replaces BLS with XMSS. A validator's record then holds a 32-byte XMSS
+key and a new `vrf_root` as its second field, so it has nine fields and the withdrawal credentials move to the third.
+At the fork every validator takes a new key: its registered XMSS key, or a hash of its BLS key. Deposits are no longer
+signed. Proofs built the old way stop verifying, and stored BLS keys stop matching the chain, so whatever the
+contract gates on them (a withdrawal credited, a bond released, a top-up or a guarantee) stops on the fork day with
+nobody acting, until the contract is updated. The execution-layer request formats stay the same (48-byte key and
+96-byte signature fields), so a contract that only passes them through is not this pattern. Different from PQ-6: the
+contract trusts no BLS committee of its own, and nothing becomes forgeable; it checks data about Ethereum's own
+validators. Different from the EIP-8151 patterns: nothing here involves `ecrecover`. A beacon-state index that
+another fork moves (Gloas makes the state a progressive container) is that fork's change: the card names the
+validator format, which only EIP-8530 changes.
+
+**Detection:** contracts that call the beacon roots contract `0x000F3df6D732807Ef1319fB7B8bB8522d0Beac02`, from
+traces; confirmed in verified source by a validator merkleised as eight leaves or a validator tree height of 3, a
+field index for the withdrawal credentials (1) or the withdrawable epoch (7), `sha256(pubkey ++ bytes16(0))` over a
+48-byte key, a comparison with a stored 48-byte signing key, or a BLS12-381 pairing on a deposit signature.
