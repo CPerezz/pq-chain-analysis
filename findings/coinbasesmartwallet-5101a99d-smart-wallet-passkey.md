@@ -175,6 +175,13 @@ checks:
   for:
   - evidence-3
   - justification
+- id: team
+  source: "0x000100abaad02f1cfc8bbe32bd5a564817339e72"
+  file: "src/CoinbaseSmartWallet.sol"
+  line: 20
+  has: "@author Coinbase (https://github.com/coinbase/smart-wallet)"
+  says: "the verified source names Coinbase as the wallet’s author, with its repository"
+  for: [project]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
