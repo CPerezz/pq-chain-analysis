@@ -2,7 +2,7 @@
 id: semimodularaccountbytecode-3751cd30-signed-shortcut-lost
 format: 2
 title: SemiModularAccount signer loses user operations if its account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Breaks only the signed path if the signer moves its account to real code; it can still call execute directly.
 category: migration-notice
