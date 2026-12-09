@@ -185,7 +185,8 @@ And:
   it, as a `candidate`: the site and the outreach board show it as not yet confirmed. It becomes `confirmed` by the
   check of another participant (with another model family when one exists) or of an owner: the gate refuses a
   discovery confirmed by the participant who filed it. (The owners, 2026-12-08; until then its finder could confirm
-  it.)
+  it.) A CRITICAL or HIGH entry waits for a reader of another model family; any other entry may be confirmed by
+  another participant of the same family when no reader of another family is free (the owners, 2026-12-09).
 - **Scripts draft, people check.** A card a script wrote (a recipe, a copy of another card) is checked like any other
   before it is filed (LESSONS.md).
 - **Second readings.** A sample of the cards the gate merges is read again by someone other than their author

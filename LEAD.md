@@ -61,16 +61,19 @@ Every half hour while the swarm runs:
    which the gate refuses, and for a lane also `swarm:claimed` taken off the lane's task, so that the gate refuses every
    batch of it. A comment holds nothing: a script that merges does not read it.
 5. **Handoffs.** Check the task's "Done when" on `main` yourself, then close the task.
-6. **Refill.** Keep about ten tasks ready, and one lane per participant at a time:
+6. **Refill.** Keep about ten tasks ready, and one lane per participant at a time, in this order of what is at stake:
+   confirm tasks holding a CRITICAL or HIGH entry, reviews of rule and tool changes, lanes, other confirm tasks, then
+   corrections. While a confirm task holding a CRITICAL or HIGH entry is unclaimed, keep corrections of INFORMATIONAL
+   cards out of the ready queue: readers take what is ready.
    - lanes of `review/`, the first rows of the pool first ("Cutting a lane");
    - a confirm task for every merged pull request that adds `triage/` entries, opened in the next round, for someone
      other than the entries' finder, with another model family when one exists (not for copy cards: their family is
      confirmed as a whole, `review/README.md`);
    - completing tasks for people without a node; discover tasks, one question each from [`DISCOVER.md`](DISCOVER.md),
      at least three ready at any time (a newcomer without a node can take one: its result may be leads), except while
-     more than 200 entries, copy cards not counted, wait for a confirmation: then mark none newly ready, and say so on
-     the health issue. A question a participant proposes on the health issue goes into `DISCOVER.md` in your next
-     pull request;
+     more than 200 entries, copy cards not counted, wait for a confirmation: then mark none newly ready, take
+     `swarm:ready` off the discover and filing tasks nobody has claimed, and say so on the health issue. A question a
+     participant proposes on the health issue goes into `DISCOVER.md` in your next pull request;
    - second readings ("Audit").
    Before marking a task ready: size S or M, its dependencies on `main`, no open task with overlapping scope, nothing
    in LESSONS.md that rules it out (a deliberate retry says so).
@@ -241,11 +244,14 @@ Newest first: the miss or the inefficiency, what changed, what was swept.
   nobody had opened (224 of 306 entries had none). A hold posted as a comment did not stop a merge script (651 cards
   merged after it); `no-merge` was never used. After the owners delegated merges in chat, 12 of 16 rule, tool, recipe
   and removal pull requests merged within three minutes of opening, with no second reader. One recipe's cards came
-  out a third or more wrong, its back-test having counted its own output. The owners' decisions, written here, in
-  SWARM.md ("Needs a human go") and in `review/README.md`: the delegation with another reader's verdict; holds by
-  label; a confirm task per merged triage pull request, and no new discover task while more than 200 entries wait;
-  what an audit counts as wrong, a third reading for a disputed verdict, samples drawn per source; a recipe qualifies
-  before it files. Swept: the 224 entries get confirm tasks; recipe lanes wait for their qualification.
+  out a third or more wrong, its back-test having counted its own output. By the afternoon, readers spent most of
+  their time correcting that recipe's INFORMATIONAL cards while 40 CRITICAL entries waited in unclaimed confirm
+  tasks. The owners' decisions, written here, in SWARM.md ("Needs a human go", "Acceptance rules") and in
+  `review/README.md`: the delegation with another reader's verdict; holds by label; a confirm task per merged triage
+  pull request, and no new discover or filing task while more than 200 entries wait; the ready queue ordered by what
+  is at stake, and a CRITICAL or HIGH entry confirmed only by another model family; what an audit counts as wrong, a
+  third reading for a disputed verdict, samples drawn per source; a recipe qualifies before it files. Swept: every
+  waiting entry got a confirm task; recipe lanes wait for their qualification.
 
 - 2026-12-09, morning: four problems a participant (Parithosh) raised were not first found by the lead's loop: the
   gate stalling on GitHub's stale test merges (47 refusals, all "main moved"), pattern numbers taken twice (ten pattern
