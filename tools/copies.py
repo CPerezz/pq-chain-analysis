@@ -7,11 +7,12 @@
     ETH_RPC_URL=<node> uv run tools/copies.py PARENT --accounts FILE [--map FILE] [--write] [--list-only] [--only ADDRESS ...]
     uv run tools/copies.py --selftest
 
-PARENT is the id of a card in findings/ with a `contract.family`. FILE lists every address that ran the family's code
-at the parent's block, the parent's own among them (one per line, or a TSV with an `address` column), as the study's
-account table gives them. Every copy is read at the parent's block: an address created later gets no copy card.
+PARENT is the id of a card in findings/ with a `contract.family`: a study family (code_family.csv.gz), or a 0x code
+hash for code no study scanned. FILE lists every address that ran the family's code at the parent's block, the
+parent's own among them (one per line, or a TSV with an `address` column), as the study's account table or the
+factories' creation logs give them. Every copy is read at the parent's block: an address created later gets no copy card.
 
-  in use     its code, or its EIP-1167 target's, at the block is one of the family's codes (code_family.csv.gz)
+  in use     its code, or its EIP-1167 target's, at the block is one of the family's codes
   asked      every check of the parent: a check on the parent's address is asked of the copy; an address the parent
              read from its own contract (a storage word, a call that answers an address) and its ETH balance are read
              from the copy at the same place, and every check that names them is asked with the copy's values;
@@ -393,8 +394,16 @@ def too_long(body: str) -> str:
 
 
 def family_codes(family: str) -> set[str]:
+    """The code hashes of a family: a study family's (code_family.csv.gz), or the one code hash it names."""
+    if re.fullmatch(r"0x[0-9a-fA-F]{64}", family):
+        return {family.lower()}
     with gzip.open(ROOT / "studies" / "eip-8151-impact" / "results" / "code_family.csv.gz", "rt") as fh:
         return {r["code_hash"].lower() for r in csv.DictReader(fh) if r["family"] == family}
+
+
+def lists_dir(head: dict) -> Path:
+    """Where a card's list of copies is published: under its study, or results/copies/ for a card no study flagged."""
+    return ROOT / "studies" / head["study"] / "results" / "copies" if head.get("study") else ROOT / "results" / "copies"
 
 
 def in_use(a: str, block: int, codes: set[str]) -> str | None:
@@ -452,7 +461,7 @@ def main() -> int:
     print(f"{len(listed):,} in use at block {block:,}, {len(dropped):,} not" + "".join(f"\n  not in use: {x}" for x in dropped[:10]))
     if P not in listed or len(listed) != (pc.get("copies") or 1):
         sys.exit(f"the card's copies is {pc.get('copies')}, the in-use list has {len(listed)}" + ("" if P in listed else " and not the card's own address"))
-    out = ROOT / "studies" / head["study"] / "results" / "copies"
+    out = lists_dir(head)
     have = {line.split("\t")[1]: line.split("\t")[2] for line in (out / "no-card.tsv").read_text().split("\n")[1:] if line} \
         if (out / "no-card.tsv").exists() else {}
     mine = [t for p in ROOT.glob("triage/*.md") if MARK in (t := p.read_text()) and f"({head['id']})" in t]
@@ -598,6 +607,11 @@ def selftest() -> int:
         bad.append(f"relocate() did not find the one place of a moved source text: {one}, {two}, {moved}")
     if blind is not None or (seen or {}).get("line") != 32:
         bad.append(f"relocate() picked one of two places blindly, or not the one moved like the card's other texts: {blind}, {seen}")
+    h = "0x" + "Ab" * 32
+    if family_codes(h) != {h.lower()}:
+        bad.append("a family given as a code hash does not mean that one code")
+    if lists_dir({"study": ""}) != ROOT / "results" / "copies" or lists_dir({"study": "s"}) != ROOT / "studies" / "s" / "results" / "copies":
+        bad.append("a card's list of copies is not published under its study, or under results/copies/ with none")
     print("copies selftest: " + ("ok" if not bad else "FAILED" + "".join(f"\n  {b}" for b in bad)))
     return 1 if bad else 0
 
