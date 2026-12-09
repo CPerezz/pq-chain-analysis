@@ -4,7 +4,7 @@ format: 2
 title: 'Eyecons: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Nothing is open to mint. If the owner adds supply, a signer with real code breaks mints; it can be replaced first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,62 @@ checks:
   - evidence-3
   - justification
   - what
+- id: amount-condition
+  source: '0x170cca7976ef9b0848d862fe2daae5d183ac6420'
+  file: Eyecons.sol
+  line: 167
+  has: if (amount_ > availableAmountToMint || amount_ == 0) {
+  says: mint reverts for an amount above what is open to mint, and for zero
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: amount-zero
+  call: '0x170cca7976ef9b0848d862fe2daae5d183ac6420'
+  fn: availableAmountToMint()(uint256)
+  is: 0
+  says: Nothing is open to mint at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: amount-setter
+  source: '0x170cca7976ef9b0848d862fe2daae5d183ac6420'
+  file: Eyecons.sol
+  line: 126
+  has: function increaseAvailableAmountToMint(uint256 amount_) external onlyOwner {
+  says: The owner can open an amount to mint
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x170cca7976ef9b0848d862fe2daae5d183ac6420'
+  fn: owner()(address)
+  is: '0x1302818823b63b8c8313a1d1444b07110cccf99b'
+  says: The owner is a contract
+  for:
+  - what
+  - action
+  - evidence-2
+  - evidence-3
+  - notes
+- id: owner-threshold
+  call: '0x1302818823b63b8c8313a1d1444b07110cccf99b'
+  fn: getThreshold()(uint256)
+  is: 2
+  says: The owner contract answers a threshold of 2
+  for:
+  - notes
+- id: supply
+  call: '0x170cca7976ef9b0848d862fe2daae5d183ac6420'
+  fn: totalSupply()(uint256)
+  is: 0
+  says: Nothing has been minted, so supply is left to open
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -103,13 +159,13 @@ related: []
 
 ## What happens
 
-Eyecons accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateAuthorizer changes the signer.
+Eyecons' mint, its only signed function, reverts: nothing is open to mint. The owner can add an amount; then mints outside the public period need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [mint](https://etherscan.io/address/0x170cca7976ef9b0848d862fe2daae5d183ac6420#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [updateAuthorizer](https://etherscan.io/address/0x170cca7976ef9b0848d862fe2daae5d183ac6420#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x2ad2…fc58](https://etherscan.io/address/0x2ad2084e2582d054cca4c4a1fac8b1abf60efc58), an account without code.
+- [mint](https://etherscan.io/address/0x170cca7976ef9b0848d862fe2daae5d183ac6420#code) reverts above the amount open to mint, then recovers the signature with ECDSA against the stored signer.
+- [increaseAvailableAmountToMint](https://etherscan.io/address/0x170cca7976ef9b0848d862fe2daae5d183ac6420#code) opens an amount to mint; only the owner can call it.
+- The amount open to mint is zero; the owner is [0x1302…f99b](https://etherscan.io/address/0x1302818823b63b8c8313a1d1444b07110cccf99b), a contract.
 
 ## Reviewer notes
 
@@ -121,7 +177,7 @@ mint (contracts/Eyecons.sol, line 158) recovers a signer on line 175 and tests i
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: availableAmountToMint() is 0, so mint reverts on line 167 for any amount. The owner, a contract with a threshold of 2 (getThreshold), can open an amount with increaseAvailableAmountToMint (line 126); totalSupply() is 0, so the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +185,4 @@ mint (contracts/Eyecons.sol, line 158) recovers a signer on line 175 and tests i
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states that nothing is open to mint and the owner's way to open it; migration notice and rating stand.

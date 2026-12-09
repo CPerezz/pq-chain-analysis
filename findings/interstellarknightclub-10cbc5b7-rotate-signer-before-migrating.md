@@ -4,7 +4,7 @@ format: 2
 title: 'InterstellarKnightClub: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The presale has ended. If the owner sets new times, a signer with real code breaks whitelist buys.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,54 @@ checks:
   - evidence-3
   - justification
   - what
+- id: presale-condition
+  source: '0x10cbc5b70370c5ff27f7aacda0c1df835d2a9f99'
+  file: InterstellarKnightClub.sol
+  line: 128
+  has: require(block.timestamp >= _saleConfig.preSaleStartTime && block.timestamp < _saleConfig.publicSaleStartTime, "Presale is not active");
+  says: whitelistBuy runs only before the public sale start time
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: presale-ended
+  call: '0x10cbc5b70370c5ff27f7aacda0c1df835d2a9f99'
+  fn: saleConfig()(uint32,uint32,uint32,uint32)
+  is:
+  - 1638937800
+  - 1639110600
+  - 20
+  - 7777
+  says: The public sale started at 1639110600 (December 2021), so the presale has ended at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: sale-setter
+  source: '0x10cbc5b70370c5ff27f7aacda0c1df835d2a9f99'
+  file: InterstellarKnightClub.sol
+  lines:
+  - 103
+  - 108
+  has: ) external onlyOwner {
+  says: The owner can set new sale times with configureSales
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x10cbc5b70370c5ff27f7aacda0c1df835d2a9f99'
+  fn: owner()(address)
+  is: '0x8819a194919f73ca3137b39198b5b98fbe11e946'
+  says: The owner is an account without code
+  for:
+  - what
+  - action
+  - evidence-2
+  - evidence-3
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -113,13 +161,13 @@ related: []
 
 ## What happens
 
-InterstellarKnightClub accepts a call to whitelistBuy only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setWhiteListSigner changes the signer.
+InterstellarKnightClub's whitelistBuy, its only signed function, runs only during the presale, which ended in 2021. The owner can set new sale times; then whitelist buys need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [whitelistBuy](https://etherscan.io/address/0x10cbc5b70370c5ff27f7aacda0c1df835d2a9f99#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setWhiteListSigner](https://etherscan.io/address/0x10cbc5b70370c5ff27f7aacda0c1df835d2a9f99#code) changes the signer; only the owner can call it.
-- The signer at the block is [0xe3be…f9c1](https://etherscan.io/address/0xe3be995fe8cf7273b3da1e4b3ad3f9ea8b36f9c1), an account without code.
+- [whitelistBuy](https://etherscan.io/address/0x10cbc5b70370c5ff27f7aacda0c1df835d2a9f99#code) runs only between the presale and public sale start times, then recovers the signature with ECDSA against the stored signer.
+- [configureSales](https://etherscan.io/address/0x10cbc5b70370c5ff27f7aacda0c1df835d2a9f99#code) sets new sale times, and the owner can replace the signer; only the owner can call them.
+- The public sale started in December 2021; the owner is [0x8819…e946](https://etherscan.io/address/0x8819a194919f73ca3137b39198b5b98fbe11e946), an account without code.
 
 ## Reviewer notes
 
@@ -131,7 +179,7 @@ whitelistBuy (contracts/InterstellarKnightClub.sol, line 125) recovers a signer 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: saleConfig() puts the public sale start at 1639110600, before the block, so line 128 fails. The owner, an account without code that has sent transactions, can set new times with configureSales (line 103); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +187,4 @@ whitelistBuy (contracts/InterstellarKnightClub.sol, line 125) recovers a signer 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the ended presale and the owner's way to set new times; migration notice and rating stand.
