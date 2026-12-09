@@ -2,7 +2,7 @@
 id: contract-e35f2447-fixed-gas-recovery
 format: 2
 title: A trading bot's fixed 3,000-gas signature check stops its trades for good
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas is a constant in the code and the bot is no proxy; the owner can replace the signer
   but not the gas.
@@ -157,6 +157,12 @@ reviews:
     dies after EIP-8151 (liveness); the 0.395209 USDT it holds is already stuck today because USDT returns no bool
     (the owner''s same call moves WETH), independent of the change. Re-rated MEDIUM to CRITICAL by the PQ-14 rule
     (candidate). The first refuter''s objection was applied; a second round agreed.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytes 6000608060006001610bb8fa6106af57 STATICCALL address 1 with a literal 3,000 gas and revert on failure; the owner can set the signer but nothing sets the gas; empty EIP-1967 slot."
+  claims: "c649be8dab47f632777410e9e426573dbea0f38b19f80797ce670e32fa55300b"
 related: []
 ---
 

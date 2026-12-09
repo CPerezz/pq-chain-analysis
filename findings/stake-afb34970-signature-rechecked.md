@@ -87,6 +87,28 @@ checks:
   for:
   - evidence-2
   - what
+- id: timed-payout
+  source: '0xafb3497035be453b26c7ef548093c87d99e64324'
+  file: Stake.sol
+  lines:
+  - 1214
+  - 1230
+  has: ROOK.safeTransfer(_stakeAddress, withdrawalAmount);
+  says: after an already-started timer expires, anyone pays the stored unspent stake without another signature
+  for:
+  - evidence-2
+  - justification
+  - what
+  - notes
+- id: timer-duration
+  source: '0xafb3497035be453b26c7ef548093c87d99e64324'
+  file: Stake.sol
+  line: 1203
+  has: block.timestamp + 7 days;
+  says: starting or challenging a withdrawal sets a seven-day timer
+  for:
+  - what
+  - notes
 - id: rook-unrecoverable
   source: '0xafb3497035be453b26c7ef548093c87d99e64324'
   file: Stake.sol
@@ -194,23 +216,29 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: settleSpentStake (Stake.sol:1145), the coordinator challenge (1187) and the withdrawals (1249) recheck the staker's ECDSA signature with no ERC-1271 path; ROOK is blacklisted from rescue (1070)"
   claims: "6847a9afa4c74b08013cc71dc35b543936f38d9cfbe6db4266dccb91d70306aa"
+- who: "parithosh:01a257b2-4e96, OpenAI (GPT)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Stake.sol:1184-1187 rechecks the newer challenge; 1214-1230 pays after an existing seven-day timer without recovery; the corrected card distinguishes migration before and after starting it."
+  claims: "c6f25f6864b26584bde5b58c66169579abaad96c703cdc43bd4e223f710562fd"
 related: []
 ---
 
 ## What happens
 
-It holds stakers' ROOK; each staker and the coordinator co-sign spends off chain, and settling them later rechecks the staker's ECDSA signature. A staker whose account takes real code voids spends already served (an EIP-7702 delegation keeps working), and its stake stays locked.
+Stakers pay with co-signed ROOK spends settled by ECDSA recovery. A staker that starts a timed withdrawal on an older state then takes real code blocks the coordinator's newer challenge and withdraws after seven days without another signature, keeping ROOK it spent.
 
 ## Evidence
 
 - [settleSpentStake](https://etherscan.io/address/0xafb3497035be453b26c7ef548093c87d99e64324#code) recovers the staker's signature and requires it to match the stake address.
-- [initiateTimelockedWithdrawal and executeInstantWithdrawal](https://etherscan.io/address/0xafb3497035be453b26c7ef548093c87d99e64324#code) also need the staker's ECDSA signature; ROOK is excluded from the rescue.
+- [initiateTimelockedWithdrawal and executeTimelockedWithdrawal](https://etherscan.io/address/0xafb3497035be453b26c7ef548093c87d99e64324#code) recheck signatures on challenges, but not on the final payout.
 
 ## Reviewer notes
 
 ### Mechanism
 
-A staker stakes ROOK (stake, lines 1090-1097). Off chain the staker and the coordinator co-sign StakeCommitments holding the cumulative stake spent; the service is delivered against them. settleSpentStake (lines 1128-1164), callable by anyone, recovers both signatures with OpenZeppelin ECDSA (ecrecover) and requires the first to equal commitment.stakeAddress (line 1145) and the second to equal the stored coordinator (line 1149); the spent amount then accrues to totalClaimableAmount, from which claim (lines 1270-1289) pays users on the claim generator's signature. The coordinator's challenge of a withdrawal in initiateTimelockedWithdrawal (lines 1169-1211) rechecks the same staker signature (line 1187), as does executeInstantWithdrawal (line 1249). Under EIP-8151 a staker whose account has real code recovers to nothing, so every commitment it signed fails to settle, and its own withdrawal paths fail too. ROOK is blacklisted from recoverTokens in the constructor (line 1070) and no function removes it from the blacklist. The contract is not a proxy. At the block it holds 2.0459 ROOK, of which 2.0049 ROOK is booked as totalClaimableAmount; the coordinator and claim generator are both the EOA 0x3a8f4dff08c45814d730b5f6b268ad8378bebb36, which also holds the operator and admin roles.
+A staker stakes ROOK (1090-1097) and co-signs cumulative spends with the coordinator off chain. settleSpentStake (1128-1164), callable by anyone, requires the staker's ECDSA signature (1145) and the coordinator's (1149), then accrues spend to totalClaimableAmount; claim (1270-1289) pays users on the claim generator's signature. initiateTimelockedWithdrawal (1169-1211) rechecks both signatures, including the staker's on a coordinator challenge (1187). A staker can start the seven-day timer on an older commitment before migrating. Under EIP-8151 real code at its account voids the newer signature held by the coordinator, but executeTimelockedWithdrawal (1214-1230) pays stored stake minus stored spend without recovery. Migration before any timer instead prevents starting one; executeInstantWithdrawal (1249) also needs the signature. EIP-7702 delegation still recovers. ROOK is blacklisted from recoverTokens (1070), with no removal function. No proxy or upgrade. At the block it holds 2.0459 ROOK, with 2.0049 booked as claimable; coordinator and claim generator are EOA 0x3a8f4dff08c45814d730b5f6b268ad8378bebb36, which holds the operator role.
 
 ### Checks
 
@@ -218,10 +246,11 @@ A staker stakes ROOK (stake, lines 1090-1097). Off chain the staker and the coor
 - Ruled out: taken back without migrating: a staker can start a timelocked withdrawal with an older commitment only if it is the caller (line 1173), and while the 7-day timelock runs (line 1203) the coordinator can restart it with a newer commitment (lines 1172-1181), so the staker cannot take back served spends alone.
 - Ruled out: an ERC-1271 path: the runtime code has no isValidSignature selector (1626ba7e absent).
 - Ruled out: the coordinator and claim generator keys: both are the EOA 0x3a8f4dff… (no code), which holds the operator role and can replace them (updateCoordinatorAddress, updateClaimGeneratorAddress); that is a separate rotate-before-migrating notice.
-- Ruled out: the staker's own locked stake when it migrates is a separate own-signature-only-exit notice, not folded in here.
+- Ruled out: an unconditional locked-stake claim: executeTimelockedWithdrawal needs no signature once a timer exists; only migration before starting any timer blocks that exit.
 - Ruled out: a template match: this is Stake (verified source, ROOK constant), not the PaymentChannels code of family f37d66cc; the mechanism was read from this address's own source.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: OpenAI second reading corrects the locked-stake claim: an already-started timer pays without another signature.

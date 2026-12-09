@@ -4,7 +4,7 @@ format: 2
 title: 'ajoe: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The sale is finished. If the owner reopens the whitelist sale, a signer with real code breaks whitelist mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: sale-condition
+  source: '0xed3882307454569395ebfa5d96c579f64a2f0b88'
+  file: 'ajoe.sol'
+  line: 2312
+  has: 'require(status == Status.WhitelistSale, "WhitelistSale is not active.");'
+  says: whitelistMint, the only caller of _verify, runs only in the whitelist sale stage
+  for:
+  - what
+  - justification
+  - notes
+- id: sale-flag
+  call: '0xed3882307454569395ebfa5d96c579f64a2f0b88'
+  fn: 'status()(uint8)'
+  is: 3
+  says: The sale stage is Finished at the block, so signed whitelist mints revert
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: sale-setter
+  source: '0xed3882307454569395ebfa5d96c579f64a2f0b88'
+  file: 'ajoe.sol'
+  lines:
+  - 2376
+  - 2377
+  has: 'function setStatus(Status _status) external onlyOwner {'
+  says: The owner can set the sale stage back to the whitelist sale
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xed3882307454569395ebfa5d96c579f64a2f0b88'
+  fn: 'owner()(address)'
+  is: '0xfd082ab802849980e4a07297ad7ef0e2a94a0a53'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,18 +129,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistMint, the only caller of _verify, recovers with ECDSA against the stored signer and requires the WhitelistSale stage (line 2312); status() is 3, Finished; the owner can set it back with setStatus (line 2376). Every claim is backed."
+  claims: "f8b7bfc7eb9704cad0b67eafce69a99a2946654932ba250808c3797d1d1008aa"
 related: []
 ---
 
 ## What happens
 
-ajoe checks an ECDSA signature in _verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+ajoe checks the stored signer's ECDSA signature for whitelist mints, but the sale is finished. The owner can reopen the whitelist sale; then a signer that takes real code breaks those mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_verify](https://etherscan.io/address/0xed3882307454569395ebfa5d96c579f64a2f0b88#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xed3882307454569395ebfa5d96c579f64a2f0b88#code) changes the signer; only the owner can call it.
+- [setSigner and setStatus](https://etherscan.io/address/0xed3882307454569395ebfa5d96c579f64a2f0b88#code) change the signer and reopen the whitelist sale, which is finished; only the owner can call them.
 - The signer at the block is [0x85c0…4484](https://etherscan.io/address/0x85c08833984550477ca85045556d74a3d82c4484), an account without code.
 
 ## Reviewer notes
@@ -113,7 +159,7 @@ _verify (ajoe.sol, line 2272) recovers a signer on line 2277 and tests it on lin
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-06-18, recovering 0x85c0…4484; 2 transactions called the address in the 90 days before the block.
+- The signature path is dormant: status() is 3 (Finished), so whitelistMint, the only caller of _verify (line 2314), reverts at line 2312. The owner, an account without code that has sent transactions, can set the stage back with setStatus (line 2376); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +167,4 @@ _verify (ajoe.sol, line 2272) recovers a signer on line 2277 and tests it on lin
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

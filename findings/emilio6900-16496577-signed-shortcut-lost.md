@@ -81,12 +81,22 @@ checks:
 - id: approve-body
   source: '0x16496577d5e55590538b07f81adab5553aa4e67b'
   file: EMILIO6900.sol
-  line: 523
+  line: 3782
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-sets
+  source: '0x16496577d5e55590538b07f81adab5553aa4e67b'
+  file: EMILIO6900.sol
+  line: 3808
+  has: '_allowances[owner][spender] = amount;'
+  says: the token's own approve sets the caller's allowance where permit sets it
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: match
   source: '0x16496577d5e55590538b07f81adab5553aa4e67b'
   file: EMILIO6900.sol
@@ -119,7 +129,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: EMILIO6900 does not inherit the ERC20 at EMILIO6900.sol:523; its own approve (line 3782) calls _approve, which writes _allowances (line 3808), as permit does (line 3888)"
+  claims: "d9628fc3edc5be35a85acaf5a57737bf401319b4b6061813a2f33dc8d0e5254e"
 related: []
 ---
 
@@ -136,7 +152,7 @@ The EML6900 token lets a holder approve a spender with an ECDSA-signed permit or
 
 ### Mechanism
 
-permit (EMILIO6900.sol, line 3857) builds its digest and recovers the signer on line 3883; the recovered address must equal the holder (line 3884) before the allowance is set. approve (EMILIO6900.sol, line 523) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (EMILIO6900.sol, line 3857) builds its digest and recovers the signer on line 3883; the recovered address must equal the holder (line 3884) before the allowance is set. approve (EMILIO6900.sol, line 3782), the token's own approve, sets the caller's allowance on line 3808, the allowance permit sets. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -150,3 +166,4 @@ permit (EMILIO6900.sol, line 3857) builds its digest and recovers the signer on 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the function that runs at this address, not another body of it in the source.
