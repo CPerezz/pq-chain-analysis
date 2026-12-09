@@ -2,7 +2,7 @@
 id: proxy-82123571-stark-key-link
 format: 2
 title: Stark keys not yet linked lose their funds to a forged Stark-curve signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A quantum attacker can link an unlinked Stark key to itself and take its funds; a live governor can
   upgrade the check.
@@ -135,12 +135,22 @@ checks:
   says: an upgrade takes effect 0 seconds after it is announced
   for:
   - notes
+- id: pq24-cover
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/76faf4e9988f006c7953445820753df76b279b2b/patterns.md'
+  says: 'PQ-24 covers ECDSA on another curve that is not pairing-friendly, such as the Stark curve'
+  for: [notes]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-08
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25bae-faff, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-check as another model family (Zhipu GLM vs Claude finder CPerezz) for #671. All checks re-ran ok at block 26588000 on the archive node: the Stark-curve ECDSA link path, the live check, the governor and the upgrade facts. The PQ-24 question is closed by the merged #700 widening of the pattern (pq24-cover ref); the unlinked-share question is settled as bounded by the proxy's own balance, which the card already reports; the operator question is settled as unestablished from source or chain, with no claim depending on it. MEDIUM unchanged."
+  claims: "5d680e0dfece641abf1623993ef435a116a01ed7865ed6f7a74c53b20daf4b0f"
 related: []
 ---
 
@@ -170,13 +180,11 @@ the dispatcher's subcontract 2 (storage) is 0x85368507, which holds registerEthA
 - value at block 26,588,000: 0.38 ETH + 2 priced tokens = $863
 - Read at the block: the implementation, the route to registerEthAddress, isFrozen, the governor and the upgrade delay (checks). The registration lines are StarkWare's Users.sol and ECDSA.sol (or their port), verified on Sourcify.
 
+- The funds a forged link can reach are held by this proxy (withdraw pays strictGetEthKey through it): $863 at the block, the card's value. How much of that belongs to keys not yet linked is off-chain published state; no claim depends on the split.
+- Which team runs it is not established from source or chain; no claim depends on it: the governor the checks name is who can act.
+
 ### History
 
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #267.
-
-### Questions
-
-- How much is held under keys not yet linked is not established: it needs the vault owners of the published state set against getEthKey.
-- PQ-24 as proposed names secp256k1; this entry needs it to cover the Stark curve (suggested on its pull request).
-- Which team runs it: not established from source or chain.
+- 2026-12-09: checked for #671 by parithosh:01a25bae-faff; PQ-24 covers the Stark curve since #700 (pq24-cover); the link-path exposure is bounded by the proxy's balance; the operator is unestablished and no claim depends on it. Confirmed.
