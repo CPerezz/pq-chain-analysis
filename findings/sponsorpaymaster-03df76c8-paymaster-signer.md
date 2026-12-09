@@ -2,7 +2,7 @@
 id: sponsorpaymaster-03df76c8-paymaster-signer
 format: 2
 title: SponsorPaymaster deposit open to a quantum-forged ECDSA sponsor signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Any of its ECDSA signer keys authorizes spending the deposit; the owner can fix it by a UUPS upgrade, so MEDIUM.
 category: quantum-exposure
@@ -33,6 +33,41 @@ impact: funds-loss
 action: Upgrade the implementation so that it verifies sponsor signatures with a post-quantum scheme.
 evidence_level: source
 checks:
+- id: published-signer
+  call: '0x0000000000000000000000000000000000000001'
+  data: '0x83b53943ad78bb7aef18cd40cf01c9b1580b32a64d661ae1db3dd9b58d72ebb7000000000000000000000000000000000000000000000000000000000000001b5d6c3875125e993b001f5295f2915288fe28f901575622fd1e726cb5cecda5322dcbcfc88d1fa6f39443e975067ed8d9061849776f61201a55e214a6112a1eed'
+  is: '0x000000000000000000000000f194bde4a6961ebeae5e4baa0a69fb84bddd54c5'
+  says: a published sponsorship signature recovers an enabled signer, exposing its public key
+  for: [what, notes]
+- id: signature-tx
+  tx: '0x4605dd434ddab9ce956dc4a6e96d787d2809b19d0ed54b30449edfc87e3402cd'
+  to: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  ok: true
+  says: the transaction containing the recovered sponsor signature succeeded
+  for: [notes]
+- id: allowed-bundler
+  call: '0x03df76c8c30a88f424cf3cbbc36a1ca02763103b'
+  fn: isBundlerAllowed(address)(bool)
+  args: ['0x2791a02da92175eb44d267cdcc954debf64ca31f']
+  is: true
+  says: a bundler whose key is exposed may submit sponsored operations
+  for: [what, notes]
+- id: bundler-exposed
+  nonce: '0x2791a02da92175eb44d267cdcc954debf64ca31f'
+  is: 21328
+  says: the allowed bundler has signed transactions, exposing its ECDSA public key
+  for: [what, notes]
+- id: bundler-code
+  code: '0x2791a02da92175eb44d267cdcc954debf64ca31f'
+  is: empty
+  says: the allowed bundler is an account without code
+  for: [what, notes]
+- id: unpaused
+  call: '0x03df76c8c30a88f424cf3cbbc36a1ca02763103b'
+  fn: paused()(bool)
+  is: false
+  says: sponsorship is not paused
+  for: [what, notes]
 - id: recover
   source: '0xb717f3b4c4d3aa40da1ee9c92f3d5e291bfd8d05'
   file: 'src/paymaster/v1/permissioned/SponsorPaymaster.sol'
@@ -109,13 +144,19 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-b947-72e8-b301-3725f781c131, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SponsorPaymaster accepts an exposed ECDSA sponsor; pinned checks establish an exposed allowed bundler, live sponsorship and a funded deposit, with owner-authorized upgrades available."
+  claims: "8471106f74cfbebb4373ec74ed12154be162b7ec95777ca988ec2e497c0412bb"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster pays gas for a user operation when its paymaster data carries an ECDSA signature by one of its verifying signers. A quantum attacker who derives a signer key signs sponsorships for its own operations and spends the paymaster's EntryPoint deposit.
+This paymaster pays gas when an allowed bundler submits an operation with a sponsor's ECDSA signature. A quantum attacker can recover an exposed sponsor key and an exposed allowed bundler key, then spend the paymaster's EntryPoint deposit on its own operations.
 
 ## Evidence
 
@@ -131,6 +172,7 @@ The address is an ERC-1967 proxy to SponsorPaymaster 0xb717f3b4c4d3aa40da1ee9c92
 
 ### Checks
 
+- Decoded signature-tx's handleOps input, sliced paymasterAndData[116:], and called getHash at block 26,588,877. The EIP-191 digest and signature in published-signer recover the enabled signer. The transaction's origin is still allowed, has no code and has nonce 21,328; a quantum attacker can submit as that bundler without relying on its service accepting forged requests.
 - Found among the paymasters named in UserOperationEvent logs of EntryPoint v0.6, v0.7 and v0.8 (XATU, blocks 17,000,000 to 26,589,000), ranked by sponsored operations; none had a card, entry or row on main.
 - Value: value.usd counts what the address holds; the deposit it can lose sits in the EntryPoint (check `deposit`).
 - eth_getCode at block 26,588,900: 133 bytes

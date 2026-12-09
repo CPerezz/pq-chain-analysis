@@ -33,6 +33,30 @@ impact: funds-loss
 action: "Add a post-quantum SP1 verifier route and freeze the BN254 routes once callers' provers can use it."
 evidence_level: source
 checks:
+- id: kalqix-dependency
+  call: '0x12506fdeb8d4cca2403bf390acbfd04bb5a6ec95'
+  fn: sp1Verifier()(address)
+  is: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
+  says: KalqiXSP1Verifier stores this gateway
+  for: [notes]
+- id: ics07-dependency
+  call: '0x4bb8a05d5b40df7a3b97770e1943461b681b62e9'
+  fn: VERIFIER()(address)
+  is: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
+  says: SP1ICS07Tendermint stores this gateway
+  for: [notes]
+- id: orion-dependency
+  call: '0xd1ac9305b3128635d766b68fea8f21f7de33e5bf'
+  fn: verifier()(address)
+  is: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
+  says: the Orion consumer stores this gateway
+  for: [notes]
+- id: vapp-dependency
+  call: '0x5ad5bc4b18f7c173dce17a57682cb0dc8788951f'
+  fn: verifier()(address)
+  is: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
+  says: SuccinctVApp stores this gateway
+  for: [notes]
 - id: route-lookup
   source: "0x397a5f7f3dbd538f23de225b51f532c34448da9b"
   file: SP1VerifierGateway.sol
@@ -135,7 +159,7 @@ verifyProof (SP1VerifierGateway.sol 20-34) reads routes[proof[:4]], reverts when
 then calls the route's verifier (33). Route 0x4388a21c is SP1Verifier v6.1.0 0xb69f…f4e2, open; route 0xa4594c59
 (v5.0.0, 0x50ac…f1e5) is frozen. v6.1.0 checks the selector, exit code and vk root, then runs Groth16 over BN254
 (SP1VerifierGroth16.sol 51-81; pairing at Groth16Verifier.sol 557). With the setup trapdoor any (vkey, public values)
-passes. The owner, Safe 0xcafe…6878 (2 of 3), can add a route and freeze one (37-66); nothing repoints a route. The
+passes. The owner, Safe 0xcafe…6878 (threshold 2), can add a route and freeze one (37-66); nothing repoints a route. The
 fix is a post-quantum route plus freezing the BN254 routes, and then each consumer's prover must produce the new
 proofs: several parties. Callers that store this gateway (KalqiX 0x1250…ec95, SP1ICS07Tendermint 0x4bb8…62e9, Orion
 0xd1ac…e5bf, SuccinctVApp 0x5ad5…951f and others) are listed on the task, each a later entry. Rated MEDIUM, as the
@@ -143,8 +167,7 @@ v5.0.0 verifier's card is.
 
 ### Checks
 
-- Block 26,588,000: both routes, the owner and its threshold. XATU: 6,963 transactions called the gateway in the 90
-  days to the block, from 37 callers; it called v6.1.0 in 6,901 and v5.0.0 in 59 (last at 26,148,499).
+- Block 26,588,000: both routes, the owner, its threshold and four consumer getters. Activity in the header is the finder's XATU count; the per-consumer counts were not independently reproduced here.
 - Value: nothing held; basis escrow, as what a forged proof releases sits with the callers.
 
 ### Questions

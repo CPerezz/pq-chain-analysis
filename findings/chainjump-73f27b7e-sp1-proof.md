@@ -2,7 +2,7 @@
 id: chainjump-73f27b7e-sp1-proof
 format: 2
 title: 'ETH-to-XMR swaps pay solvers on quantum-forgeable SP1 payment proofs'
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'A forged payment proof pays a solver a swap''s ETH; the SP1 gateway''s owner can freeze the route it uses.'
 category: classical-exposure
@@ -33,6 +33,38 @@ impact: funds-loss
 action: 'Deploy a successor that checks payment proofs with a post-quantum verifier; until then, users can wait for expiry.'
 evidence_level: source
 checks:
+- id: gateway-freeze
+  source: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
+  file: src/SP1VerifierGateway.sol
+  lines: [54, 65]
+  has: 'route.frozen = true;'
+  says: only the gateway owner can freeze an existing route
+  for: [justification, action, notes]
+- id: gateway-frozen-proof
+  source: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
+  file: src/SP1VerifierGateway.sol
+  lines: [25, 33]
+  has: 'revert RouteIsFrozen(selector);'
+  says: the gateway rejects proofs for a frozen route before calling its verifier
+  for: [justification, action, notes]
+- id: gateway-owner
+  call: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
+  fn: owner()(address)
+  is: '0xcafef00d348adbd57c37d1b77e0619c6244c6878'
+  says: the gateway has a nonzero owner
+  for: [justification, notes]
+- id: gateway-owner-threshold
+  call: '0xcafef00d348adbd57c37d1b77e0619c6244c6878'
+  fn: getThreshold()(uint256)
+  is: 2
+  says: the gateway owner's Safe requires two signatures
+  for: [justification, notes]
+- id: gateway-owner-members
+  call: '0xcafef00d348adbd57c37d1b77e0619c6244c6878'
+  fn: getOwners()(address[])
+  is: ['0xbab2c2af5b91695e65955da60d63ad1b2ae81126', '0x72ff26d9517324eefa89a48b75c5df41132c4f54', '0x9395e83720bf2d8ac6435f9c520b48e289cb8885']
+  says: three owners can authorize the gateway owner's Safe
+  for: [justification, notes]
 - id: verify
   source: '0x73f27b7eec07f16ffd2919509093f57a0178d6fa'
   file: Chainjump.sol
@@ -121,6 +153,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: payout: settle pays the swap's escrowed ETH after the proof check (Chainjump.sol 229, 240); no-escrow-now: 0 ETH at the block, so escrow 0 USD"
   claims: "3f927aaf5e71651129ece84dfe31a2e752ae70ed67eca61c585c38dc0de09cc5"
+- who: "skylenet:T-01a25ad7-b947-72e8-b301-3725f781c131, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Chainjump pins the Groth16 route and pays the winner after proof verification; supplied BN254 and route checks support forgery exposure, while gateway freeze and expiry support mitigation."
+  claims: "8f60468bad0f6a3e83c95c9f1cb54f92534512d65974e19183359abfba6ecdaf"
+- who: "skylenet:T-01a25ad7-b947-72e8-b301-3725f781c131, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Chainjump settle pins the Groth16 route and pays the winner after proof verification; supplied BN254 and route checks establish exposure, while gateway freeze and expire support mitigation."
+  claims: "c90eecb576e03a48fba01606f6ae3a0231f24c64ba9bcc85e8eeb30f1f9b60dd"
 related: []
 ---
 
@@ -148,7 +192,7 @@ createIntent escrows the user's ETH; solvers bid with a bond; settle (Chainjump.
 - Sourcify/Blockscout for 0x73f27b7eec07f16ffd2919509093f57a0178d6fa: verified, name Chainjump
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - SP1_VERIFIER() is the gateway 0x397a5f7f; routes(0x4388a21c) is v6.1.0, unfrozen.
-- Found from XATU traces: 13 transactions in which it calls the gateway, blocks 25,940,000 to 26,588,000.
+- Gateway owner is a two-of-three Safe; verified gateway source checks onlyOwner on freezeRoute and rejects frozen routes before verification.
 - Escrow: createIntent escrows each swap's ETH and settle (203-241) pays it out on a proof the stored verifier accepts (no-escrow-now); the contract holds no ETH at this block, so usd stays 0 (it varies with open intents).
 
 ### History
@@ -156,7 +200,3 @@ createIntent escrows the user's ETH; solvers bid with a bond; settle (Chainjump.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #350; proposed LOW.
 - 2026-12-09: basis set to escrow (was held); the contract holds no ETH at this block, so usd stays 0.
-
-### Questions
-
-- Which team runs it? Not established from source.

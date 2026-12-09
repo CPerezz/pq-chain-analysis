@@ -29,10 +29,58 @@ value:
 activity:
   txs_90d: 0
   last:
-impact: funds-loss
+impact:
 action: Consumers move to a post-quantum randomness source; this immutable beacon cannot change its key or check.
 evidence_level: source
 checks:
+- id: key-0
+  call: "0x7e780e162ab9d682429eb3920c339491cfa8c0c5"
+  fn: PK_0()(uint256)
+  is: 17445721109684502320065846767390772171
+  says: first word of the deployed public key
+  for: [what, notes]
+- id: key-1
+  call: "0x7e780e162ab9d682429eb3920c339491cfa8c0c5"
+  fn: PK_1()(uint256)
+  is: 42896196442861635697962956926031896994757161067719855730238181694569014158426
+  says: second word of the deployed public key
+  for: [what, notes]
+- id: key-2
+  call: "0x7e780e162ab9d682429eb3920c339491cfa8c0c5"
+  fn: PK_2()(uint256)
+  is: 5062796888975034184264672583523471650
+  says: third word of the deployed public key
+  for: [what, notes]
+- id: key-3
+  call: "0x7e780e162ab9d682429eb3920c339491cfa8c0c5"
+  fn: PK_3()(uint256)
+  is: 8488318935035409809530934293239718434998457869080554813469311486388564157521
+  says: fourth word of the deployed public key
+  for: [what, notes]
+- id: key-4
+  call: "0x7e780e162ab9d682429eb3920c339491cfa8c0c5"
+  fn: PK_4()(uint256)
+  is: 19095700296605303206866436586268690611
+  says: fifth word of the deployed public key
+  for: [what, notes]
+- id: key-5
+  call: "0x7e780e162ab9d682429eb3920c339491cfa8c0c5"
+  fn: PK_5()(uint256)
+  is: 48915071297241514017010692140885782243899408993703475484116716135224198648435
+  says: sixth word of the deployed public key
+  for: [what, notes]
+- id: key-6
+  call: "0x7e780e162ab9d682429eb3920c339491cfa8c0c5"
+  fn: PK_6()(uint256)
+  is: 2196766466137121751626464936541510569
+  says: seventh word of the deployed public key
+  for: [what, notes]
+- id: key-7
+  call: "0x7e780e162ab9d682429eb3920c339491cfa8c0c5"
+  fn: PK_7()(uint256)
+  is: 1274583027200902810224462053041187195126469201583131855685264506616760620683
+  says: eighth word of the deployed public key
+  for: [what, notes]
 - id: pairing
   source: "0x7e780e162ab9d682429eb3920c339491cfa8c0c5"
   file: Beacon.sol
@@ -71,7 +119,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-b947-72e8-b301-3725f781c131, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Beacon.sol fixes PK_0..PK_7 at construction, pairs the round hash against that key, and returns sha256(signature); the supplied pinned reads confirm the deployed key."
+  claims: "3d813f2580fcff73e8db9f62bbbced5bd8721aec2887767897a59f45eb99b49d"
 related: []
 ---
 
@@ -94,13 +148,18 @@ _check (Beacon.sol 132-210) decompresses the 48-byte G1 signature, hashes the ro
 runs the pairing (0x0f, line 201) against the immutable key PK_0..PK_7 (86-93); randomness (126-130) returns
 sha256(signature). Holding the trapdoor of drand's key gives foresight of every round to consumers that pay on one.
 No proxy, owner or storage; the fix is consumers moving to another source: MEDIUM, as an immutable verifier.
-Its consumer 0x82339f7b is unverified and is a separate entry.
+The reported consumer's payout dependency has not been established.
 
 ### Checks
 
 - Block 26,588,000: implementation slot empty, DRAND_PERIOD 3.
+- PK_0 through PK_7 match the uncompressed quicknet G2 key from https://api.drand.sh/v2/beacons/quicknet/info (compressed key 83cf0f28…5ece45a). Decompressed with py_ecc.bls.point_compression.decompress_G2, each x/y coefficient split into high and low 256-bit words; all eight match.
 - XATU: no call in the 90 days to the block. Value: holds nothing; what a known round moves sits with consumers.
 
 ### History
 
 - 2026-12-09: filed from issue #383 (beacon contracts #365 left out) by parithosh:01a257ba-645f.
+
+### Questions
+
+- Which consumer outcome depends on a round, and does learning it early let someone take funds? The finder withdrew the funds-loss claim; impact remains empty.
