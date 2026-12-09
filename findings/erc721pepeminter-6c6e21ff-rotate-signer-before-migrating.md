@@ -4,7 +4,7 @@ format: 2
 title: 'ERC721PepeMinter: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Signed mint is closed: the pepe contract now names another minter. Its owner can point it back here.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,97 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-1
+  call: '0x6c6e21ff463f406745b665322c7157b1d7c0ac6b'
+  fn: 'pepeContract()(address)'
+  is: '0x3cf314571da3e56eaee61af2b30af56f75d3a602'
+  says: 'This minter mints on the pepe contract 0x3cf3…a602'
+  for:
+  - notes
+  - what
+  - justification
+  - evidence-1
+- id: guard-2
+  source: '0x6c6e21ff463f406745b665322c7157b1d7c0ac6b'
+  file: 'contracts/ERC721PepeMinter.sol'
+  line: 83
+  has: 'IERC721Pepe(pepeContract).mint(msg.sender, imageHash);'
+  says: 'mint ends with a call to the pepe contract'
+  for:
+  - notes
+  - what
+  - justification
+  - evidence-1
+- id: guard-3
+  source: '0x3cf314571da3e56eaee61af2b30af56f75d3a602'
+  file: 'contracts/ERC721Pepe.sol'
+  line: 46
+  has: 'require(msg.sender == minter, "must be minter");'
+  says: 'The pepe contract mints only for its minter'
+  for:
+  - notes
+  - what
+  - justification
+  - evidence-1
+- id: guard-4
+  call: '0x3cf314571da3e56eaee61af2b30af56f75d3a602'
+  fn: 'minter()(address)'
+  is: '0x521dd9162786cdb4dfe66e137958f194dc6770db'
+  says: 'The pepe contract names another minter, 0x521dd916, at the block'
+  for:
+  - notes
+  - what
+  - justification
+  - evidence-1
+- id: guard-5
+  source: '0x3cf314571da3e56eaee61af2b30af56f75d3a602'
+  file: 'contracts/ERC721Pepe.sol'
+  line: 25
+  has: 'function setPepeMinter(address minterContract) external onlyOwner {'
+  says: 'Only the pepe owner re-points its minter'
+  for:
+  - notes
+  - what
+  - justification
+  - evidence-1
+- id: guard-6
+  call: '0x3cf314571da3e56eaee61af2b30af56f75d3a602'
+  fn: 'owner()(address)'
+  is: '0x4d65e3b5660e4d4c6c443aa95a389ddc3937e2d5'
+  says: 'The pepe contract owner at the block'
+  for:
+  - notes
+  - what
+  - justification
+  - evidence-1
+- id: guard-7
+  call: '0x6c6e21ff463f406745b665322c7157b1d7c0ac6b'
+  fn: 'owner()(address)'
+  is: '0x4d65e3b5660e4d4c6c443aa95a389ddc3937e2d5'
+  says: 'The same account owns this minter'
+  for:
+  - notes
+  - what
+  - justification
+  - evidence-1
+- id: guard-8
+  code: '0x4d65e3b5660e4d4c6c443aa95a389ddc3937e2d5'
+  is: 'empty'
+  says: 'The owner is an account without code'
+  for:
+  - notes
+  - what
+  - justification
+  - evidence-1
+- id: guard-9
+  nonce: '0x4d65e3b5660e4d4c6c443aa95a389ddc3937e2d5'
+  is: 161
+  says: 'The owner has sent 161 transactions'
+  for:
+  - notes
+  - what
+  - justification
+  - evidence-1
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,16 +199,22 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mint compares ecrecover output with stored authorizedSigningAddress (lines 77-78), no 1271 path; onlyOwner setter at line 34, live EOA owner; signer 0xc1a8\u20266e9a has no code"
   claims: "4ff3089682b67d6f2f7132594548b970ee812fb1ac9aea758a8c5a4afd2d8e9c"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: pepe contract's minter is 0x521dd916, so mint reverts; the same live owner EOA (nonce 161) owns both and can setPepeMinter back and rotate the signer"
+  claims: "c018a0f98c60eafb989ab5f0c84f18d1f356ac3cf51a5a9519d6cb68c4641254"
 related: []
 ---
 
 ## What happens
 
-ERC721PepeMinter accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setAuthorizedSigningAddress changes the signer.
+ERC721PepeMinter checks an ECDSA signature, then mints on the pepe contract, which now names another minter, so every mint reverts. The pepe owner, who also owns this minter, reopens it with setPepeMinter. A signer with real code then fails; an EIP-7702 delegation still works.
 
 ## Evidence
 
-- [mint](https://etherscan.io/address/0x6c6e21ff463f406745b665322c7157b1d7c0ac6b#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
+- [mint](https://etherscan.io/address/0x6c6e21ff463f406745b665322c7157b1d7c0ac6b#code) mints through the [pepe contract](https://etherscan.io/address/0x3cf314571da3e56eaee61af2b30af56f75d3a602#code), which now accepts another minter; its owner can point it back with setPepeMinter.
 - [setAuthorizedSigningAddress](https://etherscan.io/address/0x6c6e21ff463f406745b665322c7157b1d7c0ac6b#code) changes the signer; only the owner can call it.
 - The signer at the block is [0xc1a8…6e9a](https://etherscan.io/address/0xc1a8d67fa85cc49971b98992def84759ca416e9a), an account without code.
 
@@ -131,7 +228,7 @@ mint (contracts/ERC721PepeMinter.sol, line 57) recovers a signer on line 77 and 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- Dormant: mint reverts "must be minter" at the block: pepeContract 0x3cf3…a602 names minter 0x521dd916…70db (ERC721Pepe.sol:46). Its owner 0x4d65…e2d5, also this minter's owner (no code, nonce 161), reopens with setPepeMinter (line 25).
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +236,4 @@ mint (contracts/ERC721PepeMinter.sol, line 57) recovers a signer on line 77 and 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the signed mint reverting because the pepe contract names another minter and how it reopens; migration notice and rating stand.
