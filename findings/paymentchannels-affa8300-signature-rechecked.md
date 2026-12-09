@@ -13,6 +13,7 @@ block: 26438999
 contract:
   address: '0xaffa8300d0e0ae1fbe140e1a74de31a64c78f6c1'
   name: PaymentChannels
+  project: special-mechanisms-group
   code: verified
   code_url: https://etherscan.io/address/0xaffa8300d0e0ae1fbe140e1a74de31a64c78f6c1#code
   copies: 2
@@ -29,6 +30,13 @@ action: Settle every held staker commitment promptly, and deploy a version that 
   ERC-1271.
 evidence_level: source
 checks:
+- id: project
+  source: '0xaffa8300d0e0ae1fbe140e1a74de31a64c78f6c1'
+  file: contracts/PaymentChannels.sol
+  line: 27
+  has: Copyright (c) 2023 Special Mechanisms Group
+  says: the contract's own header names Special Mechanisms Group as its copyright holder
+  for: [notes]
 - id: settle-staker
   source: '0xaffa8300d0e0ae1fbe140e1a74de31a64c78f6c1'
   file: contracts/PaymentChannels.sol
@@ -205,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PaymentChannels.sol:689-737 rechecks challenges; 748-775 pays after an existing seven-day timer without recovery; the correction distinguishes migration before and after starting it."
   claims: "124c7b3863c458c2aef5e5e132bba1d0771f0eaaae9dfd6876ea5c7ceb4bc0f8"
+- who: "parithosh:01a25a43-beea, Anthropic (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: contracts/PaymentChannels.sol:27 names Special Mechanisms Group as copyright holder, author SMG on the next lines; every other check re-runs ok, claims as #258 confirmed them"
+  claims: "2d81bd538088b2879df409ccfc7894c1f0bf04e65acb71f0d0a297f9872f83e7"
 related: []
 ---
 
@@ -225,6 +239,7 @@ A staker stakes WETH (stake, 534). Off chain the staker and stake notary co-sign
 
 ### Checks
 
+- Team attribution: PaymentChannels.sol:27 reads Copyright (c) 2023 Special Mechanisms Group, and the next lines credit author SMG.
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: taken back without migrating: a staker can start a timelocked unstake with an older commitment, but the notary can challenge it with a newer one for 7 days (lines 672-676, 701), so the staker cannot take back spends alone.
 - Ruled out: an ERC-1271 path: the runtime code has no isValidSignature selector.
