@@ -2,7 +2,7 @@
 id: contract-df14fc4c-rotate-signer-before-migrating
 format: 2
 title: Reward payout claims stop if the payout signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the payout signer's account takes real code; governance opens the payout windows.
 category: migration-notice
@@ -91,6 +91,19 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: window-open
+  call: "0xdf14fc4ca9e7bf76ae2debe85d0bb41897ab87d1"
+  data: "0x276e76dbcdbbfb60c952bd7104fea66ec1aa45a9e54c90e82cc52fb1b0648f511abb575d"
+  is: "0x00000000000000000000000051af913aee2e133c93033cd15daaa362884314fed535c2e3efec4e36b62aefb24bd0086e84577b6953e76cf844e0cfb1f7cf6999000000000000000000000000000000000000000000000000000000006b1abe70000000000000000000000000000000000000000000000000309e1c3b55c4f75f000000000000000000000000000000000000000000000000016345785d8a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e100000000000000000000000000000000000000000000000001bc16d674ec800000000000000000000000000000000000000000000000000000000000000079d9a0000000000000000000000000000000000000000000000000055167ffaef8aff"
+  says: "the window governance opened is stored, with the signer 0x51af913a"
+  for: [notes]
+- id: reopen-refused
+  call: "0xdf14fc4ca9e7bf76ae2debe85d0bb41897ab87d1"
+  data: "0x9ffcfab3cdbbfb60c952bd7104fea66ec1aa45a9e54c90e82cc52fb1b0648f511abb575d000000000000000000000000000000000000000000000000000000000000beefd535c2e3efec4e36b62aefb24bd0086e84577b6953e76cf844e0cfb1f7cf6999000000000000000000000000000000000000000000000000000000006b1abe700000000000000000000000000000000000000000000000003782dace9d900000000000000000000000000000000000000000000000000000016345785d8a00000000000000000000000000000000000000000000000000000000000000000e100000000000000000000000000000000000000000000000001bc16d674ec80000"
+  from: "0x32f0419ec1d455b904a8c0aea88ee7c613f8cf0d"
+  reverts_with: "0xc52a9bd3"
+  says: "governance cannot reopen that window with another signer"
+  for: [notes, justification]
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -101,7 +114,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A real claim recovered the window's signer 0x51af913a, which windows(id) stores; governance cannot reopen the window with another signer (0xc52a9bd3), only open new ones."
+  claims: "be512bbc224bdd949363c429017f9b1a8473c4b0eb73caaff417ad0d445f0c13"
 related: []
 ---
 
@@ -132,13 +151,11 @@ code and nonce 0. Under EIP-8151 a signer whose account has real code is not rec
 - Header facts at block 26,590,000; row 629 of the post-snapshot rows (#465, task #604), family `0xbbb00054`.
 - 16 claims since block 26,438,000, 13 of them through the relayer `0xdb9b1e94`; governance opened the windows in one
   Safe transaction at block 26,578,760.
-
-### Questions
-
-- Can governance change an open window's signer, or only open new windows (and reclaim what an old one holds)?
-- A replayed claim reverts 0x47ee14ea before its signature check; which window state is that?
+- Governance's own call to 0x9ffcfab3, reopening the open window with the signer 0xbeef, reverts 0xc52a9bd3: an open window keeps its signer, and governance can only open new windows.
+- Not checked: which state 0x47ee14ea names; a replayed claim from its recipient returns it whatever its nonce, authorization word or nullifier, before any signature matters, and the finding does not rest on it.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the deployed code (task #604).
+- 2026-12-09: second reading for #709 (parithosh:01a257b2-5f1e): governance cannot change an open window's signer (the reopen reverts); questions answered.

@@ -2,7 +2,7 @@
 id: contract-b89f4288-rotate-signer-before-migrating
 format: 2
 title: Subscription vault's signed user actions stop if its signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer key's account takes real code; the owner can set another signer.
 category: migration-notice
@@ -86,6 +86,27 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: withdraw-other
+  call: "0xb89f42886c76609ac17f103f81ce9eb49985c62f"
+  data: "0xf3fef3a3000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x82b42900"
+  says: "withdraw is refused to anyone but the owner (Unauthorized)"
+  for: [notes]
+- id: withdraw-owner
+  call: "0xb89f42886c76609ac17f103f81ce9eb49985c62f"
+  data: "0xf3fef3a3000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000000000000000001"
+  from: "0xa1f92fd81077332721074ad71381ff1d0c3304f8"
+  is: "0x"
+  says: "and accepted from the owner"
+  for: [notes]
+- id: usdc-held
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb89f42886c76609ac17f103f81ce9eb49985c62f"]
+  is: 5937238871
+  says: "the vault holds 5,937 USDC"
+  for: [notes]
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -96,7 +117,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed calls recover the stored signer (debug trace, InvalidSignature); setSigner is the owner's; USDC leaves only by the owner's withdraw (0x82b42900 for others)."
+  claims: "aac8eaf9ad1a7622999baa24e5ed7f791573337247519a26c8ea56576ce7589f"
 related: []
 ---
 
@@ -128,13 +155,11 @@ Solady Ownable) replaces the signer. Under EIP-8151 a signer whose account has r
 - Header facts at block 26,590,000; row 641 of the post-snapshot rows (#465, task #604), family `0xc40eed45`.
 - The signer key has nonce 18 and also signed this vault's deployment through its factory. The owner is an EIP-7702
   delegated account (nonce 7).
-
-### Questions
-
-- What do the seven signed functions do (subscribe, redeem, claim)? Can a user leave without the signer?
-- Whose are the $5,937 the vault holds?
+- From block 24,000,000 to the block, nine users called the signed 0x69ea07de once each, and in each call the vault pulled USDC from the user (transferFrom); the vault's only USDC transfer out was the owner's withdraw (0xf3fef3a3, the only function the decompiled code shows paying a token out). So the 5,937 USDC are users' payments, no user leaves with or without the signer, and what stops with the signer is users' signed actions.
+- Not checked: what the six signed functions never called on chain do; the finding rests on the one in use.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the deployed code (task #604).
+- 2026-12-09: second reading for #709 (parithosh:01a257b2-5f1e): the vault's USDC came from users through the signed call, and only the owner's withdraw pays out; questions answered.
