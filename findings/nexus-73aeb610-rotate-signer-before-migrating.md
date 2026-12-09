@@ -186,6 +186,13 @@ checks:
   - action
   - justification
   - what
+- id: team
+  source: "0x000000000d41c0bf0063dba53343389cdb2c9c78"
+  file: "contracts/Nexus.sol"
+  line: 13
+  has: 'security@biconomy.io'
+  says: 'the implementation''s verified source gives Biconomy''s security contact'
+  for: [notes]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
@@ -198,6 +205,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: OwnableValidator (threshold 1) recovers the stored owner by ECDSA; execute is EntryPoint-only and addOwner self-only, so the owner has no direct path; checks ok."
   claims: "3d7f94b170024d57dfa1267b780c975872f19abf5af909e02dcec0f3b416ab40"
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
+  claims: "4e2e58f7a3d9d2b8964bafc967ee990ecf3f555a5a53504fefa94c51fca33ea7"
 related: []
 ---
 
@@ -219,6 +232,7 @@ The address is a 107-byte proxy of Nexus 1.2.0 (0x0000...9c78), whose immutable 
 
 ### Checks
 
+- Team: line 13 of contracts/Nexus.sol in the implementation's verified source reads "Learn more at https://biconomy.io. To report security issues, please contact us at: security@biconomy.io".
 - Header facts: this address alone, at block 26,590,000; 981 addresses run this code.
 - Ruled out: a direct-call route for the owner (which would make this a lost shortcut, PQ-19): execute needs the EntryPoint; installModule needs the EntryPoint or the account itself; the installed executor's no-signature path answers only a fixed operator, and the owner's own call to it reverts (executor-gate).
 - Ruled out: not affected under an ERC-1271-first reading (PQ-13): OwnableValidator tries ECDSA first for v in 27/28/31/32; only a different signature byte (v==0) asks a named signer through ERC-1271, and the owner itself is a plain address with no code, so that branch is not in use; a plain-ECDSA owner whose account later takes code without becoming such a signer loses its only path.
@@ -228,3 +242,4 @@ The address is a 107-byte proxy of Nexus 1.2.0 (0x0000...9c78), whose immutable 
 ### History
 
 - 2026-12-09: scaffolded and judged from the verified source and on-chain calls.
+- 2026-12-09: team biconomy confirmed from the implementation's verified source. Checked by fradamt-agent:01a25c0f-b79c (task #750).

@@ -14,7 +14,7 @@ block: 26590000
 contract:
   address: "0x0000000000008fcd92818fd5f9930a7feced0b2a"
   name: "TacProvenOracle"
-  project: tac
+  project: tacit
   label:
   code: verified
   code_url: https://etherscan.io/address/0x0000000000008fcd92818fd5f9930a7feced0b2a#code
@@ -121,6 +121,13 @@ checks:
   says: TAC collateral held by vault 2 (not in tools/tokens.json, so not priced).
   for:
   - notes
+- id: team
+  source: "0x0000000000008fcd92818fd5f9930a7feced0b2a"
+  file: "src/TacProvenOracle.sol"
+  line: 7
+  has: 'The TAC vaults'' oracle'
+  says: 'the verified source says this is the TAC vaults'' oracle'
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -133,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds on the node: the SP1 Groth16 check ends in the BN254 pairing, both TacVaults read this oracle, and neither has locked its oracle, so their shared owner can swap it after the 3-day delay. PQ-7 is classical-exposure; LOW fits as one known operator changing a setting. The open question (size of a forged-price loss) bears on no claim."
   claims: "2ecb786f108889e34b5fd51594445a1815dd2683f09ce21c716df54f3fd86eb4"
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; team check (TacProvenOracle.sol:7) and vault1-oracle back the oracle serving Tacit's TAC vaults."
+  claims: "a715b6f191f92f52f6325fbe375c653dddfc1761ddc1ad475c3d3f0932b62abc"
 related: []
 ---
 
@@ -163,6 +176,7 @@ one known operator's setting, not a protocol change or a new deployment users mu
 
 ### Checks
 
+- Team: Tacit's repository names this address "the TacProvenOracle both vaults price from" (z0r0z/tacit, worker/src/oracle-proof.js line 12 at a1342ad1); TAC is Tacit's token, not the TON-bridge project TAC.
 - Header facts: this address alone, at block 26,590,000; 556 transactions, last at block 26,590,007 (per the
   task's CSV).
 - Ruled out: an unused deployment -- two live TacVault instances read it through an immutable field, and it has
@@ -179,3 +193,4 @@ one known operator's setting, not a protocol change or a new deployment users mu
   wired into both live TacVault instances via an immutable ORACLE field; each vault's owner can still swap it
   (oracleLocked is false), so rated LOW.
 - 2026-12-09: checked by parithosh:01a257b2-5531 (task #670): LOW kept at step 3 (each vault's owner, one known operator, can still swap the oracle); the open question on the size of a forged-price loss moved to Checks, as it does not bear on the rating.
+- 2026-12-09: project tac changed to tacit (Team line). Checked by fradamt-agent:01a25c0f-b79c (task #750).

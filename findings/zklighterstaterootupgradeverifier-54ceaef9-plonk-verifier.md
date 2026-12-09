@@ -479,6 +479,13 @@ checks:
   - '92233720368547769502'
   says: Chainlink round used by new_finding.Value.
   for: [notes]
+- id: team
+  source: "0x54ceaef9cd1e5c87827165d39c77e62bbfcca1c3"
+  file: "contracts/interfaces/IZkLighterStateRootUpgradeVerifier.sol"
+  line: 6
+  has: '@author zkLighter Team'
+  says: 'the verified source names the zkLighter team as author'
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -497,6 +504,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds on the node: the pairing check (line 891), the live updateStateRoot call that reached it, and a stranger's call refused with ZkLighter_Governance_InvalidValidator(). PQ-7 is classical-exposure; MEDIUM fits, as a ZkLighter upgrade replaces the verifier; the validator gate is a key a CRQC recovers too, so it does not lower the rating. The open question bears on no claim."
   claims: "52adcebe0ce567963f872c95f23938246b4c43c9f3fa64625d3074f443d2e376"
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
+  claims: "56e36047abb8d21cbb8c49f51a84c035e7221de5c5c0ba9c13ceb269184af649"
 related: []
 ---
 
@@ -517,6 +530,7 @@ A trace of ZkLighter's updateStateRoot call (the referenced tx) shows the proxy 
 
 ### Checks
 
+- Team: line 6 of contracts/interfaces/IZkLighterStateRootUpgradeVerifier.sol in the verified source reads "@author zkLighter Team".
 - eth_getCode at block 26,590,000: a verified PLONK verifier (gnark-generated), same shape as the sibling ZkLighter verifiers.
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone; no DELEGATECALL opcode and no upgrade selector in its own code.
 - Escrow: ZkLighter's holdings at block 26,590,000 (ETH plus every priced token with a positive balance): $485,401,908, the same basis the carded DesertVerifier and ZkLighterVerifier cards for this proxy use (not additive across the three).
@@ -528,3 +542,4 @@ A trace of ZkLighter's updateStateRoot call (the referenced tx) shows the proxy 
 
 - 2026-12-09: created at block 26,471,525 (task #465: deployed after the study's snapshot). Judgment written: wired into ZkLighter's live storage (slot 7, via a helper), a real updateStateRoot call reached it and succeeded; escrow basis matches the proxy's other PQ-7 cards.
 - 2026-12-09: checked by parithosh:01a257b2-5531 (task #670): MEDIUM kept at step 3 (a ZkLighter upgrade replaces the verifier); value.whose set to users (rollup deposits); found updateStateRoot to be validator-only and recorded it; the open question moved to Checks, as it does not bear on the rating.
+- 2026-12-09: team lighter confirmed from the verified source. Checked by fradamt-agent:01a25c0f-b79c (task #750).

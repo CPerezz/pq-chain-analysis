@@ -183,6 +183,13 @@ checks:
   - action
   - justification
   - what
+- id: team
+  source: "0x000000000000c5a9089039570dd36455b5c07383"
+  file: "src/account/SemiModularAccountBytecode.sol"
+  line: 3
+  has: 'Copyright 2024 Alchemy Insights, Inc.'
+  says: 'the implementation''s verified source is Alchemy''s'
+  for: [notes]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
@@ -195,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The fallback signer is read from the clone's bytecode and checked by ECDSA (174-179); runtime calls from that signer pass with no signature; checks ok."
   claims: "06c76df01794602572c325daba3d13682ff81f922b0e8c3d551cc90fc8a80470"
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
+  claims: "144498da7bcb807c267525c69151debc8e6368713ad6ad7f524b9912089829c6"
 related: []
 ---
 
@@ -216,6 +229,7 @@ The clone is an ERC-1967 proxy of SemiModularAccountBytecode (0x0000...7383), it
 
 ### Checks
 
+- Team: line 3 of src/account/SemiModularAccountBytecode.sol in the implementation's verified source reads "Copyright 2024 Alchemy Insights, Inc.".
 - Header facts: this address alone, at block 26,590,000; 621 addresses run this code.
 - Ruled out: a stored fallback signer: the storage slot is zero; the signer comes only from the clone's bytecode.
 - Ruled out: an own-key (PQ-20) reading: the signer is a separate address written into the clone's bytecode, not the clone's own address.
@@ -225,3 +239,4 @@ The clone is an ERC-1967 proxy of SemiModularAccountBytecode (0x0000...7383), it
 ### History
 
 - 2026-12-09: scaffolded and judged from the verified source and on-chain calls.
+- 2026-12-09: team alchemy confirmed from the implementation's verified source. Checked by fradamt-agent:01a25c0f-b79c (task #750).

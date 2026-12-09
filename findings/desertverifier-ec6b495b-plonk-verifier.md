@@ -489,6 +489,13 @@ checks:
   - '92233720368547769502'
   says: Chainlink round used by new_finding.Value.
   for: [notes]
+- id: team
+  source: "0xec6b495b02f506fd3027e9235465f3d163c06fdc"
+  file: "contracts/DesertVerifier.sol"
+  line: 24
+  has: '@author zkLighter Team'
+  says: 'the verified source names the zkLighter team as author'
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -501,6 +508,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds on the node: the gnark PLONK check ends in the BN254 pairing (line 904), ZkLighter's slot 5 names this verifier now and named 0x97521058 at the study's block, so governance repoints it. PQ-7 is classical-exposure; MEDIUM fits, as a ZkLighter upgrade replaces the verifier. whose is users (rollup deposits); the open question bears on no claim."
   claims: "5272dfd1e415ce4cf96d264ede7eacd56d7998464476e1d4d9f2fdc585fedff9"
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
+  claims: "dd934b5387294d5cac1445a70ea1c6d4da75037431580428a087e2cb10246035"
 related: []
 ---
 
@@ -521,6 +534,7 @@ Same gnark PLONK verifier shape as the already-carded desertverifier-97521058: c
 
 ### Checks
 
+- Team: line 24 of contracts/DesertVerifier.sol in the verified source reads "@author zkLighter Team".
 - eth_getCode at block 26,590,000: 7,263 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -534,3 +548,4 @@ Same gnark PLONK verifier shape as the already-carded desertverifier-97521058: c
 
 - 2026-12-09: created at block 26,471,608 (task #465: deployed after the study's snapshot). ZkLighter's desert verifier slot (5) now names this address instead of the previously carded 0x97521058; same escrow basis.
 - 2026-12-09: checked by parithosh:01a257b2-5531 (task #670): MEDIUM kept at step 3 (slot 5 was repointed after the study's block, so a ZkLighter upgrade can replace this verifier too); value.whose set to users (rollup deposits); the open question moved to Checks, as it does not bear on the rating.
+- 2026-12-09: team lighter confirmed from the verified source. Checked by fradamt-agent:01a25c0f-b79c (task #750).
