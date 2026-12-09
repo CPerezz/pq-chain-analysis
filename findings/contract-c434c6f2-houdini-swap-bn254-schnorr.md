@@ -1,13 +1,13 @@
 ---
 id: contract-c434c6f2-houdini-swap-bn254-schnorr
 format: 2
-title: PrivateDEX deposits rest on BN254 proofs a quantum attacker could forge
+title: PrivateDEX deposits rest on BN254 proofs an attacker could forge
 status: candidate
 severity: HIGH
 justification: The proof library is fixed in code with no proxy; the owner only edits a whitelist, so only a redeploy
   fixes it.
-category: quantum-exposure
-pattern: PQ-11
+category: classical-exposure
+pattern: PQ-31
 study: top-callers-classification
 as_of: 2026-11-18
 block: 26438999
@@ -135,12 +135,18 @@ reviews:
     discrete log can forge one; the library address is fixed in code, no proxy, and the owner only edits the whitelist,
     so only a redeploy fixes it. Kept HIGH, PQ-11 (quantum-exposure rubric). Holds about 4 USD. Refuter agreed with
     no objection.'
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PQ-31 fits: VerifyProof (CryptoCore.sol 75-90) checks a Schnorr equation with ecMul/ecAdd only, no pairing, before WithdrawERC20 pays; code and library match a88bead2"
+  claims: "96fe0054d43ba25231a906c4c5b95c6489ac708e7b8f1e073b470ccd32e33a35"
 related: []
 ---
 
 ## What happens
 
-This PrivateDEX releases a token deposit to any address on a Schnorr-style proof over BN254 curve points, checked with the curve add and multiply precompiles. A quantum attacker who solves a deposit's discrete log can produce such a proof and withdraw that deposit.
+This PrivateDEX releases a token deposit to any address on a Schnorr-style proof over BN254 curve points, checked with the curve add and multiply precompiles. Whoever solves a deposit's discrete log can produce such a proof and withdraw that deposit.
 
 ## Evidence
 
@@ -163,3 +169,4 @@ The runtime code of this address is the same length as verified PrivateDEX 0xa88
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: moved from PQ-11 to PQ-31 (category classical-exposure) when PQ-31 was widened to signatures over pairing-curve groups; HIGH kept (the fix is unchanged), wording no longer assumes a quantum computer.

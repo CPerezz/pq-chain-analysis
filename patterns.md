@@ -244,7 +244,8 @@ must move to post-quantum keys before the contract can.
 **Trigger:** operator-key
 
 `ecrecover` or `modexp` used as a curve-arithmetic gadget: ECVRF randomness (Chainlink VRF), Schnorr or FROST
-threshold signatures. Forging the key lets an attacker choose randomness or sign as the group.
+threshold signatures. Forging the key lets an attacker choose randomness or sign as the group. The same signatures
+on a pairing curve's group (BN254, BLS12-381) are PQ-31.
 
 **Detection:** `ecrecover` plus secp256k1-field `modexp` in one contract.
 
@@ -607,36 +608,45 @@ the curve is used as a hash.
 **Detection:** a `STATICCALL` to `0x06` with no call to `0x07` or `0x08`, adding a point derived from a hash to a stored
 or passed identifier; Gnosis `CTHelpers.getCollectionId`.
 
-## PQ-31: Proofs without a trusted setup whose soundness rests on discrete logarithms
+## PQ-31: Discrete logarithms in a pairing-friendly curve's group: setup-free proofs, signatures, key bounties
 
 **Category:** classical-exposure
 
-**In words:** Trusts privacy proofs built on elliptic-curve maths with no secret setup; a quantum computer could fake them to take pooled funds and read hidden balances.
+**In words:** Trusts curve maths on a pairing curve with no secret setup (privacy proofs, signatures, a prize for a key); one discrete logarithm fakes them.
 
 **Trigger:** discrete-log
 
-Proof systems with no trusted setup, checked in a group where discrete logarithms are assumed hard: Bulletproofs
-range and inner-product arguments and Sigma protocols (one-out-of-many, equality, bit proofs) over Pedersen
-commitments and ElGamal-encrypted balances, as in Zether-style confidential pools. On Ethereum they run on BN254
-through `ecAdd` and `ecMul` (0x06, 0x07) with no pairing. The generators are made by hashing to the curve, so nobody
-holds a trapdoor; soundness rests on nobody knowing a discrete logarithm between them. Whoever computes one opens a
-commitment to two amounts, so a proof of a false balance passes and the pool pays out what was never paid in. The
-discrete logarithm of an account's public key also spends that account and decrypts its balances, past ones included,
-which no upgrade can hide again. On BN254 the pairing also moves the discrete logarithm into a finite field, where it
-is classically weaker than Ethereum's own keys. The fix is an upgrade or a new pool on proofs that do not rest on
-discrete logarithms (hash-based).
+A check whose security rests only on a discrete logarithm in a group of a pairing-friendly curve (BN254, BLS12-381),
+computed with point addition and scalar multiplication and no pairing: on Ethereum `ecAdd` and `ecMul` (0x06, 0x07)
+on BN254, or the BLS12-381 G1 and G2 addition and multi-scalar-multiplication precompiles. The pairing moves a
+discrete logarithm of these groups into a finite field, where it is classically weaker than Ethereum's own keys
+(BN254: about 100 bits). Three shapes:
 
-Not PQ-7: a SNARK falls with the one trapdoor of its setup ceremony; here there is no setup and no secret, and the
-break is a discrete logarithm between public generators. Not PQ-11: there a curve proof or signature stands for a
-key (an operator's, a group's, one deposit's), and recovering that key forges it; here the proof is about hidden
-amounts, and the forgery needs no one's key. A proof that only shows knowledge of one deposit's key (a Schnorr-style
-withdrawal, a ring signature over depositors' keys) stays PQ-11. Not PQ-30: there curve points name or hash
-positions, and no proof is checked.
+- Proofs with no trusted setup: Bulletproofs range and inner-product arguments and Sigma protocols (one-out-of-many,
+  equality, bit proofs) over Pedersen commitments and ElGamal-encrypted balances, as in Zether-style confidential
+  pools. The generators are made by hashing to the curve, so nobody holds a trapdoor; soundness rests on nobody
+  knowing a discrete logarithm between them. Whoever computes one opens a commitment to two amounts, so a proof of a
+  false balance passes and the pool pays out what was never paid in. The discrete logarithm of an account's public
+  key also spends that account and decrypts its balances, past ones included, which no upgrade can hide again.
+- Signatures over such a group: Schnorr signatures, ring signatures (LSAG) and key proofs that stand for an
+  operator's, a group's or one deposit's key. Recovering that key from its public point forges it.
+- A payment for the discrete logarithm of a published point: whoever shows a scalar `k` with `k·G` equal to a stored
+  point is paid or takes an asset.
 
-**Detection:** `ecAdd`/`ecMul` calls on BN254 with no `ecPairing` (0x08), usually beside `modexp` for inverses and
-square roots; generators from a hash-to-curve loop (`mapInto`); revert strings such as "Inner product proof failed"
-or "Sigma protocol". Confirmed from verified source, or from a verifier's checks in bytecode, that a pool pays on a
-range, inner-product or one-out-of-many proof.
+The fix is an upgrade, a new deployment or a migration to checks that do not rest on discrete logarithms in these
+groups (hash-based proofs, or keys on secp256k1 until post-quantum ones).
+
+Not PQ-6 or PQ-7: those are checked by a pairing, a BLS signature against its signers' keys and a SNARK against
+the trapdoor of its setup ceremony; here no pairing is computed. Not PQ-11 or PQ-36: those are the same signatures
+and payments on secp256k1, Ethereum's own curve, whose keys are as strong as the account keys. Not PQ-30: there
+curve points name or hash positions, and no proof or signature is checked.
+
+**Detection:** `ecAdd`/`ecMul` calls on BN254, or BLS12-381 G1/G2 addition or multi-scalar multiplication, with no
+pairing check (0x08, or BLS12-381's 0x0f), usually beside `modexp` for inverses and square roots. Proofs: generators
+from a hash-to-curve loop (`mapInto`) and revert strings such as "Inner product proof failed" or "Sigma protocol".
+Signatures: a challenge hashed from a point and a message, then `s·G` compared with `R + e·P`. Payments: a scalar from
+calldata multiplied by the generator and compared with a stored point. Confirmed from verified source, or from the
+checks in bytecode, that value moves or a right is granted on such a check.
 
 ## PQ-32: Hardware attestation chains rooted in pre-quantum vendor keys
 
