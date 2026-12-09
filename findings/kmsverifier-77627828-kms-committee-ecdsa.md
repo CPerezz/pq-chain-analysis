@@ -643,6 +643,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by checks re-run at block 26,588,000. The verifier recovers ECDSA against the 7-of-13 set; the ACL owner, the Zama DAO, can upgrade it and can open a pending signer set that only committee confirmations activate (ProtocolConfig lines 307, 354, 395). The escrow counts each wrapper underlying() balance only; cUSDT 1.01 USDC is excluded. The cited unwrap emitted UnwrapFinalized and its 7 recovered signers are registered; the revoked third EXECUTE grant is shown by its log and hasPermission false."
   claims: "3f1549d8f9b566d9ce8b3990a25d31968ccc289a17a1d0059b9e4d45af9b4fce"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by checks re-run at block 26,588,000. The verifier recovers ECDSA against the 7-of-13 set; the ACL owner, the Zama DAO, can upgrade it and can open a pending signer set that only committee confirmations activate (ProtocolConfig lines 307, 354, 395). The escrow counts each wrapper underlying() balance only; cUSDT 1.01 USDC is excluded. The cited unwrap emitted UnwrapFinalized and its 7 recovered signers are registered; the revoked third EXECUTE grant is shown by its log and hasPermission false."
+  claims: "45b6ee8c62190fbaa40b8e487cae06678b1f5666767b11d50cc332dd80cb988d"
 related:
 - confidentialwrapper-1f6a9371-kms-decryption-proof
 - confidentialwrapper-2ebbd099-kms-decryption-proof
