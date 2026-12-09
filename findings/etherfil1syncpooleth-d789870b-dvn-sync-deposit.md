@@ -2,7 +2,7 @@
 id: etherfil1syncpooleth-d789870b-dvn-sync-deposit
 format: 2
 title: "Ether.fi L1 sync pool mints weETH against forgeable DVN-verified deposits"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged deposit message mints eETH against dummy tokens and sends weETH to the lockbox; the delegate can switch DVNs."
 category: quantum-exposure
@@ -108,6 +108,97 @@ checks:
   for:
   - justification
   - action
+- id: liquifier
+  call: "0xd789870bea40d056a4d26055d0befcc8755da146"
+  fn: "getLiquifier()(address)"
+  is: "0x9ffdf407cde9a93c47611799da23924af3ef764f"
+  says: "the liquifier the pool deposits into"
+  for:
+  - what
+  - notes
+- id: dummy-token
+  call: "0xd789870bea40d056a4d26055d0befcc8755da146"
+  fn: "getDummyToken(uint32)(address)"
+  args: [30111]
+  is: "0x6a26e8894b9bbd684a13647f67822ef142e0e45e"
+  says: "the dummy token it mints for eid 30111"
+  for:
+  - what
+  - notes
+- id: is-l2eth
+  call: "0x9ffdf407cde9a93c47611799da23924af3ef764f"
+  fn: "isL2Eth(address)(bool)"
+  args: ["0x6a26e8894b9bbd684a13647f67822ef142e0e45e"]
+  is: true
+  says: "the liquifier mints eETH against that dummy token as if it were L2 ETH"
+  for:
+  - what
+  - justification
+  - notes
+- id: time-cap
+  call: "0x9ffdf407cde9a93c47611799da23924af3ef764f"
+  fn: "timeBoundCap(address)(uint256)"
+  args: ["0x6a26e8894b9bbd684a13647f67822ef142e0e45e"]
+  is: 20000000000000000000000
+  says: "20,000 eETH is the cap for one refresh interval"
+  for:
+  - what
+  - justification
+  - notes
+- id: total-cap
+  call: "0x9ffdf407cde9a93c47611799da23924af3ef764f"
+  fn: "totalCap(address)(uint256)"
+  args: ["0x6a26e8894b9bbd684a13647f67822ef142e0e45e"]
+  is: 2000000000000000000000000
+  says: "2,000,000 eETH is the cap in all"
+  for:
+  - notes
+- id: deposited
+  call: "0x9ffdf407cde9a93c47611799da23924af3ef764f"
+  fn: "totalDeposited(address)(uint256)"
+  args: ["0x6a26e8894b9bbd684a13647f67822ef142e0e45e"]
+  is: 30911607844539287613071
+  says: "30,911.6 eETH has been deposited against it so far"
+  for:
+  - notes
+- id: cap-room
+  call: "0x9ffdf407cde9a93c47611799da23924af3ef764f"
+  fn: "isDepositCapReached(address,uint256)(bool)"
+  args: ["0x6a26e8894b9bbd684a13647f67822ef142e0e45e", 20000000000000000000000]
+  is: false
+  says: "a 20,000 eETH deposit still fits under the cap at the block"
+  for:
+  - what
+  - notes
+- id: cap-source
+  source: "0x263a74e56eb07c2a2a84fd510615a17b66e10e70"
+  file: "src/deposits/Liquifier.sol"
+  line: 530
+  has: "return (totalDepositedThisPeriod_ + _amount > timeBoundCap(_token) || info.totalDeposited + _amount > totalCap(_token));"
+  says: "the only cap on a dummy-token deposit is per token and per interval or in total, never per message"
+  for:
+  - what
+  - justification
+  - notes
+- id: lockbox
+  call: "0xd789870bea40d056a4d26055d0befcc8755da146"
+  fn: "getLockBox()(address)"
+  is: "0xcd2eb13d6831d4602d80e5db9230a57596cdca63"
+  says: "the lockbox the weETH is sent to"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: credit-transfer
+  source: "0x5d310451276d28a90cc6910449052d29a41e3abd"
+  file: "contracts/native-minting/layerzero-base/L1BaseSyncPoolUpgradeable.sol"
+  line: 301
+  has: "SafeERC20.safeTransfer(tokenOut, $.lockBox, amountToSend);"
+  says: "each delivery transfers the weETH to the lockbox"
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -120,6 +211,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: source lines 215/224/227/232 show the message-named mint, liquifier deposit, wrap and lockbox transfer; c5-c9 confirm weETH out, lockbox, 4 required DVNs, delegate"
   claims: "3a9b59557c7c9d8720a0abfafe4c81e4a2f920f3e7a68bc38b0af1fb64d11432"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Holds at block 26,588,000. L1BaseSyncPoolUpgradeable.sol line 208-218 decodes tokenIn, amountIn and amountOut; _anticipatedDeposit (EtherfiL1SyncPoolETH.sol 206-235) mints the amountIn dummy token (line 224), deposits it for eETH (227) and wraps it (232), then line 301 sends the weETH to the lockbox 0xcd2eb13d. The dummy token for eid 30111, 0x6a26e889, is registered as an L2-ETH token (isL2Eth true) so the liquifier mints eETH without ETH, which makes eETH holders the losers until real ETH arrives. The only bound on a forged message is per token, not per message: 20,000 eETH per 30-minute interval (timeBoundCap, and isDepositCapReached for 20,000 is false at the block) and 2,000,000 in all with 30,911.6 already deposited (Liquifier.sol:530 compares exactly those). The delegate 0x9f26d4c9 can change the DVN config, so MEDIUM."
+  claims: "33acdc764f06a56ad41a55a1cd71023f22340972b2c3446a4289d900821a9ad9"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -151,6 +248,7 @@ _lzReceive (L1BaseSyncPoolUpgradeable.sol lines 208-218) decodes tokenIn, amount
 - Sourcify/Blockscout for 0xd789870bea40d056a4d26055d0befcc8755da146: verified, name TransparentUpgradeableProxy
 - Sourcify/Blockscout for 0x5d310451276d28a90cc6910449052d29a41e3abd: verified, name EtherfiL1SyncPoolETH
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
+- The dummy token for eid 30111 is 0x6a26e889, registered in the liquifier as an L2-ETH token; its caps are 20,000 eETH per 30-minute interval and 2,000,000 eETH in all, with 30,911.6 deposited and room for 20,000 more at the block. Nothing caps a single message: a forged one mints up to the room, and the recipient named in its destination message is who gains it, against eETH holders until real ETH arrives.
 - Found for issue #404 from XATU traces of lzReceive calls by EndpointV2, blocks 25,940,000 to 26,588,000.
 - Lockbox 0xcd2eb13d has its own card (etherfioftadapterupgradeable-cd2eb13d-dvn-escrow).
 
@@ -158,8 +256,4 @@ _lzReceive (L1BaseSyncPoolUpgradeable.sol lines 208-218) decodes tokenIn, amount
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #404; proposed MEDIUM.
-
-### Questions
-
-- Does the liquifier cap dummy-token deposits per origin eid? A cap bounds a forged mint.
-- Who gains from unbacked weETH in the lockbox, and what do eETH holders lose until the shortfall shows? Rated as funds-loss for them pending this.
+- 2026-12-09: the caps read at the block (20,000 eETH per 30-minute interval, 2,000,000 in all, 30,911.6 deposited) and the dummy token registered as L2 ETH answer both questions; confirmed.

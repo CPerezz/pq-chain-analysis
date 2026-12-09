@@ -2,7 +2,7 @@
 id: evavault-501ebf66-dvn-share-mint
 format: 2
 title: "Eva vault mints shares on forgeable DVN signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged delivery mints vault shares redeemable for its USDT; the delegate can switch DVNs."
 category: quantum-exposure
@@ -121,6 +121,35 @@ checks:
   for:
   - what
   - evidence-1
+- id: supply
+  source: "0xdc9f47c2cc5647be812f9ba3e2fc94ae16582e2e"
+  file: "src/EvaVault.sol"
+  line: 96
+  has: "return EvaStorage.layout().virtualShares;"
+  says: "totalSupply is the virtual share count, not the ERC20 supply a forged mint adds to"
+  for:
+  - what
+  - notes
+- id: preview
+  source: "0xdc9f47c2cc5647be812f9ba3e2fc94ae16582e2e"
+  file: "node_modules/@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC4626Upgradeable.sol"
+  line: 189
+  has: "return _convertToAssets(shares, Math.Rounding.Floor);"
+  says: "a redemption is priced at assets times shares over the virtual share count"
+  for:
+  - what
+  - justification
+  - notes
+- id: claim
+  source: "0xdc9f47c2cc5647be812f9ba3e2fc94ae16582e2e"
+  file: "src/EvaVault.sol"
+  line: 220
+  has: "function claimRequest(uint256 _requestId) external nonReentrant {"
+  says: "anyone may claim a request once its batch settled, without the operator"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -133,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: All checks ok: _credit mints on delivery (c1), eid 30332 needs 4 required DVNs (c5), redemption pays from 1,931,237 USDT (r1-r4); PQ-5 names LayerZero DVNs."
   claims: "324e7003629c76280be3f29c84e7bccc841cfa3ca0b69be6dd30739086b83f85"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Holds at block 26,588,000. _credit mints shares for a delivered amount, and the questions are answered by the source: totalSupply() returns virtualShares (EvaVault.sol 95-96) while the mint does not touch it, so previewRedeem (ERC4626Upgradeable.sol 188-189) prices forged shares at assets over virtual shares; _requestRedeem then burns them, subtracts both virtualShares and the payout from virtualAssets and books the payout as debt, so forged shares redeem at the vault's price and the shortfall stays with the remaining holders - the virtual totals do not cap them. The operator is not needed: requestRedeem is permissionless (line 180) and claimRequest (line 220) pays out with no role once the batch settles; queueRequestsBatch (352, onlyAuthorized) only draws the market's liquidity. The 1,931,237 USDT in Wildcat market 0x5ab22e9c and 4 required DVNs with delegate 0xc672cb22 able to change them make MEDIUM fit."
+  claims: "f96aa202aac1df9e8be4617104559ebb00b0e842b113aa2374acdc5ad7c9b037"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -163,6 +198,7 @@ EvaVault (implementation 0xdc9f47c2, shared by 0x741bd193 and 0x501ebf66) is an 
 - Sourcify/Blockscout for 0x501ebf66d76a96d4fb26ccead42957653e16b8b8: verified, name TransparentUpgradeableProxy
 - Sourcify/Blockscout for 0xdc9f47c2cc5647be812f9ba3e2fc94ae16582e2e: verified, name EvaVault
 - value at block 26,588,000: 0.00 ETH + 1 priced token = $119,590
+- The virtual totals do not bound a forged mint: totalSupply() returns virtualShares (EvaVault.sol 95-96), previewRedeem prices a redemption at assets times shares over it (ERC4626Upgradeable.sol 188-189) and _requestRedeem subtracts the payout from virtualAssets, so forged shares redeem at the same price and the shortfall stays with the remaining holders. No operator is needed: requestRedeem is permissionless (line 180) and claimRequest (line 220) pays after the batch without a role; queueRequestsBatch (line 352, onlyAuthorized) only decides when the market's liquidity is drawn.
 - Found for issue #404 from XATU traces of lzReceive calls by EndpointV2, blocks 25,940,000 to 26,588,000.
 - Value basis escrow: totalAssets() is 1,931,237 USDT, held in the Wildcat market 0x5ab22e9c; the vault's own idle balance is part of it.
 
@@ -170,9 +206,5 @@ EvaVault (implementation 0xdc9f47c2, shared by 0x741bd193 and 0x501ebf66) is an 
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #404; proposed MEDIUM.
+- 2026-12-09: the virtual totals shown not to cap a forged mint and claimRequest shown permissionless; confirmed.
 - 2026-12-09: redeem path and value basis added for issue #404 (lead, 2026-12-09: minting shares counts as a release).
-
-### Questions
-
-- _credit mints without updating the virtual share and asset totals that previewRedeem uses. Does that cap or change what forged shares redeem for?
-- Would the operator queue requests for shares a forged delivery minted? Queueing is the operator's, so a forged mint needs it.
