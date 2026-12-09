@@ -30,9 +30,24 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Revoke one exposed guardian after the security period to break the majority, or move the funds to a safer wallet.
+action: Revoke every guardian, since Argent guardians sign only by ECDSA and recovery needs one, or move the funds
+  to post-quantum control.
 evidence_level: source
 checks:
+- id: no-guardian-no-recovery
+  source: "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
+  file: contracts/modules/ArgentModule.sol
+  line: 94
+  has: "require(numberOfSignaturesRequired > 0, \"AM: no guardians set on wallet\");"
+  says: recovery cannot run on a wallet with no guardians
+  for: [action, evidence-3]
+- id: contract-guardian-ecdsa
+  source: "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
+  file: contracts/modules/common/Utils.sol
+  line: 149
+  has: "if (isContract(_guardians[i]) && isGuardianOwner(_guardians[i], _guardian)) {"
+  says: a contract guardian counts only through the ECDSA signature of its owner, so no guardian can be post-quantum
+  for: [action, evidence-3]
 - id: impl
   call: "0x0eef9ff29a845403dc29ed4501ccffe406a16728"
   fn: implementation()(address)
@@ -234,7 +249,7 @@ This Argent wallet's recovery lets a majority of its guardians replace the owner
 
 - [executeRecovery and finalizeRecovery](https://sourcify.dev/server/repo-ui/1/0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1) set a new owner from a guardian majority, recovered by ECDSA, with the owner's own signature disallowed.
 - Two of the wallet's four [guardians](https://etherscan.io/address/0x44da3a8051ba88eab0440db3779cab9d679ae76f#readContract) have signed transactions (48 and 1), exposing their keys; the 2-of-4 majority needs exactly that many.
-- The owner can [revoke an exposed guardian or move the wallet's funds out](https://sourcify.dev/server/repo-ui/1/0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1), all without any protocol change.
+- The owner can [revoke every guardian, which stops recovery, or move the wallet's funds out](https://sourcify.dev/server/repo-ui/1/0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1); a new guardian would still sign by ECDSA.
 
 ## Reviewer notes
 
