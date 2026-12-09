@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Forged KZG openings let epochs finalize without published data; only a new rollup version via governance
   fixes it.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-8
 study: top-callers-classification
 as_of: 2026-11-18

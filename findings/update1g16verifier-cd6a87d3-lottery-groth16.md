@@ -6,7 +6,7 @@ status: confirmed
 severity: CRITICAL
 justification: Fixed BN254 pairing check guards lottery tree updates; only a new FOOM deployment with post-quantum
   proofs fixes it
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

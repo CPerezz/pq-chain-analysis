@@ -5,7 +5,7 @@ title: 'This IBC light client trusts quantum-forgeable SP1 proofs of the Cosmos 
 status: candidate
 severity: LOW
 justification: 'A forged proof lets the IBC router release bridged escrow; the router''s authority can migrate the client.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08
@@ -155,12 +155,50 @@ checks:
   for:
   - evidence-3
   - whose
+- id: router-authority
+  call: '0x3af134307d5ee90faa2ba9cdba14ba66414cf1a7'
+  fn: authority()(address)
+  is: '0x3fa3f45ace1645614c80679aeece0a82a93c77ec'
+  says: the router's restricted functions are governed by this AccessManager
+  for:
+  - justification
+  - notes
+- id: migrate-role
+  call: '0x3fa3f45ace1645614c80679aeece0a82a93c77ec'
+  fn: getTargetFunctionRole(address,bytes4)(uint64)
+  args: ['0x3af134307d5ee90faa2ba9cdba14ba66414cf1a7', '0xcce0b265']
+  is: 0
+  says: migrateClient needs the AccessManager's admin role
+  for:
+  - justification
+  - notes
+- id: admin-holder
+  call: '0x3fa3f45ace1645614c80679aeece0a82a93c77ec'
+  data: '0xd1f856ee0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b3999b2d30dd8c9faece5a8a503fae42b8b1b614'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000'
+  says: the timelock holds the admin role, with no execution delay of its own
+  for:
+  - justification
+  - notes
+- id: timelock-delay
+  call: '0xb3999b2d30dd8c9faece5a8a503fae42b8b1b614'
+  fn: getMinDelay()(uint256)
+  is: 259200
+  says: the timelock waits three days before it executes
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-checked after the #364 second-reading follow-ups: every check re-read passes; the exit claim is now a question, and the added authority facts are each backed by a call or source check."
+  claims: "ee3b88118e58ac15fe5c61bca24fcdce87cf6e48767a3a40b9b8f1c53ceca43c"
 related: []
 ---
 
@@ -178,7 +216,7 @@ This light client lets Ethereum's IBC router trust the Cosmos Hub: it stores the
 
 ### Mechanism
 
-updateClient (SP1ICS07Tendermint.sol 111-145) checks the update program key, stores the new consensus state hash (135) and verifies the proof (142); verifyMembership and verifyNonMembership go through _membership, which verifies an SP1 proof (274, 329). _verifySP1Proof calls VERIFIER.verifyProof (524); VERIFIER (40) is immutable and is the gateway 0x397a5f7f, whose route 0x4388a21c goes to v6.1.0. The ICS26 router (proxy 0x3af13430, implementation 0x17fa3a98) calls getClient(destClient).verifyMembership on recvPacket (line 172); the transfer app then releases escrowed tokens for a returning denomination. With a forged update and membership proof, a packet the Hub never sent releases the cosmoshub-0 escrow. Submission is gated by roles (onlyProofSubmitter; recvPacket is restricted), held by ECDSA keys a quantum computer also recovers. The router's authority can repoint the client with migrateClient (ICS02ClientUpgradeable.sol 142-148): one known operator, LOW.
+updateClient (SP1ICS07Tendermint.sol 111-145) checks the update program key, stores the new consensus state hash (135) and verifies the proof (142); verifyMembership and verifyNonMembership go through _membership, which verifies an SP1 proof (274, 329). _verifySP1Proof calls VERIFIER.verifyProof (524); VERIFIER (40) is immutable and is the gateway 0x397a5f7f, whose route 0x4388a21c goes to v6.1.0. The ICS26 router (proxy 0x3af13430, implementation 0x17fa3a98) calls getClient(destClient).verifyMembership on recvPacket (line 172); the transfer app then releases escrowed tokens for a returning denomination. With a forged update and membership proof, a packet the Hub never sent releases the cosmoshub-0 escrow. Submission is gated by roles (onlyProofSubmitter; recvPacket is restricted), held by ECDSA keys a quantum computer also recovers. The router's authority can repoint the client with migrateClient (ICS02ClientUpgradeable.sol 142-148): migrateClient (0xcce0b265) needs the admin role of AccessManager 0x3fa3f45a, which TimelockController 0xb3999b2d holds, with a three-day delay. One known operator, LOW.
 
 ### Checks
 
@@ -192,14 +230,16 @@ updateClient (SP1ICS07Tendermint.sol 111-145) checks the update program key, sto
 - Router getClient(cosmoshub-0) is this client; getIBCApp(transfer) is 0xa348cfe7, whose cosmoshub-0 escrow is 0x0fa75c2c.
 - Escrow at block 26,588,000: 25.98 WETH, 7.13 WBTC, 4,379 USDT, 138 USDC; no ETH. value.usd ($431,680, basis escrow) is the escrow's ETH and priced tokens (11 of them), read by tools/new_finding.py's value reader on 0x0fa75c2c; the client itself holds $0. The escrowed tokens are users': what they sent to the Cosmos Hub over IBC.
 - Found from XATU traces: 1,703 transactions in which it calls the gateway, blocks 25,940,000 to 26,588,000; the router is its caller.
+- Migration: role 0 was granted (XATU RoleGranted logs) to 0x28c252bd, since revoked, and to the timelock.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #350; proposed LOW.
 - 2026-12-09: value.basis set to escrow, value.usd to the cosmoshub-0 escrow's priced holdings (lead on #364).
+- 2026-12-09: second reading on #364: the migration authority (AccessManager admin role, held by a three-day timelock) recorded; LOW kept provisionally.
 
 ### Questions
 
-- Who holds the router's authority (its AccessManager), and the PROOF_SUBMITTER and relayer roles?
+- Who are the timelock's proposers, and who holds the PROOF_SUBMITTER and relayer roles?
 - Which team runs this deployment? Not established from source.

@@ -5,7 +5,7 @@ title: 'Tacit blocks land on quantum-forgeable SP1 proofs and pay out its TAC'
 status: candidate
 severity: HIGH
 justification: 'A forged block proof pays out all its TAC; the verifier is immutable, so only holders leaving protect it.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08
@@ -150,7 +150,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-checked after the #364 second-reading follow-ups: every check re-read passes; the exit claim is now a question, and the added authority facts are each backed by a call or source check."
+  claims: "aa68650f9d1c369db55fbe02d2f350309d9029d23a5808ae6e32e00a5e53c4c1"
 related: []
 ---
 
@@ -168,7 +174,7 @@ This contract lands the blocks of Tacit's private chain and holds the TAC its no
 
 ### Mechanism
 
-land (TacitBlocks.sol 579-676) calls VERIFIER.verifyProof(BLOCK_VKEY, publicValues, proof) (587), checks the block follows the state, time and queue the contract keeps, then credits each exit to owed (643); withdraw (701-707) transfers the owed TAC. VERIFIER is an immutable (163) and VERIFIER() returns 0xb69f2584, the v6.1.0 verifier; the deploy comment (320) says it is never an upgradeable gateway, so the gateway owner cannot freeze its route. The contract is no proxy and all configuration is immutable. A forged proof for a block whose exits name the attacker drains the TAC. The fix is a successor that holders move their notes to: pooled funds whose fix needs many independent parties, HIGH. The current turn's leader lands first; after WINDOW without a block, anyone may land. A holder needs no one else to exit: it posts its spend with force (532), and once that entry has waited FORCE_DELAY + WINDOW anyone may land a block reaching it (580-581), proven from the published lists (88), so every holder can move: HIGH, not CRITICAL.
+land (TacitBlocks.sol 579-676) calls VERIFIER.verifyProof(BLOCK_VKEY, publicValues, proof) (587), checks the block follows the state, time and queue the contract keeps, then credits each exit to owed (643); withdraw (701-707) transfers the owed TAC. VERIFIER is an immutable (163) and VERIFIER() returns 0xb69f2584, the v6.1.0 verifier; the deploy comment (320) says it is never an upgradeable gateway, so the gateway owner cannot freeze its route. The contract is no proxy and all configuration is immutable. A forged proof for a block whose exits name the attacker drains the TAC. The fix is a successor that holders move their notes to: pooled funds whose fix needs many independent parties, HIGH. The current turn's leader lands first; after WINDOW without a block, anyone may land. A holder can post its spend with force (532), and once that entry has waited FORCE_DELAY + WINDOW anyone may land a block reaching it (580-581); the lists to rebuild the state are published (88). That does not show that every holder can prove a whole block itself, with the witness data for its exit. HIGH is provisional: if holders cannot all move, CRITICAL applies.
 
 ### Checks
 
@@ -189,3 +195,7 @@ land (TacitBlocks.sol 579-676) calls VERIFIER.verifyProof(BLOCK_VKEY, publicValu
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #350; proposed HIGH.
 - 2026-12-09: established that a holder can exit by forcing its spend and landing the block itself (lead's question on #364); HIGH stands.
+- 2026-12-09: second reading on #364: the exit claim made a question; HIGH kept provisionally.
+
+### Questions
+- Can every holder prove a block that reaches its forced spend, and keep the witness data its exit needs? If not, CRITICAL applies.

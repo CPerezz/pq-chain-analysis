@@ -5,7 +5,7 @@ title: SKALE bridge box releases ERC-1155 tokens on a forgeable BN254 chain sign
 status: candidate
 severity: MEDIUM
 justification: A forged SKALE chain BLS signature on BN254 releases bridged ERC-1155 tokens; SKALE can fix it only by an upgrade.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

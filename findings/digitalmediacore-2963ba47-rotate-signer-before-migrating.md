@@ -4,8 +4,7 @@ format: 2
 title: 'DigitalMediaCore: no signer is set at the block'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing can break while no signer is set; one set later can be replaced before its account moves
-  to real code.
+justification: 'The contract is paused at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -86,6 +85,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x2963ba471e265e5f51cafafca78310fe87f8e6d1'
+  file: 'DigitalMediaCore.sol'
+  line: 603
+  has: 'require(!paused(), "Pausable: paused");'
+  says: 'createDigitalMediaAndReleases reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x2963ba471e265e5f51cafafca78310fe87f8e6d1'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: createDigitalMediaAndReleases is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x2963ba471e265e5f51cafafca78310fe87f8e6d1'
+  file: 'DigitalMediaCore.sol'
+  lines: [2257, 2258]
+  has: 'function unpause() external onlyOwner { _unpause();'
+  says: 'the owner can unpause it with unpause'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x2963ba471e265e5f51cafafca78310fe87f8e6d1'
+  fn: 'owner()(address)'
+  is: '0xc03fa0fae82b7076b45c7179b3f08a9b5d2ba806'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -93,18 +118,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: createDigitalMediaAndReleases is shut at the block (paused() read; DigitalMediaCore.sol:603); the owner can reopen it with unpause (line 2257); recovery against the signer, no 1271 selector."
+  claims: "5c94bd5922e4af11ab1f0c6e9fa48e4d0fb536c680c586dc44f780a94df3e97d"
 related: []
 ---
 
 ## What happens
 
-DigitalMediaCore checks an ECDSA signature in _verifyReleaseRequestSignature and accepts only the signer it keeps in storage. No signer is set at the block; setSignerAddress sets one. A signer set later is refused once its account takes real code; an EIP-7702 delegation keeps working.
+DigitalMediaCore's createDigitalMediaAndReleases checks the stored signer's ECDSA signature and is shut at the block: the contract is paused. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [_verifyReleaseRequestSignature](https://etherscan.io/address/0x2963ba471e265e5f51cafafca78310fe87f8e6d1#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0x2963ba471e265e5f51cafafca78310fe87f8e6d1#code) sets the signer.
+- [setSignerAddress and unpause](https://etherscan.io/address/0x2963ba471e265e5f51cafafca78310fe87f8e6d1#code) change the signer and reopen createDigitalMediaAndReleases, which is shut at the block.
 - No signer is set at the block: [signerAddress()](https://etherscan.io/address/0x2963ba471e265e5f51cafafca78310fe87f8e6d1#readContract) returns the zero address.
 
 ## Reviewer notes
@@ -117,7 +148,7 @@ _verifyReleaseRequestSignature (DigitalMediaCore.sol, line 2264) recovers a sign
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 120 transactions called the address in the 90 days before the block.
+- The signature path is dormant: paused() is true at the block, so createDigitalMediaAndReleases reverts (line 603). The owner, an account without code that has sent transactions, can unpause it with unpause (line 2257); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -125,3 +156,4 @@ _verifyReleaseRequestSignature (DigitalMediaCore.sol, line 2264) recovers a sign
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

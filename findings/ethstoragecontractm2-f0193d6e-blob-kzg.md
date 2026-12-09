@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Stored data is committed only by KZG blob hashes; an upgrade adding a non-KZG path plus re-uploads
   fixes it, so MEDIUM.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-8
 study: top-callers-classification
 as_of: 2026-11-18

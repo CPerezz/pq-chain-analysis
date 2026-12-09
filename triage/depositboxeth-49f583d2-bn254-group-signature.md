@@ -5,7 +5,7 @@ title: SKALE bridge box pays out ETH on a forgeable BN254 chain signature
 status: candidate
 severity: MEDIUM
 justification: A forged SKALE chain BLS signature on BN254 releases bridged ETH; SKALE can fix it only by an upgrade.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

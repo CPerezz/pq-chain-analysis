@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Spends rest on a Groth16 BN254 proof; a quantum attacker could forge one. The admin can fix it by
   upgrading the proxy.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

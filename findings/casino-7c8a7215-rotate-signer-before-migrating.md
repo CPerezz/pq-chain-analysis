@@ -4,7 +4,7 @@ format: 2
 title: 'Casino: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: "No USDT is available for a positive signed withdrawal. A deposit can restore it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,70 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-1
+  source: '0x7c8a721594f5b279426735c4d3b296848afb9edf'
+  file: contracts/Casino.sol
+  line: 158
+  has: safeTransfer(CasinoToken, _msgSender(), _amount)
+  says: A positive withdrawal requires USDT at this address
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-2
+  source: '0x7c8a721594f5b279426735c4d3b296848afb9edf'
+  file: contracts/Casino.sol
+  line: 125
+  has: address(this), _amount
+  says: A deposit funds this address
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-3
+  call: '0x7c8a721594f5b279426735c4d3b296848afb9edf'
+  fn: CasinoToken()(address)
+  is: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  says: The withdrawal asset is USDT
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-4
+  call: '0x7c8a721594f5b279426735c4d3b296848afb9edf'
+  fn: depositPaused()(bool)
+  is: false
+  says: Deposits are enabled
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-5
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x7c8a721594f5b279426735c4d3b296848afb9edf'
+  is: 0
+  says: The contract holds none of the required token
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-6
+  call: '0x7c8a721594f5b279426735c4d3b296848afb9edf'
+  fn: owner()(address)
+  is: '0xdec5332804c0ffbd1faa8a1b07c6cc8532cedb7b'
+  says: The owner at the block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,16 +172,22 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _validateSignature (Casino.sol:140-142) accepts only signerAddress (0xb82b\u20263708, no code) with no 1271 path; the owner, a live EOA, can replace it with updateSignerAddress (line 189)."
   claims: "a8a9c597befd0b37e17644adb63f258b2ca0084d74c79aa4000b64fa66f729c9"
+- who: "parithosh:01a25a85-9399, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed withdrawal uses a safe USDT transfer, and the read shows zero inventory with deposits enabled."
+  claims: "40a82aceac4e65d6295cd30787ed489b1daed78742bc42456bc6a414a5ea06db"
 related: []
 ---
 
 ## What happens
 
-Casino checks an ECDSA signature in _validateSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateSignerAddress changes the signer.
+Casino holds no USDT, so it cannot pay a positive signed withdrawal. A USDT deposit can reopen this path. The owner can replace the signer. If the signer then takes real code its ECDSA signatures fail; an EIP-7702 delegation still works.
 
 ## Evidence
 
-- [_validateSignature](https://etherscan.io/address/0x7c8a721594f5b279426735c4d3b296848afb9edf#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
+- [withdraw](https://etherscan.io/address/0x7c8a721594f5b279426735c4d3b296848afb9edf#code) transfers USDT to the player. The contract has no USDT to send.
 - [updateSignerAddress](https://etherscan.io/address/0x7c8a721594f5b279426735c4d3b296848afb9edf#code) changes the signer; only the owner can call it.
 - The signer at the block is [0xb82b…3708](https://etherscan.io/address/0xb82b9b7344f9d18de0d462e91e0efe4b74a63708), an account without code.
 
@@ -131,7 +201,7 @@ _validateSignature (contracts/Casino.sol, line 131) recovers a signer on line 14
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The configured token is USDT. The deposit switch is open and USDT can also be transferred directly to this address.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +209,4 @@ _validateSignature (contracts/Casino.sol, line 131) recovers a signer on line 14
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: checked the signed path at the card block and recorded its reopening condition.

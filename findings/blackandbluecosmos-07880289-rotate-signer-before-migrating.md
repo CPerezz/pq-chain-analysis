@@ -4,7 +4,7 @@ format: 2
 title: 'BlackandBlueCosmos: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The whitelist sale is off. If the owner turns it on, a signer with real code breaks whitelist mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,46 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-condition
+  source: '0x07880289bf4ba8060a4dd2bb26b6b9da4f511d74'
+  file: 'contracts/BlackandBlueCosmos.sol'
+  line: 80
+  has: 'require(isWhiteListSaleActive, "WHITELIST_SALE_NOT_ACTIVE");'
+  says: mintWhiteListSaleBBCS, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x07880289bf4ba8060a4dd2bb26b6b9da4f511d74'
+  fn: 'isWhiteListSaleActive()(bool)'
+  is: false
+  says: At the block isWhiteListSaleActive() is false, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x07880289bf4ba8060a4dd2bb26b6b9da4f511d74'
+  file: 'contracts/BlackandBlueCosmos.sol'
+  lines:
+  - 123
+  - 125
+  has: 'function setWhiteListSaleStatus(bool _isWhiteListSaleActive) external onlyOwner {'
+  says: The owner can turn it on with setWhiteListSaleStatus
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x07880289bf4ba8060a4dd2bb26b6b9da4f511d74'
+  fn: 'owner()(address)'
+  is: '0x8bd8dab69a6f07f57b44fccf13a89751863e10e1'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -89,17 +129,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Source settles it: isWhiteListSaleEligible recovers via ECDSA (line 180) and compares with stored _signer (188); no 1271 selector; owner-only setSigner (292) rotates it; owner is a live EOA."
   claims: "cc0b092b6512b187a0d6a9345c70bc412c4333cf2e2bb32569181df08c27e129"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(isWhiteListSaleActive, \"WHITELIST_SALE_NOT_ACTIVE\");') that fails at the block ( fn: 'isWhiteListSaleActive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function setWhiteListSaleStatus(bool _isWhiteListSaleActive) external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "863c30332f3463ed19f2698916e4ab57d7d15c7bade3e25719e67696ae629f97"
 related: []
 ---
 
 ## What happens
 
-BlackandBlueCosmos checks an ECDSA signature in isWhiteListSaleEligible and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+BlackandBlueCosmos checks the signer's ECDSA signature for whitelist mints, but the whitelist sale is off. The owner can turn it on; then a signer that takes real code breaks whitelist mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [isWhiteListSaleEligible](https://etherscan.io/address/0x07880289bf4ba8060a4dd2bb26b6b9da4f511d74#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x07880289bf4ba8060a4dd2bb26b6b9da4f511d74#code) changes the signer; only the owner can call it.
+- [setSigner and setWhiteListSaleStatus](https://etherscan.io/address/0x07880289bf4ba8060a4dd2bb26b6b9da4f511d74#code) change the signer and turn the whitelist sale on, which is off; only the owner can call them.
 
 ## Reviewer notes
 
@@ -111,7 +157,7 @@ isWhiteListSaleEligible (contracts/BlackandBlueCosmos.sol, line 179) recovers a 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: isWhiteListSaleActive() is false, so mintWhiteListSaleBBCS, the signed entry, reverts at line 80. The owner, an account without code that has sent transactions, can turn it on with setWhiteListSaleStatus (line 123); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +165,4 @@ isWhiteListSaleEligible (contracts/BlackandBlueCosmos.sol, line 179) recovers a 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

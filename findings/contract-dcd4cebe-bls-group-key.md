@@ -5,7 +5,7 @@ title: A forged BLS group signature can empty this dormant Wrapped Gonka bridge
 status: candidate
 severity: LOW
 justification: Anyone can shut the signed path now; only the owner, one known key holding all WGNK, can reopen it.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study: top-callers-classification
 as_of: 2026-11-18

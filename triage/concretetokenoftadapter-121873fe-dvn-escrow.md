@@ -70,7 +70,7 @@ checks:
   call: '0xc02ab410f0734efa3f14628780e6e695156024c2'
   data: '0x43ea4fa9000000000000000000000000121873fe37be77372b69d7a8a642618b8305e71a0000000000000000000000000000000000000000000000000000000000007596'
   is: '0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000003000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd'
-  says: the ULN config for BNB Chain requires 1 DVNs
+  says: the ULN config for BNB Chain needs 1 required DVN plus 2 of 3 optional DVNs
   for:
   - what
   - evidence-2
@@ -89,25 +89,34 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-checked after the #401 second-reading follow-ups (lockbox-token value, optional-DVN threshold, operator gate): every check re-read passes and each changed claim is backed."
+  claims: "89707d5dacdb0c449294460c781cc90e657e8e282bb101f160c7ed5d952a812a"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
+- dvn-373a6e5c-dvn-ecdsa-signers
+- dvn-38027580-dvn-ecdsa-signers
+- dvn-a4fe5a5b-dvn-ecdsa-signers
 ---
 
 ## What happens
 
-This LayerZero adapter holds 34,473,306 CT on Ethereum and releases them when a transfer from another chain is verified. Its BNB Chain pathway requires 1 DVNs; 1 of them check ECDSA signer keys, which a quantum computer could forge to release the escrow.
+This LayerZero adapter holds 34,473,306 CT and releases them on a verified cross-chain transfer. Its BNB Chain pathway needs 1 required DVN plus 2 of 3 optional DVNs; 1 of the required ones checks ECDSA signer keys, which a quantum computer could forge to release the escrow.
 
 ## Evidence
 
 - The [adapter](https://etherscan.io/address/0x121873fe37be77372b69d7a8a642618b8305e71a#readContract) is an OFT adapter for CT and holds 34,473,306 of it.
-- Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) requires 1 DVNs for messages from BNB Chain.
+- Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) needs 1 required DVN plus 2 of 3 optional DVNs for messages from BNB Chain.
 
 ## Reviewer notes
 
 ### Mechanism
 
-An OFT adapter locks the token on send and transfers it out of its balance in lzReceive, which the endpoint calls once the receive library has committed the packet. ReceiveUln302 commits a packet only when every required DVN has verified it (ReceiveUlnBase). For eid 30102 (BNB Chain), the adapter's busiest source over the 90 days to the block, the library 0xc02ab410 (default: false) requires 1 DVNs (0x589dedbd), 3 optional, 20 confirmations. 1 of them have cards showing ECDSA signer quorums; forging enough of each one's signer keys verifies a packet that transfers the escrow to the attacker. The endpoint delegate 0x4d6f1603 can set other DVNs (EndpointV2.setConfig), so the fix is a setting once post-quantum DVNs exist; it needs those DVNs' operators to ship them first: several parties, MEDIUM.
+An OFT adapter locks the token on send and transfers it out of its balance in lzReceive, which the endpoint calls once the receive library has committed the packet. ReceiveUln302 commits a packet only when every required DVN and the optional threshold have verified it (ReceiveUlnBase, lines 90-123). For eid 30102 (BNB Chain), the adapter's busiest source over the 90 days to the block, the library 0xc02ab410 (default: false) requires 1 DVNs (0x589dedbd) and 2 of 3 optional DVNs (0x373a6e5c, 0x38027580, 0xa4fe5a5b), 20 confirmations. 1 of them have cards showing ECDSA signer quorums; forging enough signer keys of every required DVN and of enough optional ones verifies a packet that transfers the escrow to the attacker. The endpoint delegate 0x4d6f1603 can set other DVNs (EndpointV2.setConfig), so the fix is a setting once post-quantum DVNs exist; it needs those DVNs' operators to ship them first: several parties, MEDIUM.
 
 ### Checks
 

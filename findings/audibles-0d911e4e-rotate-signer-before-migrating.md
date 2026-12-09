@@ -4,7 +4,7 @@ format: 2
 title: 'Audibles: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Burning is locked. If the owner unlocks it, a signer with real code breaks signed burns for keys.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x0d911e4e68e0d98dbd679f0ce6d0afea167eec69'
+  file: 'Audibles.sol'
+  line: 139
+  has: 'require(burnUnlocked, "Cannot burn");'
+  says: inscribeForKeys, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x0d911e4e68e0d98dbd679f0ce6d0afea167eec69'
+  fn: 'burnUnlocked()(bool)'
+  is: false
+  says: At the block burnUnlocked() is false, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x0d911e4e68e0d98dbd679f0ce6d0afea167eec69'
+  file: 'Audibles.sol'
+  lines:
+  - 167
+  - 168
+  has: 'function toggleBurnUnlocked() external onlyOwner {'
+  says: The owner can unlock it with toggleBurnUnlocked
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x0d911e4e68e0d98dbd679f0ce6d0afea167eec69'
+  fn: 'owner()(address)'
+  is: '0x6cacca1f5eb06a4bdeac7c1f3d959c288922bd5b'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -99,18 +139,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(burnUnlocked, \"Cannot burn\");') that fails at the block ( fn: 'burnUnlocked()(bool)'  is: false ); the owner, an account without code, can reopen it ('function toggleBurnUnlocked() external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "a9dbc070017de8a3ad83cf550c511dbfb79bb1c8db897b06c4df2a07970860a5"
 related: []
 ---
 
 ## What happens
 
-Audibles accepts a call to inscribeForKeys only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Audibles checks the signer's ECDSA signature for signed burns for keys, but burning is locked. The owner can unlock it; then a signer that takes real code breaks signed burns for keys. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [inscribeForKeys](https://etherscan.io/address/0x0d911e4e68e0d98dbd679f0ce6d0afea167eec69#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x0d911e4e68e0d98dbd679f0ce6d0afea167eec69#code) changes the signer; only the owner can call it.
+- [setSigner and toggleBurnUnlocked](https://etherscan.io/address/0x0d911e4e68e0d98dbd679f0ce6d0afea167eec69#code) change the signer and unlock burning, which is locked; only the owner can call them.
 - The signer at the block is [0x4557…294e](https://etherscan.io/address/0x45575881759c7bb69401c4bd9e8abfa495e2294e), an account without code.
 
 ## Reviewer notes
@@ -123,7 +169,7 @@ inscribeForKeys (Audibles.sol, line 134) recovers a signer on line 147 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 1 transactions called the address in the 90 days before the block.
+- The signature path is dormant: burnUnlocked() is false, so inscribeForKeys, the signed entry, reverts at line 139. The owner, an account without code that has sent transactions, can unlock it with toggleBurnUnlocked (line 167); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +177,4 @@ inscribeForKeys (Audibles.sol, line 134) recovers a signer on line 147 and tests
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'ASMAIFAAllStarsBoxSet: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The sale is finished. If the owner sets the stage back, a signer with real code breaks presale and sale mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,56 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x26437d312fb36bdd7ac9f322a6d4ccfe0c4fa313'
+  file: 'contracts/ASMAIFAAllStarsBoxSet.sol'
+  line: 85
+  has: 'require(status == Status.PreSale, ''Presale is not active.'');'
+  says: presaleMint, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x26437d312fb36bdd7ac9f322a6d4ccfe0c4fa313'
+  fn: 'status()(uint8)'
+  is: 3
+  says: At the block status() is 3, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x26437d312fb36bdd7ac9f322a6d4ccfe0c4fa313'
+  file: 'contracts/ASMAIFAAllStarsBoxSet.sol'
+  lines:
+  - 158
+  - 159
+  has: 'function setStatus(Status _status) external onlyOwner {'
+  says: The owner can set the stage back with setStatus
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x26437d312fb36bdd7ac9f322a6d4ccfe0c4fa313'
+  fn: 'owner()(address)'
+  is: '0x5f3f357194c32f9c2f1176cc39b9d6c214a1fdca'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: sale-condition
+  source: '0x26437d312fb36bdd7ac9f322a6d4ccfe0c4fa313'
+  file: 'contracts/ASMAIFAAllStarsBoxSet.sol'
+  line: 115
+  has: 'require(status == Status.PublicSale, ''Sale is not active.'');'
+  says: mint, the other signed entry, needs the public sale stage
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,18 +130,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(status == Status.PreSale, ''Presale is not active.'');') that fails at the block ( fn: 'status()(uint8)'  is: 3 ); the owner, an account without code, can reopen it ('function setStatus(Status _status) external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "0ab1c3efe3423fa97d576752bdb18885f56065b85cf89d44aae89139041959ad"
 related: []
 ---
 
 ## What happens
 
-ASMAIFAAllStarsBoxSet checks an ECDSA signature in _verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+ASMAIFAAllStarsBoxSet checks the signer's ECDSA signature for presale and sale mints, but the sale is finished. The owner can set the stage back; then a signer that takes real code breaks presale and sale mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_verify](https://etherscan.io/address/0x26437d312fb36bdd7ac9f322a6d4ccfe0c4fa313#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x26437d312fb36bdd7ac9f322a6d4ccfe0c4fa313#code) changes the signer; only the owner can call it.
+- [setSigner and setStatus](https://etherscan.io/address/0x26437d312fb36bdd7ac9f322a6d4ccfe0c4fa313#code) change the signer and set the sale stage back, which is finished; only the owner can call them.
 - The address recovered in its latest signature check on record is [0x60c2…7530](https://etherscan.io/address/0x60c2e8c73716ec13d5d21c62c0d540c521697530), an account without code.
 
 ## Reviewer notes
@@ -104,7 +160,7 @@ _verify (contracts/ASMAIFAAllStarsBoxSet.sol, line 64) recovers a signer on line
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2021-12-11, recovering 0x60c2…7530; 61 transactions called the address in the 90 days before the block.
+- The signature path is dormant: status() is 3, Finished, so presaleMint, the signed entry, reverts at line 85. The owner, an account without code that has sent transactions, can set the stage back with setStatus (line 158); the path is not closed for good. mint, the other signed entry, needs the PublicSale stage (line 115) and is shut the same way.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +168,4 @@ _verify (contracts/ASMAIFAAllStarsBoxSet.sol, line 64) recovers a signer on line
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

@@ -4,8 +4,7 @@ format: 2
 title: 'BlackIsBeautiful: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: Both signed sales are off. If the owner turns them on, a signer with real code breaks allowlist and ambassador mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +83,77 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x9b0674fe9c91414378a5dfafb3376775a65cdeba'
+  file: 'BlackIsBeautiful.sol'
+  line: 176
+  has: 'require(!salePaused && enableAllowlistSale, "Sale Paused");'
+  says: allowlistMintNFT, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x9b0674fe9c91414378a5dfafb3376775a65cdeba'
+  fn: 'enableAllowlistSale()(bool)'
+  is: false
+  says: At the block enableAllowlistSale() is false, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x9b0674fe9c91414378a5dfafb3376775a65cdeba'
+  file: 'BlackIsBeautiful.sol'
+  lines:
+  - 366
+  - 367
+  has: 'function setEnableAllowlistSale(bool _enableAllowlistSale) public onlyOwner {'
+  says: The owner can turn them on with setEnableAllowlistSale
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x9b0674fe9c91414378a5dfafb3376775a65cdeba'
+  fn: 'owner()(address)'
+  is: '0xb2c7c59fb26932a673993a85d0fa66c6298f8f01'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: amb-condition
+  source: '0x9b0674fe9c91414378a5dfafb3376775a65cdeba'
+  file: 'BlackIsBeautiful.sol'
+  line: 206
+  has: 'require(!salePaused && enableAmbassadorSale, "Sale Paused");'
+  says: ambassadorMintNFT, the other signed entry, needs its sale enabled
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: amb-state
+  call: '0x9b0674fe9c91414378a5dfafb3376775a65cdeba'
+  fn: 'enableAmbassadorSale()(bool)'
+  is: false
+  says: At the block the ambassador sale is off too
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: amb-setter
+  source: '0x9b0674fe9c91414378a5dfafb3376775a65cdeba'
+  file: 'BlackIsBeautiful.sol'
+  lines:
+  - 370
+  - 371
+  has: 'function setEnableAmbassadorSale(bool _enableAmbassadorSale) public onlyOwner {'
+  says: The owner can turn the ambassador sale on
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -91,18 +161,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(!salePaused && enableAllowlistSale, \"Sale Paused\");') that fails at the block ( fn: 'enableAllowlistSale()(bool)'  is: false ); the owner, an account without code, can reopen it ('function setEnableAllowlistSale(bool _enableAllowlistSale) public onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "f58dbcd5613c05f4b12e680a3d5bb8067ae3b6cc8753e143e26a9fc62f5c9088"
 related: []
 ---
 
 ## What happens
 
-BlackIsBeautiful checks an ECDSA signature in isAllowlisted and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+BlackIsBeautiful checks the signer's ECDSA signature for allowlist and ambassador mints, but both signed sales are off. The owner can turn them on; then a signer that takes real code breaks allowlist and ambassador mints. EIP-7702 delegations still work.
 
 ## Evidence
 
 - [isAllowlisted](https://etherscan.io/address/0x9b0674fe9c91414378a5dfafb3376775a65cdeba#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x9b0674fe9c91414378a5dfafb3376775a65cdeba#code); the verified source has no function that writes it afterwards.
+- The signer is written [at deployment](https://etherscan.io/address/0x9b0674fe9c91414378a5dfafb3376775a65cdeba#code) and nothing rewrites it; both signed sales are off, and the owner can turn them on.
 - The signer at the block is [0x8430…2aa5](https://etherscan.io/address/0x8430e0b7be3315735c303b82e4471d59ac152aa5), an account without code.
 
 ## Reviewer notes
@@ -115,7 +191,7 @@ isAllowlisted (BlackIsBeautiful.sol, line 119) recovers a signer on line 122 and
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 20 transactions called the address in the 90 days before the block.
+- The signature path is dormant: enableAllowlistSale() is false, so allowlistMintNFT, the signed entry, reverts at line 176. The owner, an account without code that has sent transactions, can turn them on with setEnableAllowlistSale (line 366); the path is not closed for good. ambassadorMintNFT, the other signed entry, needs enableAmbassadorSale (line 206), which is false; setEnableAmbassadorSale (line 370) turns it on. The allowlist sale also has an end time the owner can reset (line 383).
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -123,3 +199,4 @@ isAllowlisted (BlackIsBeautiful.sol, line 119) recovers a signer on line 122 and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

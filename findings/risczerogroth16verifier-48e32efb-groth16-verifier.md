@@ -5,7 +5,7 @@ title: RISC Zero v2 Groth16 verifier accepts receipts a quantum attacker could f
 status: confirmed
 severity: MEDIUM
 justification: Groth16 on BN254 falls to a recovered setup trapdoor; callers must repoint to a post-quantum verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18
