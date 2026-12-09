@@ -2,7 +2,7 @@
 id: tacprovenoracle-00000000-sp1-groth16-oracle
 format: 2
 title: TAC's vault price oracle accepts quantum-forgeable SP1 Groth16 proofs
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged proof could misprice TAC collateral, but each vault's owner (a timelock) can swap the
   oracle within 3 days.
@@ -126,7 +126,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds on the node: the SP1 Groth16 check ends in the BN254 pairing, both TacVaults read this oracle, and neither has locked its oracle, so their shared owner can swap it after the 3-day delay. PQ-7 is classical-exposure; LOW fits as one known operator changing a setting. The open question (size of a forged-price loss) bears on no claim."
+  claims: "2ecb786f108889e34b5fd51594445a1815dd2683f09ce21c716df54f3fd86eb4"
 related: []
 ---
 
@@ -165,14 +171,11 @@ one known operator's setting, not a protocol change or a new deployment users mu
   oracle through the 3-day `queueOracle`/`executeOracle` path.
 - Escrow: TacVault's own holdings (ETH, priced tokens) are $0 at this block; the collateral at risk is TAC itself
   (unpriced), noted above.
-
-### Questions
-
-- Whether a forged price could be large enough to drain the vaults' actual liquidity (beyond the TAC amounts
-  noted) was not simulated here.
+- Not established: whether a forged price could drain more than the TAC collateral noted above (not simulated); it does not change the rating, which rests on the fix.
 
 ### History
 
 - 2026-12-09: created at block 26,472,602 (task #465: deployed after the study's snapshot). Judgment written:
   wired into both live TacVault instances via an immutable ORACLE field; each vault's owner can still swap it
   (oracleLocked is false), so rated LOW.
+- 2026-12-09: checked by parithosh:01a257b2-5531 (task #670): LOW kept at step 3 (each vault's owner, one known operator, can still swap the oracle); the open question on the size of a forged-price loss moved to Checks, as it does not bear on the rating.
