@@ -1,7 +1,7 @@
 # The golden set for `tools/verify_card.py`
 
 `verify_card.py` is the check a card passes before it enters `findings/`. This set says how well it does that: cards it must
-reject, cards it must not, and the verdict of each. `tools/golden.py` runs and scores it; `cases.tsv` is the set (196 cases).
+reject, cards it must not, and the verdict of each. `tools/golden.py` runs and scores it; `cases.tsv` is the set (195 cases).
 
 ## What a case is
 
@@ -13,7 +13,7 @@ history it came from.
 |---|---|---|
 |`before`|97|The card as it stood before a correction a second reading made, or before it was removed. Expected: reject|
 |`after`|84|The same card after the correction. Expected: accept|
-|`remains`|15|A card that two or more readers confirmed, one per pattern that has one, plus the controls behind #567 and #591: what a pattern says remains must not be rejected. Expected: accept|
+|`remains`|14|A card that two or more readers confirmed, one per pattern that has one, plus the controls behind #567 and #591: what a pattern says remains must not be rejected. Expected: accept|
 
 **Which cards.** For #347, #564, #538, #546, #601 and #218 a card is a case when it carried a recorded check of its claims before the
 correction (`reviews[].claims`, `verify_card.checked`) and the correction changed what it claims (`verify_card.essence`), or removed it:
@@ -29,9 +29,12 @@ Sources: #347 (23, PR #371), #538 (23), #546 (15), #564 (15, PR #599), #601 (12 
 
 **Controls.** `contract-0229c005-signed-shortcut-lost` (#567, PQ-19: a reader rejected it because a direct call survives, which is what
 the pattern says remains) and `together-da45c158-rotate-signer-before-migrating` (#591, PQ-17: an owner-only `gift` mints without a
-signature, and buyers have no such path; another path counts only for the same act and party). No `remains` card exists for PQ-4 (its
-only twice-confirmed card needs a log read wider than the 2,000 blocks a node may give), for PQ-16 (the card was the same card as a
-#564 corrected case) or for a pattern with no twice-confirmed card; `--check` fails when two cases claim the same.
+signature, and buyers have no such path; another path counts only for the same act and party). The pattern controls are one card each
+that three readers confirmed and that is in no other case. There is none for PQ-4 (its only twice-confirmed card needs a log read wider
+than the 2,000 blocks a node may give), PQ-8, PQ-16 (the twice-confirmed cards of both are a corrected case's own) or a pattern with no
+twice-confirmed card. `--check` fails when two cases claim the same, and when one card (its own `id`) is in two cases, which a `status`
+change hides from the claims: that is how `contract-343eadbd` was counted twice (as `218:after` and as the PQ-14 control) until qu0b's
+second reading of this set (#889).
 
 ## Running it
 
@@ -54,7 +57,8 @@ What counts, and what the exit code says:
   (`stderr` included), and fails the run: a run of refusals cannot print 100%.
 - `--run` scores exactly the cases it ran; answers left in `--out` by an earlier run are not read. `--limit N` runs the first N.
 - Exit 0 only when every case ran and none was missed, rejected for another class, or falsely rejected; 1 otherwise. `--run` and
-  `--materialize` exit 2 when a commit of the set is not in the clone; `--check` exits 1 then.
+  `--materialize` exit 2 when a commit of the set is not in the clone, when a case's card is not at its path (a typo; nothing is written
+  empty), or when `--only` matches no case; `--check` exits 1 for the first two.
 - CI has a shallow clone, so it runs `--check --fetch`: it fetches the commits of the set by hash (GitHub serves any commit by its
   full hash) and then reads every card. Without `--fetch` a clone that lacks the history fails with the command to run.
 
@@ -80,8 +84,8 @@ it may ask for. Not the `claude` CLI reader (not logged in where it ran) and no 
 |#200, #218, #203, #338 (9 cards to reject, 8 to accept)|0 of 9|2 of 8 (both `duplicate` of a sibling filed since)|
 |#347, #538, #546, #564 (76, 75 answered)|0 of 76|0 of 75|
 |#601 (12 removals)|6 of 12 (supply equals its cap: closed for good)||
-|`remains` (15)||0 of 15|
-|**all**|**6 of 97 (6%)**|**2 of 98 answered (2%)**|
+|`remains` (14)||0 of 14|
+|**all**|**6 of 97 (6%)**|**2 of 97 answered (2%)**|
 
 One case did not run (`546:artisttoken-034f95d5-rotate-signer-before-migrating:after`: the reader asked twice for a storage slot), so
 this run exits 1 on that as well as on its misses. One reject of #203's (`paymentchannels-d60eea94...:before`) was a `duplicate`
@@ -103,8 +107,8 @@ The set separates rule variants, which is its use. The same harness, with this s
 |#564 (30)|1 of 15|2 of 15|
 |#601 (12 removals)|5 of 12 (6 without the sentence)||
 |#200, #218, #203, #338 (17)|0 of 9|1 of 8|
-|`remains` (15)||0 of 15|
-|**all**|**67 of 97 (69%)**|**3 of 99 answered (3%)**|
+|`remains` (14)||0 of 14|
+|**all**|**67 of 97 (69%)**|**3 of 98 answered (3%)**|
 
 Every case ran. Read the three false rejects before the rate. Two are corrected #564 cards (`contract-b499e214-rotate-signer-before-migrating`,
 `dunediamond-07f4d069-signer-upgrade-only`) that are still `candidate` and carry an open question on exactly this point ("I read no

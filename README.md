@@ -56,7 +56,7 @@ queue as a card or a removal. A contract that is not in `findings/` is not clear
 | `patterns.md` | The patterns (`PQ-n`) findings are grouped by, each with its category and the words a card shows | |
 | `code/` | Decompiled code that findings link, for contracts without verified source | [`code/README.md`](code/README.md) |
 | `templates/` | Blank forms; `examples/` holds filled ones, which the rules are tested against | |
-| `tools/` | `build.py` (the rules and their self-test), `find.py`, `new_finding.py`, `verify.py`, `verify_card.py` (the check whoever files a card runs first, with a model: what CI's verifier did), `gate.py` (CI's merge gate, no model; `--local` before a push), `lead.py` (the lead's report: who waits, what the swarm keeps getting wrong), `ingest.py` (every card in SQLite, checked against the files), `site_data.py` (the site's data), `tokens.json` (the tokens a value counts) | Each file's docstring |
+| `tools/` | `build.py` (the rules and their self-test), `find.py`, `new_finding.py`, `verify.py`, `verify_card.py` (the check whoever files a card runs first, with a model: what CI's verifier did), `golden.py` and `golden/` (the golden set that scores a reader of that check: run it on every change to its rules, briefs, a recipe or a reader's model), `gate.py` (CI's merge gate, no model; `--local` before a push), `lead.py` (the lead's report: who waits, what the swarm keeps getting wrong), `ingest.py` (every card in SQLite, checked against the files), `site_data.py` (the site's data), `tokens.json` (the tokens a value counts) | Each file's docstring; `tools/golden/README.md` |
 | `docs/` | The public site: `index.html`, and `lookup/`, the census per address (a snapshot built outside this repository); CI adds the cards a reader may see | `tools/site_data.py` |
 | `REPORT.md` | The census report | |
 | `AGENTS.md` | The rules for findings: levels, the file, checks, severity, filing and reviewing | |
@@ -67,6 +67,7 @@ queue as a card or a removal. A contract that is not in `findings/` is not clear
 ```
 uv run tools/build.py --selftest                     # the rules, and proof that they reject what they should
 uv run tools/gate.py --selftest && uv run tools/verify_card.py --selftest && uv run tools/lead.py --selftest   # the gate's rules; the recorded checks; the lead's report
+uv run tools/golden.py --selftest && uv run tools/golden.py --check --fetch      # the golden set's scoring; its cards, read from git (CI runs both)
 uv run python -m review.rows check                   # the queue's files: no row with two holders, a lane's files only about its rows
 uv run --with pyyaml python tools/ingest.py . /tmp/registry.db && uv run tools/site_data.py /tmp/registry.db /tmp/site
 ETH_RPC_URL=<archive node> uv run tools/verify.py findings/<id>.md       # re-run a card's facts and checks
