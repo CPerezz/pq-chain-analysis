@@ -4,7 +4,7 @@ format: 2
 title: 'Affiliate: replace a signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: "Signed USDT payouts lack funding. The owner can authorize a replacement broker before claims resume."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,59 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-1
+  source: '0x5f8f2eae243ed92217b5985a06d42e4f40dd0337'
+  file: Affiliate.sol
+  line: 1585
+  has: usdtToken.safeTransfer
+  says: USDT claims spend the held token
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-2
+  call: '0x5f8f2eae243ed92217b5985a06d42e4f40dd0337'
+  fn: usdtToken()(address)
+  is: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  says: The configured token is USDT
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-3
+  call: '0x5f8f2eae243ed92217b5985a06d42e4f40dd0337'
+  fn: isUsdtClaims()(bool)
+  is: true
+  says: USDT claims are enabled
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-4
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x5f8f2eae243ed92217b5985a06d42e4f40dd0337'
+  is: 0
+  says: The contract holds none of the required token
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-5
+  call: '0x5f8f2eae243ed92217b5985a06d42e4f40dd0337'
+  fn: owner()(address)
+  is: '0xc181036a292d7ed27f002e5af08df72e64fdc094'
+  says: The owner at the block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -81,17 +134,23 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a85-9399, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The USDT transfer draws from a zero balance, and the owner can set an authorized broker for funded claims."
+  claims: "82a3ed8b94c35b35aed3e06c6fdc233ba3fd7629ab668c42be89c40e9c029569"
 related: []
 ---
 
 ## What happens
 
-Affiliate accepts a call to claimUsdt only with an ECDSA signature of an address on the signer list it keeps. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setBrokers changes who may sign.
+Affiliate has no USDT for its signed USDT claims. Once funded, each positive payout still needs a signature from an authorized broker. The owner can change the broker list. If the signer then takes real code its ECDSA signatures fail; an EIP-7702 delegation still works.
 
 ## Evidence
 
-- [claimUsdt](https://etherscan.io/address/0x5f8f2eae243ed92217b5985a06d42e4f40dd0337#code) recovers the signature with ECDSA and accepts only an address on the signer list it keeps; the code never asks that account.
+- [claimUsdt](https://etherscan.io/address/0x5f8f2eae243ed92217b5985a06d42e4f40dd0337#code) transfers a positive increment to the caller. USDT claims are enabled, but the contract holds no USDT.
 - [setBrokers](https://etherscan.io/address/0x5f8f2eae243ed92217b5985a06d42e4f40dd0337#code) changes who may sign; only the owner can call it.
 
 ## Reviewer notes
@@ -104,7 +163,7 @@ claimUsdt (Affiliate.sol, line 1577) recovers a signer on line 1580 and tests it
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 0 transactions called the address in the 90 days before the block.
+- This verdict applies to claimUsdt. The separate claimToken method transfers a different asset.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +171,4 @@ claimUsdt (Affiliate.sol, line 1577) recovers a signer on line 1580 and tests it
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: checked the signed path at the card block and recorded its reopening condition.
