@@ -2,7 +2,7 @@
 id: verifyingsingletonpaymaster-000031dd-paymaster-signer
 format: 2
 title: Biconomy paymaster's gas deposit open to forged ECDSA sponsorships
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Rotating the ECDSA signer does not help; MEDIUM because the fix is a new paymaster users switch
   to.
@@ -21,7 +21,7 @@ contract:
   admin: '0x129443ca2a9dec2020808a2868b38dda457eacc7'
 value:
   usd: 0
-  whose: operator
+  whose: mixed
   basis: held
 activity: {}
 impact: funds-loss
@@ -78,18 +78,31 @@ checks:
   for:
   - action
   - justification
+- id: sponsor-balances
+  source: '0x000031dd6d9d3a133e663660b959162870d755d4'
+  file: 'contracts/smart-contract-wallet/paymasters/verifying/singleton/VerifyingSingletonPaymaster.sol'
+  lines: [78, 83]
+  has: 'function depositFor(address paymasterId) external payable nonReentrant {'
+  says: anyone deposits for any paymasterId, and the deposit is credited to that sponsor's balance in the paymaster
+  for: [whose, what, notes]
 sources:
 - who: 'CPerezz:01a257f1'
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: same Biconomy v1 code on another source path: recovery must equal the codeless verifyingSigner; setSigner swaps keys only; depositFor credits sponsors, whose mixed"
+  claims: "4590c11a578b50533ae3a89345121758a41e5bfce2efa70020908796df00cdb3"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster sponsors a user operation's gas when ECDSA recovers its stored signer from the paymaster data. A quantum attacker who forges the signer key self-sponsors its own operations and drains the paymaster's EntryPoint gas deposit, or griefs the operator by exhausting it.
+This ERC-4337 paymaster sponsors a user operation's gas when ECDSA recovers its stored signer from the paymaster data. A quantum attacker who forges the signer key self-sponsors its own operations and spends the gas balances sponsors deposited here for their own users.
 
 ## Evidence
 
@@ -100,13 +113,14 @@ This ERC-4337 paymaster sponsors a user operation's gas when ECDSA recovers its 
 
 ### Mechanism
 
-An earlier build of the same Biconomy paymaster as 0x00000f79...44789, on a different source path with shifted line numbers. validatePaymasterUserOp recovers the paymaster signature with ECDSA (lines 200-203) and fails validation unless it equals the stored verifyingSigner (0xc6da...4e73, a plain account, shared with the other Biconomy paymaster) — the same signer key sponsors through both addresses. On a match the EntryPoint pays the operation's gas from this paymaster's own deposit. A CRQC holder derives the signer's private key from a public signature and signs sponsorship for its own user operations, spending the deposit. setSigner (line 132, onlyOwner) only swaps in another ECDSA key; the contract is not upgradeable, so the fix is a new paymaster deployment that users switch to. The deposit is the operator's own withdrawable gas money, so MEDIUM.
+An earlier build of the same Biconomy paymaster as 0x00000f79...44789, on a different source path with shifted line numbers. validatePaymasterUserOp recovers the paymaster signature with ECDSA (lines 200-203) and fails validation unless it equals the stored verifyingSigner (0xc6da...4e73, a plain account, shared with the other Biconomy paymaster) — the same signer key sponsors through both addresses. On a match the EntryPoint pays the operation's gas from this paymaster's own deposit. A CRQC holder derives the signer's private key from a public signature and signs sponsorship for its own user operations, spending the deposit. setSigner (line 132, onlyOwner) only swaps in another ECDSA key; the contract is not upgradeable, so the fix is a new paymaster deployment that users switch to. The deposit is the sum of sponsors' balances: depositFor credits any paymasterId, and a forged sponsorship names a paymasterId and spends its balance. MEDIUM: the fix is a new paymaster sponsors move to.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,588,000. Deposit, signer and its code re-read on the node.
-- Ruled out: users' funds. The deposit is the operator's withdrawable gas money, not user balances.
+- The deposit is not the operator's alone: sponsors fund it per paymasterId with depositFor, and the signer's sponsorship decides whose balance pays (whose: mixed, with the operator's fee balance).
 
 ### History
 
 - 2026-12-09: filed from checks re-run on the node at block 26,588,000.
+- 2026-12-09: confirmed for #671 by a participant other than the finder (parithosh:01a257ba-645f). Corrected whose to mixed: the deposit holds sponsors' balances per paymasterId, which a forged sponsorship spends; the rating stands.

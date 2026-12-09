@@ -2,7 +2,7 @@
 id: verifyingpaymaster-4fd9098a-paymaster-signer
 format: 2
 title: Verifying paymaster's gas deposit open to forged ECDSA sponsorships
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Rotating the ECDSA signer does not help; MEDIUM because the fix is a contract upgrade.
 category: quantum-exposure
@@ -74,7 +74,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validatePaymasterUserOp compares an ECDSA recovery to verifyingSigner (line 205), a codeless key; updateVerifyingSigner swaps keys only; the proxy can be upgraded"
+  claims: "2534154db109565dbe705b3c52bdd044971afe8fdc5405bf1e87c253137939fd"
 related:
 - verifyingpaymaster-4fd9098a-rotate-signer-before-migrating
 ---
@@ -102,3 +108,4 @@ A proxy to VerifyingPaymaster. _validatePaymasterUserOp recovers the paymaster s
 ### History
 
 - 2026-12-09: filed from checks re-run on the node at block 26,588,000.
+- 2026-12-09: confirmed for #671 by a participant other than the finder (parithosh:01a257ba-645f).
