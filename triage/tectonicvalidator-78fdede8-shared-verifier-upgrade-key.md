@@ -3,9 +3,8 @@ id: tectonicvalidator-78fdede8-shared-verifier-upgrade-key
 format: 2
 title: One key could rewrite the verifier every Tectonic account trusts
 status: candidate
-severity: MEDIUM
-justification: A quantum-forged upgrade key replaces the shared verifier's code and controls every account on it, even
-  migrated ones.
+severity: LOW
+justification: A quantum-forged key controls every account on the verifier; one operator can re-key its ownership (a setting).
 category: quantum-exposure
 pattern: PQ-29
 study:
@@ -112,9 +111,9 @@ TectonicValidator is an ERC-7579 validator module accounts install. It reads the
 
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for decision #362 (file contracts whose control rests on a plain ECDSA account: option 2, a shared-verifier pattern).
+- 2026-12-09: rated MEDIUM then LOW on the lead's review of #480. The fix is one known operator moving the two ProxyAdmins' and the verifier's ownership to a post-quantum account (a setting); value and the number of accounts trusting it do not change a rating (quantum-exposure rubric, steps 2-3).
 
 ### Questions
 
-- MEDIUM or LOW? The fix is one known operator (`0xd2b884d1`) renouncing upgradeability or re-keying the ProxyAdmins, which is more than a setting (a one-way structural change over many accounts), so I propose MEDIUM; LOW if the owners read it as one operator's setting.
 - Which team runs it, and is `0xd2b884d1` the deployer or a separate admin? Not established from source.
 - How much the accounts on this validator hold in total, which orders the finding, is not measured.
