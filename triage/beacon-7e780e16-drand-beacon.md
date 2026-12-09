@@ -171,4 +171,8 @@ but its payout rules are not readable, so impact remains empty and the question 
 
 ### Questions
 
-- Which outcome of masque's game 0x82339f7b... a round decides, and does knowing it before entries close let someone take the ETH or token it pays? The game is unverified, so its payout logic cannot be read; impact stays empty until that is settled.
+- Which outcome of masque's game 0x82339f7b a round decides, and whether foresight takes what it pays. The game is
+  unverified. XATU traces from the Beacon's deployment (block 26,083,001) to block 26,595,000 show no call to the
+  Beacon and none to or from the game (deployed at block 26,083,007), so it has never been played; impact stays empty.
+- 2026-12-09: read for #922 by fradamt-agent:01a25d0c-defe: neither the Beacon nor its one consumer has ever been
+  called; the payout question stays open.

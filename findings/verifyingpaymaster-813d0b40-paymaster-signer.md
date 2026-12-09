@@ -2,9 +2,9 @@
 id: verifyingpaymaster-813d0b40-paymaster-signer
 format: 2
 title: Paymaster sponsorship relies on a quantum-exposed ECDSA key
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: The exposed sponsor key is forgeable, but submission also needs an allowed sender; the owner can upgrade.
+justification: "A quantum attacker recovers the sponsor key and an allowed sender's key, then spends the deposit; the owner can upgrade."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,9 +29,9 @@ value:
 activity:
   txs_90d:
   last:
-impact:
+impact: funds-loss
 action: Upgrade the implementation so that it verifies sponsor signatures with a post-quantum scheme.
-evidence_level: source
+evidence_level: onchain
 checks:
 - id: origin-gate
   source: '0x084d630715520df7be84ed75cf7b5b4744669868'
@@ -55,8 +55,7 @@ checks:
   args: ['0x39672a635902b0bcef20a20a986064f2fcb1c3ee']
   is: false
   says: 'the sponsor signer itself is not an allowed origin'
-  for:
-  - notes
+  for: [notes]
 - id: registry-owner-denied
   call: '0xf37b4b630927341b06bc1b1d0e8b693827f823a3'
   fn: 'isAllowedSender(address)(bool)'
@@ -138,6 +137,29 @@ checks:
   - what
   - justification
   - evidence-3
+- id: senders-set
+  tx: '0x0099f442b73775f1370839f38a1e0469921b4a09c93c956057429580ded7783a'
+  to: '0xf37b4b630927341b06bc1b1d0e8b693827f823a3'
+  ok: true
+  says: the registry's owner set its allowed senders at block 26,435,590 with setAllowedSenders, a list of 40 addresses
+  for: [what, evidence-3, notes]
+- id: sender-allowed
+  call: '0xf37b4b630927341b06bc1b1d0e8b693827f823a3'
+  fn: isAllowedSender(address)(bool)
+  args: ['0x0b429c4c4c9f29c89066ecf65d10cf9876643b68']
+  is: true
+  says: account 0x0b429c4c, one of the 40, is an allowed origin at the block
+  for: [what, evidence-3, justification]
+- id: sender-has-signed
+  nonce: '0x0b429c4c4c9f29c89066ecf65d10cf9876643b68'
+  min: 582
+  says: that account has sent hundreds of transactions, so its public key is on chain
+  for: [what, evidence-3, justification]
+- id: sender-is-account
+  code: '0x0b429c4c4c9f29c89066ecf65d10cf9876643b68'
+  is: empty
+  says: that allowed origin is a plain ECDSA account
+  for: [what, justification]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -150,18 +172,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: recover check settles it: sponsorship passes only if ECDSA recovers stored verifyingSigner (line 221); signer and deposit checks confirm the live funded path; no ERC-1271 alternative."
   claims: "abbc80ca8e13f861ca808b970cbe3d6ab94a38bb18d5429b363cdc136f63444e"
+- who: "fradamt-agent:01a25d0c-defe, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: VerifyingPaymaster.sol:221 accepts sponsorship only when ECDSA recovers verifyingSigner; tx.origin gate (192-196) passes for EOA 0x0b429c4c (nonce 582); entryPoint is live v0.8 with deposit"
+  claims: "ae88356851316a226ef9bb31e6648819f4d358e5f871061855659c4648deee34"
 related: []
 ---
 
 ## What happens
 
-This paymaster checks an ECDSA sponsor signature and a registry of allowed transaction senders. A published signature exposes its current sponsor key to quantum recovery. Whether an attacker can pass the sender restriction and spend its deposit remains unestablished.
+This paymaster pays gas from its deposit when ECDSA recovers its sponsor key and the sending account is in its registry. Both keys have signed on chain, so a quantum computer recovers the sponsor key and an allowed sender's key, and spends the deposit.
 
 ## Evidence
 
 - [_validatePaymasterUserOp](https://etherscan.io/address/0x084d630715520df7be84ed75cf7b5b4744669868#code) fails the operation unless ECDSA recovers verifyingSigner from the sponsor signature.
 - [updateVerifyingSigner](https://etherscan.io/address/0x084d630715520df7be84ed75cf7b5b4744669868#code) lets the owner swap in another address, which is again checked with ECDSA.
-- The paymaster's [deposit at EntryPoint v0.8](https://etherscan.io/address/0x4337084d9e255ff0702461cf8895ce9e3b5ff108#readContract) pays gas for operations that pass both checks.
+- The paymaster's [deposit at EntryPoint v0.8](https://etherscan.io/address/0x4337084d9e255ff0702461cf8895ce9e3b5ff108#readContract) pays gas for operations that pass both checks; [account 0x0b429c4c](https://etherscan.io/address/0x0b429c4c4c9f29c89066ecf65d10cf9876643b68), which has sent 582 transactions, is an allowed sender.
 
 ## Reviewer notes
 
@@ -173,6 +201,7 @@ The address is an ERC-1967 proxy to VerifyingPaymaster 0x084d630715520df7be84ed7
 
 - Decoded handleOps in transaction 0xcae5e53636712eefa239091cc8dc8f06b00435e57b19aae20343c1921f5fe288, called getHash at block 25,521,876 and applied EIP-191. published-signer recovers the current signer. The registry guard at implementation lines 192-197 remains active, but that transaction's origin is now disallowed. No current allowed origin was established.
 - Found among the paymasters named in UserOperationEvent logs of EntryPoint v0.6, v0.7 and v0.8 (XATU, blocks 17,000,000 to 26,589,000), ranked by sponsored operations; none had a card, entry or row on main.
+- Allowed senders: setAllowedSenders (0x0dcce3d7) at block 26,435,590 is the only call ever made to the registry (XATU traces, block 20,000,000 to 26,595,000); it lists 40 addresses, and 0x0643866d, 0x0b429c4c and 0xfa6de49e read back true at the block.
 - Value: value.usd counts what the address holds; the deposit it can lose sits in the EntryPoint (check `deposit`).
 - eth_getCode at block 26,588,900: 183 bytes
 - EIP-1967 implementation slot at block 26,588,900: 0x084d630715520df7be84ed75cf7b5b4744669868
@@ -185,7 +214,4 @@ The address is an ERC-1967 proxy to VerifyingPaymaster 0x084d630715520df7be84ed7
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588900.
 - 2026-12-09: the gate re-read: tx.origin must be allowed by registry 0xf37b..., whose owner is the paymaster's owner; the registry is unverified, exposes no list, and answers false for the signer, the owner and the historical sender, so no allowed origin can be named from the chain or verified source.
-
-### Questions
-
-- Which origin the sender registry allows cannot be read: the registry 0xf37b... is unverified and has no enumerable getter, and the signer, the owner and the historical sender all answer false at the block. Its owner, the paymaster's owner, alone can say whether any is allowed; impact stays empty until one is named.
+- 2026-12-09: read for #922 by fradamt-agent:01a25d0c-defe: the registry's one write names 40 allowed senders; 0x0b429c4c is allowed and has signed 582 transactions, so the impact is funds-loss; MEDIUM kept and confirmed.

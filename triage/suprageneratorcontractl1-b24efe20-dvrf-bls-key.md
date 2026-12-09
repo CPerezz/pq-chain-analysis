@@ -157,7 +157,10 @@ the router's generator, so their callbacks are refused.
 
 ### Questions
 
-- Which client contracts the router has served, whether any pays out on a round, and what foresight of that round would take? The router takes the client address with each callback and keeps no client list or event, so no client can be named from its state; impact stays empty until a consumer is named.
+- Does foresight of a round take what a client pays? The router keeps no client list, but XATU traces of its calls
+  (blocks 15,000,000 to 26,595,000) name its clients: 0x7ce10791, 0x62504183, 0xa4d5ddf5 (unverified, $0) and
+  BurnBombMinnowV1_1 0x9e16f09e (verified, 0.00015 ETH at the block, callbacks to block 25,208,756), a game that takes
+  Chainlink or Supra randomness, whichever lands first. Whether a key holder can profit there is not established.
 
 ### History
 
@@ -165,3 +168,5 @@ the router's generator, so their callbacks are refused.
 - 2026-12-09: LOW to MEDIUM at severity steps 2-3: the post-quantum fix requires an upgrade, not just a key rotation. Consumer impact remains open.
 - 2026-12-09: the consumer question restated after reading the router: clients are passed in per callback with no list and
   no event, so no paying consumer can be named from the chain; the card stays a candidate with impact empty.
+- 2026-12-09: read for #922 by fradamt-agent:01a25d0c-defe: the router's clients named from traces; one is a
+  verified game, BurnBombMinnowV1_1; the payout question stays open.
