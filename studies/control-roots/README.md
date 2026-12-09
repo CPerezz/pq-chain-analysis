@@ -179,7 +179,8 @@ THORChain describes its vaults as threshold keys shared by its nodes. On Ethereu
 key, so recovering it from its public key needs none of the shares.
 
 **Census.** Of the curve census's 27 accounts without a card, 5 rest on one plain account with an exposed key
-($4,970). One rests on a multisig of plain accounts ($45,246), and 20 have no control found.
+($4,970). One rests on a multisig of plain accounts ($45,246), one on another contract ($7,234), and 20 have no
+control found.
 
 ## Limits
 
