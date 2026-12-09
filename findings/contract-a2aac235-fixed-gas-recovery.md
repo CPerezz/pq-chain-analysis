@@ -2,7 +2,7 @@
 id: contract-a2aac235-fixed-gas-recovery
 format: 2
 title: Oraclize randomness proof check uses a fixed 3,000 gas recovery
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: Checks a proof with a fixed 3,000 gas recovery; no owner or upgrade path exists.
 category: breaks-at-activation
@@ -110,6 +110,23 @@ checks:
   says: no owner() function
   for:
   - action
+- id: implslot
+  storage: '0xa2aac2356202c6af8244bb51a6bef550188dadcf'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty
+  for:
+  - justification
+  - notes
+
+- id: adminslot
+  storage: '0xa2aac2356202c6af8244bb51a6bef550188dadcf'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: 0
+  says: the EIP-1967 admin slot is empty
+  for:
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -141,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode CALL(3000, precompile 1) in the Oraclize proof check; no owner or upgradeTo; all 7 PUSH20 constants listed in the card match the disassembly"
   claims: "a9d80d13db4de0d70bf638c14d674d33399d9eff06fb9062b57255312a868523"
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gas3000 re-run: one literal-3,000 CALL to precompile 1; owner() and upgradeTo are absent and the proof callback reverts for other senders, so there is no update path"
+  claims: "18791efffa2f419d0e72a42524d576cc0dacd32fc9c7aa913886aa4bb1cf244c"
 related: []
 ---
 
@@ -165,11 +188,8 @@ Unverified bytecode. Storage slot 0 holds the Oraclize address resolver 0x1d3b26
 - Ruled out: a callback from any sender: __callback from 0x...dead reverts, so only the oracle's sender reaches the proof check.
 - Ruled out: whether a valid proof passes today (an inverted check) could not be shown without a real callback; the gateway allows no log scan.
 
-### Questions
-
-- Rated CRITICAL by a Claude author, refuter and reader: it waits for confirmation by a reader of another model family (#662), so it stays a candidate.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: confirmed at block 26,438,999 for #884: one literal-3,000 CALL to precompile 1 (60006001610bb8f1), no DELEGATECALL, the EIP-1967 implementation and admin slots are zero and owner() and upgradeTo are absent, so there is no update path.

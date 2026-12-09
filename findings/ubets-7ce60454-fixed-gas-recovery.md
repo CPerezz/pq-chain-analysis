@@ -2,7 +2,7 @@
 id: ubets-7ce60454-fixed-gas-recovery
 format: 2
 title: UBets games can never draw a winner once EIP-8151 is live
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: Every random draw fails under the new price and the code cannot change; only the owner's refund returns
   the bets.
@@ -152,6 +152,14 @@ checks:
   says: 'unchanged at the block: nothing sent since January 2022'
   for:
   - what
+- id: adminslot
+  storage: '0x7ce60454cbc942a9003a7774f79949c05bb6d364'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: 0
+  says: the EIP-1967 admin slot is empty
+  for:
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -182,6 +190,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: safer_ecrecover's call(3000,1,...) (UBets.sol:1181, in bytecode) gates __callback's proof; no proxy, upgrade or gas setter; refundGame owner-only, as stated"
   claims: "293a5b858efa0c772b75f34403c5fcc20a5ea66dfa6d2d6b03e61e3550265799"
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: src-gas (UBets.sol:1181) and fixed-gas re-run: call(3000, 1, ...) gates __callback's proof and is the only path that finishes a game; no proxy slot, upgradeTo or gas setter exists"
+  claims: "b69300ab8db85553194b9fade039f994c5a572b5510e65320402aee17a7808e5"
 related: []
 ---
 
@@ -207,11 +221,8 @@ newGame/joinGame fill a game, then _playGame asks Oraclize for a random number (
 - Ruled out: an inverted require: __callback requires returnCode == 0, which is what a valid proof returns (lines 1072-1079), so a valid proof passes today.
 - Ruled out: a second path that finishes a game: _finishGame is called only from __callback; refundGame returns bets but draws no winner.
 
-### Questions
-
-- Rated CRITICAL by a Claude author, refuter and reader: it waits for confirmation by a reader of another model family (#662), so it stays a candidate.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: confirmed at block 26,438,999 for #884: call(3000, 1, ...) (UBets.sol:1181, bytes 6001610bb8f1 in the deployed code) gates __callback's proof and is the only path that finishes a game; the EIP-1967 implementation and admin slots are zero, no upgradeTo, and refundGame returns bets without drawing a winner, so the card's reading holds.

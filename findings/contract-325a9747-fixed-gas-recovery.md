@@ -2,7 +2,7 @@
 id: contract-325a9747-fixed-gas-recovery
 format: 2
 title: Oraclize proof check gives signature recovery a fixed 3,000 gas
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas is a constant in code that cannot be upgraded, so every proof check fails.
 category: breaks-at-activation
@@ -104,6 +104,23 @@ checks:
   says: the same nonce at the block
   for:
   - what
+- id: implslot
+  storage: '0x325a974773be98a4291f67547a292decc43b3a02'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty
+  for:
+  - justification
+  - notes
+
+- id: adminslot
+  storage: '0x325a974773be98a4291f67547a292decc43b3a02'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: 0
+  says: the EIP-1967 admin slot is empty
+  for:
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -134,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Oraclize proof check calls precompile 1 with literal 3,000 gas (60006001610bb8f1); callback is oracle-only and upgradeTo is absent, so no update path"
   claims: "1378cd7a68e14b2afa93678e8e8e75865df4bd55316d04dbbd8a3dc613640498"
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gas3000 re-run: one literal-3,000 CALL to precompile 1 (60006001610bb8f1); upgradeTo absent (noproxy) and the callback reverts for a non-oracle sender, so the constant cannot change"
+  claims: "d268a62f6eb9066317f9946ffd2bd1b66d33164d63bd8f4d821acd30c5ef227a"
 related: []
 ---
 
@@ -158,11 +181,8 @@ The bytecode holds the standard Oraclize API: the resolver address constant 0x1d
 - Ruled out: an inverted proof require: not readable without verified source; the callback does reach the oracle check (it reverts for a non-oracle sender).
 - Ruled out: whose money is at stake: the contract holds 0 ETH at the block and its users cannot be read from bytecode, so whose is left empty.
 
-### Questions
-
-- Rated CRITICAL by a Claude author, refuter and reader: it waits for confirmation by a reader of another model family (#662), so it stays a candidate.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: confirmed at block 26,438,999 for #884: one literal-3,000 CALL to precompile 1 (60006001610bb8f1), no DELEGATECALL, the EIP-1967 implementation and admin slots are zero and upgradeTo is absent, so the constant cannot change; PQ-14 with no update path is CRITICAL whatever it holds.
