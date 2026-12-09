@@ -150,7 +150,7 @@ related: []
 
 ## What happens
 
-This wallet accepts a user operation signed by any one owner, each checked by the validator it was added with. Its admin owner is a passkey, checked by an outside validator that carries P-256 code. A quantum attacker who derives that passkey's private key could sign for the wallet.
+This wallet runs a user operation any one owner signs. Its admin owner is a passkey, checked by an outside validator carrying P-256 code. If that validator accepts the passkey alone (not established), a quantum attacker who derives its private key signs for the wallet.
 
 ## Evidence
 
@@ -174,6 +174,7 @@ The address is an ERC-1967 proxy to unverified wallet logic 0x36d3cbd83961868398
 ### History
 
 - 2026-12-09: filed from a scan of this logic's accounts for passkey owners; scaffolded at block 26,588,000.
+- 2026-12-09: second reading (#338): what the validator accepts is not established; What happens now says so; stays a candidate.
 
 ### Questions
 
