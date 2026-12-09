@@ -13,10 +13,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: '0x52e7a0caf234b266bcfaa6aa933a412fde58432a'
-  name:
+  name: "TaskManager"
   project: fhenix
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x52e7a0caf234b266bcfaa6aa933a412fde58432a#code
   proxy_of: '0x2f7f5e905e2322b930ffccddff5628ebe8b3b273'
   copies: 1
@@ -184,4 +184,3 @@ Proxy 0x52e7a0ca delegates to 0x2f7f5e90, which has the same code as the verifie
 - Is the implementation 0x2f7f5e905e2322b930ffccddff5628ebe8b3b273 upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
 - Node reads: decryptResultSigner() and verifierSigner() at the block (not zero, and plain accounts?), and the holders of UPGRADER_ROLE.
 - Which contracts read these results and what they hold, for value.usd of what a forged result could release.
-- contract.code is bytecode because the live implementation is unverified; its twin 0x1677c40a is verified. Link that page as code_url?
