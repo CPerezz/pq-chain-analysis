@@ -13,6 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xe803684b9e391d01dc1cdf76bac9ae3a596b2ae0'
+  project: cyan
   name: CyanPaymentPlanV2
   code: verified
   code_url: https://etherscan.io/address/0x4302e933916c5acb7c6b61acb961a9721295511b#code
@@ -126,6 +127,14 @@ checks:
   says: the recovered Cyan signer has no code
   for:
   - notes
+- id: team
+  source: '0x4302e933916c5acb7c6b61acb961a9721295511b'
+  file: payment-plan/CyanPaymentPlanV2.sol
+  line: 16
+  has: '@title Cyan Payment Plan - Main logic of BNPL and Pawn plan'
+  says: the contract's title names Cyan
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -152,6 +161,12 @@ reviews:
     had a limit 685 above the least that passes (author''s and refuter''s bisects) and reverts in the EIP-8151 replay.
     LOW PQ-18, liveness, candidate (no more-gas run). Refuter objected only to the justification''s ''revert'' overreach;
     the reader applied its fix and resubmitted ACCEPTED.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "20d8adbba633c531d631821508f400a0c28a966c3c971378a76707484b871e67"
 related: []
 ---
 
@@ -172,6 +187,7 @@ This address is the ERC-1967 proxy users call (CyanPaymentPlanV2); it delegates 
 
 ### Checks
 
+- Team: line 16 of CyanPaymentPlanV2.sol in the verified source reads "@title Cyan Payment Plan - Main logic of BNPL and Pawn plan".
 - Header facts: this address alone, at block 26,438,999; 5 addresses run this code.
 - Ruled out: An implementation used only behind a proxy: this address is the proxy the failing transaction calls (its implementation slot points to 0x4302e933...511b); the row's PaymentPlanV2Logic name is the library at 0xac0b1b9b...392c, which this proxy reaches by delegatecall.
 - Ruled out: A gas amount fixed in the code: ecrecover gets the gas left (ECDSAUpgradeable.sol line 152), and the proxy delegates gas() (Proxy.sol line 31), so the sender's limit decides.

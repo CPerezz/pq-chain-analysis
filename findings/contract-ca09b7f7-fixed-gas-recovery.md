@@ -2,7 +2,7 @@
 id: contract-ca09b7f7-fixed-gas-recovery
 format: 2
 title: Oraclize betting game's proof check fails for everyone under EIP-8151
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas given to the signature check is a constant in code that cannot be upgraded.
 category: breaks-at-activation
@@ -195,6 +195,12 @@ reviews:
   rating: CRITICAL
   note: 'kept: the study lead (2026-12-01): the card now also says Provable''s two known callback senders are silent since
     early 2022 (REFUTER.md rule), backed by the sender nonce checks; nothing else changed. CRITICAL PQ-14 kept.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytes 60208160808360006001610bb8f1 are the one call to 0x01, a literal 3,000 gas in the proof check; no proxy, no upgrade or kill selector, so the bet stays once proofs fail."
+  claims: "fbb6c5379a226003d893160d2764a13c8f32acdd005593c937640b7f77d2726b"
 related: []
 ---
 
