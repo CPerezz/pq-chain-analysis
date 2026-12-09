@@ -205,21 +205,19 @@ this contract, and what can the people who run it change without a protocol chan
 - A CRQC recovers a secret from public data for every pre-quantum scheme on Ethereum: secp256k1 and P-256 private keys
   from public keys (any key that has signed on-chain), BLS secret keys from public keys, RSA keys from moduli, and the
   trapdoor of a pairing-based trusted setup (the KZG/Groth16/PLONK "toxic waste") from its public parameters. With the
-  trapdoor, proofs and KZG openings for false statements verify. It also takes discrete logarithms between curve
-  points, which breaks the binding of a commitment or identifier built by adding points: two different inputs give
-  one value.
+  trapdoor, proofs and KZG openings for false statements verify.
 - User accounts can move to post-quantum authorisation (EIP-8141 frame transactions with PQ verification, or smart
   accounts with PQ signers). Protocol changes that would protect contracts without their cooperation (EIP-8151, which
   makes `ecrecover` fail for accounts with real code) are not assumed.
 - No CRQC exists today. Severity ranks what to fix first so that nothing depends on a protocol rescue, not how soon.
 
-Scope: Ethereum mainnet contracts that verify or rely on pre-quantum cryptography on a path that moves, releases or
-locks value, or gates a user action. User EOAs themselves are out of scope; wallet contracts whose owners are ECDSA
-keys are in scope (pattern PQ-12), because the wallet code decides what an owner can change.
+Scope: Ethereum mainnet contracts that verify pre-quantum cryptography on a path that moves, releases or locks value,
+or gates a user action. User EOAs themselves are out of scope; wallet contracts whose owners are ECDSA keys are in
+scope (pattern PQ-12), because the wallet code decides what an owner can change.
 
 | Rating | Rule |
 |---|---|
-| CRITICAL | Pooled funds (what the contract holds or can release) can be taken by forging one operator key, a committee, or a proof, or by breaking a commitment's binding, **and** no fix can be counted on: the verification or construction cannot be changed (immutable, no admin) and its users cannot all move |
+| CRITICAL | Pooled funds (what the contract holds or can release) can be taken by forging one operator key, a committee, or a proof, **and** no fix can be counted on: the verification cannot be changed (immutable, no admin) and its users cannot all move |
 | HIGH | No fix without a protocol change can be counted on, and funds can be taken or stuck: pooled funds whose fix needs an owner nobody can reach or many independent parties; or users' own funds that stay forgeable after they migrate their account, in a contract that cannot change; or a dependency on KZG blobs that neither an existing path nor an upgrade can replace |
 | MEDIUM | Fixable without a protocol change, but the fix is a contract upgrade, a governance vote, a new deployment that users move to, owners migrating their accounts, or several parties acting. Also: post-quantum users are locked out of a core function with no alternative |
 | LOW | An alternative path already exists and nothing can be taken through the check; or one known operator changes a setting; or the check guards only an auxiliary feature through which nothing can be taken |
