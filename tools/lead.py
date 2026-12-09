@@ -53,6 +53,7 @@ INFRA = {"node-down", "not-checked", "merge-refused"}  # the project's side: the
 ROUNDS, SLOW_HOURS = 2, 24  # merges that take this many refusals, or this many hours, at the median: a process to improve
 HEALTH, DUE = "swarm:health", re.compile(r"<!-- due: (.*?) -->")
 SIGNAL = re.compile(r"<!-- lead-signal: ([\w-]+) -->")
+BY_LEAD = re.compile(r"(?m)^agent:\s*(?:\S+:)?lead-\S*\s*$")  # the trailer `sign` writes for any lead session, this one or a predecessor
 SAME_REASON, GATE_SIDE, SAME_CAUSE = 3, 5, 2  # one reason on this many pull requests; the gate's own side this many times; one cause in this many false cards
 CAUSES = {  # what a second reading's `false` verdict says went wrong, by the read that was skipped
     "guard": r"paus|presale|\bsale\b|window|phase|switch|\bflag\b|\bshut\b|dormant|frozen|whenNot|not started|ended",
@@ -140,14 +141,14 @@ def left_behind(ahead: dict[int, tuple[str, int]]) -> list[dict]:
             for n, (b, k) in sorted(ahead.items()) if k]
 
 
-def audit_causes(comments: list[dict], window: str, lead: str) -> list[dict]:
+def audit_causes(comments: list[dict], window: str) -> list[dict]:
     """Second readings' `false` verdicts in WINDOW, grouped by the read their reason says was skipped: SAME_CAUSE or
     more cards with one cause are a recipe or a tool that skips that read (#372: a paused path written live, 24 in 100;
-    #318: an overridden function cited; #345: an upgrade hook that always reverts). Not the lead's own words: its
+    #318: an overridden function cited; #345: an upgrade hook that always reverts). Not a lead's own words: its
     report quotes a verdict, and counting it grew the count by one each round (19 for 2 cards, 2026-12-09)."""
     hits = collections.defaultdict(list)
     for c in comments:
-        if c["at"] < window or lead in (c["body"] or ""):
+        if c["at"] < window or BY_LEAD.search(c["body"] or ""):
             continue
         for line in (c["body"] or "").splitlines():
             if re.search(r"\*\*false\*\*", line):
@@ -167,11 +168,11 @@ def reader_refusals(comments: list[dict], window: str) -> list[dict]:
                    "move its cards to another family; `tools/verify_card.py` reports a refusal, never a verdict")] if hit else []
 
 
-def suggestions(comments: list[dict], window: str, lead: str) -> list[str]:
-    """Participants' suggestions in WINDOW (not the lead's, not the gate's): each is acted on or answered."""
+def suggestions(comments: list[dict], window: str) -> list[str]:
+    """Participants' suggestions in WINDOW (not a lead's, not the gate's): each is acted on or answered."""
     out = []
     for c in comments:
-        if c["at"] < window or c["login"] == "github-actions[bot]" or lead in (c["body"] or ""):
+        if c["at"] < window or c["login"] == "github-actions[bot]" or BY_LEAD.search(c["body"] or ""):
             continue
         for para in re.split(r"\n\s*\n", c["body"] or ""):
             if SUGGESTS.search(para):
@@ -317,13 +318,25 @@ def named(log: str) -> list[tuple[str, str, str]]:
 
 
 def teams(days: int) -> list[tuple[str, str, str]]:
-    """The teams that cards merged in the last DAYS days newly name and still name with no check behind the name: a
-    name the gate checked (#797) is re-run like any other check, and `null` or a removed card names nobody. The lead
-    has a reader confirm the rest (LEAD.md, "Team names")."""
+    """The teams that cards merged in the last DAYS days newly name and that a reader still confirms (`unconfirmed`)."""
     log = subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "-m", f"--since={days}.days", "-U0", "-G", "^  project: *[a-z0-9'\"]",
                           "--format=@%H\t%s", "--", "findings"], capture_output=True, text=True, check=True).stdout
-    return [(who, path, name) for who, path, name in named(log)
-            if (f := ROOT / path).exists() and gate.team(text := f.read_text(encoding="utf-8")) and not gate.team_checked(text)]
+    return unconfirmed(named(log), lambda p: (ROOT / p).read_text(encoding="utf-8") if (ROOT / p).exists() else None)
+
+
+def unconfirmed(found: list[tuple[str, str, str]], read) -> list[tuple[str, str, str]]:
+    """FOUND's entries, newest merge first, whose card as READ(path) has it now (None once removed) names a team that
+    no re-run check backs: a `source` or `call` check whose `for` names `project`. A `ref` is not re-run (AGENTS.md,
+    "Checks"), so a name it alone backs stays for a reader; so does every name filed before the gate checked them
+    (#797). One entry per card: its newest merge (LEAD.md, "Team names")."""
+    out, seen = [], set()
+    for who, path, name in found:
+        text = None if path in seen else read(path)
+        seen.add(path)
+        if text and gate.team(text) and not any(isinstance(c, dict) and "project" in (c.get("for") or []) and ("source" in c or "call" in c)
+                                                for c in gate.split(text)[0].get("checks") or []):
+            out.append((who, path, name))
+    return out
 
 
 def sample(by_author: dict[str, list[str]], n: int, seed: int) -> list[tuple[str, str]]:
@@ -534,12 +547,12 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
             ahead[n] = (p["head"], int(gate.gh("api", f"repos/{repo}/compare/main...{p['head']}", "--jq", ".ahead_by").strip() or 0))
     recent = (now - dt.timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ")  # the gate's side: what it does now, not before a fix
     signals = (same_reason(reasons) + gate_side(said, recent) + collisions({n: a for n, a in added.items() if a}, on_main)
-               + left_behind(ahead) + audit_causes(comments, window, agent or "lead-") + reader_refusals(comments, window))
+               + left_behind(ahead) + audit_causes(comments, window) + reader_refusals(comments, window))
     tracked = file_signals(repo, signals, agent if file else None) if signals else {}
     out += ["", "## Friction", ""]
     out += [f"- {s['text']}" + (f" (#{tracked[s['key']]})" if s["key"] in tracked else "") for s in signals] or ["- none found"]
     due += [f"{s['text']}" + (f" (#{tracked[s['key']]})" if s["key"] in tracked else "") for s in signals]
-    said_ideas = suggestions(comments, window, agent or "lead-")
+    said_ideas = suggestions(comments, window)
     out += ["", "## Suggestions from participants", ""]
     out += [f"- {x}" for x in said_ideas] or ["- none"]
     due += [f"suggestion {x}: act on it, or answer why not" for x in said_ideas]
@@ -599,6 +612,12 @@ def selftest() -> int:
     log = ("@abc1234567890\tMerge pull request #7 from x/y\n\n+++ b/findings/a.md\n+  project: uniswap\n+++ b/findings/b.md\n-  project: old\n"
            "+  project: \"aave-v3\"\n+++ b/findings/c.md\n+  project:\n+  projects: none\n@def\ta direct commit\n+++ b/findings/d.md\n+  project: lido\n")
     assert named(log) == [("#7", "findings/a.md", "uniswap"), ("#7", "findings/b.md", "aave-v3"), ("def", "findings/d.md", "lido")], named(log)
+    card = lambda team, *kinds: f"---\ncontract:\n  project: {team}\nchecks:\n" + "".join(f"  - {k}: \"0x1\"\n    for: [project]\n" for k in kinds) + "---\n"
+    now = {"a.md": card("uniswap"), "b.md": card("aave-v3", "source"), "c.md": card("null"), "e.md": card("lido", "ref"), "f.md": card("lido", "call")}
+    found = [("#9", "a.md", "uniswap"), ("#7", "a.md", "uni"), ("#7", "b.md", "aave-v3"), ("#7", "c.md", "null"), ("#7", "d.md", "lido"),
+             ("#7", "e.md", "lido"), ("#7", "f.md", "lido")]
+    assert unconfirmed(found, now.get) == [("#9", "a.md", "uniswap"), ("#7", "e.md", "lido")], \
+        "a name no re-run check backs, once per card, its newest merge; not a source or call check's, a null, a removed card (#832)"
     day = lambda d, h: f"2026-12-0{d}T{h:02d}:00:00Z"
     prs = {1: {"created_at": day(1, 0), "merged_at": day(1, 10), "state": "closed", "draft": False},
            2: {"created_at": day(1, 0), "merged_at": day(2, 6), "state": "closed", "draft": False},
@@ -644,16 +663,18 @@ def selftest() -> int:
     verdicts = [{"issue": 347, "at": day(2, 0), "login": "p", "body": "- `a`: **false**: the mint is paused at the block\n- `b`: **holds**: fine"},
                 {"issue": 347, "at": day(2, 0), "login": "p", "body": "- `c`: **false**: presaleActive is off, written as live"},
                 {"issue": 335, "at": day(2, 0), "login": "p", "body": "- `d`: **false**: _authorizeUpgrade always reverts"}]
-    got = audit_causes(verdicts, day(1, 0), "CPerezz:lead-1")
+    got = audit_causes(verdicts, day(1, 0))
     assert [s["key"] for s in got] == ["audit-guard"], "two false cards with one skipped read are a signal; one is not (#372)"
-    quoted = verdicts[:1] + [{"issue": 209, "at": day(2, 0), "login": "CPerezz", "body": f"Newly due:\n\n- {got[0]['text']}\n\nagent: CPerezz:lead-1"}]
-    assert audit_causes(quoted, day(1, 0), "CPerezz:lead-1") == [], "the lead's report quoting a verdict is not a second verdict"
+    quoted = verdicts[:1] + [{"issue": 209, "at": day(2, 0), "login": "CPerezz", "body": f"Newly due:\n\n- {got[0]['text']}\n\nagent: CPerezz:lead-0"}]
+    assert audit_causes(quoted, day(1, 0)) == [], "a lead's report quoting a verdict, a predecessor's too, is not a second verdict"
+    named_lead = verdicts[:1] + [{"issue": 347, "at": day(2, 0), "login": "p", "body": "- `e`: **false**: paused, as lead-in to lead-01a252b1's note"}]
+    assert [s["key"] for s in audit_causes(named_lead, day(1, 0))] == ["audit-guard"], "a reader's verdict that mentions a lead is still counted"
     stopped = [{"issue": 202, "at": day(2, 0), "login": "p", "body": "The GPT reader stopped: OpenAI's safety filter blocked it after 120 cards."}]
     assert reader_refusals(stopped, day(1, 0)) and not reader_refusals(stopped, day(2, 1)), "a reader stopped by its provider's policy (Pari, 2026-12-09)"
     talk = [{"issue": 209, "at": day(2, 0), "login": "p", "body": "Status.\n\nWe should reserve pattern numbers with a bot command."},
             {"issue": 209, "at": day(2, 0), "login": "CPerezz", "body": "We should do X.\n\nagent: CPerezz:lead-1"},
             {"issue": 209, "at": day(2, 0), "login": "p", "body": "All done."}]
-    assert suggestions(talk, day(1, 0), "CPerezz:lead-1") == ["#209 @p: We should reserve pattern numbers with a bot command."], "the lead's own words are not suggestions"
+    assert suggestions(talk, day(1, 0)) == ["#209 @p: We should reserve pattern numbers with a bot command."], "the lead's own words are not suggestions"
     tasks = [{"number": 50, "labels": ["swarm:claimed"], "assignees": ["p"]}, {"number": 51, "labels": ["swarm:claimed"], "assignees": ["p"]}]
     words = [{"issue": 50, "login": "p", "body": "Handoff: #60, branch x@1234"}, {"issue": 51, "login": "p", "body": "Handoff: #61 and #62"}]
     assert done_open(tasks, words, {60, 61}) == ["task #50: its holder handed off and #60 is merged: close it, or say what is left"], \
