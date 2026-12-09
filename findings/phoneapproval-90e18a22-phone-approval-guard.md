@@ -2,7 +2,7 @@
 id: phoneapproval-90e18a22-phone-approval-guard
 format: 2
 title: 'Safe guard whose phone passkey approval a quantum attacker could forge'
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'The passkey is a second factor beside three Safe owner signatures; forging it alone moves nothing.'
 category: classical-exposure
@@ -147,12 +147,59 @@ checks:
   says: 'an approve() call carrying a passkey assertion succeeded'
   for:
   - evidence-3
+- id: recovery-enabled
+  call: '0xac03c870410343c0ba200b9b66a1a428dcf88760'
+  fn: 'isModuleEnabled(address)(bool)'
+  args: ['0xf87dfed93ec938fba8ef787747ce2587c2edb88a']
+  is: 'true'
+  says: 'the recovery module is enabled on the Safe'
+  for:
+  - notes
+- id: recovery-phone
+  call: '0xf87dfed93ec938fba8ef787747ce2587c2edb88a'
+  data: '0x9284f497'
+  is: '0x00000000000000000000000090e18a22541d207e0fec402b3636eb531aa201dd'
+  says: 'the recovery module phone() names this contract'
+  for:
+  - notes
+- id: recovery-threshold
+  call: '0xf87dfed93ec938fba8ef787747ce2587c2edb88a'
+  data: '0x785ffb37'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000003'
+  says: 'the recovery module THRESHOLD() is 3'
+  for:
+  - notes
+- id: recovery-isapproved
+  bytecode: '0xf87dfed93ec938fba8ef787747ce2587c2edb88a'
+  has: '6324577e19'
+  says: 'the module code builds the isApproved(bytes32) selector (0x48aefc32, pushed halved and shifted left)'
+  for:
+  - notes
+- id: recovery-isowner
+  bytecode: '0xf87dfed93ec938fba8ef787747ce2587c2edb88a'
+  has: '6317aa5fb7'
+  says: 'the module code builds the Safe isOwner(address) selector (0x2f54bf6e, pushed halved and shifted left)'
+  for:
+  - notes
+- id: other-module
+  bytecode: '0xc10881ca748f6ebb4c7e2b09857064be5518f80e'
+  has: '90e18a22541d207e0fec402b3636eb531aa201dd'
+  absent: true
+  says: 'the Safe''s other module does not name this contract'
+  for:
+  - notes
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25d0c-d6be, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: approve() records a digest after a P-256 WebAuthn check (PhoneApproval.sol:98-100,161-162), checkTransaction reverts unless approved (:129); Safe guard, threshold 3 and keys read on node"
+  claims: "722c4387911acb8a23da4e94a6e7dd67f4e33ee2327357128df6927234da9d42"
 related: []
 ---
 
@@ -178,11 +225,12 @@ approve(digest, keyIndex, sig) checks a WebAuthn assertion over keccak256(APPROV
 - Safe 0xac03c870410343c0ba200b9b66a1a428dcf88760: SafeProxy to 0x41675c099f32341bf84bfc5382af534df5c7461a, 5 owners, threshold 3, modules 0xc10881ca748f6ebb4c7e2b09857064be5518f80e and the recovery module above.
 - Value at block 26,590,000: PhoneApproval $0, the Safe $0.
 - Callers: the guard (two staticcalls) and the recovery module (one); two approve() transactions, both successful.
+- Recovery module (unverified, read from its bytecode): its signed entry point requires exactly THRESHOLD (3)
+  signatures, each checked with the Safe's isOwner, and the phone's isApproved for its digest, before setGuard and
+  execTransactionFromModule. So recovery also needs three owner keys beside the passkey; the passkey alone moves
+  nothing on either path. The other module's code (0xc10881ca) does not name this contract.
 
 ### History
 
 - 2026-12-09: filed for task #465: created at block 26,483,683, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
-
-### Questions
-
-- Which team runs this Safe: the deployer is one of its owners; no verified source or team statement names the project.
+- 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): the only question asked which team runs it, which rates nothing, so it is dropped and `project` stays empty; the recovery module was read and also needs three owner signatures beside the passkey; LOW unchanged.

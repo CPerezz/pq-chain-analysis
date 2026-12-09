@@ -71,6 +71,48 @@ checks:
   absent: true
   says: the custody DAO 0x4e677e6d does not use this copy
   for: [notes]
+- id: dao2-not
+  bytecode: "0x2ec0a5a958d6d1875879c39f0c9f58d581a900d2"
+  has: "2d99de1ff1381e1f5ec0dae10a6d20bd3a87857b"
+  absent: true
+  says: nor does the custody DAO 0x2ec0a5a9
+  for: [evidence-2, notes]
+- id: dao3-not
+  bytecode: "0x9ad02a6bf4c092f78f5875c94ec7555e8a0bb25b"
+  has: "2d99de1ff1381e1f5ec0dae10a6d20bd3a87857b"
+  absent: true
+  says: nor the custody DAO 0x9ad02a6b
+  for: [evidence-2, notes]
+- id: dao-coordinator-not
+  bytecode: "0x4e677e6d523981d7c810a0af008dc4aeda64787c"
+  has: "b02ac96e55deb71ae94776d31e162a81f49115e6"
+  absent: true
+  says: and the custody DAO 0x4e677e6d does not name the first signing coordinator either
+  for: [notes]
+- id: dao2-coordinator-not
+  bytecode: "0x2ec0a5a958d6d1875879c39f0c9f58d581a900d2"
+  has: "b02ac96e55deb71ae94776d31e162a81f49115e6"
+  absent: true
+  says: nor does 0x2ec0a5a9
+  for: [notes]
+- id: dao3-coordinator-not
+  bytecode: "0x9ad02a6bf4c092f78f5875c94ec7555e8a0bb25b"
+  has: "b02ac96e55deb71ae94776d31e162a81f49115e6"
+  absent: true
+  says: nor 0x9ad02a6b
+  for: [notes]
+- id: vault-not
+  bytecode: "0xad0833199dd7592da8ad066ba66a706353b453e7"
+  has: "2d99de1ff1381e1f5ec0dae10a6d20bd3a87857b"
+  absent: true
+  says: the vault 0xad083319 does not name this verifier
+  for: [notes]
+- id: vault-coordinator-not
+  bytecode: "0xad0833199dd7592da8ad066ba66a706353b453e7"
+  has: "b02ac96e55deb71ae94776d31e162a81f49115e6"
+  absent: true
+  says: nor the first signing coordinator
+  for: [notes]
 - id: ecrecover-call
   bytecode: "0x2d99de1ff1381e1f5ec0dae10a6d20bd3a87857b"
   has: "60015afa"
@@ -136,14 +178,16 @@ DAO `0x4e677e6d`. A quantum computer recovers the group secret from the publishe
   the stack at block 26,590,000.
 - Same code as the second deployment's verifier `0xf06b5cd2` (its own entry), which the custody DAOs use.
 - Found by the post-snapshot sweep of task #465 (creations holding the generator's x).
+- The verifier reads no storage (no `SLOAD`): the caller passes the key. At the block none of the three custody DAOs,
+  nor the vault, names this copy or the first signing coordinator that names it. Who runs the system is not established; it rates nothing.
 
 ### Questions
 
-- Who runs the system, and whether the vault releases withdrawals on DAO approvals, are read from bytecode and
-  constants only.
-- Whether anything will rely on this first deployment again is not established.
+- Whether any contract will come to rely on this first deployment is not established; the chain shows only that none
+  does at the block. Until it is, `impact` stays empty and the rating (MEDIUM, as filed) is not settled.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #465, filed on the owner's request with the post-snapshot sweep).
+- 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): no DAO or vault names this copy or its coordinator; who runs it dropped; the vault question moved to the second copy's card; future reliance stays open.

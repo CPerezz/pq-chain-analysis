@@ -2,7 +2,7 @@
 id: firn-6cb5b67e-bulletproof-elgamal-balances
 format: 2
 title: Firn's confidential payments rest on BN254 proofs a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Its balances and withdrawal proofs rest on BN254 discrete logs; a live Safe admin can still upgrade the proxy.
 category: classical-exposure
@@ -68,13 +68,60 @@ checks:
   has: if iszero(staticcall(gas(), 0x07, location, 0x60, r, 0x40)) {
   says: scalar multiplication calls the BN254 ecMul precompile; no call reaches the ecPairing precompile (0x08)
   for: [what, evidence-3]
+- id: upgrade-to
+  source: "0x6cb5b67ebe8af11a8b88d740f95dd1316c26b701"
+  file: ERC1967Proxy.sol
+  line: 232
+  has: "function upgradeTo(address implementation_) external onlyAdmin {"
+  says: the proxy's admin can replace its implementation
+  for: [justification, action]
+- id: admin-threshold
+  call: "0xa14664a2e58e804669e9ff1dfbc1bd981e13b0dc"
+  fn: "getThreshold()(uint256)"
+  is: "2"
+  says: the proxy's admin is a Safe that needs two signatures
+  for: [justification, notes]
+- id: admin-nonce
+  call: "0xa14664a2e58e804669e9ff1dfbc1bd981e13b0dc"
+  fn: "nonce()(uint256)"
+  is: "71"
+  says: that Safe has executed 71 transactions, so it is in use
+  for: [justification, notes]
+- id: proxy-balance
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x6cb5b67ebe8af11a8b88d740f95dd1316c26b701"]
+  is: "0"
+  says: the proxy holds no ETH
+  for: [notes]
+- id: split-base-balance
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x047ad931277c2cac84b3204dfa94c3bdf5fb8375"]
+  is: "0"
+  says: the FirnBase of the split deployment holds no ETH
+  for: [notes]
+- id: split-base-logic
+  storage: "0x047ad931277c2cac84b3204dfa94c3bdf5fb8375"
+  slot: "3"
+  is: "0x000000000000000000000000fc6b83ea4023edc4b185ae438e75e5e802b84fce"
+  says: that FirnBase trusts as its logic an address that is neither FirnLogic deployment
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
-related: []
+reviews:
+- who: "fradamt-agent:01a25d0c-d6be, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Withdraw rests on a Sigma check (WithdrawalVerifier.sol:150) and inner-product proof (:161) over hash-to-curve BN254 generators using only ecAdd/ecMul; impl bytecode embeds those verifiers"
+  claims: "fb31e3d396de78a60c06f398fc3827c9c2d38a9a20ae6df1d661a42e69b80fe2"
+related:
+- firnlogic-324b6f1a-bulletproof-elgamal-balances
+- firnlogic-853ea684-bulletproof-elgamal-balances
 ---
 
 ## What happens
@@ -117,15 +164,12 @@ included, which no upgrade undoes.
 - Sourcify/Blockscout: proxy and implementation verified as ERC1967Proxy/Firn; InnerProductVerifier,
   TransferVerifier and WithdrawalVerifier verified separately, matching the implementation's constructor arguments.
 - Two other raw Firn deployments share this source but are not named by the proxy's implementation slot, and show
-  0 transactions: dormant, not filed. A split "FirnBase"/"FirnLogic" deployment runs the same mechanism outside a
-  proxy with only 2 transactions: left as a question, not filed, for lack of established use.
-
-### Questions
-
-- Is the FirnBase/FirnLogic deployment in active use, and does it hold value independently of this proxy?
+  0 transactions: dormant, not filed. The split FirnBase/FirnLogic deployment has its own cards (related): its
+  FirnBase 0x047a...8375 holds 0 ETH and trusts neither FirnLogic.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for the discrete-log-proof discover task #411; rated MEDIUM because
   the proxy's admin Safe is live and could upgrade the verifier.
+- 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): the split deployment holds 0 ETH, has its own cards; MEDIUM unchanged.

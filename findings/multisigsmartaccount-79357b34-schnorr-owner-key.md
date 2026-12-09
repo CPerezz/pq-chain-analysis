@@ -2,7 +2,7 @@
 id: multisigsmartaccount-79357b34-schnorr-owner-key
 format: 2
 title: A quantum computer could forge this account's Schnorr owner signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: The owner key is a Schnorr key checked with secp256k1 arithmetic; only an upgrade its signers sign can replace it.
 category: quantum-exposure
@@ -95,6 +95,19 @@ checks:
   is: "1629786128816370822728"
   says: and 1,629.79 ETH
   for: [evidence-2]
+- id: combined-key
+  source: "0x379d71f6e7d0df0095bd76ef662724cb0138f6ee"
+  file: contracts/MultiSigSmartAccount.sol
+  line: 56
+  has: "// grant owner role for every schnorr's combinedPubKey"
+  says: each owner is a combined Schnorr public key
+  for: [what, notes]
+- id: userops
+  call: "0x79357b346593dfa7d135d4651578b08039193743"
+  fn: getNonce()(uint256)
+  is: "7"
+  says: the account's EntryPoint nonce is 7, so its owner key has signed user operations
+  for: [notes]
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -105,7 +118,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25d0c-d6be, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validateSignature and isValidSignature accept only _verifySchnorr (secp256k1 via ecrecover, Schnorr.sol:22-25) for the one OWNER_ROLE key granted since creation; upgrade needs self-call"
+  claims: "2d54fc8bb2085707e16151d4849469c1f89b07df3a8c6bc7e35472beb034ae09"
 related: []
 ---
 
@@ -139,8 +158,11 @@ operation the key signs can change the check. A quantum computer recovers the se
   nonce point, so only whoever knows that nonce could give it code, which voids that one signature and no other.
 - The owner key's address is not an account anyone controls (an x-coordinate, not a hashed public key), so no direct
   call can stand in for a signature.
+- The account's EntryPoint nonce is 7: its key has signed user operations. Whose money it holds (the signers' own
+  or customers') is not shown by any read, so `whose` is left empty.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #561, family 0x5c60a100 of the post-snapshot proxy rows).
+- 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): none were open; the combined key and the account's use (nonce 7) checked; MEDIUM unchanged.
