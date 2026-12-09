@@ -165,9 +165,13 @@ For each row you hold:
      disproof), or `covered --by` the row that carries the card; `sensitive`, settle `question` with a note that says
      nothing of the fault, and report it as SWARM.md says. `review.file` refuses to write a card with no accepted
      verdict for its current text, and records the accepted check in the card it files, which the gate asks for.
-5. **Copies in use.** When an author shows this address is not in use but other addresses running its code are, add
-   each such address as a row (`$R review.rows add 'ISSUE|0xADDRESS' --from 'KEY' --who reader-1 --note "..."`) and
-   settle this one `removed`. Add a row the same way for a second issue an author finds on an address.
+5. **Copies in use.** When an author shows this address is not in use but other addresses running its code are,
+   settle this one `removed` and add one row for the copy in use that holds the most, counting priced tokens as
+   `value.usd` does (`$R review.rows add 'ISSUE|0xADDRESS' --from 'KEY' --who reader-1 --note "..."`). Its card is the
+   family's. List the other copies on your task, each with what runs there read at the block (its implementation slot
+   or code hash), so that `tools/copies.py` writes their cards from that card; add no row for each of them (a family
+   of 57 or 1,076 proxies is one card and its copies). A copy that already has a row keeps it. Add a row the same way
+   for a second issue an author finds on an address.
 
 Run at most as many agents at once as your budget allows (the previous reader ran five). One row per agent; agents
 never start agents and never open another row's folder.
