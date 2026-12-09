@@ -207,7 +207,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: snapshot (Snapshots.sol 3198-3283) needs the master-key hash (3249) and a BN254 pairing on 0x08 (3254, 2437); node: 4 validators, epoch 98, ETHDKG 0x449f2944 holds a key hash"
+  claims: "94aea7f98be538b03316b01483b949c62c139d31adfde4bde2fddef2578b57f8"
 related: [contract-37da4476-bls-snapshot, contract-59bfef35-bls-snapshot, contract-c3eb46d9-bls-snapshot, contract-20c633b5-bls-snapshot, contract-4c6ecbc9-bls-snapshot]
 ---
 

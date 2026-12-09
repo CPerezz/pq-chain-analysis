@@ -206,7 +206,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: snapshot (Snapshots.sol 59-93) needs the master-key hash (389) and a BN254 pairing on 0x08 (399, CryptoLibrary 414); node: no ETHDKG, no validator, registration factory-only"
+  claims: "553faa128f851900c48faf022fbc627b45d21407c1699abcaf32188417939015"
 related: [contract-37da4476-bls-snapshot, contract-59bfef35-bls-snapshot, contract-c3eb46d9-bls-snapshot, contract-4c6ecbc9-bls-snapshot, contract-97d26142-bls-snapshot]
 ---
 

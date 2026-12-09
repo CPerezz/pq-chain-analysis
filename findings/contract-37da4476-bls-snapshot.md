@@ -215,7 +215,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: snapshot (Snapshots.sol:55-89) checks the group BLS signature by pairing 0x08 against ETHDKG's key (334-344); reserved consumers hold no code; majorSlash reverts OnlyETHDKG"
+  claims: "e1e2469e417c3273f883a2f3f98d68d97aff83b39d4c2bb0fefa8ef0744cae86"
 related: [contract-59bfef35-bls-snapshot, contract-c3eb46d9-bls-snapshot, contract-20c633b5-bls-snapshot, contract-4c6ecbc9-bls-snapshot, contract-97d26142-bls-snapshot]
 ---
 
