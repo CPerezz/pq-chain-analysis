@@ -4,7 +4,7 @@ format: 2
 title: 'Dreamlands: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The whitelist and free mints are off. If the owner or its developer reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -72,6 +72,38 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xe26f2c3547123b5fdae0bfd52419d71bdfb0c4ef'
+  file: 'Dreamlands.sol'
+  line: 1770
+  has: 'require(whitelistStarted || freeStarted, "MINT_NOT_STARTED");'
+  says: 'mintWhitelist reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xe26f2c3547123b5fdae0bfd52419d71bdfb0c4ef'
+  fn: 'whitelistStarted()(bool)'
+  is: false
+  says: 'whitelistStarted at the block: mintWhitelist is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xe26f2c3547123b5fdae0bfd52419d71bdfb0c4ef'
+  file: 'Dreamlands.sol'
+  lines: [1846, 1847]
+  has: 'function setWhitelistStarted(bool _hasStarted) external onlyOwnerOrDev { whitelistStarted = _hasStarted;'
+  says: 'the owner or its developer can start one with setWhitelistStarted'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xe26f2c3547123b5fdae0bfd52419d71bdfb0c4ef'
+  fn: 'owner()(address)'
+  is: '0xb222ae2dc3fa62cfea005e5d56fa1c5abc894c4b'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-flag-2
+  call: '0xe26f2c3547123b5fdae0bfd52419d71bdfb0c4ef'
+  fn: 'freeStarted()(bool)'
+  is: false
+  says: 'the free mint has not started'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -85,12 +117,12 @@ related: []
 
 ## What happens
 
-Dreamlands checks an ECDSA signature in matchSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+Dreamlands's mintWhitelist checks the stored signer's ECDSA signature and is shut at the block: neither the whitelist nor the free mint has started. If the owner or its developer reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [matchSigner](https://etherscan.io/address/0xe26f2c3547123b5fdae0bfd52419d71bdfb0c4ef#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0xe26f2c3547123b5fdae0bfd52419d71bdfb0c4ef#code) changes the signer; only the owner can call it.
+- [setSignerAddress and setWhitelistStarted](https://etherscan.io/address/0xe26f2c3547123b5fdae0bfd52419d71bdfb0c4ef#code) change the signer and reopen mintWhitelist, which is shut at the block.
 - The address recovered in its latest signature check on record is [0x8d83…5f05](https://etherscan.io/address/0x8d83b02296cd8ac7d8fac3314188e54900315f05), an account without code.
 
 ## Reviewer notes
@@ -103,7 +135,7 @@ matchSigner (Dreamlands.sol, line 1810) recovers a signer on line 1811 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-03-11, recovering 0x8d83…5f05; 105 transactions called the address in the 90 days before the block.
+- The signature path is dormant: whitelistStarted() and freeStarted() are false, so mintWhitelist reverts at line 1770. The owner, an account without code that has sent transactions, or its developer can start them with setWhitelistStarted (line 1846) or setFreeStarted; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -111,3 +143,4 @@ matchSigner (Dreamlands.sol, line 1810) recovers a signer on line 1811 and tests
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

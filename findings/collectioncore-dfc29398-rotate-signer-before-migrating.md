@@ -4,8 +4,7 @@ format: 2
 title: 'CollectionCore: no signer is set; replace a later one before it takes real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing can break while no signer is set; one set later can be replaced before its account moves
-  to real code.
+justification: 'External minting is disabled at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -85,6 +84,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xdfc29398419b0719c2478b382bb642a7936e326f'
+  file: 'CollectionCore.sol'
+  line: 1883
+  has: 'require(enableExternalMinting == true, "minting disabled");'
+  says: 'mintTokens reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xdfc29398419b0719c2478b382bb642a7936e326f'
+  fn: 'enableExternalMinting()(bool)'
+  is: false
+  says: 'enableExternalMinting at the block: mintTokens is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xdfc29398419b0719c2478b382bb642a7936e326f'
+  file: 'CollectionCore.sol'
+  lines: [1840, 1844]
+  has: 'function setSignerAddress(address _signerAddress, bool _enableExternalMinting) external whenNotPaused isApprovedOBO { require(_signerAddress != address(0), "cant be zero"); signerAddress = _signerAddress; enableExternalMinting ='
+  says: 'the owner can enable it, after approving itself as an operator with setSignerAddress'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xdfc29398419b0719c2478b382bb642a7936e326f'
+  fn: 'owner()(address)'
+  is: '0x91e6a1209d6abd0757649aea024a17d2a2143982'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-obo-admin
+  source: '0xdfc29398419b0719c2478b382bb642a7936e326f'
+  file: 'CollectionCore.sol'
+  line: 484
+  has: 'require(owner() == _msgSender() || oboAdmin == _msgSender(), "not oboAdmin");'
+  says: 'the owner passes the operator-admin check'
+  for: [what, notes]
+- id: shut-obo-add
+  source: '0xdfc29398419b0719c2478b382bb642a7936e326f'
+  file: 'CollectionCore.sol'
+  line: 496
+  has: 'function addApprovedOBO(address _oboAddress) external onlyOBOAdmin {'
+  says: 'the operator admin approves operators'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -98,12 +137,12 @@ related: []
 
 ## What happens
 
-CollectionCore accepts a call to mintTokens only with an ECDSA signature of the signer it keeps in storage. No signer is set at the block; setSignerAddress sets one. A signer set later is refused once its account takes real code; an EIP-7702 delegation keeps working.
+CollectionCore's mintTokens checks the stored signer's ECDSA signature and is shut at the block: external minting is disabled. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [mintTokens](https://etherscan.io/address/0xdfc29398419b0719c2478b382bb642a7936e326f#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0xdfc29398419b0719c2478b382bb642a7936e326f#code) sets the signer.
+- [setSignerAddress and setSignerAddress](https://etherscan.io/address/0xdfc29398419b0719c2478b382bb642a7936e326f#code) change the signer and reopen mintTokens, which is shut at the block.
 - No signer is set at the block: [signerAddress()](https://etherscan.io/address/0xdfc29398419b0719c2478b382bb642a7936e326f#readContract) returns the zero address.
 
 ## Reviewer notes
@@ -116,7 +155,7 @@ mintTokens (CollectionCore.sol, line 1882) recovers a signer on line 1892 and te
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 5 transactions called the address in the 90 days before the block.
+- The signature path is dormant: enableExternalMinting() is false, so mintTokens reverts at line 1883. setSignerAddress (line 1840) re-enables it for an approved operator; the owner, an account without code that has sent transactions, can approve one with addApprovedOBO (line 496, onlyOBOAdmin admits the owner at line 484), so the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -124,3 +163,4 @@ mintTokens (CollectionCore.sol, line 1882) recovers a signer on line 1892 and te
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.
