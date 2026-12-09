@@ -2,7 +2,7 @@
 id: zxosale-3177bfef-rotate-signer-before-migrating
 format: 2
 title: Token sale's signed quotes stop if its quote signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the quote signer's account takes real code; the owner can set another signer.
 category: migration-notice
@@ -104,7 +104,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buy requires ECDSA.recover to equal the stored signer (ZxoSale.sol 250); the sale is open and not ended; setSigner is onlyOwner and refuses others."
+  claims: "b77f1231652cc0b1ff6d29098b47a16a2cb4ee4bf7d5c8ee666fb19d87b46376"
 related: []
 ---
 

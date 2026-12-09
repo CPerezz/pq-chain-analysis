@@ -2,7 +2,7 @@
 id: account-2f081156-rotate-signer-before-migrating
 format: 2
 title: thirdweb Account admin key to rotate before its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the admin moves its account to real code; it can sign in another admin first.
 category: migration-notice
@@ -132,7 +132,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Admins are set only at initialize (AccountCore:62) or by an admin-signed setPermissionsForSigner (AccountPermissions:57-77); every check re-read passes."
+  claims: "fe61ca7acf227b06733436db08428d1ac3bba8e12463b7f1e43a27f1350bbef1"
 related: []
 ---
 

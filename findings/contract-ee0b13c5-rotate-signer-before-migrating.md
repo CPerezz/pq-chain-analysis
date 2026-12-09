@@ -2,7 +2,7 @@
 id: contract-ee0b13c5-rotate-signer-before-migrating
 format: 2
 title: Multisig wallet locks if its owners' accounts take real code unrotated
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if owner keys move to real code; the owners can replace themselves first by a signed setOwners.
 category: migration-notice
@@ -122,7 +122,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Five plain-key owners, threshold 2; foreign signatures revert and the code lays out an ecrecover call with no 1626ba7e; setOwners is accepted only from the wallet."
+  claims: "273b0da8adac6e3cb9824d0f4537abf4d809e1ecb1ab9516f66167d753ade095"
 related: []
 ---
 
@@ -154,13 +160,10 @@ real code is not recovered; with threshold 2, the wallet locks when four of the 
 
 - Header facts at block 26,590,000; row 1991 of the post-snapshot rows (#465, task #604), family `0xf96692e8`.
 - The wallet holds about $8,006 in tokens and no ETH. One owner has nonce 8, the other four nonce 0.
-
-### Questions
-
-- The selector names come from public signature lists; is execute's gas-limit argument forwarded as the call's gas?
-  It does not change the finding.
+- Not checked: whether execute forwards its gas-limit argument as the call's gas; the finding does not depend on it.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the deployed code (task #604).
+- 2026-12-09: second reading for #709 (parithosh:01a257b2-5f1e); its one open question did not bear on the finding and is now a limit of scope under Checks.

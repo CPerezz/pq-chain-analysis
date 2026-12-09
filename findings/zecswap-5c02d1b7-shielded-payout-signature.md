@@ -2,7 +2,7 @@
 id: zecswap-5c02d1b7-shielded-payout-signature
 format: 2
 title: Shielded swap payouts lock if the user's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the user named in a swap moves its account to real code before the swap's shielded payout.
 category: migration-notice
@@ -39,7 +39,7 @@ checks:
   line: 388
   has: "_checkSignature(terms.user, keccak256(abi.encode(PAYOUT_TYPEHASH, id, msg.sender, fee)), signature);"
   says: a shielded payout always needs the swap user's signature, whoever sends it
-  for: [what, evidence-1]
+  for: [what, evidence-1, action]
 - id: payoutto-excluded
   source: "0x5c02d1b77993ff53d65fe55e181957f2f9aa2a55"
   file: src/ZecSwap.sol
@@ -53,7 +53,7 @@ checks:
   lines: [341, 343]
   has: "terms.maker, keccak256(abi.encode(REFUND_PAYOUT_TYPEHASH, id, msg.sender, fee)), signature"
   says: a shielded refund payout needs the maker's signature
-  for: [what]
+  for: [what, action]
 - id: ecdsa-only
   source: "0x5c02d1b77993ff53d65fe55e181957f2f9aa2a55"
   file: src/ZecSwap.sol
@@ -81,7 +81,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: payout checks the user's signature even from the user (ZecSwap.sol 388); payoutTo refuses swaps with a payout note (399); refundPayout needs the maker's (341-343); ecrecover only, no 1626ba7e."
+  claims: "5bd44b4bfaeb94752d3ce8b30bd3b7227c9a104ca651e836dcdfed659f344184"
 related: []
 ---
 
@@ -111,12 +117,10 @@ recovered, so its shielded payout never passes; the contract has no owner or upg
 
 - Header facts at block 26,590,000; row 1632 of the post-snapshot rows (#465, task #604), family `0x73152fdc`.
 - The contract holds about $130; its first swaps ran in blocks 26,524,407 to 26,525,758.
-
-### Questions
-
-- Is any swap with a payout note open at the block? The finding concerns every such swap.
+- Not checked: whether a swap with a payout note was open at the block; the finding concerns every such swap.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #604).
+- 2026-12-09: second reading for #709 (parithosh:01a257b2-5f1e); its one open question did not bear on the finding and is now a limit of scope under Checks.

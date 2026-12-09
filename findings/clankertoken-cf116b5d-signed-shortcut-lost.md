@@ -2,7 +2,7 @@
 id: clankertoken-cf116b5d-signed-shortcut-lost
 format: 2
 title: Holders whose accounts take real code lose permit and signed delegation
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A holder loses only the signed way, and only by moving its account to real code; the direct calls stay.
 category: migration-notice
@@ -100,7 +100,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit (ERC20Permit:59-60) and delegateBySig (Votes:154,161) recover with ECDSA; approve and delegate stay as direct calls; no 1626ba7e in the code."
+  claims: "a227fd996b75fb65be54557986ad7b5aeb2937c07e4d821ad52a56c1b87a8900"
 related: []
 ---
 

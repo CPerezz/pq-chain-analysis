@@ -2,7 +2,7 @@
 id: dvm-3d84dd77-signed-shortcut-lost
 format: 2
 title: DODO pool LP permits stop for holders whose accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if an LP holder's account takes real code; that holder can still approve directly.
 category: migration-notice
@@ -86,7 +86,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit requires ecrecover to return the holder (DVM_flatten.sol 1181-1184) with no 1626ba7e; approve (1121) stays as the direct path."
+  claims: "cfc5a1dc484e4675e886be2021dfb2407b2e4107ea452653607f88612d815285"
 related: []
 ---
 

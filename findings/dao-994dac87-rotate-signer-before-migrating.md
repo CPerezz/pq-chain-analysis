@@ -2,7 +2,7 @@
 id: dao-994dac87-rotate-signer-before-migrating
 format: 2
 title: DAO treasury locks if its majority member's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if members' keys move to real code; a vote can first give their shares to new keys.
 category: migration-notice
@@ -143,7 +143,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute needs ECDSA signers holding the 50% quorum (Dao.sol 199, 273-284); shares are non-transferable; no permitted executor; an LP exit needs the DAO's own Shop.createLp call."
+  claims: "9503575fe54c82298318fd1f63eec1a14bbdb790786c6d8c71d4b5eac800faa2"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: contract-a939b017-rotate-signer-before-migrating
 format: 2
 title: Trading contract's runs stop if its signer key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer key's account takes real code; the cold wallet can set another signer.
 category: migration-notice
@@ -103,7 +103,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The cited run recovered the stored signer (slot 3); only the cold wallet passes the 0xb77e3918 setter; the signer is a plain key and sweep goes to the cold wallet."
+  claims: "346d287c7a0701c75a5b2324ce2a6b11cc2470bf9b9dce1454933e16797a986f"
 related: []
 ---
 
