@@ -124,7 +124,7 @@ related: []
 
 This FamilySpace wallet runs every action only when plain ECDSA recovers the signer: the owner, or a member with a
 Merkle proof. There is no ERC-1271 route anywhere, and only the owner can name a new owner. If the owner takes real
-code first, a wallet whose only member is its owner can no longer spend.
+code first, a wallet whose only member is the owner cannot spend.
 
 ## Evidence
 
