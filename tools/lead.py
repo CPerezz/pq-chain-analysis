@@ -246,7 +246,7 @@ def untasked(waiting: list[int], issues: list[dict]) -> list[str]:
             "(LEAD.md, \"The round\", 4)" for n in waiting if n not in titled]
 
 
-def unconfirmed(log: str, present: set[str], issues: list[dict], now: float) -> list[str]:
+def untasked_entries(log: str, present: set[str], issues: list[dict], now: float) -> list[str]:
     """The merged pull requests whose `triage/` entries in PRESENT (on main, copy cards left out) no open issue names,
     by the pull request in its title or the entry's file name in its body, UNCONFIRMED_MINUTES after the merge. LOG:
     `git log --first-parent -m --diff-filter=A --name-only --format=@%ct<TAB>%s -- triage`, newest first (skylenet's
@@ -544,7 +544,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
                            "--format=@%ct\t%s", "--", "triage"], capture_output=True, text=True, check=True).stdout
     present = {f"triage/{p.name}" for p in (ROOT / "triage").glob("*.md")
                if "Written by script from the reviewed card" not in p.read_text(encoding="utf-8")}
-    waiting += [f"- {x}" for x in unconfirmed(tlog, present, issues, now.timestamp())]
+    waiting += [f"- {x}" for x in untasked_entries(tlog, present, issues, now.timestamp())]
     if ready_due:
         waiting.append(f"- {ready_due}")
     out += waiting or ["- nothing"]
@@ -762,7 +762,7 @@ def selftest() -> int:
     e = lambda k: f"triage/card{k}-0000000{k}-issue.md"
     tl = (f"@7200\tMerge pull request #900 from x/y\n{e(3)}\n\n@3600\tMerge pull request #769 from s/a\n{e(1)}\n{e(2)}\n{e(9)}\n\n"
           f"@3000\tMerge pull request #700 from s/b\n{e(4)}\n@2000\ta direct commit\n{e(5)}\n")
-    got = unconfirmed(tl, {e(k) for k in (1, 2, 3, 4, 5)},
+    got = untasked_entries(tl, {e(k) for k in (1, 2, 3, 4, 5)},
                       [{"number": 777, "title": "Confirm the triage entries of #700 (1)"},
                        {"number": 778, "title": "Answer the open questions", "body": "- `card3-00000003-issue` (#900)"}], 7200 + 600 + 1800)
     assert got == ["#769 merged 100 min ago with 2 `triage/` entries and no open task names it: open its confirm task, for someone other "
