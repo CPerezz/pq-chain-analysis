@@ -2,7 +2,7 @@
 id: contract-11832c44-fixed-gas-recovery
 format: 2
 title: An Oraclize dice game settled 2018; its open round can never close
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas is a literal call operand; not a proxy, and the owner's seven setters touch fees and
   limits only.
@@ -245,6 +245,12 @@ reviews:
     future bet''s settlement dies under EIP-8151; the 0.000397 ETH is the operator''s (collectFees reverts today
     from a 2018 fee shortfall, unrelated). Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). The first
     refuter''s objections were applied; a second round agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runtime 0x33e5: CALL(3000, 0x01) in the randomDS proof check; no DELEGATECALL; every node check holds (gameIndex 1, minimumBet 0.01 ETH, owner setters leave the gas)"
+  claims: "b9a8912626106a668416e536ebe3ced950819fabe1f2d13989485d17284582e0"
 related: []
 ---
 
@@ -276,3 +282,4 @@ The runtime bytecode holds one occurrence of 60006001610bb8f1: a constant 3,000 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: confirmed by a second check of the runtime and every check.

@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: A false blob opening can withhold L2 data; the Security Council can fix it by upgrade, without a
   protocol change.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-8
 study: top-callers-classification
 as_of: 2026-11-18

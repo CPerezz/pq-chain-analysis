@@ -5,7 +5,7 @@ title: This ethrex rollup publishes withdrawals on quantum-forgeable proofs
 status: candidate
 severity: LOW
 justification: 'A forged SP1 proof publishes false withdrawals from the bridge; the owner can repoint the stored verifier.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

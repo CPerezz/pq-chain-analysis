@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: 'Batch verification rests on BN254 BLS pairings; Aligned''s 5-of-8 Safe can fix it by upgrading the
   proxy: MEDIUM.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study: top-callers-classification
 as_of: 2026-11-18

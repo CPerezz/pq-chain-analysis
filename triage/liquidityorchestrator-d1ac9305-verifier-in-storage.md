@@ -5,7 +5,7 @@ title: Orion's orchestrator trades vault funds on quantum-forgeable proofs
 status: candidate
 severity: LOW
 justification: 'A forged SP1 proof sets the trades it runs with the vaults'' USDC; the admin can repoint the stored verifier.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

@@ -2,7 +2,7 @@
 id: contract-31cb660a-fixed-gas-recovery
 format: 2
 title: A daily Provable random-number game's fixed-gas recovery halts it for good
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The gas given to the proof check is a literal in code that is no proxy and has no setter or bypass
   for it.
@@ -263,6 +263,12 @@ reviews:
     third one active when the game last ran in 2018, are silent and unregistered (dormant). The live owner withdraws
     the 0.0338 ETH: liveness. Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). The first refuter''s point
     (the third sender) was applied by the author; a second round agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runtime 0x37da: CALL(3000, 0x01) in the proof check; no DELEGATECALL; node checks hold (EIP-1967 slot empty, currentDate 20180808 maps to 0)"
+  claims: "730812a5709320e6eb89070f6334233a7af1da5ad0347476c1cbb732dd62d01b"
 related: []
 ---
 
@@ -293,3 +299,4 @@ Unverified. The owner (slot 5) starts a Provable randomDS query for a date (sele
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: confirmed by a second check of the runtime and every check.

@@ -5,7 +5,7 @@ title: Nocturne pool releases deposits on proofs a quantum attacker could forge
 status: candidate
 severity: MEDIUM
 justification: A forged BN254 Groth16 proof would release users' deposits; the fix is an upgrade by Nocturne's timelock.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

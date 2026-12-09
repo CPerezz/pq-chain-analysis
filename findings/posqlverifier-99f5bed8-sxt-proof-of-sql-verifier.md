@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: 'Fix needs Space and Time to deploy a hash-based verifier and clients to point new queries at it:
   MEDIUM.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

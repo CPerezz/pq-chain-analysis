@@ -6,7 +6,7 @@ status: confirmed
 severity: LOW
 justification: One live account holding the rollup's verifier-removal role can delete this verifier with a single
   call.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

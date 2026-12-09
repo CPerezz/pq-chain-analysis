@@ -5,7 +5,7 @@ title: Payy's retired Honk verifier can be re-enabled by the rollup's owner Safe
 status: candidate
 severity: LOW
 justification: 'Dormant: the owner Safe alone can re-enable it, and it can keep it off or replace it by a setting.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18
