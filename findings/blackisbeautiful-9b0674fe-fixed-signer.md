@@ -4,7 +4,7 @@ format: 2
 title: 'BlackIsBeautiful: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Both signed sales are off. If the owner turns them on, a signer with real code breaks allowlist and ambassador mints.
+justification: Both signed sales are off and the supply is minted out. If the owner reopens both, a signer with real code breaks them.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -154,6 +154,64 @@ checks:
   - what
   - evidence-2
   - notes
+- id: supply-require
+  source: '0x9b0674fe9c91414378a5dfafb3376775a65cdeba'
+  file: 'BlackIsBeautiful.sol'
+  lines:
+  - 193
+  - 210
+  has: 'require((s + numberOfNfts) <= (maxSupply - reserved), "Exceeds Max Supply");'
+  says: the allowlist and ambassador mints also require the minted count to fit under maxSupply minus reserved
+  for:
+  - what
+  - notes
+- id: supply-minted
+  call: '0x9b0674fe9c91414378a5dfafb3376775a65cdeba'
+  fn: 'totalSupply()(uint256)'
+  is: 1000
+  says: At the block totalSupply() is 1000
+  for:
+  - what
+  - notes
+- id: supply-cap
+  call: '0x9b0674fe9c91414378a5dfafb3376775a65cdeba'
+  fn: 'maxSupply()(uint256)'
+  is: 1000
+  says: At the block maxSupply() is 1000, so the supply require fails for any amount
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: supply-reserved
+  call: '0x9b0674fe9c91414378a5dfafb3376775a65cdeba'
+  fn: 'reserved()(uint256)'
+  is: 0
+  says: At the block reserved() is 0
+  for:
+  - what
+  - notes
+- id: reserved-setter
+  source: '0x9b0674fe9c91414378a5dfafb3376775a65cdeba'
+  file: 'BlackIsBeautiful.sol'
+  lines:
+  - 325
+  - 326
+  has: 'function setReserved(uint256 _reserved) public onlyOwner {'
+  says: setReserved frees or re-reserves the headroom under the cap
+  for:
+  - what
+  - notes
+- id: maxsupply-setter
+  source: '0x9b0674fe9c91414378a5dfafb3376775a65cdeba'
+  file: 'BlackIsBeautiful.sol'
+  lines:
+  - 341
+  - 342
+  has: 'function setMaxSupply(uint256 _newMaxSupply) public onlyOwner {'
+  says: setMaxSupply raises the cap, so the owner can reopen the supply gate
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -168,30 +226,42 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(!salePaused && enableAllowlistSale, \"Sale Paused\");') that fails at the block ( fn: 'enableAllowlistSale()(bool)'  is: false ); the owner, an account without code, can reopen it ('function setEnableAllowlistSale(bool _enableAllowlistSale) public onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "f58dbcd5613c05f4b12e680a3d5bb8067ae3b6cc8753e143e26a9fc62f5c9088"
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim re-ran ok: both signed mints sit behind disabled sales and the full 1000-token cap, and the enable-setters plus setMaxSupply or setReserved (onlyOwner, live owner) reopen both"
+  claims: "4b0d8b83ffedbfdde7f0361d545d78edd5056b0527632a3ce2ac5de257586f3c"
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim re-ran ok: both signed mints sit behind disabled sales and the full 1000-token cap, and the enable-setters plus setMaxSupply or setReserved (onlyOwner, live owner) reopen both"
+  claims: "317d95a625df7a30c2db828e64143efaaf3785993dc0cc7c0d2054ca8d3b1f64"
 related: []
 ---
 
 ## What happens
 
-BlackIsBeautiful checks the signer's ECDSA signature for allowlist and ambassador mints, but both signed sales are off. The owner can turn them on; then a signer that takes real code breaks allowlist and ambassador mints. EIP-7702 delegations still work.
+BlackIsBeautiful checks the signer's ECDSA signature for allowlist and ambassador mints, but both signed sales are off and the 1000-token supply is fully minted. The owner can reopen both; then a signer that takes real code breaks allowlist and ambassador mints. EIP-7702 delegations still work.
 
 ## Evidence
 
 - [isAllowlisted](https://etherscan.io/address/0x9b0674fe9c91414378a5dfafb3376775a65cdeba#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0x9b0674fe9c91414378a5dfafb3376775a65cdeba#code) and nothing rewrites it; both signed sales are off, and the owner can turn them on.
+- The signer is written [at deployment](https://etherscan.io/address/0x9b0674fe9c91414378a5dfafb3376775a65cdeba#code) and nothing rewrites it; both signed sales are off, the supply is fully minted, and the owner can turn the sales on and raise the cap.
 - The signer at the block is [0x8430…2aa5](https://etherscan.io/address/0x8430e0b7be3315735c303b82e4471d59ac152aa5), an account without code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-isAllowlisted (BlackIsBeautiful.sol, line 119) recovers a signer on line 122 and tests it on line 122 against a signer fixed at deployment (ALLOWLIST_SIGNER() returns 0x8430e0b7be3315735c303b82e4471d59ac152aa5). Neither isValidSignature selector is in the code, so that account is never asked. ALLOWLIST_SIGNER is written on line 58 of BlackIsBeautiful.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+isAllowlisted (BlackIsBeautiful.sol, line 119) recovers a signer on line 122 and tests it on line 122 against a signer fixed at deployment (ALLOWLIST_SIGNER() returns 0x8430e0b7be3315735c303b82e4471d59ac152aa5). Neither isValidSignature selector is in the code, so that account is never asked. ALLOWLIST_SIGNER is written on line 58 of BlackIsBeautiful.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Both signed mints also require the minted count to fit under maxSupply minus reserved (lines 193 and 210); at the block 1000 tokens are minted against a 1000 cap with reserved 0, so that require fails for any amount, and setMaxSupply (line 341) and setReserved (line 325) change it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- The signature path is dormant: enableAllowlistSale() is false, so allowlistMintNFT, the signed entry, reverts at line 176. The owner, an account without code that has sent transactions, can turn them on with setEnableAllowlistSale (line 366); the path is not closed for good. ambassadorMintNFT, the other signed entry, needs enableAmbassadorSale (line 206), which is false; setEnableAmbassadorSale (line 370) turns it on. The allowlist sale also has an end time the owner can reset (line 383).
+- The signature path is dormant: enableAllowlistSale() is false, so allowlistMintNFT, the signed entry, reverts at line 176, and the supply require at line 193 also fails (1000 of the 1000 cap minted, reserved 0). The owner, an account without code that has sent transactions, can reopen both with setEnableAllowlistSale (line 366) and a supply change (setMaxSupply line 341 or setReserved line 325); the path is not closed for good. ambassadorMintNFT, the other signed entry, needs enableAmbassadorSale (line 206), which is false, and hits the same supply require at line 210; setEnableAmbassadorSale (line 370) turns it on. The allowlist sale also has an end time the owner can reset (line 383).
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -200,3 +270,4 @@ isAllowlisted (BlackIsBeautiful.sol, line 119) recovers a signer on line 122 and
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
+- 2026-12-09: the second reading finds the supply gate also shut (totalSupply 1000 equals maxSupply 1000 with reserved 0); reopening needs setMaxSupply or setReserved besides the enable-setters.

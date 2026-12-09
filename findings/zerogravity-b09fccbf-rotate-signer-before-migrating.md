@@ -4,7 +4,7 @@ format: 2
 title: 'ZeroGravity: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The contract is paused. If the owner unpauses it, a signer with real code breaks signed mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,48 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-condition
+  source: '0xb09fccbf14d66196f7e794e980e90a9590f4ad0e'
+  file: '/contracts/ZeroGravity.sol'
+  lines:
+  - 90
+  - 91
+  has: 'if (msg.sender != owner()) {'
+  says: 'mint, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xb09fccbf14d66196f7e794e980e90a9590f4ad0e'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'At the block paused() is true, so every caller but the owner reverts before the signature check'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xb09fccbf14d66196f7e794e980e90a9590f4ad0e'
+  file: '/contracts/ZeroGravity.sol'
+  lines:
+  - 144
+  - 145
+  has: 'function pause(bool _state) public onlyOwner {'
+  says: 'The owner can unpause it with pause'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xb09fccbf14d66196f7e794e980e90a9590f4ad0e'
+  fn: 'owner()(address)'
+  is: '0x973a2cedf06bc24b605dda4f2ef8fcf96a56a430'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -89,17 +131,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: mint (ZeroGravity.sol:96-97) accepts only an ECDSA signature from the stored signer, no ERC-1271 selector exists, and the live owner can rotate the signer with setSigner (line 175)."
   claims: "087137c6715622c28286ccf1a00d582110486d2c714472419b267a3fc68d20b8"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's dormant reading holds on the node: mint, the signed entry, reverts unless this guard holds; At the block paused() is true, so every caller but the owner reverts before the signature check; The owner can unpause it with pause; The owner is an account without code that can reopen it. Every claim of the card is backed by a check that passed; the migration notice and rating stand."
+  claims: "84649b8f11bcb45bf05b05907ae295af2c90a3fc3299c876ba60c2a934050072"
 related: []
 ---
 
 ## What happens
 
-ZeroGravity accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+ZeroGravity checks the signer's ECDSA signature for mints by anyone but the owner, but those mints are paused. The owner can unpause; then a signer that takes real code breaks signed mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0xb09fccbf14d66196f7e794e980e90a9590f4ad0e#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xb09fccbf14d66196f7e794e980e90a9590f4ad0e#code) changes the signer; only the owner can call it.
+- [setSigner and pause](https://etherscan.io/address/0xb09fccbf14d66196f7e794e980e90a9590f4ad0e#code) change the signer and unpause the contract, which is paused; only the owner can call them.
 
 ## Reviewer notes
 
@@ -111,7 +159,7 @@ mint (contracts/ZeroGravity.sol, line 84) recovers a signer on line 96 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: paused() is true, so mint, the signed entry, reverts at lines 90-91. The owner, an account without code that has sent transactions, can unpause it with pause (line 144); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +167,4 @@ mint (contracts/ZeroGravity.sol, line 84) recovers a signer on line 96 and tests
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the reading for #587 states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'KEYMintGate: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The token no longer accepts mints from this gate. The owner can point it back; a real-code signer then breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,75 @@ checks:
   - evidence-3
   - justification
   - what
+- id: d-mint-call
+  source: '0x0aea11184b840554f648c7061a7e1d7594e17767'
+  file: project/contracts/KEYMintGate.sol
+  line: 137
+  has: 'token.mintByGate(a.recipient, a.rewardAmount);'
+  says: The signed mint ends by minting on the token
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: d-token
+  call: '0x0aea11184b840554f648c7061a7e1d7594e17767'
+  fn: token()(address)
+  is: '0x75e463f6adfb96fbf2588e05ad73f87bc9126eb2'
+  says: The token this gate mints on
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: d-gate
+  call: '0x75e463f6adfb96fbf2588e05ad73f87bc9126eb2'
+  fn: mintGate()(address)
+  is: '0x856e53bcb3d4e085a266132144fc2ca93f32b28d'
+  says: The token accepts mints only from another gate
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: d-setter
+  selector: '0x75e463f6adfb96fbf2588e05ad73f87bc9126eb2'
+  fn: setMintGate(address)
+  says: The token has setMintGate
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: d-token-owner
+  call: '0x75e463f6adfb96fbf2588e05ad73f87bc9126eb2'
+  fn: owner()(address)
+  is: '0xc488803b1dbc13754e1ca7241e9335e3777c1fec'
+  says: The token's owner
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: d-owner
+  call: '0x0aea11184b840554f648c7061a7e1d7594e17767'
+  fn: owner()(address)
+  is: '0xc488803b1dbc13754e1ca7241e9335e3777c1fec'
+  says: This gate's owner is the same account
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: d-owner-code
+  code: '0xc488803b1dbc13754e1ca7241e9335e3777c1fec'
+  is: empty
+  says: The owner's code at the block
+  for:
+  - evidence-3
+  - notes
+- id: d-owner-nonce
+  nonce: '0xc488803b1dbc13754e1ca7241e9335e3777c1fec'
+  min: 15
+  says: The owner has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,18 +167,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: Line 129 checks the ecrecover result against the stored attestationSigner, and setAttestationSigner (line 88, onlyOwner) replaces it. The signer 0x4eda\u2026eb97 has no code and there is no ERC-1271 path."
   claims: "1090e363192bed83dd2b3f51c0b91faac2b8b81a24ce60bd9e32e80bcf78c015"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _recover (KEYMintGate.sol:129) is the only recovery; the KEY token's mintGate is another address, and its owner (also this gate's owner) has setMintGate"
+  claims: "586930b1acdc032cf2499244dc87cfb030fec6c92b42177355c328ca943ed6b7"
 related: []
 ---
 
 ## What happens
 
-KEYMintGate accepts a call to mintWithAttestation only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setAttestationSigner changes the signer.
+This gate's mintWithAttestation is dormant: it mints on the KEY token, which accepts mints only from another gate. The token's owner, also this gate's owner, can point it back; mints then need the signer's ECDSA attestation and fail if that signer has real code. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [mintWithAttestation](https://etherscan.io/address/0x0aea11184b840554f648c7061a7e1d7594e17767#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setAttestationSigner](https://etherscan.io/address/0x0aea11184b840554f648c7061a7e1d7594e17767#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x4eda…eb97](https://etherscan.io/address/0x4eda1e67cd6c20aad3f5fe2d3fc12aa18276eb97), an account without code.
+- [mintWithAttestation](https://etherscan.io/address/0x0aea11184b840554f648c7061a7e1d7594e17767#code) checks an ECDSA attestation against the stored signer, then calls the token's mintByGate.
+- The [KEY token](https://etherscan.io/address/0x75e463f6adfb96fbf2588e05ad73f87bc9126eb2#code) names another address as its mint gate; its owner can change it with setMintGate.
+- The token's owner and this gate's owner is [0xc488…1fec](https://etherscan.io/address/0xc488803b1dbc13754e1ca7241e9335e3777c1fec), an account without code.
 
 ## Reviewer notes
 
@@ -121,7 +196,7 @@ mintWithAttestation (project/contracts/KEYMintGate.sol, line 117) recovers a sig
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: mintWithAttestation (line 137) ends with token.mintByGate, and the token's mintGate() is 0x856e53bcb3d4e085a266132144fc2ca93f32b28d, not this gate, so every mint reverts. The token has setMintGate, and its owner (this gate's owner too), an account without code that has sent transactions, can point it back; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +204,4 @@ mintWithAttestation (project/contracts/KEYMintGate.sol, line 117) recovers a sig
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the KEY token's mint gate that names another address, and the token owner's setMintGate that reopens it; migration notice and rating stand.
