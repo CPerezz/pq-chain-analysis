@@ -13,6 +13,7 @@ block: 26438999
 contract:
   address: '0xa10f931578b4e1107958c85619de683153741ed2'
   name: PaymentChannels
+  project: special-mechanisms-group
   code: verified
   code_url: https://etherscan.io/address/0xa10f931578b4e1107958c85619de683153741ed2#code
   copies: 1
@@ -101,6 +102,14 @@ checks:
   says: the stake notary is a live account without code
   for:
   - what
+- id: team
+  source: '0xa10f931578b4e1107958c85619de683153741ed2'
+  file: src/PaymentChannels.sol
+  line: 24
+  has: 'Copyright (c) 2023 Special Mechanisms Group'
+  says: the source's copyright line names Special Mechanisms Group
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -126,6 +135,12 @@ reviews:
     the notary is live, so it keeps its finding (patterns.md, closed path rule). The first author proposed a removal;
     its refuter disagreed (holds value, can restart) and the reader sent it back; rewritten as the finding, a second
     refuter agreed with no objection. Bytecode evidence: a candidate.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team special-mechanisms-group: src/PaymentChannels.sol line 24 reads Copyright (c) 2023 Special Mechanisms Group; other checks pass."
+  claims: "f9de653340f70ddeb3144ebaddf9e716e6317aa855ead9a125474b999cba82a4"
 related: []
 ---
 
@@ -145,6 +160,7 @@ Unverified. Its selectors equal those of the verified native-ETH PaymentChannels
 
 ### Checks
 
+- Team: line 24 of src/PaymentChannels.sol in the verified source reads "Copyright (c) 2023 Special Mechanisms Group".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: closed for good: stake() is present and the notary key is a live account without code, so the path can reopen.
 - Ruled out: an ERC-1271 path: the runtime code has no isValidSignature selector.
