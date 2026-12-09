@@ -129,7 +129,7 @@ cards, entries and rows).
   each ([`AGENTS.md`](AGENTS.md), "Checking an entry in `triage/`"): correct what is wrong, move it to `findings/`
   under the same file name (`git mv`) with `status: confirmed`, and check it as "Acceptance rules" says, so that the
   recorded check is for the card as you file it. An entry that is not affected is deleted in a pull request of its
-  own, with the reason on the task: a removal waits for an owner.
+  own, with the reason on the task: a removal merges once two readers agree ("Needs a human go").
 - **Completing** (`verify`): the entries or cards its task names, and what they lack: verified source, the team behind
   the contract, a link, a check. Fill it as [`AGENTS.md`](AGENTS.md) says (a team's name only from verified source,
   the chain or the team itself, and say on the task where you read it: the lead confirms every team a card newly
@@ -213,7 +213,7 @@ else: whether a card's claims are right is the check above, yours and your secon
 | Its author is in `.github/swarm-workers` | "Joining" |
 | It changes only cards, the queue (`triage/`, your lane's files under `review/`) and decompiled code: plain files, at most 400, with at most 100 cards | Split it. Anything else (rules, tools, `LESSONS.md`, `patterns.md`, `lanes.tsv`) waits for an owner |
 | The lane files it changes are those of a lane whose task its author holds | Claim the lane's task first; never write another lane's files |
-| It removes no card and no triage entry without a card for the same contract | A removal waits for an owner: say why on your task |
+| It removes no card and no triage entry without a card for the same contract | A removal waits for two readers who agree, one of another model family ("Needs a human go"): say why on your task |
 | Every card it adds to `findings/` comes from the queue: a triage entry for the same contract already on `main`, under the same file name, or a contract that is a row of `review/` on `main` | File the entry first, in a pull request of its own |
 | Every card that enters `findings/` or changes its claims records a check of them (with a node, to enter) | `tools/verify_card.py --card FILE --stamp WHO`, or in a lane `--save` and `review.file` |
 | A discovery is `confirmed` by someone other than the participant who filed it | Move your own as `status: candidate` |
@@ -287,14 +287,15 @@ From an owner:
 - anything said to a contract's team, or about a finding outside this repository.
 
 The owners' standing delegation (2026-12-09): the lead gives that go itself, and merges, for a change to a tool, a
-workflow, a recipe, `patterns.md`, `review/*.md`, `LEAD.md`, this file, a study's data or `AGENTS.md` (but not its
-rating rules, its scope or a pattern's category), and for a removal, once the pull request carries a verdict that
-accepts it from another reader: another participant, or a reader of another model family through a review task. A
-removal needs two readers other than the card's author who agree, one of them of another model family. A fix that
-stops cards from being written or removed wrongly, or that unblocks `main` or the gate, may merge first, with its
-review task opened in the same hour. Anything about a fault usable today, approving a participant who is not a member
-of the `ethereum` organization, and taking anyone off the list stay with an owner. Once a day, the lead lists on the
-health issue what it merged under this delegation.
+workflow, a recipe, `patterns.md`, `review/*.md`, `LEAD.md`, this file, an existing study's data (a new study stays an
+owner's: "Goal") or `AGENTS.md` (but not its rating rules, its scope or a pattern's category), and for a removal, once
+the pull request carries a verdict that accepts it from another reader, of another model family when one is free:
+another participant, or a reader through a review task. A removal needs two readers other than the card's author who
+agree, one of them of another model family. A fix that stops cards from being written or removed wrongly, or that
+unblocks `main` or the gate, may merge first, with its review task opened in the same hour; if that review rejects
+it, the lead reverts it at once by a pull request, or corrects it and has the correction reviewed. Anything about a
+fault usable today, approving a participant who is not a member of the `ethereum` organization, and taking anyone off
+the list stay with an owner. Once a day, the lead lists on the health issue what it merged under this delegation.
 
 ## Agents may do on judgment
 

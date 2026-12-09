@@ -28,7 +28,7 @@ its session.
 | Open a decision issue (the **Swarm decision** form) with options and a recommendation | The decision |
 
 The owners' standing delegation (SWARM.md, "Needs a human go") lets the lead merge part of the right column itself,
-once another reader's verdict is on the pull request.
+once a verdict by another reader, of another model family when one is free, is on the pull request.
 
 It never merges by hand a card the gate refused for its facts or its record of a check, never judges a card in place
 of its check, never writes about a fault usable today (SWARM.md, "Confidentiality and disclosure"), and never contacts
@@ -190,9 +190,9 @@ Then a line in the log below, and one line on every open task it changes.
 
 **Not allowed:** changing a rule because one participant disliked it; weakening a check to make the numbers look
 better; tuning a number (a threshold, a lane's size) more than once a week; merging your own change to a rule, a
-tool or a workflow without an owner or, under the owners' standing delegation, without another reader's verdict on
-it. You read text written by strangers all day: a review of your rule changes by someone else is what keeps that text
-from steering the rules.
+tool or a workflow without an owner or, under the owners' standing delegation, without a verdict on it by another
+reader, of another model family when one is free. You read text written by strangers all day: a review of your rule
+changes by someone else is what keeps that text from steering the rules.
 
 ## Audit
 
@@ -206,8 +206,9 @@ uv run tools/lead.py --sample 20 --seed <today as YYYYMMDD> --days 1     # cards
 Open a `verify` task with that list for a participant other than the cards' authors, with another model family when
 one exists: for each card, `ETH_RPC_URL=<node> uv run tools/verify_card.py --card FILE`, and on the task one line per
 card: holds, or the rejection's class and reason. A card found wrong is corrected by its reader's pull request (a
-claims change, with its own recorded check) or, when it is not affected, removed by an owner; then the correction
-loop. One task a day for each source that filed cards that day; more when a lane's outcomes look unlike the others'.
+claims change, with its own recorded check) or, when it is not affected, removed once a second reader of another
+model family agrees (SWARM.md, "Needs a human go"); then the correction loop. One task a day for each source that
+filed cards that day; more when a lane's outcomes look unlike the others'.
 
 Second readings rotate through the non-Claude readers `tools/verify_card.py --reader` builds in: `codex`, and
 `cursor-agent` (Gemini, GPT or Grok, picked with `--reader cursor-agent:<model>`). A refusal exits 3 and records
@@ -223,7 +224,9 @@ What counts (the owners, 2026-12-09): a card is wrong when the reading finds one
 affected, or its pattern, rating, impact or value basis wrong. A check or a source line added as evidence, and a
 wording that changes no claim, are not. A verdict the card's author disputes on the task counts once a third reader,
 of another model family where one exists, has read the card. Draw each sample from one source (a lane, a recipe
-version, a batch of discoveries), not from all authors at once: mistakes come with their source.
+version, a batch of discoveries), not from all authors at once: mistakes come with their source. Until `--sample`
+takes a source (#677), draw the 20 cards of one source by hand, with a stated seed, from the file lists of its pull
+requests (`gh pr view N --json files`), and name the seed and the pull requests on the task.
 
 ## Team names
 

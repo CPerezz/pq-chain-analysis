@@ -213,9 +213,10 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:w
   `ledger.tsv` and `added.jsonl` keep everything done before the swarm (and the lead's own steps); a lane never
   changes them. The only queue files that can still conflict are your own, across two pull requests of yours open at
   once; the rule above already rules that out.
-- **A batch that deletes a card without a new one for its contract waits for an owner** (the removal of a row whose
-  old card is still filed, a reopened row not filed again yet): the gate's comment names the cards; say on your task
-  why each goes. Rows that never had a card are removed without that wait.
+- **A batch that deletes a card without a new one for its contract waits** for an owner, or under the owners'
+  delegation for two readers who agree (SWARM.md, "Needs a human go"): the removal of a row whose old card is still
+  filed, a reopened row not filed again yet. The gate's comment names the cards; say on your task why each goes. Rows
+  that never had a card are removed without that wait.
 - Commit the queue's files and `held/` with every filing: they are the queue's state (`held/` keeps the
   work of rows settled but not filed yet, such as a removal waiting for its second refuter), and a fresh clone
   continues from them.
