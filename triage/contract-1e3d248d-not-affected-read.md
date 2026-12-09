@@ -35,7 +35,7 @@ evidence_level: source
 checks:
 - id: helper-src
   source: "0x1d8b40fb66cb5ff5127f9003347a0f0e0eba4b86"
-  file: source.sol
+  file: contracts/util/SignatureChecker.sol
   lines: [38, 47]
   has: "if (!isContract(signer)) {"
   says: the signature helper checks the signer's code first and only then recovers with ecrecover
