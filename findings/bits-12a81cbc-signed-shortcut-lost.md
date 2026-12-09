@@ -82,12 +82,22 @@ checks:
 - id: approve-body
   source: '0x12a81cbc86b2b41dd3a2c9af0b4ceb2436a70e2d'
   file: Bits.sol
-  line: 2216
+  line: 3348
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-sets
+  source: '0x12a81cbc86b2b41dd3a2c9af0b4ceb2436a70e2d'
+  file: Bits.sol
+  line: 3353
+  has: '_allowedFragments[msg.sender][spender] = value;'
+  says: the token's own approve sets the caller's allowance where permit sets it
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: supply
   call: '0x12a81cbc86b2b41dd3a2c9af0b4ceb2436a70e2d'
   fn: totalSupply()(uint256)
@@ -110,7 +120,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bits.approve (Bits.sol:3348) overrides ERC20.approve and writes _allowedFragments (line 3353), which permit writes (line 3439)"
+  claims: "22a1d1d19fe86a9c07d6d71ab0e6a83bd4a1f1dce126f18b5766454ad2fc86d8"
 related: []
 ---
 
@@ -127,7 +143,7 @@ The BITS token lets a holder approve a spender with an ECDSA-signed permit or wi
 
 ### Mechanism
 
-permit (Bits.sol, line 3409) builds its digest and recovers the signer on line 3438; the recovered address must equal the holder (line 3438) before the allowance is set. approve (Bits.sol, line 2216) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (Bits.sol, line 3409) builds its digest and recovers the signer on line 3438; the recovered address must equal the holder (line 3438) before the allowance is set. approve (Bits.sol, line 3348), the token's own approve, sets the caller's allowance on line 3353, the allowance permit sets. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -141,3 +157,4 @@ permit (Bits.sol, line 3409) builds its digest and recovers the signer on line 3
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the function that runs at this address, not another body of it in the source.
