@@ -2,7 +2,7 @@
 id: sizesealed-2a514dd3-sealed-bid-ecdh
 format: 2
 title: "Size sealed-bid auctions hide bids behind BN254 keys a quantum computer breaks"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "One discrete logarithm reads sealed bids early; it moves no escrowed tokens, and only owners release them."
 category: classical-exposure
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact:
+impact: funds-loss
 action: "Stop running sealed-bid auctions here; this contract's code cannot change."
 evidence_level: source
 checks:
@@ -87,6 +87,13 @@ checks:
   has: "/// @author Size Market"
   says: "the source names Size Market as author"
   for: [notes]
+- id: refund-owner-only
+  source: "0x2a514dd3765be7f108df3ceb2c666c30c70ec588"
+  file: "src/SizeSealed.sol"
+  lines: [348, 351]
+  has: "if (msg.sender != b.sender) {"
+  says: "refund (and withdraw the same way) pays out only to the bid's own owner, with no crypto check on that path"
+  for: [justification]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
@@ -125,7 +132,7 @@ createAuction stores the seller's BN254 public point; bid stores the bidder's po
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
-
-### Questions
-
-- What loss a bidder bears when its bid is read early is not established, so impact is left empty.
+- 2026-12-09: checked for #681 by CPerezz:01a257f1; filled impact: funds-loss. Reading bids early (via the
+  seller's or a bidder's discrete logarithm) lets an attacker bid just above the true clearing price, so a bidder
+  who would otherwise have won at a fair price is displaced and the seller's clearing price is depressed; nothing
+  locks and escrow still pays out normally, which is why severity stays LOW.

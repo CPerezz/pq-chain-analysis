@@ -2,7 +2,7 @@
 id: pantherpoolv1-5335839b-groth16-bn254
 format: 2
 title: "Panther pool releases vault assets on Groth16 proofs a quantum computer forges"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged proof withdraws vault assets; the pool's owner Safe can replace the facets that check proofs."
 category: classical-exposure
@@ -100,12 +100,32 @@ checks:
   has: "Panther Protocol Foundation"
   says: "the source names the Panther Protocol Foundation"
   for: [notes]
+- id: vk-from-bytecode
+  source: "0x90927ee177a38ef7a79b26d71e1a66d548f69f42"
+  file: "contracts/contracts/protocol/v1/verifier/VerifyingKeyProvider.sol"
+  lines: [16, 24]
+  has: "Bytecode.read(address(circuitId), DATA_OFFSET)"
+  says: "a circuit's verifying key is read from bytecode at the circuit id's own address, not a settable mapping"
+  for: [notes]
+- id: pairing-fixed
+  source: "0x90927ee177a38ef7a79b26d71e1a66d548f69f42"
+  file: "contracts/contracts/protocol/v1/verifier/Verifier.sol"
+  lines: [39, 49]
+  has: "pairingProd4("
+  says: "verify always calls the same BN254 pairing check; a different verifying key changes only its curve points, not the scheme"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim backed by a passing check; the VK-provider and Verifier source confirm the pairing scheme is fixed regardless of which key loads, settling the open question"
+  claims: "2ec1ac1b6a401dc44b7ac7769403f7bb6a26708e7a24a9ab7d9a8526180c0151"
 related: []
 ---
 
@@ -139,7 +159,8 @@ PantherPoolV1 is an EIP-2535 diamond. main (ZTransaction 76-180, selector 0xf160
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
-
-### Questions
-
-- Who sets the per-circuit verifying keys, and whether a new key alone could move to a post-quantum proof.
+- 2026-12-09: checked for #681 by CPerezz:01a257f1; closed the open question: each circuit id is the address of a
+  small contract whose bytecode holds that circuit's verifying key, read by `Bytecode.read`, not a settable mapping;
+  `verify` always calls the same BN254 `pairingProd4` regardless of which key is loaded, so a new key alone changes
+  only a circuit's curve points, never the pairing scheme. Only cutting a new facet reaches a post-quantum proof,
+  as the action already said. Rating MEDIUM unchanged.

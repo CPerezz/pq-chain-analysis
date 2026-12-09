@@ -100,12 +100,31 @@ checks:
   is: "contract"
   says: "the owner is a contract, not a single key"
   for: [justification, action]
+- id: oracle-live
+  tx: "0x3e39a32835f54b15756a07faa66f35c8427effc382897472b51834a334116a13"
+  to: "0x8ddf05f9a5c488b4973897e278b58895bf87cb24"
+  ok: true
+  says: "the oracle took a verifyByTx call as recently as block 26,259,865"
+  for: [notes]
+- id: still-configured
+  call: "0x8ddf05f9a5c488b4973897e278b58895bf87cb24"
+  fn: "getZkValidator(uint32)(address)"
+  args: [30280]
+  is: "0x35db80b4331930c4a636b62d30cd14df71d49cea"
+  says: "the oracle's Sei mapping is unchanged at the block"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim backed by a passing check; the enumeration of consuming applications is an acknowledged open question, not grounds to reject a candidate"
+  claims: "8ade729bce58b576598ded96f5ca05b9edd17171072e89012a8ba1294d56a3c7"
 related: []
 ---
 
@@ -138,7 +157,11 @@ verifyTx (SeiZkMtValidator.sol 17-27) decodes a gnark Groth16 proof, checks the 
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
+- 2026-12-09: checked for #681 by CPerezz:01a257f1; the oracle's Sei mapping is unchanged and the oracle itself took
+  a call 45 days before the block, so it is not abandoned; a narrow window did not turn up a Sei-specific call, so
+  which applications still receive Sei messages, and what they hold, stays open.
 
 ### Questions
 
-- Which applications still receive Sei messages through this oracle, and what they hold.
+- Which applications still receive Sei messages through this oracle, and what they hold: not settleable without a
+  wide log scan this task's rules forbid.
