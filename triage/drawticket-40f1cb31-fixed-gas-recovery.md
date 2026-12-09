@@ -22,7 +22,7 @@ contract:
   admin: '0x5f7efa06f6380885697683c874db4123f7a3827d'
 value:
   usd: 131
-  whose: null
+  whose: operator
   basis: held
 activity:
   txs_90d: null
@@ -108,6 +108,33 @@ checks:
   line: 328
   for:
   - what
+- id: getwin
+  source: '0x40f1cb31363cb3dea9d6a23d57e37fee08a0e47f'
+  file: DrawTicket.sol
+  has: require(msg.sender == owner);
+  says: only the owner starts a draw
+  lines:
+  - 1291
+  - 1292
+  for:
+  - whose
+- id: withdraw
+  source: '0x40f1cb31363cb3dea9d6a23d57e37fee08a0e47f'
+  file: DrawTicket.sol
+  has: owner.send(this.balance);
+  says: withdrawETH lets the owner take the whole balance without any signature
+  lines:
+  - 1314
+  - 1316
+  for:
+  - whose
+- id: owner
+  call: '0x40f1cb31363cb3dea9d6a23d57e37fee08a0e47f'
+  fn: owner()(address)
+  is: '0x5f7efa06f6380885697683c874db4123f7a3827d'
+  says: the owner is 0x5f7e...827d
+  for:
+  - whose
 - id: ownernonce
   nonce: '0x5f7efa06f6380885697683c874db4123f7a3827d'
   is: 11166
@@ -239,11 +266,9 @@ The same code family as 0x18dd9ae3383de623db1ea37d8da5dde1dc74d356 (code hash 0x
 
 ### Checks
 
-- Every other check of that card was asked here at block 26,438,999 and gave the card's result: those on the card's address of this address, the others unchanged.
+- Every other check of that card was asked here at block 26,438,999 and gave the card's result: those on the card's address of this address, the values it read from its contract (owner) from this one, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
-- Left out here: check getwin and what rests on it (whose), because it gives FAIL: DrawTicket.sol lines 1289-1290: function getWinningTicket(string potName, .
-- Left out here: check withdraw and what rests on it (action, whose), because it gives FAIL: DrawTicket.sol lines 1311-1313: function withdrawETH() { require(msg.sende.
-- Left out with those parts: check owner.
+- Left out here: action, because it names what the card's address holds, which this copy holds differently.
 - Left out with those parts: check ownercode.
 - Left out with those parts: check bal.
 
