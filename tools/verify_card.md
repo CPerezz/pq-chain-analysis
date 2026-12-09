@@ -41,6 +41,8 @@ one class:
   function, a timed exit that pays once its timer runs without a new signature, including a timer started before
   the migration), the signed path is closed for good (no function and no live key can open it again), or the code is
   not in use at this address. A card that only overstates (funds stay locked when a timed exit pays them) is false.
+  Not for a pattern whose definition is the loss of a signed path beside a surviving direct one (PQ-19, a signed
+  shortcut a migrated signer loses): there the direct call is what the card says remains, never a reason to reject.
 - duplicate: a card in brief.md for this address covers the same issue (the same check failing the same way),
   whatever its pattern or wording. A different issue at the same address is not a duplicate, nor is a card for
   another address that runs the same code: each address gets its own card.
