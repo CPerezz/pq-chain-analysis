@@ -2,7 +2,7 @@
 id: bridgecontract-b4767d8b-bls-signatures
 format: 2
 title: WGNK bridge releases funds on BLS12-381 group keys a quantum computer recovers
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A recovered group key signs withdrawals and mints; the contract cannot change, so users move to a new one.
 category: classical-exposure
@@ -79,12 +79,37 @@ checks:
   is: 0
   says: not an EIP-1967 proxy
   for: [justification, action]
+- id: gonka-chain
+  call: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  fn: "GONKA_CHAIN_ID()(bytes32)"
+  is: "0x27c767b59757cbc34932bb1e316f012a7360878c0b48ddd99ea1db3e6b3a63fb"
+  says: the bridge's source chain is the Gonka chain
+  for: [notes]
+- id: wrapped-gonka
+  source: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  file: BridgeContract.sol
+  line: 1308
+  has: 'constructor(bytes32 _gonkaChainId, bytes32 _ethereumChainId) ERC20("Wrapped Gonka", "WGNK") {'
+  says: the contract is the WGNK token of the Gonka bridge
+  for: [notes]
+- id: no-supply
+  call: "0xb4767d8b734a8ba2ca30a22ddb5254a46ebb8781"
+  fn: "totalSupply()(uint256)"
+  is: 0
+  says: no WGNK has been minted at the block
+  for: [notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and mintWithSignature check the epoch group's BLS12-381 signature (BridgeContract.sol:1480) before paying or minting; not a proxy, and the four copies hold 0 ETH and 0 WGNK."
+  claims: "972d54706d3fab407b1d623c5d7cdd397b22e8463372b49f279e7e169429d9d4"
 related: []
 ---
 
@@ -105,18 +130,16 @@ and mints of anything.
 withdraw (BridgeContract.sol 1449-1511) checks the epoch, the request id and the group's BLS signature over the
 command, then sends ETH or tokens; mintWithSignature (1513-1559) mints WGNK the same way. submitGroupKey accepts the next
 epoch's key on a transition signature by the previous group; setGroupKey (owner) works only in admin-control mode after
-a timeout. Not a proxy. Four copies by one deployer at blocks 25,087,854-25,087,909, each filed on its own. Rated
-MEDIUM: a new deployment users move to; it holds nothing at the block.
+a timeout. Not a proxy. Four addresses run this identical code, each filed on its own. Rated MEDIUM: a new
+deployment users move to; it holds nothing at the block.
 
 ### Checks
 
 - Block 26,588,000: the source lines (Blockscout), the pairing marker, no implementation slot; the scaffold's value.
 - Activity from XATU traces.
 
-### Questions
-
-- Which chain's validators form the group, and does any of the four copies hold funds or WGNK supply later?
-
 ### History
 
 - 2026-12-09: filed from issue #415 (uncarded app users of the curve census) by parithosh:01a257ba-645f.
+- 2026-12-09: both questions answered from the source and the chain: the group is the Gonka chain's validators. The contract is WGNK, "Wrapped Gonka", with GONKA_CHAIN_ID and ETHEREUM_CHAIN_ID fixed in the constructor; epoch 1's key is set by the owner through setGroupKey in admin-control mode, and later epochs are accepted on the previous group's transition signature. At block 26,588,000 every one of the four copies holds 0 ETH and has totalSupply 0, and at the head (26,595,831) still 0 ETH and 0 supply.
+- 2026-12-09: confirmed at block 26,588,000: the signed withdraw and mint paths, the pairing marker, no implementation slot, no proxy and no WGNK supply; wording read for a classical BLS12-381 attacker.
