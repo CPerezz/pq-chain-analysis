@@ -81,13 +81,23 @@ checks:
   - what
 - id: approve-body
   source: '0x3347a9021c8aa52822af0eb973e6d99365b820fb'
-  file: lib/solady/src/tokens/ERC20.sol
-  line: 186
+  file: src/tokens/PULSAR.sol
+  line: 119
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-sets
+  source: '0x3347a9021c8aa52822af0eb973e6d99365b820fb'
+  file: lib/solady/src/tokens/ERC20.sol
+  line: 203
+  has: 'sstore(keccak256(0x0c, 0x34), amount)'
+  says: the token's own approve sets the caller's allowance where permit sets it
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: match
   source: '0x3347a9021c8aa52822af0eb973e6d99365b820fb'
   file: lib/solady/src/tokens/ERC20.sol
@@ -120,7 +130,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PULSARCHAIN.approve (src/tokens/PULSAR.sol:119) only calls super.approve, whose sstore (solady ERC20.sol:203) writes the allowance slot permit writes (line 463)"
+  claims: "060d6641dc2edec2b9e9659a2170eed0fce2313a884d83b7a159e0dac73807f2"
 related: []
 ---
 
@@ -137,7 +153,7 @@ The PULSAR token lets a holder approve a spender with an ECDSA-signed permit or 
 
 ### Mechanism
 
-permit (lib/solady/src/tokens/ERC20.sol, line 389) builds its digest and recovers the signer on line 448; the recovered address must equal the holder (line 454) before the allowance is set. approve (lib/solady/src/tokens/ERC20.sol, line 186) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (lib/solady/src/tokens/ERC20.sol, line 389) builds its digest and recovers the signer on line 448; the recovered address must equal the holder (line 454) before the allowance is set. approve (src/tokens/PULSAR.sol, line 119), the token's own approve, sets the caller's allowance on line 203 of lib/solady/src/tokens/ERC20.sol, the allowance permit sets. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -151,3 +167,4 @@ permit (lib/solady/src/tokens/ERC20.sol, line 389) builds its digest and recover
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the function that runs at this address, not another body of it in the source.

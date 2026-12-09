@@ -80,13 +80,23 @@ checks:
   - what
 - id: approve-body
   source: '0xe9edea6bde27e6420e2004cc5046c3044d73d0c7'
-  file: '@openzeppelin/contracts/token/ERC20/ERC20.sol'
-  line: 132
+  file: contracts/sBigFoot.sol
+  line: 271
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-sets
+  source: '0xe9edea6bde27e6420e2004cc5046c3044d73d0c7'
+  file: contracts/sBigFoot.sol
+  line: 272
+  has: '_allowedFragments[msg.sender][spender] = value;'
+  says: the token's own approve sets the caller's allowance where permit sets it
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: supply
   call: '0xe9edea6bde27e6420e2004cc5046c3044d73d0c7'
   fn: totalSupply()(uint256)
@@ -109,7 +119,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sBigFoot.approve (contracts/sBigFoot.sol:271) overrides ERC20.approve and writes _allowedFragments (line 272), which permit writes (line 341)"
+  claims: "64132db9932bc486b2aca2e0398d44d33029523472a60c335c31cc23d8dc53bb"
 related: []
 ---
 
@@ -126,7 +142,7 @@ The sBGFT token lets a holder approve a spender with an ECDSA-signed permit or w
 
 ### Mechanism
 
-permit (contracts/sBigFoot.sol, line 318) builds its digest and recovers the signer on line 337; the recovered address must equal the holder (line 337) before the allowance is set. approve (@openzeppelin/contracts/token/ERC20/ERC20.sol, line 132) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (contracts/sBigFoot.sol, line 318) builds its digest and recovers the signer on line 337; the recovered address must equal the holder (line 337) before the allowance is set. approve (contracts/sBigFoot.sol, line 271), the token's own approve, sets the caller's allowance on line 272, the allowance permit sets. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -140,3 +156,4 @@ permit (contracts/sBigFoot.sol, line 318) builds its digest and recovers the sig
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the function that runs at this address, not another body of it in the source.
