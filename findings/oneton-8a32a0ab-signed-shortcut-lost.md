@@ -232,6 +232,14 @@ checks:
   is: '0x1f54a809480e5e6349f09aacad14ec94c92eecd9'
   says: OneToN uses the service registry whose registration state is checked here
   for: [what, notes]
+- id: team
+  source: '0x8a32a0ab2cb19aedc7e0aa362968ede2c1c4cd7c'
+  file: OneToN.sol
+  line: 62
+  has: Raiden Network
+  says: the source names the Raiden Network
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -276,6 +284,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: OneToN.sol:38-41,843-865 requires the sender's ECDSA recovery; lines 677-747 preserve direct withdrawal, and pinned registry reads show registration can reopen the dormant IOU path."
   claims: "1c4a7561b870eb5f397c4ae4be8b9916fecbaf2aba063c210747a2b260fc702d"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: Raiden's own deployment data lists this address as OneToN (raiden-network/raiden-contracts, raiden_contracts/d"
+  claims: "1569800588ff4524713bf2b8de40ec347d3886d9194780c3d6271144324916d8"
 related: []
 ---
 
@@ -302,8 +316,10 @@ claim (lines 829-868; bulkClaim does the same per IOU) requires the receiver to 
 - Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover, which forwards the available gas.
 - Ruled out: the path being closed for good: the ServiceRegistry is not deprecated and deposit() registers any caller, so a service can register and claim again.
 - Ruled out: the monitoring service contract 0xc46ccb30 that this UserDeposit also trusts is another address and not judged here.
+- Team: Raiden's own deployment data lists this address as OneToN (raiden-network/raiden-contracts, raiden_contracts/data_0.40.0/deployment_services_mainnet.json line 44 at ce3d253c).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

@@ -366,6 +366,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Team tokencard: Oracle.sol line 5 of the verified source reads \"Copyright (C) 2019 The Contract Wallet Company Limited\"; the card's other checks still hold on the node."
   claims: "9250bb37d0c3015772dcbbc5961d7998823a9264eb11347282740a8c66d890cd"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: the same header and code are in TokenCard's own repository (tokencard/contracts, contracts/oracle.sol line 3 a"
+  claims: "b73d4dcb394722a1e45bcf0f117f64fa5517cd336a03b7e7c4319a8acb896723"
 related: []
 ---
 
@@ -392,8 +398,10 @@ updateTokenRates (controllers, payable) sends one Oraclize URL query per whiteli
 - Ruled out: an update path for the gas: the oracle is no proxy and the gas is a literal; updateCryptoCompareAPIPublicKey replaces the key, not the gas.
 - Ruled out: locked funds: admins withdraw the oracle's ETH with claim.
 - Ruled out: The callback path is dormant, not closed for good: the connector's admin can register a callback sender again.
+- Team: the same header and code are in TokenCard's own repository (tokencard/contracts, contracts/oracle.sol line 3 at ea5d68f6), the GitHub organisation of Monolith, which runs the TokenCard.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

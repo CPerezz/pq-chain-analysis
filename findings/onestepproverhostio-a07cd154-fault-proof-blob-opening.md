@@ -161,6 +161,14 @@ checks:
   has: "addSequencerL2BatchFromCalldataImpl("
   says: "the SequencerInbox code both rollups run still takes a batch poster's batch as calldata: blobs can stop with no contract change"
   for: [action, justification]
+- id: team
+  source: '0xa07cd154340cc74ecf156ffb9fb378ee29ca71cf'
+  file: src/osp/OneStepProverHostIo.sol
+  line: 1
+  has: // Copyright 2021-2024, Offchain Labs, Inc.
+  says: the source is copyright Offchain Labs
+  for:
+  - notes
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
@@ -185,6 +193,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: OneStepProverHostIo.sol:182-221 takes the word from kzgProof[64:96] once 0x0a accepts at fixed z; both rollups chain to it; SequencerInbox.sol:330-342 keeps a calldata path"
   claims: "11233f2c30c8f390da3a73087724f1ff3bc9db6e17389d87145968df40d9b9fd"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: Offchain Labs lists this address as Arbitrum One's proverHostIo (OffchainLabs/nitro-contracts, scripts/files/a"
+  claims: "32f4516bd95e824be9835f2ac24c762954a7f72738a7b8d85311933848147ce9"
 related: []
 ---
 
@@ -212,8 +226,10 @@ Arbitrum One and Nova's interactive fraud proofs read 32-byte words of L1 blob d
 - Value: read directly at the block, not from a committed study file (this study covers OP Stack, not Arbitrum). One's `Bridge` (confirmed by `rollup()`) held $1,402,047,097; One's `L1ERC20Gateway` (confirmed by `counterpartGateway()`/`inbox()`) held $626,988,114; Nova's `Bridge` held $7,348,710; Nova's `L1ERC20Gateway` held $287,792. Sum $2,036,671,712; each chain's WETH and custom gateways add more, not read here.
 - Rating: a dispute can only be won on a forged word while the sequencer still posts blobs for that period; the sequencer is one known, already-identified operator (Offchain Labs for both chains), and Nitro's batch poster already supports plain calldata with no contract change. LOW, matching the OP Stack cards on the same mechanism.
 - Dispute window: switching to calldata stops new blob dependence only; a dispute that can still reference a blob posted earlier stays open to a forged opening until its window closes (#481 second reading).
+- Team: Offchain Labs lists this address as Arbitrum One's proverHostIo (OffchainLabs/nitro-contracts, scripts/files/arb1DeployedContracts.json line 13 at b60e33f4), and line 1 of the source is copyright Offchain Labs.
 
 ### History
 
 - 2026-12-09: reported (KZG openings of blob preimages in Arbitrum's interactive fraud proofs).
 - 2026-12-09: second reading (#338) found the notes wrong on z: the contract fixes z from the offset (lines 195-219); corrected, the forgery at that fixed z stands; LOW unchanged.
+- 2026-12-09: team name checked for #582.

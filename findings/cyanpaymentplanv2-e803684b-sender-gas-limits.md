@@ -167,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "20d8adbba633c531d631821508f400a0c28a966c3c971378a76707484b871e67"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: Cyan's own address list names this address PaymentPlan (usecyan/cyan-protocol-v2-public, addresses/ethereum.md"
+  claims: "f687501c5af28f5eda9e78e81efae7b348f9908e5a485e1523fec0201a6c6466"
 related: []
 ---
 
@@ -193,6 +199,7 @@ This address is the ERC-1967 proxy users call (CyanPaymentPlanV2); it delegates 
 - Ruled out: A gas amount fixed in the code: ecrecover gets the gas left (ECDSAUpgradeable.sol line 152), and the proxy delegates gas() (Proxy.sol line 31), so the sender's limit decides.
 - Ruled out: Another signed step in 0x04d2...256b: the trace window shows one recovery per transaction to this proxy, by verifySignature.
 - Ruled out: Every sender failing: createPawn 0xcb5b...ac33 (sender 0xe87b...962c) was sent with 647,631, 216,562 above the least that passes (431,069).
+- Team: Cyan's own address list names this address PaymentPlan (usecyan/cyan-protocol-v2-public, addresses/ethereum.md line 39 at 5cb56911).
 
 ### Questions
 
@@ -202,3 +209,4 @@ This address is the ERC-1967 proxy users call (CyanPaymentPlanV2); it delegates 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.
