@@ -4,7 +4,7 @@ format: 2
 title: 'MarvinautGamePass: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The whitelist mint has ended. If the owner sets a later public start, a signer with real code breaks whitelist mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +84,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0xa8f9309fb856139e2ad0c168cf875a665aa783a9'
+  file: 'contracts/MarvinautGamePass.sol'
+  line: 148
+  has: 'require(block.timestamp < publicMintStart, ''WhitelistMintIsEnded'');'
+  says: 'wlMint, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xa8f9309fb856139e2ad0c168cf875a665aa783a9'
+  fn: 'publicMintStart()(uint256)'
+  is: 1678809600
+  says: 'At the block publicMintStart() is 1678809600, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xa8f9309fb856139e2ad0c168cf875a665aa783a9'
+  file: 'contracts/MarvinautGamePass.sol'
+  lines:
+  - 240
+  - 241
+  has: 'function setPublicMintStart(uint256 _publicMintStart) public onlyOwner {'
+  says: 'The owner can set a later public start with setPublicMintStart'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xa8f9309fb856139e2ad0c168cf875a665aa783a9'
+  fn: 'owner()(address)'
+  is: '0xe5eabe8582847909f9421cc50c94bbfc765c36b6'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -91,18 +131,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(block.timestamp < publicMintStart, ''WhitelistMintIsEnded'');') that fails at the block ( fn: 'publicMintStart()(uint256)'  is: 1678809600 ); the owner, an account without code, can reopen it ('function setPublicMintStart(uint256 _publicMintStart) public onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "f1d606be04bb52c57640cb5827523f31636acb3a3b0931319d7209ebaf20c6fb"
 related: []
 ---
 
 ## What happens
 
-MarvinautGamePass accepts a call to wlMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setupContract changes the signer.
+MarvinautGamePass checks the signer's ECDSA signature for whitelist mints, but the whitelist mint ended in March 2023. The owner can set a later public start; then a signer that takes real code breaks whitelist mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [wlMint](https://etherscan.io/address/0xa8f9309fb856139e2ad0c168cf875a665aa783a9#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setupContract](https://etherscan.io/address/0xa8f9309fb856139e2ad0c168cf875a665aa783a9#code) changes the signer; only the owner can call it.
+- [setupContract and setPublicMintStart](https://etherscan.io/address/0xa8f9309fb856139e2ad0c168cf875a665aa783a9#code) change the signer and set a later public start; the whitelist mint ended in March 2023; only the owner can call them.
 - The signer at the block is [0xa6a1…d1c5](https://etherscan.io/address/0xa6a1eeb18cfd73a5e46661fadb4894e188abd1c5), an account with an EIP-7702 delegation, which keeps working.
 
 ## Reviewer notes
@@ -115,7 +161,7 @@ wlMint (contracts/MarvinautGamePass.sol, line 145) recovers a signer on line 147
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-05-01, recovering 0xa6a1…d1c5; 3 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: publicMintStart() is 1678809600, a time in March 2023, so wlMint, the signed entry, reverts at line 148. The owner, an account without code that has sent transactions, can set a later public start with setPublicMintStart (line 240); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -123,3 +169,4 @@ wlMint (contracts/MarvinautGamePass.sol, line 145) recovers a signer on line 147
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

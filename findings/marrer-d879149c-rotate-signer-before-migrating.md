@@ -4,7 +4,7 @@ format: 2
 title: 'Marrer: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The signed sale phases are over. If the owner reopens it, a signer with real code breaks whitelist and allowlist mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0xd879149c8079442392b144aed4b2a024bf42a156'
+  file: 'contracts/Marrer.sol'
+  line: 64
+  has: 'require(phase == SalePhase.Whitelist, "SALE NOT OPEN");'
+  says: 'whitelistMint, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xd879149c8079442392b144aed4b2a024bf42a156'
+  fn: 'phase()(uint8)'
+  is: 3
+  says: 'At the block phase() is 3, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xd879149c8079442392b144aed4b2a024bf42a156'
+  file: 'contracts/Marrer.sol'
+  lines:
+  - 113
+  - 114
+  has: 'function setSalePhase(SalePhase _phase) external onlyOwner {'
+  says: 'The owner can set a signed phase with setSalePhase'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xd879149c8079442392b144aed4b2a024bf42a156'
+  fn: 'owner()(address)'
+  is: '0x20a9dadcf5a3d8d80ca5d8dc0927a2372f65ae73'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -99,18 +139,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(phase == SalePhase.Whitelist, \"SALE NOT OPEN\");') that fails at the block ( fn: 'phase()(uint8)'  is: 3 ); the owner, an account without code, can reopen it ('function setSalePhase(SalePhase _phase) external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "d874d5de513a3f7331f24bd25b5b89a7583013a7f85653a46ba6485fe19c24b5"
 related: []
 ---
 
 ## What happens
 
-Marrer checks an ECDSA signature in isVerifiedCoupon and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setCouponSigner changes the signer.
+Marrer checks the signer's ECDSA signature for whitelist and allowlist mints, but the sale is in its public phase. The owner can set a signed phase; then a signer that takes real code breaks whitelist and allowlist mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [isVerifiedCoupon](https://etherscan.io/address/0xd879149c8079442392b144aed4b2a024bf42a156#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setCouponSigner](https://etherscan.io/address/0xd879149c8079442392b144aed4b2a024bf42a156#code) changes the signer; only the owner can call it.
+- [setCouponSigner and setSalePhase](https://etherscan.io/address/0xd879149c8079442392b144aed4b2a024bf42a156#code) change the signer and set a signed sale phase, which is over; only the owner can call them.
 - The signer at the block is [0x80f3…962a](https://etherscan.io/address/0x80f33b75f5b9ede51fdea3104fa0df7b469b962a), an account without code.
 
 ## Reviewer notes
@@ -123,7 +169,7 @@ isVerifiedCoupon (contracts/Marrer.sol, line 56) recovers a signer on line 57 an
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-12-23; 33 transactions called the address in the 90 days before the block. 33 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: phase() is 3, Public, so whitelistMint, the signed entry, reverts at line 64. The owner, an account without code that has sent transactions, can set a signed phase with setSalePhase (line 113); the path is not closed for good. allowlistMint, the other signed entry, needs the Allowlist phase (line 75).
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +177,4 @@ isVerifiedCoupon (contracts/Marrer.sol, line 56) recovers a signer on line 57 an
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
