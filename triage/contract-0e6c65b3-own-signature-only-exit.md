@@ -1,7 +1,7 @@
 ---
 id: contract-0e6c65b3-own-signature-only-exit
 format: 2
-title: SwapEscrow depositor must recover funds before its recovery key takes code
+title: SwapEscrow recovery key must act before its account takes real code
 status: candidate
 severity: INFORMATIONAL
 justification: Breaks only if the committed recovery account moves to real code that answers no ERC-1271 first.
@@ -121,9 +121,9 @@ related: []
 
 ## What happens
 
-This SwapEscrow clone holds a depositor's swap funds. If the swap never executes, only a signature from the
-escrow's committed recovery account releases them; nothing else reaches them. If that account takes real code
-answering no ERC-1271, the funds stay locked.
+This SwapEscrow clone holds swap funds in trust. If the swap never executes, only a signature from the escrow's
+committed recovery account releases them; nothing else reaches them. If that account takes real code answering no
+ERC-1271, the funds stay locked.
 
 ## Evidence
 
@@ -155,10 +155,18 @@ signature stops working, nothing else in the contract reaches the balance.
   a successful execute()).
 - Ruled out: a fixed gas: the recovery signature check runs with no gas limit set by the code.
 - Ruled out: a direct call that gets the same funds out: execute() is restricted to the factory and pays a route
-  fixed at deployment, not the depositor; only recoverERC20/recoverETH release the balance to an address the caller
+  fixed at deployment, not the caller; only recoverERC20/recoverETH release the balance to an address the caller
   names, and both need the recovery signature.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #555, family F21 of the post-snapshot proxy rows).
+
+### Questions
+
+- Whose key is the recovery account: the depositor's own, or an operator's or the app's? The recovery account is
+  never named on chain except inside a salted commitment, the deploy call takes only the commitment (never a plain
+  account), and no recovery has ever been invoked for this family (every member holds zero DAI, so no recoverERC20
+  or recoverETH call has revealed one). The verified source carries no comment on whose key it is, unlike the sibling
+  AcrossBridgeEscrow family, whose source says the depositor recovers.

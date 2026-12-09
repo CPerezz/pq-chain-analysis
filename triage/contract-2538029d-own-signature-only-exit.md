@@ -101,6 +101,13 @@ checks:
   is: false
   says: the clone's recovery nonce has not been used
   for: [notes]
+- id: depositor-doc
+  source: "0x49e5a38c822e22222d1c7a7445e73b33b484eff6"
+  file: src/periphery/bridge_on_withdraw_feature/AcrossBridgeEscrow.sol
+  lines: [99, 100]
+  has: "and the user recovers it with recoverERC20."
+  says: the implementation's own comment names the escrow's user, the depositor, as who calls recoverERC20
+  for: [what, justification]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
