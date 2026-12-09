@@ -4,7 +4,7 @@ format: 2
 title: 'IndigoKids: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The signed presale branch is off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xe2bcdf522ee0135e1ef55c2911d09309dc150709'
+  file: 'IndigoKids.sol'
+  line: 1695
+  has: 'if(state == Status.PRESALE_LIVE) {'
+  says: 'mint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xe2bcdf522ee0135e1ef55c2911d09309dc150709'
+  fn: 'state()(uint8)'
+  is: 2
+  says: 'state at the block: mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xe2bcdf522ee0135e1ef55c2911d09309dc150709'
+  file: 'IndigoKids.sol'
+  lines: [1719, 1720]
+  has: 'function setSaleState(Status _state) external onlyOwner { state = _state;'
+  says: 'the owner can set the presale state with setSaleState'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xe2bcdf522ee0135e1ef55c2911d09309dc150709'
+  fn: 'owner()(address)'
+  is: '0x75ab02a1db5297be9b33e131c7b33563200521de'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -86,12 +112,12 @@ related: []
 
 ## What happens
 
-IndigoKids accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+IndigoKids's mint checks the stored signer's ECDSA signature and is shut at the block: the public sale is live, so the signed presale branch is skipped. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0xe2bcdf522ee0135e1ef55c2911d09309dc150709#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xe2bcdf522ee0135e1ef55c2911d09309dc150709#code) changes the signer; only the owner can call it.
+- [setSigner and setSaleState](https://etherscan.io/address/0xe2bcdf522ee0135e1ef55c2911d09309dc150709#code) change the signer and reopen mint, which is shut at the block.
 - The address recovered in its latest signature check on record is [0x75ab…21de](https://etherscan.io/address/0x75ab02a1db5297be9b33e131c7b33563200521de), an account without code.
 
 ## Reviewer notes
@@ -104,7 +130,7 @@ mint (IndigoKids.sol, line 1688) recovers a signer on line 1697 and tests it on 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-10-06, recovering 0x75ab…21de; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: state() is 2 at the block, so mint reverts (line 1695). The owner, an account without code that has sent transactions, can set the presale state with setSaleState (line 1719); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +138,4 @@ mint (IndigoKids.sol, line 1688) recovers a signer on line 1697 and tests it on 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

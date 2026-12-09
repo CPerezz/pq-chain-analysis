@@ -4,7 +4,7 @@ format: 2
 title: 'LilBOB: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale has completed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x66b5eb7152861168d7176b5235ee41c9c9aa4a05'
+  file: 'NFT.sol'
+  lines: [1679, 1681]
+  has: 'require( !saleOpen && preSale, ''Presale has completed'''
+  says: 'mintPresale reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x66b5eb7152861168d7176b5235ee41c9c9aa4a05'
+  fn: 'saleOpen()(bool)'
+  is: true
+  says: 'saleOpen at the block: mintPresale is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x66b5eb7152861168d7176b5235ee41c9c9aa4a05'
+  file: 'NFT.sol'
+  lines: [1532, 1533]
+  has: 'function flipSaleState() public onlyOwner { saleOpen = !saleOpen;'
+  says: 'the owner can close it again with flipSaleState'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x66b5eb7152861168d7176b5235ee41c9c9aa4a05'
+  fn: 'owner()(address)'
+  is: '0xe622b9fcde561bb35f5796ce1c06de80f8e28d29'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -96,12 +122,12 @@ related: []
 
 ## What happens
 
-LilBOB checks an ECDSA signature in _checkCoupon and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setAdminSigner changes the signer.
+LilBOB's mintPresale checks the stored signer's ECDSA signature and is shut at the block: the public sale is open, which ends the presale. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [_checkCoupon](https://etherscan.io/address/0x66b5eb7152861168d7176b5235ee41c9c9aa4a05#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setAdminSigner](https://etherscan.io/address/0x66b5eb7152861168d7176b5235ee41c9c9aa4a05#code) changes the signer; only the owner can call it.
+- [setAdminSigner and flipSaleState](https://etherscan.io/address/0x66b5eb7152861168d7176b5235ee41c9c9aa4a05#code) change the signer and reopen mintPresale, which is shut at the block.
 - The address recovered in its latest signature check on record is [0x07dc…34a8](https://etherscan.io/address/0x07dc7520db1869b250267c73ad7412f2613d34a8), an account without code.
 
 ## Reviewer notes
@@ -114,7 +140,7 @@ _checkCoupon (NFT.sol, line 1714) recovers a signer on line 1715 and tests it on
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-04-07, recovering 0x07dc…34a8; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: saleOpen() is true, so mintPresale reverts at line 1679. The owner, an account without code that has sent transactions, can close the sale again with flipSaleState (line 1532); preSale() is still true, so the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -122,3 +148,4 @@ _checkCoupon (NFT.sol, line 1714) recovers a signer on line 1715 and tests it on
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

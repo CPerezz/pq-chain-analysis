@@ -4,7 +4,7 @@ format: 2
 title: 'ForgeToken: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The drop has ended at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x0f2c03d7240346c17ace551715c95210e7418d9e'
+  file: 'ForgeToken.sol'
+  line: 776
+  has: 'require(block.timestamp <= dropStartTime + dropDuration, "Drop ended");'
+  says: 'safeMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x0f2c03d7240346c17ace551715c95210e7418d9e'
+  fn: 'dropDuration()(uint256)'
+  is: 15768000
+  says: 'dropDuration at the block: safeMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x0f2c03d7240346c17ace551715c95210e7418d9e'
+  file: 'ForgeToken.sol'
+  lines: [742, 744]
+  has: 'function setDropDuration(uint256 _dropDuration) external onlyOwner { require (_dropDuration > 0, "Drop duration must be greater than zero"); dropDuration = _dropDuration;'
+  says: 'the owner can extend it with setDropDuration'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x0f2c03d7240346c17ace551715c95210e7418d9e'
+  fn: 'owner()(address)'
+  is: '0x86fed702bcaf26f0b41476a58d4e88242654146e'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -95,12 +121,12 @@ related: []
 
 ## What happens
 
-ForgeToken accepts a call to safeMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setMinterAddress changes the signer.
+ForgeToken's safeMint checks the stored signer's ECDSA signature, and at the block safeMint is shut: the drop ended in April 2024. The owner can extend it; then a signer that takes real code breaks safeMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [safeMint](https://etherscan.io/address/0x0f2c03d7240346c17ace551715c95210e7418d9e#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setMinterAddress](https://etherscan.io/address/0x0f2c03d7240346c17ace551715c95210e7418d9e#code) changes the signer; only the owner can call it.
+- [setMinterAddress and setDropDuration](https://etherscan.io/address/0x0f2c03d7240346c17ace551715c95210e7418d9e#code) change the signer and reopen safeMint, which is shut at the block.
 - The signer at the block is [0x86fe…146e](https://etherscan.io/address/0x86fed702bcaf26f0b41476a58d4e88242654146e), an account without code.
 
 ## Reviewer notes
@@ -113,7 +139,7 @@ safeMint (ForgeToken.sol, line 774) recovers a signer on line 787 and tests it o
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-10-23, recovering 0x86fe…146e; 208 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: dropStartTime() plus dropDuration() ended in April 2024, so safeMint reverts at line 776. The owner, an account without code that has sent transactions, can extend it with setDropDuration (line 742) or setDropStartTime; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +147,4 @@ safeMint (ForgeToken.sol, line 774) recovers a signer on line 787 and tests it o
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'LiquidityPool: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The pool is paused at the block. If the pauser reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -91,6 +91,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xb58bb9643884abbbad64fa7ebc874c5481e5c032'
+  file: 'LiquidityPool.sol'
+  line: 98
+  has: 'require(!paused, EnforcedPause());'
+  says: 'borrow reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xb58bb9643884abbbad64fa7ebc874c5481e5c032'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: borrow is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xb58bb9643884abbbad64fa7ebc874c5481e5c032'
+  file: 'LiquidityPool.sol'
+  lines: [327, 328]
+  has: 'function unpause() external override onlyRole(PAUSER_ROLE) whenPaused() { paused = false;'
+  says: 'the pauser can unpause it with unpause'
+  for: [what, evidence-2, notes]
+- id: shut-pauser
+  call: '0xb58bb9643884abbbad64fa7ebc874c5481e5c032'
+  fn: 'hasRole(bytes32,address)(bool)'
+  args: ['0x5041555345525f524f4c45000000000000000000000000000000000000000000', '0x83b8d2eada788943c3e80892f37f9c102271c1d6']
+  is: true
+  says: '0x83b8…c1d6 holds the pauser role'
+  for: [what, notes]
+- id: shut-pauser-unpause
+  call: '0xb58bb9643884abbbad64fa7ebc874c5481e5c032'
+  data: '0x3f4ba83a'
+  from: '0x83b8d2eada788943c3e80892f37f9c102271c1d6'
+  is: '0x'
+  says: 'unpause succeeds from the pauser'
+  for: [what, notes]
+- id: shut-pauser-threshold
+  call: '0x83b8d2eada788943c3e80892f37f9c102271c1d6'
+  fn: 'getThreshold()(uint256)'
+  is: 3
+  says: 'the pauser is a Safe with a threshold of 3'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -104,12 +144,12 @@ related: []
 
 ## What happens
 
-LiquidityPool checks an ECDSA signature in _validateSig and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setMPCAddress changes the signer.
+LiquidityPool's borrow checks the stored signer's ECDSA signature, and at the block borrow is shut: the pool is paused. The pauser can unpause it; then a signer that takes real code breaks borrow. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_validateSig](https://etherscan.io/address/0xb58bb9643884abbbad64fa7ebc874c5481e5c032#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setMPCAddress](https://etherscan.io/address/0xb58bb9643884abbbad64fa7ebc874c5481e5c032#code) changes the signer; only a role holder can call it.
+- [setMPCAddress and unpause](https://etherscan.io/address/0xb58bb9643884abbbad64fa7ebc874c5481e5c032#code) change the signer and reopen borrow, which is shut at the block.
 - The signer at the block is [0x3f68…99c2](https://etherscan.io/address/0x3f68d470701522f1c9bb21cf44a33dbfa8e299c2), an account without code.
 
 ## Reviewer notes
@@ -122,7 +162,7 @@ _validateSig (contracts/LiquidityPool.sol, line 438) recovers a signer on line 4
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-01-04, recovering 0x3f68…99c2; 1 transactions called the address in the 90 days before the block.
+- The signature path is dormant: paused() is true, so borrow and the other signed calls revert in whenNotPaused (line 98). The pauser, a Safe with a threshold of 3 (0x83b8…c1d6), can unpause it with unpause (line 327): an eth_call from it succeeds; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -130,3 +170,4 @@ _validateSig (contracts/LiquidityPool.sol, line 438) recovers a signer on line 4
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

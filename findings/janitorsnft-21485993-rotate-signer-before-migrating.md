@@ -4,7 +4,7 @@ format: 2
 title: 'JanitorsNFT: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale window is closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x21485993acfb771113eb7f436fa8f21bbe86282f'
+  file: 'JanitorsNFT.sol'
+  line: 73
+  has: 'require(block.timestamp >= presaleStartTimestamp && block.timestamp < publicSaleStartTimestamp, "Presale minting is not available");'
+  says: 'presale reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x21485993acfb771113eb7f436fa8f21bbe86282f'
+  fn: 'publicSaleStartTimestamp()(uint256)'
+  is: 0
+  says: 'publicSaleStartTimestamp at the block: presale is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x21485993acfb771113eb7f436fa8f21bbe86282f'
+  file: 'JanitorsNFT.sol'
+  lines: [40, 53]
+  has: 'function configure('
+  says: 'the owner can set new times with configure'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x21485993acfb771113eb7f436fa8f21bbe86282f'
+  fn: 'owner()(address)'
+  is: '0x5532c142d0ae733c5f2d29c15ffefa3eeab0ae88'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -96,12 +122,12 @@ related: []
 
 ## What happens
 
-JanitorsNFT accepts a call to presale only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. configure changes the signer.
+JanitorsNFT's presale checks the stored signer's ECDSA signature and is shut at the block: the presale window is empty, since the public sale start is zero. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [presale](https://etherscan.io/address/0x21485993acfb771113eb7f436fa8f21bbe86282f#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [configure](https://etherscan.io/address/0x21485993acfb771113eb7f436fa8f21bbe86282f#code) changes the signer; only the owner can call it.
+- [configure and configure](https://etherscan.io/address/0x21485993acfb771113eb7f436fa8f21bbe86282f#code) change the signer and reopen presale, which is shut at the block.
 - The signer at the block is [0x968f…e4c2](https://etherscan.io/address/0x968f9abbff02589c9efda1dcffe1afb5d386e4c2), an account without code.
 
 ## Reviewer notes
@@ -114,7 +140,7 @@ presale (contracts/JanitorsNFT.sol, line 72) recovers a signer on line 74 and te
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-06-27, recovering 0x968f…e4c2; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: publicSaleStartTimestamp() is 0, so presale reverts at line 73. The owner, an account without code that has sent transactions, can set new times with configure (line 40); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -122,3 +148,4 @@ presale (contracts/JanitorsNFT.sol, line 72) recovers a signer on line 74 and te
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

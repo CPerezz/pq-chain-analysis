@@ -4,7 +4,7 @@ format: 2
 title: 'HEX01: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The alpha mint is paused at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,72 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x16fbd87683002dd62063d4f98e2ec7ca3965f690'
+  file: 'HEX01.sol'
+  line: 89
+  has: 'require( !_pausedAlpha, "1" );'
+  says: 'Hex01AlphaMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x16fbd87683002dd62063d4f98e2ec7ca3965f690'
+  fn: '_pausedAlpha()(bool)'
+  is: true
+  says: '_pausedAlpha at the block: Hex01AlphaMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x16fbd87683002dd62063d4f98e2ec7ca3965f690'
+  file: 'HEX01.sol'
+  lines: [191, 192]
+  has: 'function pauseAlpha(bool val) public onlyOwner { _pausedAlpha = val;'
+  says: 'the owner can unpause it with pauseAlpha'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x16fbd87683002dd62063d4f98e2ec7ca3965f690'
+  fn: 'owner()(address)'
+  is: '0x548d7ca341eb4bae804eff75b18c10588ce8e809'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-also-1
+  source: '0x16fbd87683002dd62063d4f98e2ec7ca3965f690'
+  file: 'HEX01.sol'
+  line: 119
+  has: 'require( !_pausedHex, "1" );'
+  says: 'Hex01Mint, another signed entry, reverts unless this holds'
+  for: [what, notes]
+- id: shut-also-1-flag
+  call: '0x16fbd87683002dd62063d4f98e2ec7ca3965f690'
+  fn: '_pausedHex()(bool)'
+  is: true
+  says: 'the switch Hex01Mint needs is off at the block'
+  for: [what, notes]
+- id: shut-also-1-setter
+  source: '0x16fbd87683002dd62063d4f98e2ec7ca3965f690'
+  file: 'HEX01.sol'
+  lines: [194, 195]
+  has: 'function pauseHex(bool val) public onlyOwner { _pausedHex = val;'
+  says: 'the owner can reopen Hex01Mint'
+  for: [what, notes]
+- id: shut-also-2
+  source: '0x16fbd87683002dd62063d4f98e2ec7ca3965f690'
+  file: 'HEX01.sol'
+  line: 148
+  has: 'require( !_pausedClaim, "Claim paused." );'
+  says: 'Hex01PhysicalClaim, another signed entry, reverts unless this holds'
+  for: [what, notes]
+- id: shut-also-2-flag
+  call: '0x16fbd87683002dd62063d4f98e2ec7ca3965f690'
+  fn: '_pausedClaim()(bool)'
+  is: true
+  says: 'the switch Hex01PhysicalClaim needs is off at the block'
+  for: [what, notes]
+- id: shut-also-2-setter
+  source: '0x16fbd87683002dd62063d4f98e2ec7ca3965f690'
+  file: 'HEX01.sol'
+  lines: [197, 198]
+  has: 'function pauseClaim(bool val) public onlyOwner { _pausedClaim = val;'
+  says: 'the owner can reopen Hex01PhysicalClaim'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -86,12 +152,12 @@ related: []
 
 ## What happens
 
-HEX01 checks an ECDSA signature in matchAddresSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignatureAddress changes the signer.
+HEX01's Hex01AlphaMint checks the stored signer's ECDSA signature, and at the block Hex01AlphaMint is shut: the alpha mint is paused. The owner can unpause it; then a signer that takes real code breaks Hex01AlphaMint. The signer can be replaced first.
 
 ## Evidence
 
 - [matchAddresSignature](https://etherscan.io/address/0x16fbd87683002dd62063d4f98e2ec7ca3965f690#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignatureAddress](https://etherscan.io/address/0x16fbd87683002dd62063d4f98e2ec7ca3965f690#code) changes the signer; only the owner can call it.
+- [setSignatureAddress and pauseAlpha](https://etherscan.io/address/0x16fbd87683002dd62063d4f98e2ec7ca3965f690#code) change the signer and reopen Hex01AlphaMint, which is shut at the block.
 - The address recovered in its latest signature check on record is [0x5278…7c31](https://etherscan.io/address/0x527866865bf4a75fe9c293e342f46bf52f9d7c31), an account without code.
 
 ## Reviewer notes
@@ -104,7 +170,7 @@ matchAddresSignature (contracts/HEX01.sol, line 225) recovers a signer on line 2
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-12-31, recovering 0x5278…7c31; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: _pausedAlpha() is true at the block, so Hex01AlphaMint reverts (line 89). The owner, an account without code that has sent transactions, can unpause it with pauseAlpha (line 191); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +178,4 @@ matchAddresSignature (contracts/HEX01.sol, line 225) recovers a signer on line 2
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

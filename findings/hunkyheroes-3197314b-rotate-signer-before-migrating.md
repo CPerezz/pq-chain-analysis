@@ -4,7 +4,7 @@ format: 2
 title: 'HunkyHeroes: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale is off at the block. If the team reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,38 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x3197314b6fe911e0f5f26193ddd161e1bfd18280'
+  file: 'HunkyHeroes.sol'
+  line: 62
+  has: 'require(presaleLive == true, "Presale is not live");'
+  says: 'herolistMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x3197314b6fe911e0f5f26193ddd161e1bfd18280'
+  fn: 'presaleLive()(bool)'
+  is: false
+  says: 'presaleLive at the block: herolistMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x3197314b6fe911e0f5f26193ddd161e1bfd18280'
+  file: 'HunkyHeroes.sol'
+  lines: [183, 184]
+  has: 'function togglePresale() public onlyTeam { presaleLive = !presaleLive;'
+  says: 'the team can turn it on with togglePresale'
+  for: [what, evidence-2, notes]
+- id: shut-team
+  call: '0x3197314b6fe911e0f5f26193ddd161e1bfd18280'
+  fn: 'teamMap(address)(bool)'
+  args: ['0x2498281f2f30a5aef5de4411dad21978eab969d2']
+  is: true
+  says: 'the deployer is on the team'
+  for: [what, notes]
+- id: shut-team-code
+  code: '0x2498281f2f30a5aef5de4411dad21978eab969d2'
+  is: 'empty'
+  says: 'that team member is an account without code'
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -112,12 +144,12 @@ related: []
 
 ## What happens
 
-HunkyHeroes checks an ECDSA signature in legitSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setMsgSigner changes the signer.
+HunkyHeroes's herolistMint checks the stored signer's ECDSA signature, and at the block herolistMint is shut: the presale is off. The team can turn it on; then a signer that takes real code breaks herolistMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [legitSigner](https://etherscan.io/address/0x3197314b6fe911e0f5f26193ddd161e1bfd18280#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setMsgSigner](https://etherscan.io/address/0x3197314b6fe911e0f5f26193ddd161e1bfd18280#code) changes the signer.
+- [setMsgSigner and togglePresale](https://etherscan.io/address/0x3197314b6fe911e0f5f26193ddd161e1bfd18280#code) change the signer and reopen herolistMint, which is shut at the block.
 - The signer at the block is [0x2498…69d2](https://etherscan.io/address/0x2498281f2f30a5aef5de4411dad21978eab969d2), an account without code.
 
 ## Reviewer notes
@@ -130,7 +162,7 @@ legitSigner (contracts/HunkyHeroes.sol, line 274) recovers a signer on line 287 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: presaleLive() is false, so herolistMint reverts in presaleIsLive (line 62). A team member can turn it on with togglePresale (line 183); the deployer 0x2498…69d2, an account without code that has sent transactions, is one. The path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -138,3 +170,4 @@ legitSigner (contracts/HunkyHeroes.sol, line 274) recovers a signer on line 287 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

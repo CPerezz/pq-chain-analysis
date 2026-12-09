@@ -4,7 +4,7 @@ format: 2
 title: 'GameToken: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The whitelist and sale are closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,52 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x4e1bb01ee7a835629d15cfc43d0c7feeede18353'
+  file: 'GameToken.sol'
+  line: 53
+  has: 'require(whitelistOpen, "Whitelist minting is not open");'
+  says: 'whitelistMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x4e1bb01ee7a835629d15cfc43d0c7feeede18353'
+  fn: 'whitelistOpen()(bool)'
+  is: false
+  says: 'whitelistOpen at the block: whitelistMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x4e1bb01ee7a835629d15cfc43d0c7feeede18353'
+  file: 'GameToken.sol'
+  lines: [103, 104]
+  has: 'function toggleWhitelist() external onlyOwner { whitelistOpen = !whitelistOpen;'
+  says: 'the owner can open one with toggleWhitelist'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x4e1bb01ee7a835629d15cfc43d0c7feeede18353'
+  fn: 'owner()(address)'
+  is: '0x96c80ab80a920efd32485bc2fb9dfec601f357e6'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-flag-2
+  call: '0x4e1bb01ee7a835629d15cfc43d0c7feeede18353'
+  fn: 'saleOpen()(bool)'
+  is: false
+  says: 'the sale is closed'
+  for: [what, notes]
+- id: shut-also-1
+  source: '0x4e1bb01ee7a835629d15cfc43d0c7feeede18353'
+  file: 'GameToken.sol'
+  line: 68
+  has: 'require(saleOpen, "Minting is not open");'
+  says: 'mint, another signed entry, reverts unless this holds'
+  for: [what, notes]
+- id: shut-also-1-setter
+  source: '0x4e1bb01ee7a835629d15cfc43d0c7feeede18353'
+  file: 'GameToken.sol'
+  lines: [99, 100]
+  has: 'function toggleSale() external onlyOwner { saleOpen = !saleOpen;'
+  says: 'the owner can reopen mint'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -87,12 +133,12 @@ related: []
 
 ## What happens
 
-GameToken checks an ECDSA signature in matchAddresSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+GameToken's whitelistMint checks the stored signer's ECDSA signature, and at the block whitelistMint is shut: the whitelist and sale are closed. The owner can open one; then a signer that takes real code breaks whitelistMint. The signer can be replaced first.
 
 ## Evidence
 
 - [matchAddresSigner](https://etherscan.io/address/0x4e1bb01ee7a835629d15cfc43d0c7feeede18353#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0x4e1bb01ee7a835629d15cfc43d0c7feeede18353#code) changes the signer; only the owner can call it.
+- [setSignerAddress and toggleWhitelist](https://etherscan.io/address/0x4e1bb01ee7a835629d15cfc43d0c7feeede18353#code) change the signer and reopen whitelistMint, which is shut at the block.
 - The address recovered in its latest signature check on record is [0xbda7…2ec1](https://etherscan.io/address/0xbda703092c8daee2e2bd651b9482d5a75d332ec1), an account without code.
 
 ## Reviewer notes
@@ -105,7 +151,7 @@ matchAddresSigner (contracts/GameToken.sol, line 44) recovers a signer on line 4
 
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-03-28, recovering 0xbda7…2ec1; 138 transactions called the address in the 90 days before the block. 3 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: whitelistOpen() and saleOpen() are false, so whitelistMint (line 53) and mint revert. The owner, an account without code that has sent transactions, can open them with toggleWhitelist (line 103) or the sale toggle; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +159,4 @@ matchAddresSigner (contracts/GameToken.sol, line 44) recovers a signer on line 4
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

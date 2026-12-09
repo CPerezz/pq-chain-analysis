@@ -4,7 +4,7 @@ format: 2
 title: 'Itsuki: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'No sale is active at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,38 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x25692da406889bf4db93f921063d9bc952bd01d0'
+  file: 'Itsuki.sol'
+  line: 103
+  has: 'require(allowlistSaleActive || publicSaleActive, "not ready for sale");'
+  says: 'getNFT reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x25692da406889bf4db93f921063d9bc952bd01d0'
+  fn: 'allowlistSaleActive()(bool)'
+  is: false
+  says: 'allowlistSaleActive at the block: getNFT is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x25692da406889bf4db93f921063d9bc952bd01d0'
+  file: 'Itsuki.sol'
+  lines: [189, 190]
+  has: 'function setallowlistSale(bool _state) external onlyOwner { allowlistSaleActive = _state;'
+  says: 'the owner can turn one on with setallowlistSale'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x25692da406889bf4db93f921063d9bc952bd01d0'
+  fn: 'owner()(address)'
+  is: '0x6e4003d26ee66c57143d7693386954881bcf01c0'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-flag-2
+  call: '0x25692da406889bf4db93f921063d9bc952bd01d0'
+  fn: 'publicSaleActive()(bool)'
+  is: false
+  says: 'the public sale is off'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -86,12 +118,12 @@ related: []
 
 ## What happens
 
-Itsuki accepts a call to getNFT only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. SetSignerAddress changes the signer.
+Itsuki's getNFT checks the stored signer's ECDSA signature, and at the block getNFT is shut: neither the allowlist nor the public sale is active. The owner can turn one on; then a signer that takes real code breaks getNFT. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [getNFT](https://etherscan.io/address/0x25692da406889bf4db93f921063d9bc952bd01d0#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [SetSignerAddress](https://etherscan.io/address/0x25692da406889bf4db93f921063d9bc952bd01d0#code) changes the signer; only the owner can call it.
+- [SetSignerAddress and setallowlistSale](https://etherscan.io/address/0x25692da406889bf4db93f921063d9bc952bd01d0#code) change the signer and reopen getNFT, which is shut at the block.
 - The address recovered in its latest signature check on record is [0x95e8…dd5d](https://etherscan.io/address/0x95e85283ef094097b1b1638074594ba234c0dd5d), an account without code.
 
 ## Reviewer notes
@@ -104,7 +136,7 @@ getNFT (contracts/Itsuki.sol, line 94) recovers a signer on line 106 and tests i
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-07-26, recovering 0x95e8…dd5d; 44 transactions called the address in the 90 days before the block.
+- The signature path is dormant: allowlistSaleActive() is false at the block, so getNFT reverts (line 103). The owner, an account without code that has sent transactions, can turn one on with setallowlistSale (line 189); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +144,4 @@ getNFT (contracts/Itsuki.sol, line 94) recovers a signer on line 106 and tests i
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

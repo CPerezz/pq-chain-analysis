@@ -4,7 +4,7 @@ format: 2
 title: 'HolyHeroes: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale is not active at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x07511e88628f990d0ada3c446da3859833a0798f'
+  file: 'HolyHeroes.sol'
+  line: 1067
+  has: 'require(preSaleIsActive(), "Pre-sale is not active.");'
+  says: 'preSaleMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x07511e88628f990d0ada3c446da3859833a0798f'
+  fn: 'preSaleIsActive()(bool)'
+  is: false
+  says: 'preSaleIsActive at the block: preSaleMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x07511e88628f990d0ada3c446da3859833a0798f'
+  file: 'HolyHeroes.sol'
+  lines: [1027, 1028]
+  has: 'function setPreSaleStart(uint32 timestamp) public onlyOwner { preSaleStart = timestamp;'
+  says: 'the owner can set a new start with setPreSaleStart'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x07511e88628f990d0ada3c446da3859833a0798f'
+  fn: 'owner()(address)'
+  is: '0x8c349e3c568f2f69a736c76b6a239280ea1cc4c8'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -87,12 +113,12 @@ related: []
 
 ## What happens
 
-HolyHeroes checks an ECDSA signature in isValidAccessMessage and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+HolyHeroes's preSaleMint checks the stored signer's ECDSA signature, and at the block preSaleMint is shut: the presale is not active. The owner can set a new start; then a signer that takes real code breaks preSaleMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [isValidAccessMessage](https://etherscan.io/address/0x07511e88628f990d0ada3c446da3859833a0798f#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0x07511e88628f990d0ada3c446da3859833a0798f#code) changes the signer; only the owner can call it.
+- [setSignerAddress and setPreSaleStart](https://etherscan.io/address/0x07511e88628f990d0ada3c446da3859833a0798f#code) change the signer and reopen preSaleMint, which is shut at the block.
 - The address recovered in its latest signature check on record is [0xbc4f…5401](https://etherscan.io/address/0xbc4f847004fa914f6fe82bea27a9dfbdbe295401), an account without code.
 
 ## Reviewer notes
@@ -105,7 +131,7 @@ isValidAccessMessage (HolyHeroes.sol, line 1043) recovers a signer on line 1045 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-01-13, recovering 0xbc4f…5401; 32 transactions called the address in the 90 days before the block.
+- The signature path is dormant: preSaleIsActive() is false at the block, so preSaleMint reverts (line 1067). The owner, an account without code that has sent transactions, can set a new start with setPreSaleStart (line 1027); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +139,4 @@ isValidAccessMessage (HolyHeroes.sol, line 1043) recovers a signer on line 1045 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

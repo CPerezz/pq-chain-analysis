@@ -4,7 +4,7 @@ format: 2
 title: 'Fortuna: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Both sales are off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -75,6 +75,45 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xedb9b9bc535684287899182683fe3152919734a9'
+  file: 'Fortuna.sol'
+  line: 269
+  has: 'require(SALE_PRIVATE_STARTED_AT > 0, ''FRTN: sale should be active'');'
+  says: 'mintPresale reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x8e33f53bd5946cf33906678be90302b7f80f6a85'
+  fn: 'SALE_PRIVATE_STARTED_AT()(uint256)'
+  is: 0
+  says: 'SALE_PRIVATE_STARTED_AT at the block: mintPresale is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xedb9b9bc535684287899182683fe3152919734a9'
+  file: 'Fortuna.sol'
+  lines: [342, 348]
+  has: 'function setState(bool publicSaleState_, bool privateSaleState_) external onlyOwner {'
+  says: 'the owner can turn one on with setState'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x8e33f53bd5946cf33906678be90302b7f80f6a85'
+  fn: 'owner()(address)'
+  is: '0x5af2b834b4934567ecfb09b8c4a3b9ef570c62ec'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-flag-2
+  call: '0x8e33f53bd5946cf33906678be90302b7f80f6a85'
+  fn: 'SALE_PUBLIC_STARTED_AT()(uint256)'
+  is: 0
+  says: 'the public sale is off'
+  for: [what, notes]
+- id: shut-also-1
+  source: '0xedb9b9bc535684287899182683fe3152919734a9'
+  file: 'Fortuna.sol'
+  line: 284
+  has: 'require(SALE_PUBLIC_STARTED_AT > 0, ''FRTN: sale should be active'');'
+  says: 'mint, another signed entry, reverts unless this holds'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -88,12 +127,12 @@ related: []
 
 ## What happens
 
-Fortuna checks an ECDSA signature in _mintBase and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setVerifier changes the signer.
+Fortuna's mintPresale checks the stored signer's ECDSA signature, and at the block mintPresale is shut: both sales are off. The owner can turn one on; then a signer that takes real code breaks mintPresale. The signer can be replaced first. Its other signed function, mint, is shut too.
 
 ## Evidence
 
 - [_mintBase](https://etherscan.io/address/0xedb9b9bc535684287899182683fe3152919734a9#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setVerifier](https://etherscan.io/address/0xedb9b9bc535684287899182683fe3152919734a9#code) changes the signer; only the owner can call it.
+- [setVerifier and setState](https://etherscan.io/address/0x8e33f53bd5946cf33906678be90302b7f80f6a85#code) change the signer and reopen mintPresale, which is shut at the block.
 - The address recovered in its latest signature check on record is [0x33af…b9d6](https://etherscan.io/address/0x33afb45a9b2a0b679d17e4db80891ffdbd68b9d6), an account without code.
 
 ## Reviewer notes
@@ -106,7 +145,7 @@ _mintBase (contracts/Fortuna.sol, line 236) recovers a signer on line 257 and te
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-05-16, recovering 0x33af…b9d6; 8 transactions called the address in the 90 days before the block.
+- The signature path is dormant: SALE_PRIVATE_STARTED_AT() and SALE_PUBLIC_STARTED_AT() are 0, so mintPresale (line 269) and mint (line 284) revert before their signed mint. The owner, an account without code that has sent transactions, can turn them on with setState (line 342); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -114,3 +153,4 @@ _mintBase (contracts/Fortuna.sol, line 236) recovers a signer on line 257 and te
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.

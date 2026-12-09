@@ -4,7 +4,7 @@ format: 2
 title: 'KryptoriaAlphaHeroes: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The collection is not revealed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +84,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x71455652c9641bb4f9dba27491b745988c064da3'
+  file: 'KryptoriaAlphaHeroes.sol'
+  line: 3666
+  has: 'require(_revealed, "only allowed to update after reveal");'
+  says: 'updateTokenURI reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x4d33b3cbd5c8971a67d8f555c73a7ca740c498bd'
+  fn: '_revealed()(bool)'
+  is: false
+  says: '_revealed at the block: updateTokenURI is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x71455652c9641bb4f9dba27491b745988c064da3'
+  file: 'KryptoriaAlphaHeroes.sol'
+  lines: [3542, 3543]
+  has: 'function reveal() external onlyOwner { _revealed = true;'
+  says: 'the owner can reveal it with reveal'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x4d33b3cbd5c8971a67d8f555c73a7ca740c498bd'
+  fn: 'owner()(address)'
+  is: '0x98bf8269d5f80ba862320ea0204257723bcc3c2a'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -97,12 +123,12 @@ related: []
 
 ## What happens
 
-KryptoriaAlphaHeroes checks an ECDSA signature in isValidURI and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setPlatformAddress changes the signer.
+KryptoriaAlphaHeroes's updateTokenURI checks the stored signer's ECDSA signature and is shut at the block: the collection is not revealed. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [isValidURI](https://etherscan.io/address/0x71455652c9641bb4f9dba27491b745988c064da3#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setPlatformAddress](https://etherscan.io/address/0x71455652c9641bb4f9dba27491b745988c064da3#code) changes the signer; only the owner can call it.
+- [setPlatformAddress and reveal](https://etherscan.io/address/0x4d33b3cbd5c8971a67d8f555c73a7ca740c498bd#code) change the signer and reopen updateTokenURI, which is shut at the block.
 - The signer at the block is [0x55bf…e861](https://etherscan.io/address/0x55bf8ba0eca5e367f86db3def773aed95e9ee861), an account without code.
 
 ## Reviewer notes
@@ -115,7 +141,7 @@ isValidURI (KryptoriaAlphaHeroes.sol, line 3694) recovers a signer on line 3700 
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 5 transactions called the address in the 90 days before the block.
+- The signature path is dormant: _revealed() is false at the block, so updateTokenURI reverts (line 3666). The owner, an account without code that has sent transactions, can reveal it with reveal (line 3542); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -123,3 +149,4 @@ isValidURI (KryptoriaAlphaHeroes.sol, line 3694) recovers a signer on line 3700 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.
