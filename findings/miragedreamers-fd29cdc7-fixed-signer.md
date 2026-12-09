@@ -4,8 +4,7 @@ format: 2
 title: 'mirageDreamers: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: The coupon phases are over. If the owner sets an earlier phase, a signer with real code breaks coupon mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +83,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0xfd29cdc7868cacece537571bd0c879df55f2bc51'
+  file: 'mirageDreamers.sol'
+  line: 2049
+  has: 'require(phase >= salePhase.memberSale && phase < salePhase.publicSale, "Not in member sale phase");'
+  says: 'intelligentMint, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xfd29cdc7868cacece537571bd0c879df55f2bc51'
+  fn: 'phase()(uint8)'
+  is: 4
+  says: 'At the block phase() is 4, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xfd29cdc7868cacece537571bd0c879df55f2bc51'
+  file: 'mirageDreamers.sol'
+  lines:
+  - 1999
+  - 2001
+  has: 'function updateMintStatus(salePhase phase_) external onlyOwner {'
+  says: 'The owner can set an earlier phase with updateMintStatus'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xfd29cdc7868cacece537571bd0c879df55f2bc51'
+  fn: 'owner()(address)'
+  is: '0x1db7f1e160b9e2faddd8a1a4fcd0bd09b9190305'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -91,18 +130,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(phase >= salePhase.memberSale && phase < salePhase.publicSale, \"Not in mem) that fails at the block ( fn: 'phase()(uint8)'  is: 4 ); the owner, an account without code, can reopen it ('function updateMintStatus(salePhase phase_) external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "ffcf385415e9bdf75f6c6e18feed753f71b1871e0420c291d2d1a9317363b852"
 related: []
 ---
 
 ## What happens
 
-mirageDreamers checks an ECDSA signature in _isVerifiedCoupon and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+mirageDreamers checks the signer's ECDSA signature for coupon mints, but the sale is in its public phase. The owner can set an earlier phase; then a signer that takes real code breaks coupon mints. EIP-7702 delegations still work.
 
 ## Evidence
 
 - [_isVerifiedCoupon](https://etherscan.io/address/0xfd29cdc7868cacece537571bd0c879df55f2bc51#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0xfd29cdc7868cacece537571bd0c879df55f2bc51#code); the verified source has no function that writes it afterwards.
+- The signer is written [at deployment](https://etherscan.io/address/0xfd29cdc7868cacece537571bd0c879df55f2bc51#code) and nothing rewrites it; the coupon phases are over, and the owner can set an earlier phase with updateMintStatus.
 - The address recovered in its latest signature check on record is [0x1539…3623](https://etherscan.io/address/0x1539330800eb03c4da74cdd25c5dad03a7ec3623), an account without code.
 
 ## Reviewer notes
@@ -115,7 +160,7 @@ _isVerifiedCoupon (mirageDreamers.sol, line 2105) recovers a signer on line 2106
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-09-05, recovering 0x1539…3623; 8 transactions called the address in the 90 days before the block.
+- The signature path is dormant: phase() is 4, publicSale, so intelligentMint, the signed entry, reverts at line 2049. The owner, an account without code that has sent transactions, can set an earlier phase with updateMintStatus (line 1999); the path is not closed for good. The other coupon entries need the presale or open-sale phase below publicSale (lines 2064, 2076), so they are shut the same way.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -123,3 +168,4 @@ _isVerifiedCoupon (mirageDreamers.sol, line 2105) recovers a signer on line 2106
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

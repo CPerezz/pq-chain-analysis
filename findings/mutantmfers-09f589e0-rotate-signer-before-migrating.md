@@ -4,7 +4,7 @@ format: 2
 title: 'MutantMfers: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The sale is off. If the owner turns it on, a signer with real code breaks free claims.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x09f589e03381b767939ce118a209d474cc6d52fc'
+  file: 'MutantMfers.sol'
+  line: 1365
+  has: 'require( isActive,                            "Sale must be active to mint 3DMutantMfers" );'
+  says: 'freeClaimMint, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x09f589e03381b767939ce118a209d474cc6d52fc'
+  fn: 'isActive()(bool)'
+  is: false
+  says: 'At the block isActive() is false, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x09f589e03381b767939ce118a209d474cc6d52fc'
+  file: 'MutantMfers.sol'
+  lines:
+  - 1498
+  - 1500
+  has: 'function setActive(bool isActive_) external onlyOwner {'
+  says: 'The owner can turn it on with setActive'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x09f589e03381b767939ce118a209d474cc6d52fc'
+  fn: 'owner()(address)'
+  is: '0x307ead9d76b49390f9bfa9293bd5c6367798033b'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,18 +129,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require( isActive,                            \"Sale must be active to mint 3DMutan) that fails at the block ( fn: 'isActive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function setActive(bool isActive_) external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "e3fce9f4198e5c86e8795c83a40b458f9b92c5bc468112645a777710500e0f1a"
 related: []
 ---
 
 ## What happens
 
-MutantMfers checks an ECDSA signature in verifySender and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+MutantMfers checks the signer's ECDSA signature for free claims, but the sale is off. The owner can turn it on; then a signer that takes real code breaks free claims. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [verifySender](https://etherscan.io/address/0x09f589e03381b767939ce118a209d474cc6d52fc#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0x09f589e03381b767939ce118a209d474cc6d52fc#code) changes the signer; only the owner can call it.
+- [setSignerAddress and setActive](https://etherscan.io/address/0x09f589e03381b767939ce118a209d474cc6d52fc#code) change the signer and turn the sale on, which is off; only the owner can call them.
 - The signer at the block is [0x3d38…ae38](https://etherscan.io/address/0x3d38ded5bc03df67f189448417ffc4734078ae38), an account without code.
 
 ## Reviewer notes
@@ -113,7 +159,7 @@ verifySender (MutantMfers.sol, line 1384) recovers a signer on line 1398 and tes
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-05-05, recovering 0x3d38…ae38; 8 transactions called the address in the 90 days before the block.
+- The signature path is dormant: isActive() is false, so freeClaimMint, the signed entry, reverts at line 1365. The owner, an account without code that has sent transactions, can turn it on with setActive (line 1498); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +167,4 @@ verifySender (MutantMfers.sol, line 1384) recovers a signer on line 1398 and tes
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
