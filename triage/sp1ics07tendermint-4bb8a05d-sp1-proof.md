@@ -5,7 +5,7 @@ title: 'This IBC light client trusts quantum-forgeable SP1 proofs of the Cosmos 
 status: candidate
 severity: LOW
 justification: 'A forged proof lets the IBC router release bridged escrow; the router''s authority can migrate the client.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

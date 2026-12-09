@@ -5,7 +5,7 @@ title: Supra price reports pass on a BLS committee key a quantum computer can re
 status: candidate
 severity: LOW
 justification: A recovered committee key forges any price; the owner, one account, can upgrade this verifier or repoint the pull.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

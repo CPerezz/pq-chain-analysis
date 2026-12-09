@@ -128,7 +128,7 @@ set its status, check it with `--stamp`, and open a pull request with that one c
 | `duplicate_of`, `repro` | | As in "Levels" |
 | `checks[]` | see "Checks" | What `tools/verify.py` re-runs. Not shown |
 | `sources[]` | `study`, `who`, `date`, `by`, `verdict`, `rating`, `pattern` | One entry per study or reporter that found or checked this card's issue, the card's own `study` first (with no study: whoever reports it, and the entry names none): another issue a study finds on the same contract is a card of its own, never a source here. An entry from another study names the `pattern` it found or checked, which is this card's. `by` is `ai-assisted`, `project-team` or `other` |
-| `reviews[]` | `who`, `date`, `by`, `verdict`, `rating`, `note`, `claims` | Checks by someone other than the reporter. `claims` is written only by `tools/verify_card.py --stamp` and `review.file`: the SHA-256 of what the card claimed when that check accepted it (everything but its id, `sources`, `reviews`, `related` and History), which is how the gate knows a card was checked as it is now |
+| `reviews[]` | `who`, `date`, `by`, `verdict`, `rating`, `note`, `claims` | Checks by someone other than the reporter. `claims` is written only by `tools/verify_card.py --stamp` and `review.file`: the SHA-256 of what the card claimed when that check accepted it (everything but its id, `sources`, `reviews`, `related`, History and the category, which is the pattern's), which is how the gate knows a card was checked as it is now |
 | `related` | ids | Other findings on the same contract or code |
 
 ### Body

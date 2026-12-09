@@ -5,7 +5,7 @@ title: Supra's pull oracle delivers a price batch once a BN254 BLS signature ver
 status: candidate
 severity: LOW
 justification: A recovered committee key forges any batch the pull returns; its owner, one account, can repoint or upgrade it.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

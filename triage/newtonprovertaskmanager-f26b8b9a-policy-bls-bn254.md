@@ -5,7 +5,7 @@ title: Newton policy approvals rest on BN254 BLS quorums a quantum attacker coul
 status: candidate
 severity: LOW
 justification: A forged quorum only lets a wallet move its own liquidity past the policy; the owner Safe can swap the verifier. LOW.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

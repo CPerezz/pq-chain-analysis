@@ -5,7 +5,7 @@ title: Forecast's settling hour rests on a BLS key a quantum attacker could reco
 status: candidate
 severity: CRITICAL
 justification: A drand key holder learns each book's settling hour early and times a price push to it; nothing can change.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08
