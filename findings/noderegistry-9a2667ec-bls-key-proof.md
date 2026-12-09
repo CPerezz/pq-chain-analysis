@@ -88,7 +88,7 @@ checks:
   line: 52
   has: "/// @title Covenants — NodeRegistry (identity, operator binding, IBE keys, markup)"
   says: the verified source names the Covenants protocol
-  for: [notes]
+  for: [notes, project]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
@@ -101,6 +101,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: registerNode and rotateKey call _verifyPop (NodeRegistry.sol:362,412), a Schnorr check with G1MSM 0x0c and no pairing; a key is marked mpkUsed for good"
   claims: "493b393fc2369552a5712eda0ac7a478b728e19b7fb2d4301022ff4024712ef4"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project: covenants` is now backed by the existing `author` source check (line 52: \"/// @title Covenants \u2014 NodeRegistry (identity, operator binding, IBE keys, marku\"), which re-runs ok at the block."
+  claims: "33807ee83797bfa73194bb54bfbdd4bc75a92b6fa73ea8aaf1ff2998946f6760"
 related: []
 ---
 
@@ -144,6 +150,7 @@ Rated LOW: an auxiliary check, nothing to take.
 
 ### History
 
+- 2026-12-09: team name checked for #926: `project` is now backed by the source check quoted above.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #417.
 - 2026-12-09: second reading: the Schnorr proof-of-possession check, the key-burn, the UPGRADER_ROLE Safe; what the

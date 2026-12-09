@@ -13,7 +13,7 @@ block: 26588000
 contract:
   address: "0xc59b0e4de5f1248c1140964e0ff287b192407e0c"
   name: "ConditionalTokens"
-  project: gnosis
+  project:
   label:
   code: verified
   code_url: https://etherscan.io/address/0xc59b0e4de5f1248c1140964e0ff287b192407e0c#code
@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: getCollectionId adds BN254 points with ecAdd, getPositionId hashes only collateral and ID; no owner function, and 6,430 recent splits show it in use."
   claims: "f869760dc7db92cda526b01637ef179511c73bd2a95e52de000daf8bc41e9dc3"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project` was emptied: the verified `ConditionalTokens.sol` names no team in any line and no call names one, so the name has no re-runnable check."
+  claims: "d35500ec19f42c36a23bfdfeb3834850b039f5cc069e5cf1ea4d517ed73bc814"
 related: [conditionaltokens-7a2e8c2e-point-sum-collection-ids, conditionaltokens-51949a17-point-sum-collection-ids, conditionaltokens-e915126e-point-sum-collection-ids]
 ---
 
@@ -151,5 +157,6 @@ This contract holds the collateral of every prediction market built on it. It na
 
 ### History
 
+- 2026-12-09: team name checked for #926: emptied `project: gnosis`. The verified source (`ConditionalTokens.sol`) names no team and no call does; the only record naming Gnosis was the team's own networks.json link, a ref that no check re-runs.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000; mechanism read from the verified source; proposed CRITICAL (pooled funds, immutable, no admin).
 - 2026-12-09: the finder's question is settled and closed. No condition has been prepared here in the 90 days to the block (`conditions-90d`), so no front end creates markets here today; the users at stake are the holders of positions already outstanding, who cannot all redeem while their conditions are unresolved and have no migration path. The rating rests on the contract being immutable with no admin (`no-owner`), not on whether Gnosis reaches the holders.

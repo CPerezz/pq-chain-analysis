@@ -53,7 +53,7 @@ checks:
   line: 19
   has: "* @author Railgun Contributors"
   says: the verified source names Railgun as its author
-  for: [notes]
+  for: [notes, project]
 - id: pairing
   source: "0xc6368d9998ea333b37eb869f4e1749b9296e6d09"
   file: Snark.sol
@@ -93,6 +93,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: transact verifies a BN254 Groth16 proof (RailgunLogic 210, Snark pairing at 8) then pays out (257); proxy unpaused; upgrade only via token vote"
   claims: "d079a39af95052f2ec40c1c2c06a013ec44c340878c1fbc06e63227a0ca55498"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project: railgun` is now backed by the existing `author` source check (line 19: \"* @author Railgun Contributors\"), which re-runs ok at the block."
+  claims: "15fd31c9c88e1ce2210279d08853572a3e01c4e5e0e6420a9d0f504d7f39d6c7"
 related: []
 ---
 
@@ -122,5 +128,6 @@ block 15,314,681. Its EIP-1967 admin is 0x4f8e...65c8, the ProxyAdmin that also 
 
 ### History
 
+- 2026-12-09: team name checked for #926: `project` is now backed by the source check quoted above.
 - 2026-12-09: filed from issue #418 (uncarded app users of the curve census) by parithosh:01a257ba-645f.
 - 2026-12-09: second reading: re-read the pause flag, admin slot, upgrade selector and the ProxyAdmin -> Delegator -> Voting chain at the block, and the verifier and payout lines; rated MEDIUM at step 3 (fix is an upgrade by governance vote).

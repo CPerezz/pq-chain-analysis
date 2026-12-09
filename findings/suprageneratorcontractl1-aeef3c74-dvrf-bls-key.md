@@ -119,7 +119,7 @@ checks:
   line: 7
   has: "/// @author Supra Developer"
   says: "the source names Supra"
-  for: [notes]
+  for: [notes, project]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Rounds pass BLS.verifySingle (BN254 pairing, BLS.sol 44) before the router callback and fee; the router and deposit contract refuse this address and trust 0xb24efe20"
   claims: "3e578fa837ce371538193a81a112e55074fe528999ce3bf41e91578e257aea27"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project: supra` is now backed by the existing `team` source check (line 7: \"/// @author Supra Developer\"), which re-runs ok at the block."
+  claims: "94373204a2e1da712c597f63c4fa204c352c885d758e84c97abe06975c9701e9"
 related: [suprageneratorcontractl1-b24efe20-dvrf-bls-key]
 ---
 
@@ -163,6 +169,7 @@ generateRngCallback (142) runs _generateRngCallback: a whitelisted node (235), a
 
 ### History
 
+- 2026-12-09: team name checked for #926: `project` is now backed by the source check quoted above.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
 - 2026-12-09: checked for #681 by CPerezz:01a257f1; settled the open question: the deposit contract's own generator
