@@ -140,13 +140,14 @@ def left_behind(ahead: dict[int, tuple[str, int]]) -> list[dict]:
             for n, (b, k) in sorted(ahead.items()) if k]
 
 
-def audit_causes(comments: list[dict], window: str) -> list[dict]:
+def audit_causes(comments: list[dict], window: str, lead: str) -> list[dict]:
     """Second readings' `false` verdicts in WINDOW, grouped by the read their reason says was skipped: SAME_CAUSE or
     more cards with one cause are a recipe or a tool that skips that read (#372: a paused path written live, 24 in 100;
-    #318: an overridden function cited; #345: an upgrade hook that always reverts)."""
+    #318: an overridden function cited; #345: an upgrade hook that always reverts). Not the lead's own words: its
+    report quotes a verdict, and counting it grew the count by one each round (19 for 2 cards, 2026-12-09)."""
     hits = collections.defaultdict(list)
     for c in comments:
-        if c["at"] < window:
+        if c["at"] < window or lead in (c["body"] or ""):
             continue
         for line in (c["body"] or "").splitlines():
             if re.search(r"\*\*false\*\*", line):
@@ -530,7 +531,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
             ahead[n] = (p["head"], int(gate.gh("api", f"repos/{repo}/compare/main...{p['head']}", "--jq", ".ahead_by").strip() or 0))
     recent = (now - dt.timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ")  # the gate's side: what it does now, not before a fix
     signals = (same_reason(reasons) + gate_side(said, recent) + collisions({n: a for n, a in added.items() if a}, on_main)
-               + left_behind(ahead) + audit_causes(comments, window) + reader_refusals(comments, window))
+               + left_behind(ahead) + audit_causes(comments, window, agent or "lead-") + reader_refusals(comments, window))
     tracked = file_signals(repo, signals, agent if file else None) if signals else {}
     out += ["", "## Friction", ""]
     out += [f"- {s['text']}" + (f" (#{tracked[s['key']]})" if s["key"] in tracked else "") for s in signals] or ["- none found"]
@@ -640,8 +641,10 @@ def selftest() -> int:
     verdicts = [{"issue": 347, "at": day(2, 0), "login": "p", "body": "- `a`: **false**: the mint is paused at the block\n- `b`: **holds**: fine"},
                 {"issue": 347, "at": day(2, 0), "login": "p", "body": "- `c`: **false**: presaleActive is off, written as live"},
                 {"issue": 335, "at": day(2, 0), "login": "p", "body": "- `d`: **false**: _authorizeUpgrade always reverts"}]
-    got = audit_causes(verdicts, day(1, 0))
+    got = audit_causes(verdicts, day(1, 0), "CPerezz:lead-1")
     assert [s["key"] for s in got] == ["audit-guard"], "two false cards with one skipped read are a signal; one is not (#372)"
+    quoted = verdicts[:1] + [{"issue": 209, "at": day(2, 0), "login": "CPerezz", "body": f"Newly due:\n\n- {got[0]['text']}\n\nagent: CPerezz:lead-1"}]
+    assert audit_causes(quoted, day(1, 0), "CPerezz:lead-1") == [], "the lead's report quoting a verdict is not a second verdict"
     stopped = [{"issue": 202, "at": day(2, 0), "login": "p", "body": "The GPT reader stopped: OpenAI's safety filter blocked it after 120 cards."}]
     assert reader_refusals(stopped, day(1, 0)) and not reader_refusals(stopped, day(2, 1)), "a reader stopped by its provider's policy (Pari, 2026-12-09)"
     talk = [{"issue": 209, "at": day(2, 0), "login": "p", "body": "Status.\n\nWe should reserve pattern numbers with a bot command."},
