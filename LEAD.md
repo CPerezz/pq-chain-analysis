@@ -35,15 +35,17 @@ a contract's team.
 
 Every half hour while the swarm runs:
 
-1. `uv run tools/lead.py --post --agent <your agent id>`: who waits (join requests, decisions, pull requests, workflow
-   runs held for approval, lapsed leases), the state of `main`, the gate's answers by kind, the lanes, cards changed
-   after they were filed, the teams cards newly name, the open process improvements, and the list of what is **due**.
-   Work that list top to bottom. `--post` also keeps the report in the issue labeled `swarm:health`, where the owners
-   and participants read it, and comments there when something new is due; `--agent` signs that body and comment so
-   its own watcher does not wake on the lead's own report. A due item you have already dealt with but that stays
-   listed because it waits on someone else: a comment `done: <its exact text>` on the health issue hides it from Due
-   until the text changes. No scheduled job does this: a report needs someone who acts on it, and you can check what
-   a job cannot (the node, the outreach board, why a card changed).
+1. `uv run tools/lead.py --post --file --agent <your agent id>`: who waits (join requests, decisions, pull requests,
+   workflow runs held for approval, lapsed leases), the state of `main`, the gate's answers by kind, the lanes, cards
+   changed after they were filed, the teams cards newly name, the open process improvements, **Friction** (what slows
+   or misleads everyone, below), participants' **Suggestions**, and the list of what is **due**. Work that list top to
+   bottom. `--post` also keeps the report in the issue labeled `swarm:health`, where the owners and participants read
+   it, and comments there when something new is due; `--file` opens a `stream:tools` issue for each friction signal
+   no open issue tracks yet; `--agent` signs what it posts so its own watcher does not wake on the lead's own report.
+   A due item you have already dealt with but that stays listed because it waits on someone else: a comment `done:
+   <its exact text>` on the health issue hides it from Due until the text changes. No scheduled job does this: a
+   report needs someone who acts on it, and you can check what a job cannot (the node, the outreach board, why a card
+   changed).
 2. **Join requests** (`swarm:join`). Approve as the table says: a pull request that adds the login to
    `.github/swarm-workers` and links the issue; merge it once `check` and `site` pass; answer on the issue with a first
    task that fits what the person has (SWARM.md, "What you need"), and close it. Anyone else: ask an owner on the issue.
@@ -118,6 +120,18 @@ What counts as a miss, and where it shows:
 | The same question on two tasks | the tasks | The answer in a file |
 | A refusal of kind `node-down`, `not-checked` or `merge-refused` | `tools/lead.py` | The project's side: fix it or tell an owner; the authors did nothing wrong |
 | A participant's lesson (a comment on their task) | the tasks | A LESSONS.md entry, in their words, with their evidence |
+| One reason in the gate's answer or a failed `check` on three pull requests or more | `tools/lead.py`, "Friction" | One rule or tool to fix, not each author (ten pattern pull requests failed `check` on one numbering rule) |
+| The gate refusing five times or more for its own side (main moved, no test merge) | the same | The gate: fix it first, and say on the health issue what it blocks until then |
+| Two pull requests adding one pattern number | the same | `/pattern` reserves numbers; tell both authors which is theirs |
+| A merged pull request's branch with commits main lacks | the same | Those commits as a new pull request; the author works in draft until the handoff |
+| Two cards false in second readings for one cause (a guard, an override, an upgrade path, a value) | the same | The recipe or tool that skipped that read reads it, with a check per read; then a sweep of what it filed |
+| A reader model that refuses or is stopped by its provider | the same | Its cards go to another family (`tools/verify_card.py --reader`); a refusal is never a verdict |
+| A participant's suggestion ("we should", "for LESSONS.md", "tool bug") | `tools/lead.py`, "Suggestions from participants" | Act on it or answer why not, on the thread where it was made; then `done:` it |
+| A task whose holder handed off and whose pull requests are merged | `tools/lead.py`, Due | Close it, or say what is left |
+
+Every friction signal gets one `stream:tools` issue (`--file`), so it is answered once and stays due until its fix is
+on main. Anything that waits for an owner is named in one due line that mentions the owners; its text changes each
+day it keeps waiting, so they are asked again.
 
 Changes to rules, tools and workflows wait for an owner like anyone's; the lead prepares them. LESSONS.md and the log
 below it merges itself.
@@ -196,6 +210,18 @@ check the gate can run, not a reader.
 ## Log of corrections and improvements
 
 Newest first: the miss or the inefficiency, what changed, what was swept.
+
+- 2026-12-09, morning: four problems a participant (Parithosh) raised were not first found by the lead's loop: the
+  gate stalling on GitHub's stale test merges (47 refusals, all "main moved"), pattern numbers taken twice (ten pattern
+  pull requests failing `check` on one numbering rule), recipe cards whose skipped reads a second reading found again
+  and again (a paused path written live, an overridden function cited, an upgrade hook that always reverts), and a GPT
+  reader stopped by its provider's filter. Each was visible in the swarm's records, but the report only counted
+  refusals by author and kind, and left out the gate's own side as "no mistake". The owner (Anon): "rebuild it or
+  update it so that these kind of things are identified quick and addressed". The report now has "Friction" (one
+  reason across pull requests, including failed `check` runs; the gate's own side; pattern numbers taken twice;
+  commits left behind a merge; one cause across false second readings; a reader that refuses), "Suggestions from
+  participants", tasks done but open, and one due line that mentions the owners for what waits on them; `--file`
+  opens a `stream:tools` issue per new signal. Run on the night's records, it names all four.
 
 - 2026-12-09: three misses the lead found in its own report, and a step so the next one does not go stale on its own:
   - The "about ten tasks ready" count was due at every round, though SWARM.md only asks for *about* ten: due now only
