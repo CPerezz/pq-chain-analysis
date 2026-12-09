@@ -2,7 +2,7 @@
 id: contract-03abd300-signed-shortcut-lost
 format: 2
 title: Owner of this smart account loses signed operations if it takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: The owner loses only the signed way, and only by moving its own account to real code; a direct call still works.
 category: migration-notice
@@ -13,7 +13,7 @@ block: 26590000
 contract:
   address: "0x03abd300003773baf64026528e082c70f61bb79d"
   name: FortuneFiProxy
-  project: fortunefi
+  project:
   label:
   code: decompiled
   code_url: code/d030894649755495aaaa6e5bdfc9f88e5fe22f92279e24ed3a3bfeb57d6e2ab9.sol
@@ -134,7 +134,7 @@ related: []
 
 ## What happens
 
-This FortuneFi account runs user operations signed by its owner with ECDSA (no ERC-1271 route), but the owner can also call execute directly. If the owner's account takes real code, its signed user operations stop; the direct call keeps moving its funds.
+This account, named FortuneFiProxy by its own source, runs user operations signed by its owner with ECDSA (no ERC-1271 route), but the owner can also call execute directly. If the owner's account takes real code, its signed user operations stop; the direct call keeps moving its funds.
 
 ## Evidence
 

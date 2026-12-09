@@ -2,7 +2,7 @@
 id: contract-ff467058-signed-shortcut-lost
 format: 2
 title: Owner of this smart account loses signed operations if it takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: The owner loses only the signed way, and only by moving its own account to real code; a direct call still works.
 category: migration-notice
