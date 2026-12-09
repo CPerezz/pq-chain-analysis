@@ -126,7 +126,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25bf3-060b-7013-b9c9-10341d57cc08, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: checks settle it: _credit mints on delivery (c1), eid 30416 ULN needs 2 required DVNs (c4/c5), delegate can switch config (c6); PQ-5 names LayerZero DVNs"
+  claims: "b87a5437a10faf56e865a3e40f7321f02d32ba331e06c1c2f703b4c65a0f5fd6"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a59ba433-dvn-ecdsa-signers

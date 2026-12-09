@@ -82,7 +82,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25bf3-060b-7013-b9c9-10341d57cc08, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: c1's trace shows the endpoint's lzReceive followed by USDC.transfer from its own balance; c2-c5 confirm 1,261 USDC held, 2 required DVNs for eid 30373 and a delegate who can switch them"
+  claims: "221f9b8d9c80484a2e7508cc3f4240b275dbc8522bae5edb9c79eb5fd7adaccb"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a59ba433-dvn-ecdsa-signers

@@ -72,7 +72,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25bf3-060b-7013-b9c9-10341d57cc08, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: Node checks c1\u2013c4 settle every claim: the traced WETH delivery, ReceiveUln302 for eid 30102 with 4 required DVNs and none optional, delegate 0x8e499a9b; PQ-5 names LayerZero DVNs."
+  claims: "72f2bdcd511fcdf0d5ec4a231f318a058a35bd6f20133c15b7f4ba2752ff7047"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

@@ -2,7 +2,7 @@
 id: nestvaultoft-d258029c-dvn-share-mint
 format: 2
 title: "Plume Nest vault mints shares on forgeable DVN signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged delivery mints vault shares redeemable for its USDC; the delegate can switch DVNs."
 category: quantum-exposure
@@ -119,7 +119,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25bf3-060b-7013-b9c9-10341d57cc08, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: c1/r4 source and r3 node check confirm _credit mints shares with no assets and public instantRedeem drains the share token's USDC; c3/c4 confirm 3 required DVNs, fitting PQ-5"
+  claims: "84ba7136a6b3bf7bbce15824384ccadd39e62902d608bed9de52a5b37a298253"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

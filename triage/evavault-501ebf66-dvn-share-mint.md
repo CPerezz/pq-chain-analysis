@@ -126,7 +126,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25bf3-060b-7013-b9c9-10341d57cc08, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: All checks ok: _credit mints on delivery (c1), eid 30332 needs 4 required DVNs (c5), redemption pays from 1,931,237 USDT (r1-r4); PQ-5 names LayerZero DVNs."
+  claims: "324e7003629c76280be3f29c84e7bccc841cfa3ca0b69be6dd30739086b83f85"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

@@ -119,7 +119,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25bf3-060b-7013-b9c9-10341d57cc08, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: Claims settled: _credit mints shares with zero assets (c1, NestVaultOFT.sol:124), eid 30370 delivery needs 3 required DVNs (c3, c4), redeem paths requiresAuth and not public (r3, r4); PQ-5 fits."
+  claims: "6951c60a2493d5c7045e7cc407deda07e2a2cda66ba74d2d2636e10ef4bb40fc"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

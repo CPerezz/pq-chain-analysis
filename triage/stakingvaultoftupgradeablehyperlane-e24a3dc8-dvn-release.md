@@ -106,7 +106,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25bf3-060b-7013-b9c9-10341d57cc08, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: claims settled: c1/c4 show _credit releases the vault's 9,038,251 held sUSN, c6/c7 show eid 30165 needs 3 required DVNs, c8 shows the delegate can switch them; PQ-5 names LayerZero DVNs"
+  claims: "8c76b93409b8209bd51ba3a4a0584bbc3bcaaef05b823527f92b612d22b323c9"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-38654142-dvn-ecdsa-signers
