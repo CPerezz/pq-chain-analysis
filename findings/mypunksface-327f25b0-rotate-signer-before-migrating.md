@@ -4,7 +4,7 @@ format: 2
 title: 'MyPunksFace: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The face sale is sold out. If the admin raises the amount, a signer with real code breaks face claims.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -91,6 +91,69 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x327f25b05a291817fd10bab26053f0eb66c16158'
+  file: 'contracts/MyPunksFace.sol'
+  lines:
+  - 91
+  - 93
+  has: '(faceSale.amountMinted < faceSale.amountSale) &&'
+  says: 'claimFace, the signed entry, reverts unless the face sale has room'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x327f25b05a291817fd10bab26053f0eb66c16158'
+  fn: 'faceSale()(uint32,uint256,uint256,uint256,bool)'
+  is:
+  - 1646528400
+  - 3333
+  - 3333
+  - 2
+  - true
+  says: 'At the block the face sale has 3333 of 3333 minted'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x327f25b05a291817fd10bab26053f0eb66c16158'
+  file: 'contracts/MyPunksFace.sol'
+  lines:
+  - 288
+  - 301
+  has: ') external onlyRole(DEFAULT_ADMIN_ROLE) {'
+  says: 'setFaceSale resets the face-sale amounts and needs the admin role'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: admin
+  call: '0x327f25b05a291817fd10bab26053f0eb66c16158'
+  fn: 'hasRole(bytes32,address)(bool)'
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0xf646c67ef0858e3d5183bdd9f719f83a0ce2799e'
+  is: true
+  says: 'The deployer holds DEFAULT_ADMIN_ROLE'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: room
+  call: '0x327f25b05a291817fd10bab26053f0eb66c16158'
+  fn: 'totalSupply()(uint256)'
+  is: 3339
+  says: 'totalSupply is 3339, below the collection size of 9999'
+  for:
+  - notes
+- id: deployer-code
+  code: '0xf646c67ef0858e3d5183bdd9f719f83a0ce2799e'
+  is: 'empty'
+  says: 'The admin is an account without code'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -98,18 +161,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimFace needs amountMinted < amountSale (line 92) and faceSale has 3333 of 3333; setFaceSale is onlyRole(DEFAULT_ADMIN_ROLE) and the deployer, an account without code, holds it; totalSupply 3339 is below collectionSize. Every claim is backed."
+  claims: "77de4558f068e9fc17aaf62a6659cec144ef1671ddf47df486d03bb3df96acd6"
 related: []
 ---
 
 ## What happens
 
-MyPunksFace checks an ECDSA signature in isMsgValid and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+MyPunksFace checks the stored signer's ECDSA signature for face claims, but the face sale's 3,333 are claimed. The admin can raise the amount; then a signer that takes real code breaks face claims. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [isMsgValid](https://etherscan.io/address/0x327f25b05a291817fd10bab26053f0eb66c16158#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x327f25b05a291817fd10bab26053f0eb66c16158#code) changes the signer; only a role holder can call it.
+- [setSigner and setFaceSale](https://etherscan.io/address/0x327f25b05a291817fd10bab26053f0eb66c16158#code) change the signer and raise the face-sale amount, which is reached; only the admin role can call them.
 - The signer at the block is [0xab0f…b2de](https://etherscan.io/address/0xab0fa36e0c5d9a386cbe369ffa123c731194b2de), an account without code.
 
 ## Reviewer notes
@@ -122,7 +191,7 @@ isMsgValid (contracts/MyPunksFace.sol, line 360) recovers a signer on line 364 a
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-04-11, recovering 0xab0f…b2de; 57 transactions called the address in the 90 days before the block.
+- The signature path is dormant: faceSale() has 3333 of 3333 minted, so claimFace, the signed entry, reverts at lines 91-93. setFaceSale (line 288) needs DEFAULT_ADMIN_ROLE, which the deployer 0xf646...799e, an account without code that has sent transactions, holds; totalSupply (3339) is below the collection size, so a higher amount reopens claims. The path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -130,3 +199,4 @@ isMsgValid (contracts/MyPunksFace.sol, line 360) recovers a signer on line 364 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

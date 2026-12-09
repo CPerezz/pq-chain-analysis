@@ -4,7 +4,7 @@ format: 2
 title: 'NasAcademyXCuriousAddys: replace the signer before it takes real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Both sales are off. If the owner turns one on, a signer with real code breaks signed mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -65,6 +65,55 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-condition
+  source: '0x2695e965e7cbc2089f2a36e120957dad85cb94ff'
+  file: 'contracts/NasAcademy.sol'
+  line: 111
+  has: 'require(isFirstSaleActive || isSecondSaleActive, "SALE_IS_NOT_ACTIVE");'
+  says: 'mint, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x2695e965e7cbc2089f2a36e120957dad85cb94ff'
+  fn: 'isFirstSaleActive()(bool)'
+  is: false
+  says: 'At the block isFirstSaleActive() is false, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x2695e965e7cbc2089f2a36e120957dad85cb94ff'
+  file: 'contracts/NasAcademy.sol'
+  lines:
+  - 69
+  - 71
+  has: 'function setFirstSaleState(bool _firstSaleActiveState) public onlyOwner {'
+  says: 'The owner can turn one on with setFirstSaleState'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x2695e965e7cbc2089f2a36e120957dad85cb94ff'
+  fn: 'owner()(address)'
+  is: '0x16ad4e68c2e1d312c01098d3e1cfc633b90dff46'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: second-state
+  call: '0x2695e965e7cbc2089f2a36e120957dad85cb94ff'
+  fn: 'isSecondSaleActive()(bool)'
+  is: false
+  says: 'The second sale is off too'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -72,18 +121,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(isFirstSaleActive || isSecondSaleActive, \"SALE_IS_NOT_ACTIVE\");') that fails at the block ( fn: 'isFirstSaleActive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function setFirstSaleState(bool _firstSaleActiveState) public onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "187b0bb2988108af756c0c56589358ce380f66d7d7b001b89aba8e62df313b22"
 related: []
 ---
 
 ## What happens
 
-NasAcademyXCuriousAddys checks an ECDSA signature in verifyAddressSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+NasAcademyXCuriousAddys checks the signer's ECDSA signature for signed mints, but both sales are off. The owner can turn one on; then a signer that takes real code breaks signed mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [verifyAddressSigner](https://etherscan.io/address/0x2695e965e7cbc2089f2a36e120957dad85cb94ff#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0x2695e965e7cbc2089f2a36e120957dad85cb94ff#code) changes the signer; only the owner can call it.
+- [setSignerAddress and setFirstSaleState](https://etherscan.io/address/0x2695e965e7cbc2089f2a36e120957dad85cb94ff#code) change the signer and turn a sale on, which are off; only the owner can call them.
 
 ## Reviewer notes
 
@@ -95,7 +150,7 @@ verifyAddressSigner (contracts/NasAcademy.sol, line 95) recovers a signer on lin
 
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: isFirstSaleActive() is false, so mint, the signed entry, reverts at line 111. The owner, an account without code that has sent transactions, can turn one on with setFirstSaleState (line 69); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -103,3 +158,4 @@ verifyAddressSigner (contracts/NasAcademy.sol, line 95) recovers a signer on lin
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

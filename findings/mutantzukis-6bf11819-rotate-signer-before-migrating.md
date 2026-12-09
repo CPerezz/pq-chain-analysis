@@ -4,7 +4,7 @@ format: 2
 title: 'MutantZukis: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The sale has not started. If the owner starts it, a signer with real code breaks allowlist mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x6bf1181998221399ca08c1c9d13a7ca4e6a5fe9b'
+  file: 'contracts/MutantZukis.sol'
+  line: 125
+  has: 'require(SALE_STATE > 0, "Sale not started");'
+  says: 'mint, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x6bf1181998221399ca08c1c9d13a7ca4e6a5fe9b'
+  fn: 'SALE_STATE()(uint8)'
+  is: 0
+  says: 'At the block SALE_STATE() is 0, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x6bf1181998221399ca08c1c9d13a7ca4e6a5fe9b'
+  file: 'contracts/MutantZukis.sol'
+  lines:
+  - 96
+  - 97
+  has: 'function setSaleState(uint8 state) external onlyOwner {'
+  says: 'The owner can start it with setSaleState'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x6bf1181998221399ca08c1c9d13a7ca4e6a5fe9b'
+  fn: 'owner()(address)'
+  is: '0xad548220223809d2bf120a0d4214eaf4d6527cc6'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,18 +120,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(SALE_STATE > 0, \"Sale not started\");') that fails at the block ( fn: 'SALE_STATE()(uint8)'  is: 0 ); the owner, an account without code, can reopen it ('function setSaleState(uint8 state) external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "de5220caff62165508184e8ba2fead9a71181d2760d5a70b77d86822d89606af"
 related: []
 ---
 
 ## What happens
 
-MutantZukis accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+MutantZukis checks the signer's ECDSA signature for allowlist mints, but the sale has not started. The owner can start it; then a signer that takes real code breaks allowlist mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0x6bf1181998221399ca08c1c9d13a7ca4e6a5fe9b#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x6bf1181998221399ca08c1c9d13a7ca4e6a5fe9b#code) changes the signer; only the owner can call it.
+- [setSigner and setSaleState](https://etherscan.io/address/0x6bf1181998221399ca08c1c9d13a7ca4e6a5fe9b#code) change the signer and start the sale, which is off; only the owner can call them.
 - The address recovered in its latest signature check on record is [0x13e5…e823](https://etherscan.io/address/0x13e5e8f04b825df3c36caf279be1df5a3bf8e823), an account without code.
 
 ## Reviewer notes
@@ -104,7 +150,7 @@ mint (contracts/MutantZukis.sol, line 120) recovers a signer on line 127 and tes
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-06-06, recovering 0x13e5…e823; 6 transactions called the address in the 90 days before the block.
+- The signature path is dormant: SALE_STATE() is 0, so mint, the signed entry, reverts at line 125. The owner, an account without code that has sent transactions, can start it with setSaleState (line 96); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +158,4 @@ mint (contracts/MutantZukis.sol, line 120) recovers a signer on line 127 and tes
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
