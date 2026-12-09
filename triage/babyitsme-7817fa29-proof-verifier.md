@@ -61,6 +61,20 @@ checks:
   has: "success := staticcall(sub(gas(), 2000), 8, add(input, 0x20), mul(inputSize, 0x20), out, 0x20)"
   says: the check ends in the BN254 pairing precompile
   for: [what]
+- id: not-payable
+  source: "0x7817fa297edd88a21f9f99c0422f26c02af3f1a5"
+  file: BabyItsMe.sol
+  line: 24
+  has: "function verifyProof(Proof memory _proof) external returns (bool) {"
+  says: the proof call takes no value, and the contract has no receive or fallback, so it cannot be paid or hold ETH
+  for: [notes]
+- id: no-transfer
+  source: "0x7817fa297edd88a21f9f99c0422f26c02af3f1a5"
+  file: BabyItsMe.sol
+  lines: [24, 33]
+  has: "solved[msg.sender] = start;"
+  says: the only state a solve changes is the solver record; the source moves no token or ETH
+  for: [what, justification]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -94,11 +108,14 @@ auxiliary feature through which nothing can be taken.
 
 - Block 26,588,000: the source lines above; the scaffold's header facts.
 - Activity from XATU traces.
+- The contract takes no value and holds nothing: value at the block is $0, and its only state write is the solver record (BabyItsMe.sol 24-33).
+- Blockscout lists 23 calls to it, in blocks 17,330,165 to 17,365,338, from 21 accounts and two smart-contract wallets (0x4a69B81A, an EIP-7702 delegator, and 0xBDfeB543, a Calibur wallet); none is a protocol that pays.
 
 ### Questions
 
-- Does any contract (a puzzle platform) give anything for a recorded solve?
+- Whether any contract pays for a recorded solve. The record is read by the public view `verify(start, solution)`, so a paying contract would not need to call this one, and a view call from a contract leaves no trace on chain: the chain cannot show whether one exists. What it does show is in the notes: this contract cannot receive or pay anything, and its callers are user accounts.
 
 ### History
 
 - 2026-12-09: filed from issue #415 (uncarded app users of the curve census) by parithosh:01a257ba-645f.
+- 2026-12-10: answered the open question as far as the chain allows for #918: this contract cannot receive or pay, and its callers are user accounts and two smart wallets; whether an off-chain site rewards a recorded solve cannot be read from chain, so the question is restated and the entry stays a candidate.
