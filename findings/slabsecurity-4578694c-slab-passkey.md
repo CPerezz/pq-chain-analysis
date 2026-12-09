@@ -2,7 +2,7 @@
 id: slabsecurity-4578694c-slab-passkey
 format: 2
 title: 'NFT vault second key a quantum attacker could forge with a passkey'
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'The passkey only speeds up a withdrawal the holder wallet must send itself; forging it alone moves nothing.'
 category: classical-exposure
@@ -151,7 +151,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: instantWithdraw and rescue require msg.sender to be the slab holder before the P-256 passkey or NFC second key (SlabSecurity); a forged passkey alone moves nothing: LOW"
+  claims: "2cea000b1ee6e1bb0514daa913f22a57bd5c792054eac4412698afdd434dce46"
 related: []
 ---
 
@@ -180,7 +186,5 @@ instantWithdraw and rescue check msg.sender is the slab holder (_wallet), then a
 ### History
 
 - 2026-12-09: filed for task #465: created at block 26,527,283, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
-
-### Questions
-
-- Which team runs Minted: the source names MINTED; no team statement confirms the project slug.
+- 2026-12-09: the team is not established from verified source or the chain; contract.project stays empty (lead's ruling on #209).
+- 2026-12-09: confirmed for #710 by a participant other than the finder (parithosh:01a257ba-645f).
