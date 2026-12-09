@@ -81,13 +81,23 @@ checks:
   - what
 - id: approve-body
   source: '0x42a9e6fb3cd9a473e8af894eb57190851bf97124'
-  file: '@openzeppelin/contracts/token/ERC20/ERC20.sol'
-  line: 132
+  file: contracts/FireFund.sol
+  line: 49
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-sets
+  source: '0x42a9e6fb3cd9a473e8af894eb57190851bf97124'
+  file: '@openzeppelin/contracts/token/ERC20/ERC20.sol'
+  line: 291
+  has: '_allowances[owner][spender] = value;'
+  says: the token's own approve sets the caller's allowance where permit sets it
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: match
   source: '0x42a9e6fb3cd9a473e8af894eb57190851bf97124'
   file: '@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol'
@@ -120,7 +130,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: FireFund.approve (contracts/FireFund.sol:49) overrides ERC20.approve and calls _approve, which writes _allowances (ERC20.sol:291) as permit does (ERC20Permit.sol:66)"
+  claims: "e7dc667f1d035a74cd9636443d6bc55e094ed6b0c967f33bf0729d4dc906cf64"
 related: []
 ---
 
@@ -137,7 +153,7 @@ The FIRE token lets a holder approve a spender with an ECDSA-signed permit or wi
 
 ### Mechanism
 
-permit (@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol, line 44) builds its digest and recovers the signer on line 61; the recovered address must equal the holder (line 62) before the allowance is set. approve (@openzeppelin/contracts/token/ERC20/ERC20.sol, line 132) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol, line 44) builds its digest and recovers the signer on line 61; the recovered address must equal the holder (line 62) before the allowance is set. approve (contracts/FireFund.sol, line 49), the token's own approve, sets the caller's allowance on line 291 of @openzeppelin/contracts/token/ERC20/ERC20.sol, the allowance permit sets. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -151,3 +167,4 @@ permit (@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol, line 44)
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the function that runs at this address, not another body of it in the source.

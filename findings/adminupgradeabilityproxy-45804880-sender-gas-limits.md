@@ -13,6 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x45804880de22913dafe09f4980848ece6ecbaf78'
+  project: paxos
   name: PAXG
   code: verified
   code_url: https://etherscan.io/address/0x7da4c5d9eca180a03765a6d27196f2a0380fa543#code
@@ -162,6 +163,14 @@ checks:
   says: the permit's sender has nonce 83 at the block
   for:
   - notes
+- id: team
+  source: '0x7da4c5d9eca180a03765a6d27196f2a0380fa543'
+  file: contracts/stablecoins/PAXG.sol
+  line: 26
+  has: '@custom:security-contact smart-contract-security@paxos.com'
+  says: the PAXG source's security contact is at Paxos
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -191,6 +200,12 @@ reviews:
     90,655, runs out at 87,594. LOW PQ-18, liveness, candidate (no replay in the study). Refuter objected only to
     the action''s call list and addressee; the reader rewrote it for senders of all signed calls and resubmitted
     ACCEPTED.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "fcdf92b56c54c8586fb234673a0fe1bc6b69affaf8052b96e1eb04e36f63b7d2"
 related: []
 ---
 
@@ -211,6 +226,7 @@ permit (both overloads) and the EIP-3009 transfer, receive and cancel authorizat
 
 ### Checks
 
+- Team: line 26 of PAXG.sol in the verified source reads "@custom:security-contact smart-contract-security@paxos.com".
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: a gas amount fixed in code: the recovery and the ERC-1271 call both forward all remaining gas (bytecode), so this is not a fixed-gas card.
 - Ruled out: a bundled signed step: the transaction calls this proxy directly with permit only; the owner it recovers had no code, so the failure would come from the gas limit alone.
