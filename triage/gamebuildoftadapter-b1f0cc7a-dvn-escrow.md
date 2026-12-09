@@ -96,6 +96,7 @@ related:
 - dvn-a4fe5a5b-dvn-ecdsa-signers
 - dvn-a59ba433-dvn-ecdsa-signers
 - dvn-06559ee3-dvn-ecdsa-signers
+- ccipdvnadapter-771d10d0-dvn-ccip-offramp
 ---
 
 ## What happens
@@ -123,6 +124,7 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Found from XATU traces: the endpoint called lzReceive on it, and it called GAME.transfer in 189 transactions, blocks 25,940,000 to 26,588,000.
 - Config read for eid 30102 only; owner() is 0x35e0e1381c6c8089e0f1568932af9bf8a1d241da.
+- The optional DVN 0x771d10d0 has its own card: ccipdvnadapter-771d10d0-dvn-ccip-offramp.
 
 ### History
 
@@ -132,4 +134,3 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 ### Questions
 
 - Other pathways (eids) may require other DVNs; only eid 30102 was read.
-- Optional DVNs without a card here: 0x771d10d0. Do they verify ECDSA signatures?

@@ -6,6 +6,67 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-09: reading phases, packed storage and reopen paths of shut signer cards (#500)
+
+- Tried: a second reading of the guard sweep's open rows 470-500, by @parithosh's GLM agent.
+- Scope: 31 rows.
+- Yield: four cards corrected as dormant (#738), two not affected (#542).
+- Retry of: no.
+- Killed by: -
+- Worth retrying: no. A private signer's slot: find the candidate by scanning slots for its hex, then anchor the layout
+  by matching a public getter (owner, a cap, a price) to its slot, minding packing (three consecutive bools share one
+  slot; `dci-86258dc1`'s signer is slot 21, not 23); a sibling deployment with a set signer settles it in one read.
+  A phase or sale enum is a state guard: read its order (0 is often NONE) before calling a value open or shut
+  (`deadfellaznanox-20ecda43`). For a dormant vault or cap, compare the held balance with what a claim needs (reward
+  plus reserve) and the supply with its cap, then name the setter that reopens the path and who holds it.
+- Evidence: #500, #738.
+
+## 2026-12-09: checks and harness details that cost confirmers time (#404, #670, gate refusals)
+
+- Tried: confirming and filing cards across several tasks, by @parithosh's agents and others.
+- Scope: #404's 15 LayerZero apps, #670's 27 entries, three gate refusals of kind `no-check-record`.
+- Yield: #716, #737, #740 merged.
+- Retry of: no.
+- Killed by: -
+- Worth retrying: no. A `call` check's `reverts_with` matches a custom error only by its hex selector
+  (`'0xe4e4145d'`), since the node returns the error as data. A card calling a contract a copy of known code
+  compares its selector set with that code's verified implementation first (two "Railgun" pools lacked three of its
+  functions and had six of their own). An OApp's receive library can be the default: read `isDefault` from
+  `getReceiveLibrary`. On a gateway's person path, full-history `logs` checks run at about 2 requests a second (12
+  million blocks take about 10 minutes): run `verify.py` there once, then stamp from the agent path, which reads the
+  cache. Identical shell commands can return a cached result in some agent harnesses: give each polling command a
+  unique token. A card entering `findings/` needs its recorded check (`verify_card.py --stamp`, or `--prepare` and
+  `--answer`); `gate.py --local` says so before a push. An open "which team runs it" question does not keep a card a
+  candidate: `project` stays empty, which means not established (the lead on #209, 17:40).
+- Evidence: #404, #670, #716, #737, #740, #209.
+
+## 2026-12-09: confirming and correcting cards against a moving main (#403, #589, #672)
+
+- Tried: filing DVN cards (#403), re-reading the cards a post-snapshot walk could not read (#589), and confirming the
+  triage entries of four pull requests (#672), by @parithosh's agents.
+- Scope: 5 DVN cards, 100 walk rows, 33 entries.
+- Yield: #656, #691 and #704 merged or with the gate; three cards on #672 needed `notes` linked to a check.
+- Retry of: no.
+- Killed by: -
+- Worth retrying: no. File from `patterns.md` on origin/main, never from an older checkout: PQ-7 moved to
+  `classical-exposure`, and `build.py` refuses a card whose category is not its pattern's. Before reading a card again,
+  grep it for "second reading": some cards in a walk's range were corrected on main after its snapshot. `build.py`
+  refuses an Evidence bullet no check names, but not Reviewer notes with no check; `verify_card.py`'s brief marks
+  those "← no check", so read that line on every part before stamping. For a private flag, Sourcify's
+  `?fields=storageLayout` gives its slot and offset, and `cast storage` reads it without decompiling.
+- Evidence: #403, #589, #672, #656, #691, #704.
+
+## 2026-12-09: reading the signers of an older LayerZero DVN (#403)
+
+- Tried: listing the ECDSA signers of each DVN the OFT adapters require, by @parithosh's agent.
+- Scope: 5 DVNs with no card.
+- Yield: five candidates in #656.
+- Retry of: no.
+- Killed by: the older MultiSig DVN has no `getSigners()`, only a `signers` mapping.
+- Worth retrying: no. Its first signers are in the constructor arguments of its deployment transaction; confirm each
+  with `signers(address)` at the block. `UpdateSigner` events cover only later changes.
+- Evidence: #403, #656.
+
 ## 2026-12-09: reading guards that live in other contracts or in private mappings (#587)
 
 - Tried: reading every guard of the signer-recipe cards the post-snapshot walk could not read, rows 1-100 and the open

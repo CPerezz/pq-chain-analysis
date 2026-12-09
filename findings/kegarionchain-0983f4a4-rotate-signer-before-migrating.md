@@ -4,7 +4,7 @@ format: 2
 title: 'KegariOnChain: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The public mint is closed (mintOpen false). If reopened, a signer with real code breaks it; replace it first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -94,6 +94,59 @@ checks:
   - evidence-3
   - justification
   - what
+- id: d-open-cond
+  source: '0x0983f4a44d0d09e07d1742b607dc133768c66d7a'
+  file: src/KegariOnChain.sol
+  line: 87
+  has: 'require(mintOpen, "!open");'
+  says: mint requires mintOpen
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: d-open
+  call: '0x0983f4a44d0d09e07d1742b607dc133768c66d7a'
+  fn: mintOpen()(bool)
+  is: false
+  says: mintOpen is false
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: d-setter
+  source: '0x0983f4a44d0d09e07d1742b607dc133768c66d7a'
+  file: src/KegariOnChain.sol
+  line: 155
+  has: 'function openMint() external onlyOwner { mintOpen = true; }'
+  says: The owner can open the mint
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: d-owner
+  call: '0x0983f4a44d0d09e07d1742b607dc133768c66d7a'
+  fn: owner()(address)
+  is: '0xa262d68e71555457227f8e50d110235d71bd6e04'
+  says: The owner
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: d-owner-code
+  code: '0xa262d68e71555457227f8e50d110235d71bd6e04'
+  is: delegation
+  says: The owner's code at the block
+  for:
+  - evidence-3
+  - notes
+- id: d-owner-nonce
+  nonce: '0xa262d68e71555457227f8e50d110235d71bd6e04'
+  min: 70
+  says: The owner has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -109,18 +162,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: The checks hold: _verifySignature (line 148) recovers with ecrecover and accepts only the stored signer (line 149), owner-only setSigner (line 153) replaces it, and signer 0xa262\u20266e04 is a 7702 delegation."
   claims: "2fc1b02444645c31b6ace1d02fb81bcbb44198cfcb1768e7d988844d7803d436"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verifySignature (KegariOnChain.sol:148) is the only recovery; mintOpen is false and openMint/setSigner are onlyOwner; signer holds an EIP-7702 delegation"
+  claims: "ba666068eca1d5524d796fcd689642a6c0b616f3007905f6aeb3b66e3a6f9216"
 related: []
 ---
 
 ## What happens
 
-KegariOnChain checks an ECDSA signature in _verifySignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+KegariOnChain's public mint is dormant: mintOpen is false. The owner can open it; each mint then needs the stored signer's ECDSA signature over the artwork and fails if that signer takes real code. EIP-7702 delegations still work. The owner's own mint is not a user's path.
 
 ## Evidence
 
-- [_verifySignature](https://etherscan.io/address/0x0983f4a44d0d09e07d1742b607dc133768c66d7a#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x0983f4a44d0d09e07d1742b607dc133768c66d7a#code) changes the signer; only the owner can call it.
-- The signer at the block is [0xa262…6e04](https://etherscan.io/address/0xa262d68e71555457227f8e50d110235d71bd6e04), an account with an EIP-7702 delegation, which keeps working.
+- [mint](https://etherscan.io/address/0x0983f4a44d0d09e07d1742b607dc133768c66d7a#code) needs mintOpen and checks an ECDSA signature against the stored signer for each token.
+- [openMint and setSigner](https://etherscan.io/address/0x0983f4a44d0d09e07d1742b607dc133768c66d7a#code) open the mint and replace the signer; only the owner can call them.
+- mintOpen is false; the owner is [0xa262…6e04](https://etherscan.io/address/0xa262d68e71555457227f8e50d110235d71bd6e04), an account with an EIP-7702 delegation.
 
 ## Reviewer notes
 
@@ -132,7 +191,7 @@ _verifySignature (src/KegariOnChain.sol, line 137) recovers a signer on line 148
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: mint (line 87) requires mintOpen, which is false; ownerMint, which also recovers, is owner-only and not a user's path. The owner, an account with an EIP-7702 delegation that has sent transactions, can call openMint (line 155); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -140,3 +199,4 @@ _verifySignature (src/KegariOnChain.sol, line 137) recovers a signer on line 148
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the closed public mint (mintOpen false) and the owner's openMint that reopens it; migration notice and rating stand.

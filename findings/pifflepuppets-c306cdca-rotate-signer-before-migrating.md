@@ -4,7 +4,7 @@ format: 2
 title: 'PifflePuppets: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The mint price expired in 2022. If an admin sets a new one, a signer with real code breaks mints.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,43 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xc306cdca0073e1a99ae8d4d79c21c078ef449038'
+  file: 'PifflePuppets.sol'
+  line: 126
+  has: 'require(block.timestamp <= _priceValidUntil, "PifflePuppets: The price has expired");'
+  says: 'mint reverts once the price has expired'
+  for: [what, justification, notes]
+- id: shut-flag
+  storage: '0xc306cdca0073e1a99ae8d4d79c21c078ef449038'
+  slot: 14
+  is: '0x0000000000000000000000000000000000000000000000000000000063838553'
+  says: '_priceValidUntil (slot 14) is November 2022: mint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xc306cdca0073e1a99ae8d4d79c21c078ef449038'
+  file: 'PifflePuppets.sol'
+  lines: [84, 86]
+  has: 'function setPrice(uint256 mintPrice, uint256 priceValidUntil) public onlyRole(DEFAULT_ADMIN_ROLE) { _price = mintPrice; _priceValidUntil = priceValidUntil;'
+  says: 'an admin can set a new price and date'
+  for: [what, evidence-2, notes]
+- id: shut-admin
+  call: '0xc306cdca0073e1a99ae8d4d79c21c078ef449038'
+  fn: 'hasRole(bytes32,address)(bool)'
+  args: ['0x0000000000000000000000000000000000000000000000000000000000000000', '0x5501387a94f08a18cb274ff1ba91d5f769109478']
+  is: true
+  says: 'this account holds DEFAULT_ADMIN_ROLE'
+  for: [what, evidence-2, notes]
+- id: shut-admin-code
+  code: '0x5501387a94f08a18cb274ff1ba91d5f769109478'
+  is: empty
+  says: 'the admin is an account without code'
+  for: [notes]
+- id: shut-admin-nonce
+  nonce: '0x5501387a94f08a18cb274ff1ba91d5f769109478'
+  min: 1
+  says: 'the admin has sent transactions'
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -97,17 +134,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _canMint (PifflePuppets.sol:156) compares the ECDSA-recovered address with stored signer 0xf46e\u20262778 (no code), no 1271 path; admin-only changeSigner (line 96) can replace it, 4 admins hold the role"
   claims: "b065fe69c66d048df0ca9a2263450f3b14e73f8db8bed406bb3835194e4dc1ed"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _priceValidUntil (slot 14) is 1669563731 so mint reverts at line 126; setPrice (line 84) needs DEFAULT_ADMIN_ROLE, held by a codeless account"
+  claims: "27885ffc19aed08c6557e5baeccafcb3f3c728446c8d1387a83e31ab1bd7d447"
 related: []
 ---
 
 ## What happens
 
-PifflePuppets checks an ECDSA signature in _canMint and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. changeSigner changes the signer.
+PifflePuppets's mint checks the stored signer's ECDSA signature and is shut at the block: its price expired in November 2022. If an admin sets a new price, a signer with real code breaks mints; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [_canMint](https://etherscan.io/address/0xc306cdca0073e1a99ae8d4d79c21c078ef449038#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [changeSigner](https://etherscan.io/address/0xc306cdca0073e1a99ae8d4d79c21c078ef449038#code) changes the signer; only a role holder can call it.
+- [changeSigner and setPrice](https://etherscan.io/address/0xc306cdca0073e1a99ae8d4d79c21c078ef449038#code) change the signer and reopen mint, which is shut at the block.
 - The signer at the block is [0xf46e…2778](https://etherscan.io/address/0xf46e92f654cfbb32b97ff47cc9ae4b928d902778), an account without code.
 
 ## Reviewer notes
@@ -120,7 +163,7 @@ _canMint (PifflePuppets.sol, line 155) recovers a signer on line 156 and tests i
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: _priceValidUntil (slot 14) is 1669563731, so mint reverts at line 126. A DEFAULT_ADMIN_ROLE holder, 0x5501…9478, an account without code that has sent transactions, can set a new date with setPrice (line 84); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -128,3 +171,4 @@ _canMint (PifflePuppets.sol, line 155) recovers a signer on line 156 and tests i
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#589) states the shut signed path and how it reopens; migration notice and rating stand.
