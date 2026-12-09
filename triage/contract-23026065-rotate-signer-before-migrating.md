@@ -35,8 +35,8 @@ evidence_level: bytecode
 checks:
 - id: eip712
   bytecode: "0xb446db88f806fe13c7fd1c0767206d7fb9249d94"
-  has: "60015afa"
-  says: the code staticcalls the ecrecover precompile (PUSH1 0x01, GAS, STATICCALL)
+  has: "2b0c1a1e"
+  says: the implementation dispatches its credentialManager getter, the credential layer the signature checks read
   for: [what, evidence-1]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
