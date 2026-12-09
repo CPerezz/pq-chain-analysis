@@ -23,9 +23,9 @@ contract:
   upgradeable: "yes"
   admin: "0x19d1db3abe8d6eb7ac53a13e39615224c0b84357"
 value:
-  usd: 119590
+  usd: 1931237
   whose: users
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -86,6 +86,41 @@ checks:
   for:
   - justification
   - action
+- id: r1
+  call: "0x501ebf66d76a96d4fb26ccead42957653e16b8b8"
+  fn: "totalAssets()(uint256)"
+  is: 1931236588842
+  says: "the shares redeem against 1,931,237 USDT of assets"
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: r2
+  call: "0x501ebf66d76a96d4fb26ccead42957653e16b8b8"
+  fn: "market()(address)"
+  is: "0x5ab22e9c360807f16dfa34ad5c589055d2871a5b"
+  says: "the assets sit in the Wildcat market 0x5ab22e9c"
+  for:
+  - what
+  - notes
+- id: r3
+  source: "0xdc9f47c2cc5647be812f9ba3e2fc94ae16582e2e"
+  file: "src/EvaVault.sol"
+  line: 355
+  has: "onlyAuthorized"
+  says: "queueing requests for withdrawal is the operator's"
+  for:
+  - what
+  - notes
+- id: r4
+  source: "0xdc9f47c2cc5647be812f9ba3e2fc94ae16582e2e"
+  file: "src/EvaVault.sol"
+  line: 326
+  has: "underlying.safeTransfer(recipient, requestAmount);"
+  says: "a claimed request pays the holder"
+  for:
+  - what
+  - evidence-1
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -101,18 +136,18 @@ related:
 
 ## What happens
 
-This Eva vault issues shares for USDT and mints shares when LayerZero delivers a transfer from another chain. It holds 119,662 USDT. A forged delivery from DVNs that check ECDSA keys would mint shares that any holder can queue for redemption.
+This Eva vault mints shares when LayerZero delivers a transfer from another chain. Holders request redemption; the operator queues requests against the Wildcat market holding the vault's 1,931,237 USDT, and holders then claim. Shares a forged delivery mints would take that USDT.
 
 ## Evidence
 
-- [_credit](https://etherscan.io/address/0xdc9f47c2cc5647be812f9ba3e2fc94ae16582e2e#code) mints shares; the vault holds 119,662 USDT.
+- [_credit](https://etherscan.io/address/0xdc9f47c2cc5647be812f9ba3e2fc94ae16582e2e#code) mints shares; requestRedeem and claimRequest pay holders from the 1,931,237 USDT the vault holds in its Wildcat market.
 - Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) needs 4 required DVNs for messages from eid 30332.
 
 ## Reviewer notes
 
 ### Mechanism
 
-EvaVault (implementation 0xdc9f47c2, shared by 0x741bd193 and 0x501ebf66) is an ERC-4626 with EvaOFTUpgradeable. _credit (EvaOFTUpgradeable.sol lines 40-54) mints shares. Holders redeem through requestRedeem (EvaVault.sol line 180), which burns shares, books the assets as pending debt and settles in batches. For eid 30332, its busiest source over the 90 days to the block, ReceiveUln302 requires DVNs 0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433 and no optional ones; the endpoint delegate 0xc672cb22 can change that config.
+EvaVault (implementation 0xdc9f47c2, shared by 0x741bd193 and 0x501ebf66) is an ERC-4626 with EvaOFTUpgradeable. _credit (EvaOFTUpgradeable.sol lines 40-54) mints shares. Holders redeem through requestRedeem (EvaVault.sol line 180), which burns shares, books the assets as pending debt and settles in batches: queueRequestsBatch (line 352) is onlyAuthorized (the mastermind, its governance or operator), and claimRequest (line 220) pays the holder after the batch expires (line 326). The assets are in the Wildcat market 0x5ab22e9c. For eid 30332, its busiest source over the 90 days to the block, ReceiveUln302 requires DVNs 0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433 and no optional ones; the endpoint delegate 0xc672cb22 can change that config.
 
 ### Checks
 
@@ -123,12 +158,15 @@ EvaVault (implementation 0xdc9f47c2, shared by 0x741bd193 and 0x501ebf66) is an 
 - Sourcify/Blockscout for 0xdc9f47c2cc5647be812f9ba3e2fc94ae16582e2e: verified, name EvaVault
 - value at block 26,588,000: 0.00 ETH + 1 priced token = $119,590
 - Found for issue #404 from XATU traces of lzReceive calls by EndpointV2, blocks 25,940,000 to 26,588,000.
+- Value basis escrow: totalAssets() is 1,931,237 USDT, held in the Wildcat market 0x5ab22e9c; the vault's own idle balance is part of it.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #404; proposed MEDIUM.
+- 2026-12-09: redeem path and value basis added for issue #404 (lead, 2026-12-09: minting shares counts as a release).
 
 ### Questions
 
 - _credit mints without updating the virtual share and asset totals that previewRedeem uses. Does that cap or change what forged shares redeem for?
+- Would the operator queue requests for shares a forged delivery minted? Queueing is the operator's, so a forged mint needs it.
