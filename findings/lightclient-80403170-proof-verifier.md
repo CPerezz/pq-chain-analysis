@@ -119,7 +119,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: step (LightClient 94) is open and stores roots (209) once a Groth16 proof passes 0x08 (159, StepVerifier 129); node: head 0, period-720 committee stored, no EIP-1967 slot, not in the router"
+  claims: "5ac91dd23e06807418e3293c23629a596c72184cb498c81afdeef25ea052bc1c"
 related: []
 ---
 

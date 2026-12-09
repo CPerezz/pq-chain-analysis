@@ -95,7 +95,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: node: getVerifier 0xcf0b94b4 holds the 0x08 pairing call, an Executor facet is cut in, 0x6c0960f9 has no facet, Mailbox proveL2MessageInclusion (26) is a view; EOA governor's setVerifier (96)"
+  claims: "c25ebcbf7842f51dbcbf50728f1b9ed3cfcab20ea1d6a6e45764f2764c0cdedc"
 related: []
 ---
 
