@@ -165,12 +165,12 @@ move the balance or hand the split to a new owner directly.
 
 The address is a 89-byte clone that delegates to PullSplit `0x98254aed`. Its owner, read from the split's owner()
 accessor, is `0xa66020f4`, a plain address with nonce 10. isValidSignature (ERC1271.sol line 48) asks OpenZeppelin's
-SignatureChecker whether the signature is valid for getSigner() (SplitWalletV2.sol lines 296-298), which returns the
+SignatureChecker whether the signature is valid for getSigner() (SplitWalletV2.sol lines 131-132), which returns the
 stored owner. SignatureChecker.isValidSignatureNow (lines 24-28 of OpenZeppelin's SignatureChecker 4.9) tries
 ECDSA.tryRecover first; under EIP-8151 an owner with real code makes ecrecover return address 0 (ECDSA.sol lines
 139-140), which tryRecover reports as an error, so the check falls through to ask the owner's own code through
 ERC-1271. The split holds no stored key of its own beside the owner slot, and its own execCalls (Wallet.sol line
-148) and transferOwnership (Ownable.sol line 48) accept only a direct call from that same owner, with no signature:
+68) and transferOwnership (Ownable.sol line 48) accept only a direct call from that same owner, with no signature:
 the owner moves funds or replaces itself without ever needing isValidSignature to answer.
 
 ### Checks
