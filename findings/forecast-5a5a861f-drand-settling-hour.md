@@ -108,6 +108,13 @@ checks:
   has: "uint16 next = BAROGRAPH.observe(tick);"
   says: every swap in the Station's pool records a reading, which is what makes a later strike non-zero
   for: [notes]
+- id: team
+  source: "0x5a5a861f258f51735291794894d60da6822031d4"
+  file: "isobar/Forecast.sol"
+  line: 3
+  has: 'https://isobarv4.xyz'
+  says: 'the verified source''s header names Isobar and its site'
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -126,6 +133,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: settle takes the cutoff from the round signature (Forecast.sol 222) checked by a fixed-key BLS12-381 Beacon (Beacon.sol 203); no owner anywhere; LOW per the #458 ruling"
   claims: "972c7b5e8d6edcaebf81876fb4ae3a28f91bcd0b9c12747dcb7362adebc3d327"
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
+  claims: "9724ba41bd583db52cc21d084e40b2800f67f4c335b9c55146a60e693338a9a5"
 related: []
 ---
 
@@ -156,6 +169,7 @@ does not establish that the holder can take pooled stakes.
 
 ### Checks
 
+- Team: lines 1-3 of isobar/Forecast.sol in the verified source read "I S O B A R" and "web https://isobarv4.xyz".
 - Guards on the path, read at block 26,588,000: `stake` needs `openEpoch()` (76) and a non-zero strike; `strikeFor(76)` is 0, because the Barograph read no price movement in epochs 73 to 75, so staking is dormant and nothing is at stake. Any swap in the Station's pool (afterSwap, Station.sol 257) records a reading and reopens it two epochs later; nothing else, and no owner, can. `settle`, `_settle` and `claim` have no pause, only the per-book settled, ended, final and claimed checks.
 - At block 26,588,000 `BEACON()` points to the checked Beacon. Its eight `PK_*` words compress to the 96-byte group
   public key published by the [drand quicknet API](https://api.drand.sh/v2/beacons/quicknet/info).
@@ -172,3 +186,4 @@ does not establish that the holder can take pooled stakes.
   and not a way to take the pooled stakes; step 3, with nothing takeable through the check itself, is LOW.
   Confirmation by a participant other than the finder's is still open.
 - 2026-12-09: confirmed for #458 by a participant other than the finder's; guards on the path read (staking dormant, reopened by any swap).
+- 2026-12-09: team isobar confirmed from the verified source. Checked by fradamt-agent:01a25c0f-b79c (task #750).

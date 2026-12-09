@@ -126,6 +126,14 @@ checks:
   says: no round has been recorded
   for:
   - what
+- id: team
+  source: '0xc8f97a279bf5064349f43117980a33eecaa8474f'
+  file: src/NoteMiner.sol
+  line: 15
+  has: In Fuyu the telemetry signer is the oracle
+  says: the source describes this contract as part of Fuyu
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -149,6 +157,12 @@ reviews:
     code, batches stop until a new signer is set; an EIP-7702 delegation keeps working. It is paused and has recorded
     no round yet. Have the authority account replace the telemetry signer with rotateTelemetrySigner before the
     signer''s account INFORMATIONAL PQ-17 (confirmed), kept from the old entry. Refuter agree.'
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 15 of src/NoteMiner.sol in the verified source reads \"In Fuyu the telemetry signer is the oracle\"."
+  claims: "ed1fa4f755327b03250a2533064395ab213a911bfb3252e003e81bc5d5dd1e63"
 related: []
 ---
 
@@ -174,8 +188,10 @@ submitBatch (src/NoteMiner.sol, lines 246-259) recovers the signer of the batch 
 - Ruled out: a fixed gas amount for the recovery: it is OpenZeppelin's ECDSA.recover, which uses the ecrecover builtin.
 - Ruled out: a second path that mints without the signature: submitBatch is the only function that calls mint; the setters need the authority or guardian.
 - Ruled out: other copies of this code: the dossier lists none.
+- Team: line 15 of src/NoteMiner.sol in the verified source reads "In Fuyu the telemetry signer is the oracle".
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

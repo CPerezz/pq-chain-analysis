@@ -1,0 +1,50 @@
+[
+ {
+  "id": "exec",
+  "says": "executeSubscription is in the code",
+  "status": "ok",
+  "found": "0xd3c576cd present"
+ },
+ {
+  "id": "notready",
+  "says": "the revert when the recovered signer is not the subscriber passed in",
+  "status": "ok",
+  "found": "present in 4,496 bytes"
+ },
+ {
+  "id": "fromgas",
+  "says": "the code pulls tokens with transferFrom from the subscriber",
+  "status": "ok",
+  "found": "present in 4,496 bytes"
+ },
+ {
+  "id": "token",
+  "says": "the token is ZRX",
+  "status": "ok",
+  "found": "0x000000000000000000000000e41d2489571d322189246dafa5ebde1f4699f498"
+ },
+ {
+  "id": "amount",
+  "says": "25.6 ZRX per period",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000163f71b19b8c50000"
+ },
+ {
+  "id": "period",
+  "says": "period of 2,592,000 seconds",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000278d00"
+ },
+ {
+  "id": "approve",
+  "says": "ZRX lets a holder change its allowance directly",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "eth",
+  "says": "holds no ETH",
+  "status": "ok",
+  "found": "0"
+ }
+]

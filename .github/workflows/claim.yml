@@ -139,10 +139,6 @@ jobs:
             fi
             ;;
           /release)
-            if [ -n "$arg" ]; then
-              answer usage "usage: \`/release\` alone on the first line; it releases this issue's claim."
-              exit 0
-            fi
             ;;
           esac
 

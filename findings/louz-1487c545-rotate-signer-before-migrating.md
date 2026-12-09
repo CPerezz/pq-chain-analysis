@@ -4,7 +4,7 @@ format: 2
 title: 'Louz: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Presale is dormant; renew its window and free supply before reopening, and rotate the signer before migration.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,69 @@ checks:
   - evidence-3
   - justification
   - what
+- id: presale-window
+  source: '0x1487c54567f466ece0d9bf9a766b2cad45371a25'
+  file: Louz.sol
+  lines: [46, 60]
+  has: if(currentTime < preSaleStartTime || currentTime > saleStartTime) revert SaleNotStartedOrEnded();
+  says: Presale requires its time window, wallet allowance and remaining supply.
+  for: [what, evidence-1, justification, notes]
+- id: ended-window
+  call: '0x1487c54567f466ece0d9bf9a766b2cad45371a25'
+  fn: saleStartTime()(uint256)
+  is: 1653854100
+  says: The presale deadline precedes the snapshot timestamp 1794969479.
+  for: [what, evidence-1, justification, notes]
+- id: minted-supply
+  call: '0x1487c54567f466ece0d9bf9a766b2cad45371a25'
+  fn: totalSupply()(uint256)
+  is: 7777
+  says: All 7777 places are currently filled.
+  for: [what, evidence-1, justification, notes]
+- id: supply-cap
+  call: '0x1487c54567f466ece0d9bf9a766b2cad45371a25'
+  fn: maxSupply()(uint256)
+  is: 7777
+  says: The supply cap is 7777.
+  for: [what, evidence-1, justification, notes]
+- id: renew-window
+  source: '0x1487c54567f466ece0d9bf9a766b2cad45371a25'
+  file: Louz.sol
+  lines: [100, 104]
+  has: function setTimeConfig(uint _preSaleStartTime, uint _saleStartTime, uint _revealStartTime) external onlyOwner
+  says: The owner can renew the presale window.
+  for: [what, evidence-2, justification, notes]
+- id: free-place
+  source: '0x1487c54567f466ece0d9bf9a766b2cad45371a25'
+  file: Louz.sol
+  lines: [79, 82]
+  has: _burn(tokenId);
+  says: A token holder can burn its token to free supply.
+  for: [what, evidence-2, justification, notes]
+- id: live-owner
+  call: '0x1487c54567f466ece0d9bf9a766b2cad45371a25'
+  fn: owner()(address)
+  is: '0x298a2df0afd57df19beb38fd686bd13f4d0c1d19'
+  says: The owner retains the configuration and signer setters.
+  for: [action, evidence-2, justification, notes]
+- id: owner-key
+  code: '0x298a2df0afd57df19beb38fd686bd13f4d0c1d19'
+  is: empty
+  says: The owner is an account without code.
+  for: [what, evidence-2, justification, notes]
+- id: no-token-hook
+  call: '0x1487c54567f466ece0d9bf9a766b2cad45371a25'
+  fn: louzToken()(address)
+  is: '0x0000000000000000000000000000000000000000'
+  says: The optional external mint and burn hook is unset.
+  for: [notes, justification]
+- id: burn-supply-accounting
+  source: '0x1487c54567f466ece0d9bf9a766b2cad45371a25'
+  file: ERC721A.sol
+  line: 497
+  has: _burnCounter++;
+  says: Burning increases the counter deducted from totalSupply.
+  for: [what, evidence-2, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -89,18 +152,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a25b83-6cf6-70e8-921f-77953ab8ad80, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pinned checks and Louz.sol establish a dormant, reopenable presale using a replaceable ECDSA signer; ERC721A burn accounting frees supply, and no duplicate is listed."
+  claims: "de6fd3084ac44b0a25b6ee2c539e21235da609225edff19a5c23db0662c618ec"
 related: []
 ---
 
 ## What happens
 
-Louz checks an ECDSA signature in isWhitelisted and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setPasswordSigner changes the signer.
+Louz's signed presale is dormant: its window has ended and its supply is full. The owner can renew the window, and holders can burn tokens to free places. Before reopening, replace the signer if its account will take real code; delegation keeps working.
 
 ## Evidence
 
-- [isWhitelisted](https://etherscan.io/address/0x1487c54567f466ece0d9bf9a766b2cad45371a25#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setPasswordSigner](https://etherscan.io/address/0x1487c54567f466ece0d9bf9a766b2cad45371a25#code) changes the signer; only the owner can call it.
+- [mintPreSale](https://etherscan.io/address/0x1487c54567f466ece0d9bf9a766b2cad45371a25#code) checks the window, remaining supply and stored signer; the window has ended and all 7777 places are filled.
+- [setTimeConfig and burnLouz](https://etherscan.io/address/0x1487c54567f466ece0d9bf9a766b2cad45371a25#code) let the owner renew the window and holders free supply; the owner also changes the signer.
 - The signer at the block is [0x9723…fe21](https://etherscan.io/address/0x97239bdef65e556a272728a1df3e24f21e3ffe21), an account without code.
 
 ## Reviewer notes
@@ -113,11 +182,12 @@ isWhitelisted (Louz.sol, line 134) recovers a signer on line 138 and tests it on
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-06-25, recovering 0x9723…fe21; 4 transactions called the address in the 90 days before the block.
+- mintPreSale is the sole state-changing caller of isWhitelisted. Its end time is 1653854100, before block timestamp 1794969479; totalSupply and maxSupply are both 7777. setTimeConfig can renew the window; burnLouz reduces supply through ERC721A._burn. Reopening needs both actions. louzToken is zero, so the mint/burn hook has no external gate at this block.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
-- Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
+- The guard sweep missed the expired window and the exhausted supply. A holder's burn can free supply, so this is dormant rather than permanently closed.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading finds presale dormant behind its expired window and full supply.

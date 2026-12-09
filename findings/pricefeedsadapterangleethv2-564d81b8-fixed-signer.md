@@ -172,6 +172,14 @@ checks:
   says: signer 4 has no code
   for:
   - what
+- id: team
+  source: '0x564d81b839573761b38ceeb4c0142d1222c588b5'
+  file: contracts/angleEth/PriceFeedsAdapterAngleEth.sol
+  line: 37
+  has: '0x8BB8F32Df04c8b654987DAaeD53D6B6091e3B774'
+  says: the first fixed signer is RedStone's first production signer
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -203,6 +211,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 16 checks in brief.md read ok at block 26438999 (threshold 3, five signer constants no-code, no proxy/upgrade); PQ-17/migration-notice fits the constant-signer path"
   claims: "e9a1ebec59fcd087cfcd711892f3cbec18c7f1d29e617517825fa34387718108"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: the five signers fixed in PriceFeedsAdapterAngleEth.sol (lines 37-41) are the production signers in RedStone's"
+  claims: "286698e25421a3311ebc0bb2fd08decb17613130db1efdeed5c93451fe7c9100"
 related: []
 ---
 
@@ -228,6 +242,7 @@ updateDataFeedsValues (RedstoneAdapterBase.sol line 66) is public and reads RedS
 - Ruled out: an implementation never used alone: its own storage holds an update timestamp and a C3M value, which a delegate-call from a proxy would not write here.
 - Ruled out: the updater list: it compares msg.sender for timing only, so an updater with real code still sends.
 - Ruled out: closed for good: the five signer accounts have no code and the update function is public, so the path can reopen.
+- Team: the five signers fixed in PriceFeedsAdapterAngleEth.sol (lines 37-41) are the production signers in RedStone's own repository (redstone-finance/redstone-oracles-monorepo, packages/stellar-connector/stellar/contracts/redstone-adapter/src/config/config_prod.rs lines 12-16 at 6109c58b).
 
 ### Questions
 
@@ -237,3 +252,4 @@ updateDataFeedsValues (RedstoneAdapterBase.sol line 66) is public and reads RedS
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

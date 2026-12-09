@@ -372,6 +372,14 @@ checks:
   is: 0
   says: the backend signer has sent no transactions
   for: [notes]
+- id: team
+  source: '0x1231deb6f5749ef6ce6943a275a1d3e7486f4eae'
+  file: src/LiFiDiamond.sol
+  line: 8
+  has: contract LiFiDiamond {
+  says: the verified source is the LI.FI diamond
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -412,6 +420,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Six routed facets enforce ECDSA recovery against one immutable backend key; pinned reads show its account is empty and the owner timelock can replace facets with a 10,800-second delay."
   claims: "e80fa69679099550a560a59e2132cbe61d320c938a78de145a38cb45251194f1"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: LI.FI's own repository lists this address as LiFiDiamond (lifinance/contracts, deployments/mainnet.json line 7"
+  claims: "b989c5fd12efa3b3e9e8f89fc1debbcaee4818e25c1442c900720e4c9b38e0bb"
 related: []
 ---
 
@@ -438,6 +452,7 @@ The diamond's fallback delegatecalls the facet that facetAddress names for the s
 - Ruled out: a direct path for the same act: the routes take no msg.sender bypass of the backend check; other bridge facets of the diamond and Across's and Symbiosis's other paths need no backend quote, but they are different routes.
 - Ruled out: the key unset or already code: the key is non-zero (constructor rejects zero) and its account is empty at the block.
 - Ruled out: the existing card on this diamond is the quantum-exposure of the same quotes (forgery), a separate root issue.
+- Team: LI.FI's own repository lists this address as LiFiDiamond (lifinance/contracts, deployments/mainnet.json line 7 at 37580be6).
 
 ### Questions
 
@@ -447,3 +462,4 @@ The diamond's fallback delegatecalls the facet that facetAddress names for the s
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

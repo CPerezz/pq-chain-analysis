@@ -4,7 +4,7 @@ format: 2
 title: 'InterstellarKnightClub: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: The presale has ended. If the owner sets new times, a signer with real code breaks whitelist buys.
+justification: 'The presale window has closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -141,6 +141,32 @@ checks:
   - evidence-2
   - evidence-3
   - notes
+- id: shut-condition
+  source: '0x10cbc5b70370c5ff27f7aacda0c1df835d2a9f99'
+  file: 'InterstellarKnightClub.sol'
+  line: 128
+  has: 'require(block.timestamp >= _saleConfig.preSaleStartTime && block.timestamp < _saleConfig.publicSaleStartTime, "Presale is not active");'
+  says: 'whitelistBuy reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x10cbc5b70370c5ff27f7aacda0c1df835d2a9f99'
+  fn: 'saleConfig()(uint32,uint32,uint32,uint32)'
+  is: [1638937800, 1639110600, 20, 7777]
+  says: 'saleConfig at the block: whitelistBuy is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x10cbc5b70370c5ff27f7aacda0c1df835d2a9f99'
+  file: 'InterstellarKnightClub.sol'
+  lines: [103, 117]
+  has: 'function configureSales('
+  says: 'the owner can set new times with configureSales'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x10cbc5b70370c5ff27f7aacda0c1df835d2a9f99'
+  fn: 'owner()(address)'
+  is: '0x8819a194919f73ca3137b39198b5b98fbe11e946'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -162,17 +188,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whitelistBuy needs the presale window (InterstellarKnightClub.sol:128), which ended at 1639110600; the owner can set new times with configureSales (line 103)."
   claims: "50ed50beec87b3314d0d7fb72b7de6c94c4e224b2ae2238f70b9c5a3ab8828d1"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelistBuy is shut at the block (saleConfig() read; InterstellarKnightClub.sol:128); the owner can reopen it with configureSales (line 103); recovery against the signer, no 1271 selector."
+  claims: "3658793cee3f2b5cd1f0e3e1b6d0ee3576c43feffdfff2d67d25c81ae1cb5ccc"
 related: []
 ---
 
 ## What happens
 
-InterstellarKnightClub's whitelistBuy, its only signed function, runs only during the presale, which ended in 2021. The owner can set new sale times; then whitelist buys need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work.
+InterstellarKnightClub's whitelistBuy checks the stored signer's ECDSA signature and is shut at the block: the presale window closed in December 2021. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [whitelistBuy](https://etherscan.io/address/0x10cbc5b70370c5ff27f7aacda0c1df835d2a9f99#code) runs only between the presale and public sale start times, then recovers the signature with ECDSA against the stored signer.
-- [configureSales](https://etherscan.io/address/0x10cbc5b70370c5ff27f7aacda0c1df835d2a9f99#code) sets new sale times, and the owner can replace the signer; only the owner can call them.
+- [configureSales and configureSales](https://etherscan.io/address/0x10cbc5b70370c5ff27f7aacda0c1df835d2a9f99#code) change the signer and reopen whitelistBuy, which is shut at the block.
 - The public sale started in December 2021; the owner is [0x8819…e946](https://etherscan.io/address/0x8819a194919f73ca3137b39198b5b98fbe11e946), an account without code.
 
 ## Reviewer notes
@@ -189,8 +221,11 @@ whitelistBuy (contracts/InterstellarKnightClub.sol, line 125) recovers a signer 
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
+- The signature path is dormant: saleConfig() has the presale window 1638937800 to 1639110600 (December 2021), so whitelistBuy reverts at line 128. The owner, an account without code that has sent transactions, can set new times with configureSales (line 103); the path is not closed for good.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading states the ended presale and the owner's way to set new times; migration notice and rating stand.
+- 2026-12-09: second reading (#588) states the shut signed path and how it reopens; migration notice and rating stand.

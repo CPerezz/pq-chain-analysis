@@ -120,7 +120,7 @@ def scope(files, target):
     neither is nor inherits blanked out, line numbers kept, so that a signed path is read only in the code the address
     runs: a verified source can hold other contracts, with entry points the address does not have (#543). Libraries,
     interfaces and free functions stay. FILES as they are when they declare no Solidity contract (Vyper); None when no
-    Solidity contract is named TARGET."""
+    Solidity contract is named TARGET, or when TARGET or a contract it inherits is declared in more than one file."""
     decl = declarations(files)
     if not any(d[1] == "contract" for d in decl):
         return files
@@ -135,6 +135,8 @@ def scope(files, target):
         if n not in keep:
             keep.add(n)
             todo += [b for d in named.get(n, []) for b in d[3]]
+    if any(sum(d[1] == "contract" for d in named.get(n, [])) > 1 for n in keep):
+        return None  # one name declared in two files: which declaration the address runs is for a reader
     cut = {}
     for f, kind, name, _, first, last in decl:
         if kind == "contract" and name not in keep:
@@ -314,10 +316,16 @@ class Src:
         kind: require (expr must hold), revert (expr must not hold), if (an if-block around the call: expr must hold).
         scope: the function whose names the expression is in. A callee's guard is lifted into FN's scope, its parameters
         replaced by FN's arguments, unless it names a local of the callee, which FN does not know: it then keeps the
-        callee's scope, where such a guard stays unread."""
+        callee's scope, where such a guard stays unread. A callee's guard behind an early `return` runs only when that
+        return is not taken, which the walk does not follow: it comes back as kind `unread`, saying why."""
         f, L = fn[0], self.lines[fn[0]]
         end = fn[4] if stop is None else stop
         stack, cur, pending, closed = [], [], None, None  # closed: (negations before it, own condition) of the last if-block that closed
+        behind = None  # line of an early return in a callee: what follows runs only when it is not taken
+
+        def add(kind, expr, gf, gl, gx):
+            cur.append((kind, expr, gf, gl, gx) if behind is None or kind == "unread" else
+                       ("unread", f"a guard behind the early return at line {behind + 1} of {fn[1]} runs only when that return is not taken", gf, gl, gx))
         ln = fn[3]
         while ln <= end:
             t = L[ln] if ln != fn[3] else L[ln][L[ln].find("{") + 1:]
@@ -328,7 +336,7 @@ class Src:
                 st = self.stmt(f, ln, head=t)
                 inner = st[st.find("(") + 1:]
                 inner = top_split(inner, ",")[0] if len(top_split(inner, ",")) > 1 else inner.rsplit(")", 1)[0]
-                cur.append(("require", inner, f, ln, fn))
+                add("require", inner, f, ln, fn)
             im = re.match(r"(\}\s*)?(else\s+)?if\s*\(", s)
             if im:
                 st = self.stmt(f, ln, head=t)
@@ -339,8 +347,10 @@ class Src:
                 # an early return gates the path only in a function on it: in a callee (depth > 0) it ends the callee, and
                 # the caller goes on (OpenZeppelin's EIP712._domainSeparatorV4 returns its cached separator that way)
                 ends = r"(revert|throw)\b" if depth else r"(revert|throw|return)\b"
+                if depth and behind is None and cond is not None and (re.match(r"\{?\s*return\b", rest) or (rest.startswith("{") and len(rest) < 2 and re.match(r"return\b", nxt))):
+                    behind = ln
                 if cond is not None and (re.match(r"\{?\s*" + ends, rest) or (rest.startswith("{") and len(rest) < 2 and re.match(ends, nxt))):
-                    cur.append(("revert", cond, f, ln, fn))
+                    add("revert", cond, f, ln, fn)
                 elif cond is not None and rest.startswith("{"):
                     negs = (closed[0] + [closed[1]]) if im.group(2) and closed else []
                     pending = ("if", " && ".join([f"!({n})" for n in negs] + [f"({cond})"]), negs + [cond])
@@ -357,8 +367,10 @@ class Src:
                     alias = dict(zip(param_order(hf[0][5]), (a.strip() for a in top_split(argtext, ",")))) if argtext.strip() else {}
                     mine = set(locals_of(self, hf[0]))
                     for kind, expr, gf, gl, gx in self.body_guards(hf[0], None, depth + 1):
+                        if hf[0][1] in SAFE_MATH and gx == hf[0] and over_inputs(expr, hf[0], self):
+                            continue  # Compound's arithmetic helpers check the width or underflow of their arguments, never a switch
                         lift = gx == hf[0] and not any(re.search(rf"\b{re.escape(n)}\b", expr) for n in mine)
-                        cur.append((kind, substitute(expr, alias), gf, gl, fn if lift else gx))
+                        add(kind, substitute(expr, alias) if kind != "unread" else expr, gf, gl, fn if lift else gx)
             for ch in t:
                 if ch == "{":
                     stack.append((pending, cur)); cur = []
@@ -383,6 +395,23 @@ def cond_line(L, fn, cond):
 
 KEYWORDS = {"require", "assert", "revert", "emit", "return", "if", "for", "while", "delete", "unchecked", "do"}
 SAFE_MATH = {"safe32", "safe96", "add96", "sub96"}  # COMP's, UNI's and Nouns' arithmetic helpers: the widths and underflows of their arguments
+NUMBER_WORD = re.compile(r"u?int\d*|max|type")
+
+
+def over_inputs(expr, fn, src):
+    """Whether EXPR names only FN's parameters, locals computed from them alone, and numbers (`2**96`,
+    `type(uint96).max`): arithmetic on what the caller passes. A name of stored state, `msg.sender` or a call is not."""
+    known, loc = set(params(fn[5])), locals_of(src, fn)
+    words = lambda e: re.findall(r"(?<![\w.])[A-Za-z_]\w*", e)
+    grew = True
+    while grew:
+        grew = False
+        for n, e in loc.items():
+            if n not in known and all(w in known or NUMBER_WORD.fullmatch(w) for w in words(e)):
+                known.add(n)
+                grew = True
+    return all(w in known or NUMBER_WORD.fullmatch(w) for w in words(expr))
+
 CALL_STMT = re.compile(r"(?<![\w.])([_a-zA-Z]\w*)\s*\(([^;{}]*)\)\s*;")
 
 
@@ -631,8 +660,9 @@ def walk(files, file, line, address, block, skip=(), call=None, time=None):
             if (gf, gl) in skip:
                 continue
             h = src.host(gf, gl)
-            if h and h[1] in SAFE_MATH:
-                continue  # Compound's arithmetic helpers check the width or underflow of their arguments, never a switch
+            if kind == "unread":
+                path["state"], path["why"] = "unread", f"{expr} ({gf}, line {gl + 1})"
+                break
             gfn = gx or h or fn  # the scope body_guards gives it: the caller's, for a callee's guard on its arguments
             parts = top_split(expr, "||") if kind == "revert" else top_split(expr, "&&")
             for p in filter(str.strip, parts):
@@ -846,6 +876,39 @@ contract Comp {
     for name in ("capped", "capped2"):  # a callee's own local, or an intermediate callee's, is not the stored supply
         why = read([("Comp.sol", C)], "Comp.sol", rc(name), a, a, 1, call=state(), time=clock)[2]
         assert "a local value computed from state (supply)" in why, (name, why)
+    flawed = """pragma solidity ^0.8.0;
+contract Flawed {
+    uint256 public stopped;
+    bool public cached;
+    uint256 public paused;
+    function _guard() internal view {
+        if (cached) { return; }
+        require(stopped == 0, "stopped");
+    }
+    function early(uint8 v) external {
+        _guard();
+        address signatory = ecrecover(0, v, 0, 0);
+    }
+    function pay(uint rawAmount, uint8 v) external {
+        uint96 amount = safe96(rawAmount, "96 bits");
+        address signatory = ecrecover(0, v, 0, 0);
+    }
+    function safe96(uint n, string memory m) internal view returns (uint96) { require(paused == 0, m); require(n < 2**96, m); return uint96(n); }
+}
+"""
+    F = flawed.split("\n")
+    rf = lambda name: next(i + 1 for i in range(next(i for i, x in enumerate(F) if f"function {name}(" in x), len(F)) if "ecrecover(" in F[i])
+    ones, zeros = (lambda to, data: (1).to_bytes(32, "big")), (lambda to, data: (0).to_bytes(32, "big"))
+    why = read([("Flawed.sol", F)], "Flawed.sol", rf("early"), a, a, 1, call=ones, time=clock)
+    assert why[0] is None and "behind the early return" in why[2], why  # the requirement after a helper's early return is not unconditional: stopped() is 1, but the cached branch returns first
+    why = read([("Flawed.sol", F)], "Flawed.sol", rf("pay"), a, a, 1, call=ones, time=clock)
+    assert why[0] is None and "paused == 0" in why[2] and "shut" in why[2], why  # a stored flag in a helper named safe96 is read, not skipped; its width check on the argument still is
+    assert read([("Flawed.sol", F)], "Flawed.sol", rf("pay"), a, a, 1, call=zeros, time=clock)[0], "the flag is off: open"
+    twice = [("A.sol", ["pragma solidity ^0.8.0;", "contract X {", "    function f() external {}", "}"]),
+             ("B.sol", ["pragma solidity ^0.8.0;", "contract X {", "    function g() external {}", "}"])]
+    assert scope(twice, "X") is None and scope(twice[:1], "X"), "a contract name declared in two files is for a reader"
+    inherits = twice + [("C.sol", ["pragma solidity ^0.8.0;", "contract Y is X {}"])]
+    assert scope(inherits, "Y") is None, "so is a base declared twice"
     print("guards selftest passed")
 
 

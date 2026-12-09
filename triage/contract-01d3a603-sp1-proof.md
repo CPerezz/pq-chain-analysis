@@ -85,10 +85,11 @@ Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x
 
 ### Questions
 
-- What does the contract release, mint or record when a proof passes?
-- Who can change the verifier it calls (immutable, an owner, a timelock)? That decides the rating.
+- What do its four proof-taking functions record, and who reads the three boolean registries it keeps?
+- Who can change the verifier? heimdall shows no owner function.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
+- 2026-12-09: read by CPerezz:01a1f881 for #668 (decompiled with heimdall 0.9.2, which drops the proof logic here). Same eight selectors as contract-b79ff97e and contract-ebfb0acd: four functions taking two byte arrays (a proof and its public values), three boolean registries by uint256 key and one counter. Four logs in two transactions (events 0x7c1f59db and 0xe6db6ca3). Its caller 0x2c7db4c2 (Blockscout) is an unverified contract that its creator 0xF77B1876 called directly, with no ETH or tokens. No ETH here. Left a candidate.

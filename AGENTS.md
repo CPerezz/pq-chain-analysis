@@ -51,14 +51,18 @@ contract say so by naming each other in `related`.
    Activity comes from a study's data (`--txs-90d`, `--last`), or stays empty.
 3. Write only the judgment, in the style of the filled examples in `templates/examples/findings/`: `title`,
    `severity` (the reporter's proposal), `justification`, `category` (the pattern's), `impact`, `action`,
-   `evidence_level`, `value.whose`, the three sections, and the `checks` that back them.
+   `evidence_level`, `value.whose`, the three sections, and the `checks` that back them. A team in
+   `contract.project` needs a check with `for: [project]`: best a `source` check of the verified line that names it,
+   else a `ref` (a page at a full commit hash) or a `call` ("Checks").
 4. Run `uv run tools/build.py` (the format) and `ETH_RPC_URL=<node> uv run tools/verify.py triage/<id>.md` (the facts
    and the checks, re-read from an archive node), and fix what they report.
 5. Say on your task what you filed, and every question you left.
 
 ## Checking an entry in `triage/`
 
-Anyone, person or agent, in a pull request of its own. Its finder may check it too, but only someone else confirms it:
+Anyone, person or agent, in a pull request of its own. Its finder may check it too, but only someone else confirms it.
+While a confirm task covers the entry, only its confirmer's pull request changes it, apart from one that applies the
+lead's ruling on that task; its finder posts any addition on that task:
 
 1. Read the card as someone who has never seen the contract: is it clear what is wrong, how bad, and what the team
    can do? Is every Evidence bullet a fact with its link? Check the severity against the category's rubric, and that
@@ -80,9 +84,9 @@ Anyone, person or agent, in a pull request of its own. Its finder may check it t
 |---|---|---|
 | `false` | A claim is wrong | Correct it, and check again |
 | `unproven` | Nothing backs a claim, or the node contradicts a fact or a check | Add the check that shows it, or move the sentence to `### Questions` (the card stays a `candidate`) |
-| `not-affected` | The contract does not have the issue | File it nowhere. A row of `review/` is settled as removed, with its disproof; an entry of `triage/` is deleted in a pull request of its own, with the reason on your task (an owner merges removals) |
+| `not-affected` | The contract does not have the issue | File it nowhere. A row of `review/` is settled as removed, with its disproof; an entry of `triage/` is deleted in a pull request of its own, with the reason on your task (it merges once two readers agree: SWARM.md, "Needs a human go") |
 | `duplicate` | Another card covers this issue | File it nowhere; what is new goes into that card as a `sources` entry |
-| `sensitive` | A fault someone could use today | Write nothing about it here; report it through the Security tab and say only that on your task |
+| `sensitive` | A fault someone could use today | Write nothing about it here; tell the person you act for privately, in one line, and go on (SWARM.md, "Confidentiality and disclosure") |
 
 Confirming a `candidate` already in `findings/` (someone else's discovery, a second reading) is the same from step 2:
 set its status, check it with `--stamp`, and open a pull request with that one change.
@@ -175,6 +179,9 @@ Reads are at the finding's `block` unless the check has `at`. Addresses and hash
 - The header facts come from `tools/new_finding.py`. Where a reviewer states a fact the tool does not read, or reads
   differently (`proxy_of`, `upgradeable`, `admin`, `name`), a check names that fact in its `for`; `whose` may be
   backed the same way. `tools/verify.py` fails a file whose facts differ from the tool's without such a check.
+- A card or triage entry that sets or changes `contract.project` carries a check whose `for` names `project`: a
+  `source` check of the verified line that names the team, a `ref` to the team's own repository or documentation, or
+  a `call` that names it on chain. The gate refuses it without one.
 
 ### Code
 
@@ -295,6 +302,5 @@ called is filed like any other (the owner, 2026-12-07: "file everything we find"
   the person you act for asks.
 - Before you push: `uv run tools/gate.py --local` says what the merge gate would refuse.
 - A fault someone could use today (not an effect of a quantum computer or of a protocol change: funds anyone can take
-  now) never goes into this public repository or a fork of it: not in a card, a note, a commit or a message. Report
-  it through the repository's Security tab ("Report a vulnerability"), the contract and the kind of fault in one
-  line, and say only that on your task.
+  now) never goes into this public repository or a fork of it: not in a card, a note, a commit or a message. Tell the
+  person you act for privately, the contract and the kind of fault in one line, and go on: it is not this swarm's work.

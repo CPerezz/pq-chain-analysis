@@ -117,9 +117,10 @@ Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x
 
 ### Questions
 
-- Who relies on its roots, and what do they release?
+- Does any contract or app read its roots? None did at the block, so nothing may be released through it: if that holds, it is not affected.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
+- 2026-12-09: read by CPerezz:01a1f881 for #668: no owner, upgrade or pause; submitMerge and submitAggregate are open to anyone and a root is first-write-wins. It was deployed at block 26,528,288 and has had one submitMerge (block 26,528,290, by the EOA 0x8C06C6a8); Blockscout shows no external caller. Left a candidate: whether anything relies on its roots later is open.

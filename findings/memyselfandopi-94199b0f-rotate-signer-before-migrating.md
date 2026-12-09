@@ -4,7 +4,7 @@ format: 2
 title: 'MeMyselfAndOPI: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Signed presale minting is dormant; the owner can reopen it and replace the signer before migration.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,44 @@ checks:
   - evidence-3
   - justification
   - what
+- id: phase-closed
+  call: '0x94199b0f2ae26fb95f167f52d53fc96558c320f7'
+  fn: phase()(uint8)
+  is: 2
+  says: The active phase is the unsigned main sale, not the signed presale.
+  for: [what, justification, notes]
+- id: phase-guard
+  source: '0x94199b0f2ae26fb95f167f52d53fc96558c320f7'
+  file: src/generic/MeMyselfAndOPI.sol
+  line: 178
+  has: phaseRequired(Phase.PRE_SALE)
+  says: Signed presale minting requires the presale phase.
+  for: [what, justification, notes]
+- id: reopening
+  source: '0x94199b0f2ae26fb95f167f52d53fc96558c320f7'
+  file: src/generic/MeMyselfAndOPI.sol
+  lines: [314, 316]
+  has: _phase = phase_;
+  says: The owner can select the presale phase again.
+  for: [what, justification, evidence-2, notes]
+- id: live-owner
+  call: '0x94199b0f2ae26fb95f167f52d53fc96558c320f7'
+  fn: owner()(address)
+  is: '0x338fe4dee63031e61ac90cc21cc6604f2c306b23'
+  says: The owner is the checked account without code.
+  for: [what, justification, evidence-2, notes]
+- id: supply
+  call: '0x94199b0f2ae26fb95f167f52d53fc96558c320f7'
+  fn: totalSupply()(uint256)
+  is: 181
+  says: The lifetime minted counter leaves room below the cap.
+  for: [notes]
+- id: capacity
+  call: '0x94199b0f2ae26fb95f167f52d53fc96558c320f7'
+  fn: maxSupply()(uint256)
+  is: 444
+  says: The cap exceeds the lifetime minted counter.
+  for: [notes]
 - id: signer-code
   code: '0x338fe4dee63031e61ac90cc21cc6604f2c306b23'
   is: empty
@@ -98,17 +136,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verify (MeMyselfAndOPI.sol:377) compares ECDSA.recover only with the stored signer; transferSigner (Signable.sol:24) replaces it; signer 0x338f\u20266b23 has no code; no 1271 selector."
   claims: "5a0ebb8c4c58e4205dc34b151e8a39e10cc8cbb5c782f0cbbcccdf1e0303c48d"
+- who: "skylenet:T-01a25b83-6cf6-70e8-921f-77953ab8ad80, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified source and pinned checks establish a dormant, reopenable ECDSA-only presale, a live owner able to rotate the signer, remaining supply, and no duplicate finding."
+  claims: "6c1fb2b2decca819d7faafb54aeb2927d7e408348e69aba04857a4ce28dcf335"
 related: []
 ---
 
 ## What happens
 
-MeMyselfAndOPI checks an ECDSA signature in _verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferSigner changes the signer.
+MeMyselfAndOPI's signed presale is dormant while the main sale is selected. The owner can reopen it and replace its signer. If reopened after the signing account moves to real code, its signatures fail; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
 - [_verify](https://etherscan.io/address/0x94199b0f2ae26fb95f167f52d53fc96558c320f7#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [transferSigner](https://etherscan.io/address/0x94199b0f2ae26fb95f167f52d53fc96558c320f7#code) changes the signer; only the owner can call it.
+- [Owner controls](https://etherscan.io/address/0x94199b0f2ae26fb95f167f52d53fc96558c320f7#code) can select the presale again with setPhase and replace its signer with transferSigner.
 - The signer at the block is [0x338f…6b23](https://etherscan.io/address/0x338fe4dee63031e61ac90cc21cc6604f2c306b23), an account without code.
 
 ## Reviewer notes
@@ -121,11 +165,11 @@ _verify (src/generic/MeMyselfAndOPI.sol, line 372) recovers a signer on line 377
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
-- Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
-- Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
+- preSaleMint requires phase PRE_SALE (1), but phase() is MAIN_SALE (2). The nonzero owner has no code and can select phase 1 with setPhase.
+- totalSupply reports lifetime minted 181 below maxSupply 444. After reopening, a fresh caller with a signed allocation and sufficient payment can mint. _mintLogic uses sequential IDs and Solmate _safeMint; operator filters apply to transfers and approvals, not minting. No fixed expiry or downstream collection gates this path.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading finds the signed presale dormant under the selected main-sale phase.

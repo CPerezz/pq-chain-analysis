@@ -608,3 +608,7 @@ at	key	who	step	outcome	detail
 2026-12-09T10:51:26Z	signer-upgrade-only|0x68ba9602b2aee30847412109d2ee89063bf08ec2	reader-10	file	re-rated	findings/pricefeedsadapterswellwithroundsv5-68ba9602-signer-upgrade-only.md
 2026-12-09T11:13:57Z	signer-upgrade-only|0x8e0ff846f64b678db8ca74e5eafd4b11f1e2b2b4	reader-10	reader	question	Held for the owner. On EIP-8151 merits the author's removal (an account implementation never used alone) has its first refuter's agreement; a second refuter's answer is missing.
 2026-12-09T11:13:58Z	signer-upgrade-only|0xf54b41360e6e764cf894c37f62511aae25933244	reader-10	reader	question	Held for the owner. On EIP-8151 merits the author's removal (a one-owner wallet that asks an owner with code through ERC-1271) has its first refuter's agreement, from simulated calls; a second refuter's answer is missing.
+2026-12-09T17:11:01Z	fixed-signer|0xa0a1b0a2a2737f521edd31530d9f2481fd399633	reader-10	release		
+2026-12-09T17:11:51Z	fixed-signer|0x4b218105035fac7d81de9f0f78e7bd3ae1cc1a0a	reader-10	release		
+2026-12-09T17:11:51Z	own-signature-only-exit|0xaeb12b5ab62a49c14e72fb3ad2c0e809a9b446b3	reader-10	release		
+2026-12-09T17:11:51Z	wallets-fixed-signers|0x5f003f5e57fa3fd73ccba385ad44b804e1e96600	reader-10	release		

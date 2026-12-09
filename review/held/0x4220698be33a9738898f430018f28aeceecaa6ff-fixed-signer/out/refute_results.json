@@ -1,0 +1,104 @@
+[
+ {
+  "id": "gas",
+  "says": "the runtime code calls address 1 with a constant 3,000 gas",
+  "status": "ok",
+  "found": "present in 14,177 bytes"
+ },
+ {
+  "id": "cbsel",
+  "says": "the proof-checked callback selector is in the dispatcher",
+  "status": "ok",
+  "found": "present in 14,177 bytes"
+ },
+ {
+  "id": "proofrevert",
+  "says": "the callback reverts when the proof check returns false",
+  "status": "ok",
+  "found": "present in 14,177 bytes"
+ },
+ {
+  "id": "setwinner",
+  "says": "after the proof, the callback stores the winning number in slot 0x0a and calls distributePrizes",
+  "status": "ok",
+  "found": "present in 14,177 bytes"
+ },
+ {
+  "id": "oar",
+  "says": "slot 0 holds the mainnet Provable resolver",
+  "status": "ok",
+  "found": "0x0000000000000000000000001d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed"
+ },
+ {
+  "id": "noproxy",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "noupgrade",
+  "says": "no upgrade function",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "bets",
+  "says": "no bet is open",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "pot",
+  "says": "the pot is empty",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "bal",
+  "says": "the game holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "unreg",
+  "says": "the first known sender is not registered",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "s2unreg",
+  "says": "the second known sender is not registered",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "n2b",
+  "says": "the second sender's count in January 2022",
+  "status": "ok",
+  "found": "63426"
+ },
+ {
+  "id": "n2c",
+  "says": "unchanged at the block",
+  "status": "ok",
+  "found": "63426"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 14,177 bytes"
+ },
+ {
+  "id": "conn-addcb",
+  "says": "the Provable connector can register a callback sender again, so the oracle path is dormant, not closed",
+  "status": "ok",
+  "found": "0x627fd3bb present"
+ },
+ {
+  "id": "one-winner-store",
+  "says": "the store of the winning number into slot 0x0a, found once, in the proof-checked callback",
+  "status": "ok",
+  "found": "present in 14,177 bytes"
+ }
+]

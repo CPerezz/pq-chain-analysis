@@ -121,6 +121,14 @@ checks:
   says: name owners route their own names through this resolver
   for:
   - notes
+- id: team
+  source: '0xd9357945e2fc3ba586cbc1cdc2f79f0e512cffd7'
+  file: src/durin/L1Resolver.sol
+  line: 42
+  has: REBUILT BY WOCO
+  says: the source says WoCo rebuilt this resolver
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -145,6 +153,12 @@ reviews:
     can replace the signer. Call setSigner with a new key before the gateway signer''s account moves to real code.
     INFORMATIONAL PQ-17 (confirmed), kept from the old entry. Refuter agree. Reader (overnight rule): whose set
     to null (no check shows whose money it is).'
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 42 of src/durin/L1Resolver.sol in the verified source reads \"VENDORED FROM DURIN, REBUILT BY WOCO FOR v2\""
+  claims: "9452d11ee236a5bc1ad0d4b1bb5968780bfa2d6626cd99257cbdb2456aa3cb36"
 related: []
 ---
 
@@ -170,8 +184,10 @@ resolveWithProof (L1Resolver.sol 249-264): when the module in extraData is zero,
 - Ruled out: Owner path closed: renounceOwnership always reverts (lines 336-338) and pendingOwner is zero, so setSigner stays callable by the Safe.
 - Ruled out: Gateway answers from a module are outside this check: they are judged by the name owner's module, not by the stored signer.
 - Ruled out: Replays and recoveries: the dossier lists none for this address; no replay is cited.
+- Team: line 42 of src/durin/L1Resolver.sol in the verified source reads "VENDORED FROM DURIN, REBUILT BY WOCO FOR v2".
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

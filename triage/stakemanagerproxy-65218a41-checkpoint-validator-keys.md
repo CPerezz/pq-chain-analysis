@@ -1,10 +1,10 @@
 ---
 id: stakemanagerproxy-65218a41-checkpoint-validator-keys
 format: 2
-title: Forged validator keys could pass false Shibarium checkpoints and drain bridges
+title: Shibarium checkpoint votes rely on quantum-exposed validator keys
 status: candidate
 severity: MEDIUM
-justification: "Forged checkpoint signatures prove false exits from the bridge; the fix is an upgrade by the proxies' owner."
+justification: "Validator signatures can be forged after key recovery; replacing the checkpoint check requires an upgrade."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -29,15 +29,50 @@ value:
 activity:
   txs_90d: 1935
   last: 2026-12-08
-impact: funds-loss
+impact:
 action: Upgrade checkpoint checks to a post-quantum signature or proof, with a Shibarium change; new ECDSA keys do not help.
-evidence_level: bytecode
+evidence_level: source
 checks:
+- id: source-recovery
+  source: '0x269c0ebb7a39995db531ccd61d015e431530b87a'
+  file: contracts/staking/stakeManager/StakeManager.sol
+  lines: [513, 553]
+  has: 'address signer = ECVerify.ecrecovery(voteHash, sigs[i]);'
+  says: checkSignatures recovers ECDSA signers and counts active validators' stake
+  for: [what, evidence-2, notes]
+- id: source-threshold
+  source: '0x269c0ebb7a39995db531ccd61d015e431530b87a'
+  file: contracts/staking/stakeManager/StakeManager.sol
+  line: 748
+  has: 'require(signedStakePower >= currentTotalStake.mul(2).div(3).add(1), "2/3+1 non-majority!");'
+  says: consensus requires two thirds of current stake plus one
+  for: [what, evidence-2, notes]
+- id: shib-manager
+  call: '0x6aca26bfce7675ff71c734bf26c8c0ac4039a4fa'
+  fn: getRoleMember(bytes32,uint256)(address)
+  args: ['0x241ecf16d79d0f8dbfb92cbc07fe17840425976cf0667f022fe9877caa831b08', 0]
+  is: '0x80cc222ea02f4334f67e9e55e7412fed62599004'
+  says: the SHIB predicate's manager role is held by a different address
+  for: [notes]
+- id: shib-manager-count
+  call: '0x6aca26bfce7675ff71c734bf26c8c0ac4039a4fa'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args: ['0x241ecf16d79d0f8dbfb92cbc07fe17840425976cf0667f022fe9877caa831b08']
+  is: 1
+  says: the SHIB predicate has one manager
+  for: [notes]
+- id: shib-rcm-denied
+  call: '0x6aca26bfce7675ff71c734bf26c8c0ac4039a4fa'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0x241ecf16d79d0f8dbfb92cbc07fe17840425976cf0667f022fe9877caa831b08', '0x08c4b60fda8aa6239b7de7d165bcf6f1686cad82']
+  is: false
+  says: RootChainManager does not hold the SHIB predicate's manager role
+  for: [notes]
 - id: impl
   call: "0x65218a41fb92637254b4f8c97448d3df343a3064"
   fn: implementation()(address)
   is: "0x269c0ebb7a39995db531ccd61d015e431530b87a"
-  says: the proxy runs the unverified implementation 0x269c...b87a
+  says: the proxy runs implementation 0x269c...b87a
   for: [proxy_of, notes]
 - id: upgrade-owner
   call: "0x65218a41fb92637254b4f8c97448d3df343a3064"
@@ -106,7 +141,7 @@ checks:
   call: "0x08c4b60fda8aa6239b7de7d165bcf6f1686cad82"
   fn: checkpointManagerAddress()(address)
   is: "0xd46042f503b8ec0a166af8c0bfbb0a3c562353f9"
-  says: the bridge's RootChainManager proves exits against RootChain's checkpoints
+  says: RootChainManager names RootChain as its checkpoint manager
   for: [what, evidence-2]
 - id: erc20-predicate
   call: "0x08c4b60fda8aa6239b7de7d165bcf6f1686cad82"
@@ -140,47 +175,44 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25bf2-fcf0-7683-b6fd-bf216e7c50ec, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: checkSignatures recovers ECDSA votes and requires 2/3+1 stake (StakeManager.sol:513,748); checkpoint tx, registry wiring and upgrade path all check out; PQ-17 card is a different issue"
+  claims: "d5e02100af23b73dc7f6af594b18913472be1e41cd3d8f6f09466389a7d50684"
 related: []
 ---
 
 ## What happens
 
-Shibarium's bridge pays exits proven against checkpoints its 11 validators sign with ECDSA keys, checked here. A quantum computer that recovers enough of those keys signs a false checkpoint and proves exits that
-take what the bridge holds: 12.4 million BONE and 91 million SHIB.
+Shibarium's stake manager counts ECDSA checkpoint votes by validator stake. A quantum computer that recovers a quorum's keys can forge those votes. A checkpoint exposes a current validator's key; the complete path from forged votes to withdrawal losses remains unestablished.
 
 ## Evidence
 
 - A [checkpoint](https://etherscan.io/tx/0xa530c5f97cc67c51f329cecad9e0effbbe7332b808a9c849bd5c98fe7e483272) carries validator signatures; the first recovers by ECDSA to validator 2's signer, and the [code](https://etherscan.io/address/0x269c0ebb7a39995db531ccd61d015e431530b87a#code) has checkSignatures.
-- The bridge's [RootChainManager](https://etherscan.io/address/0x08c4b60fda8aa6239b7de7d165bcf6f1686cad82) proves exits against those checkpoints; its [ERC-20 predicate](https://etherscan.io/address/0x6aca26bfce7675ff71c734bf26c8c0ac4039a4fa) holds 91 million SHIB, the [DepositManager](https://etherscan.io/address/0x885fce983b6a01633f764325b8c3c5d31032c995) 12.4 million BONE.
+- [checkSignatures](https://etherscan.io/address/0x269c0ebb7a39995db531ccd61d015e431530b87a#code) counts active validators' signed stake and requires two thirds of total stake plus one.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Shibarium is a fork of Polygon PoS. Validators submit checkpoints to RootChain 0xd460...53f9 with submitCheckpoint;
-RootChain reads Registry 0xf486...62bb (slot 6), whose stake manager is this proxy, and calls checkSignatures (seen in
-XATU traces: 1,720 calls in the 90 days to the block). The implementation 0x269c...b87a is unverified: read from
-selectors, calls and one recovered vote. Each vote is an ECDSA signature over keccak256(0x01 || checkpoint data); the
-first vote of tx 0xa530...3272 recovers to 0x1358...b268, validator 2's signer, so validators' public keys are on chain.
-Exits go through RootChainManager 0x08c4...ad82 (checkpointManagerAddress is RootChain) to the predicates, and BONE
-through the plasma WithdrawManager 0x5f68...8fb0, which reads RootChain's headerBlocks. With forged keys an attacker
-submits a checkpoint whose root includes invented burns and exits them. The fix is an upgrade: the owner 0xbab4...5e96
-(no code, one key) can replace the implementation, together with a Shibarium change so validators sign with a
-post-quantum scheme. Rated MEDIUM as the Polygon card is.
+RootChain reads Registry 0xf486...62bb (slot 6), which names this proxy. The now-available verified implementation's checkSignatures (513-583) recovers ECDSA signers and counts active stake; _increaseRewardAndAssertConsensus requires two thirds plus one (748). The first vote of tx 0xa530...3272 recovers validator 2's signer. Forging a quorum's keys defeats this signature check. The owner can replace the implementation, so the proposed fix requires an upgrade. Withdrawal consequences remain open. The earlier SHIB drain claim is withdrawn: RootChainManager lacks the sole MANAGER_ROLE of the SHIB predicate. BONE's proposed plasma exit path needs a complete check of its deployed guards before funds-loss can be asserted.
 
 ### Checks
 
 - At block 26,588,000: implementation, owner upgrade simulated (succeeds; reverts NOT_OWNER for others), registry
   and RootChain wiring, RootChainManager's checkpoint manager and ERC-20 predicate, balances, validator set size.
 - Value: the header is this proxy's own priced holdings ($0). BONE and SHIB in the predicates are named, not priced.
-- Not read from code: the vote threshold (two thirds of stake plus one in Polygon's source); this implementation is
-  unverified.
+- Verified implementation source now establishes the stake threshold. The complete exposed quorum and BONE exit path are not established by the single recovered vote and balance getters.
 
 ### Questions
 
-- What share of stake does this implementation require, and do RootChain and the predicates share the same owner?
+- Which exposed current validator keys form the required stake quorum, and do RootChain and the predicates share the same owner?
+- Does a forged checkpoint suffice to pass every deployed BONE withdrawal guard? The finder supplied a release transaction, but a full proof-to-release check remains open.
 
 ### History
 
 - 2026-12-09: found on issue 324 (foreign validator signatures checked on Ethereum) and filed at block 26,588,000.
+- 2026-12-09: withdrew SHIB drain claim after manager-role reads contradicted it; left impact empty pending the BONE exit path and quorum.

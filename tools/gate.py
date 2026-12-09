@@ -78,12 +78,37 @@ KINDS = [  # a refusal's line -> its kind, the first that matches (kind): what t
     ("block-ahead", r"has not reached"), ("not-checked", r"not checked after"), ("fact-or-check", r"^`(findings|triage)/"),
     ("conflict", r"conflicts with main"), ("moved", r"pull request moved"), ("main-moved", r"main moved|no merge of it"),
     ("build", r"tools/build\.py on main"), ("queue-files", r"the queue's files"), ("merge-refused", r"GitHub refused the merge"),
-    ("own-discovery", r"someone other than"),
+    ("own-discovery", r"someone other than"), ("team-unchecked", r"names a team"),
 ]
+TEAM_CHECKS = ("source", "ref", "call")  # a check that can show a team's name: its verified line, its own pages, the chain
 
 
 def kind(line: str) -> str:
     return next((k for k, rx in KINDS if re.search(rx, line)), "other")
+
+
+PROBLEM_LINE = re.compile(r"^(([\w-]+/)*[\w.-]+\.(md|py|tsv|jsonl|yml)(:\d+)?( [\w.\[\]-]+)?|selftest): \S")  # build.py, the selftests
+
+
+def check_errors(repo: str, sha: str) -> list[str]:
+    """The problem lines of a failed `check` run on SHA (build.py and the selftests print `<where>: <what>`), from the
+    job's log; [] when `check` did not fail or its log cannot be read."""
+    ids = gh("api", f"repos/{repo}/commits/{sha}/check-runs", "--jq",
+             '.check_runs[] | select(.name == "check" and .conclusion == "failure") | .id').split()
+    if not ids:
+        return []
+    try:
+        log = gh("api", f"repos/{repo}/actions/jobs/{ids[0]}/logs", "--allow-escape-sequences")
+    except GhError:
+        return []
+    return [x for x in (re.sub(r"^\S+Z ", "", y) for y in log.splitlines()) if PROBLEM_LINE.match(x)][:20]
+
+
+def failed_why(bad: list[str], lines: list[str]) -> str:
+    """The refusal for failed required jobs, with up to five of `check`'s problem lines on lines of their own (not
+    bullets: the refusal's kind stays `ci-failed`), so the author needs no log (#811: a `ref` without a full commit hash
+    waited 50 minutes behind a bare "the check job failed")."""
+    return f"the {', '.join(bad)} job failed" + "".join(f"\n  `{x[:300]}`" for x in lines[:5])
 
 
 class GhError(RuntimeError):
@@ -125,6 +150,17 @@ def workers(text: str) -> set[str]:
 
 def address(text: str) -> str:
     return str((split(text)[0].get("contract") or {}).get("address") or "").lower()
+
+
+def team(text: str) -> str:
+    """A card's or triage entry's `contract.project`, "" when empty."""
+    return str((split(text)[0].get("contract") or {}).get("project") or "").strip()
+
+
+def team_checked(text: str) -> bool:
+    """Whether a check names `project` in its `for` and is of a kind that can show a name (TEAM_CHECKS)."""
+    return any(isinstance(c, dict) and "project" in (c.get("for") or []) and any(k in c for k in TEAM_CHECKS)
+               for c in split(text)[0].get("checks") or [])
 
 
 def level(text: str) -> str:
@@ -216,7 +252,8 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
     orphans = sorted(p for p in gone if (p.startswith("findings/") and address(old.get(p, "")) not in kept)
                      or (p.startswith("triage/") and address(old.get(p, "")) not in anywhere))
     if orphans:
-        why.append("it removes cards or triage entries and leaves their contract without one (a removal waits for an owner): "
+        why.append("it removes cards or triage entries and leaves their contract without one (a removal waits for two readers "
+                   "who agree, one of another model family: SWARM.md, \"Needs a human go\"): "
                    + ", ".join(f"`{p}`" for p in orphans[:10]))
     from_triage = {(Path(p).stem, address(old[p])) for p in gone if p.startswith("triage/") and p in old}
     entering = {p for p in cards if p not in before or p in moved}  # not this contract's card on main
@@ -230,6 +267,14 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
         why.append("a card that enters findings/ (checked with a node), or whose claims change, records no check of its claims as they "
                    "are now: run `uv run tools/verify_card.py --card FILE --stamp WHO` on each (SWARM.md, \"Acceptance rules\"): "
                    + ", ".join(f"`{p}`" for p in unchecked[:10]))
+    # a team name this pull request sets or changes, on a card or a triage entry: what it was on main (the same file, or
+    # the triage entry a card enters from), against what it is now (LEAD.md, "Team names")
+    prior = {p: before[p] if p in before else old.get(f"triage/{Path(p).stem}.md", "") if p in entering else "" for p in new}
+    named = sorted(p for p, t in new.items() if team(t) and team(t) != (team(prior[p]) if prior[p] else "") and not team_checked(t))
+    if named:
+        why.append("a card or triage entry that newly names a team (`contract.project`) carries no check whose `for` names `project`: "
+                   "a `source` check of the verified line that names the team, a `ref` to the team's own repository or documentation, "
+                   "or a `call` that names it on chain (LEAD.md, \"Team names\"): " + ", ".join(f"`{p}`" for p in named[:10]))
     if finder is not None:
         # a discovery this pull request confirms: where it stood on main (its triage entry, or its card while a candidate)
         origins = {p: f"triage/{Path(p).stem}.md" if p in entering else was[p] for p, t in cards.items()
@@ -401,7 +446,7 @@ def wait_checks(repo: str, head: str, names=("check", "site"), minutes: int = 90
             return None
         bad = [x for x in names if any(nm == x for nm, _, _ in runs) and all(nm != x or (st == "completed" and c != "success") for nm, st, c in runs)]
         if bad:
-            return f"the {', '.join(bad)} job failed"
+            return failed_why(bad, check_errors(repo, head) if "check" in bad else [])
         if i >= absent * 2 and not any(nm in names for nm, _, _ in runs):
             return (f"no `check` run on this commit after {absent} minutes (GitHub runs no workflow on a pull request that "
                     "conflicts with main, nor on a first pull request before an owner approves it); comment `/verify` once it has run")
@@ -573,7 +618,9 @@ def local(login: str | None, ref: str | None) -> int:
 
 def selftest() -> int:
     """The merge rules (blockers) on made-up pull requests."""
-    example = (ROOT / "templates/examples/findings/etherdelta-8d12a197-order-signature.md").read_text(encoding="utf-8")
+    named_example = (ROOT / "templates/examples/findings/etherdelta-8d12a197-order-signature.md").read_text(encoding="utf-8")
+    example = named_example.replace("\n  project: etherdelta\n", "\n  project:\n")  # the cases below name no team; those after them do
+    assert example != named_example, "selftest is out of date: the example card's project line"
     row = "0x8d12a197cb00d4747a1fe03395095ce2a5cc6819"  # the example card's contract, a row of the queue here
     ok_ = {"reason": "every claim holds"}
     card = stamped(example, "someone", ok_, "test")
@@ -646,6 +693,46 @@ def selftest() -> int:
         why = blockers("someone", False, set(), files, new, old, ok, {row}, set(), finder=lambda p: finder)
         if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
             wrong.append(f"{name}: {why}")
+    # team names: a card or triage entry that sets or changes `contract.project` carries a check of the name
+    def teamed(text: str, name: str, check: str = "") -> str:
+        out = text.replace("\n  project:\n", f"\n  project: {name}\n", 1).replace("\nchecks:\n", "\nchecks:\n" + check, 1)
+        assert out != text, "selftest is out of date: the example card's project or checks line"
+        return out
+    src = ('- id: team\n  source: "0x8d12a197cb00d4747a1fe03395095ce2a5cc6819"\n  file: "EtherDelta.sol"\n  line: 1\n  has: "EtherDelta"\n'
+           '  says: "the verified source names the team"\n  for: [project]\n')
+    ref = '- id: team\n  ref: "https://github.com/example/team/blob/0123456789abcdef0123456789abcdef01234567/README.md"\n  says: "the team lists this address"\n  for: [project]\n'
+    wrong_kind = src.replace('  source: "0x8d12a197cb00d4747a1fe03395095ce2a5cc6819"\n  file: "EtherDelta.sol"\n  line: 1\n  has: "EtherDelta"\n',
+                             '  bytecode: "0x8d12a197cb00d4747a1fe03395095ce2a5cc6819"\n  has: "6060"\n')
+    not_for = src.replace("for: [project]", "for: [notes]")
+    team_entry = example.replace(row, "0x" + "1" * 40)  # a discovery's triage entry
+    lane_card = lambda name, check="": stamped(teamed(example, name, check), "someone", ok_, "test")
+    for name, files, new, old, expect in [
+        ("a lane's card that names a team with no check of it", [f("added", "findings/a.md"), *lane], {"findings/a.md": lane_card("etherdelta")}, {}, "names a team"),
+        ("a lane's card that names a team with a source check of it", [f("added", "findings/a.md"), *lane],
+         {"findings/a.md": lane_card("etherdelta", src)}, {}, None),
+        ("a lane's card that names a team with a ref to its own pages", [f("added", "findings/a.md"), *lane],
+         {"findings/a.md": lane_card("etherdelta", ref)}, {}, None),
+        ("a team backed by a check of a kind that cannot show a name", [f("added", "findings/a.md"), *lane],
+         {"findings/a.md": lane_card("etherdelta", wrong_kind)}, {}, "names a team"),
+        ("a team check whose `for` names something else", [f("added", "findings/a.md"), *lane],
+         {"findings/a.md": lane_card("etherdelta", not_for)}, {}, "names a team"),
+        ("a triage entry that names a team with no check of it", [f("added", "triage/x.md")], {"triage/x.md": teamed(team_entry, "etherdelta")}, {}, "names a team"),
+        ("a triage entry that names a team with a check of it", [f("added", "triage/x.md")], {"triage/x.md": teamed(team_entry, "etherdelta", src)}, {}, None),
+        ("a card whose team changes with no check of the new one", [f("modified", "findings/a.md")],
+         {"findings/a.md": lane_card("other-team")}, {"findings/a.md": lane_card("etherdelta")}, "names a team"),
+        ("a card whose team stays as it was", [f("modified", "findings/a.md")],
+         {"findings/a.md": stamped(teamed(example, "etherdelta").replace("severity: HIGH", "severity: MEDIUM"), "someone", ok_, "test")},
+         {"findings/a.md": lane_card("etherdelta")}, None),
+        ("a card whose team is emptied", [f("modified", "findings/a.md")], {"findings/a.md": card}, {"findings/a.md": lane_card("etherdelta")}, None),
+        ("a discovery moved from the queue with the team its entry had", move,
+         {"findings/x.md": stamped(teamed(found, "etherdelta"), "someone", ok_, "test")}, {"triage/x.md": teamed(found, "etherdelta")}, None),
+        ("a discovery moved from the queue with a team its entry did not have", move,
+         {"findings/x.md": stamped(teamed(found, "etherdelta"), "someone", ok_, "test")}, {"triage/x.md": found}, "names a team"),
+    ]:
+        why = blockers("someone", False, set(), files, new, old, ok, {row}, {"reader-10"}, finder=lambda p: "its-finder")
+        if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
+            wrong.append(f"{name}: {why}")
+        wrong += [f"{name}: a refusal of no kind: {w}" for w in why if kind(w) == "other"]
     if not blockers("someone", True, set(), [], {}, {}, ok, set()) or not blockers("someone", False, {"no-merge"}, [], {}, {}, ok, set()):
         wrong.append("a draft or a no-merge pull request is not stopped")
     if not blockers("someone", False, set(), [f("added", "code/a.sol")], {}, {}, ok, set(), count=2):
@@ -726,6 +813,12 @@ def selftest() -> int:
             wrong.append(f"merged() merges against a main fetched once at job start, not fresh each call: {main_seen}, {calls}")
     finally:
         globals()["fetch"], globals()["gh"], globals()["merge_tree"] = real_fetch, real_gh2, real_merge_tree
+    why = failed_why(["check"], [x for x in ("triage/a.md checks[3]: ref must be a link that carries a full commit hash", "1 problem(s)",
+                                             "  add-problem-matchers: true", "findings/b.md: title too long") if PROBLEM_LINE.match(x)])
+    if why.count("\n  `") != 2:
+        wrong.append(f"build.py's problem lines (`<file> <field>: <what>` and `<file>: <what>`) are not the ones quoted: {why!r}")
+    if "`triage/a.md checks[3]: ref must" not in why or [kind(x[2:]) for x in f"- {why}".splitlines() if x.startswith("- ")] != ["ci-failed"]:
+        wrong.append(f"a failed check does not quote its problem lines, or they change the refusal's kind: {why!r}")
     print("\n".join(wrong) if wrong else "selftest passed")
     return 1 if wrong else 0
 

@@ -109,6 +109,14 @@ checks:
   ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/blob_data_source.go#L128-L131"
   says: "the rollup node reads a batcher's non-blob transactions as calldata batches: blobs can stop with no contract change"
   for: [action, justification]
+- id: team
+  source: '0x5b9bef4d8c36fb013c70d0a6f455807c6bd5270b'
+  file: src/cannon/PreimageOracle.sol
+  line: 15
+  has: contract PreimageOracle is IPreimageOracle, ISemver
+  says: the verified source is the OP Stack PreimageOracle
+  for:
+  - notes
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
@@ -133,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PreimageOracle.sol:291-338 stores y once 0x0a accepts; HashKey game 0x77908cb8 -> VM 0x7447b25b -> this oracle; cited batch is type-3 from the batcherHash address"
   claims: "6c6a29ecd2e3e46178321804a3a63b6a1f066fda053f627b5c399b494b98f93f"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: the superchain-registry lists this address as the PreimageOracle of chain 177, which its configs/mainnet/hashk"
+  claims: "7f7ce2672efadc8986ba35c6c5835ff0dd7c4de78e1bd07258be22e5530be3ec"
 related: [preimageoracle-5b9bef4d-fault-proof-precompile]
 ---
 
@@ -160,7 +174,9 @@ Separate root issue from [[preimageoracle-5b9bef4d-fault-proof-precompile]]: tha
 - Value: HashKey Chain's portal and bridge holdings from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json).
 - Rating: a dispute can only be won on a forged opening while the batcher is still posting blobs for the period in question; the batcher is one known, already-identified operator, and can post calldata instead with no contract change. LOW, matching the OP Mainnet card on the same mechanism.
 - Dispute window: switching to calldata stops new blob dependence only; a dispute that can still reference a blob posted earlier stays open to a forged opening until its window closes (#481 second reading).
+- Team: the superchain-registry lists this address as the PreimageOracle of chain 177, which its configs/mainnet/hashkeychain.toml names HashKey Chain (ethereum-optimism/superchain-registry, superchain/extra/addresses/addresses.json at 0faa380d, line 250).
 
 ### History
 
 - 2026-12-09: reported (KZG openings in fault proofs, a root issue separate from the ecrecover card on the same contract).
+- 2026-12-09: team name checked for #582.
