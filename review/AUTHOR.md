@@ -119,14 +119,15 @@ You write judgment and checks. The tool writes the finding file from the dossier
  "evidence": [
   {"text": "[verifySigs](https://etherscan.io/address/0x5427fefa711eff984124bfbb1ab6fbf5e3da1820#code) recovers each signature with ECDSA and requires two thirds of the power plus one.", "checks": ["ecdsa", "quorum"]}
  ],
- "facts": {"project": "celer-network", "label": "Celer Network: cBridge V2"},
+ "facts": {"project": {"value": "celer-network", "checks": ["team"]}, "label": "Celer Network: cBridge V2"},
  "mechanism": "verifySigs (Signers.sol, lines 96-123) recovers every signature with ECDSA, adds the power of those in the stored set and requires two thirds of the total plus one. updateSigners installs a new set when the current quorum signs it.",
  "ruled_out": ["an ERC-1271 path for signers with code: verifySigs has none (lines 96-123)."],
  "questions": [],
  "checks": [
   {"id": "ecdsa", "source": "0x5427fefa711eff984124bfbb1ab6fbf5e3da1820", "file": "contracts/Signers.sol", "line": 106, "has": "address signer = _hash.recover(_sigs[i]);", "says": "each signature is recovered with ECDSA and matched against the signer list"},
   {"id": "quorum", "source": "0x5427fefa711eff984124bfbb1ab6fbf5e3da1820", "file": "contracts/Signers.sol", "line": 100, "has": "uint256 quorum = (totalPower * 2) / 3 + 1;", "says": "the signers that sign must hold two thirds of the power plus one"},
-  {"id": "rotate", "source": "0x5427fefa711eff984124bfbb1ab6fbf5e3da1820", "file": "contracts/Signers.sol", "lines": [51, 60], "has": "function updateSigners(", "says": "updateSigners installs a new signer set approved by the current one"}
+  {"id": "rotate", "source": "0x5427fefa711eff984124bfbb1ab6fbf5e3da1820", "file": "contracts/Signers.sol", "lines": [51, 60], "has": "function updateSigners(", "says": "updateSigners installs a new signer set approved by the current one"},
+  {"id": "team", "ref": "https://github.com/celer-network/sgn-v2-networks/blob/c6f3797ee38a6995757ef62a4c76cd4a1b856116/sgn-3/cbridge.toml#L11", "says": "Celer's own network config names this address its cbridge"}
  ]
 }
 ```
@@ -145,9 +146,11 @@ You write judgment and checks. The tool writes the finding file from the dossier
   replace the key" needs the setter's lines **and** who the owner is at the block: a zero or dead owner means nobody
   can call an owner-only setter.
 - A sentence no check can back is not written. Move it to `questions`, or drop it.
-- `facts`: only to add `project` (a slug, only when verified source, the chain or the team shows it; otherwise leave
-  it out) and `label` (an explorer's public tag, as a lead), or to state `proxy_of`, `upgradeable`, `admin` or
-  `name` where the tool read nothing or something else: `{"value": …, "checks": [ids]}`.
+- `facts`: only to add `project` (a slug, only when verified source, the chain or the team shows it, as
+  `{"value": slug, "checks": [ids]}` with a `source` check of the line, a `ref` to the team's own repository or
+  documentation, or a `call`, that names the team; otherwise leave it out) and `label` (an explorer's public tag, as a
+  lead, a plain string), or to state `proxy_of`, `upgradeable`, `admin` or `name` where the tool read nothing or
+  something else: `{"value": …, "checks": [ids]}`.
 - `whose`: `users`, `operator` or `mixed`, with the check that shows it; `null` if you cannot show it.
 - `action`: one line for the contract's team, starting with a verb; `null` if you are not sure.
 - `evidence_level`: `source` (verified source), `bytecode` (unverified code: the finding stays a candidate),

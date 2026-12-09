@@ -177,6 +177,9 @@ Reads are at the finding's `block` unless the check has `at`. Addresses and hash
 - The header facts come from `tools/new_finding.py`. Where a reviewer states a fact the tool does not read, or reads
   differently (`proxy_of`, `upgradeable`, `admin`, `name`), a check names that fact in its `for`; `whose` may be
   backed the same way. `tools/verify.py` fails a file whose facts differ from the tool's without such a check.
+- A card or triage entry that sets or changes `contract.project` carries a check whose `for` names `project`: a
+  `source` check of the verified line that names the team, a `ref` to the team's own repository or documentation, or
+  a `call` that names it on chain. The gate refuses it without one.
 
 ### Code
 
