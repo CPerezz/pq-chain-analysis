@@ -23,9 +23,9 @@ contract:
   upgradeable: "no"
   admin:
 value:
-  usd: 0
+  usd: 23147
   whose:
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -76,12 +76,24 @@ checks:
   has: 30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47
   says: the v6.1.0 verifier's code embeds BN254's base field modulus
   for: [what]
+- id: kalqix-bridge
+  call: '0xff53125b3ca2bb2879c26248d28c8ea8c05b0345'
+  fn: bridge()(address)
+  is: '0x3adfbdceec009cd6a99b6c8f9d80522598c7c8ac'
+  says: KalqiX, the only known consumer of this wrapper, uses this bridge
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257fe/EscReview, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: kalqix-uses: KalqiX.verifier() is this wrapper; bridge 0x3adfbdce holds 23,146.93 USD at the block by the repo valuer, rounding to 23,147"
+  claims: "7c2fba650b261de0b6a906eeb8956ae75ceba92c6d887a1e7b54e8682192ee5c"
 related:
 - kalqix-ff53125b-sp1-proof
 ---
@@ -109,6 +121,7 @@ verify (SP1Verifier.sol 114) calls sp1Verifier.verifyProof; sp1Verifier() is the
 - owner() and admin() at block 26,588,000: no answer
 - Sourcify/Blockscout for 0x12506fdeb8d4cca2403bf390acbfd04bb5a6ec95: verified, name KalqiXSP1Verifier
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
+- Escrow: this wrapper's only known consumer is KalqiX (kalqix-uses check elsewhere on this card), whose card (kalqix-ff53125b) checks the forged-root path into its bridge's 23,147 USD (kalqix-bridge here); same value, not additive.
 
 ### Questions
 
@@ -118,3 +131,4 @@ verify (SP1Verifier.sol 114) calls sp1Verifier.verifyProof; sp1Verifier() is the
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
+- 2026-12-09: valued at KalqiX's bridge escrow (was 0, held), as its own card values it; not additive.
