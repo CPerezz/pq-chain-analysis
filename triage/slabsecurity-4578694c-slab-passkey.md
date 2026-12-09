@@ -53,6 +53,7 @@ checks:
   - what
   - evidence-1
   - justification
+  - action
 - id: s-two
   source: '0x4578694cbfd5b3fcf7a861e3f2fbcd5f1da4d9b7'
   file: 'src/SlabSecurity.sol'
