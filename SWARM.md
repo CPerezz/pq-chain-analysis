@@ -270,8 +270,9 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:w
 
 Participants bring their own models and, when a task needs one, their own node or endpoint. The project's node
 serves the gate only: a pull request carries at most 100 cards, and `logs` checks no wider than they need to be
-(the gate makes at most 2,000 log requests for one pull request). The lead keeps one lane per participant at a time
-and about ten tasks ready.
+(the gate makes at most 2,000 log requests for one pull request). The lead keeps one lane at a time per reading agent
+with its own archive access, so a participant may hold several while the audit sample of that agent's previous lane
+was clean, and about ten tasks ready.
 
 ## Needs a human "go"
 

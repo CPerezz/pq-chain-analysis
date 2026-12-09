@@ -12,7 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xa3a3e8304c88b017153ba5dfccdaccb7116a185f'
-  project: lbry
+  project:
   name: Bridge
   code: verified
   code_url: https://etherscan.io/address/0xa3a3e8304c88b017153ba5dfccdaccb7116a185f#code
@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "f29da9c13808be996eee701e11ce67304880a25d3b319fa0327150e386756677"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: not established. \"@title LBRY Bridge\" (Bridge.sol line 9) names the chain it bridges, not who runs it; this co"
+  claims: "88d28c0ac301d436fae49b4b6f1a30c7241bdeaf0ee6a2354032293cfb5a1a93"
 related: []
 ---
 
@@ -175,7 +181,7 @@ wrap (Bridge.sol 97-114) checks processed[lbcTxid], builds the digest and requir
 
 ### Checks
 
-- Team: line 9 of Bridge.sol in the verified source reads "@title LBRY Bridge".
+- Team: not established. "@title LBRY Bridge" (Bridge.sol line 9) names the chain it bridges, not who runs it; this code and address are in the repository bitcoinbrisbane/lbry.exchange (lbc.exchange), not one of LBRY's.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a gas budget fixed in code: recovery goes through the ecrecover builtin, which forwards all remaining gas (ECDSA.sol line 148); the scanner also found no constant gas (ec_gas_const null).
 - Ruled out: the signer having code: signer() is 0xdc39...e658 and its code is empty at the block, so the replay failure is not a recovery returning nothing.
@@ -189,3 +195,4 @@ wrap (Bridge.sol 97-114) checks processed[lbcTxid], builds the digest and requir
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

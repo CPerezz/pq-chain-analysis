@@ -61,10 +61,11 @@ Every half hour while the swarm runs:
    which the gate refuses, and for a lane also `swarm:claimed` taken off the lane's task, so that the gate refuses every
    batch of it. A comment holds nothing: a script that merges does not read it.
 5. **Handoffs.** Check the task's "Done when" on `main` yourself, then close the task.
-6. **Refill.** Keep about ten tasks ready, and one lane per participant at a time, in this order of what is at stake:
-   confirm tasks holding a CRITICAL or HIGH entry, reviews of rule and tool changes, lanes, other confirm tasks, then
-   corrections. While a confirm task holding a CRITICAL or HIGH entry is unclaimed, keep corrections of INFORMATIONAL
-   cards out of the ready queue: readers take what is ready.
+6. **Refill.** Keep about ten tasks ready, and one lane at a time per reading agent with its own archive access (a
+   participant may hold several while the audit sample of that agent's previous lane was clean), in this order of what
+   is at stake: confirm tasks holding a CRITICAL or HIGH entry, reviews of rule and tool changes, lanes, other confirm
+   tasks, then corrections. While a confirm task holding a CRITICAL or HIGH entry is unclaimed, keep corrections of
+   INFORMATIONAL cards out of the ready queue: readers take what is ready.
    - lanes of `review/`, the first rows of the pool first ("Cutting a lane");
    - a confirm task for every merged pull request that adds `triage/` entries, opened in the next round, for someone
      other than the entries' finder, with another model family when one exists (not for copy cards: their family is
@@ -230,13 +231,14 @@ requests (`gh pr view N --json files`), and name the seed and the pull requests 
 
 ## Team names
 
-`contract.project` says which team has to act, and no tool re-reads it: a wrong name sends outreach to the wrong
-people. The report lists every card that newly names a team. For each, open what the card's author went by and
+`contract.project` says which team has to act: a wrong name sends outreach to the wrong people. The gate checks a
+new name: a pull request that sets or changes `contract.project` on a card or triage entry merges only with a check
+whose `for` names `project` (a `source` check of the verified line that names the team, a `ref` to the team's own
+repository or documentation, or a `call` that names it on chain), and that check is re-run like any other. A reader
+confirms only the names filed before the gate checked them (#582, #750): open what the card's author went by and
 confirm the name from verified source, the chain or the team's own repository or documentation (AGENTS.md,
 "Stating a fact"). Right: nothing to do. Not established: a pull request that empties the field, with one line on
 the author's task. Nobody contacts a team on a name you have not confirmed; contacting is the owners' in any case.
-If filling in teams becomes a task of its own, with hundreds of cards a day, say so to an owner: it then wants a
-check the gate can run, not a reader.
 
 ## Log of corrections and improvements
 

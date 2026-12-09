@@ -69,6 +69,7 @@ jobs:
       issues: read
       pull-requests: write
       statuses: write
+      actions: read  # the failed `check` job's log, quoted in the refusal (tools/gate.py, failed_why)
     # one run per pull request: a new push or /verify replaces the run in progress (this job merges nothing)
     concurrency:
       group: gate-${{ needs.pr.outputs.n }}

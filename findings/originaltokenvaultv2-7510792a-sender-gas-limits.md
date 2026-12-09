@@ -215,6 +215,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Team celer-network: Govern.sol line 17 of the verified source reads \"IERC20 public immutable celerToken;\"; the card's other checks still hold on the node."
   claims: "546e75e1f26994ed3e46d730a5ae456c2bd99461e4aa5ec3d316fec8275f089c"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: Celer lists it as otvault2 (celer-network/sgn-v2-networks, sgn-3/cbridge.toml at c6f3797e)."
+  claims: "11a4029463271afa718bbc1e2dda185a2c75260657d784a7299436b3c5335f0f"
 related: []
 ---
 
@@ -235,13 +241,13 @@ withdraw (OriginalTokenVaultV2.sol 143-183) has no caller check (anyone sends it
 
 ### Checks
 
-- Team: Govern.sol line 17 names celerToken.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a gas amount fixed in code (fixed-gas-recovery): the vault's call at line 150 sets no gas, ECDSA.sol line 107 is a plain ecrecover, and the +300,000 replay passes, so the sender's limit decides.
 - Ruled out: a bundled step checking the same signer: 0xd9f9...30ea calls withdraw (0xa21a9280) on this vault directly; its one signature check is the Bridge's verifySigs, and its receipt logs only the token payout and this vault's Withdrawn.
 - Ruled out: all withdrawals failing: of the 11 Withdrawn logs of this vault in blocks 26,379,000-26,438,999, ten were sent by 0xd10c833f4305e1053a64bc738c550381f48104ca, 0x9a66644084108a1bc23a9ccd50d6d63e53098db6 and 0x98e9d288743839e96a8005a6b51c770bbf7788c0 with 107,159 to 146,865 gas to spare, above 21,700; only 0xd9f9...30ea (2,957 spare) falls short.
 - Ruled out: a lasting stop: the failing sender's limits track the gas used (2,957 above here; 2,478 above on its Bridge withdrawal 0x7d87...5a75), so it estimates per transaction and later estimates include the new price; the card covers tight limits estimated before activation.
 - Ruled out: a conflict with filed cards: bridge-5427fefa-sender-gas-limits (LOW) covers withdrawals sent to the Bridge itself and named this vault's transaction as this row's; bridge-5427fefa-rotate-signer-before-migrating covers the signers' migration notice for the signer set this vault trusts; not folded here.
+- Team: Celer lists it as otvault2 (celer-network/sgn-v2-networks, sgn-3/cbridge.toml at c6f3797e).
 
 ### History
 

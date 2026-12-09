@@ -209,6 +209,15 @@ checks:
   says: the source's copyright line names the Dai Foundation (Sky)
   for:
   - notes
+- id: chainlog
+  call: '0xda0ab1e0017debcd72be8599041a2aa3ba7e740f'
+  fn: getAddress(bytes32)(address)
+  args:
+  - '0x5355534453000000000000000000000000000000000000000000000000000000'
+  is: '0xa3931d71877c0e7a3148cb7eb4463524fec27fbd'
+  says: Sky's on-chain registry (ChainLog) returns this address for SUSDS
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -251,6 +260,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "291fe13695774f82a01bbc33d144ee1eb238be83b3ee708978b139cba6cb6762"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: Sky's ChainLog 0xda0ab1e0...e740f returns this address for SUSDS, and Sky's spell of 2024-09-13 names it (sky-"
+  claims: "2a0f568c547cc573c66fbdf5725c8542b333209262fa81e3494914723f106d28"
 related: []
 ---
 
@@ -272,7 +287,6 @@ The address is an ERC-1967 proxy (implementation slot = 0x4e7991e5...61e0, SUsds
 
 ### Checks
 
-- Team: line 6 of src/SUsds.sol in the verified source reads "// Copyright (C) 2021 Dai Foundation".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path that protects migrated holders: it exists (lines 429-436) but is reached only after the ECDSA branch failed, so a forged ECDSA signature never reaches it.
 - Ruled out: a direct path that makes permit unnecessary: approve (lines 274-280) exists, but it does not stop anyone from submitting a forged permit; the risk is forgery, not a lost shortcut.
@@ -280,6 +294,7 @@ The address is an ERC-1967 proxy (implementation slot = 0x4e7991e5...61e0, SUsds
 - Ruled out: the EIP-8151 replay of 0xfed7d7c4...9401339 is not cited: its root call (selector 0x6d7b7040) is a router call whose other steps I could not read, and they may check the same signer (for example a USDS permit).
 - Ruled out: SPBEAM 0x36b072ed...2b22 is also a ward (wards = 1); I did not read whether its code can call upgradeToAndCall, and the rating does not depend on it.
 - Ruled out: USDS 0xdc035d45...384f has the same signature order and was on the old card; it is its own row and is not described here.
+- Team: Sky's ChainLog 0xda0ab1e0...e740f returns this address for SUSDS, and Sky's spell of 2024-09-13 names it (sky-ecosystem/spells-mainnet, archive/2024-09-13-DssSpell/DssSpell.sol line 170 at ac636bf7); SUsds.sol line 6 is copyright the Dai Foundation.
 
 ### History
 

@@ -3,8 +3,8 @@ id: poqhook-17121416-drand-round
 format: 2
 title: 'POQ pays each night''s release on a drand round a key holder knows early'
 status: candidate
-severity: CRITICAL
-justification: 'Whoever recovers drand''s key knows each night''s shutter in advance and can aim at the paid band; nothing can change it.'
+severity:
+justification: 'A recovered beacon key reveals shutter and image early; profit under the payout cap is not established.'
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-loss
+impact:
 action: 'No setter or upgrade exists; a new hook with a post-quantum beacon is the only fix.'
 evidence_level: source
 checks:
@@ -54,9 +54,9 @@ checks:
 - id: release
   source: '0x1712141608ec19cf4cbf2fbc80a584d6ebdb98cc'
   file: src/PoqHook.sol
-  line: 609
-  has: 'release = prizeReserve / NIGHT_DIV;'
-  says: a measured night releases part of the reserve to the photons in the measured band
+  lines: [609, 619]
+  has: 'paid = release < limit ? release : limit;'
+  says: the measured band's payout is capped and the rest of the release goes to burning
   for:
   - what
   - justification
@@ -94,18 +94,59 @@ checks:
   for:
   - evidence-3
   - notes
+- id: no-proxy-impl
+  storage: '0x1712141608ec19cf4cbf2fbc80a584d6ebdb98cc'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty, so the address is not a proxy
+  for:
+  - justification
+- id: no-proxy-admin
+  storage: '0x1712141608ec19cf4cbf2fbc80a584d6ebdb98cc'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: 0
+  says: the EIP-1967 admin slot is empty
+  for:
+  - notes
+- id: no-proxy-beacon
+  storage: '0x1712141608ec19cf4cbf2fbc80a584d6ebdb98cc'
+  slot: '0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50'
+  is: 0
+  says: the beacon slot is empty
+  for:
+  - notes
+- id: no-owner-getter
+  selector: '0x1712141608ec19cf4cbf2fbc80a584d6ebdb98cc'
+  fn: 'owner()'
+  absent: true
+  says: the code has no owner getter
+  for:
+  - notes
+- id: no-upgrade-and-call
+  selector: '0x1712141608ec19cf4cbf2fbc80a584d6ebdb98cc'
+  fn: 'upgradeToAndCall(address,bytes)'
+  absent: true
+  says: the code has no upgrade-and-call function either
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-b947-72e8-b301-3725f781c131, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: DrandVerifier hashes a pairing-verified round signature; PoqHook uses it for shutter/image and caps payouts at min(release, limit), supporting early knowledge without claiming profit."
+  claims: "9f2d8210d3f5e0aeb22025cf4081ec0a845951889f3f0d794da108a70a215d02"
 related: []
 ---
 
 ## What happens
 
-This Uniswap v4 hook turns buys into photons on a nightly plate; at midnight a drand quicknet round sets the shutter and the image, and the photons in the measured band share a seventh of the reserve. A quantum attacker who recovers drand's key knows the shutter early and fires into the paid band.
+PoqHook uses a BLS-verified beacon round to set a nightly shutter and image, then pays a capped prize to the dimmest visible band. Recovering the beacon key reveals shutter and image early. Whether that knowledge yields a profit after fees and the payout cap is not established.
 
 ## Evidence
 
@@ -117,7 +158,7 @@ This Uniswap v4 hook turns buys into photons on a nightly plate; at midnight a d
 
 ### Mechanism
 
-develop (PoqHook.sol 565-626) reads DRAND.entropy(drandRound(day), signature) (598), sets the shutter (599) and image (600), sums the light up to the shutter, finds the dimmest visible band and releases prizeReserve / NIGHT_DIV (609), paying the photons in that band in proportion to their light (claim, 709). The design's defence is that the shutter is unknown until midnight (sections 2.5 and 2.10: a colluding drand threshold could know it early). A holder of drand's group key computes every round's signature in advance (BLS signatures are unique: it learns the shutter rather than choosing it) and can fire photons that lie in the band that will be measured, collecting each night's release. DRAND is an immutable (177) and the source says there is no setter, pause, upgrade or withdraw (99). CRITICAL, as for the drand-settled Forecast.
+develop (565-626) reads DRAND.entropy, derives shutter and image, and finds the dimmest visible band. It removes prizeReserve / NIGHT_DIV, but pays only min(release, limit); the rest goes to burning (609-619). limit depends on the dimmest band's light and the number of visible bands. An attacker's photons also change which band is dimmest. Early knowledge of shutter and image does not establish that the attacker can collect the whole release or make a profit. DRAND is immutable (177), and the source states there is no setter, pause or upgrade (99).
 
 ### Checks
 
@@ -134,7 +175,14 @@ develop (PoqHook.sol 565-626) reads DRAND.entropy(drandRound(day), signature) (5
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #365; proposed CRITICAL.
+- 2026-12-09: withdrew CRITICAL and funds-loss at severity step 1: the capped payout and changing dimmest band leave profit unestablished.
+- 2026-12-09: read again for #850: the prize reserve (0.047 ETH) and the pairing check stand, but the key was not
+  compared (it is a constructor immutable) and the profit question stays open, so no rating and a candidate.
 
 ### Questions
 
-- The DrandVerifier's key was not compared with drand quicknet's published key here.
+- Can foresight produce a profitable strategy after photon fees, the payout cap and the attacker's own effect on the
+  dimmest band? The payout is min(release, limit) and the attacker's photons change which band is dimmest, so neither
+  the source nor the chain settles it, and it decides the rating.
+- The DrandVerifier's key was not compared with drand quicknet's published key here: it keeps the key as a
+  constructor-set immutable, so it is not a constant in the readable source.

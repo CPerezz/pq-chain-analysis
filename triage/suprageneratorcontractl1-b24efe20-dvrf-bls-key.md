@@ -1,10 +1,10 @@
 ---
 id: suprageneratorcontractl1-b24efe20-dvrf-bls-key
 format: 2
-title: Supra dVRF checks its rounds with a BLS key a quantum computer can recover
+title: Supra dVRF checks its rounds with a BLS key a classical attacker can recover
 status: candidate
-severity: LOW
-justification: A recovered key lets its holder know rounds early; the owner alone can set a new key or upgrade.
+severity: MEDIUM
+justification: A recovered key reveals request outputs early; replacing BN254 requires a contract upgrade.
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -29,10 +29,23 @@ value:
 activity:
   txs_90d: 0
   last:
-impact: funds-loss
+impact:
 action: Replace the BN254 BLS check with a post-quantum signature or proof by an upgrade, before consumers rely on it again.
 evidence_level: source
 checks:
+- id: router-guard
+  source: "0x23726e27ec79d421cf58c815d37748afcafec9e4"
+  file: src/SupraRouterContract.sol
+  lines: [166, 179]
+  has: "msg.sender == _supraGeneratorContract"
+  says: the router checks its configured generator before forwarding the callback
+  for: [what, evidence-2, notes]
+- id: router-generator
+  call: "0x23726e27ec79d421cf58c815d37748afcafec9e4"
+  fn: _supraGeneratorContract()(address)
+  is: "0xb24efe202dfcd2c0aed293d0078863fbcb84f9eb"
+  says: the router's configured generator is this address, not either older generator
+  for: [what, evidence-2, notes]
 - id: verify
   source: "0x343027e1b7fa744679cd2596b2f7b4c823d939b1"
   file: SupraGeneratorContract.sol
@@ -40,6 +53,13 @@ checks:
   has: "(checkSuccess, callSuccess) = BLS.verifySingle("
   says: a round is accepted when its BLS signature verifies against the stored public key
   for: [what, evidence-1]
+- id: router-callback
+  source: "0x23726e27ec79d421cf58c815d37748afcafec9e4"
+  file: src/SupraRouterContract.sol
+  lines: [168, 179]
+  has: "(bool success, bytes memory data) = _clientContractAddress.call("
+  says: the router calls the client address the caller passed, keeping no client list
+  for: [notes]
 - id: pairing
   source: "0x343027e1b7fa744679cd2596b2f7b4c823d939b1"
   file: BLS.sol
@@ -90,15 +110,27 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-b947-72e8-b301-3725f781c131, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SupraGeneratorContract.sol:397-419 binds each request to a BLS signature and hashes it into outputs; the BN254 pairing, live router binding and owner upgrade path support the stated exposure."
+  claims: "5aa912ed7250f2c946c43a92f4dd3c68478fcbecf8ea54bdd181dc7c0179ee42"
+- who: "skylenet:T-01a25bf2-fcf0-7683-b6fd-bf216e7c50ec, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: verify/pairing/key/router-generator checks settle it: BLS.verifySingle pairs the stored BN254 G2 key via precompile 8 on the router's live generator path"
+  claims: "21ee18863a91ed87ed8a89c39942993bac610722c9db1ff55329891a4f918ceb"
 related: []
 ---
 
 ## What happens
 
-Supra's dVRF generator delivers random numbers to clients through Supra's router only with a BN254 BLS signature
-from one stored key. A quantum computer recovers that key and computes every round in advance; BLS signatures are
-unique, so it learns rounds early but cannot choose them.
+Supra's dVRF generator returns random numbers to clients through Supra's router only with a BN254 BLS signature
+from one stored key. An attacker with classical computing recovers that key and computes every round early; BLS signatures
+are unique, so it learns rounds ahead but cannot choose them.
 
 ## Evidence
 
@@ -113,18 +145,23 @@ generateRngCallback (SupraGeneratorContract.sol 199+) accepts a whitelisted node
 BLS.verifySingle over hashToPoint of the request; the pairing is precompile 0x08 (BLS.sol 44). The router 0x2372...c9e4
 (slot 4) forwards results to the client's callback. A recovered key gives foresight of every round, which matters to
 consumers that pay on a round (lotteries, games). The owner 0x8722...40e1 (no code) can call updatePublicKey (575) and
-upgrade (SupraGeneratorContractL1.sol 63): one known operator, LOW. Older generators 0xaeef3c74 and 0x3a2b453d are not
+upgrade (SupraGeneratorContractL1.sol 63): MEDIUM because replacing the primitive requires an upgrade; rotating a BN254 key does not remove the exposure. Older generators 0xaeef3c74 and 0x3a2b453d are not
 the router's generator, so their callbacks are refused.
 
 ### Checks
 
 - Block 26,588,000: owner, the first word of publicKey, the router's generator slot.
 - XATU: no call in the 90 days to the block; #365 puts the last at block 25,209,631.
+- Consumers: rngCallback (SupraRouterContract.sol 168-179) calls the client address the caller supplied and keeps no
+  list; the router emits no event, so its clients cannot be enumerated from state or logs, and no payout was established.
 
 ### Questions
 
-- Which of the router's callback contracts pay on a round, and how much do they hold?
+- Which client contracts the router has served, whether any pays out on a round, and what foresight of that round would take? The router takes the client address with each callback and keeps no client list or event, so no client can be named from its state; impact stays empty until a consumer is named.
 
 ### History
 
 - 2026-12-09: filed from issue #383 (beacon contracts #365 left out) by parithosh:01a257ba-645f.
+- 2026-12-09: LOW to MEDIUM at severity steps 2-3: the post-quantum fix requires an upgrade, not just a key rotation. Consumer impact remains open.
+- 2026-12-09: the consumer question restated after reading the router: clients are passed in per callback with no list and
+  no event, so no paying consumer can be named from the chain; the card stays a candidate with impact empty.

@@ -146,6 +146,14 @@ checks:
   for:
   - action
   - evidence-3
+- id: team
+  source: '0x28a8deef322128f275a9be845643ba4b46189cc7'
+  file: contracts/proxy/LPBondsExchangeProxy.sol
+  line: 1
+  has: // Copyright 2025 Energi Core
+  says: the proxy's source is copyright Energi Core
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -170,6 +178,12 @@ reviews:
     only an upgrade replaces it. Upgrade the implementation with a way to replace the signer before the signer''s
     account moves to real code. INFORMATIONAL PQ-17 (confirmed), moved from the old entry. Refuter agree. Reader
     (overnight rule): whose set to null (no check shows whose money it is).'
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 1 of contracts/proxy/LPBondsExchangeProxy.sol in the verified source reads \"// Copyright 2025 Energi Core"
+  claims: "0212ee9abba89c3686a72df4936290b610f6407cf8ac5307821c900c97fc9693"
 related: []
 ---
 
@@ -198,8 +212,10 @@ exchange (LPBondsExchange.sol, lines 71-94) calls _verifySignature, which hashes
 - Ruled out: a fault that fails with nobody migrating (gas, fixed amounts): the source has none.
 - Ruled out: whether a bond config is active at the block is not read (it needs BondConfigSet logs or the collection addresses); the contract is not paused and has run eight exchanges.
 - Ruled out: the other address running this code (a second proxy of the same family) was not read; this card is about this proxy only.
+- Team: line 1 of contracts/proxy/LPBondsExchangeProxy.sol in the verified source reads "// Copyright 2025 Energi Core".
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

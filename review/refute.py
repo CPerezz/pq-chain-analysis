@@ -135,7 +135,14 @@ def main():
         print("no problems (dry run, nothing written)")
         return
     (out / "refute_results.json").write_text(json.dumps(results, indent=1))
-    R.advance(args.key, "refuted", args.who, "refuter", ref["verdict"], "; ".join(ref.get("objections") or [])[:500])
+    objections = "; ".join(ref.get("objections") or [])[:500]
+    c = R.db()
+    if c.execute("SELECT state FROM rows WHERE key = ?", (args.key,)).fetchone() == ("settled",) and ref["verdict"] == "agree":
+        # a removal settled before its second refuter answered (README, held/): an agreement keeps the settle; anything
+        # else sends the row back to its reader
+        R.log(c, args.key, args.who, "refuter", ref["verdict"], objections)
+        return print("ACCEPTED: agree (the row stays settled)")
+    R.advance(args.key, "refuted", args.who, "refuter", ref["verdict"], objections)
     print(f"ACCEPTED: {ref['verdict']}")
 
 

@@ -80,7 +80,7 @@ CHECK_KINDS = {"code": ({"is"}, {"bytes", "target"}), "bytecode": ({"has"}, {"ab
                "logs": ({"topic", "from"}, {"to", "topics", "count", "min", "has"})}  # one emitter, one event, a range
 CHECK_COMMON = {"id", "says", "for", "at"}
 CHECK_FACTS = ("proxy_of", "upgradeable", "admin", "name", "whose")  # header facts a check may back, where the tool reads none or differs
-CHECK_FOR = ("what", "evidence-1", "evidence-2", "evidence-3", "justification", "action", "notes") + CHECK_FACTS
+CHECK_FOR = ("what", "evidence-1", "evidence-2", "evidence-3", "justification", "action", "notes", "project") + CHECK_FACTS
 CODE_IS = ("empty", "contract", "delegation")
 REPLAY_RUNS = ("today", "eip8151", "eip8151_signer_code", "eip8151_signer_delegated", "eip8151_self_real_code", "eip8151_more_gas",
                "eip8151_more_gas_1m")
@@ -402,7 +402,7 @@ def check_checks(p: Problems, w: str, checks, final: bool, parts: list[str]) -> 
         for part in parts:
             if part not in named:
                 p.add(w, f"no check supports {part}: name it in a check's `for`")
-    for part in named - set(parts) - set(CHECK_FACTS) - {"notes"}:
+    for part in named - set(parts) - set(CHECK_FACTS) - {"notes", "project"}:
         p.add(w, f"a check names {part}, which the card does not have")
 
 

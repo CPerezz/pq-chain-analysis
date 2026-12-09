@@ -253,6 +253,14 @@ checks:
   says: the pool configurator can turn a reserve's borrowing on
   for:
   - what
+- id: team
+  source: '0xb27c52c7f84819e3157993489741cb60786ae330'
+  file: lib/aave-v3-origin/src/contracts/instances/VariableDebtTokenInstance.sol
+  line: 8
+  has: '@title Aave ERC20 VariableDebtToken Instance'
+  says: the implementation is Aave's variable debt token
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -280,6 +288,12 @@ reviews:
     borrowing off and never used (index 1.0), no delegation in the window, the pool reads it on supplies; the configurator
     can enable borrowing, so dormant. LOW -> INFORMATIONAL PQ-19, liveness. Refuter''s dormancy rewrite applied
     by the reader with its checks; resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 8 of VariableDebtTokenInstance.sol in the verified source reads \"@title Aave ERC20 VariableDebtToken Inst"
+  claims: "5d412a1d77b3b3b9679bf28348edcbc454f951a6d13f5fbc0ce81fac499bed9d"
 related: []
 ---
 
@@ -305,8 +319,10 @@ The proxy runs VariableDebtTokenInstance at 0xb27c52c7 (EIP-1967 slot), and Aave
 - Ruled out: a path closed for good: AAVE borrowing is off, but the pool configurator (governance) can turn it on and delegationWithSig still sets allowances today, so the card states the state instead.
 - Ruled out: the study's replay 0xa116c472c421c05b27c1ce82e2f9456480759a0431a2ed2b1a53519fb7a4f24f: it was sent to 0xbee162fa5ae892be74f3f3e01c23da89adbccccc, not to this address, and its run with an EIP-7702 delegation at the signer also fails, so it shows nothing about this check; not cited.
 - Ruled out: copies: 35 debt-token proxies run this code, among them reserves where borrowing is on; they are this family's copies and are left to the copy rows.
+- Team: line 8 of VariableDebtTokenInstance.sol in the verified source reads "@title Aave ERC20 VariableDebtToken Instance", and Aave V3's Ethereum pool names this address (Mechanism).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.

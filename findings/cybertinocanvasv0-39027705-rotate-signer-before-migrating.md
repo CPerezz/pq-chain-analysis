@@ -26,8 +26,7 @@ value:
 activity:
   txs_90d: 3
 impact: liveness
-action: Replace the signer with CybertinoCanvas_init_unchained before moving the current signer's account to real
-  code.
+action: Replace the signer with updateSigner before moving the current signer's account to real code.
 evidence_level: source
 checks:
 - id: recover
@@ -59,14 +58,44 @@ checks:
 - id: setter
   source: '0xf9849f6d4e00ad734e8bfcc8a046658ec612d76a'
   file: contracts/CybertinoCanvas/CybertinoCanvasV0.sol
-  line: 36
-  has: function CybertinoCanvas_init_unchained
-  says: CybertinoCanvas_init_unchained changes the signer
+  line: 230
+  has: function updateSigner(address _signer) public onlyOwner
+  says: updateSigner changes the signer; only the owner can call it
   for:
   - action
   - evidence-2
   - justification
   - what
+- id: init-spent
+  call: '0x39027705247cc03c7e7bba9361d0f5cd1c63add6'
+  fn: CybertinoCanvas_init(string,string,string,address,address)(uint256)
+  args:
+  - x
+  - x
+  - x
+  - '0x0000000000000000000000000000000000000001'
+  - '0x0000000000000000000000000000000000000001'
+  reverts_with: 'Initializable: contract is already initialized'
+  says: the initializer that also wrote the signer (line 36) is spent, so the live setter is updateSigner
+  for:
+  - action
+  - notes
+- id: owner
+  call: '0x39027705247cc03c7e7bba9361d0f5cd1c63add6'
+  fn: owner()(address)
+  is: '0xde3b320ce9f8e8e22009a7895f5c15bda287a085'
+  says: the owner is this live account at the block
+  for:
+  - action
+  - evidence-2
+  - notes
+- id: owner-live
+  nonce: '0xde3b320ce9f8e8e22009a7895f5c15bda287a085'
+  min: 1
+  says: the owner's account has sent transactions (270), so it can replace the signer
+  for:
+  - action
+  - notes
 - id: signer
   call: '0x39027705247cc03c7e7bba9361d0f5cd1c63add6'
   fn: signer()(address)
@@ -92,25 +121,31 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: updateSigner (line 230, onlyOwner) is the live setter; the initializer is spent, shown by the read-only CybertinoCanvas_init call reverting already-initialized"
+  claims: "6083d769736e46c77bd18d681abe16ffecce87b10772ca26cd9714bf2b4b653a"
 related: []
 ---
 
 ## What happens
 
-CybertinoCanvasV0 checks an ECDSA signature in _verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. CybertinoCanvas_init_unchained changes the signer.
+CybertinoCanvasV0 checks an ECDSA signature in _verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateSigner changes the signer.
 
 ## Evidence
 
 - [_verify](https://etherscan.io/address/0xf9849f6d4e00ad734e8bfcc8a046658ec612d76a#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [CybertinoCanvas_init_unchained](https://etherscan.io/address/0xf9849f6d4e00ad734e8bfcc8a046658ec612d76a#code) changes the signer.
+- [updateSigner](https://etherscan.io/address/0xf9849f6d4e00ad734e8bfcc8a046658ec612d76a#code) changes the signer; only the owner can call it. The initializer that also wrote it is spent.
 - The signer at the block is [0xc044…7e4b](https://etherscan.io/address/0xc044d55e0b7bd3740fd1747491a0b3c0e5387e4b), an account without code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-_verify (contracts/CybertinoCanvas/CybertinoCanvasV0.sol, line 255) recovers a signer on line 261 and tests it on line 261 against the signer it keeps in storage (signer() returns 0xc044d55e0b7bd3740fd1747491a0b3c0e5387e4b). Neither isValidSignature selector is in the code, so that account is never asked. CybertinoCanvas_init_unchained (contracts/CybertinoCanvas/CybertinoCanvasV0.sol, line 36) writes it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+_verify (contracts/CybertinoCanvas/CybertinoCanvasV0.sol, line 255) recovers a signer on line 261 and tests it on line 261 against the signer it keeps in storage (signer() returns 0xc044d55e0b7bd3740fd1747491a0b3c0e5387e4b). Neither isValidSignature selector is in the code, so that account is never asked. updateSigner (contracts/CybertinoCanvas/CybertinoCanvasV0.sol, line 230) writes it; the initializer (line 36) also wrote it once and is spent. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -124,3 +159,4 @@ _verify (contracts/CybertinoCanvas/CybertinoCanvasV0.sol, line 255) recovers a s
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading names the live setter, updateSigner (line 230), in place of the spent initializer; migration notice and rating stand.

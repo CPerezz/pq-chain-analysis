@@ -124,6 +124,23 @@ checks:
   - what
   - evidence-2
   - notes
+- id: proxy-admin
+  storage: '0x3e0361c7e8c3c87b2fa55cc042648bec9990fcd6'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: '0x000000000000000000000000c61a6bd4587d211e70112a6873db73b8a7d47fb7'
+  says: the EIP-1967 admin slot names the ProxyAdmin that can upgrade the code
+  for: [notes]
+- id: proxy-admin-owner
+  call: '0xc61a6bd4587d211e70112a6873db73b8a7d47fb7'
+  fn: owner()(address)
+  is: '0x09daa5998ea883aabc43ec8bf8d0c8847f398f97'
+  says: the ProxyAdmin's owner is the same live account that owns the contract
+  for: [notes]
+- id: proxy-admin-owner-live
+  nonce: '0x09daa5998ea883aabc43ec8bf8d0c8847f398f97'
+  is: 10
+  says: the ProxyAdmin's owner has sent transactions, so it can act
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -138,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(isMintStart(), \"Mint not start\");') that fails at the block ( fn: 'isMintStart()(bool)'  is: false ); the owner, an account without code, can reopen it ('function setMintTime('). Every claim is backed by a check that passed on the node."
   claims: "7d70db7111dd89ac44135dab8a670c340cad037b3d1829134e578f08ce60febe"
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The dormancy and owner-setter claims hold; the notes now add the live ProxyAdmin upgrade path, read from the EIP-1967 admin slot and owner()."
+  claims: "36a2234718d9766439dc4e7bee912cdf06d5753c6b05be06ee7cac7a7b894aca"
 related: []
 ---
 
@@ -162,6 +185,7 @@ checkSignature (contracts/BogxOrisols.sol, line 143) recovers a signer on line 1
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
 - The signature path is dormant: isMintStart() is false, so freeMint, the signed entry, reverts at line 43. The owner, an account without code that has sent transactions, can set new mint times with setMintTime (line 115); the path is not closed for good.
+- Also open through the proxy: the EIP-1967 admin slot names ProxyAdmin 0xc61a6bd4587d211e70112a6873db73b8a7d47fb7, and its owner() is 0x09daa5998ea883aabc43ec8bf8d0c8847f398f97, the same account without code that owns the contract (nonce 10 at the block). An upgrade of the implementation can also reopen or replace the path, so the reopening above is not the only one.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -170,3 +194,4 @@ checkSignature (contracts/BogxOrisols.sol, line 143) recovers a signer on line 1
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
+- 2026-12-09: the removal batch's second reader found the live ProxyAdmin; the checks and notes now state the upgrade path beside the owner's setters, and the card stays (dropped from removal pull request #685).

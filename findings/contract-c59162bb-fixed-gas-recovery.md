@@ -14,8 +14,6 @@ contract:
   address: '0xc59162bbe31b2eca8e3d7d3401dc05f64e293f83'
   code: bytecode
   code_url: https://etherscan.io/address/0xc59162bbe31b2eca8e3d7d3401dc05f64e293f83#code
-  copies: 3
-  family: bf52cbad6e524d92cbe9d706f69d3cd8
   upgradeable: 'no'
 value:
   usd: 0
@@ -146,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode checks: library calls ecrecover with 3,000 gas and returns false, proxyUpgrade relies on it, direct upgrade() needs no signature"
   claims: "156faadd6b202a0801c87f6d474c98db2cd41e191b11be7b6b9f88b4ace064e9"
+- who: "CPerezz:lead-01a252b1"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran at the block: the library's fixed 3,000-gas recovery, proxyUpgrade's call and false branch, upgrade()'s direct path, upgradeCount 0."
+  claims: "f2537f4610649b2e694f6afccd88b8bf79da4262c28825ec27751ee2a0c21c8c"
 related: []
 ---
 
@@ -166,14 +170,15 @@ Unverified code (old Solidity). proxyUpgrade(address,address,bytes) at 0x1c4 che
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999. The study's family `bf52cbad…` (3 accounts) is the code of the library this contract delegate-calls (0xec0d…b4c8: 523 bytes, code hash 0x5427f4a4…), not this contract's own code (4,732 bytes, 0x3fb13ea2…); how many accounts run this contract's code is not established.
 - Ruled out: a gas amount fixed in this contract itself: every CALL and DELEGATECALL here forwards GAS minus 50, except one to the identity precompile 0x04; the fixed 3,000 is in the library it delegate-calls.
 - Ruled out: the library failing for another reason today: ecverify returns true for a valid signature and its signer, and false for another address, at the block.
 - Ruled out: an update path: the EIP-1967 slot is empty, upgradeTo(address) is absent, there is no SELFDESTRUCT, owner() does not answer and the library address is a constant.
 - Ruled out: use: upgradeCount() is 0 and the dossier lists no calls in 90 days; the contract is dormant but anyone holding the token can still use it, so it is filed and not removed.
-- Ruled out: copies: the dossier says 3 addresses share this code but lists none; they are not covered here.
+- Ruled out: copies taken from the study: its 3 addresses run the library's code, not this contract's.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: `copies: 3` and `family` removed: the study keyed this row by the library's code family; this contract runs other code.

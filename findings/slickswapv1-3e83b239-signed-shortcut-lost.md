@@ -148,6 +148,13 @@ checks:
   says: the wallet holds no ETH at the block
   for:
   - what
+- id: team
+  source: "0x3e83b239e36017967c4c8a04be95d8ff4ce5dbbc"
+  file: "src/SlickSwapProxy.sol"
+  line: 5
+  has: 'SlickSwap Proxy'
+  says: 'the proxy''s verified source names SlickSwap'
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -177,6 +184,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 12 checks pass against verified SlickSwapV1: the signed withdraw compares ecrecover with the owner, and withdraw, upgrade and setNextOwner also run on a direct owner call; the owner has no code; the wallet holds 0 ETH. No other card covers this address."
   claims: "2d4b2c9ce376a1137e76f05f1b76df119fed2b13260f39a9871e0428ee98d29c"
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
+  claims: "95384050222637aa9c37a345e043c2ecab43ebb0bdc78505e8c0d211d44bcf1f"
 related: []
 ---
 
@@ -198,6 +211,7 @@ The proxy delegates every call to SlickSwapV1 (EIP-1967 slot holds 0xc887...). o
 
 ### Checks
 
+- Team: line 5 of src/SlickSwapProxy.sol in the verified source reads "SlickSwap Proxy".
 - Header facts: this address alone, at block 26,438,999; 7 addresses run this code.
 - Ruled out: signer-upgrade-only: the owner is not replaceable only by an upgrade; setNextOwner and acceptNextOwner replace it (Ownable.sol 82-112), and every signed act has a direct twin.
 - Ruled out: an ERC-1271 path for an owner with code: onlySignedBy has none (Ownable.sol 58-73), but the direct onlyBy functions cover the same acts.
@@ -208,3 +222,4 @@ The proxy delegates every call to SlickSwapV1 (EIP-1967 slot holds 0xc887...). o
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team slickswap confirmed from the verified source. Checked by fradamt-agent:01a25c0f-b79c (task #750).

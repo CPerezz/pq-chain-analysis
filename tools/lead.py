@@ -12,7 +12,9 @@
                                                     swarm:health for the owners, with a comment when something new is due;
                                                     --file: each new friction signal also opens a stream:tools issue
     uv run tools/lead.py --sample 20 --seed 7 [--days 7]   cards the gate merged, drawn evenly across their authors,
-                                                    for a second reading by someone else (LEAD.md, "Audit")
+                                                    for a second reading by someone else (LEAD.md, "Audit"); one source
+                                                    instead: --prs N,M (the cards those pull requests added or changed,
+                                                    any date) or --lane reader-N (the cards that lane filed)
     uv run tools/lead.py --selftest
 
 Friction is what slows or misleads the swarm whoever works in it: one reason that fails many pull requests, the gate
@@ -64,7 +66,6 @@ REFUSED = re.compile(r"safety (filter|system)|content (policy|filter)|usage poli
                      r"declined to (answer|continue|help)|policy violation", re.I)
 SUGGESTS = re.compile(r"\b(I suggest|suggestion:|we should|proposal:|propose that|for LESSONS\.md|for the tools|tool bug|it would help)\b", re.I)
 OWNER_KINDS = {"owner-files", "removal", "draft", "no-merge"}  # refusals that are the rules working: an owner's queue, not friction
-PROBLEM_LINE = re.compile(r"^(([\w-]+/)*[\w.-]+\.(md|py|tsv|jsonl|yml)(:\d+)?|selftest): \S")
 DONE_SAID = re.compile(r"^\s*(\*\*)?(handoff|done|result)\b", re.I)
 
 
@@ -335,6 +336,19 @@ def sample(by_author: dict[str, list[str]], n: int, seed: int) -> list[tuple[str
     return out
 
 
+def pr_cards(prs: list[int], files) -> dict[str, list[str]]:
+    """The cards each of PRS added or changed, by "#N", from FILES(n): its files as (status, path) pairs (one `gh api
+    .../pulls/{n}/files` call). A card moved from triage/ counts; one removed does not."""
+    return {f"#{n}": [p for s, p in files(n) if s != "removed" and p.startswith("findings/")] for n in prs}
+
+
+def lane_cards(lane: str, steps: list[list[str]]) -> dict[str, list[str]]:
+    """The cards LANE filed, from the queue's steps (at, key, who, step, outcome, detail): its `file` steps whose outcome
+    leaves a card (review/file.py), not a removal."""
+    return {lane: sorted({s[5] for s in steps if s[2] == lane and s[3] == "file" and s[4] in ("kept", "re-rated", "moved", "trusted")
+                          and s[5].startswith("findings/")})}
+
+
 def ready_lines(n: int) -> tuple[str, str | None]:
     """(the queue's line on ready tasks, what is due about them or None): due only below READY_DUE_BELOW, so a count
     that is always there stops teaching the reader to skip the list (#211)."""
@@ -387,20 +401,6 @@ def improvement_lines(issues: list[dict], now: dt.datetime) -> tuple[list[str], 
            "close it only when the fix is on main, or with the reason it was dropped (LEAD.md, \"Improving the process\")"
            for i in tools if age(i["created_at"]) >= 1]
     return lines, due
-
-
-def check_errors(repo: str, sha: str) -> list[str]:
-    """The problem lines of a failed `check` run on SHA (build.py and the selftests print `<where>: <what>`), from the
-    job's log; [] when `check` did not fail."""
-    ids = gate.gh("api", f"repos/{repo}/commits/{sha}/check-runs", "--jq",
-                  '.check_runs[] | select(.name == "check" and .conclusion == "failure") | .id').split()
-    if not ids:
-        return []
-    try:
-        log = gate.gh("api", f"repos/{repo}/actions/jobs/{ids[0]}/logs", "--allow-escape-sequences")
-    except gate.GhError:
-        return []
-    return [x for x in (re.sub(r"^\S+Z ", "", y) for y in log.splitlines()) if PROBLEM_LINE.match(x)][:20]
 
 
 def file_signals(repo: str, signals: list[dict], agent: str | None) -> dict[str, int]:
@@ -518,7 +518,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     open_prs = [n for n, p in sorted(prs.items()) if p["state"] == "open" and not p["draft"]]
     latest = {n: [a for a in said if a["issue"] == n][-1:] for n in open_prs}
     reasons = {n: [x for x in (latest[n][0]["lines"] if latest[n] and not latest[n][0]["merged"] else []) if gate.kind(x) not in OWNER_KINDS]
-               + check_errors(repo, prs[n]["sha"]) for n in open_prs}
+               + gate.check_errors(repo, prs[n]["sha"]) for n in open_prs}
     added = {}
     for n in open_prs:
         patch = gate.gh("api", f"repos/{repo}/pulls/{n}/files", "--paginate", "--jq", '.[] | select(.filename == "patterns.md") | .patch')
@@ -592,6 +592,16 @@ def selftest() -> int:
     got = sample(cards, 6, 7)
     assert got == sample(cards, 6, 7) and len(got) == 6 and ("b", "findings/b0.md") in got and len({p for _, p in got}) == 6, got
     assert sample(cards, 6, 8) != got and len(sample(cards, 100, 1)) == 51, "another seed, another draw; never more than there is"
+    files = {7: [("added", "findings/a.md"), ("modified", "findings/b.md"), ("removed", "findings/c.md"), ("added", "triage/d.md")],
+             9: [("renamed", "findings/e.md"), ("modified", "review/ledger/reader-11.tsv")]}
+    assert pr_cards([7, 9], files.get) == {"#7": ["findings/a.md", "findings/b.md"], "#9": ["findings/e.md"]}, \
+        "--prs: the cards each pull request added, changed or moved from triage/; not one it removed, nor another file (#677)"
+    steps = [["t", "k1", "reader-11", "file", "re-rated", "findings/a.md"], ["t", "k2", "reader-11", "file", "removed", "findings/b.md"],
+             ["t", "k3", "reader-11", "file", "removed", ""], ["t", "k4", "reader-12", "file", "kept", "findings/c.md"],
+             ["t", "k5", "reader-11", "take", "", ""], ["t", "k6", "reader-11", "file", "moved", "findings/a.md"],
+             ["t", "k7", "reader-11", "file", "kept", "findings/d.md"]]
+    assert lane_cards("reader-11", steps) == {"reader-11": ["findings/a.md", "findings/d.md"]}, \
+        "--lane: the cards the lane's filings left, once each; not its removals, nor another lane's (#677)"
     log = ("@abc1234567890\tMerge pull request #7 from x/y\n\n+++ b/findings/a.md\n+  project: uniswap\n+++ b/findings/b.md\n-  project: old\n"
            "+  project: \"aave-v3\"\n+++ b/findings/c.md\n+  project:\n+  projects: none\n@def\ta direct commit\n+++ b/findings/d.md\n+  project: lido\n")
     assert named(log) == [("#7", "findings/a.md", "uniswap"), ("#7", "findings/b.md", "aave-v3"), ("def", "findings/d.md", "lido")], named(log)
@@ -663,6 +673,8 @@ def main() -> int:
     ap.add_argument("--agent", help="sign the posted body and comment, so the lead's own watcher is not woken by its own report")
     ap.add_argument("--file", action="store_true", help="with --post: open a stream:tools issue for each friction signal no open issue tracks")
     ap.add_argument("--sample", type=int, metavar="N", help="N cards the gate merged in the last --days days, for a second reading")
+    ap.add_argument("--prs", metavar="N,M", help="with --sample: from the cards these pull requests added or changed, evenly across them")
+    ap.add_argument("--lane", metavar="reader-N", help="with --sample: from the cards this lane filed (its ledger)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
@@ -671,11 +683,17 @@ def main() -> int:
     repo = os.environ.get("GITHUB_REPOSITORY") or re.search(r"github\.com[:/](.+?)(?:\.git)?$", gate.git(
         "remote", "get-url", "upstream" if "upstream" in gate.git("remote").split() else "origin").strip()).group(1)
     if args.sample:
-        by_author = collections.defaultdict(list)
-        for m in merges(args.days, repo):
-            by_author[m["author"]] += [p for p in m["added"] if (ROOT / p).exists()]
-        for author, path in sample(by_author, args.sample, args.seed):
-            print(f"{path}\t@{author}")
+        if args.prs:
+            by = pr_cards([int(n) for n in args.prs.split(",")], lambda n: [tuple(x.split("\t")) for x in gate.gh(
+                "api", f"repos/{repo}/pulls/{n}/files", "--paginate", "--jq", r'.[] | "\(.status)\t\(.filename)"').splitlines()])
+        elif args.lane:
+            by = lane_cards(args.lane, R.steps(R.files(R.LEDGER, R.STEPS)))
+        else:
+            by = collections.defaultdict(list)
+            for m in merges(args.days, repo):
+                by[f"@{m['author']}"] += m["added"]
+        for who, path in sample({k: [p for p in v if (ROOT / p).exists()] for k, v in by.items()}, args.sample, args.seed):
+            print(f"{path}\t{who}")
         return 0
     body, due = report(repo, args.days, file=args.file and args.post, agent=args.agent or ("" if args.file else None))
     if args.post:

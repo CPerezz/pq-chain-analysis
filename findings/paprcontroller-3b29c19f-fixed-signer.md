@@ -129,6 +129,13 @@ checks:
   says: the owner functions set the pool, the funding period and the allowed collateral
   for:
   - justification
+- id: team
+  source: "0x3b29c19ff2fcea0ff98d0ef5b184354d74ea74b0"
+  file: "src/PaprController.sol"
+  line: 18
+  has: 'contract PaprController is'
+  says: 'the verified source is papr''s PaprController'
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -159,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: source checks: immutable oracle signer gates every collateral removal; no setter, no proxy"
   claims: "d149e7bc4aa3dd8d9d2cb7a7bc096a015ea1aceb5ea092ebc2329f5de6dfae4d"
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
+  claims: "fd7eb611b5bccf1ea9658b2d62f1bc815c1a16740c439519c9619d0908c49fba"
 related: []
 ---
 
@@ -179,6 +192,7 @@ underwritePriceForCollateral (ReservoirOracleUnderwriter.sol, lines 92-114) reco
 
 ### Checks
 
+- Team: papr's own repository lists this address as the paprMEME controller (with-backed/papr, README.md line 6 at abbc91ed); the verified source is PaprController (PaprController.sol line 18).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a signer with code: underwritePriceForCollateral has none (lines 92-114).
 - Ruled out: a fixed gas amount: the Solidity ecrecover forwards all gas, so nothing breaks with nobody migrating.
@@ -194,3 +208,4 @@ underwritePriceForCollateral (ReservoirOracleUnderwriter.sol, lines 92-114) reco
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team papr confirmed from papr's own repository and the verified source. Checked by fradamt-agent:01a25c0f-b79c (task #750).

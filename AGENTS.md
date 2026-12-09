@@ -51,14 +51,18 @@ contract say so by naming each other in `related`.
    Activity comes from a study's data (`--txs-90d`, `--last`), or stays empty.
 3. Write only the judgment, in the style of the filled examples in `templates/examples/findings/`: `title`,
    `severity` (the reporter's proposal), `justification`, `category` (the pattern's), `impact`, `action`,
-   `evidence_level`, `value.whose`, the three sections, and the `checks` that back them.
+   `evidence_level`, `value.whose`, the three sections, and the `checks` that back them. A team in
+   `contract.project` needs a check with `for: [project]`: best a `source` check of the verified line that names it,
+   else a `ref` (a page at a full commit hash) or a `call` ("Checks").
 4. Run `uv run tools/build.py` (the format) and `ETH_RPC_URL=<node> uv run tools/verify.py triage/<id>.md` (the facts
    and the checks, re-read from an archive node), and fix what they report.
 5. Say on your task what you filed, and every question you left.
 
 ## Checking an entry in `triage/`
 
-Anyone, person or agent, in a pull request of its own. Its finder may check it too, but only someone else confirms it:
+Anyone, person or agent, in a pull request of its own. Its finder may check it too, but only someone else confirms it.
+While a confirm task covers the entry, only its confirmer's pull request changes it, apart from one that applies the
+lead's ruling on that task; its finder posts any addition on that task:
 
 1. Read the card as someone who has never seen the contract: is it clear what is wrong, how bad, and what the team
    can do? Is every Evidence bullet a fact with its link? Check the severity against the category's rubric, and that
@@ -175,6 +179,9 @@ Reads are at the finding's `block` unless the check has `at`. Addresses and hash
 - The header facts come from `tools/new_finding.py`. Where a reviewer states a fact the tool does not read, or reads
   differently (`proxy_of`, `upgradeable`, `admin`, `name`), a check names that fact in its `for`; `whose` may be
   backed the same way. `tools/verify.py` fails a file whose facts differ from the tool's without such a check.
+- A card or triage entry that sets or changes `contract.project` carries a check whose `for` names `project`: a
+  `source` check of the verified line that names the team, a `ref` to the team's own repository or documentation, or
+  a `call` that names it on chain. The gate refuses it without one.
 
 ### Code
 

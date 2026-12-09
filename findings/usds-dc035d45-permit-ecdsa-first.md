@@ -148,6 +148,15 @@ checks:
   says: the source's copyright line names the Dai Foundation (Sky)
   for:
   - notes
+- id: chainlog
+  call: '0xda0ab1e0017debcd72be8599041a2aa3ba7e740f'
+  fn: getAddress(bytes32)(address)
+  args:
+  - '0x5553445300000000000000000000000000000000000000000000000000000000'
+  is: '0xdc035d45d973e3ec169d2276ddab16f1e407384f'
+  says: Sky's on-chain registry (ChainLog) returns this address for USDS
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -190,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "677cd7ddbf58ae0c26e8ea610b826205e03b5cba3a1130a5a5689b4b9f14664e"
+- who: "casparschwa:T-01a25b63-273c-7793-9e05-22f0d9d9bfee, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: Sky's on-chain contract registry, ChainLog 0xda0ab1e0...e740f (MakerDAO's, now Sky's), returns this address fo"
+  claims: "b62a1e72e393ae2cb91d7b99b5e9be67d83d0a696f61abf9801aabded21f4161"
 related: []
 ---
 
@@ -220,8 +235,10 @@ permit(owner, spender, value, deadline, bytes) (Usds.sol 220-251; the v,r,s over
 - Ruled out: EIP-8151 would close the ECDSA branch for an account with real code, but not for an EIP-7702 delegation; the quantum-exposure rubric does not assume the protocol change.
 - Ruled out: sUSDS (0xa3931d71…7fbd) was in the old finding; it is another contract and is its own row, not covered here.
 - Ruled out: UsdsJoin 0x3c0f…7feb also holds a ward (wards = 1); it is not counted as the fixing party.
+- Team: Sky's on-chain contract registry, ChainLog 0xda0ab1e0...e740f (MakerDAO's, now Sky's), returns this address for USDS, and Sky's executive spell of 2024-09-13 names it (sky-ecosystem/spells-mainnet, archive/2024-09-13-DssSpell/DssSpell.sol line 166 at ac636bf7).
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: team name checked for #582.
