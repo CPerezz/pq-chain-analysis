@@ -125,7 +125,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Rounds pass BLS.verifySingle (BN254 pairing, BLS.sol 44) before the router callback and fee; the router and deposit contract refuse this address and trust 0xb24efe20"
+  claims: "3e578fa837ce371538193a81a112e55074fe528999ce3bf41e91578e257aea27"
 related: [suprageneratorcontractl1-b24efe20-dvrf-bls-key]
 ---
 
