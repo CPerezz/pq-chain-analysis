@@ -12,6 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x4579a27af00a62c0eb156349f31b345c08386419'
+  project: aave
   name: ATokenInstance
   code: verified
   code_url: https://etherscan.io/address/0xadc45df3cf1584624c97338bef33363bf5b97ada#code
@@ -97,6 +98,14 @@ checks:
   for:
   - evidence-2
   - justification
+- id: team
+  source: '0xadc45df3cf1584624c97338bef33363bf5b97ada'
+  file: lib/aave-v3-origin/src/contracts/instances/ATokenInstance.sol
+  line: 14
+  has: '@title Aave ERC20 AToken Instance'
+  says: the source's title names Aave
+  for:
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -128,6 +137,12 @@ reviews:
     immutable admin, upgradeable stated with checks by Claude after the second refuter) installs the fix through
     updateAToken. About $263M for this address alone (supply equals the sUSDe held). Two refuters agreed on the
     card, a fresh one on the facts fix; Claude read the sheet.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "1ed3d4b59c34eb7a794b242ee4d8a33cb4e49444f91a3f92386065e0c637312f"
 related: []
 ---
 
@@ -148,6 +163,7 @@ AToken.permit (AToken.sol lines 162-185) builds the EIP-712 digest with the owne
 
 ### Checks
 
+- Team: line 14 of lib/aave-v3-origin/src/contracts/instances/ATokenInstance.sol in the verified source reads "@title Aave ERC20 AToken Instance".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: unused address: name() is 'Aave Ethereum sUSDe' and totalSupply() is 2.09e26 at the block, so this proxy is in use.
 - Ruled out: an ERC-1271 or code-size branch: none in the source (no isValidSignature).
