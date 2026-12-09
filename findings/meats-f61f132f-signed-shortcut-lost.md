@@ -81,13 +81,23 @@ checks:
   - what
 - id: approve-body
   source: '0xf61f132f360da7797a45de4725e30e7f6506d2ac'
-  file: '@openzeppelin/contracts/token/ERC20/ERC20.sol'
-  line: 136
+  file: contracts/MEATS.sol
+  line: 81
   has: approve
   says: approve is a direct call of the holder
   for:
   - action
   - evidence-2
+- id: approve-sets
+  source: '0xf61f132f360da7797a45de4725e30e7f6506d2ac'
+  file: '@openzeppelin/contracts/token/ERC20/ERC20.sol'
+  line: 318
+  has: '_allowances[owner][spender] = amount;'
+  says: the token's own approve sets the caller's allowance where permit sets it
+  for:
+  - action
+  - evidence-2
+  - notes
 - id: match
   source: '0xf61f132f360da7797a45de4725e30e7f6506d2ac'
   file: '@openzeppelin/contracts/token/ERC20/extensions/draft-ERC20Permit.sol'
@@ -120,7 +130,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEATS.approve (contracts/MEATS.sol:81) checks the blocklist, then super.approve reaches _approve, which writes _allowances (ERC20.sol:318) as permit does (draft-ERC20Permit.sol:67)"
+  claims: "a35ff423d7ed7d30526ab36aae34de5de676d3a6394614b5bcc5c7735f56f610"
 related: []
 ---
 
@@ -137,7 +153,7 @@ The MTS token lets a holder approve a spender with an ECDSA-signed permit or wit
 
 ### Mechanism
 
-permit (@openzeppelin/contracts/token/ERC20/extensions/draft-ERC20Permit.sol, line 49) builds its digest and recovers the signer on line 64; the recovered address must equal the holder (line 65) before the allowance is set. approve (@openzeppelin/contracts/token/ERC20/ERC20.sol, line 136) sets the caller's own allowance. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+permit (@openzeppelin/contracts/token/ERC20/extensions/draft-ERC20Permit.sol, line 49) builds its digest and recovers the signer on line 64; the recovered address must equal the holder (line 65) before the allowance is set. approve (contracts/MEATS.sol, line 81), the token's own approve, sets the caller's allowance on line 318 of @openzeppelin/contracts/token/ERC20/ERC20.sol, the allowance permit sets. Nothing in the code calls the holder's account: neither isValidSignature selector is present. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -151,3 +167,4 @@ permit (@openzeppelin/contracts/token/ERC20/extensions/draft-ERC20Permit.sol, li
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: second reading: approve now cites the function that runs at this address, not another body of it in the source.
