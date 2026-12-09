@@ -4,7 +4,7 @@ format: 2
 title: 'AfterLife: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: It is sold out. If the owner raises the supply, a signer with real code breaks whitelist mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,64 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-condition
+  source: '0xb68c1be9d84756bae7659f6e21fd43aa98933a4c'
+  file: 'contracts/AfterLife.sol'
+  line: 54
+  has: 'require(totalSupply() + _amount <= maxSupply - reservedTokens, "AfterLife: Minting would exceed max supply!");'
+  says: 'whitelistMint, the signed entry, reverts unless this guard holds'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xb68c1be9d84756bae7659f6e21fd43aa98933a4c'
+  fn: 'maxSupply()(uint256)'
+  is: 300
+  says: 'At the block maxSupply() is 300, the number already minted, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xb68c1be9d84756bae7659f6e21fd43aa98933a4c'
+  file: 'contracts/AfterLife.sol'
+  lines:
+  - 87
+  - 88
+  has: 'function setMaxSupply(uint _maxSupply) external onlyOwner {'
+  says: 'The owner can raise the supply with setMaxSupply'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xb68c1be9d84756bae7659f6e21fd43aa98933a4c'
+  fn: 'owner()(address)'
+  is: '0x34527c295252c2cdf8f760e09cc37db7759f1b4c'
+  says: 'The owner is an account without code that can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: total-supply
+  call: '0xb68c1be9d84756bae7659f6e21fd43aa98933a4c'
+  fn: 'totalSupply()(uint256)'
+  is: 300
+  says: '300 tokens are minted'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: reserved
+  call: '0xb68c1be9d84756bae7659f6e21fd43aa98933a4c'
+  fn: 'reservedTokens()(uint256)'
+  is: 0
+  says: 'No tokens are reserved'
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -79,17 +137,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: isAllowedToMint (AfterLife.sol:61) compares the ECDSA-recovered address with stored _wlSigner, no 1271 selector in code; owner-only setWlSigner (line 123) rotates it, owner is a live EOA."
   claims: "1462dbaf5406313bb167534d0456c22465dcdf6d7c501d3e7b292c52aaa1d41b"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's dormant reading holds on the node: whitelistMint, the signed entry, reverts unless this guard holds; At the block maxSupply() is 300, the number already minted, so the guard fails; The owner can raise the supply with setMaxSupply; The owner is an account without code that can reopen it. Every claim of the card is backed by a check that passed; the migration notice and rating stand."
+  claims: "547e68ca31e15f035dd55966174a49a5c10d3eb336e3b0698f6a5519070ba8a1"
 related: []
 ---
 
 ## What happens
 
-AfterLife checks an ECDSA signature in isAllowedToMint and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setWlSigner changes the signer.
+AfterLife checks the signer's ECDSA signature for whitelist mints, but it is sold out. The owner can raise the supply; then a signer that takes real code breaks whitelist mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [isAllowedToMint](https://etherscan.io/address/0xb68c1be9d84756bae7659f6e21fd43aa98933a4c#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setWlSigner](https://etherscan.io/address/0xb68c1be9d84756bae7659f6e21fd43aa98933a4c#code) changes the signer; only the owner can call it.
+- [setWlSigner and setMaxSupply](https://etherscan.io/address/0xb68c1be9d84756bae7659f6e21fd43aa98933a4c#code) change the signer and raise the supply, which is sold out; only the owner can call them.
 
 ## Reviewer notes
 
@@ -101,7 +165,7 @@ isAllowedToMint (contracts/AfterLife.sol, line 58) recovers a signer on line 61 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: totalSupply() is 300, equal to maxSupply() with reservedTokens() 0, so whitelistMint, the signed entry, reverts in enoughSupply at line 54. The owner, an account without code that has sent transactions, can raise the supply with setMaxSupply (line 87); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -109,3 +173,4 @@ isAllowedToMint (contracts/AfterLife.sol, line 58) recovers a signer on line 61 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the reading for #587 states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
