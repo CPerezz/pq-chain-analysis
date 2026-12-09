@@ -4,7 +4,7 @@ format: 2
 title: 'DualPower: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The allowlist window has ended at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xa1e4892fc0f3004d5dd24160bfc4b963e213cd01'
+  file: 'DualPower.sol'
+  line: 169
+  has: 'if (block.timestamp < _mintConfig.allowlistMintTime || block.timestamp > _mintConfig.publicMintTime) revert MintNotActive();'
+  says: 'allowlistMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xa1e4892fc0f3004d5dd24160bfc4b963e213cd01'
+  fn: 'mintConfig()(uint32,uint32,uint32,uint32,uint96,uint8,uint8)'
+  is: [1670504400, 1671541200, 1671541260, 1000, 0, 1, 0]
+  says: 'mintConfig at the block: allowlistMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xa1e4892fc0f3004d5dd24160bfc4b963e213cd01'
+  file: 'DualPower.sol'
+  lines: [242, 254]
+  has: 'function configureMint('
+  says: 'the owner can set new times with configureMint'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xa1e4892fc0f3004d5dd24160bfc4b963e213cd01'
+  fn: 'owner()(address)'
+  is: '0xce737fb7ba93e2ba0dbd485d0762641cf6a1b567'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -105,12 +131,12 @@ related: []
 
 ## What happens
 
-DualPower accepts a call to allowlistMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setMintSigner changes the signer.
+DualPower's allowlistMint checks the stored signer's ECDSA signature and is shut at the block: the allowlist window ended in December 2022. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [allowlistMint](https://etherscan.io/address/0xa1e4892fc0f3004d5dd24160bfc4b963e213cd01#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setMintSigner](https://etherscan.io/address/0xa1e4892fc0f3004d5dd24160bfc4b963e213cd01#code) changes the signer; only the owner can call it.
+- [setMintSigner and configureMint](https://etherscan.io/address/0xa1e4892fc0f3004d5dd24160bfc4b963e213cd01#code) change the signer and reopen allowlistMint, which is shut at the block.
 - The signer at the block is [0xcbf5…d542](https://etherscan.io/address/0xcbf55baed699137d8b68134072fec94b7d1ad542), an account without code.
 
 ## Reviewer notes
@@ -123,7 +149,7 @@ allowlistMint (contracts/DualPower.sol, line 162) recovers a signer on line 179 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-12-23, recovering 0xcbf5…d542; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: mintConfig() ends the allowlist at its public mint time, 1671541200 (December 2022), so allowlistMint reverts at line 169. The owner, an account without code that has sent transactions, can set new times with configureMint (line 242); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +157,4 @@ allowlistMint (contracts/DualPower.sol, line 162) recovers a signer on line 179 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

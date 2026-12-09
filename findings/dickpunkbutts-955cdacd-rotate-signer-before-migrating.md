@@ -4,7 +4,7 @@ format: 2
 title: 'Dickpunkbutts: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale window has ended at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -82,6 +82,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x955cdacd6ab5fe82d43a133a3d5e211993f12e7c'
+  file: 'Dickpunkbutts.sol'
+  line: 82
+  has: 'require(block.timestamp >= presaleStartTimestamp && block.timestamp < publicSaleStartTimestamp, "Presale minting is not available");'
+  says: 'presale reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x955cdacd6ab5fe82d43a133a3d5e211993f12e7c'
+  fn: 'publicSaleStartTimestamp()(uint256)'
+  is: 1662152400
+  says: 'publicSaleStartTimestamp at the block: presale is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x955cdacd6ab5fe82d43a133a3d5e211993f12e7c'
+  file: 'Dickpunkbutts.sol'
+  lines: [43, 56]
+  has: 'function configure('
+  says: 'the owner can set new times with configure'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x955cdacd6ab5fe82d43a133a3d5e211993f12e7c'
+  fn: 'owner()(address)'
+  is: '0xb6809e6082c368c4ec5183d356a5390ad372997f'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -95,12 +121,12 @@ related: []
 
 ## What happens
 
-Dickpunkbutts accepts a call to presale only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. configure changes the signer.
+Dickpunkbutts's presale checks the stored signer's ECDSA signature, and at the block presale is shut: the presale window ended in September 2022. The owner can set new times; then a signer that takes real code breaks presale. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [presale](https://etherscan.io/address/0x955cdacd6ab5fe82d43a133a3d5e211993f12e7c#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [configure](https://etherscan.io/address/0x955cdacd6ab5fe82d43a133a3d5e211993f12e7c#code) changes the signer; only the owner can call it.
+- [configure and configure](https://etherscan.io/address/0x955cdacd6ab5fe82d43a133a3d5e211993f12e7c#code) change the signer and reopen presale, which is shut at the block.
 - The signer at the block is [0x4f53…b022](https://etherscan.io/address/0x4f53d74e9649d42e97ec372072a4285bf280b022), an account without code.
 
 ## Reviewer notes
@@ -113,7 +139,7 @@ presale (contracts/Dickpunkbutts.sol, line 81) recovers a signer on line 83 and 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-09-15, recovering 0x4f53…b022; 81 transactions called the address in the 90 days before the block.
+- The signature path is dormant: publicSaleStartTimestamp() is 1662152400 (September 2022), which ends the presale, so presale reverts at line 82. The owner, an account without code that has sent transactions, can set new times with configure (line 43); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -121,3 +147,4 @@ presale (contracts/Dickpunkbutts.sol, line 81) recovers a signer on line 83 and 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

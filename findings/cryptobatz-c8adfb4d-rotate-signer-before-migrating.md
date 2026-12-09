@@ -4,7 +4,7 @@ format: 2
 title: 'CryptoBatz: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale window has ended at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xc8adfb4d437357d0a656d4e62fd9a6d22e401aa0'
+  file: 'CryptoBatz.sol'
+  lines: [220, 223]
+  has: 'require( block.timestamp >= _config.startTime && block.timestamp < _config.endTime, "Presale is not active" );'
+  says: 'buyPresale reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xc8adfb4d437357d0a656d4e62fd9a6d22e401aa0'
+  fn: 'presaleConfig()(uint32,uint32,uint32,uint256)'
+  is: [1642633200, 1642719600, 8000, 88000000000000000]
+  says: 'presaleConfig at the block: buyPresale is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xc8adfb4d437357d0a656d4e62fd9a6d22e401aa0'
+  file: 'CryptoBatz.sol'
+  lines: [425, 437]
+  has: 'function configurePresale(uint256 startTime, uint256 endTime) external onlyOwner { uint32 _startTime = startTime.toUint32(); uint32 _endTime = endTime.toUint32(); require(0 < _startTime, "Invalid time"); require(_startTime < _endTime,'
+  says: 'the owner can set a new window, after moving the Dutch auction later with configurePresale'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xc8adfb4d437357d0a656d4e62fd9a6d22e401aa0'
+  fn: 'owner()(address)'
+  is: '0xb7776fa6df9000570d64b050eab370fde6b31ce1'
+  says: 'the owner is a contract (a multisig)'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -105,12 +131,12 @@ related: []
 
 ## What happens
 
-CryptoBatz accepts a call to buyPresale only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setWhitelistSigner changes the signer.
+CryptoBatz's buyPresale checks the stored signer's ECDSA signature and is shut at the block: the presale window ended in January 2022. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [buyPresale](https://etherscan.io/address/0xc8adfb4d437357d0a656d4e62fd9a6d22e401aa0#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setWhitelistSigner](https://etherscan.io/address/0xc8adfb4d437357d0a656d4e62fd9a6d22e401aa0#code) changes the signer; only the owner can call it.
+- [setWhitelistSigner and configurePresale](https://etherscan.io/address/0xc8adfb4d437357d0a656d4e62fd9a6d22e401aa0#code) change the signer and reopen buyPresale, which is shut at the block.
 - The signer at the block is [0x9927…9f75](https://etherscan.io/address/0x99270a325f35746ed948aab1d0c95dbebf279f75), an account without code.
 
 ## Reviewer notes
@@ -123,7 +149,7 @@ buyPresale (contracts/CryptoBatz.sol, line 213) recovers a signer on line 245 an
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-03-02; 595 transactions called the address in the 90 days before the block. 7 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: presaleConfig() ends at 1642719600 (January 2022), so buyPresale reverts at line 220. The owner, a contract, can set a new window with configurePresale (line 425) once configureDutchAuction (line 443) moves the auction start later; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +157,4 @@ buyPresale (contracts/CryptoBatz.sol, line 213) recovers a signer on line 245 an
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

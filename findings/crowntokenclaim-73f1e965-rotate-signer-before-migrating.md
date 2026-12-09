@@ -4,7 +4,7 @@ format: 2
 title: 'CrownTokenClaim: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The claim window has ended at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,32 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x73f1e965b99d99cd2094dee746bb3c09180e0de9'
+  file: 'CrownTokenClaim.sol'
+  line: 27
+  has: 'require(startTime <= block.timestamp && block.timestamp <= endTime, "Inactive");'
+  says: 'claim reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x73f1e965b99d99cd2094dee746bb3c09180e0de9'
+  fn: 'endTime()(uint256)'
+  is: 1684933200
+  says: 'endTime at the block: claim is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x73f1e965b99d99cd2094dee746bb3c09180e0de9'
+  file: 'CrownTokenClaim.sol'
+  lines: [48, 51]
+  has: 'function setActiveTime(uint256 _startTime, uint256 _endTime) external onlyOwner { require(_endTime > _startTime, "Invalid input"); startTime = _startTime; endTime = _endTime;'
+  says: 'the owner can set a new window with setActiveTime'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x73f1e965b99d99cd2094dee746bb3c09180e0de9'
+  fn: 'owner()(address)'
+  is: '0x6b77f6d5542f6351dda3869c2b269553fb4d0734'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -103,12 +129,12 @@ related: []
 
 ## What happens
 
-CrownTokenClaim checks an ECDSA signature in validSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setVerifier changes the signer.
+CrownTokenClaim's claim checks the stored signer's ECDSA signature, and at the block claim is shut: the claim window ended in May 2023. The owner can set a new window; then a signer that takes real code breaks claim. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [validSignature](https://etherscan.io/address/0x73f1e965b99d99cd2094dee746bb3c09180e0de9#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setVerifier](https://etherscan.io/address/0x73f1e965b99d99cd2094dee746bb3c09180e0de9#code) changes the signer; only the owner can call it.
+- [setVerifier and setActiveTime](https://etherscan.io/address/0x73f1e965b99d99cd2094dee746bb3c09180e0de9#code) change the signer and reopen claim, which is shut at the block.
 - The signer at the block is [0x9f6b…b68d](https://etherscan.io/address/0x9f6b54d48ad2175e56a1ba9bfc74cd077213b68d), an account without code.
 
 ## Reviewer notes
@@ -121,7 +147,7 @@ validSignature (contracts/CrownTokenClaim.sol, line 91) recovers a signer on lin
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: endTime() is 1684933200 (May 2023), so claim reverts at line 27. The owner, an account without code that has sent transactions, can set a new window with setActiveTime (line 48); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +155,4 @@ validSignature (contracts/CrownTokenClaim.sol, line 91) recovers a signer on lin
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.

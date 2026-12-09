@@ -4,7 +4,7 @@ format: 2
 title: 'degENCRYPTAS: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The holder mint window has ended at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,39 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xbc32871f31f6dd09cb5d6dff93c1300fa546b736'
+  file: 'degENCRYPTAS.sol'
+  lines: [177, 178]
+  has: 'if (block.timestamp < mintConfig.holderMintStartTime || block.timestamp > mintConfig.publicMintStartTime) revert MintNotActive();'
+  says: 'holderMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xbc32871f31f6dd09cb5d6dff93c1300fa546b736'
+  fn: 'mintConfig()(uint8,uint32,uint32,uint88,uint88)'
+  is: [0, 1698415200, 1698501600, 16900000000000000, 550000000000000]
+  says: 'mintConfig at the block: holderMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xbc32871f31f6dd09cb5d6dff93c1300fa546b736'
+  file: 'degENCRYPTAS.sol'
+  lines: [121, 122]
+  has: 'function updateConfig(bytes32 config, bytes calldata value) external onlyOwner {'
+  says: 'the owner can set new times with updateConfig'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xbc32871f31f6dd09cb5d6dff93c1300fa546b736'
+  fn: 'owner()(address)'
+  is: '0x19461698453e26b98cee5b984e1a86e13c0f68be'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
+- id: shut-unlocked
+  call: '0xbc32871f31f6dd09cb5d6dff93c1300fa546b736'
+  data: '0x9bb45355705f7374617274000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000713fb300'
+  from: '0x19461698453e26b98cee5b984e1a86e13c0f68be'
+  is: '0x'
+  says: 'an update of the public mint time from the owner succeeds, so it is not locked'
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -105,12 +138,12 @@ related: []
 
 ## What happens
 
-degENCRYPTAS accepts a call to holderMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateConfig changes the signer.
+degENCRYPTAS's holderMint checks the stored signer's ECDSA signature and is shut at the block: the holder mint window ended in October 2023. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [holderMint](https://etherscan.io/address/0xbc32871f31f6dd09cb5d6dff93c1300fa546b736#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [updateConfig](https://etherscan.io/address/0xbc32871f31f6dd09cb5d6dff93c1300fa546b736#code) changes the signer; only the owner can call it.
+- [updateConfig and updateConfig](https://etherscan.io/address/0xbc32871f31f6dd09cb5d6dff93c1300fa546b736#code) change the signer and reopen holderMint, which is shut at the block.
 - The signer at the block is [0x44c1…132e](https://etherscan.io/address/0x44c1948a80dfbbb465885e11357292f6b35b132e), an account without code.
 
 ## Reviewer notes
@@ -123,7 +156,7 @@ holderMint (contracts/degENCRYPTAS.sol, line 164) recovers a signer on line 171 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: mintConfig() puts the public mint, which ends the holder window, at 1698501600 (October 2023), so holderMint reverts at line 177. The owner, an account without code that has sent transactions, can set new times with updateConfig (line 121); an eth_call from the owner setting p_start succeeds, so the key is not locked and the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +164,4 @@ holderMint (contracts/degENCRYPTAS.sol, line 164) recovers a signer on line 171 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.
