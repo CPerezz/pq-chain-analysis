@@ -1,10 +1,10 @@
 ---
 id: contract-efbfe80d-sp1-proof
 format: 2
-title: Chainjump trusts SP1 proofs a quantum computer could forge
-status: candidate
-severity:
-justification:
+title: 'ETH-to-XMR swaps pay solvers on quantum-forgeable SP1 payment proofs'
+status: confirmed
+severity: LOW
+justification: 'A forged payment proof pays a solver a swap''s ETH; the SP1 gateway''s owner can freeze the only route it accepts.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -24,37 +24,95 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
-impact:
-action:
-evidence_level: bytecode
+impact: funds-loss
+action: 'Move swaps to a deployment on a post-quantum proof system; until then the gateway owner can freeze route 0x4388a21c.'
+evidence_level: source
 checks:
-- id: selector
-  bytecode: '0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e'
-  has: 41493c60
-  says: the code holds the selector of SP1's verifyProof(bytes32,bytes,bytes)
+- id: verify
+  source: '0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e'
+  file: Chainjump.sol
+  line: 229
+  has: 'try ISP1Verifier(SP1_VERIFIER).verifyProof(PROGRAM_VKEY, publicValues, proof) { }'
+  says: settle checks the solver's payment proof with the SP1 verifier
   for: [what, evidence-1]
-- id: gateway-in-code
-  bytecode: '0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e'
-  has: 397a5f7f3dbd538f23de225b51f532c34448da9b
-  says: the code holds the address of Succinct's SP1 verifier gateway
+- id: payout
+  source: '0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e'
+  file: Chainjump.sol
+  line: 240
+  has: '_sendEthExact(winner, payout);'
+  says: settle then pays the winning solver the swap's ETH and bond
+  for: [what, evidence-1, justification]
+- id: immutable
+  source: '0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e'
+  file: Chainjump.sol
+  line: 39
+  has: 'address public immutable SP1_VERIFIER;'
+  says: the verifier's address is fixed at deployment
+  for: [action, notes]
+- id: verifier
+  call: '0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e'
+  fn: SP1_VERIFIER()(address)
+  is: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
+  says: the verifier is Succinct's SP1 gateway
   for: [what, evidence-2]
+- id: selector
+  source: '0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e'
+  file: Chainjump.sol
+  line: 18
+  has: 'bytes4 public constant SP1_VERIFIER_SELECTOR = 0x4388a21c;'
+  says: settle accepts only proofs for the v6.1.0 route
+  for: [evidence-2, justification, action, notes]
 - id: route
   call: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
   fn: routes(bytes4)(address,bool)
   args: ['0x4388a21c']
   is: ['0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2', false]
   says: the gateway routes v6.1.0 proofs to the v6.1.0 Groth16 verifier, unfrozen
+  for: [what, evidence-2, justification]
+- id: groth16-verification
+  source: '0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2'
+  file: SP1VerifierGroth16.sol
+  line: 80
+  has: this.verifyProof(proof, inputs);
+  says: the v6.1.0 verifier checks the Groth16 proof against the public inputs
   for: [what, evidence-2]
 - id: bn254
   bytecode: '0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2'
   has: 30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47
   says: the v6.1.0 verifier's code embeds BN254's base field modulus
   for: [what]
+- id: freeze-route
+  source: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
+  file: SP1VerifierGateway.sol
+  line: 54
+  has: 'function freezeRoute(bytes4 selector) external onlyOwner {'
+  says: the gateway's owner can freeze a route
+  for: [justification, action, notes]
+- id: gateway-owner
+  call: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
+  fn: owner()(address)
+  is: '0xcafef00d348adbd57c37d1b77e0619c6244c6878'
+  says: the gateway's owner, a Safe
+  for: [justification, notes]
+- id: expire
+  source: '0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e'
+  file: Chainjump.sol
+  line: 258
+  has: '_sendEthExact(user, principal);'
+  says: an unsettled swap returns its ETH to the user at expiry
+  for: [justification, action, notes]
+- id: no-escrow-now
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e']
+  is: '0'
+  says: ETH held by the contract at this block, in wei
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -67,23 +125,29 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Chainjump.sol:226-240 gates settlement on the pinned SP1 route; the passing gateway route and BN254 checks support the claimed proof exposure, with no duplicate listed."
   claims: "c1c7a56d8d4680adca255fc8ae7650896543646a19ccc621c5a21b7c3b0a9867"
+- who: "skylenet:T-01a25b7d-4c67-75ec-b1c1-ed04ce5b3a90, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: All checks settle: settle pays the winner only after the gateway's verifyProof (Chainjump.sol:229,240) and route 0x4388a21c is the unfrozen v6.1.0 Groth16 BN254 verifier, so PQ-7 fits."
+  claims: "c7e54ee576c363103fb7396ffb4566d869c74934afc0f711d01696cab3466a66"
 related: []
 ---
 
 ## What happens
 
-Contract 0xefbfe80d checks SP1 proofs through Succinct's SP1 gateway, whose v6.1.0 route runs Groth16 on BN254. A quantum computer could forge such a proof. What it releases or records on a forged proof, and who can repoint its verifier, are not established.
+Users lock ETH here for a swap to Monero; the winning solver gets it once an SP1 proof shows it paid the XMR, checked through Succinct's gateway by a Groth16 verifier. Groth16 runs on BN254, so a quantum computer could forge the payment proof and take each swap's ETH.
 
 ## Evidence
 
-- [Contract 0xefbfe80d](https://etherscan.io/address/0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e#code) calls SP1's verifyProof (seen in its bytecode).
-- Its verifier is the [SP1 gateway](https://etherscan.io/address/0x397a5f7f3dbd538f23de225b51f532c34448da9b#code), whose v6.1.0 route goes to a Groth16 verifier over BN254.
+- [settle](https://etherscan.io/address/0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e#code) pays the winning solver the swap's ETH once the SP1 verifier accepts its payment proof.
+- Its verifier is the [SP1 gateway](https://etherscan.io/address/0x397a5f7f3dbd538f23de225b51f532c34448da9b#code), whose v6.1.0 route, the only one settle accepts, goes to a Groth16 verifier over BN254.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x41493c60) on the SP1 gateway or v6.1.0; listed on #350.
+createIntent escrows the user's ETH; solvers bid with a bond; settle (Chainjump.sol 203-241) checks the swap is awarded and in its window, builds the public values from the swap and the claimed Monero output, requires the proof's first four bytes to be the v6.1.0 selector (18, 224-226), calls the gateway (229) and pays the winner principal plus bond (240). With a forged proof, a solver that wins an auction takes the ETH without paying XMR. SP1_VERIFIER and PROGRAM_VKEY are immutable (39-40), and the source says a new proof system needs a new deployment (16-17). The gateway's owner, a Safe, can freeze route 0x4388a21c (gateway 54); settle then always reverts and each swap returns to its user at expiry (244-259). One known operator: LOW.
 
 ### Checks
 
@@ -93,13 +157,12 @@ Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x
 - owner() and admin() at block 26,588,000: no answer
 - Sourcify/Blockscout now provides verified source for 0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e, named chainjump.
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
-
-### Questions
-
-- What does the contract release, mint or record when a proof passes?
-- Who can change the verifier it calls (immutable, an owner, a timelock)? That decides the rating.
+- Value: createIntent locks each swap's ETH in this contract and settle pays it out; it holds no ETH at this block (no-escrow-now), so usd stays 0.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
+- 2026-12-09: same verified source as the Chainjump entry chainjump-73f27b7e-sp1-proof; settle, expiry and the fixed route read from it.
+- 2026-12-09: basis held: the swaps' ETH sits in this contract, as the lead ruled for TokenMining on #455.
+- 2026-12-09: rated LOW (step 2): the gateway's owner can freeze the only route settle accepts, after which every swap refunds its user at expiry.

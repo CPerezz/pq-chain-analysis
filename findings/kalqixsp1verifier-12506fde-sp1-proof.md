@@ -2,9 +2,9 @@
 id: kalqixsp1verifier-12506fde-sp1-proof
 format: 2
 title: KalqiXSP1Verifier passes SP1 proofs a quantum computer could forge
-status: candidate
-severity:
-justification:
+status: confirmed
+severity: LOW
+justification: 'A forged proof could set a false exit root, but only the trusted batcher submits and the team can switch verifiers.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -24,14 +24,14 @@ contract:
   admin:
 value:
   usd: 23147
-  whose:
+  whose: users
   basis: escrow
 activity:
   txs_90d:
   last:
-impact:
-action:
-evidence_level: source
+impact: funds-loss
+action: 'Switch KalqiX to a post-quantum proof system with changeVerifier, or the wrapper with changeSP1Verifier, before a quantum threat.'
+evidence_level: trace
 checks:
 - id: kalqix-uses
   call: '0xff53125b3ca2bb2879c26248d28c8ea8c05b0345'
@@ -63,7 +63,7 @@ checks:
   line: 76
   has: function changeSP1Verifier(ISP1Verifier _sp1Verifier) external onlyRole(_MANAGER_ROLE) {
   says: the manager can change the SP1 verifier
-  for: [what, notes]
+  for: [what, justification, action, notes]
 - id: route
   call: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
   fn: routes(bytes4)(address,bool)
@@ -82,6 +82,102 @@ checks:
   is: '0x3adfbdceec009cd6a99b6c8f9d80522598c7c8ac'
   says: KalqiX, the only known consumer of this wrapper, uses this bridge
   for: [notes]
+- id: verify-tx
+  tx: '0xc13513428d2b0f07fe57c048f957416d293505679e178bdb0c4672819256cb1a'
+  to: '0xff53125b3ca2bb2879c26248d28c8ea8c05b0345'
+  ok: true
+  says: the trusted batcher verified a block; KalqiX called the wrapper, which called the gateway and v6.1.0
+  for: [what, evidence-1, evidence-2]
+- id: batcher-only
+  source: '0xf10744b51bcbf948aaba852f6bf7a86cb09ceaba'
+  file: KalqiX.sol
+  lines: [139, 149]
+  has: ') external ifNotEmergencyState onlyRole(_TRUSTED_BATCHER_ROLE) {'
+  says: only the trusted batcher submits a block and its proof
+  for: [what, justification, notes]
+- id: batcher
+  call: '0xff53125b3ca2bb2879c26248d28c8ea8c05b0345'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0x738c5807d9595b642def2e9ae50414fd24e180746253a1419bafdab805be629c', '0x856e57b368c24383ce4b6f05947558e4e6bac9c4']
+  is: true
+  says: the transaction's sender holds the trusted batcher role
+  for: [notes]
+- id: council-admin
+  call: '0xff53125b3ca2bb2879c26248d28c8ea8c05b0345'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0x9b6f082d8d3644ae2f24a3c32e356d6f2d9b2844d9b26164fbc82663ff285951', '0x46cedc4d9cc1cc1e9744b1cd47e0fd6a03196462']
+  is: true
+  says: the team's deployer key holds the role that changes KalqiX's verifier
+  for: [justification, action, notes]
+- id: wrapper-manager
+  call: '0x12506fdeb8d4cca2403bf390acbfd04bb5a6ec95'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0xc18f2675f3bb29302205ed6f013c8043d9ea0d91edbc858cacd21d3fb3dc3f53', '0x46cedc4d9cc1cc1e9744b1cd47e0fd6a03196462']
+  is: true
+  says: the same key holds the wrapper's manager role, which changes its SP1 verifier
+  for: [justification, action, notes]
+- id: wrapper-verify-w
+  source: '0x12506fdeb8d4cca2403bf390acbfd04bb5a6ec95'
+  file: SP1Verifier.sol
+  line: 114
+  has: 'ISP1Verifier(sp1Verifier).verifyProof(vk, abi.encode(publicValues), proof);'
+  says: the wrapper passes the proof to its SP1 verifier
+  for: [what, evidence-1]
+- id: groth16-v6
+  source: '0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2'
+  file: SP1VerifierGroth16.sol
+  line: 80
+  has: this.verifyProof(proof, inputs);
+  says: the v6.1.0 verifier checks the Groth16 proof against the public inputs
+  for: [what, evidence-2]
+- id: bridge-addr-k
+  call: '0xff53125b3ca2bb2879c26248d28c8ea8c05b0345'
+  fn: bridge()(address)
+  is: '0x3adfbdceec009cd6a99b6c8f9d80522598c7c8ac'
+  says: KalqiX's bridge is this address
+  for: [notes]
+- id: set-root
+  source: '0xf10744b51bcbf948aaba852f6bf7a86cb09ceaba'
+  file: project/contracts/KalqiX.sol
+  line: 214
+  has: 's.outputRoots[s.totalVerifiedProofs] = KalqiXStorage.OutputRoots('
+  says: a verified block stores the caller-given globalExitRoot and accountRoot
+  for: [notes]
+- id: verify-leaf
+  source: '0x41a7fc571c0e30f4dc8ae229f71eb2db993bde0c'
+  file: project/contracts/KalqiXBridge.sol
+  line: 928
+  has: 'bytes32 rollupExitRoot = IKalqiX(s.kalqiX).globalExitRoot();'
+  says: the bridge checks a claim's Merkle proof against KalqiX's stored root
+  for: [notes]
+- id: claim-pay
+  source: '0x41a7fc571c0e30f4dc8ae229f71eb2db993bde0c'
+  file: project/contracts/KalqiXBridge.sol
+  line: 421
+  has: 'IERC20(tokenAddress).safeTransfer('
+  says: a passing claim pays the claimed token out of the bridge
+  for: [notes]
+- id: bal-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args: ['0x3adfbdceec009cd6a99b6c8f9d80522598c7c8ac']
+  is: '15174514269'
+  says: USDT held by the bridge, in raw token units
+  for: [notes]
+- id: bal-link
+  call: '0x514910771af9ca656af840dff83e8264ecf986ca'
+  fn: balanceOf(address)(uint256)
+  args: ['0x3adfbdceec009cd6a99b6c8f9d80522598c7c8ac']
+  is: '548183610590000000000'
+  says: LINK held by the bridge, in raw token units
+  for: [notes]
+- id: bal-aave
+  call: '0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9'
+  fn: balanceOf(address)(uint256)
+  args: ['0x3adfbdceec009cd6a99b6c8f9d80522598c7c8ac']
+  is: '43576389990000000000'
+  says: AAVE held by the bridge, in raw token units
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -94,13 +190,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: kalqix-uses: KalqiX.verifier() is this wrapper; bridge 0x3adfbdce holds 23,146.93 USD at the block by the repo valuer, rounding to 23,147"
   claims: "7c2fba650b261de0b6a906eeb8956ae75ceba92c6d887a1e7b54e8682192ee5c"
+- who: "skylenet:T-01a25b7d-4c67-75ec-b1c1-ed04ce5b3a90, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: all claims settled: node checks ok and source confirms verify() calls the gateway whose v6.1.0 route is a BN254 Groth16 verifier (trace shows pairing), used by KalqiX; no finding for this address"
+  claims: "bbb37647089324c324d8a0570384065de05a3378c8778be50ea8b893cb45d080"
 related:
 - kalqix-ff53125b-sp1-proof
 ---
 
 ## What happens
 
-KalqiXSP1Verifier is the wrapper KalqiX uses to check SP1 proofs: it calls Succinct's SP1 gateway, whose v6.1.0 route goes to a Groth16 verifier on BN254. A quantum computer could forge such a proof. It holds nothing; its manager can change the SP1 verifier.
+KalqiXSP1Verifier is the wrapper KalqiX uses to check its blocks' SP1 proofs: it calls Succinct's SP1 gateway, whose v6.1.0 route goes to a Groth16 verifier on BN254. A quantum computer could forge such a proof and set an exit root KalqiX's bridge pays claims against.
 
 ## Evidence
 
@@ -111,7 +213,7 @@ KalqiXSP1Verifier is the wrapper KalqiX uses to check SP1 proofs: it calls Succi
 
 ### Mechanism
 
-verify (SP1Verifier.sol 114) calls sp1Verifier.verifyProof; sp1Verifier() is the gateway; changeSP1Verifier (76) is the manager's. XATU traces: 3,376 calls to the gateway, blocks 25,940,000 to 26,588,000. KalqiX core 0xff53125b uses it.
+verifyBlock (KalqiX.sol 139-226) is open only to the trusted batcher (149). It calls the stored verifier, the wrapper KalqiXSP1Verifier (185), which encodes the public values and calls its sp1Verifier, Succinct's gateway (wrapper 114); the gateway's v6.1.0 route runs Groth16 on BN254. KalqiX then stores the new global exit root (214), which the bridge's claimAsset checks claims against before paying tokens out (bridge 928, 421). With a forged proof the batcher could set an exit root that pays claims nobody made; no one else can submit a block. The team's deployer key holds EMERGENCY_COUNCIL_ADMIN, which changes KalqiX's verifier (388-390), and the wrapper's manager role, which changes its SP1 verifier (76). One known operator: LOW.
 
 ### Checks
 
@@ -123,12 +225,10 @@ verify (SP1Verifier.sol 114) calls sp1Verifier.verifyProof; sp1Verifier() is the
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Escrow: this wrapper's only known consumer is KalqiX (kalqix-uses check elsewhere on this card), whose card (kalqix-ff53125b) checks the forged-root path into its bridge's 23,147 USD (kalqix-bridge here); same value, not additive.
 
-### Questions
-
-- Its consumer is KalqiX (0xff53125b), filed separately; does anything else rely on it?
-
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
 - 2026-12-09: valued at KalqiX's bridge escrow (was 0, held), as its own card values it; not additive.
+- 2026-12-09: linked to the gateway by transaction 0xc1351342: KalqiX called the wrapper, which called the gateway and v6.1.0.
+- 2026-12-09: rated LOW (step 2): only the trusted batcher submits, and the team's key can switch the verifier on KalqiX or on the wrapper.
