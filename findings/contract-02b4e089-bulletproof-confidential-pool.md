@@ -76,7 +76,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecAdd/ecMul with no ecPairing and the proof revert strings settle the BN254 claims; the admin cannot change the proofs, so only a redeploy fixes it."
-  claims: "2168a49e917a2a6a8cb93eaa099d9c22fd81276cbaa2a98cb6df67091df2b5ff"
+  claims: "0f1f693ebf907d80057b62b1f60da6a10275b8c859421c225261c99c7250aea7"
 related: []
 ---
 
