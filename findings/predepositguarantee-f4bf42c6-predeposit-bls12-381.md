@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: 'BLS keys are quantum-breakable; Lido DAO can fix it only by upgrading the verifier once validators
   get PQ keys: MEDIUM.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study: top-callers-classification
 as_of: 2026-11-18

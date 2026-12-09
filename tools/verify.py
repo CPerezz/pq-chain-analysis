@@ -113,6 +113,22 @@ def sources_of(address: str, cache: Path | None) -> dict[str, str]:
     return out
 
 
+def tx_outcome(tx: dict, receipt: dict, c: dict) -> tuple[str, str]:
+    """(ok | FAIL, what was found) for a `tx` check, from the transaction and its receipt. A receipt before Byzantium
+    (block 4,370,000) has no `status`, so `ok` cannot be read from it: that check fails with the reason, and one
+    without `ok` still checks `to`."""
+    status = receipt.get("status")
+    to_ok = c.get("to") is None or (tx["to"] or "").lower() == hexaddr(c["to"])
+    where = f"block {int(tx['blockNumber'], 16):,}, to {tx['to']}"
+    if status is None:
+        if c.get("ok") is not None:
+            return FAIL, f"{where}: a receipt before Byzantium has no status, so `ok` cannot be read; back it with a `logs` or `call` check"
+        return (OK if to_ok else FAIL), f"{where}, outcome not recorded (before Byzantium)"
+    good = status == "0x1"
+    ok = to_ok and (c.get("ok") is None or good == truth(c["ok"]))
+    return (OK if ok else FAIL), f"{where}, {'succeeded' if good else 'failed'}"
+
+
 def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
     """(ok | FAIL | skip, what was found) for one entry of `checks`."""
     kind = next(k for k in build.CHECK_KINDS if k in c)
@@ -193,9 +209,7 @@ def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
         if tx is None:
             return FAIL, "no such transaction"
         receipt = nf.rpc("eth_getTransactionReceipt", [target])
-        good = receipt["status"] == "0x1"
-        ok = (c.get("to") is None or (tx["to"] or "").lower() == hexaddr(c["to"])) and (c.get("ok") is None or good == truth(c["ok"]))
-        return (OK if ok else FAIL), f"block {int(tx['blockNumber'], 16):,}, to {tx['to']}, {'succeeded' if good else 'failed'}"
+        return tx_outcome(tx, receipt, c)
     if kind == "replay":
         runs = (ctx.get("replays") or {}).get(target.lower())
         if runs is None or c["run"] not in runs:

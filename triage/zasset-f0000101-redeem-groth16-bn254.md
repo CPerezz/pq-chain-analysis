@@ -5,7 +5,7 @@ title: Union zUSDC mints on redeem proofs a quantum attacker could forge
 status: candidate
 severity: MEDIUM
 justification: A forged BN254 Groth16 proof and attestor signature would mint unbacked zUSDC; the fix is an upgrade.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

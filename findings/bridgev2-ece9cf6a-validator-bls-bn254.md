@@ -5,7 +5,7 @@ title: EYWA bridge accepts BLS committee signatures a quantum attacker could for
 status: confirmed
 severity: MEDIUM
 justification: BLS on BN254 falls to a quantum attacker; the scheme is fixed in code, so a new bridge is the fix.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study: top-callers-classification
 as_of: 2026-11-18

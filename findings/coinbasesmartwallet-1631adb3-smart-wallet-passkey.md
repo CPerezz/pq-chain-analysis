@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Any one forged owner signature moves funds or upgrades; MEDIUM because owners can add a PQ signer
   and remove old ones.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-9
 study: top-callers-classification
 as_of: 2026-11-18

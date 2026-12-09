@@ -67,6 +67,7 @@ from . import rows as R
 from . import submit as S
 from .dossier import ensure
 from . import signer as SG
+from . import guards as G
 
 import new_finding as nf  # noqa: E402  (the registry's tools, on sys.path through the package)
 
@@ -302,7 +303,7 @@ def shortcut(key: str, d: dict, folder) -> tuple[dict | None, str]:
         {"id": "no-1271-legacy", "bytecode": logic, "has": "20c13b0b", "absent": True, "says": "the code holds no legacy isValidSignature selector"},
     ]
     P = V = None
-    evidence, mechanism = [], []
+    evidence, mechanism, guard_texts = [], [], []
     if sig:
         if nf.sel("approve(address,uint256)") not in code:
             return None, "no approve function in the code"
@@ -329,6 +330,12 @@ def shortcut(key: str, d: dict, folder) -> tuple[dict | None, str]:
                          + "; the code never asks the holder's account.", "checks": ["permit-body", "recover", "match", "no-1271", "no-1271-legacy"]})
         mechanism.append(f"permit ({P['path']}, line {P['first']}) builds its digest and recovers the signer on line {P['rec']}; the recovered address must equal "
                          f"the holder (line {P['eq']}) before the allowance is set. approve ({appr[0]}, line {appr[1]}) sets the caller's own allowance.")
+        p_checks, _, p_text = G.read(files, P["path"], P["rec"], a, logic, PIN,
+            skip=[(P["path"], P["rec"])] + ([(P["path"], P["eq"])] if P["eq"] != P["rec"] else []), tag="-permit")
+        if p_checks is None:
+            return None, p_text
+        checks += p_checks
+        guard_texts.append(p_text)
     if votes:
         if nf.sel("delegate(address)") not in code:
             return None, "no delegate function in the code"
@@ -352,6 +359,11 @@ def shortcut(key: str, d: dict, folder) -> tuple[dict | None, str]:
                          "checks": ["bysig-body", "bysig-recover", "bysig-acts", "no-1271", "no-1271-legacy"]})
         mechanism.append(f"delegateBySig ({V['path']}, line {V['first']}) recovers the signer on line {V['rec']} and delegates that signer's votes on line "
                          f"{V['use']}. delegate ({dele[0]}, line {dele[1]}) delegates the caller's own votes.")
+        v_checks, _, v_text = G.read(files, V["path"], V["rec"], a, logic, PIN, skip=[(V["path"], V["rec"])], tag="-vote")
+        if v_checks is None:
+            return None, v_text
+        checks += v_checks
+        guard_texts.append(v_text)
     raw = nf.call(a, nf.sel("totalSupply()"), PIN)
     supply = int.from_bytes(raw[:32], "big") if raw else 0
     if not supply:
@@ -405,6 +417,7 @@ def shortcut(key: str, d: dict, folder) -> tuple[dict | None, str]:
             f"an ERC-1271 or code-test path for holders with code: neither selector is in the code, and the source of {signed} has no such branch.",
             f"another signed function left out of this card: no function in the source recovers a signature except {signed} and the ECDSA library they call.",
             f"an unused copy: totalSupply() at this address is {supply:,} base units.",
+            " ".join(guard_texts),
             "Written by the shortcut recipe: the reasoning is that of the permit and delegateBySig cards authors wrote and refuters checked; the "
             "source lines, the symbol and the supply were read at this contract and every check was run here. No author or refuter read this contract."],
         "questions": [], "checks": checks}

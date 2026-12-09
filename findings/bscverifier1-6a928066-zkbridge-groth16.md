@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Soundness rests on a BN254 trapdoor; MEDIUM since Polyhedra's Safe can switch updaters to post-quantum
   verifiers.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

@@ -6,7 +6,7 @@ status: candidate
 severity: MEDIUM
 justification: Setup trapdoor forges redeem proofs; Lightec's TEMPORARY_ROLE holder can repoint the bridge to a
   hash-based verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

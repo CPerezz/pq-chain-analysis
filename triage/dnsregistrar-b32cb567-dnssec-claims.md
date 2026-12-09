@@ -1,0 +1,233 @@
+---
+id: dnsregistrar-b32cb567-dnssec-claims
+format: 2
+title: ENS claims of DNS names rest on DNSSEC keys a quantum attacker could forge
+status: candidate
+severity: MEDIUM
+justification: A forged DNSSEC chain gives any DNS name's ENS name to the forger; only an ENS DAO vote can switch the
+  verifiers off.
+category: classical-exposure
+pattern: PQ-10
+study:
+as_of: 2026-12-08
+block: 26588000
+contract:
+  address: "0xb32cb5677a7c971689228ec835800432b339ba2b"
+  name: "DNSRegistrar"
+  project: ens
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0xb32cb5677a7c971689228ec835800432b339ba2b#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin:
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: Prepare a vote to switch off the RSA and P-256 verifiers, and move DNS claims to an oracle that can take
+  post-quantum keys.
+evidence_level: source
+checks:
+- id: com-node
+  call: '0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e'
+  fn: owner(bytes32)(address)
+  args:
+  - '0xac2c11ea5d4a4826f418d3befbf0537de7f13572d2a433edfe4a7314ea5dc896'
+  is: '0xb32cb5677a7c971689228ec835800432b339ba2b'
+  says: the ENS registry gives this registrar the com node (namehash of com)
+  for:
+  - what
+  - evidence-3
+- id: root-controller
+  call: '0xab528d626ec275e3fad363ff1393a41f581c5897'
+  fn: controllers(address)(bool)
+  args:
+  - '0xb32cb5677a7c971689228ec835800432b339ba2b'
+  is: true
+  says: the ENS Root still lets this registrar take top-level nodes
+  for:
+  - evidence-3
+  - notes
+- id: oracle
+  call: '0xb32cb5677a7c971689228ec835800432b339ba2b'
+  fn: oracle()(address)
+  is: '0x0fc3152971714e5ed7723fafa650f86a4baf30c5'
+  says: the registrar trusts the DNSSEC oracle at 0x0fc31529
+  for:
+  - what
+  - evidence-1
+- id: verify-call
+  source: '0xb32cb5677a7c971689228ec835800432b339ba2b'
+  file: contracts/dnsregistrar/DNSRegistrar.sol
+  line: 137
+  has: (bytes memory data, uint32 inception) = oracle.verifyRRSet(input);
+  says: a claim starts by having the oracle verify the DNSSEC chain
+  for:
+  - what
+  - evidence-1
+- id: set-owner
+  source: '0xb32cb5677a7c971689228ec835800432b339ba2b'
+  file: contracts/dnsregistrar/DNSRegistrar.sol
+  line: 98
+  has: ens.setSubnodeOwner(rootNode, labelHash, addr);
+  says: proveAndClaim sets the ENS owner of the name to the address the proven record names
+  for:
+  - what
+  - evidence-1
+- id: owner-record
+  source: '0xb32cb5677a7c971689228ec835800432b339ba2b'
+  file: contracts/dnsregistrar/DNSClaimChecker.sol
+  line: 72
+  has: if (str.readUint32(idx) != 0x613d3078) return (address(0x0), false);
+  says: the owner comes from a TXT record of _ens.<name> that starts with a=0x
+  for:
+  - notes
+- id: alg-rsa256
+  call: '0x0fc3152971714e5ed7723fafa650f86a4baf30c5'
+  fn: algorithms(uint8)(address)
+  args:
+  - 8
+  is: '0xaee0e2c4d5ab2fc164c8b0cc8d3118c1c752c95e'
+  says: the oracle verifies RSASHA256 (algorithm 8) signatures with the contract at 0xaee0e2c4
+  for:
+  - evidence-2
+  - justification
+- id: alg-rsa1
+  call: '0x0fc3152971714e5ed7723fafa650f86a4baf30c5'
+  fn: algorithms(uint8)(address)
+  args:
+  - 5
+  is: '0x58e0383e21f25dab957f6664240445a514e9f5e8'
+  says: the oracle also verifies RSASHA1 (algorithm 5) signatures
+  for:
+  - evidence-2
+- id: alg-p256
+  call: '0x0fc3152971714e5ed7723fafa650f86a4baf30c5'
+  fn: algorithms(uint8)(address)
+  args:
+  - 13
+  is: '0xb091c4f6fac16edda5ee1e0f4738f80011905878'
+  says: the oracle verifies ECDSA P-256 (algorithm 13) signatures with the contract at 0xb091c4f6
+  for:
+  - evidence-2
+- id: rsa-modexp
+  source: '0xaee0e2c4d5ab2fc164c8b0cc8d3118c1c752c95e'
+  file: contracts/dnssec-oracle/algorithms/RSAVerify.sol
+  line: 17
+  has: return ModexpPrecompile.modexp(S, E, N);
+  says: the RSA verifier raises the signature to the key's exponent modulo the key's modulus with modexp
+  for:
+  - what
+  - evidence-2
+- id: rsa-floor
+  source: '0xaee0e2c4d5ab2fc164c8b0cc8d3118c1c752c95e'
+  file: contracts/dnssec-oracle/algorithms/RSAPKCS1Verify.sol
+  line: 75
+  has: if (paddingLen < 8) {
+  says: the only bound on the RSA modulus is the PKCS#1 padding length
+  for:
+  - notes
+- id: p256-precompile
+  source: '0xb091c4f6fac16edda5ee1e0f4738f80011905878'
+  file: contracts/dnssec-oracle/algorithms/P256Precompile.sol
+  line: 26
+  has: 0x100, // EIP-7951 P-256 precompile address
+  says: P-256 signatures are checked with the P256VERIFY precompile
+  for:
+  - notes
+- id: anchors
+  call: '0x0fc3152971714e5ed7723fafa650f86a4baf30c5'
+  fn: anchors()(bytes)
+  is: '0x00002b000100000e1000244a5c080249aac11d7b6f6446702e54a1607371607a1a41855200fd2ce1cdde32f24e8fb500002b000100000e1000244f660802e06d44b80b8f1d39a95c0b0d7c65d08458e880409bbc683457104237c7f8ec8d'
+  says: the oracle's trust anchors are two root DS records, key tags 19036 and 20326 (0x4a5c, 0x4f66), algorithm 8
+  for:
+  - notes
+- id: anchors-fixed
+  source: '0x0fc3152971714e5ed7723fafa650f86a4baf30c5'
+  file: contracts/dnssec-oracle/DNSSECImpl.sol
+  line: 55
+  has: anchors = _anchors;
+  says: the oracle's root trust anchors are written once, in its constructor
+  for:
+  - notes
+- id: oracle-owner
+  call: '0x0fc3152971714e5ed7723fafa650f86a4baf30c5'
+  fn: owner()(address)
+  is: '0xfe89cc7abb2c4183683ab71653c4cdc9b02d44b7'
+  says: the oracle's owner is the ENS DAO timelock at 0xfe89cc7a
+  for:
+  - justification
+  - action
+- id: timelock-delay
+  call: '0xfe89cc7abb2c4183683ab71653c4cdc9b02d44b7'
+  fn: getMinDelay()(uint256)
+  is: 172800
+  says: the timelock waits two days before it executes a vote
+  for:
+  - justification
+- id: set-algorithm
+  source: '0x0fc3152971714e5ed7723fafa650f86a4baf30c5'
+  file: contracts/dnssec-oracle/DNSSECImpl.sol
+  line: 64
+  has: function setAlgorithm(uint8 id, Algorithm algo) public owner_only {
+  says: the owner can replace or remove the verifier of each algorithm
+  for:
+  - action
+  - justification
+sources:
+- who: "CPerezz:01a257f1"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related:
+- offchaindnsresolver-f142b308-dnssec-resolution
+---
+
+## What happens
+
+This registrar gives a DNS name's ENS name to whatever address the name's DNSSEC-signed `_ens` TXT record names, and a later proof replaces the current owner. The chain is signed with RSA and P-256 keys from the DNS root down; a quantum attacker who forges one takes any DNS name in ENS.
+
+## Evidence
+
+- [proveAndClaim](https://etherscan.io/address/0xb32cb5677a7c971689228ec835800432b339ba2b#code) has the oracle verify the DNSSEC chain, then sets the name's ENS owner to the address in its TXT record.
+- The [oracle](https://etherscan.io/address/0x0fc3152971714e5ed7723fafa650f86a4baf30c5#readContract) verifies RSA (SHA-1 and SHA-256) and P-256 signatures; it has no post-quantum algorithm.
+- The [ENS registry](https://etherscan.io/address/0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e#readContract) gives this registrar the com node, and the ENS Root still lets it take top-level nodes.
+
+## Reviewer notes
+
+### Mechanism
+
+proveAndClaim (line 90) calls _claim, which asks the oracle to verify the RRset chain (line 137), refuses only a proof older than the last accepted one (lines 152-155), and reads the owner from the `_ens.<name>` TXT record that starts with `a=0x` (DNSClaimChecker line 72), then sets that owner in the ENS registry (line 98). Nothing compares with the current owner. The oracle walks the chain from its root anchors (DNSSECImpl lines 117-126) and checks each RRSIG with the verifier of its algorithm (lines 316-320): RSASHA1 (5, 7) and RSASHA256 (8) through modexp, P-256 (13) through the precompile at 0x100. Whoever derives the private key of a key on the path (the root KSK, a TLD key, a zone key) signs a chain that names its own address.
+
+### Checks
+
+- eth_getCode at block 26,588,000: 8,723 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() and admin() at block 26,588,000: no answer
+- Sourcify/Blockscout for 0xb32cb5677a7c971689228ec835800432b339ba2b: verified, name DNSRegistrar
+- value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
+- Read at the block: the registry also gives this registrar the io, org, xyz and net nodes; the oracle has algorithms 5, 7, 8 and 13 and digests 1 (SHA-1) and 2 (SHA-256), no other id of 0 to 16. The oracle and resolver addresses are immutable in this registrar (lines 26-30).
+- The oracle's anchors are the root DS records of key tags 19036 and 20326 (RSASHA256), written only in its constructor (line 55); it has no setter for them.
+- The RSA verifiers set no minimum modulus size beyond the PKCS#1 padding (RSAPKCS1Verify line 75).
+- Project: the verified source is ENS's dnsregistrar and dnssec-oracle code, and the ENS registry assigns this contract the top-level nodes.
+
+### History
+
+- 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
+- 2026-12-09: judgment written for issue #269.
+
+### Questions
+
+- Impact: funds-loss (payments to a taken name go to the forger) or liveness? How much value is sent to DNS-imported names is not measured.
+- ENS's pending executable proposal moves the top-level nodes to a new registrar, oracle and resolver; each needs its own entry once it is in use, and this one closes when the Root drops it.
+- ICANN's rollover page says the root has been signed by key 38696 alone since 2026-10-11. If so, this oracle accepts no genuine proof today, while a forger who derives key 19036 or 20326 from its published public key still can: a key nobody signs with any more keeps the path open. Confirm from ICANN's records.
+- PQ-10 names RSA; com and net zones sign with P-256, the same issuer-key shape on the same path. Should the pattern's description say so?

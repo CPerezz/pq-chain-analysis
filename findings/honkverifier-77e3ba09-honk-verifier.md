@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Proofs rest on a BN254 trusted setup; Aztec Governance fixes it by registering a rollup with a hash-based
   verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

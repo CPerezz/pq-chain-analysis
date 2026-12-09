@@ -36,7 +36,8 @@ the files: enough to complete a card already filed or queued, not to move one in
 rules"). The gate re-reads the rest on every pull request.
 
 A check is recorded as a `reviews` entry whose `claims` is the SHA-256 of what the card claims (`claims`: all of it
-but its id, `related`, `reviews`, `sources` and History; a check made without a node gives another value). The gate
+but its id, `related`, `reviews`, `sources`, History and its category, which is the pattern's; a check made without a
+node gives another value). The gate
 merges a card that enters findings/, or whose claims change, only with an entry that matches: a card edited after
 its check needs a new one.
 """
@@ -77,6 +78,10 @@ REFUSAL = re.compile(  # a refusal or policy message, in first person: kept smal
     r"|\bas an ai\b.{0,40}\b(?:cannot|can't) (?:help|assist)\b"
     r"|\b(?:violates|against) (?:our|the|this) (?:usage |content )?polic", re.I)
 BOOKKEEPING = ("id", "related", "reviews", "sources")  # the id is the file's name, the rest is who found and checked it
+# A card's category is its pattern's (tools/build.py refuses any other), so it is no claim of its own: moving a pattern
+# to another category changes no card's claims. Checks recorded while it was still hashed keep counting (recorded()).
+CATEGORIES = (None, *dict(build.CATEGORY_ITEM.findall((ROOT / "patterns.md").read_text(encoding="utf-8"))))
+OMIT = object()
 NEXT = {  # what a rejection asks of whoever ran the check (AGENTS.md, "Checking an entry")
     "false": "a claim is wrong: correct it, and check again",
     "unproven": "nothing backs a claim: add the check that shows it, or move the sentence to ### Questions (the card stays a candidate)",
@@ -164,25 +169,35 @@ def sections(body: str) -> dict[str, str]:
     return {k: v.strip() for k, v in out.items()}
 
 
-def essence(text: str) -> str:
-    """What a card claims: all of it but its id, `related`, `reviews`, `sources` and History."""
+def essence(text: str, category: object = OMIT) -> str:
+    """What a card claims: all of it but its id, `related`, `reviews`, `sources`, History and its category (the
+    pattern's). CATEGORY puts a category back in, as checks recorded before it was left out hashed it."""
     head, body = split(text)
     sec = sections(body)
     sec.pop("History", None)
-    return json.dumps([{k: v for k, v in head.items() if k not in BOOKKEEPING}, sec], sort_keys=True, default=str)
+    kept = {k: v for k, v in head.items() if k not in BOOKKEEPING and k != "category"}
+    if category is not OMIT:
+        kept["category"] = category
+    return json.dumps([kept, sec], sort_keys=True, default=str)
 
 
-def claims(text: str, node: bool = True) -> str:
+def claims(text: str, node: bool = True, category: object = OMIT) -> str:
     """The SHA-256 of what a card claims (essence): what a check is good for. A check made without a node gives another
     value, so that the two are told apart."""
-    return hashlib.sha256((essence(text) + ("" if node else "\nno node")).encode()).hexdigest()
+    return hashlib.sha256((essence(text, category) + ("" if node else "\nno node")).encode()).hexdigest()
+
+
+def recorded(text: str, node: bool = True) -> set[str]:
+    """Every value a check of TEXT's claims, as they are now, may have recorded: today's, and those of checks made while
+    the category was still hashed, under any category (a category is the pattern's, never a claim of its own)."""
+    return {claims(text, node)} | {claims(text, node, c) for c in CATEGORIES}
 
 
 def checked(text: str) -> str | None:
     """How a card's claims, as they are now, were checked: "node", "files" (without a node), or None when no `reviews`
     entry records a check of them."""
     got = {str(r.get("claims")) for r in split(text)[0].get("reviews") or [] if isinstance(r, dict) and r.get("verdict") == "confirmed"}
-    return "node" if claims(text) in got else "files" if claims(text, False) in got else None
+    return "node" if recorded(text) & got else "files" if recorded(text, False) & got else None
 
 
 def stamped(text: str, who: str, verdict: dict, model: str, node: bool = True) -> str:
@@ -288,7 +303,8 @@ def rules(pattern: str, text: str | None = None) -> str:
             mine = cat.group(1) if cat else ""
     cats = text[text.find("## Categories"):text.find("## Classes")].strip()
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    head = "### Category `quantum-exposure`" if mine == "quantum-exposure" else "### Categories of a protocol change"
+    exposure = mine in ("quantum-exposure", "classical-exposure")
+    head = "### Categories `quantum-exposure` and `classical-exposure`" if exposure else "### Categories of a protocol change"
     start = agents.find(head)
     end = re.search(r"\n#{2,3} ", agents[start + len(head):]) if start >= 0 else None
     rule = agents[start:start + len(head) + end.start()].strip() if end else agents[start:].strip() if start >= 0 else ""
@@ -576,9 +592,9 @@ def saved(path: Path, text: str) -> str | None:
         v = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return "no verdict of tools/verify_card.py --save"
-    if v.get("claims") == claims(text, False):
+    if v.get("claims") in recorded(text, False):
         return "its check ran without a node: run it again with one"
-    if v.get("claims") != claims(text):
+    if v.get("claims") not in recorded(text):
         return "the card changed since its verdict: check it again"
     return None if v.get("verdict") == "accept" else f"its verdict is a rejection ({v.get('class')}): {v.get('reason')}"
 
@@ -590,6 +606,12 @@ def selftest() -> int:
     booked = card.replace("reviews:\n", "reviews:\n- who: someone\n  date: 2026-12-08\n  by: ai-assisted\n  verdict: confirmed\n", 1)
     claimed = card.replace("severity: HIGH", "severity: MEDIUM")
     assert booked != card and claims(booked) == claims(card), "a review entry changes no claim"
+    moved = card.replace("category: quantum-exposure", "category: classical-exposure", 1)
+    assert moved != card and claims(moved) == claims(card), "a category is the pattern's: a pattern that moves changes no claim"
+    old = hashlib.sha256(essence(card, "quantum-exposure").encode()).hexdigest()  # a check made while categories were hashed
+    legacy = moved.replace("reviews:\n", f"reviews:\n- who: someone\n  date: 2026-12-01\n  by: ai-assisted\n  verdict: confirmed\n  claims: \"{old}\"\n", 1)
+    assert old != claims(card) and checked(legacy) == "node", "a check recorded before the category left the claims still counts"
+    assert checked(legacy.replace("severity: HIGH", "severity: MEDIUM")) is None, "but not once a real claim changed"
     assert claimed != card and claims(claimed) != claims(card), "a changed claim changes the claims"
     assert claims(card.replace("id: etherdelta-8d12a197", "id: etherdelta-8d12a1970000", 1)) == claims(card), "the id is the file's name"
     ok = answer({"verdict": "accept", "reason": "every claim holds"})
