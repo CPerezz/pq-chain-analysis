@@ -39,7 +39,7 @@ import re
 import sys
 import tempfile
 from datetime import date, datetime, timezone
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal, localcontext
 from pathlib import Path
 
 import yaml
@@ -192,26 +192,51 @@ def relocate(c: dict, ctx: dict, shifts: set = frozenset()) -> dict | None:
     return {**c, "file": name, **({"line": start} if c.get("line") is not None else {"lines": [start, start + n - 1]})}
 
 
-def eth_amount(wei: int, loose: bool = True) -> str:
-    """A pattern for WEI written in ETH as a card's text may show it, then " ETH": the exact amount or any rounding of
-    it to 0 to 18 decimals (LOOSE, to find it), or only the exact amount and roundings with two significant digits or
-    more (to replace it without touching other amounts)."""
-    d = Decimal(wei) / Decimal(10 ** 18)
-    forms = {eth_text(wei)} | {format(d.quantize(Decimal(1).scaleb(-p), rounding=ROUND_HALF_UP).normalize(), "f") for p in range(19)}
-    forms = {f for f in forms if (wei == 0 or Decimal(f) != 0)
-             and (loose or Decimal(f) == d or len(f.replace(".", "").lstrip("0")) >= 2)}
-    assert forms, wei  # eth_text(wei) is always one: an empty pattern would match every " ETH"
-    return rf"(?<![\d.,])(?:{'|'.join(re.escape(f) for f in sorted(forms, key=len, reverse=True))}) ETH\b"
+ETH_IN_TEXT = re.compile(r"(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)? ETH\b")
 
 
-def text_forms(m: dict, P: str) -> list[tuple[str, str]]:
-    """(pattern, what) of every parent value a copy holds differently, as prose or a link would show it."""
+def shows(mt: re.Match, wei: int, loose: bool = True) -> bool:
+    """Does the ETH amount MT of a text show WEI, as a card writes an amount: the exact value, or the value rounded
+    (half up) or cut to the decimals written, with or without thousands separators and trailing zeros ("1.0", "0.50",
+    "20,205.93")? LOOSE finds every such amount; otherwise (to replace it without touching other amounts) only the
+    exact value and writings with two significant digits or more."""
+    whole, frac = mt.group(1).replace(",", ""), (mt.group(2) or "")[1:]
+    with localcontext() as ctx:
+        ctx.prec = 80
+        return _shows(whole, frac, wei, loose)
+
+
+def _shows(whole: str, frac: str, wei: int, loose: bool) -> bool:
+    x, d = Decimal(f"{whole}.{frac}" if frac else whole), Decimal(wei).scaleb(-18)
+    if wei and x == 0:
+        return False
+    if x != d:
+        if len(frac) > 18:  # a wei amount has at most 18 decimals: a longer text cannot be a rounding of it
+            return False
+        step = Decimal(1).scaleb(-len(frac))
+        if x not in (d.quantize(step, rounding=ROUND_HALF_UP), d.quantize(step, rounding=ROUND_DOWN)):
+            return False
+    return loose or x == d or len((whole + frac).lstrip("0")) >= 2
+
+
+def names_eth(t: str, wei: int, loose: bool = True) -> bool:
+    return any(shows(mt, wei, loose) for mt in ETH_IN_TEXT.finditer(t))
+
+
+def swap_eth(t: str, wei: int, new_wei: int) -> str:
+    """T with every amount that shows WEI written as the copy's own, in the form eth_text gives."""
+    return ETH_IN_TEXT.sub(lambda mt: f"{eth_text(new_wei)} ETH" if shows(mt, wei, loose=False) else mt.group(0), t)
+
+
+def stale(t: str, m: dict, P: str) -> list[str]:
+    """What T names of the parent that this copy holds differently, as prose or a link would show it."""
     out = []
-    for old, new in m.items():
+    for old in m:
         if isinstance(old, str) and old != P:
-            out.append((rf"{re.escape(old[2:])}|{re.escape(old[:6])}(?:…|\.\.\.){re.escape(old[-4:])}", f"the card's {old}"))
-        elif isinstance(old, tuple):
-            out.append((rf"{eth_amount(old[1])}|\b{old[1]}\b", f"the card's balance ({eth_text(old[1])} ETH)"))
+            if re.search(rf"{re.escape(old[2:])}|{re.escape(old[:6])}(?:…|\.\.\.){re.escape(old[-4:])}", t, re.I):
+                out.append(f"the card's {old}")
+        elif isinstance(old, tuple) and (names_eth(t, old[1]) or re.search(rf"\b{old[1]}\b", t)):
+            out.append(f"the card's balance ({eth_text(old[1])} ETH)")
     return out
 
 
@@ -329,10 +354,10 @@ def card(parent: dict, body: str, a: str, f: dict, parent_facts: dict, asked: li
             if isinstance(old, str):
                 t = re.sub(re.escape(old), new, t, flags=re.I).replace(short(old), short(new))
             else:
-                t = re.sub(eth_amount(old[1], loose=False), f"{eth_text(new)} ETH", t)
+                t = swap_eth(t, old[1], new)
         return t
     shown = own(shown)
-    if c.get("action") and any(re.search(pattern, c["action"], re.I) for pattern, _ in text_forms(m, P)):
+    if c.get("action") and stale(c["action"], m, P):
         c["action"] = None  # it names the card's own values: the copy's card says less
         gone.add("action")
         lost[("action",)] = "it names what the card's address holds, which this copy holds differently"
@@ -343,14 +368,13 @@ def card(parent: dict, body: str, a: str, f: dict, parent_facts: dict, asked: li
             k["for"] = [p for p in k["for"] if p not in gone]
     c["checks"] = [k for k in c["checks"] if k.get("for") or not by_id[k["id"]].get("for")]
     texts = [shown, c["title"], c.get("justification") or "", c.get("action") or ""] + [str(k.get("says", "")) for k in c["checks"]]
-    for pattern, what in text_forms(m, P):
-        if any(re.search(pattern, t, re.I) for t in texts):
-            why.append(f"its text names {what}, which this copy holds differently")
+    for what in dict.fromkeys(w for t in texts for w in stale(t, m, P)):
+        why.append(f"its text names {what}, which this copy holds differently")
     for i in (x for x in lost if not isinstance(x, tuple)):  # a value only a dropped check read must not stay in what the card says
         v = by_id[i].get("is")
         wei = verify.to_int(v) if isinstance(v, (int, str)) and str(v).isdigit() and int(v) >= 10 ** 15 else None
         if (len(str(v)) >= 4 and any(re.search(rf"(?<![\w.]){re.escape(str(v))}(?![\w])", t) for t in texts)) or \
-                (wei is not None and any(re.search(eth_amount(wei), t) for t in texts)):
+                (wei is not None and any(names_eth(t, wei) for t in texts)):
             why.append(f"its text states what check {i} read on the card, which differs here")
     if re.search(re.escape(P[2:10]), shown, re.I):
         why.append("its text still names the card's address in a form the script does not replace")
@@ -379,18 +403,26 @@ The same code family as {P} ({"the same code" if h == parent_facts.get("code_has
 """
     head = yaml.safe_dump(dated(c), sort_keys=False, allow_unicode=True, width=110, default_flow_style=False)
     text = "---\n" + head + "---\n" + shown + "\n## Reviewer notes\n" + notes
-    long = too_long(shown + "\n## Reviewer notes\n" + notes)
+    long = too_long(shown + "\n## Reviewer notes\n" + notes, c["title"])
     return (None, "", [f"with this copy's own values, {long}"]) if long else (c["id"], text, [])
 
 
-def too_long(body: str) -> str:
-    """What breaks the format's lengths (tools/build.py: What happens 300, an Evidence bullet 200, notes 3,000), or ""."""
+def too_long(body: str, title: str) -> str:
+    """What breaks the format's lengths (tools/build.py: a title 20 to 80, What happens 300, an Evidence bullet 200,
+    the notes 3,000), or ""."""
     texts = {h: t.strip() for h, t in build.section_texts(body)[1]}
     bullets = re.findall(r"^- (.+(?:\n[ \t]+.+)*)", texts.get("Evidence", ""), re.M)
-    out = [f"What happens is {len(texts['What happens'])} characters"] if len(texts.get("What happens", "")) > 300 else []
+    out = [f"the title is {len(title)} characters"] if not 20 <= len(title) <= 80 else []
+    out += [f"What happens is {len(texts['What happens'])} characters"] if len(texts.get("What happens", "")) > 300 else []
     out += [f"an Evidence bullet is {n} characters" for b in bullets if (n := len(" ".join(build.LINK.sub(r"\1", b).split()))) > 200]
     out += [f"the Reviewer notes are {len(texts['Reviewer notes'])} characters"] if len(texts.get("Reviewer notes", "")) > 3000 else []
     return "; ".join(out)
+
+
+def facts_for(a: str, block: int, valuer) -> dict:
+    """What tools/new_finding.py reads at copy A: its own code, proxy, owner and value, and whether Sourcify or
+    Blockscout hold verified source for A itself. Never cached by code hash: copies of one code differ in the last."""
+    return nf.read_facts(a, block, valuer=valuer)[0]
 
 
 def family_codes(family: str) -> set[str]:
@@ -486,7 +518,7 @@ def main() -> int:
         asked, m, lost = ask(head, a, ctx, want, given)
         why = fatal(head, lost)
         if not why:
-            f, _ = nf.read_facts(a, block, valuer=valuer)
+            f = facts_for(a, block, valuer)
             cid, text, why = card(head, body, a, f, parent_facts, asked, m, runs[a], today, lost, "; ".join(sorted({h_ for *_, h_ in maps.get(a, [])})))
         else:
             cid = None
@@ -569,17 +601,40 @@ def selftest() -> int:
                           facts["code_hash"], "2026-12-09")
     if not cid or "0.55 ETH" in text or "0.546 ETH" in text or "0.0724 ETH" not in text:
         bad.append(f"a copy card states the card's balance, in some rounding, as its own: {why}")
-    if re.sub(eth_amount(2 * 10 ** 16, loose=False), "0 ETH", "it holds no ETH; its 0.02 ETH stays") != "it holds no ETH; its 0 ETH stays":
+    amount = lambda wei, text_: [mt.group(0) for mt in ETH_IN_TEXT.finditer(text_) if shows(mt, wei)]  # noqa: E731
+    for wei, text_ in ((999999870000000000, "it holds 1.0 ETH"), (499207954877667560, "it holds 0.50 ETH"),
+                       (20205930730000000483328, "it holds 20,205.93 ETH"), (1000 * 10 ** 18, "it holds 1,000 ETH"),
+                       (546123450000000000, "It holds 0.54612345 ETH."), (123456789123456789, "about 0.12345679 ETH"),
+                       (123456789123456789, "exactly 0.123456789123456789 ETH"), (740000000000000000, "it holds 0.74 ETH, or 0.7 ETH")):
+        if not amount(wei, text_):
+            bad.append(f"a parent balance of {wei} wei, written as {text_!r}, is not found in a copy's text")
+    if amount(499207954877667560, "it holds 0.2 ETH and 3 ETH and 0 ETH") or amount(546 * 10 ** 15, "546 ETH, 5,460 ETH"):
+        bad.append("another amount is taken for the parent's balance")
+    if swap_eth("it holds 0.50 ETH and 0.2 ETH; 20,205.93 ETH", 499207954877667560, 5 * 10 ** 16) != "it holds 0.05 ETH and 0.2 ETH; 20,205.93 ETH":
+        bad.append("a rounded balance is not replaced by the copy's own, or another amount is touched")
+    if swap_eth("its 0.02 ETH stays; 0.5 ETH", 2 * 10 ** 16, 0) != "its 0 ETH stays; 0.5 ETH":
         bad.append("an exact balance of one significant digit is not replaced, or other text is touched")
-    long_wei = 123456789123456789
-    text_ = f"holds 0.123456789123456789 ETH, about 0.12345679 ETH, not 0.2 ETH"
-    if re.sub(eth_amount(long_wei, loose=False), "7 ETH", text_) != "holds 7 ETH, about 7 ETH, not 0.2 ETH" \
-            or not re.search(eth_amount(long_wei), "it held 0.123456789123 ETH"):
-        bad.append("a balance written with more than six decimals survives in a copy's text")
     cid, _, why = card(h3, body.replace("## Evidence", "It holds 0.546 ETH." + " x" * 120 + "\n\n## Evidence", 1), a, facts, facts,
                        asked + [bal | {"args": [a], "is": "899000000"}], {P: a, ("n", 546 * 10 ** 15): 899000000}, facts["code_hash"], "2026-12-09")
     if cid or not any("characters" in w for w in why):
         bad.append("a copy card whose own values make What happens longer than the format allows was written")
+    th = copy.deepcopy(head)
+    th["title"] = "A" * 74 + " Wallet"  # with the copy's own name in place of the card's: over 80 characters
+    th["contract"]["name"] = "Wallet"
+    cid, _, why = card(th, body, a, facts | {"name": "WalletWithAVeryLongName"}, facts | {"name": "Wallet"}, asked, {P: a},
+                       facts["code_hash"], "2026-12-09")
+    if cid or not any("title" in w for w in why):
+        bad.append(f"a copy card whose title, with the copy's own name, is over 80 characters was written: {why}")
+    # the per-address read: two copies of one code, only one of which has a source page of its own
+    real = (nf.rpc, nf.verification, nf.storage, nf.call)
+    nf.rpc = lambda method, params: "0x" + "60" * 4 if method == "eth_getCode" else "0x0"
+    nf.storage, nf.call, nf.verification = lambda *_: bytes(32), lambda *_: None, lambda x: (x == a, "Seen" if x == a else "")
+    try:
+        got = [facts_for(x, 26438999, None) for x in (a, "0x" + "cd" * 20)]
+    finally:
+        nf.rpc, nf.verification, nf.storage, nf.call = real
+    if got[0]["code_hash"] != got[1]["code_hash"] or [bool(g["verified"]) for g in got] != [True, False]:
+        bad.append("two copies of one code did not each get their own verified status")
     h2 = copy.deepcopy(head)
     h2["justification"] += f" Its owner is {owner}."
     _, _, why = card(h2, body, a, facts, facts, asked, {P: a, owner: other}, facts["code_hash"], "2026-12-09")
