@@ -2,7 +2,7 @@
 id: slabsecurity-4578694c-slab-passkey
 format: 2
 title: 'NFT vault second key a quantum attacker could forge with a passkey'
-status: confirmed
+status: candidate
 severity: LOW
 justification: 'The passkey only speeds up a withdrawal the holder wallet must send itself; forging it alone moves nothing.'
 category: classical-exposure
@@ -151,19 +151,7 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257ba-645f, Claude"
-  date: 2026-12-09
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: instantWithdraw and rescue require msg.sender to be the slab holder before the P-256 passkey or NFC second key (SlabSecurity); a forged passkey alone moves nothing: LOW"
-  claims: "9e830e240d557b1b5c79ce4b1d9912db5b7cf241b7e081975f6d943dab5ba526"
-- who: "parithosh:01a257ba-645f, Claude"
-  date: 2026-12-09
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: instantWithdraw and rescue require msg.sender to be the slab holder before the P-256 passkey or NFC second key (SlabSecurity); a forged passkey alone moves nothing: LOW"
-  claims: "6f070b870fda964d931d026ff557718320b259c273585541f6396aded1508283"
+reviews: []
 related: []
 ---
 
@@ -188,9 +176,11 @@ instantWithdraw and rescue check msg.sender is the slab holder (_wallet), then a
 - eth_getCode at block 26,590,000: 22,134 bytes, verified on Sourcify as SlabSecurity; not a proxy.
 - MintedSlabs 0x5c536feb73f32aca4da8c2024bd9cdaa0c40f4a4 (verified) holds one slab (id 2); SlabSecurity and MintedSlabs hold $0 in priced tokens; the vaulted NFT is not priced.
 - Callers: MintedSlabs (constructor and one transfer check); the settings transaction called PasskeyVerifier twice.
-- Not established: which team runs it (the source names MINTED; no team statement confirms the project slug); contract.project stays empty, and the card names no team.
 
 ### History
 
 - 2026-12-09: filed for task #465: created at block 26,527,283, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
-- 2026-12-09: confirmed for #668 by a participant other than the finder (parithosh:01a257ba-645f); the team question is recorded as not established.
+
+### Questions
+
+- Which team runs Minted: the source names MINTED; no team statement confirms the project slug.
