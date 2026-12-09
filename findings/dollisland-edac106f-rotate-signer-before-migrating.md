@@ -4,7 +4,7 @@ format: 2
 title: 'DollIsland: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: 'The presale is off at the block. If the owner reopens it, a signer with real code breaks it.'
+justification: 'PresaleMint is closed for good; freeMint is off. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -95,22 +95,22 @@ checks:
 - id: shut-condition
   source: '0xedac106f1ce761014c63990820a51c95024e7ba4'
   file: 'DollIsland.sol'
-  line: 59
+  line: 73
   has: 'require(presaleIsActive, "presale is not active");'
-  says: 'presaleMint reverts unless this condition holds'
+  says: 'freeMint reverts unless this condition holds'
   for: [what, justification, notes]
 - id: shut-flag
   call: '0xedac106f1ce761014c63990820a51c95024e7ba4'
   fn: 'presaleIsActive()(bool)'
   is: false
-  says: 'presaleIsActive at the block: presaleMint is shut'
+  says: 'presaleIsActive at the block: freeMint is shut'
   for: [what, evidence-2, notes]
 - id: shut-setter
   source: '0xedac106f1ce761014c63990820a51c95024e7ba4'
   file: 'DollIsland.sol'
   lines: [160, 161]
   has: 'function setPresale(bool _presaleIsActive) external onlyOwner { presaleIsActive = _presaleIsActive;'
-  says: 'the owner can turn it on with setPresale'
+  says: 'the owner can turn the presale on with setPresale'
   for: [what, evidence-2, notes]
 - id: shut-owner
   call: '0xedac106f1ce761014c63990820a51c95024e7ba4'
@@ -118,6 +118,46 @@ checks:
   is: '0x8e70fff3b53e97142e85f7d4e86365df27e63831'
   says: 'the owner is an account without code'
   for: [what, evidence-2, notes]
+- id: presale-cap
+  source: '0xedac106f1ce761014c63990820a51c95024e7ba4'
+  file: 'DollIsland.sol'
+  line: 61
+  has: 'require(totalSupply() + quantity <= presaleSize, "max supply reached in presale phase");'
+  says: 'presaleMint reverts unless the presale cap allows it'
+  for: [what, justification, notes]
+- id: presale-size
+  source: '0xedac106f1ce761014c63990820a51c95024e7ba4'
+  file: 'DollIsland.sol'
+  line: 40
+  has: 'presaleSize = 3000;'
+  says: 'the presale cap is fixed at deployment'
+  for: [what, notes]
+- id: presale-size-read
+  call: '0xedac106f1ce761014c63990820a51c95024e7ba4'
+  fn: 'presaleSize()(uint256)'
+  is: 3000
+  says: 'the presale cap is 3000'
+  for: [what, notes]
+- id: supply-now
+  call: '0xedac106f1ce761014c63990820a51c95024e7ba4'
+  fn: 'totalSupply()(uint256)'
+  is: 3000
+  says: 'all 3000 presale tokens are minted: presaleMint is closed for good'
+  for: [what, justification, evidence-2, notes]
+- id: freemint-signed
+  source: '0xedac106f1ce761014c63990820a51c95024e7ba4'
+  file: 'DollIsland.sol'
+  line: 74
+  has: 'require(verifyFreemintSignature(isWhitelist, isHolder, signature), "can only mint with whitelist and holder signature");'
+  says: 'freeMint checks the same signature'
+  for: [what, evidence-1, notes]
+- id: freemint-gate
+  source: '0xedac106f1ce761014c63990820a51c95024e7ba4'
+  file: 'DollIsland.sol'
+  line: 76
+  has: 'require(totalSupply() <= presaleSize, "there are no free mints left");'
+  says: 'freeMint''s supply gate passes at the block: it is shut only by the presale flag'
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -137,25 +177,25 @@ related: []
 
 ## What happens
 
-DollIsland's presaleMint checks the stored signer's ECDSA signature, and at the block presaleMint is shut: the presale is off. The owner can turn it on; then a signer that takes real code breaks presaleMint. EIP-7702 delegations still work. The signer can be replaced first.
+DollIsland's presaleMint and freeMint check the stored signer's ECDSA signature. PresaleMint is closed for good: all 3000 presale tokens are minted, cap fixed. FreeMint is shut only by the presale flag, which the owner can turn on; a signer with real code breaks it. EIP-7702 delegations still work.
 
 ## Evidence
 
 - [verifyFreemintSignature](https://etherscan.io/address/0xedac106f1ce761014c63990820a51c95024e7ba4#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner and setPresale](https://etherscan.io/address/0xedac106f1ce761014c63990820a51c95024e7ba4#code) change the signer and reopen presaleMint, which is shut at the block.
+- [setSigner and setPresale](https://etherscan.io/address/0xedac106f1ce761014c63990820a51c95024e7ba4#code) change the signer and reopen freeMint, which is shut at the block; presaleMint's 3000 cap is reached and presaleSize is set only at deployment.
 - The signer at the block is [0x27da…8aec](https://etherscan.io/address/0x27da5156d731dd274366264b657fff189d028aec), an account without code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verifyFreemintSignature (contracts/DollIsland.sol, line 106) recovers a signer on line 112 and tests it on line 113 against the signer it keeps in storage (signer() returns 0x27da5156d731dd274366264b657fff189d028aec). Neither isValidSignature selector is in the code, so that account is never asked. setSigner (contracts/DollIsland.sol, line 172) writes it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+verifyFreemintSignature (contracts/DollIsland.sol, line 106) recovers a signer on line 112 and tests it on line 113 against the signer it keeps in storage (signer() returns 0x27da5156d731dd274366264b657fff189d028aec). Neither isValidSignature selector is in the code, so that account is never asked. setSigner (contracts/DollIsland.sol, line 172) writes it. freeMint (line 68) checks the same signature (line 74) and its supply gate (line 76) passes at the block; presaleMint (line 53) checks it at line 60, but its cap (line 61) is presaleSize, written only in the constructor (line 40), and reached. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- The signature path is dormant: presaleIsActive() is false at the block, so presaleMint reverts (line 59). The owner, an account without code that has sent transactions, can turn it on with setPresale (line 160); the path is not closed for good.
+- The signature path is dormant: presaleIsActive() is false at the block, so freeMint reverts (line 73); its supply gate passes (line 76: totalSupply() equals presaleSize, 3000, and it closes again once supply passes the presale size). PresaleMint is closed for good: its cap (line 61) is presaleSize, written only in the constructor (line 40), and reached. The owner, an account without code that has sent transactions, can turn it on with setPresale (line 160); the freeMint path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -164,3 +204,4 @@ verifyFreemintSignature (contracts/DollIsland.sol, line 106) recovers a signer o
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.
+- 2026-12-09: a second reading of the #391 wording finds presaleMint closed for good at its cap and moves the notice to freeMint; migration notice and rating stand.

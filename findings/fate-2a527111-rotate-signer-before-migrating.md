@@ -90,6 +90,26 @@ checks:
   is: '0x5a265bcbb14f59cde9491592763ce5d09918f3ad'
   says: 'the owner is an account without code'
   for: [what, evidence-3, notes]
+- id: shut-condition-2
+  source: '0x2a527111cec7db2fe59c99d0d743cc1a8f33ae49'
+  file: 'Fate.sol'
+  line: 52
+  has: 'require(presaleLive, "Presale not live");'
+  says: 'presaleMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag-2
+  call: '0x2a527111cec7db2fe59c99d0d743cc1a8f33ae49'
+  fn: 'presaleLive()(bool)'
+  is: false
+  says: 'presaleLive at the block: presaleMint is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter-2
+  source: '0x2a527111cec7db2fe59c99d0d743cc1a8f33ae49'
+  file: 'Fate.sol'
+  lines: [91, 92]
+  has: 'function setPresaleStatus(bool status) external onlyOwner { presaleLive = status;'
+  says: 'the owner can turn the presale on with setPresaleStatus'
+  for: [what, evidence-3, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -116,13 +136,13 @@ related: []
 
 ## What happens
 
-Fate's presaleMint checks the stored signer's ECDSA signature, and at the block presaleMint is shut: publicLive is on. The owner can turn it off; then a signer that takes real code breaks presaleMint. EIP-7702 delegations still work. The signer can be replaced first.
+Fate's presaleMint checks the stored signer's ECDSA signature and is shut at the block by two flags: publicLive is on and presaleLive is off. The owner can turn one off and the other on; a signer with real code breaks presaleMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [matchSignerAddress](https://etherscan.io/address/0x2a527111cec7db2fe59c99d0d743cc1a8f33ae49#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [setSignerAddress](https://etherscan.io/address/0x2a527111cec7db2fe59c99d0d743cc1a8f33ae49#code) changes the signer; only the owner can call it.
-- At the block publicLive is on; the owner can turn it off with [setPublicStatus](https://etherscan.io/address/0x2a527111cec7db2fe59c99d0d743cc1a8f33ae49#code).
+- At the block publicLive is on and presaleLive is off; the owner can reopen it with [setPublicStatus](https://etherscan.io/address/0x2a527111cec7db2fe59c99d0d743cc1a8f33ae49#code) and [setPresaleStatus](https://etherscan.io/address/0x2a527111cec7db2fe59c99d0d743cc1a8f33ae49#code).
 
 ## Reviewer notes
 
@@ -134,7 +154,7 @@ matchSignerAddress (contracts/Fate.sol, line 78) recovers a signer on line 79 an
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- The signature path is dormant: publicLive() is true at the block, so presaleMint reverts (line 51). The owner, an account without code that has sent transactions, can turn it off with setPublicStatus (line 95); the path is not closed for good.
+- The signature path is dormant: publicLive() is true and presaleLive() is false at the block, so presaleMint reverts (lines 51 and 52). The owner, an account without code that has sent transactions, can reopen it with setPublicStatus (line 95) and setPresaleStatus (line 91); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -143,3 +163,4 @@ matchSignerAddress (contracts/Fate.sol, line 78) recovers a signer on line 79 an
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.
+- 2026-12-09: a second reading of the #391 wording adds presaleLive, the second flag presaleMint needs; migration notice and rating stand.

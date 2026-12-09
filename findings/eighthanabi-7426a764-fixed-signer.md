@@ -109,6 +109,33 @@ checks:
   is: '0x160c2d8e941a7a9a448db73e4acbd4e3d2ffe115'
   says: 'the owner is an account without code'
   for: [what, evidence-2, notes]
+- id: al-condition
+  source: '0x7426a7640f843ce0675b2a7ea82684e792bf466a'
+  file: 'EIGHTHANABI.sol'
+  line: 1851
+  has: 'require(!_allowlistPaused, "8HANABI:: Allowlist is paused.");'
+  says: 'allowlistMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: al-flag
+  call: '0x7426a7640f843ce0675b2a7ea82684e792bf466a'
+  fn: '_allowlistPaused()(bool)'
+  is: true
+  says: '_allowlistPaused at the block: allowlistMint is shut'
+  for: [what, evidence-2, notes]
+- id: al-setter
+  source: '0x7426a7640f843ce0675b2a7ea82684e792bf466a'
+  file: 'EIGHTHANABI.sol'
+  lines: [1920, 1921]
+  has: 'function ALpause(bool val) public onlyOwner { _allowlistPaused = val;'
+  says: 'the owner can unblock the allowlist with ALpause'
+  for: [what, evidence-2, notes]
+- id: unsigned-mint
+  source: '0x7426a7640f843ce0675b2a7ea82684e792bf466a'
+  file: 'EIGHTHANABI.sol'
+  line: 1885
+  has: 'require(_allowlistPaused, "8HANABI:: Allowlist sale is ongoing.");'
+  says: 'the unsigned mint runs only while the allowlist sale is paused'
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -128,12 +155,12 @@ related: []
 
 ## What happens
 
-EIGHTHANABI's allowlistMint checks the ECDSA signature of a signer fixed at deployment and is shut at the block: the contract is paused. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
+EIGHTHANABI's allowlistMint checks the ECDSA signature of a signer fixed at deployment and is shut at the block by two flags: the contract is paused and the allowlist sale is paused. If the owner reopens it, a signer with real code breaks it; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [isMessageValid](https://etherscan.io/address/0x7426a7640f843ce0675b2a7ea82684e792bf466a#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- At the block the contract is paused; the owner can unpause it with [pause](https://etherscan.io/address/0x7426a7640f843ce0675b2a7ea82684e792bf466a#code).
+- At the block the contract and its allowlist sale are paused; the owner can reopen it with [pause](https://etherscan.io/address/0x7426a7640f843ce0675b2a7ea82684e792bf466a#code) and [ALpause](https://etherscan.io/address/0x7426a7640f843ce0675b2a7ea82684e792bf466a#code).
 - The address recovered in its latest signature check on record is [0x0cec…6f86](https://etherscan.io/address/0x0cecd96249ba92fb8fd2f25898818b58c66c6f86), an account without code.
 
 ## Reviewer notes
@@ -146,7 +173,7 @@ isMessageValid (EIGHTHANABI.sol, line 1947) recovers a signer on line 1953 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- The signature path is dormant: _paused() is true at the block, so allowlistMint reverts (line 1850). The owner, an account without code that has sent transactions, can unpause it with pause (line 1909); the path is not closed for good.
+- The signature path is dormant: _paused() and _allowlistPaused() are true at the block, so allowlistMint reverts (lines 1850 and 1851). The owner, an account without code that has sent transactions, can reopen it with pause (line 1909) and ALpause (line 1920); the path is not closed for good. Noted: unpausing alone, with the allowlist sale still paused, opens the unsigned mint (line 1885 requires _allowlistPaused; its sale start is set and past).
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -155,3 +182,4 @@ isMessageValid (EIGHTHANABI.sol, line 1947) recovers a signer on line 1953 and t
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.
+- 2026-12-09: a second reading of the #391 wording adds _allowlistPaused, the second flag allowlistMint needs; migration notice and rating stand.
