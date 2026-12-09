@@ -1,0 +1,256 @@
+at	key	who	step	outcome	detail
+2026-12-09T20:30:25Z	fixed-gas-recovery|0x07c4ff9ce6fe629d41a091b047629427caf4f342	reader-25	take		
+2026-12-09T20:30:25Z	fixed-gas-recovery|0x249a7c08536211393fc3dd5323e70ae21a18368a	reader-25	take		
+2026-12-09T20:30:25Z	fixed-gas-recovery|0x35042608a9a7b7e3973f4e028da3394cf1e7d35c	reader-25	take		
+2026-12-09T20:30:25Z	fixed-gas-recovery|0x3c9680f1ef75693f22de279c1fb35067fc15e2fa	reader-25	take		
+2026-12-09T20:30:25Z	fixed-gas-recovery|0x70ba86401368e64108368671fa3b7ff73db6128d	reader-25	take		
+2026-12-09T20:30:25Z	fixed-gas-recovery|0x71d1bdf5bdcb5c854bf2b5032059736d0e323e81	reader-25	take		
+2026-12-09T20:30:25Z	fixed-gas-recovery|0x814a3bd43973ef7740934cef3aaf16b81bf43995	reader-25	take		
+2026-12-09T20:30:25Z	fixed-gas-recovery|0x87aba878a41603a783b7701c38c87971bc43c6bf	reader-25	take		
+2026-12-09T20:30:25Z	fixed-gas-recovery|0xa8956a6ca605f16aec8e72848655fae24cf032d9	reader-25	take		
+2026-12-09T20:30:25Z	fixed-gas-recovery|0xa9207c4a98d6b5133419d59f0fbe4d3eb512e05b	reader-25	take		
+2026-12-09T20:30:25Z	fixed-gas-recovery|0xbd311e4e6edf55532d71a1a7265e4482ae391c9d	reader-25	take		
+2026-12-09T20:30:25Z	fixed-gas-recovery|0xc6eba3304c888cfdfa7d1f6d0ec9fea6e88d962e	reader-25	take		
+2026-12-09T20:30:25Z	fixed-gas-recovery|0xdd94de9cfe063577051a5eb7465d08317d8808b6	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x0000005c9426e6910f22f0c00ed3690a4884dd6e	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x05ecba1df915b8cb4ea51055a0f1a354f9a93f24	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x07c4ff9ce6fe629d41a091b047629427caf4f342	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x0d14c73344366055185734e237f44740354037c5	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x0e41cac3f1bc0e2bc679467cd9420181aae9088b	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x15224f0285e0f3266aff3bc4f7bd5425fd3c9ecf	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x1b031b4a2606dd9ac39519d5b50ec64b1ce36d09	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x22f312cd8447d93949a296fb619cbc4b1fea3ced	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x249a7c08536211393fc3dd5323e70ae21a18368a	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x2e1ea208d47152bbb5bd1b4d2e2ac1c2dbe7c865	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x3060f702416e9bb5aa9bda1af85bf839969ae490	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x33d71bca7a80aa5b9c8e8f681e239dfe6ac36e14	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x39a8bd1729439e11d7cdb78872c2a058abc28cf1	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x3c9680f1ef75693f22de279c1fb35067fc15e2fa	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x41ddcc0495015186f76065b69881061a92f7906e	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x4d8c115804767cf5c579ab240870b1a541518a9a	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x5bf5bcc5362f88721167c1068b58c60cad075aac	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x65442eca46c6dda71831337ab4eecf6ba4b465c9	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x6dffb6415c96ec393bf018fb824934d7b5b637a0	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x70ba86401368e64108368671fa3b7ff73db6128d	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x793bc85136e2faa2d85914e39532398cf987e699	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x82ebce4d425971feff6aff3119d9436ac508eea3	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x87aba878a41603a783b7701c38c87971bc43c6bf	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x8973eb80bb357ff59c12959c5249f7961a521859	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x8eb51e21c91ba49b736a8388775f4e33718856c4	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x99f17945cb2c88d894864c777132fa746e5d26f9	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0x9eb4a2be80abcaa9d6135041244b2327d09892d8	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xa8956a6ca605f16aec8e72848655fae24cf032d9	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xa99eaa07147888c737554e91d412cc5a1dcf45f3	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xae2738d003af1dbdc31fb83c07b02ca3d2a0abc2	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xb1fbe62078f1824ece46637ce26b78075988008e	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xb803732e69b5f1e10344514df9fb51d01d920e17	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xb9697f80658e58e58e6f192b2f8598f6b61d62d5	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xc05044ec201cf745ad5fab394114c352a2b0e794	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xc0e8e9f926b441df1307f9738778c138ac099408	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xc6eba3304c888cfdfa7d1f6d0ec9fea6e88d962e	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xcb4196f9fe511f16d00235e4a958f6c2f1089945	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xcb7b54a8f20a225e004f1435599853690499ddb1	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xd1a0554b7b9d0d1f214bc44dd1a114a6df3cabde	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xd1a943fb40ba23f9ae0003d675f12401f970eb5f	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xd79fb2b308c0ba81ade0c59dc7ce679094f1d40b	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xd7aa64f9a6657126e79a222bef61599731d650fc	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xdbefa11a2b2104dd345fc85cc473e3472a9561a3	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xdc1295a77b61c2d7a5107128575d4fca1457b6a5	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xe389f30f9cc6a4c58582129c0b270f1dd9d47f5c	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xe439ff53e6d8d238f369ba1cb36b1cfbea425bd9	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xea04416618af190ee006f9692558a1ed5f7b3bbe	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xeb98482971810109cebce54307b1745865f27d08	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xf4d5ad7fd96438bc53f4671eb50375ffebe057ee	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xf5839a9ef554ad59453d78867e3d7de2cd7e80aa	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xf9dfbf71f2d9c8a4e565e1346aeb2c3e1dc765de	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xf9e97dea52d98c80042644497e6370f9b444cc60	reader-25	take		
+2026-12-09T20:30:25Z	fixed-signer|0xfa5cbd7199f9098cb464d2ddc2c3eff7f20f533a	reader-25	take		
+2026-12-09T20:30:25Z	rotate-signer-before-migrating|0x260924d36380cadf882d1a1514fba2eae26bbb91	reader-25	take		
+2026-12-09T20:30:25Z	rotate-signer-before-migrating|0xb5a650a68f8328090135ea96b4a1455debf72b0e	reader-25	take		
+2026-12-09T20:30:25Z	rotate-signer-before-migrating|0xb60fa2ad48959c016fb7545d045aeb60086aca2a	reader-25	take		
+2026-12-09T20:30:25Z	rotate-signer-before-migrating|0xc2a26188e4d7521960c2ddd31947afa9b2fdd8ac	reader-25	take		
+2026-12-09T20:30:25Z	rotate-signer-before-migrating|0xcf5839f8309f6315749c084d5c5eb8e35aca2439	reader-25	take		
+2026-12-09T20:30:25Z	rotate-signer-before-migrating|0xe80f92077131b9890599e418ae323de71ce1c35a	reader-25	take		
+2026-12-09T20:30:25Z	sender-gas-limits|0x26dc62470d4fa7f9cbcd597f9862345a2b3515aa	reader-25	take		
+2026-12-09T20:30:25Z	sender-gas-limits|0x448a9c8a25dc1ec8af43c351bdd0919acbc5be7e	reader-25	take		
+2026-12-09T20:30:25Z	signature-rechecked|0x29c031b5d6978f9c1d85cdd252297d2c95d51fe8	reader-25	take		
+2026-12-09T20:30:25Z	signature-rechecked|0x727dddbd042d891180a252c7a20634a696a16925	reader-25	take		
+2026-12-09T20:30:25Z	signature-rechecked|0xb7a86a1683a67caacbfb1435f7e4f97d9b95c137	reader-25	take		
+2026-12-09T20:30:25Z	signature-rechecked|0xc46ccb305b35796d5ab0741ee7c1bf8edf0b941b	reader-25	take		
+2026-12-09T20:30:25Z	signed-shortcut-lost|0x40e6c99441abfc4f5ee9153f0baf59c7f3d75020	reader-25	take		
+2026-12-09T20:30:25Z	signed-shortcut-lost|0x68cfbad56d6db48e93eda71898659bd2b861ff19	reader-25	take		
+2026-12-09T20:30:25Z	signed-shortcut-lost|0xb9619d73c08076bc5d4f0470593e98b9eb19a219	reader-25	take		
+2026-12-09T20:30:25Z	signed-shortcut-lost|0xcdc7095e0c7282292f384d3af7b9fe9b44d33e22	reader-25	take		
+2026-12-09T20:30:25Z	signer-upgrade-only|0x18763f195f35078cc662b2c26b97bb1a015fc778	reader-25	take		
+2026-12-09T20:30:25Z	signer-upgrade-only|0x18bcfc93e30db323befa50788cdcb7cb0ab50b1f	reader-25	take		
+2026-12-09T20:30:25Z	signer-upgrade-only|0x3b5236f40dd7526134d10004deb611ce16a161bd	reader-25	take		
+2026-12-09T20:30:25Z	signer-upgrade-only|0x3f403b1dbb93bec0a1d530369aaa350c51c0ebaa	reader-25	take		
+2026-12-09T20:30:25Z	signer-upgrade-only|0x762d1247aa6322e3acd1b57c976ae04c3f142c5d	reader-25	take		
+2026-12-09T20:30:25Z	signer-upgrade-only|0x76d2999ab762d3d5f27f2f1edab2ce282d9927c4	reader-25	take		
+2026-12-09T20:30:25Z	signer-upgrade-only|0x8183e2117916a494457dc6107769a6fb786f3ea4	reader-25	take		
+2026-12-09T20:30:25Z	signer-upgrade-only|0x832384211e466bf5269de8e17cbaa92e3669d3e2	reader-25	take		
+2026-12-09T20:30:25Z	signer-upgrade-only|0x8466758dca63c2b2a111883c33b4fca0c0281216	reader-25	take		
+2026-12-09T20:30:25Z	signer-upgrade-only|0x8b4c5f329dc428eb5ab40a367269d7c763f3819a	reader-25	take		
+2026-12-09T20:30:25Z	signer-upgrade-only|0x91456c45856bcd134398c5fabe855470b022f533	reader-25	take		
+2026-12-09T20:30:25Z	signer-upgrade-only|0x96a3827fda7385e54c79c52d0aa0980e2a42bbc9	reader-25	take		
+2026-12-09T20:30:25Z	signer-upgrade-only|0xb5a89532472921d765d708600ec2b4936ff5df91	reader-25	take		
+2026-12-09T20:30:25Z	signer-upgrade-only|0xc39b13009b3f682b284bd98b897e2616f4631393	reader-25	take		
+2026-12-09T20:30:25Z	signer-upgrade-only|0xd7def2e1ae1e1a0b99a7e113acdc8eabfe6de717	reader-25	take		
+2026-12-09T20:30:25Z	signer-upgrade-only|0xda8151d903cd1d4f3572bb16794214b538f35607	reader-25	take		
+2026-12-09T20:30:25Z	signer-upgrade-only|0xfe831483e3fd7c68117efa2f164373150ec407fb	reader-25	take		
+2026-12-09T20:30:25Z	wallets-fixed-signers|0x23cab3cf1aa7b929df5e9f3712aca3a6fb9494e4	reader-25	take		
+2026-12-09T20:36:58Z	fixed-signer|0xcb4196f9fe511f16d00235e4a958f6c2f1089945	a-cb4196f9	author	finding	confirmed INFORMATIONAL PQ-17 as bibtransfer-cb4196f9-fixed-signer
+2026-12-09T20:37:26Z	fixed-signer|0xb803732e69b5f1e10344514df9fb51d01d920e17	a-b803732e	author	finding	confirmed INFORMATIONAL PQ-17 as voidersgenesis-b803732e-fixed-signer
+2026-12-09T20:37:33Z	fixed-signer|0xd1a0554b7b9d0d1f214bc44dd1a114a6df3cabde	a-d1a0554b	author	not-affected	not-affected
+2026-12-09T20:38:02Z	fixed-signer|0xd79fb2b308c0ba81ade0c59dc7ce679094f1d40b	a-d79fb2b3	author	finding	confirmed INFORMATIONAL PQ-17 as coinpayer-d79fb2b3-fixed-signer
+2026-12-09T20:38:09Z	fixed-signer|0xc05044ec201cf745ad5fab394114c352a2b0e794	a-c05044ec	author	finding	candidate INFORMATIONAL PQ-17 as contract-c05044ec-fixed-signer
+2026-12-09T20:39:24Z	fixed-signer|0xcb4196f9fe511f16d00235e4a958f6c2f1089945	r-cb4196f9	refuter	agree	
+2026-12-09T20:39:32Z	fixed-signer|0xdbefa11a2b2104dd345fc85cc473e3472a9561a3	a-dbefa11a	author	finding	confirmed INFORMATIONAL PQ-17 as spacepiethdistributor-dbefa11a-fixed-signer
+2026-12-09T20:39:54Z	fixed-signer|0xcb4196f9fe511f16d00235e4a958f6c2f1089945	reader-25	reader	re-rated	Migration notice: purchases stop only if the fixed whitelist key moves to real code; the contract holds 0 ETH and the owner withdraws without a signature.
+2026-12-09T20:42:04Z	fixed-signer|0xd1a0554b7b9d0d1f214bc44dd1a114a6df3cabde	r-d1a0554b	refuter	agree	
+2026-12-09T20:42:20Z	fixed-signer|0xdbefa11a2b2104dd345fc85cc473e3472a9561a3	r-dbefa11a	refuter	agree	
+2026-12-09T20:42:50Z	fixed-signer|0xb803732e69b5f1e10344514df9fb51d01d920e17	r-b803732e	refuter	agree	
+2026-12-09T20:42:52Z	fixed-signer|0xd79fb2b308c0ba81ade0c59dc7ce679094f1d40b	r-d79fb2b3	refuter	agree	
+2026-12-09T20:42:53Z	fixed-signer|0xea04416618af190ee006f9692558a1ed5f7b3bbe	a-ea044166	author	finding	confirmed INFORMATIONAL PQ-17 as bxhbridge-ea044166-fixed-signer
+2026-12-09T20:42:54Z	fixed-signer|0xc05044ec201cf745ad5fab394114c352a2b0e794	r-c05044ec	refuter	agree	
+2026-12-09T20:43:07Z	fixed-signer|0xdbefa11a2b2104dd345fc85cc473e3472a9561a3	reader-25	reader	re-rated	Migration notice: claims fail only if the immutable signer moves to real code; the owner withdraws every token without a signature.
+2026-12-09T20:43:17Z	fixed-signer|0xb803732e69b5f1e10344514df9fb51d01d920e17	reader-25	reader	re-rated	Migration notice: presale mints need the immutable whitelist key; nothing is locked, the contract holds no ETH.
+2026-12-09T20:43:18Z	fixed-signer|0xd79fb2b308c0ba81ade0c59dc7ce679094f1d40b	reader-25	reader	re-rated	Migration notice: purchases revert only if the constant hot-wallet key moves to real code; nothing is held or locked.
+2026-12-09T20:43:19Z	fixed-signer|0xc05044ec201cf745ad5fab394114c352a2b0e794	reader-25	reader	re-rated	Migration notice from bytecode: settle needs the fixed key, which is also the owner; emergencyWithdraw needs no signature and no USDC is held.
+2026-12-09T20:43:54Z	fixed-signer|0xd1a0554b7b9d0d1f214bc44dd1a114a6df3cabde	r-d1a0554b-2	refuter	agree	
+2026-12-09T20:44:08Z	fixed-signer|0xd1a0554b7b9d0d1f214bc44dd1a114a6df3cabde	reader-25	reader	removed	Not affected: the only signature check is in presaleMintNFT, which needs phase 1; the phase is 2 and stepPhase only raises it; not upgradeable. Two refuters agree.
+2026-12-09T20:44:52Z	fixed-signer|0xf4d5ad7fd96438bc53f4671eb50375ffebe057ee	a-f4d5ad7f	author	not-affected	not-affected
+2026-12-09T20:45:08Z	fixed-signer|0xe389f30f9cc6a4c58582129c0b270f1dd9d47f5c	a-e389f30f	author	finding	candidate INFORMATIONAL PQ-17 as contract-e389f30f-fixed-signer
+2026-12-09T20:45:20Z	fixed-signer|0xea04416618af190ee006f9692558a1ed5f7b3bbe	r-ea044166	refuter	agree	
+2026-12-09T20:46:29Z	signer-upgrade-only|0x18763f195f35078cc662b2c26b97bb1a015fc778	a-18763f19	author	finding	confirmed INFORMATIONAL PQ-19 as leftoverexchanger-18763f19-signed-shortcut-lost
+2026-12-09T20:46:53Z	fixed-signer|0xf9e97dea52d98c80042644497e6370f9b444cc60	a-f9e97dea	author	finding	candidate INFORMATIONAL PQ-17 as redstonepriceoracle-f9e97dea-fixed-signer
+2026-12-09T20:47:09Z	signature-rechecked|0x29c031b5d6978f9c1d85cdd252297d2c95d51fe8	a-29c031b5	author	finding	confirmed MEDIUM PQ-15 as adjudicator-29c031b5-signature-rechecked
+2026-12-09T20:50:26Z	signature-rechecked|0xb7a86a1683a67caacbfb1435f7e4f97d9b95c137	a-b7a86a16	author	finding	candidate INFORMATIONAL PQ-19 as contract-b7a86a16-signed-shortcut-lost
+2026-12-09T20:51:19Z	fixed-signer|0xea04416618af190ee006f9692558a1ed5f7b3bbe	reader-25	reader	re-rated	Migration notice: lock needs the immutable cSigner; the bridge holds nothing and the owner moves funds out without a signature.
+2026-12-09T20:52:47Z	signer-upgrade-only|0x18763f195f35078cc662b2c26b97bb1a015fc778	r-18763f19	refuter	agree	
+2026-12-09T20:53:46Z	fixed-signer|0xf4d5ad7fd96438bc53f4671eb50375ffebe057ee	r-f4d5ad7f	refuter	agree	
+2026-12-09T20:54:10Z	signature-rechecked|0x29c031b5d6978f9c1d85cdd252297d2c95d51fe8	r-29c031b5	refuter	disagree	justification: the contract does hold funds by design (issued compensation waits in it until the customer withdraws); it should say nothing it holds is locked, since withdrawal needs no signature
+2026-12-09T20:54:26Z	fixed-signer|0xf9e97dea52d98c80042644497e6370f9b444cc60	r-f9e97dea	refuter	agree	
+2026-12-09T20:54:27Z	signer-upgrade-only|0x832384211e466bf5269de8e17cbaa92e3669d3e2	a-83238421	author	finding	candidate INFORMATIONAL PQ-17 as contract-83238421-fixed-signer
+2026-12-09T20:54:38Z	fixed-signer|0xe389f30f9cc6a4c58582129c0b270f1dd9d47f5c	r-e389f30f	refuter	agree	
+2026-12-09T20:54:41Z	signature-rechecked|0xb7a86a1683a67caacbfb1435f7e4f97d9b95c137	r-b7a86a16	refuter	disagree	action: cancelling before migrating protects nothing, since payments stop by themselves once the account has real code and the allowance can be revoked directly; it should say a subscriber who wants to keep funding the grant after migrating must pay it directly; activity: the relayed path is dormant (relayer nonce unchanged in the 90 days to the block, 3 transactions since 2021); the card should state the dormancy instead of 'not established'
+2026-12-09T20:55:26Z	signer-upgrade-only|0x3b5236f40dd7526134d10004deb611ce16a161bd	a-3b5236f4	author	finding	candidate INFORMATIONAL PQ-17 as contract-3b5236f4-fixed-signer
+2026-12-09T20:57:26Z	signer-upgrade-only|0x762d1247aa6322e3acd1b57c976ae04c3f142c5d	a-762d1247	author	not-affected	not-affected
+2026-12-09T21:01:31Z	signer-upgrade-only|0x8b4c5f329dc428eb5ab40a367269d7c763f3819a	a-8b4c5f32	author	finding	candidate INFORMATIONAL PQ-17 as contract-8b4c5f32-signer-upgrade-only
+2026-12-09T21:01:52Z	signer-upgrade-only|0x18763f195f35078cc662b2c26b97bb1a015fc778	reader-25	reader	moved	Moved to signed-shortcut-lost, INFORMATIONAL: only the ERC-1271 path needs the fixed owner's ECDSA signature; the owner still acts by direct call.
+2026-12-09T21:01:53Z	fixed-signer|0xf9e97dea52d98c80042644497e6370f9b444cc60	reader-25	reader	re-rated	Migration notice: price updates need 3 of 5 RedStone keys fixed in the code; candidate until it is known which market reads this oracle.
+2026-12-09T21:01:54Z	fixed-signer|0xe389f30f9cc6a4c58582129c0b270f1dd9d47f5c	reader-25	reader	re-rated	Migration notice from bytecode: claim and redeem need the fixed signer; the owner still mints without a signature.
+2026-12-09T21:02:19Z	signature-rechecked|0x29c031b5d6978f9c1d85cdd252297d2c95d51fe8	reader-25	author	finding	confirmed MEDIUM PQ-15 as adjudicator-29c031b5-signature-rechecked
+2026-12-09T21:03:01Z	signature-rechecked|0xb7a86a1683a67caacbfb1435f7e4f97d9b95c137	reader-25	author	finding	candidate INFORMATIONAL PQ-19 as contract-b7a86a16-signed-shortcut-lost
+2026-12-09T21:03:18Z	signature-rechecked|0x29c031b5d6978f9c1d85cdd252297d2c95d51fe8	reader-25	reader	kept	Adjudicator (any.sender label): a customer claims compensation with a receipt that must recover to receiptSigner, set once by initialize; not a proxy, so the signer cannot change. A signer that takes real code voids receipts customers already hold: PQ-15, MEDIUM (no update path, the claim dies, nothing locked). Fix: keep the signer's account free of code until its receipts pass their window. Reader correction: the refuter showed the contract does hold paid compensation until withdrawCompensation, so the justification now says paid compensation leaves with no signature instead of 'holds no funds by design'.
+2026-12-09T21:03:19Z	signature-rechecked|0xb7a86a1683a67caacbfb1435f7e4f97d9b95c137	reader-25	reader	moved	Unverified grant subscription contract (Gitcoin label): the relayer pulls a subscriber's tokens to one fixed grant on the subscriber's ECDSA signature; a subscriber with real code loses relayed payments and the signed cancel. Moved to PQ-19, INFORMATIONAL: nothing is locked, the subscriber revokes the allowance or pays directly. Reader corrections from the refuter: the action no longer says to cancel first (cancelling protects nothing), it says to pay the grant directly; the card now says the relayer sent no transaction in the 90 days to the block, checked by its nonce.
+2026-12-09T21:05:39Z	signer-upgrade-only|0x762d1247aa6322e3acd1b57c976ae04c3f142c5d	r-762d1247	refuter	agree	
+2026-12-09T21:06:01Z	signer-upgrade-only|0x3b5236f40dd7526134d10004deb611ce16a161bd	r-3b5236f4	refuter	agree	
+2026-12-09T21:06:12Z	signer-upgrade-only|0x91456c45856bcd134398c5fabe855470b022f533	a-91456c45	author	not-affected	not-affected
+2026-12-09T21:06:21Z	signer-upgrade-only|0xb5a89532472921d765d708600ec2b4936ff5df91	a-b5a89532	author	not-affected	not-affected
+2026-12-09T21:06:31Z	signer-upgrade-only|0x8b4c5f329dc428eb5ab40a367269d7c763f3819a	r-8b4c5f32	refuter	unsure	key-state: the upgrade signer addresses could not be read, so it is unchecked whether at least two live, code-free signers exist
+2026-12-09T21:07:11Z	fixed-signer|0xf4d5ad7fd96438bc53f4671eb50375ffebe057ee	r-f4d5ad7f-2	refuter	agree	
+2026-12-09T21:07:35Z	signer-upgrade-only|0x832384211e466bf5269de8e17cbaa92e3669d3e2	r-83238421	refuter	agree	
+2026-12-09T21:08:24Z	signer-upgrade-only|0xd7def2e1ae1e1a0b99a7e113acdc8eabfe6de717	a-d7def2e1	author	finding	candidate INFORMATIONAL PQ-17 as contract-d7def2e1-fixed-signer
+2026-12-09T21:09:11Z	fixed-signer|0xf4d5ad7fd96438bc53f4671eb50375ffebe057ee	reader-25	reader	removed	Unverified GABS NFT with vouchers checked against a signer fixed in the code. Not affected: the claim mint needs sale stage 1 but the stage comes from timestamps fixed in the code and is 2 for good; the public signed mint hits the fixed 1,000 cap (all minted, no burn) before or right after the signature check; no setter for stage, cap or signer, not a proxy. Two refuters agree.
+2026-12-09T21:09:12Z	signer-upgrade-only|0x3b5236f40dd7526134d10004deb611ce16a161bd	reader-25	reader	moved	Unverified contract whose ERC-1271 isValidSignature accepts only an ECDSA signature from key 0xad71..9b21, written in the code with no setter, no SSTORE and no proxy. Moved from signer-upgrade-only to fixed-signer (PQ-17), INFORMATIONAL from MEDIUM: only breaks if the key holder moves its account to real code (it holds an EIP-7702 delegation today, which still recovers); holds nothing. Candidate at bytecode level.
+2026-12-09T21:09:13Z	signer-upgrade-only|0x832384211e466bf5269de8e17cbaa92e3669d3e2	reader-25	reader	moved	Unverified contract whose ERC-1271 isValidSignature accepts only an ECDSA signature from the constant key 0xad71..9b21 (same key as 0x3b5236f4). Moved from signer-upgrade-only to fixed-signer (PQ-17), INFORMATIONAL from MEDIUM: no proxy or setter, breaks only if the key holder moves to real code; holds nothing. Candidate at bytecode level.
+2026-12-09T21:11:00Z	signer-upgrade-only|0x8b4c5f329dc428eb5ab40a367269d7c763f3819a	reader-25	author	finding	candidate INFORMATIONAL PQ-17 as contract-8b4c5f32-signer-upgrade-only
+2026-12-09T21:11:02Z	signer-upgrade-only|0xb5a89532472921d765d708600ec2b4936ff5df91	r-b5a89532	refuter	agree	
+2026-12-09T21:11:11Z	signer-upgrade-only|0x762d1247aa6322e3acd1b57c976ae04c3f142c5d	r-762d1247-2	refuter	agree	
+2026-12-09T21:11:11Z	signer-upgrade-only|0x8b4c5f329dc428eb5ab40a367269d7c763f3819a	reader-25	reader	re-rated	Unverified wallet proxy: upgradeTo and upgradeToAndCall accept only calls from the wallet itself, made through execute with ECDSA signatures from at least 2 signers in its stored list, and only a signed upgrade can change that list. PQ-17 notice, INFORMATIONAL: breaks only if a signer moves to real code. Reader correction answering the refuter's open key-state attempt: the deployment's constructor arguments name two signers (0x00554ccc..., the deployer, and 0x618bccf8...) and threshold 2; both are listed in the mapping and have no code at the block, checks added; the action now says both must sign. A second notice on this address (owners changed by owner-signed functions) is a rotate-signer-before-migrating row of its own, named on the issue.
+2026-12-09T21:11:28Z	signer-upgrade-only|0x91456c45856bcd134398c5fabe855470b022f533	r-91456c45	refuter	agree	
+2026-12-09T21:11:43Z	signer-upgrade-only|0xd7def2e1ae1e1a0b99a7e113acdc8eabfe6de717	r-d7def2e1	refuter	agree	
+2026-12-09T21:12:03Z	signer-upgrade-only|0x762d1247aa6322e3acd1b57c976ae04c3f142c5d	reader-25	reader	removed	Clone of an unverified claim contract: the signature check sends a signer with code to ERC-1271 and only a signer without code to ecrecover, which gets all remaining gas, so EIP-8151 changes no result. The old note was also wrong that the signer is fixed: an owner-only function rewrites it. Not affected; two refuters agree.
+2026-12-09T21:12:13Z	signer-upgrade-only|0xd7def2e1ae1e1a0b99a7e113acdc8eabfe6de717	reader-25	reader	moved	Unverified contract whose ERC-1271 isValidSignature accepts an ECDSA signature only from one of four owner addresses written into the code (no SSTORE, SLOAD or DELEGATECALL, so no setter or upgrade). Moved from signer-upgrade-only to fixed-signer (PQ-17), INFORMATIONAL from MEDIUM: an owner that moves to real code stops counting for signatures but still acts by direct calls to arbitraryCalls; holds no ETH. The old note named one owner; there are four. Candidate at bytecode level.
+2026-12-09T21:13:43Z	signer-upgrade-only|0xb5a89532472921d765d708600ec2b4936ff5df91	r-b5a89532-2	refuter	agree	
+2026-12-09T21:14:14Z	signer-upgrade-only|0xb5a89532472921d765d708600ec2b4936ff5df91	reader-25	reader	removed	Bare UUPS implementation of Marketplace, never initialized: the signer in slot 3 is zero, so OpenZeppelin ECDSA accepts no signature in newOrder, upgradeTo works only through a delegatecall, and it holds 0 ETH. Not in use at this address; the study's tables list no proxies or copies. Two refuters agree.
+2026-12-09T21:14:48Z	signer-upgrade-only|0x91456c45856bcd134398c5fabe855470b022f533	r-91456c45-2	refuter	agree	
+2026-12-09T21:15:14Z	fixed-gas-recovery|0x3c9680f1ef75693f22de279c1fb35067fc15e2fa	a-3c9680f1	author	finding	confirmed CRITICAL PQ-14 as etherfliplite-3c9680f1-fixed-gas-recovery
+2026-12-09T21:15:18Z	signer-upgrade-only|0x91456c45856bcd134398c5fabe855470b022f533	reader-25	reader	removed	RedStone sfrxETH/ETH price-feed adapter code that was never used at this address: no update was ever stored, latestRoundData reverts, never initialized, holds 0 ETH. Not affected here; two refuters agree. Copies checked by the reader: the same code runs at 0xcd96262d, 0xab60b9a7 and 0xbc1f356d, all unused at the block (latestRoundData reverts the same way); in XATU's traces the live proxy 0xdd60c541 delegated to 0xbc1f356d until block 21,428,914 and runs 0x52dd721b now, and 0x8183e211 delegated to 0xab60b9a7 once at creation; that proxy is a row of this lane already. No copy in use, so no row added.
+2026-12-09T21:15:19Z	rotate-signer-before-migrating|0x8b4c5f329dc428eb5ab40a367269d7c763f3819a	reader-25	add		Second issue found by the author of the signer-upgrade-only row: the wallet's own owners guard withdrawals, and two functions those owners sign (selectors 0x19db1e34 and 0x283d8d24) can change them; read the implementation 0x8820..c7b2 behind the proxy.
+2026-12-09T21:15:20Z	fixed-gas-recovery|0x07c4ff9ce6fe629d41a091b047629427caf4f342	a-07c4ff9c	author	finding	confirmed CRITICAL PQ-14 as crowdsale-07c4ff9c-fixed-gas-recovery
+2026-12-09T21:15:22Z	signer-upgrade-only|0xfe831483e3fd7c68117efa2f164373150ec407fb	a-fe831483	author	finding	candidate INFORMATIONAL PQ-19 as contract-fe831483-signed-shortcut-lost
+2026-12-09T21:18:49Z	signer-upgrade-only|0x3b5236f40dd7526134d10004deb611ce16a161bd	reader-25	author	finding	candidate INFORMATIONAL PQ-19 as contract-3b5236f4-signed-shortcut-lost
+2026-12-09T21:18:51Z	signer-upgrade-only|0x832384211e466bf5269de8e17cbaa92e3669d3e2	reader-25	author	finding	candidate INFORMATIONAL PQ-19 as contract-83238421-signed-shortcut-lost
+2026-12-09T21:18:56Z	fixed-gas-recovery|0x3c9680f1ef75693f22de279c1fb35067fc15e2fa	r-3c9680f1	refuter	agree	
+2026-12-09T21:18:57Z	signer-upgrade-only|0xd7def2e1ae1e1a0b99a7e113acdc8eabfe6de717	reader-25	author	finding	candidate INFORMATIONAL PQ-19 as contract-d7def2e1-signed-shortcut-lost
+2026-12-09T21:19:12Z	fixed-gas-recovery|0x249a7c08536211393fc3dd5323e70ae21a18368a	a-249a7c08	author	question	question
+2026-12-09T21:19:12Z	fixed-gas-recovery|0x70ba86401368e64108368671fa3b7ff73db6128d	a-70ba8640	author	finding	candidate CRITICAL PQ-14 as contract-70ba8640-fixed-gas-recovery
+2026-12-09T21:19:31Z	signer-upgrade-only|0xfe831483e3fd7c68117efa2f164373150ec407fb	r-fe831483	refuter	agree	
+2026-12-09T21:20:09Z	fixed-gas-recovery|0x3c9680f1ef75693f22de279c1fb35067fc15e2fa	reader-25	reader	re-rated	EtherFlipLite checks the oracle's proof with an ecrecover given a fixed 3,000 gas; under EIP-8151 every proof fails, verifySig ignores the failed call and each bet is refunded, so no bet ever resolves. PQ-14 with no update path (not a proxy, no setter): CRITICAL from MEDIUM by the fixed-gas rule, impact liveness since nothing is lost or locked. Dormant: bet limits are 0 and it holds no ETH, but the live owner can reopen bets. Refuter agrees.
+2026-12-09T21:20:29Z	signer-upgrade-only|0xfe831483e3fd7c68117efa2f164373150ec407fb	reader-25	reader	moved	Unverified trading contract whose ERC-1271 isValidSignature accepts only an ECDSA signature from the constant key 0xad71..9b21. Moved from signer-upgrade-only to signed-shortcut-lost (PQ-19), INFORMATIONAL from MEDIUM: the key cannot be replaced, but breaks only if it moves to real code, and the key keeps 0xc89e4361, a delegatecall only it may make. Refuter agrees.
+2026-12-09T21:20:41Z	fixed-gas-recovery|0x35042608a9a7b7e3973f4e028da3394cf1e7d35c	a-35042608	author	finding	candidate CRITICAL PQ-14 as contract-35042608-fixed-gas-recovery
+2026-12-09T21:22:29Z	fixed-gas-recovery|0x07c4ff9ce6fe629d41a091b047629427caf4f342	r-07c4ff9c	refuter	agree	
+2026-12-09T21:23:05Z	fixed-gas-recovery|0x249a7c08536211393fc3dd5323e70ae21a18368a	reader-25	reader	redo	Author asked whether a logged flag counts and whether the recovery is reached; the reader read the address's only callback (block 3,808,799) in XATU: the flag was already false and the number was emitted anyway. Redo with feedback.md so the next author backs this with logs checks and writes the disproof or the finding.
+2026-12-09T21:23:23Z	fixed-gas-recovery|0x71d1bdf5bdcb5c854bf2b5032059736d0e323e81	a-71d1bdf5	author	finding	candidate CRITICAL PQ-14 as contract-71d1bdf5-fixed-gas-recovery
+2026-12-09T21:23:44Z	fixed-gas-recovery|0x07c4ff9ce6fe629d41a091b047629427caf4f342	reader-25	reader	re-rated	Crowdsale lottery that checks the Oraclize random-number proof with an ecrecover given a fixed 3,000 gas and ignores the call's success; under EIP-8151 no proof verifies, the seed is never set and winners are never drawn. PQ-14 with no update path (not a proxy, no upgrade): CRITICAL from MEDIUM by the fixed-gas rule; impact liveness, since the wallet can call lotteryFailed for refunds and withdraw its reward tokens. Dormant (no buyer yet, no callback sender registered) but not closed for good: the connector's admin can register one. Refuter agrees.
+2026-12-09T21:24:27Z	signer-upgrade-only|0xd7def2e1ae1e1a0b99a7e113acdc8eabfe6de717	r-d7def2e1-b	refuter	agree	
+2026-12-09T21:24:38Z	signer-upgrade-only|0x3b5236f40dd7526134d10004deb611ce16a161bd	r-3b5236f4-b	refuter	agree	
+2026-12-09T21:24:44Z	signer-upgrade-only|0x832384211e466bf5269de8e17cbaa92e3669d3e2	r-83238421-b	refuter	agree	
+2026-12-09T21:25:28Z	fixed-gas-recovery|0x249a7c08536211393fc3dd5323e70ae21a18368a	a-249a7c08-2	author	not-affected	not-affected
+2026-12-09T21:26:39Z	fixed-gas-recovery|0x87aba878a41603a783b7701c38c87971bc43c6bf	a-87aba878	author	finding	candidate CRITICAL PQ-14 as provabletest-87aba878-fixed-gas-recovery
+2026-12-09T21:26:48Z	fixed-gas-recovery|0x814a3bd43973ef7740934cef3aaf16b81bf43995	a-814a3bd4	author	finding	confirmed CRITICAL PQ-14 as oraclizerng-814a3bd4-fixed-gas-recovery
+2026-12-09T21:27:21Z	fixed-gas-recovery|0x71d1bdf5bdcb5c854bf2b5032059736d0e323e81	r-71d1bdf5	refuter	agree	
+2026-12-09T21:27:38Z	fixed-gas-recovery|0x35042608a9a7b7e3973f4e028da3394cf1e7d35c	r-35042608	refuter	agree	
+2026-12-09T21:28:59Z	fixed-gas-recovery|0x70ba86401368e64108368671fa3b7ff73db6128d	r-70ba8640	refuter	agree	
+2026-12-09T21:29:28Z	signer-upgrade-only|0x3b5236f40dd7526134d10004deb611ce16a161bd	reader-25	reader	moved	Unverified trading contract whose ERC-1271 isValidSignature accepts only an ECDSA signature from key 0xad71..9b21, a constant in the code (no setter, no proxy). Moved from signer-upgrade-only to signed-shortcut-lost (PQ-19), INFORMATIONAL from MEDIUM: breaks only if the key moves to real code, and the key keeps the direct path 0xc89e4361 (a delegatecall only it may make). Reader correction after the lead's ruling on patterns.md step 3: the first author and refuter had PQ-17; the reader added eth_call checks that 0xc89e4361 succeeds from the key and reverts from another account and rewrote the text; a second refuter agrees with the PQ-19 card. Candidate at bytecode level.
+2026-12-09T21:29:30Z	signer-upgrade-only|0x832384211e466bf5269de8e17cbaa92e3669d3e2	reader-25	reader	moved	Unverified trading contract whose ERC-1271 isValidSignature accepts only an ECDSA signature from the constant key 0xad71..9b21. Moved from signer-upgrade-only to signed-shortcut-lost (PQ-19), INFORMATIONAL from MEDIUM: breaks only if the key moves to real code, and the key keeps the direct path 0xc89e4361 (a delegatecall only it may make). Reader correction after the lead's ruling on patterns.md step 3: the first author and refuter had PQ-17; the reader added eth_call checks of the direct path and rewrote the text; a second refuter agrees with the PQ-19 card. Candidate at bytecode level.
+2026-12-09T21:29:31Z	signer-upgrade-only|0xd7def2e1ae1e1a0b99a7e113acdc8eabfe6de717	reader-25	reader	moved	Unverified contract whose ERC-1271 isValidSignature accepts an ECDSA signature only from one of four owner addresses written into the code (no SSTORE, SLOAD or DELEGATECALL). Moved from signer-upgrade-only to signed-shortcut-lost (PQ-19), INFORMATIONAL from MEDIUM: an owner that moves to real code stops counting for signatures, and every owner keeps arbitraryCalls by direct call. Reader correction after the lead's ruling on patterns.md step 3: the author had rejected PQ-19; the reader added eth_call checks that arbitraryCalls succeeds from an owner and reverts with OnlyOwner from another account and rewrote the text; a second refuter agrees with the PQ-19 card. The old note named one owner; there are four. Candidate at bytecode level.
+2026-12-09T21:29:32Z	fixed-gas-recovery|0x35042608a9a7b7e3973f4e028da3394cf1e7d35c	reader-25	reader	re-rated	Unverified Vyper contract whose recovery calls the precompile with a fixed 3,000 gas and ignores the call's success; under EIP-8151 the recovery returns no address, the check fails and public functions 0x0ed405f7 and 0x7dafecd8 revert for every signature. PQ-14 with no update path (no proxy, the owner's settings do not touch the gas): CRITICAL from MEDIUM by the fixed-gas rule. Holds 0 ETH, no calls in 90 days. Refuter agrees. Candidate at bytecode level.
+2026-12-09T21:29:33Z	fixed-gas-recovery|0x71d1bdf5bdcb5c854bf2b5032059736d0e323e81	reader-25	reader	re-rated	Unverified Oraclize random-number consumer whose ledger-proof check gives ecrecover a fixed 3,000 gas; under EIP-8151 every proof fails and the callback skips the only write of the random number, so the queue it feeds never fills. PQ-14 with no update path: CRITICAL from MEDIUM by the fixed-gas rule. Idle, not closed: the connector can still register a callback sender. Refuter agrees. Candidate at bytecode level.
+2026-12-09T21:30:13Z	fixed-gas-recovery|0x70ba86401368e64108368671fa3b7ff73db6128d	reader-25	reader	re-rated	Unverified Oraclize random-number contract whose proof check gives ecrecover a fixed 3,000 gas and ignores the call's success; under EIP-8151 every proof fails and no random number is delivered. No owner, setter or upgrade path: PQ-14, CRITICAL from MEDIUM by the fixed-gas rule. Reader check: its one callback (tx 0x7e7977df at block 7,905,101, XATU) did deliver a number, so the proof path worked before the change. Idle: one oracle sender was removed from the connector in 2021, but the connector's admin is live. Refuter agrees. Candidate at bytecode level.
+2026-12-09T21:35:08Z	fixed-gas-recovery|0x87aba878a41603a783b7701c38c87971bc43c6bf	r-87aba878	refuter	agree	
+2026-12-09T21:35:21Z	fixed-gas-recovery|0x249a7c08536211393fc3dd5323e70ae21a18368a	r-249a7c08	refuter	agree	
+2026-12-09T21:39:03Z	fixed-gas-recovery|0x814a3bd43973ef7740934cef3aaf16b81bf43995	r-814a3bd4	refuter	disagree	severity: should be LOW, not CRITICAL: the requester 0x0064353c557afe927866f0f3b748bc271c385d71 that trusts this RNG (slot 9) has owner-only updateRngAddress(address), and its owner 0xfcbd1802... is live, so a setting fixes it; justification: 'the code cannot change that amount' is true but there is an update path in the contract that trusts it; the card should say so and rate by it
+2026-12-09T21:40:16Z	fixed-gas-recovery|0xdd94de9cfe063577051a5eb7465d08317d8808b6	a-dd94de9c	author	finding	candidate LOW PQ-14 as contract-dd94de9c-fixed-gas-recovery
+2026-12-09T21:41:05Z	fixed-gas-recovery|0xbd311e4e6edf55532d71a1a7265e4482ae391c9d	a-bd311e4e	author	not-affected	not-affected
+2026-12-09T21:41:28Z	fixed-gas-recovery|0xa8956a6ca605f16aec8e72848655fae24cf032d9	a-a8956a6c	author	finding	candidate CRITICAL PQ-14 as contract-a8956a6c-fixed-gas-recovery
+2026-12-09T21:41:56Z	fixed-gas-recovery|0xc6eba3304c888cfdfa7d1f6d0ec9fea6e88d962e	a-c6eba330	author	finding	candidate CRITICAL PQ-14 as contract-c6eba330-fixed-gas-recovery
+2026-12-09T21:42:33Z	fixed-gas-recovery|0xa9207c4a98d6b5133419d59f0fbe4d3eb512e05b	a-a9207c4a	author	finding	candidate LOW PQ-14 as contract-a9207c4a-fixed-gas-recovery
+2026-12-09T21:43:21Z	fixed-gas-recovery|0x87aba878a41603a783b7701c38c87971bc43c6bf	reader-25	reader	re-rated	ProvableTest asks Provable for random bytes with a ledger proof and reports through GenerationStatus whether the proof verifies; the proof's signature check gives ecrecover a fixed 3,000 gas, so under EIP-8151 every proof is reported failed. Its one function, verifying the proof, dies; no owner, proxy or upgrade: PQ-14, CRITICAL from MEDIUM by the fixed-gas rule, though nothing is held. Unlike 0x249a7c08 (whose callback delivers the number whatever the proof says, removed), here the proof verdict is the contract's output. Dormant: the connector's admin can register a sender. Refuter agrees.
+2026-12-09T21:43:39Z	fixed-gas-recovery|0x814a3bd43973ef7740934cef3aaf16b81bf43995	reader-25	author	finding	confirmed LOW PQ-14 as oraclizerng-814a3bd4-fixed-gas-recovery
+2026-12-09T21:44:41Z	fixed-gas-recovery|0x814a3bd43973ef7740934cef3aaf16b81bf43995	reader-25	reader	re-rated	OraclizeRng passes Oraclize random numbers to requesters after a proof check whose ecrecover gets a fixed 3,000 gas; under EIP-8151 every proof fails and no number arrives. PQ-14, LOW from MEDIUM: the gas cannot change here, but the requester that trusts it (0x0064353c, slot 9) has an owner-only updateRngAddress and a live owner, a setting in the contracts that trust it. Reader correction from the refuter's objection: the author had CRITICAL with no update path; the card now states the requester's setting, with its checks, and the action says to repoint requesters then disable. Other requesters were not searched.
+2026-12-09T21:46:14Z	fixed-gas-recovery|0xbd311e4e6edf55532d71a1a7265e4482ae391c9d	r-bd311e4e	refuter	agree	
+2026-12-09T21:48:14Z	fixed-gas-recovery|0x249a7c08536211393fc3dd5323e70ae21a18368a	r-249a7c08-2	refuter	agree	
+2026-12-09T21:48:36Z	fixed-gas-recovery|0xc6eba3304c888cfdfa7d1f6d0ec9fea6e88d962e	r-c6eba330	refuter	agree	
+2026-12-09T21:48:44Z	fixed-gas-recovery|0xa9207c4a98d6b5133419d59f0fbe4d3eb512e05b	r-a9207c4a	refuter	disagree	evidence-2: the owner is not 'an account still in use'; its nonce has been 66 since block 8,000,000 (mid-2019). The card should say the owner has sent nothing since 2019 and is only presumed able to act
+2026-12-09T21:49:25Z	fixed-gas-recovery|0xa8956a6ca605f16aec8e72848655fae24cf032d9	r-a8956a6c	refuter	agree	
+2026-12-09T22:19:27Z	fixed-gas-recovery|0x249a7c08536211393fc3dd5323e70ae21a18368a	reader-25	reader	removed	Unverified Oraclize random-number helper whose ledger-proof check gives ecrecover a fixed 3,000 gas, but the callback only logs the proof flag and emits the number whatever it says, so a recovery that fails under EIP-8151 changes nothing the contract does. The first author left it a question; the reader read the only callback in XATU (block 3,808,799: flag already false, number emitted) and sent it back; the second author's disproof backs this with log and bytecode checks. Two refuters agree.
+2026-12-09T22:19:29Z	fixed-gas-recovery|0xc6eba3304c888cfdfa7d1f6d0ec9fea6e88d962e	reader-25	reader	re-rated	Unverified Oraclize dice game whose proof check, run by both callbacks, gives ecrecover a fixed 3,000 gas; under EIP-8151 every proof fails and no bet can settle. The owner is fixed in the code and can only set the oracle gas price; no upgrade: PQ-14, CRITICAL from MEDIUM by the fixed-gas rule. Holds 0 ETH and has taken no bets; the oracle path is dormant, not closed. Refuter agrees. Candidate at bytecode level with open questions.
+2026-12-09T22:19:30Z	fixed-gas-recovery|0xa8956a6ca605f16aec8e72848655fae24cf032d9	reader-25	reader	re-rated	Unverified token game (BULLSHITTOKEN) whose Oraclize proof check gives ecrecover a fixed 3,000 gas; under EIP-8151 every proof fails and no roll settles. Not a proxy, no upgrade; addGame, forceRoll and takeAll cannot settle a roll without the proof: PQ-14, CRITICAL from MEDIUM by the fixed-gas rule. Holds 0 ETH, so a roll reverts today, but anyone can fund it and the connector is live. Refuter agrees. Candidate at bytecode level.
+2026-12-09T22:19:41Z	fixed-gas-recovery|0xa9207c4a98d6b5133419d59f0fbe4d3eb512e05b	reader-25	author	finding	candidate LOW PQ-14 as contract-a9207c4a-fixed-gas-recovery
+2026-12-09T22:19:52Z	fixed-gas-recovery|0xa9207c4a98d6b5133419d59f0fbe4d3eb512e05b	reader-25	reader	re-rated	Unverified Oraclize game whose proof check gives ecrecover a fixed 3,000 gas; under EIP-8151 every proof fails. PQ-14, LOW from MEDIUM: the owner-only setter 0x51eff8bd writes the module that the fallback delegatecalls for any selector the code lacks, so the owner can install a draw from another randomness source with its own callback, sharing the game's storage; the broken __callback itself cannot change. Reader correction from the refuter's objection: the owner has sent nothing since 2019 (nonce 66 at blocks 8,000,000 and the pin), so the card now calls it presumed able to act, not in use. Dormant: counters and balance are zero. Candidate at bytecode level.
+2026-12-09T22:23:48Z	fixed-signer|0xc05044ec201cf745ad5fab394114c352a2b0e794	reader-25	reopen		Reader's pre-filing check: likely not affected (settle needs the owner's own key and pays the owner; owner-only emergencyWithdraw pays the owner the whole balance).
+2026-12-09T22:23:48Z	fixed-signer|0xc05044ec201cf745ad5fab394114c352a2b0e794	reader-25	reader	redo	Reader's pre-filing check found the card likely not affected: settle needs the owner's own key and pays the owner, the owner funds it, and the owner-only emergencyWithdraw pays the owner the whole balance without a signature. Redo with feedback.md for a disproof.
+2026-12-09T22:25:44Z	fixed-gas-recovery|0x07c4ff9ce6fe629d41a091b047629427caf4f342	reader-25	file	re-rated	findings/crowdsale-07c4ff9c-fixed-gas-recovery.md
+2026-12-09T22:25:44Z	fixed-gas-recovery|0x249a7c08536211393fc3dd5323e70ae21a18368a	reader-25	file	removed	findings/249a7c08-fixed-gas-recovery.md
+2026-12-09T22:25:44Z	fixed-gas-recovery|0x35042608a9a7b7e3973f4e028da3394cf1e7d35c	reader-25	file	re-rated	findings/contract-35042608-fixed-gas-recovery.md
+2026-12-09T22:25:44Z	fixed-gas-recovery|0x3c9680f1ef75693f22de279c1fb35067fc15e2fa	reader-25	file	re-rated	findings/etherfliplite-3c9680f1-fixed-gas-recovery.md
+2026-12-09T22:25:44Z	fixed-gas-recovery|0x70ba86401368e64108368671fa3b7ff73db6128d	reader-25	file	re-rated	findings/contract-70ba8640-fixed-gas-recovery.md
+2026-12-09T22:25:44Z	fixed-gas-recovery|0x71d1bdf5bdcb5c854bf2b5032059736d0e323e81	reader-25	file	re-rated	findings/contract-71d1bdf5-fixed-gas-recovery.md
+2026-12-09T22:25:44Z	fixed-gas-recovery|0x814a3bd43973ef7740934cef3aaf16b81bf43995	reader-25	file	re-rated	findings/oraclizerng-814a3bd4-fixed-gas-recovery.md
+2026-12-09T22:25:44Z	fixed-gas-recovery|0x87aba878a41603a783b7701c38c87971bc43c6bf	reader-25	file	re-rated	findings/provabletest-87aba878-fixed-gas-recovery.md
+2026-12-09T22:25:44Z	fixed-gas-recovery|0xa8956a6ca605f16aec8e72848655fae24cf032d9	reader-25	file	re-rated	findings/contract-a8956a6c-fixed-gas-recovery.md
+2026-12-09T22:25:44Z	fixed-gas-recovery|0xa9207c4a98d6b5133419d59f0fbe4d3eb512e05b	reader-25	file	re-rated	findings/contract-a9207c4a-fixed-gas-recovery.md
+2026-12-09T22:25:44Z	fixed-gas-recovery|0xc6eba3304c888cfdfa7d1f6d0ec9fea6e88d962e	reader-25	file	re-rated	findings/contract-c6eba330-fixed-gas-recovery.md
+2026-12-09T22:25:44Z	fixed-signer|0xb803732e69b5f1e10344514df9fb51d01d920e17	reader-25	file	re-rated	findings/voidersgenesis-b803732e-fixed-signer.md
+2026-12-09T22:25:44Z	fixed-signer|0xcb4196f9fe511f16d00235e4a958f6c2f1089945	reader-25	file	re-rated	findings/bibtransfer-cb4196f9-fixed-signer.md
+2026-12-09T22:25:44Z	fixed-signer|0xd1a0554b7b9d0d1f214bc44dd1a114a6df3cabde	reader-25	file	removed	findings/d1a0554b-fixed-signer.md
+2026-12-09T22:25:44Z	fixed-signer|0xd79fb2b308c0ba81ade0c59dc7ce679094f1d40b	reader-25	file	re-rated	findings/coinpayer-d79fb2b3-fixed-signer.md
+2026-12-09T22:25:44Z	fixed-signer|0xdbefa11a2b2104dd345fc85cc473e3472a9561a3	reader-25	file	re-rated	findings/spacepiethdistributor-dbefa11a-fixed-signer.md
+2026-12-09T22:25:44Z	fixed-signer|0xe389f30f9cc6a4c58582129c0b270f1dd9d47f5c	reader-25	file	re-rated	findings/contract-e389f30f-fixed-signer.md
+2026-12-09T22:25:44Z	fixed-signer|0xea04416618af190ee006f9692558a1ed5f7b3bbe	reader-25	file	re-rated	findings/bxhbridge-ea044166-fixed-signer.md
+2026-12-09T22:25:44Z	fixed-signer|0xf4d5ad7fd96438bc53f4671eb50375ffebe057ee	reader-25	file	removed	findings/f4d5ad7f-fixed-signer.md
+2026-12-09T22:25:44Z	fixed-signer|0xf9e97dea52d98c80042644497e6370f9b444cc60	reader-25	file	re-rated	findings/redstonepriceoracle-f9e97dea-fixed-signer.md
+2026-12-09T22:25:44Z	signature-rechecked|0x29c031b5d6978f9c1d85cdd252297d2c95d51fe8	reader-25	file	kept	findings/adjudicator-29c031b5-signature-rechecked.md
+2026-12-09T22:25:44Z	signature-rechecked|0xb7a86a1683a67caacbfb1435f7e4f97d9b95c137	reader-25	file	moved	findings/contract-b7a86a16-signed-shortcut-lost.md
+2026-12-09T22:25:44Z	signer-upgrade-only|0x18763f195f35078cc662b2c26b97bb1a015fc778	reader-25	file	moved	findings/leftoverexchanger-18763f19-signed-shortcut-lost.md
+2026-12-09T22:25:44Z	signer-upgrade-only|0x3b5236f40dd7526134d10004deb611ce16a161bd	reader-25	file	moved	findings/contract-3b5236f4-signed-shortcut-lost.md
+2026-12-09T22:25:44Z	signer-upgrade-only|0x762d1247aa6322e3acd1b57c976ae04c3f142c5d	reader-25	file	removed	findings/762d1247-signer-upgrade-only.md
+2026-12-09T22:25:44Z	signer-upgrade-only|0x832384211e466bf5269de8e17cbaa92e3669d3e2	reader-25	file	moved	findings/contract-83238421-signed-shortcut-lost.md
+2026-12-09T22:25:44Z	signer-upgrade-only|0x8b4c5f329dc428eb5ab40a367269d7c763f3819a	reader-25	file	re-rated	findings/contract-8b4c5f32-signer-upgrade-only.md
+2026-12-09T22:25:44Z	signer-upgrade-only|0x91456c45856bcd134398c5fabe855470b022f533	reader-25	file	removed	findings/mergedadapterwithoutroundsrsweth-91456c45-signer-upgrade-only.md
+2026-12-09T22:25:44Z	signer-upgrade-only|0xb5a89532472921d765d708600ec2b4936ff5df91	reader-25	file	removed	findings/b5a89532-signer-upgrade-only.md
+2026-12-09T22:25:44Z	signer-upgrade-only|0xd7def2e1ae1e1a0b99a7e113acdc8eabfe6de717	reader-25	file	moved	findings/contract-d7def2e1-signed-shortcut-lost.md
+2026-12-09T22:25:44Z	signer-upgrade-only|0xfe831483e3fd7c68117efa2f164373150ec407fb	reader-25	file	moved	findings/contract-fe831483-signed-shortcut-lost.md
