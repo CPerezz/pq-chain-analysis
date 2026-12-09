@@ -13,7 +13,7 @@ block: 26590000
 contract:
   address: "0x25e69d5256b7c47541c203d2324be2cd0898b507"
   name: TokenizedStrategy
-  project: yearn
+  project:
   label:
   code: verified
   code_url: https://etherscan.io/address/0xd377919fa87120584b21279a491f82d5265a139c#code
@@ -97,6 +97,19 @@ checks:
   for:
   - notes
   - what
+- id: own-author
+  source: "0x25e69d5256b7c47541c203d2324be2cd0898b507"
+  file: "src/lender/Lender.sol"
+  line: 11
+  has: '@author Flex'
+  says: 'the address''s own verified source names Flex as author'
+  for: [notes]
+- id: own-name
+  call: "0x25e69d5256b7c47541c203d2324be2cd0898b507"
+  fn: "name()(string)"
+  is: 'Flex stcUSD/USDC Lender'
+  says: 'the vault is named Flex stcUSD/USDC Lender'
+  for: [notes]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
@@ -109,12 +122,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers by ecrecover and must equal the named owner (3311-3338), no 1271 selector; approve is direct (3080-3083); other cards are other addresses."
   claims: "5a006efe73c88f3dc52996c4e02ee1cc062035632e3d89de2d39f6d5c8c80e95"
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; own-author (Lender.sol:11) and own-name show the address is Flex's Lender on Yearn's shared code, so project is empty."
+  claims: "1a6982ff6074fd8a96cf85e8cb92222bc29119507be4b15d26b25984fe815104"
 related: []
 ---
 
 ## What happens
 
-This Yearn vault lets a holder approve a spender with an ECDSA-signed permit or with a direct approve call. A holder whose account takes real code can no longer use permit; an EIP-7702 delegation keeps working, and approve stays open to anyone.
+This lending vault, which runs Yearn's shared strategy code, lets a holder approve a spender with an ECDSA-signed permit or with a direct approve call. A holder whose account takes real code can no longer use permit; an EIP-7702 delegation keeps working, and approve stays open to anyone.
 
 ## Evidence
 
@@ -137,3 +156,4 @@ permit (TokenizedStrategy.sol, lines 3297-3342) builds an EIP-712 digest and rec
 ### History
 
 - 2026-12-09: scaffolded and judged from the verified source and on-chain calls.
+- 2026-12-09: project emptied: this address runs Lender (own-author: "@author Flex") and is named Flex stcUSD/USDC Lender (own-name); Yearn wrote only the shared TokenizedStrategy it delegates to. Who Flex is was not established. Checked by fradamt-agent:01a25c0f-b79c (task #750).

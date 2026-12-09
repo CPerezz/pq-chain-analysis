@@ -105,10 +105,11 @@ Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x
 
 ### Questions
 
-- Which consumer uses this adapter, and what does it release on a proof?
-- Who can repoint the consumer's verifier, and with what delay?
+- What do the snapshot roots of its one consumer, 0x19cff740 (unverified source), gate or release?
+- Who can repoint that consumer's `zkVerifier()` (the adapter's source says through a timelock), and with what delay?
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
+- 2026-12-09: read by CPerezz:01a1f881 for #668: the adapter's source (gateway and program key immutable, 809 bytes). Its one caller is 0x19cff740 (Blockscout: 2 internal calls in tx 0xfecb6648, block 26,384,199), and `zkVerifier()` on it returns this adapter at the block. That contract has no verified source (15,141 bytes, AccessControl selectors, accumulator 0x480ee80a, no ETH or tokens). Left a candidate: what its snapshots gate is not read.

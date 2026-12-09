@@ -4,7 +4,7 @@ format: 2
 title: 'MegaUSDCDepositVault: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Signed deposits are dormant after their window; the owner can reopen deposits and replace the signer.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -57,8 +57,8 @@ checks:
 - id: match
   source: '0xa30a04b433999d1b20e528429ca31749c7a59098'
   file: src/MegaUSDCDepositVault.sol
-  line: 421
-  has: if (recoveredSigner == address(0)) {
+  line: 425
+  has: if (permitSigner != recoveredSigner) {
   says: the recovered address must be the signer it keeps in storage
   for:
   - evidence-1
@@ -93,6 +93,68 @@ checks:
   - evidence-3
   - justification
   - what
+- id: deposit-verification
+  source: '0xa30a04b433999d1b20e528429ca31749c7a59098'
+  file: src/MegaUSDCDepositVault.sol
+  lines: [586, 613]
+  has: address recoveredSigner = PurchasePermitLib.recoverSigner(permit, signature);
+  says: Deposits validate the signed permit, not just the public view helper.
+  for: [what, justification, evidence-1, notes]
+- id: end-time
+  call: '0xa30a04b433999d1b20e528429ca31749c7a59098'
+  fn: endTime()(uint48)
+  is: 1764054556
+  says: The deposit window ended before the pinned block.
+  for: [what, justification, notes]
+- id: time-guard
+  source: '0xa30a04b433999d1b20e528429ca31749c7a59098'
+  file: src/MegaUSDCDepositVault.sol
+  lines: [131, 140]
+  has: if (block.timestamp > endTime)
+  says: Deposits cannot run after the window ends.
+  for: [what, justification, notes]
+- id: reopening
+  source: '0xa30a04b433999d1b20e528429ca31749c7a59098'
+  file: src/MegaUSDCDepositVault.sol
+  lines: [490, 500]
+  has: endTime = newEndTime;
+  says: The owner can set a future end time and reopen deposits.
+  for: [what, justification, evidence-2, notes]
+- id: live-owner
+  call: '0xa30a04b433999d1b20e528429ca31749c7a59098'
+  fn: owner()(address)
+  is: '0xe46a884cff5653f9ebfc58eee431a036f95fac0d'
+  says: The configuration setters retain a nonzero owner.
+  for: [what, justification, evidence-2, action, notes]
+- id: owner-code
+  code: '0xe46a884cff5653f9ebfc58eee431a036f95fac0d'
+  is: empty
+  says: The owner is an account without code.
+  for: [what, justification, evidence-2, action, notes]
+- id: start-time
+  call: '0xa30a04b433999d1b20e528429ca31749c7a59098'
+  fn: startTime()(uint48)
+  is: 1763968156
+  says: The deposit start time has already passed.
+  for: [notes]
+- id: pause-flag
+  call: '0xa30a04b433999d1b20e528429ca31749c7a59098'
+  fn: paused()(bool)
+  is: false
+  says: Deposits are not separately paused.
+  for: [notes]
+- id: used-capacity
+  call: '0xa30a04b433999d1b20e528429ca31749c7a59098'
+  fn: totalDeposited()(uint256)
+  is: 7000000
+  says: Deposits remain below their cap.
+  for: [notes]
+- id: capacity
+  call: '0xa30a04b433999d1b20e528429ca31749c7a59098'
+  fn: cap()(uint256)
+  is: 8000000
+  says: There is remaining deposit capacity.
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -100,35 +162,41 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a25b83-6cf6-70e8-921f-77953ab8ad80, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified deposit validation requires the stored ECDSA signer; pinned reads show an ended window, and owner setters can reopen deposits and rotate the signer before migration."
+  claims: "e441d8df95fd56d32bdd30731968f5eb85ddbe53622213a814f13669409f4ac9"
 related: []
 ---
 
 ## What happens
 
-MegaUSDCDepositVault checks an ECDSA signature in verifyPurchasePermit and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setPermitSigner changes the signer.
+MegaUSDCDepositVault's signed deposits are dormant because their window ended. The owner can reopen deposits and replace the signer. If reopened after the signing account moves to real code, its signatures fail; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
-- [verifyPurchasePermit](https://etherscan.io/address/0xa30a04b433999d1b20e528429ca31749c7a59098#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setPermitSigner](https://etherscan.io/address/0xa30a04b433999d1b20e528429ca31749c7a59098#code) changes the signer; only the owner can call it.
+- [Permit validation](https://etherscan.io/address/0xa30a04b433999d1b20e528429ca31749c7a59098#code) accepts only its stored signer's ECDSA signature for deposits; it never asks that account to verify.
+- [Owner controls](https://etherscan.io/address/0xa30a04b433999d1b20e528429ca31749c7a59098#code) can extend the deposit window with setEndTime and change the signer with setPermitSigner.
 - The signer at the block is [0x22d5…fe73](https://etherscan.io/address/0x22d54e4eed77f86ab0f19e7586f099ddeee1fe73), an account without code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-verifyPurchasePermit (src/MegaUSDCDepositVault.sol, line 363) recovers a signer on line 418 and tests it on line 421 against the signer it keeps in storage (permitSigner() returns 0x22d54e4eed77f86ab0f19e7586f099ddeee1fe73). Neither isValidSignature selector is in the code, so that account is never asked. setPermitSigner (src/MegaUSDCDepositVault.sol, line 544) writes it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+deposit uses whenActive and _validatePurchasePermit (src/MegaUSDCDepositVault.sol:189–247,586–613). PurchasePermitLib.recoverSigner performs ECDSA recovery, compared with permitSigner. verifyPurchasePermit is a separate public view helper using the same signer, not the state-changing entry. setPermitSigner changes it. Under EIP-8151 recovery fails for an account with real code; a delegated account still recovers.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2025-11-25, recovering 0x22d5…fe73; 0 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
-- Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
-- Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
+- The pinned timestamp 1794969479 exceeds endTime 1764054556. The owner has no code and can set a future end time without a pre-expiry restriction. startTime 1763968156 has passed; paused is false; totalDeposited 7000000 is below cap 8000000.
+- Permits select a nonzero entity ID, the current sale UUID, a fresh expiry and an eligible non-US recipient. Wallet/entity binding is per recipient. A reopened deposit still needs the caller's USDC balance and allowance; the vault has no additional fixed allocation or window.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading follows deposit and finds its window dormant and owner-reopenable.

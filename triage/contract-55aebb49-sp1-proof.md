@@ -78,10 +78,11 @@ Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x
 
 ### Questions
 
-- What does the contract release, mint or record when a proof passes?
-- Who can change the verifier it calls (immutable, an owner, a timelock)? That decides the rating.
+- What does submitBatch's proof gate: it is followed by claimMany and a `Proven(uint32,address)` event, and the contract mints ERC-721 tokens. Who may call submitBatch?
+- Can the owner repoint the verifier it calls? heimdall's output does not show it.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
+- 2026-12-09: read by CPerezz:01a1f881 for #668 (decompiled with heimdall 0.9.2; verifier left as a storage variable). It is an ERC-721 with votes and ERC-2981 royalty named "Bad Kids Test" (BKTEST), 5 tokens, owner 0xd0D72e3b, no ETH. Seven transactions: submitBatch and claimMany twice each by 0xa98E7189, setRoyalty by the owner, one transferFrom. Left a candidate.

@@ -72,6 +72,31 @@ checks:
   is: "0xa926f089e07a9fd7a1a9438b1bb801963807a6d7"
   says: "the proxy admin's owner is the same Safe that owns the other zkBridge oracles"
   for: [action, notes]
+- id: oracle1-not-named
+  call: "0xe014fe8c4d5c23edb7ac4011f226e869ac7ef5cc"
+  fn: "zkMptValidator()(address)"
+  is: "0x9c8bc8647ce2d885307c4e7588cff622a542febe"
+  says: "the first zkBridge oracle's single validator slot names a different, later validator, not this one"
+  for: [notes, action]
+- id: oracle2-not-named
+  call: "0x58ad3a43cd7a0b1adb70814f3602f049c48ac3f8"
+  fn: "zkMptValidator()(address)"
+  is: "0x8a75eea8a994a6e9885e6354941f2e53adb1c998"
+  says: "the second zkBridge oracle's single validator slot names a different, later validator, not this one"
+  for: [notes, action]
+- id: oracle3-default-not-named
+  call: "0x8ddf05f9a5c488b4973897e278b58895bf87cb24"
+  fn: "defaultZkValidator()(address)"
+  is: "0x276816f1931afac123bdaea54aff02be6fd73e14"
+  says: "the third zkBridge oracle's default validator is a different address, not this one"
+  for: [notes, action]
+- id: oracle3-sei-not-named
+  call: "0x8ddf05f9a5c488b4973897e278b58895bf87cb24"
+  fn: "getZkValidator(uint32)(address)"
+  args: [30280]
+  is: "0x35db80b4331930c4a636b62d30cd14df71d49cea"
+  says: "and its Sei (eid 30280) entry names the Sei validator, not this one"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
@@ -84,6 +109,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateMPT (ZKMptValidator.sol 26-35) requires a Groth16 proof ending in pairing 0x08 (MptVerifier 135) and returns its hashes; proxy slot, admin and admin owner match the node"
   claims: "8d1e4b74c7ee0815294397f07dad9884131e5ff6c20792f0109953710672424b"
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateMPT (ZKMptValidator.sol:32-34) needs a Groth16 proof on pairing 0x08 (MptVerifier.sol:135) and returns the proven hashes; proxy admin's owner is the oracles' Safe"
+  claims: "21b7520d68c23e589b6c9e0bc24bcc5e5318fc5ca7e8ac70560093d2a67f4090"
 related: []
 ---
 
@@ -125,3 +156,4 @@ Same validator design as the zkBridge MPT validator 0x9c8bc864, in an earlier bu
   AGENTS.md ("What an address holds and whether anything calls it decide neither whether it has a finding nor its
   rating"), MEDIUM stays: its admin (owned by the same Safe as the other zkBridge oracles) can still upgrade it.
   Filled the action accordingly.
+- 2026-12-09: CPerezz:01a257f1 backed 'no oracle names it' with the oracles' mappings at the block (the lead, #666).

@@ -82,6 +82,72 @@ checks:
   - evidence-3
   - justification
   - what
+- id: reward-settlement
+  source: '0xf3a83153533634a0648907a87f165f4a355db1d2'
+  file: contracts/LPMatch.sol
+  lines: [178, 225]
+  has: 'rewards.claim();'
+  says: Both signed liquidity additions settle rewards before completing.
+  for: [what, evidence-1, notes]
+- id: rewards-address
+  call: '0xf3a83153533634a0648907a87f165f4a355db1d2'
+  fn: rewards()(address)
+  is: '0xefe7904b244d0a72dd56ee459fb0f96209aff438'
+  says: This is the immutable reward dependency.
+  for: [what, evidence-1, notes]
+- id: settlement-fails
+  call: '0xefe7904b244d0a72dd56ee459fb0f96209aff438'
+  fn: claim()()
+  from: '0xf3a83153533634a0648907a87f165f4a355db1d2'
+  reverts_with: 'SafeMath: subtraction overflow'
+  says: Reward settlement currently reverts for LPMatch.
+  for: [what, evidence-1, notes]
+- id: pending-rewards
+  call: '0xefe7904b244d0a72dd56ee459fb0f96209aff438'
+  fn: pending(address)(uint256)
+  args: ['0xf3a83153533634a0648907a87f165f4a355db1d2']
+  is: 1676741850585360287927310
+  says: The pending reward exceeds the reward minter's reserve.
+  for: [what, evidence-1, notes]
+- id: reward-minter
+  call: '0xefe7904b244d0a72dd56ee459fb0f96209aff438'
+  fn: reward()(address)
+  is: '0x9091b36ff5436fe3ba72f1670b727c5d6fe73bc1'
+  says: Rewards delegates payment to this minter.
+  for: [notes]
+- id: reward-token
+  call: '0x9091b36ff5436fe3ba72f1670b727c5d6fe73bc1'
+  fn: token()(address)
+  is: '0x34769d3e122c93547836addd3eb298035d68f1c3'
+  says: The minter pays this ERC20.
+  for: [notes]
+- id: reward-reserve
+  call: '0x34769d3e122c93547836addd3eb298035d68f1c3'
+  fn: balanceOf(address)(uint256)
+  args: ['0x9091b36ff5436fe3ba72f1670b727c5d6fe73bc1']
+  is: 526989854106368927557
+  says: This reserve cannot cover LPMatch's pending reward.
+  for: [what, evidence-1, notes]
+- id: minter-payment
+  source: '0x9091b36ff5436fe3ba72f1670b727c5d6fe73bc1'
+  file: contracts/RewardsMinter.sol
+  lines: [33, 42]
+  has: 'token.transfer(_account, _amount);'
+  says: The minter pays from a replenishable token balance rather than a fixed allocation.
+  for: [what, notes]
+- id: reward-claim-path
+  source: '0xefe7904b244d0a72dd56ee459fb0f96209aff438'
+  file: Rewards.sol
+  lines: [63, 75]
+  has: 'reward.mint(user, amount);'
+  says: Claiming pays the accrued reward through the minter.
+  for: [what, notes]
+- id: protocol-lp
+  call: '0xf3a83153533634a0648907a87f165f4a355db1d2'
+  fn: protocolLP()(uint256)
+  is: 2758235730461122175796
+  says: The positive protocol LP balance selects reward settlement rather than the zero-balance bypass.
+  for: [what, evidence-1, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -97,16 +163,22 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: LPMatch.sol:176 checks the ECDSA recovery against the stored priceServer, and no 1271 selector exists. setPriceServer (line 144, onlyAdmin) can replace it, and the one admin is a live EOA."
   claims: "673f549ce6a37555add2441c2ac72eaa0a85c513bdf33d07f2db4ecf3e0b90fe"
+- who: "skylenet:T-01a25b83-6cf6-70e8-921f-77953ab8ad80, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LPMatch.sol:176 requires the stored signer's ECDSA recovery; setPriceServer replaces it, and the checked reward deficit is replenishable rather than a permanent closure."
+  claims: "8eac24038091cc84336f132f29d4cbf79ccd66d601bb03ed09e11716dcdd25d3"
 related: []
 ---
 
 ## What happens
 
-LPMatch checks an ECDSA signature in _addLiquidity and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setPriceServer changes the signer.
+LPMatch's signed liquidity additions fail at reward settlement: its reward reserve is insufficient. Funding the reserve removes that blocker. If reopened after the signer moves to real code, EIP-8151 refuses its signatures; EIP-7702 delegation still works. The admin can replace the signer first.
 
 ## Evidence
 
-- [_addLiquidity](https://etherscan.io/address/0xf3a83153533634a0648907a87f165f4a355db1d2#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
+- [_addLiquidity](https://etherscan.io/address/0xf3a83153533634a0648907a87f165f4a355db1d2#code) settles rewards while protocolLP is positive. It is positive, and settlement reverts with an insufficient reserve.
 - [setPriceServer](https://etherscan.io/address/0xf3a83153533634a0648907a87f165f4a355db1d2#code) changes the signer; only a role holder can call it.
 - The signer at the block is [0x8355…1032](https://etherscan.io/address/0x83557abedb8dae954e61c26153d9b3c323e61032), an account without code.
 
@@ -120,11 +192,10 @@ _addLiquidity (contracts/LPMatch.sol, line 161) recovers a signer on line 176 an
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
-- Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
-- Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
+- Both addLiquidity and addLiquidityETH enter _addLiquidity, which calls _claim before rewards.deposit. protocolLP2758235730461122175796 selects rewards.claim rather than the zero-balance return. The reward contract's claim from LPMatch reverts. Its pending payment1676741850585360287927310 exceeds minter reserve526989854106368927557. RewardsMinter transfers existing tokens; it can be funded again. Funding removes this blocker, not the whitelist, token-transfer or router requirements of a later liquidity addition.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: guard review finds reward settlement blocked by an insufficient replenishable reserve.

@@ -88,6 +88,13 @@ checks:
   is: "0x13fd1622f0e7e50a87b79cb296cbaf18362631c0"
   says: the ProxyAdmin of this box is owned by the same 3-of-5 Safe as the ETH box
   for: [justification, action, evidence-3]
+- id: team
+  source: "0xedf7b1d29e99be10177d2110cbfab6dc466344ee"
+  file: "contracts/mainnet/DepositBoxes/DepositBoxERC20.sol"
+  line: 5
+  has: 'SKALE Labs'
+  says: 'the implementation''s verified source is SKALE Labs'' code'
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -100,6 +107,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: same message proxy and BN254 chain-key check as the ETH box; this box's postMessage releases the named tokens; SKALE's 3-of-n Safe owns both ProxyAdmins, so an upgrade fixes it: MEDIUM"
   claims: "d63f7e2f7e7fa2249faa2eabe7ca7c24dbdf2dceb24c31759d34ac248db78ecb"
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
+  claims: "60e5b485c4ba9d4a3ca287e9c246266b28a2e0a2621c78d6c541f63063851325"
 related: [depositboxeth-49f583d2-bn254-group-signature, skaleverifier-32f50e2a-bls-bn254]
 ---
 
@@ -130,6 +143,7 @@ the delay only lets the schain owner raise an objection on one route, and most s
 
 ### Checks
 
+- Team: line 5 of contracts/mainnet/DepositBoxes/DepositBoxERC20.sol in the implementation's verified source reads "Copyright (C) 2019-Present SKALE Labs".
 - Block 26,588,000: `messageProxy()` of the box is 0x8629…a404, and its ProxyAdmin is the same Safe (0x13fd…31c0) as
   the ETH box's.
 - Value: 4 priced tokens held, $703 total.
@@ -141,3 +155,4 @@ the delay only lets the schain owner raise an objection on one route, and most s
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged from verified source, same mechanism as the ETH box: MEDIUM.
 - 2026-12-09: confirmed for #675 by a participant other than the finder (parithosh:01a257ba-645f).
+- 2026-12-09: team skale confirmed from the implementation's verified source. Checked by fradamt-agent:01a25c0f-b79c (task #750).

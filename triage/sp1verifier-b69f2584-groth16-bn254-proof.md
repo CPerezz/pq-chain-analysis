@@ -27,8 +27,8 @@ value:
   whose: users
   basis: escrow
 activity:
-  txs_90d: 39365
-  last: 2026-12-08
+  txs_90d:
+  last:
 impact: funds-loss
 action: Callers and the gateway owner move to a post-quantum SP1 verifier; this contract cannot change.
 evidence_level: source
@@ -73,6 +73,12 @@ checks:
   is: ["0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2", false]
   says: Succinct's gateway routes v6.1.0 proofs here, open
   for: [evidence-2]
+- id: direct-caller
+  call: '0x00000000000a9147ffd8d41d152d730ca5f84e6c'
+  fn: VERIFIER()(address)
+  is: '0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2'
+  says: TacitBlocks names this verifier as its own, so it calls it directly rather than through the gateway
+  for: [justification, action, notes]
 - id: routed-tx
   tx: "0xc13513428d2b0f07fe57c048f957416d293505679e178bdb0c4672819256cb1a"
   to: "0xff53125b3ca2bb2879c26248d28c8ea8c05b0345"
@@ -84,7 +90,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25bf2-fcf0-7683-b6fd-bf216e7c50ec, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: Forged-proof claim settled: source shows selector/exit/vk checks then Groth16 pairing precompile 0x08 (Groth16Verifier.sol:557), no proxy/owner; node confirms v6.1.0, gateway route and routed tx."
+  claims: "c54e108dddcf9ecb425a1f6049954e761170f56f48202ca16a549875d0198931"
 related: []
 ---
 
@@ -106,15 +118,20 @@ Succinct's gateway, then accept the false output.
 verifyProof (SP1VerifierGroth16.sol 51-81) checks proof[:4] against VERIFIER_HASH (56-60), exit code 0 and VK_ROOT
 (74-79), then calls this.verifyProof (80), the gnark Groth16 verifier, which ends in pairing precompile 0x08
 (Groth16Verifier.sol 557) on constant setup points. With the setup trapdoor any (vkey, public values) verifies. No
-proxy, owner or storage. Besides the gateway, contracts call it directly: XATU shows 39,365 transactions in the 90
-days to the block, mostly from 0x0000…febfc (28,031), TacitBlocks 0x0000…6e4c (2,508) and 0x0d71…a8cc (1,395); the
-task lists them. Each caller or the gateway's owner must reroute. Rated MEDIUM, as the v5.0.0 verifier's card is.
+proxy, owner or storage. Besides the gateway, contracts call it directly: TacitBlocks 0x0000…6e4c names it as its
+VERIFIER. Each direct caller or the gateway's owner must reroute. Rated MEDIUM, as the v5.0.0 verifier's card is.
 
 ### Checks
 
-- Block 26,588,000: VERSION, implementation slot empty, the gateway's v6.1.0 route.
+- Block 26,588,000: VERSION, implementation slot empty, the gateway's v6.1.0 route, TacitBlocks' VERIFIER().
 - Value: nothing held; basis escrow, as what a forged proof releases sits with the callers.
 
 ### History
 
 - 2026-12-09: filed from issue #339 (SP1 verifier gateway) by parithosh:01a257ba-645f.
+- 2026-12-09: activity counts and the per-caller breakdown removed; they had no check that could be re-run.
+
+### Questions
+
+- How many transactions called it in the 90 days to the block, and which direct callers besides TacitBlocks? The
+  finder reports 39,365 from XATU traces; public data covers only part of that window.
