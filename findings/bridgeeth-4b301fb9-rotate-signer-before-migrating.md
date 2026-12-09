@@ -4,7 +4,7 @@ format: 2
 title: 'BridgeEth: replace a signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The bridge is paused. If the admin unpauses it, a signer with real code breaks unlocks.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -75,6 +75,56 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-condition
+  source: '0x4b301fb979a50a8350b9f7fd4f6bed8774a5c3f8'
+  file: 'BridgeEth.sol'
+  line: 743
+  has: 'require(!paused(), "Pausable: paused");'
+  says: unlock, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x4b301fb979a50a8350b9f7fd4f6bed8774a5c3f8'
+  fn: 'paused()(bool)'
+  is: true
+  says: At the block paused() is true, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x4b301fb979a50a8350b9f7fd4f6bed8774a5c3f8'
+  file: 'BridgeEth.sol'
+  lines:
+  - 1256
+  - 1257
+  has: 'function unPause() external onlyAdmin {'
+  says: The owner can unpause it with unPause
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: admin
+  call: '0x4b301fb979a50a8350b9f7fd4f6bed8774a5c3f8'
+  fn: 'admin()(address)'
+  is: '0xb63c2e05635dbcb701820a22de28bb698b4c22a0'
+  says: The admin, an account without code, can unpause the bridge
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: unlock-paused
+  source: '0x4b301fb979a50a8350b9f7fd4f6bed8774a5c3f8'
+  file: 'BridgeEth.sol'
+  line: 1365
+  has: ') external whenNotPaused returns (bool) {'
+  says: unlock, the signed entry, runs only when the bridge is not paused
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -90,17 +140,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: signaturesValid tryRecovers (BridgeEth.sol:1418) and checks signerKey (1422), no 1271 selector; changeSignerStatus (1236) is admin-only, admin 0xb63c\u2026 is a live EOA, unPause reopens the path"
   claims: "ae851a59bb5b0791629398a122e323ec9c5ad240579905b484f6449e019eb7ea"
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unlock is whenNotPaused (line 1365) and paused() is true; unPause is onlyAdmin (line 1256) and admin() is an account without code. Every claim is backed."
+  claims: "7feedb8d2ed1cf937be4bc397a8ee1c4508cd8bb99a9ee06c863e4bc38530c80"
 related: []
 ---
 
 ## What happens
 
-BridgeEth checks an ECDSA signature in signaturesValid and accepts only an address on the signer list it keeps. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. changeSignerStatus changes who may sign.
+BridgeEth checks ECDSA signatures from its signer list before an unlock, but the bridge is paused. The admin can unpause it; then a signer that takes real code breaks unlocks. EIP-7702 delegations still work. Signers can be replaced first.
 
 ## Evidence
 
 - [signaturesValid](https://etherscan.io/address/0x4b301fb979a50a8350b9f7fd4f6bed8774a5c3f8#code) recovers the signature with ECDSA and accepts only an address on the signer list it keeps; the code never asks that account.
-- [changeSignerStatus](https://etherscan.io/address/0x4b301fb979a50a8350b9f7fd4f6bed8774a5c3f8#code) changes who may sign; only a role holder can call it.
+- [changeSignerStatus and unPause](https://etherscan.io/address/0x4b301fb979a50a8350b9f7fd4f6bed8774a5c3f8#code) change who may sign and unpause the bridge, which is paused; a role holder and the admin can call them.
 
 ## Reviewer notes
 
@@ -112,7 +168,7 @@ signaturesValid (BridgeEth.sol, line 1406) recovers a signer on line 1418 and te
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: paused() is true, so unlock, the signed entry (line 1365, whenNotPaused), reverts at line 743. The admin, an account without code that has not sent a transaction (presumed live), can unpause with unPause (line 1256); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -120,3 +176,4 @@ signaturesValid (BridgeEth.sol, line 1406) recovers a signer on line 1418 and te
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

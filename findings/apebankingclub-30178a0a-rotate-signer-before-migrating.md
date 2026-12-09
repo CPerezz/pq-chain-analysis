@@ -4,7 +4,7 @@ format: 2
 title: 'ApeBankingClub: replace a signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: "The signed presale ended. A live administrator can start a new window before rotating the validator."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -71,6 +71,99 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-1
+  source: '0x30178a0a600830b26c5734779c0a2967cfd392b8'
+  file: contracts/ApeBankingClub.sol
+  line: 794
+  has: presaleConfig_.startTime.add(presaleConfig_.duration)
+  says: Presale enforces its end time
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-2
+  source: '0x30178a0a600830b26c5734779c0a2967cfd392b8'
+  file: contracts/ApeBankingClub.sol
+  line: 384
+  has: onlyRole(DEFAULT_ADMIN_ROLE)
+  says: A default administrator may change the window
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-3
+  source: '0x30178a0a600830b26c5734779c0a2967cfd392b8'
+  file: contracts/ApeBankingClub.sol
+  line: 389
+  has: presaleConfig = PresaleConfig
+  says: The setter replaces the presale configuration
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-4
+  call: '0x30178a0a600830b26c5734779c0a2967cfd392b8'
+  fn: presaleConfig()(uint256,uint256,uint256,uint256)
+  is:
+  - 100000000000000000
+  - 68400
+  - 20
+  - 1640264400
+  says: Stored price, duration, wallet limit and start time
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-5
+  call: '0x30178a0a600830b26c5734779c0a2967cfd392b8'
+  fn: getRemainingTokens()(uint256)
+  is: 9253
+  says: Positive inventory remains
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-6
+  call: '0x30178a0a600830b26c5734779c0a2967cfd392b8'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0x46df11d3648cb49bf4076459453f3fa5694fc316'
+  is: true
+  says: The owner is a default administrator
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-7
+  call: '0x30178a0a600830b26c5734779c0a2967cfd392b8'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x21702c8af46127c7fa207f89d0b0a8441bb32959a0ac7df790e9ab1a25c98926'
+  - '0x46df11d3648cb49bf4076459453f3fa5694fc316'
+  is: true
+  says: The owner also holds the validator role
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
+- id: guard-8
+  call: '0x30178a0a600830b26c5734779c0a2967cfd392b8'
+  fn: owner()(address)
+  is: '0x46df11d3648cb49bf4076459453f3fa5694fc316'
+  says: The owner at the block
+  for:
+  - what
+  - justification
+  - evidence-1
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -78,17 +171,23 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a85-9399, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The stored start plus duration precedes the block. The owner holds the admin and validator roles, and positive sale inventory remains."
+  claims: "ccec228e64fb5cd743b8c25ed2e263d8d80ad59fa46a2c55f45c53934a13e9f1"
 related: []
 ---
 
 ## What happens
 
-ApeBankingClub checks an ECDSA signature in isValidated and accepts only a holder of its signing role. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. grantRole changes who may sign.
+ApeBankingClub rejects signed presale mints because its presale window ended. An administrator can set a new window and grant a replacement validator the signing role. If the signer then takes real code its ECDSA signatures fail; an EIP-7702 delegation still works.
 
 ## Evidence
 
-- [isValidated](https://etherscan.io/address/0x30178a0a600830b26c5734779c0a2967cfd392b8#code) recovers the signature with ECDSA and accepts only a holder of its signing role; the code never asks that account.
+- The [presale](https://etherscan.io/address/0x30178a0a600830b26c5734779c0a2967cfd392b8#code) rejects mints after its start time plus its duration. The administrator can change both.
 - [grantRole](https://etherscan.io/address/0x30178a0a600830b26c5734779c0a2967cfd392b8#code) changes who may sign.
 - The address recovered in its latest signature check on record is [0x5abe…7eeb](https://etherscan.io/address/0x5abee4f82021a1d3a762d876ce78b2af67187eeb), an account without code.
 
@@ -102,7 +201,7 @@ isValidated (contracts/ApeBankingClub.sol, line 683) recovers a signer on line 6
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-02-05, recovering 0x5abe…7eeb; 22 transactions called the address in the 90 days before the block.
+- Presale ended at timestamp 1640332800. The collection has 9,253 unreserved places left; the owner holds both admin and validator roles.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -110,3 +209,4 @@ isValidated (contracts/ApeBankingClub.sol, line 683) recovers a signer on line 6
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: checked the signed path at the card block and recorded its reopening condition.
