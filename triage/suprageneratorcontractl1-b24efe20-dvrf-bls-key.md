@@ -1,7 +1,7 @@
 ---
 id: suprageneratorcontractl1-b24efe20-dvrf-bls-key
 format: 2
-title: Supra dVRF checks its rounds with a BLS key a quantum computer can recover
+title: Supra dVRF checks its rounds with a BLS key a classical attacker can recover
 status: candidate
 severity: MEDIUM
 justification: A recovered key reveals request outputs early; replacing BN254 requires a contract upgrade.
@@ -53,6 +53,13 @@ checks:
   has: "(checkSuccess, callSuccess) = BLS.verifySingle("
   says: a round is accepted when its BLS signature verifies against the stored public key
   for: [what, evidence-1]
+- id: router-callback
+  source: "0x23726e27ec79d421cf58c815d37748afcafec9e4"
+  file: src/SupraRouterContract.sol
+  lines: [168, 179]
+  has: "(bool success, bytes memory data) = _clientContractAddress.call("
+  says: the router calls the client address the caller passed, keeping no client list
+  for: [notes]
 - id: pairing
   source: "0x343027e1b7fa744679cd2596b2f7b4c823d939b1"
   file: BLS.sol
@@ -121,9 +128,9 @@ related: []
 
 ## What happens
 
-Supra's dVRF generator delivers random numbers to clients through Supra's router only with a BN254 BLS signature
-from one stored key. A quantum computer recovers that key and computes every round in advance; BLS signatures are
-unique, so it learns rounds early but cannot choose them.
+Supra's dVRF generator returns random numbers to clients through Supra's router only with a BN254 BLS signature
+from one stored key. An attacker with classical computing recovers that key and computes every round early; BLS signatures
+are unique, so it learns rounds ahead but cannot choose them.
 
 ## Evidence
 
@@ -145,12 +152,16 @@ the router's generator, so their callbacks are refused.
 
 - Block 26,588,000: owner, the first word of publicKey, the router's generator slot.
 - XATU: no call in the 90 days to the block; #365 puts the last at block 25,209,631.
+- Consumers: rngCallback (SupraRouterContract.sol 168-179) calls the client address the caller supplied and keeps no
+  list; the router emits no event, so its clients cannot be enumerated from state or logs, and no payout was established.
 
 ### Questions
 
-- Which of the router's callback contracts pay on a round, what loss does foresight permit, and how much do they hold? Impact remains unestablished.
+- Which client contracts the router has served, whether any pays out on a round, and what foresight of that round would take? The router takes the client address with each callback and keeps no client list or event, so no client can be named from its state; impact stays empty until a consumer is named.
 
 ### History
 
 - 2026-12-09: filed from issue #383 (beacon contracts #365 left out) by parithosh:01a257ba-645f.
 - 2026-12-09: LOW to MEDIUM at severity steps 2-3: the post-quantum fix requires an upgrade, not just a key rotation. Consumer impact remains open.
+- 2026-12-09: the consumer question restated after reading the router: clients are passed in per callback with no list and
+  no event, so no paying consumer can be named from the chain; the card stays a candidate with impact empty.

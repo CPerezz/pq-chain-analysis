@@ -1,8 +1,8 @@
 ---
 id: sp1verifiergateway-397a5f7f-sp1-gateway-route
 format: 2
-title: SP1 gateway sends proofs to a BN254 verifier a quantum computer can fool
-status: candidate
+title: SP1 gateway routes proofs to a BN254 verifier classical attacks can fool
+status: confirmed
 severity: MEDIUM
 justification: Forged proofs pass for every contract behind it; the fix is a new route, a freeze and new proofs.
 category: classical-exposure
@@ -143,14 +143,20 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: route-v6 and v6-pairing settle it: the open v6.1.0 route 0x4388a21c\u21920xb69f\u2026f4e2 ends in the BN254 pairing (Groth16Verifier.sol:557) and routed-tx shows a proof passing through it"
   claims: "0463a47ae03a426bc286bab2fa13481846eec0303cd2593ff15bb91f32e118cc"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The v6.1.0 route is open and ends in the BN254 pairing; the v5.0.0 route is frozen; only the owner adds or freezes routes, and it is a Safe with threshold 2. Freezing alone does not fix it: a post-quantum verifier is new software and every consumer's prover must produce new proofs, so MEDIUM."
+  claims: "5742ac2824caaf6406b041ed023025029427b2662a5b4161b766a02496c5d802"
 related: []
 ---
 
 ## What happens
 
 Succinct's SP1 gateway sends each proof to the verifier its first bytes name. Its open v6.1.0 route ends in a Groth16
-check over BN254, which a quantum computer can forge with the setup's secret. A forged proof then passes for every
-contract that trusts this gateway.
+check over BN254, which an attacker with classical computing forges with the setup's trapdoor. A forged proof then
+passes for every contract that trusts this gateway.
 
 ## Evidence
 
@@ -176,10 +182,11 @@ v5.0.0 verifier's card is.
 - Block 26,588,000: both routes, the owner, its threshold and four consumer getters. Activity in the header is the finder's XATU count; the per-consumer counts were not independently reproduced here.
 - Value: nothing held; basis escrow, as what a forged proof releases sits with the callers.
 
-### Questions
-
-- Is the owner freezing routes a setting (LOW), or does the need for a post-quantum verifier and new proofs make it MEDIUM?
-
 ### History
 
 - 2026-12-09: filed from issue #339 (SP1 verifier gateway) by parithosh:01a257ba-645f.
+- 2026-12-09: the rating question settled at MEDIUM, not LOW: a route change is a setting, but freezing the BN254 routes
+is only half the fix. A post-quantum verifier is new software from Succinct, each consumer's prover must then produce
+new proofs, and the consumers must repoint what they trust; AGENTS.md treats that as not a simple update.
+- 2026-12-09: confirmed at block 26,588,000: the v6.1.0 route is open and ends in the BN254 pairing, the v5.0.0 route is
+frozen, the owner is a Safe with threshold 2, and the fix needs new prover software and several parties, so MEDIUM.

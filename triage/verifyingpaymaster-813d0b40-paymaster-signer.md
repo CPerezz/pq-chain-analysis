@@ -33,6 +33,46 @@ impact:
 action: Upgrade the implementation so that it verifies sponsor signatures with a post-quantum scheme.
 evidence_level: source
 checks:
+- id: origin-gate
+  source: '0x084d630715520df7be84ed75cf7b5b4744669868'
+  file: 'src/VerifyingPaymaster.sol'
+  lines: [192, 196]
+  has: 'ISenderRegistry(allowedSenderRegistryAddress).isAllowedSender(tx.origin), SenderNotAllowed(tx.origin)'
+  says: 'a sponsorship is refused unless the transaction origin is allowed in the sender registry'
+  for:
+  - what
+  - notes
+- id: registry-owner
+  call: '0xf37b4b630927341b06bc1b1d0e8b693827f823a3'
+  fn: 'owner()(address)'
+  is: '0x4f0cf2a1d11de183e989ff6287cc0973670f0583'
+  says: 'the sender registry has the same owner as the paymaster, so one key decides who may submit'
+  for:
+  - notes
+- id: registry-signer-denied
+  call: '0xf37b4b630927341b06bc1b1d0e8b693827f823a3'
+  fn: 'isAllowedSender(address)(bool)'
+  args: ['0x39672a635902b0bcef20a20a986064f2fcb1c3ee']
+  is: false
+  says: 'the sponsor signer itself is not an allowed origin'
+  for:
+  - notes
+- id: registry-owner-denied
+  call: '0xf37b4b630927341b06bc1b1d0e8b693827f823a3'
+  fn: 'isAllowedSender(address)(bool)'
+  args: ['0x4f0cf2a1d11de183e989ff6287cc0973670f0583']
+  is: false
+  says: 'the owner is not an allowed origin'
+  for:
+  - notes
+- id: registry-updatable
+  source: '0x084d630715520df7be84ed75cf7b5b4744669868'
+  file: 'src/VerifyingPaymaster.sol'
+  line: 118
+  has: 'function updateAllowedSenderRegistryAddress(address newAllowedSenderRegistryAddress) external onlyOwner {'
+  says: 'the owner can point the gate at another registry, so the gate is a reopening condition'
+  for:
+  - notes
 - id: published-signer
   call: '0x0000000000000000000000000000000000000001'
   data: '0xe6e5aeb581c55753f675564e13b6752ba7333951998653a125bf4273e838adaa000000000000000000000000000000000000000000000000000000000000001c785acd0429e79e41a860a24b2f1431205e24582c25517efca6b8b8ab83c2156e5bf552e5a12e66c8a63ad098efcf9b49ecbea385b978540039189e34589a1cea'
@@ -144,7 +184,8 @@ The address is an ERC-1967 proxy to VerifyingPaymaster 0x084d630715520df7be84ed7
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588900.
+- 2026-12-09: the gate re-read: tx.origin must be allowed by registry 0xf37b..., whose owner is the paymaster's owner; the registry is unverified, exposes no list, and answers false for the signer, the owner and the historical sender, so no allowed origin can be named from the chain or verified source.
 
 ### Questions
 
-- Which currently allowed sender can submit a forged sponsorship, and is its key exposed? The historical sender is no longer allowed; impact remains empty pending this guard.
+- Which origin the sender registry allows cannot be read: the registry 0xf37b... is unverified and has no enumerable getter, and the signer, the owner and the historical sender all answer false at the block. Its owner, the paymaster's owner, alone can say whether any is allowed; impact stays empty until one is named.
