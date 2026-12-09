@@ -2,7 +2,7 @@
 id: trustlinqadminguard-f9b0115f-fixed-signer
 format: 2
 title: Vault factory guard's approvals stop if its fixed approver key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer key's account takes real code; it is fixed in the code.
 category: migration-notice
@@ -39,7 +39,7 @@ checks:
   line: 416
   has: "if (recoverError != ECDSA.RecoverError.NoError || signer != i_approver) {"
   says: an approval recovers with ECDSA and requires the approver
-  for: [what, evidence-1]
+  for: [what, evidence-1, notes]
 - id: signed-other-key
   call: "0xf9b0115fb730a1267d025fe6530faa314822ae9c"
   data: "0x82d1e5d301010101010101010101010101010101010101010101010101010101010101010000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf000000000000000000000000000000000000000000000000000000006b18cd9000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000041dfc0538a86d971aaab9f73275dd0af40d966afffb6b901cf7c10dcb1f87314d778b15891869b94bff70b04e849f62817e05106d112da10147ff06bc0b8fe28451b00000000000000000000000000000000000000000000000000000000000000"
@@ -70,18 +70,18 @@ checks:
   line: 69
   has: "address public immutable i_approver; // Key 2."
   says: the approver is an immutable
-  for: [what, justification, evidence-2]
+  for: [what, justification, evidence-2, notes]
 - id: factory-admin
   call: "0xe71977579928f2dda98132b60a27aa3d14e57f1f"
   fn: "getAdmin()(address)"
   is: "0xf9b0115fb730a1267d025fe6530faa314822ae9c"
   says: the guard is its factory's admin
-  for: [what, evidence-2]
+  for: [what, evidence-2, notes]
 - id: admin-change
   selector: "0xe71977579928f2dda98132b60a27aa3d14e57f1f"
   fn: "createChangeAdminProposal(address)"
   says: the factory can change its admin by proposal
-  for: [action]
+  for: [action, notes]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -96,7 +96,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: createVault and approveAdd require tryRecover == immutable i_approver (416); the guard is the factory's admin, which the factory can change by proposal."
+  claims: "b9e3440f06f68a09b8f660ca9354c615f136e069d25f0dfe8f09fdd3e81994e4"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: jollyelfpool-27ee25a7-rotate-signer-before-migrating
 format: 2
 title: Prize pool's award redemptions stop if its award signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the award signer's account takes real code that answers no ERC-1271; the owner can set another signer.
 category: migration-notice
@@ -39,21 +39,21 @@ checks:
   line: 333
   has: "} else if (!SignatureChecker.isValidSignatureNow(awardSigner, awardDigest(award), signature)) revert InvalidAward();"
   says: a prize award needs the award signer's signature, checked with SignatureChecker
-  for: [what, evidence-1]
+  for: [what, evidence-1, notes]
 - id: ecdsa-then-1271
   source: "0x27ee25a764af990aade34f5c2e9ab19251b68390"
   file: "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol"
   lines: [25, 28]
   has: "isValidERC1271SignatureNow(signer, hash, signature);"
   says: SignatureChecker 4.9 tries ECDSA, then ERC-1271
-  for: [what, justification]
+  for: [what, justification, notes]
 - id: setter
   source: "0x27ee25a764af990aade34f5c2e9ab19251b68390"
   file: "JollyElfPool.sol"
   line: 114
   has: "function setAwardSigner(address next) external onlyOwner {"
   says: the owner replaces the award signer
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: setter-owner
   call: "0x27ee25a764af990aade34f5c2e9ab19251b68390"
   data: "0x6da74620000000000000000000000000000000000000000000000000000000000000dead"
@@ -89,6 +89,20 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: setter-epoch
+  source: "0x27ee25a764af990aade34f5c2e9ab19251b68390"
+  file: JollyElfPool.sol
+  line: 118
+  has: "emit AwardSignerChanged(previous, next, ++signerEpoch);"
+  says: setting a new award signer starts a new signer epoch
+  for: [notes]
+- id: both-branches
+  source: "0x27ee25a764af990aade34f5c2e9ab19251b68390"
+  file: JollyElfPool.sol
+  line: 332
+  has: "!SignatureChecker.isValidSignatureNow(awardSigner, tokenAwardDigest(award, amount), tokenSignature)) revert InvalidAward();"
+  says: an ERC-20 prize's award is checked against the same award signer, so no redemption skips it
+  for: [notes, what]
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -99,7 +113,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both award branches check SignatureChecker against awardSigner (332-333: ECDSA, then ERC-1271); setAwardSigner is the owner's (114), accepted on chain."
+  claims: "5d19670699f5790beadf07b3920f4b1eb99ea94c546e3028904ae2289e0f2459"
 related: []
 ---
 

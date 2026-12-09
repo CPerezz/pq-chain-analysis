@@ -2,7 +2,7 @@
 id: contract-0e35f76b-signed-shortcut-lost
 format: 2
 title: Account key loses signed batches if its own account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the key's account takes real code; that account can still call executeBySender directly.
 category: migration-notice
@@ -37,20 +37,20 @@ checks:
   bytecode: "0x0fe32a0323223abeb91cab533eed1f317458f6b4"
   has: "60015afa"
   says: the code calls the ecrecover precompile
-  for: [what, evidence-1]
+  for: [what, evidence-1, notes]
 - id: signed-tx
   tx: "0xf7b222732ee6f60429914c424adfffcb470b061b8f19068c2426a92dab809589"
   to: "0x0000000071727de22e5e9d8baf0edac6f37da032"
   ok: true
-  says: a real signed execute (0x6171d1c9) through validateUserOp succeeded; its trace shows the precompile returning the key 0x7a21...2614
-  for: [what, evidence-1]
+  says: a real user operation that deployed the account, ran a signed execute (0x6171d1c9) and then validateUserOp succeeded
+  for: [what, evidence-1, notes]
 - id: direct-key
   call: "0x0e35f76b8a05d0405915003f95f5baff76249948"
   data: "0xabc5345e00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
   from: "0x7a21ddbf6a56e5a7bd0c6040dc12b68d064a2614"
   is: "0x"
   says: the key can call executeBySender directly
-  for: [what, evidence-2, justification, action]
+  for: [what, evidence-2, justification, action, notes]
 - id: direct-other
   call: "0x0e35f76b8a05d0405915003f95f5baff76249948"
   data: "0xabc5345e00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
@@ -62,21 +62,35 @@ checks:
   code: "0x7a21ddbf6a56e5a7bd0c6040dc12b68d064a2614"
   is: "empty"
   says: the key is a plain account
-  for: [justification]
+  for: [justification, notes]
 - id: execute-sel
   selector: "0x0fe32a0323223abeb91cab533eed1f317458f6b4"
   fn: "execute((address,uint256,bytes)[],bytes)"
   says: the account has Ambire's signed execute
-  for: [what]
+  for: [what, notes]
 - id: ebs-sel
   selector: "0x0fe32a0323223abeb91cab533eed1f317458f6b4"
   fn: "executeBySender((address,uint256,bytes)[])"
   says: and executeBySender
-  for: [evidence-2]
+  for: [evidence-2, notes]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: signed-other-key
+  call: "0x0e35f76b8a05d0405915003f95f5baff76249948"
+  data: "0x6171d1c90000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000042e7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1c01000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "INSUFFICIENT_PRIVILEGE"
+  says: a batch signed (EthSign mode) by a key with no privilege is refused, so execute checks the recovered signer's privilege
+  for: [what, evidence-1, notes]
+- id: privilege
+  call: "0x0e35f76b8a05d0405915003f95f5baff76249948"
+  fn: privileges(address)(bytes32)
+  args: ["0x7a21ddbf6a56e5a7bd0c6040dc12b68d064a2614"]
+  is: "0x0000000000000000000000000000000000000000000000000000000000000002"
+  says: the key 0x7a21...2614 holds a privilege on the account
+  for: [what, evidence-1, evidence-2, notes]
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -87,7 +101,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Ambire-style clone: an EthSign batch from an unprivileged key reverts INSUFFICIENT_PRIVILEGE; the key holds privilege 2 and executeBySender from it succeeds at the block."
+  claims: "b36d9bddc45be961e203546e9cabb9e6ac22155367168966173da1ceb6d9bc25"
 related: []
 ---
 
@@ -98,8 +118,8 @@ can also call executeBySender directly. If the key's account takes real code, on
 
 ## Evidence
 
-- [A real signed batch](https://etherscan.io/tx/0xf7b222732ee6f60429914c424adfffcb470b061b8f19068c2426a92dab809589)
-  recovered the key with the ecrecover precompile.
+- [execute](https://etherscan.io/address/0x0e35f76b8a05d0405915003f95f5baff76249948#code) recovers a signed batch's signer with
+  ecrecover and refuses a key with no privilege; this account's key holds one.
 - [The account](https://etherscan.io/address/0x0e35f76b8a05d0405915003f95f5baff76249948#code) accepts executeBySender from that key, a plain account, and
   refuses anyone else.
 
@@ -108,8 +128,9 @@ can also call executeBySender directly. If the key's account takes real code, on
 ### Mechanism
 
 The address is an EIP-1167 clone of unverified code `0x0fe32a03` whose selectors are Ambire's (execute, executeBySender,
-executeBySelf, setAddrPrivilege, validateUserOp, isValidSignature). In the real user operation cited, both validateUserOp
-and execute STATICCALL the precompile, which returns the key `0x7a21ddbf`; executeBySender from that key succeeds at the
+executeBySelf, setAddrPrivilege, validateUserOp, isValidSignature). The key `0x7a21ddbf` holds a privilege here, and an
+EthSign batch signed by an unprivileged key reverts INSUFFICIENT_PRIVILEGE, so a signed batch recovers its signer with
+the precompile and requires a privileged key; the real user operation cited ran one; executeBySender from that key succeeds at the
 block. Under EIP-8151 a key whose account has real code is not recovered, so only its signed batches stop. Same
 reasoning as the filed `ambireaccount-b4a59669-signed-shortcut-lost`, for another implementation.
 
@@ -123,3 +144,4 @@ reasoning as the filed `ambireaccount-b4a59669-signed-shortcut-lost`, for anothe
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the deployed code (task #534).
+- 2026-12-09: checked by parithosh:01a257b2-46d3: the key recovered in the cited trace could not be re-read (no trace through the gateway), so the signed path now rests on a privilege read and a refused batch signed by another key.

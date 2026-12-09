@@ -2,7 +2,7 @@
 id: bluebuycallback-39a02dbc-signed-shortcut-lost
 format: 2
 title: Morpho buy callback's signed authorizations stop if its owner takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A loss of the signed way only, and only if the owner moves its account to real code; the direct call stays.
 category: migration-notice
@@ -39,14 +39,14 @@ checks:
   line: 59
   has: "require(signer != address(0) && signer == authorization.authorizer && signer == OWNER, InvalidSignature());"
   says: setAuthorizationWithSig recovers the signer with ecrecover and requires the owner
-  for: [what, evidence-1]
+  for: [what, evidence-1, notes]
 - id: direct
   source: "0x39a02dbc3a90c3e0347bfd5f32e38e5846f2e4e0"
   file: "lib/midnight/src/periphery/blue-buy-callback/BlueBuyCallback.sol"
   lines: [43, 44]
   has: "require(msg.sender == OWNER, NotOwner());"
   says: setAuthorization does the same for the owner by a direct call
-  for: [what, evidence-2, action]
+  for: [what, evidence-2, action, notes]
 - id: direct-owner
   call: "0x39a02dbc3a90c3e0347bfd5f32e38e5846f2e4e0"
   data: "0xeecea000000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000001"
@@ -66,7 +66,7 @@ checks:
   fn: "OWNER()(address)"
   is: "0x9950f6baca452b5cffc16ffaccfb529bb00afc80"
   says: the owner is 0x9950...fc80
-  for: [evidence-2]
+  for: [evidence-2, notes]
 - id: owner-code
   code: "0x9950f6baca452b5cffc16ffaccfb529bb00afc80"
   is: "empty"
@@ -82,6 +82,13 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: owner-immutable
+  source: "0x39a02dbc3a90c3e0347bfd5f32e38e5846f2e4e0"
+  file: lib/midnight/src/periphery/blue-buy-callback/BlueBuyCallback.sol
+  line: 30
+  has: "address public immutable OWNER;"
+  says: the owner is an immutable
+  for: [notes]
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -92,7 +99,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setAuthorizationWithSig requires ecrecover == immutable OWNER (line 59); setAuthorization takes OWNER's direct call (43-44), accepted on chain, refused to others."
+  claims: "751781d30ef48719b85003bf99cc3cca2410493ff9a8c6ed781962ed7cd5cac2"
 related: []
 ---
 

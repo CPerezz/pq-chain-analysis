@@ -2,7 +2,7 @@
 id: farmtreasury-7e8adc93-rotate-signer-before-migrating
 format: 2
 title: Farm treasury's signed redemptions stop if its signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer key's account takes real code; the owner can set another signer.
 category: migration-notice
@@ -39,7 +39,7 @@ checks:
   line: 111
   has: "if (recoverError != ECDSA.RecoverError.NoError || recovered != signer) revert InvalidSignature();"
   says: redeem recovers the platform's signature with ECDSA and requires the stored signer
-  for: [what, evidence-1]
+  for: [what, evidence-1, notes]
 - id: signed-other-key
   call: "0x7e8adc93b6b5b16debeb2d786cb2497f329a8349"
   data: "0x3cf3e6640000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf00000000000000000000000000000000000000000000000000000000713fb30000000000000000000000000000000000000000000000000000000000713fb30000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000041e08fa805c42f90c9267e5e52d0a67ed5f380625425ff9dcca227385844b162997d5c8045d781558127c38a223d5a11fde9c8bf87454bcba4334848edc2c9b4251b00000000000000000000000000000000000000000000000000000000000000"
@@ -64,7 +64,7 @@ checks:
   line: 147
   has: "function setSigner(address newSigner) external onlyOwner {"
   says: the owner replaces the signer
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: setter-other
   call: "0x7e8adc93b6b5b16debeb2d786cb2497f329a8349"
   data: "0x6c19e783000000000000000000000000000000000000000000000000000000000000dead"
@@ -95,6 +95,13 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: no-renounce
+  source: "0x7e8adc93b6b5b16debeb2d786cb2497f329a8349"
+  file: src/FarmTreasury.sol
+  lines: [165, 166]
+  has: "revert RenounceDisabled();"
+  says: renouncing ownership always reverts, so the owner can always rotate the signer
+  for: [notes, justification]
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -105,7 +112,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeem requires ECDSA.tryRecover == stored signer (line 111); setSigner is the owner's (147), accepted on chain; renounceOwnership always reverts (165-166)."
+  claims: "78401900848fe7be7e1b4a0f32d5cbccc7774c3cfadd96b7368a6eac42cbe5af"
 related: []
 ---
 

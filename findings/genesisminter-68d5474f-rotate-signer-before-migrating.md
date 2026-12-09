@@ -2,7 +2,7 @@
 id: genesisminter-68d5474f-rotate-signer-before-migrating
 format: 2
 title: License sale's whitelisting stops if its code signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the code signer's account takes real code; the owner can set another signer.
 category: migration-notice
@@ -39,7 +39,7 @@ checks:
   lines: [113, 115]
   has: "if (error != ECDSA.RecoverError.NoError || signer != codeSigner) {"
   says: whitelist recovers the code signer's signature with ECDSA and requires the stored codeSigner
-  for: [what, evidence-1]
+  for: [what, evidence-1, notes]
 - id: whitelist-foreign
   call: "0x68d5474feba4ce6511e69c5c34142adb1002271a"
   data: "0xdef37408000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000004179be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f8179800000000000000000000000000000000000000000000000000000000000000011b00000000000000000000000000000000000000000000000000000000000000"
@@ -53,14 +53,14 @@ checks:
   from: "0x000000000000000000000000000000000000dead"
   reverts_with: "0x584a7938"
   says: a wallet that is not whitelisted cannot buy (NotWhitelisted)
-  for: [what]
+  for: [what, notes]
 - id: set-signer
   source: "0x68d5474feba4ce6511e69c5c34142adb1002271a"
   file: src/sale/GenesisMinter.sol
   line: 89
   has: "function setCodeSigner(address signer) external onlyOwner {"
   says: the owner sets the code signer
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: set-signer-owner
   call: "0x68d5474feba4ce6511e69c5c34142adb1002271a"
   data: "0xae5e424f000000000000000000000000000000000000000000000000000000000000dead"
@@ -107,6 +107,20 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: launch-owner
+  source: "0x68d5474feba4ce6511e69c5c34142adb1002271a"
+  file: src/sale/GenesisMinter.sol
+  line: 187
+  has: "function launch(IGenesisBank bank) external onlyOwner {"
+  says: launch, which moves the raised ETH on, is the owner's and takes no signature
+  for: [notes]
+- id: withdraw-owner
+  source: "0x68d5474feba4ce6511e69c5c34142adb1002271a"
+  file: src/sale/GenesisMinter.sol
+  line: 227
+  has: "function withdrawTeamShare() external onlyOwner {"
+  says: withdrawTeamShare is the owner's and takes no signature
+  for: [notes]
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -117,7 +131,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelist requires tryRecover == codeSigner (113-115); mint needs a whitelist; setCodeSigner is the owner Safe's (89), accepted on chain; ETH leaves by owner-only calls."
+  claims: "373f9ba2570ad12b6cf86e04117c9a477e91cf0cbc9bdef9893437a07f381cf6"
 related: []
 ---
 

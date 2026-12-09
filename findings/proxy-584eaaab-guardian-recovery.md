@@ -1,29 +1,29 @@
 ---
-id: proxy-0eef9ff2-guardian-recovery
+id: proxy-584eaaab-guardian-recovery
 format: 2
-title: Argent wallet's two exposed guardians meet its 2-of-4 majority
-status: candidate
+title: Argent wallet's exposed guardian majority can replace its owner
+status: confirmed
 severity: MEDIUM
-justification: Two of the wallet's four guardians have already signed transactions; forging those two meets the 2-of-4 majority.
+justification: One already-exposed guardian meets the 1-of-2 majority needed to replace the owner and drain the wallet.
 category: quantum-exposure
 pattern: PQ-12
 study:
 as_of: 2026-12-09
 block: 26588000
 contract:
-  address: "0x0eef9ff29a845403dc29ed4501ccffe406a16728"
+  address: "0x584eaaabf2e13f5542b03548021a292b8f5da423"
   name: "Proxy"
   project: "argent"
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x0eef9ff29a845403dc29ed4501ccffe406a16728#code
-  proxy_of: "0xb6d64221451edbac7736d4c3da7fc827457dec03"
-  copies: 15335
-  family: "0x0b44c9be520023d9f6091278e7e5a8853257eb9fb3d78e6951315df59679e3b2"
+  code_url: https://etherscan.io/address/0x584eaaabf2e13f5542b03548021a292b8f5da423#code
+  proxy_of: "0x29b94b045a0b828d9eb99136a16d97c7ff3d2600"
+  copies: 2660
+  family: "0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801"
   upgradeable: "no"
   admin: "none"
 value:
-  usd: 36881
+  usd: 5354
   whose: users
   basis: held
 activity:
@@ -49,25 +49,25 @@ checks:
   says: a contract guardian counts only through the ECDSA signature of its owner, so no guardian can be post-quantum
   for: [action, evidence-3]
 - id: impl
-  call: "0x0eef9ff29a845403dc29ed4501ccffe406a16728"
+  call: "0x584eaaabf2e13f5542b03548021a292b8f5da423"
   fn: implementation()(address)
-  is: "0xb6d64221451edbac7736d4c3da7fc827457dec03"
+  is: "0x29b94b045a0b828d9eb99136a16d97c7ff3d2600"
   says: the proxy's implementation, read from the proxy itself
   for:
   - notes
   - proxy_of
 - id: noupgrade
-  source: "0xb6d64221451edbac7736d4c3da7fc827457dec03"
+  source: "0x29b94b045a0b828d9eb99136a16d97c7ff3d2600"
   file: BaseWallet.sol
-  line: 58
-  has: address public owner;
+  line: 107
+  has: address public override owner;
   says: BaseWallet declares no upgrade function; the proxy's implementation is fixed at deployment
   for:
   - upgradeable
   - admin
   - notes
 - id: authorised
-  call: "0x0eef9ff29a845403dc29ed4501ccffe406a16728"
+  call: "0x584eaaabf2e13f5542b03548021a292b8f5da423"
   fn: authorised(address)(bool)
   args:
   - "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
@@ -77,9 +77,9 @@ checks:
   - what
   - notes
 - id: owner
-  call: "0x0eef9ff29a845403dc29ed4501ccffe406a16728"
+  call: "0x584eaaabf2e13f5542b03548021a292b8f5da423"
   fn: owner()(address)
-  is: "0xc228894219a8b919988c45685292a2f4d826a0a5"
+  is: "0x18d7172cc4481470107227ce1c2f76a147a93d70"
   says: the wallet's current owner
   for:
   - action
@@ -88,9 +88,9 @@ checks:
   call: "0x44da3a8051ba88eab0440db3779cab9d679ae76f"
   fn: guardianCount(address)(uint256)
   args:
-  - "0x0eef9ff29a845403dc29ed4501ccffe406a16728"
-  is: "4"
-  says: the wallet has four guardians
+  - "0x584eaaabf2e13f5542b03548021a292b8f5da423"
+  is: "2"
+  says: the wallet has two guardians
   for:
   - what
   - justification
@@ -98,61 +98,29 @@ checks:
   call: "0x44da3a8051ba88eab0440db3779cab9d679ae76f"
   fn: getGuardians(address)(address[])
   args:
-  - "0x0eef9ff29a845403dc29ed4501ccffe406a16728"
+  - "0x584eaaabf2e13f5542b03548021a292b8f5da423"
   is:
-  - "0x447d553ceeb35f82829f1ab9e6469379ac092aa4"
-  - "0xaca1c3cd49f9579572b3917d1106cccfc37630b3"
-  - "0x3084fd3ee1355405b5c59d920288244c0554b186"
-  - "0x6c7bf7824fcfcb8a999ce030c8ca16dd635cd87d"
-  says: the wallet's four guardians
+  - "0x0ac7f290c48ac5c10b816d6cda0c6f3be184b466"
+  - "0x8831cf5235ffc41e0a7b7c2a4389576d8a06e7cd"
+  says: the wallet's two guardians
   for:
   - what
   - justification
 - id: guardian1-nonce
-  nonce: "0x447d553ceeb35f82829f1ab9e6469379ac092aa4"
+  nonce: "0x0ac7f290c48ac5c10b816d6cda0c6f3be184b466"
   is: 0
   says: the first guardian has never signed a transaction, so its key is not shown exposed
   for:
   - notes
 - id: guardian2-nonce
-  nonce: "0xaca1c3cd49f9579572b3917d1106cccfc37630b3"
-  is: 48
+  nonce: "0x8831cf5235ffc41e0a7b7c2a4389576d8a06e7cd"
+  is: 7
   min: 1
   says: the second guardian has signed transactions, exposing its ECDSA key
   for:
   - evidence-1
   - justification
   - what
-- id: guardian3-nonce
-  nonce: "0x3084fd3ee1355405b5c59d920288244c0554b186"
-  is: 1
-  min: 1
-  says: the third guardian has signed a transaction, exposing its ECDSA key
-  for:
-  - evidence-1
-  - justification
-  - what
-- id: guardian4-code
-  code: "0x6c7bf7824fcfcb8a999ce030c8ca16dd635cd87d"
-  is: contract
-  says: the fourth guardian is a contract, signing through its own owner
-  for:
-  - notes
-  - what
-- id: guardian4-owner
-  call: "0x6c7bf7824fcfcb8a999ce030c8ca16dd635cd87d"
-  fn: owner()(address)
-  is: "0xb18469949d86c525614b41d7c39c827e02efbe8a"
-  says: the contract guardian's own owner, who signs on its behalf
-  for:
-  - notes
-  - what
-- id: guardian4-owner-nonce
-  nonce: "0xb18469949d86c525614b41d7c39c827e02efbe8a"
-  is: 0
-  says: the contract guardian's owner has never signed a transaction, so its key is not shown exposed
-  for:
-  - notes
 - id: executerecovery-src
   source: "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
   file: contracts/modules/SecurityManager.sol
@@ -191,21 +159,12 @@ checks:
   - evidence-1
   - justification
   - what
-- id: guardianowner-src
-  source: "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
-  file: contracts/modules/common/Utils.sol
-  lines: [168, 180]
-  has: function isGuardianOwner(address _guardian, address _owner) internal view returns (bool) {
-  says: a contract guardian signs through whichever address its own owner() returns
-  for:
-  - notes
-  - what
 - id: revoke-src
   source: "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
   file: contracts/modules/SecurityManager.sol
   line: 290
   has: function revokeGuardian(address _wallet, address _guardian) external onlyWalletOwnerOrSelf(_wallet) {
-  says: the owner can start revoking an exposed guardian directly
+  says: the owner can start revoking the exposed guardian directly
   for:
   - action
   - evidence-2
@@ -237,32 +196,38 @@ sources:
   verdict: reported
   rating: MEDIUM
   pattern: PQ-12
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Argent recovery needs a guardian majority recovered by ECDSA, owner signature disallowed; the exposed guardians meet it; the owner can revoke them: MEDIUM."
+  claims: "211635dcf9f64fd187c830265d7ba1c66919ab2d6d12b327c7a147db5c8e9298"
 related: []
 ---
 
 ## What happens
 
-This Argent wallet's recovery lets a majority of its guardians replace the owner with no owner signature. Two of its four guardians have already signed transactions, exposing the ECDSA keys a quantum computer would need to forge; that meets the majority.
+This Argent wallet's recovery lets a majority of its guardians replace the owner with no owner signature. One of its two guardians has already signed a transaction, exposing the ECDSA key a quantum computer would need to forge; that alone meets the majority.
 
 ## Evidence
 
 - [executeRecovery and finalizeRecovery](https://sourcify.dev/server/repo-ui/1/0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1) set a new owner from a guardian majority, recovered by ECDSA, with the owner's own signature disallowed.
-- Two of the wallet's four [guardians](https://etherscan.io/address/0x44da3a8051ba88eab0440db3779cab9d679ae76f#readContract) have signed transactions (48 and 1), exposing their keys; the 2-of-4 majority needs exactly that many.
+- One of the wallet's two [guardians](https://etherscan.io/address/0x8831cf5235ffc41e0a7b7c2a4389576d8a06e7cd) has sent 7 transactions, exposing its key; the 1-of-2 majority needs only one.
 - The owner can [revoke every guardian, which stops recovery, or move the wallet's funds out](https://sourcify.dev/server/repo-ui/1/0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1); a new guardian would still sign by ECDSA.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The proxy (implementation read live, not from a storage slot) runs BaseWallet, which declares no upgrade function, so the implementation is fixed; ArgentModule is an authorised module on the wallet. Recovery runs inside ArgentModule: executeRecovery (SecurityManager.sol line 127) is reachable only through the relayer (onlySelf), which requires, per getRequiredSignatures (ArgentModule.sol lines 91-96), a majority of guardian signatures (ceil(guardianCount/2)) and disallows the owner's signature. Each guardian signature is recovered with plain ECDSA (Utils.sol line 56); a contract guardian instead signs through whichever address its own owner() call returns (Utils.sol isGuardianOwner, lines 168-180). Once executeRecovery records a pending new owner, finalizeRecovery (SecurityManager.sol lines 140-148) is callable by anyone, with no signature, once the security period has passed, and calls BaseWallet.setOwner. The wallet has four guardians and needs 2; two EOA guardians have already sent transactions (48 and 1), exposing their keys, which alone meets the majority; the first EOA guardian and the contract guardian's own owner both show nonce 0 and are not counted. A quantum computer recovering those two exposed keys meets the wallet's 2-of-4 majority, with no need to forge the owner's key. The owner, while still in control, can revokeGuardian (line 290) and, after the security period, have anyone call confirmGuardianRevokation (line 307) to drop an exposed guardian, or use multiCall (TransactionManager.sol line 68) with its own signature to move the funds out, all while unlocked (no recovery is pending at the block read).
+The proxy's implementation (read live from the proxy, matching its own storage slot 0) runs BaseWallet, which declares no upgrade function, so the implementation is fixed; ArgentModule is an authorised module on the wallet. Recovery runs inside ArgentModule: executeRecovery (SecurityManager.sol line 127) is reachable only through the relayer (onlySelf), which requires, per getRequiredSignatures (ArgentModule.sol lines 91-96), a majority of guardian signatures (ceil(guardianCount/2)) and disallows the owner's signature. Each guardian signature is recovered with plain ECDSA (Utils.sol line 56). Once executeRecovery records a pending new owner, finalizeRecovery (SecurityManager.sol lines 140-148) is callable by anyone, with no signature, once the security period has passed, and calls BaseWallet.setOwner. The wallet has two guardians, and one of them has already sent 7 transactions, exposing its public key on chain; a quantum computer recovering that one key meets the wallet's own 1-of-2 majority, with no need to forge the owner's key or wait for it to move anywhere. The owner, while still in control, can revokeGuardian (line 290) and, after the security period, have anyone call confirmGuardianRevokation (line 307) to drop the exposed guardian; it can also use multiCall (TransactionManager.sol line 68) with its own single signature to move the wallet's funds to a safer wallet, all while the wallet is unlocked (no recovery is pending at the block read).
 
 ### Checks
 
-- Header facts: this address alone, at block 26,588,000; the family's deployer (2020-03) created this family's code.
+- Header facts: this address alone, at block 26,588,000; the family's deployer (2021-02) created this family's code. This wallet shares its implementation with the fourth family (same BaseWallet deployment).
 - Not uniform: richer wallets of this deployer were skipped as parents where the guardian majority is not shown exposed, or where the wallet runs an older module (a VersionManager) instead of ArgentModule.
 - Ruled out: the owner's own key being the forgeable one: this card is about the guardian path, which needs no owner signature at all (OwnerSignature.Disallowed) and so stays open after the owner alone migrates.
-- Undercounted, not ruled out: a guardian key that has signed only relayed (meta-)transactions shows nonce 0 on chain and is not counted as exposed here; the first EOA guardian and the contract guardian's owner (both nonce 0) are treated as not exposed on that basis, though either could still be forgeable from an off-chain signature.
+- Undercounted, not ruled out: a guardian key that has signed only relayed (meta-)transactions shows nonce 0 on chain and is not counted as exposed here; the first guardian (nonce 0) is treated as not exposed on that basis.
 - Ruled out: funds being unreachable to a fix: the wallet is not locked and no recovery is pending, so the owner's revokeGuardian and multiCall paths are both open today.
 
 ### History
