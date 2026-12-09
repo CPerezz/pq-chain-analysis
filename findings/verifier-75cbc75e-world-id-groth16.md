@@ -5,7 +5,7 @@ title: World ID group 3 insertion verifier trusts a quantum-breakable Groth16 se
 status: confirmed
 severity: MEDIUM
 justification: A quantum-recovered setup trapdoor forges these proofs; the Worldcoin owner Safe must swap the verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

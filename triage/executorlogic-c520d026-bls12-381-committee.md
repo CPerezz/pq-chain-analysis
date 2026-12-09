@@ -5,7 +5,7 @@ title: Highway bridge pays out on relayer signatures a quantum attacker could fo
 status: candidate
 severity: MEDIUM
 justification: Forged BLS12-381 relayer signatures would release the bridge escrow; the fix is an upgrade by its admin Safe.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08

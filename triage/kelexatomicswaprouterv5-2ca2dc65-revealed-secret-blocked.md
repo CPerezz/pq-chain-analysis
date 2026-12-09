@@ -1,0 +1,160 @@
+---
+id: kelexatomicswaprouterv5-2ca2dc65-revealed-secret-blocked
+format: 2
+title: Whoever sees a revealed swap secret can block this router's claim or refund
+status: candidate
+severity: CRITICAL
+justification: A blocked claim leaves the deposit to the owner, a blocked refund to the claimer later; nothing can change the router.
+category: voided-by-migration
+pattern: PQ-35
+study:
+as_of: 2026-12-08
+block: 26588000
+contract:
+  address: "0x2ca2dc65aca8aefdba7f86f8347e0d9db7864300"
+  name: "KelexAtomicSwapRouterV5"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x2ca2dc65aca8aefdba7f86f8347e0d9db7864300#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin:
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: Check claim and refund secrets without ecrecover in a new router before EIP-8151 activates, and move swaps to it.
+evidence_level: source
+checks:
+- id: scalar
+  source: "0x2ca2dc65aca8aefdba7f86f8347e0d9db7864300"
+  file: src/v5/KelexAtomicSwapRouterV5.sol
+  lines: [405, 416]
+  has: "bytes32(mulmod(s, SECP256K1_GX, SECP256K1_N))"
+  says: scalarToAddress gets the address of secret times G from ecrecover (hash 0, v 27, r = gx) and reverts on no answer
+  for: [what, evidence-1, justification]
+- id: claim-secret
+  source: "0x2ca2dc65aca8aefdba7f86f8347e0d9db7864300"
+  file: src/v5/KelexAtomicSwapRouterV5.sol
+  line: 302
+  has: "if (scalarToAddress(secret) != swap.claimCommitment) revert InvalidSecret();"
+  says: a claim reveals the claimer's secret and is accepted only if its address is the claim commitment
+  for: [what, evidence-1, justification]
+- id: claim-window
+  source: "0x2ca2dc65aca8aefdba7f86f8347e0d9db7864300"
+  file: src/v5/KelexAtomicSwapRouterV5.sol
+  lines: [298, 300]
+  has: "if (block.timestamp >= swap.timeout1 && block.timestamp < swap.timeout2) {"
+  says: claims are refused between the two deadlines and open again after the second
+  for: [evidence-2, justification]
+- id: refund-secret
+  source: "0x2ca2dc65aca8aefdba7f86f8347e0d9db7864300"
+  file: src/v5/KelexAtomicSwapRouterV5.sol
+  line: 391
+  has: "if (scalarToAddress(refundSecret) != swap.refundCommitment) revert InvalidSecret();"
+  says: a refund reveals the owner's refund secret and is checked the same way
+  for: [what, evidence-2, justification]
+- id: refund-after
+  source: "0x2ca2dc65aca8aefdba7f86f8347e0d9db7864300"
+  file: src/v5/KelexAtomicSwapRouterV5.sol
+  lines: [388, 390]
+  has: "if (block.timestamp < swap.timeout1) {"
+  says: a refund is accepted only from the first deadline on
+  for: [evidence-2, justification]
+- id: owner-deposits
+  source: "0x2ca2dc65aca8aefdba7f86f8347e0d9db7864300"
+  file: src/v5/KelexAtomicSwapRouterV5.sol
+  line: 439
+  has: "if (swap.owner != msg.sender) revert Unauthorized();"
+  says: a swap's owner is the account that locks its own funds in it
+  for: [whose]
+- id: ownerless
+  source: "0x2ca2dc65aca8aefdba7f86f8347e0d9db7864300"
+  file: src/v5/KelexAtomicSwapRouterV5.sol
+  line: 5
+  has: "ownerless, immutable"
+  says: the source declares the router ownerless and immutable
+  for: [justification, action, notes]
+- id: no-proxy
+  storage: "0x2ca2dc65aca8aefdba7f86f8347e0d9db7864300"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: the EIP-1967 implementation slot is empty, so the address is not a proxy
+  for: [upgradeable, justification]
+- id: no-upgrade
+  selector: "0x2ca2dc65aca8aefdba7f86f8347e0d9db7864300"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: the code has no upgradeTo function
+  for: [upgradeable, justification, action]
+- id: no-owner
+  call: "0x2ca2dc65aca8aefdba7f86f8347e0d9db7864300"
+  fn: "owner()(address)"
+  reverts: true
+  says: the router answers no owner
+  for: [justification, action]
+sources:
+- who: "CPerezz:01a257ad (Claude)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: reported
+  rating: CRITICAL
+reviews: []
+related: []
+---
+
+## What happens
+
+Swaps here pay the claimer, or refund the owner from the first deadline, when each reveals a secret key checked
+with ecrecover. Under EIP-8151 with EIP-7851, whoever sees a secret first can give its address real code: that
+claim or refund then fails for good.
+
+## Evidence
+
+- [The verified source](https://etherscan.io/address/0x2ca2dc65aca8aefdba7f86f8347e0d9db7864300#code) checks each
+  secret as `ecrecover(0, 27, gx, secret·gx)` and reverts when that address does not come back.
+- [Claims](https://etherscan.io/address/0x2ca2dc65aca8aefdba7f86f8347e0d9db7864300#code) are refused between the two
+  deadlines and the owner's refund opens at the first: a blocked claim leaves the deposit to the owner, a blocked
+  refund to the claimer after the second.
+
+## Reviewer notes
+
+### Mechanism
+
+`claim` is open in the READY stage before `timeout1` and again from `timeout2`; it requires `scalarToAddress(secret)`
+to equal `claimCommitment`. `refund` (the owner) and `refundWithSig` run `_executeRefund`, open from `timeout1` on,
+which requires `scalarToAddress(refundSecret)` to equal `refundCommitment`. `scalarToAddress` calls
+`ecrecover(0, 27, gx, secret·gx mod n)` and reverts when it returns zero. Each secret is the private key of the
+address it must produce. Under EIP-7851 whoever sees it before the transaction lands (the counterparty, the public
+mempool, a relayer, a builder) gives that address `0xef0101||delegate` with one authorization and one call; EIP-8151's
+`ecrecover` then returns nothing for it and that claim or refund reverts for good. A blocked claim: the owner refunds
+from `timeout1` and keeps the claimer's secret. A blocked refund: the claimer, who saw the owner's refund secret,
+claims from `timeout2`. V6's source says it closes two audit-identified design flaws of this V5.
+
+### Checks
+
+- Block 26,588,000: not a proxy, no upgrade or owner function; the source says ownerless and immutable. Held nothing.
+- Use: none by 26,591,968; created at 26,572,252 (2026-12-06) by Kelex's deployer `0x5807a52e`, which later deployed V6
+  (`0x5410a746`, its own entry).
+- Calls simulated on the node (`eth_simulateV1` on the state of block 26,588,000: an ETH swap created and set ready,
+  then each call at a later time): the claim passes before `timeout1` and from `timeout2` on and reverts between them; the owner's refund with its secret passes from `timeout1` on and reverts before; another caller's refund and a wrong secret revert.
+- Found by a scan of every block from 24,700,000 to 26,589,000 for transactions whose input holds the generator's x
+  (task #282): created after the study's code snapshot.
+
+### Questions
+
+- Which of the deployer's routers Kelex sends users to is not established; this one may be retired. It is filed as
+  its own entry on the owner's request (one per version).
+- What a blocked claimer loses on the other chain is off this contract.
+
+### History
+
+- 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
+- 2026-12-09: judged and checked (task #282); filed as its own entry on the owner's request (one per version).

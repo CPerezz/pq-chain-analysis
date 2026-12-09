@@ -5,7 +5,7 @@ title: ADI Chain PLONK verifier accepts BN254 proofs a quantum attacker could fo
 status: confirmed
 severity: MEDIUM
 justification: BN254 pairing proofs fall to a quantum attacker; MEDIUM as ADI governance can register a new verifier
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

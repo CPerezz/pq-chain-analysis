@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Forged proofs can finalize false rollup state and release bridged ETH; Rarimo's admin can register
   a new verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

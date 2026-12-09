@@ -5,7 +5,7 @@ title: 'Aligned marks proofs verified on a quantum-forgeable SP1 aggregation pro
 status: candidate
 severity: LOW
 justification: 'A forged aggregation proof marks any proof verified for apps that ask; the owner can change the SP1 verifier.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08

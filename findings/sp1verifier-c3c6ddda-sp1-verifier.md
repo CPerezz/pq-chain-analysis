@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Forged BN254 proofs pass; MEDIUM because gateway admins can add a hash-based route and freeze this
   one.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

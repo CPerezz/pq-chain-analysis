@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Forged BN254 proofs pass this immutable verifier; Succinct and consumers can reroute to a hash-based
   verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

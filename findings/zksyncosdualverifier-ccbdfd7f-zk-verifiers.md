@@ -5,7 +5,7 @@ title: ADI Chain verifier accepts BN254 proofs a quantum attacker could forge
 status: confirmed
 severity: MEDIUM
 justification: Medium because the owner, ADI governance, can register a post-quantum verifier itself.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

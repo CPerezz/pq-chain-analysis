@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: BN254 PLONK falls to a quantum attacker; ZKsync governance can repoint chains to new verifiers, so
   MEDIUM.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

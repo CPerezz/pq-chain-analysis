@@ -5,7 +5,7 @@ title: DOP shielded pool lets a quantum attacker forge Groth16 withdrawal proofs
 status: confirmed
 severity: MEDIUM
 justification: Withdrawals rest on a Groth16 BN254 proof; DOP can fix it by upgrading the pool to a hash-based verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

@@ -6,7 +6,7 @@ status: candidate
 severity: MEDIUM
 justification: False claims trigger protected protocols' responses; the owner Safe can route claims to a post-quantum
   verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study: top-callers-classification
 as_of: 2026-11-18

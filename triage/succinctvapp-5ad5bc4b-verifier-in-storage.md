@@ -5,7 +5,7 @@ title: Succinct's prover network pays out PROVE on quantum-forgeable proofs
 status: candidate
 severity: LOW
 justification: 'A forged step proof can credit any withdrawal of the PROVE deposits; the owner can repoint the stored verifier.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study:
 as_of: 2026-12-08
