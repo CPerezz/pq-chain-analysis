@@ -2,7 +2,7 @@
 id: contract-6880f6fd-fixed-gas-recovery
 format: 2
 title: Fuel v1 lets anyone prove an honest signed block invalid under EIP-8151
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: No update path, and a wrong fraud verdict pays the caller half of an honest producer's bond.
 category: breaks-at-activation
@@ -230,6 +230,12 @@ reviews:
     Caller and Producer witnesses recover nothing). Block 8 is final (committed 26,332,442; bond left at 26,425,638):
     both later refuters'' summaries called it open but agreed with the card. Two refuters agree; waits for the study lead''s
     sign-off.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runtime 0x2a74: CALL(3000, 0x01), POP, MLOAD(0xa0): the result is ignored and a zero word returns on failure, as in Witness.yulp; node checks hold"
+  claims: "54800f24519a6b92a95776e31e3a867db8639b90b608617243d2607549d80a72"
 related: []
 ---
 
@@ -263,3 +269,4 @@ Witness.yulp ecrecover (lines 120-145) writes the digest, v, r and s to memory, 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: confirmed by a second check of the runtime and every check.

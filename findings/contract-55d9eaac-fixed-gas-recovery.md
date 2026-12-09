@@ -2,7 +2,7 @@
 id: contract-55d9eaac-fixed-gas-recovery
 format: 2
 title: Owner's Provable lottery with a fixed 3,000-gas proof check can never draw
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The gas given to the proof check is a literal; the contract is no proxy and its owner has no setter
   for the check.
@@ -300,6 +300,12 @@ reviews:
   note: 're-rated: Owner-run Provable lottery: each proof recovers with a fixed 3,000 gas, no update path, so under
     EIP-8151 it can never draw; no round open and no bets; the 0.01 ETH is the owner''s fee balance (withdrawable
     with 0x155dd5ee). Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). Refuter agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runtime 0x3284: the only call to 0x01 is CALL(3000); the SELFDESTRUCT is the owner's refund-and-destruct the card names; node checks hold"
+  claims: "c8abc7996c2de0207545bdc5e36a313199ff7638582f4a530685f5925d696505"
 related: []
 ---
 
@@ -331,3 +337,4 @@ Unverified. Slot 0 holds the Provable resolver, slot 1 the connector, slot 5 the
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: confirmed by a second check of the runtime and every check.
