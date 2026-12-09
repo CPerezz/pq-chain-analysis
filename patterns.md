@@ -430,3 +430,28 @@ fix that needs new software ("Severity" in `AGENTS.md`).
 **Detection:** traced validation frames of an entry point that call `0x01`, grouped by the address recovered;
 confirmed by replaying a real bundle with code at a signer that several of its operations recover: today and with a
 7702 delegation the bundle passes, with code it reverts.
+
+## PQ-38: A funds-releasing secret published encrypted to a pre-quantum key
+
+**Category:** quantum-exposure
+
+**In words:** Publishes on chain a message encrypted to today's keys that holds the secret to withdraw funds; a quantum computer could decrypt it and withdraw.
+
+**Trigger:** user-key
+
+A contract stores or emits a ciphertext encrypted to a pre-quantum key (ECDH/ECIES over secp256k1, or X25519 over
+Curve25519) whose plaintext is a secret that authorises moving funds. The contract never reads the plaintext and
+checks no signature over it; a separate value path later honours whoever holds the secret. A quantum computer
+recovers the recipient's key from public data (a public key published on chain, or an account that has signed),
+decrypts the stored ciphertext, and replays the recovered secret on that ordinary value path. Unlike PQ-1 to PQ-4 no
+signature is recovered or checked here: the broken primitive is an encryption key and the act is decryption, not
+authentication. Unlike PQ-7 the withdrawal is honest (the real secret is recovered), so replacing the proof
+verifier does not help and the ciphertext is already permanently on chain. Unlike PQ-36 the on-chain object is a
+message, not the key itself, and the contract offers no reward for the key's secret. The pattern applies only when
+decrypting the on-chain ciphertext alone yields spend authority: a note scheme that splits a viewing key from a
+separate spending key (so decryption reveals only metadata), or that publishes no ciphertext at all, is not this.
+
+**Detection:** a contract that emits or stores a ciphertext (an `EncryptedNote`-style event, an encrypted memo) on a
+deposit or on demand, with a separate withdraw/claim path that honours a secret and verifies no signature over the
+ciphertext; confirmed by the documented ciphertext format showing the plaintext carries the withdrawal secret and
+the recipient key's scheme.
