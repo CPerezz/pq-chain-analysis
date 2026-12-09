@@ -85,10 +85,11 @@ Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x
 
 ### Questions
 
-- What does the contract release, mint or record when a proof passes?
-- Who can change the verifier it calls (immutable, an owner, a timelock)? That decides the rating.
+- Who reads the verified-intent record it keeps, and what do they release?
+- It has no owner function in its decompile and the gateway and program key are constants: only a new deployment changes the proof system.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
+- 2026-12-09: read by CPerezz:01a1f881 for #668 (decompiled with heimdall 0.9.2). Its one proof function (revert strings "Transfer validation failed in ZK proof", "Intent not verified") calls the SP1 gateway with a fixed program key and records the intent and its fields as verified; getters return them. One log in total (event 0x79da4bdd). Runtime code identical to contract-6fb90a59; no ETH. Left a candidate.
