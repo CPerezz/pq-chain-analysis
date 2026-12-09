@@ -4,7 +4,7 @@ format: 2
 title: 'This contract: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: No claim phase is open. If the owner opens one, an owner with real code breaks claims; ownership can move first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -91,6 +91,86 @@ checks:
   - evidence-3
   - justification
   - what
+- id: phase-condition
+  source: '0x1edfa7b0f52dfe566e4051847acee1acf2867493'
+  file: KreatorhoodAirdropDistributor.sol
+  lines:
+  - 91
+  - 95
+  has: if (_maxAmount == 0 || merkleRoots[_phase].length == 0) revert PhaseNotInitialized(_phase);
+  says: claim reverts for a phase that is not set up
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: phase-ended-condition
+  source: '0x1edfa7b0f52dfe566e4051847acee1acf2867493'
+  file: KreatorhoodAirdropDistributor.sol
+  line: 93
+  has: if (_claimedAmounts == _maxAmount) revert PhaseAlreadyEnded(_phase);
+  says: claim reverts for a phase that is fully claimed
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: phase-1-max
+  call: '0x1edfa7b0f52dfe566e4051847acee1acf2867493'
+  fn: maxAmounts(uint256)(uint256)
+  args:
+  - 1
+  is: 90000000000000000000000000
+  says: Phase 1 was set up for 90 million tokens
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: phase-1-claimed
+  call: '0x1edfa7b0f52dfe566e4051847acee1acf2867493'
+  fn: claimedAmounts(uint256)(uint256)
+  args:
+  - 1
+  is: 90000000000000000000000000
+  says: Phase 1 is fully claimed
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: phase-2-unset
+  call: '0x1edfa7b0f52dfe566e4051847acee1acf2867493'
+  fn: maxAmounts(uint256)(uint256)
+  args:
+  - 2
+  is: 0
+  says: Phase 2 is not set up
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: phase-setter
+  source: '0x1edfa7b0f52dfe566e4051847acee1acf2867493'
+  file: KreatorhoodAirdropDistributor.sol
+  line: 63
+  has: function initializePhase(uint256 _phase, uint256 _maxAmount) external onlyOwner {
+  says: The owner can set up a new phase
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: round-setter
+  source: '0x1edfa7b0f52dfe566e4051847acee1acf2867493'
+  file: KreatorhoodAirdropDistributor.sol
+  lines:
+  - 70
+  - 74
+  has: ) external onlyOwner {
+  says: The owner can start a round of a phase with startPhaseNewRound
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -111,13 +191,13 @@ related: []
 
 ## What happens
 
-This contract accepts a call to claim only with an ECDSA signature of its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+This airdrop distributor's claim, its only signed function, has no open phase: phase 1 is fully claimed, and the next one is not set up. The owner can open a phase; then claims need the owner's ECDSA signature, and fail if the owner takes real code. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [claim](https://etherscan.io/address/0x1edfa7b0f52dfe566e4051847acee1acf2867493#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0x1edfa7b0f52dfe566e4051847acee1acf2867493#code) changes the signer; only the owner can call it.
-- The signer at the block is [0xf4b4…98fc](https://etherscan.io/address/0xf4b4b04b9825a737b56e25703f6b1c864dcf98fc), an account without code.
+- [claim](https://etherscan.io/address/0x1edfa7b0f52dfe566e4051847acee1acf2867493#code) reverts for a phase that is not set up, fully claimed or expired, then recovers the signature with ECDSA and accepts only its owner.
+- [initializePhase, startPhaseNewRound and transferOwnership](https://etherscan.io/address/0x1edfa7b0f52dfe566e4051847acee1acf2867493#code) open a phase and change the signer; only the owner can call them.
+- Phase 1 is fully claimed and phase 2 is not set up. The signer is [0xf4b4…98fc](https://etherscan.io/address/0xf4b4b04b9825a737b56e25703f6b1c864dcf98fc), an account without code.
 
 ## Reviewer notes
 
@@ -129,7 +209,7 @@ claim (contracts/vesting/KreatorhoodAirdropDistributor.sol, line 83) recovers a 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: maxAmounts(1) equals claimedAmounts(1), so line 93 reverts, and maxAmounts(2) is 0, so line 91 reverts for the next phase. The owner, an account without code that has sent transactions, can open a phase (lines 63, 70); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -137,3 +217,4 @@ claim (contracts/vesting/KreatorhoodAirdropDistributor.sol, line 83) recovers a 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states that no claim phase is open and the owner's way to open one; migration notice and rating stand.
