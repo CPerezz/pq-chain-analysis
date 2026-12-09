@@ -6,7 +6,7 @@ status: candidate
 severity: LOW
 justification: Anyone can halt it now and its one known owner can renounce; whether a BLS-signed key submission
   reopens it is open.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study: top-callers-classification
 as_of: 2026-11-18

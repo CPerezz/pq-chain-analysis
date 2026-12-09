@@ -6,7 +6,7 @@ status: confirmed
 severity: LOW
 justification: A forged proof could release bridged ETH and tokens; a 5-of-9 Safe can switch the verifiers by a
   setting.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

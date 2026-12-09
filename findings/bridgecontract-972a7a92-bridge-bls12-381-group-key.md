@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Breaking one on-chain BLS group key releases bridge funds; only a new bridge from Gonka consensus
   fixes it.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-6
 study: top-callers-classification
 as_of: 2026-11-18

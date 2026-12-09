@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: KZG pairing check over BN254 falls to a quantum attacker; the Security Council can point proofType
   1 at a new verifier.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

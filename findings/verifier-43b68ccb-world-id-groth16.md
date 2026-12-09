@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: 'A setup trapdoor forges deletion proofs; the operator gate remains and only a Safe verifier swap
   fixes it: MEDIUM.'
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Pairing-based KZG check breaks with quantum; rated medium since Linea's Council sets verifiers and
   has retired this one
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18

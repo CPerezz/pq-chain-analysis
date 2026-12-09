@@ -8,7 +8,7 @@ title:                             # 20-80 characters, plain words: what is wron
 status: candidate                  # candidate | confirmed | reproduced | duplicate
 severity:                          # CRITICAL | HIGH | MEDIUM | LOW | INFORMATIONAL (migration notices only)
 justification:                     # up to 120 characters: why it is an issue, and why at this level
-category:                          # the pattern's: quantum-exposure | breaks-at-activation | voided-by-migration | migration-notice
+category:                          # the pattern's: quantum-exposure | classical-exposure | breaks-at-activation | voided-by-migration | migration-notice
 pattern: PQ-0                      # one id from patterns.md
 study: study-id                    # the study that flagged it, a folder in studies/; leave empty when none did
 as_of: 2026-11-18                  # the date of `block`

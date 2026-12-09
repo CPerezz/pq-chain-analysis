@@ -6,7 +6,7 @@ status: candidate
 severity: MEDIUM
 justification: A forged DNSSEC chain gives any DNS name's ENS name to the forger; only an ENS DAO vote can switch the
   verifiers off.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-10
 study:
 as_of: 2026-12-08

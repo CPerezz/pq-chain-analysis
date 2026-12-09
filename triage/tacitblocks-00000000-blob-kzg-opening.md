@@ -5,7 +5,7 @@ title: "Tacit's blocks can land with blob data a quantum computer opened falsely
 status: candidate
 severity: LOW
 justification: Blocks may publish their lists in calldata instead, and a false opening takes nothing; it can only withhold data.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-8
 study:
 as_of: 2026-12-08

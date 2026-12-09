@@ -6,7 +6,7 @@ status: confirmed
 severity: LOW
 justification: A forged KZG opening hides chain data and locks funds; low because a keccak calldata path exists
   and admins can switch.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-8
 study: top-callers-classification
 as_of: 2026-11-18

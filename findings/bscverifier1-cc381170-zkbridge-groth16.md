@@ -6,7 +6,7 @@ status: confirmed
 severity: MEDIUM
 justification: Groth16 rests on a BN254 setup trapdoor a quantum computer can recover; Polyhedra must deploy post-quantum
   verifiers.
-category: quantum-exposure
+category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
 as_of: 2026-11-18
