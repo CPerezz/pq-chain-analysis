@@ -2,9 +2,9 @@
 id: firnlogic-853ea684-bulletproof-elgamal-balances
 format: 2
 title: Older Firn logic pays withdrawals on BN254 proofs a quantum computer could forge
-status: candidate
-severity:
-justification:
+status: confirmed
+severity: LOW
+justification: "FirnBase trusts no logic address at all; nothing can currently be taken through this withdrawal proof."
 category: classical-exposure
 pattern: PQ-31
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d: 0
   last:
-impact:
-action:
+impact: liveness
+action: "Leave FirnBase's logic unset, or point it only at a post-quantum verifier if it is ever reactivated."
 evidence_level: source
 checks:
 - id: withdraw
@@ -61,6 +61,26 @@ checks:
   has: "Utils.Point memory gTemp = Utils.mapInto(\"g\");"
   says: the proof generators are hashed onto BN254, with no trusted setup
   for: [what, notes]
+- id: base-addr
+  source: "0x853ea6841c8e49a8e70d70cac6456de1bc6b0609"
+  file: FirnLogic.sol
+  line: 44
+  has: "constructor(address payable base_, address deposit_, address transfer_, address withdrawal_) {"
+  says: the immutable base address is a constructor argument, not a storage read
+  for: [notes]
+- id: base-balance
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x047ad931277c2cac84b3204dfa94c3bdf5fb8375"]
+  is: "0"
+  says: this logic's own FirnBase (from its constructor args) holds no ETH
+  for: [notes]
+- id: base-logic
+  storage: "0x047ad931277c2cac84b3204dfa94c3bdf5fb8375"
+  slot: "1"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: FirnBase's trusted logic address (slot 1) is unset; its onlyLogic functions revert for every caller
+  for: [justification, action]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -85,19 +105,23 @@ two ways and withdraws more than was deposited.
 ### Mechanism
 
 FirnLogic (FirnLogic.sol) runs deposit, transfer and withdraw against an immutable FirnBase that holds the ETH; the
-proofs (InnerProductVerifier, Utils: ecAdd 0x06, ecMul 0x07) rest on discrete logs. The current Firn proxy
-0x6cb5...b701 has its own card (firn-6cb5b67e); its storage names the same treasury 0x9f70...013b as this logic's slot
-3. Calls from 2022; none in the 90 days to the block.
+proofs (InnerProductVerifier, Utils: ecAdd 0x06, ecMul 0x07) rest on discrete logs. FirnBase's address
+(0x047a...8375) comes from this logic's own constructor arguments (Sourcify's canonical constructorArguments, not
+Blockscout's auto-decode, which is misaligned for this contract); it is the same FirnBase the sibling card
+firnlogic-324b6f1a uses (identical constructor args). FirnBase gates every state-changing function (pay, setAcc,
+setPending, ...) with `onlyLogic`, checking `msg.sender == _logic`; at the block, `_logic` (storage slot 1) is the
+zero address, so no contract -- this one, the current Firn proxy's logic, or any other -- can call them, and
+FirnBase itself holds 0 ETH. The current Firn proxy 0x6cb5...b701 (its own card, firn-6cb5b67e) points to a
+different implementation (0x30fb...44ca) than either of these two retired FirnLogic addresses.
 
 ### Checks
 
-- Block 26,588,000: the source lines and calls above; the scaffold's header facts.
+- Block 26,588,000: the source lines and calls above; the scaffold's header facts; FirnBase's balance and slot 1.
+- Sourcify's `transformationValues.constructorArguments` for this address (the canonical, non-misaligned decode).
 - Activity from XATU traces, grouped by call type.
-
-### Questions
-
-- Is this logic still the logic its base accepts, and does that base hold funds?
 
 ### History
 
 - 2026-12-09: filed from issue #416 (uncarded app users of the curve census) by parithosh:01a257ba-645f.
+- 2026-12-09: checked for #666 by CPerezz:01a257f1; closed the question (this is not the proxy's current logic,
+  and FirnBase trusts no logic address at all); rated LOW (nothing takeable now), confirmed.
