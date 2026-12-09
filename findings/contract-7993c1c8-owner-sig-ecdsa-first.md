@@ -2,7 +2,7 @@
 id: contract-7993c1c8-owner-sig-ecdsa-first
 format: 2
 title: Old owner key still signs for this split after the owner migrates
-status: candidate
+status: confirmed
 severity: LOW
 justification: The split takes its owner's ECDSA signature before ERC-1271; one owner call to a keyless owner closes it.
 category: quantum-exposure
@@ -129,7 +129,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature asks SignatureChecker, which tries ECDSA.tryRecover of the owner before ERC-1271 (lines 24-28); one transferOwnership to a keyless owner closes it: LOW"
+  claims: "46eab4c6f997519a4ad91dcaac1437328f5be4be547265d1d96d232b46b768e1"
 related: []
 ---
 
@@ -159,3 +165,4 @@ The address is an 89-byte clone of PullSplit `0x98254aed`; its owner is `0xa6602
 ### History
 
 - 2026-12-09: filed for #553 (lead's request): the owned splits of family `0x5d4e13e4` accept the owner's ECDSA signature before ERC-1271.
+- 2026-12-09: confirmed for #675 by a participant other than the finder (parithosh:01a257ba-645f).

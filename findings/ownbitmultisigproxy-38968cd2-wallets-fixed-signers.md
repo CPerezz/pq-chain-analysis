@@ -2,7 +2,7 @@
 id: ownbitmultisigproxy-38968cd2-wallets-fixed-signers
 format: 2
 title: Multisig wallet locks its funds if either of its two owners takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if an owner moves its account to real code; the owners can move the funds to another wallet first.
 category: migration-notice
@@ -78,7 +78,7 @@ checks:
   line: 107
   has: "function spend(address destination, uint256 value, uint8[] memory vs, bytes32[] memory rs, bytes32[] memory ss, bytes calldata data) external {"
   says: spend takes the signatures from any sender
-  for: [what, evidence-1]
+  for: [what, evidence-1, action]
 - id: owners
   call: "0x38968cd2ab1630c74769f7a90d173c243c6a3dcd"
   fn: getOwners()(address[])
@@ -90,7 +90,7 @@ checks:
   fn: getRequired()(uint256)
   is: "2"
   says: and needs both
-  for: [what, evidence-2]
+  for: [what, evidence-2, action]
 - id: owner1-code
   code: "0xc21dc079cf946b75b8e945489db0579e3d5c6382"
   is: empty
@@ -122,7 +122,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: spend recovers every signature with ecrecover and needs both fixed owners (getRequired 2); owners never change, so either owner migrating locks the wallet: a migration notice"
+  claims: "26895af5827b25069d87a316bb537f8c971ece3ac45dd632f42309cb0ff33b51"
 related: []
 ---
 
@@ -160,3 +166,4 @@ either owner migrating first locks the wallet.
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified implementation, as the registry's fixed-signer wallet cards (task #561).
+- 2026-12-09: confirmed for #675 by a participant other than the finder (parithosh:01a257ba-645f).

@@ -1,23 +1,23 @@
 ---
-id: depositboxerc1155-3c02fdee-bn254-group-signature
+id: depositboxerc721-7343d31e-bn254-group-signature
 format: 2
-title: SKALE bridge box releases ERC-1155 tokens on a forgeable BN254 chain signature
-status: candidate
+title: SKALE bridge box releases ERC-721 tokens on a forgeable BN254 chain signature
+status: confirmed
 severity: MEDIUM
-justification: A forged SKALE chain BLS signature on BN254 releases bridged ERC-1155 tokens; SKALE can fix it only by an upgrade.
+justification: A forged SKALE chain BLS signature on BN254 releases a bridged NFT; SKALE can fix it only by an upgrade.
 category: classical-exposure
 pattern: PQ-6
 study:
 as_of: 2026-12-08
 block: 26588000
 contract:
-  address: "0x3c02fdee8e05b6dc4d44a6555b3ff5762d03871a"
-  name: "DepositBoxERC1155"
+  address: "0x7343d31eb99fd31424bcca9f0a7eafbc1f515f2d"
+  name: "DepositBoxERC721"
   project: skale
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x3c02fdee8e05b6dc4d44a6555b3ff5762d03871a#code
-  proxy_of: "0xe45573275d130d98e35cb1f5b5f6849490ef3ec4"
+  code_url: https://etherscan.io/address/0x7343d31eb99fd31424bcca9f0a7eafbc1f515f2d#code
+  proxy_of: "0xb49a02585e2beb912027d8876dc1cdbe8f97c1a3"
   copies: 1
   family:
   upgradeable: "yes"
@@ -35,7 +35,7 @@ evidence_level: source
 primitive: bn254
 checks:
 - id: proxy
-  call: "0x3c02fdee8e05b6dc4d44a6555b3ff5762d03871a"
+  call: "0x7343d31eb99fd31424bcca9f0a7eafbc1f515f2d"
   fn: messageProxy()(address)
   is: "0x8629703a9903515818c2feb45a6f6fa5df8da404"
   says: this box takes its messages from the same SKALE message proxy as the ETH box
@@ -55,18 +55,18 @@ checks:
   says: the BLS check itself runs in SkaleVerifier, which uses the BN254 pairing on the chain's common public key
   for: [evidence-1, justification]
 - id: box-only-proxy
-  source: "0xe45573275d130d98e35cb1f5b5f6849490ef3ec4"
-  file: contracts/mainnet/DepositBoxes/DepositBoxERC1155.sol
-  lines: [116, 123]
+  source: "0xb49a02585e2beb912027d8876dc1cdbe8f97c1a3"
+  file: contracts/mainnet/DepositBoxes/DepositBoxERC721.sol
+  lines: [92, 100]
   has: "onlyMessageProxy"
   says: postMessage runs only when the message proxy calls it
   for: [what, evidence-2]
 - id: box-transfer
-  source: "0xe45573275d130d98e35cb1f5b5f6849490ef3ec4"
-  file: contracts/mainnet/DepositBoxes/DepositBoxERC1155.sol
-  line: 137
-  has: "IERC1155Upgradeable(message.token).safeTransferFrom("
-  says: the box transfers the token and amount named in the message to its receiver
+  source: "0xb49a02585e2beb912027d8876dc1cdbe8f97c1a3"
+  file: contracts/mainnet/DepositBoxes/DepositBoxERC721.sol
+  line: 108
+  has: "IERC721Upgradeable(message.token).transferFrom(address(this), message.receiver, message.tokenId);"
+  says: the box transfers the NFT named in the message to its receiver
   for: [what, evidence-2, justification]
 - id: admin-owner
   call: "0xa35d3ffc3812f6cad1ac64fde740a98bfb900627"
@@ -75,7 +75,7 @@ checks:
   says: the ProxyAdmin of this box is owned by the same 3-of-5 Safe as the ETH box
   for: [justification, action]
 - id: code
-  code: "0x3c02fdee8e05b6dc4d44a6555b3ff5762d03871a"
+  code: "0x7343d31eb99fd31424bcca9f0a7eafbc1f515f2d"
   is: contract
   bytes: 2141
   says: the address runs deployed proxy code
@@ -85,36 +85,43 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: same message proxy and BN254 chain-key check as the ETH box; this box's postMessage releases the named tokens; SKALE's 3-of-n Safe owns both ProxyAdmins, so an upgrade fixes it: MEDIUM"
+  claims: "2c08c7a958db2abe4d8bc71df3ff25c8c42a244d594d73dda1d32a70619b262c"
 related: [depositboxeth-49f583d2-bn254-group-signature, skaleverifier-32f50e2a-bls-bn254]
 ---
 
 ## What happens
 
-This box releases ERC-1155 tokens bridged to SKALE chains. It transfers a token named in a message from a chain to
-the named receiver, accepted on one BLS signature checked against the chain's group key on BN254. Whoever recovers
-that key signs a message that releases any such token the box holds.
+This box releases ERC-721 tokens bridged to SKALE chains. It transfers an NFT to the receiver named in a message
+from a chain, accepted on one BLS signature checked against the chain's group key on BN254. Whoever recovers that
+key signs a message that releases any NFT the box holds for that chain.
 
 ## Evidence
 
 - The [message proxy](https://etherscan.io/address/0x8629703a9903515818c2feb45a6f6fa5df8da404#code) accepts a batch
   only if SKALE Manager verifies its BLS signature against the chain's public key, then calls each receiver.
-- The box's [verified source](https://etherscan.io/address/0xe45573275d130d98e35cb1f5b5f6849490ef3ec4#code) transfers
-  the token and amount named in the message to the receiver it names.
+- The box's [verified source](https://etherscan.io/address/0xb49a02585e2beb912027d8876dc1cdbe8f97c1a3#code) transfers
+  the NFT named in the message to the receiver it names.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Same proxy and Schains path as `depositboxeth-49f583d2-bn254-group-signature`; here `postMessage` calls
-`safeTransferFrom` (or `safeBatchTransferFrom` for a batch message) to the message's receiver.
+Same proxy and Schains path as `depositboxeth-49f583d2-bn254-group-signature`; here `postMessage` requires the box to
+currently own the token, then calls `transferFrom` to the message's receiver.
 
 ### Checks
 
-- Block 26,588,000: `messageProxy()` is 0x8629…a404; no priced ERC-1155 held at this block (`value.usd` 0), 12
+- Block 26,588,000: `messageProxy()` is 0x8629…a404; no priced ERC-721 held at this block (`value.usd` 0), 88
   transactions lifetime.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged from verified source, same mechanism as the ETH box: MEDIUM.
+- 2026-12-09: confirmed for #675 by a participant other than the finder (parithosh:01a257ba-645f).
