@@ -97,6 +97,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: ECDSA.recover vs stored signer at EntropyOracle.sol:102, no 1271 selectors, signer 0x6da0\u2026 has no code; setSigner reachable since admin 0x70c7\u2026 can grant the steering role"
   claims: "72f6c568eeec1f871fe785c32fbcd496134cf9d7b76389da08ed23204941f353"
+- who: "parithosh:01a25b38-79e8, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run clean at block 26438999: recover vs stored signer (EntropyOracle.sol:102), no 1271 selector, setSigner (:139) rotates, signer 0x6da0\u202641d9 codeless."
+  claims: "c33accb57ee3f5bbeae6ebffcbe9a1d0fcc6feda8a127a671ae764efbc73a6a4"
 related: []
 ---
 
