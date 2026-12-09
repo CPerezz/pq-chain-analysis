@@ -2,7 +2,7 @@
 id: contract-00a08e2f-7702-own-key-only
 format: 2
 title: Account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -111,7 +111,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Delegate compares recovered signer with the account's own address; as real code ecrecover returns nothing and EIP-3607 blocks sending. Claims match checks."
+  claims: "83838fa3f5cbbdfdb9e38258efea2b0a0ea6c8a70cda6f9a9d289006967bc2a9"
 related: []
 ---
 

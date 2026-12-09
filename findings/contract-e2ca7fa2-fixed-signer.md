@@ -2,7 +2,7 @@
 id: contract-e2ca7fa2-fixed-signer
 format: 2
 title: NFTs2Me collection's fixed protocol-fee signer cannot be replaced
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Fixed protocol-fee signer cannot be replaced; breaks only if that account takes real code.
 category: migration-notice
@@ -141,7 +141,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed path requires the fixed signer key; migrating that key to code stops the route. Checks re-read on chain match the card."
+  claims: "b9a359ecd904374022635535b11c8c17794077aadc8a800497d185677c8171b5"
 related:
 - contract-833bc44d-fixed-signer
 ---

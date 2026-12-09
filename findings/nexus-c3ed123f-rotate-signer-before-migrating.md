@@ -2,7 +2,7 @@
 id: nexus-c3ed123f-rotate-signer-before-migrating
 format: 2
 title: Nexus account's ECDSA owner must rotate before taking real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner moves its account to real code without first rotating to another key.
 category: migration-notice
@@ -163,7 +163,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer rotation path depends on the current signer key; migrating it to code voids the route. Checks re-read on chain match the card."
+  claims: "cb64d6f0549843c417d89e3c9c0f473991556e5a78fb57aeba1838a0f009779c"
 related: []
 ---
 

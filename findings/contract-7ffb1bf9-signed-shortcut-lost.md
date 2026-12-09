@@ -2,7 +2,7 @@
 id: contract-7ffb1bf9-signed-shortcut-lost
 format: 2
 title: Account's signed execute stops if its authority key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the authority moves to real code; it can still call executeCall directly.
 category: migration-notice
@@ -141,7 +141,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed route requires ecrecover against constant AUTHORITY; direct executeCall for the authority verified live, others refused. Claims match checks."
+  claims: "4bcf02827e69ffb09c46d529bef15e6ceb7157f1fa6fe4ac722c00f7f047983e"
 related: []
 ---
 

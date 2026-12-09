@@ -2,7 +2,7 @@
 id: contract-44622cb9-7702-own-key-only
 format: 2
 title: Account's own signatures stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -103,7 +103,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed sweep reverts unless signer equals ADDRESS; only ecrecover site is this check. As real code the route dies and sending stops. Claims match checks."
+  claims: "ba66f21af18273060d06b02215b8335d3afc396895f648f72fc4c20b922918fe"
 related: []
 ---
 

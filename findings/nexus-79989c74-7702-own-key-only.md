@@ -2,7 +2,7 @@
 id: nexus-79989c74-7702-own-key-only
 format: 2
 title: Account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -166,7 +166,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Default K1MeeValidator with no stored owner uses the account itself; verified source lines and on-chain getOwner read confirm. Claims match checks."
+  claims: "8e34c384fb1267c7b2fc3fb689675f3fe060660103eb7fa37b331df114a00cea"
 related: []
 ---
 
