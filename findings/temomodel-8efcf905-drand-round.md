@@ -142,7 +142,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: judge (TemoModel 184-221) adopts weights on records sampled by a drand BLS signature checked on 0x0f (DrandBeacon 82-90); commit (170, 176) is mole-only and fixes the round"
+  claims: "23565daa12af1c1ff96b609fe3a4d5c6b03f818797a96435f076de9dfe19b88a"
 related: []
 ---
 
