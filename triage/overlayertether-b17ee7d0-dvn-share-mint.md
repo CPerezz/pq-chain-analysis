@@ -92,6 +92,32 @@ checks:
   for:
   - justification
   - action
+- id: r1
+  source: "0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc"
+  file: "OverlayerTether.sol"
+  line: 8637
+  has: "function redeem("
+  says: "any holder may redeem USDT+ for collateral"
+  for:
+  - what
+  - evidence-1
+- id: r2
+  source: "0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc"
+  file: "OverlayerTether.sol"
+  line: 8412
+  has: "IOverlayerWrapBacking(approvedCollateralSpender).withdraw("
+  says: "redemption draws collateral from the backing contract when the hub holds too little"
+  for:
+  - what
+  - notes
+- id: r3
+  call: "0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc"
+  fn: "getSpender()(address)"
+  is: "0xb8ea72da327dd398c4d0b050562a93539730c79c"
+  says: "the backing contract is 0xb8ea72da"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -105,18 +131,18 @@ related:
 
 ## What happens
 
-This Overlayer USDT+ token mints when LayerZero delivers a transfer from Base. On Ethereum, its hub, each mint is subtracted from what was bridged out, 540 USDT+ at the block. A forged delivery from DVNs that check ECDSA keys could mint up to that and redeem it for collateral.
+This Overlayer USDT+ token mints when LayerZero delivers a transfer from Base, up to the 540 USDT+ bridged out. Any holder may redeem USDT+ for USDC, drawn from the backing contract 0xb8ea72da. A forged delivery from DVNs that check ECDSA keys could mint up to that and redeem it.
 
 ## Evidence
 
-- [_credit](https://etherscan.io/address/0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc#code) mints and subtracts from totalBridgedOut, 540 USDT+ at the block.
+- [_credit](https://etherscan.io/address/0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc#code) mints up to totalBridgedOut (540 USDT+); redeem pays collateral from the backing contract.
 - Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) needs 2 required DVNs for messages from eid 30184.
 
 ## Reviewer notes
 
 ### Mechanism
 
-OverlayerTether is an OFT over USDT collateral. _credit (lines 8499-8508) calls the OFT _credit, which mints (line 3334), and on the hub chain subtracts the amount from totalBridgedOut (line 8506), so a mint above it reverts. USDT+ redeems for collateral through redeem (line 8637), which a manager processes. For eid 30184, its busiest source over the 90 days to the block, ReceiveUln302 requires DVNs 0x38027580, 0x589dedbd and no optional ones; the endpoint delegate 0xe22a17f5 can change that config.
+OverlayerTether is an OFT over USDT collateral. _credit (lines 8499-8508) calls the OFT _credit, which mints (line 3334), and on the hub chain subtracts the amount from totalBridgedOut (line 8506), so a mint above it reverts. Any holder redeems USDT+ for collateral through redeem (lines 8637-8660), which needs the caller as benefactor and, when the hub holds too little, withdraws from the backing contract 0xb8ea72da (line 8412). For eid 30184, its busiest source over the 90 days to the block, ReceiveUln302 requires DVNs 0x38027580, 0x589dedbd and no optional ones; the endpoint delegate 0xe22a17f5 can change that config.
 
 ### Checks
 
@@ -132,7 +158,8 @@ OverlayerTether is an OFT over USDT collateral. _credit (lines 8499-8508) calls 
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #404; proposed MEDIUM.
+- 2026-12-09: redeem path and value basis added for issue #404 (lead, 2026-12-09: minting shares counts as a release).
 
 ### Questions
 
-- Where is the USDT collateral held, and does redeem need a manager signature or order? That bounds what forged USDT+ can take.
+- What does the backing contract 0xb8ea72da hold? It is unverified and held no USDC or aUSDC at the block, so the value behind redemption is not established.

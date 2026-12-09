@@ -86,6 +86,24 @@ checks:
   for:
   - justification
   - action
+- id: r1
+  call: "0xb195aebf42c93b50e768a97fd3087bb004b4187f"
+  fn: "share()(address)"
+  is: "0x1f37620a0e0660db3cdbb8cdbf62d8099f959925"
+  says: "the Nest vault 0xb195aebf issues these shares"
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: r2
+  call: "0xd6fab840e4bc9e92940bcce9e4b4e69d2a174db8"
+  fn: "isCapabilityPublic(address,bytes4)(bool)"
+  args: ["0xb195aebf42c93b50e768a97fd3087bb004b4187f", "0x77a84317"]
+  is: true
+  says: "anyone may call that vault's instantRedeem"
+  for:
+  - what
+  - evidence-1
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -100,18 +118,18 @@ related:
 
 ## What happens
 
-This Nest share token is an OFT: it mints shares when LayerZero delivers a transfer from eid 30370, and it holds the USDC its vault pays out on exit, 24,912 USDC at the block. A forged delivery from DVNs that check ECDSA keys would mint shares that redeem against it.
+This Nest share token mints shares when LayerZero delivers a transfer from eid 30370. Anyone may redeem shares at once through its vault 0xb195aebf, which pays out of this contract's 24,912 USDC. A forged delivery from DVNs that check ECDSA keys would mint shares that take that USDC.
 
 ## Evidence
 
-- [OFT _credit](https://etherscan.io/address/0x28ef02b082ead90423ca71f5474bc8ad85b6a183#code) mints shares; exit pays USDC from this contract; it holds 24,912 USDC.
+- [OFT _credit](https://etherscan.io/address/0x28ef02b082ead90423ca71f5474bc8ad85b6a183#code) mints shares; the [vault](https://etherscan.io/address/0xb195aebf42c93b50e768a97fd3087bb004b4187f#code)'s public instantRedeem calls exit, which pays from this contract's 24,912 USDC.
 - Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) needs 3 required DVNs for messages from eid 30370.
 
 ## Reviewer notes
 
 ### Mechanism
 
-NestShareOFT (implementation 0x28ef02b0) inherits OFTUpgradeable, whose _credit mints (line 94). enter and exit (requiresAuth) mint and burn shares for the vault; exit transfers assets out of this contract (line 246). For eid 30370, its busiest source over the 90 days to the block, ReceiveUln302 requires DVNs 0x38027580, 0x589dedbd, 0xa59ba433 and no optional ones; the endpoint delegate 0xa08a0dc4 can change that config.
+NestShareOFT (implementation 0x28ef02b0) inherits OFTUpgradeable, whose _credit mints (line 94). enter and exit (requiresAuth) mint and burn shares for the vault 0xb195aebf, whose authority 0xd6fab840 makes instantRedeem public; exit transfers assets out of this contract (line 246). For eid 30370, its busiest source over the 90 days to the block, ReceiveUln302 requires DVNs 0x38027580, 0x589dedbd, 0xa59ba433 and no optional ones; the endpoint delegate 0xa08a0dc4 can change that config.
 
 ### Checks
 
@@ -127,7 +145,4 @@ NestShareOFT (implementation 0x28ef02b0) inherits OFTUpgradeable, whose _credit 
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #404; proposed MEDIUM.
-
-### Questions
-
-- Which vault holds the burner role here, and would it redeem forged shares? That bounds what a forged mint can take.
+- 2026-12-09: redeem path and value basis added for issue #404 (lead, 2026-12-09: minting shares counts as a release).
