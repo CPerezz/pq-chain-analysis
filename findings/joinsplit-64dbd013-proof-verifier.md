@@ -66,20 +66,43 @@ checks:
   is: "0x19b8328f54017a6fa3a277209b7b6c5d2b50a4a2"
   says: the ACE's owner can invalidate this proof registration
   for: [justification, action]
-- id: reg-weth
-  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
-  fn: "balanceOf(address)(uint256)"
-  args: ["0x83d0580c9b477859f4b0fc56b4610b0251b8e3f3"]
-  is: "0"
-  says: the one WETH note registry the ACE ever created holds no tokens
-  for: [justification]
-- id: reg-dai
+- id: registries-count
+  logs: "0xb9bb032206da5b033a47e62d905f26269dabe839"
+  topic: "0x34fbbb932061028a5177da0c6ca6a7359202a390c458f2c2c042ca3e4357d53e"
+  from: 9390000
+  to: 9710000
+  count: 9
+  says: the ACE created exactly 9 note registries ever (6 WETH, 3 DAI)
+  for: [what, justification]
+- id: setproof-count
+  logs: "0xb9bb032206da5b033a47e62d905f26269dabe839"
+  topic: "0x056d19b176848b2ba83ba7d1d83c9022e6c1bd37d5c648a143ccec369e53f3c9"
+  from: 9390000
+  to: 9710000
+  count: 3
+  says: only 3 SetProof calls were ever made, for JoinSplit, BilateralSwap and Dividend
+  for: [what, notes]
+- id: ace-dai-balance
   call: "0x6b175474e89094c44da98b954eedeac495271d0f"
   fn: "balanceOf(address)(uint256)"
-  args: ["0x50cb982df6febef89fbfbc30572eb9cf8120c366"]
+  args: ["0xb9bb032206da5b033a47e62d905f26269dabe839"]
+  is: "1620000000000000000"
+  says: the ACE itself holds 1.62 DAI, not any registryAddress from the event
+  for: [what, justification]
+- id: ace-weth-balance
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb9bb032206da5b033a47e62d905f26269dabe839"]
   is: "0"
-  says: one of the two DAI note registries the ACE ever created holds no tokens
+  says: the ACE holds no WETH across all 6 WETH registries
   for: [justification]
+- id: dai-registry-value
+  call: "0xb9bb032206da5b033a47e62d905f26269dabe839"
+  fn: "getRegistry(address)(address,uint256,bytes32,bytes32,uint256,uint256,bool,bool)"
+  args: ["0xc5c0b2e7a265c96d29ae1e4e70cd542dedc87aee"]
+  is: ["0x6b175474e89094c44da98b954eedeac495271d0f", "10000000000000000", "0x26d21f105b054b61e8d9680855c3af0633bd7c140b87de95f0ac218046fc71db", "0x26d21f105b054b61e8d9680855c3af0633bd7c140b87de95f0ac218046fc71db", "162", "0", true, false]
+  says: one of the 3 DAI registries has totalSupply 162 (1.62 DAI, scaled); the other 8 registries are 0
+  for: [what, justification]
 - id: ace-public-withdraw
   source: "0xb9bb032206da5b033a47e62d905f26269dabe839"
   file: ACE.sol
@@ -125,23 +148,24 @@ note transfers for the assets that rely on it.
 ### Mechanism
 
 JoinSplit has no storage and makes no calls but to precompiles. The ACE (0xb9bb...e839) still maps JOIN_SPLIT_PROOF
-(65793) to this address (getValidatorAddress); its entire log history (14 events) holds only three SetProof calls
-ever: JoinSplit (65793), BilateralSwap (65794) and Dividend (66561) -- MINT_PROOF/BURN_PROOF were never set. A
-validated JoinSplit proof carries a public value and owner (JoinSplit.sol 104-113, kPublic/publicOwner); ACE's
-updateNoteRegistry pays it out with no further check when positive (ACE.sol 1700, `registry.linkedToken.transfer`)
--- a forged proof lets an attacker name itself `publicOwner` and drain the registry's linked ERC20 directly. The ACE
-created only 4 note registries ever (CreateNoteRegistry logs), for WETH and DAI; all 4 hold zero tokens at the
-block, so there is nothing to drain today, though the path is live. JoinSplit itself has no owner, no proxy; the
-ACE's owner (0x19b8...a4a2, live) can invalidate the proof, but ACE's own setProof refuses to set a new validator
-for an already-set proof id (ACE.sol 2461, "existing proofs cannot be modified") -- invalidating JOIN_SPLIT_PROOF
-is final, not a swap, and would lock every registry's JoinSplit path with no replacement, which is why this stays
-MEDIUM rather than LOW. 0xb9bb...e839 called it twice by staticcall in 2025 (XATU) -- reads, not transfers.
+(65793) to this address (getValidatorAddress); only 3 SetProof calls were ever made (JoinSplit 65793, BilateralSwap
+65794, Dividend 66561) -- MINT_PROOF/BURN_PROOF were never set. A validated JoinSplit proof carries a public value
+and owner (JoinSplit.sol 104-113, kPublic/publicOwner); ACE's updateNoteRegistry pays it out with no further check
+when positive (ACE.sol 1700, `registry.linkedToken.transfer`) -- a forged proof lets an attacker name itself
+`publicOwner` and drain whatever the ACE holds (not the `registryAddress` from each CreateNoteRegistry event, a
+separate behaviour contract; the ACE itself calls `linkedToken.transfer`). The ACE created 9 note registries ever
+(6 WETH, 3 DAI); it holds 0 WETH but 1.62 DAI, all of it one registry's (owner 0xc5c0...87aee) totalSupply
+(getRegistry, 162 scaled by 1e16) -- the other 8 are 0. JoinSplit itself has no owner, no proxy; the ACE's owner
+(0x19b8...a4a2, live) can invalidate the proof, but setProof refuses to replace an already-set proof id (ACE.sol
+2461) -- invalidation is final, locking every registry's JoinSplit path, which keeps this MEDIUM over LOW.
+0xb9bb...e839 called it twice by staticcall in 2025 (XATU) -- reads, not transfers.
 
 ### Checks
 
 - Block 26,588,000: the source lines above; the scaffold's header facts; getValidatorAddress and owner() on the ACE.
-- The ACE's full log history (Blockscout): 3 SetProof events ever, 4 CreateNoteRegistry events ever, no others.
-- Token balances of all 4 note registries the ACE ever created, at the block: 0 WETH + 0 + 0 + 0 DAI.
+- SetProof and CreateNoteRegistry logs, via node eth_getLogs (chunked) over the ACE's active window
+  (9,390,000-9,710,000): 3 and 9 respectively, no others.
+- The ACE's DAI/WETH balances and getRegistry's totalSupply for each of the 9 registry owners, at the block.
 - Activity from XATU traces, grouped by call type.
 
 ### History
@@ -151,4 +175,8 @@ MEDIUM rather than LOW. 0xb9bb...e839 called it twice by staticcall in 2025 (XAT
   value pays the linked ERC20 straight out, ACE.sol 1700) and justification/action revised per Main's review;
   confirmed MEDIUM over LOW: ACE's setProof cannot replace an already-set proof id (ACE.sol 2461), so invalidation
   is the owner's only lever.
+- 2026-12-09: corrected for #666 by CPerezz:01a257f1 after a model-check rejection: the ACE created 9 note
+  registries, not 4, and `transferPublicTokens` pays from the ACE's own balance, not the behaviour contract named
+  in each CreateNoteRegistry event. The ACE holds 1.62 DAI (one registry's totalSupply, the other 8 at 0) and 0
+  WETH, re-read via the node and getRegistry. MEDIUM unchanged (value exists now, strengthening the finding).
 - 2026-12-09: filed from issue #416 (uncarded app users of the curve census) by parithosh:01a257ba-645f.

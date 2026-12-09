@@ -4,7 +4,7 @@ format: 2
 title: Older Firn logic pays withdrawals on BN254 proofs a quantum computer could forge
 status: confirmed
 severity: LOW
-justification: "FirnBase trusts no logic address at all; nothing can currently be taken through this withdrawal proof."
+justification: "FirnBase currently trusts another logic contract (0xfc6b83ea), not this one, by its owner Safe's setting."
 category: classical-exposure
 pattern: PQ-31
 study:
@@ -75,12 +75,44 @@ checks:
   is: "0"
   says: this logic's own FirnBase (from its constructor args) holds no ETH
   for: [notes]
-- id: base-logic
+- id: logic-slot
   storage: "0x047ad931277c2cac84b3204dfa94c3bdf5fb8375"
-  slot: "1"
-  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
-  says: FirnBase's trusted logic address (slot 1) is unset; its onlyLogic functions revert for every caller
+  slot: "3"
+  is: "0x000000000000000000000000fc6b83ea4023edc4b185ae438e75e5e802b84fce"
+  says: FirnBase's trusted logic (slot 3) is a different address, not this one
   for: [justification, action]
+- id: logic-decl
+  source: "0x047ad931277c2cac84b3204dfa94c3bdf5fb8375"
+  file: FirnBase.sol
+  line: 10
+  has: "address _logic;"
+  says: FirnBase inherits EpochTree (root/blackHeight pack slot 0, nodes mapping slot 1), so _owner is slot 2 and _logic is slot 3, not slot 1
+  for: [justification, notes]
+- id: owner-slot
+  storage: "0x047ad931277c2cac84b3204dfa94c3bdf5fb8375"
+  slot: "2"
+  is: "0x000000000000000000000000a14664a2e58e804669e9ff1dfbc1bd981e13b0dc"
+  says: FirnBase's owner (slot 2), who alone can repoint _logic via administrate
+  for: [justification, action]
+- id: administrate-gate
+  source: "0x047ad931277c2cac84b3204dfa94c3bdf5fb8375"
+  file: FirnBase.sol
+  line: 41
+  has: "function administrate(address owner_, address logic_) external onlyOwner {"
+  says: only the owner can repoint _logic, and only together with (re)setting the owner
+  for: [justification, action]
+- id: owner-is-safe
+  call: "0xa14664a2e58e804669e9ff1dfbc1bd981e13b0dc"
+  fn: "getThreshold()(uint256)"
+  is: "2"
+  says: FirnBase's owner is a 2-of-2 Gnosis Safe, a known operator
+  for: [justification, action]
+- id: safe-nonce
+  call: "0xa14664a2e58e804669e9ff1dfbc1bd981e13b0dc"
+  fn: "nonce()(uint256)"
+  is: "71"
+  says: the owner Safe has executed 71 transactions, not dead
+  for: [justification]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -108,15 +140,20 @@ FirnLogic (FirnLogic.sol) runs deposit, transfer and withdraw against an immutab
 proofs (InnerProductVerifier, Utils: ecAdd 0x06, ecMul 0x07) rest on discrete logs. FirnBase's address
 (0x047a...8375) comes from this logic's own constructor arguments (Sourcify's canonical constructorArguments, not
 Blockscout's auto-decode, which is misaligned for this contract); it is the same FirnBase the sibling card
-firnlogic-324b6f1a uses (identical constructor args). FirnBase gates every state-changing function (pay, setAcc,
-setPending, ...) with `onlyLogic`, checking `msg.sender == _logic`; at the block, `_logic` (storage slot 1) is the
-zero address, so no contract -- this one, the current Firn proxy's logic, or any other -- can call them, and
-FirnBase itself holds 0 ETH. The current Firn proxy 0x6cb5...b701 (its own card, firn-6cb5b67e) points to a
-different implementation (0x30fb...44ca) than either of these two retired FirnLogic addresses.
+firnlogic-324b6f1a uses (identical constructor args). FirnBase (`contract FirnBase is EpochTree`) gates every
+state-changing function (pay, setAcc, setPending, ...) with `onlyLogic`, checking `msg.sender == _logic`; EpochTree
+packs root/blackHeight into slot 0 and its `nodes` mapping into slot 1, so FirnBase's own `_owner` is slot 2 and
+`_logic` (FirnBase.sol 10) is slot 3, not slot 1. At the block, slot 3 holds 0xfc6b83ea4023edc4b185ae438e75e5e802b84fce
+-- a different address, not this one or the sibling card's -- so this FirnLogic's calls are refused and nothing can
+be taken through its proof here. `_logic` is set only via `administrate` (FirnBase.sol 41, onlyOwner), and the
+owner (slot 2) is a 2-of-2 Gnosis Safe (0xa146...3b0dc, 71 executed transactions) that could repoint it back here;
+that keeps this LOW (one known operator's setting), not a stronger guarantee. The current Firn proxy 0x6cb5...b701
+(its own card, firn-6cb5b67e) points to a different implementation (0x30fb...44ca) than either of these two retired
+FirnLogic addresses.
 
 ### Checks
 
-- Block 26,588,000: the source lines and calls above; the scaffold's header facts; FirnBase's balance and slot 1.
+- Block 26,588,000: the source lines and calls above; the scaffold's header facts; FirnBase's slots 2 and 3.
 - Sourcify's `transformationValues.constructorArguments` for this address (the canonical, non-misaligned decode).
 - Activity from XATU traces, grouped by call type.
 
@@ -125,3 +162,6 @@ different implementation (0x30fb...44ca) than either of these two retired FirnLo
 - 2026-12-09: filed from issue #416 (uncarded app users of the curve census) by parithosh:01a257ba-645f.
 - 2026-12-09: checked for #666 by CPerezz:01a257f1; closed the question (this is not the proxy's current logic,
   and FirnBase trusts no logic address at all); rated LOW (nothing takeable now), confirmed.
+- 2026-12-09: corrected for #666 by CPerezz:01a257f1 after a model-check rejection: slot 1 is EpochTree's `nodes`
+  mapping, not `_logic`; `_logic` is slot 3 (FirnBase.sol 10) and holds 0xfc6b83ea..., which FirnBase accepts
+  instead. Conclusion unchanged (FirnBase trusts another logic, not this one); rated LOW unchanged.
