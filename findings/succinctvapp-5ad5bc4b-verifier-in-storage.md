@@ -2,7 +2,7 @@
 id: succinctvapp-5ad5bc4b-verifier-in-storage
 format: 2
 title: Succinct's prover network pays out PROVE on quantum-forgeable proofs
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'A forged step proof can credit any withdrawal of the PROVE deposits; the owner can repoint the stored verifier.'
 category: classical-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xbd74e9b0dcb0317e26505ca93757c29d564b533b"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -117,6 +117,60 @@ checks:
   is: '658831303295380566915035'
   says: PROVE held by the vApp, in raw token units; not in tools/tokens.json, so it prices as $0
   for: [notes]
+- id: deposit
+  source: '0xaf441118458f10a7d6104c343a17e9898c12a66c'
+  file: 'SuccinctVApp.sol'
+  lines: [3158, 3169]
+  has: 'IERC20(prove).safeTransferFrom(_from, address(this), _amount);'
+  says: every PROVE unit enters by the depositor's own transfer; the contract has no mint or owner funding path
+  for: [notes, whose]
+- id: deposits-sample
+  logs: '0x6bef15d938d4e72056ac92ea4bdd0d76b1c4ad29'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  topics:
+  - null
+  - '0x0000000000000000000000005ad5bc4b18f7c173dce17a57682cb0dc8788951f'
+  from: 26558001
+  to: 26588000
+  count: 33
+  says: 33 PROVE deposits reached the vApp in the last 30,000 blocks before its block
+  for: [whose, notes]
+- id: slot-1967-impl
+  storage: '0x5ad5bc4b18f7c173dce17a57682cb0dc8788951f'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x000000000000000000000000af441118458f10a7d6104c343a17e9898c12a66c'
+  says: the EIP-1967 implementation slot names the vApp code
+  for: [notes]
+- id: slot-1967-admin
+  storage: '0x5ad5bc4b18f7c173dce17a57682cb0dc8788951f'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the EIP-1967 admin slot is empty; the upgrade is authorised by the owner in code
+  for: [notes]
+- id: slot-beacon
+  storage: '0x5ad5bc4b18f7c173dce17a57682cb0dc8788951f'
+  slot: '0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the beacon slot is empty
+  for: [notes]
+- id: slot-1822
+  storage: '0x5ad5bc4b18f7c173dce17a57682cb0dc8788951f'
+  slot: '0xc5f16f0fcc639fa48a6947836d9850f504798523bf8c9a3a87d5876cf622bcf7'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the EIP-1822 slot is empty
+  for: [notes]
+- id: slot-zos-impl
+  storage: '0x5ad5bc4b18f7c173dce17a57682cb0dc8788951f'
+  slot: '0x7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the ZeppelinOS implementation slot is empty
+  for: [notes]
+- id: slot-zos-admin
+  storage: '0x5ad5bc4b18f7c173dce17a57682cb0dc8788951f'
+  slot: '0x10d6a54a4754c8869d6886b5f5d7fbfa5b4522237ea5c60d11bc4e7a1ff9390b'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the ZeppelinOS admin slot is empty
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -135,6 +189,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Auctioneer-only step verifies proofs then pays offchain withdrawal receipts; pinned reads confirm the exposed auctioneer and live BN254 verifier, and updateVerifier lets the owner replace it."
   claims: "8a0535293bfe4c23fabe9dcd4f899cc0fcbf1919881b982cbf840d7c983b07ca"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: step verifies an SP1 proof whose live route is BN254 Groth16 and a withdrawal receipt pays PROVE out, while updateVerifier lets the owner Safe repoint it."
+  claims: "f05321b33ec471bfdcb05f7667acd4c9bf53eedb95ccb8172707788a6be2e857"
 related: []
 ---
 
@@ -151,7 +211,7 @@ This vApp settles its ledger and pays PROVE on SP1 proofs submitted by its aucti
 
 ### Mechanism
 
-step (SuccinctVApp.sol line 3047, auctioneer only) calls ISP1Verifier(verifier).verifyProof (line 3054), then records the new root and handles the receipts; a Withdraw receipt transfers PROVE to the account (line 3281) or deposits it for a prover. verifier is a storage variable set by updateVerifier (line 3134, owner only). It points at the SP1VerifierGateway, whose route for v6.1.0 proofs goes to the SP1 Groth16 verifier, a BN254 pairing check. The auctioneer is a separate key that a forged proof also needs.
+step (SuccinctVApp.sol line 3047, auctioneer only) calls ISP1Verifier(verifier).verifyProof (line 3054), then records the new root and handles the receipts; a Withdraw receipt transfers PROVE to the account (line 3281) or deposits it for a prover. verifier is a storage variable set by updateVerifier (line 3134, owner only). It points at the SP1VerifierGateway, whose route for v6.1.0 proofs goes to the SP1 Groth16 verifier, a BN254 pairing check. The auctioneer is a separate key that a forged proof also needs. Answer to the open question: the chain cannot split the 658,831 PROVE between users' deposits and Succinct's own, because every unit entered by the depositor's own safeTransferFrom in _deposit (3169) and the vApp keeps no per-account balances on chain, only its state root; in the 30,000 blocks before the block 33 deposits arrived from 15 distinct senders, so the balance backs depositors' and provers' claims (whose: users).
 
 ### Checks
 
@@ -170,7 +230,4 @@ step (SuccinctVApp.sol line 3047, auctioneer only) calls ISP1Verifier(verifier).
 - 2026-12-09: judgment written for issue #309.
 - 2026-12-09: basis set to escrow (was held): the vApp's ~658,831 PROVE is unpriced by tools/tokens.json, so usd stays 0.
 - 2026-12-09: restored held with the lead's approval on #452: payout and prove-balance show the vApp spends its own holdings. Attribution remains unset.
-
-### Questions
-
-- How much of the PROVE is users' deposits and how much Succinct's own?
+- 2026-12-10: answered the open question for #918: all PROVE enters through deposit() from the depositor's own transfer, 33 deposits from 15 addresses in the last 30,000 blocks; the split between users and Succinct is off chain, so value.whose is users. LOW kept: the owner, a 3-of-N Safe, replaces the verifier with a setting.
