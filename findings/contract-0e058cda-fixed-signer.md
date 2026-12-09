@@ -185,6 +185,18 @@ checks:
   for:
   - evidence-2
   - what
+- id: ncc-decimals
+  call: '0x72cf8983ee2aa9a46d8f30d15e08f88a2b254938'
+  fn: decimals()(uint8)
+  is: 18
+  says: the token uses 18 decimals, so the checked raw balance is 1,000 NCC
+  for: [what, evidence-2, notes]
+- id: condition-minimum
+  storage: '0x0e058cda6336ac3deea4a958c2f0d8cb1f500597'
+  slot: '0x3'
+  is: 20
+  says: the condition-token minimum in slot 3 is 20
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -217,6 +229,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 19 checks hold at the block: payer is a code constant compared with ecrecover, no ERC-1271, and the payer-owner can block vouchers now via the owner-only condition setter."
   claims: "dc4fd4e4c4ef9067e80200d6d302c83582221aa9d43c1586366103ba63221838"
+- who: "skylenet:T-01a25ad7-9948-701d-aed5-6bc66b39c13b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Runtime confirms recipient-only vouchers require recovery to the fixed payer; pinned reads confirm balances and owner control, and permissionless timeout pays the payer, not the recipient."
+  claims: "badd3652b339cc055dddca2238605336961867e8772282767d79673d6c8c493e"
 related: []
 ---
 
@@ -233,7 +251,7 @@ This payment channel pays its recipient from 1,000 NCC tokens against vouchers t
 
 ### Mechanism
 
-Unverified code, read from bytecode and a decompilation. The payer (0x1704...24ff) and recipient (0x9cae...e489) are immutables (PUSH32 constants). withdraw(uint256,bytes) and close(uint256,bytes) require msg.sender == recipient, a 65-byte signature, an ecrecover (precompile 0x01, all gas forwarded) of an Ethereum-signed-message hash that includes this contract's address and the amount, a recovered address equal to the payer constant, and conditionToken.balanceOf(payer) >= a stored minimum (20 at the block). withdraw pays the cumulative amount minus withdrawn; close pays and closes. Payer-only: deposit, initiate closure (sets expiration to now + 30 days), and claimTimeout after expiration sends the whole token balance to the payer. Owner (slot 0, the payer): transferOwnership, updatePaymentToken, and a setter of the condition token and its minimum. No ERC-1271 path and no code-size branch. Under EIP-8151 a payer with real code recovers nothing, so every voucher fails; the payer's own calls are msg.sender checks and keep working.
+Unverified code, read from bytecode and a decompilation. The payer (0x1704...24ff) and recipient (0x9cae...e489) are immutables (PUSH32 constants). withdraw(uint256,bytes) and close(uint256,bytes) require msg.sender == recipient, a 65-byte signature, an ecrecover (precompile 0x01, all gas forwarded) of an Ethereum-signed-message hash that includes this contract's address and the amount, a recovered address equal to the payer constant, and conditionToken.balanceOf(payer) >= a stored minimum (20 at the block). withdraw pays the cumulative amount minus withdrawn; close pays and closes. Only the payer can deposit or initiate closure (sets expiration to now + 30 days). After expiration anyone can call claimTimeout, which sends the whole token balance to the payer. Owner (slot 0, the payer): transferOwnership, updatePaymentToken, and a setter of the condition token and its minimum. No ERC-1271 path and no code-size branch. Under EIP-8151 a payer with real code recovers nothing, so every voucher fails; the payer's own calls are msg.sender checks and keep working.
 
 ### Checks
 

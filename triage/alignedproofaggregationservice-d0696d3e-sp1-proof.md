@@ -119,6 +119,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-checked after the #364 second-reading follow-ups: every check re-read passes; the exit claim is now a question, and the added authority facts are each backed by a call or source check."
   claims: "67eaf66a992fb2563f696415caeedce4fae9f16f572c1287b493e63ddb0cb3dd"
+- who: "skylenet:T-01a25ad7-b947-72e8-b301-3725f781c131, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Source records roots after SP1 verification; pinned checks show the live BN254 route, and archive reads confirm the aggregator is an EOA with prior transactions."
+  claims: "1fb4fc495b0a0262bf98fe0c1fd3fcd1f8d1c0ceee8b390576babda89ae29081"
 related: []
 ---
 

@@ -1,13 +1,12 @@
 ---
 id: logofclaimedmevblocks-00000000-signed-shortcut-lost
 format: 2
-title: MEV producers whose accounts take real code stop paying pools by signed order
+title: MEV producers must withdraw before their accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Needs the producer to move to real code, and a producer can already empty its deposit at once by
-  its own claim.
+justification: A migrating producer loses signed payouts; its only other ETH exit has a 2,300-gas limit.
 category: migration-notice
-pattern: PQ-19
+pattern: PQ-16
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -35,6 +34,8 @@ checks:
   says: the code's ETH sends use the 2,300-gas stipend (PUSH2 0x08fc MUL of transfer)
   for:
   - action
+  - justification
+  - what
 - id: ecdsa
   source: '0x0000000020e0a4bc775eb0cbefc7cfbeafc88444'
   file: LogOfClaimedMEVBlocks.sol
@@ -85,6 +86,8 @@ checks:
   for:
   - action
   - evidence-2
+  - justification
+  - what
 - id: balance
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -131,23 +134,29 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: submitClaim pays a pool only when ecrecover matches mevProducerAddress (line 70) with no other branch; withdrawUpTo (41-50) and all node checks hold"
   claims: "427d92fc9f0b586049ead7f389ff2459943148ccaaf64753e0fe61c3593be61f"
+- who: "skylenet:T-01a25ad7-9948-701d-aed5-6bc66b39c13b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submitClaim requires producer recovery (70-75); withdrawUpTo only transfers with a stipend (41-50), matching the migration-notice stipend rule; supplied node checks pass and no duplicate is listed."
+  claims: "db461d4f1e3a7b123ec0957021e29c8f6ae96a586358e6dea405ebb1f2a07449"
 related: []
 ---
 
 ## What happens
 
-A pool claims payment from an MEV producer's deposit with a work order the producer signed with ECDSA. Once the producer's account takes real code, such claims pay nothing; an EIP-7702 delegation keeps working. It holds no ETH at the block.
+A pool claims an MEV producer's deposit with an ECDSA-signed work order. If the producer takes real code, claims stop paying and its only other ETH exit sends with 2,300 gas, risking locked deposits. Withdraw before migrating. An EIP-7702 delegation keeps working; it holds no ETH at the block.
 
 ## Evidence
 
 - [submitClaim](https://etherscan.io/address/0x0000000020e0a4bc775eb0cbefc7cfbeafc88444#code) pays a pool from the producer's deposit only if the order recovers to the producer.
-- [withdrawUpTo](https://etherscan.io/address/0x0000000020e0a4bc775eb0cbefc7cfbeafc88444#code) returns a depositor's balance by direct call, with no signature, once its lock ends.
+- [withdrawUpTo](https://etherscan.io/address/0x0000000020e0a4bc775eb0cbefc7cfbeafc88444#code) returns a depositor's balance after its lock by a signature-free transfer limited to 2,300 gas.
 
 ## Reviewer notes
 
 ### Mechanism
 
-depositAndLock (lines 29-38) credits msg.value to the caller and sets its exit time at least one day ahead. submitClaim (lines 53-79) may be called by the pool address named in the call or its operator (line 67); it hashes the work order, recovers the signer with ecrecover and compares it with mevProducerAddress (line 70); on a match it moves blockPayment from that producer's deposit to the pool (lines 71-75). A mismatch does nothing, silently. Under EIP-8151 a producer whose account has real code recovers to no address, so its orders stop paying. submitClaim does not check the producer's lock, and the pool can be any address that calls it itself: a producer can sign an order naming a second address it controls (or itself) as pool and take its whole deposit at once. So a producer can already take back what a pool relies on without migrating; migrating adds nothing, and this is a notice for the producer, not a rated rechecked-signature finding. withdrawUpTo (lines 41-51) returns the caller's own balance with no signature once its lock has passed, so nothing locks.
+depositAndLock (lines 29-38) credits msg.value to the caller and sets its exit time at least one day ahead. submitClaim (lines 53-79) may be called by the pool address named in the call or its operator (line 67); it hashes the work order, recovers the signer with ecrecover and compares it with mevProducerAddress (line 70); on a match it moves blockPayment from that producer's deposit to the pool (lines 71-75). A mismatch does nothing, silently. Under EIP-8151 a producer whose account has real code recovers to no address, so its orders stop paying. submitClaim does not check the producer's lock, and the pool can be any address that calls it itself: a producer can sign an order naming a second address it controls (or itself) as pool and take its whole deposit at once. So a producer can already take back what a pool relies on without migrating; migrating adds nothing, and this is a notice for the producer, not a rated rechecked-signature finding. withdrawUpTo (lines 41-51) needs no signature after the lock, but transfer gives the caller only 2,300 gas to receive ETH. It cannot guarantee an exit for migrated account code. The migration-notice stipend rule therefore gives funds-locked and PQ-16, rather than PQ-19's surviving direct exit.
 
 ### Checks
 
@@ -161,3 +170,4 @@ depositAndLock (lines 29-38) credits msg.value to the caller and sets its exit t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading moves PQ-19 to PQ-16: the direct ETH exit has a 2,300-gas stipend. INFORMATIONAL and funds-locked stay unchanged.

@@ -45,14 +45,14 @@ checks:
   file: Umbra.sol
   line: 142
   has: emit Announcement(_receiver, _amount, _tokenAddr, _pkx, _ciphertext);
-  says: each payment publishes the sender's ephemeral public key and the encrypted random number
+  says: each payment publishes the supplied key coordinate and ciphertext
   for: [what, evidence-2, notes]
 - id: registry-keys
   source: '0x31fe56609c65cd0c510e7125f051d440424d38f3'
   file: StealthKeyRegistry.sol
   line: 145
   has: emit StealthKeyChanged(_registrant, _spendingPubKeyPrefix, _spendingPubKey, _viewingPubKeyPrefix, _viewingPubKey);
-  says: Umbra's key registry publishes each recipient's spending and viewing public keys
+  says: Umbra's key registry publishes registered spending and viewing public keys
   for: [what, evidence-2, notes]
 - id: derivation
   ref: https://github.com/ScopeLift/umbra-protocol/blob/8def54a0df702f9b45ca7c33b4a38cef934ed95e/umbra-js/src/classes/KeyPair.ts#L121-L176
@@ -139,19 +139,25 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-b947-72e8-b301-3725f781c131, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Umbra.sol:187-209,251-269,320-321 permits ECDSA-authorized escrow release; the pinned client source supports the qualified stealth-key derivation claim."
+  claims: "d761bedc708fe915a44e615eb026d99008962f059b1ccc60da4deecc465c00d6"
 related:
 - umbra-fb2dc580-sender-gas-limits
 ---
 
 ## What happens
 
-Umbra holds tokens sent to stealth addresses and releases each payment to whoever presents an ECDSA signature of that address. The keys a stealth key derives from are published on chain, so a quantum computer can sign for any announced address, even one that never signed, and take its payment.
+Umbra holds tokens for stealth addresses and accepts their ECDSA signatures to withdraw. For payments derived from published recipient keys with Umbra's client, a quantum computer can derive the stealth key and take the payment even if that address never signed.
 
 ## Evidence
 
-- [withdrawTokenOnBehalf](https://etherscan.io/address/0xfb2dc580eed955b528407b4d36ffafe3da685401#code) pays out when ecrecover returns the stealth address; nothing else is checked.
-- Each payment's [announcement](https://etherscan.io/address/0xfb2dc580eed955b528407b4d36ffafe3da685401#events) publishes the sender's ephemeral key; [Umbra's key registry](https://etherscan.io/address/0x31fe56609c65cd0c510e7125f051d440424d38f3#code) publishes the recipients' keys.
+- [withdrawTokenOnBehalf](https://etherscan.io/address/0xfb2dc580eed955b528407b4d36ffafe3da685401#code) authorizes a withdrawal when ecrecover returns the stealth address; balance and fee checks also apply.
+- Each [announcement](https://etherscan.io/address/0xfb2dc580eed955b528407b4d36ffafe3da685401#events) includes a supplied key and ciphertext; the [registry](https://etherscan.io/address/0x31fe56609c65cd0c510e7125f051d440424d38f3#code) publishes registered recipient keys.
 - [0xa595…02b8](https://etherscan.io/address/0xa5951203cb9baeb8ab600ac2087e49af5b3602b8) has 1 USDC waiting and has never sent a transaction.
 
 ## Reviewer notes
@@ -163,9 +169,13 @@ sendToken (Umbra.sol:131) credits tokenPayments[stealth][token] (line 141), keep
 ### Checks
 
 - Block 26,438,999: not a proxy and no upgrade function; the owner (0x5777…7232) sets only the toll, its collector and its receiver (lines 67-85). Held: four priced tokens, $5,522.
-- One pending payment read: 0xa595…02b8, 1 USDC, nonce 0, announced in block 26,178,659. How the escrow splits across stealth addresses was not read.
+- One pending payment read: 0xa595…02b8, 1 USDC, nonce 0, announced in block 26,178,659. Its relation to registered recipient keys and the escrow's split across stealth addresses were not established. sendToken accepts the supplied address and announcement without checking their derivation.
 - The verified source links ScopeLift's repository (line 102), hence the project.
 - Issue #270 read the escrow at block 26,588,000: 4,315.46 USDC, 708.17 USDT, 500.01 DAI.
+
+### Questions
+
+- Which pending payment can be linked to published recipient keys and the client's stealth-key derivation? The example's balance, nonce and announcement alone do not establish that link.
 
 ### History
 

@@ -152,6 +152,13 @@ checks:
   says: the diamond is not paused
   for:
   - notes
+- id: owner-attributes-facet
+  call: '0x07f4d0691ee248b46fb71afa15f28a08d951a002'
+  fn: facetAddress(bytes4)(address)
+  args: ['0xadb1a764']
+  is: '0xab5685409fe0d87ba8e93f794f2a0309631d441a'
+  says: the owner attribute setter is routed to a separate facet
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -181,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: facet 0x1910aa4a (routed for 0xa0f091f9) holds signer 0xaf3f56ab as a constant and reverts other keys; diamondCut is onlyOwner, owner a live EOA"
   claims: "c5f0af5b86e1f79818fc82195b5c413b4343750636392ef215818106a9bedee1"
+- who: "skylenet:T-01a25ad7-9948-701d-aed5-6bc66b39c13b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pinned routing and facet runtime establish the fixed recovery signer and owner upgrade; the acknowledged 5-bit owner setters do not replace the signed 6-bit operation and oil accounting."
+  claims: "d5e3bdd6e3e263b9305ecd0457516299ff80881be6ba52c0f721fba26b2eb404"
 related: []
 ---
 
@@ -207,6 +220,7 @@ The diamond's fallback delegates selector 0xa0f091f9 to facet 0x1910aa4a (facetA
 - Ruled out: a key that is already a contract or unset: the signer constant has no code and nonce 0 at the block.
 - Ruled out: a dormant contract nobody can change: the diamond is not paused and its owner is a live account that can run diamondCut.
 - Ruled out: three other facets (0x3B32cdAf, 0xEEd79503, 0x539B6d1c) also hold the same signer constant; their routed functions answered my probes as owner-only, stake-only or views, so this card does not claim them.
+- Another routed facet, 0xab568540, has owner-only attribute setters (0xadb1a764 and 0x52fa0f3e). They unpack 5-bit traits; the signed path unpacks 6-bit traits and updates oil accounting. They do not replace the full signed operation: a signed trait value of 32 cannot be set by these 5-bit setters.
 
 ### Questions
 
@@ -216,3 +230,4 @@ The diamond's fallback delegates selector 0xa0f091f9 to facet 0x1910aa4a (facetA
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading corrects the earlier review's blanket exclusion of other attribute writers; the existing owner setters cover a narrower operation, so the migration mechanism remains.

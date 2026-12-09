@@ -226,6 +226,12 @@ checks:
   says: its registration ran out in July 2023
   for:
   - what
+- id: configured-registry
+  call: '0x8a32a0ab2cb19aedc7e0aa362968ede2c1c4cd7c'
+  fn: service_registry_contract()(address)
+  is: '0x1f54a809480e5e6349f09aacad14ec94c92eecd9'
+  says: OneToN uses the service registry whose registration state is checked here
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -264,6 +270,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block: claim needs ecrecover to equal the sender (OneToN.sol:851), and the user withdraws its own deposit (677-747); registration is open, so it is not PQ-15."
   claims: "452f2f67b5b17ece453bd167be3a0364fb1186aeab8693cf6a7e7817d1034a6b"
+- who: "skylenet:T-01a25ad7-9948-701d-aed5-6bc66b39c13b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: OneToN.sol:38-41,843-865 requires the sender's ECDSA recovery; lines 677-747 preserve direct withdrawal, and pinned registry reads show registration can reopen the dormant IOU path."
+  claims: "1c4a7561b870eb5f397c4ae4be8b9916fecbaf2aba063c210747a2b260fc702d"
 related: []
 ---
 
