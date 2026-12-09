@@ -73,7 +73,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: paid-out shows three Withdraw logs each leaving nothing; the source pays a share of the packet and no packet has funds left."
+  claims: "f919f99790f5821560e9f567c70531f9dbfcaeb6b64572196bcf8f44a8c860e7"
 related: []
 ---
 

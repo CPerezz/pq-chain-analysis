@@ -85,7 +85,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: rollup() names the rollup 0x4dce\u2026cfc0 it verifies proofs for, and gateway-owner with freeze-owner show Succinct can freeze the v6.1.0 route."
+  claims: "67da893c2c9397e4016d906d6232b1dd73ef30a6f64ed14c1e53bc3a0144f4f8"
 related: []
 ---
 

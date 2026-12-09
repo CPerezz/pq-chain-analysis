@@ -91,7 +91,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: paused() is true and the owner's withdraw took the ETH, so a forged Groth16 solution takes nothing; the source and the remaining checks agree."
+  claims: "16644e9cf13fee91b54577acbb20a9e43837dcc51f839bee0b25f7fc7cd07105"
 related: []
 ---
 

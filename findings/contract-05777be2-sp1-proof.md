@@ -80,7 +80,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: threshold (2 of 2) and validators name the deposit settler, and gateway-owner with freeze-owner show Succinct alone can freeze the v6.1.0 route it uses."
+  claims: "7c81d07d89d0ae9ad31218dcab66e0d4050fc7fa3506bde40d25a9ece181dd02"
 related: []
 ---
 

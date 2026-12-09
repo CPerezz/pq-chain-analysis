@@ -73,7 +73,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: one-round shows the single RoundProven for round 20986100; the source stores the hash, nothing reads it, and the registry holds nothing."
+  claims: "35227a3081b6ca6370b098c0145f8bfdc4e3181bce31fbdb98f1104b711d70cd"
 related: []
 ---
 

@@ -100,7 +100,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verified source and gateway checks hold: both submit functions are open, nothing reads the roots, and Succinct alone can freeze the v6.1.0 route."
+  claims: "be5e5374d3dcf21c26d309b8d92b4216d4065f15cc6b063fe479e3019f4ad323"
 related: []
 ---
 

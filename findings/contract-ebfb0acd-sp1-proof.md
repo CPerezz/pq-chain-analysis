@@ -85,7 +85,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge-purpose and controller name the Optimism-style bridge minting 0x8804\u2026174b, and gateway-owner shows Succinct alone can freeze the v6.1.0 route it uses."
+  claims: "ed1aaf22f0035769811f0c6d7470b38f0e498032bc64d098ea427f5bdf1b9ca8"
 related: []
 ---
 
