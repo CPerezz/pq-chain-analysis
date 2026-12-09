@@ -125,7 +125,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: step (LightClient 94-112, open) stores roots once a Groth16 proof passes 0x08 (163, StepVerifier 129); node: router 0x41ea857c maps chain 5 here, not frozen; Guardian 3-of-n, 7-day timelock"
+  claims: "18767b1a0a22b5592fef3d0e4ed6609d052c4a953835316ec793cffc71d12521"
 related: []
 ---
 

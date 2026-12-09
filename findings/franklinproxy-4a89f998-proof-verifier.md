@@ -97,7 +97,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyProof (378) checks Groth16 on 0x08 (232); commit/verify is operator-only (355), operators set once in the constructor (407); node: creator 0x3f98bd77 is that operator, an EOA"
+  claims: "f009bda0a0560fff66a4413ef236f2ec6e550e056ad33fcd8eda086251b2d886"
 related: []
 ---
 

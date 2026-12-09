@@ -125,7 +125,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: step (LightClient.sol:94) needs a Groth16 proof (163, pairing 0x08) and stores the root (218); router uses it for chain 1, unfrozen; guardian freeze and timelock retarget confirmed"
+  claims: "4142faf34d592a238668275f55989ad6d755576282ca9f8bf08ed6d74ce2ff04"
 related: []
 ---
 

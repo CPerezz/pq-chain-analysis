@@ -97,7 +97,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyProof (378) checks Groth16 on 0x08 (232); commit/verify is operator-only (355), operators set once in the constructor (407), and the creator-operator can selfdestruct (13-15)"
+  claims: "5e3d3f8936dbced27b487f742bf64a3bcc29c4e049228e64da2f0f2881ace68b"
 related: []
 ---
 
