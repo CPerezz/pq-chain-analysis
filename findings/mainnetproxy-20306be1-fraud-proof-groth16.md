@@ -93,7 +93,7 @@ checks:
   line: 98
   has: "// zeropool.proxy.admin"
   says: "the source names ZeroPool"
-  for: [notes]
+  for: [notes, project]
 - id: alive
   call: "0x20306be1fbb05064956514aa687f6ab1bee54e7d"
   fn: "alive()(bool)"
@@ -117,6 +117,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Zeropool.sol 730/754 gate both challenges on BN254 Groth16 (0x08, line 164); stopRollup (706-709) cuts the tip that withdraw needs (637); admin hardfork (proxy 143) is live"
   claims: "045691a03468a0e47e4581212d059b420589a1aa1809fc9e6a45ad40e8a845ae"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project: zeropool` is now backed by the existing `team` source check (line 98: \"// zeropool.proxy.admin\"), which re-runs ok at the block."
+  claims: "874a0f30e671af02aa438aa8b463a3543a27868cd44d6f75ae6314209978a16e"
 related: []
 ---
 
@@ -147,6 +153,7 @@ Blocks are published by the relayer only (publishBlock 645-650) without proofs; 
 
 ### History
 
+- 2026-12-09: team name checked for #926: `project` is now backed by the source check quoted above.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
 - 2026-12-09: checked for #681 by CPerezz:01a257f1; closed the open question: alive() is still true and the admin

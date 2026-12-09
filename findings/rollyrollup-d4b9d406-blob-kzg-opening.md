@@ -99,7 +99,7 @@ checks:
   line: 23
   has: "Rolly on-chain casino"
   says: "the source names the Rolly casino"
-  for: [notes]
+  for: [notes, project]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
@@ -112,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: postBatch (onlyOp, Rollup.sol:453) runs _verifyBlobs only with proofs (481-482), staticcalls 0x0a (64, 715) and hashes results into the digest (496); no proxy, check fixed"
   claims: "b39b38ac537430851f1235682328e692be8d45f6850019cc358d8207c9e76354"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project: rolly` is now backed by the existing `team` source check (line 23: \"Rolly on-chain casino\"), which re-runs ok at the block."
+  claims: "b0be6101cad67e0e2195b059bccdc96e02821de27f43cd5cdad802d30d2693e6"
 related: [rollyrollup-249dedfb-blob-kzg-opening, rollyrollup-075a058b-blob-kzg-opening, rollyrollup-d31d5478-blob-kzg-opening, rollyrollup-b9f3bfb3-blob-kzg-opening, rollyrollup-505591da-blob-kzg-opening, rollyrollup-8ba0c339-blob-kzg-opening]
 ---
 
@@ -142,6 +148,7 @@ A non-upgradeable copy of the Rolly rollup. postBatch (450-453, onlyOp alive) ru
 
 ### History
 
+- 2026-12-09: team name checked for #926: `project` is now backed by the source check quoted above.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
 - 2026-12-09: checked for #681 by CPerezz:01a257f1; its call history shows two posts within an hour of creation and nothing in the nine months since, settling the open question as dormant since shortly after deployment; operator, batch count and non-proxy status were re-read and match.

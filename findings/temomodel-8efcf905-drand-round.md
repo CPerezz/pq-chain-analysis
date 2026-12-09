@@ -136,7 +136,7 @@ checks:
   line: 4
   has: "// Website: https://temo.family/"
   says: "the source names Temo"
-  for: [notes]
+  for: [notes, project]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
@@ -149,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: judge (TemoModel 184-221) adopts weights on records sampled by a drand BLS signature checked on 0x0f (DrandBeacon 82-90); commit (170, 176) is mole-only and fixes the round"
   claims: "23565daa12af1c1ff96b609fe3a4d5c6b03f818797a96435f076de9dfe19b88a"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project: temo` is now backed by the existing `team` source check (line 4: \"// Website: https://temo.family/\"), which re-runs ok at the block."
+  claims: "a1efe3529f1eea4416712f7042dd89735e85b81e536d6ed086c8eaa4a0bb7f0a"
 related: []
 ---
 
@@ -180,6 +186,7 @@ commit (169-182) lets only the fixed mole name new weights, and the commit's tim
 
 ### History
 
+- 2026-12-09: team name checked for #926: `project` is now backed by the source check quoted above.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
 - 2026-12-09: checked for #681 by CPerezz:01a257f1; settled the open question from the Mechanism's own reasoning

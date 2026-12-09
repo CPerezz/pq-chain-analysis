@@ -91,7 +91,7 @@ checks:
   line: 259
   has: "function getAliceNetHeightFromSnapshot("
   says: "the source names AliceNet"
-  for: [notes]
+  for: [notes, project]
 - id: impl
   call: "0x4c6ecbc98e16a641ef6ac6e6f3e932bb359f19a1"
   fn: "getImplementationAddress()(address)"
@@ -222,6 +222,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: snapshot (Snapshots.sol:61-95) checks the group BLS signature by pairing 0x08 against ETHDKG's key (397-407); reserved consumers hold no code; majorSlash reverts OnlyETHDKG"
   claims: "0a1ce0bc90ffd38b1ebb6d2309651f149b659ae47995648b85626edf35d5136c"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project: alicenet` is now backed by the existing `team` source check (line 259: \"function getAliceNetHeightFromSnapshot(\"), which re-runs ok at the block."
+  claims: "6a996a91cdddbe8debb9e3118f6224e5fc6d6c5b079b36423bb0d3b4cf442d07"
 related: [contract-37da4476-bls-snapshot, contract-59bfef35-bls-snapshot, contract-c3eb46d9-bls-snapshot, contract-20c633b5-bls-snapshot, contract-97d26142-bls-snapshot]
 ---
 
@@ -253,6 +259,7 @@ The proxy (unverified) delegates to 0xaf603629 and takes a new implementation on
 
 ### History
 
+- 2026-12-09: team name checked for #926: `project` is now backed by the source check quoted above.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
 - 2026-12-09: checked for #681 by CPerezz:01a257f1; re-rated MEDIUM -> LOW (step: the impact a CRQC holder would have, AGENTS.md "Severity" step 1). Settled both open questions: the factory's reserved Deposit, BridgePool and both accusation addresses all hold no code, and ValidatorPool's majorSlash/minorSlash (the only functions that redistribute a validator's stake) are gated to ETHDKG alone, not to any accusation contract; the factory's owner is a single plain address (0x7e3c0653, nonce 26).

@@ -14,7 +14,7 @@ block: 26590000
 contract:
   address: "0x0000000000008fcd92818fd5f9930a7feced0b2a"
   name: "TacProvenOracle"
-  project: tacit
+  project:
   label:
   code: verified
   code_url: https://etherscan.io/address/0x0000000000008fcd92818fd5f9930a7feced0b2a#code
@@ -38,7 +38,7 @@ checks:
 - id: project-repo
   ref: "https://github.com/z0r0z/tacit/blob/a1342ad15b09fe53902ba74da648ab238ba8b0f1/worker/src/oracle-proof.js#L12"
   says: "Tacit's own repository names this address the oracle both TacVaults price from (line 12)"
-  for: [project]
+  for: [notes]
 - id: c1
   source: '0x0000000000008fcd92818fd5f9930a7feced0b2a'
   file: src/TacProvenOracle.sol
@@ -156,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The team is pinned: Tacit's own repository names this address the oracle both TacVaults price from, at a full commit; the proof, vault and owner checks re-run at the block."
   claims: "cbf3f998bc8f8a73508b361680e8a8806485c479592b39e47446bffad0381a8c"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project` was emptied: the verified source names the TAC vaults but never Tacit, no call names the team, and the repository link is a ref no check re-runs."
+  claims: "db6e160b662a9802baf766f0317b2d9ccff1692dd3efc5265077408b37cc83ec"
 related: []
 ---
 
@@ -199,6 +205,7 @@ one known operator's setting, not a protocol change or a new deployment users mu
 
 ### History
 
+- 2026-12-09: team name checked for #926: emptied `project: tacit` (the source names only the TAC vaults, and the team name itself came from a ref).
 - 2026-12-09: created at block 26,472,602 (task #465: deployed after the study's snapshot). Judgment written:
   wired into both live TacVault instances via an immutable ORACLE field; each vault's owner can still swap it
   (oracleLocked is false), so rated LOW.
