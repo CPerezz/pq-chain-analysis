@@ -4,7 +4,7 @@ format: 2
 title: 'A3SWalletFactoryV3: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The signature check is off. If the owner turns the limit on, a signer with real code breaks wallet mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +84,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0xb509dbdd1d89952fc4d7821a09572c8faba1630c'
+  file: 'contracts/v3/A3SWalletFactoryV3.sol'
+  line: 74
+  has: 'if (isMintLimited) {'
+  says: mintWallet, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x04c87b76b73ed706d4aac567e3adccb994591b1b'
+  fn: 'isMintLimited()(bool)'
+  is: false
+  says: At the block isMintLimited() is false, so mintWallet skips the signature check
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xb509dbdd1d89952fc4d7821a09572c8faba1630c'
+  file: 'contracts/v3/A3SWalletFactoryV3.sol'
+  lines:
+  - 227
+  - 228
+  has: 'function updateIsMintLimited(bool isLimited) external onlyOwner {'
+  says: The owner can turn the limit on with updateIsMintLimited
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x04c87b76b73ed706d4aac567e3adccb994591b1b'
+  fn: 'owner()(address)'
+  is: '0xcdb01899e35466b948b3476cbd60acc3ce477e4f'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -91,18 +131,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('if (isMintLimited) {') that fails at the block ( fn: 'isMintLimited()(bool)'  is: false ); the owner, an account without code, can reopen it ('function updateIsMintLimited(bool isLimited) external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "5a2d29d7c44ed684bb8c44283ae489301422323b7920c0a5c46364f6fc9647d8"
 related: []
 ---
 
 ## What happens
 
-A3SWalletFactoryV3 checks an ECDSA signature in isValidToMint and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateSystemSigner changes the signer.
+A3SWalletFactoryV3 checks the signer's ECDSA signature for wallet mints, but the mint limit, and with it the signature check, is off. The owner can turn the limit on; then a signer that takes real code breaks wallet mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [isValidToMint](https://etherscan.io/address/0xb509dbdd1d89952fc4d7821a09572c8faba1630c#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [updateSystemSigner](https://etherscan.io/address/0xb509dbdd1d89952fc4d7821a09572c8faba1630c#code) changes the signer; only the owner can call it.
+- [updateSystemSigner and updateIsMintLimited](https://etherscan.io/address/0xb509dbdd1d89952fc4d7821a09572c8faba1630c#code) change the signer and turn the mint limit and its signature check on, which is off; only the owner can call them.
 - The signer at the block is [0x4aab…5684](https://etherscan.io/address/0x4aabcc2adcac52706156ed7bfeb0294a649f5684), an account without code.
 
 ## Reviewer notes
@@ -115,7 +161,7 @@ isValidToMint (contracts/v3/A3SWalletFactoryV3.sol, line 160) recovers a signer 
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-09-11, recovering 0x4aab…5684; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: isMintLimited() is false, so mintWallet, the signed entry, skips the signature check at line 74 and mints without one. The owner, an account without code that has sent transactions, can turn the limit on with updateIsMintLimited (line 227); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -123,3 +169,4 @@ isValidToMint (contracts/v3/A3SWalletFactoryV3.sol, line 160) recovers a signer 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
