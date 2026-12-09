@@ -4,7 +4,7 @@ format: 2
 title: 'Sale: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'ClaimMint is switched off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,38 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xdd13ad241e04022fa9a343aed701de365a1f8326'
+  file: 'Sale.sol'
+  line: 88
+  has: 'require(claimsEnabled, "Claims are currently paused");'
+  says: 'claimMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xdd13ad241e04022fa9a343aed701de365a1f8326'
+  fn: 'claimsEnabled()(bool)'
+  is: false
+  says: 'claimsEnabled at the block: claimMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xdd13ad241e04022fa9a343aed701de365a1f8326'
+  file: 'Sale.sol'
+  lines: [203, 204]
+  has: 'function setClaimsEnabled(bool _enabled) external onlyOwner { claimsEnabled = _enabled;'
+  says: 'the owner can turn it on with setClaimsEnabled'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xdd13ad241e04022fa9a343aed701de365a1f8326'
+  fn: 'owner()(address)'
+  is: '0xc81e9467807c052094a51a34987bdb3a9d0f8359'
+  says: 'the owner is a Safe with a threshold of 1'
+  for: [what, evidence-2, notes]
+- id: shut-owner-threshold
+  call: '0xc81e9467807c052094a51a34987bdb3a9d0f8359'
+  fn: 'getThreshold()(uint256)'
+  is: 1
+  says: 'the owner is a Safe with a threshold of 1'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,17 +130,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: claimMint (Sale.sol:95) accepts only an ECDSA signature from the stored signer, with no 1271 path; owner-only setSigner (line 172) replaces it; signer() is a codeless account at the block"
   claims: "4f138368f037541bc0d03cf89a0bbd8fd7076d9702e344fb25858fd67f520aa3"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimMint is shut at the block (claimsEnabled() read; Sale.sol:88); the owner can reopen it with setClaimsEnabled (line 203); recovery against the signer, no 1271 selector."
+  claims: "a1840f0afdd7646599bf39ce9252e21d857463b48219e8c573019419693b20b3"
 related: []
 ---
 
 ## What happens
 
-Sale accepts a call to claimMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Sale's claimMint checks the stored signer's ECDSA signature, and at the block claimMint is shut: claimsEnabled is off. The owner can turn it on; then a signer that takes real code breaks claimMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [claimMint](https://etherscan.io/address/0xdd13ad241e04022fa9a343aed701de365a1f8326#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xdd13ad241e04022fa9a343aed701de365a1f8326#code) changes the signer; only the owner can call it.
+- [setSigner and setClaimsEnabled](https://etherscan.io/address/0xdd13ad241e04022fa9a343aed701de365a1f8326#code) change the signer and reopen claimMint, which is shut at the block.
 - The signer at the block is [0x0966…84d3](https://etherscan.io/address/0x096608dc54fe6ec16494b2f2b1379bb49aec84d3), an account without code.
 
 ## Reviewer notes
@@ -121,7 +159,7 @@ claimMint (contracts/Sale.sol, line 86) recovers a signer on line 95 and tests i
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: claimsEnabled() is false at the block, so claimMint reverts (line 88). The owner, a Safe with a threshold of 1, can turn it on with setClaimsEnabled (line 203); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -129,3 +167,4 @@ claimMint (contracts/Sale.sol, line 86) recovers a signer on line 95 and tests i
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

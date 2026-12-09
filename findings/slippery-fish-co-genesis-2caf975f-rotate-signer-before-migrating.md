@@ -4,7 +4,7 @@ format: 2
 title: 'Slippery_Fish_Co_Genesis: replace the signer before it takes real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale is off. If the owner turns it on, a signer with real code breaks it; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -80,6 +80,63 @@ checks:
   - evidence-3
   - justification
   - what
+- id: presale-condition
+  source: '0x2caf975f4375bc9ed6966e73b23133f071ae6a31'
+  file: contracts/slipperyfishco.sol
+  line: 118
+  has: 'require(presaleActive, "Presale is not active");'
+  says: presaleMint needs presaleActive before the signature is checked
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: presale-off
+  call: '0x2caf975f4375bc9ed6966e73b23133f071ae6a31'
+  fn: presaleActive()(bool)
+  is: 'false'
+  says: presaleActive is off at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: presale-setter
+  source: '0x2caf975f4375bc9ed6966e73b23133f071ae6a31'
+  file: contracts/slipperyfishco.sol
+  lines:
+  - 166
+  - 167
+  has: 'function setPresaleActive(bool _active) external onlyOwner { presaleActive = _active;'
+  says: The owner can turn the presale on
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x2caf975f4375bc9ed6966e73b23133f071ae6a31'
+  fn: owner()(address)
+  is: '0x721c60038f6da862c8f686bcfa89ca8fad9b7677'
+  says: The owner can reopen the path and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x721c60038f6da862c8f686bcfa89ca8fad9b7677'
+  is: empty
+  says: The owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0x721c60038f6da862c8f686bcfa89ca8fad9b7677'
+  min: 1
+  says: The owner's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -87,19 +144,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint needs presaleActive (off) then owner's ECDSA sig (slipperyfishco.sol:118,191); owner codeless, setPresaleActive and transferOwnership exist"
+  claims: "538a902c7cf9174f4069a1e6ed30529a8e753bbaa5b5c105dd11e9f7e080bb76"
 related: []
 ---
 
 ## What happens
 
-Slippery_Fish_Co_Genesis checks an ECDSA signature in verifyOwnerSignature and accepts only its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+Slippery_Fish_Co_Genesis's signed presaleMint is dormant: the presale is off. The owner can reopen it; then the owner's ECDSA signature is needed and fails if that account takes real code. EIP-7702 delegations still work. transferOwnership can replace the signer first.
 
 ## Evidence
 
-- [verifyOwnerSignature](https://etherscan.io/address/0x2caf975f4375bc9ed6966e73b23133f071ae6a31#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0x2caf975f4375bc9ed6966e73b23133f071ae6a31#code) changes the signer.
-- The signer at the block is [0x721c…7677](https://etherscan.io/address/0x721c60038f6da862c8f686bcfa89ca8fad9b7677), an account without code.
+- [presaleMint](https://etherscan.io/address/0x2caf975f4375bc9ed6966e73b23133f071ae6a31#code) needs presaleActive on before its ECDSA signature against the owner is accepted.
+- [setPresaleActive](https://etherscan.io/address/0x2caf975f4375bc9ed6966e73b23133f071ae6a31#code) reopens the path; only the owner can call it. transferOwnership replaces the signer.
+- presaleActive is off; the owner is [0x721c…7677](https://etherscan.io/address/0x721c60038f6da862c8f686bcfa89ca8fad9b7677), an account without code.
 
 ## Reviewer notes
 
@@ -111,7 +174,7 @@ verifyOwnerSignature (contracts/slipperyfishco.sol, line 190) recovers a signer 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-10-29, recovering 0x721c…7677; 4 transactions called the address in the 90 days before the block.
+- The signature path is dormant: presaleActive is off and presaleMint (line 118) needs it before the owner's signature is checked. The owner, an account without code that has sent transactions, can reopen it with setPresaleActive (line 166); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +182,4 @@ verifyOwnerSignature (contracts/slipperyfishco.sol, line 190) recovers a signer 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the presale flag that is off and the owner's setPresaleActive that reopens it; migration notice and rating stand.

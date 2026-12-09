@@ -4,7 +4,7 @@ format: 2
 title: 'Smerse: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Private mint is off. If the owner turns it on, a signer with real code breaks it; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -81,6 +81,63 @@ checks:
   - evidence-3
   - justification
   - what
+- id: private-condition
+  source: '0x1bf04578f949b39e617c47597120b12d92a6aa2c'
+  file: contracts/ERC721.sol
+  line: 79
+  has: 'require(privateMint, "Private mint turned off");'
+  says: mintPrivate needs privateMint before the signature is checked
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: private-off
+  call: '0x1bf04578f949b39e617c47597120b12d92a6aa2c'
+  fn: privateMint()(bool)
+  is: 'false'
+  says: privateMint is off at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: private-setter
+  source: '0x1bf04578f949b39e617c47597120b12d92a6aa2c'
+  file: contracts/ERC721.sol
+  lines:
+  - 136
+  - 137
+  has: 'function setPrivateMint(bool _privateMint) external onlyOwner { privateMint = _privateMint;'
+  says: The owner can turn the private mint on
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x1bf04578f949b39e617c47597120b12d92a6aa2c'
+  fn: owner()(address)
+  is: '0xc84ca3dd2cb86e3908ddebe2374c70287fef8c66'
+  says: The owner can reopen the path and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xc84ca3dd2cb86e3908ddebe2374c70287fef8c66'
+  is: empty
+  says: The owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0xc84ca3dd2cb86e3908ddebe2374c70287fef8c66'
+  min: 1
+  says: The owner's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -88,19 +145,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintPrivate needs privateMint (off, ERC721.sol:79), then signer ECDSA (line 106); owner codeless can setPrivateMint and setSigner"
+  claims: "e2c1b2d65320d741b51ba6b965f27d366e92345975aec3df4d223c66e952f054"
 related: []
 ---
 
 ## What happens
 
-Smerse checks an ECDSA signature in verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Smerse's signed mintPrivate is dormant: the private mint is off. The owner can reopen it; then the stored signer's ECDSA signature is needed and fails if that account takes real code. EIP-7702 delegations still work. setSigner can replace the signer first.
 
 ## Evidence
 
-- [verify](https://etherscan.io/address/0x1bf04578f949b39e617c47597120b12d92a6aa2c#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x1bf04578f949b39e617c47597120b12d92a6aa2c#code) changes the signer; only the owner can call it.
-- The signer at the block is [0xbe50…0c20](https://etherscan.io/address/0xbe50b30e098a5c17c5f993b832914ba682200c20), an account without code.
+- [mintPrivate](https://etherscan.io/address/0x1bf04578f949b39e617c47597120b12d92a6aa2c#code) needs privateMint on before its ECDSA signature against the stored signer is accepted.
+- [setPrivateMint](https://etherscan.io/address/0x1bf04578f949b39e617c47597120b12d92a6aa2c#code) reopens the path; only the owner can call it. setSigner replaces the signer.
+- privateMint is off; the owner is [0xc84c…8c66](https://etherscan.io/address/0xc84ca3dd2cb86e3908ddebe2374c70287fef8c66), an account without code.
 
 ## Reviewer notes
 
@@ -112,7 +175,7 @@ verify (contracts/ERC721.sol, line 93) recovers a signer on line 106 and tests i
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-10-06, recovering 0xbe50…0c20; 1 transactions called the address in the 90 days before the block.
+- The signature path is dormant: privateMint is off and mintPrivate (line 79) needs it before the signature is checked. The owner, an account without code that has sent transactions, can reopen it with setPrivateMint (line 136); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -120,3 +183,4 @@ verify (contracts/ERC721.sol, line 93) recovers a signer on line 106 and tests i
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the private-mint flag that is off and the owner's setPrivateMint that reopens it; migration notice and rating stand.

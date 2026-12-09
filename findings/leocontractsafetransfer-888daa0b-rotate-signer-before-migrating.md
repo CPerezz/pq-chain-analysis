@@ -4,7 +4,7 @@ format: 2
 title: 'LeoContractSafeTransfer: replace the signer before it takes real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: "Mint is sold out (totalMinted==maxSupply==2222); owner's setMaxSupply reopens it, raising the cap."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,55 @@ checks:
   - evidence-3
   - justification
   - what
+- id: supply-cap
+  call: '0x888daa0b3b6ee255ebfada22864a99e00dae3cef'
+  fn: maxSupply()(uint256)
+  is: 2222
+  says: maxSupply is 2222 at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: supply-reached
+  call: '0x888daa0b3b6ee255ebfada22864a99e00dae3cef'
+  fn: totalMinted()(uint256)
+  is: 2222
+  says: totalMinted equals maxSupply at the block, so no mint amount fits
+  for:
+  - what
+  - evidence-1
+  - evidence-3
+  - justification
+  - notes
+- id: supply-check
+  source: '0x888daa0b3b6ee255ebfada22864a99e00dae3cef'
+  file: contracts/LeoContractSafeTransfer.sol
+  line: 132
+  has: 'require(_totalMinted() + _mintAmount <= maxSupply, "NOT_ENOUGH_MINTS_AVAILABLE");'
+  says: mint requires totalMinted plus the requested amount to stay within maxSupply, before the signature check
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: supply-setter
+  source: '0x888daa0b3b6ee255ebfada22864a99e00dae3cef'
+  file: contracts/LeoContractSafeTransfer.sol
+  line: 90
+  has: 'function setMaxSupply(uint256 _maxSupply) public onlyOwner {'
+  says: The owner can raise maxSupply
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner-nonce
+  nonce: '0x272422f38181f3887da85a7c886619a83ba9feee'
+  min: 44
+  says: The owner's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -81,19 +130,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: totalMinted == maxSupply == 2222 and mint checks supply (line 132) before the only recover (line 106); setMaxSupply/setSignerAddress onlyOwner"
+  claims: "f28eaa90eab65962e337c4f0a7857717ab5fde2f29f25813e6c94bb8f4166ac9"
 related: []
 ---
 
 ## What happens
 
-LeoContractSafeTransfer checks an ECDSA signature in verifyAddressSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+LeoContractSafeTransfer's signed mint is dormant: totalMinted equals maxSupply (2222), so NOT_ENOUGH_MINTS_AVAILABLE always reverts. The owner can raise maxSupply; mint then needs the stored signer's ECDSA signature, refused if that signer takes real code. EIP-7702 delegations still work.
 
 ## Evidence
 
-- [verifyAddressSigner](https://etherscan.io/address/0x888daa0b3b6ee255ebfada22864a99e00dae3cef#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0x888daa0b3b6ee255ebfada22864a99e00dae3cef#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0x2724…feee](https://etherscan.io/address/0x272422f38181f3887da85a7c886619a83ba9feee), an account without code.
+- [mint](https://etherscan.io/address/0x888daa0b3b6ee255ebfada22864a99e00dae3cef#code) needs totalMinted()+amount<=maxSupply before checking the ECDSA signature.
+- [setMaxSupply](https://etherscan.io/address/0x888daa0b3b6ee255ebfada22864a99e00dae3cef#code) raises the cap; only the owner can call it.
+- totalMinted and maxSupply are both 2222; the owner is [0x2724…feee](https://etherscan.io/address/0x272422f38181f3887da85a7c886619a83ba9feee), an account without code.
 
 ## Reviewer notes
 
@@ -105,7 +160,7 @@ verifyAddressSigner (contracts/LeoContractSafeTransfer.sol, line 105) recovers a
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-11-21, recovering 0x2724…feee; 16 transactions called the address in the 90 days before the block.
+- The signature path is dormant: totalMinted (2222) equals maxSupply (2222): mint's NOT_ENOUGH_MINTS_AVAILABLE check (line 132) always fails. The owner, an account without code that has sent 44 transactions, can raise maxSupply with setMaxSupply (line 90); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +168,4 @@ verifyAddressSigner (contracts/LeoContractSafeTransfer.sol, line 105) recovers a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the mint cap reached (totalMinted equals maxSupply, both 2222) and the owner's setMaxSupply that reopens it; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'LiberoIdentity: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: "The edition's whitelist window (Dec 2023) has ended; the manager's newEdition reopens it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -85,6 +85,46 @@ checks:
   - evidence-3
   - justification
   - what
+- id: window-dates
+  call: '0x06738078fbf50cd9e5af9dd8ac7bd08aae552504'
+  fn: getActiveEditionInfo()(string,uint64,uint16,uint16,uint8,uint8,uint16,uint256,uint256,uint256,uint256)
+  from: '0x94d84a02448856005124c678dd435fe3b87f54c7'
+  is: ["ipfs://QmewkvgmiioDQ7rKgVLHBTzi9hwh8qZRunqbRuW9zCpBKt/", 5000000000000000, 8000, 9999, 2, 5, 0, 70, 1702040400, 1702213200, 1702299600]
+  says: The active edition's whitelist window (whitelistStart, mintStart) is 1702040400 to 1702213200
+  for:
+  - what
+  - evidence-1
+  - evidence-3
+  - justification
+  - notes
+- id: window-check
+  source: '0x06738078fbf50cd9e5af9dd8ac7bd08aae552504'
+  file: contracts/LiberoIdentity.sol
+  lines: [286, 289]
+  has: 'block.timestamp >= whitelistStart && block.timestamp < mintStart, "WHITELIST_MINT_NOT_ACTIVE"'
+  says: mintWhitelist requires the current time inside the whitelist window, before the signature check
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: edition-setter
+  source: '0x06738078fbf50cd9e5af9dd8ac7bd08aae552504'
+  file: contracts/LiberoIdentity.sol
+  line: 69
+  has: 'function newEdition('
+  says: The manager can open a new edition with a new whitelist window
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: manager-nonce
+  nonce: '0x94d84a02448856005124c678dd435fe3b87f54c7'
+  min: 1805
+  says: The manager's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -92,19 +132,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWhitelist window 1702040400-1702213200 past (getActiveEditionInfo); only recover at LiberoIdentity.sol:302; newEdition onlyManager, setManager onlyOwner"
+  claims: "2a9386114d35f593a041812868f48a20eca89b0d3ec1f88161563efa73399649"
 related: []
 ---
 
 ## What happens
 
-LiberoIdentity accepts a call to mintWhitelist only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setManager changes the signer.
+LiberoIdentity's whitelistMint is dormant: the edition's whitelist window (Dec 2023) has ended. The manager can start a fresh edition with a new window; mintWhitelist then needs the manager's ECDSA signature, refused if that account takes real code. EIP-7702 delegations keep working.
 
 ## Evidence
 
-- [mintWhitelist](https://etherscan.io/address/0x06738078fbf50cd9e5af9dd8ac7bd08aae552504#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setManager](https://etherscan.io/address/0x06738078fbf50cd9e5af9dd8ac7bd08aae552504#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0x94d8…54c7](https://etherscan.io/address/0x94d84a02448856005124c678dd435fe3b87f54c7), an account with an EIP-7702 delegation, which keeps working.
+- [mintWhitelist](https://etherscan.io/address/0x06738078fbf50cd9e5af9dd8ac7bd08aae552504#code) requires block.timestamp within the active edition's whitelist window, then checks the signature.
+- [newEdition](https://etherscan.io/address/0x06738078fbf50cd9e5af9dd8ac7bd08aae552504#code) opens a fresh window; only the manager can call it.
+- The active edition's window ran 1702040400 to 1702213200 (Dec 2023), long past; the [manager](https://etherscan.io/address/0x94d84a02448856005124c678dd435fe3b87f54c7) holds an EIP-7702 delegation and still signs.
 
 ## Reviewer notes
 
@@ -116,7 +162,7 @@ mintWhitelist (contracts/LiberoIdentity.sol, line 280) recovers a signer on line
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-12-17, recovering 0x94d8…54c7; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: The active edition's whitelist window (whitelistStart 1702040400, mintStart 1702213200, line 202 getActiveEditionDates) ended in Dec 2023; mintWhitelist's WHITELIST_MINT_NOT_ACTIVE check (line 287) always fails now. The manager, an account with an EIP-7702 delegation and 1,805 transactions sent, can open a new window with newEdition (line 69); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -124,3 +170,4 @@ mintWhitelist (contracts/LiberoIdentity.sol, line 280) recovers a signer on line
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the current edition's whitelist window (Dec 2023) has ended and the manager's newEdition that opens a fresh one; migration notice and rating stand.

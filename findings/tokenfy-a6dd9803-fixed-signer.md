@@ -4,8 +4,7 @@ format: 2
 title: 'Tokenfy: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: 'claimLive is off. If the owner turns it on, a signer with real code breaks claim; the signer is fixed.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +83,61 @@ checks:
   - evidence-3
   - justification
   - what
+- id: dormant-condition
+  source: '0xa6dd98031551c23bb4a2fbe2c4d524e8f737c6f7'
+  file: Tokenfy.sol
+  line: 81
+  has: 'require(claimLive, "Tokenfy: claim is not live");'
+  says: 'claim requires claimLive before the signature is checked'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: dormant-state
+  call: '0xa6dd98031551c23bb4a2fbe2c4d524e8f737c6f7'
+  fn: 'claimLive()(bool)'
+  is: false
+  says: 'claimLive is off at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: dormant-setter
+  source: '0xa6dd98031551c23bb4a2fbe2c4d524e8f737c6f7'
+  file: Tokenfy.sol
+  line: 119
+  has: 'function setClaimLive(bool live) external onlyOwner {'
+  says: 'Only the owner can turn claimLive back on with setClaimLive'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: dormant-owner
+  call: '0xa6dd98031551c23bb4a2fbe2c4d524e8f737c6f7'
+  fn: 'owner()(address)'
+  is: '0x269fb5d729ba03710c522b0b4644ca2414f72f79'
+  says: 'The owner can turn the switch on'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: dormant-owner-code
+  code: '0x269fb5d729ba03710c522b0b4644ca2414f72f79'
+  is: empty
+  says: The owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: dormant-owner-nonce
+  nonce: '0x269fb5d729ba03710c522b0b4644ca2414f72f79'
+  min: 1
+  says: 'The owner has sent transactions, so its key can still call setClaimLive'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -91,19 +145,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim needs claimLive (false); owner's setClaimLive reopens; signerAddress set only in constructor (line 73); signer has no code; no 1271"
+  claims: "f5a36f663633664440e1420c8a1df14577a86e3b9cc925692b06dba676762843"
 related: []
 ---
 
 ## What happens
 
-Tokenfy checks an ECDSA signature in signerValid and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+Tokenfy's claim is dormant: claimLive is off. The owner can turn it on with setClaimLive; then calls need the fixed signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The signer cannot be replaced.
 
 ## Evidence
 
-- [signerValid](https://etherscan.io/address/0xa6dd98031551c23bb4a2fbe2c4d524e8f737c6f7#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0xa6dd98031551c23bb4a2fbe2c4d524e8f737c6f7#code); the verified source has no function that writes it afterwards.
-- The signer at the block is [0xb661…8389](https://etherscan.io/address/0xb6614ef9e2797043273d22c898b63bc524e68389), an account without code.
+- [claim](https://etherscan.io/address/0xa6dd98031551c23bb4a2fbe2c4d524e8f737c6f7#code) requires claimLive, then checks an ECDSA signature against the stored signer.
+- [setClaimLive](https://etherscan.io/address/0xa6dd98031551c23bb4a2fbe2c4d524e8f737c6f7#code) turns claimLive back on; only the owner can call it.
+- claimLive is off at the block; the owner is [0x269f…2f79](https://etherscan.io/address/0x269fb5d729ba03710c522b0b4644ca2414f72f79), an account without code that has sent transactions.
 
 ## Reviewer notes
 
@@ -115,7 +175,7 @@ signerValid (Tokenfy.sol, line 104) recovers a signer on line 113 and tests it o
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-03-16, recovering 0xb661…8389; 188 transactions called the address in the 90 days before the block.
+- The signature path is dormant: claimLive is off at the block and claim (line 81) requires it. The owner, an account without code that has sent transactions, can turn it on with setClaimLive (line 119); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -123,3 +183,4 @@ signerValid (Tokenfy.sol, line 104) recovers a signer on line 113 and tests it o
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states claimLive off at the block and how it reopens; migration notice and rating stand.

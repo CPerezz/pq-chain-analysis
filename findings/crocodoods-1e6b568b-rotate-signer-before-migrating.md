@@ -4,7 +4,7 @@ format: 2
 title: 'Crocodoods: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: The sale is paused. If the owner reopens it, a signer with real code breaks claims; it can be replaced first.
+justification: 'Claim is closed at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -110,6 +110,32 @@ checks:
   - evidence-2
   - evidence-3
   - notes
+- id: shut-condition
+  source: '0x1e6b568b1578988182b10e37b6db72b09abea846'
+  file: 'Crocodoods.sol'
+  lines: [47, 48]
+  has: 'if(currentState == ContractState.PAUSED || currentState == ContractState.REVEALED) revert SaleNotOpen();'
+  says: 'claim reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x1e6b568b1578988182b10e37b6db72b09abea846'
+  fn: 'currentState()(uint8)'
+  is: 0
+  says: 'currentState at the block: claim is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x1e6b568b1578988182b10e37b6db72b09abea846'
+  file: 'Crocodoods.sol'
+  lines: [77, 78]
+  has: 'function changeContractState(ContractState _state) external onlyOwner { currentState = _state;'
+  says: 'the owner can set the state it needs with changeContractState'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x1e6b568b1578988182b10e37b6db72b09abea846'
+  fn: 'owner()(address)'
+  is: '0x8e0196d05935145fe221801d0a2efa6fb21c5bd8'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -131,17 +157,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim reverts while PAUSED (Crocodoods.sol:47) and currentState() is 0; the owner can reopen it with changeContractState (line 77)."
   claims: "5a8362252e8aac65708099238c926451343fcd000a01dbe9536cbfe5a496363c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim is shut at the block (currentState() read; Crocodoods.sol:47); the owner can reopen it with changeContractState (line 77); recovery against the signer, no 1271 selector."
+  claims: "ad793ca2603ab57618fa0c3d828d4b2e216e1eb481ad88ba4d03b5533f453aba"
 related: []
 ---
 
 ## What happens
 
-Crocodoods' claim, its only signed function, is closed: the contract state is paused. The owner can reopen it; then claims need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
+Crocodoods's claim checks the stored signer's ECDSA signature, and at the block claim is shut: currentState is not in the state claim needs. The owner can set the state it needs; then a signer that takes real code breaks claim. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [claim](https://etherscan.io/address/0x1e6b568b1578988182b10e37b6db72b09abea846#code) reverts while the state is paused, then recovers the signature with ECDSA against the stored signer.
-- [changeContractState](https://etherscan.io/address/0x1e6b568b1578988182b10e37b6db72b09abea846#code) reopens the sale, and the owner can replace the signer; only the owner can call them.
+- [changeContractState and changeContractState](https://etherscan.io/address/0x1e6b568b1578988182b10e37b6db72b09abea846#code) change the signer and reopen claim, which is shut at the block.
 - The state is paused; the owner is [0x8e01…5bd8](https://etherscan.io/address/0x8e0196d05935145fe221801d0a2efa6fb21c5bd8), an account without code.
 
 ## Reviewer notes
@@ -158,8 +190,11 @@ _verify (contracts/VerifySignature.sol, line 27) recovers a signer on line 30 an
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
+- The signature path is dormant: currentState() is 0 at the block, so claim reverts (line 47). The owner, an account without code that has sent transactions, can set the state it needs with changeContractState (line 77); the path is not closed for good.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading states the paused sale and the owner's way to reopen it; migration notice and rating stand.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

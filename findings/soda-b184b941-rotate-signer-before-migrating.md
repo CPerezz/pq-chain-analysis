@@ -4,7 +4,7 @@ format: 2
 title: 'SODA: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale is off. If the owner turns it on, a signer with real code breaks it; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,63 @@ checks:
   - evidence-3
   - justification
   - what
+- id: presale-condition
+  source: '0xb184b9414e7d7c436b7097ed2c774bb56fae392f'
+  file: SODA.sol
+  line: 704
+  has: 'require(presaleActive);'
+  says: presaleMint needs presaleActive
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: presale-off
+  call: '0xb184b9414e7d7c436b7097ed2c774bb56fae392f'
+  fn: presaleActive()(bool)
+  is: 'false'
+  says: presaleActive is off at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: presale-setter
+  source: '0xb184b9414e7d7c436b7097ed2c774bb56fae392f'
+  file: SODA.sol
+  lines:
+  - 756
+  - 757
+  has: 'function activatePresale() public onlyOwner { presaleActive = true;'
+  says: The owner can turn the presale on
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xb184b9414e7d7c436b7097ed2c774bb56fae392f'
+  fn: owner()(address)
+  is: '0xe789d673dfb3c46801c6e1b1b707189a891b7fc8'
+  says: The owner can reopen the path and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0xe789d673dfb3c46801c6e1b1b707189a891b7fc8'
+  is: empty
+  says: The owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0xe789d673dfb3c46801c6e1b1b707189a891b7fc8'
+  min: 1
+  says: The owner's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -99,19 +156,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint needs presaleActive (off, SODA.sol:704), signer ecrecover match (539-541); owner codeless can activatePresale and setSignerAddress"
+  claims: "d6b634ca030635e48629c4be80f5d55831d0e65529ec818562fc03a4bbc3f190"
 related: []
 ---
 
 ## What happens
 
-SODA checks an ECDSA signature in isValidAccessMessage and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+SODA's signed presaleMint is dormant: the presale is off. The owner can reopen it; then the stored signer's ECDSA signature is needed and fails if that account takes real code. EIP-7702 delegations still work. setSignerAddress can replace the signer first.
 
 ## Evidence
 
-- [isValidAccessMessage](https://etherscan.io/address/0xb184b9414e7d7c436b7097ed2c774bb56fae392f#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0xb184b9414e7d7c436b7097ed2c774bb56fae392f#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x5b2d…86b6](https://etherscan.io/address/0x5b2dd4138b38377590432b4ec777463ac35d86b6), an account without code.
+- [presaleMint](https://etherscan.io/address/0xb184b9414e7d7c436b7097ed2c774bb56fae392f#code) needs presaleActive on before its ECDSA signature against the stored signer is accepted.
+- [activatePresale](https://etherscan.io/address/0xb184b9414e7d7c436b7097ed2c774bb56fae392f#code) reopens the path; only the owner can call it. setSignerAddress replaces the signer.
+- presaleActive is off; the owner is [0xe789…7fc8](https://etherscan.io/address/0xe789d673dfb3c46801c6e1b1b707189a891b7fc8), an account without code.
 
 ## Reviewer notes
 
@@ -123,7 +186,7 @@ isValidAccessMessage (SODA.sol, line 529) recovers a signer on line 539 and test
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-02-12, recovering 0x5b2d…86b6; 190 transactions called the address in the 90 days before the block. 5 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: presaleActive is off and presaleMint (line 704) reverts on it, after its signature modifier. The owner, an account without code that has sent transactions, can reopen it with activatePresale (line 756); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +194,4 @@ isValidAccessMessage (SODA.sol, line 529) recovers a signer on line 539 and test
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the presale flag that is off and the owner's activatePresale that reopens it; migration notice and rating stand.

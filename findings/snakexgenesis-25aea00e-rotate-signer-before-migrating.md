@@ -4,7 +4,7 @@ format: 2
 title: 'SnakeXGenesis: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'All three sales are off. If the owner turns one on, a signer with real code breaks it; it can be replaced first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,131 @@ checks:
   - evidence-3
   - justification
   - what
+- id: og-condition
+  source: '0x25aea00e569824c4a11fe6fbf0cf89af4e1f67ad'
+  file: SnakeXGenesis.sol
+  line: 1942
+  has: 'require(OGSale, "Sale paused!");'
+  says: mintOG needs OGSale
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: wl-condition
+  source: '0x25aea00e569824c4a11fe6fbf0cf89af4e1f67ad'
+  file: SnakeXGenesis.sol
+  line: 1950
+  has: 'require(WLSale, "Sale paused!");'
+  says: mintWL needs WLSale
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: public-condition
+  source: '0x25aea00e569824c4a11fe6fbf0cf89af4e1f67ad'
+  file: SnakeXGenesis.sol
+  line: 1958
+  has: 'require(publicSale, "Sale paused!");'
+  says: mintPublic needs publicSale
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: og-off
+  call: '0x25aea00e569824c4a11fe6fbf0cf89af4e1f67ad'
+  fn: OGSale()(bool)
+  is: 'false'
+  says: OGSale is off at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: wl-off
+  call: '0x25aea00e569824c4a11fe6fbf0cf89af4e1f67ad'
+  fn: WLSale()(bool)
+  is: 'false'
+  says: WLSale is off at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: public-off
+  call: '0x25aea00e569824c4a11fe6fbf0cf89af4e1f67ad'
+  fn: publicSale()(bool)
+  is: 'false'
+  says: publicSale is off at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: og-setter
+  source: '0x25aea00e569824c4a11fe6fbf0cf89af4e1f67ad'
+  file: SnakeXGenesis.sol
+  lines:
+  - 1969
+  - 1970
+  has: 'function updateOGSale(bool status) public onlyOwner { OGSale = status;'
+  says: The owner can turn the OG sale on
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: wl-setter
+  source: '0x25aea00e569824c4a11fe6fbf0cf89af4e1f67ad'
+  file: SnakeXGenesis.sol
+  lines:
+  - 1973
+  - 1974
+  has: 'function updateWLSale(bool status) public onlyOwner { WLSale = status;'
+  says: The owner can turn the WL sale on
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: public-setter
+  source: '0x25aea00e569824c4a11fe6fbf0cf89af4e1f67ad'
+  file: SnakeXGenesis.sol
+  lines:
+  - 1977
+  - 1978
+  has: 'function updatePublicSale(bool status) public onlyOwner { publicSale = status;'
+  says: The owner can turn the public sale on
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x25aea00e569824c4a11fe6fbf0cf89af4e1f67ad'
+  fn: owner()(address)
+  is: '0x07e4380939063ad10f6265a273a0e44779c8ec88'
+  says: The owner can reopen the path and replace the signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x07e4380939063ad10f6265a273a0e44779c8ec88'
+  is: empty
+  says: The owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0x07e4380939063ad10f6265a273a0e44779c8ec88'
+  min: 1
+  says: The owner's transaction count at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -99,19 +224,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: three mints need their sale flags (all off) then signer ECDSA (SnakeXGenesis.sol:2003-2004); owner codeless with update setters and setSigner"
+  claims: "4777f9fd5b6a7f8ba0bc3d685d714bd55a43387b3efb21afa31bc1d5e31687f2"
 related: []
 ---
 
 ## What happens
 
-SnakeXGenesis checks an ECDSA signature in _validateSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+SnakeXGenesis's signed mintOG, mintWL and mintPublic are dormant: all three sales are off. The owner can reopen them; then the stored signer's ECDSA signature is needed and fails if that account takes real code. EIP-7702 delegations still work. setSigner can replace the signer first.
 
 ## Evidence
 
-- [_validateSignature](https://etherscan.io/address/0x25aea00e569824c4a11fe6fbf0cf89af4e1f67ad#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x25aea00e569824c4a11fe6fbf0cf89af4e1f67ad#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x3bca…a041](https://etherscan.io/address/0x3bca17512c9c2fcbfe8bb35a874ee1aa4d04a041), an account without code.
+- [mintOG, mintWL and mintPublic](https://etherscan.io/address/0x25aea00e569824c4a11fe6fbf0cf89af4e1f67ad#code) need its sale flag on before their ECDSA signature against the stored signer is accepted.
+- [updateOGSale, updateWLSale and updatePublicSale](https://etherscan.io/address/0x25aea00e569824c4a11fe6fbf0cf89af4e1f67ad#code) reopen the path; only the owner can call them. setSigner replaces the signer.
+- OGSale, WLSale and publicSale are off; the owner is [0x07e4…ec88](https://etherscan.io/address/0x07e4380939063ad10f6265a273a0e44779c8ec88), an account without code.
 
 ## Reviewer notes
 
@@ -123,7 +254,7 @@ _validateSignature (SnakeXGenesis.sol, line 2001) recovers a signer on line 2003
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-02-06, recovering 0x3bca…a041; 3 transactions called the address in the 90 days before the block.
+- The signature path is dormant: OGSale, WLSale and publicSale are off; mintOG, mintWL and mintPublic (lines 1942, 1950, 1958) each revert on its flag. The owner, an account without code that has sent transactions, can reopen it with updateOGSale, updateWLSale and updatePublicSale (lines 1969, 1973, 1977); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +262,4 @@ _validateSignature (SnakeXGenesis.sol, line 2001) recovers a signer on line 2003
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the three sale flags that are off and the owner's setters that reopen them; migration notice and rating stand.

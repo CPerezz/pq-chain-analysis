@@ -4,7 +4,7 @@ format: 2
 title: 'TheBigOnes: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The whitelist mint has no start yet. If the owner sets one, a signer with real code breaks it; it can be replaced first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,80 @@ checks:
   - evidence-3
   - justification
   - what
+- id: dormant-condition
+  source: '0x35b4d5c46a5d2e870137b3e72236aeee171afd86'
+  file: 'contracts/TheBigOnesMintContract.sol'
+  line: 127
+  has: 'require(getIsWhitelistMintStarted(), "Sale not started");'
+  says: 'whitelistMint needs the whitelist start to have passed'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: dormant-started
+  source: '0x35b4d5c46a5d2e870137b3e72236aeee171afd86'
+  file: 'contracts/TheBigOnesMintContract.sol'
+  line: 44
+  has: 'return block.timestamp >= WHITELIST_START_TIME;'
+  says: 'The start test compares the block time with the start time'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: dormant-start
+  call: '0x35b4d5c46a5d2e870137b3e72236aeee171afd86'
+  fn: 'getTimestampWhitelist()(uint256)'
+  is: '9999999999'
+  says: 'The whitelist start is 9999999999 (year 2286)'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: dormant-minted
+  call: '0x35b4d5c46a5d2e870137b3e72236aeee171afd86'
+  fn: 'getTotalMinted()(uint256)'
+  is: '454'
+  says: '454 tokens are minted'
+  for:
+  - evidence-3
+  - notes
+- id: dormant-setter
+  source: '0x35b4d5c46a5d2e870137b3e72236aeee171afd86'
+  file: 'contracts/TheBigOnesMintContract.sol'
+  line: 107
+  has: 'function setStartWhitelistMint(uint _newTime) public onlyOwner {'
+  says: 'The owner can move the start'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: dormant-owner
+  call: '0x35b4d5c46a5d2e870137b3e72236aeee171afd86'
+  fn: 'owner()(address)'
+  is: '0xfcb47372b425223fda463b1b43c62d441c2aa0cb'
+  says: 'The owner can reopen the path and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: dormant-owner-code
+  code: '0xfcb47372b425223fda463b1b43c62d441c2aa0cb'
+  is: 'empty'
+  says: 'The owner has no code'
+  for:
+  - evidence-3
+  - notes
+- id: dormant-owner-nonce
+  nonce: '0xfcb47372b425223fda463b1b43c62d441c2aa0cb'
+  min: 1
+  says: 'The owner has sent transactions by the block'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,19 +154,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelist start 9999999999; owner setStartWhitelistMint reopens; recover vs _signerAddress, setSignatureAddress; checks ok"
+  claims: "238a31994661fc0aa554851f0567139324790d0b30a04d6a5ac2faf2a6d9855e"
 related: []
 ---
 
 ## What happens
 
-TheBigOnes checks an ECDSA signature in verifyAddressSigner and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignatureAddress changes the signer.
+TheBigOnes' whitelistMint is dormant: its start time is set to the year 2286. The owner can move it; mints then need the stored signer's ECDSA signature and fail if that signer takes real code. The owner can replace the signer first.
 
 ## Evidence
 
-- [verifyAddressSigner](https://etherscan.io/address/0x35b4d5c46a5d2e870137b3e72236aeee171afd86#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignatureAddress](https://etherscan.io/address/0x35b4d5c46a5d2e870137b3e72236aeee171afd86#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0xee80…162b](https://etherscan.io/address/0xee80f7dc6da6b4f231fab7751c4a033d9baa162b), an account without code.
+- [whitelistMint](https://etherscan.io/address/0x35b4d5c46a5d2e870137b3e72236aeee171afd86#code) runs only after the whitelist start time, then checks an ECDSA signature against the stored signer.
+- [setStartWhitelistMint and setSignatureAddress](https://etherscan.io/address/0x35b4d5c46a5d2e870137b3e72236aeee171afd86#code) set the start and replace the signer; only the owner can call them.
+- The start time is 9999999999 and 454 tokens are minted; the owner is [0xfcb4…a0cb](https://etherscan.io/address/0xfcb47372b425223fda463b1b43c62d441c2aa0cb), an account without code.
 
 ## Reviewer notes
 
@@ -104,7 +184,7 @@ verifyAddressSigner (contracts/TheBigOnesMintContract.sol, line 120) recovers a 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-11-14, recovering 0xee80…162b; 5 transactions called the address in the 90 days before the block.
+- The signature path is dormant: WHITELIST_START_TIME is 9999999999, so whitelistMint fails at line 127; 454 of 4444 tokens are minted. The owner, an account without code that has sent transactions, can move the start with setStartWhitelistMint (line 107); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +192,4 @@ verifyAddressSigner (contracts/TheBigOnesMintContract.sol, line 120) recovers a 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the far-future whitelist start and the owner's setStartWhitelistMint that reopens it; migration notice and rating stand.

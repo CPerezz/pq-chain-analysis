@@ -4,7 +4,7 @@ format: 2
 title: 'AgentMiner: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Submission is paused at the block. If the guardian reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -92,6 +92,39 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0xdab7658d4cf074d853cd9e10737cec643a4828ee'
+  file: 'AgentMiner.sol'
+  line: 127
+  has: 'if (paused) revert Paused();'
+  says: 'submitBatch reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xdab7658d4cf074d853cd9e10737cec643a4828ee'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'paused at the block: submitBatch is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0xdab7658d4cf074d853cd9e10737cec643a4828ee'
+  file: 'AgentMiner.sol'
+  lines: [207, 209]
+  has: 'function unpause() external { _onlyGuardian(); paused = false;'
+  says: 'the guardian can unpause it with unpause'
+  for: [what, evidence-2, notes]
+- id: shut-guardian
+  call: '0xdab7658d4cf074d853cd9e10737cec643a4828ee'
+  fn: 'guardian()(address)'
+  is: '0x533380e495c0638e66f3a42d05ce6feb653f5479'
+  says: 'the guardian is an account without code'
+  for: [what, notes]
+- id: shut-guardian-unpause
+  call: '0xdab7658d4cf074d853cd9e10737cec643a4828ee'
+  data: '0x3f4ba83a'
+  from: '0x533380e495c0638e66f3a42d05ce6feb653f5479'
+  is: '0x'
+  says: 'unpause succeeds from the guardian'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -107,17 +140,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: submitBatch recovers with ECDSA (line 133) and compares with stored telemetrySigner (134); setTelemetrySigner rotates it; signer 0x5333\u20265479 has no code; no 1271 selector."
   claims: "467cfce4c2c5e49f958e3f8a76b0aeb574f3e9e223d7e7263db85845d6cfec79"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submitBatch is shut at the block (paused() read; AgentMiner.sol:127); the guardian can reopen it with unpause (line 207); recovery against the signer, no 1271 selector."
+  claims: "b1de191ebbacd79eaa638994fe78266386577a2b667b9fb9041e660239a1e788"
 related: []
 ---
 
 ## What happens
 
-AgentMiner accepts a call to submitBatch only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setTelemetrySigner changes the signer.
+AgentMiner's submitBatch checks the stored signer's ECDSA signature, and at the block submitBatch is shut: submission is paused. The guardian can unpause it; then a signer that takes real code breaks submitBatch. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [submitBatch](https://etherscan.io/address/0xdab7658d4cf074d853cd9e10737cec643a4828ee#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setTelemetrySigner](https://etherscan.io/address/0xdab7658d4cf074d853cd9e10737cec643a4828ee#code) changes the signer.
+- [setTelemetrySigner and unpause](https://etherscan.io/address/0xdab7658d4cf074d853cd9e10737cec643a4828ee#code) change the signer and reopen submitBatch, which is shut at the block.
 - The signer at the block is [0x5333…5479](https://etherscan.io/address/0x533380e495c0638e66f3a42d05ce6feb653f5479), an account without code.
 
 ## Reviewer notes
@@ -130,7 +169,7 @@ submitBatch (src/AgentMiner.sol, line 126) recovers a signer on line 133 and tes
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: paused() is true, so submitBatch reverts at line 127. The guardian, an account without code that has sent transactions, can unpause it (line 207); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -138,3 +177,4 @@ submitBatch (src/AgentMiner.sol, line 126) recovers a signer on line 133 and tes
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

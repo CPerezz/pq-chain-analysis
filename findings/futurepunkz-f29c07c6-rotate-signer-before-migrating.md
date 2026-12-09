@@ -4,7 +4,7 @@ format: 2
 title: 'FuturePunkz: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The presale is off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,32 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0xf29c07c60f71276d80062443644787cb587eae46'
+  file: 'FuturePunkz.sol'
+  line: 64
+  has: 'require(isPresalesActivated, "Presales is closed");'
+  says: 'presalesMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xf29c07c60f71276d80062443644787cb587eae46'
+  fn: 'isPresalesActivated()(bool)'
+  is: false
+  says: 'isPresalesActivated at the block: presalesMint is shut'
+  for: [what, evidence-3, notes]
+- id: shut-setter
+  source: '0xf29c07c60f71276d80062443644787cb587eae46'
+  file: 'FuturePunkz.sol'
+  lines: [130, 131]
+  has: 'function togglePresalesStatus() external onlyOwner { isPresalesActivated = !isPresalesActivated;'
+  says: 'the owner can turn it on with togglePresalesStatus'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0xf29c07c60f71276d80062443644787cb587eae46'
+  fn: 'owner()(address)'
+  is: '0x59e61fea5b997e05014ded87e6f69e61c878abf0'
+  says: 'the owner is an account without code'
+  for: [what, evidence-3, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -79,17 +105,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: presalesMint (FuturePunkz.sol:61) checks ECDSA.recover against stored whitelistSigner, with no 1271 selector; owner-only setWhitelistSigner (line 40) replaces it, and the owner account is live."
   claims: "ea6518abb7dfd70693d6cc1f157a1b883b89ed8d5bce1f586ed8f83fefe848bb"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presalesMint is shut at the block (isPresalesActivated() read; FuturePunkz.sol:64); the owner can reopen it with togglePresalesStatus (line 130); recovery against the signer, no 1271 selector."
+  claims: "c97840c4060a2135b4695e51ffcb7d04d6a1486fe9dc6a557baa77472b61f7de"
 related: []
 ---
 
 ## What happens
 
-FuturePunkz accepts a call to presalesMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setWhitelistSigner changes the signer.
+FuturePunkz's presalesMint checks the stored signer's ECDSA signature, and at the block presalesMint is shut: the presale is off. The owner can turn it on; then a signer that takes real code breaks presalesMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [presalesMint](https://etherscan.io/address/0xf29c07c60f71276d80062443644787cb587eae46#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [setWhitelistSigner](https://etherscan.io/address/0xf29c07c60f71276d80062443644787cb587eae46#code) changes the signer; only the owner can call it.
+- At the block the presale is off; the owner can turn it on with [togglePresalesStatus](https://etherscan.io/address/0xf29c07c60f71276d80062443644787cb587eae46#code).
 
 ## Reviewer notes
 
@@ -101,7 +134,7 @@ presalesMint (contracts/FuturePunkz.sol, line 55) recovers a signer on line 61 a
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: isPresalesActivated() is false, so presalesMint reverts at line 64. The owner, an account without code that has sent transactions, can turn it on with togglePresalesStatus (line 130); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -109,3 +142,4 @@ presalesMint (contracts/FuturePunkz.sol, line 55) recovers a signer on line 61 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#588) states the shut signed path and how it reopens; migration notice and rating stand.

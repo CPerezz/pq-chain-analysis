@@ -4,7 +4,7 @@ format: 2
 title: 'Voodollz: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: The presale is closed. If the owner reopens it, an owner with real code breaks presale mints; ownership can move first.
+justification: 'The presale is off at the block. If the owner reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -145,6 +145,32 @@ checks:
   - evidence-2
   - evidence-3
   - notes
+- id: shut-condition
+  source: '0x11f01af6471354cf42768d85e57bf959273b8439'
+  file: 'Presalable.sol'
+  line: 20
+  has: 'require(_presaled, "Sale closed");'
+  says: 'presaleMint reverts unless this condition holds'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x11f01af6471354cf42768d85e57bf959273b8439'
+  fn: 'presaled()(bool)'
+  is: false
+  says: 'presaled at the block: presaleMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x11f01af6471354cf42768d85e57bf959273b8439'
+  file: 'Voodollz.sol'
+  lines: [131, 132]
+  has: 'function presale() public onlyOwner { _presale();'
+  says: 'the owner can turn it on with presale'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x11f01af6471354cf42768d85e57bf959273b8439'
+  fn: 'owner()(address)'
+  is: '0xfffb8c8d2d06b6db5c8ea97fc30fc0a14ddf8346'
+  says: 'the owner is an account without code'
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -166,17 +192,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presaleMint needs the presale (Voodollz.sol:56, Presalable.sol:20) and presaled() is false at the block; the owner can reopen it with presale (line 131)."
   claims: "d8c2d26ee07a796df8a0944cbda99b533259b1ac883d1fa84fba5f829cecefbb"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (presaled() read; Presalable.sol:20); the owner can reopen it with presale (line 131); recovery against the signer, no 1271 selector."
+  claims: "1632ea94509eb6f2c976a98dc9f197a3aa27c4515099bbbfebf88f39b6ccd10d"
 related: []
 ---
 
 ## What happens
 
-Voodollz' presaleMint, its only signed function, is closed. The owner can reopen the presale; then presale mints need the owner's ECDSA signature, and fail if the owner's account takes real code. EIP-7702 delegations still work. The owner can transfer ownership first.
+Voodollz's presaleMint checks the stored signer's ECDSA signature, and at the block presaleMint is shut: the presale is off. The owner can turn it on; then a signer that takes real code breaks presaleMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [presaleMint](https://etherscan.io/address/0x11f01af6471354cf42768d85e57bf959273b8439#code) runs only during the presale, then recovers the signature with ECDSA and accepts only the owner.
-- [presale](https://etherscan.io/address/0x11f01af6471354cf42768d85e57bf959273b8439#code) reopens the presale; only the owner can call it.
+- At the block the presale is off; the owner can turn it on with [presale](https://etherscan.io/address/0x11f01af6471354cf42768d85e57bf959273b8439#code).
 - The presale is closed; the owner is [0xfffb…8346](https://etherscan.io/address/0xfffb8c8d2d06b6db5c8ea97fc30fc0a14ddf8346), an account without code.
 
 ## Reviewer notes
@@ -193,8 +225,11 @@ presaleMint (contracts/Voodollz.sol, line 56) recovers a signer on line 57 and t
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
+- The signature path is dormant: presaled() is false, so presaleMint's whenPresaled modifier reverts at line 20. The owner, an account without code that has sent transactions, can turn it on with presale (line 131); the path is not closed for good.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading states the closed presale and the owner's way to reopen it; migration notice and rating stand.
+- 2026-12-09: second reading (#586) states the shut signed path and how it reopens; migration notice and rating stand.

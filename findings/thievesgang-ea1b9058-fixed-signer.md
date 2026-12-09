@@ -4,8 +4,7 @@ format: 2
 title: 'ThievesGang: its signer cannot be replaced and must not take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: 'The private sale is off. If the owner flips it on, a signer with real code breaks earlyMint; the signer is fixed.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +73,61 @@ checks:
   - evidence-3
   - justification
   - what
+- id: dormant-condition
+  source: '0xea1b905898dccb2996f60447692cc4d6156e55fb'
+  file: ThievesGang.sol
+  line: 1498
+  has: 'require(private_sale, "Paused");'
+  says: 'earlyMint requires private_sale, before the signature is checked'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: dormant-state
+  call: '0xea1b905898dccb2996f60447692cc4d6156e55fb'
+  fn: 'private_sale()(bool)'
+  is: false
+  says: 'private_sale is off at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: dormant-setter
+  source: '0xea1b905898dccb2996f60447692cc4d6156e55fb'
+  file: ThievesGang.sol
+  line: 1558
+  has: 'function flipPrivateSale() public onlyOwner {'
+  says: 'Only the owner can reopen it with flipPrivateSale'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: dormant-owner
+  call: '0xea1b905898dccb2996f60447692cc4d6156e55fb'
+  fn: 'owner()(address)'
+  is: '0x7f092f18782da93c0a6ca550effc02ed07867b02'
+  says: 'The owner can turn the private sale on'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: dormant-owner-code
+  code: '0x7f092f18782da93c0a6ca550effc02ed07867b02'
+  is: empty
+  says: The owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: dormant-owner-nonce
+  nonce: '0x7f092f18782da93c0a6ca550effc02ed07867b02'
+  min: 1
+  says: 'The owner has sent transactions, so its key can still call flipPrivateSale'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -81,19 +135,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: earlyMint needs private_sale (false); owner's flipPrivateSale reopens; signer fixed at line 1171, no writer in source; no 1271"
+  claims: "22789733c9d66faa9bac6575465aa24bf8df7ac5612735117d17c12c4308c576"
 related: []
 ---
 
 ## What happens
 
-ThievesGang checks an ECDSA signature in verify and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+ThievesGang's earlyMint is dormant: private_sale is off. The owner can turn it on with flipPrivateSale; then early mints need the fixed signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The signer cannot be replaced.
 
 ## Evidence
 
-- [verify](https://etherscan.io/address/0xea1b905898dccb2996f60447692cc4d6156e55fb#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
-- The signer is written [at deployment](https://etherscan.io/address/0xea1b905898dccb2996f60447692cc4d6156e55fb#code); the verified source has no function that writes it afterwards.
-- The address recovered in its latest signature check on record is [0x2c48…3018](https://etherscan.io/address/0x2c48175f003dbc089d82d63714420677d2c93018), an account without code.
+- [earlyMint](https://etherscan.io/address/0xea1b905898dccb2996f60447692cc4d6156e55fb#code) requires private_sale, then checks an ECDSA signature against the fixed signer.
+- [flipPrivateSale](https://etherscan.io/address/0xea1b905898dccb2996f60447692cc4d6156e55fb#code) turns the private sale on; only the owner can call it.
+- private_sale is off at the block; the owner is [0x7f09…7b02](https://etherscan.io/address/0x7f092f18782da93c0a6ca550effc02ed07867b02), an account without code that has sent transactions.
 
 ## Reviewer notes
 
@@ -105,7 +165,7 @@ verify (ThievesGang.sol, line 1574) recovers a signer on line 1577 and tests it 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2021-12-22, recovering 0x2c48…3018; 1 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: private_sale is off and earlyMint (line 1498) requires it. The owner, an account without code that has sent transactions, can turn it on with flipPrivateSale (line 1558). The open public mint has no presale wallet limit, so it is a different act.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -113,3 +173,4 @@ verify (ThievesGang.sol, line 1574) recovers a signer on line 1577 and tests it 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states private_sale off at the block and how it reopens; migration notice and rating stand.

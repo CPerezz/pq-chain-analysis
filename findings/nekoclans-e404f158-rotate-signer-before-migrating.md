@@ -4,7 +4,7 @@ format: 2
 title: 'NekoClans: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The whitelist allowance is zero at the block. If the owner raises it, a signer with real code breaks whitelist mints.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -64,6 +64,49 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0xe404f158ca4e267d9e5cddd0e193d6190b49501b'
+  file: 'contracts/NekoClans.sol'
+  lines: [54, 56]
+  has: 'mintedCount[phase][msg.sender] + quantity <= maxMintWl, "maxMintWl:Too many nft to adopt."'
+  says: 'whiteListAdopt allows at most maxMintWl per address'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0xe404f158ca4e267d9e5cddd0e193d6190b49501b'
+  fn: 'maxMintWl()(uint256)'
+  is: 0
+  says: 'the whitelist allowance is zero at the block'
+  for: [what, evidence-2, notes]
+- id: shut-zero
+  source: '0xe404f158ca4e267d9e5cddd0e193d6190b49501b'
+  file: 'erc721a/contracts/ERC721A.sol'
+  line: 444
+  has: 'if (quantity == 0) revert MintZeroQuantity();'
+  says: 'a mint of zero reverts, so every whiteListAdopt fails'
+  for: [what, notes]
+- id: shut-setter
+  source: '0xe404f158ca4e267d9e5cddd0e193d6190b49501b'
+  file: 'contracts/NekoClans.sol'
+  lines: [197, 202]
+  has: 'function setWhitelistInfo(uint64 _priceWl, uint64 _maxMintWl) external onlyOwner { priceWl = _priceWl; maxMintWl = _maxMintWl;'
+  says: 'the owner can raise the allowance'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0xe404f158ca4e267d9e5cddd0e193d6190b49501b'
+  fn: 'owner()(address)'
+  is: '0xc3ea414dc06eef10dae81eaacfd04a35ce3e22c5'
+  says: 'the owner can call the setter'
+  for: [what, evidence-2, notes]
+- id: shut-owner-code
+  code: '0xc3ea414dc06eef10dae81eaacfd04a35ce3e22c5'
+  is: empty
+  says: 'the owner is an account without code'
+  for: [notes]
+- id: shut-owner-nonce
+  nonce: '0xc3ea414dc06eef10dae81eaacfd04a35ce3e22c5'
+  min: 1
+  says: 'the owner has sent transactions'
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -79,17 +122,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verify (NekoClans.sol:125) compares the recovered address with stored signerAddress, no 1271 selector is in the code, and onlyOwner setSignerAddress (line 41) can replace it; the owner EOA is live"
   claims: "108e10f458cb58eb44868a0ce7d3d98490c3a91fa039c5d00685f82a58e89147"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: maxMintWl() is 0 so whiteListAdopt fails (line 55, MintZeroQuantity for zero); setWhitelistInfo (line 197) lets the codeless owner raise it"
+  claims: "3039759f8010cbbd80a585dd6efc54677aa4e7c7b737720acaf2ee88951f3ac3"
 related: []
 ---
 
 ## What happens
 
-NekoClans checks an ECDSA signature in _verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+NekoClans's whiteListAdopt checks the stored signer's ECDSA signature and is shut at the block: the whitelist allowance is zero, so every quantity fails. If the owner raises it, a signer with real code breaks whitelist mints; EIP-7702 delegations still work.
 
 ## Evidence
 
 - [_verify](https://etherscan.io/address/0xe404f158ca4e267d9e5cddd0e193d6190b49501b#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0xe404f158ca4e267d9e5cddd0e193d6190b49501b#code) changes the signer; only the owner can call it.
+- [setSignerAddress and setWhitelistInfo](https://etherscan.io/address/0xe404f158ca4e267d9e5cddd0e193d6190b49501b#code) change the signer and reopen whiteListAdopt, which is shut at the block.
 
 ## Reviewer notes
 
@@ -101,7 +150,7 @@ _verify (contracts/NekoClans.sol, line 120) recovers a signer on line 125 and te
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: maxMintWl() is 0, so whiteListAdopt fails for any quantity (line 55, or MintZeroQuantity for zero). The owner, an account without code that has sent transactions, can raise it with setWhitelistInfo (line 197) or setSaleInfo; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -109,3 +158,4 @@ _verify (contracts/NekoClans.sol, line 120) recovers a signer on line 125 and te
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading (#589) states the shut signed path and how it reopens; migration notice and rating stand.

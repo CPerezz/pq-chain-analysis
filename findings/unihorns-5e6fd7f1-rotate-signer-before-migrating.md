@@ -4,7 +4,7 @@ format: 2
 title: 'Unihorns: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'The whitelist cap (300) is below the 1,953 minted. If the owner raises it, a signer with real code stops the mint.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,71 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard
+  source: '0x5e6fd7f18c366df2ccb27396dddde1e046a0d545'
+  file: 'contracts/Unihorns.sol'
+  line: 56
+  has: 'require(totalSupply() < maxWhitelistSupply, "whitelist mint reached max supply");'
+  says: 'whitelistMint needs the supply below maxWhitelistSupply before the signature is checked'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: state-1
+  call: '0x5e6fd7f18c366df2ccb27396dddde1e046a0d545'
+  fn: 'totalSupply()(uint256)'
+  is: '1953'
+  says: '1,953 tokens exist at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: state-2
+  call: '0x5e6fd7f18c366df2ccb27396dddde1e046a0d545'
+  fn: 'maxWhitelistSupply()(uint256)'
+  is: '300'
+  says: 'The whitelist cap is 300 at the block'
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: reopen-setter
+  source: '0x5e6fd7f18c366df2ccb27396dddde1e046a0d545'
+  file: 'contracts/Unihorns.sol'
+  line: 112
+  has: 'function setMaxWhitelistSupply(uint maxWhitelistSupply_) external onlyOwner {'
+  says: 'The owner can raise the whitelist cap'
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: party
+  call: '0x5e6fd7f18c366df2ccb27396dddde1e046a0d545'
+  fn: 'owner()(address)'
+  is: '0x2b48a8b89ef26273e5e126d3589a5f44cfeb193d'
+  says: 'The owner can reopen the path and replace the signer'
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: party-code
+  code: '0x2b48a8b89ef26273e5e126d3589a5f44cfeb193d'
+  is: empty
+  says: 'The account has no code'
+  for:
+  - evidence-3
+  - notes
+- id: party-nonce
+  nonce: '0x2b48a8b89ef26273e5e126d3589a5f44cfeb193d'
+  min: 35
+  says: 'The account''s transaction count at the block'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,19 +145,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold: whitelistMint (Unihorns.sol:56-57) capped at 300 with 1953 minted; owner (no code) can raise cap via setMaxWhitelistSupply and swap signer"
+  claims: "a0ff4ad4561b643a2702f5477432cf0a5cfb139e35978e6a86cc6fe69f8dee0f"
 related: []
 ---
 
 ## What happens
 
-Unihorns accepts a call to whitelistMint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerPublicKey changes the signer.
+Unihorns' whitelistMint is dormant: 1,953 tokens exist and its cap is 300. The owner can raise the cap; then mints need the stored signer's ECDSA signature, and fail if that signer takes real code. EIP-7702 delegations still work. The owner can replace the signer first.
 
 ## Evidence
 
-- [whitelistMint](https://etherscan.io/address/0x5e6fd7f18c366df2ccb27396dddde1e046a0d545#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerPublicKey](https://etherscan.io/address/0x5e6fd7f18c366df2ccb27396dddde1e046a0d545#code) changes the signer; only the owner can call it.
-- The address recovered in its latest signature check on record is [0x6b7f…b11b](https://etherscan.io/address/0x6b7fd7ed53127b63c3e45c1c1d91f16e0193b11b), an account without code.
+- [whitelistMint](https://etherscan.io/address/0x5e6fd7f18c366df2ccb27396dddde1e046a0d545#code) needs the supply below the whitelist cap, then checks an ECDSA signature against the stored signer.
+- [setMaxWhitelistSupply and setSignerPublicKey](https://etherscan.io/address/0x5e6fd7f18c366df2ccb27396dddde1e046a0d545#code) raise the cap and replace the signer; only the owner can call them.
+- 1,953 tokens exist and the cap is 300; the owner is [0x2b48…193d](https://etherscan.io/address/0x2b48a8b89ef26273e5e126d3589a5f44cfeb193d), an account without code.
 
 ## Reviewer notes
 
@@ -104,7 +175,7 @@ whitelistMint (contracts/Unihorns.sol, line 55) recovers a signer on line 57 and
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-10-14, recovering 0x6b7f…b11b; 2 transactions called the address in the 90 days before the block.
+- The signature path is dormant: totalSupply is 1,953 and whitelistMint (line 56) needs it below maxWhitelistSupply, 300. The owner, an account without code that has sent transactions, can raise the cap with setMaxWhitelistSupply (line 112); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +183,4 @@ whitelistMint (contracts/Unihorns.sol, line 55) recovers a signer on line 57 and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the whitelist cap of 300 below the 1,953 minted and the owner's setMaxWhitelistSupply that reopens it; migration notice and rating stand.

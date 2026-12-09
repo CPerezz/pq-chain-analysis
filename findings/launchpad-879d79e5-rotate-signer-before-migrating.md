@@ -4,7 +4,7 @@ format: 2
 title: 'Launchpad: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Only the owner, who signs, may launch. If it opens launches, a signer with real code breaks them; replace it first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -83,6 +83,126 @@ checks:
   - evidence-3
   - justification
   - what
+- id: only-factory
+  source: '0x879d79e5474b8afa4ea4eccb9483c6d93b0699b4'
+  file: src/Launchpad.sol
+  line: 201
+  has: 'onlyFactory'
+  says: launch, which runs the price check, may be called only by the factory
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: factory
+  call: '0x879d79e5474b8afa4ea4eccb9483c6d93b0699b4'
+  fn: factory()(address)
+  is: '0x1035c639379657f1ce38ddabaec56186f6145c4a'
+  says: The factory is 0x1035c639379657f1ce38ddabaec56186f6145c4a
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: factory-launch
+  source: '0x1035c639379657f1ce38ddabaec56186f6145c4a'
+  file: src/TokenFactory.sol
+  line: 183
+  has: 'external payable canLaunch'
+  says: createAndLaunch, the factory function that calls launch, needs canLaunch
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: launch-gate
+  source: '0x1035c639379657f1ce38ddabaec56186f6145c4a'
+  file: src/TokenFactory.sol
+  line: 83
+  has: 'if (!(publicLaunchEnabled || launchWhitelist[msg.sender])) revert LaunchNotAllowed();'
+  says: Only a whitelisted caller may launch while public launch is off
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: public-off
+  call: '0x1035c639379657f1ce38ddabaec56186f6145c4a'
+  fn: publicLaunchEnabled()(bool)
+  is: 'false'
+  says: Public launch is off at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: owner-listed
+  call: '0x1035c639379657f1ce38ddabaec56186f6145c4a'
+  fn: launchWhitelist(address)(bool)
+  args:
+  - '0x038c66bda2e892559295599c32d2c5831a448385'
+  is: 'true'
+  says: The owner, who is also the signer, is whitelisted
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: whitelist-log
+  logs: '0x1035c639379657f1ce38ddabaec56186f6145c4a'
+  topic: '0xa78c56560de061737f73a0e71ef7683cb3ebb04a79a96719393627e03185e120'
+  from: 25908818
+  to: 25908818
+  count: 1
+  has: '038c66bda2e892559295599c32d2c5831a448385'
+  says: At deployment the factory whitelisted the owner
+  for:
+  - notes
+- id: public-setter
+  source: '0x1035c639379657f1ce38ddabaec56186f6145c4a'
+  file: src/TokenFactory.sol
+  line: 124
+  has: 'function setPublicLaunchEnabled(bool enabled) external onlyOwner'
+  says: The factory owner can turn public launch on
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: whitelist-setter
+  source: '0x1035c639379657f1ce38ddabaec56186f6145c4a'
+  file: src/TokenFactory.sol
+  line: 129
+  has: 'function setLaunchWhitelist(address account, bool allowed) external onlyOwner'
+  says: The factory owner can whitelist other launchers
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: factory-owner
+  call: '0x1035c639379657f1ce38ddabaec56186f6145c4a'
+  fn: owner()(address)
+  is: '0x038c66bda2e892559295599c32d2c5831a448385'
+  says: The factory owner is the launchpad owner and signer
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x038c66bda2e892559295599c32d2c5831a448385'
+  is: empty
+  says: The owner has no code
+  for:
+  - evidence-3
+  - notes
+- id: owner-nonce
+  nonce: '0x038c66bda2e892559295599c32d2c5831a448385'
+  min: 1
+  says: The owner has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -90,19 +210,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: launch onlyFactory (Launchpad.sol:201); factory gate needs publicLaunchEnabled (false) or whitelist (owner/signer only); _verifyPrice:520 the only recover"
+  claims: "c4f95790b4549e9c3f9ace6359b8610d0b60219a8b42a74ca860229ee8874876"
 related: []
 ---
 
 ## What happens
 
-Launchpad checks an ECDSA signature in _verifyPrice and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setPriceSigner changes the signer.
+launch, which checks the price signature, is dormant for users: only the factory may call it, and the factory lets only whitelisted callers launch; just the owner, also the signer, is listed. If the owner opens launches, they need the signer's ECDSA signature and fail once it takes real code.
 
 ## Evidence
 
-- [_verifyPrice](https://etherscan.io/address/0x879d79e5474b8afa4ea4eccb9483c6d93b0699b4#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setPriceSigner](https://etherscan.io/address/0x879d79e5474b8afa4ea4eccb9483c6d93b0699b4#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x038c…8385](https://etherscan.io/address/0x038c66bda2e892559295599c32d2c5831a448385), an account without code.
+- [launch](https://etherscan.io/address/0x879d79e5474b8afa4ea4eccb9483c6d93b0699b4#code) runs only for its factory, then checks an ECDSA price signature against the stored signer.
+- [setPublicLaunchEnabled and setLaunchWhitelist](https://etherscan.io/address/0x1035c639379657f1ce38ddabaec56186f6145c4a#code) on the factory open launches; only its owner can call them.
+- Public launch is off on factory [0x1035…5c4a](https://etherscan.io/address/0x1035c639379657f1ce38ddabaec56186f6145c4a); its owner, the signer [0x038c…8385](https://etherscan.io/address/0x038c66bda2e892559295599c32d2c5831a448385), has no code.
 
 ## Reviewer notes
 
@@ -114,7 +240,7 @@ _verifyPrice (src/Launchpad.sol, line 509) recovers a signer on line 520 and tes
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 3 transactions called the address in the 90 days before the block.
+- The signature path is dormant: launch is onlyFactory (line 201); the factory 0x1035c639379657f1ce38ddabaec56186f6145c4a calls it only from createAndLaunch (line 183), gated at line 83 by publicLaunchEnabled (false) or launchWhitelist. Its one LaunchWhitelistUpdated, at deployment (block 25,908,818), lists the owner, who is the signer and the only launcher. The owner, an account without code that has sent transactions, can call setPublicLaunchEnabled (line 124) or setLaunchWhitelist (line 129); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -122,3 +248,4 @@ _verifyPrice (src/Launchpad.sol, line 509) recovers a signer on line 520 and tes
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states that only the owner, who signs, may launch through the factory, and the factory setters that open launches; migration notice and rating stand.

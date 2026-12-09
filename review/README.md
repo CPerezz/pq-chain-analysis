@@ -263,9 +263,9 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:w
   more, or nothing and no call in 90 days. Back-tested the same way.
 - **Faults usable today** (anyone could take funds now, a signature that replays across wallets) are not this
   review's output. Write nothing about how they work in any file, card, commit or message of this repository or your
-  fork; do not investigate them further: report the contract and the kind of fault in one line through the
-  repository's Security tab (SWARM.md, "Confidentiality and disclosure"), settle the row as a question with a note
-  that says nothing of the fault, then go on.
+  fork; do not investigate them further: tell the person you act for privately, the contract and the kind of fault in
+  one line (SWARM.md, "Confidentiality and disclosure"), settle the row as a question with a note that says nothing of
+  the fault, then go on.
 - **Facts come from the tools.** An agent never types an address, an owner or an amount it did not read through the
   gateway; `review.submit` re-runs every check and refuses what does not hold.
 

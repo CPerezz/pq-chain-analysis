@@ -4,7 +4,7 @@ format: 2
 title: 'InhabitantsStories: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Both story windows closed at time 1. If an admin reopens one, a signer with real code breaks mint; replace it first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -63,6 +63,82 @@ checks:
   - evidence-2
   - justification
   - what
+- id: window-condition
+  source: '0x501ed8cddc84242139515172d483435a21723c66'
+  file: contracts/InhabitantsStories.sol
+  line: 69
+  has: 'if (block.timestamp < story.windowOpens || block.timestamp > story.windowCloses || story.mintingFinalized) {'
+  says: mint reverts outside its story's window, before the signature is checked
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: story-count
+  call: '0x501ed8cddc84242139515172d483435a21723c66'
+  fn: storyCounter()(uint256)
+  is: '2'
+  says: Two stories exist at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: story-0-window
+  storage: '0x501ed8cddc84242139515172d483435a21723c66'
+  slot: '0x5eff886ea0ce6ca488a3d6e336d6c0f75f46d19b42c06ce5ee98e42c96d256c7'
+  is: '0x0000000000000000000000000000000100000000000000000000000000000000'
+  says: Story 0's window opens at 0 and closes at timestamp 1
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: story-1-window
+  storage: '0x501ed8cddc84242139515172d483435a21723c66'
+  slot: '0xad67d757c34507f157cacfa2e3153e9f260a2244f30428821be7be64587ac55f'
+  is: '0x0000000000000000000000000000000100000000000000000000000000000000'
+  says: Story 1's window opens at 0 and closes at timestamp 1
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: window-setter
+  source: '0x501ed8cddc84242139515172d483435a21723c66'
+  file: contracts/InhabitantsStories.sol
+  line: 114
+  has: 'function editWindow(uint256 _tokenId, uint128 _windowOpens, uint128 _windowCloses) external onlyRole(ADMIN_ROLE)'
+  says: An ADMIN_ROLE holder can set a story's window again
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: admin-role
+  call: '0x501ed8cddc84242139515172d483435a21723c66'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775'
+  - '0xfd64b63d4a54e6b1a0aa88e6623046c54f960d00'
+  is: 'true'
+  says: This account holds ADMIN_ROLE
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: admin-code
+  code: '0xfd64b63d4a54e6b1a0aa88e6623046c54f960d00'
+  is: empty
+  says: The ADMIN_ROLE holder has no code
+  for:
+  - evidence-3
+  - notes
+- id: admin-nonce
+  nonce: '0xfd64b63d4a54e6b1a0aa88e6623046c54f960d00'
+  min: 1000
+  says: The ADMIN_ROLE holder has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -70,18 +146,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both windows closed at 1 (line 69); mintingFinalized is 0 for both stories at the block, so editWindow by ADMIN_ROLE reopens; setSigner replaces"
+  claims: "b8e04ab505d8599160adfac2747732112472abc1fa7a72f384ae299338a15285"
 related: []
 ---
 
 ## What happens
 
-InhabitantsStories accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+InhabitantsStories' mint is dormant: both stories' windows closed at time 1. An admin can set a new window; then mint needs the stored signer's ECDSA signature, and fails if that signer takes real code. EIP-7702 delegations still work. setSigner replaces the signer first.
 
 ## Evidence
 
-- [mint](https://etherscan.io/address/0x501ed8cddc84242139515172d483435a21723c66#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x501ed8cddc84242139515172d483435a21723c66#code) changes the signer; only a role holder can call it.
+- [mint](https://etherscan.io/address/0x501ed8cddc84242139515172d483435a21723c66#code) reverts outside the story's window, then checks an ECDSA signature against the stored signer.
+- [editWindow and setSigner](https://etherscan.io/address/0x501ed8cddc84242139515172d483435a21723c66#code) reset a window and replace the signer; only an ADMIN_ROLE holder can call them.
+- Both stories' windows closed at time 1; [0xfd64…0d00](https://etherscan.io/address/0xfd64b63d4a54e6b1a0aa88e6623046c54f960d00), an account without code, holds ADMIN_ROLE.
 
 ## Reviewer notes
 
@@ -93,7 +176,7 @@ mint (contracts/InhabitantsStories.sol, line 62) recovers a signer on line 76 an
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 1 transactions called the address in the 90 days before the block.
+- The signature path is dormant: both stories' windows (storyCounter 2) close at timestamp 1 and mint checks the window first (line 69). The ADMIN_ROLE holder, an account without code that has sent transactions, can reopen one with editWindow (line 114) or add a story; the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -101,3 +184,4 @@ mint (contracts/InhabitantsStories.sol, line 62) recovers a signer on line 76 an
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: second reading states the story windows closed at time 1 and the admin's editWindow that reopens them; migration notice and rating stand.

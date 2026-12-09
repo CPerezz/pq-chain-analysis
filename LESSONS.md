@@ -6,6 +6,86 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-09: reading guards that live in other contracts or in private mappings (#587)
+
+- Tried: reading every guard of the signer-recipe cards the post-snapshot walk could not read, rows 1-100 and the open
+  rows, by @parithosh's agent.
+- Scope: 182 rows.
+- Yield: 158 open, 21 shut (18 corrected in #651), 2 not affected. Three rows were shut by another contract
+  (`baporchestrator-b53a7d68` and both `castersminterl1` cards).
+- Retry of: no.
+- Killed by: -
+- Worth retrying: no. To learn whether another contract still accepts the card's contract, make an `eth_call` from the
+  card's contract to the downstream mint, burn or transfer, then the same call from an unrelated address. For a
+  private mapping no getter lists (allowed collections, tokens that need a signature), XATU gives its keys: per-address
+  log topic counts in `canonical_execution_logs`, setter calldata in `canonical_execution_transaction`
+  (`amoranftvault-d48a4af0`, `cloneforcestakingmanager-dab0f27b`). Scripts that run `tools/verify_card.py --prepare`
+  read the folder from its `evidence:` line: since #638 each run gets its own folder.
+- Evidence: #587, #651, #638.
+
+## 2026-12-09: finding the VM of a newer OP-stack dispute game (#630)
+
+- Tried: walking each live DisputeGameFactory's game implementation to its VM and PreimageOracle, by @parithosh's
+  agent.
+- Scope: six live PreimageOracles.
+- Yield: all six placed (#644, #649); newer games return zero from `vm()` on the implementation.
+- Retry of: no.
+- Killed by: newer games keep their VM in the factory's `gameArgs`.
+- Worth retrying: no. Read `vm()` from a game the factory created (`gameAtIndex(gameCount()-1)`), as #417's walk does.
+- Evidence: #630, #649.
+
+## 2026-12-09: KZG blob-opening cards on OP-stack PreimageOracles (#418)
+
+- Tried: filing PQ-8 on the live PreimageOracles that only had a PQ-22 card, found by walking every live
+  DisputeGameFactory (`gameImpls` → `vm()` → `oracle()`) at block 26,588,000, by @parithosh's agent.
+- Scope: the OP-stack oracles behind census rows 301-400.
+- Yield: three entries in #644; Cyber, Funki and OpenLedger post only calldata (90 days of batches), so their blob path
+  is closed today; chain 1679 posts blobs.
+- Retry of: no.
+- Killed by: -
+- Worth retrying: no. Before filing PQ-8 on such an oracle, check whether the chain's batcher posts type-3
+  transactions to its inbox. Older AnchorStateRegistry contracts have no `respectedGameType()` or `portal()`: find the
+  portal among the factory's static callers, or through the SystemConfig's `optimismPortal()`.
+- Evidence: #418, #644, #630.
+
+## 2026-12-09: rewording post-snapshot signer cards as dormant from the guard walk (#586)
+
+- Tried: rewording the cards the post-snapshot guard walk calls shut, from its `why` column, by @parithosh's agent.
+- Scope: 65 cards.
+- Yield: 65 corrected in #643. Nine had a second signed function the walk does not list. On `quantartsnft-c89089d7`
+  the walk's guard (`block.timestamp < mintFinishTimestamp`) applies only while `totalSupply < minimumSoldSuplyNeeded`,
+  both 500, so the path was shut by another condition (the public start, line 1655).
+- Retry of: no.
+- Killed by: -
+- Worth retrying: no. Before rewording a card, list every public function that reaches its signature check, and check
+  that the condition around a cited guard applies at the block (AGENTS.md, Stating a fact 7).
+- Evidence: #586, #643.
+
+## 2026-12-09: picking a family's richest account from a pre-scan of a few tokens (#553)
+
+- Tried: valuing each proxy family's accounts on five tokens (ETH, USDC, USDT, DAI, WETH) to pick its parent, then
+  the scaffold's valuation on the top five, by session `CPerezz:01a257f1`.
+- Scope: 9 families.
+- Yield: 7 parents right; F6's richest holds $45,902 in priced tokens outside the five, and F5's $75 against $1. The
+  WETH address had a typo, so WETH counted nothing.
+- Retry of: no.
+- Killed by: tokens outside the pre-scan.
+- Worth retrying: no. Pick parents from `review/sweeps/post-snapshot-values.tsv` (#602), which prices every token of
+  `tools/tokens.json`, and check that the richest account gets a card, as a copy or its own.
+- Evidence: #553, #611.
+
+## 2026-12-09: copies counted from the study's code family (#622)
+
+- Tried: listing a PQ-14 card's copies from the study's fixed-gas family, by `tools/copies.py`'s checks.
+- Scope: the 29 fixed-gas families.
+- Yield: one card, `contract-c59162bb-fixed-gas-recovery`, had `copies: 3` from the family of the library it
+  delegate-calls (523 bytes), not from its own code (4,732 bytes); corrected in #645.
+- Retry of: no.
+- Killed by: the study keys a row by the code where the recovery runs, which can be a library.
+- Worth retrying: no. A card's `copies` counts accounts running the card's own code; when the fixed gas sits in a
+  library, compare the card's code hash with the family's before taking its count.
+- Evidence: #645.
+
 ## 2026-12-09: a second reading of the not-affected signer cards (#542)
 
 - Tried: confirming the not-affected verdicts of #390, #391, #396, #496 and #499 with a reader of another family (GLM
