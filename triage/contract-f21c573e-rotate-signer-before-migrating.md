@@ -33,10 +33,10 @@ impact: liveness
 action: Use the direct path once the signer's account takes code.
 evidence_level: bytecode
 checks:
-- id: eip712
+- id: selector
   bytecode: "0x9109670719d25b10da5fc42e4e31be0889aee8f5"
-  has: "60015afa"
-  says: the code staticcalls the ecrecover precompile (PUSH1 0x01, GAS, STATICCALL)
+  has: "301cf6e7"
+  says: the code dispatches its payoutsPaused getter beside the signed order state
   for: [what, evidence-1]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"

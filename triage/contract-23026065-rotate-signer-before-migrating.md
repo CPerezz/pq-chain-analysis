@@ -12,7 +12,7 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0x23026065b763958d163f9b52a6a44761107695be"
-  name:
+  name: "registry"
   project:
   label:
   code: bytecode
