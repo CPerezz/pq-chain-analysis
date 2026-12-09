@@ -466,8 +466,28 @@ def comment(repo: str, n: int, text: str, force: bool = False) -> None:
     gh("api", "-X", "POST", f"repos/{repo}/issues/{n}/comments", body={"body": body})
 
 
+def run_url() -> str:
+    """The page of this workflow run (one per gate run: its `gate` and `merge` jobs share it), or "" outside CI."""
+    rid = os.environ.get("GITHUB_RUN_ID")
+    return f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{rid}" if rid else ""
+
+
 def status(repo: str, head: str, state: str, text: str) -> None:
-    gh("api", "-X", "POST", f"repos/{repo}/statuses/{head}", body={"state": state, "context": "gate", "description": text[:140]})
+    body = {"state": state, "context": "gate", "description": text[:140]}
+    if url := run_url():
+        body["target_url"] = url  # which gate run said it: superseded() tells runs apart by it
+    gh("api", "-X", "POST", f"repos/{repo}/statuses/{head}", body=body)
+
+
+def superseded(statuses: list[dict], ours: str) -> bool:
+    """Whether a newer gate run took up the same head commit after run OURS: STATUSES as GitHub lists a commit's
+    statuses, newest first. Each gate run's `gate` job posts a status first thing, so a run is newer than ours when
+    its first `gate` status is later than ours. Without our own status (or outside CI), nothing is superseded."""
+    first: dict[str, str] = {}
+    for s in reversed(statuses):  # oldest first
+        if s.get("context") == "gate" and s.get("target_url"):
+            first.setdefault(s["target_url"], s["created_at"])
+    return bool(ours) and ours in first and any(t > first[ours] for u, t in first.items() if u != ours)
 
 
 def refuse(repo: str, n: int, head: str, why: list[str], force: bool = False) -> None:
@@ -543,10 +563,14 @@ def run(n: int, dry: bool) -> int:
 def merge(n: int, head: str) -> int:
     """The merge of a pull request whose checks hold at HEAD (gate.yml's `merge` job, which runs one at a time): main's
     rules on a local merge into main as it is now, then the merge, unless main moved meanwhile (an owner's merge):
-    then once more."""
+    then once more. A merge job that waited its turn while a newer gate run took up the same pull request, or while
+    the pull request moved, ends at once: the newer run answers (issue #312)."""
     repo = os.environ.get("GITHUB_REPOSITORY") or gh("repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner").strip()
     allowed = workers((ROOT / ".github" / "swarm-workers").read_text(encoding="utf-8"))
     verify = os.environ.get("COMMENT", "").split()[:1] == ["/verify"]  # always answer an explicit `/verify` (#237)
+    if superseded(gh_list(f"repos/{repo}/commits/{head}/statuses", "{context, target_url, created_at}", "per_page=100"), run_url()):
+        print("a newer gate run took up this pull request: it answers, and merges it if its checks hold; this run ends")
+        return 0
     for _ in range(3):
         pr = json.loads(gh("api", f"repos/{repo}/pulls/{n}"))
         if pr["state"] != "open" or pr["head"]["sha"] != head:
@@ -819,6 +843,38 @@ def selftest() -> int:
         wrong.append(f"build.py's problem lines (`<file> <field>: <what>` and `<file>: <what>`) are not the ones quoted: {why!r}")
     if "`triage/a.md checks[3]: ref must" not in why or [kind(x[2:]) for x in f"- {why}".splitlines() if x.startswith("- ")] != ["ci-failed"]:
         wrong.append(f"a failed check does not quote its problem lines, or they change the refusal's kind: {why!r}")
+    r1, r2 = "https://github.com/o/r/actions/runs/1", "https://github.com/o/r/actions/runs/2"
+    st = lambda url, t, context="gate": {"context": context, "target_url": url, "created_at": f"2026-12-09T00:{t:02d}:00Z"}
+    for ours, statuses, want, case in [  # statuses newest first, as GitHub lists them
+        (r1, [st(r1, 10), st(r1, 5)], False, "only our own run"),
+        (r1, [st(r2, 30), st(r2, 20), st(r1, 10), st(r1, 5)], True, "a newer run checked the same head"),
+        (r1, [st(r1, 30), st(r2, 20), st(r1, 5)], True, "our run spoke last, but a newer run started after it"),
+        (r2, [st(r1, 30), st(r2, 20), st(r1, 10)], False, "an older run's merge answered after our run started"),
+        (r1, [st(r2, 30, "check"), st(r1, 5)], False, "another context"),
+        (r1, [{"context": "gate", "target_url": None, "created_at": "2026-12-09T00:30:00Z"}, st(r1, 5)], False, "a status with no run"),
+        (r2, [st(r1, 30)], False, "no status of our own run"),
+    ]:
+        if superseded(statuses, ours) != want:
+            wrong.append(f"superseded() on {case}: {not want}")
+    if superseded([st(r2, 20), st(r1, 10)], ""):
+        wrong.append("superseded() outside CI (no run) ends the merge")
+    seen, env_before = [], {k: os.environ.get(k) for k in ("GITHUB_RUN_ID", "GITHUB_REPOSITORY", "GITHUB_SERVER_URL")}
+    os.environ.update({"GITHUB_RUN_ID": "1", "GITHUB_REPOSITORY": "o/r", "GITHUB_SERVER_URL": "https://github.com"})
+    def fake_gh(*a, **k):
+        seen.append(a[1] if len(a) > 1 else a[0])
+        if a[:4] == ("api", "-X", "GET", "repos/o/r/commits/" + "c" * 40 + "/statuses"):
+            return "\n".join(json.dumps(x) for x in [st(r2, 20), st(r1, 10)])
+        raise AssertionError(f"merge() went on after a newer run: gh {a}")
+    globals()["gh"] = fake_gh
+    try:
+        if merge(7, "c" * 40) != 0 or len(seen) != 1:
+            wrong.append(f"merge() does not end at once when a newer gate run took up the pull request: {seen}")
+    except AssertionError as e:
+        wrong.append(str(e))
+    finally:
+        globals()["gh"] = real_gh2
+        for k, v in env_before.items():
+            os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
     print("\n".join(wrong) if wrong else "selftest passed")
     return 1 if wrong else 0
 
