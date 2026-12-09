@@ -640,3 +640,5 @@ at	key	who	step	outcome	detail
 2026-12-09T22:53:08Z	signer-upgrade-only|0x803b96fa3ce086a722cb6c1e2c79d304c8a263ff	reader-26	file	removed	findings/zksync-803b96fa-signer-upgrade-only.md
 2026-12-09T22:53:08Z	signer-upgrade-only|0x8df6945c5b70b7c7c1a0a95fd38c26963bb8915a	reader-26	file	removed	findings/8df6945c-signer-upgrade-only.md
 2026-12-09T22:53:08Z	signer-upgrade-only|0xabea9132b05a70803a4e85094fd0e1800777fbef	reader-26	file	removed	findings/zksync-abea9132-signer-upgrade-only.md
+2026-12-09T23:01:48Z	rotate-signer-before-migrating|0x0701202173ebf83eff0f735115497b5baa2afb8f	reader-26	reopen		Not settled here; released unsettled.
+2026-12-09T23:01:55Z	rotate-signer-before-migrating|0x0701202173ebf83eff0f735115497b5baa2afb8f	reader-26	release		
