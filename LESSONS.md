@@ -6,6 +6,38 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-09: keys nobody holds whose public key is on chain (#263)
+
+- Tried: the senders of keyless deployments (signatures with chosen `r` and `s`, no chain ID), for a role in any
+  contract or funds.
+- Scope: nine keyless senders confirmed on the node (the deterministic deployment proxy, the ERC-820, ERC-1820 and
+  ERC-2470 deployers, a keyless CREATE2 factory, the system contracts of EIP-4788, EIP-2935, EIP-7002 and EIP-7251);
+  XATU `storage_diffs` from block 6,000,000 for any slot holding them; the 2,031 nonce-0 legacy creations at 100 or
+  1,000 gwei for senders their own deployment made owner.
+- Yield: no entries. None holds a role; the deployed contracts have no owner; the funds are in plain accounts,
+  which AGENTS.md, "Scope", leaves out. In code they appear only as the funding target of Arbitrum's `DeployHelper`.
+- Retry of: no
+- Killed by: nothing to file. Multicall3, CreateX and the other "keyless-looking" deployers were signed with a chain
+  ID and a random `r`: ordinary keys.
+- Worth retrying: no.
+- Evidence: ethereum/pq-chain-analysis#263
+
+## 2026-12-09: recipe cards that cite an overridden function (#231, #232)
+
+- Tried: every card of the permit recipe (#191) whose cited `approve` or `delegate` has a second body in the verified
+  source, read with the token's inheritance resolved.
+- Scope: 52 cards flagged by a sweep of all 2,167.
+- Yield: 33 cited a body that does not run (the base ERC20 one the token overrides, or one in a contract it does not
+  inherit); 19 cited the right one. None is not affected; all 33 are corrected (#248, #254). One more card's `approve`
+  adds to the allowance instead of setting it (corrected); three TokenTapas cards may not be affected (#290).
+- Retry of: the sample of #200, which found the first two.
+- Killed by: nothing; the cards stand. A recipe that cites a function must resolve the deployed contract's
+  inheritance order and the exact selector, and cite the most derived body: "the first `function approve(` in the
+  file" was wrong one time in 65, and overloads with another selector (`delegate(address,address)`) look like second
+  bodies too. The recipe now sends a token with more than one body to a reader (#238).
+- Worth retrying: no.
+- Evidence: ethereum/pq-chain-analysis#231, ethereum/pq-chain-analysis#232, ethereum/pq-chain-analysis#238
+
 ## 2026-12-09: passkey accounts with a weaker fallback (#264)
 
 - Tried: smart accounts whose strongest signer is a P-256 passkey, for an ECDSA owner, guardian or session key that

@@ -13,6 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x15e51c63518ab39281e80f9cd6d70930ad7ea8a5'
+  project: bullrunbabes
   name: BullrunBabesOracle
   code: verified
   code_url: https://etherscan.io/address/0x15e51c63518ab39281e80f9cd6d70930ad7ea8a5#code
@@ -250,6 +251,14 @@ checks:
   says: 'unchanged since block 14,000,000 (2022-01-13): silent since early 2022'
   for:
   - what
+- id: team
+  source: '0x15e51c63518ab39281e80f9cd6d70930ad7ea8a5'
+  file: contracts/BullrunBabesToken.sol
+  line: 45
+  has: '_setBaseURI("https://www.bullrunbabes.com/api/metadata/");'
+  says: the project's token, in the same verified source, serves metadata from bullrunbabes.com
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -277,6 +286,12 @@ reviews:
     can settle draws through handleRandom: an update path for the draws, LOW by the PQ-14 rule. The oracle''s own
     0.0599 ETH leaves only on a successful callback: funds-locked. Re-rated MEDIUM to LOW. The refuter''s objections
     (impact funds-locked; handing the role to a new oracle does not redirect queries) were applied by the reader.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "218aff84bbb30cd1661f6f014df21dbd8656705e89cc128783e9e595185c819c"
 related: []
 ---
 
@@ -297,6 +312,7 @@ The coordinator 0xd0af...0404 (oracle storage slot 6) calls _init_random on each
 
 ### Checks
 
+- Team: line 45 of BullrunBabesToken.sol in the verified source reads "_setBaseURI("https://www.bullrunbabes.com/api/metadata/");".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: CRITICAL (no update path): the coordinator's owner holds its oracle role and administers it, so results can reach the coordinator without this oracle's recovery.
 - Ruled out: not-affected (closed for good): draws are still open and the Provable connector's admin can register a callback sender again.
