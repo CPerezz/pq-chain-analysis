@@ -98,7 +98,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: commitBatch (ZkLighter.sol:142-171) needs an active validator, blob mode only, opens the blob via 0x0a (463); proxy target, gatekeeper master and 0 batches read on node"
+  claims: "396df07dd04af1e1d1d891e9625a5e26bc7612691c27a687526af63c480abb98"
 related: [contract-3b4d794a-blob-kzg-opening]
 ---
 
