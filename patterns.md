@@ -431,6 +431,28 @@ fix that needs new software ("Severity" in `AGENTS.md`).
 confirmed by replaying a real bundle with code at a signer that several of its operations recover: today and with a
 7702 delegation the bundle passes, with code it reverts.
 
+## PQ-24: User signature verified in the contract's own code
+
+**Category:** quantum-exposure
+
+**In words:** Checks a user's signature with its own curve maths, not Ethereum's built-in check; a quantum computer could forge it, and no protocol fix reaches it.
+
+**Trigger:** user-key
+
+The contract verifies a user's secp256k1 signature (ECDSA, Schnorr, a ring signature) with curve arithmetic in its
+own code or in a library contract it calls, never through the `ecrecover` precompile, and the signature releases or
+moves that user's funds or rights. A quantum computer recovers the key from the public key the contract stores or
+that has signed on chain, and acts as the user. Unlike PQ-1 and PQ-2, the check never reaches the precompile, so no
+change to `ecrecover` (EIP-8151 included) touches it: a migrated account's old key keeps working here, and a key
+that is not an Ethereum account at all (a mixer's one-time key, a Bitcoin key) is exposed for as long as the
+contract accepts it. Unlike PQ-11, the key is a user's and it authorises that user's own funds or rights, not
+randomness or a group's statement. A wallet's owner keys verified this way stay PQ-12, whatever the scheme. The fix
+is a new contract or an upgrade with a post-quantum scheme, or the users acting first (withdrawing, rotating).
+
+**Detection:** secp256k1 constants in the runtime code (the generator, the field prime, often pushed as
+`PUSH5 0x01000003d0 NOT`) with no call to address `0x01` on the path, or a call to a library contract that holds
+them; then verified source or a decompilation showing the signature check on a path that moves value.
+
 ## PQ-25: Validator data checked against today's BLS-era format
 
 **Category:** breaks-at-activation

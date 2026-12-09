@@ -2,7 +2,7 @@
 id: contract-0773edc0-fixed-gas-recovery
 format: 2
 title: A trading bot's fixed 3,000-gas signature check stops its trades for good
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas and signer are constants; the bot is no proxy and writes only a lock flag.
 category: breaks-at-activation
@@ -104,6 +104,12 @@ reviews:
   note: 're-rated: Unverified MEV bot: the only trade-authorising path recovers a constant key with a fixed 3,000
     gas, with no direct-call bypass, proxy or setter, so every signed trade reverts after EIP-8151. Re-rated MEDIUM
     to CRITICAL by the PQ-14 rule (candidate). Refuter agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runtime 0x1cb: STATICCALL(3000, 0x01) then JUMPI to 0x01da on success, else jump to the 0x898477d6 revert; signer 0x403c..3b13 is a PUSH32 constant; no DELEGATECALL, 2 SSTOREs"
+  claims: "a04306951bdc951441776e5b89f27008de00e33f4e9851d02d552bf1a250f82a"
 related: []
 ---
 
@@ -132,3 +138,4 @@ Unverified code. When calldata word 0x44 is not 0x60, the fallback hashes the ca
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: confirmed by a second check of the runtime and every check.
