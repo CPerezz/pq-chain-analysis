@@ -127,7 +127,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: postBatch opens blobs via 0x0a into the proved digest (Rollup.sol 431-445, 676); forceExitMode() is true at 249dedfb and alive (278-281) blocks posting"
+  claims: "4776e67cb76867c63905fcf9a13bb0ba45b671e0d8c4ea8fe788e45e4cf71157"
 related: [rollyrollup-075a058b-blob-kzg-opening, rollyrollup-d31d5478-blob-kzg-opening, rollyrollup-b9f3bfb3-blob-kzg-opening, rollyrollup-d4b9d406-blob-kzg-opening, rollyrollup-505591da-blob-kzg-opening, rollyrollup-8ba0c339-blob-kzg-opening]
 ---
 

@@ -105,7 +105,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: postBatch (src/Rollup.sol:464-467, onlyOp) opens optional blobs (493) via 0x0A (51, 720) into the digest (507); node: operator and batchVerifier 0xd5c648ba, nPosted 0"
+  claims: "2f7b5bc380fd56ebdaa45b0a6c6c9469e5c619645ab61a3199e80f8f98db336d"
 related: [rollyrollup-249dedfb-blob-kzg-opening, rollyrollup-075a058b-blob-kzg-opening, rollyrollup-b9f3bfb3-blob-kzg-opening, rollyrollup-d4b9d406-blob-kzg-opening, rollyrollup-505591da-blob-kzg-opening, rollyrollup-8ba0c339-blob-kzg-opening]
 ---
 

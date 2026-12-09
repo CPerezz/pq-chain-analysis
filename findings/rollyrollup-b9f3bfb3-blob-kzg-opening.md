@@ -105,7 +105,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: postBatch (Rollup.sol:450-453, onlyOp) opens optional blobs (481-482) via constant 0x0A (64, 715) into the digest (496); no proxy, swapVerifier (888) leaves it"
+  claims: "01c1f8195cc1c006e82515c8ab3b080442173470a38bc43411166a208a9b86f6"
 related: [rollyrollup-249dedfb-blob-kzg-opening, rollyrollup-075a058b-blob-kzg-opening, rollyrollup-d31d5478-blob-kzg-opening, rollyrollup-d4b9d406-blob-kzg-opening, rollyrollup-505591da-blob-kzg-opening, rollyrollup-8ba0c339-blob-kzg-opening]
 ---
 

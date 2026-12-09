@@ -105,7 +105,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: postBatch (onlyOp, Rollup.sol:453) runs _verifyBlobs only with proofs (481-482), staticcalls 0x0a (64, 715) and hashes results into the digest (496); no proxy, check fixed"
+  claims: "b39b38ac537430851f1235682328e692be8d45f6850019cc358d8207c9e76354"
 related: [rollyrollup-249dedfb-blob-kzg-opening, rollyrollup-075a058b-blob-kzg-opening, rollyrollup-d31d5478-blob-kzg-opening, rollyrollup-b9f3bfb3-blob-kzg-opening, rollyrollup-505591da-blob-kzg-opening, rollyrollup-8ba0c339-blob-kzg-opening]
 ---
 

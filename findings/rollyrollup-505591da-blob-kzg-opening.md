@@ -105,7 +105,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:01a257f1, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: postBatch (onlyOp, 453) opens optional blobs via 0x0a (64, 715, 481-482) into the zkDigest (496, 511); no proxy slot; operator and nPosted=1 match the node"
+  claims: "22513e1b591813ce53c7d23f7fe8c649a12a056c9b25a0bb5ed2393fbeb0d5dc"
 related: [rollyrollup-249dedfb-blob-kzg-opening, rollyrollup-075a058b-blob-kzg-opening, rollyrollup-d31d5478-blob-kzg-opening, rollyrollup-b9f3bfb3-blob-kzg-opening, rollyrollup-d4b9d406-blob-kzg-opening, rollyrollup-8ba0c339-blob-kzg-opening]
 ---
 

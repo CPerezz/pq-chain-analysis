@@ -87,6 +87,12 @@ checks:
   has: "function startUpgrade(address[] calldata newTargets) external { requireMaster(msg.sender);"
   says: "the master is an upgrade gatekeeper, whose own master starts upgrades"
   for: [evidence-2, justification, notes]
+- id: no-batch
+  call: "0x14e4cb8e3b084b0a96a0bc50318db85b86554936"
+  fn: "committedBatchesCount()(uint64)"
+  is: 0
+  says: "no batch has ever been committed"
+  for: [what]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
