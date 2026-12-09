@@ -1,10 +1,10 @@
 ---
 id: contract-09d98364-own-signature-only-exit
 format: 2
-title: SkyEscrow recipient must recover shares before its account takes real code
+title: SkyEscrow recovery locks if its recovery account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the committed recovery account moves to real code that answers no ERC-1271 first.
+justification: Breaks only if the recovery account moves to real code answering no ERC-1271; the route itself still runs.
 category: migration-notice
 pattern: PQ-16
 study:
@@ -30,8 +30,8 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: Have the recipient recover their shares with the recovery signature before their account takes real code
-  that answers no ERC-1271.
+action: Recover any token the route cannot move with the recovery signature before the recovery account takes real
+  code that answers no ERC-1271.
 evidence_level: source
 checks:
 - id: clone
@@ -53,6 +53,34 @@ checks:
   is: 1
   says: the clone is initialized, with immutable args decoded as a live unstake route
   for: [what]
+- id: execute-factory
+  source: "0xb61d97faf96ec8de617aaf54f4764d01cfd25b8b"
+  file: src/periphery/experiments/sky/SkyEscrow.sol
+  line: 87
+  has: "function execute(address _tipRecipient) external override onlyFactory {"
+  says: the route runs through execute, which only the factory can call
+  for: [what, evidence-2]
+- id: execute-redeems
+  source: "0xb61d97faf96ec8de617aaf54f4764d01cfd25b8b"
+  file: src/periphery/experiments/sky/SkyEscrow.sol
+  lines: [92, 94]
+  has: "uint256 usdsAmount = SUSDS.redeem(shares, address(this), address(this));"
+  says: on the unstake route, execute redeems every sUSDS share the escrow holds
+  for: [what, evidence-2, notes]
+- id: execute-pays
+  source: "0xb61d97faf96ec8de617aaf54f4764d01cfd25b8b"
+  file: src/periphery/experiments/sky/SkyEscrow.sol
+  line: 118
+  has: "DAI_PORTAL.deposit(args.recipientCommitment, daiAmount);"
+  says: execute then deposits the DAI to the recipient's commitment in the portal
+  for: [what, evidence-2]
+- id: recover-erc20
+  source: "0xb61d97faf96ec8de617aaf54f4764d01cfd25b8b"
+  file: src/periphery/EscrowBase.sol
+  line: 50
+  has: "IERC20(_token).safeTransfer(_target, balance);"
+  says: recoverERC20 sends the escrow's whole balance of any token to the target the recovery signs for
+  for: [what, evidence-1, action]
 - id: recoverycommitment
   call: "0x09d983640f809382f6fa9025a18c15564306251e"
   fn: recoveryCommitment()(bytes32)
@@ -86,7 +114,7 @@ checks:
   lines: [31, 36]
   has: "if (_account.code.length == 0) {"
   says: the named account's signature is checked by ECDSA if it has no code, else through ERC-1271
-  for: [what, evidence-1, action]
+  for: [what, evidence-1, evidence-3, action]
 - id: no-onlyfactory
   source: "0xb61d97faf96ec8de617aaf54f4764d01cfd25b8b"
   file: src/periphery/EscrowBase.sol
@@ -121,14 +149,15 @@ related: []
 
 ## What happens
 
-This SkyEscrow clone can hold sUSDS shares for a recipient when unstaking is paused or they prefer shares. Only a
-signature from the committed recovery account gets them out; nothing else reaches them. Real code answering no
-ERC-1271 locks the shares.
+This SkyEscrow clone moves a recipient's withdrawal along a fixed route that its factory runs. What the route cannot
+move, such as a wrong token sent here, leaves only by a recovery signed by a committed account. If that account takes
+real code that answers no ERC-1271, it stays locked.
 
 ## Evidence
 
-- [withdrawInShares](https://sourcify.dev/#/lookup/0xb61d97faf96ec8de617aaf54f4764d01cfd25b8b) is documented as the recipient's own path to recover shares the escrow holds, authorized by the recovery signature.
-- [RecoveryAuthLib.isValidSignature](https://sourcify.dev/#/lookup/0xb61d97faf96ec8de617aaf54f4764d01cfd25b8b) checks the named account by ECDSA if it has no code, else through ERC-1271.
+- [recoverERC20](https://sourcify.dev/#/lookup/0xb61d97faf96ec8de617aaf54f4764d01cfd25b8b) sends any token the escrow holds to a target the committed recovery account signs for.
+- [execute](https://sourcify.dev/#/lookup/0xb61d97faf96ec8de617aaf54f4764d01cfd25b8b), run by the factory on the unstake route, redeems the sUSDS shares the escrow holds and pays the recipient's commitment.
+- [RecoveryAuthLib](https://sourcify.dev/#/lookup/0xb61d97faf96ec8de617aaf54f4764d01cfd25b8b) checks the named account by ECDSA if it has no code, else through ERC-1271.
 
 ## Reviewer notes
 
@@ -137,15 +166,15 @@ ERC-1271 locks the shares.
 The address is a 205-byte clone with immutable args that delegates to SkyEscrow `0xb61d97fa`, verified on Sourcify,
 which reuses the same EscrowBase recovery mechanism as the SwapEscrow and AcrossBridgeEscrow families. Its clone
 args decode to the unstake route with a recoveryCommitment read back as `0x00366a3b…`. The implementation's own
-comment on withdrawInShares (SkyEscrow.sol lines 125-126) says that when Sky is paused, or the recipient prefers
-sUSDS, "the escrow then holds the shares until the recipient recovers them": withdrawInShares calls
+comment on withdrawInShares (SkyEscrow.sol lines 125-126) says the escrow holds shares "until the recipient recovers
+them, or a later run redeems them": a later execute() on the unstake route (line 87, factory only) redeems every share
+the escrow holds (lines 92-94) and deposits the DAI to the recipient's commitment in the portal (line 118), so held
+shares do not lock. Recovery (recoverERC20 and recoverETH, EscrowBase.sol lines 36 and 54, and withdrawInShares) calls
 _authorizeRecovery (EscrowBase.sol line 88), which calls RecoveryAuthLib.authorize. RecoveryAuthLib first checks
 that the caller-supplied `_account` hashed with a salt reproduces the stored commitment (RecoveryAuthLib.sol line
 24), then checks the signature against that same `_account`: ECDSA if it has no code, else ERC-1271 with the full
 digest and signature (lines 31-36). Under EIP-8151 an `_account` with real code that answers no ERC-1271 can never
-pass this check again. Only `execute()` is restricted to the escrow's factory (EscrowBase.sol line 25);
-withdrawInShares has no such restriction and no admin override, so once the recipient's signature stops working,
-nothing else in the contract reaches the shares it holds.
+pass this check again, and nothing else moves a token the route does not handle or settles a withdrawal in shares.
 
 ### Checks
 
@@ -156,11 +185,13 @@ nothing else in the contract reaches the shares it holds.
 - The clone's recovery nonce is unused; it holds no DAI, consistent with either a normal stake/unstake already
   executed, or a deposit never made.
 - Ruled out: a fixed gas: the recovery signature check runs with no gas limit set by the code.
-- Ruled out: a direct call that gets the same shares out: execute() is restricted to the factory and runs the
-  normal stake or unstake route, not a recipient-chosen share withdrawal; only withdrawInShares releases held
-  shares to an address the caller names, and it needs the recovery signature.
+- Ruled out: held shares locking: a later execute() on the unstake route redeems them for the recipient (lines
+  92-94, 118). Ruled out: another way to move a token the route does not handle: only recoverERC20 and recoverETH
+  send one, both need the recovery signature, and execute() is factory-only and moves only the route's assets.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #556, family F32 of the post-snapshot proxy rows).
+- 2026-12-09: corrected on integration: a later run of the unstake route redeems held shares, so only what the route
+  cannot move locks; title, justification, What happens and Evidence rewritten.
