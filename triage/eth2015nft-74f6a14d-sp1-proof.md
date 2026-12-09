@@ -33,6 +33,26 @@ impact:
 action:
 evidence_level: source
 checks:
+- id: zk-enabled
+  call: '0x74f6a14d8ed1bfd77c116518d216f3989e1c01eb'
+  fn: zkDisabled()(bool)
+  is: false
+  says: the owner has not disabled the proof path
+  for: [what, notes]
+- id: groth16-verification
+  source: '0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2'
+  file: SP1VerifierGroth16.sol
+  line: 80
+  has: this.verifyProof(proof, inputs);
+  says: the v6.1.0 verifier checks the Groth16 proof against the public inputs
+  for: [what, evidence-2, notes]
+- id: gateway-routing
+  source: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
+  file: SP1VerifierGateway.sol
+  line: 33
+  has: ISP1Verifier(route.verifier).verifyProof(programVKey, publicValues, proofBytes);
+  says: the gateway enforces the verifier selected by the proof prefix
+  for: [what, evidence-2]
 - id: verify-252
   source: '0x74f6a14d8ed1bfd77c116518d216f3989e1c01eb'
   file: ETH2015NFT.sol
@@ -76,7 +96,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-cd08-7525-ac55-8cf75701e02b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ETH2015NFT.sol:249-255,309-320 gates minting on SP1 proofs; the checked live gateway route reaches BN254 Groth16, and disableZK at 188-192 can close that path."
+  claims: "cf4873cb831a85fa287d021d90b2e3e7cdb6cd8011e9c73c2e0459d75f484c46"
 related: []
 ---
 

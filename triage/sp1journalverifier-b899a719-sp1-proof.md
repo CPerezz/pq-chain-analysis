@@ -33,6 +33,20 @@ impact:
 action:
 evidence_level: source
 checks:
+- id: groth16-verification
+  source: '0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2'
+  file: SP1VerifierGroth16.sol
+  line: 80
+  has: this.verifyProof(proof, inputs);
+  says: the v6.1.0 verifier checks the Groth16 proof against the public inputs
+  for: [what, evidence-2, notes]
+- id: gateway-routing
+  source: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
+  file: SP1VerifierGateway.sol
+  line: 33
+  has: ISP1Verifier(route.verifier).verifyProof(programVKey, publicValues, proofBytes);
+  says: the gateway enforces the verifier selected by the proof prefix
+  for: [what, evidence-2]
 - id: verify-44
   source: '0xb899a7196d65f5f8700e88f6173b76b5663d8e98'
   file: SP1JournalVerifier.sol
@@ -75,7 +89,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-cd08-7525-ac55-8cf75701e02b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SP1JournalVerifier.sol:19-44 fixes the gateway and program key and binds the journal; the checked unfrozen route reaches SP1VerifierGroth16.sol:80 and Groth16Verifier.sol:557's BN254 pairing."
+  claims: "95cbff3d43272e7da9e5e5d788a6b7ca3204ff3338c0b5f1eaa53d654a6f0807"
 related: []
 ---
 

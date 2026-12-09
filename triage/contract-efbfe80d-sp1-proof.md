@@ -1,7 +1,7 @@
 ---
 id: contract-efbfe80d-sp1-proof
 format: 2
-title: An unverified contract trusts SP1 proofs a quantum computer could forge
+title: Chainjump trusts SP1 proofs a quantum computer could forge
 status: candidate
 severity:
 justification:
@@ -12,10 +12,10 @@ as_of: 2026-12-08
 block: 26588000
 contract:
   address: "0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e"
-  name:
+  name: "chainjump"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e#code
   proxy_of:
   copies: 1
@@ -60,7 +60,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-cd08-7525-ac55-8cf75701e02b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Chainjump.sol:226-240 gates settlement on the pinned SP1 route; the passing gateway route and BN254 checks support the claimed proof exposure, with no duplicate listed."
+  claims: "c1c7a56d8d4680adca255fc8ae7650896543646a19ccc621c5a21b7c3b0a9867"
 related: []
 ---
 
@@ -85,7 +91,7 @@ Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,588,000: no answer
-- Sourcify/Blockscout for 0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e: not verified
+- Sourcify/Blockscout now provides verified source for 0xefbfe80dcb6cc26eef6504947cc902c6f5f0968e, named chainjump.
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 
 ### Questions

@@ -33,6 +33,20 @@ impact:
 action:
 evidence_level: source
 checks:
+- id: groth16-verification
+  source: '0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2'
+  file: SP1VerifierGroth16.sol
+  line: 80
+  has: this.verifyProof(proof, inputs);
+  says: the v6.1.0 verifier checks the Groth16 proof against the public inputs
+  for: [what, evidence-2, notes]
+- id: gateway-routing
+  source: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
+  file: SP1VerifierGateway.sol
+  line: 33
+  has: ISP1Verifier(route.verifier).verifyProof(programVKey, publicValues, proofBytes);
+  says: the gateway enforces the verifier selected by the proof prefix
+  for: [what, evidence-2]
 - id: light-client
   call: '0x8603651e21b427759eedd9ada07ccc8bb82fa1e5'
   fn: lightClient()(address)
@@ -81,7 +95,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25ad7-cd08-7525-ac55-8cf75701e02b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BadBridge.sol:136-157 records entries after SP1 verification; pinned reads link its client to the unfrozen v6.1.0 Groth16 BN254 route, supporting forged membership proofs under PQ-7."
+  claims: "f66b9b23b4d60ede3557358ca3062507a79a9facc70bcde75d08c87f475788fe"
 related:
 - badbridge-496f8d31-signed-shortcut-lost
 ---
@@ -99,7 +119,7 @@ Anyone can submit BadBridge a batch of Cosmos Hub escrow entries with an SP1 mem
 
 ### Mechanism
 
-submitBatch (BadBridge.sol 136-149) checks the light client is not frozen, anchors the consensus state, requires the membership program's key, then calls client.VERIFIER().verifyProof (146) and records the entries. Per #350 it mints cw721 exits from the Cosmos Hub, is immutable and has no owner; nothing priced is held. XATU traces: 8 calls to the gateway, blocks 25,940,000 to 26,588,000.
+submitBatch (BadBridge.sol 136-149) checks the light client is not frozen, anchors the consensus state, requires the membership program's key, then calls client.VERIFIER().verifyProof (146) and records the entries. The contract has no owner or upgrade path; nothing priced is held.
 
 ### Checks
 

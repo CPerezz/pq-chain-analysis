@@ -80,6 +80,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: no-escrow-now: 0 ETH at the block; its runtime code hash equals 73f27b7e's (read on the node), so the same settle payout applies; escrow 0 USD"
   claims: "e8f3039764ca3675257acbecc34c4f913474d21ca30b704c05e4dc253c0bc979"
+- who: "skylenet:T-01a25ad7-cd08-7525-ac55-8cf75701e02b, OpenAI GPT"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Chainjump.sol:226-240 gates ETH payout on the fixed SP1 proof route; the pinned route and BN254 checks support the claimed forgeable Groth16 dependency."
+  claims: "2299754e070134c77ed533292840b8bcd711287aaeb9517bbc010532830760ca"
 related: []
 ---
 
