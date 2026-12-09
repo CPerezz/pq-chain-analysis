@@ -2,7 +2,7 @@
 id: contract-736d9b6a-fixed-gas-recovery
 format: 2
 title: EthereumPot copy's fixed 3,000-gas recovery stops every draw, so no pot pays
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas is a constant in the runtime code, with no proxy; the owner's Kill does not change
   the draw.
@@ -260,6 +260,12 @@ reviews:
   note: 're-rated: Unverified EthereumPot twin: its runtime matches 0xeda2b1cc opcode for opcode except a 16-byte
     retry-wait check, and a failed proof reverts in its own bytes (0x997); fixed 3,000-gas recovery, no update path.
     Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). Refuter agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runtime 0x1513: CALL(3000, 0x01) in safer_ecrecover; the SELFDESTRUCT is the owner's Kill the card names; node checks hold"
+  claims: "5efa8626e9cd1229ab0fe0af41f4ecb6a95d5ab083725599e2589fedf622a89b"
 related: []
 ---
 
@@ -290,3 +296,4 @@ The runtime code is the verified EthereumPot at 0xeda2b1cc85743ad07d6eb8e5a22cdb
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-08: confirmed by a second check of the runtime and every check.
