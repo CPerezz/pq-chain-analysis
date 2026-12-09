@@ -137,7 +137,7 @@ def ask(head: dict, a: str, ctx: dict, want: dict, given: dict | None = None) ->
                         m[("n", was)] = now
                 elif (old := addr_of(c0["is"])) and (new := addr_of(found)) and old != new:
                     m[old] = new
-    asked, lost = [], {}
+    asked, lost, shifts = [], {}, set()  # shifts: (file, lines moved) of the card's source texts found in the copy
     for c0 in head["checks"]:
         c = swap(c0, m)
         status, found = run(c)
@@ -151,9 +151,11 @@ def ask(head: dict, a: str, ctx: dict, want: dict, given: dict | None = None) ->
             else:
                 c["is"] = (addr_of(found) if len(str(c0["is"])) == 42 else found) if k == "call" else found
             status = verify.OK
-        elif kind_of(c0) == "source" and status != want[c0["id"]] and (moved := relocate(c, ctx)):
+        elif kind_of(c0) == "source" and status != want[c0["id"]] and (moved := relocate(c, ctx, shifts)):
             c = moved
             status, found = run(c)
+            if status == want[c0["id"]]:
+                shifts.add((c["file"], (c.get("line") or c["lines"][0]) - (c0.get("line") or c0["lines"][0])))
         if status != want[c0["id"]]:
             lost[c0["id"]] = f"{status}: {found}"
             if any(p not in DROPPABLE and not p.startswith("evidence-") for p in c0.get("for") or []):
@@ -170,18 +172,35 @@ def fatal(head: dict, lost: dict) -> list[str]:
             if not isinstance(i, tuple) and (parts := [p for p in by_id[i].get("for") or [] if p not in DROPPABLE and not p.startswith("evidence-")])]
 
 
-def relocate(c: dict, ctx: dict) -> dict | None:
+def relocate(c: dict, ctx: dict, shifts: set = frozenset()) -> dict | None:
     """The source check C pointed at the one place of the copy's own verified source that holds its text (a copy
-    verified from another layout or file name), or None when no single place does."""
+    verified from another layout or file name), or None when no single place does. When the text stands in several
+    places, the one moved by the same number of lines as another text of the card already found (SHIFTS: file, shift)."""
     files = verify.sources_of(c["source"], ctx.get("sources"))
     first, last = (c["line"], c["line"]) if c.get("line") is not None else c["lines"]
     n, want = last - first + 1, " ".join(str(c["has"]).split())
     split = {name: text.split("\n") for name, text in files.items()}
-    hits = [(name, i + 1) for name, lines in split.items() for i in range(len(lines)) if want in " ".join(" ".join(lines[i:i + n]).split())]
+    within = lambda lines, i, k: want in " ".join(" ".join(lines[i:i + k]).split())  # noqa: E731
+    # a place is the first window that holds the text: a window of n lines whose last n-1 lines do not hold it alone
+    hits = [(name, i + 1) for name, lines in split.items() for i in range(len(lines)) if within(lines, i, n) and not within(lines, i + 1, n - 1)]
+    if len(hits) > 1:  # a window's first line may sit up to a few lines above its text: the same layout, within 5 lines
+        hits = [(name, start) for name, start in hits if any(f == name and abs(start - first - s) <= 5 for f, s in shifts)]
     if len(hits) != 1:
         return None
     name, start = hits[0]
     return {**c, "file": name, **({"line": start} if c.get("line") is not None else {"lines": [start, start + n - 1]})}
+
+
+def eth_amount(wei: int, loose: bool = True) -> str:
+    """A pattern for WEI written in ETH as a card's text may show it, then " ETH": any rounding from 0 to 6 decimals
+    (LOOSE, to find it), or only the exact amount and roundings with two significant digits or more (to replace it
+    without touching other amounts)."""
+    d = Decimal(wei) / Decimal(10 ** 18)
+    forms = {eth_text(wei)} | {format(d.quantize(Decimal(1).scaleb(-p), rounding=ROUND_HALF_UP).normalize(), "f") for p in range(7)}
+    forms = {f for f in forms if (wei == 0 or Decimal(f) != 0)
+             and (loose or Decimal(f) == d or len(f.replace(".", "").lstrip("0")) >= 2)}
+    assert forms, wei  # eth_text(wei) is always one: an empty pattern would match every " ETH"
+    return rf"(?<![\d.,])(?:{'|'.join(re.escape(f) for f in sorted(forms, key=len, reverse=True))}) ETH\b"
 
 
 def text_forms(m: dict, P: str) -> list[tuple[str, str]]:
@@ -191,7 +210,7 @@ def text_forms(m: dict, P: str) -> list[tuple[str, str]]:
         if isinstance(old, str) and old != P:
             out.append((rf"{re.escape(old[2:])}|{re.escape(old[:6])}(?:…|\.\.\.){re.escape(old[-4:])}", f"the card's {old}"))
         elif isinstance(old, tuple):
-            out.append((rf"\b{re.escape(eth_text(old[1]))} ETH\b|\b{old[1]}\b", f"the card's balance ({eth_text(old[1])} ETH)"))
+            out.append((rf"{eth_amount(old[1])}|\b{old[1]}\b", f"the card's balance ({eth_text(old[1])} ETH)"))
     return out
 
 
@@ -309,7 +328,7 @@ def card(parent: dict, body: str, a: str, f: dict, parent_facts: dict, asked: li
             if isinstance(old, str):
                 t = re.sub(re.escape(old), new, t, flags=re.I).replace(short(old), short(new))
             else:
-                t = re.sub(rf"\b{re.escape(eth_text(old[1]))} ETH\b", f"{eth_text(new)} ETH", t)
+                t = re.sub(eth_amount(old[1], loose=False), f"{eth_text(new)} ETH", t)
         return t
     shown = own(shown)
     if c.get("action") and any(re.search(pattern, c["action"], re.I) for pattern, _ in text_forms(m, P)):
@@ -328,8 +347,9 @@ def card(parent: dict, body: str, a: str, f: dict, parent_facts: dict, asked: li
             why.append(f"its text names {what}, which this copy holds differently")
     for i in (x for x in lost if not isinstance(x, tuple)):  # a value only a dropped check read must not stay in what the card says
         v = by_id[i].get("is")
-        forms = {str(v)} | ({eth_text(verify.to_int(v))} if isinstance(v, (int, str)) and str(v).isdigit() and int(v) >= 10 ** 15 else set())
-        if any(len(x) >= 4 and any(re.search(rf"(?<![\w.]){re.escape(x)}(?![\w])", t) for t in texts) for x in forms):
+        wei = verify.to_int(v) if isinstance(v, (int, str)) and str(v).isdigit() and int(v) >= 10 ** 15 else None
+        if (len(str(v)) >= 4 and any(re.search(rf"(?<![\w.]){re.escape(str(v))}(?![\w])", t) for t in texts)) or \
+                (wei is not None and any(re.search(eth_amount(wei), t) for t in texts)):
             why.append(f"its text states what check {i} read on the card, which differs here")
     if re.search(re.escape(P[2:10]), shown, re.I):
         why.append("its text still names the card's address in a form the script does not replace")
@@ -357,7 +377,19 @@ The same code family as {P} ({"the same code" if h == parent_facts.get("code_has
 - {today}: {MARK} ({parent["id"]}), by tools/copies.py; no reader has read this address.
 """
     head = yaml.safe_dump(dated(c), sort_keys=False, allow_unicode=True, width=110, default_flow_style=False)
-    return c["id"], "---\n" + head + "---\n" + shown + "\n## Reviewer notes\n" + notes, []
+    text = "---\n" + head + "---\n" + shown + "\n## Reviewer notes\n" + notes
+    long = too_long(shown + "\n## Reviewer notes\n" + notes)
+    return (None, "", [f"with this copy's own values, {long}"]) if long else (c["id"], text, [])
+
+
+def too_long(body: str) -> str:
+    """What breaks the format's lengths (tools/build.py: What happens 300, an Evidence bullet 200, notes 3,000), or ""."""
+    texts = {h: t.strip() for h, t in build.section_texts(body)[1]}
+    bullets = re.findall(r"^- (.+(?:\n[ \t]+.+)*)", texts.get("Evidence", ""), re.M)
+    out = [f"What happens is {len(texts['What happens'])} characters"] if len(texts.get("What happens", "")) > 300 else []
+    out += [f"an Evidence bullet is {n} characters" for b in bullets if (n := len(" ".join(build.LINK.sub(r"\1", b).split()))) > 200]
+    out += [f"the Reviewer notes are {len(texts['Reviewer notes'])} characters"] if len(texts.get("Reviewer notes", "")) > 3000 else []
+    return "; ".join(out)
 
 
 def family_codes(family: str) -> set[str]:
@@ -526,6 +558,21 @@ def selftest() -> int:
                           facts["code_hash"], "2026-12-09")
     if not cid or short(other) not in text or short(owner) in text:
         bad.append(f"a value the copy read for itself is not put in place of the card's in what it says: {why}")
+    h3, bal = copy.deepcopy(head), {"id": "bal", "call": MULTICALL, "fn": "getEthBalance(address)(uint256)", "args": [P], "is": "546000000000000000",
+                                    "says": "it holds 0.546 ETH", "for": ["action"]}
+    h3["checks"].append(bal)
+    h3["action"] = "Withdraw its 0.55 ETH before EIP-8151 activates."
+    cid, text, why = card(h3, body.replace("## Evidence", "It holds 0.546 ETH.\n\n## Evidence", 1), a, facts, facts,
+                          asked + [bal | {"args": [a], "is": "72441510303053600"}], {P: a, ("n", 546 * 10 ** 15): 72441510303053600},
+                          facts["code_hash"], "2026-12-09")
+    if not cid or "0.55 ETH" in text or "0.546 ETH" in text or "0.0724 ETH" not in text:
+        bad.append(f"a copy card states the card's balance, in some rounding, as its own: {why}")
+    if re.sub(eth_amount(2 * 10 ** 16, loose=False), "0 ETH", "it holds no ETH; its 0.02 ETH stays") != "it holds no ETH; its 0 ETH stays":
+        bad.append("an exact balance of one significant digit is not replaced, or other text is touched")
+    cid, _, why = card(h3, body.replace("## Evidence", "It holds 0.546 ETH." + " x" * 120 + "\n\n## Evidence", 1), a, facts, facts,
+                       asked + [bal | {"args": [a], "is": "899000000"}], {P: a, ("n", 546 * 10 ** 15): 899000000}, facts["code_hash"], "2026-12-09")
+    if cid or not any("characters" in w for w in why):
+        bad.append("a copy card whose own values make What happens longer than the format allows was written")
     h2 = copy.deepcopy(head)
     h2["justification"] += f" Its owner is {owner}."
     _, _, why = card(h2, body, a, facts, facts, asked, {P: a, owner: other}, facts["code_hash"], "2026-12-09")
@@ -536,6 +583,21 @@ def selftest() -> int:
         bad.append("a verified copy of an unverified card was written")
     if swap({"call": P, "args": [P], "data": "0x1234" + P[2:].upper()}, {P: a}) != {"call": a, "args": [a], "data": "0x1234" + a[2:]}:
         bad.append("swap() missed an address")
+    fetch = verify.sources_of
+    verify.sources_of = lambda *_: {"flat/W.sol": "x\nrequire(ok);\ny\nfoo(a,\n  b);\nz"}
+    try:
+        one = relocate({"id": "s", "source": a, "file": "W.sol", "line": 90, "has": "require(ok);"}, {})
+        two = relocate({"id": "s", "source": a, "file": "W.sol", "lines": [90, 91], "has": "foo(a, b);"}, {})
+        moved = relocate({"id": "s", "source": a, "file": "W.sol", "lines": [90, 91], "has": "require(ok);"}, {})
+        twice = {"id": "s", "source": a, "file": "W.sol", "line": 40, "has": "require(ok);"}
+        verify.sources_of = lambda *_: {"W.sol": "require(ok);\n" + "x\n" * 30 + "require(ok);\nz"}
+        blind, seen = relocate(twice, {}), relocate(twice, {}, {("W.sol", -8)})
+    finally:
+        verify.sources_of = fetch
+    if (one or {}).get("line") != 2 or (one or {}).get("file") != "flat/W.sol" or (two or {}).get("lines") != [4, 5] or (moved or {}).get("lines") != [2, 3]:
+        bad.append(f"relocate() did not find the one place of a moved source text: {one}, {two}, {moved}")
+    if blind is not None or (seen or {}).get("line") != 32:
+        bad.append(f"relocate() picked one of two places blindly, or not the one moved like the card's other texts: {blind}, {seen}")
     print("copies selftest: " + ("ok" if not bad else "FAILED" + "".join(f"\n  {b}" for b in bad)))
     return 1 if bad else 0
 
