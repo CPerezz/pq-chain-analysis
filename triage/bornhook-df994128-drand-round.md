@@ -116,6 +116,41 @@ checks:
   for:
   - evidence-2
   - notes
+- id: no-proxy-impl
+  storage: '0xdf994128a26dd123a07f86ef2ebb7462322498cc'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty, so the address is not a proxy
+  for:
+  - justification
+- id: no-proxy-admin
+  storage: '0xdf994128a26dd123a07f86ef2ebb7462322498cc'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: 0
+  says: the EIP-1967 admin slot is empty
+  for:
+  - notes
+- id: no-proxy-beacon
+  storage: '0xdf994128a26dd123a07f86ef2ebb7462322498cc'
+  slot: '0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50'
+  is: 0
+  says: the beacon slot is empty
+  for:
+  - notes
+- id: no-owner-getter
+  selector: '0xdf994128a26dd123a07f86ef2ebb7462322498cc'
+  fn: 'owner()'
+  absent: true
+  says: the code has no owner getter
+  for:
+  - notes
+- id: no-upgrade-and-call
+  selector: '0xdf994128a26dd123a07f86ef2ebb7462322498cc'
+  fn: 'upgradeToAndCall(address,bytes)'
+  absent: true
+  says: the code has no upgrade-and-call function either
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
