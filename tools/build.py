@@ -82,6 +82,8 @@ CODE_IS = ("empty", "contract", "delegation")
 REPLAY_RUNS = ("today", "eip8151", "eip8151_signer_code", "eip8151_signer_delegated", "eip8151_self_real_code", "eip8151_more_gas",
                "eip8151_more_gas_1m")
 CHECK_ID = re.compile(r"^[a-z][a-z0-9-]*$")
+RECIPE_PHRASES = ("Written by the signer recipe", "Written by the shortcut recipe")  # review/signer.py, review/recipes.py
+RECIPE_GUARD_CUTOFF = "2026-12-09"  # recipe cards from this date read every guard on the signed path (review/guards.py)
 
 
 class Loader(yaml.SafeLoader):
@@ -384,6 +386,19 @@ def check_checks(p: Problems, w: str, checks, final: bool, parts: list[str]) -> 
         p.add(w, f"a check names {part}, which the card does not have")
 
 
+def check_recipe_guards(p: Problems, w: str, body: str, checks) -> None:
+    """A card the signer or shortcut recipe wrote (review/signer.py, review/recipes.py), from 2026-12-09 on, carries a
+    check per guard on its signed path (review/guards.py): at least one check whose `says` starts with `guard:`."""
+    if not any(ph in body for ph in RECIPE_PHRASES):
+        return
+    m = re.search(r"^### History\s*\n+(.*?)(?=^### |\Z)", body, re.M | re.S)
+    first = re.search(r"^- (\d{4}-\d{2}-\d{2}):", m.group(1), re.M) if m else None
+    if not first or first.group(1) < RECIPE_GUARD_CUTOFF:
+        return
+    if not any(isinstance(c, dict) and isinstance(c.get("says"), str) and c["says"].startswith("guard:") for c in (checks or [])):
+        p.add(w, "a recipe card needs a check per guard on its signed path (review/guards.py)")
+
+
 def load_finding2(path: Path, head: dict, body: str, patterns: dict[str, dict], studies: dict[str, dict], p: Problems,
                   pool: str, root: Path):
     """A format-2 finding (AGENTS.md); sets `patterns` and `contracts` to the list shape `cross_check` reads."""
@@ -527,6 +542,7 @@ def load_finding2(path: Path, head: dict, body: str, patterns: dict[str, dict], 
         p.add(w, "open Questions keep a finding a candidate")
     parts = ["what", "justification"] + [f"evidence-{i}" for i in range(1, len(bullets) + 1)] + (["action"] if action else [])
     check_checks(p, w, f.get("checks"), final, parts)
+    check_recipe_guards(p, w, body, f.get("checks"))
 
     f["title"] = title or str(f.get("title") or "")
     f["patterns"] = [pid] if pid in patterns else []
@@ -609,6 +625,21 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
     alone = (text.replace(f"id: {ed_id}", "id: example-no-study").replace(ed_addr, other)  # a card no study flagged
              .replace("\nstudy: top-callers-classification\n", "\nstudy:\n").replace("- study: top-callers-classification\n  who:", "- who:"))
     assert "\nstudy:\n" in alone and "- who: hand" in alone, "selftest is out of date: the example's study lines"
+    recipe_phrase = text.replace("7702 delegation it passes.\n\n### History",
+                                 "7702 delegation it passes.\n- Written by the signer recipe: the same reasoning on every card of this kind.\n\n### History")
+    assert recipe_phrase != text, "selftest is out of date: the example's Checks bullet or History heading"
+
+    def recipe_card(cid: str, addr: str, new_date: str | None = None, with_guard: bool = False) -> str:
+        t = recipe_phrase.replace(f"id: {ed_id}", f"id: {cid}").replace(ed_addr, addr)
+        if new_date:
+            t = t.replace("- 2026-11-04: classified (study top-callers-classification).", f"- {new_date}: written by the signer recipe.")
+        if with_guard:
+            t = t.replace("- id: withdraw\n", f"- id: guard-none\n  source: \"{addr}\"\n  file: EtherDelta.sol\n  lines: [252, 260]\n"
+                          "  has: function trade\n  says: 'guard: none between the entry and the recovery'\n  for: [notes]\n- id: withdraw\n")
+        return t
+    recipe_old = recipe_card("example-recipe-old", "0x" + "7" * 40)
+    recipe_new = recipe_card("example-recipe-new", "0x" + "8" * 40, new_date="2026-12-09")
+    recipe_guard = recipe_card("example-recipe-guard", "0x" + "9" * 40, new_date="2026-12-09", with_guard=True)
     repro = lambda old="", new="": {"extra": {"findings/example-reproduced.md": rep.replace(old, new)}}
     cases = [
         ("examples as they are", {}, None),
@@ -679,6 +710,9 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
         ("another study's source that names no pattern",
          {"change": (ed, "\nreviews:\n", "\n- study: eip-8151-impact\n  who: someone-else\n  date: 2026-11-19\n  by: ai-assisted\n"
                      "  verdict: confirmed\nreviews:\n")}, "names the pattern it found or checked"),
+        ("a new recipe card without a guard check", {"extra": {"findings/example-recipe-new.md": recipe_new}}, "needs a check per guard"),
+        ("a new recipe card with a guard check", {"extra": {"findings/example-recipe-guard.md": recipe_guard}}, None),
+        ("an old recipe card without a guard check", {"extra": {"findings/example-recipe-old.md": recipe_old}}, None),
     ]
     wrong = []
     for name, kw, expect in cases:
