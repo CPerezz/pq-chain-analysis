@@ -485,6 +485,12 @@ reviews:
     and a new ECDSA signer set does not help. Author A-77627828; refuter R-77627828 agreed with no objection; the
     reader changed nothing. Not read: which plugin makes the DAO act (needs logs); the old 38.5M escrow total. The
     author''s lead, a real cUSDT unwrap that reverts under EIP-8151 alone, gets its own gas-limit row at the wrapper.'
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by checks re-run at block 26,588,000: the v0.4.0 implementation recovers each KMS signature with ECDSA, needs 7 distinct registered signers of 13 and has no ERC-1271 path; cUSDT stores this verifier, holds 4,343,338 USDT and pays the signed amount; the ACL owner, the Zama DAO, can upgrade the verifier and define new contexts. The cited transaction recovers 7 registered signers."
+  claims: "1c54ed50ca414c2524d4bf1ca49e1a7f477ab25421db491a4b48466ca006d36a"
 related: []
 ---
 
