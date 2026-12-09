@@ -4,7 +4,7 @@ format: 2
 title: 'ChillTuna: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The public mint is off. If the owner turns it on, a signer with real code breaks public mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -66,6 +66,50 @@ checks:
   - evidence-2
   - justification
   - what
+- id: guard-condition
+  source: '0xb80ed4068e4e208a31e088ce66bc89ec85b602c9'
+  file: 'contracts/ChillTuna.sol'
+  line: 84
+  has: 'require(isMintLive.pub, "Mint not live");'
+  says: mint, the signed entry, reverts unless this guard holds
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x0735a2961eb2b18b28daa72b593dfbaa7f9d1929'
+  fn: 'isMintLive()(bool,bool,bool,bool)'
+  is:
+  - false
+  - true
+  - true
+  - false
+  says: At the block the pub field of isMintLive() is false, so the public mint reverts
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0xb80ed4068e4e208a31e088ce66bc89ec85b602c9'
+  file: 'contracts/ChillTuna.sol'
+  lines:
+  - 167
+  - 168
+  has: 'function setIsMintLive(IsMintLive memory _isMintLive) external onlyOwner {'
+  says: The owner can turn it on with setIsMintLive
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x0735a2961eb2b18b28daa72b593dfbaa7f9d1929'
+  fn: 'owner()(address)'
+  is: '0xe7d6d90e79a3f4009f82444a2e7fb739c3be31b2'
+  says: The owner is an account without code that can reopen it
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -73,18 +117,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-5531, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(isMintLive.pub, \"Mint not live\");') that fails at the block ( fn: 'isMintLive()(bool,bool,bool,bool)'  is: ); the owner, an account without code, can reopen it ('function setIsMintLive(IsMintLive memory _isMintLive) external onlyOwner {'). Every claim is backed by a check that passed on the node."
+  claims: "0d20c9df395e62e4adcd1693d97f027a4efd64313df615412cf70e62a22b38ac"
 related: []
 ---
 
 ## What happens
 
-ChillTuna checks an ECDSA signature in _verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateSignerAddress changes the signer.
+ChillTuna checks the signer's ECDSA signature for public mints, but the public mint is off. The owner can turn it on; then a signer that takes real code breaks public mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_verify](https://etherscan.io/address/0xb80ed4068e4e208a31e088ce66bc89ec85b602c9#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [updateSignerAddress](https://etherscan.io/address/0xb80ed4068e4e208a31e088ce66bc89ec85b602c9#code) changes the signer; only the owner can call it.
+- [updateSignerAddress and setIsMintLive](https://etherscan.io/address/0xb80ed4068e4e208a31e088ce66bc89ec85b602c9#code) change the signer and turn the public mint on, which is off; only the owner can call them.
 
 ## Reviewer notes
 
@@ -96,7 +146,7 @@ _verify (contracts/ChillTuna.sol, line 203) recovers a signer on line 206 and te
 
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 28 transactions called the address in the 90 days before the block.
+- The signature path is dormant: the pub field of isMintLive() is false, so mint, the only entry that checks a signature (line 94), reverts at line 84; the OG and whitelist mints use Merkle proofs. The owner, an account without code that has sent transactions, can turn it on with setIsMintLive (line 167); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -104,3 +154,4 @@ _verify (contracts/ChillTuna.sol, line 203) recovers a signer on line 206 and te
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.

@@ -4,7 +4,7 @@ format: 2
 title: 'Alchemist: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The signed presale is sold out. If the owner raises the cap, a signer with real code blocks presale mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,45 @@ checks:
   - evidence-3
   - justification
   - what
+- id: presale-quantity
+  source: '0x398e47ea475f8ed0d7bfcfa91befdc0eb805fc6f'
+  file: contracts/Alchemist.sol
+  lines: [71, 77]
+  has: _buy(qty);
+  says: The signed presale uses the shared purchase code
+  for: [what, evidence-1, notes]
+- id: presale-cap
+  source: '0x398e47ea475f8ed0d7bfcfa91befdc0eb805fc6f'
+  file: contracts/Alchemist.sol
+  lines: [84, 89]
+  has: qty + totalSupply <= maxSupply
+  says: The purchase requires a positive quantity that fits under the cap
+  for: [what, evidence-1, justification, notes]
+- id: minted
+  call: '0x398e47ea475f8ed0d7bfcfa91befdc0eb805fc6f'
+  fn: totalSupply()(uint256)
+  is: 888
+  says: The contract has minted 888 tokens
+  for: [what, evidence-1, justification, notes]
+- id: cap
+  call: '0x398e47ea475f8ed0d7bfcfa91befdc0eb805fc6f'
+  fn: maxSupply()(uint256)
+  is: 888
+  says: The supply cap is 888
+  for: [what, evidence-1, justification, notes]
+- id: cap-setter
+  source: '0x398e47ea475f8ed0d7bfcfa91befdc0eb805fc6f'
+  file: contracts/Alchemist.sol
+  lines: [51, 53]
+  has: maxSupply = newSupply;
+  says: The owner can raise the cap
+  for: [what, evidence-2, justification, notes]
+- id: owner
+  call: '0x398e47ea475f8ed0d7bfcfa91befdc0eb805fc6f'
+  fn: owner()(address)
+  is: '0x9b208a7b07a75419c28a8b8510c2ce07c3b4be5b'
+  says: The owner is the account without code named in the signer-code check
+  for: [what, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,18 +119,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a85-9399, OpenAI (GPT)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The presale shares the full 888-token cap, which the code-free owner can raise."
+  claims: "2de99c3fbf56aa09be3e1535b177000f0f78efad3399507781f6b26716f25afe"
 related: []
 ---
 
 ## What happens
 
-Alchemist checks an ECDSA signature in isInWhitelist and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Alchemist's signed presale is sold out. The owner can raise the cap. If the presale reopens, its stored signer's move to real code makes presale signatures fail. The owner can replace the signer first, and EIP-7702 delegations still work.
 
 ## Evidence
 
-- [isInWhitelist](https://etherscan.io/address/0x398e47ea475f8ed0d7bfcfa91befdc0eb805fc6f#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x398e47ea475f8ed0d7bfcfa91befdc0eb805fc6f#code) changes the signer; only the owner can call it.
+- [Presale purchases](https://etherscan.io/address/0x398e47ea475f8ed0d7bfcfa91befdc0eb805fc6f#code) check the stored signer's ECDSA signature and the exhausted 888-token cap.
+- The owner can [raise the cap and replace the signer](https://etherscan.io/address/0x398e47ea475f8ed0d7bfcfa91befdc0eb805fc6f#code).
 - The address recovered in its latest signature check on record is [0x9b20…be5b](https://etherscan.io/address/0x9b208a7b07a75419c28a8b8510c2ce07c3b4be5b), an account without code.
 
 ## Reviewer notes
@@ -104,7 +149,7 @@ isInWhitelist (contracts/Alchemist.sol, line 99) recovers a signer on line 100 a
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-06-15, recovering 0x9b20…be5b; 1 transactions called the address in the 90 days before the block.
+- The signed presale reaches the shared purchase limit (lines 76, 84–89): 888 minted and 888 allowed, so a positive purchase does not fit. The nonzero owner has no code and can raise the cap with setMaxSupply (51–53).
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +157,4 @@ isInWhitelist (contracts/Alchemist.sol, line 99) recovers a signer on line 100 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: recorded the sold-out presale and the owner's ability to raise the cap.
