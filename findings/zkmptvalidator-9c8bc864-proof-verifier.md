@@ -2,7 +2,7 @@
 id: zkmptvalidator-9c8bc864-proof-verifier
 format: 2
 title: "zkBridge receipt validator accepts Groth16 proofs a quantum computer forges"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "A forged proof records a false receipt for LayerZero; the oracle's owner Safe must switch to a post-quantum validator."
 category: classical-exposure
@@ -96,7 +96,7 @@ checks:
   tx: "0x6c105455f5b0e7da1c119281cc091bb6273ceeaeec30aeadaae4962a9b6eef2d"
   to: "0xe014fe8c4d5c23edb7ac4011f226e869ac7ef5cc"
   ok: true
-  says: "the oracle's last transaction of any kind, a fee setting, is this one"
+  says: "a fee setting sent to the oracle on 2024-05-12, the latest transaction Blockscout lists to it"
   for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea"
@@ -136,7 +136,10 @@ validateMPT (ZKMptValidator.sol 26-35) decodes a Groth16 proof and four inputs, 
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
-- 2026-12-09: checked for #681 by CPerezz:01a257f1; closed the open question: the oracle's last transaction of any
-  kind (a fee setting, not even a validator read) is from 2024-05-12, block 19,852,458, about 6.7M blocks before
-  this block; no application has used it since, so none still names it. MEDIUM unchanged, per AGENTS.md: whether
-  anything calls it does not decide the rating, and the admin can still upgrade it.
+- 2026-12-09: checked for #681 by CPerezz:01a257f1; the latest transaction Blockscout lists to the oracle is a fee
+  setting of 2024-05-12 (block 19,852,458), but applications reach an oracle through the endpoint's internal calls,
+  which that list does not show, so which applications still name it stays open. MEDIUM unchanged.
+
+### Questions
+
+- Which LayerZero applications still name this oracle, and what they hold: its last proof traced is from February 2024.

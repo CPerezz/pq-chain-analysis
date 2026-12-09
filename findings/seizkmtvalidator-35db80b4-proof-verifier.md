@@ -118,13 +118,7 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "CPerezz:01a257f1, Claude"
-  date: 2026-12-09
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every claim backed by a passing check; the enumeration of consuming applications is an acknowledged open question, not grounds to reject a candidate"
-  claims: "8ade729bce58b576598ded96f5ca05b9edd17171072e89012a8ba1294d56a3c7"
+reviews: []
 related: []
 ---
 

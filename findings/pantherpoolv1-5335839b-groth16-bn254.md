@@ -119,13 +119,7 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "CPerezz:01a257f1, Claude"
-  date: 2026-12-09
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every claim backed by a passing check; the VK-provider and Verifier source confirm the pairing scheme is fixed regardless of which key loads, settling the open question"
-  claims: "2ec1ac1b6a401dc44b7ac7769403f7bb6a26708e7a24a9ab7d9a8526180c0151"
+reviews: []
 related: []
 ---
 

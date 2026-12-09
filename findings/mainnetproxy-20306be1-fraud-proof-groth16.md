@@ -110,13 +110,7 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "CPerezz:01a257f1, Claude"
-  date: 2026-12-09
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every claim is backed by a check that passes on the node; the rollup is alive, the admin is live and can hard-fork, no duplicate filed"
-  claims: "045691a03468a0e47e4581212d059b420589a1aa1809fc9e6a45ad40e8a845ae"
+reviews: []
 related: []
 ---
 

@@ -114,8 +114,8 @@ Same validator design as the zkBridge MPT validator 0x9c8bc864, in an earlier bu
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
-- 2026-12-09: checked for #681 by CPerezz:01a257f1; closed the open question: no contract reads this validator (no
-  oracle names it, and Blockscout shows no transaction to it beyond its creation and upgrade); per AGENTS.md
-  ("What an address holds and whether anything calls it decide neither whether it has a finding nor its rating"),
-  MEDIUM stays, since its admin (owned by the same Safe as the other zkBridge oracles) can still upgrade it. Filled
-  action accordingly.
+- 2026-12-09: checked for #681 by CPerezz:01a257f1; closed the open question: none of the three zkBridge oracles
+  names this validator at the block, and Blockscout lists no transaction to it beyond its creation and upgrade. Per
+  AGENTS.md ("What an address holds and whether anything calls it decide neither whether it has a finding nor its
+  rating"), MEDIUM stays: its admin (owned by the same Safe as the other zkBridge oracles) can still upgrade it.
+  Filled the action accordingly.

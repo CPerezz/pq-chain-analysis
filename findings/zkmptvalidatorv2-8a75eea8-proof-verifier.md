@@ -2,7 +2,7 @@
 id: zkmptvalidatorv2-8a75eea8-proof-verifier
 format: 2
 title: "zkBridge receipt validator accepts Groth16 proofs a quantum computer forges"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "A forged proof delivers a false LayerZero packet; the oracle's owner Safe must switch to a post-quantum validator."
 category: classical-exposure
@@ -96,7 +96,7 @@ checks:
   tx: "0xeb73c8abfe4effd647fd626ca9817a44b146a28349d9553688fd84383fe3cacb"
   to: "0x58ad3a43cd7a0b1adb70814f3602f049c48ac3f8"
   ok: true
-  says: "the oracle's last transaction of any kind, a transferOwnership, is this one"
+  says: "a transferOwnership sent to the oracle on 2024-03-13, the latest transaction Blockscout lists to it"
   for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea"
@@ -136,7 +136,10 @@ validateMPT (ZKMptValidatorV2.sol 21-30) decodes a Groth16 proof and four inputs
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
-- 2026-12-09: checked for #681 by CPerezz:01a257f1; closed the open question: the oracle's last transaction of any
-  kind (transferOwnership, not even a validator read) is from 2024-03-13, block 19,423,136, about 7.2M blocks
-  before this block; no application has used it since, so none still names it. MEDIUM unchanged, per AGENTS.md:
-  whether anything calls it does not decide the rating, and the oracle's owner Safe can still set another validator.
+- 2026-12-09: checked for #681 by CPerezz:01a257f1; the latest transaction Blockscout lists to the oracle is a
+  transferOwnership of 2024-03-13 (block 19,423,136), but applications reach an oracle through internal calls, which
+  that list does not show, so which applications still name it stays open. MEDIUM unchanged.
+
+### Questions
+
+- Which applications still name this oracle, and what they hold: one validateMPT call was traced, at block 19,333,497.
