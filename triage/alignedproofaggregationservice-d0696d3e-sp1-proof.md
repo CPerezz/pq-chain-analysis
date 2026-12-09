@@ -1,0 +1,146 @@
+---
+id: alignedproofaggregationservice-d0696d3e-sp1-proof
+format: 2
+title: 'Aligned marks proofs verified on a quantum-forgeable SP1 aggregation proof'
+status: candidate
+severity: LOW
+justification: 'A forged aggregation proof marks any proof verified for apps that ask; the owner can change the SP1 verifier.'
+category: quantum-exposure
+pattern: PQ-7
+study:
+as_of: 2026-12-08
+block: 26588000
+contract:
+  address: "0xd0696d3eeebffcab2d1b358805efaa005a9a8bc0"
+  name: "AlignedProofAggregationService"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0xd0696d3eeebffcab2d1b358805efaa005a9a8bc0#code
+  proxy_of: "0x69199cdf329fb78284e35c724457e10d799ccec7"
+  copies: 1
+  family:
+  upgradeable: "yes"
+  admin: "0xfc135a861eff65b7644fb03d9f851251546c0835"
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact:
+action: 'Point the SP1 verifier setting at a post-quantum verifier once one exists, or stop accepting SP1 aggregation proofs.'
+evidence_level: source
+checks:
+- id: verify
+  source: '0x69199cdf329fb78284e35c724457e10d799ccec7'
+  file: src/core/AlignedProofAggregationService.sol
+  line: 77
+  has: 'ISP1Verifier(sp1VerifierAddress).verifyProof(verifierProgramCommitment, sp1PublicValues, sp1ProofBytes);'
+  says: the service checks an aggregation proof with the stored SP1 verifier
+  for:
+  - what
+  - evidence-1
+- id: mark
+  source: '0x69199cdf329fb78284e35c724457e10d799ccec7'
+  file: src/core/AlignedProofAggregationService.sol
+  line: 79
+  has: 'isMerkleRootVerified[merkleRoot] = true;'
+  says: it then records the proof's Merkle root as verified
+  for:
+  - what
+  - evidence-1
+- id: query
+  source: '0x69199cdf329fb78284e35c724457e10d799ccec7'
+  file: src/core/AlignedProofAggregationService.sol
+  line: 126
+  has: 'return isMerkleRootVerified[merkleRoot];'
+  says: apps ask whether a proof is under a recorded root
+  for:
+  - what
+  - notes
+- id: verifier
+  call: '0xd0696d3eeebffcab2d1b358805efaa005a9a8bc0'
+  fn: sp1VerifierAddress()(address)
+  is: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
+  says: the stored SP1 verifier is Succinct's gateway
+  for:
+  - what
+  - evidence-2
+- id: route
+  call: '0x397a5f7f3dbd538f23de225b51f532c34448da9b'
+  fn: routes(bytes4)(address,bool)
+  args: ['0x4388a21c']
+  is: ['0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2', false]
+  says: the gateway routes v6.1.0 proofs to the v6.1.0 Groth16 verifier, unfrozen
+  for:
+  - what
+  - evidence-2
+- id: bn254
+  bytecode: '0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2'
+  has: '30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47'
+  says: the v6.1.0 verifier's code embeds BN254's base field modulus
+  for:
+  - what
+- id: setter
+  source: '0x69199cdf329fb78284e35c724457e10d799ccec7'
+  file: src/core/AlignedProofAggregationService.sol
+  line: 161
+  has: 'function setSP1VerifierAddress(address _sp1VerifierAddress) external onlyOwner {'
+  says: the owner replaces the SP1 verifier
+  for:
+  - justification
+  - action
+- id: owner
+  call: '0xd0696d3eeebffcab2d1b358805efaa005a9a8bc0'
+  fn: owner()(address)
+  is: '0xfc135a861eff65b7644fb03d9f851251546c0835'
+  says: the owner is a contract
+  for:
+  - justification
+  - notes
+sources:
+- who: "parithosh:01a257b2-5f1e"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+Aligned's aggregation service checks one SP1 proof over a batch of proofs, through Succinct's gateway to a Groth16 verifier, and records the batch's root; apps then ask whether their proof is in it. Groth16 runs on BN254, so a quantum computer can forge a root that marks any proof verified.
+
+## Evidence
+
+- [verifyAggregationSP1](https://etherscan.io/address/0x69199cdf329fb78284e35c724457e10d799ccec7#code) records a Merkle root as verified once the stored SP1 verifier accepts the aggregation proof.
+- The stored verifier is the [SP1 gateway](https://etherscan.io/address/0x397a5f7f3dbd538f23de225b51f532c34448da9b#code), which routes v6.1.0 proofs to a Groth16 verifier over BN254.
+
+## Reviewer notes
+
+### Mechanism
+
+verifyAggregationSP1 (AlignedProofAggregationService.sol 67-81), callable only by the aligned aggregator, checks that the program commitment is allowed for SP1, calls verifyProof on sp1VerifierAddress (77) and sets isMerkleRootVerified[root] (79). isProofVerified (118-126) recomputes a root from a proof commitment and a Merkle path and returns whether it is recorded. With a forged aggregation proof, any statement an app checks here passes. The service holds nothing; what it gates is in the apps that call isProofVerified, not established here. setSP1VerifierAddress (161) and upgrades (_authorizeUpgrade, 129-132) are the owner's: one known operator, LOW. The aggregator role is an ECDSA account a quantum computer also recovers.
+
+### Checks
+
+- eth_getCode at block 26,588,000: 203 bytes
+- EIP-1967 implementation slot at block 26,588,000: 0x69199cdf329fb78284e35c724457e10d799ccec7
+- EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,588,000: 0xfc135a861eff65b7644fb03d9f851251546c0835
+- Sourcify/Blockscout for 0xd0696d3eeebffcab2d1b358805efaa005a9a8bc0: verified, name ERC1967Proxy
+- Sourcify/Blockscout for 0x69199cdf329fb78284e35c724457e10d799ccec7: verified, name AlignedProofAggregationService
+- value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
+- sp1VerifierAddress() is the gateway 0x397a5f7f; routes(0x4388a21c) is v6.1.0, unfrozen.
+- owner() is 0xfc135a86, a contract; alignedAggregatorAddress() is 0x57628fe9.
+- Found from XATU traces: 71 transactions in which it calls the gateway, blocks 25,940,000 to 26,588,000.
+
+### History
+
+- 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
+- 2026-12-09: judgment written for issue #350; proposed LOW.
+
+### Questions
+
+- Which contracts call isProofVerified, and what do they release on it? impact is left empty until that is read.

@@ -12,6 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x43de2d77bf8027e25dbd179b491e8d64f38398aa'
+  project: debridge
   name: DeBridgeGate
   code: verified
   code_url: https://etherscan.io/address/0x797161bcc625155d2302251404ccb93c2632658e#code
@@ -66,6 +67,14 @@ checks:
   - evidence-1
   - justification
   - what
+- id: team
+  source: '0x797161bcc625155d2302251404ccb93c2632658e'
+  file: contracts/interfaces/IDeBridgeGate.sol
+  line: 149
+  has: 'https://docs.debridge.finance/the-core-protocol/transfers'
+  says: the gate's own interface links deBridge's documentation
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -88,6 +97,12 @@ reviews:
     gas limit. The same transaction with 300,000 more gas succeeds, so the sender''s limit is what fails, not the
     code. ''Re-estimate gas limits for these calls under EIP-8151: this call used 24,800 more gas and went 18,696
     above LOW PQ-18 (confirmed), re-rated from the old unrated entry. Refuter agreed.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
+  claims: "58dbc4706d3ebfeaa14fb9448dd64fd3414962149c6000f09609ecfc0cd344c3"
 related: []
 ---
 
@@ -107,6 +122,7 @@ Transaction 0x9ce132fa from 0xa5f47eb2 (gas limit 243,511) used 237,407 gas. On 
 
 ### Checks
 
+- Team: line 149 of IDeBridgeGate.sol in the verified source links "https://docs.debridge.finance/the-core-protocol/transfers".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: A gas amount fixed in the code: the replay with 300,000 more gas succeeds.
 

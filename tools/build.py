@@ -7,6 +7,8 @@
 
   uv run tools/build.py             check
   uv run tools/build.py --selftest  also prove that the rules reject what they should
+  uv run tools/build.py --new-patterns BASE  print the pattern ids patterns.md adds since the commit BASE
+  uv run tools/build.py --unreserved ID...  with labels one per line on stdin, print the ids with no matching pattern:ID label
 
 templates/examples/ is checked on every run.
 """
@@ -17,6 +19,7 @@ import argparse
 import datetime as dt
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -161,16 +164,20 @@ def public(url: str) -> bool:
 
 def load_patterns(p: Problems, path: Path = ROOT / "patterns.md") -> dict[str, dict]:
     """Pattern id -> {title, category, words}. Categories are checked against the `## Categories` list;
-    `categories()` gives the names a card shows. Ids run PQ-1, PQ-2, ... in the order of the file."""
+    `categories()` gives the names a card shows. Ids are unique and increase in the order of the file; a gap is
+    fine, because a number reserved with `/pattern` may merge before a lower one that is still open."""
     text = path.read_text(encoding="utf-8")
     parts = PATTERN_HEADING.split(text)
     cats = dict(CATEGORY_ITEM.findall(parts[0]))
     if not cats:
         p.add("patterns.md", "no `## Categories` list")
-    patterns = {}
+    patterns, last = {}, 0
     for pid, title, body in zip(parts[1::3], parts[2::3], parts[3::3]):
-        if pid != f"PQ-{len(patterns) + 1}":
-            p.add("patterns.md", f"{pid} should be PQ-{len(patterns) + 1}: ids continue the numbering, and none is reused or skipped")
+        if pid in patterns:
+            p.add("patterns.md", f"{pid} is used twice: a pattern id is never reused")
+        elif int(pid[3:]) <= last:
+            p.add("patterns.md", f"{pid} comes after PQ-{last}: ids increase in the order of the file")
+        last = max(last, int(pid[3:]))
         c, words = CATEGORY_LINE.search(body), WORDS_LINE.search(body)
         if not c or c.group(1) not in cats:
             p.add("patterns.md", f"{pid} needs a `**Category:**` line naming one of {list(cats)}")
@@ -178,6 +185,18 @@ def load_patterns(p: Problems, path: Path = ROOT / "patterns.md") -> dict[str, d
             p.add("patterns.md", f"{pid} needs an `**In words:**` line of up to 160 characters, for readers")
         patterns[pid] = {"title": title, "category": c.group(1) if c else None, "words": words.group(1) if words else ""}
     return patterns
+
+
+def new_pattern_ids(base_text: str, head_text: str) -> list[str]:
+    """The pattern ids that `head_text` of patterns.md has and `base_text` has not, in file order."""
+    had = {pid for pid, _ in PATTERN_HEADING.findall(base_text)}
+    return [pid for pid, _ in PATTERN_HEADING.findall(head_text) if pid not in had]
+
+
+def unreserved(added: list[str], labels) -> list[str]:
+    """The ids of `added` that have no `pattern:<id>` entry in `labels`: a pull request's missing reservations."""
+    labels = set(labels)
+    return [pid for pid in added if f"pattern:{pid}" not in labels]
 
 
 def categories(path: Path = ROOT / "patterns.md") -> dict[str, str]:
@@ -694,18 +713,23 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
     if got or set(found[ed_id]["_studies"]) != {"top-callers-classification", "eip-8151-impact"}:
         wrong.append(f"found by two studies: {got or found[ed_id]['_studies']}")
 
-    # a pull request can add a pattern together with the finding that needs it, under the next id
-    nxt = f"PQ-{len(patterns) + 1}"
+    # a pull request can add a pattern together with the finding that needs it, under a reserved id: it may skip
+    # numbers (lower ones are still open), but never reuses an id or comes before a higher one
+    nxt = "PQ-999"
     added = "\n## {}: A pattern added with its finding\n\n**Category:** quantum-exposure\n\n**In words:** A pattern added together with the finding that needs it.\n"
     with tempfile.TemporaryDirectory() as tmp:
         extended, p, skipped = Path(tmp) / "patterns.md", Problems(), Problems()
         text = (ROOT / "patterns.md").read_text(encoding="utf-8")
         extended.write_text(text + added.format(nxt), encoding="utf-8")
         patterns2 = load_patterns(p, extended)
-        for pid in ("PQ-999", "PQ-1"):  # an id that skips numbers, an id used again
-            extended.write_text(text + added.format(pid), encoding="utf-8")
+        if new_pattern_ids(text, extended.read_text(encoding="utf-8")) != [nxt]:
+            skipped.append(f"--new-patterns did not list {nxt}")
+        if unreserved([nxt], [f"pattern:{nxt}"]) != [] or unreserved([nxt], []) != [nxt]:
+            skipped.append("unreserved did not match a present/missing label")
+        for more, why in ((added.format("PQ-1"), "used twice"), (added.format(nxt) + added.format("PQ-998"), "comes after PQ-999")):
+            extended.write_text(text + more, encoding="utf-8")
             load_patterns(bad := Problems(), extended)
-            skipped += [] if any("ids continue the numbering" in x for x in bad) else [f"{pid} was taken as the next pattern"]
+            skipped += [] if any(why in x for x in bad) else [f"a pattern id that {why} was taken"]
     got, found = run(extra={"findings/etherdelta-twin.md": twin.replace("pattern: PQ-2", f"pattern: {nxt}")}, pats=patterns2)
     if p or skipped or got or found["etherdelta-twin"]["patterns"] != [nxt]:
         wrong.append(f"a new pattern: {list(p) + list(skipped) + list(got)}")
@@ -783,7 +807,17 @@ TODO: the path through the code.
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--selftest", action="store_true", help="also prove the rules reject what they should")
+    ap.add_argument("--new-patterns", metavar="BASE", help="print the pattern ids patterns.md adds since the commit BASE, one per line")
+    ap.add_argument("--unreserved", nargs="+", metavar="ID", help="read labels (one per line) on stdin; print the given ids with no matching pattern:ID label")
     args = ap.parse_args()
+    if args.new_patterns:
+        old = subprocess.run(["git", "show", f"{args.new_patterns}:patterns.md"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        new = (ROOT / "patterns.md").read_text(encoding="utf-8")
+        print("\n".join(new_pattern_ids(old, new)))
+        return 0
+    if args.unreserved:
+        print("\n".join(unreserved(args.unreserved, sys.stdin.read().split())))
+        return 0
     p = Problems()
     patterns = load_patterns(p)
     studies, findings, triage = load_tree(ROOT, patterns, p)

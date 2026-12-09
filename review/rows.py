@@ -330,9 +330,11 @@ def claimable(who: str) -> tuple[str, list]:
     """The SQL condition, with its parameters, for the rows WHO may claim: todo rows of its lane, and rows it added whose
     addition reached main (`adders`, written by sync): two readers who add the same row in their clones claim neither until
     one of the two additions is merged, and then only its adder does."""
-    spans = lanes().get(who, [])
-    return (f"state = 'todo' AND ({'ord BETWEEN ? AND ? OR ' * len(spans)}key IN (SELECT key FROM adders WHERE who = ?))",
-            [x for span in spans for x in span] + [who])
+    # the lane's ranges as one JSON parameter: a lane cut by name (`cut --keys`) can have thousands of ranges, and one
+    # `ord BETWEEN` term per range passed SQLite's limit of 1,000 on an expression's depth
+    return ("state = 'todo' AND (EXISTS (SELECT 1 FROM json_each(?) AS span WHERE ord BETWEEN json_extract(span.value, '$[0]') "
+            "AND json_extract(span.value, '$[1]')) OR key IN (SELECT key FROM adders WHERE who = ?))",
+            [json.dumps(lanes().get(who, [])), who])
 
 
 def hold(c: sqlite3.Connection, key: str, who: str) -> bool:

@@ -14,6 +14,7 @@ block: 26438999
 contract:
   address: '0x136b9e17e56ba927884e92661a850f2d1a621ee6'
   name: BalloonsX9
+  project: kakutan
   code: verified
   code_url: https://etherscan.io/address/0x136b9e17e56ba927884e92661a850f2d1a621ee6#code
   copies: 1
@@ -406,6 +407,14 @@ checks:
   - justification
   - what
   - whose
+- id: team
+  source: '0x136b9e17e56ba927884e92661a850f2d1a621ee6'
+  file: BalloonsX9.sol
+  line: 3
+  has: '@KAKUTAN-team'
+  says: the source's header names the KAKUTAN team
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -429,6 +438,12 @@ reviews:
     -> CRITICAL by the study lead''s rule (D-029): a gas amount fixed in the code with no update path is CRITICAL whatever
     the contract holds today. The facts are those the refuters checked. Waits for the study lead''s sign-off. Claude read
     the card and the answers.'
+- who: "parithosh:01a257b2-5f1e, Claude (Anthropic)"
+  date: 2026-12-08
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team kakutan: BalloonsX9.sol line 3 of the verified source reads @KAKUTAN-team; the fixed-gas and no-proxy checks still pass."
+  claims: "3181b3a43d622882643be9720625fc1e00c0ef4e176c6df49fc7fa003378b4be"
 related: []
 ---
 
@@ -449,6 +464,7 @@ _buyBalloon opens a draw when totalBalloons reaches winnerDetectionTime (1424-14
 
 ### Checks
 
+- Team: line 3 of BalloonsX9.sol in the verified source reads "@KAKUTAN-team".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size branch: the proof check has none (1000-1008).
 - Ruled out: an owner rescue: no withdraw or selfdestruct; owner functions do not touch verification or balance (1487-1522).
