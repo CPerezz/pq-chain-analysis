@@ -14,6 +14,7 @@ block: 26438999
 contract:
   address: '0xd6810a81d6539b070c8867694bcc6207ce2df461'
   name: Vault
+  project: onrail
   code: verified
   code_url: https://etherscan.io/address/0xce11dc27df9112c11719e8614f7da3f4501a3e37#code
   proxy_of: '0xce11dc27df9112c11719e8614f7da3f4501a3e37'
@@ -143,6 +144,14 @@ checks:
   - evidence-2
   - justification
   - what
+- id: team
+  source: '0xce11dc27df9112c11719e8614f7da3f4501a3e37'
+  file: 'project/contracts/Vault.sol'
+  line: 5
+  has: '@title Onrail Vault'
+  says: 'the contract''s title names Onrail'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -170,6 +179,12 @@ reviews:
     that passes (author''s and refuter''s bisects) and reverts in the EIP-8151 replay. The relayer alone sets the
     limit. 8,598.09 USDC held. LOW PQ-18, liveness, candidate (no more-gas run). Refuter objected to the action''s
     addressee and ''tight''; the reader applied the fixes and resubmitted ACCEPTED.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team onrail: Vault.sol line 5 of the verified source reads \"@title Onrail Vault\"; the card's other checks still hold on the node."
+  claims: "69d14b954b58c1a491568e427cd8ba856888017c56a1d840cc69f98826c6d254"
 related: []
 ---
 
@@ -190,6 +205,7 @@ Onrail Core LP runs gasless calls: it recovers their signer with ecrecover, give
 
 ### Checks
 
+- Team: line 5 of project/contracts/Vault.sol in the verified source reads "@title Onrail Vault".
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a gas amount fixed in the code: the recovery is a STATICCALL given GAS (all but 1/64 of what is left), so the fault is the sender's limit, not the code's.
 - Ruled out: a bundled step that checks the same signer: the transaction makes one recovery and its receipt logs only this proxy's Transfer and DepositsClaimed events.

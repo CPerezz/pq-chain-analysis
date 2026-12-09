@@ -14,6 +14,7 @@ block: 26438999
 contract:
   address: '0xcb99c58fe81ae6b2cb4835e46f7b703745879042'
   name: OxidePortal
+  project: aztec
   code: verified
   code_url: https://etherscan.io/address/0xcb99c58fe81ae6b2cb4835e46f7b703745879042#code
   copies: 3
@@ -179,6 +180,14 @@ checks:
   says: it fails only when the TEE signer is given real code
   for:
   - notes
+- id: team
+  source: '0xcb99c58fe81ae6b2cb4835e46f7b703745879042'
+  file: 'src/core/interfaces/IOxidePortal.sol'
+  line: 2
+  has: '// Copyright 2025 Aztec Labs.'
+  says: 'the portal''s own interface is copyright Aztec Labs'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -208,6 +217,12 @@ reviews:
     sender sets limits at gas used + ~2,466 on every claim seen. LOW PQ-18, liveness, candidate (no replay). Refuter
     objected only to the action (re-estimating does not help a fixed margin; withdrawals have ample margin); the
     reader rewrote it to widen the tip-claim margin before activation and resubmitted ACCEPTED.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team aztec: IOxidePortal.sol line 2 of the verified source reads \"// Copyright 2025 Aztec Labs.\"; the card's other checks still hold on the node."
+  claims: "198dcfa631cc807608f8e5b0ad05ff270e3dd6257550b241233624bdaddd2aa6"
 related: []
 ---
 
@@ -228,6 +243,7 @@ withdraw (OxidePortal.sol line 148), refundFrozenNotes (241), refundFrozenDeposi
 
 ### Checks
 
+- Team: line 2 of src/core/interfaces/IOxidePortal.sol in the verified source reads "// Copyright 2025 Aztec Labs.".
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: a gas amount fixed in code: the recovery's STATICCALL forwards all remaining gas, so this is not a fixed-gas card.
 - Ruled out: the family's only replay, 0x0676dbad3aedd4980ede5023a6cf62bdeead0a16f51690cc87eabdca3aabee11 (the same sender calling 0x5ece3b4ebe7137b1b6f92406de17d9816d585c1c, which reaches this portal), succeeds under EIP-8151 alone; it fails only with code at the signer, which is the TEE key notice.
