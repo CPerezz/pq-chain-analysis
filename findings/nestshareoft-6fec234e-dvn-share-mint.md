@@ -1,8 +1,8 @@
 ---
-id: nestshareoft-066d10e2-dvn-share-mint
+id: nestshareoft-6fec234e-dvn-share-mint
 format: 2
 title: "Plume Nest share token mints on forgeable DVN signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged delivery mints shares that the vault redeems from this contract's USDC; the delegate can switch DVNs."
 category: quantum-exposure
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-08
 block: 26588000
 contract:
-  address: "0x066d10e240999aea6798b2e2ca0bdac2923cbdff"
+  address: "0x6fec234e8801ed88964bc058a0f9fbcc9fcbd2eb"
   name: "NestShareOFT"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x066d10e240999aea6798b2e2ca0bdac2923cbdff#code
-  proxy_of: "0x3673a83509d7926590667370c88be8e2181bee84"
+  code_url: https://etherscan.io/address/0x6fec234e8801ed88964bc058a0f9fbcc9fcbd2eb#code
+  proxy_of: "0x28ef02b082ead90423ca71f5474bc8ad85b6a183"
   copies: 1
   family:
   upgradeable: "yes"
-  admin: "0x65ad9f657efde23c99a1a1d7a726d287badcd7ee"
+  admin: "0x5faaaacf645cad1136a02e8412b1ca09a2c8f5cb"
 value:
-  usd: 3
+  usd: 633
   whose: users
   basis: held
 activity:
@@ -34,7 +34,7 @@ action: "Move the receive config to DVNs that verify post-quantum signatures, on
 evidence_level: source
 checks:
 - id: c1
-  source: "0x3673a83509d7926590667370c88be8e2181bee84"
+  source: "0x28ef02b082ead90423ca71f5474bc8ad85b6a183"
   file: "node_modules/@layerzerolabs/oft-evm-upgradeable/contracts/oft/OFTUpgradeable.sol"
   line: 94
   has: "_mint(_to, _amountLD);"
@@ -43,9 +43,9 @@ checks:
   - what
   - evidence-1
 - id: c2
-  source: "0x3673a83509d7926590667370c88be8e2181bee84"
+  source: "0x28ef02b082ead90423ca71f5474bc8ad85b6a183"
   file: "contracts/NestShareOFT.sol"
-  line: 241
+  line: 246
   has: "if (assetAmount > 0) asset.safeTransfer(to, assetAmount);"
   says: "exit pays assets out of this contract when shares are burned"
   for:
@@ -54,16 +54,16 @@ checks:
 - id: c3
   call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
   fn: "balanceOf(address)(uint256)"
-  args: ["0x066d10e240999aea6798b2e2ca0bdac2923cbdff"]
-  is: 2776715
-  says: "it holds 2.78 USDC"
+  args: ["0x6fec234e8801ed88964bc058a0f9fbcc9fcbd2eb"]
+  is: 633260662
+  says: "it holds 633 USDC"
   for:
   - what
   - whose
 - id: c4
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   fn: "getReceiveLibrary(address,uint32)(address,bool)"
-  args: ["0x066d10e240999aea6798b2e2ca0bdac2923cbdff", 30370]
+  args: ["0x6fec234e8801ed88964bc058a0f9fbcc9fcbd2eb", 30370]
   is: ["0xc02ab410f0734efa3f14628780e6e695156024c2", false]
   says: "the receive library for eid 30370"
   for:
@@ -71,7 +71,7 @@ checks:
   - notes
 - id: c5
   call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
-  data: "0x43ea4fa9000000000000000000000000066d10e240999aea6798b2e2ca0bdac2923cbdff00000000000000000000000000000000000000000000000000000000000076a2"
+  data: "0x43ea4fa90000000000000000000000006fec234e8801ed88964bc058a0f9fbcc9fcbd2eb00000000000000000000000000000000000000000000000000000000000076a2"
   is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   says: "the ULN config for eid 30370 needs 3 required DVNs and no optional ones"
   for:
@@ -80,25 +80,25 @@ checks:
 - id: c6
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   fn: "delegates(address)(address)"
-  args: ["0x066d10e240999aea6798b2e2ca0bdac2923cbdff"]
+  args: ["0x6fec234e8801ed88964bc058a0f9fbcc9fcbd2eb"]
   is: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
   says: "the endpoint delegate that can change the OApp's config"
   for:
   - justification
   - action
 - id: r1
-  call: "0x4738386d69cf5a7ac088da2887fc0df02795c5e7"
+  call: "0x461f737fcc93902c380602fff20905b20da509fd"
   fn: "share()(address)"
-  is: "0x066d10e240999aea6798b2e2ca0bdac2923cbdff"
-  says: "the Nest vault 0x4738386d issues these shares"
+  is: "0x6fec234e8801ed88964bc058a0f9fbcc9fcbd2eb"
+  says: "the Nest vault 0x461f737f issues these shares"
   for:
   - what
   - evidence-1
   - notes
 - id: r2
-  call: "0xc8462ad8499b631a6d7d1c7338458c9dc7bdf2d6"
+  call: "0xd6fd5b4c10f1e4645e9954ec256fa69d7e79ab48"
   fn: "isCapabilityPublic(address,bytes4)(bool)"
-  args: ["0x4738386d69cf5a7ac088da2887fc0df02795c5e7", "0x77a84317"]
+  args: ["0x461f737fcc93902c380602fff20905b20da509fd", "0x77a84317"]
   is: true
   says: "anyone may call that vault's instantRedeem"
   for:
@@ -109,7 +109,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25bf3-060b-7013-b9c9-10341d57cc08, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: Claims settled: _credit mints on delivery (OFTUpgradeable.sol:94), exit pays out (NestShareOFT.sol:246), 633 USDC held, eid 30370 needs 3 ECDSA DVNs, instantRedeem public; PQ-5 names LayerZero DVNs."
+  claims: "7854fcf4ee42fd99a31362317943ebac0b260e29ec1335e5f21aaeb8ce8cc960"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -118,27 +124,27 @@ related:
 
 ## What happens
 
-This Nest share token mints shares when LayerZero delivers a transfer from eid 30370. Anyone may redeem shares at once through its vault 0x4738386d, which pays out of this contract's 2.78 USDC. A forged delivery from DVNs that check ECDSA keys would mint shares that take that USDC.
+This Nest share token mints shares when LayerZero delivers a transfer from eid 30370. Anyone may redeem shares at once through its vault 0x461f737f, which pays out of this contract's 633 USDC. A forged delivery from DVNs that check ECDSA keys would mint shares that take that USDC.
 
 ## Evidence
 
-- [OFT _credit](https://etherscan.io/address/0x3673a83509d7926590667370c88be8e2181bee84#code) mints shares; the [vault](https://etherscan.io/address/0x4738386d69cf5a7ac088da2887fc0df02795c5e7#code)'s public instantRedeem calls exit, which pays from this contract's 2.78 USDC.
+- [OFT _credit](https://etherscan.io/address/0x28ef02b082ead90423ca71f5474bc8ad85b6a183#code) mints shares; the [vault](https://etherscan.io/address/0x461f737fcc93902c380602fff20905b20da509fd#code)'s public instantRedeem calls exit, which pays from this contract's 633 USDC.
 - Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) needs 3 required DVNs for messages from eid 30370.
 
 ## Reviewer notes
 
 ### Mechanism
 
-NestShareOFT (implementation 0x3673a835) inherits OFTUpgradeable, whose _credit mints (line 94). enter and exit (requiresAuth) mint and burn shares for the vault 0x4738386d, whose authority 0xc8462ad8 makes instantRedeem public; exit transfers assets out of this contract (line 241). For eid 30370, its busiest source over the 90 days to the block, ReceiveUln302 requires DVNs 0x38027580, 0x589dedbd, 0xa59ba433 and no optional ones; the endpoint delegate 0xa08a0dc4 can change that config.
+NestShareOFT (implementation 0x28ef02b0) inherits OFTUpgradeable, whose _credit mints (line 94). enter and exit (requiresAuth) mint and burn shares for the vault 0x461f737f, whose authority 0xd6fd5b4c makes instantRedeem public; exit transfers assets out of this contract (line 246). For eid 30370, its busiest source over the 90 days to the block, ReceiveUln302 requires DVNs 0x38027580, 0x589dedbd, 0xa59ba433 and no optional ones; the endpoint delegate 0xa08a0dc4 can change that config.
 
 ### Checks
 
 - eth_getCode at block 26,588,000: 793 bytes
-- EIP-1967 implementation slot at block 26,588,000: 0x3673a83509d7926590667370c88be8e2181bee84
-- EIP-1967 admin slot at block 26,588,000: 0x65ad9f657efde23c99a1a1d7a726d287badcd7ee
-- Sourcify/Blockscout for 0x066d10e240999aea6798b2e2ca0bdac2923cbdff: verified, name TransparentUpgradeableProxy
-- Sourcify/Blockscout for 0x3673a83509d7926590667370c88be8e2181bee84: verified, name NestShareOFT
-- value at block 26,588,000: 0.00 ETH + 1 priced token = $3
+- EIP-1967 implementation slot at block 26,588,000: 0x28ef02b082ead90423ca71f5474bc8ad85b6a183
+- EIP-1967 admin slot at block 26,588,000: 0x5faaaacf645cad1136a02e8412b1ca09a2c8f5cb
+- Sourcify/Blockscout for 0x6fec234e8801ed88964bc058a0f9fbcc9fcbd2eb: verified, name TransparentUpgradeableProxy
+- Sourcify/Blockscout for 0x28ef02b082ead90423ca71f5474bc8ad85b6a183: verified, name NestShareOFT
+- value at block 26,588,000: 0.00 ETH + 1 priced token = $633
 - Found for issue #404 from XATU traces of lzReceive calls by EndpointV2, blocks 25,940,000 to 26,588,000.
 
 ### History

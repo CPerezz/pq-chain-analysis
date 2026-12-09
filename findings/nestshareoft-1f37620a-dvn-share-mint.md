@@ -2,7 +2,7 @@
 id: nestshareoft-1f37620a-dvn-share-mint
 format: 2
 title: "Plume Nest share token mints on forgeable DVN signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged delivery mints shares that the vault redeems from this contract's USDC; the delegate can switch DVNs."
 category: quantum-exposure
@@ -109,7 +109,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25bf3-060b-7013-b9c9-10341d57cc08, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: Checks all ok: _credit mints (OFTUpgradeable.sol:94), exit pays out (NestShareOFT.sol:246), 24,912 USDC held, 3 required ECDSA DVNs for eid 30370, public instantRedeem; PQ-5 covers LayerZero DVNs."
+  claims: "3e595f95afb78726cafdb09e983e7250089db172569f9df4c34faa7045fcd1f7"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

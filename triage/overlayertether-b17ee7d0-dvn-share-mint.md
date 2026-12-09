@@ -123,7 +123,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25bf3-060b-7013-b9c9-10341d57cc08, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: c1-c4 settle the capped mint (totalBridgedOut 540.47, decremented on delivery); c5-c7 settle 2 required DVNs for eid 30184 and the delegate; r1-r3 settle redeem from backing 0xb8ea72da"
+  claims: "ac1dd7a9cb515667530d6622da802f7a7a44de9fe516c5d148f75c184dbfe370"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

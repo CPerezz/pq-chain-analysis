@@ -113,7 +113,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25bf3-060b-7013-b9c9-10341d57cc08, Z.ai GLM"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: source lines 215/224/227/232 show the message-named mint, liquifier deposit, wrap and lockbox transfer; c5-c9 confirm weETH out, lockbox, 4 required DVNs, delegate"
+  claims: "3a9b59557c7c9d8720a0abfafe4c81e4a2f920f3e7a68bc38b0af1fb64d11432"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
