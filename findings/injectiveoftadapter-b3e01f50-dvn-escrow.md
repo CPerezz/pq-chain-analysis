@@ -112,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: brief.md checks all hold: token escrow held, ULN config's required DVNs (and optional threshold) are ECDSA MultiSig DVNs, endpoint delegate can reconfigure; no other card."
   claims: "129216606e7d5ce420199c8a5fe5e30220cd144e13d62c02aa4395d00fd42520"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node: adapter holds 263M ZENT; ULN for eid 30102 decodes to 1 required (0x589dedbd, ECDSA MultiSig.sol:91) + 2-of-4 optional DVNs; delegate can reconfigure"
+  claims: "07cab53a3de457cee8da9ec359539725251b718eafa01a55655ef885736928c7"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-06559ee3-dvn-ecdsa-signers

@@ -118,6 +118,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node: adapter holds 4.99M SUPER; Avalanche needs 3 required DVNs: two ECDSA MultiSigs and a CCIP adapter whose CommitStore takes ECDSA OCR reports; no other card."
   claims: "8a5d2d1ac3a7b28783eff7f1ccb252c1f6332ca2ded2c4fe932ba96fa0d225b7"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node: adapter holds 4.99M SUPER; ULN for eid 30106 decodes to 3 required DVNs (no optional); 0x589dedbd and 0xd56e4eab check ECDSA; delegate can reconfigure"
+  claims: "7cf0d029ad77c06d84e13d65d31fac28a2ebbd31c88fca1d3cf04d62d77ad4a9"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - verifiernetwork-d56e4eab-dvn-ecdsa-signers

@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: node: BNB ULN requires 589dedbd, a59ba433, d56e4eab (ECDSA) + 1 of 3 optional, of which 38027580 and 8fafae7d are ECDSA; holds 24.4M AIN"
   claims: "91b979483ee5732b6de17bb0d6405eaf6f5ae2eba63e35146dc622840b9f316f"
+- who: "CPerezz:01a25132, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node: adapter holds 24.4M AIN; ULN for eid 30102 decodes to 3 required ECDSA DVNs + 1-of-3 optional; delegate can reconfigure"
+  claims: "63b14993c3545fb9148afc46057e2eeadc38fb96d1fb8d9174e55d181b1570a4"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a59ba433-dvn-ecdsa-signers
