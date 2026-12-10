@@ -164,7 +164,9 @@ For each row you hold:
      `not-affected` or `duplicate`, settle `redo` with the verdict in `feedback.md` (a removal needs an author's
      disproof), or `covered --by` the row that carries the card; `sensitive`, settle `question` with a note that says
      nothing of the fault, and report it as SWARM.md says. `review.file` refuses to write a card with no accepted
-     verdict for its current text, and records the accepted check in the card it files, which the gate asks for.
+     verdict for its current text, and records the accepted check in the card it files, which the gate asks for. It
+     also never replaces a card your row did not file that is already confirmed or read at a later block: settle the
+     row `covered --by` that card's id, or correct that card in a pull request of its own.
 5. **Copies in use.** When an author shows this address is not in use but other addresses running its code are,
    settle this one `removed` and add one row for the copy in use that holds the most, counting priced tokens as
    `value.usd` does (`$R review.rows add 'ISSUE|0xADDRESS' --from 'KEY' --who reader-1 --note "..."`). Its card is the
