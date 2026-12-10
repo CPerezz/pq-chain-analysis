@@ -263,7 +263,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show execute recovers 3 ECDSA owner signatures against fixed stored owners, with nonce as the only storage write and no ERC-1271 path; fits PQ-12."
   claims: "52547e488dee1822711344e098183db39ec1a8ab7e00b0b07963cc0a1426af2f"
-related: [contract-e99127b5-custody-wallets-fixed-signers]
+related: []
 ---
 
 ## What happens

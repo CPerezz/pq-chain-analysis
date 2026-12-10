@@ -272,7 +272,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show 3-of-7 ECDSA owners in slot 2, no isValidSignature, only nonce SSTORE, 530 SNX held, owners without code; fits PQ-12 and no duplicate card exists."
   claims: "9839b715c477500635aef86de456144623c17a7658b3138bed056f7a3db30945"
-related: [contract-e14e3cf9-custody-wallets-fixed-signers]
+related: []
 ---
 
 ## What happens

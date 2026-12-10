@@ -261,7 +261,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show 3-of-7 ecrecover owners in slot 2, nonce as the only SSTORE, no ERC-1271 selectors, 49.00 ETH held; fixed owner set fits PQ-12."
   claims: "63dd463e4c83e889c75e14376bdad921a2e6e523d7edd8e6ef749cc5188049c5"
-related: [contract-277b52f3-custody-wallets-fixed-signers]
+related: []
 ---
 
 ## What happens

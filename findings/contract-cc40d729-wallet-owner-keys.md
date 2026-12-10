@@ -280,7 +280,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show execute recovers 3 of 7 stored ECDSA owners, nonce is the only SSTORE, no ERC-1271 selector, owners have no code; holds 235,047 LINK; PQ-12 fits."
   claims: "a5525461de6b23fb45c983babdfd350a0325d79b370e3f2bf99cce3566e9a06c"
-related: [contract-cc40d729-custody-wallets-fixed-signers]
+related: []
 ---
 
 ## What happens

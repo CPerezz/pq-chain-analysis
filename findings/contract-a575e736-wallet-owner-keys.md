@@ -240,7 +240,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Brief checks show 3-of-7 ecrecover owners in storage, only the nonce written, no ERC-1271 selector or owner setter, 2.8 ETH held; PQ-12 covers owner keys of a wallet holding assets."
   claims: "2a3198c54fe9c22f1ec44459aa4dd2e2b14d912f8b1a00c9b9e310a24497f913"
-related: [contract-a575e736-custody-wallets-fixed-signers]
+related: []
 ---
 
 ## What happens
