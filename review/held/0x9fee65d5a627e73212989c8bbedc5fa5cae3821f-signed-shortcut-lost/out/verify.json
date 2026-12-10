@@ -1,9 +1,0 @@
-{
- "verdict": "accept",
- "class": "",
- "reason": "permit recovers with ecrecover == _owner (vy:1580) with no ERC-1271; approve (vy:1478) is a direct call; supply moved, so the token is in use.",
- "notes": [],
- "claims": "036263fc1b75cfe0c30ef21c634691e9310014a5e38014eccb1772b20fc3686e",
- "model": "another model, from --prepare",
- "at": "2026-12-10T15:31:24Z"
-}
