@@ -1,0 +1,44 @@
+[
+ {
+  "id": "supply0",
+  "says": "no sDOLA shares exist at this address",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "holds0",
+  "says": "the vault has nothing staked in DolaSavings",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "deposit-open",
+  "says": "deposit is public with no access gate; depositors receive the shares",
+  "status": "ok",
+  "found": "lib/solmate/src/mixins/ERC4626.sol lines 46-46: function deposit(uint256 assets, address receiver) public virtual returns (uint256 shares) {"
+ },
+ {
+  "id": "preview-1dola",
+  "says": "a first deposit of 1 DOLA mints 1e18 shares, meeting MIN_SHARES",
+  "status": "ok",
+  "found": "1000000000000000000"
+ },
+ {
+  "id": "permit-line",
+  "says": "permit accepts only the holder's ECDSA signature",
+  "status": "ok",
+  "found": "lib/solmate/src/tokens/ERC20.sol lines 154-154: require(recoveredAddress != address(0) && recoveredAddress == owner, \"INVALID_SIGNER\");"
+ },
+ {
+  "id": "approve-line",
+  "says": "a direct approve sets the same allowance without a signature",
+  "status": "ok",
+  "found": "lib/solmate/src/tokens/ERC20.sol lines 68-69: function approve(address spender, uint256 amount) public virtual returns (bool) { allowance[msg.sender][spender] = amoun"
+ },
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 9,320 bytes"
+ }
+]
