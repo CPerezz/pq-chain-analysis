@@ -239,6 +239,14 @@ checks:
   says: the one LP holder has no code at the block
   for:
   - what
+- id: team
+  source: '0x3d4d081d44de67029aca2ed7656fad1ac68fbb26'
+  file: OboswapPair.sol
+  line: 111
+  has: string public constant name = 'Oboswap LPs';
+  says: 'the verified source names the team: string public constant name = ''Oboswap LPs'';'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -266,6 +274,12 @@ reviews:
     QTO; one LP holder, 0x7534...b1bc (no code), holds all LP but the 1,000 minimum (users). INFORMATIONAL PQ-19,
     liveness. Refuter objected that the card spoke of many holders; the reader made it singular with the refuter''s
     checks and resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team oboswap rests on `team`: OboswapPair.sol lines 111-111: string public constant name = 'Oboswap LPs';"
+  claims: "625c62baa9f3c93b2f59871e9b551b759aa2ab496ac01314b6029eb09be8d118"
 related: []
 ---
 

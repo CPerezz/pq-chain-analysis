@@ -81,6 +81,7 @@ checks:
   says: the verified logic is written by Railgun Contributors
   for:
   - notes
+  - project
 - id: own-multi
   source: '0x1f74b4339990db761bc0168f20d294a3a141497e'
   file: contracts/adapt/RelayAdapt7702.sol
@@ -223,6 +224,12 @@ reviews:
     multicall/execute require ECDSA.recover == address(this); shield/transfer/wrapBase/unwrapBase are self-only;
     no ERC-1271. As real code the account could neither sign nor send: re-rated LOW/liveness -> INFORMATIONAL PQ-20,
     funds-locked, consistent with relayadapt7702-b395c947. Refuter agreed with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team railgun rests on `author`: contracts/adapt/RelayAdapt7702.sol lines 23-23: * @author Railgun Contributors"
+  claims: "5af367dd86d8dc6d4ab7502ff9fd5a8d0be9c64e630f3a0b66bcdf903d56cb1b"
 related: []
 ---
 

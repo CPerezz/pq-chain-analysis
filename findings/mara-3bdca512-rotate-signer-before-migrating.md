@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0x3bdca51226202fc2a64211aa35a8d95d61c6ca99'
   name: Mara
-  project: yuga-labs
+  project:
   code: verified
   code_url: https://etherscan.io/address/0xcfbde7b009aaf5ca7fc53ae791684dffb0d4eb67#code
   proxy_of: '0xcfbde7b009aaf5ca7fc53ae791684dffb0d4eb67'
@@ -325,6 +325,12 @@ reviews:
     stored signer, zeroed since 2024-09-30 (last claim found that day); 28,323 Vessels remain claimable and the
     admin Safe can setSigner, so dormant, not closed. LOW -> INFORMATIONAL PQ-17, liveness. Refuter''s dated dormancy
     applied by the reader with its checks; resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; the team field is empty, as no verified line or call names one"
+  claims: "2deb65748b935612f63bab296cee2b1ac3ff862d179c27327fc99db5baa8fc3f"
 related: []
 ---
 
@@ -355,3 +361,4 @@ The proxy runs Mara 1.2.0. claimMaras(vesselIds, signature) first calls _verify(
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: project yuga-labs emptied: the verified Mara and proxy source names no team (no author, copyright, contact or repository line); no call names one.

@@ -38,6 +38,7 @@ checks:
   has: '"sprinter.storage.LiquidityPoolBase"'
   says: the verified source names its storage after Sprinter
   for:
+  - project
   - what
 - id: borrow
   source: '0x741369a8fa0ffbebd057c72462f1a66172576a71'
@@ -245,6 +246,12 @@ reviews:
     from the stored MPC key 0x3f68 (no code, nonce 0); role borrows are a different act and need a role grant, so
     not the automation ruling; admin Safe can setMPCAddress; paused since 2026-09 but restartable. LOW -> INFORMATIONAL
     PQ-17, liveness, whose operator. Refuter agreed.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team sprinter rests on `ns`: contracts/LiquidityPool.sol lines 143-143: ERC7201Helper.validateStorageLocation(STORAGE_LOCATION, \"sprinter.storage.LiquidityPoolBa..."
+  claims: "4b1f7bf08cb3cf51ede76519773ee960ddcaaac1c64d48ac38e0b569e13ffbb7"
 related: []
 ---
 
