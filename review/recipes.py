@@ -614,6 +614,20 @@ def no_source(address: str) -> bool | None:
     return not body.get("is_verified")
 
 
+_FAMILIES: dict | None = None
+
+
+def family(fam: str) -> set[str]:
+    """The keys of every queue row of this code family (review/data/rows.jsonl.gz), indexed once per process."""
+    global _FAMILIES
+    if _FAMILIES is None:
+        _FAMILIES = {}
+        for k, x in R.rows().items():
+            if x.get("family"):
+                _FAMILIES.setdefault(x["family"], set()).add(k)
+    return _FAMILIES.get(fam, set())
+
+
 def unreviewed(key: str, d: dict, folder) -> tuple[dict | None, str]:
     """The facts that set the row aside unreviewed (the docstring's `unreviewed`), or why it stays for a reader."""
     r, f, use = d["row"], d.get("facts") or {}, d.get("use") or {}
@@ -633,11 +647,12 @@ def unreviewed(key: str, d: dict, folder) -> tuple[dict | None, str]:
         return None, "a card or a triage entry names this address"
     fam = r.get("family")
     if fam:
-        mates = {k for k, x in R.rows().items() if x.get("family") == fam}
+        mates = family(fam)
         if any(R.num(R.rows()[k].get("txs")) or R.num(R.rows()[k].get("value_usd")) for k in mates):
             return None, "another address of its code family is in use"
-        carded = {k for (k,) in R.db().execute(f"SELECT key FROM rows WHERE state = 'settled' AND outcome IN {CARD_OUTCOMES}")}
-        if mates & carded or any(REGISTRY.glob(f"studies/*/results/copies/{fam}.txt")) or (REGISTRY / "results" / "copies" / f"{fam}.txt").exists():
+        carded = R.db().execute(f"SELECT 1 FROM rows WHERE state = 'settled' AND outcome IN {CARD_OUTCOMES} AND key IN (SELECT value FROM json_each(?))",
+                                (json.dumps(sorted(mates)),)).fetchone()
+        if carded or any(REGISTRY.glob(f"studies/*/results/copies/{fam}.txt")) or (REGISTRY / "results" / "copies" / f"{fam}.txt").exists():
             return None, "its code family has a card or a list of copies"
     if files_of(folder, logic):
         return None, "its code has verified source"
