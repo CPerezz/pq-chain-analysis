@@ -4,7 +4,7 @@ format: 2
 title: 'Packets: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Presale minting is off and has no supply at the block. If an admin reopens it, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -94,6 +94,106 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x79436b6e87b7360b72a2bcafea2367581697ba08'
+  file: 'contracts/src/contracts/Packets.sol'
+  line: 172
+  has: 'require(activeIndex == index, "Not live");'
+  says: 'a function marked isLive(index) reverts unless activeIndex is that index'
+  for: [what, justification, notes]
+- id: shut-condition-2
+  source: '0x79436b6e87b7360b72a2bcafea2367581697ba08'
+  file: 'contracts/src/contracts/Packets.sol'
+  lines: [209, 210]
+  has: 'verifyRequest(request, signature) isLive(1)'
+  says: 'presaleMint, the function that checks the signature, runs only while activeIndex is 1'
+  for: [what, justification, notes]
+- id: shut-condition-3
+  source: '0x79436b6e87b7360b72a2bcafea2367581697ba08'
+  file: 'contracts/src/contracts/Packets.sol'
+  lines: [268, 269]
+  has: 'require(_totalSupply[id] - amount >= 0, "Exceeds Supply"); _totalSupply[id] -= amount;'
+  says: 'a mint subtracts its amount from the supply left, and reverts when it exceeds it'
+  for: [what, justification, notes]
+- id: shut-condition-4
+  source: '0x79436b6e87b7360b72a2bcafea2367581697ba08'
+  file: 'contracts/src/contracts/Packets.sol'
+  line: 253
+  has: 'require(id < 5 && id > 0, "Invalid ID");'
+  says: 'presaleMint accepts only packet ids 1 to 4'
+  for: [what, notes]
+- id: shut-flag
+  call: '0x2b0243f5a0f8c690bcdae0e00c669e45e44d6a0d'
+  fn: 'activeIndex()(uint256)'
+  is: 0
+  says: 'activeIndex is 0 at the block: presaleMint is shut'
+  for: [what, evidence-2, notes]
+- id: shut-flag-2
+  call: '0x2b0243f5a0f8c690bcdae0e00c669e45e44d6a0d'
+  fn: 'totalSupply(uint256)(uint256)'
+  args: [1]
+  is: 0
+  says: 'no supply is left for packet 1 at the block'
+  for: [what, evidence-2, notes]
+- id: shut-flag-3
+  call: '0x2b0243f5a0f8c690bcdae0e00c669e45e44d6a0d'
+  fn: 'totalSupply(uint256)(uint256)'
+  args: [2]
+  is: 0
+  says: 'no supply is left for packet 2 at the block'
+  for: [what, evidence-2, notes]
+- id: shut-flag-4
+  call: '0x2b0243f5a0f8c690bcdae0e00c669e45e44d6a0d'
+  fn: 'totalSupply(uint256)(uint256)'
+  args: [3]
+  is: 0
+  says: 'no supply is left for packet 3 at the block'
+  for: [what, evidence-2, notes]
+- id: shut-flag-5
+  call: '0x2b0243f5a0f8c690bcdae0e00c669e45e44d6a0d'
+  fn: 'totalSupply(uint256)(uint256)'
+  args: [4]
+  is: 0
+  says: 'no supply is left for packet 4 at the block (ids 1 to 4 are the only ones a mint accepts)'
+  for: [what, evidence-2, notes]
+- id: shut-setter
+  source: '0x79436b6e87b7360b72a2bcafea2367581697ba08'
+  file: 'contracts/src/contracts/Packets.sol'
+  lines: [186, 187]
+  has: 'function setActiveIndex(uint256 index) external onlyAdmin { activeIndex = index;'
+  says: 'an admin can set the live phase back to 1 with setActiveIndex'
+  for: [what, evidence-2, notes]
+- id: shut-setter-2
+  source: '0x79436b6e87b7360b72a2bcafea2367581697ba08'
+  file: 'contracts/src/contracts/Packets.sol'
+  lines: [435, 440]
+  has: 'function setTotalSupply( uint256[] memory ids, uint256[] memory values ) external onlyAdmin { for(uint256 i; i < ids.length; i++) { _totalSupply[ids[i]] = values[i];'
+  says: 'an admin can set new supply with setTotalSupply'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x2b0243f5a0f8c690bcdae0e00c669e45e44d6a0d'
+  fn: 'isAdmin(address)(bool)'
+  args: ['0xf02dd82d4f5062e00fcd55b4501055faa8f2fe2c']
+  is: true
+  says: 'this account is an admin at the block'
+  for: [what, evidence-2, notes]
+- id: shut-owner-code
+  code: '0xf02dd82d4f5062e00fcd55b4501055faa8f2fe2c'
+  is: delegation
+  says: 'the admin is an EIP-7702 account'
+  for: [what, notes]
+- id: shut-owner-nonce
+  nonce: '0xf02dd82d4f5062e00fcd55b4501055faa8f2fe2c'
+  min: 56
+  says: 'the admin has sent transactions'
+  for: [what, notes]
+- id: shut-owner-call
+  call: '0x2b0243f5a0f8c690bcdae0e00c669e45e44d6a0d'
+  data: '0x8be2227b0000000000000000000000000000000000000000000000000000000000000001'
+  from: '0xf02dd82d4f5062e00fcd55b4501055faa8f2fe2c'
+  is: '0x'
+  says: 'a simulated setActiveIndex(1) from the admin succeeds at the block'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -101,18 +201,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25ac4-782a"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presaleMint's _verify (SignerUpgradeable.sol:33-34) checks the stored EOA signer 0xe499\u20265316; setSigner is onlyAdmin; activeIndex 0 and supply 0 but a live admin can reopen"
+  claims: "9ea16473ed583c326154eb6638b90f3cb79d5e8bf6414217bf01176cae1a1f48"
 related: []
 ---
 
 ## What happens
 
-Packets checks an ECDSA signature in _verify and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+Packets' presaleMint checks the stored signer's ECDSA signature, and at the block presaleMint is shut: its phase is not live and no supply is left. An admin can reopen both; then a signer that takes real code breaks presaleMint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_verify](https://etherscan.io/address/0x79436b6e87b7360b72a2bcafea2367581697ba08#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x79436b6e87b7360b72a2bcafea2367581697ba08#code) changes the signer; only a role holder can call it.
+- [setSigner](https://etherscan.io/address/0x79436b6e87b7360b72a2bcafea2367581697ba08#code) changes the signer; only a role holder can call it. presaleMint is shut at the block (phase 0, no supply); an admin reopens it with [setActiveIndex and setTotalSupply](https://etherscan.io/address/0x79436b6e87b7360b72a2bcafea2367581697ba08#code).
 - The signer at the block is [0xe499…5316](https://etherscan.io/address/0xe499e4803953c3c070b4a8e05107b2cc35ac5316), an account without code.
 
 ## Reviewer notes
@@ -125,7 +231,7 @@ _verify (@chocolate-factory/contracts/signer/SignerUpgradeable.sol, line 28) rec
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2024-02-08, recovering 0xe499…5316; 30 transactions called the address in the 90 days before the block.
+- The signature path is dormant: activeIndex() is 0 at the block, so presaleMint reverts at isLive(1) (lines 172, 210), and totalSupply is 0 for ids 1 to 4, so any mint reverts on the supply check (line 268). The admin 0xf02d…fe2c, an EIP-7702 account that has sent transactions (isAdmin true), can reopen it with setActiveIndex (line 186; a simulated call succeeds) and setTotalSupply (line 435); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -133,3 +239,4 @@ _verify (@chocolate-factory/contracts/signer/SignerUpgradeable.sol, line 28) rec
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#510) states the shut signed path and how it reopens; migration notice and rating stand.

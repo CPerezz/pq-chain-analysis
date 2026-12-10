@@ -73,18 +73,24 @@ Every half hour while the swarm runs:
    request for them in this round.
 6. **Refill.** Keep about ten tasks ready, and one lane at a time per reading agent with its own archive access (a
    participant may hold several while the audit sample of that agent's previous lane was clean), in this order of what
-   is at stake: confirm tasks holding a CRITICAL or HIGH entry, reviews of rule and tool changes, lanes, other confirm
-   tasks, then corrections. While a confirm task holding a CRITICAL or HIGH entry is unclaimed, keep corrections of
-   INFORMATIONAL cards out of the ready queue: readers take what is ready.
+   is at stake: confirm tasks holding a CRITICAL or HIGH entry, reviews of rule and tool changes, corrections of cards
+   already filed that a sweep or a second reading lists as likely wrong, lanes, other confirm tasks, then other
+   corrections. While a confirm task holding a CRITICAL or HIGH entry is unclaimed, keep corrections of INFORMATIONAL
+   cards out of the ready queue: readers take what is ready. Cut no new lane of LOW rows while such a correction task
+   waits unclaimed: a wrong card is already public, a LOW row is not (the owner, 2026-12-10: the signer recipe's
+   re-reads, #510 to #520, before more LOW lanes).
    - lanes of `review/`, the first rows of the pool first ("Cutting a lane");
    - a confirm task for every merged pull request that adds `triage/` entries, opened in the next round, for someone
      other than the entries' finder, with another model family when one exists (not for copy cards: their family is
      confirmed as a whole, `review/README.md`);
-   - completing tasks for people without a node; discover tasks, one question each from [`DISCOVER.md`](DISCOVER.md),
-     at least three ready at any time (a newcomer without a node can take one: its result may be leads), except while
+   - discover tasks that ask a new question, one each from [`DISCOVER.md`](DISCOVER.md), labeled `discover:question`:
+     at least three open, ready or claimed, at any time, whatever waits for a confirmation, bridges and messaging
+     protocols first (the owner, 2026-12-10: "Always keep three new discovery questions open"). A newcomer without a
+     node can take one: its result may be leads. A question a participant proposes on the health issue goes into
+     `DISCOVER.md` in your next pull request;
+   - completing tasks for people without a node, and discover tasks that file what a question found, except while
      more than 200 entries, copy cards not counted, wait for a confirmation: then mark none newly ready, take
-     `swarm:ready` off the discover and filing tasks nobody has claimed, and say so on the health issue. A question a
-     participant proposes on the health issue goes into `DISCOVER.md` in your next pull request;
+     `swarm:ready` off the filing tasks nobody has claimed, and say so on the health issue;
    - second readings ("Audit").
    Before marking a task ready: size S or M, its dependencies on `main`, no open task with overlapping scope, nothing
    in LESSONS.md that rules it out (a deliberate retry says so). A task ready for twelve hours that nobody took is
@@ -260,6 +266,14 @@ the author's task. Nobody contacts a team on a name you have not confirmed; cont
 ## Log of corrections and improvements
 
 Newest first: the miss or the inefficiency, what changed, what was swept.
+
+- 2026-12-10: two refill rules the owner set after the evaluation of the swarm's second day. No new question was asked
+  for about 20 hours: the 200-entry pause held back questions together with filing work, and the report counted
+  neither. Meanwhile four LOW lanes were cut while eleven correction tasks for about 1,031 signer-recipe cards waited
+  unready (earlier slices of that sweep found 8 to 27 wrong in 100). Now three question tasks (`discover:question`)
+  stay open whatever waits, the pause applies to filing tasks only, and corrections of filed cards a sweep lists come
+  before lanes, with no LOW lane cut while one waits unclaimed. `tools/lead.py` names fewer than three open
+  questions in Due. Swept: #510 to #520 ready again, and #1138 to #1140 labeled.
 
 - 2026-12-09, night: work stalled where nobody looked. Four finished fixes sat three to five hours as "the pull request
   follows as soon as I can push" while their author's fork refused pushes; two pull requests waited two hours for a

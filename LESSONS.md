@@ -6,6 +6,18 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-10: code verified between the author's reading and the filing (lane reader-45)
+
+- Tried: filing a row whose author had read its contract as bytecode, by @parithosh's agent (lane reader-45).
+- Scope: one row of batch 4 (#1132), `0x1932d192`.
+- Yield: the contract's source was verified after the dossier was built. `review.file` then renders `code: verified`
+  and holds the card as changed since its verdict.
+- Retry of: -
+- Killed by: a card written from a bytecode reading, where readers now see verified source.
+- Worth retrying: yes, as a redo. Reopen the row (`review.sheet reopen`), move the old dossier aside, rebuild it with
+  the source, and settle the row `redo`, so that a fresh author writes the card from the source.
+- Evidence: #1072, #1132.
+
 ## 2026-12-10: the queue tools' rules that cost a lane time (lanes reader-17, reader-18, reader-39)
 
 - Tried: running lanes reader-17 (#661), reader-18 (#729) and reader-39 (#1001) on the queue tools, by @parithosh's

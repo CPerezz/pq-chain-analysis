@@ -13,7 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x225d3822de44e58ee935440e0c0b829c4232086e'
-  name: Proxy
+  name: Safe
   code: verified
   code_url: https://etherscan.io/address/0x41675c099f32341bf84bfc5382af534df5c7461a#code
   proxy_of: '0x41675c099f32341bf84bfc5382af534df5c7461a'
@@ -318,6 +318,12 @@ reviews:
     three exposed; checkNSignatures never asks the owner''s account; fix: swapOwner to post-quantum signer contracts
     answering the legacy isValidSignature(bytes,bytes) (Claude named the interface after settling; a fresh refuter
     agrees, as two did before on the rest). Claude read the sheet.'
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; name is the Safe singleton Safe, verified on Sourcify or Blockscout (#1173)"
+  claims: "cbe6af339d63c26a037faf830f57b2efff9a98962eb108049efaa180bdf98414"
 related: []
 ---
 
@@ -351,3 +357,4 @@ The 170-byte proxy delegates every call to the singleton in slot 0, Safe 1.4.1 (
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: name is the singleton's verified name (Safe), #1173.

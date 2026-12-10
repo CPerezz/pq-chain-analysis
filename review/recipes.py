@@ -46,6 +46,14 @@ signer    issue rotate-signer-before-migrating: a contract that accepts a signat
           sale that ended, a cap reached: whether it already closes the path), and a signed function left off (no
           signer set, or the signer is a contract) that holds 1,000 USD or more, or nothing and no call in 90 days.
 
+locked    issues rotate-signer-before-migrating and signed-shortcut-lost: a removal, not a card. Upgradeable implementation
+          code whose OpenZeppelin initializers are disabled at its own address (Initializable 5's namespaced slot at
+          its highest version, or Initializable 4's version 255 beside a _disableInitializers() call, both read at the
+          block), with verified source that declares an initializer, nothing held, no owner and no supply at the
+          address, and no signature recovery on record: it can never be set up there, so it is not in use on its own.
+          The row is settled removed with no refuter (the owner's go of 2026-12-10, review.sheet.REMOVERS), and the
+          proxy on record that runs it and holds the most gets a row of its own (review/README.md, loop step 5).
+
 Ported from the study's scan repository (review2.recipes, which wrote the first recipe cards before the hand-over);
 one change: a function counts as the ECDSA library's by the file that declares it (`library ECDSA` in ECDSA.sol), so
 OpenZeppelin 5's tryRecoverCalldata no longer stops a row.
@@ -60,11 +68,12 @@ import os
 import re
 import subprocess
 import sys
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 from eth_abi import decode
 
-from . import DATA, GATEWAY, WORK
+from . import DATA, GATEWAY, REGISTRY, WORK
 from . import rows as R
 from . import submit as S
 from .dossier import ensure
@@ -88,7 +97,8 @@ ECDSA_LIBRARY = {"recover", "tryRecover", "_tryRecover"}  # the library's own fu
 ECDSA_FILE = re.compile(r"(^|/)ECDSA(Upgradeable)?\.sol$")
 # a card of this shape that an author wrote and a refuter checked: its refuter's answer stands behind the recipe's cards
 PARENT = "signed-shortcut-lost|0x70b7f7044d2ca8e2f1e999b90ef16d7cb7a0cda1"
-PARENTS = {"shortcut": PARENT, "signer": "rotate-signer-before-migrating|0x235b870118c492e862670aec2b3b7e7a92915628"}
+PARENTS = {"shortcut": PARENT, "signer": "rotate-signer-before-migrating|0x235b870118c492e862670aec2b3b7e7a92915628",
+           "locked": "signed-shortcut-lost|0xd7c983093065e0169e955c44ab8370110231d3cf"}  # Moolah's implementation, removed by two refuters
 _RUNS: dict | None = None
 
 
@@ -106,6 +116,22 @@ def run_by(address: str) -> dict | None:
                     if k not in ("address", "family"):
                         x[k] = max(x.get(k, 0), int(v))
     return _RUNS.get(address.lower())
+
+
+_COPIES: dict | None = None
+
+
+def runners(address: str) -> list[tuple[str, str]]:
+    """(account, via) of what runs this address's code at the block, the richest in ETH first: a proxy whose slot `via`
+    names it, or an account whose code delegates to it (`delegatecall`). From data/copies_at_block.tsv.gz (scan.join's
+    proxy_impl, const_edges and alive tables at block 26,438,999, for the two notice issues' row addresses)."""
+    global _COPIES
+    if _COPIES is None:
+        _COPIES = {}
+        with gzip.open(DATA / "copies_at_block.tsv.gz", "rt") as f:
+            for r in csv.DictReader(f, delimiter="\t"):
+                _COPIES.setdefault(r["address"], []).append((int(r["wei"]), r["runner"], r["via"]))
+    return [(p, via) for _, p, via in sorted(_COPIES.get(address.lower(), []), reverse=True)]
 
 
 def alone(run: dict | None) -> bool:
@@ -454,7 +480,109 @@ def shortcut(key: str, d: dict, folder) -> tuple[dict | None, str]:
     return draft, "fits"
 
 
-RECIPES = {"shortcut": ("signed-shortcut-lost", shortcut), "signer": ("rotate-signer-before-migrating", SG.signer)}
+V5_SLOT = "0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00"  # OpenZeppelin 5 Initializable's namespaced storage
+EIP1967_IMPL = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+V4_FIELD = re.compile(r"\buint8\s+private\s+_initialized\s*;")  # OpenZeppelin 4 Initializable, the root of an upgradeable contract's storage
+DISABLE = re.compile(r"(?<![\w.])_disableInitializers\s*\(\s*\)\s*;")
+INITIALIZER = re.compile(r"\bfunction\s+initiali[sz]e\w*\s*\(")
+ZERO = "0x" + "0" * 40
+_VALUE: list = []
+_VALUE_LOCK = threading.Lock()
+
+
+def usd_of(address: str) -> float:
+    """What an address holds in ETH and the priced tokens at the block, as value.usd counts it; 0 when unread."""
+    with _VALUE_LOCK:  # the token list is read once, before any thread reads balances with it
+        if not _VALUE:
+            _VALUE.append(nf.Value(PIN, nf.block_time(int(PIN, 16))[1]))
+            _VALUE[0].priced()
+    return _VALUE[0].usd(address)[0] or 0.0
+
+
+def locked(key: str, d: dict, folder) -> tuple[dict | None, str]:
+    """A removal (not-affected): upgradeable implementation code whose OpenZeppelin initializers are disabled at its own
+    address, which holds nothing there, has no owner and no supply there, and recovered no signature on record. It can
+    never be set up at this address, so it is not used on its own (AGENTS.md: an implementation never used alone is not
+    affected there). The proxy that runs it and holds the most, read at its EIP-1967 slot, is named for a row of its own
+    (review/README.md, loop step 5)."""
+    r, facts = d["row"], d.get("facts") or {}
+    a = r["address"].lower()
+    if d.get("implementation") or facts.get("proxy_of") or facts.get("delegation"):
+        return None, "the address runs another address's code: not a locked implementation"
+    files = files_of(folder, a)
+    if not files:
+        return None, "no verified source for the code at this address"
+    scoped = G.scope(files, facts.get("name"))
+    if scoped is None:
+        return None, "the contract the address runs is not declared once in its verified source: a reader"
+    found = lambda rx, calls=False: next(((p, i + 1, x) for p, lines in scoped for i, x in enumerate(lines)
+                                          if rx.search(x) and not (calls and re.search(r"\bfunction\b", x))), None)
+    init = found(INITIALIZER)
+    if not init:
+        return None, "the source declares no initializer: not upgradeable implementation code"
+    v5 = int(nf.rpc("eth_getStorageAt", [a, V5_SLOT, PIN]), 16)
+    v5decl = found(re.compile(V5_SLOT[2:], re.I))
+    if v5decl and v5 == 2**64 - 1:
+        text = re.search(V5_SLOT[2:], v5decl[2], re.I).group()
+        lock = [{"id": "locked", "storage": a, "slot": V5_SLOT, "is": 2**64 - 1,
+                 "says": "OpenZeppelin 5 Initializable holds its highest version here: the initializers are disabled"},
+                {"id": "lock-slot", "source": a, "file": v5decl[0], "line": v5decl[1], "has": text, "says": "Initializable keeps its version in that slot"}]
+    else:
+        field, disable = found(V4_FIELD), found(DISABLE, calls=True)
+        if not (field and disable and int(nf.rpc("eth_getStorageAt", [a, "0x0", PIN]), 16) == 255):
+            return None, "its initializers are not disabled at this address (OpenZeppelin 4 or 5 Initializable, read at the block): a reader"
+        lock = [{"id": "locked", "storage": a, "slot": "0x0", "is": 255,
+                 "says": "OpenZeppelin 4 Initializable's version is 255 and nothing else is set in its slot: the initializers are disabled"},
+                {"id": "lock-slot", "source": a, "file": field[0], "line": field[1], "has": "_initialized", "says": "Initializable's version is the first field of the storage"},
+                {"id": "disable", "source": a, "file": disable[0], "line": disable[1], "has": "_disableInitializers", "says": "the code disables its initializers"}]
+    if int(nf.rpc("eth_getBalance", [a, PIN]), 16) or (facts.get("value_usd") or 0) > 0 or facts.get("tokens_held"):
+        return None, "it holds something at the block: whether it is used on its own is for a reader"
+    if SG.signed_use(d, d.get("use") or {})[0] is not None:
+        return None, "this address recovered a signature on record: it was used on its own, a reader"
+    code = nf.rpc("eth_getCode", [a, PIN])[2:]
+    checks = lock + [{"id": "initializer", "source": a, "file": init[0], "line": init[1], "has": "function initiali",
+                      "says": "the code is set up through an initializer"},
+                     {"id": "code", "code": a, "is": "contract", "says": "the address holds contract code"}]
+    gone = []
+    if nf.sel("totalSupply()") in code:
+        raw = nf.call(a, nf.sel("totalSupply()"), PIN)
+        if not raw or int.from_bytes(raw[:32], "big"):
+            return None, "it has a supply at this address, or totalSupply does not answer: a reader"
+        checks.append({"id": "no-supply", "call": a, "fn": "totalSupply()(uint256)", "is": 0, "says": "no token exists at this address"})
+        gone.append("no token exists")
+    if nf.sel("owner()") in code:
+        own = SG.address_at(a, "owner()")
+        if own is None or int(own, 16):
+            return None, "an owner is set at this address, or owner() does not answer: a reader"
+        checks.append({"id": "no-owner", "call": a, "fn": "owner()(address)", "is": ZERO, "says": "no owner is set at this address"})
+        gone.append("no owner is set")
+    run, listed = run_by(a), runners(a)
+    confirmed = []  # (account, check): what runs this code at the block, each read at the block
+    for p, via in listed[:25]:
+        if via == "delegatecall":
+            if a[2:] in nf.rpc("eth_getCode", [p, PIN]).lower():
+                confirmed.append((p, {"bytecode": p, "has": a[2:], "says": f"the code at {p} delegates to this address: it runs this code with its own state"}))
+        elif "0x" + nf.storage(p, via, PIN)[-20:].hex() == a:
+            confirmed.append((p, {"storage": p, "slot": via, "is": "0x" + "0" * 24 + a[2:], "says": f"the proxy {p} runs this code with its own state"}))
+    if listed and not confirmed:
+        return None, "the scan lists accounts that run this code, and none does at the block: a reader"
+    if not listed and (run is None or not alone(run)):
+        return None, "nothing is listed as running this address, but its code family runs elsewhere (or the scan did not list it): a reader"
+    copy = max(confirmed[:5], key=lambda x: usd_of(x[0]))[0] if confirmed else None
+    if copy:
+        checks.append({"id": "copy", **dict(confirmed)[copy]})
+    name = plain(facts.get("name")) or "This contract"
+    text = (f"{name} at this address is upgradeable implementation code whose initializers are disabled, so it can never be set up here"
+            + (f": {' and '.join(gone)} at this address" if gone else "") + ". Nothing is held here. "
+            + (f"Its code runs at {copy} with that account's own state, which is a row of its own. " if copy else "")
+            + "Not used on its own, so not affected here.")
+    draft = {"verdict": "not-affected", "issue": r["issue"], "disproof": {"text": text, "checks": [c["id"] for c in checks]},
+             "questions": [], "checks": checks, "copy_in_use": copy, "copies_in_use": [p for p, _ in confirmed]}
+    return draft, "fits"
+
+
+RECIPES = {"shortcut": ("signed-shortcut-lost", shortcut), "signer": ("rotate-signer-before-migrating", SG.signer),
+           "locked": (("rotate-signer-before-migrating", "signed-shortcut-lost"), locked)}
 
 
 def prepare(key: str):
@@ -476,7 +604,8 @@ def one(name: str, key: str, who: str, dry: bool = False) -> str:
         return f"rejected: {why}"
     if dry:
         problems = S.shape(draft)[0] or S.run_checks(draft, d)[0]
-        return f"rejected: checks fail: {problems[0][:120]}" if problems else f"fits: {draft['issue']}: {draft['title']}"
+        said = draft["disproof"]["text"] if draft["verdict"] == "not-affected" else draft["title"]
+        return f"rejected: checks fail: {problems[0][:120]}" if problems else f"fits: {draft['issue']}: {draft['verdict']}: {said}"
     c = R.db()
     where, params = R.claimable(who)
     c.execute(f"UPDATE rows SET state = 'taken', who = ?, taken_at = ? WHERE key = ? AND {where}", [who, R.now(), key] + params)
@@ -493,6 +622,22 @@ def one(name: str, key: str, who: str, dry: bool = False) -> str:
         R.db().execute("UPDATE rows SET state = 'todo', who = NULL, taken_at = NULL WHERE key = ? AND state != 'settled'", (key,))
         return "rejected: " + (res.splitlines()[-1][:200] if res else "submit said nothing")
     (out / "stamped.json").write_text(json.dumps({"parent": PARENTS[name], "recipe": name, "at": R.now(), "by": who}))
+    if draft["verdict"] == "not-affected":
+        copy = draft.get("copy_in_use")
+        others = [p for p in draft.get("copies_in_use") or [] if p != copy]
+        note = (f"Removed by the {name} recipe: {draft['disproof']['text']} "
+                + ("The study's scan lists nothing that runs this code at the block. " if not copy else "")
+                + (f"Other accounts that run it, for tools/copies.py: {', '.join(others)}. " if others else "")
+                + f"All {len(draft['checks'])} checks hold. No agent read this contract.")
+        res = run("review.sheet", "settle", key, "--as", "removed", "--who", who, "--note", note).splitlines()[-1]
+        issue = key.split("|")[0]
+        covered = copy and (any(k.endswith(f"|{copy}") for k in R.rows())
+                            or any(f"'{copy}'" in p.read_text().replace('"', "'") for p in (REGISTRY / "findings").glob(f"*-{copy[2:10]}-*.md")))
+        if copy and res.startswith("settled") and not covered:
+            add = run("review.rows", "add", f"{issue}|{copy}", "--from", key, "--who", who, "--note",
+                      f"the account that runs the locked implementation {key.split('|')[1]} and holds the most of those the scan lists (read at the block)")
+            res += f"; {add.splitlines()[-1] if add else 'add said nothing'}"
+        return res
     note = (f"Written by the {name} recipe: {draft['severity']} ({draft['pattern']}), {draft['title']}. The reasoning is that of the reviewed cards "
             f"of this shape; this contract's facts were read here and all {len(draft['checks'])} checks hold. No agent read this contract.")
     return run("review.sheet", "settle", key, "--as", "trusted", "--who", who, "--note", note).splitlines()[-1]
@@ -512,8 +657,9 @@ def main():
     if args.one:
         return print(one(args.recipe, args.one, args.who, args.dry))
     where, params = R.claimable(args.who)
-    keys = [k for (k,) in R.db().execute(f"SELECT key FROM rows WHERE issue = ? AND {where} AND ord >= ? ORDER BY ord",
-                                         [RECIPES[args.recipe][0]] + params + [args.min_ord])][:args.limit]
+    issues = RECIPES[args.recipe][0] if isinstance(RECIPES[args.recipe][0], tuple) else (RECIPES[args.recipe][0],)
+    keys = [k for (k,) in R.db().execute(f"SELECT key FROM rows WHERE issue IN ({', '.join('?' * len(issues))}) AND {where} AND ord >= ? ORDER BY ord",
+                                         list(issues) + params + [args.min_ord])][:args.limit]
 
     def work(key):
         p = subprocess.run([sys.executable, "-m", "review.recipes", args.recipe, "--one", key, "--who", args.who] + ["--dry"] * args.dry,

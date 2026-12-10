@@ -1,0 +1,200 @@
+[
+ {
+  "id": "slot8",
+  "says": "the proxy keeps its implementation, 0xa740d5eb, in storage slot 8",
+  "status": "ok",
+  "found": "0x000000000000000000000000a740d5eb72f91db9adbd7250b30cfd8fac88889d"
+ },
+ {
+  "id": "upgrade",
+  "says": "the upgradeability owner can change the implementation",
+  "status": "ok",
+  "found": "EternalStorageProxy.sol lines 305-305: function upgradeTo(uint256 version, address implementation) public onlyUpgradeabilityOwner {"
+ },
+ {
+  "id": "upowner",
+  "says": "the proxy's upgradeability owner is 0xd050d300",
+  "status": "ok",
+  "found": "0xd050d300ff0db28b9229dde3ce12199b9828f470"
+ },
+ {
+  "id": "same1",
+  "says": "the implementation's runtime code starts with these bytes",
+  "status": "ok",
+  "found": "present in 11,059 bytes"
+ },
+ {
+  "id": "same1t",
+  "says": "the verified ForeignBridgeErcToErc at 0x13bb76fe starts with the same bytes",
+  "status": "ok",
+  "found": "present in 11,059 bytes"
+ },
+ {
+  "id": "same2",
+  "says": "the implementation's code ends, before its metadata, with these bytes",
+  "status": "ok",
+  "found": "present in 11,059 bytes"
+ },
+ {
+  "id": "same2t",
+  "says": "the verified twin 0x13bb76fe ends with the same bytes",
+  "status": "ok",
+  "found": "present in 11,059 bytes"
+ },
+ {
+  "id": "sel",
+  "says": "the implementation has the signed withdrawal function",
+  "status": "ok",
+  "found": "0x232a2c1d present"
+ },
+ {
+  "id": "exec",
+  "says": "executeSignatures checks the validators' signatures before paying",
+  "status": "ok",
+  "found": "ForeignBridgeErcToErc.sol lines 753-753: Message.hasEnoughValidSignatures(message, vs, rs, ss, validatorContract(), false);"
+ },
+ {
+  "id": "ecdsa",
+  "says": "each signature is recovered with ecrecover",
+  "status": "ok",
+  "found": "ForeignBridgeErcToErc.sol lines 222-222: address recoveredAddress = ecrecover(hash, _vs[i], _rs[i], _ss[i]);"
+ },
+ {
+  "id": "isval",
+  "says": "the recovered address must be a listed validator",
+  "status": "ok",
+  "found": "ForeignBridgeErcToErc.sol lines 223-223: require(_validatorContract.isValidator(recoveredAddress));"
+ },
+ {
+  "id": "release",
+  "says": "a relayed withdrawal transfers the bridged token to the recipient",
+  "status": "ok",
+  "found": "ForeignBridgeErcToErc.sol lines 842-842: return erc20token().transfer(_recipient, amount);"
+ },
+ {
+  "id": "noclaim",
+  "says": "claimTokens cannot take the bridged token",
+  "status": "ok",
+  "found": "ForeignBridgeErcToErc.sol lines 831-831: require(_token != address(erc20token()));"
+ },
+ {
+  "id": "deposit",
+  "says": "users deposit the bridged token into the bridge with relayTokens",
+  "status": "ok",
+  "found": "ForeignBridgeErcToErc.sol lines 882-882: erc20token().transferFrom(_sender, address(this), _amount);"
+ },
+ {
+  "id": "vc",
+  "says": "the bridge trusts the validator contract 0x23f26744",
+  "status": "ok",
+  "found": "0x23f267441a9b947d7cc8b7b7ad6b50565691933e"
+ },
+ {
+  "id": "token",
+  "says": "the bridged token is USDT",
+  "status": "ok",
+  "found": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+ },
+ {
+  "id": "bal",
+  "says": "the bridge holds 1.99 USDT",
+  "status": "ok",
+  "found": "1986677"
+ },
+ {
+  "id": "req",
+  "says": "one validator signature is required",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "list",
+  "says": "the validator contract lists one validator",
+  "status": "ok",
+  "found": "('0x5951495c867914a0c8621f542aa1e41da17eb3c1',)"
+ },
+ {
+  "id": "vcode",
+  "says": "the validator 0x5951495c has no code today",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "vnonce",
+  "says": "the validator has never sent a transaction on mainnet",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "vimpl",
+  "says": "the validator contract runs the code at 0xf7f5c83b",
+  "status": "ok",
+  "found": "0xf7f5c83bf4f7f5a8f51ff4cf4d2dfe0fc5e4a546"
+ },
+ {
+  "id": "vsame1",
+  "says": "the validator contract's code starts with these bytes",
+  "status": "ok",
+  "found": "present in 4,938 bytes"
+ },
+ {
+  "id": "vsame1t",
+  "says": "the verified BridgeValidators at 0x08aa27d9 starts with the same bytes",
+  "status": "ok",
+  "found": "present in 4,938 bytes"
+ },
+ {
+  "id": "vsame2",
+  "says": "the validator contract's code ends, before its metadata, with these bytes",
+  "status": "ok",
+  "found": "present in 4,938 bytes"
+ },
+ {
+  "id": "vsame2t",
+  "says": "the verified BridgeValidators 0x08aa27d9 ends with the same bytes",
+  "status": "ok",
+  "found": "present in 4,938 bytes"
+ },
+ {
+  "id": "add",
+  "says": "the owner can add a validator",
+  "status": "ok",
+  "found": "BridgeValidators.sol lines 356-359: function addValidator(address _validator) external onlyOwner { _addValidator(_validator); emit ValidatorAdded(_validator"
+ },
+ {
+  "id": "remove",
+  "says": "the owner can remove a validator",
+  "status": "ok",
+  "found": "BridgeValidators.sol lines 361-364: function removeValidator(address _validator) external onlyOwner { _removeValidator(_validator); emit ValidatorRemoved(_v"
+ },
+ {
+  "id": "onlyowner",
+  "says": "onlyOwner admits only the owner",
+  "status": "ok",
+  "found": "BridgeValidators.sol lines 52-52: require(msg.sender == owner());"
+ },
+ {
+  "id": "vowner",
+  "says": "the validator contract's owner is 0xd050d300",
+  "status": "ok",
+  "found": "0xd050d300ff0db28b9229dde3ce12199b9828f470"
+ },
+ {
+  "id": "vownercode",
+  "says": "the owner has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "vownernonce",
+  "says": "the owner has sent 37 transactions",
+  "status": "ok",
+  "found": "37"
+ },
+ {
+  "id": "vupowner",
+  "says": "the validator contract's upgradeability owner is the same key",
+  "status": "ok",
+  "found": "0xd050d300ff0db28b9229dde3ce12199b9828f470"
+ }
+]

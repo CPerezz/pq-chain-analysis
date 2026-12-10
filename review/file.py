@@ -35,6 +35,7 @@ import yaml
 from . import REGISTRY, WORK, key_dir
 from . import rows as R
 from . import submit as S
+from .sheet import removed_by_recipe
 import verify_card
 
 RATED = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
@@ -54,7 +55,7 @@ def due(c, who: str) -> list[tuple[str, str]]:
 def ready(key: str, outcome: str, head: dict | None, text: str | None, now: set = frozenset()) -> str | None:
     """Why this row waits, or None."""
     out = WORK / "out" / key_dir(key)
-    if outcome == "removed" and R.row(key).get("copy_of"):  # the owner's rule: a copy's removal has one author and no refuter
+    if outcome == "removed" and (R.row(key).get("copy_of") or removed_by_recipe(out)):  # a copy's removal (the owner's rule) or a removal recipe's: no refuter
         return None
     if outcome == "covered":  # its card is another row's (sheet settle --by), filed in this run or before, or a card on main
         by = R.db().execute("SELECT reason FROM rows WHERE key = ?", (key,)).fetchone()[0].split(". ", 1)[0].removeprefix("by ")
