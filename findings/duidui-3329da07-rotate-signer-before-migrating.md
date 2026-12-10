@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Dui Dui (verified): the one-mint-per-address whitelist mint accepts only an ECDSA signature (solady recover) from the stored signer, which the live owner replaces with setSigner; no ERC-1271. Dorma..."
   claims: "fd98f7cedc800c5478ec82710e13bf7e3ec99f4a6a05cd9948a89798a9daa112"
+- who: "skylenet:T-01a260d3-9ae5-755b-8608-cd8613e294f0, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: DuiDui: whitelistMint needs the stored signer's ECDSA; the owner can setSigner and reopen the stage, which is dormant in PUBLIC with 0.1 ETH of owner-withdrawable proceeds."
+  claims: "fd98f7cedc800c5478ec82710e13bf7e3ec99f4a6a05cd9948a89798a9daa112"
 related: []
 ---
 

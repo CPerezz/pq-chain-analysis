@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Karma (verified): register accepts a sign-up only when the signature recovers the owner (ecrecover alone); the moderator, the same live account, can still add users with createUser. Refuter objecte..."
   claims: "5c3880d31374b48f017165aebdc7012d1428a15f819f0e5846440acf8206f4b1"
+- who: "skylenet:T-01a260d3-9ae5-755b-8608-cd8613e294f0, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Karma: register needs the owner's ECDSA and createUser is the moderator's direct path; the owner and moderator are one live EOA, with 7 users and 0.093 ETH."
+  claims: "5c3880d31374b48f017165aebdc7012d1428a15f819f0e5846440acf8206f4b1"
 related: []
 ---
 
