@@ -2,7 +2,7 @@
 id: vaultproxy-f7aaac6e-tee-sgx-attestation
 format: 2
 title: "Diffuse lending vault trusts Intel SGX quotes signed with P-256"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "The quote only backs oracle and liquidator calls, and the curator timelock can replace the attestation contract. LOW"
 category: classical-exposure
@@ -143,6 +143,37 @@ checks:
   for:
   - admin
   - action
+- id: timelock-code
+  code: "0x87555c010f5137141ca13b42855d90a108887005"
+  is: delegation
+  target: "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+  says: 'The curator timelock is an EIP-7702 delegated account, so its key can change settings without a delay.'
+  for:
+  - admin
+  - notes
+- id: bound
+  source: "0xe9393beb9dc21959be859e14fb7b4b1071fb94a1"
+  file: src/libs/BorrowLogicLib.sol
+  lines: [307, 315]
+  has: 'liquidationPriceDiff <= BaseStorageLib.getLiquidationPriceDiff()'
+  says: 'The oracle''s activation price may differ from the borrower''s requested price by at most the configured bound.'
+  for:
+  - notes
+- id: bound-value
+  call: "0xf7aaac6e2554c1bb2e5f825c7adf86d5c0529937"
+  fn: getLiquidationPriceDiff()(uint16)
+  is: "200"
+  says: 'The vault''s configured bound is 200 (2%).'
+  for:
+  - notes
+- id: mr-enclave-setter
+  source: "0x38866469197ff68854404a7be8c52e6acd63bee2"
+  file: src/facets/BaseFacet.sol
+  line: 286
+  has: 'function setMrEnclaveExpected(bytes32 mrEnclaveExpected) external onlyCuratorTimelock {'
+  says: 'The curator timelock can change the enclave measurement the vault trusts.'
+  for:
+  - notes
 - id: project
   source: "0xf7aaac6e2554c1bb2e5f825c7adf86d5c0529937"
   file: src/Common.sol
@@ -163,7 +194,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a260aa-5132-7349-92a2-6149216cbec7, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The SGX quote is a second check beside the oracle and liquidator keys; the curator timelock can replace the attestation contract and MRENCLAVE, and the 2% bound limits an activation's price."
+  claims: "b410b09ff5451c041a251c7aa0ea6b889e5e7818bcb8978a24290a98853c398e"
 related: []
 ---
 
@@ -181,18 +218,16 @@ This Diffuse vault lends depositors' USDC. Its oracle opens a borrow, and its li
 
 ### Mechanism
 
-The vault (TEST LP Diffuse Prime Mid Risk v1) is a proxy with fixed facets: its runtime code embeds the borrow, liquidation and base facets. BorrowFacet.sgxActivateBorrowerPosition (onlyOracle) calls BorrowLogicLib.sgxActivateBorrowerPosition, which activates the position and then validateProof: verifyAndAttestOnChain on the vault's attestation contract (Automata's AutomataDcapAttestationFee), the expected MRENCLAVE, and the quoted hashes of recent block hashes and of the liquidation price (lines 336-343). The submitted price must also stay within liquidationPriceDiff of the borrower's request. LiquidationFacet.liquidate (onlyLiquidator) runs validateLiquidation over the position list; each position must already be marked by the curator. Automata's verifier checks the quote's attestation key, the QE report and Intel's certificate chain with P-256 ECDSA. The quote is a second check beside the oracle and liquidator keys, both ordinary accounts.
+The vault (TEST LP Diffuse Prime Mid Risk v1) is a proxy with fixed facets: its runtime code embeds the borrow, liquidation and base facets. BorrowFacet.sgxActivateBorrowerPosition (onlyOracle) calls BorrowLogicLib.sgxActivateBorrowerPosition, which activates the position and then validateProof: verifyAndAttestOnChain on the vault's attestation contract (Automata's AutomataDcapAttestationFee), the expected MRENCLAVE, and the quoted hashes of recent block hashes and of the liquidation price (lines 336-343). The submitted price must also stay within liquidationPriceDiff of the borrower's request: the bound is 200 (2%) and activation removes the pending position, so a forged quote misprices an activation by at most 2%. The liquidation path's quote attests the position data the liquidator submits, not a price. LiquidationFacet.liquidate (onlyLiquidator) runs validateLiquidation over the position list; each position must already be marked by the curator. Automata's verifier checks the quote's attestation key, the QE report and Intel's certificate chain with P-256 ECDSA. The quote is a second check beside the oracle and liquidator keys, both ordinary accounts; the curator timelock can replace the attestation contract and the expected MRENCLAVE.
 
 ### Checks
 
 - Header facts from tools/new_finding.py at block 26,598,000; the facets, the attestation contract and the curator timelock read at the same block.
 - The facets are fixed in the vault's code; the curator timelock can change only settings (attestation contract, MRENCLAVE), hence config-only.
+- The curator timelock at 0x87555c01… is an EIP-7702 delegated account (0x63c0…), so its key can change settings without a delay.
 - Found by a trace scan of callers of Automata's DCAP contracts (task #1224).
-
-### Questions
-
-- Does the 2% bound on the liquidation price (liquidationPriceDiff) limit what a forged quote can change, so that nothing beyond a small mispricing can be taken?
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
+- 2026-12-10: confirmed at block 26,598,000; the open question resolved: the 2% bound applies to activation, and the curator timelock can change the attestation contract and MRENCLAVE.
