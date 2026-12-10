@@ -1,8 +1,8 @@
 ---
-id: oxideportal-6534905c-tee-nitro-attestation
+id: oxideportal-9a29a1c2-tee-nitro-attestation
 format: 2
 title: Oxide's L1 bridge trusts AWS Nitro to admit the key that pays withdrawals
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: The Nitro trust root is immutable here; only a new portal that users move to can change it.
 category: quantum-exposure
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-10
 block: 26598000
 contract:
-  address: "0x6534905c84f13af94d649706e4ec711770d3603c"
+  address: "0x9a29a1c20a6009b6925a9bb179e5df47db46093e"
   name: "OxidePortal"
   project: oxide
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x6534905c84f13af94d649706e4ec711770d3603c#code
+  code_url: https://etherscan.io/address/0x9a29a1c20a6009b6925a9bb179e5df47db46093e#code
   proxy_of:
   copies: 1
   family:
   upgradeable: "no"
   admin:
 value:
-  usd: 43
+  usd: 17
   whose: users
   basis: held
 activity:
@@ -34,20 +34,20 @@ action: Deploy a portal that does not trust AWS Nitro attestation, and have depo
 evidence_level: source
 checks:
 - id: "project-oxide"
-  source: "0x6534905c84f13af94d649706e4ec711770d3603c"
+  source: "0x9a29a1c20a6009b6925a9bb179e5df47db46093e"
   file: "src/core/OxidePortal.sol"
   line: 32
   has: "contract OxidePortal is"
   says: "the verified source is Oxide's OxidePortal"
   for: [project]
 - id: "cert-manager"
-  call: "0x6534905c84f13af94d649706e4ec711770d3603c"
+  call: "0x9a29a1c20a6009b6925a9bb179e5df47db46093e"
   fn: "TEE_CERT_MANAGER()(address)"
   is: "0xdfe52fd98aa0cc8ce7778a2b00ac7b7dc9595875"
   says: "the portal's trusted AWS Nitro certificate cache"
   for: [what, evidence-1]
 - id: "nitro-validator"
-  call: "0x6534905c84f13af94d649706e4ec711770d3603c"
+  call: "0x9a29a1c20a6009b6925a9bb179e5df47db46093e"
   fn: "TEE_NITRO_VALIDATOR()(address)"
   is: "0x0119bc52a09ac6e7998378badc16d0e9a866be56"
   says: "the portal's trusted AWS Nitro attestation validator"
@@ -81,40 +81,40 @@ checks:
   says: "the enclave's attestation document is checked against the chain's leaf key, the same P-384 ECDSA"
   for: [what, evidence-1]
 - id: "register"
-  source: "0x6534905c84f13af94d649706e4ec711770d3603c"
+  source: "0x9a29a1c20a6009b6925a9bb179e5df47db46093e"
   file: "src/core/lib/TEERegistrationLib.sol"
   line: 193
   has: "function registerTee("
   says: "the portal's TEE registration goes through the attestation check"
   for: [what]
 - id: "assert-active"
-  source: "0x6534905c84f13af94d649706e4ec711770d3603c"
+  source: "0x9a29a1c20a6009b6925a9bb179e5df47db46093e"
   file: "src/core/OxidePortal.sol"
   line: 756
   has: "function _assertTeeActive(address _tee) internal view {"
   says: "a withdrawal's recovered signer must be an admitted TEE key"
   for: [what, evidence-2]
 - id: "withdraw-recover"
-  source: "0x6534905c84f13af94d649706e4ec711770d3603c"
+  source: "0x9a29a1c20a6009b6925a9bb179e5df47db46093e"
   file: "src/core/OxidePortal.sol"
   line: 794
   has: "address signer = ECDSA.recover(finalDigest, _teeSignature);"
   says: "a withdrawal is released once an admitted TEE key's signature over it checks out"
   for: [what, evidence-2, justification]
 - id: "underlying"
-  call: "0x6534905c84f13af94d649706e4ec711770d3603c"
+  call: "0x9a29a1c20a6009b6925a9bb179e5df47db46093e"
   fn: "UNDERLYING()(address)"
   is: "0x6b175474e89094c44da98b954eedeac495271d0f"
   says: "the token the portal escrows"
   for: [notes]
 - id: "owner"
-  call: "0x6534905c84f13af94d649706e4ec711770d3603c"
+  call: "0x9a29a1c20a6009b6925a9bb179e5df47db46093e"
   fn: "owner()(address)"
   is: "0x0000000000000000000000000000000000000000"
   says: "the portal has no owner"
   for: [notes, justification]
 - id: "immutable-trust"
-  source: "0x6534905c84f13af94d649706e4ec711770d3603c"
+  source: "0x9a29a1c20a6009b6925a9bb179e5df47db46093e"
   file: "src/core/OxidePortal.sol"
   lines: [49, 50]
   has: "ICertManager public immutable TEE_CERT_MANAGER; INitroValidator public immutable TEE_NITRO_VALIDATOR;"
@@ -125,7 +125,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at block 26598000: withdrawals need a signature by a TEE key admitted through an AWS Nitro attestation checked with P-384 ECDSA against a pinned root; registerTee is permissionless once the PCR0 is approved; trust root immutable, no owner: PQ-32, MEDIUM like the carded sibling."
+  claims: "e7d2f53e61c26ff4ecd61abc2b7e9949c297adc336f46b7fc04268df5a9c3b93"
 related: []
 ---
 
@@ -136,7 +142,7 @@ This bridge pays withdrawals only on a TEE key admitted through an AWS Nitro att
 ## Evidence
 
 - [CertManager](https://etherscan.io/address/0xdfe52fd98aa0cc8ce7778a2b00ac7b7dc9595875#code) chains every certificate to a pinned AWS root with ECDSA P-384, and [NitroValidator](https://etherscan.io/address/0x0119bc52a09ac6e7998378badc16d0e9a866be56#code) checks the enclave's attestation the same way.
-- [Withdrawals](https://etherscan.io/address/0x6534905c84f13af94d649706e4ec711770d3603c#code) recover the signer of a TEE signature and require it to be an admitted key before releasing funds.
+- [Withdrawals](https://etherscan.io/address/0x9a29a1c20a6009b6925a9bb179e5df47db46093e#code) recover the signer of a TEE signature and require it to be an admitted key before releasing funds.
 
 ## Reviewer notes
 
@@ -150,8 +156,8 @@ registerTee (TEERegistrationLib.sol:193) asks the NitroValidator 0x0119bc52 to p
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,598,000: no answer
-- Sourcify/Blockscout for 0x6534905c84f13af94d649706e4ec711770d3603c: verified, name OxidePortal
-- value at block 26,598,000: 0.00 ETH + 1 priced token = $43
+- Sourcify/Blockscout for 0x9a29a1c20a6009b6925a9bb179e5df47db46093e: verified, name OxidePortal
+- value at block 26,598,000: 0.00 ETH + 1 priced token = $17
 
 - Same code as the confirmed card oxideportal-df410ad4-tee-nitro-attestation; this is another OxidePortal deployment, found by the scan of #1140 (P-384 constants in runtime code, then the contracts that embed the CertManager and NitroValidator addresses).
 - The owner at the block is 0x0000000000000000000000000000000000000000 (owner check); the certificate cache and the validator are immutables (immutable-trust), so no owner action replaces them.

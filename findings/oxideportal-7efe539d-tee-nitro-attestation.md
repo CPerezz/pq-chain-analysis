@@ -2,7 +2,7 @@
 id: oxideportal-7efe539d-tee-nitro-attestation
 format: 2
 title: Oxide's L1 bridge trusts AWS Nitro to admit the key that pays withdrawals
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: The Nitro trust root is immutable here; only a new portal that users move to can change it.
 category: quantum-exposure
@@ -125,7 +125,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at block 26598000: withdrawals need a signature by a TEE key admitted through an AWS Nitro attestation checked with P-384 ECDSA against a pinned root; registerTee is permissionless once the PCR0 is approved; trust root immutable, no owner: PQ-32, MEDIUM like the carded sibling."
+  claims: "dfb51adb8e13672e807f682db62250bdf7f670c96b026ac4f9307e118629a66e"
 related: []
 ---
 
