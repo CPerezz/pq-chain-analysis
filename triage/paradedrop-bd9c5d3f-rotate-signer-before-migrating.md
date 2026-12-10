@@ -53,6 +53,17 @@ checks:
   is: "0"
   says: "no allowlist stage is configured at the block"
   for: [what]
+- id: team-signer
+  call: "0xbd9c5d3f2bc21af496bcf3db96a11d3d84fee3a9"
+  fn: "teamReservedDrop()((uint256,uint256,uint256,uint256,bool,bytes32,address))"
+  is: [0, 100, 1796697600, 1796699400, true, "0x0000000000000000000000000000000000000000000000000000000000000000", "0xb19076a9a5e864e3820a67593c71abc3eb947b79"]
+  says: "the team drop's signer is 0xb190...7b79 and its window closed before the block"
+  for: [what, evidence-2]
+- id: team-signer-code
+  code: "0xb19076a9a5e864e3820a67593c71abc3eb947b79"
+  is: "empty"
+  says: "the team drop's signer is a plain key"
+  for: [justification]
 sources:
 - who: "skylenet:T-01a261d8-c4b5-75e2-b49c-bb2352083599 (DeepSeek)"
   date: 2026-12-10
@@ -64,18 +75,18 @@ related: []
 
 ## What happens
 
-This drop's allowlist mint takes a signature from the signer of its allowlist stage. No stage is configured at the block; when the owner adds one with updateMintSchedule, that stage's signer must be rotated before its account takes real code.
+This drop's allowlist mint needs a signature from its stage's signer, and the team-reserved mint from the team drop's signer. No allowlist stage is set at the block; the team drop's signer is set and its window closed. The owner sets both with updateMintSchedule and rotates them before they migrate.
 
 ## Evidence
 
 - [mintSignedAllowlist](https://etherscan.io/address/0xbd9c5d3f2bc21af496bcf3db96a11d3d84fee3a9#code) requires the voucher to recover to the stage's signer.
-- [updateMintSchedule](https://etherscan.io/address/0xbd9c5d3f2bc21af496bcf3db96a11d3d84fee3a9#code) is the owner's and writes each stage's signer.
+- [updateMintSchedule](https://etherscan.io/address/0xbd9c5d3f2bc21af496bcf3db96a11d3d84fee3a9#code) is the owner's and writes each stage's signer, and the team drop's, 0xb190...7b79.
 
 ## Reviewer notes
 
 ### Mechanism
 
-mintSignedAllowlist (294-330) reads the active stage, builds the EIP-712 digest over the stage epoch and nonce, and requires ECDSA.recover(digest, signature) == stage.signer (318); mintTeamReserved does the same for the team drop (356). updateMintSchedule (374-439) is onlyOwner and writes _allowlistStageDrops[i] with its signer (405). allowlistStageCount() is 0 at the block, so the path is dormant, not closed. Under EIP-8151 a signer whose account has real code is not recovered.
+mintSignedAllowlist (294-330) reads the active stage, builds the EIP-712 digest over the stage epoch and nonce, and requires ECDSA.recover(digest, signature) == stage.signer (318); mintTeamReserved does the same for the team drop (356). updateMintSchedule (374-439) is onlyOwner and writes _allowlistStageDrops[i] with its signer (405). allowlistStageCount() is 0 at the block and the team drop's window (1,796,697,600 to 1,796,699,400) closed before block 26,590,000, so both paths are dormant, not closed; the team drop's signer is 0xb190...7b79. Under EIP-8151 a signer whose account has real code is not recovered.
 
 ### Checks
 
