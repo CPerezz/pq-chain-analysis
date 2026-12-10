@@ -60,8 +60,8 @@ checks:
     in the appended metadata
   for: [proxy_of, upgradeable, what, evidence-1]
 - id: team
-  ref: "https://github.com/hyperlane-monorepo/blob/main/contracts/contracts/isms/multisig/StaticMerkleRootMultisigIsm.sol"
-  says: the ISM implementation and its factory are Hyperlane's, published in the hyperlane-monorepo
+  ref: "https://github.com/hyperlane-xyz/hyperlane-monorepo/blob/d396e2c553e4bed623646abbf30b964e0a8e1609/solidity/contracts/isms/multisig/StaticMultisigIsm.sol"
+  says: the ISM implementation and its factory are Hyperlane's, published in the hyperlane-monorepo at this commit
   for: [project]
 - id: recover
   source: "0xd4dacca08737d2a910b4ad401f805f83d0c170f3"
