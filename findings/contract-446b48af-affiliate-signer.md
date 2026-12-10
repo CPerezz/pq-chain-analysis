@@ -2,7 +2,7 @@
 id: contract-446b48af-affiliate-signer
 format: 2
 title: Liquidity manager trusts one ECDSA key to approve affiliate fee shares
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged approval only routes an affiliate share of the forger's own fees; no pooled funds pass through it.
 category: quantum-exposure
@@ -90,6 +90,28 @@ checks:
   for:
   - what
   - justification
+- id: bps
+  call: '0x446b48af88fd6a8155bbf5700b9347eb1842cb08'
+  fn: affiliateShareBps()(uint256)
+  is: 1000
+  says: the affiliate takes 1,000 basis points, one tenth, of the fee
+  for:
+  - justification
+  - notes
+- id: bps-cap
+  bytecode: '0xe60d15911ede7a86a44d333af66c2781e4848f0f'
+  has: 826127101115
+  says: the fee split refuses a share above 10,000 basis points
+  for:
+  - justification
+  - notes
+- id: split-scale
+  bytecode: '0xe60d15911ede7a86a44d333af66c2781e4848f0f'
+  has: 9394612710910990
+  says: the affiliate's part is the fee amount scaled by the share against 10,000
+  for:
+  - justification
+  - notes
 - id: badsig
   bytecode: '0xe60d15911ede7a86a44d333af66c2781e4848f0f'
   has: 4146465f4241445f534947
@@ -109,7 +131,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: affiliateShareBps is 1,000 and 895d9d5f splits the amount the calling trader's swap pays, 1,000/10,000 to the affiliate and the rest to the trader, so no pooled funds pass through"
+  claims: "3d41270ea1f9f8cb235a2a7143e77162bf84b800c67c8bee711c089c3fb94f93"
 related: []
 ---
 
@@ -126,7 +154,7 @@ This liquidity manager lets a trader name an affiliate who then receives a share
 
 ### Mechanism
 
-f278d3ea delegatecalls library 0xe60d1591 071aefe1(signer=slot 0x0a, domain, trader=CALLER, affiliate, deadline, r, vs): AFF_EXPIRED, AFF_SELF (trader is affiliate), AFF_NO_SIGNER, then ECDSA recovery of a compact signature and AFF_BAD_SIG. The affiliate is then paid through 895d9d5f, a split of the swap fee (affiliateShareBps). The contract is not a proxy; the library address is a constant. Owner 0xdc7d75fb set the signer at block 26,490,256.
+f278d3ea delegatecalls library 0xe60d1591 071aefe1(signer=slot 0x0a, domain, trader=CALLER, affiliate, deadline, r, vs): AFF_EXPIRED, AFF_SELF (trader is affiliate), AFF_NO_SIGNER, then ECDSA recovery of a compact signature and AFF_BAD_SIG. The affiliate is then paid through 895d9d5f(token, trader, affiliate, amount, bps, id): it sends amount x bps / 10000 to the affiliate and the rest to the trader, and refuses a share above 10,000. The share is therefore part of the swap fee the calling trader pays, and the trader of the pairing is the caller, so a forged approval can only name an affiliate for the forger's own swaps. The contract is not a proxy; the library address is a constant. Owner 0xdc7d75fb set the signer at block 26,490,256.
 
 ### Checks
 
@@ -143,7 +171,4 @@ f278d3ea delegatecalls library 0xe60d1591 071aefe1(signer=slot 0x0a, domain, tra
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562. Rated LOW: the check guards an auxiliary fee share.
-
-### Questions
-
-- Size of affiliateShareBps and whether it comes out of the protocol fee or the trader: confirms the LOW rating.
+- 2026-12-09: the open question answered at block 26,590,000: affiliateShareBps is 1,000 (call), and 895d9d5f splits the amount the calling trader's swap pays, 1,000/10,000 to the affiliate and the rest to the trader, so no pooled funds reach this check. Confirmed, LOW.
