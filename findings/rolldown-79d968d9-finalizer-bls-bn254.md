@@ -2,7 +2,7 @@
 id: rolldown-79d968d9-finalizer-bls-bn254
 format: 2
 title: Gasp's Rolldown pays withdrawals proven against BN254 BLS-signed roots
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged operator BLS signatures store a false root that pays out the bridge; the fix is a new checker or upgrade.
 category: classical-exposure
@@ -99,8 +99,8 @@ checks:
 - id: sigcheck
   source: '0xb3a2481e98a342282c503dddfad5fd1ca123c575'
   file: FinalizerTaskManager.sol
-  line: 379
-  has: return blsSignatureChecker.checkSignatures(
+  line: 446
+  has: blsSignatureChecker.checkSignatures(message, quorumNumbers, referenceBlock, nonSignerStakesAndSignature);
   says: after the BLS checker accepts the operators' signature
   for:
   - what
@@ -168,7 +168,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: respondToRdTask (FinalizerTaskManager.sol, impl of 0x150fe8db) calls update_l1_from_l2 (line 337) after BN254 checkSignatures (line 446) meets quorum; closeWithdrawal pays proven withdrawals"
+  claims: "81322d9a8dde90ccb977fbe743748f49e26e31c2ce15f53113359bdd56a3b546"
 related:
 - blssignaturechecker-c7bf5248-finalizer-bls-bn254
 ---

@@ -2,7 +2,7 @@
 id: vault-dff78a94-dl-signature-verifier
 format: 2
 title: Socket USDC vault pays out on quantum-forgeable ECDSA relayer keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged transmitter and executor signatures release what the vault holds; the fix needs new Socket deployments.
 category: quantum-exposure
@@ -270,7 +270,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: receiveInbound (Vault.sol:67-91) pays what Socket delivers; SocketDst checks ECDSA transmitter/executor signers and FastSwitchboard.allowPacket passes after 7200s; no trip set at block"
+  claims: "8a321f808f4ee40ee8afad1f6b50e1d64b7f3e1b5cb974e05f2b5501da36509c"
 related:
 - signatureverifier-f1abf110-dl-signature-verifier
 ---
