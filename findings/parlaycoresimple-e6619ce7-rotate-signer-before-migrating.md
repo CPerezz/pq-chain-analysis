@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0xe6619ce735732e6e6f5a06b738b6075066f40125'
   name: ParlayCoreSimple
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xe6619ce735732e6e6f5a06b738b6075066f40125#code
   copies: 1
   admin: '0x4000e0ecb37a3917b93f82cea2dcf0052da480ed'
@@ -163,7 +163,28 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-e6619ce7, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-51, the reader who settled the row (also its author)
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Kept, with the reader''s correction. The ParlayCoreSimple launcher 0xe6619ce7 creates a token only
+    for a request whose recovered ECDSA signer equals the signer in slot 6 (ParlayCoreSimple.sol lines 171-172;
+    all gas, no ERC-1271); the owner (no code, 34 transactions) can replace it with setSigner (lines 442-443): PQ-17
+    migration notice, INFORMATIONAL. The 0.001 ETH is the owner''s fees. The refuter agreed. Its source was verified
+    after the card was written, and the card check rejected the ''unverified'' wording; the reader replaced it.'
+- who: "reader-51"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: createToken requires recover==signer (ParlayCoreSimple.sol:171-172), no ERC-1271 or other launch path; owner-only setSigner (:442) live per set-owner/owner-live; checks pass"
+  claims: "d6a24e682a1e35ab94e9ed5f8a9daf52ded584e0b721416d83143e8ae23d5862"
 related: []
 ---
 
@@ -181,7 +202,7 @@ This token launcher creates a token only when the request carries an ECDSA signa
 
 ### Mechanism
 
-Unverified code; read from the bytecode. createToken (0xf8848346) builds an EIP-712 digest (0x1901 prefix, domain ParlayCoreSimple v1), recovers it with the OpenZeppelin tryRecover routine, which calls the precompile with all remaining gas (PUSH1 0x01 GAS STATICCALL at 0x1d97), then loads slot 6 (signer) and compares it with the recovered address (0x2a7-0x2bb); on mismatch it jumps to 0x690 and reverts "ParlayCore: invalid signature". After the check it CREATEs the token. setSigner (0x6c19e783) passes the Ownable check at 0x1b2e (slot 0 must equal CALLER, else OwnableUnauthorizedAccount 0x118cdaa7) and writes the argument into slot 6 (0x123b-0x125b). At the block the signer is 0x2ac0...ad58, an account with no code and nonce 0, and the owner is 0x4000...80ed, an account with no code and nonce 34. The contract holds 0.001 ETH, equal to etherFeeBalance, which only the owner can withdraw.
+Verified source ParlayCoreSimple.sol, also read from the bytecode. createToken (0xf8848346) builds an EIP-712 digest (0x1901 prefix, domain ParlayCoreSimple v1), recovers it with the OpenZeppelin tryRecover routine, which calls the precompile with all remaining gas (PUSH1 0x01 GAS STATICCALL at 0x1d97), then loads slot 6 (signer) and compares it with the recovered address (0x2a7-0x2bb); on mismatch it jumps to 0x690 and reverts "ParlayCore: invalid signature". After the check it CREATEs the token. setSigner (0x6c19e783) passes the Ownable check at 0x1b2e (slot 0 must equal CALLER, else OwnableUnauthorizedAccount 0x118cdaa7) and writes the argument into slot 6 (0x123b-0x125b). At the block the signer is 0x2ac0...ad58, an account with no code and nonce 0, and the owner is 0x4000...80ed, an account with no code and nonce 34. The contract holds 0.001 ETH, equal to etherFeeBalance, which only the owner can withdraw.
 
 ### Checks
 

@@ -1,5 +1,5 @@
 ---
-id: contract-99c95424-rotate-signer-before-migrating
+id: multisigwallet-99c95424-rotate-signer-before-migrating
 format: 2
 title: Wallet owners must replace their keys before moving to real code
 status: candidate
@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f'
-  code: bytecode
+  name: MultiSigWallet
+  code: verified
   code_url: https://etherscan.io/address/0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f#code
   copies: 1
   upgradeable: 'no'
@@ -210,13 +211,44 @@ checks:
   for:
   - what
   - whose
+- id: name-src
+  source: '0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f'
+  file: contracts/MultiSig/MultiSigWallet.sol
+  line: 24
+  has: contract MultiSigWallet is ReentrancyGuard, Pausable, EIP712 {
+  says: the verified source names the contract MultiSigWallet
+  for:
+  - name
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-99c95424, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-51, the reader who settled the row (also its author)
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Kept, with the reader''s correction. MultiSigWallet 0x99c95424 is a 2-of-3 multisig that checks each
+    signer with ecrecover against its stored owners in ascending order (all gas, no ERC-1271 or code-size branch,
+    no direct owner path); owners are added or removed only by the wallet calling itself with two owner signatures,
+    so each owner should be replaced that way before its account takes real code: PQ-17 migration notice, INFORMATIONAL.
+    The three owners have no code; it holds 0.001 ETH. The refuter agreed. Its source was verified after the card
+    was written, and the card check rejected the ''unverified'' wording; the reader replaced it and filled contract.name
+    from the verified line 24.'
+- who: "reader-51"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute recovers each signature and requires isOwner (MultiSigWallet.sol:273-274); owners are EOAs, threshold 2, owners change only via signed self-call; no ERC-1271"
+  claims: "948f913bd39c165b8abbc5136e30a164503fffa74cab5a14e42a66963a9b5a47"
 related: []
 ---
 
@@ -226,14 +258,14 @@ This multisig wallet runs a call when two of its three owners sign it with ECDSA
 
 ## Evidence
 
-- [Unverified bytecode](https://etherscan.io/address/0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f#code) recovers each signature and reverts unless at least two stored owners sign.
+- [The verified source](https://etherscan.io/address/0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f#code) recovers each signature and reverts unless at least two stored owners sign.
 - [The deployment](https://etherscan.io/tx/0xc600e9963ea87ba0068c32f55f141892c45a9e2c1f02c0fefc4aee581d78d397) set three owners, all plain accounts at the block.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Read from the disassembly (no verified source; a decompiler's output was used only to find the functions) and from calls at the block. execute (0xde7a837c: target, value, data, a flag, a token, a deadline, a nonce, signatures) checks the deadline, requires at least threshold signatures (slot 5, low 128 bits; 2), builds an EIP-712 digest, and for each signature recovers the signer with the ecrecover precompile (OpenZeppelin ECDSA shape, all gas forwarded), requires owners[signer] (mapping at slot 4) else reverts 0x815e1d64, and requires strictly increasing signers. It then transfers a token within a per-token limit, or calls the target with value and data. unPause (0xb8764830) runs the same loop. The owner functions executeAddOwner, executeRemoveOwner and executeChangeThreshold require msg.sender to be the wallet itself (error 0x30cd7471), so owners change through a signed call to the wallet: execute with the wallet as target, or the signed helpers 0x1a59179d and 0xc9e85d40, which take an address and reach the same owner check. Three owners were added at deployment (block 22,765,883); the owner count is still 3, the threshold 2, the nonce 0, and the wallet is not paused. Under EIP-8151 an owner whose account has real code recovers nothing, so its signature fails; the other two still meet the threshold, and if two migrate unprepared the threshold can no longer be met.
+Verified source MultiSigWallet (contracts/MultiSig/MultiSigWallet.sol), read with the disassembly and calls at the block. execute (0xde7a837c: target, value, data, a flag, a token, a deadline, a nonce, signatures) checks the deadline, requires at least threshold signatures (slot 5, low 128 bits; 2), builds an EIP-712 digest, and for each signature recovers the signer with the ecrecover precompile (OpenZeppelin ECDSA shape, all gas forwarded), requires owners[signer] (mapping at slot 4) else reverts 0x815e1d64, and requires strictly increasing signers. It then transfers a token within a per-token limit, or calls the target with value and data. unPause (0xb8764830) runs the same loop. The owner functions executeAddOwner, executeRemoveOwner and executeChangeThreshold require msg.sender to be the wallet itself (error 0x30cd7471), so owners change through a signed call to the wallet: execute with the wallet as target, or the signed helpers 0x1a59179d and 0xc9e85d40, which take an address and reach the same owner check. Three owners were added at deployment (block 22,765,883); the owner count is still 3, the threshold 2, the nonce 0, and the wallet is not paused. Under EIP-8151 an owner whose account has real code recovers nothing, so its signature fails; the other two still meet the threshold, and if two migrate unprepared the threshold can no longer be met.
 
 ### Checks
 

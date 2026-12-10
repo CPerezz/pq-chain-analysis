@@ -1,5 +1,5 @@
 ---
-id: contract-5b5ec220-rotate-signer-before-migrating
+id: passkeyaccount-5b5ec220-rotate-signer-before-migrating
 format: 2
 title: Passkey wallet's secondary ECDSA key stops counting if it moves to real code
 status: candidate
@@ -12,8 +12,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x5b5ec220037eaa52d026e731dd3a37b888eecc7e'
-  code: bytecode
-  code_url: https://etherscan.io/address/0x5b5ec220037eaa52d026e731dd3a37b888eecc7e#code
+  name: PasskeyAccount
+  code: verified
+  code_url: https://etherscan.io/address/0xeca8076dd2f67e408daf89196a322d9459f25dd4#code
   proxy_of: '0xeca8076dd2f67e408daf89196a322d9459f25dd4'
   copies: 3
   family: 83cdbd4ac0c11c397c537cff6d132eac
@@ -25,7 +26,7 @@ activity:
   txs_90d: 0
 impact: liveness
 action: Replace the secondary signer with updateSecondarySigner before that key's account moves to real code.
-evidence_level: bytecode
+evidence_level: source
 checks:
 - id: entrypoint
   call: '0x5b5ec220037eaa52d026e731dd3a37b888eecc7e'
@@ -48,29 +49,6 @@ checks:
   is: '0xc87b6ac83aa6c18e652c18b9ab87c24c8fa175fbd429b3c76acdfd739964f0afb22d207703161e67981179f9b59fcf1692f7c7cac30e9a617ab0a096eacdb56f'
   says: passkeyPublicKey() returns the wallet's P-256 public key
   for:
-  - what
-- id: p256
-  bytecode: '0xeca8076dd2f67e408daf89196a322d9459f25dd4'
-  has: 73c2b78104907f722dabac4c69f826a522b2754de45afa
-  says: the passkey path staticcalls the P-256 verifier 0xc2b78104, not ecrecover
-  for:
-  - what
-- id: ecdsa-path
-  bytecode: '0xeca8076dd2f67e408daf89196a322d9459f25dd4'
-  has: 6003805460ff191660011790555f5460101c
-  says: the 65-byte branch sets the secondary-signer flag in slot 3 and loads the stored secondary signer from slot
-    0
-  for:
-  - evidence-1
-  - justification
-  - what
-- id: ecrecover
-  bytecode: '0xeca8076dd2f67e408daf89196a322d9459f25dd4'
-  has: 60015afa
-  says: the code staticcalls the ecrecover precompile with all remaining gas
-  for:
-  - evidence-1
-  - justification
   - what
 - id: rotate-self
   call: '0x5b5ec220037eaa52d026e731dd3a37b888eecc7e'
@@ -150,6 +128,68 @@ checks:
     key
   for:
   - evidence-2
+- id: src-branch
+  source: '0xeca8076dd2f67e408daf89196a322d9459f25dd4'
+  file: PasskeyAccount.sol
+  lines:
+  - 136
+  - 138
+  has: if (userOp.signature.length == 65) { _isSecondarySignerTx = true; return _validateSecondarySignature(userOp,
+    userOpHash);
+  says: a 65-byte signature is checked as the secondary signer's
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: src-recover
+  source: '0xeca8076dd2f67e408daf89196a322d9459f25dd4'
+  file: PasskeyAccount.sol
+  lines:
+  - 174
+  - 176
+  has: 'address recovered = ECDSA.recover(hash, userOp.signature); return (recovered == secondarySigner) ? 0 : SIG_VALIDATION_FAILED;'
+  says: the secondary signature counts only when ECDSA recovery returns the stored key; no ERC-1271
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: src-passkey
+  source: '0xeca8076dd2f67e408daf89196a322d9459f25dd4'
+  file: PasskeyAccount.sol
+  line: 274
+  has: return P256.verifySignature(messageHash, r, s, publicKeyX, publicKeyY);
+  says: any other signature is a WebAuthn passkey checked with P-256, not ecrecover
+  for:
+  - what
+- id: src-rotate
+  source: '0xeca8076dd2f67e408daf89196a322d9459f25dd4'
+  file: PasskeyAccount.sol
+  lines:
+  - 290
+  - 292
+  has: function updateSecondarySigner(address newSigner) external onlyPasskeyOwner { address oldSigner = secondarySigner;
+    secondarySigner = newSigner;
+  says: updateSecondarySigner replaces the stored key, for the wallet's own calls only
+  for:
+  - evidence-3
+  - what
+- id: src-only-self
+  source: '0xeca8076dd2f67e408daf89196a322d9459f25dd4'
+  file: PasskeyAccount.sol
+  line: 83
+  has: require(msg.sender == address(this), "only passkey owner");
+  says: onlyPasskeyOwner admits only the wallet calling itself
+  for:
+  - evidence-3
+  - what
+- id: name
+  source: '0xeca8076dd2f67e408daf89196a322d9459f25dd4'
+  file: PasskeyAccount.sol
+  line: 23
+  has: contract PasskeyAccount is BaseAccount
+  says: the verified implementation is named PasskeyAccount
+  for:
+  - name
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -161,25 +201,24 @@ reviews:
   date: 2026-12-10
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-51, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-51, the reader who settled the row (also its author)
   date: 2026-12-10
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'kept: Kept as the author wrote it. 0x5b5ec220 is an unverified ERC-4337 passkey wallet that also accepts
-    a 65-byte ECDSA signature from a stored secondary signer 0x7dbee31f (no code, never sent a transaction), checked
-    with ecrecover only and no ERC-1271; that key stops counting if its account takes real code, while the passkey
-    (a P-256 verifier with code) keeps working. updateSecondarySigner can be called by the wallet itself through
-    an EntryPoint operation, so either key can rotate it first: PQ-17 migration notice, INFORMATIONAL. Who holds
-    the secondary key stays an open question, so it stays a candidate. The refuter agreed with no objections. No
-    corrections by the reader.'
+  note: 'kept: Kept, corrected by the reader after the gate''s refusal on #1291: the implementation 0xeca8076d was
+    verified on Etherscan and Blockscout after filing, as PasskeyAccount. The card now cites the verified source
+    (PasskeyAccount.sol lines 136-138 the 65-byte branch, 174-176 ECDSA.recover compared with secondarySigner, 274
+    the P-256 passkey path, 83 and 290-292 updateSecondarySigner for the wallet''s own calls only) in place of the
+    bytecode reads, with code verified, evidence source and the name PasskeyAccount backed by line 23. The source
+    matches what the bytecode showed; the judgment, rating and the refuter''s agreement are unchanged.'
 - who: "reader-51"
   date: 2026-12-10
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All checks pass at the block: 65-byte path ecrecovers against stored secondarySigner 0x7dbee31f, passkey path uses P-256, and updateSecondarySigner works only via the wallet itself."
-  claims: "fe6e8269e52a83e1c3e742c00e16f2330508bbec689110986ff0876455529653"
+  note: "tools/verify_card.py, another model, from --prepare: PasskeyAccount.sol:136-176 compares ECDSA.recover with stored secondarySigner, no ERC-1271; updateSecondarySigner (290, onlyPasskeyOwner 83) rotates it; node checks and Jan 28 op hold"
+  claims: "5d4758f9e44c62477fc53c19619bac23bc7f431d4a53bc9f05224c927574dd43"
 related: []
 ---
 
@@ -189,7 +228,7 @@ This ERC-4337 wallet accepts operations signed by its passkey or by one stored s
 
 ## Evidence
 
-- The [wallet code](https://etherscan.io/address/0xeca8076dd2f67e408daf89196a322d9459f25dd4#code) recovers a 65-byte signature with ecrecover and compares it with the stored secondary signer.
+- The [verified wallet code](https://etherscan.io/address/0xeca8076dd2f67e408daf89196a322d9459f25dd4#code) (PasskeyAccount.sol lines 136-176) recovers a 65-byte signature with ECDSA and compares it with the stored secondary signer.
 - An [operation](https://etherscan.io/tx/0xff0e9c6103c27fa1dffd3a77ea9ae53993d329f3246cc27a8da1a89b8878a384) of this wallet signed with the secondary key succeeded on 28 January 2026.
 - updateSecondarySigner on the [wallet](https://etherscan.io/address/0x5b5ec220037eaa52d026e731dd3a37b888eecc7e#code) reverts with 'only passkey owner' unless the wallet calls itself.
 
@@ -197,7 +236,7 @@ This ERC-4337 wallet accepts operations signed by its passkey or by one stored s
 
 ### Mechanism
 
-The address is an EIP-1967 proxy for unverified code at 0xeca8076d (read from the bytecode with a decompiler and the disassembly). validateUserOp (0x3a871cdd), callable only by EntryPoint v0.6, branches on the signature length. A 65-byte signature sets a flag in slot 3 to 1, loads secondarySigner from slot 0 (bits 16-175), recovers the eth-signed userOpHash with ecrecover (precompile 0x01, all gas forwarded) and compares; any other signature clears the flag and is checked as a WebAuthn passkey: SHA-256 and a staticcall to the P-256 verifier 0xc2b78104. execute and executeBatch, callable only by EntryPoint, ask the registry 0x96b47fb0 whether a target is whitelisted when the flag is set; at the block the registry answers true for a call by the wallet to itself. updateSecondarySigner (0x94bac241) requires msg.sender to be the wallet and writes the new key. So a passkey-signed operation, or one signed by the secondary key itself, can replace the key. The operation in the cited transaction (userOpHash 0x6b77fbfe…) carries a 65-byte signature that recovers 0x7dbee31f, the stored key, and its UserOperationEvent reports success.
+The address is an EIP-1967 proxy for PasskeyAccount at 0xeca8076d (verified on Etherscan and Blockscout on 2026-12-10, after the card was first written from the bytecode; the source matches what the bytecode showed). validateUserOp (0x3a871cdd), callable only by EntryPoint v0.6, branches on the signature length. A 65-byte signature sets a flag in slot 3 to 1, loads secondarySigner from slot 0 (bits 16-175), recovers the eth-signed userOpHash with ecrecover (precompile 0x01, all gas forwarded) and compares; any other signature clears the flag and is checked as a WebAuthn passkey: SHA-256 and a staticcall to the P-256 verifier 0xc2b78104. execute and executeBatch, callable only by EntryPoint, ask the registry 0x96b47fb0 whether a target is whitelisted when the flag is set; at the block the registry answers true for a call by the wallet to itself. updateSecondarySigner (0x94bac241) requires msg.sender to be the wallet and writes the new key. So a passkey-signed operation, or one signed by the secondary key itself, can replace the key. The operation in the cited transaction (userOpHash 0x6b77fbfe…) carries a 65-byte signature that recovers 0x7dbee31f, the stored key, and its UserOperationEvent reports success.
 
 ### Checks
 
