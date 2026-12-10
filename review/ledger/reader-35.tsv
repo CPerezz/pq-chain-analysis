@@ -648,3 +648,9 @@ at	key	who	step	outcome	detail
 2026-12-10T04:05:11Z	signed-shortcut-lost|0x6b419b281491473da2948b23fcb42f80e4ef2529	reader-35	file	re-rated	findings/strategicreserve-6b419b28-signed-shortcut-lost.md
 2026-12-10T04:05:11Z	signed-shortcut-lost|0x9c2ca573009f181eac634c4d6e44a0977c24f335	reader-35	file	re-rated	findings/ripestrategy-9c2ca573-signed-shortcut-lost.md
 2026-12-10T04:05:11Z	signed-shortcut-lost|0xd494938d0524edadfc239adc2c233e50550fa152	reader-35	file	re-rated	findings/dinngoproxy-d494938d-signed-shortcut-lost.md
+2026-12-10T07:56:17Z	7702-own-key-only|0xa25d1f5de30ec2a2422274d3bd73073b0982dd28	reader-35	release		
+2026-12-10T07:56:17Z	rotate-signer-before-migrating|0x2199b0a9495e155f796ac4dafd1655a4f0a744ae	reader-35	release		
+2026-12-10T07:56:17Z	rotate-signer-before-migrating|0x8076879faa8d1c62b657ce7b3153ec889b33c78b	reader-35	release		
+2026-12-10T07:56:17Z	signed-shortcut-lost|0x957234d2293907702ecb6854bd64bb76385871f2	reader-35	release		
+2026-12-10T07:56:17Z	signed-shortcut-lost|0xd8a63f007400d994a78fe2482e04c0ff5e3a4897	reader-35	release		
+2026-12-10T07:56:57Z	rotate-signer-before-migrating|0xa3da04e279192ecd3844bd36094cbee4fbe10a7e	reader-35	release		
