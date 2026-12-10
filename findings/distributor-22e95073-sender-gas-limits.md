@@ -209,6 +209,7 @@ checks:
   says: the contract's notice names it a Clique airdrop contract
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -242,6 +243,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "9bf5b15b782be231912e0da1b21c97afd2fe65f37605c459626b0cb58d08e28d"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: clique: Distributor.sol:30 reads \"@notice Clique Airdrop contract (Mekle + ECDSA), allows for multiple claims\"; 18 checks and the header facts hold on the node, 2 replays or refs not re-run here"
+  claims: "3f7fd6f23ad91f2e60c9ad7a972ffaaebee7228d631383fc4d237facecbd6123"
 related: []
 ---
 

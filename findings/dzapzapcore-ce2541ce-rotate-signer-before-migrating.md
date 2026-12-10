@@ -130,6 +130,7 @@ checks:
   says: the source names DZap as its author
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -160,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 32 of contracts/zap/DZapZapCore.sol in the verified source reads \"Author: DZap <https://dzap.io>\"."
   claims: "4ea665c97e9cac31a762369c552baa8ef05924e787283e02a0a9f23a2d8c0a47"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: dzap: DZapZapCore.sol:32 reads \"Author: DZap <https://dzap.io>\"; all 12 checks and the header facts hold on the node"
+  claims: "2047ea0860f50a308999dac22d66df6fb1b37330ca3c93c4a8c840c7a3ecdc1a"
 related: []
 ---
 

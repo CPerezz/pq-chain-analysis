@@ -154,6 +154,7 @@ checks:
   says: the contract's author line gives a trac.network address
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -182,6 +183,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "4bcb3b5c81add1f080e257c44183f628c65e61d1ab62c90d5dce118aed2fd3e7"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: trac-network: EthBridge.sol:1605 reads \"@author Leonardo Cardoso - <leonardo.cardoso@trac.network>\"; 12 checks and the header facts hold on the node, 3 replays or refs not re-run here"
+  claims: "47402efc675842d6bba86513f92e4f7fa91fafe808a2ccb2a3ac9db393bf2438"
 related: []
 ---
 

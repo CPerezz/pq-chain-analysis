@@ -415,6 +415,7 @@ checks:
   says: the source's header names the KAKUTAN team
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -444,6 +445,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Team kakutan: BalloonsX9.sol line 3 of the verified source reads @KAKUTAN-team; the fixed-gas and no-proxy checks still pass."
   claims: "3181b3a43d622882643be9720625fc1e00c0ef4e176c6df49fc7fa003378b4be"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: kakutan: BalloonsX9.sol:3 reads \"@KAKUTAN-team\"; all 41 checks and the header facts hold on the node"
+  claims: "0774faa599f661c124d522b7fc40529cfcf3e996ba6d82cddc2ba0908384d8f1"
 related: []
 ---
 

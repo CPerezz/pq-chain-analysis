@@ -338,6 +338,15 @@ checks:
   says: 'the source''s header names The Contract Wallet Company, which runs TokenCard (line 2319 names the TokenCard)'
   for:
   - notes
+  - project
+- id: team-name
+  source: '0x634ab8f3f791a905b6e6ea72c33483401ed56e6b'
+  file: Oracle.sol
+  line: 2319
+  has: Flags if token is loadable to the TokenCard
+  says: the verified source names the TokenCard, the product its token list serves
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -372,6 +381,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: the same header and code are in TokenCard's own repository (tokencard/contracts, contracts/oracle.sol line 3 a"
   claims: "b73d4dcb394722a1e45bcf0f117f64fa5517cd336a03b7e7c4319a8acb896723"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: tokencard: Oracle.sol:5 reads \"Copyright (C) 2019 The Contract Wallet Company Limited\"; all 39 checks and the header facts hold on the node"
+  claims: "8a838652ba35b6748b2fc402c4fec4a651f349d9e256bfd1c5c3cf9c2e806e7c"
 related: []
 ---
 

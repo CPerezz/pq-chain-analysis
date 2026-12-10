@@ -185,6 +185,7 @@ checks:
   says: 'the vault''s verified repository stakes the Celer token'
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -221,6 +222,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: Celer lists it as otvault2 (celer-network/sgn-v2-networks, sgn-3/cbridge.toml at c6f3797e)."
   claims: "11a4029463271afa718bbc1e2dda185a2c75260657d784a7299436b3c5335f0f"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: celer-network: Govern.sol:17 reads \"IERC20 public immutable celerToken;\"; 14 checks and the header facts hold on the node, 4 replays or refs not re-run here"
+  claims: "150dcb72351e2e0fe6e66c5a19e24e45c841c0538655c282a4d1fb655c2f437a"
 related: []
 ---
 

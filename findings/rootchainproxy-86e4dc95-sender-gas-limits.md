@@ -122,6 +122,7 @@ checks:
   says: 'the proxy''s storage slot is named for matic.network, Polygon''s earlier name'
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -160,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: Polygon's improvement proposal PIP-54 lists this address as RootChainProxy (0xPolygon/Polygon-Improvement-Prop"
   claims: "8ebbae89e1479384d078a08a5b943d1a618a7d37dcebbc940f5e9a3dccf50928"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: polygon: UpgradableProxy.sol:9 reads \"keccak256(\"matic.network.proxy.implementation\")\"; 7 checks and the header facts hold on the node, 4 replays or refs not re-run here"
+  claims: "c2f0cbe191eda6e8963761fc4bdb1cc86f86dbb625cd7eec7915e5cc42fc1ba3"
 related: []
 ---
 

@@ -261,6 +261,7 @@ checks:
   says: the implementation is Aave's variable debt token
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -294,6 +295,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 8 of VariableDebtTokenInstance.sol in the verified source reads \"@title Aave ERC20 VariableDebtToken Inst"
   claims: "5d412a1d77b3b3b9679bf28348edcbc454f951a6d13f5fbc0ce81fac499bed9d"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: aave: VariableDebtTokenInstance.sol:8 reads \"@title Aave ERC20 VariableDebtToken Instance\"; all 27 checks and the header facts hold on the node"
+  claims: "ebcc2460c1ddb8380f692f130e1289897dd966b40878dcf167b37a5e7f5a9e44"
 related: []
 ---
 

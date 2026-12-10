@@ -155,6 +155,7 @@ checks:
   says: 'the contract''s own comment points to ScopeLift''s umbra-protocol repository'
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -189,6 +190,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Team scopelift: Umbra.sol line 102 of the verified source reads \"https://github.com/ScopeLift/umbra-protocol/issues/54\"; the card's other checks still hold on the node."
   claims: "b408fe01d544f867f66ea069055713e73fa4b625d6e65cc3c07d0f60933aede9"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: scopelift: Umbra.sol:102 reads \"https://github.com/ScopeLift/umbra-protocol/issues/54\"; 11 checks and the header facts hold on the node, 4 replays or refs not re-run here"
+  claims: "164f4e6595ad3d3943b832e39d2267e7c7160eb3aa49dc502dcce53c8d57bed9"
 related: []
 ---
 

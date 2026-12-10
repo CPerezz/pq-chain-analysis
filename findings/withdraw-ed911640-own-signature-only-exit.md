@@ -123,6 +123,7 @@ checks:
   says: the source names Connext as its author
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -167,6 +168,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 9 of src.sol/transferDefinitions/Withdraw.sol in the verified source reads \"@author Connext <support@conn"
   claims: "8f5ee4777c7991f86aacd30acc413d3b20a8b8a70b1668a932b2480bd361c059"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: connext: Withdraw.sol:9 reads \"@author Connext <support@connext.network>\"; all 10 checks and the header facts hold on the node"
+  claims: "66ecf006beaa572514fb3aea1456ee65e7f0176a81dfe82d110eb96c0beb5370"
 related: []
 ---
 

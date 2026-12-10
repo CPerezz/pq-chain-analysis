@@ -152,6 +152,7 @@ checks:
   says: the proxy's verified source is Sorare's proxy contract
   for:
   - notes
+  - project
 - id: team-deployer
   source: '0x629a673a8242c2ac4b7b8c5d8735fbeac21a6205'
   file: SorareTokens.sol
@@ -189,6 +190,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: the proxy's verified source is SorareProxy (src/deploymentBaseball/SorareProxy.sol line 8); its creator 0x7f24"
   claims: "4073e56046be6a2663d493a93ec0dbeda97a1a9bd59087d711be987a538768b9"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sorare: SorareProxy.sol:8 reads \"contract SorareProxy is Proxy\"; all 15 checks and the header facts hold on the node"
+  claims: "4a8cced1bcb3227fbf7858cad0ca6c59a78156bcfb9d10dcd9a6461d178d9802"
 related: []
 ---
 
