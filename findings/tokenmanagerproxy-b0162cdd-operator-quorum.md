@@ -1,8 +1,8 @@
 ---
-id: tokenmanagerproxy-f7333a9d-operator-quorum
+id: tokenmanagerproxy-b0162cdd-operator-quorum
 format: 2
-title: Axelar PUNDIAI token manager pays out on forgeable operator keys
-status: candidate
+title: Axelar QNT token manager pays out on forgeable operator keys
+status: confirmed
 severity: MEDIUM
 justification: Forged Axelar operator signatures release the locked tokens; the fix is an upgrade through Axelar's governance.
 category: quantum-exposure
@@ -11,12 +11,12 @@ study:
 as_of: 2026-12-10
 block: 26600000
 contract:
-  address: "0xf7333a9d101f7644fc8e754eb26a029d01dee025"
+  address: "0xb0162cdd3bd29c1915f55192eac4fb664f53f005"
   name: "TokenManagerProxy"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0xf7333a9d101f7644fc8e754eb26a029d01dee025#code
+  code_url: https://etherscan.io/address/0xb0162cdd3bd29c1915f55192eac4fb664f53f005#code
   proxy_of:
   copies: 1
   family:
@@ -34,7 +34,7 @@ action: Move Axelar's gateway to post-quantum operator signatures, through an up
 evidence_level: source
 checks:
 - id: type
-  call: '0xf7333a9d101f7644fc8e754eb26a029d01dee025'
+  call: '0xb0162cdd3bd29c1915f55192eac4fb664f53f005'
   fn: implementationType()(uint256)
   is: 2
   says: 'the token manager is of the lock/unlock type: it holds the token'
@@ -42,44 +42,44 @@ checks:
   - what
   - evidence-1
 - id: token
-  call: '0xf7333a9d101f7644fc8e754eb26a029d01dee025'
+  call: '0xb0162cdd3bd29c1915f55192eac4fb664f53f005'
   fn: tokenAddress()(address)
-  is: '0x075f23b9cdfce2cc0ca466f4ee6cb4bd29d83bef'
-  says: its token is PUNDIAI
+  is: '0x4a220e6096b25eadb88358cb44068a3248254675'
+  says: its token is QNT
   for:
   - what
   - evidence-3
 - id: symbol
-  call: '0x075f23b9cdfce2cc0ca466f4ee6cb4bd29d83bef'
+  call: '0x4a220e6096b25eadb88358cb44068a3248254675'
   fn: symbol()(string)
-  is: PUNDIAI
-  says: the token is PUNDIAI
+  is: QNT
+  says: the token is QNT
   for:
   - evidence-3
 - id: balance
-  call: '0x075f23b9cdfce2cc0ca466f4ee6cb4bd29d83bef'
+  call: '0x4a220e6096b25eadb88358cb44068a3248254675'
   fn: balanceOf(address)(uint256)
   args:
-  - '0xf7333a9d101f7644fc8e754eb26a029d01dee025'
-  is: 2673083289550417233251974
-  says: the token manager holds about 2.67 million PUNDIAI
+  - '0xb0162cdd3bd29c1915f55192eac4fb664f53f005'
+  is: 11311994133336456011
+  says: the token manager holds about 11.3 QNT
   for:
   - what
   - whose
   - evidence-3
 - id: allowance
-  call: '0x075f23b9cdfce2cc0ca466f4ee6cb4bd29d83bef'
+  call: '0x4a220e6096b25eadb88358cb44068a3248254675'
   fn: allowance(address,address)(uint256)
   args:
-  - '0xf7333a9d101f7644fc8e754eb26a029d01dee025'
+  - '0xb0162cdd3bd29c1915f55192eac4fb664f53f005'
   - '0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c'
-  is: 115792089237316195423570985008687907853269984665640564039457584007913129639935
+  is: 115792089237316195423570985008687907853269984665640564038554462700913129639935
   says: the token manager lets the token service move all of its tokens
   for:
   - what
   - evidence-1
 - id: service
-  call: '0xf7333a9d101f7644fc8e754eb26a029d01dee025'
+  call: '0xb0162cdd3bd29c1915f55192eac4fb664f53f005'
   fn: interchainTokenService()(address)
   is: '0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c'
   says: the token manager serves Axelar's Interchain Token Service
@@ -155,7 +155,7 @@ checks:
   - evidence-2
   - justification
 - id: tm-impl
-  source: '0xf7333a9d101f7644fc8e754eb26a029d01dee025'
+  source: '0xb0162cdd3bd29c1915f55192eac4fb664f53f005'
   file: TokenManagerProxy.sol
   line: 71
   has: implementation_ = _tokenManagerImplementation(interchainTokenService, implementationType);
@@ -174,37 +174,59 @@ checks:
   call: '0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c'
   fn: tokenManagerAddress(bytes32)(address)
   args:
-  - '0x826968cc3bd995e4468a81a1571a460223be0df728c3667bfd79dd1800d4a3e2'
-  is: '0xf7333a9d101f7644fc8e754eb26a029d01dee025'
+  - '0xb3ea3422860c531e34a7f200ada934d326dbc13c9e507146ff4ccaa28cb00df8'
+  is: '0xb0162cdd3bd29c1915f55192eac4fb664f53f005'
   says: the token service names this address as the token's manager
   for:
   - notes
 - id: flow
-  call: '0xf7333a9d101f7644fc8e754eb26a029d01dee025'
+  call: '0xb0162cdd3bd29c1915f55192eac4fb664f53f005'
   fn: flowLimit()(uint256)
   is: 0
   says: no flow limit is set
   for:
+  - notes
+- id: tm-code
+  call: '0xb0162cdd3bd29c1915f55192eac4fb664f53f005'
+  fn: implementation()(address)
+  is: '0x8832f0381707bb29756edecf42580800207f2a9e'
+  says: the proxy runs the lock/unlock TokenManager 0x8832f038 the card links
+  for:
+  - evidence-1
+  - notes
+- id: its-paused
+  call: '0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c'
+  fn: paused()(bool)
+  is: false
+  says: the token service is not paused, so it executes received transfers
+  for:
+  - what
   - notes
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: lock/unlock manager (tm-code) with unlimited allowance to ITS, which is unpaused and acts on gateway approvals the auth module checks with ECDSA"
+  claims: "9fd812cb4b3b56af5377ba94f032cb53001a743b3be30d9091e6fb663275b438"
 related:
 - axelarauthweighted-3d3c73e9-operator-quorum
 ---
 
 ## What happens
 
-This Axelar token manager holds about 2.67 million PUNDIAI for transfers to other chains, paid out by Axelar's token service on messages the gateway approved. The gateway approves what Axelar operators sign with ECDSA, so a quantum attacker who derives enough operator keys can release them.
+This Axelar token manager holds about 11.3 QNT for transfers to other chains, paid out by Axelar's token service on messages the gateway approved. The gateway approves what Axelar operators sign with ECDSA, so a quantum attacker who derives enough operator keys can release them.
 
 ## Evidence
 
 - The [token manager](https://etherscan.io/address/0x8832f0381707bb29756edecf42580800207f2a9e#code) is of the lock/unlock type and lets the [token service](https://etherscan.io/address/0x1b13a9baf8d3116c56ccdf3aa9049ad532a9c03d#code) move its tokens, which it does to a received transfer's recipient.
 - The token service acts only on messages the [gateway](https://etherscan.io/address/0x16c22cbdd77350b1ac88adda344f691c12f41960#code) approved, in batches the [auth module](https://etherscan.io/address/0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0#code) checks by recovering operator ECDSA signatures.
-- It holds about 2.67 million [PUNDIAI](https://etherscan.io/token/0x075f23b9cdfce2cc0ca466f4ee6cb4bd29d83bef?a=0xf7333a9d101f7644fc8e754eb26a029d01dee025).
+- It holds about 11.3 [QNT](https://etherscan.io/token/0x4a220e6096b25eadb88358cb44068a3248254675?a=0xb0162cdd3bd29c1915f55192eac4fb664f53f005).
 
 ## Reviewer notes
 
@@ -216,9 +238,10 @@ InterchainTokenService.execute requires gateway.validateContractCall to consume 
 
 - eth_getCode at block 26,600,000: 1,065 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- no EIP-1967 slot: TokenManagerProxy takes its implementation from the token service for its type; implementation() is the lock/unlock TokenManager 0x8832f038 (check tm-code).
+- InterchainTokenService.execute is whenNotPaused; paused() is false at the block (check its-paused).
 - owner() and admin() at block 26,600,000: no answer
-- Sourcify/Blockscout for 0xf7333a9d101f7644fc8e754eb26a029d01dee025: verified, name TokenManagerProxy
+- Sourcify/Blockscout for 0xb0162cdd3bd29c1915f55192eac4fb664f53f005: verified, name TokenManagerProxy
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - Found through the token service's InterchainTransferReceived logs in ten 1,000-block windows between blocks 25,789,001 and 26,600,000; tokenManagerAddress(tokenId) names this address.
 - The verifier itself is carded (axelarauthweighted-3d3c73e9); this entry covers a contract holding money behind it, as the gateway's entry does.
@@ -227,3 +250,4 @@ InterchainTokenService.execute requires gateway.validateContractCall to consume 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-10: checked for #1403 against verified source; added the reads of the guards and names noted in Checks.

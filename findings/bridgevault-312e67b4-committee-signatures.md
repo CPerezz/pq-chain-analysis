@@ -2,7 +2,7 @@
 id: bridgevault-312e67b4-committee-signatures
 format: 2
 title: The Sui bridge's vault pays out on committee keys a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged committee signatures make the bridge empty this vault; the fix is a bridge upgrade the committee signs.
 category: quantum-exposure
@@ -39,6 +39,7 @@ checks:
   is: '0xda3bd1fe1973470312db04551b65f401bc8a92fd'
   says: the Sui bridge owns the vault
   for:
+  - notes
   - what
   - evidence-1
 - id: only-owner
@@ -50,6 +51,7 @@ checks:
   has: onlyOwner
   says: transferERC20 pays any recipient, and only the owner may call it
   for:
+  - notes
   - what
   - evidence-1
 - id: vault-of
@@ -83,6 +85,7 @@ checks:
   has: vault.transferERC20(tokenAddress, recipientAddress, amount);
   says: the verified transfer pays the signed recipient from the vault
   for:
+  - notes
   - what
   - evidence-2
 - id: committee
@@ -125,6 +128,7 @@ checks:
   has: function upgradeWithSignatures(bytes[] memory signatures, BridgeUtils.Message memory message)
   says: the bridge is upgraded only by a message the committee signs
   for:
+  - notes
   - action
   - justification
 - id: unpaused
@@ -168,7 +172,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: owner and vault-of tie the vault to SuiBridge; pays-vault and ecdsa show the committee's ECDSA quorum releases it"
+  claims: "2f2e980871af2e74ce372ab36e8acce108a8eb020d4d2d6e2477f9412b3b064e"
 related:
 - suibridge-da3bd1fe-committee-signatures
 ---
@@ -201,3 +211,4 @@ BridgeVault.transferERC20 and transferETH are onlyOwner, and owner() is the SuiB
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-10: checked for #1403 against verified source; linked the notes to their checks.
