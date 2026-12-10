@@ -1,10 +1,10 @@
 ---
 id: contract-7ce10791-dvrf-round
 format: 2
-title: Unverified battle game settles stakes on Supra rounds quantum computers foresee
-status: candidate
-severity:
-justification:
+title: Battle game stores Supra random words that no on-chain payout reads
+status: confirmed
+severity: LOW
+justification: A recovered Supra key foresees words this game only stores; no payout reads them, and the owner can swap the router.
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d: 0
   last:
-impact:
-action:
+impact: liveness
+action: Point setVRF at a post-quantum randomness source before any battle is settled from these words.
 evidence_level: bytecode
 checks:
 - id: router-slot
@@ -149,50 +149,71 @@ checks:
   absent: true
   says: there is no upgrading proxy entry point
   for: [notes]
+- id: setvrf-owner
+  call: "0x7ce1079149934e10bc8812a8cf58fede1b133c6f"
+  fn: setVRF(address,address)
+  args: ["0x000000000000000000000000000000000000dead", "0x000000000000000000000000000000000000dead"]
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x118cdaa7000000000000000000000000000000000000000000000000000000000000dead"
+  says: setVRF(address,address) is owner-only
+  for: [evidence-2, justification, action]
+- id: setvrf-writes-router
+  bytecode: "0x7ce1079149934e10bc8812a8cf58fede1b133c6f"
+  has: 5b610f18612a7d565b600680546bffffffffffffffffffffffff16
+  says: setVRF passes the owner check (0x2a7d) and rewrites the router held in the top 20 bytes of slot 6
+  for: [evidence-2, justification, action]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a25d98-0a5b-761d-b9cb-5dd34922ee52, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: router-only callback and generator pairing pass at the block; withdraw and setVRF revert for a stranger and setVRF's bytes rewrite slot 6; traces show only views read the words"
+  claims: "67461ff0f8d80552e05ef12314549700ff7fee4982a70ac48a52d8c2f2a31545"
 related: []
 ---
 
 ## What happens
 
-This unverified game takes players' token stakes, such as USDT, into battles and settles them on random numbers from
-Supra's dVRF, which one BN254 BLS key signs. A quantum computer that recovers that key knows each result once it is
-requested; whether anyone can still act on it is not established.
+This unverified battle game takes token stakes and asks Supra's dVRF, which one BN254 BLS key signs, for random
+words. Its callback only stores the words and emits an event: no payout on chain reads them, and only the owner moves
+funds out. A recovered key foresees words nothing here acts on.
 
 ## Evidence
 
-- Its [bytecode](https://etherscan.io/address/0x7ce1079149934e10bc8812a8cf58fede1b133c6f#code) accepts randomness only from [Supra's router](https://etherscan.io/address/0x23726e27ec79d421cf58c815d37748afcafec9e4#code) and stores USDT as a stake token.
-- The router forwards rounds only from [Supra's generator](https://etherscan.io/address/0x343027e1b7fa744679cd2596b2f7b4c823d939b1#code), which checks them with a BN254 pairing against one key.
+- Its [bytecode](https://etherscan.io/address/0x7ce1079149934e10bc8812a8cf58fede1b133c6f#code) takes words only from [Supra's router](https://etherscan.io/address/0x23726e27ec79d421cf58c815d37748afcafec9e4#code), whose generator checks them with a BN254 pairing against one key.
+- The owner can repoint that router: setVRF in the same [bytecode](https://etherscan.io/address/0x7ce1079149934e10bc8812a8cf58fede1b133c6f#code) is owner-only and rewrites the stored router address.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Read from the decompile: joinBattle takes a stake by transferFrom, startBattleByOperator requests randomness, and
-fulfillBattleRandomWords (router only) records the rounds that decide the battle; the payout transfers the token.
-setVRFConfig changes only gas settings; nothing seen changes the router. Supra's rounds hash the request block, so
-they are known only once requested. 10 calls from block 20,840,955 to 20,856,855; none in the 90 days to the block.
+joinBattle and addRecord take token stakes by transferFrom; startBattleByOperator and generateRequest ask Supra's
+router for words. fulfillBattleRandomWords (0x6fde2b2e) and fulfillRecordRandomWords, router only, pack the words into
+the battle's or record's array, set a ready flag and emit BattleVrfReady or RecordVrfReady. Nothing else reads that
+array except the views getBattleRnds and playerBattlesRndsMapping. The only transfers out are withdraw() (the
+contract's ETH to the owner) and withdrawToken(address), both owner-only. setVRF(address,address), owner-only,
+rewrites the router (slot 6, top 20 bytes) and slot 7. So the round gates no on-chain payout: whatever settles a
+battle happens off chain through the owner, which this card does not judge. Rated LOW: the check guards only stored
+words nothing here acts on, and one known owner can switch the source by a setting.
 
 ### Checks
 
-- Block 26,588,000: the bytecode markers and calls above; the heimdall 0.9.2 decompile under code/.
+- Block 26,588,000: the router slot, the router's generator and its BN254 pairing line, the revert reason, the
+  callback and getter selectors, owner-only withdraw() and setVRF from 0xdead, and the setVRF bytes that rewrite slot 6.
+- The public runtime code (hash 0x4a58678b..., the code/ decompile) traced path by path from every dispatcher entry:
+  storage of the word array is written only by the two callbacks and read only by the views; the one
+  transfer(address,uint256) call is in withdrawToken. Six proxy slots are empty and upgradeTo/upgradeToAndCall absent.
 - Activity from XATU traces of the 90 days to the block.
-
-### Questions
-
-The callback records the words and nothing on chain reads them into a decision: fulfillBattleRandomWords
-(0x6fde2b2e) and fulfillRecordRandomWords store the Supra words in a packed array, set a ready flag and emit
-BattleVrfReady or RecordVrfReady, and the only transfer-out paths are withdraw() and withdrawToken(address), both
-owner-only. What the round decides is therefore settled off chain by the operator; whether that off-chain use counts
-as this contract's exposure is the open question, for the lead rather than the chain.
 
 ### History
 
+- 2026-12-10: confirmed LOW at block 26,588,000 by casparschwa's agent: the words decide nothing on chain (only views
+  read them) and setVRF lets the owner swap the router; this corrects the earlier note that nothing changes the router.
 - 2026-12-10: re-read at block 26,588,000: the callback only stores the words and emits; no function reads them into
   a battle or a payout, and withdraw()/withdrawToken(address) are owner-only, so the round gates nothing on chain.
   Six proxy slots and the upgrade selectors are empty/absent. Question narrowed to the off-chain use.
