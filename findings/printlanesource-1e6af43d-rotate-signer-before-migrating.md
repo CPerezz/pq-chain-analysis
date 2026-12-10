@@ -2,7 +2,7 @@
 id: printlanesource-1e6af43d-rotate-signer-before-migrating
 format: 2
 title: Pyth price source rejects prints if Pyth's key takes code unreplaced
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if Pyth's signing key moves to real code before Pyth lists a replacement in its verifier.
 category: migration-notice
@@ -42,10 +42,10 @@ checks:
   for: [evidence-1, what]
 - id: rule
   source: '0x1e6af43d1f3ad8a38a9efc06021f48058df60616'
-  file: src/propamm/libraries/PythProCheck.sol
-  line: 179
-  has: if (signer == pin && pin != address(0)) return true;
-  says: the pinned key passes, and any other signer is asked of Pyth's verifier
+  file: src/propamm/PrintLaneSource.sol
+  line: 107
+  has: bool pinOnly = !verify && s == PIN && block.timestamp <= PIN_UNTIL && l & OFF == 0;
+  says: a print is kept on the pin alone only when the recovered signer equals the pinned key
   for: [evidence-1, what]
 - id: isvalid
   source: '0x1e6af43d1f3ad8a38a9efc06021f48058df60616'
@@ -59,8 +59,8 @@ checks:
   file: src/propamm/PrintLaneSource.sol
   line: 108
   has: if (!pinOnly && !PythProCheck.signerOk(s, address(0), VERIFIER)) revert BadPullSigner();
-  says: a posted print is kept only when its signer passes that rule
-  for: [what]
+  says: any other print is kept only when Pyth's verifier accepts its recovered signer
+  for: [evidence-1, what, justification]
 - id: pinimmut
   source: '0x1e6af43d1f3ad8a38a9efc06021f48058df60616'
   file: src/propamm/PythProBase.sol
@@ -96,7 +96,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a261d8-9b70-76ac-90b2-450179723d5d, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: post keeps a print when the recovered signer equals PIN (PrintLaneSource.sol:107), else only when Pyth's verifier lists it (108); the pin is immutable"
+  claims: "55707c5b5343fd54dcfb0470b143acf83648838f4aee1f4c0e37241e92c66602"
 related: [pythlazer-acea761c-wormhole-receiver]
 ---
 
@@ -106,13 +112,13 @@ This price source keeps a Pyth Pro print only if its ECDSA signer is a pinned Py
 
 ## Evidence
 
-- [signerOk](https://etherscan.io/address/0x1e6af43d1f3ad8a38a9efc06021f48058df60616#code) accepts the ecrecover result if it is the pin, or else asks Pyth's verifier isValidSigner.
+- [post](https://etherscan.io/address/0x1e6af43d1f3ad8a38a9efc06021f48058df60616#code) keeps a print whose ecrecover result equals the pinned key, or else asks Pyth's verifier isValidSigner for it.
 
 ## Reviewer notes
 
 ### Mechanism
 
-PythProCheck.check recovers the print's signer with the ecrecover precompile (144). post (PrintLaneSource.sol 103-130) keeps a print only when signerOk passes (108): the signer is the pin (immutable, PythProBase.sol 32, valid until 2035 by config), or Pyth's verifier 0xacea761c answers isValidSigner true (178-187). Under EIP-8151 a key with real code recovers no address, so neither branch passes for it; a key Pyth newly lists in the verifier passes the second branch. Fills read the kept print through the front; nothing here holds funds.
+PythProCheck.check recovers the print's signer with the ecrecover precompile (144). post (PrintLaneSource.sol 103-130) keeps a print on the pin alone when the recovered signer equals the pin (107; immutable, PythProBase.sol 32, valid until 2035 by config) and the poster does not ask for verification; otherwise only when Pyth's verifier 0xacea761c answers isValidSigner true (108, signerOk called with a zero pin, 178-187). Under EIP-8151 a key with real code recovers no address, so neither branch passes for it; a key Pyth newly lists in the verifier passes the second branch. Fills read the kept print through the front; nothing here holds funds.
 
 ### Checks
 
@@ -125,3 +131,4 @@ PythProCheck.check recovers the print's signer with the ecrecover precompile (14
 
 - 2026-12-09: flagged by the post-snapshot scan (#465).
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000 and judged from verified source.
+- 2026-12-10: checked by skylenet:T-01a261d8 (Claude), task #1427: comparison of the recovered signer re-read, facts re-run at the block; confirmed.

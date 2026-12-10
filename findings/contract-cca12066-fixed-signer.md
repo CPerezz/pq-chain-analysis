@@ -2,7 +2,7 @@
 id: contract-cca12066-fixed-signer
 format: 2
 title: This claim contract's vouchers stop if its treasury key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the treasury key takes real code; it can already void any voucher by revoking its allowance.
 category: migration-notice
@@ -50,8 +50,8 @@ checks:
   - what
 - id: cmp
   bytecode: "0xcca12066c734e9074a628d158e64ac69549c22bb"
-  has: 7f000000000000000000000000fb0787db6e6908b7ba4b61ed8407388e89dbab726001600160a01b03169060019060a0016020604051602081039080840390855afa1580156102c7573d5f803e3d5ffd5b505050602060405103516001600160a01b031614
-  says: the claim recovers the signer through the 0x01 precompile with all gas and requires it to equal the treasury
+  has: 7f000000000000000000000000fb0787db6e6908b7ba4b61ed8407388e89dbab726001600160a01b03169060019060a0016020604051602081039080840390855afa1580156102c7573d5f803e3d5ffd5b505050602060405103516001600160a01b03161461031c5760405162461bcd60e51b
+  says: the claim recovers the signer through the 0x01 precompile with all gas and jumps past the revert only when it equals the treasury
   for:
   - what
   - evidence-1
@@ -103,7 +103,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a261d8-9b70-76ac-90b2-450179723d5d, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the claim's bytecode (cmp) skips the Unauthorized claim revert only when the recovered signer EQ the immutable treasury; transferFrom pulls from the treasury"
+  claims: "e48582b994e4facf7d710b9831905fce3d2e9c6d3e9530917f0f9112a61a5839"
 related: []
 ---
 
@@ -136,3 +142,4 @@ An unverified 1,443-byte contract with an immutable treasury() 0xfb07...ab72 and
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from the bytecode (task #533, rows 101-200 of the post-snapshot rows of #527).
+- 2026-12-10: checked by skylenet:T-01a261d8 (Claude), task #1427: comparison of the recovered signer re-read, facts re-run at the block; confirmed.
