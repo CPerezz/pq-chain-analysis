@@ -98,7 +98,25 @@ sources:
   verdict: reported
   rating: MEDIUM
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-78028a9e, the row's refuter
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-21, the reader who settled the row (also its author)
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Moved to signed-shortcut-lost (PQ-19): the fixed key 0xad71 still runs the contract by a caller-gated
+    direct call; refuter agreed'
+- who: "reader-21"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: All checks ok: recover/recover64 compare ecrecover with the fixed constant and return the magic only on match; signer-delegation shows a live 7702 signer; caller-gate keeps the direct path."
+  claims: "06e3bfafb290693c060bfc1697a52cfc2352d494202d730aa13ce8789fbe3ce6"
 related: []
 ---
 
@@ -133,4 +151,4 @@ Unverified bytecode, read from its disassembly. The dispatcher sends isValidSign
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: reviewed again and rewritten from checks that were re-run.
