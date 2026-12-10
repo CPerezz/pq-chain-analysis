@@ -93,7 +93,26 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-2fbc9705, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-64, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: deed.fun (DEED) token, unverified ERC20Permit: permit accepts only ECDSA recovering to the named
+    owner (reverts 0x4b800e46), no ERC-1271; approve sets the same allowance directly. PQ-19, INFORMATIONAL (re-rated
+    from LOW), candidate on bytecode. Refuter agrees.'
+- who: "reader-64"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show permit recovers via ecrecover and requires owner (ERC2612InvalidSigner), no ERC-1271; approve calls the same internal approve (0x0ab6) for msg.sender."
+  claims: "47cfd08a51d704f405dafa8786eef7edac4db3bc39f56b0ac641985a682024c6"
 related: []
 ---
 
