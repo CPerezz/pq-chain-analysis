@@ -109,12 +109,32 @@ checks:
   is: 0
   says: not an EIP-1967 proxy
   for: [notes]
+- id: job-record-filled
+  call: '0xe08d010b3d92c53b1c9a63099ade33bce2a445c4'
+  data: '0x38ed7cfc48db9783671c214c755163c822a5a8f002ff66d06193d52a300f7f1d1d187d9d'
+  is: '0x00000000000000000000000011bd4139baafcd9f19da44d924b499afd29032eb00000000000000000000000011bd4139baafcd9f19da44d924b499afd29032eb0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006aace4b20000000000000000000000000000000000000000000000000000000000000002'
+  says: the job the escrow filled stored claimant, creator, a zero amount, a deadline and a filled flag
+  for: [what, notes]
+- id: claimant-only
+  call: '0xe08d010b3d92c53b1c9a63099ade33bce2a445c4'
+  data: '0x82e2c43f48db9783671c214c755163c822a5a8f002ff66d06193d52a300f7f1d1d187d9d000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000004048db9783671c214c755163c822a5a8f002ff66d06193d52a300f7f1d1d187d9d000000000000000000000000000000000000000000000000000000000000001100000000000000000000000000000000000000000000000000000000000001644388a21c0000000000000000000000000000000000000000000000000000000000000000002f850ee998974d6cc00e50cd0814b098c05bfade466d28573240d057f25352000000000000000000000000000000000000000000000000000000000000000027d9aba453c8df595e84bea34c8d632ec37f254a75e4f9956a61eb2a8496f1d62f0b4f11e74e072ce0455ee8009f61f5b81787593d8543efdf5e7edf8483e33011b4591c3150538020e2c1b65775d6d37c1d7be2fda7d0f6d7cccdef1351cc0c238df22f458d27a6d7f747af151fe8e3a23d6c571eb4a65473ddeb8dd9f06cfb238c699c82af84c38f742fce14a608aa332c08cc8cd6fbea2ad725d05a4b9b782fd91941b08dbf971ad9d83bdbb97bd8787fa293e7423d1c811d43d7a2c494a42093510233be90cdb3e9e9c8482161c5bfbd107aecc29ff77ad3b62c2615bb672f93fa8e399fb93609af189e0d19e2c1b00a6d8a61b7cfcd4ba0aa90993f1a0400000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dEaD'
+  at: 25995644
+  reverts_with: '0x94eeef66'
+  says: the same fill one block before it succeeded reverts with NotClaimant's selector from any other sender
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A candidate that keeps its question: the fill is claimant-only (the real fill replays as NotClaimant from another sender one block earlier), every stored job held a zero amount, and the payout is shown only by simulation, which no check tools/verify.py re-runs can turn into an ether movement."
+  claims: "add1032bbf958308b8c3fe0a31f34e3537c6ccb44ea52d516e686e53861ce61b"
 related: []
 ---
 
@@ -148,13 +168,15 @@ Found from XATU traces (blocks 25,940,000 to 26,588,000) calling verifyProof (0x
 
 ### Questions
 
-- Does fill pay the job's ETH to the claimant? eth_simulateV1 at block 25,989,801 says yes: a job opened with 1 ETH
-  for claimant B, then the original fill sent from B paid B 1 ETH, and the same fill from another sender reverted
-  NotClaimant(). open accepted ETH from any sender. No check the tools re-run shows the payment, so it stays a
-  candidate until someone backs it (a decompilation under code/, or a filled job with value).
+- Does fill pay the job's ETH to the claimant? eth_simulateV1 at block 25,989,801 says yes — a job opened with 1 ETH for
+  claimant B, the original fill sent from B paid B 1 ETH, and the same fill from another sender reverted NotClaimant —
+  but no check tools/verify.py re-runs shows an ether movement: no job was ever opened with value (all eight stored a
+  zero amount) and a fill needs a valid SP1 proof, which the node cannot produce. Back it by decompiling the fill path
+  under code/ with a ref, or by finding a funded job.
 
 ### History
 
+- 2026-12-10: judged for #1004: the fill is claimant-only (a replay of the real fill from another sender reverts NotClaimant one block before it succeeded) and every stored job held a zero amount, so the payment itself is still shown only by simulation; stays a candidate.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
 - 2026-12-09: read again for #850:

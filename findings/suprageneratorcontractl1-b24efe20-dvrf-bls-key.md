@@ -2,7 +2,7 @@
 id: suprageneratorcontractl1-b24efe20-dvrf-bls-key
 format: 2
 title: Supra dVRF checks its rounds with a BLS key a classical attacker can recover
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A recovered key reveals request outputs early; replacing BN254 requires a contract upgrade.
 category: classical-exposure
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d: 0
   last:
-impact:
+impact: funds-loss
 action: Replace the BN254 BLS check with a post-quantum signature or proof by an upgrade, before consumers rely on it again.
 evidence_level: source
 checks:
@@ -105,6 +105,27 @@ checks:
   is: "0x000000000000000000000001b24efe202dfcd2c0aed293d0078863fbcb84f9eb"
   says: Supra's router accepts callbacks only from this generator
   for: [what, evidence-2]
+- id: client-target
+  source: "0x9e16f09ef9d1b122d90cca704fdb9415207b2f8c"
+  file: project/src/BurnBombMinnowV1_1.sol
+  line: 1160
+  has: "uint16 target = uint16(r.randomWord % NUM_SLOTS);"
+  says: BurnBombMinnowV1_1 turns the round's random word straight into the slot its settlement pays
+  for: [what, evidence-2, evidence-3, notes]
+- id: client-pays
+  source: "0x9e16f09ef9d1b122d90cca704fdb9415207b2f8c"
+  file: project/src/BurnBombMinnowV1_1.sol
+  line: 1186
+  has: "uint256 winnerShare = pot - ("
+  says: the nearest claimed slot is paid the round's pot, so a key holder who knows the word commits that slot first
+  for: [what, evidence-3, notes]
+- id: client-supra-callback
+  source: "0x9e16f09ef9d1b122d90cca704fdb9415207b2f8c"
+  file: project/src/BurnBombMinnowV1_1.sol
+  line: 1105
+  has: "r.randomWord = randomWord;"
+  says: the Supra callback writes the random word the settlement later reads
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -123,19 +144,26 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: verify/pairing/key/router-generator checks settle it: BLS.verifySingle pairs the stored BN254 G2 key via precompile 8 on the router's live generator path"
   claims: "21ee18863a91ed87ed8a89c39942993bac610722c9db1ff55329891a4f918ceb"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The generator verifies each round with a BN254 pairing against one stored key its owner can rotate but not make post-quantum; its verified client BurnBombMinnowV1_1 writes the Supra word into the settlement target (1160) and pays the nearest claimed slot the pot (1186), so the impact is funds-loss and the fix needs an upgrade: MEDIUM."
+  claims: "4b54b9384f7ed23fe46f58bc41dd9ed55ec9accbfca280381d1a3546b290584a"
 related: []
 ---
 
 ## What happens
 
-Supra's dVRF generator returns random numbers to clients through Supra's router only with a BN254 BLS signature
-from one stored key. An attacker with classical computing recovers that key and computes every round early; BLS signatures
-are unique, so it learns rounds ahead but cannot choose them.
+Supra's dVRF generator hands clients their random numbers through Supra's router, each round signed with one BN254
+BLS key. An attacker with that classical computing recovers the key and computes every round early, and the one client
+that pays on a round pays the slot its words name.
 
 ## Evidence
 
 - In the [verified source](https://etherscan.io/address/0x343027e1b7fa744679cd2596b2f7b4c823d939b1#code), a round passes BLS.verifySingle, a BN254 pairing against the stored public key.
 - Supra's [router](https://etherscan.io/address/0x23726e27ec79d421cf58c815d37748afcafec9e4#code) accepts callbacks only from this generator, whose owner, one account, can set a new key or upgrade it.
+- The client [BurnBombMinnowV1_1](https://etherscan.io/address/0x9e16f09ef9d1b122d90cca704fdb9415207b2f8c#code) writes that word into its settlement target and pays the nearest claimed slot the round's pot.
 
 ## Reviewer notes
 
@@ -143,8 +171,8 @@ are unique, so it learns rounds ahead but cannot choose them.
 
 generateRngCallback (SupraGeneratorContract.sol 199+) accepts a whitelisted node's call, then verify (600-612) runs
 BLS.verifySingle over hashToPoint of the request; the pairing is precompile 0x08 (BLS.sol 44). The router 0x2372...c9e4
-(slot 4) forwards results to the client's callback. A recovered key gives foresight of every round, which matters to
-consumers that pay on a round (lotteries, games). The owner 0x8722...40e1 (no code) can call updatePublicKey (575) and
+(slot 4) forwards results to the client's callback. A recovered key gives foresight of every round. One client pays on it: BurnBombMinnowV1_1 takes the round's word as
+the slot target of its settlement and pays the nearest claimed slot the pot (BurnBombMinnowV1_1.sol 1105, 1160, 1186). The owner 0x8722...40e1 (no code) can call updatePublicKey (575) and
 upgrade (SupraGeneratorContractL1.sol 63): MEDIUM because replacing the primitive requires an upgrade; rotating a BN254 key does not remove the exposure. Older generators 0xaeef3c74 and 0x3a2b453d are not
 the router's generator, so their callbacks are refused.
 
@@ -155,15 +183,9 @@ the router's generator, so their callbacks are refused.
 - Consumers: rngCallback (SupraRouterContract.sol 168-179) calls the client address the caller supplied and keeps no
   list; the router emits no event, so its clients cannot be enumerated from state or logs, and no payout was established.
 
-### Questions
-
-- Does foresight of a round take what a client pays? The router keeps no client list, but XATU traces of its calls
-  (blocks 15,000,000 to 26,595,000) name its clients: 0x7ce10791, 0x62504183, 0xa4d5ddf5 (unverified, $0) and
-  BurnBombMinnowV1_1 0x9e16f09e (verified, 0.00015 ETH at the block, callbacks to block 25,208,756), a game that takes
-  Chainlink or Supra randomness, whichever lands first. Whether a key holder can profit there is not established.
-
 ### History
 
+- 2026-12-10: judged for #1004: the router keeps no client list, but its clients are named in the callbacks; the verified client BurnBombMinnowV1_1 (0x9e16f09e…2f8c) writes the Supra word into its settlement target (1105, 1160) and pays the nearest slot the pot (1186), so a holder of the recovered key can take that pot; MEDIUM stands because rotating the key does not remove the exposure.
 - 2026-12-09: filed from issue #383 (beacon contracts #365 left out) by parithosh:01a257ba-645f.
 - 2026-12-09: LOW to MEDIUM at severity steps 2-3: the post-quantum fix requires an upgrade, not just a key rotation. Consumer impact remains open.
 - 2026-12-09: the consumer question restated after reading the router: clients are passed in per callback with no list and

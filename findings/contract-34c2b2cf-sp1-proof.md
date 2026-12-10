@@ -2,7 +2,7 @@
 id: contract-34c2b2cf-sp1-proof
 format: 2
 title: A USDC escrow pays out on SP1 proofs that a BN254 attacker could forge
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged proof feeds a USDC escrow's claim check; Succinct, the gateway's owner, can freeze the route it uses."
 category: classical-exposure
@@ -24,12 +24,12 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
-impact:
+impact: funds-loss
 action: "Ask Succinct to freeze route 0x4388a21c and add a post-quantum one; this verifier cannot change its own."
 evidence_level: bytecode
 checks:
@@ -100,20 +100,36 @@ checks:
   is: 0
   says: the escrow holds no USDC at the block
   for: [notes]
+- id: signer-not-constant
+  bytecode: '0x2f7042d5c46157cfb3617ab1ad7c5c1b2d442901'
+  has: 37e909b01ccfaaf7e2f83f1f651be96d31e03247
+  absent: true
+  says: the address its claim recovers is not a constant in the escrow's code, so it comes from the proof-attested record
+  for: [what, evidence-3, notes]
+- id: escrow-deposit
+  call: '0x2f7042d5c46157cfb3617ab1ad7c5c1b2d442901'
+  fn: 'nextId()(uint256)'
+  is: 1
+  says: the escrow has taken one USDC deposit, keyed by id, and its claim paid it out
+  for: [what, evidence-3]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The escrow's claim re-runs as a call to this contract, then sha256 over a DarkCoin message, then ecrecover whose result must match an address the proof-attested record names; the escrow's code holds no such constant and its deposits record no signer, so a proof forger supplies its own key. The gateway owner's freeze is one setting, which is LOW."
+  claims: "d3489d5e0e88aacc1cc89e06b4754805cf8a272e84bdc7eb157d65ee6a852435"
 related: []
 ---
 
 ## What happens
 
-This contract checks SP1 proofs through Succinct's gateway, whose v6.1.0 route runs Groth16 over BN254, and records a
-value per key. An unverified USDC escrow, 0x2f7042d5, calls it in its claim and then pays the claimant. Whether a
-forged proof alone can pass that claim is not established.
+This contract checks SP1 proofs through Succinct's gateway, whose v6.1.0 route runs Groth16 over BN254. A USDC escrow, 0x2f7042d5, calls it in its claim and then pays the claimant. A forged proof is enough: the claim's signature only has to recover an address the proof attests.
 
 ## Evidence
 
@@ -139,16 +155,9 @@ call a token: it can only write its own record and logs, and it holds no ETH. Th
 - 2 transactions to it, the last at block 26024919.
 - The gateway's owner can freeze route 0x4388a21c, which stops every v6.1.0 proof, this contract's included.
 
-### Questions
-
-- Does escrow 0x2f7042d5's claim check anything a forger cannot supply? It is unverified; besides the proof it
-  recovers an ECDSA signature over a "DarkCoin Signed Message" (a Dash message signature) and compares an address
-  derived from the proof's output, and it refunds after a 30-day timeout. It held 0 USDC at the block. Its one claim
-  (block 26,261,369) paid 1 USDC to 0x8c06c6a8, the deployer of this contract. The impact stays empty until the claim
-  path is read.
-
 ### History
 
+- 2026-12-10: judged for #1004: the claim needs nothing beyond the proof. Its DarkCoin message signature is recovered from calldata and its signer is a field of the record the proof attests, while the escrow stores no signer and its code holds no such constant, so a proof forger names itself, signs with its own key and is paid; LOW stands because Succinct's gateway owner can freeze the route with one setting.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
 - 2026-12-09: read by CPerezz:01a1f881 for #668 with heimdall 0.9.2 (which drops the proof logic here).

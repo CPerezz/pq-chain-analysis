@@ -2,7 +2,7 @@
 id: sp1journalverifier-b899a719-sp1-proof
 format: 2
 title: SP1JournalVerifier passes SP1 proofs that a BN254 attacker could forge
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged proof sets a false score root in its snapshot; Succinct, the gateway's owner, can freeze the route."
 category: classical-exposure
@@ -24,12 +24,12 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
-impact:
+impact: funds-loss
 action: "Ask Succinct to freeze route 0x4388a21c and add a post-quantum one; the snapshot's verifier setter can then re-point it."
 evidence_level: source
 checks:
@@ -117,6 +117,23 @@ checks:
   ok: true
   says: a direct proof submission to the snapshot at block 25,984,768 succeeded; in it the snapshot called this adapter
   for: [what, notes]
+- id: dao-hook
+  call: '0xb496f02cf099f966ed12baa76a2a89f7e00919c6'
+  fn: 'hookCount()(uint256)'
+  is: 1
+  says: the snapshot has one hook, the DAO that reads its roots
+  for: [what, notes]
+- id: dao-root
+  call: '0x1e2e21b17ecf4aea88bf736941630c147cdf69b8'
+  fn: 'currentMerkleRoot()(bytes32)'
+  is: '0xcdd2cdd40c21ce7e7a2a448a2b1a01e787f0d4f3d85ebb68fd6b480e485c435d'
+  says: the DAO keeps a merkle root as the weight a vote is proven against
+  for: [what, evidence-2, evidence-3, notes]
+- id: dao-votes-by-proof
+  selector: '0x1e2e21b17ecf4aea88bf736941630c147cdf69b8'
+  fn: 'castVote(uint256,uint8,uint256,bytes32[])'
+  says: the DAO's vote carries a merkle proof, so a forged root sets the weight a vote counts
+  for: [what, evidence-2]
 
 - id: gateway-owner
   call: "0x397a5f7f3dbd538f23de225b51f532c34448da9b"
@@ -143,14 +160,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SP1JournalVerifier.sol:19-44 fixes the gateway and program key and binds the journal; the checked unfrozen route reaches SP1VerifierGroth16.sol:80 and Groth16Verifier.sol:557's BN254 pairing."
   claims: "95cbff3d43272e7da9e5e5d788a6b7ca3204ff3338c0b5f1eaa53d654a6f0807"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The adapter binds the journal digest and forwards to the immutable gateway; the snapshot it serves has one hook, the DAOhaus DAO whose votes carry a merkle proof against currentMerkleRoot() and whose execute moves its target's funds, so a forged root is arbitrary voting power, with nothing held there today and the gateway owner's freeze one setting away: LOW."
+  claims: "38e72bc86b59ea231d8dd1d00fc95f61dfa0851f5ebda111b0c0fd9f14b497e0"
 related: []
 ---
 
 ## What happens
 
-SP1JournalVerifier checks the proofs of score snapshot 0xb496f02c through Succinct's gateway, whose v6.1.0 route runs
-Groth16 over BN254, so a forged proof sets a false score root there. What that root gates is not established: the
-snapshot's code is unverified.
+SP1JournalVerifier checks snapshot 0xb496f02c's proofs through Succinct's gateway, whose v6.1.0 route runs Groth16 over BN254, so a forged proof sets a false root there. That snapshot feeds a DAOhaus DAO that weights votes by a proof against the root.
 
 ## Evidence
 
@@ -177,13 +198,9 @@ through the vault, so no payment is shown to depend on its roots. Rated LOW: the
   snapshot's 15 submitProof calls came from 0xccb14703, between blocks 25,984,768 and 26,094,112; the vault read it
   once, at registration (block 25,984,526).
 
-### Questions
-
-- What does a root accepted by snapshot 0xb496f02c gate or pay out? Its code is unverified, no proof for it went
-  through the proving vault, and no contract reading its roots is shown, so the impact stays empty.
-
 ### History
 
+- 2026-12-10: judged for #1004: the roots are one DAO's voting-power merkle roots. The snapshot's only hook is the DAOhaus DAO 0x1E2E21b1, whose castVote carries a merkle proof weighted against currentMerkleRoot() and whose execute moves what its target holds, so a forged root is arbitrary voting power; that treasury holds nothing today and the gateway owner's freeze stops it with one setting, so LOW stands.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
 - 2026-12-09: read again for #850: its own source names its consumers and the timelocked re-point; what a forged
