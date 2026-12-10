@@ -2,7 +2,7 @@
 id: contract-2299fe4d-wallet-owner-keys
 format: 2
 title: Smart account is controlled by two passkeys, checked on the P-256 curve
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Both signers are P-256 passkeys; forging both moves the account's funds, and only its owners can replace them.
 category: classical-exposure
@@ -52,12 +52,14 @@ checks:
   says: signers can be added
   for:
   - what
+  - action
 - id: remove-signers
   selector: '0xb0cb6e71dce856b0f5eb6e9cabfb1ede8d2049df'
   fn: removeSigners(bytes[])
   says: signers can be removed
   for:
   - what
+  - action
 - id: code-first
   bytecode: '0xb0cb6e71dce856b0f5eb6e9cabfb1ede8d2049df'
   has: 630b135d3f
@@ -276,12 +278,48 @@ checks:
   has: 7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a0
   says: that verifier checks ECDSA
   for: [notes]
+- id: policy-batch-transfer
+  call: '0x2a9ef20904777f2307827f05626e444cf3843b2c'
+  data: '0x4f6fea290000000000000000000000002299fe4d393bc0fe84f61ab83c652210d059cb68000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001a4e9ae5c53010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000003e80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  is: '0x0000000000000000000000002a9ef20904777f2307827f05626e444cf3843b2c'
+  says: for a batch that moves a token, the policy names itself, the 2-of-2 of the same passkeys
+  for: [what, notes]
+- id: policy-single-refused
+  call: '0x2a9ef20904777f2307827f05626e444cf3843b2c'
+  data: '0x4f6fea290000000000000000000000002299fe4d393bc0fe84f61ab83c652210d059cb68000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a4e9ae5c53000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000034000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: a single-call execute is refused (zero)
+  for: [notes]
+- id: policy-batch-upgrade
+  call: '0x2a9ef20904777f2307827f05626e444cf3843b2c'
+  data: '0x4f6fea290000000000000000000000002299fe4d393bc0fe84f61ab83c652210d059cb68000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001c4e9ae5c530100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000002299fe4d393bc0fe84f61ab83c652210d059cb680000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000644f1ef286000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  is: '0x0000000000000000000000000e2e95752e7a37b2f8cf0560d355d3c20512eeba'
+  says: a batch that upgrades the account needs 0x0e2e9575, which needs more than the two passkeys
+  for: [notes]
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25f8a-6f27-738c-83f9-a5be1abcf876, Z.ai GLM"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: all checks ok: two 84-byte verifier+key signers, threshold 2, verifier 0x34d5ff14 calls the P-256 precompile 0x100, policy names the same 2-of-2 passkeys for fund-moving batches"
+  claims: "7be5d381fc14422ff6b104409b3aae7d4df0b1a547637ad78738c16626a194cc"
+- who: "skylenet:T-01a25f8a-6f27-738c-83f9-a5be1abcf876, Z.ai GLM"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: signer-1/signer-2, threshold and p256 checks confirm two 84-byte verifier+key passkeys, threshold 2, verifier 0x34d5ff14 calling the P-256 precompile 0x100"
+  claims: "81ba8ee7aa327db4f330944518f29ce60cc768bbb74a3172128de719addd74c8"
+- who: "skylenet:T-01a25f8a-6f27-738c-83f9-a5be1abcf876, Z.ai GLM"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: two 84-byte P-256 verifier+key passkeys at threshold 2 settled by signer-1/signer-2/threshold/p256 checks; decompiled code shows no path around the self/EntryPoint-gated signer and upgrade functions"
+  claims: "fae2d88620ef15ce55aa89abe22114d5357a587205e5823b05f4fe234b0f7973"
 related: []
 ---
 
@@ -298,7 +336,7 @@ This ERC-4337 account needs both of its two signers. Each signer is a 64-byte pu
 
 ### Mechanism
 
-Same account code as 0x0e2e9575 (ERC-7913 multisig; ECDSA only for 20-byte signers without code). The two signers from creation tx 0xc2c0d5fe are 84 bytes each: verifier 0x34d5ff14 plus a 64-byte key, so the account calls verifier.verify; the verifier uses SHA-256 (0x02) and the P-256 precompile (0x100), as a WebAuthn check does. Threshold 2. validateUserOp STATICCALLs policy 0x2a9ef209 (0x4f6fea29, at 0x13cd) and branches on the address it returns (History, 2026-12-10). The implementation is UUPS (upgradeToAndCall and proxiableUUID), and its upgrade path compares the caller with the account's own address and implementation (0x087c), so only the account itself, through its own validated call, can upgrade it.
+Same account code as 0x0e2e9575 (ERC-7913 multisig; ECDSA only for 20-byte signers without code). The two signers from creation tx 0xc2c0d5fe are 84 bytes each: verifier 0x34d5ff14 plus a 64-byte key, so the account calls verifier.verify; the verifier uses SHA-256 (0x02) and the P-256 precompile (0x100), as a WebAuthn check does. Threshold 2. validateUserOp STATICCALLs policy 0x2a9ef209 (0x4f6fea29, at 0x13cd) and branches on the address it returns (History, 2026-12-10). The implementation is UUPS (upgradeToAndCall and proxiableUUID), and its upgrade path admits only the account itself or the EntryPoint 0x43370900 (0x087c), so only a call the account has validated can upgrade it.
 
 ### Checks
 
@@ -314,12 +352,9 @@ Same account code as 0x0e2e9575 (ERC-7913 multisig; ECDSA only for 20-byte signe
 
 ### History
 
+- 2026-12-10: answered for #1122 by skylenet: at the block the policy names itself for batch executes that move value and for signer changes, 0x0e2e9575 for upgrade, setParent and setPolicy (also in a batch), and refuses single and delegate executes. No call reaches a weaker signer than the two passkeys: MEDIUM holds.
 - 2026-12-10: corrected for #1040 by skylenet: 0xe61a5381 owns the parent policy, but the signer the chain returns for setParent is 0x0e2e9575, a 2-of-2 of 0xe61a5381 (two of three passkeys) and 0x640b9d62 (one ECDSA key via verifier 0x8f442c14). Nothing changed after creation but one passkey added to 0xe61a5381. Narrowed to the execute branch.
 - 2026-12-10: read for #1040 by skylenet: at 0x13dd, no policy or an all-ones answer goes to the two-signer threshold, zero fails, and any other answer R is valid on R's own signature. The policy 0x2a9ef209 is a 2-of-2 of the same passkeys under parent 0xecc4bd10.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562; filed under PQ-9 (P-256 passkeys), MEDIUM as the Coinbase passkey wallets: the owners must replace their signers.
 - 2026-12-09: the upgradeability question answered at block 26,590,000: the implementation is UUPS (upgradeToAndCall, proxiableUUID) and its upgrade path admits only the account itself (0x087c) or the EntryPoint, so the signers decide.
-
-### Questions
-
-- Does the parent policy 0xecc4bd10 name a signer for any call other than setParent? For setParent it names 0x0e2e9575, which needs two of three passkeys (through 0xe61a5381) plus the ECDSA key 0x03713618, never fewer forgeries than the account's own two passkeys. Its execute branch (0xe9ae5c53) parses the call further and is not read. If no call names a weaker signer, the card holds as filed (MEDIUM).
