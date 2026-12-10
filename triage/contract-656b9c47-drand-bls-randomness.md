@@ -129,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: pairing, map, pubkey and drand-constants show a quicknet drand check; admin-fixed and repair-owner the upgrade path; the payout question stays open"
   claims: "2bc1e7f502d905d8135ad8e35a86fc1852b3cfad5d05c39d545ba01d107f5425"
+- who: "casparschwa:T-01a26020-6207-7277-babc-141d8406a69a, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: pairing, map, pubkey and drand-constants show a quicknet drand check read by live sibling games; the seat and draw question stays open"
+  claims: "89e30e84c475940b20938b5bbcbe7510fe8f897b8557a5d6337300f3dfea18d8"
 related: []
 ---
 
@@ -145,21 +151,25 @@ This proxy runs a "work log" game that stores rounds of drand's quicknet BLS12-3
 
 ### Mechanism
 
-Decompiled (heimdall 0.9.2; no verified source). This is one of many EIP-1967 proxies created by a single factory (admin 0x42166ee1, which also created dozens of sibling proxies by `CREATE`); its implementation is a "WorkLog" contract whose functions (`settledAt`, `roundAt`, `roundTime`, event `Wired`) read a companion contract (`runs()`) and store a drand round once its BLS signature verifies against the stored public key. The admin contract can upgrade the implementation, so there is an upgrade path to a different randomness source.
+Decompiled (heimdall 0.9.2; no verified source). This is one of many EIP-1967 proxies created by a single factory (admin 0x42166ee1); its implementation is a "WorkLog" contract whose functions (`settledAt`, `roundAt`, `roundTime`, event `Wired`) read a companion contract (`runs()`) and store a drand round once its BLS signature verifies against the stored public key. The admin contract can upgrade the implementation, so there is an upgrade path to a different randomness source.
 
 ### Checks
 
-- Read from the disassembly (unverified): postBeacon(uint64,bytes) has no caller, phase or round-time check; it requires a round not yet posted and a valid signature, then stores sha256(signature) and the time. The contract makes no value-moving call; its randomness is read by sibling game contracts (DineFloor, DineDealing). Whether their payouts depend on a round being unpredictable is not established.
+- Read from the disassembly (unverified): postBeacon(uint64,bytes) has no caller, phase or round-time check; it requires a round not yet posted and a valid signature, then stores sha256(signature) and the time. The contract makes no value-moving call.
 - Upgrade: the proxy accepts upgradeToAndCall only from its fixed admin, a "Repair" contract whose owner 0x594aa03b (a key that has not yet sent a transaction) announces a repair 12 hours ahead. No setter of the drand key was found.
 - Who runs it: not established; "Dine" names its contracts and token, not a team.
 - Header facts at block 26,590,000.
-- Ruled out: the proxy holds no ETH; whatever it pays out moves through its companion contracts, not read here.
+- Ruled out: the proxy holds no ETH.
+- Read from the disassembly: the randomness for a time t (0x520c8561, 0x266ea8f5) is the drand round for t if it was posted within 300 s of t, else a fallback; a key holder can learn any future round early, not change one.
+- Readers of the round in this deployment (selectors in their code): DineDealing 0xffd19816 (deal and draw rounds shuffle tickets into seats), DineFloor 0x20de5c0c (moves the game's DINE token in orders and refunds), the deal storage 0x691b9247 and DineBrainCheck 0x52975c7a ("not a drawn ticket"). HourPost and the fight purse call DineDealing's 0x23fc7923, which reads the round.
+- ETH moves only as 0.005 ETH bonds and deposits through HourPost, PayBook and Record; all of it came from and went back to 0x92165c0D (XATU, to block 26,600,041).
 
 ### Questions
 
-- Does any payout of this game depend on a drand round being unknown before it is posted, so that someone who computes rounds early could take it? Severity and impact wait on it.
+- Does any payment depend on a dealt seat or draw? The contracts that pay ETH or move DINE reach code that reads the round, but whether a seat or draw changes who is paid, or how much, is not established from the bytecode. Severity and impact wait on it.
 
 ### History
 
+- 2026-12-10: checked by casparschwa (#1217): the round deals seats and draws; whether any payment depends on them is not established. Stays a candidate.
 - 2026-12-10: checked by casparschwa (#1048): a forged round cannot pick an outcome (a drand round has one valid signature), only be known early; What happens corrected, impact and action left empty until the question is answered. Stays a candidate.
 - 2026-12-09: reported by CPerezz:01a257fe. Its implementation was created at block 26,581,708, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.

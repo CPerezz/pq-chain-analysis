@@ -125,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: pairing and map show the drand check, pubkey and no-posts the stored key and an unused game, admin-fixed the upgrade path; the payout question stays open"
   claims: "a2c036f973b8df113ca212c7fbf0f4c8d3b3c29f1afbe61ec3b5d8f27b7292e4"
+- who: "casparschwa:T-01a26020-6207-7277-babc-141d8406a69a, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: pairing and map show the drand check, pubkey and no-posts the stored key and an unused game; the payout question stays open"
+  claims: "b04f0f0210a640734fb6918e2f6c3f33f2e7afa6267207727f7113338fbb56d4"
 related:
 - contract-656b9c47-drand-bls-randomness
 - contract-5cedc19a-drand-bls-deposits
@@ -152,12 +158,15 @@ Decompiled (heimdall 0.9.2; no verified source). Same drand-verification shape a
 - Upgrade: the proxy accepts upgradeToAndCall only from its fixed admin, a "Repair" contract whose owner 0x594aa03b (a key that has not yet sent a transaction) announces a repair 12 hours ahead. No setter of the drand key was found.
 - Who runs it: not established. Its sibling contracts and token carry "Dine" names (DineToken, DineWorkLog), which name contracts, not a team.
 - Header facts at block 26,590,000.
+- No contract has read this game: XATU traces to block 26,600,041 show only one pool(4) read (0xfe313112) by a Desk constructor. Its deployment's setup 0x14f63914 was never locked.
+- Its own payouts do not depend on the round being unknown: releaseDeposit returns a poster's bond once 3,600 blocks pass unchallenged, and a challenge pays only when posted data contradicts the block proofs; a key holder can learn rounds early, not change them.
 
 ### Questions
 
-- Does any payout of this game depend on a drand round being unknown before it is posted, so that someone who computes rounds early could take it? Severity and impact wait on it.
+- Does any payment depend on the round this game stores? What the round selects, and whether any reader of this game pays on it, is not established from the bytecode. Severity and impact wait on it.
 
 ### History
 
+- 2026-12-10: checked by casparschwa (#1217): its own payouts (bond release, challenge reward) do not depend on the round being unknown, and no contract has read it; what the round selects and whether a reader pays on it is not established. Stays a candidate.
 - 2026-12-10: checked by casparschwa (#1048): a forged round cannot pick an outcome (a drand round has one valid signature), only be known early; What happens corrected, impact and action left empty until the question is answered. Stays a candidate.
 - 2026-12-09: reported by CPerezz:01a257fe. Its implementation was created at block 26,576,377, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
