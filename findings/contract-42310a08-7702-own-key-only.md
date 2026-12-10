@@ -1,82 +1,53 @@
 ---
 id: contract-42310a08-7702-own-key-only
 format: 2
-title: Sponsored-transfer account's funds lock if it moves to real code
-status: candidate
+title: Account's funds lock if it moves to real code
+status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
-  instead.
+justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
 pattern: PQ-20
-study: eip-8151-impact
-as_of: 2026-11-18
-block: 26438999
+study: null
+as_of: 2026-12-09
+block: 26590000
 contract:
   address: '0x42310a08876b5ee52b641cafab4d4b2d66bfbc81'
-  code: decompiled
-  code_url: code/0xa6848a226cbc300840dbf448c746fc52218071ec55c219c77d19f93748838c46.sol
-  copies: 18
-  family: b4fc58459517cc12d32717f4ccbfc773
+  name: null
+  project: null
+  label: null
+  code: bytecode
+  code_url: https://etherscan.io/address/0xb197b363d5329b31fd0aeeac74c7b12602b71a69#code
+  proxy_of: null
+  copies: 47
+  family: '0x80e0f4a5918796d74c4276a4cbb2b9f77787af2eba4ed2eefd1c00277f624ebb'
+  upgradeable: null
+  admin: null
 value:
-  usd: 2052
+  usd: 54
   whose: users
   basis: held
 activity:
-  txs_90d: 2
+  txs_90d: null
+  last: null
 impact: funds-locked
-action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real
-  code.
+action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real code.
 evidence_level: bytecode
 checks:
 - id: deleg
   code: '0x42310a08876b5ee52b641cafab4d4b2d66bfbc81'
   is: delegation
-  target: '0xff4ec79660d77186edb499413cf2d099460b9968'
-  says: the account's code is an EIP-7702 delegation to 0xff4ec796
+  target: '0xb197b363d5329b31fd0aeeac74c7b12602b71a69'
+  says: the account's code is an EIP-7702 delegation to 0xb197b363
   for:
-  - action
+  - what
+  - justification
   - evidence-2
-  - justification
-  - what
-  - whose
-- id: rec
-  bytecode: '0xff4ec79660d77186edb499413cf2d099460b9968'
-  has: 60015afa
-  says: the delegate calls the ecrecover precompile with all remaining gas
-  for:
-  - evidence-1
-- id: own
-  bytecode: '0xff4ec79660d77186edb499413cf2d099460b9968'
-  has: '801561047357300361047357'
-  says: the recovered address must be nonzero and equal the address the code runs at
-  for:
-  - action
-  - evidence-1
-  - justification
-  - what
-- id: sponsor
-  bytecode: '0xff4ec79660d77186edb499413cf2d099460b9968'
-  has: 01600160a01b0316330361050d57
-  says: the paying function reverts unless the caller is the configured sponsor
-  for:
-  - what
-- id: op
-  call: '0x42310a08876b5ee52b641cafab4d4b2d66bfbc81'
-  data: '0x570ca735'
-  is: '0x000000000000000000000000837df54cdcb99df1518c5bf6f632e0d97c4c7aa6'
-  says: the sponsor address is 0x837df54c
-  for:
-  - what
-- id: usdc
-  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x42310a08876b5ee52b641cafab4d4b2d66bfbc81'
-  is: '997702484'
-  says: the account holds 997.70 USDC
+- id: nonce
+  nonce: '0x42310a08876b5ee52b641cafab4d4b2d66bfbc81'
+  is: 3
+  says: the account's nonce is 3
   for:
   - evidence-2
-  - whose
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -84,72 +55,124 @@ checks:
   - '0x42310a08876b5ee52b641cafab4d4b2d66bfbc81'
   is: '32042300000000000'
   says: the account holds 0.032 ETH
-  for:
+  for: &id001
   - evidence-2
+- id: usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x42310a08876b5ee52b641cafab4d4b2d66bfbc81'
+  is: '1991772'
+  says: the account holds 1.99 USDT
+  for: *id001
+- id: usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x42310a08876b5ee52b641cafab4d4b2d66bfbc81'
+  is: '6840079'
+  says: the account holds 6.84 USDC
+  for: *id001
+- id: ec
+  bytecode: '0xb197b363d5329b31fd0aeeac74c7b12602b71a69'
+  has: 40830152606082015282805260015afa15610550
+  says: the delegate calls the ecrecover precompile with all remaining gas
+  for:
+  - evidence-1
+  - notes
+- id: cmp
+  bytecode: '0xb197b363d5329b31fd0aeeac74c7b12602b71a69'
+  has: 60015afa15610550575f516001600160a01b0316801561053e57300361053e57
+  says: right after the precompile call the recovered address is compared with ADDRESS
+  for:
+  - what
+  - evidence-1
+  - justification
+  - action
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+  - justification
+  - action
 - id: eip3607
   ref: https://github.com/ethereum/EIPs/blob/3e56771ce1ee7ebfcbe1dac119a6b71da89c46b6/EIPS/eip-3607.md
   says: an account with real code cannot send transactions
   for:
   - what
+  - notes
+- id: operator
+  call: '0x42310a08876b5ee52b641cafab4d4b2d66bfbc81'
+  fn: 'operator()(address)'
+  is: '0x837df54cdcb99df1518c5bf6f632e0d97c4c7aa6'
+  says: 'the delegate''s operator, as read through the account'
+  for: [notes]
+- id: not-operator
+  call: '0x42310a08876b5ee52b641cafab4d4b2d66bfbc81'
+  data: '0xb63d5113000000000000000000000000000000000000000000000000000000000000beef000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dEaD'
+  reverts_with: '0x7c214f04'
+  says: 'anyone but the operator is refused (NotOperator)'
+  for: [notes]
+- id: operator-needs-sig
+  call: '0x42310a08876b5ee52b641cafab4d4b2d66bfbc81'
+  data: '0xb63d5113000000000000000000000000000000000000000000000000000000000000beef000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000'
+  from: '0x837df54cdcb99df1518c5bf6f632e0d97c4c7aa6'
+  reverts_with: '0x8baa579f'
+  says: 'the operator itself is refused without the account''s signature (InvalidSignature)'
+  for: [notes]
 sources:
+- who: skylenet:T-01a25b83-78fc-7777-90ad-18a9953ef12a (Claude)
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: reported
+  rating: INFORMATIONAL
+- who: 'CPerezz:01a257fe (post-snapshot scan, #524)'
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: reported
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
+  pattern: PQ-20
 reviews:
-- who: r-42310a08, the row's refuter
+- who: "fradamt-agent:01a25c0f-b79c, Claude (Anthropic)"
   date: 2026-12-09
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-29, the reader who settled the row
-  date: 2026-12-09
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 're-rated: EIP-7702 account (delegate 0xff4ec796, unverified): its one paying function is callable only
-    by the fixed sponsor 0x837df54c and needs a signature that recovers to the account itself; no ERC-1271 path,
-    no direct execute. Re-rated from LOW to INFORMATIONAL PQ-20: as real code, its 997.70 USDC and 0.032 ETH are
-    locked. Stays a candidate (bytecode only). The refuter agreed.'
-- who: "reader-29"
-  date: 2026-12-09
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a check that passes again on the node (the delegation, the ecrecover compared only with ADDRESS, the sponsor gate, the balances), and it fits PQ-20: a migration notice, INFORMATIONAL, funds-locked because the account holds value."
-  claims: "40eefa2b0e0d55ce236198831aaf68f217935dc737eda048d92b2ca96735126c"
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; the delegate's writing entry points all need the account's own signature or call, as the stranger and self probes show."
+  claims: "d6a110a100e6c6c14677fa8ecb94aae89e442c7781cb806e9ac9186433e4c819"
 related: []
 ---
 
 ## What happens
 
-This account delegates to logic whose paying function, callable only by a fixed sponsor address, needs a signature that recovers to the account itself. If the account takes this logic as real code, that signature stops counting and the account cannot send transactions, so what it holds is locked.
+This account runs unverified code through an EIP-7702 delegation, which keeps working. That code recovers a signature and compares the result with the account's own address. As real code its own key would recover nothing and it could not send transactions, so what it holds locks.
 
 ## Evidence
 
-- The [delegate's bytecode](https://etherscan.io/address/0xff4ec79660d77186edb499413cf2d099460b9968#code) calls ecrecover and reverts unless the result equals the account's own address.
-- The [account](https://etherscan.io/address/0x42310a08876b5ee52b641cafab4d4b2d66bfbc81) is an EIP-7702 delegation holding about 998 USDC and 0.032 ETH.
+- The [delegate's bytecode](https://etherscan.io/address/0xb197b363d5329b31fd0aeeac74c7b12602b71a69#code) recovers a signature with the ecrecover precompile and compares the result with the account's own address.
+- The [account](https://etherscan.io/address/0x42310a08876b5ee52b641cafab4d4b2d66bfbc81) delegates to this code, has nonce 3 and holds 0.032 ETH, 1.99 USDT and 6.84 USDC.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The account's code is an EIP-7702 delegation to 0xff4ec796 (unverified, 2,045 bytes). Its only state-changing function, selector 0x865b1a22, first requires CALLER to equal the address returned by 0x570ca735 (0x837df54c, an EOA), then checks a deadline and a nonce held at an ERC-7201-style slot, builds an EIP-712 digest, calls the ecrecover precompile with all remaining gas (PUSH1 1, GAS, STATICCALL), and reverts unless the recovered address is nonzero and equal to ADDRESS. It then makes a token transfer (selector a9059cbb). The other selectors are views (domain separator, typehash, operator, nonce).
+The address is an EOA whose code is the EIP-7702 indicator to 0xb197b363d5329b31fd0aeeac74c7b12602b71a69 (unverified). From the bytecode and its decompiled form: one signed entry point (0xb63d5113), which only the delegate's operator 0x837d...7aa6 may call and which skips used nonces (isNonceUsed, 0x5d00bb12): it recovers the signer and requires it to be the account itself; no other function moves value. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending: what it holds locks.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 18 addresses run this code.
-- Ruled out: an ERC-1271 or stored-key path: the bytecode has no other comparison for the recovered address and no isValidSignature call; the only comparison is with ADDRESS.
-- Ruled out: a fixed gas amount: the STATICCALL to the precompile forwards GAS.
-- Ruled out: a break with nobody migrating: as an EIP-7702 delegation the recovery still returns the account, and the holder can still send its own transactions.
-- Ruled out: the 17 other addresses running this logic: their state is their own and is not read here.
+- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 47 new accounts delegating to 0xb197b363d5329b31fd0aeeac74c7b12602b71a69; type-4 authorizations since 2026-10-20 show 89 accounts delegating to it at the block, and this one holds the most.
+- Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
+- Every entry point read: in the delegate's dispatcher only 0xb63d5113 writes (0x3644e515, 0x570ca735, 0x5d00bb12, 0x6d584de6 and 0x9537bee2 are views). A stranger's call reverts NotOperator (not-operator), and the operator's own call with another signature reverts InvalidSignature (operator-needs-sig): the operator cannot move value without the account's key.
 
 ### History
 
-- 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-09: judged from the bytecode (task #557, row 38 of the post-snapshot proxy rows of #524).
+- 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): every entry point read; the signed entry point is 0xb63d5113, operator-only (0x5d00bb12 is isNonceUsed); the open question is settled in Checks.
+- 2026-12-10: back to its #764 version at block 26590000, which lane reader-29's filing in #900 had overwritten with
+  its own reading at block 26438999 (status candidate); that reading is kept as a source.
