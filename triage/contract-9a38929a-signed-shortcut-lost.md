@@ -12,7 +12,7 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0x9a38929ad09922ba09198cc2806f38267a130b71"
-  name:
+  name: "pcemainnettoken"
   project:
   label:
   code: bytecode
