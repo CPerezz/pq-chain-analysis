@@ -81,6 +81,84 @@ checks:
   - evidence-3
   - justification
   - what
+- id: window-condition
+  source: '0x873852bde49ac9f1a85e1d5c000e2993e87bd94d'
+  file: contracts/TradersClubDAO.sol
+  line: 77
+  has: if (block.timestamp <= mintWhitelistStartTime || block.timestamp >= mintWhitelistEndTime) {
+  says: mintWhitelistActive reverts unless the block time is strictly inside the whitelist window
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: window-guard
+  source: '0x873852bde49ac9f1a85e1d5c000e2993e87bd94d'
+  file: contracts/TradersClubDAO.sol
+  lines:
+  - 148
+  - 152
+  has: function whitelistMint( bytes calldata _signature ) external mintWhitelistActive
+  says: whitelistMint, the only caller of verify that changes state, runs only inside the window
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: start-now
+  call: '0x873852bde49ac9f1a85e1d5c000e2993e87bd94d'
+  fn: mintWhitelistStartTime()(uint256)
+  is: 0
+  says: the window start is 0 at the block
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: end-now
+  call: '0x873852bde49ac9f1a85e1d5c000e2993e87bd94d'
+  fn: mintWhitelistEndTime()(uint256)
+  is: 0
+  says: the window end is 0 at the block, so no block time is inside the window
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: window-setter
+  source: '0x873852bde49ac9f1a85e1d5c000e2993e87bd94d'
+  file: contracts/TradersClubDAO.sol
+  lines:
+  - 229
+  - 238
+  has: function setWhitelistMintPhase( uint256 _startTime, uint256 _endTime ) external onlyOwner setTimeCheck(_startTime, _endTime) { mintWhitelistStartTime = _startTime; mintWhitelistEndTime = _endTime;
+  says: the owner can set a new whitelist window
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: supply-left
+  call: '0x873852bde49ac9f1a85e1d5c000e2993e87bd94d'
+  fn: totalSupply()(uint256)
+  is: 102
+  says: 102 tokens exist at the block, below the 5,000 cap
+  for:
+  - notes
+- id: supply-cap
+  call: '0x873852bde49ac9f1a85e1d5c000e2993e87bd94d'
+  fn: maxSupply()(uint256)
+  is: 5000
+  says: the supply cap is 5,000
+  for:
+  - notes
+- id: owner-live
+  nonce: '0xa8082bc7ca6e11c4496994087fd50e8d65c2181c'
+  min: 1
+  says: the owner's account has sent transactions, so it can open a window
+  for:
+  - what
+  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -96,18 +174,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verify (TradersClubDAO.sol:142) compares ECDSA.recover with owner(), a code-less live EOA at the block; transferOwnership can replace it and no 1271 path exists"
   claims: "2bcbda88530f36b0b760a54592672069a223b57e64810e029b885c7398924681"
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify (TradersClubDAO.sol:142) accepts only ECDSA.recover == owner(), a code-less live EOA; whitelistMint is window-gated (0/0 at block), owner can reopen and transferOwnership"
+  claims: "f79f52c093d1f00913adb96e3c21ddde3f1c3bb07a83f3b52d6ada55c73a7312"
 related: []
 ---
 
 ## What happens
 
-TradersClubDAO checks an ECDSA signature in verify and accepts only its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+TradersClubDAO checks its owner's ECDSA signature for whitelist mints, but mint is shut at the block: its whitelist window is unset. The owner can open one with setWhitelistMintPhase; then an owner that takes real code breaks mints. EIP-7702 delegations still work. Ownership can be moved first.
 
 ## Evidence
 
-- [verify](https://etherscan.io/address/0x873852bde49ac9f1a85e1d5c000e2993e87bd94d#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0x873852bde49ac9f1a85e1d5c000e2993e87bd94d#code) changes the signer; only the owner can call it.
-- The signer at the block is [0xa808…181c](https://etherscan.io/address/0xa8082bc7ca6e11c4496994087fd50e8d65c2181c), an account without code.
+- [whitelistMint](https://etherscan.io/address/0x873852bde49ac9f1a85e1d5c000e2993e87bd94d#code) runs only strictly inside the whitelist window, then recovers the signature with ECDSA and accepts only the owner.
+- [setWhitelistMintPhase and transferOwnership](https://etherscan.io/address/0x873852bde49ac9f1a85e1d5c000e2993e87bd94d#code) set the window and move the signing key; only the owner can call them.
+- The window's start and end are both 0 at the block; the owner is [0xa808…181c](https://etherscan.io/address/0xa8082bc7ca6e11c4496994087fd50e8d65c2181c), an account without code.
 
 ## Reviewer notes
 
@@ -119,7 +203,8 @@ verify (contracts/TradersClubDAO.sol, line 124) recovers a signer on line 142 an
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: whitelistMint carries mintWhitelistActive, which reverts unless mintWhitelistStartTime < block.timestamp < mintWhitelistEndTime (line 77), and both are 0 at the block. The owner, an account without code that has sent transactions, can set a window with setWhitelistMintPhase (line 229); 102 of 5,000 tokens exist, so supply is left; the path is not closed for good.
+- Ruled out: No signature recovery by this address is on record; calls in the last 90 days were not read.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -127,3 +212,4 @@ verify (contracts/TradersClubDAO.sol, line 124) recovers a signer on line 142 an
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#517) states the unset whitelist window and the owner's way to open it; migration notice and rating stand.

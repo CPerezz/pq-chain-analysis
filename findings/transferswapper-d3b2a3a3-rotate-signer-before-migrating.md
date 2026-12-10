@@ -4,7 +4,7 @@ format: 2
 title: 'TransferSwapper: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Transfers are shut at the block (bus fee unpayable). The owner can switch bus; then a signer with real code breaks them.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -81,7 +81,7 @@ checks:
   says: The signer it keeps in storage is 0x26e6eaf3d3c5d4b8290aa7dd896140f383dff043 at the block
   for:
   - action
-  - evidence-3
+  - notes
   - what
 - id: signer-code
   code: '0x26e6eaf3d3c5d4b8290aa7dd896140f383dff043'
@@ -89,9 +89,132 @@ checks:
   says: 'the signer''s account has no code: an ECDSA key controls it'
   for:
   - action
-  - evidence-3
+  - notes
   - justification
   - what
+- id: verify-cross
+  source: '0xd3b2a3a3faef1501755b290089d4daafdb6167c7'
+  file: contracts/TransferSwapper.sol
+  line: 218
+  has: _verifyFee(_desc, _amountIn, _tokenIn);
+  says: the signature is checked only after the same-chain branch has returned, so only for a cross-chain transfer
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: message-nonempty
+  source: '0xd3b2a3a3faef1501755b290089d4daafdb6167c7'
+  file: contracts/TransferSwapper.sol
+  line: 378
+  has: message = abi.encode(
+  says: the request message is an ABI-encoded struct, never empty
+  for:
+  - evidence-1
+  - notes
+- id: bus-send
+  source: '0xd3b2a3a3faef1501755b290089d4daafdb6167c7'
+  file: contracts/lib/MessageSenderLib.sol
+  lines:
+  - 76
+  - 77
+  has: 'if (_message.length > 0) { IMessageBus(_messageBus).sendMessageWithTransfer{value: _fee}('
+  says: a transfer with a message calls the message bus's sendMessageWithTransfer
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: bus
+  call: '0xd3b2a3a3faef1501755b290089d4daafdb6167c7'
+  fn: messageBus()(address)
+  is: '0x4066d196a423b2b3b8b054f4f40efb47a74e200c'
+  says: the message bus it calls at the block
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: bus-impl
+  storage: '0x4066d196a423b2b3b8b054f4f40efb47a74e200c'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x000000000000000000000000479ec366ae4ec016ce25b918bdea8f78d4fa5dd8'
+  says: the message bus runs the MessageBus implementation at 0x479ec366ae4ec016ce25b918bdea8f78d4fa5dd8
+  for:
+  - evidence-2
+  - notes
+- id: fee-condition
+  source: '0x479ec366ae4ec016ce25b918bdea8f78d4fa5dd8'
+  file: contracts/message/messagebus/MessageBusSender.sol
+  line: 94
+  has: require(msg.value >= minFee, "Insufficient fee");
+  says: sendMessageWithTransfer reverts unless the value sent covers the fee
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: fee-calc
+  source: '0x479ec366ae4ec016ce25b918bdea8f78d4fa5dd8'
+  file: contracts/message/messagebus/MessageBusSender.sol
+  line: 134
+  has: return feeBase + _message.length * feePerByte;
+  says: the fee is feeBase plus the message length times feePerByte
+  for:
+  - evidence-2
+  - notes
+- id: fee-now
+  call: '0x4066d196a423b2b3b8b054f4f40efb47a74e200c'
+  fn: feeBase()(uint256)
+  is: '115792089237316195423570985008687907853269984665640564039457584007913129639935'
+  says: feeBase is 2^256-1 at the block, a fee no payment can cover
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: bus-setter
+  source: '0xd3b2a3a3faef1501755b290089d4daafdb6167c7'
+  file: contracts/lib/MessageBusAddress.sol
+  line: 12
+  has: function setMessageBus(address _messageBus) public onlyOwner {
+  says: the owner can point the contract at another message bus
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: fee-setter
+  source: '0x479ec366ae4ec016ce25b918bdea8f78d4fa5dd8'
+  file: contracts/message/messagebus/MessageBusSender.sol
+  line: 144
+  has: function setFeeBase(uint256 _fee) external onlyOwner {
+  says: the message bus's owner can lower feeBase
+  for:
+  - notes
+- id: owner
+  call: '0xd3b2a3a3faef1501755b290089d4daafdb6167c7'
+  fn: owner()(address)
+  is: '0x8b5f94a2c2e23ee8cc0ff56872af973243ef7628'
+  says: the owner at the block
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x8b5f94a2c2e23ee8cc0ff56872af973243ef7628'
+  is: empty
+  says: the owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-live
+  nonce: '0x8b5f94a2c2e23ee8cc0ff56872af973243ef7628'
+  min: 1
+  says: the owner's account has sent transactions, so it can switch the message bus
+  for:
+  - what
+  - action
+  - evidence-3
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -99,19 +222,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySig (SigVerifier.sol:30-31) checks only the stored EOA signer on cross-chain sends (TransferSwapper.sol:218); feeBase 2^256-1 shuts them, setMessageBus/setFeeBase reopen; setSigner rotates"
+  claims: "0780e148345bbc816f98a5508e230428703ac9ec1da0b37b4ff35284071201c1"
 related: []
 ---
 
 ## What happens
 
-TransferSwapper checks an ECDSA signature in verifySig and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+TransferSwapper checks the stored signer's ECDSA signature on cross-chain transfers, but these are shut at the block: the message bus they call asks a fee no payment can cover. The owner can point it at another bus; then a signer with real code breaks them. The signer can be replaced first.
 
 ## Evidence
 
-- [verifySig](https://etherscan.io/address/0xd3b2a3a3faef1501755b290089d4daafdb6167c7#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xd3b2a3a3faef1501755b290089d4daafdb6167c7#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x26e6…f043](https://etherscan.io/address/0x26e6eaf3d3c5d4b8290aa7dd896140f383dff043), an account without code.
+- [verifySig](https://etherscan.io/address/0xd3b2a3a3faef1501755b290089d4daafdb6167c7#code) runs only for a cross-chain transfer and accepts only the stored signer; the transfer then sends a message through the message bus.
+- [The message bus](https://etherscan.io/address/0x4066d196a423b2b3b8b054f4f40efb47a74e200c#readProxyContract) requires a fee of feeBase plus a charge per byte; feeBase is 2^256-1 at the block.
+- [setMessageBus and setSigner](https://etherscan.io/address/0xd3b2a3a3faef1501755b290089d4daafdb6167c7#code) switch the bus and the signer; only the owner, an account without code that has sent transactions, can call them.
 
 ## Reviewer notes
 
@@ -123,7 +252,8 @@ verifySig (contracts/SigVerifier.sol, line 29) recovers a signer on line 30 and 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-07-01, recovering 0x26e6…f043; 0 transactions called the address in the 90 days before the block.
+- The signature path is dormant: _verifyFee (contracts/TransferSwapper.sol, line 218) runs only for a cross-chain transfer, whose request message (line 378) is never empty, so MessageSenderLib (lines 76-77) calls sendMessageWithTransfer on messageBus() 0x4066d196a423b2b3b8b054f4f40efb47a74e200c. Its implementation requires msg.value >= feeBase + length * feePerByte (MessageBusSender.sol, lines 94 and 134), and feeBase() is 2^256-1 at the block. The owner 0x8b5f94a2c2e23ee8cc0ff56872af973243ef7628, an account without code that has sent transactions, can call setMessageBus (contracts/lib/MessageBusAddress.sol, line 12); the bus's owner can lower feeBase with setFeeBase (line 144). The path is not closed for good.
+- Ruled out: It last recovered a signature on record on 2022-07-01, recovering 0x26e6…f043; 0 transactions called the address in the 90 days before the block.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -131,3 +261,4 @@ verifySig (contracts/SigVerifier.sol, line 29) recovers a signer on line 30 and 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#517) states the message bus fee no payment can cover and the owner's way to switch the bus; migration notice and rating stand.
