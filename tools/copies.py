@@ -4,11 +4,12 @@
 # ///
 """Copy cards: the cards of a code family's copies, written by script from the family's one reviewed card.
 
-    ETH_RPC_URL=<node> uv run tools/copies.py PARENT --accounts FILE [--map FILE] [--write] [--list-only] [--only ADDRESS ...]
+    ETH_RPC_URL=<node> uv run tools/copies.py PARENT --accounts FILE [--codes FILE] [--map FILE] [--write] [--list-only] [--only ADDRESS ...]
     uv run tools/copies.py --selftest
 
 PARENT is the id of a card in findings/ with a `contract.family`: a study family (code_family.csv.gz), or a 0x code
-hash for code no study scanned. FILE lists every address that ran the family's code at the parent's block, the
+hash for code no study scanned; for a study family that code_family.csv.gz lacks, --codes FILE gives its code hashes
+(one 0x hash per line, from the scan's flagged-codes table). FILE lists every address that ran the family's code at the parent's block, the
 parent's own among them (one per line, or a TSV with an `address` column), as the study's account table or the
 factories' creation logs give them. Every copy is read at the parent's block: an address created later gets no copy card.
 
@@ -425,8 +426,11 @@ def facts_for(a: str, block: int, valuer) -> dict:
     return nf.read_facts(a, block, valuer=valuer)[0]
 
 
-def family_codes(family: str) -> set[str]:
-    """The code hashes of a family: a study family's (code_family.csv.gz), or the one code hash it names."""
+def family_codes(family: str, codes_file: Path | None = None) -> set[str]:
+    """The code hashes of a family: those of CODES_FILE (one 0x hash per line: a family the study's table does not list, from the
+    scan's own table of flagged codes), a study family's (code_family.csv.gz), or the one code hash it names."""
+    if codes_file:
+        return {x.lower() for x in codes_file.read_text().split() if re.fullmatch(r"0x[0-9a-fA-F]{64}", x)}
     if re.fullmatch(r"0x[0-9a-fA-F]{64}", family):
         return {family.lower()}
     with gzip.open(ROOT / "studies" / "eip-8151-impact" / "results" / "code_family.csv.gz", "rt") as fh:
@@ -475,6 +479,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("parent")
     ap.add_argument("--accounts", type=Path, required=True)
+    ap.add_argument("--codes", type=Path, help="the family's code hashes, one 0x hash per line, for a family code_family.csv.gz lacks")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--list-only", action="store_true")
     ap.add_argument("--only", nargs="*", help="ask only these addresses (the list still needs every one)")
@@ -487,7 +492,9 @@ def main() -> int:
     P, family = pc["address"].lower(), pc.get("family")
     if not family:
         sys.exit("the card names no code family")
-    codes = family_codes(family)
+    codes = family_codes(family, args.codes)
+    if not codes:
+        sys.exit(f"no code hash is known for the family {family}: give them with --codes FILE")
     runs = {a: in_use(a, block, codes) for a in accounts(args.accounts)}
     listed = sorted(a for a, h in runs.items() if h)
     dropped = sorted(a for a, h in runs.items() if not h)
@@ -669,6 +676,10 @@ def selftest() -> int:
     h = "0x" + "Ab" * 32
     if family_codes(h) != {h.lower()}:
         bad.append("a family given as a code hash does not mean that one code")
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "c.txt").write_text(f"{h}\n0x{'cd' * 32}\nnot a hash\n")
+        if family_codes("1" * 32, Path(d) / "c.txt") != {h.lower(), "0x" + "cd" * 32}:
+            bad.append("a family given with --codes is not the hashes of that file")
     if lists_dir({"study": ""}) != ROOT / "results" / "copies" or lists_dir({"study": "s"}) != ROOT / "studies" / "s" / "results" / "copies":
         bad.append("a card's list of copies is not published under its study, or under results/copies/ with none")
     with tempfile.TemporaryDirectory() as d:

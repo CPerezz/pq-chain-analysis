@@ -1,5 +1,8 @@
 family	address	why
+04cf3c8fd6db8947cf769ef8d03763ac	0x0bea12e1ad35505dc1e23127653805c7aab197bf	the study lists it as a copy (direct, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
+04cf3c8fd6db8947cf769ef8d03763ac	0x2579358bb6f2339b2b059f0e7a501831828b0a3f	the study lists it as a copy (constant delegate, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
 0675208310e19f313b26dd32db48d319	0x95dd2d11d85ebe7fcfad4f06d1cd45220ab2c48d	check cbtx gives FAIL: block 8,595,652, to 0x442c5fda097715dd2dd3a026157dbc76 here, and the card's what rest on it
+07ca3dcc7061edfbfbf90c8ca3fa5d97	0xb53791d60a3b95a4e0de1bc979b51fe31bd9d6f4	no copy card yet: tools/copies.py has not asked this copy the card's checks
 1ab8a524d80fff349ff9eb286a2362cb	0x0f09c13aa657af7a9f2374380b8dc56bf791e2b7	admin None, the card '0x0bbab60c495413c870f8cabf09436bee9fe3542f'
 1b2c32515b31c3ed06bd9188714e765e	0x006ca6ab3b2181701d8aeb42170007ea55b92c65	copy card in a later pull request (tools/copies.py, #528)
 1b2c32515b31c3ed06bd9188714e765e	0x00f9e356469f5d4f1cf01ad792bf61727fd76c9e	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
@@ -667,6 +670,7 @@ family	address	why
 283a98576d905e97411165cc1068d256	0xffe96353df2c611544c2812b87d9a71dbf8ce3f0	copy card in a later pull request (tools/copies.py, #528)
 3506ea2115157e22235a163e82b13159	0x7e227919a7da551af542e4574328ef4eeee9398c	check bank gives FAIL: 0 here, and the card's what rest on it
 3506ea2115157e22235a163e82b13159	0xd076d68cc7efb6b54a303bf3a1f01d8cf2d2a3b5	check bank gives FAIL: 0 here, and the card's what rest on it
+38524b81aa3f3a76260e149967d9a2d4	0x19194739775f65e410e07d55266f099c508ba0cd	no copy card yet: tools/copies.py has not asked this copy the card's checks
 4e0bed60b029b2cb243e9ccaed797d6d	0x0000a72b2c9854ce6de72ecb55f03259f013d256	copy card in a later pull request (tools/copies.py, #528)
 4e0bed60b029b2cb243e9ccaed797d6d	0x0009bccb3ecba9ebceb98eeb0262a03a9769d126	copy card in a later pull request (tools/copies.py, #528)
 4e0bed60b029b2cb243e9ccaed797d6d	0x000b07cc6a5861777beb75d639fa67549682b309	copy card in a later pull request (tools/copies.py, #528)
@@ -18319,11 +18323,16 @@ family	address	why
 4e0bed60b029b2cb243e9ccaed797d6d	0xffedf935b8b5df52e2c417dbac9269106f6529fa	copy card in a later pull request (tools/copies.py, #528)
 4e0bed60b029b2cb243e9ccaed797d6d	0xfff12d4bbdd00f3bec04924fc9238508f026547d	copy card in a later pull request (tools/copies.py, #528)
 4e0bed60b029b2cb243e9ccaed797d6d	0xffffc25c0d2e37a6ac961e9f488074cc8e34d57b	copy card in a later pull request (tools/copies.py, #528)
+589554c0c35c54510ebbef0eb65ffcf7	0xbe92e39a249affaa13f80508c730cca3759e596e	no copy card yet: tools/copies.py has not asked this copy the card's checks
 65a51c97f0056517699a0b94a12d7e38	0x20edeb88f0a2379957ff2011702538eca721d3b8	check nbets gives FAIL: 0 here, and the card's what rest on it
+716b0b5366f06adecbb0dc933136abb2	0x4cfae03ad849ca169720256feab7e095498a53f0	no copy card yet: tools/copies.py has not asked this copy the card's checks
+78f599adbc8ee614a469f09594a331c7	0xf8eb4c6a19215234fe82cb375f60947a3be24c06	no copy card yet: tools/copies.py has not asked this copy the card's checks
 7954d619cf6c1f40c3e632e6aac31116	0x8c77b6d3552c90aaa37f2e2f4c121255752d69ef	check cbtx gives FAIL: block 8,986,101, to 0x635d75967707f968101cdc3259461def here, and the card's what rest on it
 7954d619cf6c1f40c3e632e6aac31116	0xcc856ef74c01ea3b18815db18167bff2959ce263	check cbtx gives FAIL: block 8,986,101, to 0x635d75967707f968101cdc3259461def here, and the card's what rest on it
+84ff6843d70b8ad5f6b9b273cea3e8f0	0x89ddbf934890b6dfe6205f4ff93f4bbe678c4160	no copy card yet: tools/copies.py has not asked this copy the card's checks
 85a80dc24772a7c735d678a742aedcb8	0xeb0fd129d83b4817ba7efae1809f94a6a7067334	check cbtx gives FAIL: block 6,719,178, to 0x915eeb333de7a217df33b7bc0fb0a60a here, and the card's what rest on it
 88ea0504a7301a2bfd5e1fdafb4d51ed	0x42b7c3dae45084fe3983725a70ec01ff4c05efed	check finishing gives FAIL: False here, and the card's what rest on it
+8b7c2aa5e6ebbe8fefad7851cadfd731	0x44093e02e18e5df0104bdcf27c2b52262fb4efac	no copy card yet: tools/copies.py has not asked this copy the card's checks
 8f8e691102c82d666b6650c33f4e0693	0x006358a86a556a222a9514831be48b3f0f70ccf1	copy card in a later pull request (tools/copies.py, #528)
 8f8e691102c82d666b6650c33f4e0693	0x05bb91439d137cdba40588b19e2888c2150c0634	copy card in a later pull request (tools/copies.py, #528)
 8f8e691102c82d666b6650c33f4e0693	0x071532bc0ad190e4a35d87e05d799e5d7835f4ac	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
@@ -18506,8 +18515,20 @@ family	address	why
 93941d18ad05cecc9065126740fec48e	0x72af5c4933a77866aaaf097433412ebb786c938d	check entries gives FAIL: 0 here, and the card's what rest on it
 93941d18ad05cecc9065126740fec48e	0x8350ca1577f9e62d27a54ec59328548c4c1706fc	check entries gives FAIL: 0 here, and the card's what rest on it
 93941d18ad05cecc9065126740fec48e	0xa5d894237a8af64812953b1aee9e34f70800ce94	check entries gives FAIL: 0 here, and the card's what rest on it
+9b92410f0fb30b924d7631e90b2d0bc2	0xc118ff4762bd568231678918f6c888dda7d6446a	no copy card yet: tools/copies.py has not asked this copy the card's checks
 a6a478278c0c7743438833db7e04beac	0x5b4a7801badcfe985ac3b5a18d38d6f88e2269ad	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
 a6a478278c0c7743438833db7e04beac	0xcc34aabbcbb69dbd5170a5100ec07954d82e8a52	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+ac50eb69e17fe784a3a5e80da9fdd8b9	0x7d26e660c3e348e50386bcbf30475ebe4c8b2df5	the study lists it as a copy (direct, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
+adf52f5a089fe1fc3938c52c1bfafaeb	0xb0dfef33474de3411a8ba0595062af1189702166	no copy card yet: tools/copies.py has not asked this copy the card's checks
+adf52f5a089fe1fc3938c52c1bfafaeb	0xc32a2cf6a927d395f4a3ebd04b6ea84337521d1d	no copy card yet: tools/copies.py has not asked this copy the card's checks
+adf52f5a089fe1fc3938c52c1bfafaeb	0xfdbcaf6cc7a4b7be8f862668b4c2bd6b979b5ce0	no copy card yet: tools/copies.py has not asked this copy the card's checks
+b7b87df5355d43eee49107111bc0f29b	0x35f5554c3823ea9b03d74f095cb02bd0314f5790	no copy card yet: tools/copies.py has not asked this copy the card's checks
+b7b87df5355d43eee49107111bc0f29b	0xbff848f0256ea509cc38d1a255a22156571b6178	no copy card yet: tools/copies.py has not asked this copy the card's checks
+b7b87df5355d43eee49107111bc0f29b	0xd386c6e42d1dda18f2d56790075da4f4ff2ca558	no copy card yet: tools/copies.py has not asked this copy the card's checks
+b7b87df5355d43eee49107111bc0f29b	0xe0a63766b4c41a4cc74d803fbf82413c1312625a	no copy card yet: tools/copies.py has not asked this copy the card's checks
+b7b87df5355d43eee49107111bc0f29b	0xf557aca1b12d3e4aaefa935a87427e8a2663970b	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c045c1e1c369418b5e521882db9c1273	0x9e475f8b49be49daf0571a53dda0fc9bfdbcf505	the study lists it as a copy (direct, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
+c3529bc6fd8e884e3922bbf8683a1d23	0x1872b33bb33e372d6f039a8b6af2e1be228bda23	no copy card yet: tools/copies.py has not asked this copy the card's checks
 cb29fcb8dd7349d673c30c44f906496d	0xc25bd2d532cc424af60e631acc292b3142ccf197	check hourlypot gives FAIL: 0 here, and the card's what rest on it
 cb74eed3c5a8d79fc97559dd179a9eb0	0x016c670f5cacf03515d9f6c2fb6bf34f6a5ca5cf	copy card in a later pull request (tools/copies.py, #528)
 cb74eed3c5a8d79fc97559dd179a9eb0	0x01a7b6e8dba0969569ead4b97aff611a20ad9c2d	copy card in a later pull request (tools/copies.py, #528)
@@ -19681,6 +19702,12 @@ d75f15fc875518b24af607ba30f058d8	0x8c7d36631768c83feae33ec42a843cc2a2fa1897	chec
 d75f15fc875518b24af607ba30f058d8	0xcc3c51568f7897ec3682b3985f209a6e466d1bc4	check setsrc gives FAIL: 0 files match 'SilverRaffle.sol' among 1 here, and the card's justification, what rest on it
 dff94c2a6246d4f784fb55b68c6f26f7	0x809fbbd44d3109822d2fe0aa93687c290b08b484	check spin gives FAIL: Line.sol lines 1356-1362: function() payable public {  here, and the card's what rest on it
 dff94c2a6246d4f784fb55b68c6f26f7	0x83b6d0ab164eb7556a47ea5f85818cbcf9d05616	check spin gives FAIL: Line.sol lines 1356-1362: function() payable public {  here, and the card's what rest on it
+ed3fae7663c765ee37ed68310ace6d65	0xd1dead7078d01cc84059614e03c19dba2e8d18db	no copy card yet: tools/copies.py has not asked this copy the card's checks
 f35f7b70d038850f0d0d149b26e00b7c	0xfb0653304f711bd34eb6817cb1c0af10d0a8bf1d	admin None, the card '0x0bbab60c495413c870f8cabf09436bee9fe3542f'
 f64ec9dc7ee4a1b1d99cb88f1a3f38d9	0xdcbdb0cf3d8cbe61716c9c74d57aaeed9197d0f2	upgradeable None, the card 'no'
+f6982e5d3e11d169ba5b1f42f713978b	0x0848e6daa36a515005b1e0b45732212ca4a6efaa	no copy card yet: tools/copies.py has not asked this copy the card's checks
+f6982e5d3e11d169ba5b1f42f713978b	0xc5ea3080090feb02003f0fa6343f78d6fa980923	no copy card yet: tools/copies.py has not asked this copy the card's checks
+f9496ef5df66913657977bd2ea94d43f	0x2a2d48a92f43ae855b56fa2db21a9afae67ac4c8	no copy card yet: tools/copies.py has not asked this copy the card's checks
+f9496ef5df66913657977bd2ea94d43f	0x499ba5510c182e8a36fb357792f1c93401f39b97	no copy card yet: tools/copies.py has not asked this copy the card's checks
+fa18275320eedbaa38945525b96f7f66	0xae890ec972bf7e77cf7de75afe5f3f4c4ba55d58	no copy card yet: tools/copies.py has not asked this copy the card's checks
 fb873e3412bd9b0ae139e7a22d12c18d	0x9a9c62cc05ceb3c189c43b18b070821794db6944	check endtime gives FAIL: 1497140078 here, and the card's what rest on it
