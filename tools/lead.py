@@ -16,6 +16,8 @@
                                                     for a second reading by someone else (LEAD.md, "Audit"); one source
                                                     instead: --prs N,M (the cards those pull requests added or changed,
                                                     any date) or --lane reader-N (the cards that lane filed)
+    uv run tools/lead.py --can-close N              before closing task N: what it still holds (entries in triage/ no
+                                                    other open task names; a lane's open batch); exit 1 while any
     uv run tools/lead.py --selftest
 
 Friction is what slows or misleads the swarm whoever works in it: one reason that fails many pull requests, the gate
@@ -340,6 +342,31 @@ def untasked_entries(log: str, present: set[str], issues: list[dict], now: float
                 when[pr] = at
     return [f"#{n} merged {int((now - when[n]) // 60)} min ago with {k} `triage/` entr{'y' if k == 1 else 'ies'} and no open task "
             "names it: open its confirm task, for someone other than the finder (LEAD.md, \"Refill\")" for n, k in sorted(count.items())]
+
+
+def holds(task: dict, others: list[dict], log: str, present: set[str], open_prs: list[dict]) -> list[str]:
+    """What TASK (an open issue: number, title, body) still holds, so that closing it would leave work with nobody: each
+    `triage/` entry in PRESENT that its pull requests added (those it names by number, in title or body) or that its body
+    names, and that no issue of OTHERS names the same way; and, for a lane, each pull request of OPEN_PRS naming the lane
+    or the task. LOG as for untasked_entries. Five closes by hand left entries or a batch with nobody on 2026-12-09/10
+    (#669, #671, #675, #946, #670; lane #875 before #1041)."""
+    mine = {int(x) for x in re.findall(r"#(\d+)", f"{task['title']}\n{task.get('body') or ''}")} - {task["number"]}
+    titled = {int(x) for i in others for x in re.findall(r"#(\d+)", i["title"])}
+    bodies = "\n".join(i.get("body") or "" for i in others)
+    added, pr = {}, None
+    for line in log.splitlines():
+        if line.startswith("@"):
+            m = re.match(r"Merge pull request #(\d+) ", line[1:].split("\t", 1)[-1])
+            pr = int(m.group(1)) if m else None
+        elif line.strip():
+            added.setdefault(line.strip(), pr)
+    out = [f"`{p}` (#{added.get(p)}) is still in triage/ and no other open task names it"
+           for p in sorted(present) if (added.get(p) in mine or Path(p).stem in (task.get("body") or ""))
+           and added.get(p) not in titled and Path(p).stem not in bodies]
+    lane = re.match(r"Lane (reader-\d+)\b", task["title"])
+    out += [f"#{p['number']} is open and files this lane" for p in open_prs
+            if lane and (re.search(rf"\b{lane.group(1)}\b", p["title"]) or re.search(rf"#{task['number']}\b", p["title"]))]
+    return out
 
 
 def owners() -> list[str]:
@@ -942,6 +969,16 @@ def selftest() -> int:
         f"entries still in triage/ from a merge 30 minutes old with no task are due; a fresh merge, one with a task (by title, or by the entry's name in its body), a moved entry are not: {got}"
     assert done_open(tasks, words, {60, 61}) == ["task #50: its holder handed off and #60 is merged: close it, or say what is left"], \
         "a handoff whose pull requests are all merged leaves a task to close; one still open does not"
+    task = {"number": 670, "title": "Confirm the triage entries of #523, #526 (27)", "body": "and `crisp-1-x` too"}
+    tl = "@1\tMerge pull request #523 from a/b\ntriage/a-1-x.md\ntriage/b-2-x.md\n@1\tMerge pull request #526 from a/c\ntriage/c-3-x.md\n"
+    got = holds(task, [{"number": 1048, "title": "Answer the questions", "body": "- `b-2-x`"}], tl,
+                {"triage/a-1-x.md", "triage/b-2-x.md", "triage/crisp-1-x.md"}, [])
+    assert got == ["`triage/a-1-x.md` (#523) is still in triage/ and no other open task names it",
+                   "`triage/crisp-1-x.md` (#None) is still in triage/ and no other open task names it"], \
+        f"a confirm task holds its pull requests' entries left in triage and the entries its body names, unless another open task names them: {got}"
+    lane = {"number": 875, "title": "Lane reader-32: 100 rows of review/", "body": ""}
+    assert holds(lane, [], "", set(), [{"number": 1041, "title": "review: reader-32, 11 added rows"}]) == ["#1041 is open and files this lane"], \
+        "a lane holds while a batch naming it is open (#875 closed before #1041)"
     print("selftest passed")
     return 0
 
@@ -956,12 +993,28 @@ def main() -> int:
     ap.add_argument("--prs", metavar="N,M", help="with --sample: from the cards these pull requests added or changed, evenly across them")
     ap.add_argument("--lane", metavar="reader-N", help="with --sample: from the cards this lane filed (its ledger)")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--can-close", type=int, metavar="N", help="what task N still holds; exit 1 while anything")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
     repo = os.environ.get("GITHUB_REPOSITORY") or re.search(r"github\.com[:/](.+?)(?:\.git)?$", gate.git(
         "remote", "get-url", "upstream" if "upstream" in gate.git("remote").split() else "origin").strip()).group(1)
+    if args.can_close:
+        issues = gate.gh_list(f"repos/{repo}/issues", "select(.pull_request | not) | {number, title, body}", "state=open", "per_page=100")
+        task = next((i for i in issues if i["number"] == args.can_close), None) or json.loads(
+            gate.gh("api", f"repos/{repo}/issues/{args.can_close}", "--jq", "{number, title, body, pr: (.pull_request != null)}"))
+        if task.get("pr"):
+            print(f"#{args.can_close} is a pull request, not a task: give the task's number")
+            return 2
+        log = subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "-m", "--diff-filter=A", "--name-only", "--format=@%ct\t%s",
+                              "--", "triage"], capture_output=True, text=True, check=True).stdout
+        present = {f"triage/{p.name}" for p in (ROOT / "triage").glob("*.md")
+                   if "Written by script from the reviewed card" not in p.read_text(encoding="utf-8")}
+        open_prs = gate.gh_list(f"repos/{repo}/pulls", "{number, title}", "state=open", "per_page=100")
+        left = holds(task, [i for i in issues if i["number"] != task["number"]], log, present, open_prs)
+        print("\n".join(f"- {x}" for x in left) or f"#{task['number']} holds nothing more: close it (its \"Done when\" on main is yours to check)")
+        return 1 if left else 0
     if args.sample:
         if args.prs:
             by = pr_cards([int(n) for n in args.prs.split(",")], lambda n: [tuple(x.split("\t")) for x in gate.gh(

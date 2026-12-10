@@ -1,0 +1,50 @@
+[
+ {
+  "id": "permit",
+  "says": "permit reverts when the signature does not recover to the named owner",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: CharterSwap: INVALID_SIGNATURE', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "approve",
+  "says": "a holder can set an allowance by calling approve directly",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "selpermit",
+  "says": "the code has a permit function",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "nofl",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "pair",
+  "says": "token0 is UNI",
+  "status": "ok",
+  "found": "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984"
+ },
+ {
+  "id": "name",
+  "says": "the token's name",
+  "status": "ok",
+  "found": "CharterSwap LP Token"
+ },
+ {
+  "id": "supply",
+  "says": "only 1,000 LP units exist",
+  "status": "ok",
+  "found": "1000"
+ },
+ {
+  "id": "burned",
+  "says": "all of them are the minimum locked at the zero address",
+  "status": "ok",
+  "found": "1000"
+ }
+]
