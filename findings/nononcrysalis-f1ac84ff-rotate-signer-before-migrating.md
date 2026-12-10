@@ -4,7 +4,7 @@ format: 2
 title: 'NononCrysalis: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Minting is off at the block for all but the owner. If the owner turns it on, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,63 @@ checks:
   - evidence-2
   - justification
   - what
+- id: shut-condition
+  source: '0xf1ac84ff3ce0a8ecd19918c3cc4f0464cce8f380'
+  file: 'src/NononCrysalis.sol'
+  lines: [87, 89]
+  has: 'if (owner() != msg.sender) { require(mintActive, MintNotActive()); }'
+  says: 'mint reverts for every caller but the owner unless mintActive is on'
+  for: [what, justification, notes]
+- id: shut-flag
+  storage: '0xf1ac84ff3ce0a8ecd19918c3cc4f0464cce8f380'
+  slot: 20
+  is: 30327
+  says: 'slot 20 holds partnerChainEid (30327) and, in the next byte, mintActive, which is 0: minting is off'
+  for: [what, evidence-3, notes]
+- id: shut-flag-2
+  call: '0xf1ac84ff3ce0a8ecd19918c3cc4f0464cce8f380'
+  fn: 'partnerChainEid()(uint32)'
+  is: 30327
+  says: 'partnerChainEid is 30327, so slot 20 is the slot that packs it with mintActive'
+  for: [what, notes]
+- id: shut-flag-3
+  call: '0xf1ac84ff3ce0a8ecd19918c3cc4f0464cce8f380'
+  data: '0xdd1611fa00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001b'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: '0x914edb0f'
+  says: 'a mint call from another address reverts with MintNotActive at the block'
+  for: [what, evidence-3, notes]
+- id: shut-flag-owner
+  call: '0xf1ac84ff3ce0a8ecd19918c3cc4f0464cce8f380'
+  data: '0xdd1611fa00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001b'
+  from: '0x376d6db7fbd580d2e4cfd2a80d2d2550d561e9cd'
+  reverts_with: '0x8baa579f'
+  says: 'the same call from the owner passes the gate and stops at the signature check (InvalidSignature)'
+  for: [what, notes]
+- id: shut-setter
+  source: '0xf1ac84ff3ce0a8ecd19918c3cc4f0464cce8f380'
+  file: 'src/NononCrysalis.sol'
+  lines: [251, 253]
+  has: 'function enableMint() external onlyOwner { mintActive = true; }'
+  says: 'the owner can turn minting on with enableMint'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0xf1ac84ff3ce0a8ecd19918c3cc4f0464cce8f380'
+  fn: 'owner()(address)'
+  is: '0x376d6db7fbd580d2e4cfd2a80d2d2550d561e9cd'
+  says: 'the owner at the block'
+  for: [what, evidence-3, notes]
+- id: shut-owner-code
+  code: '0x376d6db7fbd580d2e4cfd2a80d2d2550d561e9cd'
+  is: delegation
+  target: '0x63c0c19a282a1b52b07dd5a65b58948a07dae32b'
+  says: 'the owner is an EIP-7702 account'
+  for: [what, notes]
+- id: shut-owner-nonce
+  nonce: '0x376d6db7fbd580d2e4cfd2a80d2d2550d561e9cd'
+  min: 136
+  says: 'the owner has sent transactions'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -81,18 +138,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25ac4-782a"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint checks ecrecover == stored signer (src/NononCrysalis.sol:338-340), no 1271; mintActive off at the block, enableMint and setSigner are onlyOwner and the owner is live"
+  claims: "7b3096a9d04f483b7b7756ab8f31b3a1a1aaca9e0901cd8f468b36a320855858"
 related: []
 ---
 
 ## What happens
 
-NononCrysalis checks an ECDSA signature in _verifySignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+NononCrysalis's mint checks the stored signer's ECDSA signature, and at the block mint is shut for everyone but the owner: minting is off. The owner can turn it on; then a signer that takes real code breaks mint. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_verifySignature](https://etherscan.io/address/0xf1ac84ff3ce0a8ecd19918c3cc4f0464cce8f380#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [setSigner](https://etherscan.io/address/0xf1ac84ff3ce0a8ecd19918c3cc4f0464cce8f380#code) changes the signer; only the owner can call it.
+- At the block minting is off for all but the owner; the owner can turn it on with [enableMint](https://etherscan.io/address/0xf1ac84ff3ce0a8ecd19918c3cc4f0464cce8f380#code).
 
 ## Reviewer notes
 
@@ -104,7 +168,7 @@ _verifySignature (src/NononCrysalis.sol, line 332) recovers a signer on line 338
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 38 transactions called the address in the 90 days before the block.
+- The signature path is dormant: mintActive (slot 20, the byte after partnerChainEid) is 0 at the block, so mint reverts with MintNotActive for every caller but the owner (line 88); the owner's own call still reaches the signature check. The owner, an EIP-7702 account that has sent transactions, can turn minting on with enableMint (line 251); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +176,4 @@ _verifySignature (src/NononCrysalis.sol, line 332) recovers a signer on line 338
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#510) states the shut signed path and how it reopens; migration notice and rating stand.

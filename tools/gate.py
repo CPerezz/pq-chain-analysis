@@ -59,6 +59,7 @@ import verify  # noqa: E402
 from verify_card import checked, claims, flaky, split, stamped  # noqa: E402
 
 WORK = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()) / "pq-gate"
+REPLAYS = verify.load_replays(verify.REPLAYS_DEFAULT) if verify.REPLAYS_DEFAULT.exists() else {}  # the study's published replay record
 # what a pull request may change and still merge without an owner: cards, the queue, decompiled code
 ALLOWED = re.compile(r"^(findings/[^/]+\.md|triage/[^/]+\.md|code/[^/]+\.sol|review/(state|ledger)/[^/]+\.tsv|review/added/[^/]+\.jsonl"
                      r"|review/held/.+)$")
@@ -363,7 +364,7 @@ def facts(new: dict[str, str], tries: int = TRIES) -> dict[str, str]:
     folder = WORK / f"files-{os.getpid()}"  # its own: two gates run at once in two clones (CPerezz:01a257f1, #920)
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
-    ctx = {"value": False, "names": True, "no_facts": False, "sources": WORK / "sources", "replays": {}}
+    ctx = {"value": False, "names": True, "no_facts": False, "sources": WORK / "sources", "replays": REPLAYS}
     out, todo = {}, sorted(new)
     for attempt in range(tries):
         again = []

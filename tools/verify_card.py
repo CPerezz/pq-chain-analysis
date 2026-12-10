@@ -69,6 +69,7 @@ import new_finding as nf  # noqa: E402
 import verify  # noqa: E402
 
 WORK = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()) / "pq-verify"  # outside the checkout: no CLAUDE.md
+REPLAYS = verify.load_replays(verify.REPLAYS_DEFAULT) if verify.REPLAYS_DEFAULT.exists() else {}  # the study's published replay record
 MODEL, EFFORT, CARD_SECONDS = "claude-sonnet-5-5", "xhigh", 2400
 NODE = os.environ.get("ETH_RPC_URL", "http://127.0.0.1:8545")  # your archive node, for verify.py and the node tool
 VIEM = "npm:viem@2.21.0"  # cached once by viem(): the node tool runs with --cached-only
@@ -381,7 +382,7 @@ def prepare(cid: str, path: str, text: str, code: dict[str, str], idx: dict, pat
     ev = folder(cid)
     (ev / "card.md").write_text(text, encoding="utf-8")
     rows = verify.verify_file(ev / "card.md", {"value": False, "names": True, "no_facts": False, "no_node": not node,
-                                               "sources": WORK / "sources", "replays": {}})
+                                               "sources": WORK / "sources", "replays": REPLAYS})
     head = split(text)[0]
     c = head.get("contract") or {}
     checks = [x for x in head.get("checks") or [] if isinstance(x, dict)]
