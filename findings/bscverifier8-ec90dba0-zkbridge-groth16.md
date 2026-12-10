@@ -1,10 +1,10 @@
 ---
 id: bscverifier8-ec90dba0-zkbridge-groth16
 format: 2
-title: 'zkBridge BSC 8-block verifier accepts proofs a broken BN254 setup could forge'
-status: candidate
+title: 'zkBridge BSC 8-block verifier trusts a BN254 setup classical computing breaks'
+status: confirmed
 severity: MEDIUM
-justification: 'A forged BN254 proof imports fake BSC blocks. MEDIUM: the updater owner can set another verifier or upgrade'
+justification: 'Fake BSC blocks pass once the setup is broken; the updater''s 3-of-5 Safe can point it at a new verifier'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -173,18 +173,50 @@ checks:
   says: an importBlock call to the updater that used this verifier succeeded
   for:
   - notes
+- id: oracle-verify-path
+  source: '0xdff54e8d2b31a197dc5859739e7177aa31fc3390'
+  file: contracts/oracle/ZkBridgeOracleV2.sol
+  line: 223
+  has: 'blockUpdater.checkBlockConfirmation(_blockHash, _receiptHash);'
+  says: the DVN's verification path asks this updater whether the BSC block and its receipt exist
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: blockverifier-1
+  call: '0x11732663d735db99569bd9fd19dc853fbea48696'
+  fn: blockVerifier(uint256)(address)
+  args:
+  - 1
+  is: '0xbf9720de605b7c3886bc151976a5140b1ae8a3e0'
+  says: the same updater uses the sibling 1-block verifier 0xbf9720de for 1-block proofs
+  for:
+  - notes
+
 sources:
 - who: "casparschwa:T-01a25d98-137a-768d-99b8-bb4cf039a682"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at block 26,588,000 and I re-read them independently: 4,380 bytes, no DELEGATECALL and only three STATICCALLs (precompiles 6, 7, 8), the four 1967/1822/beacon/ZOS slots zero, no upgrade selector, owner() and admin() revert, the BN254 modulus in the code, the four cited source lines, blockVerifier(8) here and blockVerifier(1) at the sibling, the 3-of-5 Safe, the DVN's checkBlockConfirmation call, the endpoint pointer, and the last import."
+  claims: "84d794d2385af29c3201ab5383b5e28a7e1e5d5922cf214c988f5376252e5773"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at block 26,588,000 and I re-read them: the four proxy slots zero, no DELEGATECALL and only three STATICCALLs (precompiles 6, 7, 8), no upgrade selector, owner() and admin() reverting, the BN254 modulus in the code, the four cited verifier lines, blockVerifier(8) here and (1) at the sibling, the 3-of-5 Safe, the DVN's checkBlockConfirmation call and the last import."
+  claims: "9607b55b12e5a17fcd40e5c07d56723a9e02d68221ce8d78519d7ef0f390f60c"
 related: []
 ---
 
 ## What happens
 
-This contract checks Groth16 proofs over BN254 for zkBridge's BSC block updater, which uses it for proofs of 8 blocks. Whoever breaks BN254's trusted setup, classically or with a quantum computer, can make it accept a false proof, so fake BSC blocks are imported and their receipts trusted.
+Whoever can break BN254's trusted setup, an attacker with that classical computing, can make this verifier accept a false proof. The BSC block updater takes a proof from anyone and stores the blocks it proves, so fake BSC blocks are imported and their receipts trusted.
 
 ## Evidence
 
@@ -196,25 +228,19 @@ This contract checks Groth16 proofs over BN254 for zkBridge's BSC block updater,
 
 ### Mechanism
 
-verifyProof(a,b,c,input) (line 179) range-checks the proof and one public input, builds vk_x with precompiles 6 and 7, and returns Pairing.pairing(-A, B, alfa1, beta2, vk_x, gamma2, C, delta2) (line 217) on precompile 8 (line 134) against verifyingKey() (lines 166-174). Whoever knows the setup trapdoor can prove any input. The BSC updater proxy 0x11732663 (BscBlockUpdater 0xbe0b942d) picks its verifier by the number of blocks in a proof (blockVerifier[blockSize], line 94); blockVerifier(8) is this contract. importBlock (line 84) is open to anyone and stores each block's receipt root once the proof verifies (line 99). The zkBridge LayerZero DVN 0x8ddf05f9 (eid 30102) and the zkBridge V1 endpoint 0xa8a4547b (chain id 3) both check BSC receipts against this updater. The verifier has no admin; the updater's owner, a Safe with threshold 3, can set another verifier (setVerifier, line 237), and the proxy admin 0xe16d201c can upgrade the updater: MEDIUM, like the 1-block sibling bscverifier1-bf9720de.
+verifyProof(a,b,c,input) (line 179) range-checks the proof and one public input, builds vk_x with precompiles 6 and 7, and returns Pairing.pairing(-A, B, alfa1, beta2, vk_x, gamma2, C, delta2) (line 217) on precompile 8 (line 134) against verifyingKey() (lines 166-174). Whoever knows the setup trapdoor can prove any input. The BSC updater proxy 0x11732663 (impl BscBlockUpdater 0xbe0b942d) picks its verifier by block count (blockVerifier[blockSize], line 94); blockVerifier(8) is this contract, blockVerifier(1) the sibling 0xbf9720de. importBlock (line 84) is open to anyone and stores each receipt root once the proof verifies (line 99). The LayerZero DVN 0x8ddf05f9 (impl ZkBridgeOracleV2 0xdff54e8d, eid 30102) and the V1 endpoint (impl ZKBridge 0x6eab43ce, chain id 3) both resolve their blockUpdaters entry to this updater, and the DVN's _verify (line 223) asks it checkBlockConfirmation before a packet verifies. The verifier has no admin; the updater's owner is a 3-of-5 Safe (0xa926f089, threshold 3, five owners, Safe 1.3.0) that can set another verifier (setVerifier, line 237), the proxy admin 0xe16d201c can upgrade the updater, and the DVN's setBlockUpdater (line 409) can repoint it: MEDIUM, like the confirmed 1-block sibling.
 
 ### Checks
 
-- eth_getCode at block 26,588,000: 4,380 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,588,000: no answer
-- Sourcify/Blockscout for 0xec90dba094b6523c0e37bd559d3c7cf91e701310: verified on Blockscout, name BscVerifier8
-- value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0; the funds a forged block reaches sit in the zkBridge V1 pool 0x89a56ff4 and in the apps that use the DVN (valued on the sibling card)
-- XATU traces, blocks 20,000,000 to 26,588,000: the only caller is the updater 0x11732663, 64 verifyProof calls from block 22,886,003 to 25,498,494 (tx 0x8a55d35c is the last); no importBlock since then, but the slot stays set and importBlock stays open, so the path is live.
+- Code at block 26,588,000: 4,380 bytes, no DELEGATECALL opcode (three STATICCALLs only, precompiles 6, 7 and 8), the four 1967/1822/beacon/ZOS slots zero, no upgrade selector, owner() and admin() revert, the BN254 modulus in the code; 0 ETH and no priced tokens, so a forged proof moves nothing from here but decides what the updater stores and the DVN accepts.
+- The four cited BscVerifier8.sol lines and the three BscBlockUpdaterNo.sol lines re-read at the block, as the checks show.
+- Use: traces to 26,588,000, the only caller is the updater, 64 verifyProof calls (22,886,003 to 25,498,494, tx 0x8a55d35c last); no importBlock since, but the slot stays set and importBlock stays open, so the path is live.
 - Pattern: a pairing check of a Groth16 proof against its setup (not a setup-free discrete-log check, not a BLS signature).
-
-### Questions
-
-- Which team runs it: verified source and the chain do not name it here.
-- Whether the circuit also checks BSC validators' signatures (which would add a signatures-in-a-proof issue on the updater): the circuit's source is not available.
+- Ruled out: a signature fallback, this is a proof system with no ERC-1271 path; another root issue for this address, the 1-block sibling and the DVN card are different contracts.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-10: judgment written for issue #708; proposed MEDIUM.
+- 2026-12-10: confirmed; project left empty because no verified source line and no call names the team, the product is zkBridge's.
+- 2026-12-10: the circuit's own checks (validator signatures among them) do not change this finding: a trapdoor forges a proof the verifier accepts whatever the circuit tests.
