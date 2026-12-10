@@ -454,7 +454,8 @@ def in_use(a: str, block: int, codes: set[str]) -> str | None:
 
 def accounts(path: Path) -> list[str]:
     text = path.read_text()
-    rows = list(csv.DictReader(text.splitlines(), delimiter="\t")) if text.startswith("address\t") else [{"address": x} for x in text.split()]
+    headed = text.split("\n", 1)[0].split("\t")[0].strip() == "address"  # a TSV, or a one-column list headed "address"
+    rows = list(csv.DictReader(text.splitlines(), delimiter="\t")) if headed else [{"address": x} for x in text.split()]
     return sorted({r["address"].strip().lower() for r in rows if r["address"].strip()})
 
 
@@ -670,6 +671,12 @@ def selftest() -> int:
         bad.append("a family given as a code hash does not mean that one code")
     if lists_dir({"study": ""}) != ROOT / "results" / "copies" or lists_dir({"study": "s"}) != ROOT / "studies" / "s" / "results" / "copies":
         bad.append("a card's list of copies is not published under its study, or under results/copies/ with none")
+    with tempfile.TemporaryDirectory() as d:
+        heads = {"headed list": "address\n0xAB\n0xcd\n", "headed TSV": "address\tusd\n0xAB\t1\n0xcd\t2\n", "plain list": "0xAB\n0xcd\n"}
+        for name, text in heads.items():
+            (Path(d) / "a.tsv").write_text(text)
+            if accounts(Path(d) / "a.tsv") != ["0xab", "0xcd"]:
+                bad.append(f"accounts() misread a {name}: {accounts(Path(d) / 'a.tsv')}")
     print("copies selftest: " + ("ok" if not bad else "FAILED" + "".join(f"\n  {b}" for b in bad)))
     return 1 if bad else 0
 
