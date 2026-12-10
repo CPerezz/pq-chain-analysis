@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: registerUser links an unlinked Stark key on one user admin's ecrecover signature (Users.sol 88, 104-105); isFrozen is true; tx 0x794d9532's signature recovers to that admin"
   claims: "bc1324ee8e5aca978666f86edcda8d12f05cb2a0e0a42b0d94e5691f1a0921f1"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at block 26,588,000 and each sentence is backed: registerUser links an unlinked Stark key on one user admin's ecrecover signature (Users.sol 88, 104-105), withdrawals pay strictGetEthKey (KeyGetters 30), the exchange is frozen and upgradeTo is notFrozen, the governor is dYdX's PriorityExecutor, and the one user admin's public key is on chain through a signature in a real registration. The remaining question, whether any unlinked key holds vault balances, is recorded as one no on-chain read answers, which is what keeps the entry a candidate."
+  claims: "56072a171346dfc61e00a2ef409b8f6a73e3250f8acd3f75d7ddffe9c938b0bd"
 related:
 - proxy-d54f502e-rotate-signer-before-migrating
 ---
@@ -197,27 +203,21 @@ This frozen StarkEx exchange pays a Stark key's escaped funds only to the addres
 
 ### Mechanism
 
-The dispatcher's subcontract 2 (storage) is 0x3fed7bf5, which holds registerUser. registerUser takes a Stark key only while no address is linked to it (line 88), recovers the signer of ("UserRegistration:", ethKey, starkKey) with ecrecover (line 104) and accepts it if isUserAdmin(signer) (line 105). The user's own Stark key does not sign. Withdrawals pay strictGetEthKey(ownerKey), which reverts for a key with no link (KeyGetters line 30). The exchange is frozen at the block, so a key not yet linked leaves only through an escape and this link. One user admin's key, once a quantum computer derives it from a signature it made, links every such key to the forger. The governor 0xa306989b (a contract) can upgrade only when the exchange is not frozen (upgradeTo is notFrozen, Proxy.sol:260); it is frozen at the block, so the fix needs an unfreeze (unFreezeTime 2025-10-30, already past) followed by the governor's upgrade.
+The dispatcher's subcontract 2 (storage) is 0x3fed7bf5, which holds registerUser. registerUser takes a Stark key only while no address is linked to it (line 88), recovers the signer of ("UserRegistration:", ethKey, starkKey) with ecrecover (line 104) and accepts it if isUserAdmin(signer) (line 105). The user's own Stark key does not sign. Withdrawals pay strictGetEthKey(ownerKey), which reverts for a key with no link (KeyGetters line 30). The exchange is frozen at the block, so a key not yet linked leaves only through an escape and this link. One user admin's key, once a quantum computer derives it from a signature it made, links every such key to the forger. The governor 0xa306989b (a contract) can upgrade only when the exchange is not frozen (upgradeTo is notFrozen, Proxy.sol:260); the unfreeze time (slot 5) is past, so the fix is an unfreeze and then dYdX's governance vote.
 
 ### Checks
 
-- eth_getCode at block 26,588,000: 5,879 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,588,000: no answer
-- Sourcify/Blockscout for 0xd54f502e184b6b739d7d27a6410a67dc462d69c8: verified, name Proxy
-- value at block 26,588,000: 0.00 ETH + 1 priced token = $453,175
-- Read at the block: the implementation, the subcontract slot, isFrozen, the governor and the upgrade delay (checks); registerEthAddress is not routed (NO_CONTRACT_FOR_FUNCTION), so the Stark-curve path of other StarkEx exchanges does not exist here.
-- User admins: XATU logs since block 11,000,000 hold one LogUserAdminAdded (0xa061d096, block 11,834,295) and no removal. It never sent a transaction, but its signatures ride in users' registerUser calls: the one in block 21,141,556 recovers to it, so its public key is on chain.
-- The governor 0xa306989b is dYdX's PriorityExecutor, so the fix is a dYdX governance vote.
-- Escaped balances: summing LogWithdrawalAllowed less LogWithdrawalPerformed from block 20,900,000 (the freeze is in block 21,079,005) leaves four Stark keys with a pending balance, all linked. What is still held in vaults not yet escaped, and under which keys, is in the exchange's off-chain state, not in this contract's storage.
+- Code at block 26,588,000: 5,879 bytes, verified (Sourcify, name Proxy); no EIP-1967/1822/beacon/ZeppelinOS slot and no EIP-1167 clone; owner() and admin() answer nothing; registerEthAddress is not routed, so other StarkEx exchanges' Stark-curve path does not exist here.
+- Value at the block: 0.00 ETH + one priced token = $453,175.
+- User admins: one LogUserAdminAdded (0xa061d096, block 11,834,295) since block 11,000,000 and no removal; the key never sent a transaction, but its signature in a user's registerUser call in block 21,141,556 recovers to it, so its public key is on chain.
+- Escaped balances: LogWithdrawalAllowed less LogWithdrawalPerformed from block 20,900,000 (the freeze is in block 21,079,005) leaves four Stark keys pending, all linked; unescaped vaults are in the exchange's off-chain state.
 
 ### History
 
-- 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
-- 2026-12-09: judgment written for issue #267.
-- 2026-12-10: open questions answered for #960 by casparschwa: one user admin, whose key a registration exposes on chain; the team is dYdX (its governor's source). Held funds under unlinked keys stay open, so the entry stays a candidate; MEDIUM unchanged.
+- 2026-12-08: scaffolded by tools/new_finding.py at block 26588000; judgment written for #267.
+- 2026-12-10: for #960 by casparschwa: one user admin, whose key a registration exposes on chain; the team is dYdX (its governor's source). Held funds under unlinked keys stay open; candidate kept, MEDIUM unchanged.
+- 2026-12-11: for #1019: the vault-balance question was tried again and no chain read answers it - the exchange is StarkPerpetual, whose vaults are an off-chain state commitment the proxy does not expose; the escape events leave four pending balances, all linked. The operator's state, or a rebuild from batch data not held, shows the rest. Question restated; candidate kept.
 
 ### Questions
 
-- Does any Stark key with no linked address still hold funds here? Every escaped balance pending at the block sits on a linked key; the rest is in vaults not yet escaped, whose owners only the exchange's state (rebuilt from its on-chain data) shows.
+- Does any Stark key with no linked address still hold funds here? Every escaped balance pending at the block sits on a linked key; the rest is in vaults not yet escaped, whose owners only the exchange's state shows. Tried for #1019: the proxy's and implementation's getters name no holder, the escape events cover only allowed withdrawals, and a rebuild needs batch data this swarm does not hold. The operator can answer in one line; nothing on chain can.

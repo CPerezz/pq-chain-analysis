@@ -137,6 +137,12 @@ checks:
   has: "if (current != bytes32(0)) revert SlotConflict();"
   says: the registry binds a slot's key once; a bound key cannot be replaced
   for: [evidence-2, notes]
+- id: supply-zero
+  call: "0x6a704e4cf233269a77fed8fea9fa2f311a114338"
+  fn: totalSupply()(uint256)
+  is: 0
+  says: no zXMR exists at the block, so no mint and no burn has happened
+  for: [notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -149,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: authorize checks a Schnorr signature by the registry's slot key via ecrecover (ZXMR.sol 77, 81, 126); claim mints leaves of authorized roots (88, 92); no owner or upgrade"
   claims: "f84792dd02631d3ce2f3343ca4dd1e6f967b91858edd5cb4ca6bc3d7f31d70a3"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at block 26,590,000 and the mint path is read from the verified source: authorize reads the slot's key from the registry, checks a Schnorr signature with one ecrecover, and claim mints only a leaf of an authorized root; the registry binds a key once and the token has no owner, proxy or upgrade. The undecided part is stated as a question, not as a claim: whether the custody nodes release XMR for a burn, which no chain read or source can show. The card is a candidate with that question sharpened and the searches recorded."
+  claims: "01e6fc982137b95b98bb4d27686a54e4b82e8d3288fb4e2984cd2d5e698ba660"
 related: []
 ---
 
@@ -170,16 +182,17 @@ Verified source (ZXMR.sol). authorize (75-85) reads the key bound to a slot in C
 
 ### Checks
 
-- Header facts from tools/new_finding.py at block 26,590,000; since then the token was verified on Sourcify (exact match, 2026-12-09), so its name and code are the verified ones. The one DELEGATECALL byte the scaffold saw is at offset 7,435 of 7,472, inside the metadata after the code. The token has no proxy slot, upgrade, or owner function.
-- The registry's verified source (CustodyRegistry, brought to Sourcify from Etherscan for this check): birth binds a slot's key once, signed by a quorum of the bonded roster with ecrecover; hop moves the roster.
-- Linked by ZFIStaking 0xb993...b101 (verified): setZxmr at block 26,494,129. Created at block 26,494,126 by 0x803b...bc6a, which also created the registry and staking.
-- Not checked: which key ids the registry holds; key id 0 holds none.
-
-### Questions
-
-- Do the custody nodes release XMR on Monero for a burn of zXMR? If they do, a forged mint followed by a burn takes what the clusters hold for others: pooled funds, from a token that cannot change, which could make it HIGH or CRITICAL rather than MEDIUM and then needs a reader of another model family. The Monero side is off this chain, and no verified source here pays for a burn.
+- Header facts from tools/new_finding.py at block 26,590,000; the token is verified on Sourcify (exact match, 2026-12-09). The one DELEGATECALL byte is at offset 7,435 of 7,472, inside the metadata. No proxy slot, upgrade or owner function.
+- The registry (CustodyRegistry, brought to Sourcify from Etherscan for this check): birth binds a slot's key once, signed by a quorum of the bonded roster with ecrecover; hop moves the roster. Linked by ZFIStaking 0xb993…b101: setZxmr at block 26,494,129; created at block 26,494,126 by 0x803b…bc6a.
+- Not checked: which key ids the registry holds; key id 0 holds none. totalSupply is 0 and the token has no transfers, so no mint and no burn has happened.
+- Searched for the Monero side (2026-12-11, for #1019): the three sources link nowhere; a GitHub repository search for zXMR, CustodyRegistry and Monero custody bridges returns no project of this deployment (the one zXMR repository is a design sketch for another chain); Blockscout has no project tag.
 
 ### History
 
-- 2026-12-09: reported; created at block 26,494,126, deployed after the study's snapshot (task #465).
-- 2026-12-10: the mint path is read from the verified source for #960 by casparschwa (authorize and claim), which answers the decompilation question; what a burn releases on Monero stays open, so the entry stays a candidate, MEDIUM proposed.
+- 2026-12-09: reported; created at block 26,494,126, after the study's snapshot (task #465).
+- 2026-12-10: the mint path is read from the verified source for #960 by casparschwa (authorize and claim); what a burn releases on Monero stays open, so the entry stays a candidate, MEDIUM proposed.
+- 2026-12-11: for #1019 a non-Claude reader looked for the release rule off chain and found no public node code or documentation, and no on-chain instance (supply 0, no transfers). The question is now one line for the team; the entry stays a candidate on it.
+
+### Questions
+
+- Do the custody nodes release XMR on Monero for a burn of zXMR? If they do, a forged mint followed by a burn takes what the clusters hold for others. No check can show it: the token has no supply and no transfers, the sources carry no link to node software, and no public repository matches this deployment, so the release rule lives with the team. A payout per burn makes a forged mint a theft of the clusters' pooled XMR (HIGH or CRITICAL); a check on the nodes' side before paying makes the exposure smaller.
