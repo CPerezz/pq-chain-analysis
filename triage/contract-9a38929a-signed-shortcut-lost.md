@@ -15,7 +15,7 @@ contract:
   name: "pcemainnettoken"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x9a38929ad09922ba09198cc2806f38267a130b71#code
   proxy_of:
   copies: 1
