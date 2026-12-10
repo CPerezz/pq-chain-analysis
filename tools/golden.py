@@ -39,6 +39,7 @@ CLAIM = ("false", "unproven")  # the classes that say a claim of the card is wro
 EXPECT = {"accept", "reject"}
 FIELDS = ("case", "src", "expect", "class", "commit", "path", "why")
 NEED = "fetch them with `uv run tools/golden.py --check --fetch` (a shallow clone has no history)"
+RUN_SECONDS = 1800  # one card through verify_card.py: its node reads and the reader's answer; a reader that gives none in this time did not run
 
 
 def git(*args: str) -> subprocess.CompletedProcess:
@@ -158,7 +159,8 @@ def materialize(dest: Path, cases: list[dict]) -> list[tuple[dict, Path]]:
     for c in cases:
         t = card(c)
         if t is None:
-            raise Missing(f"{c['case']}: {c['path']} is not at {c['commit'][:9]}; {NEED}")
+            hint = "" if git("cat-file", "-e", f"{c['commit']}^{{commit}}").returncode == 0 else f"; {NEED}"  # a typo'd path is no shallow clone
+            raise Missing(f"{c['case']}: {c['path']} is not at {c['commit'][:9]}{hint}")
         f = dest / (fname(c["case"]) + ".md")
         f.write_text(t, encoding="utf-8")
         out.append((c, f))
@@ -262,9 +264,12 @@ def run(reader: str, cases: list[dict], out: Path) -> int:
             print(e, file=sys.stderr)
             return 2
         for c, f in done:
-            p = subprocess.run([sys.executable, str(ROOT / "tools" / "verify_card.py"), "--card", str(f), "--reader", reader],
-                               cwd=ROOT, capture_output=True, text=True)
-            a = outcome(p.stdout, p.stderr, p.returncode)
+            try:
+                p = subprocess.run([sys.executable, str(ROOT / "tools" / "verify_card.py"), "--card", str(f), "--reader", reader],
+                                   cwd=ROOT, capture_output=True, text=True, timeout=RUN_SECONDS)
+                a = outcome(p.stdout, p.stderr, p.returncode)
+            except subprocess.TimeoutExpired:
+                a = {"verdict": "not run", "class": "", "reason": f"no answer in {RUN_SECONDS} seconds"}
             (out / (fname(c["case"]) + ".json")).write_text(json.dumps(a), encoding="utf-8")
             print(f"{c['case']}: {a['verdict']}", file=sys.stderr)
     return score(out, None, cases)
@@ -380,6 +385,10 @@ def selftest() -> int:
             (answers / (fname("1:x:before") + ".json")).write_text(junk)
             got, said = answer_of(answers, cases[0])
             assert got is None and why in said and judge(cases[0], got) == "not-run", (junk, got, said)
+        (answers / (fname("1:x:before") + ".json")).write_text(json.dumps({"verdict": "maybe"}))
+        assert answer_of(answers, cases[0])[1] == "not a verdict", "a dict that says nothing of a verdict says what it is"
+        (answers / (fname("1:x:before") + ".json")).write_text(json.dumps({"verdict": "not run", "reason": "refused by the reader"}))
+        assert answer_of(answers, cases[0])[1] == "refused by the reader", "a `not run` answer keeps its own reason"
         for case, a in everything.items():
             give(case, a)
 
@@ -433,7 +442,7 @@ def selftest() -> int:
             try:
                 materialize(t / "m", cases[:1])
             except Missing as e:
-                assert "1:x:before: findings/x.md is not at aaaaaaaaa" in str(e), e
+                assert "1:x:before: findings/x.md is not at aaaaaaaaa; fetch them" in str(e), e  # a commit this clone lacks: the fetch hint
             else:
                 raise AssertionError("a missing card was written")
             assert not list((t / "m").glob("*.md")), "no empty card file"
@@ -442,6 +451,46 @@ def selftest() -> int:
             assert code == 2 and not list((t / "o2").glob("*.json")), (code, text)
         args = argparse.Namespace(materialize=t / "m3", run=None, score=None, only="no-such-source", limit=None, out=t / "o3")
         assert shown(dispatch, None, args)[0] == 2 and not (t / "m3").exists(), "a typo'd --only"
+
+        # dispatch(): --run reaches run() with the selected cases and its exit code; --materialize and --run together are refused; --limit 0 says so
+        seen = []
+        with mock.patch.object(me, "run", lambda reader, cs, out: seen.append((reader, [c["case"] for c in cs], out)) or 7):
+            ran = argparse.Namespace(materialize=None, run="cmd:x", score=None, only="remains", limit=2, out=t / "o4")
+            assert shown(dispatch, None, ran)[0] == 7 and seen and seen[0][0] == "cmd:x" and len(seen[0][1]) == 2 and seen[0][2] == t / "o4", seen
+        both = argparse.Namespace(materialize=t / "m5", run="cmd:x", score=None, only=None, limit=None, out=t / "o5")
+        boom = AssertionError("--materialize with --run was accepted and dispatched")  # never a real run of 197 cards if the refusal regresses
+        with mock.patch.object(me, "run", side_effect=boom), mock.patch.object(me, "materialize", side_effect=boom):
+            try:
+                shown(dispatch, argparse.ArgumentParser(), both)
+            except SystemExit as e:
+                assert e.code == 2 and not (t / "m5").exists(), e
+            else:
+                raise AssertionError("--materialize with --run was accepted")
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            none = dispatch(None, argparse.Namespace(materialize=t / "m6", run=None, score=None, only=None, limit=0, out=t / "o6"))
+        assert none == 2 and "--limit 0" in err.getvalue() and "--only" not in err.getvalue(), err.getvalue()
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            dispatch(None, argparse.Namespace(materialize=t / "m6", run=None, score=None, only="zz", limit=None, out=t / "o6"))
+        assert "--only 'zz'" in err.getvalue(), err.getvalue()
+
+        # a typo'd path in a commit this clone has: no fetch hint (the history is there); a reader that gives no answer in time did not run
+        here = git("rev-parse", "HEAD").stdout.strip()
+        typo = {**cases[0], "commit": here, "path": "findings/no-such-card.md"}
+        try:
+            materialize(t / "m7", [typo])
+        except Missing as e:
+            assert "findings/no-such-card.md is not at" in str(e) and "fetch them" not in str(e), e
+        else:
+            raise AssertionError("a typo'd path was written")
+        def hangs(*a, **k):  # a reader that never answers: it times out only when run() asked for the time limit
+            assert k.get("timeout") == RUN_SECONDS, f"the reader run has no time limit: {k}"
+            raise subprocess.TimeoutExpired("verify_card.py", k["timeout"])
+        with mock.patch.object(me, "materialize", lambda d, cs: [(c, d / "x.md") for c in cs]), mock.patch.object(me, "history", lambda cs, fetch=False: []), \
+                mock.patch.object(subprocess, "run", hangs):
+            code, text = shown(run, "cmd:x", cases[:1], t / "o7")
+        assert code == 1 and "did not run: 1 of 1 cases" in text and f"no answer in {RUN_SECONDS} seconds" in text, text
     print("golden selftest passed")
     return 0
 
@@ -471,10 +520,12 @@ def main() -> int:
 
 
 def dispatch(ap: argparse.ArgumentParser, args: argparse.Namespace) -> int:
+    if args.materialize and args.run:
+        ap.error("give --materialize or --run, not both: --run materializes into a temporary folder")
     if args.materialize or args.run:
         cases = selected(args.only, args.limit)
         if not cases:
-            print(f"no case matches --only {args.only!r}", file=sys.stderr)
+            print(f"no case matches {'--only ' + repr(args.only) if args.only else '--limit ' + str(args.limit)}", file=sys.stderr)
             return 2
         if args.run:
             return run(args.run, cases, args.out)

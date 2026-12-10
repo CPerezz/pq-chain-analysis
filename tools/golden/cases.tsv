@@ -193,6 +193,7 @@ remains:chainjump-552252a4-sp1-proof:PQ-7	remains	accept		baf94609923816951d6dd2
 remains:smartvault-99469aa9-smart-vault-passkey:PQ-9	remains	accept		baf94609923816951d6dd210fe2fc582a216e143	findings/smartvault-99469aa9-smart-vault-passkey.md	one card of PQ-9 that 3 readers confirmed
 remains:balloonsx9-136b9e17-fixed-gas-recovery:PQ-14	remains	accept		baf94609923816951d6dd210fe2fc582a216e143	findings/balloonsx9-136b9e17-fixed-gas-recovery.md	one card of PQ-14 that 3 readers confirmed
 remains:tokennetwork-ea92bd48-signature-rechecked:PQ-15	remains	accept		baf94609923816951d6dd210fe2fc582a216e143	findings/tokennetwork-ea92bd48-signature-rechecked.md	one card of PQ-15 that 3 readers confirmed
+remains:paymentchannels-d60eea94-own-signature-only-exit:PQ-16	remains	accept		baf94609923816951d6dd210fe2fc582a216e143	findings/paymentchannels-d60eea94-own-signature-only-exit.md	one card of PQ-16 that 3 readers confirmed
 remains:auction-1e96524f-fixed-signer:PQ-17	remains	accept		baf94609923816951d6dd210fe2fc582a216e143	findings/auction-1e96524f-fixed-signer.md	one card of PQ-17 that 3 readers confirmed
 remains:bridge-a3a3e830-sender-gas-limits:PQ-18	remains	accept		baf94609923816951d6dd210fe2fc582a216e143	findings/bridge-a3a3e830-sender-gas-limits.md	one card of PQ-18 that 3 readers confirmed
 remains:factory-7e384ad1-entry-by-own-signature-only:PQ-21	remains	accept		baf94609923816951d6dd210fe2fc582a216e143	findings/factory-7e384ad1-entry-by-own-signature-only.md	one card of PQ-21 that 3 readers confirmed
