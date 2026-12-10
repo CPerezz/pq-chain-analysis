@@ -2,7 +2,7 @@
 id: mayanswift-c38e4e6a-guardian-signatures
 format: 2
 title: MayanSwift releases locked swap orders on forgeable Wormhole guardian keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged guardian signatures unlock every open order to any recipient; the fix needs Wormhole's guardians to move.
 category: quantum-exposure
@@ -48,6 +48,7 @@ checks:
   has: IWormhole public immutable wormhole;
   says: the core bridge address is fixed in the code
   for:
+  - action
   - upgradeable
   - notes
 - id: verify
@@ -117,6 +118,7 @@ checks:
   has: if(ecrecover(hash, sig.v, sig.r, sig.s) != guardianSet.keys[sig.guardianIndex]){
   says: the core bridge recovers each guardian signature with ecrecover
   for:
+  - action
   - what
   - evidence-2
   - justification
@@ -140,12 +142,54 @@ checks:
   for:
   - evidence-3
   - whose
+- id: gset-keys
+  call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
+  fn: getGuardianSet(uint32)((address[],uint32))
+  args:
+  - 7
+  is:
+  - - '0x5893B5A76c3f739645648885bDCcC06cd70a3Cd3'
+    - '0xfF6CB952589BDE862c25Ef4392132fb9D4A42157'
+    - '0x114De8460193bdf3A2fCf81f86a09765F4762fD1'
+    - '0x107A0086b32d7A0977926A205131d8731D39cbEB'
+    - '0x8C82B2fd82FaeD2711d59AF0F2499D16e726f6b2'
+    - '0x42579bFFbCF4276E290aB8E4C162bd4052b97970'
+    - '0x938f104AEb5581293216ce97d771e0CB721221B1'
+    - '0xF3ea0AD4FFB5a178AE4EBc21861651B25BdcbB91'
+    - '0x9D16870160e703324D057c3361c34C5beFBa2c34'
+    - '0x000aC0076727b35FBea2dAc28fEE5cCB0fEA768e'
+    - '0xAF45Ced136b9D9e24903464AE889F5C8a723FC14'
+    - '0xf93124b7c738843CBB89E864c862c38cddCccF95'
+    - '0xD2CC37A4dc036a8D232b48f62cDD4731412f4890'
+    - '0xDA798F6896A3331F64b48c12D1D57Fd9cbe70811'
+    - '0xaE565927Bb8dB25CD8Bf3e7BB663D70023e4Ea78'
+    - '0x3F851Ad586A47ceF8d04748f33ab0D71395f06b4'
+    - '0x178e21ad2E77AE06711549CFBB1f9c7a9d8096e8'
+    - '0x7899cEAB1DC961Dae9defDB7A4f521269a5448FC'
+    - '0x61D9800f9FCb4160FB0C6cf3A0902592bAC2B434'
+  - 0
+  says: guardian set 7 holds 19 keys and does not expire
+  for:
+  - what
+  - evidence-2
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unlockSingle verifies through the immutable core bridge with no pause check and pays the order; gset-keys and quorum show 13 of 19 guardians"
+  claims: "64dff824d1fb9854a247ced181a7a9465389ee7416a54136cc2715586f4882ed"
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unlockSingle verifies through the immutable core bridge with no pause check and pays the order; gset-keys and quorum show 13 of 19 guardians"
+  claims: "cbfb79001daee18691c2955e4654e30cf4384fa0707a92cb2828fa5eaf755f38"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---
@@ -170,7 +214,7 @@ unlockSingle and unlockBatch call wormhole.parseAndVerifyVM, require the emitter
 
 - eth_getCode at block 26,600,000: 23,669 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- not a proxy: the verified MayanSwift.sol has no upgrade function and no delegatecall, and wormhole is immutable (check immutable).
 - owner() and admin() at block 26,600,000: no answer
 - Sourcify/Blockscout for 0xc38e4e6a15593f908255214653d3d947ca1c2338: verified, name MayanSwift
 - value at block 26,600,000: 5.76 ETH + 5 priced tokens = $36,365
@@ -180,3 +224,5 @@ unlockSingle and unlockBatch call wormhole.parseAndVerifyVM, require the emitter
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-10: checked for #1403 against verified source; added the reads of the guards, the guardian set and the names noted in Checks.
+- 2026-12-10: checked for #1403 against verified source; added the guardian set read.
