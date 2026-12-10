@@ -1,0 +1,104 @@
+at	key	who	step	outcome	detail
+2026-12-10T17:52:49Z	rotate-signer-before-migrating|0x00a18e414fc59c2284d72b4bfdd0222bde3b1946	reader-64	take		
+2026-12-10T17:52:49Z	rotate-signer-before-migrating|0x4dc0ec57a63510ce42ad6bf92461754224169ed2	reader-64	take		
+2026-12-10T17:52:49Z	rotate-signer-before-migrating|0xc4df68e592245ca5202fe8b7c438d2b799820fc2	reader-64	take		
+2026-12-10T17:52:49Z	rotate-signer-before-migrating|0xca9bb3fcdfb455962ee284a189cbfc2262970b39	reader-64	take		
+2026-12-10T17:52:49Z	sender-gas-limits|0xb53977a70d755a56d3ce26926acb4c33f7861c61	reader-64	take		
+2026-12-10T17:52:49Z	sender-gas-limits|0xbc287b4843aa5f0985aa4694a3eda39ff0c59d0a	reader-64	take		
+2026-12-10T17:52:49Z	sender-gas-limits|0xc4df68e592245ca5202fe8b7c438d2b799820fc2	reader-64	take		
+2026-12-10T17:52:49Z	signed-shortcut-lost|0x0f5a3480b8af236e015ec87a7eb6d211497c49dd	reader-64	take		
+2026-12-10T17:52:49Z	signed-shortcut-lost|0x141043895e0dbd51b8e89a939a6d0a78bbff22b4	reader-64	take		
+2026-12-10T17:52:49Z	signed-shortcut-lost|0x3dc6e23ef6328dacc419d766eda3afd23b312888	reader-64	take		
+2026-12-10T17:52:49Z	signed-shortcut-lost|0x4cd0ea8b1bdb5ab9249d96ccf3d8a0d3ada2bc76	reader-64	take		
+2026-12-10T17:52:49Z	signed-shortcut-lost|0x6781d5631bfe47432b089e64e3eab3b6edd26177	reader-64	take		
+2026-12-10T17:55:20Z	signed-shortcut-lost|0x3dc6e23ef6328dacc419d766eda3afd23b312888	a-3dc6e23e	author	not-affected	not-affected
+2026-12-10T17:55:23Z	signed-shortcut-lost|0x141043895e0dbd51b8e89a939a6d0a78bbff22b4	a-14104389	author	not-affected	not-affected
+2026-12-10T17:55:46Z	rotate-signer-before-migrating|0xca9bb3fcdfb455962ee284a189cbfc2262970b39	a-ca9bb3fc	author	not-affected	not-affected
+2026-12-10T17:55:54Z	sender-gas-limits|0xbc287b4843aa5f0985aa4694a3eda39ff0c59d0a	a-bc287b48	author	not-affected	not-affected
+2026-12-10T17:55:54Z	signed-shortcut-lost|0x4cd0ea8b1bdb5ab9249d96ccf3d8a0d3ada2bc76	a-4cd0ea8b	author	finding	confirmed INFORMATIONAL PQ-19 as boonjinft-4cd0ea8b-signed-shortcut-lost
+2026-12-10T17:56:02Z	signed-shortcut-lost|0x6781d5631bfe47432b089e64e3eab3b6edd26177	a-6781d563	author	finding	confirmed INFORMATIONAL PQ-19 as stablecoinv1-6781d563-signed-shortcut-lost
+2026-12-10T17:56:06Z	signed-shortcut-lost|0x0f5a3480b8af236e015ec87a7eb6d211497c49dd	a-0f5a3480	author	not-affected	not-affected
+2026-12-10T17:56:26Z	rotate-signer-before-migrating|0x4dc0ec57a63510ce42ad6bf92461754224169ed2	a-4dc0ec57	author	not-affected	not-affected
+2026-12-10T17:56:43Z	sender-gas-limits|0xc4df68e592245ca5202fe8b7c438d2b799820fc2	a-c4df68e5	author	finding	candidate LOW PQ-18 as aegisminting-c4df68e5-sender-gas-limits
+2026-12-10T17:56:46Z	sender-gas-limits|0xb53977a70d755a56d3ce26926acb4c33f7861c61	a-b53977a7	author	finding	candidate LOW PQ-18 as attestationoracle-b53977a7-sender-gas-limits
+2026-12-10T17:56:47Z	rotate-signer-before-migrating|0x00a18e414fc59c2284d72b4bfdd0222bde3b1946	a-00a18e41	author	finding	confirmed INFORMATIONAL PQ-19 as hypernativeguard-00a18e41-signed-shortcut-lost
+2026-12-10T17:57:03Z	rotate-signer-before-migrating|0xc4df68e592245ca5202fe8b7c438d2b799820fc2	a-c4df68e5	author	finding	confirmed INFORMATIONAL PQ-17 as aegisminting-c4df68e5-rotate-signer-before-migrating
+2026-12-10T17:58:48Z	signed-shortcut-lost|0x3dc6e23ef6328dacc419d766eda3afd23b312888	r-3dc6e23e	refuter	agree	
+2026-12-10T17:59:16Z	rotate-signer-before-migrating|0x4dc0ec57a63510ce42ad6bf92461754224169ed2	r-4dc0ec57	refuter	agree	
+2026-12-10T17:59:16Z	signed-shortcut-lost|0x0f5a3480b8af236e015ec87a7eb6d211497c49dd	r-0f5a3480	refuter	agree	
+2026-12-10T17:59:31Z	signed-shortcut-lost|0x4cd0ea8b1bdb5ab9249d96ccf3d8a0d3ada2bc76	r-4cd0ea8b	refuter	agree	
+2026-12-10T17:59:32Z	sender-gas-limits|0xc4df68e592245ca5202fe8b7c438d2b799820fc2	r-c4df68e5	refuter	agree	
+2026-12-10T17:59:32Z	signed-shortcut-lost|0x6781d5631bfe47432b089e64e3eab3b6edd26177	r-6781d563	refuter	agree	
+2026-12-10T17:59:47Z	signed-shortcut-lost|0x141043895e0dbd51b8e89a939a6d0a78bbff22b4	r-14104389	refuter	agree	
+2026-12-10T17:59:49Z	rotate-signer-before-migrating|0xc4df68e592245ca5202fe8b7c438d2b799820fc2	r-c4df68e5	refuter	disagree	justification: 'Nothing breaks unless the signer's account takes real code' is false; the real mint 0x8a8e... fails OutOfGas under EIP-8151 with nobody migrating (sender's tight gas limit). Say only that the signer key needs rotating before it migrates, and file the gas-limit break separately as PQ-18.
+2026-12-10T17:59:53Z	sender-gas-limits|0xbc287b4843aa5f0985aa4694a3eda39ff0c59d0a	r-bc287b48	refuter	unsure	disproof: it rests on the absence of a replay of this address's own call 0xf2174c67, not on a run showing that call passes under EIP-8151; the sibling 0xdead8353 runs the same logic (only the self-address differs) for the same sender, selector and signer, with 9,396 gas spare against 10,002 here, and failed with gas unspent; replay 0xf2174c67 (eip8151 and eip8151_more_gas) before removing; the failing replay 0x863a71c8 still needs a card at 0xdead8353 itself, which this removal must not leave un
+2026-12-10T18:00:07Z	sender-gas-limits|0xb53977a70d755a56d3ce26926acb4c33f7861c61	r-b53977a7	refuter	agree	
+2026-12-10T18:00:10Z	signed-shortcut-lost|0x4cd0ea8b1bdb5ab9249d96ccf3d8a0d3ada2bc76	reader-64	reader	re-rated	BoonjiNft (verified): executeMetaTransaction lets a relayer act for a holder with the holder's ECDSA signature, no ERC-1271; direct transfer and approve stay open. PQ-19, INFORMATIONAL (re-rated from LOW), confirmed. Refuter agrees.
+2026-12-10T18:00:12Z	rotate-signer-before-migrating|0x00a18e414fc59c2284d72b4bfdd0222bde3b1946	r-00a18e41	refuter	agree	
+2026-12-10T18:00:12Z	signed-shortcut-lost|0x6781d5631bfe47432b089e64e3eab3b6edd26177	reader-64	reader	re-rated	JPYSC stablecoin proxy (verified): permit, transferWithAuthorization and receiveWithAuthorization accept ECDSA only, no ERC-1271; direct transfer and approve stay open; not paused. PQ-19, INFORMATIONAL (re-rated from LOW), confirmed. Refuter agrees.
+2026-12-10T18:00:13Z	sender-gas-limits|0xc4df68e592245ca5202fe8b7c438d2b799820fc2	reader-64	reader	kept	AegisMinting: a real depositIncome (gas limit 197,779, used 191,613) fails in the EIP-8151 replay on its sender's tight limit; the recovery gets all remaining gas, so a higher limit fixes it. PQ-18, LOW, candidate (no more-gas replay). Refuter agrees.
+2026-12-10T18:00:21Z	rotate-signer-before-migrating|0xca9bb3fcdfb455962ee284a189cbfc2262970b39	r-ca9bb3fc	refuter	agree	
+2026-12-10T18:00:43Z	sender-gas-limits|0xb53977a70d755a56d3ce26926acb4c33f7861c61	reader-64	reader	kept	Forest Road attestation oracle (verified): a real attestation (gas limit 157,875, 2,401 spare) reverts in the EIP-8151 replay because two recoveries cost about 6,200 more; ecrecover and the proxy's delegatecall forward all remaining gas, so a higher sender limit fixes it. PQ-18, LOW, candidate (no more-gas replay). Refuter agrees. The attester-with-code replay is a separate migration notice.
+2026-12-10T18:00:54Z	rotate-signer-before-migrating|0xc4df68e592245ca5202fe8b7c438d2b799820fc2	a-c4df68e5	author	finding	confirmed INFORMATIONAL PQ-17 as aegisminting-c4df68e5-rotate-signer-before-migrating
+2026-12-10T18:00:58Z	rotate-signer-before-migrating|0x00a18e414fc59c2284d72b4bfdd0222bde3b1946	reader-64	reader	moved	HypernativeGuard (verified): the keeper's ECDSA approval is lost if its account takes real code, but the keeper can approve the same Safe hash directly with approveHash. Moved from rotate-signer-before-migrating to signed-shortcut-lost (PQ-19), INFORMATIONAL, confirmed; dormant (pass-through mode, Safe guard slot empty), reopenable by keeper or Safe. Refuter agrees.
+2026-12-10T18:01:10Z	sender-gas-limits|0xbc287b4843aa5f0985aa4694a3eda39ff0c59d0a	a-bc287b48	author	question	question
+2026-12-10T18:01:16Z	rotate-signer-before-migrating|0xc4df68e592245ca5202fe8b7c438d2b799820fc2	reader-64	reader	re-rated	AegisMinting (verified): mint and redeem orders need an ECDSA signature from the trusted signer stored in config 0x90cc…db00; its owner, a live 3-of-5 Safe, replaces it with setTrustedSigner. PQ-17, INFORMATIONAL (re-rated from LOW), confirmed. Justification narrowed after the refuter (the sender's tight gas limit is the separate sender-gas-limits row).
+2026-12-10T18:01:34Z	sender-gas-limits|0xdead83536a77e49b16802d89790b5ebab64c97e1	reader-64	add		Proxy (implementation 0x4c86697d…) whose own signed call 0x863a71c8 fails in the EIP-8151 replay with 3,773 gas left of its limit; found while reviewing 0xbc287b48, which runs the same code with another implementation address.
+2026-12-10T18:01:40Z	signed-shortcut-lost|0x0f5a3480b8af236e015ec87a7eb6d211497c49dd	r-0f5a3480-2	refuter	agree	
+2026-12-10T18:01:40Z	signed-shortcut-lost|0x3dc6e23ef6328dacc419d766eda3afd23b312888	r-3dc6e23e-2	refuter	agree	
+2026-12-10T18:02:20Z	rotate-signer-before-migrating|0x4dc0ec57a63510ce42ad6bf92461754224169ed2	r-4dc0ec57-2	refuter	agree	
+2026-12-10T18:02:23Z	signed-shortcut-lost|0x141043895e0dbd51b8e89a939a6d0a78bbff22b4	r-14104389-2	refuter	agree	
+2026-12-10T18:03:03Z	rotate-signer-before-migrating|0xca9bb3fcdfb455962ee284a189cbfc2262970b39	r-ca9bb3fc-2	refuter	agree	
+2026-12-10T18:04:26Z	sender-gas-limits|0xbc287b4843aa5f0985aa4694a3eda39ff0c59d0a	r-bc287b48	refuter	agree	question-3: answerable now: 3,773 left is the 1/64 the proxy keeps at its delegatecall, so the implementation frame ran out of gas; this tx's effective margin is about 5,600, nearly the twin's, so the eip8151 replay will likely fail, but only the replay settles it; question-2: no recorded eip8151_more_gas run exists for the twin either, so 'passes with more gas' is unproven for the whole family
+2026-12-10T18:04:55Z	signed-shortcut-lost|0x3dc6e23ef6328dacc419d766eda3afd23b312888	reader-64	reader	removed	Not affected: FewTokenHook (Uniswap v4 hook, 1:1 wrapper) inherits no ERC20 and has no permit, nonces, DOMAIN_SEPARATOR or isValidSignature; its runtime has no STATICCALL or DELEGATECALL, so no ecrecover. The solmate ERC20 is only an interface. Two refuters agree.
+2026-12-10T18:04:56Z	signed-shortcut-lost|0x0f5a3480b8af236e015ec87a7eb6d211497c49dd	reader-64	reader	removed	Not affected: ForgeRewardsTokenV4 implementation, initializers disabled, supply 0. Its six EIP-1167 clones lose no act either: the only signed path, delegateBySig, can only make an account delegate to itself, which every token receiver already is (lines 46-57), and delegate() does it directly. Two refuters agree.
+2026-12-10T18:04:58Z	rotate-signer-before-migrating|0x4dc0ec57a63510ce42ad6bf92461754224169ed2	reader-64	reader	removed	Not affected at this address: PaymentGateway implementation, initializers locked (slot 0 = 255), no payment authorizer, payBatch reverts before any signature. Copy in use: proxy 0xdd825a2cd91968dcd2352250fa144304e005160a (implementation slot points here), added as its own row. Two refuters agree.
+2026-12-10T18:04:58Z	rotate-signer-before-migrating|0xdd825a2cd91968dcd2352250fa144304e005160a	reader-64	add		PaymentGateway proxy: implementation slot points to 0x4dc0ec57a63510ce42ad6bf92461754224169ed2; payment authorizer 0xcB033613…1f06, replaceable with setPaymentAuthorizer. The implementation row was removed as not in use.
+2026-12-10T18:04:59Z	signed-shortcut-lost|0x141043895e0dbd51b8e89a939a6d0a78bbff22b4	reader-64	reader	removed	Not affected at this address: Geno Coin implementation, initializers disabled, name empty, supply 0, direct upgradeToAndCall reverts (UUPSUnauthorizedCallContext). Copy in use: proxy 0xa797a0b99b887eba09552334d4d58d7246220c30 (EIP-1967 slot points here, supply ~4.48e12), added as its own row. Two refuters agree.
+2026-12-10T18:05:00Z	signed-shortcut-lost|0xa797a0b99b887eba09552334d4d58d7246220c30	reader-64	add		Geno Coin proxy: EIP-1967 slot points to 0x141043895e0dbd51b8e89a939a6d0a78bbff22b4; initialized, supply ~4.48e12; runs the same permit code. The implementation row was removed as not in use.
+2026-12-10T18:05:01Z	rotate-signer-before-migrating|0xca9bb3fcdfb455962ee284a189cbfc2262970b39	reader-64	reader	removed	Not affected: SuperDestinationValidator uses ECDSA only when the account's stored owner has no code or is an EIP-7702 delegation (SuperValidatorBase.sol 172); an owner with real code is checked as a Safe or through ERC-1271 (181-189). No key needs rotating. Two refuters agree.
+2026-12-10T18:05:02Z	sender-gas-limits|0xbc287b4843aa5f0985aa4694a3eda39ff0c59d0a	reader-64	reader	question	Not settled: whether this proxy's own signed call 0xf2174c67 fails under EIP-8151 on its sender's limit needs the eip8151 and eip8151_more_gas replays, which no tool here runs; its twin 0xdead8353 (same code, ~5,600 gas margin) fails, now its own row. Refuter agrees the question is the right one.
+2026-12-10T18:05:46Z	rotate-signer-before-migrating|0x14e0a1f310e2b7e321c91f58847e98b8c802f6ef	reader-64	take		
+2026-12-10T18:05:46Z	rotate-signer-before-migrating|0x33d136c1501709ee020d7a8ca56d44dacb15e227	reader-64	take		
+2026-12-10T18:05:46Z	rotate-signer-before-migrating|0x8bde7555329e96d22a733b506f31e796ca46feb8	reader-64	take		
+2026-12-10T18:05:46Z	rotate-signer-before-migrating|0xac21a795a233b52f0b8a8ddd61709f6802a0797b	reader-64	take		
+2026-12-10T18:05:46Z	rotate-signer-before-migrating|0xf775fc978969cef018baff9fa20c62eb6c9ec8bb	reader-64	take		
+2026-12-10T18:05:46Z	sender-gas-limits|0x0675509169e25134248563c675c15b62618cc479	reader-64	take		
+2026-12-10T18:05:46Z	sender-gas-limits|0xcf403d7117cf9544a40d04b27cb0200706fef690	reader-64	take		
+2026-12-10T18:05:46Z	signed-shortcut-lost|0x017a2da3b0a10cdc0c9c0bb3bf55ee3f6e4cd0bc	reader-64	take		
+2026-12-10T18:05:46Z	signed-shortcut-lost|0x040e6cc02712f38a8eb743cb65d942d498193d7e	reader-64	take		
+2026-12-10T18:05:46Z	signed-shortcut-lost|0x2d5d34cdbc5c66d1942bb132e628900d7a74afb4	reader-64	take		
+2026-12-10T18:05:46Z	signed-shortcut-lost|0x2fbc97054295b399e3332167682a06ff710efee5	reader-64	take		
+2026-12-10T18:05:46Z	signed-shortcut-lost|0x3805d01aae11c21c9b44fe027960b3474ec21d59	reader-64	take		
+2026-12-10T18:07:20Z	signed-shortcut-lost|0x6781d5631bfe47432b089e64e3eab3b6edd26177	reader-64	reopen		Card check: reviewer-note line numbers for the ERC-3009 recovery are wrong (ERC3009.sol 60-136).
+2026-12-10T18:07:32Z	signed-shortcut-lost|0x6781d5631bfe47432b089e64e3eab3b6edd26177	a-6781d563	author	finding	confirmed INFORMATIONAL PQ-19 as stablecoinv1-6781d563-signed-shortcut-lost
+2026-12-10T18:07:54Z	signed-shortcut-lost|0x6781d5631bfe47432b089e64e3eab3b6edd26177	reader-64	reader	re-rated	JPYSC stablecoin proxy (verified): permit, transferWithAuthorization and receiveWithAuthorization accept ECDSA only, no ERC-1271; direct transfer and approve stay open; not paused. PQ-19, INFORMATIONAL (re-rated from LOW), confirmed. Refuter agrees; reviewer-note line numbers fixed after the card check.
+2026-12-10T18:07:59Z	signed-shortcut-lost|0x3805d01aae11c21c9b44fe027960b3474ec21d59	a-3805d01a	author	not-affected	not-affected
+2026-12-10T18:08:06Z	signed-shortcut-lost|0x2fbc97054295b399e3332167682a06ff710efee5	a-2fbc9705	author	finding	candidate INFORMATIONAL PQ-19 as contract-2fbc9705-signed-shortcut-lost
+2026-12-10T18:08:09Z	signed-shortcut-lost|0x040e6cc02712f38a8eb743cb65d942d498193d7e	a-040e6cc0	author	not-affected	not-affected
+2026-12-10T18:08:16Z	signed-shortcut-lost|0x2d5d34cdbc5c66d1942bb132e628900d7a74afb4	a-2d5d34cd	author	not-affected	not-affected
+2026-12-10T18:08:21Z	rotate-signer-before-migrating|0xf775fc978969cef018baff9fa20c62eb6c9ec8bb	a-f775fc97	author	not-affected	not-affected
+2026-12-10T18:08:22Z	rotate-signer-before-migrating|0xac21a795a233b52f0b8a8ddd61709f6802a0797b	a-ac21a795	author	finding	confirmed INFORMATIONAL PQ-17 as tokenswapanddeposit-ac21a795-rotate-signer-before-migrating
+2026-12-10T18:08:22Z	sender-gas-limits|0xcf403d7117cf9544a40d04b27cb0200706fef690	a-cf403d71	author	not-affected	not-affected
+2026-12-10T18:08:41Z	rotate-signer-before-migrating|0x14e0a1f310e2b7e321c91f58847e98b8c802f6ef	a-14e0a1f3	author	not-affected	not-affected
+2026-12-10T18:09:00Z	sender-gas-limits|0x0675509169e25134248563c675c15b62618cc479	a-06755091	author	finding	candidate LOW PQ-18 as fastpaydisburser-06755091-sender-gas-limits
+2026-12-10T18:09:48Z	rotate-signer-before-migrating|0x33d136c1501709ee020d7a8ca56d44dacb15e227	a-33d136c1	author	finding	confirmed INFORMATIONAL PQ-17 as eternalstorageproxy-33d136c1-rotate-signer-before-migrating
+2026-12-10T18:11:29Z	rotate-signer-before-migrating|0x8bde7555329e96d22a733b506f31e796ca46feb8	a-8bde7555	author	finding	candidate INFORMATIONAL PQ-17 as contract-8bde7555-rotate-signer-before-migrating
+2026-12-10T18:11:29Z	signed-shortcut-lost|0x2fbc97054295b399e3332167682a06ff710efee5	r-2fbc9705	refuter	agree	
+2026-12-10T18:11:29Z	signed-shortcut-lost|0x3805d01aae11c21c9b44fe027960b3474ec21d59	r-3805d01a	refuter	agree	
+2026-12-10T18:11:36Z	rotate-signer-before-migrating|0xf775fc978969cef018baff9fa20c62eb6c9ec8bb	r-f775fc97	refuter	agree	
+2026-12-10T18:11:37Z	signed-shortcut-lost|0x017a2da3b0a10cdc0c9c0bb3bf55ee3f6e4cd0bc	a-017a2da3	author	finding	confirmed INFORMATIONAL PQ-19 as cfhelpersforwarder-017a2da3-signed-shortcut-lost
+2026-12-10T18:11:37Z	signed-shortcut-lost|0x2d5d34cdbc5c66d1942bb132e628900d7a74afb4	r-2d5d34cd	refuter	agree	
+2026-12-10T18:12:13Z	rotate-signer-before-migrating|0xac21a795a233b52f0b8a8ddd61709f6802a0797b	r-ac21a795	refuter	agree	
+2026-12-10T18:12:19Z	signed-shortcut-lost|0x2fbc97054295b399e3332167682a06ff710efee5	reader-64	reader	re-rated	deed.fun (DEED) token, unverified ERC20Permit: permit accepts only ECDSA recovering to the named owner (reverts 0x4b800e46), no ERC-1271; approve sets the same allowance directly. PQ-19, INFORMATIONAL (re-rated from LOW), candidate on bytecode. Refuter agrees.
+2026-12-10T18:12:26Z	rotate-signer-before-migrating|0x00a18e414fc59c2284d72b4bfdd0222bde3b1946	reader-64	file	moved	findings/hypernativeguard-00a18e41-signed-shortcut-lost.md
+2026-12-10T18:12:26Z	rotate-signer-before-migrating|0x4dc0ec57a63510ce42ad6bf92461754224169ed2	reader-64	file	removed	findings/paymentgateway-4dc0ec57-rotate-signer-before-migrating.md
+2026-12-10T18:12:26Z	rotate-signer-before-migrating|0xc4df68e592245ca5202fe8b7c438d2b799820fc2	reader-64	file	re-rated	findings/aegisminting-c4df68e5-rotate-signer-before-migrating.md
+2026-12-10T18:12:26Z	rotate-signer-before-migrating|0xca9bb3fcdfb455962ee284a189cbfc2262970b39	reader-64	file	removed	triage/eip-8151-rotate-signer-before-migrating.md
+2026-12-10T18:12:26Z	sender-gas-limits|0xb53977a70d755a56d3ce26926acb4c33f7861c61	reader-64	file	kept	findings/attestationoracle-b53977a7-sender-gas-limits.md
+2026-12-10T18:12:26Z	sender-gas-limits|0xc4df68e592245ca5202fe8b7c438d2b799820fc2	reader-64	file	kept	findings/aegisminting-c4df68e5-sender-gas-limits.md
+2026-12-10T18:12:26Z	signed-shortcut-lost|0x0f5a3480b8af236e015ec87a7eb6d211497c49dd	reader-64	file	removed	findings/forgerewardstokenv4-0f5a3480-signed-shortcut-lost.md
+2026-12-10T18:12:26Z	signed-shortcut-lost|0x141043895e0dbd51b8e89a939a6d0a78bbff22b4	reader-64	file	removed	findings/14104389-signed-shortcut-lost.md
+2026-12-10T18:12:26Z	signed-shortcut-lost|0x3dc6e23ef6328dacc419d766eda3afd23b312888	reader-64	file	removed	
+2026-12-10T18:12:26Z	signed-shortcut-lost|0x4cd0ea8b1bdb5ab9249d96ccf3d8a0d3ada2bc76	reader-64	file	re-rated	findings/boonjinft-4cd0ea8b-signed-shortcut-lost.md
+2026-12-10T18:12:26Z	signed-shortcut-lost|0x6781d5631bfe47432b089e64e3eab3b6edd26177	reader-64	file	re-rated	findings/stablecoinv1-6781d563-signed-shortcut-lost.md

@@ -63,6 +63,10 @@ candidate may leave fields empty and keep open questions: judge what it states.
    msg.sender twin, an owner or admin function doing the same act, a pause or end flag, a timed exit: timelock,
    delay, unstake, expiry, challenge period). Libraries only when a claim depends on them.
 5. A claim about state or a transaction the files do not settle: one `run` script.
+6. The state of the signed path. A card on a signed path must say whether that path is live, dormant or closed, from
+   the guards read at the block (AGENTS.md, rule 7). Reject it as `unproven` when its text says it did not read whether
+   the signed function can still run (a sale that ended, a cap reached, a window), or when a guard you can read says
+   the path is not running and the card does not say so. A card that states the state it read is not rejected for this.
 Stop at the first false or unproven claim. To accept, every claim must be settled.
 
 ## Answer
