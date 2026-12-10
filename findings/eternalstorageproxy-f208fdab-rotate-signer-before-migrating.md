@@ -292,7 +292,30 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-f208fdab, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-31, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: TokenBridge erc-to-erc foreign bridge for USDT: an EternalStorageProxy whose implementation,
+    0xa740d5eb (slot 8, unverified), matches the verified ForeignBridgeErcToErc 0x13bb76fe except the metadata hash;
+    its validator contract runs code matching the verified 0x08aa27d9. Withdrawals need one signature from the one
+    listed validator, 0x5951495c (no code, nonce 0, presumed live). The owner 0xd050d300 (no code, 37 transactions;
+    also the upgradeability owner of both proxies) can addValidator and then removeValidator. Re-rated LOW -> INFORMATIONAL
+    PQ-17. It holds 1.99 USDT. Whether it is still used is open: that needs its logs. Bytecode evidence, so a candidate.
+    The refuter agreed. No corrections. Filing waits on the code-status question for slot-8 proxies on #874.'
+- who: "reader-31"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, claude-sonnet-5-5: All checks pass. executeSignatures recovers with ecrecover and requires isValidator (ForeignBridgeErcToErc.sol:222-223) with no ERC-1271 path. Owner addValidator/removeValidator (BridgeValidators.sol:356-364) can replace the signer."
+  claims: "6b2f61a3ce4f907bbb340acf423f831082df99bb09e75b0ba27da8ce4997c1da"
 related: []
 ---
 
