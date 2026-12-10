@@ -1,0 +1,32 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 selector is not in the code",
+  "status": "ok",
+  "found": "absent in 13,708 bytes"
+ },
+ {
+  "id": "one-ecrecover",
+  "says": "ecrecover is called with all remaining gas",
+  "status": "ok",
+  "found": "present in 13,708 bytes"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the stored signer has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-eoa",
+  "says": "the owner is an EOA",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "token-unsold",
+  "says": "the launched token's whole supply is still in the launcher; nothing was bought",
+  "status": "ok",
+  "found": "1000000000000000000000000000"
+ }
+]

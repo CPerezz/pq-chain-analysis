@@ -1,0 +1,459 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A 2-of-3 ECDSA multisig wallet; an owner whose account takes real code can no longer sign for it until the owners replace that key.",
+  "how_bad": "A migration notice (INFORMATIONAL): nothing breaks unless an owner moves its account to code unprepared.",
+  "whose_money": "The wallet owners' own 0.001 ETH (about $2).",
+  "what_can_the_team_do": "Have two owners sign a change that replaces the owner's key before that owner migrates."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "Bytecode: each signature goes through OpenZeppelin tryRecover (STATICCALL to 0x01 with all gas), the recovered address must be in the owner mapping (slot 4, else 0x815e1d64), signers must be strictly ascending (else 0x9b57b0db), and fewer than threshold 2 reverts 0xe246dc63; 3 owners stored",
+   "checks": [
+    "notowner",
+    "toofew",
+    "threshold",
+    "count",
+    "sorted"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "The only signer check is ecrecover against the owner mapping; no ERC-1271 selector and no EXTCODESIZE branch near the recovery (the single EXTCODESIZE is in the SafeERC20 call helper), so an owner with code gets nothing back and stops counting",
+   "checks": [
+    "notowner",
+    "no1271",
+    "no1271l",
+    "gasrecover"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "Multicall3 getEthBalance gives 1e15 wei; nonce() is 0",
+   "checks": [
+    "eth",
+    "nonce"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "Same reads as what-1: non-owner signatures revert at the owner check, one signature reverts below the threshold of 2",
+   "checks": [
+    "notowner",
+    "toofew",
+    "threshold"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "The deployment block holds three OwnerAdded logs of this wallet, naming each of the three current owners; each owner has no code at the pinned block",
+   "checks": [
+    "deploy",
+    "added",
+    "log1",
+    "log2",
+    "log3",
+    "eoa1",
+    "eoa2",
+    "eoa3"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "Owners are the signing keys; replacing them is what the code allows (executeAddOwner/executeRemoveOwner via a signed self-call or the signed owner functions)",
+   "checks": [
+    "addself",
+    "remself"
+   ]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Threshold 2 of 3 owners; owner changes are self-only and so need two owner signatures",
+   "checks": [
+    "threshold",
+    "addother",
+    "ownerdirect",
+    "signedadd"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "Nothing fails under the change alone: the recovery forwards all gas (GAS STATICCALL), no fixed gas; only an owner migrating loses its say, which is a migration notice, INFORMATIONAL",
+   "checks": [
+    "gasrecover"
+   ]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17: a stored, replaceable set of ECDSA signers checked by ecrecover",
+   "checks": [
+    "addself",
+    "remself"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "executeAddOwner and executeRemoveOwner succeed only when the wallet calls itself, which execute does with two owner signatures; owners cannot call them directly",
+   "checks": [
+    "addself",
+    "remself",
+    "addother",
+    "ownerdirect",
+    "signedadd",
+    "signedrem"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "The 0.001 ETH sits in the owners' own wallet, which only owner signatures move",
+   "checks": [
+    "eth",
+    "own1",
+    "own2",
+    "own3"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No isValidSignature selector (either form) in the code; the only EXTCODESIZE sits in the token-call helper after a CALL, not in the signer check",
+   "checks": [
+    "no1271",
+    "no1271l"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "Not a proxy implementation: the dossier lists no proxy pointing here and no copies; the address holds its own owners, threshold and ETH"
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The three keys the owner mapping checks are set, are owners and have no code at the pinned block",
+   "checks": [
+    "own1",
+    "own2",
+    "own3",
+    "eoa1",
+    "eoa2",
+    "eoa3"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "executeAddOwner and executeRemoveOwner work when the wallet calls itself and refuse anyone else, including an owner directly",
+   "checks": [
+    "addself",
+    "remself",
+    "addother",
+    "ownerdirect"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The wallet is not paused, its nonce is 0 and its three owners are live plain accounts, so the signed path is open",
+   "checks": [
+    "paused",
+    "nonce",
+    "eoa1"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "Owner functions revert 0x30cd7471 for an owner calling directly; the other public functions are views, deadline-bound signed functions, or a helper (0x3d2031ce) that wraps a signed execute; the card claims no direct path",
+   "checks": [
+    "ownerdirect",
+    "addother"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "Signatures are consumed at once by execute with a nonce and deadline; no other party holds a signature that the contract checks later"
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "Not a rated PQ-15 finding; the card is a notice"
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The code at the address is the 15,143-byte runtime I disassembled; checks run against it directly, not a template",
+   "checks": [
+    "codesize",
+    "sorted"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "0.001 ETH held by this address alone (no copies), the owners' own wallet",
+   "checks": [
+    "eth"
+   ]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "No CREATE/CREATE2 in the runtime (the one CREATE byte is in the metadata) and no DELEGATECALL; the recovery happens here"
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "Not a gas finding; the recovery uses GAS STATICCALL"
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "The ecrecover STATICCALL forwards all remaining gas (GAS then STATICCALL), so the higher price breaks nothing; owners are plain accounts, so nothing fails without a migration",
+   "checks": [
+    "gasrecover",
+    "eoa1",
+    "eoa2",
+    "eoa3"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "sorted",
+   "bytecode": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "has": "9b57b0db",
+   "says": "the code has the error raised when signers are not in strictly ascending order, so one owner cannot count twice"
+  },
+  {
+   "id": "gasrecover",
+   "bytecode": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "has": "5afa",
+   "says": "the recovery's STATICCALL forwards all remaining gas (GAS then STATICCALL)"
+  },
+  {
+   "id": "codesize",
+   "code": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "is": "contract",
+   "bytes": 15143,
+   "says": "the address runs the 15,143-byte code that was read"
+  },
+  {
+   "id": "ownerdirect",
+   "call": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "fn": "executeAddOwner(address)(bool)",
+   "args": [
+    "0x00000000000000000000000000000000000000aa"
+   ],
+   "from": "0x68a0e10d7fd1a1c65342e7c10d00bc1cd98d2028",
+   "reverts_with": "0x30cd7471",
+   "says": "an owner calling executeAddOwner directly is refused"
+  },
+  {
+   "id": "log1",
+   "logs": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "topic": "0x994a936646fe87ffe4f1e469d3d6aa417d6b855598397f323de5b449f765f0c3",
+   "from": 22765883,
+   "to": 22765883,
+   "has": "68a0e10d7fd1a1c65342e7c10d00bc1cd98d2028",
+   "says": "the deployment added owner 0x68a0e10d"
+  },
+  {
+   "id": "log2",
+   "logs": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "topic": "0x994a936646fe87ffe4f1e469d3d6aa417d6b855598397f323de5b449f765f0c3",
+   "from": 22765883,
+   "to": 22765883,
+   "has": "3bced9c923c6ed6c9527927e63db132238602076",
+   "says": "the deployment added owner 0x3bced9c9"
+  },
+  {
+   "id": "log3",
+   "logs": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "topic": "0x994a936646fe87ffe4f1e469d3d6aa417d6b855598397f323de5b449f765f0c3",
+   "from": 22765883,
+   "to": 22765883,
+   "has": "887e46bf6a6b9222d82cd709ebf679009655a680",
+   "says": "the deployment added owner 0x887e46bf"
+  },
+  {
+   "id": "added",
+   "logs": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "topic": "0x994a936646fe87ffe4f1e469d3d6aa417d6b855598397f323de5b449f765f0c3",
+   "from": 22765883,
+   "to": 22765883,
+   "count": 3,
+   "says": "the deployment block holds three OwnerAdded events of this wallet"
+  },
+  {
+   "id": "addother",
+   "call": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "fn": "executeAddOwner(address)(bool)",
+   "args": [
+    "0x00000000000000000000000000000000000000aa"
+   ],
+   "from": "0x0000000000000000000000000000000000000002",
+   "reverts_with": "0x30cd7471",
+   "says": "executeAddOwner refuses any caller but the wallet itself"
+  },
+  {
+   "id": "addself",
+   "call": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "fn": "executeAddOwner(address)(bool)",
+   "args": [
+    "0x00000000000000000000000000000000000000aa"
+   ],
+   "from": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "is": true,
+   "says": "executeAddOwner adds an owner when the wallet calls itself"
+  },
+  {
+   "id": "count",
+   "call": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "data": "0x0db02622",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000003",
+   "says": "the owner count (selector 0x0db02622, incremented by executeAddOwner) is 3"
+  },
+  {
+   "id": "deploy",
+   "tx": "0xc600e9963ea87ba0068c32f55f141892c45a9e2c1f02c0fefc4aee581d78d397",
+   "ok": true,
+   "says": "the transaction that deployed the wallet and added its three owners succeeded"
+  },
+  {
+   "id": "eoa1",
+   "code": "0x68a0e10d7fd1a1c65342e7c10d00bc1cd98d2028",
+   "is": "empty",
+   "says": "owner 0x68a0e10d has no code"
+  },
+  {
+   "id": "eoa2",
+   "code": "0x3bced9c923c6ed6c9527927e63db132238602076",
+   "is": "empty",
+   "says": "owner 0x3bced9c9 has no code"
+  },
+  {
+   "id": "eoa3",
+   "code": "0x887e46bf6a6b9222d82cd709ebf679009655a680",
+   "is": "empty",
+   "says": "owner 0x887e46bf has no code"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f"
+   ],
+   "is": 1000000000000000,
+   "says": "the wallet holds 0.001 ETH"
+  },
+  {
+   "id": "no1271",
+   "selector": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the code has no ERC-1271 selector"
+  },
+  {
+   "id": "no1271l",
+   "selector": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "fn": "isValidSignature(bytes,bytes)",
+   "absent": true,
+   "says": "the code has no legacy ERC-1271 selector"
+  },
+  {
+   "id": "nonce",
+   "call": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "fn": "nonce()(uint256)",
+   "is": 0,
+   "says": "the wallet's signed-call nonce is 0"
+  },
+  {
+   "id": "notowner",
+   "call": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "data": "0xde7a837c00000000000000000000000099c9542413a100bc5a4fbc787ea81b6b47e5a28f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000174876e7ff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000002449060cf300000000000000000000000000000000000000000000000000000000000000aa000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000410f7ab7fdc86593590dfcf2e79ffe37056ed62d7191979e42979d39942847fbb904f14566b0640bb3c10128294cda733f61fa74f3dc846979c55115e92b0a1b751b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000410f7ab7fdc86593590dfcf2e79ffe37056ed62d7191979e42979d39942847fbb904f14566b0640bb3c10128294cda733f61fa74f3dc846979c55115e92b0a1b751b00000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "0x815e1d64",
+   "says": "execute with two signatures from a key that is not an owner reverts with error 0x815e1d64 at the owner check"
+  },
+  {
+   "id": "own1",
+   "call": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "fn": "isOwner(address)(bool)",
+   "args": [
+    "0x68a0e10d7fd1a1c65342e7c10d00bc1cd98d2028"
+   ],
+   "is": true,
+   "says": "0x68a0e10d is an owner"
+  },
+  {
+   "id": "own2",
+   "call": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "fn": "isOwner(address)(bool)",
+   "args": [
+    "0x3bced9c923c6ed6c9527927e63db132238602076"
+   ],
+   "is": true,
+   "says": "0x3bced9c9 is an owner"
+  },
+  {
+   "id": "own3",
+   "call": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "fn": "isOwner(address)(bool)",
+   "args": [
+    "0x887e46bf6a6b9222d82cd709ebf679009655a680"
+   ],
+   "is": true,
+   "says": "0x887e46bf is an owner"
+  },
+  {
+   "id": "paused",
+   "call": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "fn": "paused()(bool)",
+   "is": false,
+   "says": "the wallet is not paused"
+  },
+  {
+   "id": "remself",
+   "call": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "fn": "executeRemoveOwner(address)(bool)",
+   "args": [
+    "0x68a0e10d7fd1a1c65342e7c10d00bc1cd98d2028"
+   ],
+   "from": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "is": true,
+   "says": "executeRemoveOwner removes an owner when the wallet calls itself"
+  },
+  {
+   "id": "signedadd",
+   "call": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "data": "0x1a59179d00000000000000000000000000000000000000000000000000000000000000aa000000000000000000000000000000000000000000000000000000174876e7ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000410f7ab7fdc86593590dfcf2e79ffe37056ed62d7191979e42979d39942847fbb904f14566b0640bb3c10128294cda733f61fa74f3dc846979c55115e92b0a1b751b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000410f7ab7fdc86593590dfcf2e79ffe37056ed62d7191979e42979d39942847fbb904f14566b0640bb3c10128294cda733f61fa74f3dc846979c55115e92b0a1b751b00000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "0x815e1d64",
+   "says": "the signed owner function 0x1a59179d (an address, a deadline, signatures) runs the same owner check"
+  },
+  {
+   "id": "signedrem",
+   "call": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "data": "0xc9e85d4000000000000000000000000068a0e10d7fd1a1c65342e7c10d00bc1cd98d2028000000000000000000000000000000000000000000000000000000174876e7ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000410f7ab7fdc86593590dfcf2e79ffe37056ed62d7191979e42979d39942847fbb904f14566b0640bb3c10128294cda733f61fa74f3dc846979c55115e92b0a1b751b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000410f7ab7fdc86593590dfcf2e79ffe37056ed62d7191979e42979d39942847fbb904f14566b0640bb3c10128294cda733f61fa74f3dc846979c55115e92b0a1b751b00000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "0x815e1d64",
+   "says": "the signed owner function 0xc9e85d40 (an address, a deadline, signatures) runs the same owner check"
+  },
+  {
+   "id": "threshold",
+   "call": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "fn": "threshold()(uint256)",
+   "is": 2,
+   "says": "two signatures are needed"
+  },
+  {
+   "id": "toofew",
+   "call": "0x99c9542413a100bc5a4fbc787ea81b6b47e5a28f",
+   "data": "0xde7a837c00000000000000000000000099c9542413a100bc5a4fbc787ea81b6b47e5a28f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000174876e7ff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000002449060cf300000000000000000000000000000000000000000000000000000000000000aa000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000410f7ab7fdc86593590dfcf2e79ffe37056ed62d7191979e42979d39942847fbb904f14566b0640bb3c10128294cda733f61fa74f3dc846979c55115e92b0a1b751b00000000000000000000000000000000000000000000000000000000000000",
+   "reverts_with": "0xe246dc63",
+   "says": "execute with one signature, below the threshold, reverts with error 0xe246dc63"
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "cold_read": {
+  "what_is_wrong": "createToken accepts a launch only with an ECDSA signature recovered to the one stored signer; if that signer's account takes real code, recovery fails and launches stop",
+  "how_bad": "INFORMATIONAL notice: nothing breaks unless the signer migrates, and the owner can replace the signer first",
+  "whose_money": "the operator's: 0.001 ETH of collected fees",
+  "what_can_the_team_do": "the owner calls setSigner with a new key before the signer's account moves to real code"
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Disassembly of createToken (0xf8848346): EIP-712 digest, OZ tryRecover (STATICCALL to precompile 1 at 0x1d9a), recovered address compared with slot 6 at 0x2a6-0x2b8, mismatch jumps to the 'invalid signature' revert at 0x690; both CREATEs (0x32d, 0x668) come after that check; only one ecrecover in the code", "checks": ["one-ecrecover", "signer-eoa"]},
+  {"part": "what-2", "holds": true, "why": "An empty recovery gives address 0 (tryRecover then reverts ECDSAInvalidSignature) or a mismatch with slot 6; setSigner (owner-only) writes slot 6, so a new key restores launches; a 7702 delegation still recovers", "checks": ["one-ecrecover"]},
+  {"part": "evidence-1", "holds": true, "why": "Bytes of the compare against slot 6 and the revert text are in the runtime code at the offsets I read in the disassembly", "checks": []},
+  {"part": "evidence-2", "holds": true, "why": "The July 2024 tx succeeded, slot 6 held 0x2ac0…ad58 at that block, and the dossier's recoveries list that same address for that block", "checks": []},
+  {"part": "evidence-3", "holds": true, "why": "setSigner succeeds from the owner and reverts OwnableUnauthorizedAccount for the signer; the owner is an EOA with nonce 34", "checks": ["owner-eoa"]},
+  {"part": "title", "holds": true, "why": "A token launcher (createToken deploys a token and a bonding curve); launches stop if the signer takes code", "checks": []},
+  {"part": "justification", "holds": true, "why": "Breaks only when the signer migrates; owner is live and can call setSigner", "checks": []},
+  {"part": "severity", "holds": true, "why": "Migration notice: nothing fails under the change with nobody migrating (ecrecover gets all remaining gas, no fixed gas amount), so INFORMATIONAL", "checks": ["one-ecrecover"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: recovered address compared with a stored, setter-replaceable key", "checks": []},
+  {"part": "action", "holds": true, "why": "setSigner is owner-only and writes slot 6; the owner is a live EOA", "checks": ["owner-eoa"]},
+  {"part": "whose", "holds": true, "why": "ETH balance equals etherFeeBalance (0.001 ETH), withdrawable only by the owner; the launched token's whole supply sits in the contract unsold, so no user ETH is in the curve and that token is unpriced", "checks": ["token-unsold"]},
+  {"part": "facts", "holds": true, "why": "eip712Domain names the contract ParlayCoreSimple", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No ERC-1271 selector in the code; the only recovery path is OZ ECDSA tryRecover compared with slot 6", "checks": ["no-1271"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy implementation: scan.implementation_of is empty, the address holds its own state (owner, signer, fees) and launched a token itself"},
+  "key-state": {"result": "tried-holds", "note": "The stored signer 0x2ac0…ad58 is set, has no code, and is the address the code compares with (slot 6, signer())", "checks": ["signer-eoa"]},
+  "setter": {"result": "tried-holds", "note": "setSigner writes slot 6 and is callable by the owner, a live EOA (nonce 34)", "checks": ["owner-eoa"]},
+  "path-closed": {"result": "tried-holds", "note": "createToken has only per-request guards (deadline, per-caller nonce, msg.value); no pause flag before the signature check; the card's Activity line states 0 transactions in 90 days", "checks": ["one-ecrecover"]},
+  "direct-path": {"result": "tried-holds", "note": "Both CREATE sites (0x32d, 0x668) are in createToken after the slot-6 compare; no other function deploys a token", "checks": ["one-ecrecover"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "A launch signature is checked when the requester submits it and pays; nobody has acted on it before, so a voided unsubmitted signature costs nobody funds"},
+  "taken-back": {"result": "does-not-apply", "note": "Not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "I disassembled the runtime code at this address at the block; the card's mechanism matches it", "checks": ["one-ecrecover"]},
+  "value-whose": {"result": "tried-holds", "note": "$2 is the 0.001 ETH held by this address only (copies: none), equal to the owner-withdrawable fee balance", "checks": ["token-unsold"]},
+  "children": {"result": "tried-holds", "note": "The ecrecover is in this contract's createToken; deployed tokens are created after the check", "checks": ["one-ecrecover"]},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; ecrecover is called with GAS (all remaining)"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "The single ecrecover passes all remaining gas (PUSH1 1 GAS STATICCALL), so the higher price breaks nothing with nobody migrating", "checks": ["one-ecrecover"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "no-1271", "bytecode": "0xe6619ce735732e6e6f5a06b738b6075066f40125", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is not in the code"},
+  {"id": "one-ecrecover", "bytecode": "0xe6619ce735732e6e6f5a06b738b6075066f40125", "has": "60015afa", "says": "ecrecover is called with all remaining gas"},
+  {"id": "signer-eoa", "code": "0x2ac054fd7760160a8087262f4a1d228b6292ad58", "is": "empty", "says": "the stored signer has no code at the block"},
+  {"id": "owner-eoa", "code": "0x4000e0ecb37a3917b93f82cea2dcf0052da480ed", "is": "empty", "says": "the owner is an EOA"},
+  {"id": "token-unsold", "call": "0x0d8403d46e475e1f0d96409d4b76cb09771bd705", "fn": "balanceOf(address)(uint256)", "args": ["0xe6619ce735732e6e6f5a06b738b6075066f40125"], "is": 1000000000000000000000000000, "says": "the launched token's whole supply is still in the launcher; nothing was bought"}
+ ]
+}
