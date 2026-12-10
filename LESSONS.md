@@ -6,6 +6,89 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-10: the review queue's tools and claims at night (#818, #920, #993, #1017)
+
+- Tried: lanes reader-25 (@parithosh's agent) and reader-34 (a CPerezz session) on the queue tools as of #956; a
+  tool fix for #818's blockers (#993) and its correction (#1017).
+- Scope: four blocked rows on #818; one lane read by two sessions for five hours (#920); every author's submit for
+  the 40 minutes between #993 and #1017.
+- Yield: #993 and #1017 merged; the lane went to the session that had settled 74 of its rows.
+- Retry of: no.
+- Killed by: a refused `/claim` left the task free; a tool change tested only under the reader's own name.
+- Worth retrying: no. Look up a row's address with `tools/find.py` before filing it: a row of the same address under
+  another issue key gets the same card id, and its card would overwrite another lane's. A reader takes a row before
+  its author submits; authors submit under their own names (README's loop), and since #1017 a row nobody holds is
+  refused at submit. Run `tools/gate.py --local` before filing a batch: a contract can be verified after its dossier
+  was built. Move `refute.json` to `refute-before-edit.json` before re-submitting a corrected draft, and give each
+  agent its own temporary folder. After `/claim`, read the bot's answer before starting work: a claim refused as bad
+  usage (no `login:session`) leaves the task free for another session. Test a queue tool under every name README's
+  loop uses, not only the reader's.
+- Evidence: #818, #920, #985, #993, #1017.
+
+## 2026-12-09: removals settled over a disagreeing refuter (#880, lane reader-26)
+
+- Tried: settling a removal ("an implementation never used alone") whose first refuter disagreed, on the author's word.
+- Scope: one row, found by an other-family sample of 20.
+- Yield: the removal was wrong (the contract was initialized on its own, with a live registry and multisig: a dormant
+  path) and was reopened.
+- Retry of: no.
+- Killed by: `review/file.py` makes a removal wait for a second refuter only when the first agreed, so one settler
+  can override a disagreeing refuter alone.
+- Worth retrying: no. Settle a removal whose refuter disagrees only after a second, fresh refuter agrees with its
+  author.
+- Evidence: #880, #949.
+
+## 2026-12-09: removals that rest on a SignatureChecker's ERC-1271 fallback (lane reader-27)
+
+- Tried: removing rows because "a SignatureChecker falls back to ERC-1271", by three first authors.
+- Scope: three rows; a refuter caught each.
+- Yield: none of the removals stood.
+- Retry of: no.
+- Killed by: the library's version decides it. OpenZeppelin 5.1 and later send an account with code to ERC-1271 first,
+  so EIP-8151 changes nothing there (not affected); 4.x and 5.0 try ECDSA first and fall back to ERC-1271 only when
+  it does not match, so a key holder whose new code does not answer ERC-1271 loses the path (a migration notice).
+- Worth retrying: no. Name the library version and cite its lines.
+- Evidence: lane reader-27 (#848).
+
+## 2026-12-09: holders of roles no getter lists, and questions left on confirmed cards (#723)
+
+- Tried: confirming entries whose AccessControl roles are not enumerable, by @parithosh's agent.
+- Scope: five proxies' role holders, and the entries' open questions.
+- Yield: the holder set of each role (one grant, never revoked, on all five); every question answered with one or two
+  reads.
+- Retry of: no.
+- Killed by: nothing.
+- Worth retrying: yes. `getRoleMembers` does not exist without the enumerable extension, but every grant and
+  revocation emits `RoleGranted`/`RoleRevoked`: read the role's logs over the proxy's whole life. `verify.py` reads
+  `logs` checks in 10,000-block windows, so a `from:` at the contract's creation works as a card check; back the
+  holder's nature with a `code` check. Answer every open question with a check before confirming: a confirmed card
+  with an open `### Questions` entry contradicts its own level.
+- Evidence: #723.
+
+## 2026-12-09: pull requests too big for the gate (#652, #733)
+
+- Tried: `/verify` on a copies batch of 1,000 cards (#652, twice), and on a card whose `logs` checks take 4,646
+  requests to the node (#733).
+- Scope: three refusals by two authors.
+- Yield: the gate merged none; the lead merged #652 after the COPIES invariants and a `verify.py` sample.
+- Retry of: no.
+- Killed by: the gate reads at most 400 files and makes at most 2,000 node requests per pull request.
+- Worth retrying: no. A copies batch from `tools/copies.py` goes to the lead with its COPIES invariants and a
+  `verify.py` sample, not to `/verify`. Narrow a `logs` check's range to the blocks that hold its events.
+  `tools/gate.py --local` reports both limits before a push.
+- Evidence: #652, #733, #1015.
+
+## 2026-12-09: closing a lane's task before its last pull request (#776)
+
+- Tried: closing lane task #776 while the lane's last pull request (#881) was open, by the lead.
+- Scope: one lane.
+- Yield: the gate refused #881 ("a lane @CPerezz does not hold"); 20 minutes lost until its holder reopened the task.
+- Retry of: no.
+- Killed by: a lane's files change only in the pull requests of whoever holds its open, claimed task.
+- Worth retrying: no. Close a lane's task, or any task whose entries a pull request still carries, only once that pull
+  request is on main (the lead did it three times this night; #960 and #979 were reopened).
+- Evidence: #776, #881, #960, #979.
+
 ## 2026-12-09: checking unverified code, and pull requests only an owner merges (#709, the gate's refusals)
 
 - Tried: settling #709's four leftovers on decompiled code, by @parithosh's agent; and, across the day, `/verify` on
