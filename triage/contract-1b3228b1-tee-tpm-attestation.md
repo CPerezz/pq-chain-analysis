@@ -221,7 +221,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a25d61-1e56-72e4-bef2-9c8d7d98af13, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: TpmAttestation takes an AK only from a chain ending at the pinned root (CertChainRegistry 385-391) and checks RSA links (LibX509Verify 69-78); one AddCA log; 18 quotes"
+  claims: "8b53e1ce0fd6377f71539ece2d340bf3b832db6b12b8997bf886b5d8f6858685"
 related: []
 ---
 
@@ -239,7 +245,7 @@ This gate returns the measurement hash that admits a TEE prover, after checking 
 
 ### Mechanism
 
-Standard EIP-1967 proxy over the unverified implementation 0xe0e862f2…, heimdall 0.9.2 decompile (linked): entry 0x1a39c807, verifyTpmQuote 0x1e350f49, checkPcrMeasurements 0x29a061f5, toFinalMeasurement 0xd357cb6b, owner-gated updateDependencies 0xd1e71a28 (writes the verifier slots), UUPS upgradeTo 0x3659cfe6. DCAP call site: PUSH4 1c6c2405, PUSH1 e1, SHL = selector 0x38d8480a verifyAndAttestOnChain(bytes).
+EIP-1967 proxy over the unverified 0xe0e862f2… (heimdall decompile, linked): entry, verifyTpmQuote, checkPcrMeasurements, toFinalMeasurement, owner-gated updateDependencies and UUPS upgradeTo; the DCAP call is verifyAndAttestOnChain(bytes).
 
 The sample transaction's trace (EOA → messenger 0xd7259ac2…, whose verifier() is this gate): the gate calls 0x0387ab2e (Automata's DCAP verifier) verifyAndAttestOnChain on the 8,000-byte TDX report, then verifyTpmQuote on the 145-byte quote, its 72-byte P-256 signature and the 3-certificate chain, then checkPcrMeasurements and toFinalMeasurement; the returned hash is relayed by the messenger's event.
 
@@ -248,15 +254,15 @@ The AK key must come from verifyCertChain (TpmAttestation.sol:81): the chain's l
 Holding the root's key, sign a chain for your own AK key over any quote and measurements; the gate returns the hash its caller expects. Nothing here moves funds: the hash is admission input downstream.
 ### Checks
 
-- heimdall 0.9.2 decompile (runtime keccak 0xb1238e41…); selectors recomputed from the PUSH4s with cast sig; state and the sample transaction's trace read with cast and Blockscout's keyless API at block 26,588,000.
+- heimdall decompile (runtime keccak 0xb1238e41…); state and the sample trace read at block 26,588,000.
 - openssl read the root and the sample chain; the root is byte-identical to the pinned DER. A verifyCertChain replay stayed in session notes, not pinned.
 - Ruled out: the SNP path (0x…dEaD), other callers (the 18 events are the 18 messenger transactions), a second pinned root (one AddCA log).
 ### History
 
 - 2026-12-09: scaffolded at block 26588000 as the #427 lead; two earlier readers had stopped without a verdict.
 - 2026-12-09: judged from the heimdall decompile and the TPM verifier's verified source; checks written.
+- 2026-12-10: for #960 by casparschwa: pattern settled by PQ-32's text (an RSA vendor chain is PQ-10); team stays empty; downstream restated (a contract here reads the messenger). Kept a candidate.
 ### Questions
 
-- Project: the implementation matches Automata's automata-tee-workload-measurement repository and the sample leaf's OU says "puffer-unifi-mainnet-p"; nothing verified names the project, so contract.project is empty.
-- Pattern fit: PQ-10 as the issue's deliverable (every chain link RSA); the P-256 AK signature and DCAP path are PQ-9 territory. One card, or one per primitive?
-- Downstream: whether a forged prover moves funds, and whose, is not on this chain; value.whose empty, impact funds-loss is the reporter's proposal.
+- Downstream: what an admitted prover can do. It is on this chain: XATU traces show 0x4890dcaa (a proxy to unverified 0x0c303bf2) static-calling the messenger about 17,000 times from block 26,091,711, within 4,600 calls from 0x37c728c1. If it decides a rollup's state or withdrawals, a forged prover reaches pooled funds: maybe HIGH or CRITICAL, which a non-Claude reader rates. Until its code is read, whose and impact stay proposals.
+- Category: the root and intermediate are RSA-4096, which the classical-exposure rule (RSA up to 2048 bits) does not name; PQ-32 still sends an RSA vendor chain to PQ-10. An owners' call.
