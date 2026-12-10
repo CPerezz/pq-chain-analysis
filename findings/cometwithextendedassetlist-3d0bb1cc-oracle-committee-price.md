@@ -2,7 +2,7 @@
 id: cometwithextendedassetlist-3d0bb1cc-oracle-committee-price
 format: 2
 title: "Compound's wstETH market lends on oracle reports a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged low ETH price inflates USDC collateral and lets a borrower take the wstETH; governance can switch feeds."
 category: quantum-exposure
@@ -149,7 +149,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran at block 26600000: getPrice (line 345) feeds isBorrowCollateralized (993); USDC price divides by ETH/USD, an f+1 ecrecover report (842) with minAnswer 1"
+  claims: "06a532e0dce3118605e7a817cc60ae6b1afb9cbbf6e9fa8c92b8e7cd1ac6278e"
 related: []
 ---
 

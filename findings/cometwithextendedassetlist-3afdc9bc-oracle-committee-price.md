@@ -2,7 +2,7 @@
 id: cometwithextendedassetlist-3afdc9bc-oracle-committee-price
 format: 2
 title: "Compound's USDT market lends on oracle reports a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged UNI price lets a borrower take the market's USDT; Compound governance or Chainlink can switch feeds."
 category: quantum-exposure
@@ -123,7 +123,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawBase gates borrows on isBorrowCollateralized (:993) pricing UNI via getPrice (:399,:345) from OCR2 aggregator needing f+1 ecrecover sigs (:665,:677); baseToken is USDT"
+  claims: "ae643879ae644f12c9dd16d0d3c63e6f58b750af4a0594d4f23ebdd7ce7eb2ca"
 related: []
 ---
 
