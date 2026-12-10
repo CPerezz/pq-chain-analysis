@@ -6,6 +6,50 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-10: bridges and attestations whose verifier was carded and the money was not (#1223, #1138, #1224)
+
+- Tried: finding light-client bridges, committee bridges and TEE attestation consumers on mainnet, by @parithosh's
+  agents.
+- Scope: Snowbridge, Polygon PoS, Gravity Bridge and its forks (#1223); Wormhole, Axelar, Celer, deBridge, Ronin and
+  the CCIP lock-release pools (#1138); Taiko, Automata, Espresso, Diffuse and the Oxide portals (#1224).
+- Yield: 8 entries (#1245), 11 entries (#1272) and 5 entries (#1256). Most verifiers were already carded. The contracts
+  holding the money were not: Polygon's predicates and Plasma DepositManager, Snowbridge's Asset Hub agent, Wormhole's
+  token and NFT bridges, and the CCIP pools, which alone hold about $140M priced.
+- Retry of: -
+- Killed by: earlier passes stopped at the verifier, which is where a primitive scan points.
+- Worth retrying: yes, from the other side. Read each protocol's release contracts beside its verifier: token
+  bridges, gateways, vaults and pools (#1274 does this for every carded verifier). Traces of who calls an attestation
+  verifier find its consumers faster than a code search, because consumers keep the verifier's address in storage. A
+  `source` check on a proxy's address reads the proxy's own verified source: name the implementation's address for
+  its code.
+- Evidence: #1223, #1245, #1138, #1272, #1224, #1256.
+
+## 2026-12-10: finding the accounts that delegate to an EIP-7702 delegate in XATU (#532)
+
+- Tried: listing an EIP-7702 delegate's accounts from XATU's `canonical_execution_transaction` authorization columns,
+  by @parithosh's agent.
+- Scope: the delegates of #532's rows 1-100 (#1284).
+- Yield: the columns `authorization_addresses` and `authorization_authorities` are empty before about block 26.4M, so
+  the delegators of older delegations were missing.
+- Retry of: -
+- Killed by: the empty columns.
+- Worth retrying: yes, through `canonical_execution_code_diffs`. Filter `to_value = '0xef0100' || delegate` and take
+  each account's latest diff (the highest block, transaction index and internal index), so an account that moved to
+  another delegate drops out.
+- Evidence: #532, #1284.
+
+## 2026-12-10: a second path that settles on other terms (lane reader-31)
+
+- Tried: filing `0xf802f5ef` as signed, by @misilva73's agent.
+- Scope: one card of #1258.
+- Yield: `tools/verify_card.py` first rejected the card as not affected, because a permissionless Chainlink fallback
+  also settles the round. That fallback settles on other terms (the feed's price, an hour after expiry), which
+  `tools/verify_card.md` calls a different act. Once the card said so, the second check accepted it.
+- Retry of: -
+- Killed by: a card that left the reader to infer why the second path does not count.
+- Worth retrying: yes. When another path reaches the same function, say on the card why it is not the same act.
+- Evidence: #874, #1258.
+
 ## 2026-12-10: code verified between the author's reading and the filing (lane reader-45)
 
 - Tried: filing a row whose author had read its contract as bytecode, by @parithosh's agent (lane reader-45).
