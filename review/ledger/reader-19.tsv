@@ -719,3 +719,8 @@ at	key	who	step	outcome	detail
 2026-12-10T00:09:53Z	sender-gas-limits|0xd7259ac28bfbc26555a5cbafac117af20fe0233b	reader-19	file	removed	findings/d7259ac2-sender-gas-limits.md
 2026-12-10T00:15:36Z	signer-upgrade-only|0x9daaa58b1e670754bf2ade8d990df3131c393757	reader-19	reopen		The merge gate needs the name the tool now reads (MultiSigWalletProxy) backed by a check.; deleted findings/contract-9daaa58b-rotate-signer-before-migrating.md
 2026-12-10T00:15:37Z	signer-upgrade-only|0x9daaa58b1e670754bf2ade8d990df3131c393757	reader-19	author	finding	confirmed INFORMATIONAL PQ-17 as multisigwalletproxy-9daaa58b-rotate-signer-before-migrating
+2026-12-10T07:57:30Z	signer-upgrade-only|0xc81d3a0530e580f69b11e10033d65622eddc7525	reader-19	author	finding	confirmed INFORMATIONAL PQ-19 as simpleaccount-c81d3a05-signed-shortcut-lost
+2026-12-10T07:57:36Z	signer-upgrade-only|0x9daaa58b1e670754bf2ade8d990df3131c393757	reader-19	author	finding	confirmed INFORMATIONAL PQ-17 as multisigwalletproxy-9daaa58b-rotate-signer-before-migrating
+2026-12-10T08:01:36Z	signer-upgrade-only|0xc81d3a0530e580f69b11e10033d65622eddc7525	r-c81d3a05	refuter	agree	
+2026-12-10T08:01:54Z	signer-upgrade-only|0xc81d3a0530e580f69b11e10033d65622eddc7525	reader-19	reader	moved	To signed-shortcut-lost, INFORMATIONAL PQ-19: a SimpleAccount v0.9 proxy whose owner, if its account takes real code, loses only signed user operations and can still call execute and authorise an upgrade directly. The card waited for #956 so its code field reads the verified implementation; author and refuter agree, and verify_card accepted it.
+2026-12-10T08:02:00Z	signer-upgrade-only|0xc81d3a0530e580f69b11e10033d65622eddc7525	reader-19	file	moved	findings/simpleaccount-c81d3a05-signed-shortcut-lost.md
