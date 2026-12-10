@@ -2,7 +2,7 @@
 id: nexus-5b18b587-rotate-signer-before-migrating
 format: 2
 title: Nexus account's ECDSA owner must rotate before taking real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner moves its account to real code without first rotating to another key.
 category: migration-notice
@@ -181,6 +181,14 @@ checks:
   - notes
   from: '0xc662e229252385cc9f7c0bc699b7a4c20ab7fea0'
   reverts_with: '0x30cd7471'
+- id: pull-other-receiver
+  call: '0x3092d0e9cc6f1c2ca7b94725ea8e863b508e00cb'
+  data: '0xdc772e940000000000000000000000005b18b587874045ecc326f4e31b3ec5a7f635e1de000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000000beef'
+  from: '0xb6fcf1020833243c8a51721bda1f2429654a21b1'
+  reverts: true
+  says: the pull runs for the executor's owner but pays only that owner, not a receiver the caller names
+  for:
+  - notes
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -198,7 +206,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified K1MeeValidator source and node calls settle it: the stored owner's ECDSA signature is the only route, the owner has no code, and the account can rotate it."
+  claims: "8f7228053aca77df4422f344eb55569463d0c114e229242e0bccfa65152dcab7"
 related: []
 ---
 
@@ -216,7 +230,7 @@ This Nexus account runs user operations through its default validator, K1MeeVali
 
 ### Mechanism
 
-An ERC-1967 proxy of Nexus 1.2.0 0x00000000383e8cbe298514674ea60ee1d1de50ac. With no validator installed, validateUserOp uses the immutable default K1MeeValidator 0x0000000031ef4155c978d48a8a7d4edba03b04fe (ModuleManager.sol 645). It reads the stored owner 0xc662e229252385cc9f7c0bc699b7a4c20ab7fea0 (K1MeeValidator.sol 174) and accepts a signature whose ECDSA recovery equals it (EcdsaLib.sol 19); there is no ERC-1271 route. Under EIP-8151 an owner with real code recovers nothing. The account can rotate the owner (K1MeeValidator.sol 116-118, an owner without code only) or install another validator through a signed operation (Nexus.sol 231). One executor, 0x3092d0e9cc6f1c2ca7b94725ea8e863b508e00cb (unverified), is installed; its pull function answers only its own owner 0xb6fcf1020833243c8a51721bda1f2429654a21b1, not the account's owner.
+An ERC-1967 proxy of Nexus 1.2.0 0x00000000383e8cbe298514674ea60ee1d1de50ac. With no validator installed, validateUserOp uses the immutable default K1MeeValidator 0x0000000031ef4155c978d48a8a7d4edba03b04fe (ModuleManager.sol 645). It reads the stored owner 0xc662e229252385cc9f7c0bc699b7a4c20ab7fea0 (K1MeeValidator.sol 174) and accepts a signature whose ECDSA recovery equals it (EcdsaLib.sol 19); there is no ERC-1271 route. Under EIP-8151 an owner with real code recovers nothing. The account can rotate the owner (K1MeeValidator.sol 116-118, an owner without code only) or install another validator through a signed operation (Nexus.sol 231). One executor, 0x3092d0e9cc6f1c2ca7b94725ea8e863b508e00cb (unverified), is installed; its pull function answers only its own owner 0xb6fcf1020833243c8a51721bda1f2429654a21b1, not the account's owner, and pays only that owner: a probe naming another receiver reverts. The pull's payload routes a call through the account with an ERC-20 transfer inside.
 
 ### Checks
 
@@ -227,7 +241,4 @@ An ERC-1967 proxy of Nexus 1.2.0 0x00000000383e8cbe298514674ea60ee1d1de50ac. Wit
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source and on-chain calls (task #557, row 61 of the post-snapshot proxy rows of #524).
-
-### Questions
-
-- What the installed executor's pull moves, and to whom, was not decompiled in full.
+- 2026-12-10: answered the executor question from its bytecode and probes; confirmed by parithosh:01a25b36-9d47 (Zhipu (GLM)).
