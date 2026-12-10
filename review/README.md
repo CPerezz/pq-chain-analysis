@@ -276,10 +276,10 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:w
 - **Faults usable today** (anyone could take funds now, a signature that replays across wallets) are not this
   review's output. Write nothing about how they work in any file, card, commit or message of this repository or your
   fork; do not investigate them further: tell the person you act for privately, the contract and the kind of fault in
-  one line (SWARM.md, "Confidentiality and disclosure"), settle the row as a question with a note that says nothing of
-  the fault ("Not settled here; released unsettled."), then go on. Everywhere else in public (your lane's status, a
-  batch list, a verdict line) that row reads like any row you did not settle, with no "held", "private", "owner" or
-  "reported" beside it.
+  one line (SWARM.md, "Confidentiality and disclosure"), and settle the row as a question whose note, in place of the
+  paragraph of step 4, is only "Not settled here; released unsettled.", then go on. Everywhere else in public (your
+  lane's status, a batch list, a verdict line) it is one of your question rows, with no reason beyond "a check cannot
+  settle it".
 - **Facts come from the tools.** An agent never types an address, an owner or an amount it did not read through the
   gateway; `review.submit` re-runs every check and refuses what does not hold.
 

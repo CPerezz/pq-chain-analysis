@@ -169,10 +169,20 @@ def submit_reads_verification_live():
         S.verify.nf.verification = old
 
 
+def clean_leaves_no_pointer():
+    """`rows.clean` (what `review.rows save` writes) leaves no private file name and no half-cut path, whatever the clone
+    the note was written in (qu0b on #952: `review2/` forms kept their file name, or left "Held. md)")."""
+    for note in ("Held for a private lead in review2/work/disclosures/x-lead.md.", "see review2/work/disclosures/abc-lead.md for it",
+                 "Held for a private lead (review2/work/disclosures/y-lead.md).", "Held for the owner: see review/work/disclosures/a-lead.md (maintainer's clone)."):
+        out = R.clean(note)
+        assert "disclosures" not in out and "-lead.md" not in out and " md" not in out and "private" not in out, f"{note!r} -> {out!r}"
+
+
 def main():
     scratch()
     failed = []
-    for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_verification_live):
+    for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_verification_live,
+                 clean_leaves_no_pointer):
         try:
             test()
             print(f"ok    {test.__name__}")
