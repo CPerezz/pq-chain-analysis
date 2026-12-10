@@ -4,7 +4,7 @@ format: 2
 title: 'PXNKAP3: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Sold out, so signed mints are off. If the proxy is upgraded past the cap, a signer with real code breaks them.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -75,6 +75,97 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x84a56bbff25a56928027e46994a67740613b7a91'
+  file: 'contracts/PXNKAP3.sol'
+  line: 66
+  has: 'if( _totalMinted() + sig.amount > maxSupply) revert SoldOut();'
+  says: privateMint, the signed entry, reverts before the signature check when the mint would pass the cap
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-zero
+  source: '0x84a56bbff25a56928027e46994a67740613b7a91'
+  file: 'erc721a-upgradeable/contracts/ERC721AUpgradeable.sol'
+  line: 688
+  has: 'if (quantity == 0) revert MintZeroQuantity();'
+  says: A mint of zero tokens reverts, so no amount gets through a full cap
+  for:
+  - what
+  - notes
+- id: guard-state
+  call: '0x1dbf4abb49c866a901137a803d794d0a15f74d0d'
+  fn: maxSupply()(uint256)
+  is: 7333
+  says: The cap is 7,333 at the block
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: guard-minted
+  call: '0x1dbf4abb49c866a901137a803d794d0a15f74d0d'
+  fn: totalSupply()(uint256)
+  is: 7333
+  says: 7,333 tokens exist at the block, so the minted count has reached the cap
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: guard-cap-lower
+  source: '0x84a56bbff25a56928027e46994a67740613b7a91'
+  file: 'contracts/PXNKAP3.sol'
+  line: 152
+  has: 'if (supply > maxSupply) revert NewSupplyHigherThenMaxSupply();'
+  says: lowerMaxSupply, the only setter of the cap, can only lower it
+  for:
+  - what
+  - notes
+- id: guard-setter
+  source: '0xfa75afd1c0889c9d7934e080c4dd355dec2aca8b'
+  file: '@openzeppelin/contracts/proxy/transparent/ProxyAdmin.sol'
+  lines:
+  - 38
+  - 42
+  has: 'function upgradeAndCall( ITransparentUpgradeableProxy proxy, address implementation, bytes memory data ) public payable virtual onlyOwner {'
+  says: The proxy admin's owner can upgrade the proxy with upgradeAndCall
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: proxy-admin
+  storage: '0x1dbf4abb49c866a901137a803d794d0a15f74d0d'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: '0x000000000000000000000000fa75afd1c0889c9d7934e080c4dd355dec2aca8b'
+  says: The proxy's admin (EIP-1967 admin slot) is that ProxyAdmin
+  for:
+  - what
+  - notes
+- id: owner
+  call: '0xfa75afd1c0889c9d7934e080c4dd355dec2aca8b'
+  fn: owner()(address)
+  is: '0x9189cd0baa36db375588b55f3a5c772d1620f593'
+  says: The ProxyAdmin's owner, who can reopen minting by an upgrade
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: owner-code
+  code: '0x9189cd0baa36db375588b55f3a5c772d1620f593'
+  is: empty
+  says: That owner has no code
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0x9189cd0baa36db375588b55f3a5c772d1620f593'
+  is: 0
+  says: That owner has never sent a transaction, so it is presumed live
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -82,18 +173,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: privateMint checks _totalMinted()+amount > maxSupply (line 66) before _verifySig (67); totalSupply = maxSupply = 7333 and lowerMaxSupply only lowers; the ProxyAdmin owner can upgrade"
+  claims: "e124bc00bb652475fe6dea6e463f411bf1898878f5ca01f19d84d8085d4a93b3"
 related: []
 ---
 
 ## What happens
 
-PXNKAP3 checks an ECDSA signature in _verifySig and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignerAddress changes the signer.
+PXNKAP3 checks the signer's ECDSA signature for private mints, but they are off: all 7,333 tokens of the cap are minted. The proxy admin's owner can upgrade the code; then a signer that takes real code breaks private mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_verifySig](https://etherscan.io/address/0x84a56bbff25a56928027e46994a67740613b7a91#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSignerAddress](https://etherscan.io/address/0x84a56bbff25a56928027e46994a67740613b7a91#code) changes the signer; only a role holder can call it.
+- [setSignerAddress](https://etherscan.io/address/0x84a56bbff25a56928027e46994a67740613b7a91#code) changes the signer (a role holder); [upgradeAndCall](https://etherscan.io/address/0xfa75afd1c0889c9d7934e080c4dd355dec2aca8b#code) upgrades the proxy (its owner). Private mints are off: 7,333 of 7,333 minted.
 - The address recovered in its latest signature check on record is [0x6b23…f61f](https://etherscan.io/address/0x6b2341bf6d8e7f914a1afee9fbdc7449f875f61f), an account without code.
 
 ## Reviewer notes
@@ -106,7 +203,7 @@ _verifySig (contracts/PXNKAP3.sol, line 309) recovers a signer on line 311 and t
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2024-02-13, recovering 0x6b23…f61f; 59 transactions called the address in the 90 days before the block.
+- The signature path is dormant: privateMint, the signed entry, reverts at line 66 before the signature check when the mint would pass maxSupply, and maxSupply and totalSupply are both 7,333, so the minted count (burns included) is at the cap; a zero-token mint reverts in ERC721A (line 688). lowerMaxSupply (line 152) can only lower the cap. The proxy's admin, a ProxyAdmin, lets its owner upgrade with upgradeAndCall (ProxyAdmin.sol lines 38-42); that owner is an account without code that has never sent a transaction, presumed live. The path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -114,3 +211,4 @@ _verifySig (contracts/PXNKAP3.sol, line 309) recovers a signer on line 311 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.

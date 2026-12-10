@@ -4,7 +4,7 @@ format: 2
 title: 'PuffuMint: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: The sale window has ended. If the owner sets a new one, a signer with real code breaks allowlist mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -93,6 +93,87 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0x3863a251ffc8b744b1a834dda124865afcd9aede'
+  file: src/PuffuMint.sol
+  line: 77
+  has: 'require(saleActive(), "sale not active");'
+  says: mint, the signed entry, reverts unless the sale is active
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-window
+  source: '0x3863a251ffc8b744b1a834dda124865afcd9aede'
+  file: src/PuffuMint.sol
+  lines:
+  - 93
+  - 94
+  has: '&& block.timestamp <= saleEnd;'
+  says: The sale is active only up to saleEnd
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x3863a251ffc8b744b1a834dda124865afcd9aede'
+  fn: saleActive()(bool)
+  is: false
+  says: At the block the sale is not active, so the guard fails
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: guard-end
+  call: '0x3863a251ffc8b744b1a834dda124865afcd9aede'
+  fn: saleEnd()(uint64)
+  is: 1782410400
+  says: The sale window ended at 1782410400 (2026-06-25), before the block
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-setter
+  source: '0x3863a251ffc8b744b1a834dda124865afcd9aede'
+  file: src/PuffuMint.sol
+  line: 127
+  has: 'function setSaleWindow(uint64 start, uint64 end) external onlyOwner {'
+  says: The owner can set a new sale window with setSaleWindow
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: owner
+  call: '0x3863a251ffc8b744b1a834dda124865afcd9aede'
+  fn: owner()(address)
+  is: '0xc945afab256de39df42143262aa9c4b91dc3238a'
+  says: The owner, who can reopen it, is 0xc945…238a
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner-code
+  code: '0xc945afab256de39df42143262aa9c4b91dc3238a'
+  is: empty
+  says: The owner is an account without code
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0xc945afab256de39df42143262aa9c4b91dc3238a'
+  min: 1
+  says: The owner has sent transactions
+  for:
+  - notes
+- id: view-recovers
+  source: '0x3863a251ffc8b744b1a834dda124865afcd9aede'
+  file: src/PuffuMint.sol
+  line: 98
+  has: 'function isAllowlisted(address wallet, bytes calldata signature) external view returns (bool) {'
+  says: isAllowlisted, a view that changes nothing, also runs the recovery
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,17 +189,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verifyAllowlist checks ECDSA against the stored allowlistSigner (lines 87-88), with no 1271 path; the owner's setAllowlistSigner (line 138) rotates it; the signer has no code."
   claims: "89008b76fd8b5a78aa831c9e757590b83c857fc46279b071618e90d7d31d1d6f"
+- who: "fradamt-agent:01a25c0f-b79c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint calls _mintChecked, whose require(saleActive()) (line 77) fails since saleEnd 1782410400 is past; onlyOwner setSaleWindow (127) reopens it; recover/match at 87-88 vs stored allowlistSigner"
+  claims: "dc21cf99466a45686bd21380b343eaf41368f12ddc1e4f281b0387fe87fb0418"
 related: []
 ---
 
 ## What happens
 
-PuffuMint checks an ECDSA signature in _verifyAllowlist and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setAllowlistSigner changes the signer.
+PuffuMint checks the signer's ECDSA signature for allowlist mints, but its sale window has ended. The owner can set a new window; then a signer that takes real code breaks allowlist mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_verifyAllowlist](https://etherscan.io/address/0x3863a251ffc8b744b1a834dda124865afcd9aede#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setAllowlistSigner](https://etherscan.io/address/0x3863a251ffc8b744b1a834dda124865afcd9aede#code) changes the signer; only the owner can call it.
+- [setAllowlistSigner and setSaleWindow](https://etherscan.io/address/0x3863a251ffc8b744b1a834dda124865afcd9aede#code) change the signer and open a new sale window for the signed mint, which is off; only the owner can call them.
 - The signer at the block is [0xa0a4…c048](https://etherscan.io/address/0xa0a4a05f3511d730632815fe8d7281ad96a5c048), an account without code.
 
 ## Reviewer notes
@@ -131,7 +218,7 @@ _verifyAllowlist (src/PuffuMint.sol, line 85) recovers a signer on line 87 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: saleActive() is false because saleEnd (1782410400, 2026-06-25) is past (lines 93-94), so mint, the signed entry, reverts at line 77 in _mintChecked. The owner, an account without code that has sent transactions, can set a new window with setSaleWindow (line 127); the path is not closed for good. isAllowlisted (line 98), a view, still runs the recovery but changes nothing.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +226,4 @@ _verifyAllowlist (src/PuffuMint.sol, line 85) recovers a signer on line 87 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.
