@@ -125,7 +125,27 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-20
-reviews: []
+reviews:
+- who: r-1c2b1d69, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-39, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: EOA delegated (EIP-7702) to unverified batch-call logic 0x9831fd65: signed execute runs only when
+    the signature recovers the account itself, unsigned execute only on a self-call; no ERC-1271, no stored key,
+    no pause; batch nonce 4. Works while delegated; stops if the account takes this logic as real code. Holds no
+    ETH (the old row''s $165 not reproduced). Candidate (bytecode). PQ-20, INFORMATIONAL. Refuter agreed.'
+- who: "reader-39"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: EOA delegated (EIP-7702) to unverified batch-call logic 0x9831fd65: signed execute runs only when the signature recovers the account itself, unsigned execute only on a self-call; no ERC-1271, no st..."
+  claims: "7b4b938bc9568dd46127a904efe6ae62c3bedffed272c0a4c1ab9e55b0e2e3ef"
 related: []
 ---
 
