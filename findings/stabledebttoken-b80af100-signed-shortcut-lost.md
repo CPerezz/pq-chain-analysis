@@ -99,7 +99,29 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-b80af100, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-54, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Read the card and the refuter''s attempts. This proxy is Sixpence''s USDC stable debt token,
+    a fork of Aave v3 named on chain; delegationWithSig recovers the delegator with ECDSA and has no ERC-1271 path,
+    while approveDelegation sets the same allowance directly. It breaks only if a delegator moves its own account
+    to code, so the old LOW becomes an INFORMATIONAL migration notice. The path is dormant (debt supply 0, reserve
+    never updated) but not closed. The refuter agreed; it noted the proxy is upgradeable by the pool configurator,
+    which the card leaves as the scaffold read it.'
+- who: "reader-54"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, GLM-5.3-Flash: delegationWithSig requires ecrecover==delegator (DebtTokenBase.sol:65, no ERC-1271) beside direct approveDelegation (38-40); node checks (name, pool, reserve bits 56/58/59, supply 0) all ok"
+  claims: "1cf248fd3bd1037404df22834c870d744ef37d937e050325cf42dc50356120e8"
 related: []
 ---
 
