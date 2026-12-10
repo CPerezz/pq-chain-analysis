@@ -2,7 +2,7 @@
 id: contract-eb8be1b1-rotate-signer-before-migrating
 format: 2
 title: Launch factory's signed launches stop if its signer key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer moves its account to real code; that key also owns the upgrade and can act first.
 category: migration-notice
@@ -109,7 +109,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Launch selector 0x15461639 recovers the slot-6 key and the same key owns the ProxyAdmin; a trace shows a launch recovering it live. Claims match checks."
+  claims: "c06414584542ad36611c42b617e72b9013a78aebc774bf732f8be4f84f74b452"
 related: []
 ---
 

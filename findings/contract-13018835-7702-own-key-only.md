@@ -2,7 +2,7 @@
 id: contract-13018835-7702-own-key-only
 format: 2
 title: Account's own signatures stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -96,7 +96,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Delegate recovers the hash argument directly (no wrap) and requires the signer to be address(this); decompile plus live probe of a dummy signature settle the open question. Claims match checks."
+  claims: "c04f440c100d9df9130ced725e4595d976760350651c6065b61c8d8dc7fa4e36"
 related: []
 ---
 
@@ -119,12 +125,10 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xd2b71fcf23e5e99e
 
 - Header facts at block 26,590,000. The post-snapshot scan (#524) counted 1 new accounts delegating to 0xd2b71fcf23e5e99e0a7a4f52f276ef9b9adadc28; type-4 authorizations since 2026-10-20 show 3 accounts delegating to it at the block, and this one holds the most.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas.
+- 2026-12-10: decompiled the delegate (heimdall). isValidSignature recovers the hash argument directly with the 65-byte signature, no ERC-191 prefix and no EIP-712 domain wrap, and returns the magic value only when the recovered signer is address(this); a 65-byte dummy signature returns 0xffffffff rather than reverting. The earlier probe's non-magic return came from presenting the EIP-7702 authorization digest, which this helper never hashes itself. (task #849)
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode (task #557, row 49 of the post-snapshot proxy rows of #524).
-
-### Questions
-
-- isValidSignature called on this account with the hash and signature of its own EIP-7702 authorization did not return the magic value at the block; how the delegate wraps the hash before recovering is not read.
+- 2026-12-10: confirmed on a second reading; the open question was answered by decompiling the delegate and probing isValidSignature (task #849).

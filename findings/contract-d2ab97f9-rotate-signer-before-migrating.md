@@ -2,7 +2,7 @@
 id: contract-d2ab97f9-rotate-signer-before-migrating
 format: 2
 title: Trading contract's ERC-1271 answer trusts one fixed signer key
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the fixed signer takes real code; an upgrade of the proxy can replace it.
 category: migration-notice
@@ -118,7 +118,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature recovers a compact signature and compares it with the constant signer; a state-override probe showed the expected key accepted and another refused. Claims match checks."
+  claims: "46b1bf17cd42cbf74e66c046557bbc3f1d243a7a8bf565b197de820bd246e51d"
 related: []
 ---
 
