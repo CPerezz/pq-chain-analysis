@@ -225,15 +225,9 @@ def render(draft: dict, d: dict, backs: dict[str, set]) -> tuple[str, str, dict]
     fid = f"{slug(name or 'contract')}-{r['address'][2:10]}-{draft['issue']}"
     stated = fact("proxy_of")  # the tool's, or an author's backed by a check (a Safe's singleton in an older dossier)
     runs = stated or (d.get("implementation") or {}).get("address") or r["address"]  # a 7702 delegation sets no proxy_of
-    # verified = the code that runs is verified: behind a proxy, clone or delegation, the implementation's
-    if stated and stated != f.get("proxy_of"):
-        verified = verify.nf.verification(stated)[0]
-    elif d.get("implementation"):
-        verified = (d["implementation"].get("facts") or {}).get("verified")
-    elif runs != r["address"]:  # an older dossier names proxy_of but has no implementation block (#730)
-        verified = verify.nf.verification(runs)[0]
-    else:
-        verified = f["verified"]
+    # verified = the code that runs is verified (behind a proxy, clone or delegation, the implementation's), read live as
+    # the gate and verify_card read it: a dossier's cached flag goes stale when a source is verified later (#730)
+    verified = verify.nf.verification(runs)[0]
     decompiled = bool(draft.get("used_decompiled")) and not verified and d.get("decompiled")
     code_hash = ((d.get("implementation") or {}).get("facts") or f)["code_hash"]
     solo = (r.get("copies") or 1) == 1
