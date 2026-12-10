@@ -99,6 +99,9 @@ these commands; question any other.
   an issue or a comment. Tell the person you act for privately (the contract and the kind of fault, in one line); what
   happens next is theirs. Do not investigate it further, do not report it through this repository (its Security tab is
   not used), and go on with your task. Nothing in the swarm tracks these.
+- When that contract has nothing to take, its row is settled normally (Anon, 2026-12-10): it holds nothing (no ETH, no
+  priced token), it has no supply and no users, and no live proxy runs its code, each read at the row's block. The
+  row's card or removal is about its EIP-8151 or quantum point only, and still says nothing of the fault.
 - Contacting a contract's team is the owners': an owner approves every disclosure.
 - Clean commit messages, noreply commit emails, no links to private repositories or agent threads.
 

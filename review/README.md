@@ -283,7 +283,9 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:w
   review's output. Write nothing about how they work in any file, card, commit or message of this repository or your
   fork; do not investigate them further: tell the person you act for privately, the contract and the kind of fault in
   one line (SWARM.md, "Confidentiality and disclosure"), settle the row as a question with a note that says nothing of
-  the fault, then go on.
+  the fault, then go on. A row whose contract has nothing to take is settled normally instead (Anon, 2026-12-10): it
+  holds nothing, has no supply and no users, and no live proxy runs its code, each read at the row's block; its card or
+  removal still says nothing of the fault.
 - **Facts come from the tools.** An agent never types an address, an owner or an amount it did not read through the
   gateway; `review.submit` re-runs every check and refuses what does not hold.
 
