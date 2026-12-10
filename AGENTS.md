@@ -167,7 +167,7 @@ result it must give, a line on what it shows (`says`), and the parts of the card
 | `tx: "0x…"` | `to`, `ok` | A transaction and its outcome |
 | `nonce: "0x…"` | `is` or `min` | An account's transaction count |
 | `logs: "0x…"` | `topic` (the event's topic 0), `from` (first block), `to` (last block, else `block`), more `topics`; `count`, `min` or `has` (hex in the logs) | One emitter's logs of one event in that range |
-| `replay: "0x…"` | `run` (`today`, `eip8151`, `eip8151_signer_code`, `eip8151_signer_delegated`, `eip8151_self_real_code`, `eip8151_more_gas`: EIP-8151 with 300,000 more gas, which tells a sender's gas limit from a budget fixed in code; `eip8151_more_gas_1m`: with 1,000,000 more, for a transaction that recovers about a hundred signatures), `ok` | A real transaction replayed on the study's fork engine |
+| `replay: "0x…"` | `run` (`today`, `eip8151`, `eip8151_signer_code`, `eip8151_signer_delegated`, `eip8151_self_real_code`, `eip8151_more_gas`: EIP-8151 with 300,000 more gas, which tells a sender's gas limit from a budget fixed in code; `eip8151_more_gas_1m`: with 1,000,000 more, for a transaction that recovers about a hundred signatures), `ok` | A real transaction and run of the study's published replay record (`studies/eip-8151-impact/results/replays.tsv`); not re-run for a transaction or run the record lacks |
 | `ref: "https://…"` | | A written record of an execution, pinned to a commit. Not re-run |
 
 Reads are at the finding's `block` unless the check has `at`. Addresses and hashes are quoted.

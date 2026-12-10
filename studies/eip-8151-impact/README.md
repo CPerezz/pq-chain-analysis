@@ -67,7 +67,10 @@ Find every deployed contract whose behaviour EIP-8151 changes, as specified at t
 
 ## Reproduce
 
-Not yet possible: the code will be linked at a commit when it is published.
+Not yet possible: the engine will be linked at a commit when it is published. The replay results the cards cite are
+published in `results/replays.tsv` (one line per transaction and run: `tx`, `run`, `ok`, `engine`), from
+`eip-8151-scan@2da834c953ad1ac8b21da4c6572f49e6a35efef2`. A transaction no card cites is not in it; for a cited one it
+holds every run the engine saved, cited or not.
 
 ## Results
 
