@@ -2,9 +2,9 @@
 id: registry-bf2326fa-risk-council-signatures
 format: 2
 title: Tplus registry schedules risk changes on two of four ECDSA council keys
-status: candidate
-severity:
-justification:
+status: confirmed
+severity: MEDIUM
+justification: 'A forged risk-council quorum rewrites the settings settlement reads, and the council must upgrade to fix it.'
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -24,12 +24,12 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
-impact:
+impact: funds-loss
 action: Move the risk council to post-quantum contract signers, which the council check asks through ERC-1271.
 evidence_level: source
 checks:
@@ -51,6 +51,9 @@ checks:
   for:
   - evidence-1
   - action
+  - justification
+
+  - justification
 - id: schedule
   source: '0x0891017c65cb773daa6afd60c0e0b5375a001b09'
   file: src/Registry.sol
@@ -107,6 +110,9 @@ checks:
   for:
   - what
   - evidence-2
+  - justification
+
+  - justification
 - id: member1-code
   code: '0x569f75fd60920867f27b6a61d77f3dd83ea1babe'
   is: empty
@@ -186,7 +192,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getRiskCouncil answers four members and a threshold of 2, and SignatureCheckerLib.sol:90 recovers with ECDSA for a member without code; all four have none."
+  claims: "2e0cf4b8da2f26b7912d166e6bda520cf4f0878917278faea2f6235befb60678"
 related: []
 ---
 
@@ -218,12 +230,12 @@ scheduleOperation (Registry.sol, lines 757 to 775) validates the params and call
 - Ruled out under EIP-8151: a member with code is asked through ERC-1271, so moving to code does not break the council.
 - The registry holds nothing.
 
+- The veto is the security council's, three signatures of it, and two of the four risk-council members also sit on it with no code, so that veto is ECDSA too.
+- Whether the council watches every six-to-eighteen-hour window is an operational fact, not one this chain records; it does not change the rating, which follows the fix (an upgrade the same governance must sign).
+- What a forged risk change takes or locks is downstream: the op types cover risk parameters, assets, admissions, oracle configs and redemption delays, and the contracts that read them are not named by this address; the registry itself holds nothing.
+
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment filled from verified source and the contract's event history.
-
-### Questions
-
-- What can a forged risk change take or lock: which contracts, on which chains, read these asset, oracle and risk settings, and what do they hold? The severity and impact wait on it.
-- Does the security council watch every scheduled operation within the 6 to 18 hour window, and are its own members' keys ECDSA?
+- 2026-12-10: checked again and confirmed for issue #961, every check re-run at block 26,590,000.

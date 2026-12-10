@@ -2,7 +2,7 @@
 id: wgcredemptiongateway-62ed1b6c-redemption-signer
 format: 2
 title: WGC redemption gateway lets one ECDSA key approve who may redeem
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged signer key only lets someone lock their own WGC for redemption; payout needs the executor. LOW.
 category: quantum-exposure
@@ -45,6 +45,7 @@ checks:
   - what
   - evidence-1
   - justification
+  - action
 - id: request
   source: '0x9f6e3cb4bacb3ddc5a94ed34759df36061a2b25d'
   file: v3/WGCRedemptionGateway.sol
@@ -140,7 +141,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: WGCRedemptionGateway.sol:576-577 recover the signer and require the role, and the request locks the caller's own WGC for the executor to settle."
+  claims: "1264e7f5892986e68ce16a00390a2b4c069fd43140fa71787575d046096e6768"
 related: []
 ---
 
@@ -175,3 +182,4 @@ requestRedemption and requestRedemptionWithPermit (lines 350 and 363) call _veri
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment filled from verified source and the contract's event history.
+- 2026-12-10: checked again and confirmed for issue #961, every check re-run at block 26,590,000.

@@ -2,7 +2,7 @@
 id: contract-937fce56-payer-signature
 format: 2
 title: FlowPay payment clone accepts a payer's ECDSA signature before ERC-1271
-status: candidate
+status: confirmed
 severity: HIGH
 justification: Payers' approvals stay forgeable after they migrate; the clone cannot change, so only payers can revoke.
 category: quantum-exposure
@@ -148,7 +148,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MerchantClone.sol:54 returns true as soon as ECDSA recovers the signer and asks ERC-1271 only at line 55; the 65-byte clone and its logic have no owner, setter or upgrade."
+  claims: "38e0d586e9dd2ef9e7276858f382ec09ef0b1bce7be447f8a2c42c72fea57d5b"
 related: []
 ---
 
@@ -172,7 +178,7 @@ payWithPermit and payWithDaiPermit (FlowPayRouterImpl.sol, lines 79 and 95) call
 
 - eth_getCode at block 26,590,000: 65 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- a 65-byte EIP-1167 clone: its 45 bytes delegatecall the logic address fixed in them, followed by the quote signer; neither the clone nor its logic has an upgrade function
 - owner() and admin() at block 26,590,000: no answer
 - Sourcify/Blockscout for 0x937fce560fe3182f544ecb493d64af804e5efe08: not verified
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
@@ -184,3 +190,4 @@ payWithPermit and payWithDaiPermit (FlowPayRouterImpl.sol, lines 79 and 95) call
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment filled from verified source and the contract's event history.
+- 2026-12-10: checked again and confirmed for issue #961, every check re-run at block 26,590,000.

@@ -76,6 +76,26 @@ checks:
   says: the escrow was wired to its marketplace once
   for:
   - what
+- id: admin-code
+  code: '0x4841eb2b445e1ee2da4d88756f3a08f24f33376f'
+  is: contract
+  says: the proxy's admin is a contract, not an end-of-life address
+  for:
+  - notes
+- id: admin-live
+  nonce: '0x4841eb2b445e1ee2da4d88756f3a08f24f33376f'
+  min: 1
+  says: the admin keeps sending transactions, so it can act
+  for:
+  - notes
+- id: admin-gated
+  call: '0xc05fe83f14b319931e36135ec0e79b64c2c1ba96'
+  fn: implementation()(address)
+  from: '0x000000000000000000000000000000000000dead'
+  reverts: true
+  says: the proxy answers implementation() only to its admin, as a transparent proxy does
+  for:
+  - notes
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -108,14 +128,13 @@ One tryRecover (0x59ec), called at pc 3679 in c23ef28b after require(buyer == CA
 - Sourcify/Blockscout for 0xc999be490f5993a39e443865686951aab172c45a: not verified
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - Code compared byte by byte with its twin: differences only at immutable addresses and the metadata.
+- The admin slot holds a 9,121-byte contract that has sent 62 transactions; implementation() and admin() on the proxy revert for anyone else, as a transparent proxy does.
+- The recovery runs in the linked library 0x5a95da2d, and the recovered signer keys the payment as a [buyer][signer] record there; who writes that record, and so whose signature the buyer later submits, is not established from this address.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
-
 ### Questions
 
-- Who signs the receipt or voucher (seller, buyer, a funder) and who relied on it before the check? Decides between voided-by-migration and a migration notice.
-- What a failed recovery changes: refund to the buyer, loss for the seller, or nothing?
-- Severity: with a live admin able to upgrade, the protocol-change rubric would give LOW if the pattern holds.
+- Who signs the receipt the buyer submits: if the seller (or another party) signed it and the buyer relies on it, a migration voids the buyer's claim (voided by migration); if it is the buyer's own signature, the same migration is a notice. The recovery the claim runs lives in the linked library, and the marketplace that records the payment is not reachable from this address, so this one fact still decides the pattern and the rating.

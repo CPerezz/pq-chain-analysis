@@ -2,9 +2,9 @@
 id: measurementprofileregistry-c25556d1-risk-council-signatures
 format: 2
 title: Tplus measurement registry approves enclave builds on ECDSA operator keys
-status: candidate
-severity:
-justification:
+status: confirmed
+severity: MEDIUM
+justification: 'A forged pair of operator keys schedules the build list the network trusts, and the committee must upgrade.'
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -24,12 +24,12 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
-impact:
+impact: funds-loss
 action: Move the credential manager's operators to post-quantum contract signers, which the check asks through ERC-1271.
 evidence_level: source
 checks:
@@ -42,6 +42,9 @@ checks:
   for:
   - what
   - evidence-1
+  - justification
+
+  - justification
 - id: ecdsa-no-code
   source: '0x0332b398506ea017e26232820b57d9f6864140e5'
   file: SignatureCheckerLib.sol
@@ -114,6 +117,9 @@ checks:
   for:
   - what
   - evidence-2
+  - justification
+
+  - justification
 - id: op1
   call: '0x8d4a4a0a1046fd6689cf92e344ad679b96fd2f95'
   fn: isOperator(address)(bool)
@@ -174,7 +180,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: committeeThreshold is 2 over two operators without code, and GovernanceCore.sol:722 checks each with Solady's checker, which uses ECDSA for a member without code."
+  claims: "f593c3c03717eade3524403b0123dc072761473ffebda7e06d4c4d9ff7d0dc9c"
 related: []
 ---
 
@@ -206,12 +218,12 @@ scheduleSetProfiles (MeasurementProfileRegistry.sol, lines 120 to 140) calls Gov
 - Ruled out under EIP-8151: a member with code is asked through ERC-1271, so moving to code does not break the committee.
 - Not established: whether the credential manager has operators beyond the two read.
 
+- Two of the credential manager's operators are named in the checks, both without code, and committeeThreshold is 2: forging those two keys schedules a profile list whoever else is on the committee, so the count of operators does not change the rating.
+- What an approved build allows is downstream of this registry: the manager attests keys against these profiles, and the contracts those keys move value for are not readable from this address; the registry holds nothing.
+- The veto is the security council's, three signatures of it, checked the same way.
+
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment filled from verified source and the contract's event history.
-
-### Questions
-
-- What does an approved build allow: which keys does the credential manager attest from these measurements, and what can those keys move? The severity and impact wait on it.
-- How many operators does the credential manager hold, and are all of them ECDSA keys?
+- 2026-12-10: checked again and confirmed for issue #961, every check re-run at block 26,590,000.

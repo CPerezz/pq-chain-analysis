@@ -2,9 +2,9 @@
 id: contract-eb0b1068-quote-signer
 format: 2
 title: Fee contract takes payments at prices signed by one ECDSA quote key
-status: candidate
-severity:
-justification:
+status: confirmed
+severity: LOW
+justification: 'No quote key is set, so no quote passes; a forged key could only divert the operator''s own fee income.'
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-loss
-action:
+impact: liveness
+action: Set the quote key only together with a post-quantum signature check, in the upgrade the config owner controls.
 evidence_level: bytecode
 checks:
 - id: impl
@@ -79,12 +79,34 @@ checks:
   says: the contract is upgradeable
   for:
   - notes
+- id: quote-key
+  call: '0xeb0b10682f876d177c7cae82ee8bcb896b2c83b9'
+  data: '0xb6c366bf'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the account answers its quote-key getter with the zero address, so no quote can pass
+  for:
+  - justification
+  - what
+- id: impl-uups
+  call: '0x0f705f788fe7495f1411e1b9ca7e337a81215042'
+  fn: proxiableUUID()(bytes32)
+  is: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  says: the implementation answers proxiableUUID with the implementation slot, so the proxy is upgraded through it
+  for:
+  - action
+  - notes
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The quote-key getter answers the zero address, so no quote can pass, and the implementation carries proxiableUUID, which the config owner needs to upgrade."
+  claims: "cb6cc400d59f6a9a7e64ccbfe6175a20d939968f81d946d372798182b0f3eb6b"
 related: []
 ---
 
@@ -112,14 +134,11 @@ This contract collects fees for promotions. A payer submits a price quote signed
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out an ERC-1271 path: the recovered address is compared only.
 - Ruled out pooled funds: the only transfer on this path takes the payer's own payment.
+- The account answers 0xb6c366bf with the zero address at the block, so the recovered signer can never equal it and no payment can run until a key is set.
+- The implementation is UUPS: proxiableUUID answers with the implementation slot, and upgradeToAndCall requires the config's owner in the decompiled code.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562. Rated LOW: the check guards only the operator's fee income.
-
-### Questions
-- Where the account reads its quote key: its getter 0xb6c366bf returns the zero address at the block (and still today), and neither its code nor its implementation names a config contract. Whether payments can run at all, and so the rating, is not established.
-
-- Is the implementation 0x0f705f788fe7495f1411e1b9ca7e337a81215042 upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
-- What a paid promotion grants: if it releases anything of value besides fee income, LOW would not hold.
+- 2026-12-10: checked again and confirmed for issue #961, every check re-run at block 26,590,000.

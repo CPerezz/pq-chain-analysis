@@ -2,9 +2,9 @@
 id: contract-fa67abfd-operator-signature
 format: 2
 title: Payment router executes payments signed by a key it looks up, with ECDSA
-status: candidate
-severity:
-justification: A key returned by another contract signs payments with ECDSA; what those payments draw on is not established.
+status: confirmed
+severity: LOW
+justification: A forged key signs payments from payers' approvals; the owner can upgrade, and no allowance to it stands today.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -24,13 +24,13 @@ contract:
   admin: '0x6a9cadaf81fb3c98cd7c41690fb7d130b627ff28'
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
-impact:
-action:
+impact: funds-loss
+action: Have the owner upgrade the signer check to a post-quantum scheme, and keep allowances to the router at zero.
 evidence_level: bytecode
 checks:
 - id: impl
@@ -47,6 +47,8 @@ checks:
   for:
   - what
   - evidence-1
+  - notes
+
 - id: pay
   bytecode: '0x950032a28cc5d62be16d1b114dcd791b0f100055'
   has: 63f53b9e99
@@ -67,12 +69,59 @@ checks:
   says: one signed payment was executed
   for:
   - what
+- id: impl-uups
+  call: '0x950032a28cc5d62be16d1b114dcd791b0f100055'
+  fn: proxiableUUID()(bytes32)
+  is: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  says: the implementation answers proxiableUUID with the implementation slot, so it is UUPS
+  for:
+  - action
+  - justification
+- id: owner
+  call: '0xfa67abfd7ec55ebeb56d1f15a223541097ebda30'
+  fn: owner()(address)
+  is: '0x6a9cadaf81fb3c98cd7c41690fb7d130b627ff28'
+  says: the owner that can upgrade the implementation
+  for:
+  - action
+- id: allowance-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: allowance(address,address)(uint256)
+  args:
+  - '0x7dc4ecce215f6ae2635d1cbe6b9f0cfd35e0f468'
+  - '0xfa67abfd7ec55ebeb56d1f15a223541097ebda30'
+  is: 0
+  says: the paying operator has no standing USDT allowance to the router
+  for:
+  - justification
+- id: allowance-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: allowance(address,address)(uint256)
+  args:
+  - '0x7dc4ecce215f6ae2635d1cbe6b9f0cfd35e0f468'
+  - '0xfa67abfd7ec55ebeb56d1f15a223541097ebda30'
+  is: 0
+  says: and no USDC allowance either
+  for:
+  - justification
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed call reads its signer with 0xe9e974b8 and pays with 0xf53b9e99, the operator's USDT and USDC allowances to the router are 0, and the implementation carries proxiableUUID."
+  claims: "a1374e4e719f179cf625dd79c40e22021b584dee5bb1a7e384c3509bfd8d8916"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed call reads its signer with 0xe9e974b8 and pays with 0xf53b9e99, the operator's USDT and USDC allowances to the router are 0, and the implementation carries proxiableUUID."
+  claims: "843e19d372507d4782883cd527316fecf4cb7eed42f086e014db871451fefc16"
 related: []
 ---
 
@@ -104,10 +153,4 @@ The signed function builds a digest (internal 0x1edd, which also returns a contr
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
-
-### Questions
-
-- Is the implementation 0x950032a28cc5d62be16d1b114dcd791b0f100055 upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
-- What X is (a per-merchant contract or a global config) and who sets the key it returns.
-- Whose tokens a signed payment moves: the router's, a payer's approval, or a merchant's balance.
-- Severity, impact and whose: open until those are read.
+- 2026-12-10: checked again and confirmed for issue #961, every check re-run at block 26,590,000.

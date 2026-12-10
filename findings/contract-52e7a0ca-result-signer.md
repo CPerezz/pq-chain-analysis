@@ -2,7 +2,7 @@
 id: contract-52e7a0ca-result-signer
 format: 2
 title: Fhenix task manager trusts one ECDSA key to publish decryption results
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Results other contracts act on rest on one forgeable key; changing the check needs an upgrade by the upgrader
   role.
@@ -146,12 +146,72 @@ checks:
   says: the task manager's verified source imports Fhenix's CoFHE contracts
   for:
   - project
+- id: impl-uups
+  call: '0x2f7f5e905e2322b930ffccddff5628ebe8b3b273'
+  fn: proxiableUUID()(bytes32)
+  is: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  says: the implementation answers proxiableUUID with the implementation slot, so it is UUPS
+  for:
+  - justification
+  - action
+- id: decrypt-signer
+  call: '0x52e7a0caf234b266bcfaa6aa933a412fde58432a'
+  fn: decryptResultSigner()(address)
+  is: '0x180c7400419de6e181570d0457bfe5d788e1c0dc'
+  says: the stored decrypt signer at the block
+  for:
+  - what
+  - justification
+- id: decrypt-signer-code
+  code: '0x180c7400419de6e181570d0457bfe5d788e1c0dc'
+  is: empty
+  says: the decrypt signer has no code, so it signs with ECDSA
+  for:
+  - what
+- id: verifier-signer
+  call: '0x52e7a0caf234b266bcfaa6aa933a412fde58432a'
+  fn: verifierSigner()(address)
+  is: '0x8fd316394f6b56e6dd1dc5a0296dc5e2b64d2302'
+  says: the stored verifier signer at the block
+  for:
+  - what
+- id: verifier-signer-code
+  code: '0x8fd316394f6b56e6dd1dc5a0296dc5e2b64d2302'
+  is: empty
+  says: the verifier signer has no code either
+  for:
+  - what
+- id: upgrader
+  call: '0x52e7a0caf234b266bcfaa6aa933a412fde58432a'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x189ab7a9244df0848122154315af71fe140f3db0fe014031783b0946b8c9d2e3'
+  - '0x8e592df9dc0068b2fc9faffd0ec8a84a0db48733'
+  is: true
+  says: the owner holds UPGRADER_ROLE, so the upgrade path is reachable
+  for:
+  - action
+  - justification
+- id: upgrader-safe
+  call: '0x8e592df9dc0068b2fc9faffd0ec8a84a0db48733'
+  fn: getThreshold()(uint256)
+  is: 3
+  says: the upgrader is a Safe that needs three signatures of its seven owners
+  for:
+  - action
+  - justification
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: TaskManagerLib.sol:340-346 recover and compare the decrypt signer, neither signer has code, and the owner Safe holds UPGRADER_ROLE with a threshold of 3."
+  claims: "420e2e7066bbc14bc98e924bc0539a9ba9841a94df851ca2288032aa743b5f9c"
 related: []
 ---
 
@@ -180,15 +240,12 @@ Proxy 0x52e7a0ca delegates to 0x2f7f5e90, which has the same code as the verifie
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - The live implementation and 0x1677c40a differ in 40 bytes, all at the immutable self address (compared from Blockscout bytecode).
 - DecryptionResult logs: 5 between blocks 26,543,463 and 26,584,422 (Blockscout).
+- The decrypt signer 0x180c7400 and the verifier signer 0x8fd31639 have no code and no transaction of their own.
+- Which contracts read the stored results, and what they hold, is not readable from this address; the task manager holds nothing and the rating follows the fix (an upgrade by the three-of-seven Safe that holds UPGRADER_ROLE), not the amount.
 - Ruled out an ERC-1271 path for either signer: the library compares the recovered address only.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
-
-### Questions
-
-- Is the implementation 0x2f7f5e905e2322b930ffccddff5628ebe8b3b273 upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
-- Node reads: decryptResultSigner() and verifierSigner() at the block (not zero, and plain accounts?), and the holders of UPGRADER_ROLE.
-- Which contracts read these results and what they hold, for value.usd of what a forged result could release.
+- 2026-12-10: checked again and confirmed for issue #961, every check re-run at block 26,590,000.
