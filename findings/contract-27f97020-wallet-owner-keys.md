@@ -273,7 +273,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show 3-of-7 ecrecover owners, no owner-change function (nonce is the only SSTORE), no ERC-1271, 528 AAVE held; fits PQ-12 fixed signer set."
   claims: "1e7a1803be99c27b506af7d7ac95de4a1b83bf9c153083d48bacfee71583f2bb"
-related: []
+related: [contract-27f97020-custody-wallets-fixed-signers]
 ---
 
 ## What happens

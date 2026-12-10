@@ -266,7 +266,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show execute needs 3 of 7 stored ECDSA owners, the only SSTORE is the nonce, no ERC-1271 selector, and 2,422 LINK held; nonce 12 to 16 matches."
   claims: "afd6b1412bf8f1e4c9d8baa3c4ff07a293af7c69752f6848a0534a5f1aab3e00"
-related: []
+related: [contract-d571681b-custody-wallets-fixed-signers]
 ---
 
 ## What happens

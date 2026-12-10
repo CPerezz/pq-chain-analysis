@@ -301,7 +301,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show execute needs 3 of 7 stored ECDSA owners (threshold 3), only the nonce is written, no owner-change or ERC-1271 selector; PQ-12 fits and no other card exists."
   claims: "6f2c08febeed6235e5284cd37253816f935f7e2ee7be0f7b2d0a7ca7b0570c70"
-related: []
+related: [contract-a712fc56-custody-wallets-fixed-signers]
 ---
 
 ## What happens

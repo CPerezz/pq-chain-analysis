@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Source lines uo-recover/perm-recover settle the ECDSA-only admin path; _setAdmin is reached only by setPermissionsForSigner (AccountPermissions.sol:76) and init, so rotation must precede migration.",
+ "notes": [
+  "The admin can still call execute directly; the card does not claim otherwise."
+ ],
+ "claims": "eb4dfde1a636f9e9406c142e379b42f78255973168c6b42577a0e54641e2b388",
+ "model": "another model, from --prepare",
+ "at": "2026-12-10T15:31:25Z"
+}

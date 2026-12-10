@@ -267,7 +267,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show execute recovers 3 of 7 stored owners by ecrecover, nonce is the only storage write, no ERC-1271, no admin; PQ-12 fixed-signer wallet fits."
   claims: "849a1210270278820646ad1cf2c698e52969d6080a4acd6026b5f9456bc7c1b3"
-related: []
+related: [contract-cd4cde3e-custody-wallets-fixed-signers]
 ---
 
 ## What happens

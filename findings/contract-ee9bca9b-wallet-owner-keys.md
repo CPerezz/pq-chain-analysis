@@ -270,7 +270,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show 3-of-7 ECDSA owners, nonce as the only SSTORE, no ERC-1271 and no owner-change function; PQ-12 fixed signer set fits."
   claims: "9c999731e6250ed00f3b0e0d920fadb52d15963fde8b5f17b7f0679eb710342b"
-related: []
+related: [contract-ee9bca9b-custody-wallets-fixed-signers]
 ---
 
 ## What happens

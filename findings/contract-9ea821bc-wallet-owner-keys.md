@@ -257,7 +257,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show execute recovers 3 of 7 stored owners with ecrecover, only SSTORE is the nonce, no ERC-1271 selector, so no owner replacement; fits PQ-12 fixed signer set."
   claims: "ea459bb490f5e40b9b09fb5503053a75e905018cd6941275d28a5dd1c47ef85c"
-related: []
+related: [contract-9ea821bc-custody-wallets-fixed-signers]
 ---
 
 ## What happens

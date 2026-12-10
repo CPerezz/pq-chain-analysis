@@ -273,7 +273,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show a 3-of-7 stored-owner ecrecover wallet, nonce-only SSTORE, no ERC-1271, 4,260 LINK held; fits PQ-12 (fixed owner set, rated as one wallet)."
   claims: "bcc9990f21354f9f653d60cff11d34d33f7c7907e47126570759f0d84318f106"
-related: []
+related: [contract-846aec1b-custody-wallets-fixed-signers]
 ---
 
 ## What happens

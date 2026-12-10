@@ -1,0 +1,9 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "permit recovers with ecrecover == _owner (CurveTricryptoOptimizedWETH.vy:1580), no isValidSignature selector in code, and direct approve (line 1478) remains: PQ-19.",
+ "notes": [],
+ "claims": "bad93cb74ad74cfdbd66ccea04cafe5531c797ec70074f01b43b683b68394727",
+ "model": "another model, from --prepare",
+ "at": "2026-12-10T15:31:25Z"
+}

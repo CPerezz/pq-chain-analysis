@@ -278,7 +278,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show a 3-of-7 ecrecover owner wallet, no ERC-1271, nonce the only SSTORE, ~150 ETH held; fits PQ-12 (wallet owner keys), no duplicate."
   claims: "e8b3c7730c60fe2b42b185e4a6739b522eaa67693d6308ab8d9fc4f66fcf9977"
-related: []
+related: [contract-7e2c4f33-custody-wallets-fixed-signers]
 ---
 
 ## What happens

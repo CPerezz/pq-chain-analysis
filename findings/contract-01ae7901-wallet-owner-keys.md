@@ -272,7 +272,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show a 3-of-7 ecrecover owner set at slot 2, nonce as the only SSTORE, no ERC-1271, 1,700 ETH held; PQ-12 fits, no duplicate card."
   claims: "50d40afd62334418a1b695cb1bfc4bb7a0e75074bd816453ed10c8374a413fed"
-related: []
+related: [contract-01ae7901-custody-wallets-fixed-signers]
 ---
 
 ## What happens

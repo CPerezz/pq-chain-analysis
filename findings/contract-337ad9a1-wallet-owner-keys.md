@@ -274,7 +274,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: brief.md checks settle it: execute needs 3 of 7 stored ECDSA owners, only nonce is written, no 1271 selector, owners have no code, wallet holds 11,010 UNI."
   claims: "dd869c2460d31482562a3ba94c8e01953bacef493d54d7cc2957e393e027cd70"
-related: []
+related: [contract-337ad9a1-custody-wallets-fixed-signers]
 ---
 
 ## What happens

@@ -275,7 +275,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show one SSTORE (nonce), ecrecover against a stored owner mapping, threshold 3 of 7, no ERC-1271, 1,400 ETH held; fits PQ-12."
   claims: "01beffc6987e67ae0872f57327eff0e9e3730343ec583d5694943f3a9ff87ce7"
-related: []
+related: [contract-1a9e0ed0-custody-wallets-fixed-signers]
 ---
 
 ## What happens

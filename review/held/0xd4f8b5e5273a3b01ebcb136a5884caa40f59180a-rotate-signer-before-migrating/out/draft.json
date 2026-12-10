@@ -1,0 +1,222 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-17",
+ "issue": "rotate-signer-before-migrating",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "thirdweb Account admin key to rotate before its account takes real code",
+ "justification": {
+  "text": "Breaks only if the admin moves its account to real code; it can sign in another admin first.",
+  "checks": [
+   "uo-recover",
+   "perm-recover",
+   "perm-set",
+   "admins",
+   "admin-code"
+  ]
+ },
+ "whose": null,
+ "action": {
+  "text": "Have the admin sign a setPermissionsForSigner request adding another plain-address admin before its account takes real code.",
+  "checks": [
+   "perm-recover",
+   "perm-set",
+   "admins",
+   "admin-code"
+  ]
+ },
+ "what": [
+  {
+   "text": "This thirdweb Account wallet runs user operations and admin changes on its one admin's ECDSA signature.",
+   "checks": [
+    "thirdweb",
+    "uo-recover",
+    "uo-admin",
+    "perm-recover",
+    "perm-set",
+    "admins"
+   ]
+  },
+  {
+   "text": "The admin, a plain address, can also call execute directly.",
+   "checks": [
+    "exec-direct",
+    "exec-admin",
+    "admin-code"
+   ]
+  },
+  {
+   "text": "If the admin's account takes real code, its signatures stop counting and no admin can be added; an EIP-7702 delegation keeps working.",
+   "checks": [
+    "admin-code",
+    "perm-recover",
+    "perm-set",
+    "eip"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[_validateSignature](https://etherscan.io/address/0xf22175c80c6e074c171811c59c6c0087e2a6a346#code) recovers a user operation's signer with ECDSA and accepts a stored admin; it has no ERC-1271 branch.",
+   "checks": [
+    "uo-recover",
+    "uo-admin"
+   ]
+  },
+  {
+   "text": "[setPermissionsForSigner](https://etherscan.io/address/0xf22175c80c6e074c171811c59c6c0087e2a6a346#code) adds or removes admins on a request whose ECDSA signer is an admin.",
+   "checks": [
+    "perm-recover",
+    "perm-set"
+   ]
+  },
+  {
+   "text": "The [wallet](https://etherscan.io/address/0xd4f8b5e5273a3b01ebcb136a5884caa40f59180a) holds 0.0007 ETH; its balance was 0.00073 ETH at block 24,000,000 and 0.00019 ETH at block 25,000,000, so it has moved.",
+   "checks": [
+    "eth",
+    "eth-24m",
+    "eth-25m"
+   ]
+  }
+ ],
+ "facts": {
+  "project": {
+   "value": "thirdweb",
+   "checks": [
+    "thirdweb"
+   ]
+  }
+ },
+ "mechanism": "The address is an EIP-1167 clone of the thirdweb Account implementation. _validateSignature (AccountCore, lines 214-217) recovers a user operation's signer with ECDSA and isValidSigner (lines 92-94) accepts a stored admin. setPermissionsForSigner (AccountPermissions, lines 65-77, 145-146) recovers the request's signer with ECDSA, requires an admin, and adds or removes admins. execute and executeBatch also accept a direct call from an admin. The only admin is a plain address with nonce 0, and there are no session signers.",
+ "ruled_out": [
+  "an ERC-1271 path for an admin with code: the parent card for this code (account-79383f1a) read none; the recovery here is ECDSA only.",
+  "a direct path for admin changes: initialize reverts as already initialized.",
+  "session signers: getAllSigners is empty at the block.",
+  "an unused copy: the ETH balance moved between blocks 24,000,000 and 26,438,999.",
+  "other clones of this code are separate wallets and are not judged here."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "thirdweb",
+   "source": "0xf22175c80c6e074c171811c59c6c0087e2a6a346",
+   "file": "contracts/extension/upgradeable/AccountPermissions.sol",
+   "line": 4,
+   "has": "/// @author thirdweb",
+   "says": "the verified source names thirdweb as its author"
+  },
+  {
+   "id": "uo-recover",
+   "source": "0xf22175c80c6e074c171811c59c6c0087e2a6a346",
+   "file": "contracts/prebuilts/account/utils/AccountCore.sol",
+   "has": "address signer = hash.recover(userOp.signature);",
+   "says": "a user operation's signer is recovered with ECDSA and must pass isValidSigner",
+   "lines": [
+    214,
+    217
+   ]
+  },
+  {
+   "id": "uo-admin",
+   "source": "0xf22175c80c6e074c171811c59c6c0087e2a6a346",
+   "file": "contracts/prebuilts/account/utils/AccountCore.sol",
+   "has": "if (_accountPermissionsStorage().isAdmin[_signer]) {",
+   "says": "a recovered signer that is a stored admin is accepted",
+   "lines": [
+    92,
+    94
+   ]
+  },
+  {
+   "id": "perm-recover",
+   "source": "0xf22175c80c6e074c171811c59c6c0087e2a6a346",
+   "file": "contracts/extension/upgradeable/AccountPermissions.sol",
+   "has": "success = !_accountPermissionsStorage().executed[req.uid] && isAdmin(signer);",
+   "says": "a permission request counts only if its recovered signer is an admin",
+   "lines": [
+    145,
+    146
+   ]
+  },
+  {
+   "id": "perm-set",
+   "source": "0xf22175c80c6e074c171811c59c6c0087e2a6a346",
+   "file": "contracts/extension/upgradeable/AccountPermissions.sol",
+   "has": "_setAdmin(targetSigner, _isAdmin);",
+   "says": "setPermissionsForSigner adds or removes an admin once the signature check passes",
+   "lines": [
+    65,
+    77
+   ]
+  },
+  {
+   "id": "exec-direct",
+   "source": "0xf22175c80c6e074c171811c59c6c0087e2a6a346",
+   "file": "contracts/prebuilts/account/non-upgradeable/Account.sol",
+   "has": "require(msg.sender == address(entryPoint()) || isAdmin(msg.sender), \"Account: not admin or EntryPoint.\");",
+   "says": "execute and executeBatch accept the EntryPoint or a direct call from an admin",
+   "line": 46
+  },
+  {
+   "id": "exec-admin",
+   "call": "0xd4f8b5e5273a3b01ebcb136a5884caa40f59180a",
+   "data": "0xb61d27f6000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000",
+   "from": "0x1f87c3907dfdbf3f1947c7f7acffa5f69ae7a912",
+   "is": "0x",
+   "says": "the admin can call execute directly and move the wallet's ETH"
+  },
+  {
+   "id": "admins",
+   "call": "0xd4f8b5e5273a3b01ebcb136a5884caa40f59180a",
+   "fn": "getAllAdmins()(address[])",
+   "is": [
+    "0x1f87c3907dfdbf3f1947c7f7acffa5f69ae7a912"
+   ],
+   "says": "the wallet has one admin"
+  },
+  {
+   "id": "admin-code",
+   "code": "0x1f87c3907dfdbf3f1947c7f7acffa5f69ae7a912",
+   "is": "empty",
+   "says": "the admin is a plain address"
+  },
+  {
+   "id": "eth",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xd4f8b5e5273a3b01ebcb136a5884caa40f59180a"
+   ],
+   "is": "706984152890888",
+   "says": "the wallet holds 0.0007 ETH"
+  },
+  {
+   "id": "eth-24m",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xd4f8b5e5273a3b01ebcb136a5884caa40f59180a"
+   ],
+   "at": 24000000,
+   "is": "731673776688831",
+   "says": "its balance at block 24,000,000"
+  },
+  {
+   "id": "eth-25m",
+   "call": "0xca11bde05977b3631167028862be2a173976ca11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xd4f8b5e5273a3b01ebcb136a5884caa40f59180a"
+   ],
+   "at": 25000000,
+   "is": "189173385128189",
+   "says": "its balance at block 25,000,000"
+  },
+  {
+   "id": "eip",
+   "ref": "https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md",
+   "says": "ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers"
+  }
+ ]
+}

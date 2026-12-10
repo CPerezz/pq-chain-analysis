@@ -254,7 +254,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: execute needs threshold 3 ECDSA signatures from stored owners (7 owners, 11.1 ETH); only the nonce is written, no ERC-1271 or owner-change path, so PQ-12 fits."
   claims: "a7f987cb9d398a30d4923d9e5a249dbfe59caef7b1be648e0f91ba921c0aa768"
-related: []
+related: [contract-f0b90ad9-custody-wallets-fixed-signers]
 ---
 
 ## What happens

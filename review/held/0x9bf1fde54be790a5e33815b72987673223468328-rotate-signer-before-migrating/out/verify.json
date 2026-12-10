@@ -1,0 +1,11 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Source checks pass: ECDSA recover in AccountCore:215 and AccountPermissions:145-146 against stored admin; sole admin is a plain address; no direct admin-setter twin found.",
+ "notes": [
+  "isValidSignature here is the wallet own ERC-1271 for others, not a call to the admin"
+ ],
+ "claims": "201ce21f60c1e37abfd0277808a0ea1895bd2607cb94914440fdc5f1cc39b9bf",
+ "model": "another model, from --prepare",
+ "at": "2026-12-10T15:31:25Z"
+}

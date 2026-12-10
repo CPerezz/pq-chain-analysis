@@ -1,0 +1,9 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "AccountCore.sol:215-217 and AccountPermissions.sol:145-146 accept only ECDSA-recovered admins; _setAdmin is reached only via signed setPermissionsForSigner or initialize.",
+ "notes": [],
+ "claims": "bd693d5c5e86608cf6fa6e51a5cf972d99726d4fc1edab79efb241e50b0ca564",
+ "model": "another model, from --prepare",
+ "at": "2026-12-10T15:31:25Z"
+}

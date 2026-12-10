@@ -262,7 +262,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show 3-of-7 ecrecover owners, a single nonce SSTORE, no ERC-1271 selector, 50 ETH held and no owner with code; PQ-12 fits a fixed-signer wallet."
   claims: "1f6cc6207168c7fdcbe627a674299ad695c02a925be73c9721bbaa1511729ed7"
-related: []
+related: [contract-29b3856e-custody-wallets-fixed-signers]
 ---
 
 ## What happens

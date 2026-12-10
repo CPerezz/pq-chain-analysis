@@ -266,7 +266,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show execute recovers 3 of 7 stored ECDSA owners, the nonce is the only storage write, no ERC-1271, balance about 2,528 ETH; fits PQ-12 (wallet with fixed owner keys)."
   claims: "eb6ea8522fa6efbe672472b3b1a9de1bf3e2dccc544b79a0cf2888be2e8d1477"
-related: []
+related: [contract-50d2bd49-custody-wallets-fixed-signers]
 ---
 
 ## What happens

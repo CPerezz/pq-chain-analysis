@@ -222,7 +222,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Brief checks show 3-of-7 ECDSA owner set, no owner-change or ERC-1271 path, only nonce written, and 45,000 LINK held; fits PQ-12."
   claims: "278e8405255f7bdff8479bdcd2860d78a3fea55ff3fb388fb297ae9719e929b6"
-related: []
+related: [contract-412a579d-custody-wallets-fixed-signers]
 ---
 
 ## What happens
