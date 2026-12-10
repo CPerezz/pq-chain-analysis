@@ -162,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: User operations and isValidSignature need ECDSA recovery of the owner (BaseOpenfortAccount.sol:87-88, 286-289), and the owner can still call execute directly (line 303)"
   claims: "f1034b3aa380d5d723cd4840c6f435b59e7355fb41a7ca83c94c462550512994"
+- who: "CPerezz:lead-01a252b1 (Claude)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: owner-only ECDSA in _validateSignature and isValidSignature (BaseOpenfortAccount.sol:286-293, 87-88); execute keeps _requireFromEntryPointOrOwner (177-178, 302-305)"
+  claims: "7172886acd60d2c861dae6eba9df265ed4f8575fdcba5dc9186f5ab92fa0b334"
 related: []
 ---
 
@@ -171,8 +177,8 @@ This Openfort smart account runs user operations and answers ERC-1271 checks on 
 
 ## Evidence
 
-- [_validateSignature](https://etherscan.io/address/0x6e4a235c5f72a1054abfeb24c7ee6b48acde90ab#code) accepts a user operation only if ECDSA recovers the owner or a session key; isValidSignature checks the owner the same way.
-- [execute](https://etherscan.io/address/0x6e4a235c5f72a1054abfeb24c7ee6b48acde90ab#code) accepts the EntryPoint or a direct call from the owner 0xc4b0...49a5, a plain account.
+- [_validateSignature](https://eth.blockscout.com/address/0x6e4a235c5f72a1054abfeb24c7ee6b48acde90ab?tab=contract) accepts a user operation only if ECDSA recovers the owner or a session key; isValidSignature checks the owner the same way.
+- [execute](https://eth.blockscout.com/address/0x6e4a235c5f72a1054abfeb24c7ee6b48acde90ab?tab=contract) accepts the EntryPoint or a direct call from the owner 0xc4b0...49a5, a plain account.
 
 ## Reviewer notes
 
@@ -192,4 +198,4 @@ The proxy runs UpgradeableOpenfortAccount (implementation 0x6e4a235c...). _valid
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-10: `code_url` points at the implementation's Blockscout page, where its source is verified; Etherscan shows none (#1335).
+- 2026-12-10: `code_url` and the Evidence links point at the implementation's Blockscout page, where its source is verified; Etherscan shows none (#1335).
