@@ -1,8 +1,8 @@
 ---
 id: contract-e1ee4f0b-signed-shortcut-lost
 format: 2
-title: "None permits stop for holders whose accounts take real code"
-status: candidate
+title: "Dine permits stop for holders whose accounts take real code"
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Breaks only if a holder's account takes real code; that holder can still approve directly."
 category: "migration-notice"
@@ -12,7 +12,7 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c"
-  name:
+  name: Dine
   project:
   label:
   code: bytecode
@@ -53,6 +53,12 @@ checks:
   absent: true
   says: the code holds no ERC-1271 isValidSignature selector, so the holder's account is never asked
   for: [what]
+- id: name
+  call: "0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c"
+  fn: "name()(string)"
+  is: "Dine"
+  says: the token names itself
+  for: [name, evidence-1]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -67,6 +73,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the permit refuses a foreign signature while approve sets the same allowance without one, the code holds no ERC-1271 selector, and the header facts re-read at block 26590000 match the card"
+  claims: "f9b9112666b15dcec9e98affc4ab41e761ec6ab89a705b4c1a2f226167f269ca"
 ---
 
 ## What happens

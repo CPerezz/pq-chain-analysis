@@ -1,8 +1,8 @@
 ---
-id: max-2c266a37-signed-shortcut-lost
+id: pendleerc4626noredeemwithadapterandsupplycapsy-f4889a3c-signed-shortcut-lost
 format: 2
-title: "Max permits stop for holders whose accounts take real code"
-status: candidate
+title: "Pendle SY permits stop for holders whose accounts take real code"
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Breaks only if a holder's account takes real code; that holder can still approve directly."
 category: "migration-notice"
@@ -11,17 +11,17 @@ study:
 as_of: 2026-12-09
 block: 26590000
 contract:
-  address: "0x2c266a37d297c3cc7af184de8602fdfbcd6b7c06"
-  name: "Max"
+  address: "0xf4889a3c86133bc3e009175db411ae6ed756bdeb"
+  name: "PendleERC4626NoRedeemWithAdapterAndSupplyCapSY"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x2c266a37d297c3cc7af184de8602fdfbcd6b7c06#code
-  proxy_of: "0x3163c1022acf77ed7a661e278654b4f01b382f84"
+  code_url: https://etherscan.io/address/0xf4889a3c86133bc3e009175db411ae6ed756bdeb#code
+  proxy_of: "0x4c07d8da08b740de15927816e9b2bd1d6720f8e4"
   copies: 1
-  family: "0x59a9833ad42b7c73195ef38aa1f6ac388ec0ef9898be92155521844e18e10455"
+  family: "0x8e9be4bedc19250ab83fa9d5264a1127eba03431b65a73e14b085d93cebd0b1b"
   upgradeable: "yes"
-  admin: "0x4f3ff9b53b706bc7eac9b7f6e58a74077773d2b5"
+  admin: "0xa28c08f165116587d4f3e708743b4dee155c5e64"
 value:
   usd: 0
   whose:
@@ -34,35 +34,35 @@ action: "Holders whose accounts take real code approve with a direct call instea
 evidence_level: "source"
 checks:
 - id: permit-recover
-  source: "0x3163c1022acf77ed7a661e278654b4f01b382f84"
-  file: "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol"
-  line: 71
-  has: "address signer = ECDSAUpgradeable.recover(hash, v, r, s);"
+  source: "0x4c07d8da08b740de15927816e9b2bd1d6720f8e4"
+  file: lib/pendle-sy/contracts/core/erc20/PendleERC20PermitUpg.sol
+  line: 51
+  has: "address signer = ECDSA.recover(hash, v, r, s);"
   says: the permit requires ecrecover to return the holder
   for: [what, evidence-1]
 - id: permit-owner
-  source: "0x3163c1022acf77ed7a661e278654b4f01b382f84"
-  file: "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol"
-  line: 72
+  source: "0x4c07d8da08b740de15927816e9b2bd1d6720f8e4"
+  file: lib/pendle-sy/contracts/core/erc20/PendleERC20PermitUpg.sol
+  line: 52
   has: "require(signer == owner, \"ERC20Permit: invalid signature\");"
   says: a signature recovering anyone but the holder is refused
   for: [what, justification]
 - id: permit-foreign
-  call: "0x2c266a37d297c3cc7af184de8602fdfbcd6b7c06"
+  call: "0xf4889a3c86133bc3e009175db411ae6ed756bdeb"
   data: "0xd505accf000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000003e800000000000000000000000000000000000000000000000000000000773593ff000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000110000000000000000000000000000000000000000000000000000000000000022"
   from: "0x000000000000000000000000000000000000dead"
   reverts_with: "ECDSA: invalid signature"
   says: a permit with a foreign signature is refused
   for: [what, justification]
 - id: approve
-  call: "0x2c266a37d297c3cc7af184de8602fdfbcd6b7c06"
+  call: "0xf4889a3c86133bc3e009175db411ae6ed756bdeb"
   data: "0x095ea7b3000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
   from: "0x000000000000000000000000000000000000dead"
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: approve sets the caller's own allowance without a signature
   for: [evidence-2, action]
 - id: no-1271
-  bytecode: "0x3163c1022acf77ed7a661e278654b4f01b382f84"
+  bytecode: "0x4c07d8da08b740de15927816e9b2bd1d6720f8e4"
   has: 1626ba7e
   absent: true
   says: the code holds no ERC-1271 isValidSignature selector, so the holder's account is never asked
@@ -81,26 +81,33 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at block 26590000 agree with the card and the header facts match the node"
+  claims: "36a063caa1384dfdf216795cb480780c55f23d451d466d0b0a4e50dd4c0dac05"
 ---
 
 ## What happens
 
-This Max token's permit lets a holder approve a spender with an ECDSA signature instead of a transaction. A holder whose account takes real code can no longer sign one; it can still approve directly.
+This Pendle SY token's permit lets a holder approve a spender with an ECDSA signature instead of a transaction. A holder whose account takes real code can no longer sign one; it can still approve directly.
 
 ## Evidence
 
-- [permit](https://etherscan.io/address/0x3163c1022acf77ed7a661e278654b4f01b382f84#code) recovers the holder's signature with ecrecover; the code has no ERC-1271 check.
-- [The proxy](https://etherscan.io/address/0x2c266a37d297c3cc7af184de8602fdfbcd6b7c06#code) at the block: a permit with a foreign signature reverts; approve from any address returns true.
+- [permit](https://etherscan.io/address/0x4c07d8da08b740de15927816e9b2bd1d6720f8e4#code) recovers the holder's signature with ecrecover; the code has no ERC-1271 check.
+- [The proxy](https://etherscan.io/address/0xf4889a3c86133bc3e009175db411ae6ed756bdeb#code) at the block: a permit with a foreign signature reverts; approve from any address returns true.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is a proxy of Max, an ERC-20 with an EIP-2612 permit. permit builds the EIP-712 digest and recovers it with ecrecover; the recovered address must be the holder named in the call, and the code has no ERC-1271 check beside it. approve sets the caller's allowance directly. Under EIP-8151 a holder whose account takes real code is not recovered, so only its permits stop; transfers, deposits and withdrawals take no signature.
+The address is a proxy of Pendle SY, an ERC-20 with an EIP-2612 permit. permit builds the EIP-712 digest and recovers it with ecrecover; the recovered address must be the holder named in the call, and the code has no ERC-1271 check beside it. approve sets the caller's allowance directly. Under EIP-8151 a holder whose account takes real code is not recovered, so only its permits stop; transfers, deposits and withdrawals take no signature.
 
 ### Checks
 
-- Header facts at block 26,590,000; row 258 of the post-snapshot proxy rows (#524, task #559), family `0x59a9833a`, 1 address of the sweep run this code.
+- Header facts at block 26,590,000; row 276 of the post-snapshot proxy rows (#524, task #559), family `0x8e9be4be`, 1 address of the sweep run this code.
 
 
 ### History

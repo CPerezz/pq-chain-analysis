@@ -1,8 +1,8 @@
 ---
-id: pendleerc4626noredeemwithadapterandsupplycapsy-0b25439c-signed-shortcut-lost
+id: pendleerc20withadaptersy-61a564b5-signed-shortcut-lost
 format: 2
 title: "Pendle SY permits stop for holders whose accounts take real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Breaks only if a holder's account takes real code; that holder can still approve directly."
 category: "migration-notice"
@@ -11,15 +11,15 @@ study:
 as_of: 2026-12-09
 block: 26590000
 contract:
-  address: "0x0b25439cb9ce960f19e6d047d29a11fbb572e250"
-  name: "PendleERC4626NoRedeemWithAdapterAndSupplyCapSY"
+  address: "0x61a564b514f181b54803994d2a4af835337d068a"
+  name: "PendleERC20WithAdapterSY"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x0b25439cb9ce960f19e6d047d29a11fbb572e250#code
-  proxy_of: "0x44030a0eddd4eacf285ef471f63be2d8a42a4bfa"
+  code_url: https://etherscan.io/address/0x61a564b514f181b54803994d2a4af835337d068a#code
+  proxy_of: "0x827c2704eb188275e9be791e1e4b7976788f4d43"
   copies: 1
-  family: "0x6a74f7d888fb20b53f861dd8ef070b97f30539c8c60afe29556672f1bb5aacd6"
+  family: "0x0cf4f80b514e811ccde4ba736d684a5f06ee6985fe0a70fe64d269a871f3df9e"
   upgradeable: "yes"
   admin: "0xa28c08f165116587d4f3e708743b4dee155c5e64"
 value:
@@ -34,35 +34,35 @@ action: "Holders whose accounts take real code approve with a direct call instea
 evidence_level: "source"
 checks:
 - id: permit-recover
-  source: "0x44030a0eddd4eacf285ef471f63be2d8a42a4bfa"
-  file: lib/pendle-sy/contracts/core/erc20/PendleERC20PermitUpg.sol
+  source: "0x827c2704eb188275e9be791e1e4b7976788f4d43"
+  file: contracts/sy/contracts/core/erc20/PendleERC20PermitUpg.sol
   line: 51
   has: "address signer = ECDSA.recover(hash, v, r, s);"
   says: the permit requires ecrecover to return the holder
   for: [what, evidence-1]
 - id: permit-owner
-  source: "0x44030a0eddd4eacf285ef471f63be2d8a42a4bfa"
-  file: lib/pendle-sy/contracts/core/erc20/PendleERC20PermitUpg.sol
+  source: "0x827c2704eb188275e9be791e1e4b7976788f4d43"
+  file: contracts/sy/contracts/core/erc20/PendleERC20PermitUpg.sol
   line: 52
   has: "require(signer == owner, \"ERC20Permit: invalid signature\");"
   says: a signature recovering anyone but the holder is refused
   for: [what, justification]
 - id: permit-foreign
-  call: "0x0b25439cb9ce960f19e6d047d29a11fbb572e250"
+  call: "0x61a564b514f181b54803994d2a4af835337d068a"
   data: "0xd505accf000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000003e800000000000000000000000000000000000000000000000000000000773593ff000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000110000000000000000000000000000000000000000000000000000000000000022"
   from: "0x000000000000000000000000000000000000dead"
   reverts_with: "ECDSA: invalid signature"
   says: a permit with a foreign signature is refused
   for: [what, justification]
 - id: approve
-  call: "0x0b25439cb9ce960f19e6d047d29a11fbb572e250"
+  call: "0x61a564b514f181b54803994d2a4af835337d068a"
   data: "0x095ea7b3000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
   from: "0x000000000000000000000000000000000000dead"
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: approve sets the caller's own allowance without a signature
   for: [evidence-2, action]
 - id: no-1271
-  bytecode: "0x44030a0eddd4eacf285ef471f63be2d8a42a4bfa"
+  bytecode: "0x827c2704eb188275e9be791e1e4b7976788f4d43"
   has: 1626ba7e
   absent: true
   says: the code holds no ERC-1271 isValidSignature selector, so the holder's account is never asked
@@ -81,6 +81,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at block 26590000 agree with the card and the header facts match the node"
+  claims: "dce365d66ae1c6270c4523e1eb2f760b073a663fdc938d2a747d0766632b3bda"
 ---
 
 ## What happens
@@ -89,8 +96,8 @@ This Pendle SY token's permit lets a holder approve a spender with an ECDSA sign
 
 ## Evidence
 
-- [permit](https://etherscan.io/address/0x44030a0eddd4eacf285ef471f63be2d8a42a4bfa#code) recovers the holder's signature with ecrecover; the code has no ERC-1271 check.
-- [The proxy](https://etherscan.io/address/0x0b25439cb9ce960f19e6d047d29a11fbb572e250#code) at the block: a permit with a foreign signature reverts; approve from any address returns true.
+- [permit](https://etherscan.io/address/0x827c2704eb188275e9be791e1e4b7976788f4d43#code) recovers the holder's signature with ecrecover; the code has no ERC-1271 check.
+- [The proxy](https://etherscan.io/address/0x61a564b514f181b54803994d2a4af835337d068a#code) at the block: a permit with a foreign signature reverts; approve from any address returns true.
 
 ## Reviewer notes
 
@@ -100,7 +107,7 @@ The address is a proxy of Pendle SY, an ERC-20 with an EIP-2612 permit. permit b
 
 ### Checks
 
-- Header facts at block 26,590,000; row 261 of the post-snapshot proxy rows (#524, task #559), family `0x6a74f7d8`, 1 address of the sweep run this code.
+- Header facts at block 26,590,000; row 235 of the post-snapshot proxy rows (#524, task #559), family `0x0cf4f80b`, 1 address of the sweep run this code.
 
 
 ### History

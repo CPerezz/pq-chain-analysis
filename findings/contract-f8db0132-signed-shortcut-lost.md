@@ -2,7 +2,7 @@
 id: contract-f8db0132-signed-shortcut-lost
 format: 2
 title: "Account operations stop for the owner key once its account takes real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "The account validates its owner's operations by signature; the owner's direct call rotates or recovers."
 category: "migration-notice"
@@ -38,22 +38,21 @@ checks:
   fn: owner()(address)
   is: "0x000000000000000000000000ec520fa3b14ff85fafb0852832df80979e719f0a"
   says: the account trusts one owner key
-  for: [what]
+  for: [what, justification]
 - id: execute-direct
   call: "0xf8db0132c8f5ee43b782579264f14b127abc4172"
   data: "0xb61d27f6000000000000000000000000f8db0132c8f5ee43b782579264f14b127abc4172000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
   from: "0xec520fa3b14ff85fafb0852832df80979e719f0a"
   reverts: false
   says: the owner's direct execute runs without a signature
-  for: [evidence-2, action]
+  for: [evidence-2, action, justification, evidence-1]
 - id: change-owner
   call: "0xf8db0132c8f5ee43b782579264f14b127abc4172"
-  data: 0x891b5j Og==
   data: "0xa6f9dae1000000000000000000000000000000000000000000000000000000000000dead"
   from: "0x000000000000000000000000000000000000dead"
   reverts_with: "Not owner or EntryPoint"
   says: changeOwner runs only from the owner or the entry point
-  for: [action]
+  for: [action, justification]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -68,6 +67,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at block 26590000 agree with the card and the header facts match the node"
+  claims: "0f87c810ec39e26a8cb472816552c1ecc5d6779a8ecaf0c3c6f099a94076ef66"
 ---
 
 ## What happens

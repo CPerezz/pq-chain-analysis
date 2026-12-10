@@ -2,7 +2,7 @@
 id: savantstakedusdsvv1-21e78dbc-rotate-signer-before-migrating
 format: 2
 title: "Savant staked-USDSv deposits and withdrawals stop if the KYC key takes code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "The vault's only deposit and redeem paths need the stored signer's authorization; the admin replaces it."
 category: "migration-notice"
@@ -74,6 +74,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at block 26590000 agree with the card and the header facts match the node"
+  claims: "d00bd10a24632217919f98f954e4a82bcd903a8dee0a0e91eaf38c4888859117"
 ---
 
 ## What happens

@@ -2,7 +2,7 @@
 id: ownbitmultisigproxy-e1603473-rotate-signer-before-migrating
 format: 2
 title: "Ownbit 2-of-2 wallets lock if their owners' accounts take real code unrotated"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "The owners are fixed at initialize and spend needs their signatures; no function replaces an owner."
 category: "migration-notice"
@@ -67,7 +67,7 @@ checks:
   line: 170
   has: "addrs[i] = ecrecover(message, vs[i]+27, rs[i], ss[i]);"
   says: spend recovers each signature with the precompile
-  for: [what, evidence-1]
+  for: [what, evidence-1, action]
 - id: distinct
   source: "0xad63df1c78aaddc3ee033308671ed59ee19e20a8"
   file: OwnbitMultiSig_AccidentProtection.sol
@@ -81,14 +81,14 @@ checks:
   lines: [58, 69]
   has: "function initialize(address[] memory _owners, uint _required) public validRequirement(_owners.length, _required) {"
   says: initialize fixes the owners once and no other function writes them
-  for: [justification]
+  for: [justification, action]
 - id: proxy-target
   source: "0xe160347388e5360843001c9a8db6f3fcab27b3ee"
   file: OwnbitMultiSigV11(Proxy).sol
   line: 5
   has: "address public constant implementation = 0xAd63df1c78AaddC3Ee033308671Ed59ee19E20a8;"
   says: the proxy fixes this implementation in its code
-  for: [proxy_of]
+  for: [proxy_of, evidence-3]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -103,6 +103,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at block 26590000 agree with the card and the header facts match the node"
+  claims: "695c81c8d38d0f48541bcd31de1dd185d192c0849fb9432ae573f400e1cac5ec"
 ---
 
 ## What happens

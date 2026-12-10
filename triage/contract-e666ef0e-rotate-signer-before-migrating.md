@@ -99,7 +99,7 @@ This deposit vault settles balances and releases withdrawals only against commit
 
 ### Mechanism
 
-The address is an EIP-1967 proxy of a Tplus DepositVault, the contract that holds deposited tokens and settles them through approved settlers (the team's docs describe the design). Settlement and withdrawal batches carry approval signatures: the runtime recovers with the precompile and compares the recovered address to a stored administrator key. At the block the contract names a settlement admin and two administrators, with committee threshold 2, security-council threshold 3 and withdrawal quorum 2; executeSettlementAdminChange and executeUpgradeDelayChange carry multi-signature arrays, so the keys change only by committee-signed operations. Under EIP-8151 a committee key whose account has real code stops verifying; once fewer keys than the thresholds can sign, settlements and withdrawals stop and deposited funds cannot move.
+The address is an EIP-1967 proxy of a Tplus DepositVault, the contract that holds deposited tokens and settles them through approved settlers (the team's docs describe the design). Settlement and withdrawal batches carry approval signatures: the runtime recovers with the precompile and compares the recovered address to a stored administrator key. At the block the contract names a settlement admin and two administrators, with committee threshold 2, security-council threshold 3 and withdrawal quorum 2. The runtime holds the ecrecover precompile at one site (pc 20,754) and 52 dispatcher entries, but which entry replaces the keys was not traced. Under EIP-8151 a committee key whose account has real code stops verifying; once fewer keys than the thresholds can sign, settlements and withdrawals stop and deposited funds cannot move.
 
 ### Checks
 
@@ -109,7 +109,7 @@ The address is an EIP-1967 proxy of a Tplus DepositVault, the contract that hold
 
 ### Questions
 
-- Which stored key each settlement function compares against was read in the decompile and bytecode, not in verified source.
+- Which function replaces the committee keys, and which storage slot each settlement entry compares a recovered signer against. The implementation 0xa2dc2e98 is unverified on Sourcify and Blockscout; its 52 dispatcher selectors include neither executeSettlementAdminChange nor executeUpgradeDelayChange under the signature shapes tried, and its single ecrecover site (pc 20,754) is a shared helper whose callers were not traced.
 
 ### History
 
