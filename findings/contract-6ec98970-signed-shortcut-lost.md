@@ -104,6 +104,13 @@ checks:
   - action
   - justification
   - what
+- id: no-pause
+  selector: '0x6ec989702626fbf210cc6cf421a63a949740a84a'
+  fn: paused()
+  absent: true
+  says: the code has no pause
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -127,8 +134,8 @@ reviews:
   date: 2026-12-10
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the bytecode's permit reverts unless the recovered signer is the named holder (err-sel, permit-owner); approve needs no signature"
-  claims: "17fe53878165ad82646f190498f2c5da6311d97074c1b234dcba6e79a084838a"
+  note: "tools/verify_card.py, another model, from --prepare: bytecode permit rejects a signer other than the holder, no 1271; step 6: open, deadline and nonce only, no-pause shows no paused() and owner() reverts"
+  claims: "b169f92221e5cffb45ba68ec38a9fbe2c9556bc292cb631b882efdc2c29a2f54"
 related: []
 ---
 
@@ -153,6 +160,7 @@ The runtime code is unverified; its selectors are those of an OpenZeppelin v5 ER
 - Ruled out: a fixed gas amount to the precompile: the only call into it forwards GAS.
 - Ruled out: an owner or upgrade path: owner() reverts and the code has no admin or upgrade selector.
 - Ruled out: use at the block: the dossier records no call to this address in the 90 days before the block; who holds the supply is not established without logs.
+- Ruled out: a dormant or closed path: permit's only guards are the signer's deadline and the holder's nonce; the code has no paused() selector and no owner, so nothing can close it; the path is open at the block though unused in the 90 days before it.
 
 ### History
 

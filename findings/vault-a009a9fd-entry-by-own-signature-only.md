@@ -146,6 +146,14 @@ checks:
   says: the other proxy runs implementation 0x568c
   for:
   - notes
+- id: expiry-guard
+  source: '0xded92703c7883ebdc983d1aab1ddefec5eea13d5'
+  file: src/Vault.sol
+  line: 227
+  has: require(request.expiry > block.timestamp
+  says: deposit's last guard is the request's own expiry
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -175,8 +183,8 @@ reviews:
   date: 2026-12-10
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the request check recovers with ECDSA and compares with the named user; deposit and fulfil both revert without it (deposit-sig, fulfil-sig)"
-  claims: "bdf5e4d1fb1fafbb0bb801ec379604f0351f3801898351297c4a24fe37c01894"
+  note: "tools/verify_card.py, another model, from --prepare: request check recovers by ECDSA against the named user, no 1271; step 6: live, deposit guards end at expiry (expiry-guard, line 227), no pause"
+  claims: "c1aa2974f46f5f7f23bb49fda048c7117af2ec9e8f069b84d7c908b4c015906a"
 related: [vault-a009a9fd-sender-gas-limits]
 ---
 
@@ -204,6 +212,7 @@ The proxy runs Vault 1.0.0 (implementation 0xded9...). _verifyRequest (lines 188
 - Ruled out: replay 0xb18ea9d61f5cc4da7288207aa2e955604333aa29dc420cd7041cb946da8313d3 (a deposit relayed by 0x6002440ba96e0ad91b62cc088370c8b1dfd7d5ef, which holds MIDDLEWARE_ROLE, gas limit 177,027, used 169,600 today) reverts under EIP-8151 alone with 174,602 gas used; no more-gas run is on record, so it is not cited here. It is a lead for a sender-gas-limits row on the relayer's gas limit.
 - Ruled out: copies: proxy 0x86b60e813f9b739516ddbdc443526be5ef8336aa runs the same family through implementation 0x568cebd3e7ff50be202366e6789845b906cfdd07 (its EIP-1967 slot at the block) and holds no ETH; 0x568c... and 0xded9... are implementations. This address is itself in use (394 calls in 90 days), so the card is its own.
 - Ruled out: who holds DEFAULT_ADMIN_ROLE and UPGRADER_ROLE was not read: it needs RoleGranted logs.
+- Ruled out: a dormant or closed path: deposit (lines 221-227) and fulfil (428-434) check only the request's chain, universe, nonce and expiry, with no pause; the vault had 394 calls in the 90 days to the block, so the path is live.
 
 ### History
 
