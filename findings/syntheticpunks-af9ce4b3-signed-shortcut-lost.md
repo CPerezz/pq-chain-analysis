@@ -206,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SyntheticPunks (verified): claimOther accepts only the claimed address's ECDSA signature (no ERC-1271), with no owner, pause, window, cap or setter; the holder can claim() directly and transferFrom..."
   claims: "bb53bab16053851da76eb94a5f1bceb54d2d2b73e8cbf18999cae78428631965"
+- who: "skylenet:T-01a260d3-9ae5-755b-8608-cd8613e294f0, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SyntheticPunks: claimOther needs the signer's ECDSA and has no ERC-1271; claim and transferFrom are the direct paths, and the fees go to the fixed withdrawAddress."
+  claims: "bb53bab16053851da76eb94a5f1bceb54d2d2b73e8cbf18999cae78428631965"
 related: []
 ---
 

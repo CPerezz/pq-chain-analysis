@@ -163,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SO token (verified): claim requires the ECDSA-recovered address to equal the stored airdrop signer (line 79); owner() is zero, so setAirdropSigner can no longer be called and the key is fixed: move..."
   claims: "67ce651f05b341458151b0681220b3ccbe8180f38a5b33ef7bc4bb273f695b8c"
+- who: "skylenet:T-01a260d3-9ae5-755b-8608-cd8613e294f0, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SoToken: claim needs the fixed airdrop signer's ECDSA and owner is zero, so no replacement; 100.8 SO of the provider's allowance remains."
+  claims: "67ce651f05b341458151b0681220b3ccbe8180f38a5b33ef7bc4bb273f695b8c"
 related: []
 ---
 
