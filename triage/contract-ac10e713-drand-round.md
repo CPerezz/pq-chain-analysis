@@ -1,7 +1,7 @@
 ---
 id: contract-ac10e713-drand-round
 format: 2
-title: Unverified pot game seeds draws with drand rounds a quantum computer foresees
+title: Puzzle pot game builds its boards from drand rounds a key holder foresees
 status: candidate
 severity:
 justification:
@@ -132,20 +132,41 @@ checks:
   absent: true
   says: there is no upgrading proxy entry point
   for: [notes]
+- id: pin-future
+  bytecode: "0xac10e7132e2fb3e72751873d760f3bed4ddc56b3"
+  has: 6364e621274210
+  says: pin(uint64) compares the time with quicknet's genesis to require a round later than the current one
+  for: [notes]
+- id: open-after-arm
+  bytecode: "0xac10e7132e2fb3e72751873d760f3bed4ddc56b3"
+  has: 6001541680156114fb574311156114ec57
+  says: a board opens (0x87974332) only once armBlock (slot 1) is set and a later block has come
+  for: [what, notes]
+- id: commit-needs-board
+  bytecode: "0xac10e7132e2fb3e72751873d760f3bed4ddc56b3"
+  has: 60018060a01b0381600501541615610fb8576006015460401c60ff1661097e57
+  says: commit(uint256,bytes32) reverts unless the width's board address is set and its closed flag is clear
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a25d98-0a5b-761d-b9cb-5dd34922ee52, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the drand checker's pairing, the pin, open-after-arm and commit-needs-board bytes are in the code at the block; the open question stays open"
+  claims: "bdb640a22beab68872728fe4cd04f47c613798eec8941c35f3b80a8a2fe32421"
 related: []
 ---
 
 ## What happens
 
-This unverified game reads a drand round through an on-chain BLS check and uses it as the seed for its pot's draws,
-then lets players claim. A quantum computer that recovers drand's key knows each round in advance; whether that lets
-it take the pot is not established.
+This unverified game takes a drand round, checked by a BLS12-381 pairing, as the seed of the puzzle boards players
+solve for shares of a pot. Commits open only after the seed is set, but whoever recovers drand's key knows each board
+early. Whether that head start takes the pot is not established.
 
 ## Evidence
 
@@ -156,9 +177,14 @@ it take the pot is not established.
 
 ### Mechanism
 
-Read from the decompile: 0xb0fb5363 checks a quicknet round (genesis 1,692,803,367, period 3) through 0x693c...71bd and
-stores its hash as a seed; finalize, claim and claimTo pay shares against HOOK.potCum. Commits (commits) are taken
-before the seed. 8 transactions called it in the 90 days to the block, from the hook and one account.
+The hook pins a future quicknet round (pin, 0x765f1942: round above the current one; repin resets it 60 s ahead if
+nobody arms it within a week). arm(bytes) (0xb0fb5363, anyone) takes that round's signature from its time to a week
+later, checks it through 0x693c...71bd, stores keccak of it as the seed and records armBlock. A board of each width
+(0x40 to 0x400) opens (0x87974332) only after armBlock, and is built from the seed by rejection sampling and CREATE.
+commit(uint256,bytes32) (0xf2f03877, hook only) needs that board to exist and be open, so every commit follows the
+seed. 0xac0eb248 reveals a committed solution, scored by 0x0ff4fadd...5687; it must beat the holder of the current
+slot by 2% within 300 blocks, and its commit must not be late. finalize and claim pay shares of HOOK.potCum to slot
+holders. No owner or upgrade path seen; bind runs once.
 
 ### Checks
 
@@ -167,14 +193,17 @@ before the seed. 8 transactions called it in the 90 days to the block, from the 
 
 ### Questions
 
-The seed setter 0xb0fb5363 accepts a round only while 1692803367 + 3*(round-1) <= block.timestamp < that
-+ 604800 (bytes at 0x0a48-0x0a75; the earlier reading that it refuses a passed period is wrong), so the round it takes
-has already been published at most a week earlier. Whether the epoch pins one round (then the seed is public when set)
-and whether the commits close before that round is published are still open; the disassembly, not the decompile, is
-the evidence.
+Answered: commits never close before the seed is fixed, because they open only after it (the board each commit needs is
+built from the armed seed). The round decides the boards, not a draw. Open: does a holder of drand's key, who knows
+the pinned round's boards from the moment it is pinned, win the slots that earn the pot (a precomputed near-optimal
+solution others cannot beat by 2%)? If so it is CRITICAL (immutable, no admin), which needs a non-Claude reader; if
+the head start is only an edge, LOW. Read 0xac0eb248, finalize and claim for how slots turn into pot shares.
 
 ### History
 
+- 2026-12-10: re-read at block 26,588,000 by casparschwa's agent: pin takes a future round, boards open only after
+  arm, and commits need an open board, so the seed precedes every commit; question restated to whether a head start
+  on the boards takes the pot. Kept a candidate.
 - 2026-12-10: re-read at block 26,588,000: the seed setter's window is [genesis + 3*(round-1), +604800) by the
   disassembly at 0x0a48-0x0a75, so it takes a published round of the last week, not a future one (the 2026-12-09 line
   above misreads it). Six proxy slots and the upgrade selectors are empty/absent. Commits versus that round stay open.
