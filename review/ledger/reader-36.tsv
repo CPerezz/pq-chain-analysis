@@ -382,3 +382,122 @@ at	key	who	step	outcome	detail
 2026-12-10T08:45:47Z	rotate-signer-before-migrating|0xfdc602bfaec933e092bbd7d59554d72b14c30995	reader-36	file	removed	findings/gvcauction-fdc602bf-rotate-signer-before-migrating.md
 2026-12-10T08:45:47Z	signed-shortcut-lost|0x1099898146a5aa42904a58ddeec5d4fbd1cedb84	reader-36	file	re-rated	findings/contract-10998981-signed-shortcut-lost.md
 2026-12-10T08:45:47Z	signed-shortcut-lost|0x40a6602cbf4a517e03f4b906232b892c5e55cd57	reader-36	file	re-rated	findings/tiger-40a6602c-signed-shortcut-lost.md
+2026-12-10T08:48:02Z	entry-by-own-signature-only|0x929b50b400ea15b487bd8d797a4af4800376b3b3	reader-36	take		
+2026-12-10T08:48:02Z	rotate-signer-before-migrating|0x020839d15d4476c621f1848041450a289ec2eda2	reader-36	take		
+2026-12-10T08:48:02Z	rotate-signer-before-migrating|0x10562ef0142295d5fbc27e3a284e1c3d9053409d	reader-36	take		
+2026-12-10T08:48:02Z	rotate-signer-before-migrating|0x2ebe00750bf83fc33c9a3e7cbd7cdd5af9fb9c04	reader-36	take		
+2026-12-10T08:48:02Z	rotate-signer-before-migrating|0x32ef5e7e1b7c917998033b3368d5001e4a6d7525	reader-36	take		
+2026-12-10T08:48:02Z	rotate-signer-before-migrating|0x8a35b34601cb0ede3c8e23e34017b234bbf922f1	reader-36	take		
+2026-12-10T08:48:02Z	rotate-signer-before-migrating|0x8e992970d0a05e3001602f0449eab38344dbc2a6	reader-36	take		
+2026-12-10T08:48:02Z	rotate-signer-before-migrating|0xd6b788c38e36554fd51dc55635d76bc336834a01	reader-36	take		
+2026-12-10T08:48:02Z	rotate-signer-before-migrating|0xf306463c119dcc6848f3206c2235189ec88b59b4	reader-36	take		
+2026-12-10T08:48:02Z	signed-shortcut-lost|0x26fa3fffb6efe8c1e69103acb4044c26b9a106a9	reader-36	take		
+2026-12-10T08:51:07Z	rotate-signer-before-migrating|0x8e992970d0a05e3001602f0449eab38344dbc2a6	a-8e992970	author	not-affected	not-affected
+2026-12-10T08:51:10Z	signed-shortcut-lost|0x26fa3fffb6efe8c1e69103acb4044c26b9a106a9	a-26fa3fff	author	finding	confirmed INFORMATIONAL PQ-19 as sspellv1-26fa3fff-signed-shortcut-lost
+2026-12-10T08:51:12Z	rotate-signer-before-migrating|0x32ef5e7e1b7c917998033b3368d5001e4a6d7525	a-32ef5e7e	author	not-affected	not-affected
+2026-12-10T08:51:34Z	rotate-signer-before-migrating|0xd6b788c38e36554fd51dc55635d76bc336834a01	a-d6b788c3	author	finding	confirmed INFORMATIONAL PQ-17 as pixiedust-d6b788c3-rotate-signer-before-migrating
+2026-12-10T08:51:39Z	rotate-signer-before-migrating|0x8a35b34601cb0ede3c8e23e34017b234bbf922f1	a-8a35b346	author	finding	confirmed INFORMATIONAL PQ-19 as byenance-8a35b346-signed-shortcut-lost
+2026-12-10T08:51:58Z	rotate-signer-before-migrating|0x10562ef0142295d5fbc27e3a284e1c3d9053409d	a-10562ef0	author	not-affected	not-affected
+2026-12-10T08:52:03Z	entry-by-own-signature-only|0x929b50b400ea15b487bd8d797a4af4800376b3b3	a-929b50b4	author	finding	confirmed INFORMATIONAL PQ-21 as collector-929b50b4-entry-by-own-signature-only
+2026-12-10T08:52:43Z	signed-shortcut-lost|0x26fa3fffb6efe8c1e69103acb4044c26b9a106a9	r-26fa3fff	refuter	agree	
+2026-12-10T08:53:11Z	rotate-signer-before-migrating|0x2ebe00750bf83fc33c9a3e7cbd7cdd5af9fb9c04	a-2ebe0075	author	finding	candidate INFORMATIONAL PQ-17 as xswapper-2ebe0075-rotate-signer-before-migrating
+2026-12-10T08:53:16Z	rotate-signer-before-migrating|0x32ef5e7e1b7c917998033b3368d5001e4a6d7525	r-32ef5e7e	refuter	agree	
+2026-12-10T08:53:22Z	rotate-signer-before-migrating|0x020839d15d4476c621f1848041450a289ec2eda2	a-020839d1	author	finding	candidate INFORMATIONAL PQ-17 as usepools-escrow-020839d1-rotate-signer-before-migrating
+2026-12-10T08:53:39Z	rotate-signer-before-migrating|0xd6b788c38e36554fd51dc55635d76bc336834a01	r-d6b788c3	refuter	agree	
+2026-12-10T08:53:40Z	rotate-signer-before-migrating|0x8e992970d0a05e3001602f0449eab38344dbc2a6	r-8e992970	refuter	agree	
+2026-12-10T08:54:07Z	rotate-signer-before-migrating|0x8a35b34601cb0ede3c8e23e34017b234bbf922f1	r-8a35b346	refuter	agree	
+2026-12-10T08:54:11Z	rotate-signer-before-migrating|0x10562ef0142295d5fbc27e3a284e1c3d9053409d	r-10562ef0	refuter	agree	
+2026-12-10T08:54:25Z	entry-by-own-signature-only|0x929b50b400ea15b487bd8d797a4af4800376b3b3	r-929b50b4	refuter	agree	
+2026-12-10T08:55:19Z	rotate-signer-before-migrating|0xf306463c119dcc6848f3206c2235189ec88b59b4	a-f306463c	author	finding	candidate INFORMATIONAL PQ-17 as contract-f306463c-rotate-signer-before-migrating
+2026-12-10T08:55:51Z	signed-shortcut-lost|0x26fa3fffb6efe8c1e69103acb4044c26b9a106a9	reader-36	reader	re-rated	sSpellV1: permit accepts only an ECDSA signature from the owner named, beside a direct approve; no owner or admin: INFORMATIONAL under PQ-19 (was LOW). Refuter agreed; no reader corrections.
+2026-12-10T08:55:53Z	rotate-signer-before-migrating|0x8a35b34601cb0ede3c8e23e34017b234bbf922f1	reader-36	reader	moved	Byenance: enableTradingWithPermit accepts only the owner's ECDSA signature, and the owner can do the same by direct enableTrading and updateSwapEnabled: moved to signed-shortcut-lost, INFORMATIONAL under PQ-19 (was LOW). Refuter agreed; no reader corrections.
+2026-12-10T08:55:53Z	rotate-signer-before-migrating|0xd6b788c38e36554fd51dc55635d76bc336834a01	reader-36	reader	re-rated	PixieDust's presale accepts only an ECDSA signature from one stored signer, which the owner (a live key) replaces with setPresaleSignerAddress; the presale is off but can reopen: INFORMATIONAL under PQ-17 (was LOW); whose operator. Refuter agreed; no reader corrections.
+2026-12-10T08:55:55Z	entry-by-own-signature-only|0x929b50b400ea15b487bd8d797a4af4800376b3b3	reader-36	reader	re-rated	Collector's batchPermit pays an NFT holder only if its own ECDSA signature recovers to the caller, with no other way in; dormant (0 ETH, 4 of 15 granted) but open: INFORMATIONAL under PQ-21 (was LOW); whose operator. Refuter agreed; no reader corrections.
+2026-12-10T08:58:04Z	rotate-signer-before-migrating|0x8e992970d0a05e3001602f0449eab38344dbc2a6	r-8e992970-2	refuter	agree	
+2026-12-10T08:58:05Z	rotate-signer-before-migrating|0x32ef5e7e1b7c917998033b3368d5001e4a6d7525	r-32ef5e7e-2	refuter	agree	
+2026-12-10T08:58:12Z	rotate-signer-before-migrating|0x10562ef0142295d5fbc27e3a284e1c3d9053409d	r-10562ef0-2	refuter	agree	
+2026-12-10T08:59:09Z	rotate-signer-before-migrating|0xf306463c119dcc6848f3206c2235189ec88b59b4	r-f306463c	refuter	agree	
+2026-12-10T08:59:34Z	rotate-signer-before-migrating|0x020839d15d4476c621f1848041450a289ec2eda2	r-020839d1	refuter	unsure	key-state: no oracle address at block 26438999 could be established (no enumeration, no event), so it is unknown whether an oracle is set and is an EOA; if none is set the card should state the dormancy
+2026-12-10T09:00:56Z	rotate-signer-before-migrating|0x2ebe00750bf83fc33c9a3e7cbd7cdd5af9fb9c04	r-2ebe0075	refuter	agree	
+2026-12-10T09:01:32Z	rotate-signer-before-migrating|0x8e992970d0a05e3001602f0449eab38344dbc2a6	reader-36	reader	removed	Smok3Escrow: claims check each campaign's authorizer through OpenZeppelin 5.1 SignatureChecker, which asks an authorizer with code through ERC-1271; never initialized. Not affected. The old note's grantRole rotation was wrong: the authorizer is fixed per campaign. Both refuters agreed.
+2026-12-10T09:01:34Z	rotate-signer-before-migrating|0x32ef5e7e1b7c917998033b3368d5001e4a6d7525	reader-36	reader	removed	MountainNFT never recovers a signature: the signed airdrop is SwordOfBravery's, and swordMint only reads and burns swords. Not affected. Both refuters agreed.
+2026-12-10T09:01:35Z	rotate-signer-before-migrating|0x10562ef0142295d5fbc27e3a284e1c3d9053409d	reader-36	reader	removed	A UUPS implementation never used on its own: initializers disabled, owner and oracle zero. Not affected here. Reader: its proxy 0x2621f522 (Upgraded log at block 23,743,646) is added as a row. Both refuters agreed.
+2026-12-10T09:01:36Z	rotate-signer-before-migrating|0x2621f522e4ee32dd69ef6cc74511470641558740	reader-36	add		ERC-1967 proxy of implementation 0x10562ef0 (Upgraded log at block 23,743,646), with its own owner and oracle key
+2026-12-10T09:01:37Z	rotate-signer-before-migrating|0xf306463c119dcc6848f3206c2235189ec88b59b4	reader-36	reader	re-rated	The unverified Ballman NFT mints only on a signature from one stored signer while signatures are on; the owner (a live key) can replace it with setSigner or switch signatures off: INFORMATIONAL under PQ-17 (was LOW). Bytecode, so a candidate. Refuter agreed; no reader corrections.
+2026-12-10T09:01:38Z	rotate-signer-before-migrating|0x2ebe00750bf83fc33c9a3e7cbd7cdd5af9fb9c04	reader-36	reader	re-rated	XSwapper refunds and claims swaps only on a validator's ECDSA signature checked by its supervisor 0xe445fc44, where validators can be replaced; paused, but the manager (a live key) can unpause: INFORMATIONAL under PQ-17 (was LOW), funds-locked. A candidate. Refuter agreed; no reader corrections.
+2026-12-10T09:01:39Z	rotate-signer-before-migrating|0x020839d15d4476c621f1848041450a289ec2eda2	reader-36	reader	re-rated	A usepools escrow that approves orders in its name only when ECDSA recovers an oracle listed in the main contract 0x23c97d47, whose owner (a live key) can add oracles: INFORMATIONAL under PQ-17 (was LOW). The refuter was unsure only because the oracle list cannot be read (no event, no enumerable getter); the card already states that as its open question and stays a candidate, so the reader kept it.
+2026-12-10T09:03:13Z	own-signature-only-exit|0xb40078c3871dcf6757e92f5369019fa20bf2bc15	reader-36	take		
+2026-12-10T09:03:13Z	rotate-signer-before-migrating|0x1050aeada3f1dcd585c75d4a6ba51afb1a1d2830	reader-36	take		
+2026-12-10T09:03:13Z	rotate-signer-before-migrating|0x2a5d85cf9bca3dc954a2298c657af2f8e51f6d66	reader-36	take		
+2026-12-10T09:03:13Z	rotate-signer-before-migrating|0x608f4e09ce6b23cf65eb23f3fe162932c3bb0c6d	reader-36	take		
+2026-12-10T09:03:13Z	rotate-signer-before-migrating|0x861e3c82bc2753ea64ae5f962d993df6853a6700	reader-36	take		
+2026-12-10T09:03:13Z	rotate-signer-before-migrating|0xbd53415f6135019386f9e64b6811c4728a43655b	reader-36	take		
+2026-12-10T09:03:13Z	rotate-signer-before-migrating|0xd9801daf8d930e8b39af28cf172b17d7afb5a645	reader-36	take		
+2026-12-10T09:03:13Z	signed-shortcut-lost|0x0c1a28f8e6943da2050916042d99e35051388ae3	reader-36	take		
+2026-12-10T09:03:13Z	signed-shortcut-lost|0x913b3dc1eff8d3e322c926a5b6888bc9fd68ff99	reader-36	take		
+2026-12-10T09:03:13Z	signed-shortcut-lost|0xebfc8f2b475c4f952665039b85c3499246d27874	reader-36	take		
+2026-12-10T09:05:58Z	signed-shortcut-lost|0xebfc8f2b475c4f952665039b85c3499246d27874	a-ebfc8f2b	author	finding	confirmed INFORMATIONAL PQ-19 as fog-ebfc8f2b-signed-shortcut-lost
+2026-12-10T09:06:04Z	signed-shortcut-lost|0x0c1a28f8e6943da2050916042d99e35051388ae3	a-0c1a28f8	author	finding	confirmed INFORMATIONAL PQ-19 as dolz-0c1a28f8-signed-shortcut-lost
+2026-12-10T09:06:11Z	rotate-signer-before-migrating|0xbd53415f6135019386f9e64b6811c4728a43655b	a-bd53415f	author	finding	confirmed INFORMATIONAL PQ-17 as rexroarissue1-bd53415f-rotate-signer-before-migrating
+2026-12-10T09:06:18Z	rotate-signer-before-migrating|0xd9801daf8d930e8b39af28cf172b17d7afb5a645	a-d9801daf	author	finding	confirmed INFORMATIONAL PQ-17 as balladrminter-d9801daf-rotate-signer-before-migrating
+2026-12-10T09:06:23Z	signed-shortcut-lost|0x913b3dc1eff8d3e322c926a5b6888bc9fd68ff99	a-913b3dc1	author	finding	confirmed INFORMATIONAL PQ-19 as genesisart-common-913b3dc1-signed-shortcut-lost
+2026-12-10T09:07:25Z	rotate-signer-before-migrating|0x861e3c82bc2753ea64ae5f962d993df6853a6700	a-861e3c82	author	finding	confirmed INFORMATIONAL PQ-17 as brc20factory-861e3c82-rotate-signer-before-migrating
+2026-12-10T09:07:29Z	rotate-signer-before-migrating|0x608f4e09ce6b23cf65eb23f3fe162932c3bb0c6d	a-608f4e09	author	not-affected	not-affected
+2026-12-10T09:07:42Z	own-signature-only-exit|0xb40078c3871dcf6757e92f5369019fa20bf2bc15	a-b40078c3	author	finding	confirmed INFORMATIONAL PQ-16 as saclienterc20-b40078c3-own-signature-only-exit
+2026-12-10T09:08:11Z	rotate-signer-before-migrating|0x2a5d85cf9bca3dc954a2298c657af2f8e51f6d66	a-2a5d85cf	author	finding	candidate INFORMATIONAL PQ-17 as contract-2a5d85cf-rotate-signer-before-migrating
+2026-12-10T09:08:24Z	rotate-signer-before-migrating|0x1050aeada3f1dcd585c75d4a6ba51afb1a1d2830	a-1050aead	author	finding	confirmed INFORMATIONAL PQ-17 as indeliblegenerative-1050aead-rotate-signer-before-migrating
+2026-12-10T09:10:47Z	signed-shortcut-lost|0xebfc8f2b475c4f952665039b85c3499246d27874	r-ebfc8f2b	refuter	agree	
+2026-12-10T09:10:47Z	signed-shortcut-lost|0xebfc8f2b475c4f952665039b85c3499246d27874	r-ebfc8f2b	refuter	agree	
+2026-12-10T09:10:49Z	rotate-signer-before-migrating|0xbd53415f6135019386f9e64b6811c4728a43655b	r-bd53415f	refuter	agree	
+2026-12-10T09:10:49Z	rotate-signer-before-migrating|0xd9801daf8d930e8b39af28cf172b17d7afb5a645	r-d9801daf	refuter	agree	
+2026-12-10T09:10:54Z	signed-shortcut-lost|0x0c1a28f8e6943da2050916042d99e35051388ae3	r-0c1a28f8	refuter	agree	
+2026-12-10T09:10:58Z	rotate-signer-before-migrating|0x861e3c82bc2753ea64ae5f962d993df6853a6700	r-861e3c82	refuter	agree	
+2026-12-10T09:11:03Z	rotate-signer-before-migrating|0x608f4e09ce6b23cf65eb23f3fe162932c3bb0c6d	r-608f4e09	refuter	agree	
+2026-12-10T09:11:05Z	rotate-signer-before-migrating|0x1050aeada3f1dcd585c75d4a6ba51afb1a1d2830	r-1050aead	refuter	agree	
+2026-12-10T09:11:11Z	signed-shortcut-lost|0x913b3dc1eff8d3e322c926a5b6888bc9fd68ff99	r-913b3dc1	refuter	agree	
+2026-12-10T09:11:22Z	own-signature-only-exit|0xb40078c3871dcf6757e92f5369019fa20bf2bc15	r-b40078c3	refuter	disagree	whose: a relayer wallet holds 0.01144 ETH and 31.39 USDC of the held value as fee credit (withdrawable without a signature); value.whose should be mixed, not users; evidence-3: say that part of the holdings is relayer credit, not that all of it besides the fee receiver is users' stealth balances
+2026-12-10T09:11:24Z	rotate-signer-before-migrating|0x2a5d85cf9bca3dc954a2298c657af2f8e51f6d66	r-2a5d85cf	refuter	agree	
+2026-12-10T09:11:58Z	own-signature-only-exit|0xb40078c3871dcf6757e92f5369019fa20bf2bc15	reader-36	author	finding	confirmed INFORMATIONAL PQ-16 as saclienterc20-b40078c3-own-signature-only-exit
+2026-12-10T09:12:20Z	own-signature-only-exit|0xb40078c3871dcf6757e92f5369019fa20bf2bc15	reader-36	reader	kept	SAClientERC20: a stealth balance leaves only through a relayed request whose ECDSA signature recovers to that stealth address; if it takes real code first, the balance stays until the owner upgrades through the ProxyAdmin: INFORMATIONAL under PQ-16. Correction after the refuter: whose is mixed (a relayer wallet is credited part of the holdings, withdrawable unsigned), and Evidence 3 says so, with the refuter's checks.
+2026-12-10T09:12:21Z	rotate-signer-before-migrating|0x2a5d85cf9bca3dc954a2298c657af2f8e51f6d66	reader-36	reader	re-rated	An unverified contract paying ETH on claims signed by one stored key, which the owner (a live key) replaces with setSigner: INFORMATIONAL under PQ-17 (was LOW). Bytecode, so a candidate. Refuter agreed; no reader corrections.
+2026-12-10T09:12:22Z	signed-shortcut-lost|0x913b3dc1eff8d3e322c926a5b6888bc9fd68ff99	reader-36	reader	re-rated	GenesisArt's sale orders accept only an ECDSA signature from the signing party; a party with real code can still trade by calling tokenSale against the other's signed order: INFORMATIONAL under PQ-19 (was LOW). Refuter agreed; no reader corrections.
+2026-12-10T09:12:23Z	signed-shortcut-lost|0xebfc8f2b475c4f952665039b85c3499246d27874	reader-36	reader	re-rated	FOG's delegateBySig takes the signer only from ecrecover; delegate does the same by direct call: INFORMATIONAL under PQ-19 (was LOW). Refuter agreed; no reader corrections.
+2026-12-10T09:12:24Z	rotate-signer-before-migrating|0xbd53415f6135019386f9e64b6811c4728a43655b	reader-36	reader	re-rated	RexRoarIssue1 mints to the allowlist only on a signature from one stored signer, which the owner (a live key) replaces with setSigner; signed mints are closed until the owner reopens them: INFORMATIONAL under PQ-17 (was LOW); whose operator. Refuter agreed; no reader corrections.
+2026-12-10T09:12:25Z	rotate-signer-before-migrating|0x1050aeada3f1dcd585c75d4a6ba51afb1a1d2830	reader-36	reader	re-rated	IndelibleGenerative's signatureMint accepts a mint only when ecrecover returns the signer its security contract names; that contract's admin (a live key) can replace it: INFORMATIONAL under PQ-17 (was LOW). Refuter agreed; no reader corrections.
+2026-12-10T09:12:27Z	rotate-signer-before-migrating|0xd9801daf8d930e8b39af28cf172b17d7afb5a645	reader-36	reader	re-rated	The Balladr minter needs a ticket from a stored backend key, recovered with ECDSA only, which the owner (a live key) replaces with setSigner: INFORMATIONAL under PQ-17 (was LOW); whose operator. Refuter agreed; no reader corrections.
+2026-12-10T09:12:28Z	signed-shortcut-lost|0x0c1a28f8e6943da2050916042d99e35051388ae3	reader-36	reader	re-rated	The Dolz token (on chain 'DolzTest'): its relayed executeMetaTransaction accepts only an ECDSA signature from the named user; every token function stays open by direct call: INFORMATIONAL under PQ-19 (was LOW). Refuter agreed; no reader corrections.
+2026-12-10T09:12:29Z	rotate-signer-before-migrating|0x861e3c82bc2753ea64ae5f962d993df6853a6700	reader-36	reader	re-rated	MultiBit's BRC20 bridge mints only when all listed signers sign with ECDSA; the owner (a 2-of-3 Safe) can remove or replace a signer: INFORMATIONAL under PQ-17 (was LOW); whose operator. Refuter agreed; no reader corrections.
+2026-12-10T09:13:24Z	rotate-signer-before-migrating|0x608f4e09ce6b23cf65eb23f3fe162932c3bb0c6d	r-608f4e09-2	refuter	agree	
+2026-12-10T09:14:43Z	rotate-signer-before-migrating|0x608f4e09ce6b23cf65eb23f3fe162932c3bb0c6d	reader-36	reader	removed	Upgradeable logic never set up here: owner and signer zero, no ETH, so no key to rotate. Not in use on its own. Reader: its proxy 0xa76ca8b2 (Upgraded log at block 20,098,259) is added as a row. Both refuters agreed.
+2026-12-10T09:14:44Z	rotate-signer-before-migrating|0xa76ca8b2f316947891dda3d4133280b89cbc1b97	reader-36	add		ERC-1967 proxy of implementation 0x608f4e09 (Upgraded log at block 20,098,259)
+2026-12-10T09:15:16Z	own-signature-only-exit|0x3ea5eaaa2727a38f2a16151e8b85017f966e4656	reader-36	take		
+2026-12-10T09:15:16Z	rotate-signer-before-migrating|0x08f9935e1defb8e207fad81d89785df39ffaa3c3	reader-36	take		
+2026-12-10T09:15:16Z	rotate-signer-before-migrating|0x21183ef333f7188a119ee5bfe97b7b3494a461c2	reader-36	take		
+2026-12-10T09:15:16Z	rotate-signer-before-migrating|0x235ef1d871e1b2374723fc642adb8b1ca6308504	reader-36	take		
+2026-12-10T09:15:16Z	signed-shortcut-lost|0x002b11f39303b7669add9eb6bd142ef4b7cb5337	reader-36	take		
+2026-12-10T09:15:16Z	signed-shortcut-lost|0x0adbb60377faa9b71be36e43f8a96363092eb30d	reader-36	take		
+2026-12-10T09:15:16Z	signed-shortcut-lost|0x0f8defae8f0aad5fdcdb813ff04434a55eb9a260	reader-36	take		
+2026-12-10T09:15:16Z	signed-shortcut-lost|0x1a6b3a62391eccaaa992ade44cd4afe6bec8cff1	reader-36	take		
+2026-12-10T09:15:16Z	signed-shortcut-lost|0x1dd03b88d166694073308685f8a2c57b46987300	reader-36	take		
+2026-12-10T09:15:16Z	signed-shortcut-lost|0x333f7d10c3d8f3b0a070c0f6673cf61bd4a86622	reader-36	take		
+2026-12-10T09:15:16Z	signed-shortcut-lost|0xa663e5533d025bf4d57668c2291439c9724f25e5	reader-36	take		
+2026-12-10T09:17:13Z	entry-by-own-signature-only|0x929b50b400ea15b487bd8d797a4af4800376b3b3	reader-36	file	re-rated	findings/collector-929b50b4-entry-by-own-signature-only.md
+2026-12-10T09:17:13Z	own-signature-only-exit|0xb40078c3871dcf6757e92f5369019fa20bf2bc15	reader-36	file	kept	findings/saclienterc20-b40078c3-own-signature-only-exit.md
+2026-12-10T09:17:13Z	rotate-signer-before-migrating|0x020839d15d4476c621f1848041450a289ec2eda2	reader-36	file	re-rated	findings/usepools-escrow-020839d1-rotate-signer-before-migrating.md
+2026-12-10T09:17:13Z	rotate-signer-before-migrating|0x1050aeada3f1dcd585c75d4a6ba51afb1a1d2830	reader-36	file	re-rated	findings/indeliblegenerative-1050aead-rotate-signer-before-migrating.md
+2026-12-10T09:17:13Z	rotate-signer-before-migrating|0x10562ef0142295d5fbc27e3a284e1c3d9053409d	reader-36	file	removed	findings/10562ef0-rotate-signer-before-migrating.md
+2026-12-10T09:17:13Z	rotate-signer-before-migrating|0x2a5d85cf9bca3dc954a2298c657af2f8e51f6d66	reader-36	file	re-rated	findings/contract-2a5d85cf-rotate-signer-before-migrating.md
+2026-12-10T09:17:13Z	rotate-signer-before-migrating|0x2ebe00750bf83fc33c9a3e7cbd7cdd5af9fb9c04	reader-36	file	re-rated	findings/xswapper-2ebe0075-rotate-signer-before-migrating.md
+2026-12-10T09:17:13Z	rotate-signer-before-migrating|0x32ef5e7e1b7c917998033b3368d5001e4a6d7525	reader-36	file	removed	
+2026-12-10T09:17:13Z	rotate-signer-before-migrating|0x608f4e09ce6b23cf65eb23f3fe162932c3bb0c6d	reader-36	file	removed	findings/608f4e09-rotate-signer-before-migrating.md
+2026-12-10T09:17:13Z	rotate-signer-before-migrating|0x861e3c82bc2753ea64ae5f962d993df6853a6700	reader-36	file	re-rated	findings/brc20factory-861e3c82-rotate-signer-before-migrating.md
+2026-12-10T09:17:13Z	rotate-signer-before-migrating|0x8a35b34601cb0ede3c8e23e34017b234bbf922f1	reader-36	file	moved	findings/byenance-8a35b346-signed-shortcut-lost.md
+2026-12-10T09:17:13Z	rotate-signer-before-migrating|0x8e992970d0a05e3001602f0449eab38344dbc2a6	reader-36	file	removed	findings/smok3escrow-8e992970-rotate-signer-before-migrating.md
+2026-12-10T09:17:13Z	rotate-signer-before-migrating|0xbd53415f6135019386f9e64b6811c4728a43655b	reader-36	file	re-rated	findings/rexroarissue1-bd53415f-rotate-signer-before-migrating.md
+2026-12-10T09:17:13Z	rotate-signer-before-migrating|0xd6b788c38e36554fd51dc55635d76bc336834a01	reader-36	file	re-rated	findings/pixiedust-d6b788c3-rotate-signer-before-migrating.md
+2026-12-10T09:17:13Z	rotate-signer-before-migrating|0xd9801daf8d930e8b39af28cf172b17d7afb5a645	reader-36	file	re-rated	findings/balladrminter-d9801daf-rotate-signer-before-migrating.md
+2026-12-10T09:17:13Z	rotate-signer-before-migrating|0xf306463c119dcc6848f3206c2235189ec88b59b4	reader-36	file	re-rated	findings/contract-f306463c-rotate-signer-before-migrating.md
+2026-12-10T09:17:13Z	signed-shortcut-lost|0x0c1a28f8e6943da2050916042d99e35051388ae3	reader-36	file	re-rated	findings/dolz-0c1a28f8-signed-shortcut-lost.md
+2026-12-10T09:17:13Z	signed-shortcut-lost|0x26fa3fffb6efe8c1e69103acb4044c26b9a106a9	reader-36	file	re-rated	findings/sspellv1-26fa3fff-signed-shortcut-lost.md
+2026-12-10T09:17:13Z	signed-shortcut-lost|0x913b3dc1eff8d3e322c926a5b6888bc9fd68ff99	reader-36	file	re-rated	findings/genesisart-common-913b3dc1-signed-shortcut-lost.md
+2026-12-10T09:17:13Z	signed-shortcut-lost|0xebfc8f2b475c4f952665039b85c3499246d27874	reader-36	file	re-rated	findings/fog-ebfc8f2b-signed-shortcut-lost.md
