@@ -56,9 +56,10 @@ def ready(key: str, outcome: str, head: dict | None, text: str | None, now: set 
     out = WORK / "out" / key_dir(key)
     if outcome == "removed" and R.row(key).get("copy_of"):  # the owner's rule: a copy's removal has one author and no refuter
         return None
-    if outcome == "covered":  # its card is another row's (sheet settle --by); it goes once that row is filed, this run included
+    if outcome == "covered":  # its card is another row's (sheet settle --by), filed in this run or before, or a card on main
         by = R.db().execute("SELECT reason FROM rows WHERE key = ?", (key,)).fetchone()[0].split(". ", 1)[0].removeprefix("by ")
-        return None if by in now or R.db().execute("SELECT 1 FROM ledger WHERE key = ? AND step = 'file'", (by,)).fetchone() else "waits for its covering row"
+        filed = by in now or (REGISTRY / "findings" / f"{by}.md").exists() or R.db().execute("SELECT 1 FROM ledger WHERE key = ? AND step = 'file'", (by,)).fetchone()
+        return None if filed else "waits for its covering row"
     if outcome != "trusted" and not any((out / f).exists() for f in ("refute_results.json", "refute-before-edit.json")):
         return "no refuter's results"
     if (outcome == "removed" and not (WORK / "refute1" / key_dir(key) / "refute.json").exists()

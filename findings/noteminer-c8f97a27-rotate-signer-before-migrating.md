@@ -134,6 +134,7 @@ checks:
   says: the source describes this contract as part of Fuyu
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -163,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 15 of src/NoteMiner.sol in the verified source reads \"In Fuyu the telemetry signer is the oracle\"."
   claims: "ed1fa4f755327b03250a2533064395ab213a911bfb3252e003e81bc5d5dd1e63"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fuyu: NoteMiner.sol:15 reads \"In Fuyu the telemetry signer is the oracle\"; all 12 checks and the header facts hold on the node"
+  claims: "dc2f22c4082509561f3a3a4339b472a0645f7c22475d8258d3fbda02d601e3ed"
 related: []
 ---
 

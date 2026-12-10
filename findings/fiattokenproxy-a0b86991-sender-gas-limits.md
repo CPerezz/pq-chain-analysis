@@ -227,6 +227,7 @@ checks:
   says: the source's copyright line names Circle
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -256,6 +257,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "eb869d406ced907369ddd0a315712b5faecf6cc6c786c702213ef99a7ad2107f"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: circle: FiatTokenV2_2.sol:4 reads \"Copyright (c) 2023, Circle Internet Financial, LLC.\"; 16 checks and the header facts hold on the node, 6 replays or refs not re-run here"
+  claims: "4e16b55be3a0d466adc7a6c7943293b81d755b517f08b1d90812ef96d80ce0bf"
 related: []
 ---
 

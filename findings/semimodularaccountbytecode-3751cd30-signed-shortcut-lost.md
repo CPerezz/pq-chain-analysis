@@ -190,6 +190,13 @@ checks:
   has: 'Copyright 2024 Alchemy Insights, Inc.'
   says: 'the implementation''s verified source is Alchemy''s'
   for: [notes]
+- id: team-line
+  source: "0x000000000000c5a9089039570dd36455b5c07383"
+  file: src/account/SemiModularAccountBytecode.sol
+  line: 3
+  has: "// Copyright 2024 Alchemy Insights, Inc."
+  says: the verified source carries Alchemy Insights' copyright
+  for: [project]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
@@ -208,6 +215,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
   claims: "144498da7bcb807c267525c69151debc8e6368713ad6ad7f524b9912089829c6"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the signer is read from proxy bytecode and recovered with ecrecover; the verified source carries Alchemy Insights' copyright, backing the project"
+  claims: "e32ef68ef370b436e71727998ee6d3b4f61ad629d92c7a0ab6292f094df07cc4"
 related: []
 ---
 

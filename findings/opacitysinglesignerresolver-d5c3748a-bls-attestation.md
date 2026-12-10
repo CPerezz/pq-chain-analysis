@@ -79,7 +79,7 @@ checks:
   line: 17
   has: "contract OpacitySingleSignerResolver is SchemaResolver {"
   says: the verified source names Opacity
-  for: [notes]
+  for: [notes, project]
 - id: schema
   call: "0xa7b39296258348c78294f95b872b282326a97bdf"
   fn: "getSchema(bytes32)((bytes32,address,bool,string))"
@@ -99,6 +99,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: BN254 BLS check settled: onAttest line 35 requires a registered operator key, line 43 returns the pairing result (BN254.sol:262); EAS-only, no owner, no proxy"
   claims: "06e0ba80f6c0caa86764b16c0644d9716e9d92ba8d85c0e739a112b31268f330"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project: opacity` is now backed by the existing `team` source check (line 17: \"contract OpacitySingleSignerResolver is SchemaResolver {\"), which re-runs ok at the block."
+  claims: "ae9830d06a3ae2d0cf80602dd65fc0d57dd9d40a048702419b7e900ba990373a"
 related: []
 ---
 
@@ -138,6 +144,7 @@ the constructor. Rated LOW: the check guards only a record; nothing can be taken
 
 ### History
 
+- 2026-12-09: team name checked for #926: `project` is now backed by the source check quoted above.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #417.
 - 2026-12-09: second reading: the operator lookup and BN254 pairing check, and the schema registry entry naming

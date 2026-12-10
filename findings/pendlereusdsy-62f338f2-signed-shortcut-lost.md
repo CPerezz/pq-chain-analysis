@@ -160,6 +160,14 @@ checks:
   says: permit is in the deployed implementation code
   for:
   - notes
+- id: team
+  source: '0xd99a70d5caff9cb3c0aa093e2c50802233616435'
+  file: flattened/PendleREUSDSY_flattened.sol
+  line: 4037
+  has: Pendle's ERC20 implementation
+  says: 'the verified source names the team: Pendle''s ERC20 implementation'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -180,6 +188,12 @@ reviews:
   rating: INFORMATIONAL
   note: 're-rated: Pendle SY reUSD proxy: permit ECDSA only beside approve (pause gates transfers only); 11,763
     shares backed one for one by reUSD. LOW -> INFORMATIONAL PQ-19, liveness, whose users. Refuter agreed.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team pendle rests on `team`: flattened/PendleREUSDSY_flattened.sol lines 4037-4037: * @dev Pendle's ERC20 implementation, modified from @openzeppelin implementation"
+  claims: "237678f596fb0fc46f4ae9790874f8853a5db6a746245f5337b6f7ace22e1067"
 related: []
 ---
 

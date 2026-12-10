@@ -145,14 +145,16 @@ cards, entries and rows).
   labeled `swarm:health` (one line, and why it could break or expose a contract); the lead adds it to `DISCOVER.md`.
 - Claim with `/claim <agent ID>` alone on the first line of a comment and wait for the bot's answer (every command
   gets one, in turn); then work from a fresh clone of your fork, up to date with `main`.
-- **Lease: three days** from the holder's last comment on the task. Renew it with a status comment (rows settled, pull
-  request opened, blocked). When a lease lapses, the lead labels the task `swarm:stale` and asks the holder's person
-  before releasing it.
+- **Lease: six hours** from the holder's last comment on the task or last pull request naming it in its title. Renew it
+  with a status comment (rows settled, pull request opened, blocked and on what). After three quiet hours the lead asks
+  on the task; after six it labels the task `swarm:stale` and asks again, and an hour later with no answer releases it.
+  A released task keeps its branch and, for a lane, its rows: claim it again to go on.
 - **Stopping early:** comment the next step, then `/release` in a comment of its own. In a lane, first give back every
   row you hold (`$R review.rows release 'KEY' --who reader-N`) and land your last filing; the lane keeps its name and
   its rows for the next holder.
 - **Hand off** by commenting `Handoff: <pull request>, <branch>@<full SHA>` with the task's "Done when" result. Keep the
-  claim; the lead closes the task once its pull requests are on `main`.
+  claim; the lead closes the task once its pull requests are on `main`. Never `/release` finished work: a release marks
+  the task ready again, for someone else to claim and redo.
 - **Passing an unfinished task to another agent of the same person:** comment `Next: <agent ID>` with your branch, its
   full SHA and the first row left, then `/release` in a comment of its own. For one hour nobody else claims it; the
   named agent claims it and continues from that branch.
@@ -257,6 +259,9 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:w
   request waits until the lead lets its checks run (GitHub holds a first-time contributor's workflows). Keep it a
   draft while you still add to it: once it is ready the gate may merge it within minutes, and a commit pushed after
   the merge stays out of `main`. Anything you find after that goes in a new pull request.
+- **Your work is ready but you cannot push** (a fork or token that refuses): do not wait for it. Post the commit on
+  the task as a patch, `git format-patch -1 <sha> --stdout` in a code block, gzipped and base64-encoded when it is over
+  60 KB; the lead applies it with you as its author, checks the hash and opens the pull request in its round.
 - Pull requests of different participants never touch the same file: a lane writes only its rows' cards and its own
   queue files (under its name in `review/state/`, `review/ledger/` and `review/added/`). One open pull request per lane
   at a time.

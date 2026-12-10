@@ -4,9 +4,9 @@ format: 2
 title: ERC-1271 signatures stop counting once the key's account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Signed answers work until the fixed key's account takes real code; nothing can replace the key.
+justification: Only signatures stop if the key's account takes real code; the key still acts by a direct delegate() call.
 category: migration-notice
-pattern: PQ-17
+pattern: PQ-19
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -22,10 +22,35 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: Deploy a replacement with a new signer before the key's account takes real code, if counterparties rely
-  on its signatures.
+action: Deploy a contract that checks new signatures before moving key 0xad71…9b21 to real code; delegate() still works.
 evidence_level: bytecode
 checks:
+- id: delegate-sel
+  selector: '0xd106cbf02a63cc4c3304ce6228f54b43ad66bbae'
+  fn: delegate()
+  says: the dispatcher has selector 0xc89e4361, the key-gated delegate-call entry
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: direct-gate
+  bytecode: '0xd106cbf02a63cc4c3304ce6228f54b43ad66bbae'
+  has: 3373ad7149152a65e6ec97add7b1b1f917dcafcf9b21146102f256
+  says: that entry requires CALLER to equal the signer constant 0xad71…9b21
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: direct-dcall
+  bytecode: '0xd106cbf02a63cc4c3304ce6228f54b43ad66bbae'
+  has: 60401c6001600160a01b03165af4
+  says: it then delegate-calls, with all gas, an address taken from calldata
+  for:
+  - evidence-2
+  - justification
+  - what
 - id: sel
   selector: '0xd106cbf02a63cc4c3304ce6228f54b43ad66bbae'
   fn: isValidSignature(bytes32,bytes)
@@ -117,12 +142,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidSignature ecrecover (0xfa) compares only with PUSH20 0xad71\u20269b21 (0xfc), returns 0x1626ba7e on match; no proxy; key is a 7702 delegation at the block"
   claims: "467d2eae77207dcc16af3fbc6931d7380c25fffc4e2cca7644d592643404d8ed"
+- who: "reader-23"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature compares ecrecover with constant 0xad71\u20269b21; 0xc89e4361 requires CALLER == that constant and delegate-calls a calldata target; eth check returns 0"
+  claims: "7f7b13f2d0850b3dd22f7b74aa1b88245787a983abb16de612120282fbe86796"
 related: []
 ---
 
 ## What happens
 
-This contract approves ERC-1271 signatures only when they recover to one key fixed in its code. If that key's account takes real code, its signatures stop counting; an EIP-7702 delegation keeps working. The key keeps its direct calls to the contract. It holds no ETH at the block.
+This contract approves ERC-1271 signatures only when they recover to one key fixed in its code. If that key's account takes real code, its signatures stop counting; an EIP-7702 delegation keeps working. The key still moves the funds by calling delegate(). It holds no ETH at the block.
 
 ## Evidence
 
@@ -140,10 +171,12 @@ Unverified bytecode, read from the disassembly. Selector 0x1626ba7e (isValidSign
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-size branch for the key: isValidSignature has only the ecrecover comparison (offset 135-295).
 - Ruled out: a fixed gas amount for the recovery: the STATICCALL forwards GAS, so nothing fails under EIP-8151 with nobody migrating.
-- Ruled out: replacing the key (the old root issue, signer-upgrade-only): the key is a constant in non-proxy code with no upgrade path. signed-shortcut-lost (PQ-19): the key's direct delegate-call path lets it act as a taker, but a resting order a counterparty fills against the contract's signature is a different act (#591; the lead's ruling for this lane's bot rows), so the card names the fixed key (PQ-17).
+- Ruled out: replacing the key (the old root issue, signer-upgrade-only): the key is a constant in non-proxy code with no upgrade path.
+- Ruled out: fixed-signer (PQ-17): the key keeps a direct path for the same act: delegate() (0xc89e4361) checks CALLER against it and delegate-calls code it picks, so only the signed shortcut is lost.
 - Ruled out: selector 0x1944799f calls 0x4bc3e539aaa5b18a82f6cd88dc9ab0e113c63377, which has no code at the block; not part of the signed path.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: moved PQ-17 to PQ-19 by reader-23: the key holder keeps a direct path for the same act (patterns.md, step 3; the lead's correction on #776).

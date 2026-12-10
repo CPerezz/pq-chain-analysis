@@ -107,7 +107,7 @@ checks:
   line: 32
   has: "/// @author Succinct Labs"
   says: the verified source names Succinct Labs as author
-  for: [notes]
+  for: [notes, project]
 - id: rotate
   source: "0x3f5ab4ac5b4bf6c390cfa857de5e524d48da9c3b"
   file: src/lightclient/LightClient.sol
@@ -184,6 +184,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: step() requires a Groth16 proof (pairing 0x08) and stores roots; the Telepathy router reads chain 100 from this client, is not frozen, and executes messages proved against it"
   claims: "25f0891eb43c0d5e535764c47c15cc31a723b01db31bedc2112f14098ac23022"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project: succinct` is now backed by the existing `author` source check (line 32: \"/// @author Succinct Labs\"), which re-runs ok at the block."
+  claims: "2cb288620c301bc8e78a26dbc9c2268a69965118b81632efdeb076b1af29b91f"
 related: [lightclient-927fd4f3-light-client-proof, lightclient-dec8643c-light-client-proof]
 ---
 
@@ -234,6 +240,7 @@ a contract upgrade of the router, no protocol change.
 
 ### History
 
+- 2026-12-09: team name checked for #926: `project` is now backed by the source check quoted above.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #417.
 - 2026-12-09: second reading: step and rotate Groth16 checks, the router's read and execution paths, its timelock role and delay, the chain-100 freeze flag and the receivers of its past chain-100 messages; rated MEDIUM at step 3.

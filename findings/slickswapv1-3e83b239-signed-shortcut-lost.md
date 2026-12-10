@@ -155,6 +155,13 @@ checks:
   has: 'SlickSwap Proxy'
   says: 'the proxy''s verified source names SlickSwap'
   for: [notes]
+- id: team-line
+  source: "0x3e83b239e36017967c4c8a04be95d8ff4ce5dbbc"
+  file: src/SlickSwapProxy.sol
+  line: 12
+  has: "contract SlickSwapProxy {"
+  says: the verified source names the proxy SlickSwap
+  for: [project]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -190,6 +197,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
   claims: "95384050222637aa9c37a345e043c2ecab43ebb0bdc78505e8c0d211d44bcf1f"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the owner's signed request is re-checked by the implementation; the verified source names the proxy SlickSwap, which backs the project"
+  claims: "ae3e7c3ec05a160544712ba8603463dd3cbe19f0477a2d8477f13d021b8de89c"
 related: []
 ---
 

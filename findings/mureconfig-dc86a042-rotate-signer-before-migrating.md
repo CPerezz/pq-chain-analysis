@@ -65,6 +65,7 @@ checks:
   says: the source names Mure as its author
   for:
   - notes
+  - project
 - id: owner
   call: '0xdc86a042e7a49b60ec1022ec2169b62cc2750457'
   fn: owner()(address)
@@ -111,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 18 of src/MureConfig.sol in the verified source reads \"@author Mure\"."
   claims: "589945f856ab2b44312eb8e9b650a10e838c4c12f57cd3f24597935fbe120c05"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mure: MureConfig.sol:18 reads \"@author Mure\"; all 6 checks and the header facts hold on the node"
+  claims: "54cb82997819a4757ff500a291d54391db2e4ad06b3b45a7034e18e5901264df"
 related: []
 ---
 

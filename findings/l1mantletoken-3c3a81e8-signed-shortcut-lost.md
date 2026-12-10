@@ -164,6 +164,14 @@ checks:
   for:
   - evidence-1
   - what
+- id: team
+  source: '0xcd368c1d80120b0dd92447c87eb570154f8e685c'
+  file: L1MantleToken.sol
+  line: 12
+  has: '@author 0xMantle'
+  says: 'the verified source names the team: @author 0xMantle'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -188,6 +196,12 @@ reviews:
     ECDSA only (no ERC-1271) beside approve and delegate; ~6.22B MNT held by others. INFORMATIONAL PQ-19, liveness.
     Refuter objected only to whose (the $529 is stablecoin stuck at the token address); the reader unset it and
     resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team mantle rests on `team`: L1MantleToken.sol lines 12-12: /// @author 0xMantle"
+  claims: "7a50a1045b2c34999a8346c21bc3e93d28e73a08c874ca2e95ed588d5124051d"
 related: []
 ---
 

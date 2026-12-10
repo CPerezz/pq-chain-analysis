@@ -44,6 +44,7 @@ checks:
   is: Kwikswap
   says: the pair's liquidity token is named Kwikswap
   for:
+  - project
   - what
 - id: token0
   call: '0xc1576448b8e9ad83abadf38dffd4000bf51ac2f0'
@@ -214,6 +215,12 @@ reviews:
     the owner (no ERC-1271) beside approve. 2,154.35 DAI and 1.19 WETH; reserves last changed 2026-11-18; LP 99.93%
     staked in Kwikswap''s MasterChef (stakers'' deposits) plus one plain account (users). LOW -> INFORMATIONAL PQ-19,
     liveness, candidate (unverified). Refuter agreed with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team kwikswap rests on `name`: Kwikswap"
+  claims: "11fb6b93bb302f4a70ba63f1fc18574ee58d1032bc2806d216b02bce095edcd5"
 related: []
 ---
 

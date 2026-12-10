@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: "0x5b9bef4d8c36fb013c70d0a6f455807c6bd5270b"
   name: "PreimageOracle"
-  project: hashkey
+  project:
   label:
   code: verified
   code_url: https://etherscan.io/address/0x5b9bef4d8c36fb013c70d0a6f455807c6bd5270b#code
@@ -34,6 +34,14 @@ action: Have the batcher post data as calldata, not blobs, and let disputes over
 evidence_level: source
 primitive: kzg
 checks:
+- id: project-registry
+  ref: "https://github.com/ethereum-optimism/superchain-registry/blob/0faa380d124eeaacbc0560d960ac72da3622cb03/superchain/extra/addresses/addresses.json#L250"
+  says: "the Superchain Registry at this commit gives this address as chain 177's PreimageOracle (line 250)"
+  for: [project]
+- id: project-chain
+  ref: "https://github.com/ethereum-optimism/superchain-registry/blob/0faa380d124eeaacbc0560d960ac72da3622cb03/superchain/configs/mainnet/hashkeychain.toml#L1"
+  says: "the same commit's hashkeychain.toml gives chain 177 the name HashKey Chain (name at line 1, chain_id at line 7)"
+  for: [project]
 - id: loader
   selector: "0x5b9bef4d8c36fb013c70d0a6f455807c6bd5270b"
   fn: loadBlobPreimagePart(uint256,uint256,bytes,bytes,uint256)
@@ -109,7 +117,7 @@ checks:
   ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/blob_data_source.go#L128-L131"
   says: "the rollup node reads a batcher's non-blob transactions as calldata batches: blobs can stop with no contract change"
   for: [action, justification]
-- id: team
+- id: team-line
   source: '0x5b9bef4d8c36fb013c70d0a6f455807c6bd5270b'
   file: src/cannon/PreimageOracle.sol
   line: 15
@@ -147,6 +155,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: the superchain-registry lists this address as the PreimageOracle of chain 177, which its configs/mainnet/hashk"
   claims: "7f7ce2672efadc8986ba35c6c5835ff0dd7c4de78e1bd07258be22e5530be3ec"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team is pinned: the Superchain Registry gives this address as chain 177's PreimageOracle and hashkeychain.toml names chain 177 HashKey Chain; the other checks re-run at the block."
+  claims: "97ee28d2b3b4d5cfcdc3b0cd09e24635a8164e88c6b0f77f11bc8e81b5f408c0"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the oracle stores a blob opening once 0x0a accepts it; the OP Stack source names no team, so the project is emptied and the registry refs stay written records"
+  claims: "9aff507f83e5608e91f1d9879377b4d475519af63ddfc54f1fb6114b343c9ef2"
 related: [preimageoracle-5b9bef4d-fault-proof-precompile]
 ---
 
@@ -174,9 +194,13 @@ Separate root issue from [[preimageoracle-5b9bef4d-fault-proof-precompile]]: tha
 - Value: HashKey Chain's portal and bridge holdings from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json).
 - Rating: a dispute can only be won on a forged opening while the batcher is still posting blobs for the period in question; the batcher is one known, already-identified operator, and can post calldata instead with no contract change. LOW, matching the OP Mainnet card on the same mechanism.
 - Dispute window: switching to calldata stops new blob dependence only; a dispute that can still reference a blob posted earlier stays open to a forged opening until its window closes (#481 second reading).
-- Team: the superchain-registry lists this address as the PreimageOracle of chain 177, which its configs/mainnet/hashkeychain.toml names HashKey Chain (ethereum-optimism/superchain-registry, superchain/extra/addresses/addresses.json at 0faa380d, line 250).
+- Team: the superchain-registry lists this address as chain 177's PreimageOracle, but neither the verified source nor
+  a call names a team, so `project` is empty (#926).
 
 ### History
 
+- 2026-12-09: `contract.project` emptied for #926: the verified source (OP Stack PreimageOracle, copied here) and the
+  contract's calls name no team — no author, copyright or repository line, and version() is only a semver —
+  so the name `hashkey` the merge recorded is not established by a re-run check.
 - 2026-12-09: reported (KZG openings in fault proofs, a root issue separate from the ecrecover card on the same contract).
 - 2026-12-09: team name checked for #582.

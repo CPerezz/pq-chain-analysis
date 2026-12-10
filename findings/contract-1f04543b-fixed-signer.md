@@ -4,9 +4,9 @@ format: 2
 title: Bot contract's fixed signer fails once its account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Works until the fixed signer's account takes real code; the contract holds nothing.
+justification: Only signatures stop if the key's account takes real code; the key still acts by a direct delegate() call.
 category: migration-notice
-pattern: PQ-17
+pattern: PQ-19
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -22,10 +22,32 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: Deploy a replacement with a new signer before moving the signer's account to real code; an EIP-7702 delegation
-  keeps working.
+action: Deploy a contract that checks new signatures before moving key 0xad71…9b21 to real code; delegate() still works.
 evidence_level: bytecode
 checks:
+- id: delegate-sel
+  selector: '0x1f04543b41ae5ee9a022abfbf62ccd3d2f7407db'
+  fn: delegate()
+  says: the dispatcher has selector 0xc89e4361, the key-gated delegate-call entry
+  for:
+  - action
+  - justification
+  - what
+- id: direct-gate
+  bytecode: '0x1f04543b41ae5ee9a022abfbf62ccd3d2f7407db'
+  has: 6103533373ad7149152a65e6ec97add7b1b1f917dcafcf9b211461076f56
+  says: that entry requires CALLER to equal the signer constant 0xad71…9b21
+  for:
+  - action
+  - justification
+  - what
+- id: direct-dcall
+  bytecode: '0x1f04543b41ae5ee9a022abfbf62ccd3d2f7407db'
+  has: 60401c6001600160a01b03165af4
+  says: it then delegate-calls, with all gas, an address taken from calldata
+  for:
+  - justification
+  - what
 - id: recover
   bytecode: '0x1f04543b41ae5ee9a022abfbf62ccd3d2f7407db'
   has: 60015afa5073ad7149152a65e6ec97add7b1b1f917dcafcf9b21
@@ -76,7 +98,6 @@ checks:
   is: 0
   says: the contract holds no ETH
   for:
-  - justification
   - what
 sources:
 - study: eip-8151-impact
@@ -108,12 +129,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both ecrecover sites compare only with 0xad71...9b21 then return 0x1626ba7e (recover, magic); signer holds a 7702 delegation; other constants are router/token or caller gates"
   claims: "dcd7b470de7770a80b0a566b235dbef122fb3221ddd3573201ac71bb151e124e"
+- who: "reader-23"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature recovers to constant 0xad71\u20269b21 (recover, magic); delegate() 0xc89e4361 is CALLER-gated on the same constant and delegatecalls a given target (direct-gate, direct-dcall)"
+  claims: "43d66a3224378e43f881b692dea99ae0ce76f4e996b4b7979d73082db6491624"
 related: []
 ---
 
 ## What happens
 
-This contract answers ERC-1271 signature checks with yes only when the signature recovers to one address fixed in its code. If that account takes real code, its signatures stop counting; it holds an EIP-7702 delegation today, which keeps working. The contract holds no ETH at the block.
+This contract answers ERC-1271 checks with yes only when the signature recovers to one address fixed in its code. If that account takes real code its signatures stop counting; its EIP-7702 delegation works today. It still moves funds by calling delegate(). The contract holds no ETH.
 
 ## Evidence
 
@@ -131,8 +158,10 @@ Unverified bytecode. isValidSignature(bytes32,bytes) (0x1626ba7e) takes a 65- or
 - Ruled out: a stored, replaceable signer: the constant sits in the code and the EIP-1967 implementation slot is empty.
 - Ruled out: a fixed gas budget for the recovery: the call forwards GAS (offset 0x69a).
 - Ruled out: row's old issue signer-upgrade-only: no proxy or upgrade path; the key is a code constant, so fixed-signer fits.
+- Ruled out: fixed-signer (PQ-17): the key keeps a direct path for the same act: delegate() (0xc89e4361) checks CALLER against it and delegate-calls code it picks, so only the signed shortcut is lost.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: moved PQ-17 to PQ-19 by reader-23: the key holder keeps a direct path for the same act (patterns.md, step 3; the lead's correction on #776).

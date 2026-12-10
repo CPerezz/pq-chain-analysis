@@ -98,7 +98,7 @@ checks:
   line: 18
   has: "@custom:security-contact security@taiko.xyz"
   says: the verified source names Taiko's security contact
-  for: [notes]
+  for: [notes, project]
 - id: shasta-uses
   call: "0x41e79eb4f03abb5df8716b759528dc5d8f6a84ee"
   fn: automataDcapAttestation()(address)
@@ -236,6 +236,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 18 of AutomataDcapV3Attestation.sol in the verified source reads \"@custom:security-contact security@taiko"
   claims: "e7a812df06c100e4b4be8dce47208c96ceacbb9d74ec1f1d28a4f8be799f651d"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team line holds: the implementation's source names Taiko's security contact (line 18), and Taiko's own verifier and registrar calls read this address; the other checks re-run at the block."
+  claims: "c2dadfc922bc7ed0dabc8129061fd6b7b1b4ecbc8854c9f2e8fbb3b96cbdb617"
 related:
 - automatadcapv3attestation-8d7c9549-sgx-attestation-p256
 ---

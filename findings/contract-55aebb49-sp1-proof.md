@@ -1,0 +1,165 @@
+---
+id: contract-55aebb49-sp1-proof
+format: 2
+title: An unverified contract trusts SP1 proofs a quantum computer could forge
+status: confirmed
+severity: LOW
+justification: "A forged batch mints this collection's tokens to anyone; Succinct, the gateway's owner, can freeze the route it uses."
+category: classical-exposure
+pattern: PQ-7
+study:
+as_of: 2026-12-08
+block: 26588000
+contract:
+  address: "0x55aebb496f306b650048151fe9019d81819c6f47"
+  name:
+  project:
+  label:
+  code: bytecode
+  code_url: https://etherscan.io/address/0x55aebb496f306b650048151fe9019d81819c6f47#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0xd0d72e3b30e3527490d5526456d58d1ea32905e0"
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: "Ask Succinct to freeze route 0x4388a21c and add a post-quantum one; this contract takes its verifier from the IBC client."
+evidence_level: bytecode
+checks:
+- id: selector
+  bytecode: '0x55aebb496f306b650048151fe9019d81819c6f47'
+  has: 41493c60
+  says: the code holds the selector of SP1's verifyProof(bytes32,bytes,bytes)
+  for: [what, evidence-1]
+- id: bn254
+  bytecode: '0xb69f2584cbcff99a58c4e7002e8b89af54a6f4e2'
+  has: 30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47
+  says: the v6.1.0 verifier's code embeds BN254's base field modulus
+  for: [what]
+- id: owner
+  call: "0x55aebb496f306b650048151fe9019d81819c6f47"
+  fn: "owner()(address)"
+  is: "0xd0d72e3b30e3527490d5526456d58d1ea32905e0"
+  says: the owner is 0xd0d7…05e0
+  for: [notes]
+- id: router
+  call: "0x55aebb496f306b650048151fe9019d81819c6f47"
+  fn: "ROUTER()(address)"
+  is: "0x3af134307d5ee90faa2ba9cdba14ba66414cf1a7"
+  says: its router is 0x3af1…f1a7
+  for: [what, evidence-2]
+- id: proven
+  call: "0x55aebb496f306b650048151fe9019d81819c6f47"
+  fn: "proven(uint32)(address)"
+  args: [1]
+  is: "0xd2c392084761cb6e44c544b6f39dcc001fde9775"
+  says: batch 1 is proven and held by 0xd2c3…9775
+  for: [what]
+- id: collection-size
+  call: '0x55aebb496f306b650048151fe9019d81819c6f47'
+  fn: 'totalSupply()(uint256)'
+  is: 5
+  says: the collection is a five-token test deployment
+  for: [what, notes]
+- id: router-is-uups
+  storage: '0x3af134307d5ee90faa2ba9cdba14ba66414cf1a7'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x00000000000000000000000017fa3a98d0239a399927c7c3ccde142e08deb7b5'
+  says: the router it calls is a proxy of the verified Cosmos ICS26Router
+  for: [what, notes]
+- id: client-verifier
+  call: '0x4bb8a05d5b40df7a3b97770e1943461b681b62e9'
+  data: '0x08c84e70'
+  is: '0x000000000000000000000000397a5f7f3dbd538f23de225b51f532c34448da9b'
+  says: the Cosmos Hub light client this contract reads names Succinct's gateway as its VERIFIER()
+  for: [what, evidence-3]
+- id: submit-tx
+  tx: '0xb42677378e72c0f1607937ff46a5b87053b63b0a06ecebc233f544c8d4256b69'
+  to: '0x55aebb496f306b650048151fe9019d81819c6f47'
+  ok: true
+  says: a batch submitted at block 26,350,710 succeeded; in it the contract read the client's VERIFIER() and called the gateway's verifyProof
+  for: [what, evidence-3, notes]
+- id: submit-open
+  call: '0x55aebb496f306b650048151fe9019d81819c6f47'
+  data: '0x76b1905c000000000000000000000000000000000000000000000000000000000202dddf00000000000000000000000000000000000000000000000018e53c3ad4bc13adc16da1d1170a0c36803fa71cccb19e85b0bb46f8caa1bf178439c1e342d502ed692c22520c0980b26ec91cabf71937a6f32f8166f6fe393a087bcc104963215000000000000000000000000000000000000000000000000000000000000000a0000bd8ec43ea65b85c87eb57ace44692c3292ff297e01f29542b9fb476ed3e4f000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000005e000000000000000000000000000000000000000000000000000000000000005600000000000000000000000000000000000000000000000000000000000000020c16da1d1170a0c36803fa71cccb19e85b0bb46f8caa1bf178439c1e342d502ed00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000000000000000000000000000000000000000003600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000047761736d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000260347a2b5e99dcd4d435096f71df727161037ff775693c360faf38531eac4477679620000000300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014a98e7189cf57e4fb1b7a97289fbb68cc4ba9d6a50000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000047761736d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000260347a2b5e99dcd4d435096f71df727161037ff775693c360faf38531eac4477679620000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014a98e7189cf57e4fb1b7a97289fbb68cc4ba9d6a50000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000047761736d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000260347a2b5e99dcd4d435096f71df727161037ff775693c360faf38531eac4477679620000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014d2c392084761cb6e44c544b6f39dcc001fde977500000000000000000000000000000000000000000000000000000000000000000000000000000000000001644388a21c0000000000000000000000000000000000000000000000000000000000000000002f850ee998974d6cc00e50cd0814b098c05bfade466d28573240d057f2535200000000000000000000000000000000000000000000000000000000000000002d67c0133ab42ed6a1e830282ec53f061059049f1f1e3cfe95fed4b322802b49199077b02214744daa45921738c1e175966de5a21d764755c488a170242ddf0b0f8bd90702746fab49bd19c4f8bbf714cf5ad726557504a1f7d0086d6d1cd4252cd60e44ad9798e3b69e1f89955889ed2f0a030dedecc70d09a50359d2bfef1020e4b6898b52031fa6ba67be2fc76fe587d85b03d3b3311d71f6eaf755f749f32f9a5b8b89b0e94d1530593d7965d0dd05f156da3a6a4b62c0b39cf38c415d812fef1e1fe56340993c34048618548c4b97953b3a493bda32cce9a587996e40b823d6095d594ed6f23c6aaf3175bd21f1adefaeb8d0a51658f34d29619578735400000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dEaD'
+  at: 26350709
+  is: '0x'
+  says: the same batch, sent by any other address one block earlier, is accepted, so anyone may submit a batch
+  for: [what, evidence-3, justification]
+- id: gateway-owner
+  call: "0x397a5f7f3dbd538f23de225b51f532c34448da9b"
+  fn: "owner()(address)"
+  is: "0xcafef00d348adbd57c37d1b77e0619c6244c6878"
+  says: the gateway's owner, the one address that can freeze the route these proofs take
+  for: [justification, action]
+- id: freeze-owner
+  source: "0x397a5f7f3dbd538f23de225b51f532c34448da9b"
+  file: "src/SP1VerifierGateway.sol"
+  line: 54
+  has: "function freezeRoute(bytes4 selector) external onlyOwner {"
+  says: only the gateway's owner can freeze a route, which stops every proof through it
+  for: [justification, action]
+sources:
+- who: "parithosh:01a257b2-46d3"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The batch proof is checked through the client's VERIFIER() and anyone may submit; the tokens are a five-token votable test collection whose router is a proxy of the verified ICS26Router, and nothing counts the votes or pays a royalty, so a forged batch mints the claim itself and nothing else is shown. LOW on the route freeze."
+  claims: "d65969c0b2566b657bcd089ce8c75449b2df1cb8771b7a9db4a9718a71c4bd7f"
+related: []
+---
+
+## What happens
+
+This unverified ERC-721 is the claim side of IBC batches from the Cosmos Hub: anyone submits a batch with an SP1 proof,
+checked through the verifier its light client names, Succinct's gateway, whose v6.1.0 route runs Groth16 over BN254.
+A forged batch mints claims to anyone.
+
+## Evidence
+
+- [Contract 0x55aebb49](https://etherscan.io/address/0x55aebb496f306b650048151fe9019d81819c6f47#code) holds the verifyProof selector and names a router, but neither verifier address; its source is not verified.
+- [Batch 1 is proven](https://eth.blockscout.com/address/0x55aebb496f306b650048151fe9019d81819c6f47) and held by 0xd2c3…9775, so claims have been minted.
+- A [batch submission](https://etherscan.io/tx/0xb42677378e72c0f1607937ff46a5b87053b63b0a06ecebc233f544c8d4256b69) read the verifier from the [Cosmos Hub light client](https://etherscan.io/address/0x4bb8a05d5b40df7a3b97770e1943461b681b62e9#code) and called the SP1 gateway; any sender may submit.
+
+## Reviewer notes
+
+### Mechanism
+
+Unverified bytecode of 8,570 bytes. Its selectors show a votable ERC-721 (delegate, getVotes, royaltyInfo) with
+submitBatch(uint64,(uint128,bytes32,bytes32),(bytes32,bytes,bytes)), claim(uint32), claimMany(uint32[]), proven(uint32),
+an ESCROW bytes32, a ROUTER and a client id (cosmoshub-0). The third tuple element of submitBatch is SP1's
+(programVKey, publicValues, proof), so the batch proof is checked with verifyProof; the 0x41493c60 selector is in the
+code, but neither Succinct's gateway nor the v6.1.0 verifier address is, so the address it calls is not identifiable
+from the code. It has one CALL opcode, which the claim path needs for the NFT transfer. It holds no ETH.
+
+### Checks
+
+- Block 26,588,000: 8,570 bytes; the verifyProof selector is in the code, the gateway and v6.1.0 addresses are not.
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; no DELEGATECALL and no upgrade selector, so not a proxy.
+- owner() is 0xd0d7…05e0, pendingOwner() is set (two-step ownership); no setter for a verifier appears in its selectors.
+- Not verified on Sourcify or Blockscout; value at the block: 0.00 ETH + 0 priced tokens = $0.
+- 3 transactions to it, the last at block 26,157,144; proven(1) answers 0xd2c3…9775.
+
+### History
+
+- 2026-12-10: judged for #1004: the tokens are a votable ERC-721 with royalties on a five-token test collection (Bad Kids Test, BKTEST) whose router is a UUPS proxy of Cosmos's ICS26Router; nothing on chain counts the votes or pays a royalty, so a forged batch mints the claim itself and nothing else is shown to follow it; LOW stands on the route freeze.
+- 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
+- 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
+- 2026-12-09: read by CPerezz:01a1f881 for #668 with heimdall 0.9.2.
+- 2026-12-09: fifth reading for #850: the router, the client and one proven batch are established, but its verifier
+  address and who may submit a batch are not, so it stays a candidate.
+- 2026-12-09: read for #922 by fradamt-agent:01a25d0c-defe: its verifier is the gateway, read from the light client
+  0x4bb8a05d's VERIFIER(), and submitBatch is open to any sender; rated LOW (route freeze); what the tokens carry stays open.

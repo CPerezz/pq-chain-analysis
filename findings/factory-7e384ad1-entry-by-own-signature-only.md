@@ -163,6 +163,13 @@ checks:
   says: the factory's source is the Robonomics liability factory
   for:
   - notes
+- id: team-line
+  source: "0x7e384ad1fe06747594a6102ee5b377b273dc1225"
+  file: Factory.sol
+  line: 1292
+  has: "* @title Robonomics liability factory interface"
+  says: the verified source titles the factory interface Robonomics
+  for: [project]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -199,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 1292 of Factory.sol in the verified source reads \"@title Robonomics liability factory interface\"."
   claims: "8a7ea4a9a4671838cfa39c130d8958a2921eb32896c2657897c3fad851185f98"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: entryByOwnSignatureOnly takes an ECDSA-signed demand and stores the liability; the verified source titles the interface Robonomics, which backs the project"
+  claims: "dbef206ea6ccb3df1a9d7360425ebc2308eda40d7839722810ebaddec8d3d332"
 related: []
 ---
 

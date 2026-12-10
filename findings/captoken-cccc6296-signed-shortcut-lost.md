@@ -140,6 +140,14 @@ checks:
   says: the implementation holds no legacy isValidSignature selector
   for:
   - what
+- id: team
+  source: '0xbdaa34082f1a1a3c32190a672bc9dd1b69791b97'
+  file: CapToken.sol
+  line: 8
+  has: '@author kexley, Cap Labs'
+  says: 'the verified source names the team: @author kexley, Cap Labs'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -160,6 +168,12 @@ reviews:
   note: 'kept: Row added in this review (cap USD proxy of the removed CapToken 0xbdaa...1b97): OZ permit, ECDSA
     only, no ERC-1271, beside approve (not paused); 56.5M cUSD, mostly in the stcUSD vault for depositors (users).
     INFORMATIONAL PQ-19, liveness. Refuter agreed with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team cap-labs rests on `team`: contracts/token/CapToken.sol lines 8-8: /// @author kexley, Cap Labs"
+  claims: "fd34a79a1a56b2616d49d7b662deaf9385c5136bcf17ff60f9073240258883dc"
 related: []
 ---
 
