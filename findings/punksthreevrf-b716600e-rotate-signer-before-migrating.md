@@ -4,7 +4,7 @@ format: 2
 title: 'PunksThreeVRF: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Mints are sold out. If the owner's Safe adds supply, a signer with real code breaks signed mints.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -73,6 +73,73 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-condition
+  source: '0xb716600ed99b4710152582a124c697a7fe78adbf'
+  file: contracts/PunksThreeVRF.sol
+  lines:
+  - 208
+  - 209
+  has: 'if(_amount + amountSold > maxSale) { revert soldOut();'
+  says: mint, the signed entry, reverts when the amount exceeds what is left of maxSale
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0xb716600ed99b4710152582a124c697a7fe78adbf'
+  fn: maxSale()(uint256)
+  is: 18000
+  says: At the block maxSale is 18000
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: guard-sold
+  call: '0xb716600ed99b4710152582a124c697a7fe78adbf'
+  fn: amountSold()(uint256)
+  is: 18000
+  says: At the block 18000 are sold, so the guard fails for any positive amount
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: guard-setter
+  source: '0xb716600ed99b4710152582a124c697a7fe78adbf'
+  file: contracts/PunksThreeVRF.sol
+  line: 86
+  has: 'function fillRemainingTokens(uint8 _prizeId, uint256 _amount) public onlyOwner {'
+  says: The owner can add supply with fillRemainingTokens, which raises maxSale (line 96)
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: owner
+  call: '0xb716600ed99b4710152582a124c697a7fe78adbf'
+  fn: owner()(address)
+  is: '0x79a20cf7331f37432e078d923074e42512e3585a'
+  says: The owner, who can reopen it, is 0x79a2…585a
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner-safe
+  bytecode: '0x79a20cf7331f37432e078d923074e42512e3585a'
+  has: 'a619486e'
+  says: 'The owner''s code is a Safe proxy: it answers masterCopy()'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner-safe-nonce
+  call: '0x79a20cf7331f37432e078d923074e42512e3585a'
+  fn: nonce()(uint256)
+  is: 75
+  says: The Safe has executed 75 transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -80,18 +147,24 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25c0f-b79c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint reverts at lines 208-209 since amountSold = maxSale = 18000; onlyOwner fillRemainingTokens raises maxSale (line 96); line 221 compares the recovery with stored signer"
+  claims: "a0b3644ee777267187bfca2fb1bae191fb6321f4713b1c29d9a819a681df72d8"
 related: []
 ---
 
 ## What happens
 
-PunksThreeVRF accepts a call to mint only with an ECDSA signature of the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+PunksThreeVRF checks the signer's ECDSA signature for mints, but mints are sold out. The owner, a Safe, can add supply; then a signer that takes real code breaks signed mints. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0xb716600ed99b4710152582a124c697a7fe78adbf#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xb716600ed99b4710152582a124c697a7fe78adbf#code) changes the signer; only the owner can call it.
+- [setSigner and fillRemainingTokens](https://etherscan.io/address/0xb716600ed99b4710152582a124c697a7fe78adbf#code) change the signer and add supply to the sold-out signed mint, which is off; only the owner can call them.
 - The address recovered in its latest signature check on record is [0xf272…6b13](https://etherscan.io/address/0xf27276ef311886b6433865db600fa7e3d4d86b13), an account without code.
 
 ## Reviewer notes
@@ -104,7 +177,7 @@ mint (contracts/PunksThreeVRF.sol, line 201) recovers a signer on line 221 and t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-07-21, recovering 0xf272…6b13; 78 transactions called the address in the 90 days before the block.
+- The signature path is dormant: amountSold() equals maxSale() (18000), so mint, the signed entry, reverts at lines 208-209 for any positive amount; a zero amount passes but mints nothing. The owner, a Safe proxy that has executed 75 transactions, can add supply with fillRemainingTokens (line 86, onlyOwner), which raises maxSale; the path is not closed for good. It last recovered a signature on record on 2022-07-21, recovering 0xf272…6b13; 78 transactions called the address in the 90 days before the block.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -112,3 +185,4 @@ mint (contracts/PunksThreeVRF.sol, line 201) recovers a signer on line 221 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.
