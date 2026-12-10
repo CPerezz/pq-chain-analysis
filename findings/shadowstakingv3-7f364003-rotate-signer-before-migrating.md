@@ -4,7 +4,7 @@ format: 2
 title: 'ShadowStakingV3: replace a signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Harvest pays nothing now. If the token's owner lets it mint, a signer with real code breaks paid harvests.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -74,6 +74,77 @@ checks:
   - evidence-2
   - justification
   - what
+- id: reward-mint
+  source: '0x7f364003609004e83e96412a9d6f9794a91a5377'
+  file: browser/ALWN.sol
+  line: 806
+  has: milk.mint(msg.sender, _amount);
+  says: harvest pays a reward only by asking its token contract to mint it
+  for:
+  - what
+  - justification
+  - notes
+- id: reward-token
+  call: '0x7f364003609004e83e96412a9d6f9794a91a5377'
+  fn: milk()(address)
+  is: '0x80c8c3dcfb854f9542567c8dac3f44d709ebc1de'
+  says: The reward token is 0x80c8c3dcfb854f9542567c8dac3f44d709ebc1de
+  for:
+  - what
+  - notes
+- id: guard-condition
+  source: '0x80c8c3dcfb854f9542567c8dac3f44d709ebc1de'
+  file: MilkyWayToken.sol
+  line: 789
+  has: require(governanceContracts[msg.sender]);
+  says: The token's mint, which harvest calls to pay, reverts unless the caller is on its governance list
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x80c8c3dcfb854f9542567c8dac3f44d709ebc1de'
+  fn: governanceContracts(address)(bool)
+  args:
+  - '0x7f364003609004e83e96412a9d6f9794a91a5377'
+  is: false
+  says: At the block ShadowStakingV3 is not on the token's governance list, so a paying harvest reverts
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x80c8c3dcfb854f9542567c8dac3f44d709ebc1de'
+  file: MilkyWayToken.sol
+  line: 794
+  has: function addAddressToGovernanceContract(address addr) onlyOwner public returns(bool success) {
+  says: The token's owner can add ShadowStakingV3 to the list with addAddressToGovernanceContract
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x80c8c3dcfb854f9542567c8dac3f44d709ebc1de'
+  fn: owner()(address)
+  is: '0xdedb5f78dabf7541c3367080695eb51458cd5317'
+  says: The token's owner, who can reopen it, is 0xdedb5f78dabf7541c3367080695eb51458cd5317
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner-code
+  code: '0xdedb5f78dabf7541c3367080695eb51458cd5317'
+  is: empty
+  says: The token's owner is an account without code
+  for:
+  - what
+  - notes
+- id: owner-nonce
+  nonce: '0xdedb5f78dabf7541c3367080695eb51458cd5317'
+  min: 140
+  says: The token's owner has sent 140 transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -89,17 +160,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: harvest recovers with ECDSA (ALWN.sol:790) and requires trustedSigner (791), no 1271 selector; onlyOwner setTrustedSigner (678) rotates and owner is a live EOA (nonce 232)."
   claims: "028e45acc50e7f956d35e8a714b9b128b6a4b36354390a0b0dbf0197010594fb"
+- who: "fradamt-agent:01a25c0f-b79c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: harvest recovers at ALWN.sol:790-791 and pays only via milk.mint (806, amount>0); mint needs governanceContracts (MilkyWayToken:789), false at the block; token owner can add it (794)"
+  claims: "52b6c7b82b9f0425aeeef5c9c17852cc53046f3d1609654a8d9420183eb608f6"
 related: []
 ---
 
 ## What happens
 
-ShadowStakingV3 accepts a call to harvest only with an ECDSA signature of an address on the signer list it keeps. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setTrustedSigner changes who may sign.
+ShadowStakingV3 checks a listed signer's ECDSA signature for harvest, but harvest pays nothing: its reward token does not let it mint. The token's owner can allow it; then a signer that takes real code breaks paid harvests. EIP-7702 delegations still work. setTrustedSigner changes who may sign.
 
 ## Evidence
 
 - [harvest](https://etherscan.io/address/0x7f364003609004e83e96412a9d6f9794a91a5377#code) recovers the signature with ECDSA and accepts only an address on the signer list it keeps; the code never asks that account.
-- [setTrustedSigner](https://etherscan.io/address/0x7f364003609004e83e96412a9d6f9794a91a5377#code) changes who may sign; only the owner can call it.
+- [setTrustedSigner](https://etherscan.io/address/0x7f364003609004e83e96412a9d6f9794a91a5377#code) changes who may sign; only the owner can call it. Paid harvests are off until the token's owner calls [addAddressToGovernanceContract](https://etherscan.io/address/0x80c8c3dcfb854f9542567c8dac3f44d709ebc1de#code).
 
 ## Reviewer notes
 
@@ -111,7 +188,7 @@ harvest (browser/ALWN.sol, line 776) recovers a signer on line 790 and tests it 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: harvest pays only through milk.mint (line 806), and the reward token 0x80c8…c1de reverts a mint unless the caller is on its governance list (MilkyWayToken.sol, line 789); ShadowStakingV3 is not on it at the block, so a paying harvest reverts, and one that pays nothing moves no value. The token's owner, an account without code that has sent transactions, can add it with addAddressToGovernanceContract (line 794); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -119,3 +196,4 @@ harvest (browser/ALWN.sol, line 776) recovers a signer on line 790 and tests it 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.
