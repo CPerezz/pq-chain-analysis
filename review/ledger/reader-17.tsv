@@ -789,3 +789,15 @@ at	key	who	step	outcome	detail
 2026-12-10T11:49:13Z	signer-upgrade-only|0xf3eb387ac1317fbc7e2efd82214ee1e148f0fe00	reader-17	file	kept	findings/pricefeedsadapterstaderethxwithroundsv2-f3eb387a-signer-upgrade-only.md
 2026-12-10T11:49:13Z	signer-upgrade-only|0xf4a6b3ca4166bdf38795b8c7a544443180de23fa	reader-17	file	moved	findings/multiownerlightaccount-f4a6b3ca-signed-shortcut-lost.md
 2026-12-10T11:49:13Z	signer-upgrade-only|0xfbd54886b8b5d242f9da8cd3c9e8a5fa09088450	reader-17	file	moved	findings/contract-fbd54886-signed-shortcut-lost.md
+2026-12-10T12:40:29Z	signer-upgrade-only|0xc31be7f83620d7cef8edebee0f5af096a7c0b7f4	reader-17	take		
+2026-12-10T12:40:29Z	signer-upgrade-only|0xe0469f0beeff05effd5c46d35043079db9f1bfe3	reader-17	take		
+2026-12-10T12:40:56Z	signer-upgrade-only|0xc31be7f83620d7cef8edebee0f5af096a7c0b7f4	reader-17	release		
+2026-12-10T12:40:56Z	signer-upgrade-only|0xe0469f0beeff05effd5c46d35043079db9f1bfe3	reader-17	release		
+2026-12-10T14:08:57Z	sender-gas-limits|0xe93c996c408888b2bca4be78ca38d6dc87d37c63	reader-17	take		
+2026-12-10T14:08:57Z	signer-upgrade-only|0xc31be7f83620d7cef8edebee0f5af096a7c0b7f4	reader-17	take		
+2026-12-10T14:08:57Z	signer-upgrade-only|0xe0469f0beeff05effd5c46d35043079db9f1bfe3	reader-17	take		
+2026-12-10T14:09:44Z	signer-upgrade-only|0xc31be7f83620d7cef8edebee0f5af096a7c0b7f4	reader-17	release		
+2026-12-10T14:09:44Z	signer-upgrade-only|0xe0469f0beeff05effd5c46d35043079db9f1bfe3	reader-17	release		
+2026-12-10T14:14:49Z	sender-gas-limits|0xe93c996c408888b2bca4be78ca38d6dc87d37c63	a-e93c996c	author	question	question
+2026-12-10T14:18:00Z	sender-gas-limits|0xe93c996c408888b2bca4be78ca38d6dc87d37c63	r-e93c996c-g	refuter	unsure	question: stays open; no replay of a real withdraw exists, though the facet's code fixes no gas amount (ecrecover gets all gas), so only a sender's own limit could fail
+2026-12-10T14:18:20Z	sender-gas-limits|0xe93c996c408888b2bca4be78ca38d6dc87d37c63	reader-17	reader	question	Open for the owner: needs replays, like its sibling container 0xae569242 (reader-16). This Prometheum COWS diamond container (state ActiveNormal at block 26,438,999, 0 ETH) routes withdraw to facet 0x1e6d92e7 and keeps its own state. Its fallback and the facet's ecrecover call forward all gas and there is no ERC-1271 path, so nothing in the code fixes a gas amount: only a sender's own gas limit can make a withdraw fail under EIP-8151. The cited transaction 0xba96b1a0 has no today, eip8151 or eip8151_more_gas replay in the study, so no check shows it fails at its sender's limit, and none disproves it; author and refuter agree. Its key-rotation notice is filed as diamond-e93c996c-rotate-signer-before-migrating.
