@@ -224,7 +224,9 @@ def stalled(issues: list[dict], comments: list[dict], prs: dict, now: dt.datetim
         if theirs and DONE_SAID.search(theirs[-1]["body"] or ""):
             continue
         said = {int(x) for x in re.findall(r"(?:#|/pull/)(\d+)", theirs[-1]["body"] or "")} - {n} if theirs else set()
-        mine = [(k, p) for k, p in prs.items() if (p["author"] in i["assignees"] and re.search(rf"#{n}\b", p["title"])) or k in said]
+        lane = re.match(r"Lane (reader-\d+)\b", i.get("title") or "")  # 27 of 52 lane pull requests name only the lane (2026-12-10)
+        names = (lambda t: re.search(rf"#{n}\b", t) or (lane and re.search(rf"\b{lane.group(1)}\b", t)))
+        mine = [(k, p) for k, p in prs.items() if (p["author"] in i["assignees"] and names(p["title"])) or k in said]
         if any(p["state"] == "open" for _, p in mine):
             continue  # its work waits in a pull request: the gate's answer or untasked() says on whom
         acts = [c["at"] for c in theirs] + [p["created_at"] for k, p in mine if k not in said]
@@ -838,6 +840,12 @@ def selftest() -> int:
     assert "swarm:stale" in got[6], "unpushed work quiet six hours reaches stale and release like any other (parithosh's reading of #835)"
     assert "nobody took it" in got[7], "a ready task nobody took in 12 hours; one 2 hours old is not due; one created long ago but " \
         "readied an hour ago is not due (parithosh's reading of #835); a pull request the holder names or opened, still open, waits elsewhere"
+    lane9 = [{"number": 90, "title": "Lane reader-32: 100 rows of review/", "labels": ["swarm:claimed"], "assignees": ["p"], "created_at": hour(8)}]
+    talk9 = [{"issue": 90, "login": "p", "at": hour(9), "body": "Working the lane."}]
+    assert not stalled(lane9, talk9, {97: {"author": "p", "title": "review: reader-32 batch 3, 40 rows", "created_at": hour(19), "state": "open"}},
+                       now9), "a lane's open batch that names only the lane (reader-32) is its holder's work, not silence"
+    assert "#98 is merged" in stalled(lane9, talk9, {98: {"author": "p", "title": "review: reader-32 batch 2", "created_at": hour(13),
+                                                          "state": "closed", "merged_at": hour(14)}}, now9)[0], "a merged batch naming the lane: close or ask"
     assert untasked([700, 715], [{"number": 777, "title": "Review #700 (PQ-24) from another model family"}]) == [
         "#715 waits for a reader's verdict and no open task names it: open its review task, ready, this round (LEAD.md, \"The round\", 4)"], \
         "a pull request waiting for a reader with no task naming it is due (#700, #715)"
