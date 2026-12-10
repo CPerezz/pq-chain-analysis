@@ -6,6 +6,7 @@
 
     ETH_RPC_URL=<node> uv run tools/copies.py PARENT --accounts FILE [--codes FILE] [--map FILE] [--write] [--list-only] [--only ADDRESS ...]
     uv run tools/copies.py --selftest
+    uv run tools/copies.py --check-lists     the lists of copies against the cards (CI runs it)
 
 PARENT is the id of a card in findings/ with a `contract.family`: a study family (code_family.csv.gz), or a 0x code
 hash for code no study scanned; for a study family that code_family.csv.gz lacks, --codes FILE gives its code hashes
@@ -442,6 +443,39 @@ def lists_dir(head: dict) -> Path:
     return ROOT / "studies" / head["study"] / "results" / "copies" if head.get("study") else ROOT / "results" / "copies"
 
 
+def check_lists(root: Path = ROOT) -> list[str]:
+    """COPIES-LISTED, for CI: every published list of copies (studies/*/results/copies/<family>.txt, or results/copies/) is a
+    sorted list of distinct lowercase addresses; no address stands in two lists; a card of findings/ that names a listed
+    family has exactly its `copies` addresses, its own among them; every list is named by a card; and once any list
+    is published, every PQ-14 card with copies above 1 has one."""
+    lists, seen, problems = {}, {}, []
+    for path in sorted(root.glob("studies/*/results/copies/*.txt")) + sorted(root.glob("results/copies/*.txt")):
+        family, lines = path.stem, path.read_text().split("\n")
+        if lines[-1] != "" or lines[:-1] != sorted(set(lines[:-1])) or not all(re.fullmatch(r"0x[0-9a-f]{40}", a) for a in lines[:-1]):
+            problems.append(f"{path.relative_to(root)}: not a sorted list of distinct lowercase addresses")
+        lists[family] = set(lines[:-1])
+        for a in lists[family]:
+            if seen.setdefault(a, family) != family:
+                problems.append(f"{a} stands in the lists of {seen[a]} and {family}")
+    used = set()
+    for path in sorted(root.glob("findings/*.md")):
+        head = path.read_text().split("\n---", 1)[0]
+        get = lambda key: (re.search(rf"^  {key}: ['\"]?([^'\"\n]+)", head, re.M) or [None, None])[1]
+        family, copies, address = get("family"), int(get("copies") or 1), (get("address") or "").lower()
+        if family in lists:
+            used.add(family)
+            if len(lists[family]) != copies:
+                problems.append(f"findings/{path.name}: copies is {copies}, its list has {len(lists[family])} addresses")
+            if address not in lists[family]:
+                problems.append(f"findings/{path.name}: its own address is not in its list")
+        elif lists and copies > 1 and re.search(r"^pattern: PQ-14$", head, re.M):
+            problems.append(f"findings/{path.name}: a PQ-14 card with {copies} copies and no list. Publish it: ETH_RPC_URL=<node> uv run "
+                            f"tools/copies.py {path.stem} --accounts FILE --list-only --write (FILE: every address that runs the family's "
+                            f"code at the card's block, the card's own included; add --codes FILE for a family code_family.csv.gz lacks)")
+    problems += [f"list {f}: no card names this family" for f in sorted(set(lists) - used)]
+    return problems
+
+
 def in_use(a: str, block: int, codes: set[str]) -> str | None:
     """The family's code hash that A runs at BLOCK (itself, or its EIP-1167 target), or None."""
     code = bytes.fromhex(nf.rpc("eth_getCode", [a, hex(block)])[2:])
@@ -476,6 +510,10 @@ def write_lists(out: Path, family: str, listed: list[str], no_card: dict[str, st
 def main() -> int:
     if sys.argv[1:] == ["--selftest"]:
         return selftest()
+    if sys.argv[1:] == ["--check-lists"]:
+        found = check_lists()
+        print("\n".join(found) if found else "copies lists: ok")
+        return 1 if found else 0
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("parent")
     ap.add_argument("--accounts", type=Path, required=True)
@@ -676,6 +714,24 @@ def selftest() -> int:
     h = "0x" + "Ab" * 32
     if family_codes(h) != {h.lower()}:
         bad.append("a family given as a code hash does not mean that one code")
+    with tempfile.TemporaryDirectory() as d:
+        r = Path(d)
+        (r / "findings").mkdir()
+        (r / "studies" / "s" / "results" / "copies").mkdir(parents=True)
+        (r / "results" / "copies").mkdir(parents=True)
+        card_ = lambda name, fam, n, pat: (r / "findings" / f"{name}.md").write_text(
+            f"---\nid: {name}\npattern: {pat}\ncontract:\n  address: '0x{name[-1] * 40}'\n  copies: {n}\n  family: {fam}\n---\nbody\n")
+        card_("a-1", "f1", 2, "PQ-14")
+        card_("b-2", "f2", 2, "PQ-14")
+        (r / "studies" / "s" / "results" / "copies" / "f1.txt").write_text("0x" + "2" * 40 + "\n0x" + "9" * 40 + "\n")
+        found = check_lists(r)
+        if len(found) != 2 or not any("b-2.md" in x and "no list" in x and "--list-only" in x for x in found) or not any("a-1.md" in x and "own address" in x for x in found):
+            bad.append(f"check_lists() missed a PQ-14 card with copies and no list, or a list without its card's address: {found}")
+        card_("c-3", "f3", 1, "PQ-14")
+        (r / "results" / "copies" / "f3.txt").write_text("0x" + "3" * 40 + "\n0x" + "9" * 40 + "\n")
+        found = check_lists(r)
+        if not any("stands in the lists" in x for x in found) or not any("copies is 1, its list has 2" in x for x in found):
+            bad.append(f"check_lists() missed an address in two lists or a list of the wrong size: {found}")
     with tempfile.TemporaryDirectory() as d:
         (Path(d) / "c.txt").write_text(f"{h}\n0x{'cd' * 32}\nnot a hash\n")
         if family_codes("1" * 32, Path(d) / "c.txt") != {h.lower(), "0x" + "cd" * 32}:

@@ -206,6 +206,10 @@ git push -u origin HEAD                           # origin: your fork (gh repo f
 gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:work/<issue number>-batch-N --fill
 ```
 
+- **A PQ-14 card with copies above 1 needs its family's list of copies** (`studies/<study>/results/copies/<family>.txt`, the
+  addresses that run the code at the card's block): `check` fails without it and prints the command
+  (`tools/copies.py CARD --accounts FILE --list-only --write`). The accounts come from the study's table, which the lead
+  holds: say so on your task before you file such a card, and the lead publishes the list.
 - **One open pull request at a time.** Start the next batch's branch after the previous one is merged. Keep reviewing
   meanwhile; only filing waits.
 - **Merge main, then `review.rows sync`, before `review.file` and `review.rows save`.** `sync` refuses a clone that
