@@ -1003,7 +1003,10 @@ def main() -> int:
     if args.can_close:
         issues = gate.gh_list(f"repos/{repo}/issues", "select(.pull_request | not) | {number, title, body}", "state=open", "per_page=100")
         task = next((i for i in issues if i["number"] == args.can_close), None) or json.loads(
-            gate.gh("api", f"repos/{repo}/issues/{args.can_close}", "--jq", "{number, title, body}"))
+            gate.gh("api", f"repos/{repo}/issues/{args.can_close}", "--jq", "{number, title, body, pr: (.pull_request != null)}"))
+        if task.get("pr"):
+            print(f"#{args.can_close} is a pull request, not a task: give the task's number")
+            return 2
         log = subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "-m", "--diff-filter=A", "--name-only", "--format=@%ct\t%s",
                               "--", "triage"], capture_output=True, text=True, check=True).stdout
         present = {f"triage/{p.name}" for p in (ROOT / "triage").glob("*.md")
