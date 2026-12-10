@@ -2,7 +2,7 @@
 id: contract-c13f0dbf-7702-own-key-only
 format: 2
 title: Payment-gateway account's signed sweeps stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -102,13 +102,19 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a26178-5252-76dd-9d41-c404533f382c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the sweep reverts 0xe357cb3f unless the recovered signer is the account's own address (check own); the account delegates to this delegate"
+  claims: "4f8253995697bbd3e8c49aac48de324602cf455827e8c8cd0eb5b9091f1b6882"
 related: []
 ---
 
 ## What happens
 
-It runs unverified payment-gateway sweep logic through an EIP-7702 delegation, which keeps working. Anyone can submit a sweep of its tokens, but only with a signature that recovers to the account itself. As real code its key would recover nothing, and the signed sweeps stop.
+It runs unverified payment-gateway sweep logic through an EIP-7702 delegation, which keeps working. A sweep of its tokens needs a signature that recovers to the account itself. As real code its key would recover nothing, and the signed sweeps stop.
 
 ## Evidence
 

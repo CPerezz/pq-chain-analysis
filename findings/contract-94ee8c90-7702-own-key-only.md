@@ -2,7 +2,7 @@
 id: contract-94ee8c90-7702-own-key-only
 format: 2
 title: Trading account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -118,7 +118,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a26178-5252-76dd-9d41-c404533f382c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature returns the magic value only when the recovered signer is ADDRESS (check own); the account delegates to it and holds 0.018 ETH"
+  claims: "f4bdd3761ece51d5be3c447d8223070b2e860182a4e4ee4b695b7176c30b8c8b"
 related: []
 ---
 

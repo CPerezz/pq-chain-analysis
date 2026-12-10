@@ -1,22 +1,22 @@
 ---
-id: bluebuycallback-1e73b02a-fixed-signer
+id: contract-2405229e-fixed-signer
 format: 2
 title: This Morpho helper's signed authorizations stop if its owner key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner key takes real code; the owner keeps its direct setAuthorization call.
 category: migration-notice
-pattern: PQ-17
+pattern: PQ-19
 study:
 as_of: 2026-12-09
 block: 26590000
 contract:
-  address: "0x1e73b02a916a82abe96a4a09c4a6d8be80191cac"
+  address: "0x2405229e208e7c93d17f127a21631e4571dfc072"
   name: "BlueBuyCallback"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x1e73b02a916a82abe96a4a09c4a6d8be80191cac#code
+  code_url: https://etherscan.io/address/0x2405229e208e7c93d17f127a21631e4571dfc072#code
   proxy_of:
   copies: 1
   family:
@@ -30,42 +30,49 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: Keep owner 0x2bf5...f67c free of real code while signed authorizations are needed, or use setAuthorization directly.
+action: Keep owner 0xe98c...c6d1 free of real code while signed authorizations are needed, or use setAuthorization directly.
 evidence_level: source
 checks:
 - id: owner
-  call: "0x1e73b02a916a82abe96a4a09c4a6d8be80191cac"
+  call: "0x2405229e208e7c93d17f127a21631e4571dfc072"
   fn: OWNER()(address)
-  is: "0x2bf5d9a2326ad3c5ef8208f91af79c3ca1f0f67c"
-  says: OWNER() is 0x2bf5d9a2326ad3c5ef8208f91af79c3ca1f0f67c
+  is: "0xe98c0c31d42af8deaf4c108f47e91a690db4c6d1"
+  says: OWNER() is 0xe98c0c31d42af8deaf4c108f47e91a690db4c6d1
   for:
   - what
   - whose
   - evidence-1
 - id: blue
-  call: "0x1e73b02a916a82abe96a4a09c4a6d8be80191cac"
+  call: "0x2405229e208e7c93d17f127a21631e4571dfc072"
   fn: BLUE()(address)
   is: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
   says: BLUE() is the Morpho Blue singleton
   for:
   - what
+- id: midnight
+  call: "0x2405229e208e7c93d17f127a21631e4571dfc072"
+  fn: MIDNIGHT()(address)
+  is: "0x471686c42792f93528b000bef54bc10e3aa2045f"
+  says: MIDNIGHT() is the Midnight contract this helper serves
+  for:
+  - what
 - id: selsig
-  selector: "0x1e73b02a916a82abe96a4a09c4a6d8be80191cac"
+  selector: "0x2405229e208e7c93d17f127a21631e4571dfc072"
   fn: setAuthorizationWithSig((address,address,bool,uint256,uint256),(uint8,bytes32,bytes32))
   says: the contract has setAuthorizationWithSig
   for:
   - what
   - evidence-1
 - id: prec
-  bytecode: "0x1e73b02a916a82abe96a4a09c4a6d8be80191cac"
+  bytecode: "0x2405229e208e7c93d17f127a21631e4571dfc072"
   has: 805260015afa
   says: it calls the ecrecover precompile with all remaining gas
   for:
   - evidence-1
   - notes
 - id: cmp
-  bytecode: "0x1e73b02a916a82abe96a4a09c4a6d8be80191cac"
-  has: 7f0000000000000000000000002bf5d9a2326ad3c5ef8208f91af79c3ca1f0f67c1614
+  bytecode: "0x2405229e208e7c93d17f127a21631e4571dfc072"
+  has: 7f000000000000000000000000e98c0c31d42af8deaf4c108f47e91a690db4c6d11614
   says: the recovered address is compared with the immutable owner
   for:
   - what
@@ -73,20 +80,20 @@ checks:
   - justification
   - action
 - id: event
-  bytecode: "0x1e73b02a916a82abe96a4a09c4a6d8be80191cac"
+  bytecode: "0x2405229e208e7c93d17f127a21631e4571dfc072"
   has: 7fbae999fc435f6200224444d8535f1936f9abd69060fcaec680f690f1810ae36a
   says: a valid signature emits SetAuthorizationWithSig(address,uint256)
   for:
   - notes
 - id: signonce
-  call: "0x1e73b02a916a82abe96a4a09c4a6d8be80191cac"
+  call: "0x2405229e208e7c93d17f127a21631e4571dfc072"
   fn: nonce()(uint256)
   is: "0"
   says: "the signature nonce is 0: no signed authorization has run"
   for:
   - evidence-2
 - id: direct
-  call: "0x1e73b02a916a82abe96a4a09c4a6d8be80191cac"
+  call: "0x2405229e208e7c93d17f127a21631e4571dfc072"
   fn: setAuthorization(address,bool)()
   args:
   - "0x000000000000000000000000000000000000dEaD"
@@ -102,8 +109,8 @@ checks:
   call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
   fn: isAuthorized(address,address)(bool)
   args:
-  - "0x1e73b02a916a82abe96a4a09c4a6d8be80191cac"
-  - "0x2bf5d9a2326ad3c5ef8208f91af79c3ca1f0f67c"
+  - "0x2405229e208e7c93d17f127a21631e4571dfc072"
+  - "0xe98c0c31d42af8deaf4c108f47e91a690db4c6d1"
   is: "true"
   says: on Morpho Blue the owner is authorized to act for this contract, so it can withdraw the contract's positions directly
   for:
@@ -111,20 +118,20 @@ checks:
   - whose
   - notes
 - id: owner-code
-  code: "0x2bf5d9a2326ad3c5ef8208f91af79c3ca1f0f67c"
+  code: "0xe98c0c31d42af8deaf4c108f47e91a690db4c6d1"
   is: empty
   says: the owner key's account has no code
   for:
   - evidence-2
   - action
 - id: owner-nonce
-  nonce: "0x2bf5d9a2326ad3c5ef8208f91af79c3ca1f0f67c"
-  is: 510
-  says: the owner key has sent 510 transactions
+  nonce: "0xe98c0c31d42af8deaf4c108f47e91a690db4c6d1"
+  is: 130
+  says: the owner key has sent 130 transactions
   for:
   - evidence-2
 - id: src-sig
-  source: "0x1e73b02a916a82abe96a4a09c4a6d8be80191cac"
+  source: "0x2405229e208e7c93d17f127a21631e4571dfc072"
   file: BlueBuyCallback.sol
   line: 59
   has: require(signer != address(0) && signer == authorization.authorizer && signer == OWNER, InvalidSignature());
@@ -134,7 +141,7 @@ checks:
   - evidence-1
   - justification
 - id: src-direct
-  source: "0x1e73b02a916a82abe96a4a09c4a6d8be80191cac"
+  source: "0x2405229e208e7c93d17f127a21631e4571dfc072"
   file: BlueBuyCallback.sol
   line: 44
   has: require(msg.sender == OWNER, NotOwner());
@@ -143,7 +150,7 @@ checks:
   - justification
   - evidence-1
 - id: src-ctor
-  source: "0x1e73b02a916a82abe96a4a09c4a6d8be80191cac"
+  source: "0x2405229e208e7c93d17f127a21631e4571dfc072"
   file: BlueBuyCallback.sol
   line: 40
   has: IMorpho(BLUE).setAuthorization(OWNER, true);
@@ -168,7 +175,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a26178-5252-76dd-9d41-c404533f382c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setAuthorizationWithSig needs the recovered OWNER, an immutable key with no code; setAuthorization runs for OWNER only and stays (checks direct, cmp, owner-code)"
+  claims: "73c1dd78f1c042ee5a6b602fd4cf815e820c822d093d604038d468c1d6837acf"
 related: []
 ---
 
@@ -178,8 +191,8 @@ This contract parks funds on Morpho Blue for a Midnight buy offer. Its owner, an
 
 ## Evidence
 
-- The [contract's bytecode](https://etherscan.io/address/0x1e73b02a916a82abe96a4a09c4a6d8be80191cac#code) recovers the authorization signature with ecrecover and compares it with the fixed owner 0x2bf5...f67c.
-- That [key](https://etherscan.io/address/0x2bf5d9a2326ad3c5ef8208f91af79c3ca1f0f67c) has no code and has sent 510 transactions; setAuthorization reverts for any other caller, and no signed authorization has run.
+- The [contract's bytecode](https://etherscan.io/address/0x2405229e208e7c93d17f127a21631e4571dfc072#code) compares the ecrecover result of an authorization signature with the fixed owner 0xe98c...c6d1.
+- That [key](https://etherscan.io/address/0xe98c0c31d42af8deaf4c108f47e91a690db4c6d1) has no code and has sent 130 transactions; only it can call setAuthorization, and no signed authorization has run.
 
 ## Reviewer notes
 
@@ -193,11 +206,14 @@ OWNER(), BLUE() (Morpho Blue 0xbbbb...ffcb) and MIDNIGHT() (0x4716...045f) are i
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,590,000: no answer
-- Sourcify/Blockscout for 0x1e73b02a916a82abe96a4a09c4a6d8be80191cac: verified, name BlueBuyCallback
+- Sourcify/Blockscout for 0x2405229e208e7c93d17f127a21631e4571dfc072: verified on Blockscout, name BlueBuyCallback
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: an ERC-1271 path to the owner's code (the recovered address is compared directly); a fixed gas amount (the recovery forwards GAS).
+- Sourcify for 0x471686c42792f93528b000bef54bc10e3aa2045f (MIDNIGHT()): verified, name Midnight
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from the bytecode (task #533, rows 101-200 of the post-snapshot rows of #527).
+- 2026-12-10: pattern PQ-17 to PQ-19 on review: the owner keeps the same act by a direct setAuthorization call (patterns.md, choosing step 3).
+- 2026-12-10: on review the source is now verified on Blockscout (BlueBuyCallback): name, code and the source checks added.

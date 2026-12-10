@@ -2,7 +2,7 @@
 id: contract-00f029e2-7702-own-key-only
 format: 2
 title: Signed-batch account's signed batches stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -110,7 +110,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a26178-5252-76dd-9d41-c404533f382c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the delegate's signed batch reverts unless the recovered signer is ADDRESS and its other entries need CALLER == ADDRESS (checks own, self); the account delegates to it"
+  claims: "74910c012b8f0e72da47618d091b5c018c2a3f061ad8a85cda16cd4d49ea7fd8"
 related: []
 ---
 
