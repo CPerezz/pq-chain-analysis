@@ -2,7 +2,7 @@
 id: contract-97ff750c-rotate-signer-before-migrating
 format: 2
 title: Deposit pool stops accepting attested calls if its attestor key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the key's holder moves its account to real code; the owner can set a new one first.
 category: migration-notice
@@ -90,6 +90,40 @@ checks:
   for:
   - action
   - evidence-2
+- id: claim-entry
+  bytecode: '0x1bb7ec07a342554b281f9529bbe18ed2b28a6275'
+  has: 638b3cb555
+  says: the logic has the attested claim entry 0x8b3cb555
+  for:
+  - notes
+- id: upgrade-fn
+  selector: '0x1bb7ec07a342554b281f9529bbe18ed2b28a6275'
+  fn: upgradeToAndCall(address,bytes)
+  says: the logic has an upgrade entry, upgradeToAndCall
+  for:
+  - upgradeable
+- id: upgrade-gate
+  call: '0x97ff750c768c8f1cbc6839b0c59e31c2ae35fe6b'
+  fn: upgradeToAndCall(address,bytes)()
+  args:
+  - '0x1bb7ec07a342554b281f9529bbe18ed2b28a6275'
+  - 0x
+  from: '0x000000000000000000000000000000000000bEEF'
+  reverts_with: '0x118cdaa7'
+  says: a stranger's upgrade call is refused
+  for:
+  - upgradeable
+- id: upgrade-owner
+  call: '0x97ff750c768c8f1cbc6839b0c59e31c2ae35fe6b'
+  fn: upgradeToAndCall(address,bytes)()
+  args:
+  - '0x1bb7ec07a342554b281f9529bbe18ed2b28a6275'
+  - 0x
+  from: '0xd820bb6fe07f3207cdd23d8f84f871d2f899cf6e'
+  is: []
+  says: the owner's upgrade call completes
+  for:
+  - upgradeable
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -100,7 +134,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claim entry 0x8b3cb555 named from the decompiled logic; owner-gated upgrade probed; card matches."
+  claims: "b6d7fd515ef4444897c2a5c20c412f7864996c7b277a1ac1830a2339959f625d"
 related: []
 ---
 
@@ -117,7 +157,7 @@ This pool (with deposit, isCurator and totalLiabilities) trusts one stored attes
 
 ### Mechanism
 
-The address is an EIP-1967 proxy for unverified logic 0x1bb7ec07. The bytecode sweep of #524 found an ecrecover result compared with a stored address; the stored key is attestor (0xd820...cf6e). The logic has no isValidSignature call. No signed transaction was found to trace in the 20,000 blocks before the block. Under EIP-8151 a key whose account has real code is not recovered.
+The address is an EIP-1967 proxy for unverified logic 0x1bb7ec07. The bytecode sweep of #524 found an ecrecover result compared with a stored address; the stored key is attestor (0xd820...cf6e). The logic has no isValidSignature call. The attestor signs an attested claim entry, selector 0x8b3cb555: it takes a payload, a recipient and a deadline, reverts AttestationExpired once the deadline passes, rejects payloads whose version byte is not 0x01, records the claim in a used map and pays out, guarded by TransferFailed. The ecrecover sits in a helper reached only by dynamic jumps, so static reachability does not pin it; the comparison with the attestor comes from the #524 sweep. No signed transaction was found to trace in the 20,000 blocks before the block. The logic is upgradeable: upgradeToAndCall answers only the owner. Under EIP-8151 a key whose account has real code is not recovered.
 
 ### Checks
 
@@ -128,13 +168,11 @@ The address is an EIP-1967 proxy for unverified logic 0x1bb7ec07. The bytecode s
 - Sourcify/Blockscout for 0x1bb7ec07a342554b281f9529bbe18ed2b28a6275: not verified
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - Block 26,590,000: holds nothing priced; attestor 0xd820...cf6e has no code.
+- upgradeToAndCall probes at block 26,590,000: a stranger's call reverts OwnableUnauthorizedAccount(0x...beef); the owner's call, re-targeting the present logic, completes.
+- Disassembled the logic: the attested claim entry 0x8b3cb555 carries the AttestationExpired, InvalidClaim and TransferFailed errors, a version-byte check and a used map; the ecrecover helper is reached only by dynamic jumps.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from bytecode (task #558, row 120).
-
-### Questions
-
-- Is the implementation 0x1bb7ec07a342554b281f9529bbe18ed2b28a6275 upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
-- Which call does attestor sign, and what does it move or gate? The logic is unverified and no signed call was traced.
+- 2026-12-10: confirmed on a second reading; named the attested claim entry from the decompiled logic and read the owner-gated upgrade path, probed at block 26590000 (task #849).

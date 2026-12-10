@@ -2,7 +2,7 @@
 id: contract-2b4d8a56-rotate-signer-before-migrating
 format: 2
 title: NAVE claims stop if the attester key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the attester moves its account to real code; the owner can set a new attester first.
 category: migration-notice
@@ -113,6 +113,34 @@ checks:
   says: the owner is 0x3db3...d4e3
   for:
   - evidence-2
+- id: upgrade-fn
+  selector: '0xc7470b187998f4e05e8182bc8388fc56c488afdf'
+  fn: upgradeToAndCall(address,bytes)
+  says: the logic has an upgrade entry, upgradeToAndCall
+  for:
+  - upgradeable
+- id: upgrade-gate
+  call: '0x2b4d8a562f2fa6dfeb196b354efd2dde74871541'
+  fn: upgradeToAndCall(address,bytes)()
+  args:
+  - '0xc7470b187998f4e05e8182bc8388fc56c488afdf'
+  - 0x
+  from: '0x000000000000000000000000000000000000bEEF'
+  reverts_with: '0x118cdaa7'
+  says: a stranger's upgrade call is refused
+  for:
+  - upgradeable
+- id: upgrade-owner
+  call: '0x2b4d8a562f2fa6dfeb196b354efd2dde74871541'
+  fn: upgradeToAndCall(address,bytes)()
+  args:
+  - '0xc7470b187998f4e05e8182bc8388fc56c488afdf'
+  - 0x
+  from: '0x3db3834ca4a05131cc49c6c1368251fb7437d4e3'
+  is: []
+  says: the owner's upgrade call completes
+  for:
+  - upgradeable
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -123,7 +151,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Upgrade gate read and probed: owner-only upgradeToAndCall; claims, checks and sources match the card."
+  claims: "a0f35ffe65c1f350fe717b90a16ab0277f99ad0e78d515d573917057308c799c"
 related: []
 ---
 
@@ -144,7 +178,8 @@ EIP-7702 delegation keeps working.
 
 The address is an EIP-1967 proxy for unverified logic 0xc7470b18. Selector 0x6cf58383 takes a claim and its
 signature, recovers the signer with ecrecover and compares it with the stored attester, then moves NAVE to the
-claimant. setAttester is owner-only (OwnableUnauthorizedAccount for anyone else). Under EIP-8151 an attester whose
+claimant. setAttester is owner-only (OwnableUnauthorizedAccount for anyone else). The logic is upgradeable:
+upgradeToAndCall answers only the owner, so the owner can also swap the whole logic. Under EIP-8151 an attester whose
 account has real code is not recovered.
 
 ### Checks
@@ -157,12 +192,10 @@ account has real code is not recovered.
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - Block 26,590,000: not paused, deadline 1,806,623,999 (2027-04-01), remainingLiability about 17.9 million NAVE; attester has no code and nonce 0; relayer 0x9fb2...137e, guardian 0x607a...6470.
 - Read from the callTracer trace of 0x952f1017 and the decompiled logic; the decompiled code is not added under code/.
+- upgradeToAndCall probes at block 26,590,000: a stranger's call reverts OwnableUnauthorizedAccount(0x...beef); the owner's call, re-targeting the present logic, completes.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
-
-### Questions
-
-- Is the implementation 0xc7470b187998f4e05e8182bc8388fc56c488afdf upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
 - 2026-12-09: judged from bytecode and a trace (task #558, row 164).
+- 2026-12-10: confirmed on a second reading; read the owner-gated upgrade path from the logic and probed it at block 26590000 (task #849).

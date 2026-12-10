@@ -2,7 +2,7 @@
 id: contract-3114e048-rotate-signer-before-migrating
 format: 2
 title: Orbit receipt deposits stop if the deposit authorizer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the authorizer moves its account to real code; the owner can change the contract first.
 category: migration-notice
@@ -54,6 +54,34 @@ checks:
   says: the authorizer is a plain account today
   for:
   - justification
+- id: authorizer-slot
+  storage: '0x3114e048fc91f4fa6e82f2153825b3918d22ff6c'
+  slot: '0x06'
+  is: '0x0000000000000000000000000d5389c43fe2f77278d836949f770b63ba65be36'
+  says: slot 6, the field the apply step writes, holds the deposit authorizer
+  for:
+  - notes
+- id: owner-gate
+  call: '0x3114e048fc91f4fa6e82f2153825b3918d22ff6c'
+  fn: proposeUpgrade(address,bytes32,bytes32)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000bEEF'
+  reverts_with: '0x30cd7471'
+  says: the upgrade entry rejects a stranger with NotOwner
+  for:
+  - upgradeable
+  - action
+- id: apply-gate
+  call: '0x3114e048fc91f4fa6e82f2153825b3918d22ff6c'
+  data: '0x837247e2000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000006400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000069434400000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000bEEF'
+  reverts_with: '0x30cd7471'
+  says: the configuration apply entry rejects a stranger with NotOwner
+  for:
+  - notes
 - id: deposit-selector
   bytecode: '0x04bdcde0ce5cf169ea1191abac95e36e12f1b79f'
   has: 6332ffbc22
@@ -88,6 +116,7 @@ checks:
   fn: proposeUpgrade(address,bytes32,bytes32)
   says: the logic has an owner upgrade path, proposeUpgrade
   for:
+  - upgradeable
   - action
   - evidence-2
 - id: config-delay
@@ -109,7 +138,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Upgrade and configuration paths read from bytecode and probes: both owner-gated, apply writes the authorizer slot; card matches."
+  claims: "c10c39cca8da4f41ba7c7c225803662068e8897cca412a20806bde4f4a3eb8a0"
 related: []
 ---
 
@@ -130,8 +165,13 @@ working.
 
 The address is an EIP-1967 proxy for unverified logic 0x04bdcde0. Selector 0x32ffbc22 recovers a signer with
 ecrecover and compares it with depositAuthorizer, then pulls USDT from the depositor with transferFrom. The owner
-stages configuration changes that apply after CONFIG_DELAY (0x837247e2, owner-only), and stages upgrades with
-proposeUpgrade. Under EIP-8151 an authorizer whose account has real code is not recovered.
+changes the configuration in two stages: a propose entry (0x07a43a83) stores a hash of the new configuration and a
+ready time, and an apply entry (0x837247e2) runs 48 hours later (CONFIG_DELAY, 0x02a300 in the code) and writes the
+configuration fields, among them slot 6, which holds the deposit authorizer. Both entries are owner-only (a stranger
+call reverts NotOwner) and both require the contract's deposit-pause flag set first; the owner sets that flag with
+setPauses (0x6426be48, emits PausesChanged). Nothing is staged today. The owner also stages upgrades with
+proposeUpgrade, an owner-only staged upgrade of the same 48-hour shape. Under EIP-8151 an authorizer whose account
+has real code is not recovered.
 
 ### Checks
 
@@ -143,13 +183,11 @@ proposeUpgrade. Under EIP-8151 an authorizer whose account has real code is not 
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - Block 26,590,000: deposits not paused, authorizationModel 2; authorizer has no code.
 - Read from the callTracer trace of 0x7f109638 and the decompiled logic; the decompiled code is not added under code/.
+- Disassembled the logic's runtime code: the apply entry 0x837247e2 SSTOREs slots 8-11 from its configuration tuple, then slot 6 from its last address argument, clears slots 12 and 13 (pending hash, ready time) and emits a configuration event (topic0 0xa6eea6c1...); the propose entry 0x07a43a83 stores the pending hash (slot 12) and ready time (slot 13) 0x02a300 seconds out. The 48 hours matches the CONFIG_DELAY getter.
+- debug_traceCall of propose 0x07a43a83 from the owner at block 26,590,000 reverts InvalidState (0xbaf3f0f7) on the deposit-pause byte (byte 21 of the packed pause slot) being zero; storage slot 6 read at the same block: 0x0d5389c4...be36, equal to depositAuthorizer().
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from bytecode and a trace (task #558, row 179).
-
-### Questions
-
-- Is the implementation 0x04bdcde0ce5cf169ea1191abac95e36e12f1b79f upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
-- Does the staged configuration include depositAuthorizer, or does replacing it need an upgrade? The decompiled setter takes several addresses; which one is the authorizer is not read.
+- 2026-12-10: confirmed on a second reading; read the upgrade and configuration paths from the bytecode and probes at block 26590000, and answered both questions (task #849).

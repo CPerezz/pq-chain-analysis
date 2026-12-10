@@ -2,7 +2,7 @@
 id: contract-5734de6a-fixed-signer
 format: 2
 title: Trading contract's signed calls stop if its fixed owner key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner moves its account to real code; the owner can upgrade to another key first.
 category: migration-notice
@@ -78,6 +78,7 @@ checks:
   is: []
   says: OWNER can upgrade the logic by a direct call
   for:
+  - upgradeable
   - justification
   - action
   - evidence-2
@@ -104,7 +105,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: OWNER-gated upgrade probed at the block; the card's mechanism and checks match the code."
+  claims: "aaf5437930c423b6195d7ec8683ac5a8941c09fdc090f320e3406b02c38d9e6d"
 related: []
 ---
 
@@ -125,8 +132,9 @@ EIP-7702 delegation keeps working.
 
 The address is a UUPS proxy for unverified logic 0xb64c1242 (Balancer, Morpho and Uniswap v4 flash sources, an
 operators map and a nonce). Selectors 0x7fb0395d, 0x91dd7346 and 0x31f57072 recover a signer with ecrecover and
-revert unless it equals OWNER, a constant. upgradeToAndCall and bumpNonce answer only OWNER. Under EIP-8151 an
-OWNER whose account has real code is not recovered; the direct upgrade stays.
+revert unless it equals OWNER, a constant. upgradeToAndCall and bumpNonce answer only OWNER, so the
+implementation is upgradeable by OWNER alone. Under EIP-8151 an OWNER whose account has real code is not
+recovered; the direct upgrade stays.
 
 ### Checks
 
@@ -138,12 +146,10 @@ OWNER whose account has real code is not recovered; the direct upgrade stays.
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - Block 26,590,000: deployed at block 26,506,216; holds nothing priced; OWNER has no code and nonce 65.
 - Read from the decompiled logic (heimdall); no signed transaction found in the last 20,000 blocks to trace.
+- upgradeToAndCall probes at block 26,590,000: a stranger's call reverts Unauthorized (0x82b42900); the constant OWNER's call, re-targeting the present logic, completes.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
-
-### Questions
-
-- Is the implementation 0xb64c1242a202ca0971ec206f3ded7252f1c58a26 upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
 - 2026-12-09: judged from bytecode (task #558, row 101).
+- 2026-12-10: confirmed on a second reading; probed the OWNER-gated upgrade path at block 26590000 (task #849).

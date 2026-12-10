@@ -2,7 +2,7 @@
 id: contract-674a4cd3-rotate-signer-before-migrating
 format: 2
 title: Smart account's user operations stop if its owner key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner moves its own account to real code; the account holds nothing priced.
 category: migration-notice
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
-action:
+impact: liveness
+action: Before the owner key takes real code, send a user operation that has the account upgrade its own logic; the key has no setter.
 evidence_level: trace
 checks:
 - id: impl-slot
@@ -99,6 +99,43 @@ checks:
   says: the post-snapshot bytecode sweep found this account comparing an ecrecover result with a stored address
   for:
   - what
+- id: upgrade-fn
+  selector: '0xb1682ecf1564e6afe010d73700796b2082abfa5a'
+  fn: upgradeTo(address)
+  says: the logic has an upgrade entry, upgradeTo
+  for:
+  - upgradeable
+- id: upgrade-gate
+  call: '0x674a4cd3499303499b4e0aeeff395cf84073903a'
+  fn: upgradeTo(address)()
+  args:
+  - '0xb1682ecf1564e6afe010d73700796b2082abfa5a'
+  from: '0x000000000000000000000000000000000000bEEF'
+  reverts_with: '0xedccfee7'
+  says: a stranger's upgrade call is refused (ACCOUNT__NOTOWNER)
+  for:
+  - upgradeable
+- id: upgrade-self
+  call: '0x674a4cd3499303499b4e0aeeff395cf84073903a'
+  fn: upgradeTo(address)()
+  args:
+  - '0xb1682ecf1564e6afe010d73700796b2082abfa5a'
+  from: '0x674a4cd3499303499b4e0aeeff395cf84073903a'
+  is: []
+  says: a call from the account itself passes the gate and completes
+  for:
+  - upgradeable
+  - action
+- id: init-lock
+  call: '0x674a4cd3499303499b4e0aeeff395cf84073903a'
+  fn: initialize(address)()
+  args:
+  - '0x000000000000000000000000000000000000bEEF'
+  from: '0x000000000000000000000000000000000000bEEF'
+  reverts_with: 'Initializable: contract is already initialized'
+  says: the owner key has no setter; initialize is burned
+  for:
+  - action
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -109,7 +146,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Upgrade gate corrected to the account itself; no owner setter; self-upgrade userOp fix backed by probes."
+  claims: "4213914cd1e720d6db7b65e967e1e94935a56435eace5a38a0f43eea8ee1921b"
 related: []
 ---
 
@@ -126,7 +169,7 @@ This ERC-4337 account runs only user operations signed by its stored owner key, 
 
 ### Mechanism
 
-The address is an EIP-1967 proxy for unverified logic 0xb1682ecf (entryPoint, getNonce, upgradeTo, execute, executeBatch). In the traced user operation the account recovered 0xbea3649a with ecrecover during validation, the key stored in slot 1. execute and upgradeTo revert for the owner and for strangers, and succeed for the entry point or the account itself. Under EIP-8151 an owner key whose account has real code is not recovered.
+The address is an EIP-1967 proxy for unverified logic 0xb1682ecf (entryPoint, getNonce, upgradeTo, execute, executeBatch). In the traced user operation the account recovered 0xbea3649a with ecrecover during validation, the key stored in slot 1. execute answers the entry point and the account itself; upgradeTo answers only the account itself (the owner, strangers and the entry point are all refused with ACCOUNT__NOTOWNER). The owner key has no setter: initialize is burned (already initialized). The owner can still act before migrating: a signed user operation can have the account call its own upgradeTo, so the owner can swap the logic for one that accepts new keys or post-quantum verification. Under EIP-8151 an owner key whose account has real code is not recovered.
 
 ### Checks
 
@@ -139,13 +182,10 @@ The address is an EIP-1967 proxy for unverified logic 0xb1682ecf (entryPoint, ge
 - debug_traceTransaction (callTracer) of 0x337c3f09 read on an archive node; no check re-runs it.
 - The logic names isValidSignature (ERC-1271) for the account's own signatures, not for checking the owner.
 - The account holds about 0.00025 ETH at the block.
+- upgradeTo probes at block 26,590,000: calls from the owner key, a stranger and the entry point all revert ACCOUNT__NOTOWNER (0xedccfee7); a call from the account itself, re-targeting the present logic, completes. initialize from a stranger reverts "Initializable: contract is already initialized".
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from bytecode and one traced user operation (task #558, row 132).
-
-### Questions
-
-- Is the implementation 0xb1682ecf1564e6afe010d73700796b2082abfa5a upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
-- Can the owner key be replaced, by a user operation calling the account itself? No owner setter was identified in the unverified logic; if none exists, a new deployment is the only fix.
+- 2026-12-10: confirmed on a second reading; corrected the upgrade gate (the account itself only, not the entry point) and answered the key question (no setter; the owner's fix is a self-upgrade user operation), probed at block 26590000 (task #849).

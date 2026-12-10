@@ -2,7 +2,7 @@
 id: contract-bb330036-rotate-signer-before-migrating
 format: 2
 title: Payment contract's signed payments stop if its operator key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the key's holder moves its account to real code; the owner can set a new one first.
 category: migration-notice
@@ -12,8 +12,8 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0xbb330036b2b9ec10bb39dcb4bc1b33ab533bb2cd"
-  name:
-  project:
+  name: BronSettlementVault
+  project: bron
   label:
   code: bytecode
   code_url: https://etherscan.io/address/0xbb330036b2b9ec10bb39dcb4bc1b33ab533bb2cd#code
@@ -90,6 +90,55 @@ checks:
   for:
   - action
   - evidence-2
+- id: domain
+  call: '0xbb330036b2b9ec10bb39dcb4bc1b33ab533bb2cd'
+  data: '0x84b0196e'
+  is: '0x0f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000bb330036b2b9ec10bb39dcb4bc1b33ab533bb2cd00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000001342726f6e536574746c656d656e745661756c7400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000132000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  says: the contract's EIP-712 domain names it BronSettlementVault, version 2, chain 1, verifyingContract itself
+  for:
+  - name
+  - project
+  - notes
+- id: pay-typehash
+  bytecode: '0x657e8cb8052c744bff086e3ef44e6d1b2b6c90c7'
+  has: 732e8d852922923c98aefd097cc37a845543d3849965902ddde5387bf8ceab02
+  says: the logic carries the PAY_TYPEHASH constant
+  for:
+  - notes
+- id: paid-map
+  selector: '0x657e8cb8052c744bff086e3ef44e6d1b2b6c90c7'
+  fn: paid(bytes32)
+  says: the logic records paid payments in a paid(bytes32) map
+  for:
+  - notes
+- id: upgrade-fn
+  selector: '0x657e8cb8052c744bff086e3ef44e6d1b2b6c90c7'
+  fn: upgradeToAndCall(address,bytes)
+  says: the logic has an upgrade entry, upgradeToAndCall
+  for:
+  - upgradeable
+- id: upgrade-gate
+  call: '0xbb330036b2b9ec10bb39dcb4bc1b33ab533bb2cd'
+  fn: upgradeToAndCall(address,bytes)()
+  args:
+  - '0x657e8cb8052c744bff086e3ef44e6d1b2b6c90c7'
+  - 0x
+  from: '0x000000000000000000000000000000000000bEEF'
+  reverts_with: '0x118cdaa7'
+  says: a stranger's upgrade call is refused
+  for:
+  - upgradeable
+- id: upgrade-owner
+  call: '0xbb330036b2b9ec10bb39dcb4bc1b33ab533bb2cd'
+  fn: upgradeToAndCall(address,bytes)()
+  args:
+  - '0x657e8cb8052c744bff086e3ef44e6d1b2b6c90c7'
+  - 0x
+  from: '0x158091d186a83658222da962709fb456810ded74'
+  is: []
+  says: the owner's upgrade call completes
+  for:
+  - upgradeable
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -100,7 +149,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25b36-9d47, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: EIP-712 domain read from the chain; payment shape and owner-gated upgrade backed; card matches."
+  claims: "eb5039bae80dc6fadceedfb0b966365c016fe625e873c769555788243c456e87"
 related: []
 ---
 
@@ -117,7 +172,7 @@ This payment contract (with PAY_TYPEHASH and a paid map) trusts one stored opera
 
 ### Mechanism
 
-The address is an EIP-1967 proxy for unverified logic 0x657e8cb8. The bytecode sweep of #524 found an ecrecover result compared with a stored address; the stored key is operator (0xc75a...124a). The logic has no isValidSignature call. No signed transaction was found to trace in the 20,000 blocks before the block. Under EIP-8151 a key whose account has real code is not recovered.
+The address is an EIP-1967 proxy for unverified logic 0x657e8cb8. The bytecode sweep of #524 found an ecrecover result compared with a stored address; the stored key is operator (0xc75a...124a). The logic has no isValidSignature call. The operator signs EIP-712 payments: the logic carries PAY_TYPEHASH, records paid payments in a paid(bytes32) map, and its EIP-712 domain names it BronSettlementVault, version 2, chain 1, verifyingContract this proxy. The exact paying selector is not pinned from bytecode: the digest helper is not reachable statically. No signed transaction was found to trace in the 20,000 blocks before the block. The logic is upgradeable: upgradeToAndCall answers only the owner. Under EIP-8151 a key whose account has real code is not recovered.
 
 ### Checks
 
@@ -128,13 +183,11 @@ The address is an EIP-1967 proxy for unverified logic 0x657e8cb8. The bytecode s
 - Sourcify/Blockscout for 0x657e8cb8052c744bff086e3ef44e6d1b2b6c90c7: not verified
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - Block 26,590,000: holds nothing priced; operator 0xc75a...124a has no code.
+- upgradeToAndCall probes at block 26,590,000: a stranger's call reverts OwnableUnauthorizedAccount(0x...beef); the owner's call, re-targeting the present logic, completes.
+- eth_call of the EIP-712 domain (0x84b0196e) at block 26,590,000: name BronSettlementVault, version 2, chainId 1, verifyingContract this proxy. The PAY_TYPEHASH constant and the paid(bytes32) selector are in the logic's code; the paying entry itself is not pinned (its digest helper is reached only dynamically).
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from bytecode (task #558, row 159).
-
-### Questions
-
-- Is the implementation 0x657e8cb8052c744bff086e3ef44e6d1b2b6c90c7 upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
-- Which call does operator sign, and what does it move or gate? The logic is unverified and no signed call was traced.
+- 2026-12-10: confirmed on a second reading; read the EIP-712 payment shape and the owner-gated upgrade path from the chain and the bytecode, probed at block 26590000 (task #849).
