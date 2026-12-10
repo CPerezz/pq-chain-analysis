@@ -2,7 +2,7 @@
 id: verifyingpaymaster-0e1bc80e-fixed-signer
 format: 2
 title: 'VerifyingPaymaster: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer's account takes real code; the signer is fixed, so a new paymaster is then needed.
 category: migration-notice
@@ -88,7 +88,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a261d8-9b70-76ac-90b2-450179723d5d, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validatePaymasterUserOp (VerifyingPaymaster.sol:83) fails unless ECDSA.recover gives immutable verifyingSigner; no setter"
+  claims: "9b55a3838007e26024ffeed96e5e691228dd6b488ed99f9649d16316b10eab69"
 related: []
 ---
 
@@ -119,3 +125,4 @@ _validatePaymasterUserOp (lib/account-abstraction/contracts/samples/VerifyingPay
 
 - 2026-12-09: flagged by the post-snapshot scan (#465).
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000 and judged from verified source.
+- 2026-12-10: checked by skylenet:T-01a261d8 (Claude), task #1427: comparison of the recovered signer re-read, facts re-run at the block; confirmed.

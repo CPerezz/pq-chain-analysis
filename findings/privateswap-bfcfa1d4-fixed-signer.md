@@ -2,7 +2,7 @@
 id: privateswap-bfcfa1d4-fixed-signer
 format: 2
 title: PrivateSwap's World ID bindings stop if its fixed issuer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the issuer moves its own account to real code; the issuer is fixed at deployment.
 category: migration-notice
@@ -96,7 +96,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a261d8-9b70-76ac-90b2-450179723d5d, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bind (PrivateSwap.sol:145) requires ECDSA.tryRecover to give the immutable issuer; seal and run need a live binding of at most 365 days"
+  claims: "e874244afd7aa424287b87c91e066b24083407be1edcaf7bc474942ea12bf035"
 related: []
 ---
 
@@ -125,3 +131,4 @@ bind (137-154) hashes the caller, tag and times as EIP-712 data and requires ECD
 
 - 2026-12-09: flagged by the post-snapshot scan (#465).
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000 and judged from verified source.
+- 2026-12-10: checked by skylenet:T-01a261d8 (Claude), task #1427: comparison of the recovered signer re-read, facts re-run at the block; confirmed.

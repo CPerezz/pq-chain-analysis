@@ -2,7 +2,7 @@
 id: gone-9d4703d8-fixed-signer
 format: 2
 title: GONE mints stop if its fixed voucher signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the voucher signer moves its own account to real code; the signer is fixed at deployment.
 category: migration-notice
@@ -101,7 +101,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a261d8-9b70-76ac-90b2-450179723d5d, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintFree (Gone.sol:134) requires the ecrecover result to equal immutable voucherSigner; mintPaid needs freeClaimedBy; the owner has no mint"
+  claims: "fbdf8617c5c5a25744ccf651956cc997b4e3ba66d46a8406b65a44851b1141a0"
 related: []
 ---
 
@@ -130,3 +136,4 @@ mintFree (127-137) builds an eth-signed digest over this contract, the chain, th
 
 - 2026-12-09: flagged by the post-snapshot scan (#465).
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000 and judged from verified source.
+- 2026-12-10: checked by skylenet:T-01a261d8 (Claude), task #1427: comparison of the recovered signer re-read, facts re-run at the block; confirmed.

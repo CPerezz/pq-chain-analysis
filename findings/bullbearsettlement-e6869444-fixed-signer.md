@@ -2,7 +2,7 @@
 id: bullbearsettlement-e6869444-fixed-signer
 format: 2
 title: BullBear fees and relayed swaps stop if its fixed attestor takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the attestor moves its own account to real code; the attestor is fixed at deployment.
 category: migration-notice
@@ -136,7 +136,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a261d8-9b70-76ac-90b2-450179723d5d, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _benchmarkAttested (BullBearSettlement.sol:2058) compares the ecrecover result with immutable BENCHMARK_ATTESTOR; execute (1430) swaps without it"
+  claims: "11f01aa77f32e7e7802429553fd7572a4dbe578ecf94cdc4a93867ebc52b84c9"
 related: [bullbearsettlement-ff73837f-fixed-signer]
 ---
 
@@ -165,3 +171,4 @@ _recoverAttestor (1384-1401) uses ecrecover. _benchmarkAttested (2045-2058) requ
 
 - 2026-12-09: flagged by the post-snapshot scan (#465).
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000 and judged from verified source.
+- 2026-12-10: checked by skylenet:T-01a261d8 (Claude), task #1427: comparison of the recovered signer re-read, facts re-run at the block; confirmed.
