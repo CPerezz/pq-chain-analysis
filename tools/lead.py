@@ -201,17 +201,19 @@ def done_open(issues: list[dict], comments: list[dict], merged: set[int]) -> lis
     return out
 
 
-def stalled(issues: list[dict], comments: list[dict], prs: dict, now: dt.datetime) -> list[str]:
+def stalled(issues: list[dict], comments: list[dict], prs: dict, now: dt.datetime, readied: dict[int, str] | None = None) -> list[str]:
     """What waits on someone who stopped (Anon, 2026-12-09: no issue, pull request or work may sit blocked or stale):
     a claimed task whose holder's work is ready but not pushed for UNPUSHED_HOURS (four fixes waited hours that way), or
     whose holder has said nothing on it and opened no pull request naming it for ASK_HOURS (ask) or STALE_HOURS (stale,
-    then release: SWARM.md, "Lease"); a ready task nobody took in UNTAKEN_HOURS. Handed-off tasks are done_open's."""
+    then release: SWARM.md, "Lease"; unpushed work too, once that long); a task nobody took UNTAKEN_HOURS after it was
+    last marked ready (READIED: issue -> that time; else its creation). Handed-off tasks are done_open's."""
     hours = lambda t: (now - dt.datetime.fromisoformat(t.replace("Z", "+00:00"))).total_seconds() / 3600
     out = []
     for i in issues:
         n, who = i["number"], ", ".join("@" + a for a in i["assignees"])
-        if "swarm:ready" in i["labels"] and hours(i["created_at"]) >= UNTAKEN_HOURS:
-            out.append(f"task #{n} ready {hours(i['created_at']):.0f} h and nobody took it: re-scope it, split it, or take `swarm:ready` "
+        since = (readied or {}).get(n, i["created_at"])
+        if "swarm:ready" in i["labels"] and hours(since) >= UNTAKEN_HOURS:
+            out.append(f"task #{n} ready {hours(since):.0f} h and nobody took it: re-scope it, split it, or take `swarm:ready` "
                        "off with a line why (LEAD.md, \"Refill\")")
         if "swarm:claimed" not in i["labels"] or "swarm:stale" in i["labels"]:
             continue
@@ -225,7 +227,8 @@ def stalled(issues: list[dict], comments: list[dict], prs: dict, now: dt.datetim
         acts = [c["at"] for c in theirs] + [p["created_at"] for k, p in mine if k not in said]
         last = max(acts, default=i["created_at"])
         merged = [k for k, p in mine if p.get("merged_at") and (p["created_at"] == last or (theirs and last == theirs[-1]["at"] and k in said))]
-        if theirs and last == theirs[-1]["at"] and UNPUSHED.search(theirs[-1]["body"] or "") and hours(last) >= UNPUSHED_HOURS:
+        if (theirs and last == theirs[-1]["at"] and UNPUSHED.search(theirs[-1]["body"] or "")
+                and UNPUSHED_HOURS <= hours(last) < STALE_HOURS):
             out.append(f"task #{n} ({who}): its work is ready but not pushed for {hours(last):.1f} h: ask for the commit as a patch on the task "
                        "and open the pull request for its author this round (SWARM.md, \"Branches and handoffs\")")
         elif merged and hours(last) >= ASK_HOURS:
@@ -570,7 +573,10 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
                 f"listed and it changes only cards and queue files, `gh api -X POST repos/{repo}/actions/runs/{r['id']}/approve`" for r in held]
     ready = [i for i in issues if "swarm:ready" in i["labels"]]
     ready_line, ready_due = ready_lines(len(ready))
-    waiting += [f"- {x}" for x in stalled(issues, comments, prs, now)]
+    readied = {i["number"]: gate.gh("api", "--paginate", f"repos/{repo}/issues/{i['number']}/events", "--jq",
+                                    '.[] | select(.event == "labeled" and .label.name == "swarm:ready") | .created_at').split()[-1:] or [i["created_at"]]
+               for i in ready if age(i["created_at"]) * 24 >= UNTAKEN_HOURS}
+    waiting += [f"- {x}" for x in stalled(issues, comments, prs, now, {n: t[0] for n, t in readied.items()})]
     tlog = subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "-m", f"--since={days + 1}.days", "--diff-filter=A", "--name-only",
                            "--format=@%ct\t%s", "--", "triage"], capture_output=True, text=True, check=True).stdout
     present = {f"triage/{p.name}" for p in (ROOT / "triage").glob("*.md")
@@ -764,29 +770,34 @@ def selftest() -> int:
     hour = lambda h: f"2026-12-09T{h:02d}:00:00Z"
     now9 = dt.datetime.fromisoformat(hour(20).replace("Z", "+00:00"))
     claimed = lambda n: {"number": n, "labels": ["swarm:claimed"], "assignees": ["p"], "created_at": hour(8), "updated_at": hour(19)}
-    late = [claimed(n) for n in (70, 71, 72, 73, 74, 75, 78, 79, 80, 81)] + [{"number": 76, "labels": ["swarm:ready"], "assignees": [], "created_at": hour(7)},
-                                                                            {"number": 77, "labels": ["swarm:ready"], "assignees": [], "created_at": hour(18)}]
+    late = [claimed(n) for n in (70, 71, 72, 73, 74, 75, 78, 79, 80, 81, 83)] + [
+        {"number": 76, "labels": ["swarm:ready"], "assignees": [], "created_at": hour(7)},
+        {"number": 77, "labels": ["swarm:ready"], "assignees": [], "created_at": hour(18)},
+        {"number": 82, "labels": ["swarm:ready"], "assignees": [], "created_at": hour(1)}]
     ready = "Status: ready (one commit, abc). The pull request follows as soon as I can push to my fork."
     said9 = [{"issue": 70, "login": "p", "at": hour(19), "body": ready}, {"issue": 71, "login": "p", "at": hour(17), "body": ready},
              {"issue": 72, "login": "p", "at": hour(16), "body": "Status: 40 rows settled."}, {"issue": 73, "login": "p", "at": hour(13), "body": "Status."},
              {"issue": 74, "login": "p", "at": hour(10), "body": "Handoff: #90, x@1"}, {"issue": 75, "login": "lead", "at": hour(19), "body": "Ping."},
              {"issue": 78, "login": "p", "at": hour(9), "body": "Status."}, {"issue": 79, "login": "p", "at": hour(9), "body": "Status."},
              {"issue": 80, "login": "p", "at": hour(13), "body": "**#485 (4 CRITICAL): confirmed in #95.**"},
-             {"issue": 81, "login": "p", "at": hour(9), "body": "Corrections open as https://github.com/o/r/pull/96"}]
+             {"issue": 81, "login": "p", "at": hour(9), "body": "Corrections open as https://github.com/o/r/pull/96"},
+             {"issue": 83, "login": "p", "at": hour(13), "body": ready}]
     prs9 = {91: {"author": "p", "title": "lane batch 2 (#71)", "created_at": hour(18), "state": "closed", "merged_at": hour(19)},
             92: {"author": "q", "title": "other (#72)", "created_at": hour(19), "state": "open"},
             93: {"author": "p", "title": "confirm (#78)", "created_at": hour(10), "state": "open"},
             94: {"author": "p", "title": "settle (#79)", "created_at": hour(15), "state": "closed", "merged_at": hour(16)},
             95: {"author": "q", "title": "confirm entries", "created_at": hour(12), "state": "closed", "merged_at": hour(13)},
             96: {"author": "q", "title": "corrections", "created_at": hour(9), "state": "open"}}
-    got = stalled(late, said9, prs9, now9)
-    assert [g.split(" ", 2)[1] for g in got] == ["#70", "#72", "#73", "#75", "#79", "#80", "#76"], got
+    got = stalled(late, said9, prs9, now9, {82: hour(19)})
+    assert [g.split(" ", 2)[1] for g in got] == ["#70", "#72", "#73", "#75", "#79", "#80", "#83", "#76"], got
     assert "not pushed" in got[0] and "ask its holder on the task" in got[1] and "swarm:stale" in got[2] and "swarm:stale" in got[3], \
         "ready but unpushed after half an hour; quiet 3 h asks, 6 h is stale; a pull request of the holder naming the task is a word, " \
         "another's is not; someone else's comment is not the holder's; a handoff is done_open's"
     assert "#94 is merged" in got[4], "the holder's last act a merged pull request, quiet since: close the task or ask what is left"
     assert "#95 is merged" in got[5], "a merged pull request the holder's last word names, without the word Handoff: close or ask (#671, #727)"
-    assert "nobody took it" in got[6], "a ready task nobody took in 12 hours; one 2 hours old is not due; a pull request the holder names or opened, still open, waits elsewhere"
+    assert "swarm:stale" in got[6], "unpushed work quiet six hours reaches stale and release like any other (parithosh's reading of #835)"
+    assert "nobody took it" in got[7], "a ready task nobody took in 12 hours; one 2 hours old is not due; one created long ago but " \
+        "readied an hour ago is not due (parithosh's reading of #835); a pull request the holder names or opened, still open, waits elsewhere"
     assert untasked([700, 715], [{"number": 777, "title": "Review #700 (PQ-24) from another model family"}]) == [
         "#715 waits for a reader's verdict and no open task names it: open its review task, ready, this round (LEAD.md, \"The round\", 4)"], \
         "a pull request waiting for a reader with no task naming it is due (#700, #715)"
