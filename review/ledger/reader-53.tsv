@@ -1830,3 +1830,13 @@ at	key	who	step	outcome	detail
 2026-12-10T23:03:47Z	signed-shortcut-lost|0xef4f4604106de23cdadfeae08fcc34602cb475c1	reader-53	file	trusted	findings/vpool-ef4f4604-signed-shortcut-lost.md
 2026-12-10T23:03:47Z	signed-shortcut-lost|0xf0bacd9c3d94fc924dbcaaf644208c4e3f4d3bb4	reader-53	file	trusted	findings/pendleusdesy-f0bacd9c-signed-shortcut-lost.md
 2026-12-10T23:03:47Z	signed-shortcut-lost|0xf49818b5d7de5b0dbfccb3ddcd14e1f0aa1a6f01	reader-53	file	trusted	findings/anyswapv6erc20-f49818b5-signed-shortcut-lost.md
+2026-12-10T23:21:28Z	fixed-signer|0x162ba594bffd6f6d6b8e0bfc5d465497d161a194	reader-53	file	trusted	findings/relaycontract-162ba594-fixed-signer.md
+2026-12-10T23:21:28Z	fixed-signer|0x1dc1711e5f5ced72d72e952645eec804ec95243d	reader-53	file	trusted	findings/relaycontract-1dc1711e-fixed-signer.md
+2026-12-10T23:21:28Z	fixed-signer|0x3ef1c8133d80665ec873ac41e152dda3251a7606	reader-53	file	trusted	findings/relaycontract-3ef1c813-fixed-signer.md
+2026-12-10T23:21:28Z	fixed-signer|0x63a44e85f452dceaf77be48e0992725e8ad65d17	reader-53	file	trusted	findings/relaycontract-63a44e85-fixed-signer.md
+2026-12-10T23:21:28Z	fixed-signer|0x79e37b5b9b78cbbbb18c3da32da9271ddd7154da	reader-53	file	trusted	findings/relaycontract-79e37b5b-fixed-signer.md
+2026-12-10T23:21:28Z	fixed-signer|0xd9f9bfe4298ad0c4b8df3a39d92856684fadfcde	reader-53	file	trusted	findings/relaycontract-d9f9bfe4-fixed-signer.md
+2026-12-10T23:21:28Z	fixed-signer|0xed12399571c2d8f7fb7db7ee050ba996e5554592	reader-53	file	trusted	findings/relaycontract-ed123995-fixed-signer.md
+2026-12-10T23:21:28Z	fixed-signer|0xf90bbf5d9bcf95ce5aa5c28ce175541a288b599c	reader-53	file	trusted	findings/relaycontract-f90bbf5d-fixed-signer.md
+2026-12-10T23:21:28Z	signed-shortcut-lost|0x43e4cc2a958147c88e2eee7ddc165b567229ff82	reader-53	file	trusted	findings/boringvault-43e4cc2a-signed-shortcut-lost.md
+2026-12-10T23:21:28Z	signed-shortcut-lost|0x6c6494fd9962eb98b94ffa48f6679058f820700e	reader-53	file	trusted	findings/boringvault-6c6494fd-signed-shortcut-lost.md
