@@ -2,11 +2,11 @@
 id: contract-40a93f68-schnorr-wallet-signer
 format: 2
 title: A smart wallet's Schnorr signer uses a key a quantum attacker could recover
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the stored key authorizes the wallet; a live multisig can upgrade the implementation to fix it.
 category: quantum-exposure
-pattern: PQ-11
+pattern: PQ-12
 study:
 as_of: 2026-12-09
 block: 26590000
@@ -42,7 +42,7 @@ checks:
   bytecode: "0x9478b84381fdc6c0f634efe431c16c027eec0b9d"
   has: "60015afa"
   says: the isValidSignature path calls the ecrecover precompile (address 1) with all available gas
-  for: [what, evidence-1]
+  for: [what, evidence-1, notes]
 - id: eip1271
   selector: "0x9478b84381fdc6c0f634efe431c16c027eec0b9d"
   fn: isValidSignature(bytes32,bytes)
@@ -65,24 +65,30 @@ checks:
   args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x2bb6f89fd28f4856731d981fabaad71c88f5d0f1"]
   is: true
   says: a live address holds DEFAULT_ADMIN_ROLE, which gates upgradeToAndCall
-  for: [admin, justification, action]
+  for: [admin, justification, action, notes]
 - id: admin-is-safe
   selector: "0x2bb6f89fd28f4856731d981fabaad71c88f5d0f1"
   fn: masterCopy()
   says: the admin address is a Gnosis Safe proxy, not a dead or renounced address
-  for: [admin, justification]
+  for: [admin, justification, notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a25d61-1e56-72e4-bef2-9c8d7d98af13, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bytecode has the secp256k1 curve check and an ecrecover call behind isValidSignature; the EIP-1967 slot, upgradeToAndCall and the admin Safe back the fix"
+  claims: "d609b6a6fe41656ea39851559d0bf0d52daa95bc9a8aa138504c0f1916e9ecdc"
 related: []
 ---
 
 ## What happens
 
-This proxy's implementation stores a secp256k1 public key as a curve point and checks ERC-1271 signatures with a Schnorr verifier built from ecrecover. A quantum attacker who recovers the key's secret from the point could sign for this wallet. A live Safe multisig can upgrade the implementation.
+This wallet's signer is a secp256k1 public key, stored as a curve point, and it checks ERC-1271 signatures with a Schnorr verifier built from ecrecover. A quantum attacker who recovers the key's secret from the point could sign for this wallet. A live Safe multisig can upgrade the implementation.
 
 ## Evidence
 
@@ -105,3 +111,4 @@ This proxy's implementation stores a secp256k1 public key as a curve point and c
 ### History
 
 - 2026-12-09: reported; the proxy was created at block 26,205,513, before the study's snapshot, but the implementation it currently points to (`0x9478b84381fdc6c0f634efe431c16c027eec0b9d`, created at block 26,537,861) was deployed after it (task #465); reported for the signer logic live at block 26,590,000.
+- 2026-12-10: PQ-11 to PQ-12 on the lead's ruling on #209 (the key is the wallet's own signer); confirmed for #960 by casparschwa, MEDIUM as one wallet.

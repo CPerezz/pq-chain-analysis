@@ -2,7 +2,7 @@
 id: attestationcenter-9969f9eb-bls-task-userop
 format: 2
 title: Ditto workflow operations are approved by a BN254 BLS quorum of four operators
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged BN254 quorum gets Ditto operations approved; the hook's owner Safe can repoint the hook with one setting.
 category: classical-exposure
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact:
+impact: liveness
 action: Repoint the Ditto hook with setAttestationCenter to a post-quantum attestation path, or drop the hook's permission from the accounts.
 evidence_level: source
 checks:
@@ -159,12 +159,19 @@ checks:
   storage: "0x7bc0c021e8b7850155b7e0156055bf3b5427c88f"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
   is: "0x000000000000000000000000376f04601b55cc122652439c4372741b226314c4"
-  says: the policy runs unverified code at 0x376f0460
+  says: the policy runs DittoPolicy at 0x376f0460
   for: [notes]
 - id: policy-asks-hook
   selector: "0x376f04601b55cc122652439c4372741b226314c4"
   fn: isApprovedUserOpHash(bytes32)
   says: the policy's code calls the hook's isApprovedUserOpHash
+  for: [evidence-2, notes]
+- id: policy-rejects
+  source: "0x376f04601b55cc122652439c4372741b226314c4"
+  file: src/module/DittoPolicy.sol
+  lines: [88, 89]
+  has: "if (!dittoHook.isApprovedUserOpHash(userOpHash)) { return 1; // Rejected"
+  says: the policy rejects a UserOperation the hook has not approved; it is one condition of the permission, beside its signer
   for: [evidence-2, notes]
 - id: latest-task
   tx: "0x9b866f190b9de54f3f7f56f94c3bf4720b900ba31c835f40956b2eb466ad8e77"
@@ -183,7 +190,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a25d61-1e56-72e4-bef2-9c8d7d98af13, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: OBLS pairing (OBLS.sol 82, BLS.sol 99) gates submitTask; the hook approves and runs the UserOperation (188, 194); DittoPolicy rejects unapproved ones (88-89)"
+  claims: "6ebafa4f4ce91310883f950f94805fdcb1475fc93cf3279b5c24aec681b01c93"
 related: []
 ---
 
@@ -201,26 +214,22 @@ This Othentic attestation center accepts a Ditto task once its operators' combin
 
 ### Mechanism
 
-submitTask (AttestationCenter.sol 362-438) calls the hook's beforeTaskSubmission (370), then verifies the attesters' aggregate (710): OBLS (beacon 0x8f13034f, code 0xc7172c5d) sums their registered BN254 keys, requires their voting power and checks one pairing (OBLS.sol 71-84, BLS.sol 99); a revert anywhere undoes the hook. DittoOthenticHook (proxy 0xee9e, code 0x6aa27afa) requires Ditto's attesters (mask 6, line 179), decodes the task data as a PackedUserOperation, sets isApprovedUserOpHash (188) and calls EntryPoint v0.7 handleOps (194). The Kernel account 0xed08 validates with permission 0x5281d508: an ECDSA signer and three policies, CallPolicy, a policy proxy (0x7bc0c021, code 0x376f0460, unverified) that stores the hook and calls isApprovedUserOpHash, and TimestampPolicy. Forging the quorum alone is not enough: the session key's ECDSA signature and the CallPolicy's limits still apply. The hook's owner, a Safe, can repoint it (line 104) or upgrade it (UUPS); the center's and OBLS's beacons are owned by Safe 0x74d9fb2b.
+submitTask (AttestationCenter.sol 362-438) calls the hook's beforeTaskSubmission (370), then verifies the attesters' aggregate (710): OBLS (beacon 0x8f13034f, code 0xc7172c5d) sums their registered BN254 keys, requires their voting power and checks one pairing (OBLS.sol 71-84, BLS.sol 99); a revert anywhere undoes the hook. DittoOthenticHook (proxy 0xee9e, code 0x6aa27afa) requires Ditto's attesters (mask 6, line 179), decodes the task data as a PackedUserOperation, sets isApprovedUserOpHash (188) and calls EntryPoint v0.7 handleOps (194). The Kernel account 0xed08 validates with permission 0x5281d508: an ECDSA signer and three policies, CallPolicy, DittoPolicy (proxy 0x7bc0c021, code 0x376f0460), which rejects what the hook has not approved (88-89), and TimestampPolicy. Forging the quorum alone is not enough: the session key's ECDSA signature and the CallPolicy's limits still apply. The hook's owner, a Safe, can repoint it (line 104) or upgrade it (UUPS); the center's and OBLS's beacons are owned by Safe 0x74d9fb2b.
 
 ### Checks
 
 - block 26,588,000: a 295-byte BeaconProxy on beacon 0x0c294861 (implementation 0xd343d5e9, AttestationCenter), whose owner is Safe 0x74d9fb2b; value 0 ETH and 0 priced tokens = $0
 
 - Blockscout, for the factory 0xf8492808 (Othentic): seven AttestationCenter proxies; this one is the only one with tasks after 2025-08. The 100 most recent tasks (to 2026-08-05) all ran UserOperations of the Kernel account 0xed08, which holds 0.0018 ETH at the block.
-- Permission 0x5281d508: an ECDSASigner, CallPolicy 0x9a522832, the unverified policy proxy and TimestampPolicy 0xb9f8f524. A CallPolicy's allowlist is per call hash, so it cannot be enumerated on chain.
+- Permission 0x5281d508: an ECDSASigner, CallPolicy 0x9a522832, DittoPolicy and TimestampPolicy 0xb9f8f524.
 - The latest task's UserOperation updated guard state on 0xd8b3208a, an unverified proxy created by the hook's beneficiary 0x7c0bfca4.
 - Treasury 0xc679a237 (L2AvsTreasury, unverified) holds nothing at the block; rewards are credited per task (RewardAccumulated) and paid through it.
+- XATU traces, blocks 22,000,000 to 26,588,000: only DittoPolicy 0x7bc0c021 calls isApprovedUserOpHash; four accounts installed it (0xed0836b2, 0x051386b3, 0xb5ee5708, 0x41305e11), none uninstalled it.
+- Not read, and not needed for the rating: what the CallPolicy allows (kept per call hash) and what the guard 0xd8b3208a gates (unverified); both only narrow what the session key can sign.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #426, as a candidate, LOW (classical-exposure table: one known operator, the hook's owner Safe, changes a setting).
 - 2026-12-10: narrowed the questions for #918; the rest needs an off-chain allowlist, the guard's unverified logic or the account set. LOW kept.
-
-### Questions
-
-- What the account's CallPolicy allows: its rules are per call hash, so no allowlist can be enumerated on chain.
-- What the guard 0xd8b3208a gates: an unverified proxy of the hook's beneficiary, so its logic is not readable.
-- Whether other accounts ask this hook: the approval is consumed in off-chain validation simulation, which leaves no log.
-- Which team runs the guard; the hook's source names Ditto, so contract.project stays empty.
+- 2026-12-10: confirmed LOW for #960 by casparschwa: DittoPolicy, now verified, is one condition beside the session key's signature; its accounts read from traces; the team stays empty.
