@@ -2,7 +2,7 @@
 id: tokenmanagerproxy-7cea7e84-operator-quorum
 format: 2
 title: Axelar DRAGONX token manager pays out on forgeable operator keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged Axelar operator signatures release the locked tokens; the fix is an upgrade through Axelar's governance.
 category: quantum-exposure
@@ -186,12 +186,34 @@ checks:
   says: no flow limit is set
   for:
   - notes
+- id: tm-code
+  call: '0x7cea7e8433ce951ef776c5e2cffe995f574dabd2'
+  fn: implementation()(address)
+  is: '0x8832f0381707bb29756edecf42580800207f2a9e'
+  says: the proxy runs the lock/unlock TokenManager 0x8832f038 the card links
+  for:
+  - evidence-1
+  - notes
+- id: its-paused
+  call: '0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c'
+  fn: paused()(bool)
+  is: false
+  says: the token service is not paused, so it executes received transfers
+  for:
+  - what
+  - notes
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: lock/unlock manager (tm-code) with unlimited allowance to ITS, which is unpaused and acts on gateway approvals the auth module checks with ECDSA"
+  claims: "31b52e1c4c82899da1b168e69ef452b50f7199ba451631a19f63dc4b4b3913e2"
 related:
 - axelarauthweighted-3d3c73e9-operator-quorum
 ---
@@ -216,7 +238,8 @@ InterchainTokenService.execute requires gateway.validateContractCall to consume 
 
 - eth_getCode at block 26,600,000: 1,065 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- no EIP-1967 slot: TokenManagerProxy takes its implementation from the token service for its type; implementation() is the lock/unlock TokenManager 0x8832f038 (check tm-code).
+- InterchainTokenService.execute is whenNotPaused; paused() is false at the block (check its-paused).
 - owner() and admin() at block 26,600,000: no answer
 - Sourcify/Blockscout for 0x7cea7e8433ce951ef776c5e2cffe995f574dabd2: verified, name TokenManagerProxy
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
@@ -227,3 +250,4 @@ InterchainTokenService.execute requires gateway.validateContractCall to consume 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-10: checked for #1403 against verified source; added the reads of the guards and names noted in Checks.

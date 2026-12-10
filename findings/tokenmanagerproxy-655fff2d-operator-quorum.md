@@ -1,8 +1,8 @@
 ---
-id: tokenmanagerproxy-4eea25aa-operator-quorum
+id: tokenmanagerproxy-655fff2d-operator-quorum
 format: 2
-title: Axelar MANYU token manager pays out on forgeable operator keys
-status: candidate
+title: Axelar ALVA token manager pays out on forgeable operator keys
+status: confirmed
 severity: MEDIUM
 justification: Forged Axelar operator signatures release the locked tokens; the fix is an upgrade through Axelar's governance.
 category: quantum-exposure
@@ -11,12 +11,12 @@ study:
 as_of: 2026-12-10
 block: 26600000
 contract:
-  address: "0x4eea25aab093390d973bba58ef409e135bf6d0e0"
+  address: "0x655fff2dc5b46c4bd150b5eebcbec59b3f671835"
   name: "TokenManagerProxy"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x4eea25aab093390d973bba58ef409e135bf6d0e0#code
+  code_url: https://etherscan.io/address/0x655fff2dc5b46c4bd150b5eebcbec59b3f671835#code
   proxy_of:
   copies: 1
   family:
@@ -34,7 +34,7 @@ action: Move Axelar's gateway to post-quantum operator signatures, through an up
 evidence_level: source
 checks:
 - id: type
-  call: '0x4eea25aab093390d973bba58ef409e135bf6d0e0'
+  call: '0x655fff2dc5b46c4bd150b5eebcbec59b3f671835'
   fn: implementationType()(uint256)
   is: 2
   says: 'the token manager is of the lock/unlock type: it holds the token'
@@ -42,44 +42,44 @@ checks:
   - what
   - evidence-1
 - id: token
-  call: '0x4eea25aab093390d973bba58ef409e135bf6d0e0'
+  call: '0x655fff2dc5b46c4bd150b5eebcbec59b3f671835'
   fn: tokenAddress()(address)
-  is: '0x95af4af910c28e8ece4512bfe46f1f33687424ce'
-  says: its token is MANYU
+  is: '0x8e729198d1c59b82bd6bba579310c40d740a11c2'
+  says: its token is ALVA
   for:
   - what
   - evidence-3
 - id: symbol
-  call: '0x95af4af910c28e8ece4512bfe46f1f33687424ce'
+  call: '0x8e729198d1c59b82bd6bba579310c40d740a11c2'
   fn: symbol()(string)
-  is: MANYU
-  says: the token is MANYU
+  is: ALVA
+  says: the token is ALVA
   for:
   - evidence-3
 - id: balance
-  call: '0x95af4af910c28e8ece4512bfe46f1f33687424ce'
+  call: '0x8e729198d1c59b82bd6bba579310c40d740a11c2'
   fn: balanceOf(address)(uint256)
   args:
-  - '0x4eea25aab093390d973bba58ef409e135bf6d0e0'
-  is: 8004968493555677411282
-  says: the token manager holds about 8,004.97 billion MANYU
+  - '0x655fff2dc5b46c4bd150b5eebcbec59b3f671835'
+  is: 14747564210012557007215223
+  says: the token manager holds about 14.75 million ALVA
   for:
   - what
   - whose
   - evidence-3
 - id: allowance
-  call: '0x95af4af910c28e8ece4512bfe46f1f33687424ce'
+  call: '0x8e729198d1c59b82bd6bba579310c40d740a11c2'
   fn: allowance(address,address)(uint256)
   args:
-  - '0x4eea25aab093390d973bba58ef409e135bf6d0e0'
+  - '0x655fff2dc5b46c4bd150b5eebcbec59b3f671835'
   - '0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c'
-  is: 115792089237316195423570985008687907853269984665640563992093729264760059392156
+  is: 115792089237316195423570985008687907853269984665640564039457584007913129639935
   says: the token manager lets the token service move all of its tokens
   for:
   - what
   - evidence-1
 - id: service
-  call: '0x4eea25aab093390d973bba58ef409e135bf6d0e0'
+  call: '0x655fff2dc5b46c4bd150b5eebcbec59b3f671835'
   fn: interchainTokenService()(address)
   is: '0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c'
   says: the token manager serves Axelar's Interchain Token Service
@@ -155,7 +155,7 @@ checks:
   - evidence-2
   - justification
 - id: tm-impl
-  source: '0x4eea25aab093390d973bba58ef409e135bf6d0e0'
+  source: '0x655fff2dc5b46c4bd150b5eebcbec59b3f671835'
   file: TokenManagerProxy.sol
   line: 71
   has: implementation_ = _tokenManagerImplementation(interchainTokenService, implementationType);
@@ -174,37 +174,59 @@ checks:
   call: '0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c'
   fn: tokenManagerAddress(bytes32)(address)
   args:
-  - '0x1caf2314f135e86a5448278ae9b7fa510b23f50d9f0764183810e1eb5d4f6431'
-  is: '0x4eea25aab093390d973bba58ef409e135bf6d0e0'
+  - '0x60f74151773af42c0f4d131520087289e14621dc5a6bdb75d553a4b1d2324d1b'
+  is: '0x655fff2dc5b46c4bd150b5eebcbec59b3f671835'
   says: the token service names this address as the token's manager
   for:
   - notes
 - id: flow
-  call: '0x4eea25aab093390d973bba58ef409e135bf6d0e0'
+  call: '0x655fff2dc5b46c4bd150b5eebcbec59b3f671835'
   fn: flowLimit()(uint256)
   is: 0
   says: no flow limit is set
   for:
+  - notes
+- id: tm-code
+  call: '0x655fff2dc5b46c4bd150b5eebcbec59b3f671835'
+  fn: implementation()(address)
+  is: '0x8832f0381707bb29756edecf42580800207f2a9e'
+  says: the proxy runs the lock/unlock TokenManager 0x8832f038 the card links
+  for:
+  - evidence-1
+  - notes
+- id: its-paused
+  call: '0xb5fb4be02232b1bba4dc8f81dc24c26980de9e3c'
+  fn: paused()(bool)
+  is: false
+  says: the token service is not paused, so it executes received transfers
+  for:
+  - what
   - notes
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: lock/unlock manager (tm-code) with unlimited allowance to ITS, which is unpaused and acts on gateway approvals the auth module checks with ECDSA"
+  claims: "ca8cdc96d9edf005358b2e797632b672e1bedb49a86ca6333e3386fd1287e5b5"
 related:
 - axelarauthweighted-3d3c73e9-operator-quorum
 ---
 
 ## What happens
 
-This Axelar token manager holds about 8,004.97 billion MANYU for transfers to other chains, paid out by Axelar's token service on messages the gateway approved. The gateway approves what Axelar operators sign with ECDSA, so a quantum attacker who derives enough operator keys can release them.
+This Axelar token manager holds about 14.75 million ALVA for transfers to other chains, paid out by Axelar's token service on messages the gateway approved. The gateway approves what Axelar operators sign with ECDSA, so a quantum attacker who derives enough operator keys can release them.
 
 ## Evidence
 
 - The [token manager](https://etherscan.io/address/0x8832f0381707bb29756edecf42580800207f2a9e#code) is of the lock/unlock type and lets the [token service](https://etherscan.io/address/0x1b13a9baf8d3116c56ccdf3aa9049ad532a9c03d#code) move its tokens, which it does to a received transfer's recipient.
 - The token service acts only on messages the [gateway](https://etherscan.io/address/0x16c22cbdd77350b1ac88adda344f691c12f41960#code) approved, in batches the [auth module](https://etherscan.io/address/0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0#code) checks by recovering operator ECDSA signatures.
-- It holds about 8,004.97 billion [MANYU](https://etherscan.io/token/0x95af4af910c28e8ece4512bfe46f1f33687424ce?a=0x4eea25aab093390d973bba58ef409e135bf6d0e0).
+- It holds about 14.75 million [ALVA](https://etherscan.io/token/0x8e729198d1c59b82bd6bba579310c40d740a11c2?a=0x655fff2dc5b46c4bd150b5eebcbec59b3f671835).
 
 ## Reviewer notes
 
@@ -216,9 +238,10 @@ InterchainTokenService.execute requires gateway.validateContractCall to consume 
 
 - eth_getCode at block 26,600,000: 1,065 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- no EIP-1967 slot: TokenManagerProxy takes its implementation from the token service for its type; implementation() is the lock/unlock TokenManager 0x8832f038 (check tm-code).
+- InterchainTokenService.execute is whenNotPaused; paused() is false at the block (check its-paused).
 - owner() and admin() at block 26,600,000: no answer
-- Sourcify/Blockscout for 0x4eea25aab093390d973bba58ef409e135bf6d0e0: verified, name TokenManagerProxy
+- Sourcify/Blockscout for 0x655fff2dc5b46c4bd150b5eebcbec59b3f671835: verified, name TokenManagerProxy
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - Found through the token service's InterchainTransferReceived logs in ten 1,000-block windows between blocks 25,789,001 and 26,600,000; tokenManagerAddress(tokenId) names this address.
 - The verifier itself is carded (axelarauthweighted-3d3c73e9); this entry covers a contract holding money behind it, as the gateway's entry does.
@@ -227,3 +250,4 @@ InterchainTokenService.execute requires gateway.validateContractCall to consume 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-10: checked for #1403 against verified source; added the reads of the guards and names noted in Checks.

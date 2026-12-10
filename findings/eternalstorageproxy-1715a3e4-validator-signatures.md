@@ -2,7 +2,7 @@
 id: eternalstorageproxy-1715a3e4-validator-signatures
 format: 2
 title: PulseChain's Omnibridge pays out on five validators' forgeable ECDSA keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging five bridge validator keys releases the tokens it holds; the fix is an upgrade of the message bridge.
 category: quantum-exposure
@@ -180,12 +180,30 @@ checks:
   says: the Omnibridge holds about 9.9 million DAI
   for:
   - evidence-3
+- id: chain369
+  call: '0xd0764fae29e0a6a96ff685f71cfc685456d5636c'
+  fn: destinationChainId()(uint256)
+  is: 369
+  says: the message bridge's other side is chain 369
+  for:
+  - what
+- id: chain369-name
+  ref: https://github.com/ethereum-lists/chains/blob/54c599bfd40a6df6812fc4d130bde2d9162a7f47/_data/chains/eip155-369.json
+  says: the public chain list names chain 369 PulseChain
+  for:
+  - what
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: handleNativeTokens is onlyMediator behind ForeignAMB, which recovers 5 of 8 validators with ecrecover; destinationChainId 369 names PulseChain"
+  claims: "1dafc503581597615332c8abd3f4a4caa0648747d2755075ce5c370b8c564bc4"
 related:
 - eternalstorageproxy-d0764fae-validator-signatures
 ---
@@ -218,3 +236,4 @@ handleNativeTokens is onlyMediator: msg.sender must be bridgeContract() (Foreign
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-10: checked for #1403 against verified source; added the reads of the guards and names noted in Checks.

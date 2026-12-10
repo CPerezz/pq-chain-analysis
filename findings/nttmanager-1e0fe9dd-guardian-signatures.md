@@ -2,7 +2,7 @@
 id: nttmanager-1e0fe9dd-guardian-signatures
 format: 2
 title: MORPHO NTT manager releases locked tokens on forgeable Wormhole guardian keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged guardian signatures release the locked tokens; the owner can add a verifier once a post-quantum one exists.
 category: quantum-exposure
@@ -121,6 +121,7 @@ checks:
   is: '0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf'
   says: the manager's owner is 0x23fea551, who can upgrade and reconfigure it
   for:
+  - action
   - admin
   - notes
 - id: t-core
@@ -189,12 +190,72 @@ checks:
   for:
   - what
   - evidence-2
+- id: paused
+  call: '0x1e0fe9dd7256f0950c6c1b69d16235fa7756fa3a'
+  fn: isPaused()(bool)
+  is: false
+  says: the manager is not paused, so executeMsg can release tokens
+  for:
+  - what
+  - notes
+- id: gset-keys
+  call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
+  fn: getGuardianSet(uint32)((address[],uint32))
+  args:
+  - 7
+  is:
+  - - '0x5893B5A76c3f739645648885bDCcC06cd70a3Cd3'
+    - '0xfF6CB952589BDE862c25Ef4392132fb9D4A42157'
+    - '0x114De8460193bdf3A2fCf81f86a09765F4762fD1'
+    - '0x107A0086b32d7A0977926A205131d8731D39cbEB'
+    - '0x8C82B2fd82FaeD2711d59AF0F2499D16e726f6b2'
+    - '0x42579bFFbCF4276E290aB8E4C162bd4052b97970'
+    - '0x938f104AEb5581293216ce97d771e0CB721221B1'
+    - '0xF3ea0AD4FFB5a178AE4EBc21861651B25BdcbB91'
+    - '0x9D16870160e703324D057c3361c34C5beFBa2c34'
+    - '0x000aC0076727b35FBea2dAc28fEE5cCB0fEA768e'
+    - '0xAF45Ced136b9D9e24903464AE889F5C8a723FC14'
+    - '0xf93124b7c738843CBB89E864c862c38cddCccF95'
+    - '0xD2CC37A4dc036a8D232b48f62cDD4731412f4890'
+    - '0xDA798F6896A3331F64b48c12D1D57Fd9cbe70811'
+    - '0xaE565927Bb8dB25CD8Bf3e7BB663D70023e4Ea78'
+    - '0x3F851Ad586A47ceF8d04748f33ab0D71395f06b4'
+    - '0x178e21ad2E77AE06711549CFBB1f9c7a9d8096e8'
+    - '0x7899cEAB1DC961Dae9defDB7A4f521269a5448FC'
+    - '0x61D9800f9FCb4160FB0C6cf3A0902592bAC2B434'
+  - 0
+  says: guardian set 7 holds 19 keys and does not expire
+  for:
+  - what
+  - evidence-2
+- id: set-transceiver
+  source: '0xe85782ecb9ef5657592a279b48302839b3b8acc0'
+  file: ManagerBase.sol
+  lines:
+  - 361
+  - 363
+  has: function setTransceiver( address transceiver ) external onlyOwner {
+  says: the owner can add a transceiver, such as a post-quantum one
+  for:
+  - action
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: locking mode, threshold 1, one Wormhole transceiver, isPaused false; unlock line pays from the balance; gset-keys and quorum show 13 of 19 ECDSA guardians"
+  claims: "0c756681dccacd81887762e89840c1573e3d34d7a8bba32a360c51fe7035b3e0"
+- who: "casparschwa:T-01a2617d-053f-7132-a702-957a7ced904a, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: locking mode, threshold 1, one Wormhole transceiver, isPaused false; unlock line pays from the balance; gset-keys and quorum show 13 of 19 ECDSA guardians"
+  claims: "86c6ffab7ceb2f6da632cdc47d9489784fe7e3c4a98ab24c58b91ab4441495de"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---
@@ -219,7 +280,8 @@ The transceiver's receiveMessage calls wormhole.parseAndVerifyVM and delivers th
 
 - eth_getCode at block 26,600,000: 209 bytes
 - EIP-1967 implementation slot at block 26,600,000: 0xe85782ecb9ef5657592a279b48302839b3b8acc0
-- EIP-1967 admin slot empty and no upgrade function in the implementation; upgradeable left empty
+- EIP-1967 admin slot empty; the implementation's upgrade() is onlyOwner, so the owner upgrades it (check upgrade).
+- executeMsg is whenNotPaused; isPaused() is false at the block, so the release path is open (check paused).
 - Sourcify/Blockscout for 0x1e0fe9dd7256f0950c6c1b69d16235fa7756fa3a: verified, name ERC1967Proxy
 - Sourcify/Blockscout for 0xe85782ecb9ef5657592a279b48302839b3b8acc0: verified, name NttManager
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
@@ -230,3 +292,4 @@ The transceiver's receiveMessage calls wormhole.parseAndVerifyVM and delivers th
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-10: checked for #1403 against verified source; added the reads of the guards, the guardian set and the names noted in Checks.
