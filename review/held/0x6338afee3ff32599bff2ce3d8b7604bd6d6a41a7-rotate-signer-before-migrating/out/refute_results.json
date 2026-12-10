@@ -1,0 +1,110 @@
+[
+ {
+  "id": "sig-path",
+  "says": "e994e355 hashes chainid, address and arguments and jumps to the recovery and owner check at 0x35ec",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "recover-owner-nonce",
+  "says": "the recovered address must be set in the slot-0 owner mapping, then its nonce must rise",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "ecrecover-call",
+  "says": "the recovery calls precompile 1 with all remaining gas; failure reverts",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "owner-batch",
+  "says": "bc73ddf0 requires the caller to be an owner, then runs the action executor at 0x1e0f with no signature",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "sig-exec",
+  "says": "after the signature check, e994e355 continues into the same 0x0bdd and 0x0b61 steps as the owner batch",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector",
+  "status": "ok",
+  "found": "absent in 22,311 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 22,311 bytes"
+ },
+ {
+  "id": "add-owner",
+  "says": "addOwner: caller must be owner; sets the argument in the owner mapping",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "remove-owner",
+  "says": "removeOwner: caller must be owner; clears the argument in the owner mapping",
+  "status": "ok",
+  "found": "present in 22,311 bytes"
+ },
+ {
+  "id": "signer-owner",
+  "says": "the recovered signing key is an owner",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "sender-owner",
+  "says": "the transaction sender is an owner who can rotate keys",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signer-empty",
+  "says": "the signing key's account has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "code-here",
+  "says": "the code read is at this address itself",
+  "status": "ok",
+  "found": "contract, 22,311 bytes"
+ },
+ {
+  "id": "eth-bal",
+  "says": "the address holds only dust ETH",
+  "status": "ok",
+  "found": "59"
+ },
+ {
+  "id": "rp-today",
+  "says": "succeeds today",
+  "status": "ok",
+  "found": "today: succeeded"
+ },
+ {
+  "id": "rp-8151",
+  "says": "succeeds under EIP-8151 with nobody migrating",
+  "status": "ok",
+  "found": "eip8151: succeeded"
+ },
+ {
+  "id": "rp-code",
+  "says": "reverts with code at the signer",
+  "status": "ok",
+  "found": "eip8151_signer_code: failed"
+ },
+ {
+  "id": "rp-deleg",
+  "says": "succeeds with a 7702 delegation at the signer",
+  "status": "ok",
+  "found": "eip8151_signer_delegated: succeeded"
+ }
+]

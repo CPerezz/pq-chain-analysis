@@ -1,0 +1,57 @@
+{
+ "cold_read": {
+  "what_is_wrong": "The contract accepts signed actions only from an owner key recovered with ecrecover; if that signing key's account takes real code, those signed actions revert.",
+  "how_bad": "Informational migration notice: nothing breaks unless the signing key holder moves to real code; then the signed entry stops (liveness).",
+  "whose_money": "The card shows $0 held; it does not say whose money passes through, and none is held at the address.",
+  "what_can_the_team_do": "Have an owner add a new owner key (addOwner) and remove the old one (removeOwner) before the signing key's account takes code."
+ },
+ "parts": [
+  {"part": "what-1", "holds": true, "why": "Bytecode: e994e355 (0x9f2) and f4724de3 (0xab9) hash chainid, address and arguments (0x9fe), recover with OZ ECDSA via precompile 1 (0x56a2-0x56ed, failed recovery reverts at 0x5626), require owners[signer] (slot 0) at 0x3603, and require nonce > stored nonce (slot 1 mapping), else NONCE_NOT_INCREASING", "checks": ["sig-path", "recover-owner-nonce", "ecrecover-call"]},
+  {"part": "what-2", "holds": true, "why": "Dossier: 116 recoveries of 0x33e5…9f53 between blocks 26,339,242 and 26,437,777; it is an owner and has no code at the block; the study's replay of 0x5332…97af succeeds today, under EIP-8151 and with a 7702 delegation, and reverts with code at the signer", "checks": ["signer-owner", "signer-empty", "rp-today", "rp-code", "rp-deleg"]},
+  {"part": "evidence-1", "holds": true, "why": "Transaction input contains a call to this address with selector e994e355 inside the owner's bc73ddf0 batch; the replay with code at the signer fails", "checks": ["rp-today", "rp-code", "signer-owner"]},
+  {"part": "evidence-2", "holds": true, "why": "Code unverified (dossier sources empty); recovered signer compared with slot-0 owner mapping at 0x3603; no isValidSignature selectors; the only EXTCODESIZE-like branch is SafeERC20's token check, not in the signature path", "checks": ["recover-owner-nonce", "no-1271", "no-1271-legacy"]},
+  {"part": "title", "holds": true, "why": "Owner-signed actions (e994e355/f4724de3) fail once the signing owner's account has code, per the replay", "checks": ["rp-code"]},
+  {"part": "justification", "holds": true, "why": "Signed actions stop on migration; an owner can add and remove owners (7065cb48, 173825d9 both CALLER-owner gated)", "checks": ["add-owner", "remove-owner", "rp-code"]},
+  {"part": "severity", "holds": true, "why": "Breaks only if the key holder migrates; EIP-8151 replay alone succeeds and the recovery passes all remaining gas, so INFORMATIONAL", "checks": ["rp-8151", "ecrecover-call"]},
+  {"part": "pattern", "holds": true, "why": "PQ-17: recovered address compared with a stored, replaceable owner mapping", "checks": ["recover-owner-nonce", "add-owner"]},
+  {"part": "action", "holds": true, "why": "addOwner(address) 0x7065cb48 sets owners[arg]=1 and removeOwner(address) 0x173825d9 clears it, each callable by any current owner; the tx sender 0xe3d5…73ad is an owner, so the team can rotate", "checks": ["add-owner", "remove-owner", "sender-owner"]},
+  {"part": "whose", "holds": true, "why": "The address holds about $0.00007 (dossier own_value); no funds rest on the signed path at this address, so whose money is immaterial to the notice", "checks": []}
+ ],
+ "attempts": {
+  "erc1271": {"result": "tried-holds", "note": "No 1626ba7e or 20c13b0b selector; the signature path 0x35ec-0x365c and 0x55ce-0x5719 is OZ ECDSA tryRecover with no code-size branch", "checks": ["no-1271", "no-1271-legacy"]},
+  "unused-implementation": {"result": "does-not-apply", "note": "Not a proxy implementation: scan.implementation_of is empty, the address has its own owner state and 14,537 transactions in 90 days"},
+  "key-state": {"result": "tried-holds", "note": "The recovered key 0x33e5…9f53 is set in the owner mapping and its account is empty at the block", "checks": ["signer-owner", "signer-empty"]},
+  "setter": {"result": "tried-holds", "note": "addOwner/removeOwner write slot-0 mapping and require caller to be an owner; a live owner (the tx sender) exists", "checks": ["add-owner", "remove-owner", "sender-owner"]},
+  "path-closed": {"result": "tried-holds", "note": "Signed path used 116 times in the scan window up to block 26,437,777; no pause or phase guard precedes 0x35ec in the e994e355 handler", "checks": ["sig-path", "rp-today"]},
+  "direct-path": {"result": "tried-holds", "note": "Owners can run the same executor (0x0bdd, 0x0b61, 0x130b, 0x1e0f) without a signature through the owner-only bc73ddf0 batch; the card does not deny this, the signed entry itself still reverts with code at the signer, so the notice stands (the card could mention the owner path)", "checks": ["owner-batch", "sig-exec"]},
+  "rechecked-later": {"result": "does-not-apply", "note": "The signature is consumed in the same transaction that submits it (nonce rises); no other party holds it for a later on-chain check"},
+  "taken-back": {"result": "does-not-apply", "note": "The card is a notice, not a rated PQ-15 finding"},
+  "wrong-code": {"result": "tried-holds", "note": "All bytecode checks read the code at this address itself (22,311 bytes, no proxy, no copies)", "checks": ["code-here"]},
+  "value-whose": {"result": "tried-holds", "note": "Value $0 is this address alone (dossier copies empty, family of 1 address); ETH balance is dust", "checks": ["eth-bal"]},
+  "children": {"result": "does-not-apply", "note": "The recovery is in this contract's own code (precompile call at 0x56e8); dossier dependents are empty"},
+  "gas": {"result": "does-not-apply", "note": "Not a gas finding; the recovery forwards all gas (GAS STATICCALL)"},
+  "breaks-by-itself": {"result": "tried-holds", "note": "Replay under EIP-8151 with nobody migrating succeeds", "checks": ["rp-8151"]}
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "sig-path", "bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "5b610a316109fe366109a1565b6040949294516020810190610a2981610a1b4630888c8c89611432565b03601f1981018352826108e4565b5190206135ec56", "says": "e994e355 hashes chainid, address and arguments and jumps to the recovery and owner check at 0x35ec"},
+  {"id": "recover-owner-nonce", "bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "5b61360392916135fa916155ce565b90939193615626565b60018060a01b0382165f525f602052600160ff60405f2054161515036101e9576001600160a01b0382165f908152600160205260409020548111", "says": "the recovered address must be set in the slot-0 owner mapping, then its nonce must rise"},
+  {"id": "ecrecover-call", "bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "82805260015afa1561064657", "says": "the recovery calls precompile 1 with all remaining gas; failure reverts"},
+  {"id": "owner-batch", "bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "335f525f602052600160ff60405f2054161515036101e9576105285f6103aa926106a3610bdd565b6106bf6106b86106b1610b61565b93806112d6565b369161130b565b611e0f56", "says": "bc73ddf0 requires the caller to be an owner, then runs the action executor at 0x1e0f with no signature"},
+  {"id": "sig-exec", "bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "5b50610a3a610bdd565b90610a43610b6156", "says": "after the signature check, e994e355 continues into the same 0x0bdd and 0x0b61 steps as the owner batch"},
+  {"id": "no-1271", "bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "1626ba7e", "absent": true, "says": "no ERC-1271 selector"},
+  {"id": "no-1271-legacy", "bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "20c13b0b", "absent": true, "says": "no legacy isValidSignature selector"},
+  {"id": "add-owner", "bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "5b335f525f602052600160ff60405f2054161515036101e9576001600160a01b03165f908152602081905260409020805460ff1916600117905500", "says": "addOwner: caller must be owner; sets the argument in the owner mapping"},
+  {"id": "remove-owner", "bytecode": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "has": "335f525f602052600160ff60405f2054161515036101e9576001600160a01b03165f908152602081905260409020805460ff1916905500", "says": "removeOwner: caller must be owner; clears the argument in the owner mapping"},
+  {"id": "signer-owner", "call": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "fn": "checkOwner(address)(bool)", "args": ["0x33e5fbea8382a277a17e0320724c382ccf9c3f53"], "is": "true", "says": "the recovered signing key is an owner"},
+  {"id": "sender-owner", "call": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "fn": "checkOwner(address)(bool)", "args": ["0xe3d5e8d77dc4031013e6fa53c26164555dc273ad"], "is": "true", "says": "the transaction sender is an owner who can rotate keys"},
+  {"id": "signer-empty", "code": "0x33e5fbea8382a277a17e0320724c382ccf9c3f53", "is": "empty", "says": "the signing key's account has no code"},
+  {"id": "code-here", "code": "0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7", "is": "contract", "bytes": 22311, "says": "the code read is at this address itself"},
+  {"id": "eth-bal", "call": "0xcA11bde05977b3631167028862bE2a173976CA11", "fn": "getEthBalance(address)(uint256)", "args": ["0x6338afee3ff32599bff2ce3d8b7604bd6d6a41a7"], "is": "59", "says": "the address holds only dust ETH"},
+  {"id": "rp-today", "replay": "0x5332639114deb1fb207228b255a08f74d2eb509db0ff8c265e3593ee3b0b97af", "run": "today", "ok": true, "says": "succeeds today"},
+  {"id": "rp-8151", "replay": "0x5332639114deb1fb207228b255a08f74d2eb509db0ff8c265e3593ee3b0b97af", "run": "eip8151", "ok": true, "says": "succeeds under EIP-8151 with nobody migrating"},
+  {"id": "rp-code", "replay": "0x5332639114deb1fb207228b255a08f74d2eb509db0ff8c265e3593ee3b0b97af", "run": "eip8151_signer_code", "ok": false, "says": "reverts with code at the signer"},
+  {"id": "rp-deleg", "replay": "0x5332639114deb1fb207228b255a08f74d2eb509db0ff8c265e3593ee3b0b97af", "run": "eip8151_signer_delegated", "ok": true, "says": "succeeds with a 7702 delegation at the signer"}
+ ]
+}
