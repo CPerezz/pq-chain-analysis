@@ -108,7 +108,29 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r57-8ab29d9e, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-57, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: dEURO (DecentralizedEURO, verified): permit, transferWithAuthorization, receiveWithAuthorization
+    and cancelAuthorization accept only an ECDSA signature from the holder, no ERC-1271 path, not a proxy, recovery
+    with all gas; holders keep approve and transfer by direct call. Re-rated LOW to INFORMATIONAL, PQ-19 (migration
+    notice). Dormant at the block (totalSupply and the reserve''s supply 0, no ETH, no calls in 90 days) but new
+    tokens can still be minted, so it stays an address in use. The family''s 4 addresses are not named in the dossier.
+    Refuter agrees; no corrections.'
+- who: "reader-57"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks re-run ok; claims match the source or bytecode and the node reads; replays, where cited, come from the study record"
+  claims: "77c5a9386652bd5dd2d0d385cd18b4544a8b59c0f5c978957d9e203b6d26e637"
 related: []
 ---
 
