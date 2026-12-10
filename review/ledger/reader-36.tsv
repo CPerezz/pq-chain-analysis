@@ -563,3 +563,52 @@ at	key	who	step	outcome	detail
 2026-12-10T09:37:04Z	signed-shortcut-lost|0x1dd03b88d166694073308685f8a2c57b46987300	reader-36	file	removed	
 2026-12-10T09:37:04Z	signed-shortcut-lost|0x333f7d10c3d8f3b0a070c0f6673cf61bd4a86622	reader-36	file	re-rated	findings/metadatastore-333f7d10-signed-shortcut-lost.md
 2026-12-10T09:37:04Z	signed-shortcut-lost|0xa663e5533d025bf4d57668c2291439c9724f25e5	reader-36	file	removed	
+2026-12-10T09:40:25Z	7702-own-key-only|0xbc97202312c9fdba229d0d797b216591cb9311d6	a-bc972023	author	finding	confirmed INFORMATIONAL PQ-20 as contract-bc972023-7702-own-key-only
+2026-12-10T09:42:07Z	rotate-signer-before-migrating|0x9310d70d30a6e91c8d34dd62d0c8535fe240ae67	r-9310d70d	refuter	agree	
+2026-12-10T09:42:52Z	signed-shortcut-lost|0xa6707a8a00e94d1834ccda2856c9cf948941078d	r-a6707a8a	refuter	disagree	whose: about $35 of the $360 held is the operator's accrued fees (collectedFeesByToken, withdrawn by ADMIN_ROLE to feeAccount); value.whose should be mixed, not users
+2026-12-10T09:42:54Z	rotate-signer-before-migrating|0x628b183f248a142a598aa2dcccd6f7e480a7ccf2	r-628b183f	refuter	agree	
+2026-12-10T09:42:56Z	rotate-signer-before-migrating|0x3b2077c9743eb2e58d67c273a786dad2a37385e6	r-3b2077c9	refuter	agree	
+2026-12-10T09:43:15Z	rotate-signer-before-migrating|0xb6c4b2d4ab4e810a4ef062237e864471768d85c8	r-b6c4b2d4	refuter	agree	
+2026-12-10T09:43:40Z	rotate-signer-before-migrating|0xfbdc2592f7d8ae59d1abebb88cf33b2ac70383fc	r-fbdc2592	refuter	agree	
+2026-12-10T09:44:04Z	signed-shortcut-lost|0xa6707a8a00e94d1834ccda2856c9cf948941078d	reader-36	author	finding	confirmed INFORMATIONAL PQ-19 as xmdtreasury-a6707a8a-signed-shortcut-lost
+2026-12-10T09:44:12Z	rotate-signer-before-migrating|0xf9763cf6f6a5fd363f27108c0a1d8f29edb1a3d0	r-f9763cf6	refuter	agree	
+2026-12-10T09:44:30Z	rotate-signer-before-migrating|0x9310d70d30a6e91c8d34dd62d0c8535fe240ae67	reader-36	reader	re-rated	withdraw pays out only on the stored signer's ECDSA request; the live owner can replace it with setSigner: INFORMATIONAL under PQ-17 (was LOW). Refuter agreed; no reader corrections.
+2026-12-10T09:44:31Z	rotate-signer-before-migrating|0x628b183f248a142a598aa2dcccd6f7e480a7ccf2	reader-36	reader	re-rated	Puffer GuardianModule counts only its one stored guardian's ECDSA signature; the role-77 Safe can replace it: INFORMATIONAL under PQ-17. Refuter agreed; no reader corrections.
+2026-12-10T09:44:32Z	rotate-signer-before-migrating|0x3b2077c9743eb2e58d67c273a786dad2a37385e6	reader-36	reader	re-rated	Open mint needs the stored mint signer's ECDSA signature; the live owner can set a new one with setMintSigner: INFORMATIONAL under PQ-17 (was LOW). Bytecode evidence, stays a candidate. Refuter agreed; no reader corrections.
+2026-12-10T09:44:33Z	rotate-signer-before-migrating|0xfbdc2592f7d8ae59d1abebb88cf33b2ac70383fc	reader-36	reader	re-rated	ChainFundedPool pays out on 3 of 5 stored signers' ECDSA signatures; the live owner can swap a signer: INFORMATIONAL under PQ-17 (was LOW). Refuter agreed; no reader corrections.
+2026-12-10T09:44:34Z	rotate-signer-before-migrating|0xb6c4b2d4ab4e810a4ef062237e864471768d85c8	reader-36	reader	moved	Safe 1.3.0 wallet in use: an owner that takes real code keeps approveHash and direct execution, and the owners can swap it: moved to signed-shortcut-lost, INFORMATIONAL under PQ-19 (was LOW). Refuter agreed; no reader corrections.
+2026-12-10T09:44:35Z	signed-shortcut-lost|0xa6707a8a00e94d1834ccda2856c9cf948941078d	reader-36	reader	re-rated	Metal Dollar permit is ECDSA-only and approve does the same by direct call: INFORMATIONAL under PQ-19 (was LOW). Correction after the refuter: whose is mixed, since part of what it holds is the operator's accrued fees (collectedFeesByToken, withdrawn to feeAccount); resubmitted and accepted.
+2026-12-10T09:45:20Z	7702-own-key-only|0xbc97202312c9fdba229d0d797b216591cb9311d6	r-bc972023	refuter	agree	
+2026-12-10T09:46:16Z	rotate-signer-before-migrating|0xde2f96e2324f235ce69a906a75523e69affb5b08	r-de2f96e2	refuter	agree	
+2026-12-10T09:50:42Z	rotate-signer-before-migrating|0xf9763cf6f6a5fd363f27108c0a1d8f29edb1a3d0	r-f9763cf6-2	refuter	agree	
+2026-12-10T09:51:02Z	rotate-signer-before-migrating|0xde2f96e2324f235ce69a906a75523e69affb5b08	reader-36	reader	re-rated	Hashflow private pool fills a quote only when its ECDSA signature recovers to the stored signer; that same live account can set a new key with updateSigner: INFORMATIONAL under PQ-17 (was LOW). Bytecode evidence, stays a candidate. Refuter agreed; no reader corrections.
+2026-12-10T09:51:03Z	7702-own-key-only|0xbc97202312c9fdba229d0d797b216591cb9311d6	reader-36	reader	re-rated	EIP-7702 delegate whose ERC-1271 accepts only the account's own key and whose fund-moving functions run only in the account's own calls; as real code its ETH would be locked: INFORMATIONAL under PQ-20 (was LOW). Refuter agreed; no reader corrections.
+2026-12-10T09:51:05Z	rotate-signer-before-migrating|0xf9763cf6f6a5fd363f27108c0a1d8f29edb1a3d0	reader-36	reader	removed	LaserWallet 1.0.0 proxy: a v = 0 signature asks the owner's own contract through ERC-1271, so an owner whose account takes code can still sign. Not affected. Both refuters agreed.
+2026-12-10T09:51:42Z	rotate-signer-before-migrating|0x2621f522e4ee32dd69ef6cc74511470641558740	reader-36	take		
+2026-12-10T09:51:42Z	rotate-signer-before-migrating|0xa76ca8b2f316947891dda3d4133280b89cbc1b97	reader-36	take		
+2026-12-10T09:52:32Z	signed-shortcut-lost|0xd0cc2b0efb168bfe1f94a948d8df70fa10257196	reader-36	take		
+2026-12-10T09:56:46Z	signed-shortcut-lost|0xd0cc2b0efb168bfe1f94a948d8df70fa10257196	a-d0cc2b0e	author	finding	confirmed INFORMATIONAL PQ-19 as vibestrategy-d0cc2b0e-signed-shortcut-lost
+2026-12-10T09:57:35Z	rotate-signer-before-migrating|0xa76ca8b2f316947891dda3d4133280b89cbc1b97	a-a76ca8b2	author	not-affected	not-affected
+2026-12-10T09:59:57Z	rotate-signer-before-migrating|0x2621f522e4ee32dd69ef6cc74511470641558740	a-2621f522	author	finding	candidate INFORMATIONAL PQ-17 as contract-2621f522-rotate-signer-before-migrating
+2026-12-10T10:01:49Z	signed-shortcut-lost|0xd0cc2b0efb168bfe1f94a948d8df70fa10257196	r-d0cc2b0e	refuter	agree	
+2026-12-10T10:03:00Z	rotate-signer-before-migrating|0xa76ca8b2f316947891dda3d4133280b89cbc1b97	r-a76ca8b2	refuter	agree	
+2026-12-10T10:03:05Z	rotate-signer-before-migrating|0x2621f522e4ee32dd69ef6cc74511470641558740	r-2621f522	refuter	agree	
+2026-12-10T10:03:29Z	signed-shortcut-lost|0xd0cc2b0efb168bfe1f94a948d8df70fa10257196	reader-36	reader	re-rated	VIBESTR proxy: the token's Solady permit is ECDSA-only and a direct approve does the same: INFORMATIONAL under PQ-19. Refuter agreed; no reader corrections.
+2026-12-10T10:03:31Z	rotate-signer-before-migrating|0x2621f522e4ee32dd69ef6cc74511470641558740	reader-36	reader	re-rated	Deposits and withdrawal requests need a price signature from the stored oracle key; the owner can replace it with setOracleAddress: INFORMATIONAL under PQ-17. Bytecode evidence; the question on the self-owned governance owner stays, so it is a candidate. Refuter agreed; no reader corrections.
+2026-12-10T10:04:41Z	rotate-signer-before-migrating|0x08f9935e1defb8e207fad81d89785df39ffaa3c3	reader-36	release		
+2026-12-10T10:04:41Z	rotate-signer-before-migrating|0x57780dc6d8da0b1ad13806568789bb20e29da9da	reader-36	release		
+2026-12-10T10:04:41Z	signed-shortcut-lost|0xb3d1a82d8e1aa8179100ea6a86ab20ed841898ab	reader-36	release		
+2026-12-10T10:06:14Z	rotate-signer-before-migrating|0xa76ca8b2f316947891dda3d4133280b89cbc1b97	r-a76ca8b2-2	refuter	agree	
+2026-12-10T10:06:32Z	rotate-signer-before-migrating|0xa76ca8b2f316947891dda3d4133280b89cbc1b97	reader-36	reader	removed	Proxy in use, but its only signature recovery sits in the read-only checkSignature, and both payout functions check an operator list, not a signature; the stored signer is zero. Not affected. Both refuters agreed.
+2026-12-10T10:06:44Z	7702-own-key-only|0xbc97202312c9fdba229d0d797b216591cb9311d6	reader-36	file	re-rated	findings/contract-bc972023-7702-own-key-only.md
+2026-12-10T10:06:44Z	rotate-signer-before-migrating|0x2621f522e4ee32dd69ef6cc74511470641558740	reader-36	file	re-rated	findings/contract-2621f522-rotate-signer-before-migrating.md
+2026-12-10T10:06:44Z	rotate-signer-before-migrating|0x3b2077c9743eb2e58d67c273a786dad2a37385e6	reader-36	file	re-rated	findings/contract-3b2077c9-rotate-signer-before-migrating.md
+2026-12-10T10:06:44Z	rotate-signer-before-migrating|0x628b183f248a142a598aa2dcccd6f7e480a7ccf2	reader-36	file	re-rated	findings/guardianmodule-628b183f-rotate-signer-before-migrating.md
+2026-12-10T10:06:44Z	rotate-signer-before-migrating|0x9310d70d30a6e91c8d34dd62d0c8535fe240ae67	reader-36	file	re-rated	findings/withdrawalsupgradable-9310d70d-rotate-signer-before-migrating.md
+2026-12-10T10:06:44Z	rotate-signer-before-migrating|0xa76ca8b2f316947891dda3d4133280b89cbc1b97	reader-36	file	removed	
+2026-12-10T10:06:44Z	rotate-signer-before-migrating|0xb6c4b2d4ab4e810a4ef062237e864471768d85c8	reader-36	file	moved	findings/gnosissafeproxy-b6c4b2d4-signed-shortcut-lost.md
+2026-12-10T10:06:44Z	rotate-signer-before-migrating|0xde2f96e2324f235ce69a906a75523e69affb5b08	reader-36	file	re-rated	findings/contract-de2f96e2-rotate-signer-before-migrating.md
+2026-12-10T10:06:44Z	rotate-signer-before-migrating|0xf9763cf6f6a5fd363f27108c0a1d8f29edb1a3d0	reader-36	file	removed	
+2026-12-10T10:06:44Z	rotate-signer-before-migrating|0xfbdc2592f7d8ae59d1abebb88cf33b2ac70383fc	reader-36	file	re-rated	findings/chainfundedpool-fbdc2592-rotate-signer-before-migrating.md
+2026-12-10T10:06:44Z	signed-shortcut-lost|0xa6707a8a00e94d1834ccda2856c9cf948941078d	reader-36	file	re-rated	findings/xmdtreasury-a6707a8a-signed-shortcut-lost.md
+2026-12-10T10:06:44Z	signed-shortcut-lost|0xd0cc2b0efb168bfe1f94a948d8df70fa10257196	reader-36	file	re-rated	findings/vibestrategy-d0cc2b0e-signed-shortcut-lost.md
