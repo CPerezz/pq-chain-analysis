@@ -73,7 +73,7 @@ related: []
 
 ## What happens
 
-This middleman escrow for Roblox trades funds a new order only against a signature from its stored order signer, recovered with ecrecover over the order id. A signer whose account takes real code is no longer recovered, so new orders stop funding until the owner proposes another signer and the timelock passes; existing orders continue.
+This middleman escrow funds a new order only against a signature from its stored order signer over the order id. A signer whose account takes real code is no longer recovered, so new orders stop until the owner proposes another and the timelock passes; existing orders continue.
 
 ## Evidence
 

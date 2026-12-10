@@ -1,7 +1,7 @@
 ---
 id: frostyripstoken-00adfb6f-signed-shortcut-lost
 format: 2
-title: "FrostyRipsToken's signed approvals and voucher claims stop for a code-bearing signer"
+title: "FrostyRipsToken signed approvals and voucher claims stop for migrated signers"
 status: candidate
 severity: "INFORMATIONAL"
 justification: "Breaks only if a signer's account takes real code; approve and the direct airdrop still work."
@@ -80,7 +80,7 @@ related: []
 
 ## What happens
 
-This token takes a holder's signature to set an allowance (permit) and the owner's or relayer's signature to pay a cross-chain airdrop voucher. A signer whose account takes real code is no longer recovered by ecrecover, so those signed paths stop for them; the holder approves directly, and the owner or relayer airdrops through the unsigned call.
+This token takes a holder's signature to permit an allowance, and the owner's or relayer's signature to pay an airdrop voucher. A signer whose account takes real code is no longer recovered, so those paths stop; the holder approves directly, and the owner or relayer airdrops directly.
 
 ## Evidence
 

@@ -73,7 +73,7 @@ related: []
 
 ## What happens
 
-This token sale prices every purchase with a signature from its stored sale signer, recovered with ecrecover over the buyer, token, price, amount and deadline block. A signer whose account takes real code is no longer recovered, so purchases stop until the owner sets another signer; the contract's settings functions keep working.
+This token sale prices every purchase with a signature from its stored sale signer over the buyer, token, price, amount and deadline block. A signer whose account takes real code is no longer recovered, so purchases stop until the owner sets another signer.
 
 ## Evidence
 

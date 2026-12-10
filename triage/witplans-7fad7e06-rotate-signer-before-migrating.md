@@ -73,7 +73,7 @@ related: []
 
 ## What happens
 
-This payments contract applies a purchase discount only against a voucher signed by its stored discount signer. A signer whose account takes real code is no longer recovered by ecrecover, so discounted purchases stop for everyone until the owner sets another signer; purchases without a voucher continue at full price.
+This payments contract applies a purchase discount only against a voucher signed by its stored discount signer. A signer whose account takes real code is no longer recovered, so discounted purchases stop until the owner sets another; purchases without a voucher continue at full price.
 
 ## Evidence
 

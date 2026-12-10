@@ -73,7 +73,7 @@ related: [silentkeyregistry-b67c702d-revealed-secret-blocked]
 
 ## What happens
 
-SilentKey is a dead-man switch registry: an owner checks in on a clock or their heirs are released. checkInBySig lets a third party pay the gas for that check-in, recovering the owner's EIP-712 signature with ecrecover, with an ERC-1271 fallback. An owner whose account takes real code is no longer recovered, so their signed check-ins stop unless their new code answers ERC-1271; the owner's own checkIn call still works.
+SilentKey is a dead-man switch registry: an owner checks in on a clock or their heirs are released. checkInBySig lets a third party pay the gas, recovering the owner's signature with an ERC-1271 fallback. A migrated owner loses the signed check-in; the direct checkIn still works.
 
 ## Evidence
 

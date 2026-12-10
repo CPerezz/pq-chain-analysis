@@ -79,7 +79,7 @@ related: []
 
 ## What happens
 
-This NFT contract hands out chips to wallets that present a signature from its stored voucher signer, but claims open only when the owner locks the setup. At the block the setup is unlocked, so no claim can run yet; once the owner locks it, a voucher signer whose account takes real code is no longer recovered by ecrecover, and claims stop until the owner sets another signer.
+This NFT contract hands out chips against a signature from its stored voucher signer, but claims open only when the owner locks the setup. At the block the setup is unlocked, so no claim can run; once locked, a signer whose account takes real code stops claims until the owner sets another.
 
 ## Evidence
 

@@ -1,7 +1,7 @@
 ---
 id: obsidianmorphoproxy-328a2ff1-rotate-signer-before-migrating
 format: 2
-title: "Obsidian loop proxy's fee discounts stop when the fee signer's account takes code"
+title: "Obsidian loop proxy's fee discounts stop when the fee signer takes code"
 status: candidate
 severity: "INFORMATIONAL"
 justification: "Breaks only if the fee signer's account takes real code; the owner can set another."
@@ -73,7 +73,7 @@ related: []
 
 ## What happens
 
-This leveraged-looping proxy charges an opening fee at the default rate, or a lower rate against a quote signed by its stored fee signer. A fee signer whose account takes real code is no longer recovered by ecrecover, so discounted openings stop until the owner sets another signer; openings at the default fee continue.
+This leveraged-looping proxy charges an opening fee at the default rate, or a lower rate against a quote signed by its stored fee signer. A signer whose account takes real code is no longer recovered, so discounted openings stop until the owner sets another; the default fee continues.
 
 ## Evidence
 

@@ -1,7 +1,7 @@
 ---
 id: yielddistributor-43989f07-rotate-signer-before-migrating
 format: 2
-title: "YieldDistributor's delegated signatures stop when the signing delegate takes code"
+title: "YieldDistributor's delegated signatures stop when the delegate takes code"
 status: candidate
 severity: "INFORMATIONAL"
 justification: "Breaks only if the delegate's account takes real code; the AccessManager can set another."
@@ -77,7 +77,8 @@ related: []
 
 ## What happens
 
-This yield distributor answers ERC-1271 isValidSignature by delegating to its stored signing delegate. A plain-account delegate whose account takes real code is no longer recovered by ecrecover; the check then asks the delegate's new code by ERC-1271, and when that does not answer, signatures relying on this contract stop until the AccessManager sets another delegate.
+
+This yield distributor answers ERC-1271 by delegating to its stored signing delegate. A plain-account delegate whose account takes real code is no longer recovered; the check then asks the new code by ERC-1271, and when that does not answer, signatures stop until the manager sets another.
 
 ## Evidence
 

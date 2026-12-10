@@ -73,7 +73,7 @@ related: []
 
 ## What happens
 
-This prize vault pays a cycle's prizes to winners who present the stored signer's EIP-712 ticket over the cycle, the winning opening, the prize index and the caller. A signer whose account takes real code is no longer recovered, so claims stop until the owner sets another signer or the cycle's window passes and the prizes carry over.
+This prize vault pays prizes to winners who present the stored signer's EIP-712 ticket. A signer whose account takes real code is no longer recovered, so claims stop until the owner sets another signer or the cycle's window passes and the prizes carry over.
 
 ## Evidence
 

@@ -73,7 +73,7 @@ related: []
 
 ## What happens
 
-This treasury pays a channel's redeemed donations only against a signature from its stored payout signer, recovered with ecrecover. A signer whose account takes real code is no longer recovered, so redemptions stop and the owed amounts stay in the treasury until the owner sets another signer; ownership cannot be renounced or handed to the signer, so a rotation key remains.
+This treasury pays redeemed donations only against a signature from its stored payout signer. A signer whose account takes real code is no longer recovered, so redemptions stop and the owed amounts stay until the owner sets another signer; ownership cannot be renounced, so a rotation key remains.
 
 ## Evidence
 

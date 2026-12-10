@@ -81,7 +81,7 @@ related: []
 
 ## What happens
 
-This unverified executor contract runs batches (execute, executeEth) and permit-based inputs, each authorized by an ECDSA signature that must recover to the signer it stores. The signer is an EIP-7702-delegated account at the block, which still recovers under EIP-8151; if that account replaces its delegation with real code, the signed paths stop until the fixed manager address sets another signer.
+This executor runs batches and permit inputs, each authorized by a signature that must recover to the signer it stores. The signer is a 7702-delegated account, which still recovers under EIP-8151; real code in its place stops the signed paths until the fixed manager sets another signer.
 
 ## Evidence
 

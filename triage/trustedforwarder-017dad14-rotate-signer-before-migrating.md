@@ -78,7 +78,8 @@ related: []
 
 ## What happens
 
-These ERC-1167 clones of a TrustedForwarder relay calls to any target while preserving the sender, ERC-2771 style, and require an EIP-712 signature from the stored app signer once one is set. The app signer is unset at the block, so relays run without a signature; once the owner sets one, a signer whose account takes real code is no longer recovered by ecrecover and the signed relays stop until the owner sets another.
+
+These clones of a TrustedForwarder relay calls to any target while preserving the sender, and require a signature from the stored app signer once one is set. The signer is unset at the block, so relays run unsigned; a signer whose account takes code stops them until the owner re-sets it.
 
 ## Evidence
 

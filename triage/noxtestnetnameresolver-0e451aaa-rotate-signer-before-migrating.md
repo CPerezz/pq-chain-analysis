@@ -66,7 +66,7 @@ related: []
 
 ## What happens
 
-This ENS off-chain resolver verifies a name lookup's answer against the gateway's signature: resolveWithProof recovers the response digest and requires the stored signer. A signer whose account takes real code is no longer recovered, so CCIP-read resolutions fail until the admin sets another signer; the off-chain lookup itself keeps working.
+This ENS off-chain resolver checks each answer against the gateway's signature: resolveWithProof recovers the response digest and requires the stored signer. A signer whose account takes real code is no longer recovered, so resolutions fail until the admin sets another.
 
 ## Evidence
 

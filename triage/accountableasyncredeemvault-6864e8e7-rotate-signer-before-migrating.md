@@ -85,7 +85,7 @@ related: []
 
 ## What happens
 
-This vault's deposits, mints and redemptions carry a transaction-auth signature from the signer the strategy stores, checked with ecrecover through ERC-1271. A signer whose account takes real code is no longer recovered, so user deposits and redemptions stop until the strategy sets another signer. At the block the signer is unset and no shares exist, so the signed path is dormant until the strategy opens it.
+Deposits, mints and redemptions on this vault carry a signature from the signer the strategy stores. A signer whose account takes real code is no longer recovered, so user deposits and redemptions stop until the strategy sets another. The signer is unset at the block: the path is dormant.
 
 ## Evidence
 

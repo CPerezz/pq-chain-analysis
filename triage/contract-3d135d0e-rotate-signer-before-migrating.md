@@ -85,7 +85,7 @@ related: []
 
 ## What happens
 
-This unverified account answers ERC-1271 isValidSignature by recovering the signer with ecrecover and requiring it to equal the executor it stores. If the executor's account takes real code, its signatures are no longer recovered and every check fails until it stores another executor; an EIP-7702 delegation still recovers, and the setter requires the new executor to hold code, which a delegation does.
+This account answers ERC-1271 by recovering the signer and requiring it to equal the executor it stores. If the executor's account takes real code, every check fails until it stores another; the setter requires code at the new executor, which a 7702 delegation provides while still recovering.
 
 ## Evidence
 

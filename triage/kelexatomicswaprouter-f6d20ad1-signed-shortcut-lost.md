@@ -94,7 +94,7 @@ related: [kelexatomicswaprouter-f6d20ad1-revealed-secret-blocked]
 
 ## What happens
 
-This atomic swap router lets a swap's owner mark it ready or refund it through a relayer's call that carries their EIP-712 signature, and lets a third party claim with the swap claimer's signature. A signer whose account takes real code is no longer recovered by ecrecover, so those relayed calls stop for them; the owner's setReady and refund and the claimer's own claim still work as direct calls.
+This swap router lets a swap's owner mark it ready or refund through a relayer's call carrying their EIP-712 signature, and a third party claim with the claimer's signature. A signer whose account takes real code is no longer recovered, so those calls stop; the direct calls still work.
 
 ## Evidence
 

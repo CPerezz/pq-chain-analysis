@@ -81,7 +81,7 @@ related: []
 
 ## What happens
 
-This unverified gas-sponsorship account (EntryPoint stake, gasDeposit, an EIP-712 domain) checks sponsored actions against a signature from a stored signer, recovered with ecrecover and compared with the stored signer. The signer is unset at the block, so no signed path runs today; once the owner sets one, a signer whose account takes real code stops the signed path until the owner sets another.
+This unverified gas-sponsorship account checks sponsored actions against a signature from a stored signer. The signer is unset at the block, so no signed path runs today; once the owner sets one, a signer whose account takes real code stops the signed path until the owner sets another.
 
 ## Evidence
 

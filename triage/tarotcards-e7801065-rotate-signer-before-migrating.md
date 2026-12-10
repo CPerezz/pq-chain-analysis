@@ -66,7 +66,8 @@ related: []
 
 ## What happens
 
-This NFT contract issues cards to users who hold a signature from its stored quote signer: a claim of an issued card, or an owner-driven authorized mint. A quote signer whose account takes real code is no longer recovered, so claims and authorized mints stop until the owner sets another signer; the owner's direct mintTo keeps working.
+
+This NFT contract issues cards to users holding a signature from its stored quote signer: a claim, or an authorized mint. A signer whose account takes real code is no longer recovered, so claims and authorized mints stop until the owner sets another; the direct mintTo keeps working.
 
 ## Evidence
 

@@ -66,7 +66,7 @@ related: []
 
 ## What happens
 
-This Safe policy guard requires a transaction to carry a co-signature from the co-signer stored for that Safe and access selector. A co-signer whose account takes real code is no longer recovered by ecrecover, so its co-signatures stop unless its new code answers ERC-1271, until configure stores another co-signer.
+This Safe policy guard requires a co-signature from the co-signer stored for that Safe and access selector. A co-signer whose account takes real code is no longer recovered, so its co-signatures stop unless its new code answers ERC-1271, until configure stores another.
 
 ## Evidence
 

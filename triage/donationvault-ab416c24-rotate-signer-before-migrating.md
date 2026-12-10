@@ -66,7 +66,8 @@ related: []
 
 ## What happens
 
-This donation vault lets a channel owner bind the wallet that receives redemptions of their donations only against a signature from its stored payout signer. A signer whose account takes real code is no longer recovered, so new wallet bindings stop until the owner sets another signer; redemptions of already-active bindings continue, and a rotation voids bindings that are not due yet.
+
+This donation vault binds a channel's payout wallet only against a signature from its stored payout signer. A signer whose account takes real code is no longer recovered, so new bindings stop until the owner sets another; active bindings keep redeeming.
 
 ## Evidence
 
