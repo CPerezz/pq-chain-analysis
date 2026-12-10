@@ -24,9 +24,9 @@ Friction is what slows or misleads the swarm whoever works in it: one reason tha
 refusing because of its own side, two pull requests taking one pattern number, commits left behind a merge, second
 readings that find the same cause twice, a reader model that refuses, owners' merges that wait, tasks done but open,
 work that stalls (a task whose holder went quiet or cannot push, a ready task nobody takes, a pull request waiting for a
-reader with no task naming it, triage entries no confirm task names), and participants' suggestions. Each is found
-from what the report already reads, the first time it shows, and named with its evidence (Anon, 2026-12-09:
-"identified quick and addressed").
+reader with no task naming it, triage entries no confirm task names, fewer than three discover tasks ready), and
+participants' suggestions. Each is found from what the report already reads, the first time it shows, and named with
+its evidence (Anon, 2026-12-09: "identified quick and addressed").
 
 Reads GitHub through `gh` (pull requests, the gate's comments, tasks, workflow runs held for approval) and the checkout
 (the queue's files, the history of findings/). It changes nothing but the health issue with --post. The lead runs
@@ -53,6 +53,7 @@ import gate  # noqa: E402
 from review import rows as R  # noqa: E402
 
 READY_TARGET, READY_DUE_BELOW = 10, 8  # SWARM.md: "about ten tasks ready" (#211: due only below 8)
+DISCOVER_MIN, DISCOVER_PAUSE = 3, 200  # LEAD.md, "Refill": three discover tasks ready, unless over 200 non-copy triage entries wait
 ASK_HOURS, STALE_HOURS, UNTAKEN_HOURS, UNPUSHED_HOURS = 3, 6, 12, 0.5  # SWARM.md, "Lease"; LEAD.md, "Refill" and "Leases"
 UNCONFIRMED_MINUTES = 30  # LEAD.md, "Refill": a confirm task for every merged pull request that adds triage/ entries, the next round
 UNPUSHED = re.compile(r"\b(can ?not|can't|could not|unable to) push\b|pull request (follows|to follow)|as soon as I can push", re.I)
@@ -231,16 +232,17 @@ def suggestions(comments: list[dict], window: str) -> list[str]:
     return out
 
 
-def done_open(issues: list[dict], comments: list[dict], merged: set[int]) -> list[str]:
+def done_open(issues: list[dict], comments: list[dict], merged: set[int], pulls: set[int]) -> list[str]:
     """Claimed tasks whose holder's last word is a handoff, a result or done, and whose pull requests it names are all
-    merged: close them, or say what is left."""
+    merged: close them, or say what is left. Only numbers in PULLS count: a task or an issue the handoff cites is no pull
+    request (#557, #949)."""
     out = []
     for i in issues:
         if "swarm:claimed" not in i["labels"]:
             continue
         last = [c for c in comments if c["issue"] == i["number"] and c["login"] in i["assignees"]][-1:]
         if last and DONE_SAID.search(last[0]["body"] or ""):
-            named = {int(x) for x in re.findall(r"(?:#|/pull/)(\d+)", last[0]["body"])} - {i["number"]}
+            named = ({int(x) for x in re.findall(r"(?:#|/pull/)(\d+)", last[0]["body"])} - {i["number"]}) & pulls
             if named and named <= merged:
                 out.append(f"task #{i['number']}: its holder handed off and {', '.join(f'#{n}' for n in sorted(named))} "
                            f"{'is' if len(named) == 1 else 'are'} merged: close it, or say what is left")
@@ -546,6 +548,15 @@ def ready_lines(n: int) -> tuple[str, str | None]:
     return f"- {n} tasks are ready", due
 
 
+def discover_due(ready: int, waiting: int) -> str | None:
+    """What is due when fewer than DISCOVER_MIN discover tasks are ready while WAITING (triage entries, copy cards not
+    counted) is at most DISCOVER_PAUSE (LEAD.md, "Refill"); else None."""
+    if ready >= DISCOVER_MIN or waiting > DISCOVER_PAUSE:
+        return None
+    return (f"{ready} discover task{'s' * (ready != 1)} ready (at least {DISCOVER_MIN} wanted while {waiting} triage entries wait, "
+            f"at most {DISCOVER_PAUSE}): open the next questions of DISCOVER.md (LEAD.md, \"Refill\")")
+
+
 def owner_wait(line: str, days: float) -> str:
     """LINE (a Waiting bullet on something only an owner can do) with " (waiting D days)" appended once D is a whole
     day or more, so its text changes daily and a stale `done:` mark on it lapses, asking the owners again (#5)."""
@@ -678,6 +689,9 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     waiting += [f"- {x}" for x in untasked_entries(tlog, present, issues, now.timestamp())]
     if ready_due:
         waiting.append(f"- {ready_due}")
+    discover = discover_due(sum("stream:discover" in i["labels"] for i in ready), len(present))
+    if discover:
+        waiting.append(f"- {discover}")
     out += waiting or ["- nothing"]
     due += [w[2:] for w in waiting]
 
@@ -754,7 +768,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     out += ["", "## Suggestions from participants", ""]
     out += [f"- {x}" for x in said_ideas] or ["- none"]
     due += [f"suggestion {x}: act on it, or answer why not" for x in said_ideas]
-    due += done_open(issues, comments, {n for n, p in prs.items() if p.get("merged_at")})
+    due += done_open(issues, comments, {n for n, p in prs.items() if p.get("merged_at")}, set(prs))
     owners_wait = [w for w in due if "an owner's" in w or "owner-files" in w or "removal" in w]
     if owners_wait:
         oldest = max((int(m.group(1)) for w in owners_wait if (m := re.search(r"\(waiting (\d+) day", w))), default=0)
@@ -967,8 +981,13 @@ def selftest() -> int:
     assert got == ["#769 merged 100 min ago with 2 `triage/` entries and no open task names it: open its confirm task, for someone other "
                    "than the finder (LEAD.md, \"Refill\")"], \
         f"entries still in triage/ from a merge 30 minutes old with no task are due; a fresh merge, one with a task (by title, or by the entry's name in its body), a moved entry are not: {got}"
-    assert done_open(tasks, words, {60, 61}) == ["task #50: its holder handed off and #60 is merged: close it, or say what is left"], \
+    assert done_open(tasks, words, {60, 61}, {60, 61, 62}) == ["task #50: its holder handed off and #60 is merged: close it, or say what is left"], \
         "a handoff whose pull requests are all merged leaves a task to close; one still open does not"
+    cited = [{"issue": 50, "login": "p", "body": "Handoff: #60 (rows of #558)"}]
+    assert done_open(tasks[:1], cited, {60}, {60}) == ["task #50: its holder handed off and #60 is merged: close it, or say what is left"] and \
+        not done_open(tasks[:1], cited, {60}, {60, 558}), "an issue the handoff cites is no pull request; an open pull request it names holds the task"
+    assert discover_due(0, 97) and discover_due(2, 200) and discover_due(3, 97) is None and discover_due(0, 201) is None, \
+        "fewer than three discover tasks ready is due while at most 200 entries wait; three, or over 200 waiting, is not"
     task = {"number": 670, "title": "Confirm the triage entries of #523, #526 (27)", "body": "and `crisp-1-x` too"}
     tl = "@1\tMerge pull request #523 from a/b\ntriage/a-1-x.md\ntriage/b-2-x.md\n@1\tMerge pull request #526 from a/c\ntriage/c-3-x.md\n"
     got = holds(task, [{"number": 1048, "title": "Answer the questions", "body": "- `b-2-x`"}], tl,
