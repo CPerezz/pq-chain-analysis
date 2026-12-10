@@ -1,0 +1,175 @@
+at	key	who	step	outcome	detail
+2026-12-10T09:07:13Z	7702-own-key-only|0x0189a12a710bf5d100886b487459266110721955	reader-49	take		
+2026-12-10T09:07:13Z	7702-own-key-only|0x2dd6ffbe3264c69d691f5b6a7e6863a836cfa424	reader-49	take		
+2026-12-10T09:07:13Z	rotate-signer-before-migrating|0x21c3d6f83f2e59aa1d29f0212faa4e49ba5fe057	reader-49	take		
+2026-12-10T09:07:13Z	rotate-signer-before-migrating|0x580b5a3c5be43dec600d44012fd8c06191af2498	reader-49	take		
+2026-12-10T09:07:13Z	rotate-signer-before-migrating|0x6c29a6a401836b26b782a2990c973ead5d05e7ae	reader-49	take		
+2026-12-10T09:07:13Z	rotate-signer-before-migrating|0x727bf4baed69265bbafd39f0ab6e508f6fa118a7	reader-49	take		
+2026-12-10T09:07:13Z	rotate-signer-before-migrating|0xa4e31ce0088965545dc9edfc654a0872d91abb84	reader-49	take		
+2026-12-10T09:07:13Z	signed-shortcut-lost|0x386f90eb964a477498b528a39d9405e73ed4032b	reader-49	take		
+2026-12-10T09:07:13Z	signed-shortcut-lost|0x3e664750cde8c616e9778b65f107205d84b91953	reader-49	take		
+2026-12-10T09:07:13Z	signed-shortcut-lost|0x88466e2eab147bcedcc2a5ec8c1b313ac4b50132	reader-49	take		
+2026-12-10T09:11:07Z	signed-shortcut-lost|0x88466e2eab147bcedcc2a5ec8c1b313ac4b50132	a-88466e2e	author	finding	confirmed INFORMATIONAL PQ-19 as tokencentre-88466e2e-signed-shortcut-lost
+2026-12-10T09:11:14Z	rotate-signer-before-migrating|0x6c29a6a401836b26b782a2990c973ead5d05e7ae	a-6c29a6a4	author	not-affected	not-affected
+2026-12-10T09:11:26Z	signed-shortcut-lost|0x3e664750cde8c616e9778b65f107205d84b91953	a-3e664750	author	not-affected	not-affected
+2026-12-10T09:11:32Z	rotate-signer-before-migrating|0x21c3d6f83f2e59aa1d29f0212faa4e49ba5fe057	a-21c3d6f8	author	finding	confirmed INFORMATIONAL PQ-17 as morethanblocks-21c3d6f8-rotate-signer-before-migrating
+2026-12-10T09:11:41Z	rotate-signer-before-migrating|0x580b5a3c5be43dec600d44012fd8c06191af2498	a-580b5a3c	author	finding	confirmed INFORMATIONAL PQ-17 as cryptofaucet-580b5a3c-rotate-signer-before-migrating
+2026-12-10T09:12:05Z	7702-own-key-only|0x0189a12a710bf5d100886b487459266110721955	a-0189a12a	author	finding	candidate INFORMATIONAL PQ-20 as contract-0189a12a-7702-own-key-only
+2026-12-10T09:12:49Z	rotate-signer-before-migrating|0xa4e31ce0088965545dc9edfc654a0872d91abb84	a-a4e31ce0	author	not-affected	not-affected
+2026-12-10T09:16:14Z	7702-own-key-only|0x2dd6ffbe3264c69d691f5b6a7e6863a836cfa424	a-2dd6ffbe	author	finding	candidate INFORMATIONAL PQ-20 as contract-2dd6ffbe-7702-own-key-only
+2026-12-10T09:17:28Z	rotate-signer-before-migrating|0x6c29a6a401836b26b782a2990c973ead5d05e7ae	reader-49	author	not-affected	not-affected
+2026-12-10T09:17:28Z	rotate-signer-before-migrating|0xedc536c6e0028d13f31cf2c17850d728cfcf215b	reader-49	add		A proxy whose EIP-1967 slot names the LabGrownBeasts implementation 0x6c29a6a401836b26b782a2990c973ead5d05e7ae at block 26,438,999 (Etherscan Upgraded logs); the implementation row is not affected on its own.
+2026-12-10T09:17:29Z	signed-shortcut-lost|0x97f0a7954904a7357d814ace2896021496e5f321	reader-49	add		A proxy whose EIP-1967 slot names the Angle StakeDAO staker implementation 0x3e664750cde8c616e9778b65f107205d84b91953 at block 26,438,999 (Etherscan Upgraded logs); the implementation row is not affected on its own.
+2026-12-10T09:17:30Z	rotate-signer-before-migrating|0xd88966dac1529aba370be0bea9e4dcd3e5a6219c	reader-49	add		A proxy whose EIP-1967 slot names the PointsClaim implementation 0xa4e31ce0088965545dc9edfc654a0872d91abb84 at block 26,438,999 (Etherscan Upgraded logs); the implementation row is not affected on its own.
+2026-12-10T09:17:30Z	signed-shortcut-lost|0x3e664750cde8c616e9778b65f107205d84b91953	reader-49	author	not-affected	not-affected
+2026-12-10T09:17:31Z	rotate-signer-before-migrating|0xa4e31ce0088965545dc9edfc654a0872d91abb84	reader-49	author	not-affected	not-affected
+2026-12-10T09:19:01Z	signed-shortcut-lost|0x386f90eb964a477498b528a39d9405e73ed4032b	a-386f90eb	author	finding	confirmed INFORMATIONAL PQ-19 as pendlemarketv3-386f90eb-signed-shortcut-lost
+2026-12-10T09:19:29Z	rotate-signer-before-migrating|0x580b5a3c5be43dec600d44012fd8c06191af2498	r-580b5a3c	refuter	agree	
+2026-12-10T09:19:39Z	signed-shortcut-lost|0x88466e2eab147bcedcc2a5ec8c1b313ac4b50132	r-88466e2e	refuter	agree	
+2026-12-10T09:19:54Z	rotate-signer-before-migrating|0x727bf4baed69265bbafd39f0ab6e508f6fa118a7	a-727bf4ba	author	finding	confirmed INFORMATIONAL PQ-19 as escrow-727bf4ba-signed-shortcut-lost
+2026-12-10T09:20:47Z	rotate-signer-before-migrating|0x6c29a6a401836b26b782a2990c973ead5d05e7ae	r-6c29a6a4	refuter	agree	
+2026-12-10T09:21:23Z	rotate-signer-before-migrating|0x21c3d6f83f2e59aa1d29f0212faa4e49ba5fe057	r-21c3d6f8	refuter	agree	
+2026-12-10T09:22:16Z	rotate-signer-before-migrating|0xa4e31ce0088965545dc9edfc654a0872d91abb84	r-a4e31ce0	refuter	agree	
+2026-12-10T09:22:50Z	7702-own-key-only|0x0189a12a710bf5d100886b487459266110721955	r-0189a12a	refuter	agree	
+2026-12-10T09:23:19Z	signed-shortcut-lost|0x3e664750cde8c616e9778b65f107205d84b91953	r-3e664750	refuter	agree	
+2026-12-10T09:24:50Z	7702-own-key-only|0x2dd6ffbe3264c69d691f5b6a7e6863a836cfa424	r-2dd6ffbe	refuter	agree	
+2026-12-10T09:26:20Z	7702-own-key-only|0x0cc45d5520ff41bfca3d4596518c33ebb6876c7e	reader-49	take		
+2026-12-10T09:26:20Z	7702-own-key-only|0x18f37d95ba12a8bf00747eadc9f7bf8de0f9dea9	reader-49	take		
+2026-12-10T09:26:20Z	7702-own-key-only|0x32a8cade86d6dadc612ab8cf5e32f50e255af322	reader-49	take		
+2026-12-10T09:26:20Z	7702-own-key-only|0xb92a51a609e85f8316004a6da9feab4421c01b43	reader-49	take		
+2026-12-10T09:26:20Z	rotate-signer-before-migrating|0x002ac111e97f7618cc684d3f136e2ff2f42b2bd4	reader-49	take		
+2026-12-10T09:26:20Z	rotate-signer-before-migrating|0x03cbcdc32fe61e6c6a34afe9c766407224a12206	reader-49	take		
+2026-12-10T09:26:20Z	rotate-signer-before-migrating|0x51553818203e38ce0e78e4da05c07ac779ec5b58	reader-49	take		
+2026-12-10T09:26:20Z	signed-shortcut-lost|0x326bf896c5f4fb7a03d90caed96001a6da8ef603	reader-49	take		
+2026-12-10T09:26:20Z	signed-shortcut-lost|0x46b2deae6eff3011008ea27ea36b7c27255ddfa9	reader-49	take		
+2026-12-10T09:26:20Z	signed-shortcut-lost|0x4bd2009aa41fbb41828668b9143dc59605ad588c	reader-49	take		
+2026-12-10T09:27:59Z	rotate-signer-before-migrating|0x6c29a6a401836b26b782a2990c973ead5d05e7ae	r-6c29a6a4-2	refuter	agree	
+2026-12-10T09:28:37Z	rotate-signer-before-migrating|0x002ac111e97f7618cc684d3f136e2ff2f42b2bd4	a-002ac111	author	not-affected	not-affected
+2026-12-10T09:28:50Z	7702-own-key-only|0xb92a51a609e85f8316004a6da9feab4421c01b43	a-b92a51a6	author	not-affected	not-affected
+2026-12-10T09:29:05Z	rotate-signer-before-migrating|0x03cbcdc32fe61e6c6a34afe9c766407224a12206	a-03cbcdc3	author	not-affected	not-affected
+2026-12-10T09:29:18Z	rotate-signer-before-migrating|0xa4e31ce0088965545dc9edfc654a0872d91abb84	r-a4e31ce0-2	refuter	agree	
+2026-12-10T09:29:33Z	7702-own-key-only|0x32a8cade86d6dadc612ab8cf5e32f50e255af322	a-32a8cade	author	finding	confirmed INFORMATIONAL PQ-20 as contract-32a8cade-7702-own-key-only
+2026-12-10T09:29:37Z	signed-shortcut-lost|0x326bf896c5f4fb7a03d90caed96001a6da8ef603	a-326bf896	author	finding	candidate INFORMATIONAL PQ-19 as contract-326bf896-signed-shortcut-lost
+2026-12-10T09:29:44Z	signed-shortcut-lost|0x46b2deae6eff3011008ea27ea36b7c27255ddfa9	a-46b2deae	author	finding	confirmed INFORMATIONAL PQ-19 as wrappedethereumdydxtoken-46b2deae-signed-shortcut-lost
+2026-12-10T09:30:13Z	signed-shortcut-lost|0x4bd2009aa41fbb41828668b9143dc59605ad588c	a-4bd2009a	author	finding	candidate INFORMATIONAL PQ-19 as contract-4bd2009a-signed-shortcut-lost
+2026-12-10T09:30:18Z	7702-own-key-only|0x0cc45d5520ff41bfca3d4596518c33ebb6876c7e	a-0cc45d55	author	finding	candidate INFORMATIONAL PQ-20 as contract-0cc45d55-7702-own-key-only
+2026-12-10T09:30:25Z	rotate-signer-before-migrating|0x51553818203e38ce0e78e4da05c07ac779ec5b58	a-51553818	author	finding	confirmed INFORMATIONAL PQ-17 as univoucher-51553818-fixed-signer
+2026-12-10T09:30:38Z	signed-shortcut-lost|0x3e664750cde8c616e9778b65f107205d84b91953	r-3e664750-2	refuter	agree	
+2026-12-10T09:32:14Z	signed-shortcut-lost|0x386f90eb964a477498b528a39d9405e73ed4032b	r-386f90eb	refuter	agree	
+2026-12-10T09:32:18Z	7702-own-key-only|0x18f37d95ba12a8bf00747eadc9f7bf8de0f9dea9	a-18f37d95	author	finding	candidate INFORMATIONAL PQ-20 as contract-18f37d95-7702-own-key-only
+2026-12-10T09:35:36Z	rotate-signer-before-migrating|0x727bf4baed69265bbafd39f0ab6e508f6fa118a7	r-727bf4ba	refuter	disagree	action: a buyer whose account has code cannot open a trade here (direct createEscrow reverts since this escrow is not allowed in UserStore; signed creation recovers in UserStore), so the card should say the owner Safe must allow the escrow in UserStore before restarting, besides direct pay and openCase
+2026-12-10T09:36:45Z	rotate-signer-before-migrating|0x580b5a3c5be43dec600d44012fd8c06191af2498	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-17: CryptoFaucet pays out only on an operator's ECDSA signature, and the live admin can grant a new operator with grantRole. Author and refuter agree; verify_card accepted.
+2026-12-10T09:36:46Z	signed-shortcut-lost|0x88466e2eab147bcedcc2a5ec8c1b313ac4b50132	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-19: TokenCentre trades accept an order stored with order() or a maker's ECDSA signature, so a migrated maker loses only the signed route. Author and refuter agree; verify_card accepted.
+2026-12-10T09:36:47Z	rotate-signer-before-migrating|0x21c3d6f83f2e59aa1d29f0212faa4e49ba5fe057	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-17: MoreThanBlocks sells only on the stored backend key's signature, and the owner Safe can replace it with setBackendPubkey. Author and refuter agree; verify_card accepted.
+2026-12-10T09:36:48Z	7702-own-key-only|0x0189a12a710bf5d100886b487459266110721955	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-20: an EIP-7702 delegated account whose logic accepts only its own key; it locks only if the account takes that logic as real code. Author and refuter agree; verify_card accepted.
+2026-12-10T09:36:49Z	7702-own-key-only|0x2dd6ffbe3264c69d691f5b6a7e6863a836cfa424	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-20: an EIP-7702 delegated ERC-4337 account whose logic accepts only its own key; it locks only if the account takes that logic as real code. Author and refuter agree; verify_card accepted.
+2026-12-10T09:36:51Z	rotate-signer-before-migrating|0x6c29a6a401836b26b782a2990c973ead5d05e7ae	reader-49	reader	removed	LabGrownBeasts implementation never initialized (owner, signer zero, nothing held); the proxy 0xedc536c6 runs it and was added as its own row. Removal: author and two refuters agree.
+2026-12-10T09:36:52Z	rotate-signer-before-migrating|0xa4e31ce0088965545dc9edfc654a0872d91abb84	reader-49	reader	removed	PointsClaim implementation never initialized (signer, token zero, nothing held); the proxy 0xd88966da runs it and was added as its own row. Removal: author and two refuters agree.
+2026-12-10T09:36:53Z	signed-shortcut-lost|0x3e664750cde8c616e9778b65f107205d84b91953	reader-49	reader	removed	Angle StakeDAO LUSD-3CRV staker implementation locked by its constructor, with no token supply and nothing held; the proxy 0x97f0a795 runs it and was added as its own row. Removal: author and two refuters agree.
+2026-12-10T09:37:30Z	rotate-signer-before-migrating|0x03cbcdc32fe61e6c6a34afe9c766407224a12206	reader-49	author	not-affected	not-affected
+2026-12-10T09:37:30Z	rotate-signer-before-migrating|0xf1938295912ea6dd0679b29ea89a36d233c4b2ed	reader-49	add		The proxy whose EIP-1967 slot names the registrar implementation 0x03cbcdc32fe61e6c6a34afe9c766407224a12206 at block 26,438,999; it has its own verifier and 1,479 minted names. The implementation row is not affected on its own.
+2026-12-10T09:38:28Z	rotate-signer-before-migrating|0x727bf4baed69265bbafd39f0ab6e508f6fa118a7	reader-49	author	finding	confirmed INFORMATIONAL PQ-19 as escrow-727bf4ba-signed-shortcut-lost
+2026-12-10T09:38:34Z	rotate-signer-before-migrating|0x002ac111e97f7618cc684d3f136e2ff2f42b2bd4	r-002ac111	refuter	agree	
+2026-12-10T09:39:25Z	rotate-signer-before-migrating|0x51553818203e38ce0e78e4da05c07ac779ec5b58	r-51553818	refuter	agree	
+2026-12-10T09:39:51Z	signed-shortcut-lost|0x46b2deae6eff3011008ea27ea36b7c27255ddfa9	r-46b2deae	refuter	agree	
+2026-12-10T09:40:19Z	signed-shortcut-lost|0x4bd2009aa41fbb41828668b9143dc59605ad588c	r-4bd2009a	refuter	agree	
+2026-12-10T09:41:34Z	rotate-signer-before-migrating|0x03cbcdc32fe61e6c6a34afe9c766407224a12206	r-03cbcdc3	refuter	agree	
+2026-12-10T09:41:56Z	7702-own-key-only|0x18f37d95ba12a8bf00747eadc9f7bf8de0f9dea9	r-18f37d95	refuter	agree	
+2026-12-10T09:42:23Z	7702-own-key-only|0x32a8cade86d6dadc612ab8cf5e32f50e255af322	r-32a8cade	refuter	agree	
+2026-12-10T09:43:08Z	signed-shortcut-lost|0x326bf896c5f4fb7a03d90caed96001a6da8ef603	r-326bf896	refuter	agree	
+2026-12-10T09:43:13Z	7702-own-key-only|0xb92a51a609e85f8316004a6da9feab4421c01b43	r-b92a51a6	refuter	agree	
+2026-12-10T09:44:30Z	7702-own-key-only|0x0cc45d5520ff41bfca3d4596518c33ebb6876c7e	r-0cc45d55	refuter	agree	
+2026-12-10T09:45:04Z	signed-shortcut-lost|0x386f90eb964a477498b528a39d9405e73ed4032b	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-19: the Pendle LP token's permit is ECDSA-only with no expiry check, so a holder whose account takes real code loses permit but keeps approve. Author and refuter agree; verify_card accepted.
+2026-12-10T09:46:04Z	7702-own-key-only|0x11be02db058af52362233eb394930aec57fba2c0	reader-49	take		
+2026-12-10T09:46:04Z	7702-own-key-only|0x49ffac6cfa7d332576c678f673d3f88cea6a2b09	reader-49	take		
+2026-12-10T09:46:04Z	rotate-signer-before-migrating|0x3bee1e2c80410fe818528572975b97d5356cd19e	reader-49	take		
+2026-12-10T09:46:04Z	rotate-signer-before-migrating|0x653fa8c40b63f51ec1c5e6aab5302c73e6b1b70b	reader-49	take		
+2026-12-10T09:46:04Z	rotate-signer-before-migrating|0x895b09e06617799a93722e10af10ed2ec04050b1	reader-49	take		
+2026-12-10T09:46:04Z	rotate-signer-before-migrating|0xbc1770f42575a2f2edab512e7a733bf0b79f7b82	reader-49	take		
+2026-12-10T09:46:04Z	rotate-signer-before-migrating|0xd848d9bfa2790c2e401e3cc9e8a4ad289f68cccb	reader-49	take		
+2026-12-10T09:46:04Z	rotate-signer-before-migrating|0xe672915d92983b1d642339eaad0ddd0f6807fc74	reader-49	take		
+2026-12-10T09:46:04Z	rotate-signer-before-migrating|0xf6677d29b828747269a7b059967acfbd2531352a	reader-49	take		
+2026-12-10T09:46:04Z	rotate-signer-before-migrating|0xfddecff1d4fb07978efe8155d366a6c473faa7f3	reader-49	take		
+2026-12-10T09:48:57Z	rotate-signer-before-migrating|0x002ac111e97f7618cc684d3f136e2ff2f42b2bd4	r-002ac111-2	refuter	agree	
+2026-12-10T09:49:52Z	rotate-signer-before-migrating|0x653fa8c40b63f51ec1c5e6aab5302c73e6b1b70b	a-653fa8c4	author	finding	confirmed INFORMATIONAL PQ-17 as yoblins-653fa8c4-fixed-signer
+2026-12-10T09:50:05Z	rotate-signer-before-migrating|0x03cbcdc32fe61e6c6a34afe9c766407224a12206	r-03cbcdc3-2	refuter	agree	
+2026-12-10T09:50:57Z	7702-own-key-only|0xb92a51a609e85f8316004a6da9feab4421c01b43	r-b92a51a6-2	refuter	agree	
+2026-12-10T09:52:41Z	7702-own-key-only|0x11be02db058af52362233eb394930aec57fba2c0	a-11be02db	author	finding	candidate INFORMATIONAL PQ-20 as contract-11be02db-7702-own-key-only
+2026-12-10T09:54:05Z	rotate-signer-before-migrating|0xbc1770f42575a2f2edab512e7a733bf0b79f7b82	a-bc1770f4	author	finding	candidate INFORMATIONAL PQ-17 as contract-bc1770f4-rotate-signer-before-migrating
+2026-12-10T09:54:33Z	rotate-signer-before-migrating|0x727bf4baed69265bbafd39f0ab6e508f6fa118a7	r-727bf4ba	refuter	disagree	pattern: opening a trade has no working direct call at the block and the recovered address becomes the participant, so the card is PQ-21 (entry only by one's own signature), not PQ-19, whose reader line 'the direct call still works' contradicts the title
+2026-12-10T09:54:55Z	7702-own-key-only|0x49ffac6cfa7d332576c678f673d3f88cea6a2b09	a-49ffac6c	author	finding	candidate INFORMATIONAL PQ-20 as contract-49ffac6c-7702-own-key-only
+2026-12-10T09:57:23Z	rotate-signer-before-migrating|0xd848d9bfa2790c2e401e3cc9e8a4ad289f68cccb	a-d848d9bf	author	finding	candidate INFORMATIONAL PQ-17 as contract-d848d9bf-rotate-signer-before-migrating
+2026-12-10T09:59:24Z	rotate-signer-before-migrating|0xe672915d92983b1d642339eaad0ddd0f6807fc74	a-e672915d	author	finding	confirmed INFORMATIONAL PQ-17 as nativebridge-e672915d-rotate-signer-before-migrating
+2026-12-10T09:59:35Z	rotate-signer-before-migrating|0x3bee1e2c80410fe818528572975b97d5356cd19e	a-3bee1e2c	author	finding	candidate INFORMATIONAL PQ-17 as contract-3bee1e2c-fixed-signer
+2026-12-10T10:02:09Z	rotate-signer-before-migrating|0x895b09e06617799a93722e10af10ed2ec04050b1	a-895b09e0	author	finding	confirmed INFORMATIONAL PQ-17 as loretests-895b09e0-rotate-signer-before-migrating
+2026-12-10T10:03:16Z	rotate-signer-before-migrating|0xf6677d29b828747269a7b059967acfbd2531352a	a-f6677d29	author	finding	candidate INFORMATIONAL PQ-17 as contract-f6677d29-rotate-signer-before-migrating
+2026-12-10T10:07:25Z	rotate-signer-before-migrating|0xfddecff1d4fb07978efe8155d366a6c473faa7f3	a-fddecff1	author	finding	candidate INFORMATIONAL PQ-17 as contract-fddecff1-rotate-signer-before-migrating
+2026-12-10T10:08:40Z	signed-shortcut-lost|0x46b2deae6eff3011008ea27ea36b7c27255ddfa9	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-19: wethDYDX's permit and signed delegation are ECDSA-only, while approve, delegate and delegateByType still work by direct call. Author and refuter agree; verify_card accepted.
+2026-12-10T10:08:41Z	7702-own-key-only|0x18f37d95ba12a8bf00747eadc9f7bf8de0f9dea9	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-20: an EIP-7702 account whose logic accepts its own key or a validator it registers itself; it locks only if it takes the logic as real code without another validator. Author and refuter agree; verify_card accepted.
+2026-12-10T10:08:43Z	signed-shortcut-lost|0x326bf896c5f4fb7a03d90caed96001a6da8ef603	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-19: WowStrategy's permit is ECDSA-only, and approve still works by direct call. Author and refuter agree; verify_card accepted.
+2026-12-10T10:08:45Z	7702-own-key-only|0x0cc45d5520ff41bfca3d4596518c33ebb6876c7e	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-20: an EIP-7702 account whose withdrawal logic accepts only its own signature or its own call. Author and refuter agree; verify_card accepted.
+2026-12-10T10:08:47Z	rotate-signer-before-migrating|0x51553818203e38ce0e78e4da05c07ac779ec5b58	reader-49	reader	moved	To fixed-signer, INFORMATIONAL PQ-17: each UniVoucher card is redeemed only with an ECDSA signature from the card's own address, set once at creation; the creator can still cancel by direct call. Author and refuter agree; verify_card accepted.
+2026-12-10T10:08:49Z	signed-shortcut-lost|0x4bd2009aa41fbb41828668b9143dc59605ad588c	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-19: a Uniswap V2 style FMC/WETH pair whose permit is ECDSA-only, while approve still works by direct call. Author and refuter agree; verify_card accepted.
+2026-12-10T10:08:51Z	7702-own-key-only|0x32a8cade86d6dadc612ab8cf5e32f50e255af322	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-20: an EIP-7702 account delegated to Rewardy's logic, whose signed paths accept only the account's own key. Author and refuter agree; verify_card accepted.
+2026-12-10T10:08:53Z	rotate-signer-before-migrating|0x002ac111e97f7618cc684d3f136e2ff2f42b2bd4	reader-49	reader	removed	Universal Profile whose isValidSignature asks an owner with code through ERC-1271 and runs ECDSA only for an owner without code; today's owner is a key manager contract. Removal: author and two refuters agree.
+2026-12-10T10:08:54Z	rotate-signer-before-migrating|0x03cbcdc32fe61e6c6a34afe9c766407224a12206	reader-49	reader	removed	Uninitialized Web3Registrar implementation (owner and verifier zero, nothing held); the proxy 0xf1938295 runs it and was added as its own row. Removal: author and two refuters agree.
+2026-12-10T10:08:56Z	7702-own-key-only|0xb92a51a609e85f8316004a6da9feab4421c01b43	reader-49	reader	removed	The SolverAccount EIP-7702 delegate code itself: a deployed contract that no key can sign for, holding nothing; delegating accounts run it at their own addresses. Removal: author and two refuters agree.
+2026-12-10T10:09:29Z	rotate-signer-before-migrating|0x727bf4baed69265bbafd39f0ab6e508f6fa118a7	reader-49	author	finding	confirmed INFORMATIONAL PQ-21 as escrow-727bf4ba-entry-by-own-signature-only
+2026-12-10T10:12:43Z	rotate-signer-before-migrating|0x653fa8c40b63f51ec1c5e6aab5302c73e6b1b70b	r-653fa8c4	refuter	agree	
+2026-12-10T10:13:32Z	rotate-signer-before-migrating|0x727bf4baed69265bbafd39f0ab6e508f6fa118a7	r-727bf4ba	refuter	agree	
+2026-12-10T10:14:12Z	rotate-signer-before-migrating|0xbc1770f42575a2f2edab512e7a733bf0b79f7b82	r-bc1770f4	refuter	agree	
+2026-12-10T10:14:51Z	7702-own-key-only|0x11be02db058af52362233eb394930aec57fba2c0	r-11be02db	refuter	agree	
+2026-12-10T10:15:44Z	rotate-signer-before-migrating|0xd848d9bfa2790c2e401e3cc9e8a4ad289f68cccb	r-d848d9bf	refuter	agree	
+2026-12-10T10:16:41Z	7702-own-key-only|0x49ffac6cfa7d332576c678f673d3f88cea6a2b09	r-49ffac6c	refuter	agree	
+2026-12-10T10:17:18Z	rotate-signer-before-migrating|0xe672915d92983b1d642339eaad0ddd0f6807fc74	r-e672915d	refuter	agree	
+2026-12-10T10:18:48Z	rotate-signer-before-migrating|0xf6677d29b828747269a7b059967acfbd2531352a	r-f6677d29	refuter	agree	
+2026-12-10T10:20:16Z	rotate-signer-before-migrating|0x3bee1e2c80410fe818528572975b97d5356cd19e	r-3bee1e2c	refuter	disagree	action: empty, though the code supports one; it should say: Before moving a packet's signer account to real code, have its creator refund the packet and reopen it with another signer
+2026-12-10T10:20:17Z	rotate-signer-before-migrating|0xfddecff1d4fb07978efe8155d366a6c473faa7f3	r-fddecff1	refuter	agree	
+2026-12-10T10:21:23Z	rotate-signer-before-migrating|0x895b09e06617799a93722e10af10ed2ec04050b1	r-895b09e0	refuter	agree	
+2026-12-10T10:22:12Z	rotate-signer-before-migrating|0x727bf4baed69265bbafd39f0ab6e508f6fa118a7	reader-49	reader	moved	To entry-by-own-signature-only, INFORMATIONAL PQ-21: a paused escrow where buyers open trades only with their own ECDSA signature (recovered by the UserStore), since the UserStore does not allow this escrow's direct path; the owner Safe can allow it with setAllowedContract. The author first filed it as PQ-19; refuters corrected the action and then the pattern; the final card has a refuter's agreement and verify_card's acceptance.
+2026-12-10T10:25:04Z	rotate-signer-before-migrating|0x3bee1e2c80410fe818528572975b97d5356cd19e	reader-49	author	finding	candidate INFORMATIONAL PQ-17 as contract-3bee1e2c-fixed-signer
+2026-12-10T10:31:50Z	rotate-signer-before-migrating|0x3bee1e2c80410fe818528572975b97d5356cd19e	r-3bee1e2c	refuter	agree	
+2026-12-10T10:33:04Z	rotate-signer-before-migrating|0x653fa8c40b63f51ec1c5e6aab5302c73e6b1b70b	reader-49	reader	moved	To fixed-signer, INFORMATIONAL PQ-17: Yoblins' allow-list mint needs the signer set only in the constructor; the phase is off but the live owner can reopen it. Author and refuter agree; verify_card accepted.
+2026-12-10T10:33:06Z	7702-own-key-only|0x11be02db058af52362233eb394930aec57fba2c0	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-20: an EIP-7702 account whose delegate accepts only signatures that recover to the account itself, or its own calls. Author and refuter agree; verify_card accepted.
+2026-12-10T10:33:08Z	7702-own-key-only|0x49ffac6cfa7d332576c678f673d3f88cea6a2b09	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-20: an EIP-7702 trading account whose batch runs only on the account's own signature. Author and refuter agree; verify_card accepted.
+2026-12-10T10:33:10Z	rotate-signer-before-migrating|0x895b09e06617799a93722e10af10ed2ec04050b1	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-17: Loretests' presale needs the stored signer, which the live owner can replace with setSigner. Author and refuter agree; verify_card accepted.
+2026-12-10T10:33:12Z	rotate-signer-before-migrating|0xbc1770f42575a2f2edab512e7a733bf0b79f7b82	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-17: vault payouts to solvers need an admin's ECDSA signature, and admins can grant the role to a new key. Author and refuter agree; verify_card accepted.
+2026-12-10T10:33:14Z	rotate-signer-before-migrating|0xd848d9bfa2790c2e401e3cc9e8a4ad289f68cccb	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-17: reward claims need the signer in slot 1, which the live owner can replace with setSigner. Author and refuter agree; verify_card accepted.
+2026-12-10T10:33:15Z	rotate-signer-before-migrating|0xe672915d92983b1d642339eaad0ddd0f6807fc74	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-17: NativeBridge refunds need a market maker key and a backend key, and the 3-of-5 owner Safe can authorise new ones. Author and refuter agree; verify_card accepted.
+2026-12-10T10:33:17Z	rotate-signer-before-migrating|0xf6677d29b828747269a7b059967acfbd2531352a	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-17: purchases need owner()'s ECDSA signature, and the owner can transfer ownership. Author and refuter agree; verify_card accepted.
+2026-12-10T10:33:19Z	rotate-signer-before-migrating|0x3bee1e2c80410fe818528572975b97d5356cd19e	reader-49	reader	moved	To fixed-signer, INFORMATIONAL PQ-17: each red packet's signer is set at creation and nothing changes it; the signer can refund to the creator, who can reopen with another signer. The refuter asked for an action; the author found the signer, not the creator, refunds (simulated), and a second refuter and verify_card accepted it.
+2026-12-10T10:34:47Z	rotate-signer-before-migrating|0xfddecff1d4fb07978efe8155d366a6c473faa7f3	reader-49	author	finding	confirmed INFORMATIONAL PQ-17 as transactaiescrowv5-fddecff1-rotate-signer-before-migrating
+2026-12-10T10:37:48Z	rotate-signer-before-migrating|0xfddecff1d4fb07978efe8155d366a6c473faa7f3	r-fddecff1	refuter	disagree	whose: the $6 is executor payouts (0.002634 ETH) plus protocol fees for the treasury (0.000866 ETH), with no open deposit; it should say mixed, not users'
+2026-12-10T10:39:27Z	rotate-signer-before-migrating|0xfddecff1d4fb07978efe8155d366a6c473faa7f3	reader-49	author	finding	confirmed INFORMATIONAL PQ-17 as transactaiescrowv5-fddecff1-rotate-signer-before-migrating
+2026-12-10T10:41:16Z	rotate-signer-before-migrating|0xfddecff1d4fb07978efe8155d366a6c473faa7f3	r-fddecff1	refuter	agree	
+2026-12-10T10:41:46Z	rotate-signer-before-migrating|0xfddecff1d4fb07978efe8155d366a6c473faa7f3	reader-49	reader	re-rated	LOW to INFORMATIONAL PQ-17: TransactAIEscrowV5 accepts proof submissions only on the fee-saver key's ECDSA signature while one is set, and the live owner can set a new key or disable the check after 7 days. verify_card first rejected the card for calling verified code unverified, then the refuter corrected whose to mixed; the final card has a refuter's agreement and verify_card's acceptance.
+2026-12-10T10:42:23Z	7702-own-key-only|0x0189a12a710bf5d100886b487459266110721955	reader-49	file	re-rated	findings/contract-0189a12a-7702-own-key-only.md
+2026-12-10T10:42:23Z	7702-own-key-only|0x0cc45d5520ff41bfca3d4596518c33ebb6876c7e	reader-49	file	re-rated	findings/contract-0cc45d55-7702-own-key-only.md
+2026-12-10T10:42:23Z	7702-own-key-only|0x11be02db058af52362233eb394930aec57fba2c0	reader-49	file	re-rated	findings/contract-11be02db-7702-own-key-only.md
+2026-12-10T10:42:23Z	7702-own-key-only|0x18f37d95ba12a8bf00747eadc9f7bf8de0f9dea9	reader-49	file	re-rated	findings/contract-18f37d95-7702-own-key-only.md
+2026-12-10T10:42:23Z	7702-own-key-only|0x2dd6ffbe3264c69d691f5b6a7e6863a836cfa424	reader-49	file	re-rated	findings/contract-2dd6ffbe-7702-own-key-only.md
+2026-12-10T10:42:23Z	7702-own-key-only|0x32a8cade86d6dadc612ab8cf5e32f50e255af322	reader-49	file	re-rated	findings/contract-32a8cade-7702-own-key-only.md
+2026-12-10T10:42:23Z	7702-own-key-only|0x49ffac6cfa7d332576c678f673d3f88cea6a2b09	reader-49	file	re-rated	findings/contract-49ffac6c-7702-own-key-only.md
+2026-12-10T10:42:23Z	7702-own-key-only|0xb92a51a609e85f8316004a6da9feab4421c01b43	reader-49	file	removed	findings/solveraccount-b92a51a6-7702-own-key-only.md
+2026-12-10T10:42:23Z	rotate-signer-before-migrating|0x002ac111e97f7618cc684d3f136e2ff2f42b2bd4	reader-49	file	removed	findings/universalprofileinit-002ac111-rotate-signer-before-migrating.md
+2026-12-10T10:42:23Z	rotate-signer-before-migrating|0x03cbcdc32fe61e6c6a34afe9c766407224a12206	reader-49	file	removed	findings/web3registrar-03cbcdc3-rotate-signer-before-migrating.md
+2026-12-10T10:42:23Z	rotate-signer-before-migrating|0x21c3d6f83f2e59aa1d29f0212faa4e49ba5fe057	reader-49	file	re-rated	findings/morethanblocks-21c3d6f8-rotate-signer-before-migrating.md
+2026-12-10T10:42:23Z	rotate-signer-before-migrating|0x3bee1e2c80410fe818528572975b97d5356cd19e	reader-49	file	moved	findings/contract-3bee1e2c-fixed-signer.md
+2026-12-10T10:42:23Z	rotate-signer-before-migrating|0x51553818203e38ce0e78e4da05c07ac779ec5b58	reader-49	file	moved	findings/univoucher-51553818-fixed-signer.md
+2026-12-10T10:42:23Z	rotate-signer-before-migrating|0x580b5a3c5be43dec600d44012fd8c06191af2498	reader-49	file	re-rated	findings/cryptofaucet-580b5a3c-rotate-signer-before-migrating.md
+2026-12-10T10:42:23Z	rotate-signer-before-migrating|0x653fa8c40b63f51ec1c5e6aab5302c73e6b1b70b	reader-49	file	moved	findings/yoblins-653fa8c4-fixed-signer.md
+2026-12-10T10:42:23Z	rotate-signer-before-migrating|0x6c29a6a401836b26b782a2990c973ead5d05e7ae	reader-49	file	removed	findings/labgrownbeasts-6c29a6a4-rotate-signer-before-migrating.md
+2026-12-10T10:42:23Z	rotate-signer-before-migrating|0x727bf4baed69265bbafd39f0ab6e508f6fa118a7	reader-49	file	moved	findings/escrow-727bf4ba-entry-by-own-signature-only.md
+2026-12-10T10:42:23Z	rotate-signer-before-migrating|0x895b09e06617799a93722e10af10ed2ec04050b1	reader-49	file	re-rated	findings/loretests-895b09e0-rotate-signer-before-migrating.md
+2026-12-10T10:42:23Z	rotate-signer-before-migrating|0xa4e31ce0088965545dc9edfc654a0872d91abb84	reader-49	file	removed	findings/a4e31ce0-rotate-signer-before-migrating.md
+2026-12-10T10:42:23Z	rotate-signer-before-migrating|0xbc1770f42575a2f2edab512e7a733bf0b79f7b82	reader-49	file	re-rated	findings/contract-bc1770f4-rotate-signer-before-migrating.md
+2026-12-10T10:42:23Z	rotate-signer-before-migrating|0xd848d9bfa2790c2e401e3cc9e8a4ad289f68cccb	reader-49	file	re-rated	findings/contract-d848d9bf-rotate-signer-before-migrating.md
+2026-12-10T10:42:23Z	rotate-signer-before-migrating|0xe672915d92983b1d642339eaad0ddd0f6807fc74	reader-49	file	re-rated	findings/nativebridge-e672915d-rotate-signer-before-migrating.md
+2026-12-10T10:42:23Z	rotate-signer-before-migrating|0xf6677d29b828747269a7b059967acfbd2531352a	reader-49	file	re-rated	findings/contract-f6677d29-rotate-signer-before-migrating.md
+2026-12-10T10:42:23Z	rotate-signer-before-migrating|0xfddecff1d4fb07978efe8155d366a6c473faa7f3	reader-49	file	re-rated	findings/transactaiescrowv5-fddecff1-rotate-signer-before-migrating.md
+2026-12-10T10:42:23Z	signed-shortcut-lost|0x326bf896c5f4fb7a03d90caed96001a6da8ef603	reader-49	file	re-rated	findings/contract-326bf896-signed-shortcut-lost.md
+2026-12-10T10:42:23Z	signed-shortcut-lost|0x386f90eb964a477498b528a39d9405e73ed4032b	reader-49	file	re-rated	findings/pendlemarketv3-386f90eb-signed-shortcut-lost.md
+2026-12-10T10:42:23Z	signed-shortcut-lost|0x3e664750cde8c616e9778b65f107205d84b91953	reader-49	file	removed	findings/stakedaolusdv3crvstaker-3e664750-signed-shortcut-lost.md
+2026-12-10T10:42:23Z	signed-shortcut-lost|0x46b2deae6eff3011008ea27ea36b7c27255ddfa9	reader-49	file	re-rated	findings/wrappedethereumdydxtoken-46b2deae-signed-shortcut-lost.md
+2026-12-10T10:42:23Z	signed-shortcut-lost|0x4bd2009aa41fbb41828668b9143dc59605ad588c	reader-49	file	re-rated	findings/contract-4bd2009a-signed-shortcut-lost.md
+2026-12-10T10:42:23Z	signed-shortcut-lost|0x88466e2eab147bcedcc2a5ec8c1b313ac4b50132	reader-49	file	re-rated	findings/tokencentre-88466e2e-signed-shortcut-lost.md
