@@ -15,8 +15,8 @@ contract:
   name: "Hull"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x40b92cdc6588649a954c7d148b53b4bb4962d8a1#code
+  code: verified
+  code_url: https://etherscan.io/address/0xb47e03c9b3634af85403d877dabee8a65525d982#code
   proxy_of: "0xb47e03c9b3634af85403d877dabee8a65525d982"
   copies: 1
   family:
@@ -239,6 +239,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Hull queue() takes any two of three signatures (Hull.sol line 30, 511), the passkey checked by WebAuthn P-256; no admin or upgrade; a forged passkey alone moves nothing: LOW per #209"
   claims: "6415c20236e863a3a65970ba914bf678b14192df883fa3a30f9519783ae3d8aa"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0xb47e03c9, verified on Sourcify or Blockscout (#1114)"
+  claims: "cf450d177b3243bc00efb7116ac83c9b6f25c88bb20d89154f50fd894e09e4b0"
 related: []
 ---
 
@@ -270,3 +276,4 @@ The address is a 44-byte clone of Hull 0xb47e03c9b3634af85403d877dabee8a65525d98
 - 2026-12-09: re-rated from MEDIUM to LOW by the lead's ruling on #209 (classical-exposure, step 3): a classical attacker who derives the passkey still needs a second signer of three, so nothing can be taken through the passkey alone.
 - 2026-12-09: the team is not established from verified source or the chain; contract.project stays empty (lead's ruling on #209).
 - 2026-12-09: confirmed for #710 by a participant other than the finder (parithosh:01a257ba-645f).
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.

@@ -15,8 +15,8 @@ contract:
   address: '0x367b3f1a56970628fe9318c721506bb6ca3475ea'
   name: RobotLiability
   project: robonomics
-  code: verified
-  code_url: https://etherscan.io/address/0x367b3f1a56970628fe9318c721506bb6ca3475ea#code
+  code: bytecode
+  code_url: https://etherscan.io/address/0x02b133a8daa10f1ce6e3a75dc93959c0cfbc7bc2#code
   proxy_of: '0x02b133a8daa10f1ce6e3a75dc93959c0cfbc7bc2'
   copies: 135
   family: 9e04da3166ca3afd031b75e71bee60e8
@@ -133,6 +133,12 @@ reviews:
     finalize sends the WETH). Refuter: every part holds; could not check breaks-by-itself (a fixed gas forward in
     the library). Reader disassembled the library (5,158 bytes): all five CALLs forward GAS, no constant gas operand,
     so nothing breaks by itself. The other 134 copies are not covered by this card.'
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of '0x02b133a, not verified on Sourcify or Blockscout (#1114)"
+  claims: "3ce12148f25974e02cc5eae0dd90f8ebeb5bf1446383faa5a9aba7061219be42"
 related: []
 ---
 
@@ -165,3 +171,4 @@ RobotLiability is a light contract: its fallback delegatecalls the library addre
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.

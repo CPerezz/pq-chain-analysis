@@ -15,8 +15,8 @@ contract:
   name:
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0xcce0416949282a3c9d0865aabb10cf18ca7f6f18#code
+  code: verified
+  code_url: https://etherscan.io/address/0x2df7dcf4d19a7924e00ae96629cc1d1261670eee#code
   proxy_of: "0x2df7dcf4d19a7924e00ae96629cc1d1261670eee"
   copies: 1
   family: "0xd73decc05e33a0c746d08a72b5a8e1eb0ff4599dd557b45a7cc4462053862d38"
@@ -71,6 +71,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: what holds: the Solady permit recovers the owner with ecrecover (permit-src); approve is a direct call (approve-src), so holders keep the direct path"
   claims: "551fc963888fa609bcbdda5528a0be792f5723f95bca247b7c1cef16aa2fe11a"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0x2df7dcf4, verified on Sourcify or Blockscout (#1114)"
+  claims: "fb38940f23d0af8ecc6439757ba2e0a28c881af98a88973be5adfa0020676f67"
 related: []
 ---
 
@@ -99,3 +105,4 @@ The account is an EIP-1167-style clone of ERC20T 0x2df7dcf4d19a7924e00ae96629cc1
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.

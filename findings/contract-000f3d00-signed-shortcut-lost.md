@@ -15,8 +15,8 @@ contract:
   name: "Multisig"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x000f3d00ba48baa5536a77f15b31709d437f2db2#code
+  code: verified
+  code_url: https://etherscan.io/address/0xd54cb65224410f3ff97a8e72f363f224419f4fb0#code
   proxy_of: "0xd54cb65224410f3ff97a8e72f363f224419f4fb0"
   copies: 12
   family: "0xca195fdffa34ca3a8a52cd236d6b8f61524860ba674e31623d34b4b5be72f183"
@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: execute recovers v=27/28 slots by ecrecover; a v=0 slot accepts the owner as caller or a prior approve, which is an unsigned owner call; checked on chain."
   claims: "be536195071fa7665619d8fa865be74d690ae533b7cd0ce1a773f448591bc932"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0xd54cb652, verified on Sourcify or Blockscout (#1114)"
+  claims: "b716a8fa9d14ff55fe066f3c449da964e656e6adac688fb85988b564b18e664c"
 related: []
 ---
 
@@ -206,3 +212,4 @@ The address is a 45-byte minimal-proxy clone whose embedded target is Multisig 0
 ### History
 
 - 2026-12-09: filed as the parent of a post-snapshot family, from the verified source and reads at block 26,590,000.
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
