@@ -4,7 +4,7 @@ format: 2
 title: Bering lockbox releases locked XAUt on three of five oracles' ECDSA signatures
 status: candidate
 severity: MEDIUM
-justification: Forged oracle keys release the locked XAUt; the owner can still replace the oracles or migrate the tokens out.
+justification: Forged oracle keys release the locked XAUt; the fix is the owner moving it to a new lockbox with emergencyMigrate.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -175,7 +175,7 @@ This lockbox holds XAUt that users lock to bridge to Liquid, and releases it aft
 
 ### Mechanism
 
-releaseAfterLiquidBurn (BeringBridgeLockbox.sol 141-167) is open to anyone. It refuses a used burn outpoint and an amount above the balance, builds a digest of the burn outpoint, amount and recipient, and calls _verify3of5, which recovers each signature with OpenZeppelin ECDSA and counts distinct matches against the five oracles; three release the tokens. The release is not tied to a lock record. The owner, an account without code, can replace the oracles (setOracles) and move tokens to a new lockbox (emergencyMigrate, 175-182). Rated MEDIUM (exposure rubric, step 3): no upgrade, but the owner can still replace the oracles (setOracles) and move the tokens to a new lockbox (emergencyMigrate); users have no withdrawal without signatures.
+releaseAfterLiquidBurn (BeringBridgeLockbox.sol 141-167) is open to anyone. It refuses a used burn outpoint and an amount above the balance, builds a digest of the burn outpoint, amount and recipient, and calls _verify3of5, which recovers each signature with OpenZeppelin ECDSA and counts distinct matches against the five oracles; three release the tokens. The release is not tied to a lock record. The owner, an account without code, can replace the oracles (setOracles) and move tokens to a new lockbox (emergencyMigrate, 175-182). Rated MEDIUM (exposure rubric, step 3): no upgrade, and setOracles installs only other ECDSA keys; the fix is a new lockbox that the owner moves the XAUt to with emergencyMigrate. Users have no withdrawal without signatures.
 
 ### Checks
 

@@ -4,7 +4,7 @@ format: 2
 title: HASHI bridge releases and mints tokens on its peers' ECDSA signatures
 status: candidate
 severity: MEDIUM
-justification: Forged peer keys take the funds and mint tokens; the peers can still sign shutDownAndMigrate to move everything out.
+justification: Forged peer keys take the funds and mint tokens; the fix is the peers signing shutDownAndMigrate to a new contract.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -139,6 +139,7 @@ checks:
   for:
   - evidence-3
   - action
+  - justification
 - id: no-proxy
   storage: '0x313416870a4da6f12505a550b67bb73c8e21d5d3'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
@@ -170,7 +171,7 @@ The HASHI bridge holds tokens and ETH sent to the SORA side and mints SORA's tok
 
 ### Mechanism
 
-receiveByEthereumAssetAddress (Bridge.sol 491-533) and receiveBySidechainAssetId (546-588) are open to anyone, require shouldBeInitialized and an unused txHash, and call checkSignatures (598-642), which recovers each signature with ecrecover (recoverAddress, 652-668) and needs peersCount - (peersCount - 1) / 3 distinct peers: 3 of 3 at the block. The first pays held ERC-20 or ETH; the second calls mintTokens on the registered token. The peer set changes only by addPeerByPeer and removePeerByPeer, again on peer signatures, so new ECDSA keys do not help. prepareForMigration and shutDownAndMigrate (199-283), on peer signatures, hand the tokens' ownership and the funds to a new contract. Rated MEDIUM (exposure rubric, step 3): no upgrade, but the peers can rotate themselves (addPeerByPeer, removePeerByPeer) and sign shutDownAndMigrate to move the funds and token ownership to a new contract; users have no withdrawal of their own.
+receiveByEthereumAssetAddress (Bridge.sol 491-533) and receiveBySidechainAssetId (546-588) are open to anyone, require shouldBeInitialized and an unused txHash, and call checkSignatures (598-642), which recovers each signature with ecrecover (recoverAddress, 652-668) and needs peersCount - (peersCount - 1) / 3 distinct peers: 3 of 3 at the block. The first pays held ERC-20 or ETH; the second calls mintTokens on the registered token. The peer set changes only by addPeerByPeer and removePeerByPeer, again on peer signatures, so new ECDSA keys do not help. prepareForMigration and shutDownAndMigrate (199-283), on peer signatures, hand the tokens' ownership and the funds to a new contract. Rated MEDIUM (exposure rubric, step 3): no upgrade, and rotating peers installs only other ECDSA keys; the fix is a new contract that the peers move the funds and token ownership to by signing shutDownAndMigrate. Users have no withdrawal of their own.
 
 ### Checks
 

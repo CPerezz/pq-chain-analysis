@@ -4,7 +4,7 @@ format: 2
 title: Bridge pays relays and liquidity withdrawals on its signers' ECDSA signatures
 status: candidate
 severity: MEDIUM
-justification: A forged signer key pays out the liquidity; the owner can still reset the signers and the signers can update themselves.
+justification: A forged signer key pays out the liquidity; the fix is the signer key signing the funds out to a new contract.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -127,7 +127,6 @@ checks:
   for:
   - evidence-3
   - notes
-  - justification
 - id: update
   source: '0xc578cbaf5a411dfa9f0d227f97dadaa4074ad062'
   file: contracts/Signers.sol
@@ -220,7 +219,7 @@ This bridge holds liquidity providers' tokens and pays relays and withdrawals on
 
 ### Mechanism
 
-relay (Bridge.sol 66-113) and withdraw (Pool.sol 88-111) call verifySigs (Signers.sol), which requires the given signer and power lists to hash to ssHash, recovers each signature with OpenZeppelin ECDSA (line 98) and requires two thirds of the total power plus one. ssHash at the block is that of one signer, 0xa58988e4, power 1e22. Both then pay the token and amount named in the signed message to its receiver. updateSigners (signed by the current set) and resetSigners (owner, after a notice of 0 seconds) install new ECDSA signers; neither changes the scheme. The bridge is not paused, and its last signed withdrawal is at block 15,066,983. Rated MEDIUM (exposure rubric, step 3): no upgrade, but the live owner can reset the signers (resetSigners after a 0-second notice) and the signers can install a new set (updateSigners) or sign withdrawals to a new contract; liquidity providers have no withdrawal without signatures.
+relay (Bridge.sol 66-113) and withdraw (Pool.sol 88-111) call verifySigs (Signers.sol), which requires the given signer and power lists to hash to ssHash, recovers each signature with OpenZeppelin ECDSA (line 98) and requires two thirds of the total power plus one. ssHash at the block is that of one signer, 0xa58988e4, power 1e22. Both then pay the token and amount named in the signed message to its receiver. updateSigners (signed by the current set) and resetSigners (owner, after a notice of 0 seconds) install new ECDSA signers; neither changes the scheme. The bridge is not paused, and its last signed withdrawal is at block 15,066,983. Rated MEDIUM (exposure rubric, step 3): no upgrade, and resetSigners and updateSigners install only other ECDSA keys; the fix is a new contract that the signer key moves the liquidity to by signing withdrawals to it. Liquidity providers have no withdrawal without signatures.
 
 ### Checks
 

@@ -4,7 +4,7 @@ format: 2
 title: Bridge pays withdrawals on two of three validators' ECDSA hot-key signatures
 status: candidate
 severity: MEDIUM
-justification: Forged validator and relayer keys pay out deposits; cold-key signatures through the owner can still replace validators.
+justification: Forged validator and relayer keys pay out deposits; the fix is validators and a relayer moving funds to a new bridge.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -125,7 +125,6 @@ checks:
   for:
   - evidence-3
   - notes
-  - justification
 - id: owner
   call: '0xf15e150a8d4685b6466b2d07b644635ccfca8b11'
   fn: owner()(address)
@@ -192,7 +191,7 @@ This bridge holds users' deposits. A withdrawal is requested with ECDSA signatur
 
 ### Mechanism
 
-requestWithdraw (Bridge.sol 694-748) builds an EIP-712 digest and calls _checkForQuorum (864-930) with hot keys: each signature recovered with ECDSA.recover (890), matched to a validator's hot key, until 3 x weight >= 2 x total (three validators of weight 1,000,000). finalizeWithdraw (755-787) is whenNotPaused and onlyRelayer and pays after DISPUTE_PERIOD; disputeWithdrawal (513-) lets a disputer stop a pending one, and emergencyPause stops the bridge, which needs someone watching. Relayers and validators are ECDSA keys, set by the owner contract and by cold-key signatures. Rated MEDIUM (exposure rubric, step 3): no upgrade, but the owner contract, with a quorum of cold-key signatures, can still replace the validators (updateValidatorSet), and the owner sets relayers; users have no withdrawal without signatures.
+requestWithdraw (Bridge.sol 694-748) builds an EIP-712 digest and calls _checkForQuorum (864-930) with hot keys: each signature recovered with ECDSA.recover (890), matched to a validator's hot key, until 3 x weight >= 2 x total (three validators of weight 1,000,000). finalizeWithdraw (755-787) is whenNotPaused and onlyRelayer and pays after DISPUTE_PERIOD; disputeWithdrawal (513-) lets a disputer stop a pending one, and emergencyPause stops the bridge, which needs someone watching. Relayers and validators are ECDSA keys, set by the owner contract and by cold-key signatures. Rated MEDIUM (exposure rubric, step 3): no upgrade, and a new validator set is again ECDSA; the fix is a new bridge that two hot validators and a relayer move the deposits to by signed withdrawals. Users have no withdrawal without signatures.
 
 ### Checks
 

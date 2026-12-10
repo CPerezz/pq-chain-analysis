@@ -4,7 +4,7 @@ format: 2
 title: BridgeVault pays redeems on three of four signers' ECDSA signatures
 status: candidate
 severity: MEDIUM
-justification: Forging three signer keys redeems the locked tokens; its timelock owner can still add and remove signers and set k.
+justification: Forging three signer keys redeems the locked tokens; the fix is three signers redeeming the funds into a new vault.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -109,7 +109,6 @@ checks:
   for:
   - evidence-3
   - notes
-  - justification
 - id: setk
   source: '0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b'
   file: contracts/BridgeVault.sol
@@ -178,7 +177,7 @@ BridgeVault holds tokens users lock to bridge out and pays a redeem when three o
 
 ### Mechanism
 
-redeem (BridgeVault.sol 77-125) builds an eth-signed hash of amount, recipient, burn id, token and chain id, recovers each signature with ECDSA.recover (97), counts a stored signer once (99), requires k (117), marks the burn id executed and pays the recipient less the fee (122). paused() is false at the block. The owner, timelock 0x99d3cf6a (172,800 s), whose proposer and executor is a 1-of-1 Safe, can add and remove signers and set k, all ECDSA. Rated MEDIUM (exposure rubric, step 3): no upgrade, but the timelock owner can still add and remove signers and set k, and the signers can redeem the funds to a new vault; users have no withdrawal without signatures.
+redeem (BridgeVault.sol 77-125) builds an eth-signed hash of amount, recipient, burn id, token and chain id, recovers each signature with ECDSA.recover (97), counts a stored signer once (99), requires k (117), marks the burn id executed and pays the recipient less the fee (122). paused() is false at the block. The owner, timelock 0x99d3cf6a (172,800 s), whose proposer and executor is a 1-of-1 Safe, can add and remove signers and set k, all ECDSA. Rated MEDIUM (exposure rubric, step 3): no upgrade, and the timelock owner can install only other ECDSA signers; the fix is a new vault that three signers move the funds to by signing redeems to it. Users have no withdrawal without signatures.
 
 ### Checks
 

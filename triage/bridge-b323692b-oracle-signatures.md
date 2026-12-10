@@ -4,7 +4,7 @@ format: 2
 title: TON bridge unlocks locked tokens on six of nine oracles' ECDSA signatures
 status: candidate
 severity: MEDIUM
-justification: Forged oracle keys unlock the locked tokens; the oracles can still vote in a new set and unlock the funds elsewhere.
+justification: Forged oracle keys unlock the locked tokens; the fix is six oracles signing the tokens out to a new bridge.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -103,7 +103,6 @@ checks:
   for:
   - evidence-3
   - notes
-  - justification
 - id: lock
   source: '0xb323692b6d4db96af1f52e4499a2bd0ded9af3c5'
   file: contracts/Bridge.sol
@@ -162,7 +161,7 @@ This bridge holds tokens users lock to receive wrapped tokens on TON. unlock pay
 
 ### Mechanism
 
-unlock (Bridge.sol 101-110) is open to anyone. _generalVote (51-70) needs (2n+2)/3 signatures, six of the nine oracles at the block, sorted by signer, each an oracle, each checked by checkSignature (SignatureChecker.sol 7-39) with a plain ecrecover; the digest is then marked finished and the voted amount paid. allowLock and disabledTokens gate only lock, not unlock. voteForNewOracleSet (112-121), voteForSwitchLock and voteForDisableToken take the same vote, so the oracles can replace one another but not the signature scheme. Rated MEDIUM (exposure rubric, step 3): no upgrade, but the oracles can vote in a new set (voteForNewOracleSet) and sign unlocks that move the held tokens to a new bridge; users have no withdrawal of their own.
+unlock (Bridge.sol 101-110) is open to anyone. _generalVote (51-70) needs (2n+2)/3 signatures, six of the nine oracles at the block, sorted by signer, each an oracle, each checked by checkSignature (SignatureChecker.sol 7-39) with a plain ecrecover; the digest is then marked finished and the voted amount paid. allowLock and disabledTokens gate only lock, not unlock. voteForNewOracleSet (112-121), voteForSwitchLock and voteForDisableToken take the same vote, so the oracles can replace one another but not the signature scheme. Rated MEDIUM (exposure rubric, step 3): no upgrade, and a new oracle set is again ECDSA; the fix is a new bridge that six oracles move the held tokens to by signing unlocks to it. Users have no withdrawal of their own.
 
 ### Checks
 

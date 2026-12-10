@@ -4,7 +4,7 @@ format: 2
 title: WETH bridge pays transfers on its three relayers' ECDSA signatures
 status: candidate
 severity: MEDIUM
-justification: Forging the three relayer keys pays out the WETH; its manager Safe can still replace the relayers.
+justification: Forging the three relayer keys pays out the WETH; the fix is the relayers signing it out to a new bridge.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -122,7 +122,6 @@ checks:
   for:
   - evidence-3
   - notes
-  - justification
 - id: mgr
   call: '0x1b2322a56f43dbdcb19fcd97527eeb734eeed119'
   fn: hasRole(bytes32,address)(bool)
@@ -173,7 +172,7 @@ This bridge holds WETH that users send to other chains and pays transfers arrivi
 
 ### Mechanism
 
-The address is an EIP-1167 clone of BridgeAssistTransferUpgradeable. fulfill (lines 2557-2616) is whenNotPaused, refuses an unsupported source chain and a used nonce, recovers each non-empty signature with ECDSA.recover (2858) and reverts unless it equals relayers[i] (2579), requires relayerConsensusThreshold (3 of 3 at the block), and pays amount x exchangeRate less the fee through _afterFulfill (3288). setRelayers (2660-2687, MANAGER_ROLE, a 2-of-4 Safe) replaces the relayers with other ECDSA keys. Rated MEDIUM (exposure rubric, step 3): the clone cannot be upgraded, but the manager Safe can still replace the relayers and threshold (setRelayers); users have no withdrawal without signatures.
+The address is an EIP-1167 clone of BridgeAssistTransferUpgradeable. fulfill (lines 2557-2616) is whenNotPaused, refuses an unsupported source chain and a used nonce, recovers each non-empty signature with ECDSA.recover (2858) and reverts unless it equals relayers[i] (2579), requires relayerConsensusThreshold (3 of 3 at the block), and pays amount x exchangeRate less the fee through _afterFulfill (3288). setRelayers (2660-2687, MANAGER_ROLE, a 2-of-4 Safe) replaces the relayers with other ECDSA keys. Rated MEDIUM (exposure rubric, step 3): the clone cannot be upgraded, and setRelayers installs only other ECDSA keys; the fix is a new bridge that the three relayers move the WETH to by signing transfers to it. Users have no withdrawal without signatures.
 
 ### Checks
 

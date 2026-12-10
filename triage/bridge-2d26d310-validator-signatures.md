@@ -4,7 +4,7 @@ format: 2
 title: Bridge pays withdrawals signed by two thirds of its validators' ECDSA keys
 status: candidate
 severity: MEDIUM
-justification: Forged validator keys pay out the deposits; the validators can still sign a new validator set.
+justification: Forged validator keys pay out deposits; the fix is the validators signing the funds out to a new bridge.
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -117,7 +117,6 @@ checks:
   says: the hot validators can sign a new validator set
   for:
   - evidence-3
-  - justification
 - id: finalizer
   source: '0x2d26d31052c7d4696b6522a5f680b2c3dfc7bd61'
   file: contracts/Bridge.sol
@@ -192,7 +191,7 @@ This bridge holds users' deposits. A withdrawal needs validators with over two t
 
 ### Mechanism
 
-requestWithdrawal (Bridge.sol 351-411, through batchedRequestWithdrawals 413-433, open to anyone) checks the message is unused and calls checkValidatorSignatures (518-566), which walks the active hot set and recovers signatures in order with a plain ecrecover (Signature.sol 37-42) until 3 x power > 2 x total; five validators, powers 200, 200, 200, 200 and 1, so three suffice. batchedFinalizeWithdrawals (477-485) needs a finalizer as sender and pays each request whose dispute period (60 s) has passed. A locker can pause the bridge within that window (voteEmergencyLock, threshold 1) and the cold set can invalidate withdrawals, which needs someone to watch. The same hot set adds a finalizer (modifyFinalizer, 748-780), so it needs no other key. Validator, locker and finalizer changes are signed by the hot or cold validator sets, all ECDSA. Rated MEDIUM (exposure rubric, step 3): no upgrade, but the hot validators can sign a new validator set (updateValidatorSet, 575-602) or withdrawals to a new bridge; users have no withdrawal without signatures.
+requestWithdrawal (Bridge.sol 351-411, through batchedRequestWithdrawals 413-433, open to anyone) checks the message is unused and calls checkValidatorSignatures (518-566), which walks the active hot set and recovers signatures in order with a plain ecrecover (Signature.sol 37-42) until 3 x power > 2 x total; five validators, powers 200, 200, 200, 200 and 1, so three suffice. batchedFinalizeWithdrawals (477-485) needs a finalizer as sender and pays each request whose dispute period (60 s) has passed. A locker can pause the bridge within that window (voteEmergencyLock, threshold 1) and the cold set can invalidate withdrawals, which needs someone to watch. The same hot set adds a finalizer (modifyFinalizer, 748-780), so it needs no other key. Validator, locker and finalizer changes are signed by the hot or cold validator sets, all ECDSA. Rated MEDIUM (exposure rubric, step 3): no upgrade, and a new validator set is again ECDSA; the fix is a new bridge that the hot validators and a finalizer move the funds to by signed withdrawals. Users have no withdrawal without signatures.
 
 ### Checks
 
