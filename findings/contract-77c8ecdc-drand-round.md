@@ -185,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the settle's only modulo takes the checked round value by totalTickets and the same call pays PrizePaid; the six proxy slots are empty and nothing upgrades it"
   claims: "f50121a8309eccd29f2439929b45f10a710948bf64e3d55115d68e4964aedfe8"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the settle's only modulo takes the checked round value by totalTickets and the same call pays PrizePaid; the six proxy slots are empty and nothing upgrades it"
+  claims: "37523578c0b52f53b67a88302a57dcfe8efa5ef5585dd9c9c539f67a46249a6c"
 related: []
 ---
 
