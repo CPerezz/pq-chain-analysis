@@ -4,7 +4,7 @@ format: 2
 title: 'RUSDTTokenV3: replace a signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Supply equals the certified reserve at the block. If the attestor raises it, a signer with real code breaks minting.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -72,10 +72,24 @@ checks:
   - evidence-2
   - justification
   - what
+- id: signer-role
+  call: '0x9db45ff45713084fd91916923ec4408cb908cc74'
+  fn: 'hasRole(bytes32,address)(bool)'
+  args: ['0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6', '0x322ae5a09beccb92cf8ef867ca5bd469c3873baa']
+  is: true
+  says: '0x322a…3baa holds MINTER_ROLE, the signing role, at the block'
+  for: [evidence-2, notes]
+- id: admin-role
+  call: '0x9db45ff45713084fd91916923ec4408cb908cc74'
+  fn: 'hasRole(bytes32,address)(bool)'
+  args: ['0x0000000000000000000000000000000000000000000000000000000000000000', '0x322ae5a09beccb92cf8ef867ca5bd469c3873baa']
+  is: true
+  says: '0x322a…3baa also holds DEFAULT_ADMIN_ROLE, so it can call grantRole for another signer'
+  for: [action, evidence-2, notes]
 - id: signer-code
   code: '0x322ae5a09beccb92cf8ef867ca5bd469c3873baa'
   is: empty
-  says: the address recovered in the latest signature check on record has no code
+  says: the signing-role holder 0x322a…3baa has no code
   for:
   - action
   - evidence-3
@@ -87,6 +101,62 @@ checks:
   says: a transaction in which this contract recovered a signature
   for:
   - evidence-3
+- id: shut-condition
+  source: '0x9db45ff45713084fd91916923ec4408cb908cc74'
+  file: src/RUSDTTokenV3.sol
+  line: 272
+  has: 'if (totalSupply() + authorization.amount > certifiedReserve) revert InsufficientCertifiedReserve();'
+  says: 'mintAgainstDesignatedVault reverts when the mint would take supply above the certified reserve'
+  for: [what, justification, notes]
+- id: shut-flag
+  call: '0x9db45ff45713084fd91916923ec4408cb908cc74'
+  fn: 'remainingMintable()(uint256)'
+  is: 0
+  says: 'nothing is left to mint at the block: supply equals the certified reserve, so any mint of more than zero is shut'
+  for: [what, evidence-2, justification, notes]
+- id: shut-flag-reserve
+  call: '0x9db45ff45713084fd91916923ec4408cb908cc74'
+  fn: 'certifiedReserve()(uint256)'
+  is: 49000304000000
+  says: 'the certified reserve at the block'
+  for: [what, notes]
+- id: shut-flag-supply
+  call: '0x9db45ff45713084fd91916923ec4408cb908cc74'
+  fn: 'totalSupply()(uint256)'
+  is: 49000304000000
+  says: 'the supply at the block equals the certified reserve'
+  for: [what, notes]
+- id: shut-setter
+  source: '0x9db45ff45713084fd91916923ec4408cb908cc74'
+  file: src/RUSDTTokenV3.sol
+  lines: [202, 219]
+  has: 'onlyRole(VAULT_RESERVE_ATTESTOR_ROLE)'
+  says: 'attestDesignatedVaultReserve adds a new active attestation and sets certifiedReserve; only the reserve attestor role may call it'
+  for: [what, evidence-2, notes]
+- id: shut-owner
+  call: '0x9db45ff45713084fd91916923ec4408cb908cc74'
+  fn: 'hasRole(bytes32,address)(bool)'
+  args: ['0x1e64bb9c121dd04256e4141b94447f683bc71dc372e72abfd6ae43dbb34bfdea', '0x322ae5a09beccb92cf8ef867ca5bd469c3873baa']
+  is: true
+  says: '0x322ae5a09beccb92cf8ef867ca5bd469c3873baa holds the reserve attestor role at the block'
+  for: [what, evidence-2, notes]
+- id: shut-owner-role
+  call: '0x9db45ff45713084fd91916923ec4408cb908cc74'
+  fn: 'VAULT_RESERVE_ATTESTOR_ROLE()(bytes32)'
+  is: '0x1e64bb9c121dd04256e4141b94447f683bc71dc372e72abfd6ae43dbb34bfdea'
+  says: 'the reserve attestor role id'
+  for: [what, notes]
+- id: shut-owner-nonce
+  nonce: '0x322ae5a09beccb92cf8ef867ca5bd469c3873baa'
+  min: 1
+  says: 'the attestor has sent transactions; signer-code shows it has no code'
+  for: [what, notes]
+- id: shut-not-paused
+  call: '0x9db45ff45713084fd91916923ec4408cb908cc74'
+  fn: 'paused()(bool)'
+  is: false
+  says: 'not paused at the block: neither minting nor a new attestation is stopped by the pause'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -94,19 +164,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25ac4-782a"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintAgainstDesignatedVault checks only ECDSA vs MINTER_ROLE (src/RUSDTTokenV3.sol:277-278), no 1271; grantRole present; shut at supply=reserve but live attestor 0x322a\u20263baa can reopen"
+  claims: "ac533b712f71f3a26bcaf6793480a13e25293f1d15c8907ede65c2e6f28743af"
 related: []
 ---
 
 ## What happens
 
-RUSDTTokenV3 accepts a call to mintAgainstDesignatedVault only with an ECDSA signature of a holder of its signing role. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. grantRole changes who may sign.
+RUSDTTokenV3's mintAgainstDesignatedVault checks a role holder's ECDSA signature, and at the block it is shut: supply has reached the certified reserve. The attestor can raise the reserve; then a signer that takes real code breaks minting. EIP-7702 delegations still work. Add a new signer first.
 
 ## Evidence
 
 - [mintAgainstDesignatedVault](https://etherscan.io/address/0x9db45ff45713084fd91916923ec4408cb908cc74#code) recovers the signature with ECDSA and accepts only a holder of its signing role; the code never asks that account.
-- [grantRole](https://etherscan.io/address/0x9db45ff45713084fd91916923ec4408cb908cc74#code) changes who may sign.
-- Its latest signed [transaction](https://etherscan.io/tx/0x56ac3128709d0c35e7ba11966e582ff4377e081fc3fa1945bd082a52a0e1ce50) on record recovered [0x322a…3baa](https://etherscan.io/address/0x322ae5a09beccb92cf8ef867ca5bd469c3873baa), an account without code.
+- [grantRole](https://etherscan.io/address/0x9db45ff45713084fd91916923ec4408cb908cc74#code) changes who may sign. Supply equals the certified reserve at the block; the attestor can raise it with [attestDesignatedVaultReserve](https://etherscan.io/address/0x9db45ff45713084fd91916923ec4408cb908cc74#code).
+- [0x322a…3baa](https://etherscan.io/address/0x322ae5a09beccb92cf8ef867ca5bd469c3873baa), an account without code, holds the signing role (MINTER_ROLE) and the admin role at the block, so it can grant the signing role to another key; a [transaction](https://etherscan.io/tx/0x56ac3128709d0c35e7ba11966e582ff4377e081fc3fa1945bd082a52a0e1ce50) to the contract succeeded.
 
 ## Reviewer notes
 
@@ -118,7 +194,7 @@ mintAgainstDesignatedVault (src/RUSDTTokenV3.sol, line 257) recovers a signer on
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-09-25, recovering 0x322a…3baa; 2 transactions called the address in the 90 days before the block.
+- The signature path is dormant: totalSupply equals certifiedReserve (49,000,304 at 6 decimals) at the block, so any mint reverts (line 272). The reserve attestor 0x322a…3baa, an account without code that has sent transactions, can raise the reserve with attestDesignatedVaultReserve (lines 202-219); the contract is not paused, and the path is not closed for good. It last recovered a signature on record on 2026-09-25, recovering 0x322a…3baa; 2 transactions called the address in the 90 days before the block.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -126,3 +202,4 @@ mintAgainstDesignatedVault (src/RUSDTTokenV3.sol, line 257) recovers a signer on
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#513) states the shut signed path and how it reopens; migration notice and rating stand.
