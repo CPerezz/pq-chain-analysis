@@ -73,6 +73,36 @@ and disclosure").
   it over many. It cannot settle an account that never called the code after delegating.
 - Evidence: #532, #1412.
 
+## 2026-12-10: editing a card after its check, and other refusals a push could avoid (#1327, #1335)
+
+- Tried: filing lane batches, and fixing cards in place after their `verify_card` check, by @parithosh's lanes and
+  the lead.
+- Scope: the gate's `no-check-record` refusals of 2026-12-10 (4, by 2 authors), #1330's `fact-or-check` refusal,
+  and reader-58's batch 2 (#1447).
+- Yield: three causes, each avoidable before pushing.
+- Retry of: no
+- Killed by: (1) any change to a card's claims after its check voids that check, even a link: the gate refuses the
+  card until `tools/verify_card.py` runs again on it as it is (`--stamp`, or `--save` for a row). (2) A dossier can
+  call a contract unverified while `tools/new_finding.py` reads a verified name for it, such as "Token" from
+  Blockscout; a card that leaves `contract.name` empty then fails. (3) A `logs` check over millions of blocks hangs
+  the gateway, which answers a log read over at most 2,000 blocks.
+- Worth retrying: yes, with three habits. Run `verify_card.py` after the last edit. Set the name and back it with a
+  `source` check of the `contract X` line, `for: [name]`. Answer a log question (who was granted a role, was a token
+  ever minted) from XATU's logs table, and put only cheap reads on the card (`hasRole`, `getThreshold`, `nonce`,
+  `code`). Run `tools/gate.py --local` before every push.
+- Evidence: #1327, #1330, #1335, #1447.
+
+## 2026-12-10: settling a row as a question with no public reason (#1327)
+
+- Tried: `review.sheet settle --as question` on a row whose reason stays off the public record.
+- Scope: lane reader-58.
+- Yield: the settle accepts it only after a refuter's answer, as for any row.
+- Retry of: no
+- Killed by: -
+- Worth retrying: yes. Brief that refuter to answer only from the author's words, not to investigate the contract,
+  and to write nothing about its behaviour.
+- Evidence: #1327.
+
 ## 2026-12-10: XATU's coverage edges, and reading unverified delegates (#1139, #532, #533)
 
 - Tried: finding precompile callers, EIP-7702 delegators and the signed paths of unverified delegates in XATU, by
