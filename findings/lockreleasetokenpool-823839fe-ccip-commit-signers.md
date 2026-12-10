@@ -2,7 +2,7 @@
 id: lockreleasetokenpool-823839fe-ccip-commit-signers
 format: 2
 title: CCIP ARCA pool releases tokens on quantum-forgeable Ronin commit signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged commit signatures let an off-ramp release the pool's tokens; the fix needs new commit verification.
 category: quantum-exposure
@@ -130,7 +130,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass at 26600000; node shows getToken() is ARCA, pool holds 6.65M ARCA, is the registry's pool, and the Ronin off-ramp's ECDSA commit store is unpaused."
+  claims: "2c49eff717e64e6ea7fdd5c32267dd83b737df227ad4318f9ab67b60a728403e"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---

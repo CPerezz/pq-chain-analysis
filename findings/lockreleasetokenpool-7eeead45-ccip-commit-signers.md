@@ -2,7 +2,7 @@
 id: lockreleasetokenpool-7eeead45-ccip-commit-signers
 format: 2
 title: CCIP POWER pool releases tokens on quantum-forgeable Ronin commit signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged commit signatures let an off-ramp release the pool's tokens; the fix needs new commit verification.
 category: quantum-exposure
@@ -130,7 +130,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays any router-listed Ronin off-ramp (TokenPool.sol:602, LockReleaseTokenPool.sol:74), whose commit store takes ECDSA-signed roots (OCR2Base.sol:256); node: pool holds 1.33e8 POWER"
+  claims: "bcf25ce8a7ddaa2dffc31ad1ae705adf559fc00deb0c37b62b32af22ba7a172e"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---
