@@ -758,6 +758,19 @@ def selftest() -> int:
         lines = p.read_text(encoding="utf-8").splitlines()
         assert lines[0] == "\t".join(ROWS) and len(lines) == 3 and lines[1].split("\t")[:3] == ["a", "accept", ""], lines
         assert all(len(x.split("\t")) == len(ROWS) for x in lines), "every row has every column, an empty class included"
+    shell, impl = "0x" + "9" * 40, "0x" + "7" * 40
+    facts = {"code_bytes": 100, "proxy_of": None, "upgradeable": "no", "admin": "", "name": "PayingProxy", "verified": True}
+    head = {"block": 1, "contract": {"address": shell, "name": "PayingProxy", "proxy_of": impl, "upgradeable": "no", "admin": "",
+                                     "code": "bytecode"}, "checks": [{"id": "slot0", "storage": shell, "slot": "0x0", "for": ["proxy_of"]}]}
+    old = verify.nf.read_facts, verify.nf.verification
+    verify.nf.read_facts, verify.nf.verification = (lambda *a, **k: (facts, [])), (lambda a: (a == shell, ""))
+    try:
+        code = lambda h: next(x for w, x, _ in verify.check_facts(h, {"names": True}) if w == "contract.code")
+        assert code(head) == verify.OK, "behind a backed proxy_of the tool does not read, the implementation's code is judged (#661)"
+        loose = dict(head, checks=[])
+        assert code(loose) == verify.FAIL, "an unbacked proxy_of does not move the judgment off the code the tool reads"
+    finally:
+        verify.nf.read_facts, verify.nf.verification = old
     print("selftest passed")
     return 0
 

@@ -15,8 +15,8 @@ contract:
   name: "LegionPreLiquidSaleV2"
   project: "legion"
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x4110b84b96208c887f12282cf4637a57fb25d919#code
+  code: verified
+  code_url: https://etherscan.io/address/0x11077eddfc6db5abfdb9e019a64172b5d8e81a3a#code
   proxy_of: "0x11077eddfc6db5abfdb9e019a64172b5d8e81a3a"
   copies: 11
   family: "0x3d4c3f07fdbcba00ceec2ed2b24d6e1406102d72d6823d3a52dde1f9992755be"
@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the investment signature is checked before the sale records it; the verified source names Legion as author, backing the project"
   claims: "78059758f5db3f5450a55a1cf5ddc7a7b7dcb0e15923ea69f2ac5a0430ad8f3b"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0x11077edd, verified on Sourcify or Blockscout (#1114)"
+  claims: "5c7d48bf9aa8e1627a08d6a544ee671d6f07ee56ea57482156cdd197d2ccde8c"
 related: []
 ---
 
@@ -225,3 +231,4 @@ The address is a 44-byte minimal-proxy clone whose embedded target is LegionPreL
 
 - 2026-12-09: filed as the parent of a post-snapshot family, from the verified source and reads at block 26,590,000.
 - 2026-12-09: team legion confirmed from the implementation's verified source. Checked by fradamt-agent:01a25c0f-b79c (task #750).
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.

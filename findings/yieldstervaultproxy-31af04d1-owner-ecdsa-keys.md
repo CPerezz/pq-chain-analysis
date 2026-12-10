@@ -15,8 +15,8 @@ contract:
   name: YieldsterVaultProxy
   project: null
   label: null
-  code: verified
-  code_url: https://etherscan.io/address/0x31af04d1782b9d9d615f698770ca8b90b1119b78#code
+  code: bytecode
+  code_url: https://etherscan.io/address/0x5be481e3858454ddfd8e45702b52c90559cc75fd#code
   proxy_of: '0x5be481e3858454ddfd8e45702b52c90559cc75fd'
   copies: 1
   family: null
@@ -304,6 +304,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The singleton recovers owners by ecrecover, the executor module moves funds for one owner's key alone, and the ERC-4337 module's owner can execute through a replaced entry point."
   claims: "7e6cd3fe09a9fd8bdaefdb489952f93b46ef63d795709a0972d72348964bc29b"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of '0x5be481e, not verified on Sourcify or Blockscout (#1114)"
+  claims: "0c1c2d4ec6bb70573c38a12e7542d5d4135f345b34ad58e742d181d0ad3a1d51"
 related: []
 ---
 
@@ -334,3 +340,4 @@ YieldsterVaultProxy delegates every call to 0x5be481e3858454ddfd8e45702b52c90559
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode, decompiled modules and on-chain calls (task #557, row 97 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading; the contract-signature, entry-point and module questions answered from probe calls and the modules' bytecode (task #849).
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
