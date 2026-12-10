@@ -430,3 +430,32 @@ at	key	who	step	outcome	detail
 2026-12-10T00:07:33Z	signer-upgrade-only|0x9ef4c86838638daea46d5517442f5c23fe1dd34c	reader-17	file	removed	
 2026-12-10T00:07:33Z	signer-upgrade-only|0xa2db01bbfe8e1eed8c0ac4c92d0bb76c5fee9d0f	reader-17	file	removed	
 2026-12-10T00:07:33Z	signer-upgrade-only|0xa7a9ec4e3ae6ec0ddb5841acd5164df6f9522516	reader-17	file	removed	
+2026-12-10T03:29:26Z	signer-upgrade-only|0x4302e933916c5acb7c6b61acb961a9721295511b	reader-17	take		
+2026-12-10T03:29:26Z	signer-upgrade-only|0x7a6178040fc3d8bec34a29f33845078c93becea7	reader-17	take		
+2026-12-10T03:29:26Z	signer-upgrade-only|0x92080d73918fd8087afac8fb3ce836db44831dff	reader-17	take		
+2026-12-10T03:29:26Z	signer-upgrade-only|0x9a8b8d44ba267b2be3c5dc8a8cae173870458e9b	reader-17	take		
+2026-12-10T03:29:26Z	signer-upgrade-only|0xcab8a3be07db4d9804374c7ac7c1f28cf8046e06	reader-17	take		
+2026-12-10T08:02:12Z	signer-upgrade-only|0xcab8a3be07db4d9804374c7ac7c1f28cf8046e06	a-cab8a3be	author	not-affected	not-affected
+2026-12-10T08:05:01Z	signer-upgrade-only|0x4302e933916c5acb7c6b61acb961a9721295511b	a-4302e933	author	not-affected	not-affected
+2026-12-10T08:05:06Z	signer-upgrade-only|0xcab8a3be07db4d9804374c7ac7c1f28cf8046e06	r-cab8a3be	refuter	agree	
+2026-12-10T08:06:22Z	signer-upgrade-only|0x7a6178040fc3d8bec34a29f33845078c93becea7	a-7a617804	author	not-affected	not-affected
+2026-12-10T08:06:32Z	signer-upgrade-only|0x9a8b8d44ba267b2be3c5dc8a8cae173870458e9b	a-9a8b8d44	author	not-affected	not-affected
+2026-12-10T08:06:58Z	signer-upgrade-only|0x92080d73918fd8087afac8fb3ce836db44831dff	a-92080d73	author	finding	candidate INFORMATIONAL PQ-19 as contract-92080d73-signed-shortcut-lost
+2026-12-10T08:08:44Z	signer-upgrade-only|0xcab8a3be07db4d9804374c7ac7c1f28cf8046e06	r-cab8a3be-2	refuter	agree	
+2026-12-10T08:09:22Z	signer-upgrade-only|0x92080d73918fd8087afac8fb3ce836db44831dff	r-92080d73	refuter	agree	
+2026-12-10T08:09:37Z	signer-upgrade-only|0x4302e933916c5acb7c6b61acb961a9721295511b	r-4302e933	refuter	agree	
+2026-12-10T08:09:52Z	signer-upgrade-only|0x9a8b8d44ba267b2be3c5dc8a8cae173870458e9b	r-9a8b8d44	refuter	agree	
+2026-12-10T08:10:09Z	signer-upgrade-only|0x7a6178040fc3d8bec34a29f33845078c93becea7	r-7a617804	refuter	agree	
+2026-12-10T08:10:51Z	signer-upgrade-only|0xcab8a3be07db4d9804374c7ac7c1f28cf8046e06	reader-17	reader	removed	UUPS implementation used only through proxy 0x9d28e66f, whose EIP-1967 slot names it since block 21,969,803 and whose own state (owner 0x98043f27) is initialized; the proxy has its own row. Here the initializer slot and owner() are zero, it holds no ETH, and a direct upgradeToAndCall reverts. The code is unverified; the signer path is judged on the proxy's row. Two refuters agreed.
+2026-12-10T08:10:52Z	signer-upgrade-only|0x92080d73918fd8087afac8fb3ce836db44831dff	reader-17	reader	moved	Parent of the 1,076-proxy family of 0x134ede25 (lead's rule on #661): an unverified SimpleAccount-v0.6-style ERC-4337 account holding 6.36 ETH. Its owner (slot 0) is a live EOA, 0xddd6c264, with 5,835 transactions. The only signed path is validateUserOp via the EntryPoint (ECDSA, no ERC-1271), and the owner can still call execute and upgradeTo directly (owner calls succeed, others revert). So it is PQ-19 signed-shortcut-lost, INFORMATIONAL, not signer-upgrade-only. ecrecover gets all gas. The refuter agreed. A candidate on bytecode evidence; it covers this address only, and the other proxies become copies through tools/copies.py.
+2026-12-10T08:12:19Z	signer-upgrade-only|0x4302e933916c5acb7c6b61acb961a9721295511b	r-4302e933-2	refuter	agree	
+2026-12-10T08:12:45Z	signer-upgrade-only|0x9a8b8d44ba267b2be3c5dc8a8cae173870458e9b	r-9a8b8d44-2	refuter	agree	
+2026-12-10T08:13:07Z	signer-upgrade-only|0x7a6178040fc3d8bec34a29f33845078c93becea7	r-7a617804-2	refuter	agree	
+2026-12-10T08:13:32Z	signer-upgrade-only|0x4302e933916c5acb7c6b61acb961a9721295511b	reader-17	reader	removed	CyanPaymentPlanV2 implementation behind proxy 0xe803684b (which has its own rows and card): initializers disabled (slot 0 is 0xff), stored signer (slot 204) zero, so OpenZeppelin recover can never match; roles are granted only in initialize, which reverts; earlyUnwindCyan needs a CYAN_ROLE buyer and an active plan, neither possible here; no upgrade function, no ETH. Two refuters agreed.
+2026-12-10T08:13:33Z	signer-upgrade-only|0x9a8b8d44ba267b2be3c5dc8a8cae173870458e9b	reader-17	reader	removed	Proxy that runs 0x7a617804 since block 26,401,056. That code's one ecrecover runs only for a signer with no code; a signer with code is asked through ERC-1271 isValidSignature, and both signature checks share this branch; the delegate-called module 0x976d3d95 recovers nothing. So EIP-8151 changes nothing here. Unverified bytecode, judged by disassembly. Two refuters agreed.
+2026-12-10T08:13:35Z	signer-upgrade-only|0x7a6178040fc3d8bec34a29f33845078c93becea7	reader-17	reader	removed	Unused UUPS implementation (initialize reverts, buyer() unset) run by proxy 0x9a8b8d44, which has its own row. Its one ecrecover runs only for signers with no code; signers with code go to ERC-1271, so it is not affected either way. Unverified bytecode. Two refuters agreed.
+2026-12-10T08:13:42Z	signer-upgrade-only|0x4302e933916c5acb7c6b61acb961a9721295511b	reader-17	file	removed	
+2026-12-10T08:13:42Z	signer-upgrade-only|0x7a6178040fc3d8bec34a29f33845078c93becea7	reader-17	file	removed	
+2026-12-10T08:13:42Z	signer-upgrade-only|0x92080d73918fd8087afac8fb3ce836db44831dff	reader-17	file	moved	findings/contract-92080d73-signed-shortcut-lost.md
+2026-12-10T08:13:42Z	signer-upgrade-only|0x9a8b8d44ba267b2be3c5dc8a8cae173870458e9b	reader-17	file	removed	
+2026-12-10T08:13:42Z	signer-upgrade-only|0xcab8a3be07db4d9804374c7ac7c1f28cf8046e06	reader-17	file	removed	
