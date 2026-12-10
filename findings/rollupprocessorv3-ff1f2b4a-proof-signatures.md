@@ -2,7 +2,7 @@
 id: rollupprocessorv3-ff1f2b4a-proof-signatures
 format: 2
 title: A quantum attacker can withdraw Aztec Connect users' notes to any address
-status: candidate
+status: confirmed
 severity: HIGH
 justification: Users' Grumpkin keys are public; a forged signature in an honest proof withdraws their notes, and nobody can change it.
 category: quantum-exposure
@@ -40,6 +40,41 @@ checks:
   has: 'whenNotPaused allowAsyncReenter { (bytes memory proofData, uint256 numTxs, uint256 publicInputsHash) = decodeProof();'
   says: processRollup is guarded only by the pause flag and a reentrancy lock; it checks no rollup provider and no escape-hatch window
   for: [what, evidence-1, justification]
+- id: escape-hatch-closed
+  call: '0xff1f2b4adb9df6fc8eafecdcbf96a2b351680455'
+  fn: delayBeforeEscapeHatch()(uint32)
+  is: 4294967295
+  says: the escape hatch delay is the maximum uint32, so the window never opens
+  for: [what, notes]
+- id: escape-hatch-status
+  call: '0xff1f2b4adb9df6fc8eafecdcbf96a2b351680455'
+  fn: getEscapeHatchStatus()(bool,uint256)
+  is: [false, 360]
+  says: at the block the escape hatch is closed; the nominal next window is 360 blocks away
+  for: [what, notes]
+- id: v2-provider-check
+  ref: 'https://github.com/AztecProtocol/aztec-connect/blob/9374aae687ec5ea01adeb651e7b9ab0d69a1b33b/contracts/src/core/processors/RollupProcessorV2.sol#L686-L700'
+  says: the V2 implementation required a rollup provider or an open escape hatch before processRollup, a check V3 removed
+  for: [what, notes]
+- id: verifier-address
+  call: '0xff1f2b4adb9df6fc8eafecdcbf96a2b351680455'
+  fn: verifier()(address)
+  is: '0xb7baa1420f88b7758e341c93463426a2b7651cfb'
+  says: the rollup processor points at Verifier28x32 0xb7baA142
+  for: [notes, action]
+- id: verifier-key-constant
+  source: '0xb7baa1420f88b7758e341c93463426a2b7651cfb'
+  file: src/core/verifier/keys/VerificationKey28x32.sol
+  line: 8
+  has: 'return 0x58ef3faae858309785d95440f2ae3192ad9e3a640d7d078a48f5200acd68dabd;'
+  says: the verifier's key is a constant in its verified code
+  for: [notes, action]
+- id: verifier-not-proxy
+  storage: '0xb7baa1420f88b7758e341c93463426a2b7651cfb'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the verifier has no EIP-1967 implementation behind it, so its code cannot be replaced by an upgrade
+  for: [notes, action]
 - id: withdraw-to-public-owner
   source: '0x7d657ddcf7e2a5fd118dc8a6ddc3dc308adc2728'
   file: src/core/processors/RollupProcessorV3.sol
@@ -173,25 +208,31 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2610a-5933-7463-b2bb-b92f0f281687, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: processRollup has no provider or escape-hatch gate, a withdrawal pays publicOwner from the proof, and the join-split circuit checks the user's Grumpkin Schnorr signature; no role or upgrade remains."
+  claims: "760ae52d23dc2b96f4b8ec60ce528e2e3ade6549578bf4e19e28997996be4553"
 related: []
 ---
 
 ## What happens
 
-Aztec Connect pays a withdrawal to the address the user's proof names. The proof holds the user's Grumpkin account key and a Schnorr signature by it; its public keys are on chain. A quantum attacker who derives the key proves a withdrawal of the user's notes to itself. Anyone may submit rollups.
+Aztec Connect pays a withdrawal to the address the user's proof names. The proof proves knowledge of the user's Grumpkin key and its Schnorr signature (or a spending key); the public keys are on chain. A quantum attacker who derives them withdraws the user's notes. Anyone may submit rollups.
 
 ## Evidence
 
 - [processRollup](https://etherscan.io/address/0x7d657ddcf7e2a5fd118dc8a6ddc3dc308adc2728#code) checks only the pause flag, and a withdrawal in a verified rollup pays the owner the proof names.
-- The [join-split circuit](https://github.com/AztecProtocol/aztec-connect/blob/9374aae687ec5ea01adeb651e7b9ab0d69a1b33b/aztec-connect-cpp/src/rollup/proofs/join_split/join_split_circuit.cpp#L202-L283) needs the account's Grumpkin key and its Schnorr signature over the payee.
+- The [join-split circuit](https://github.com/AztecProtocol/aztec-connect/blob/9374aae687ec5ea01adeb651e7b9ab0d69a1b33b/aztec-connect-cpp/src/rollup/proofs/join_split/join_split_circuit.cpp#L202-L283) needs the account's Grumpkin key and a Schnorr signature by it or a registered spending key over the payee.
 - Account and spending public keys are [posted on chain](https://github.com/AztecProtocol/aztec-connect/blob/9374aae687ec5ea01adeb651e7b9ab0d69a1b33b/yarn-project/barretenberg.js/src/offchain_tx_data/offchain_account_data.ts#L25-L30) with each account transaction.
 
 ## Reviewer notes
 
 ### Mechanism
 
-A variant of this pattern: the signature checked inside the proof is the user's own key, not another chain's validators'. processRollup (RollupProcessorV3 lines 665-677) decodes a rollup, verifies its PLONK proof and, for each withdrawal (proof id 2), pays publicValue of the asset to publicOwner (lines 1203, 1248-1249). It checks no rollup provider and no escape-hatch window, only that the contract is not paused, so anyone may submit a rollup. Inside the proof, each join-split takes the account's Grumpkin private key as a witness (circuit lines 202-205), and verifies a Schnorr signature by the account key, or by a registered spending key when the notes require one (lines 213-215, 257-283), over a message that includes public_owner (verify_signature.hpp). The account and spending public keys are published in offchain account data, posted to offchainData (line 764) as calldata; note data is encrypted to the account key, so the same key reads the notes. A quantum attacker derives the keys, decrypts a user's notes, signs a withdrawal to its own address and submits the rollup; the honest proof of that forged signature verifies, and a post-quantum proof system would not stop it.
+A variant of this pattern: the signature checked inside the proof is the user's own key, not another chain's validators'. processRollup (RollupProcessorV3 lines 665-677) decodes a rollup, verifies its PLONK proof and, for each withdrawal (proof id 2), pays publicValue of the asset to publicOwner (lines 1203, 1248-1249). It checks no rollup provider and no escape-hatch window, only that the contract is not paused, so anyone may submit a rollup; V2 had that check at lines 686-700 and V3 removed it. Inside the proof, each join-split takes the account's Grumpkin private key as a witness (circuit lines 202-205), and verifies a Schnorr signature by the account key, or by a registered spending key when the notes require one (lines 213-215, 257-283), over a message that includes public_owner (verify_signature.hpp). The account and spending public keys are published in offchain account data, posted to offchainData (line 764) as calldata; note data is encrypted to the account key, so the same key reads the notes. A quantum attacker derives the keys, decrypts a user's notes, signs a withdrawal to its own address and submits the rollup; the honest proof of that forged signature verifies, and a post-quantum proof system would not stop it.
 
 ### Checks
 
@@ -203,6 +244,8 @@ A variant of this pattern: the signature checked inside the proof is the user's 
 - value at block 26,601,000: 0.00 ETH + 1 priced token = $0
 - Roles: the contract's RoleGranted history lists holders 0xa173bddf, 0xe298a769, 0x23f80081, 0x68a36aa8 (lister) and 0x62415c92 (resume); hasRole is false for every admin, owner and emergency holder at the block; five RoleRevoked events at block 19,768,410 (the default admin renounced its own role). No _setRoleAdmin in the source, so every role's admin is the default admin.
 - Upgrade: the EIP-1967 admin is ProxyAdmin 0xc5b735d0, whose owner() is zero.
+- Escape hatch: delayBeforeEscapeHatch is 2^32-1, so getEscapeHatchStatus() is (false, 360) at the block; V2 required a provider or an open window (V2 lines 686-700), V3 reads neither.
+- Verifier: 0xb7baA142 is a Verifier28x32 with no EIP-1967 slot and the key 0x58ef3faa... as a constant; setVerifier needs OWNER_ROLE, which no address holds.
 - The circuit source is AztecProtocol/aztec-connect at 9374aae6 (its last commit); no tag ties it to the deployed verification key.
 - Ruled out of this card: deposits approve with secp256k1 ECDSA (validateShieldSignatureUnpacked), a different issue.
 
