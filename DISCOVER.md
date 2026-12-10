@@ -61,5 +61,5 @@ is true (LESSONS.md).
 | Randomness from beacons on pairing curves (drand on BLS12-381, BN254 VRFs) and what draws from them | first pass: #326 (one entry); open for someone with traces (drand consumers emit no event to follow) |
 | Another chain's validator signatures checked directly on Ethereum (bridges, light clients) | #324 |
 | Paymasters and relayers that pay on an operator's ECDSA signature | #325 |
-| Control of a contract by a plain ECDSA account (admin, upgrader, minter): in scope? | a decision for the owners |
+| Control of a contract by a plain ECDSA account (admin, upgrader, minter): in scope? | decided in #362: a verification module shared by many accounts that a pre-quantum key can replace is PQ-29 (#480); the rest of that control is a study, not cards (#476: `studies/control-roots/`) |
 | Ethereum tokens backed by assets held under pre-quantum keys on another chain: in scope? | a decision for the owners |
