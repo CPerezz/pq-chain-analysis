@@ -4,7 +4,7 @@ format: 2
 title: 'UniqStoreHelper: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'Sales are shut at the block (the store refuses mints). The owner can repoint it; then a signer with code breaks sales.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -71,6 +71,7 @@ checks:
   - action
   - evidence-3
   - justification
+  - notes
   - what
 - id: signer-code
   code: '0x5c852791fe774bb41757711b37268f713e1d6559'
@@ -81,6 +82,71 @@ checks:
   - evidence-3
   - justification
   - what
+- id: buy-mint
+  source: '0x33946daf71c58ebed551e58601de6feec4514fcf'
+  file: contracts/utils/uniq/UniqStoreHelper.sol
+  line: 135
+  has: IUniqCollections(_storeAddress).batchMintSelectedIds(
+  says: buyTokens, after the signature check, mints through the store's batchMintSelectedIds (buyToken does the same on line 90)
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: store-now
+  call: '0x33946daf71c58ebed551e58601de6feec4514fcf'
+  fn: getStoreAddress()(address)
+  is: '0x8f2a7af7aaf33ffe4e2c61ee91fde92cecea45dd'
+  says: the store at the block
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: store-only-owner
+  source: '0x8f2a7af7aaf33ffe4e2c61ee91fde92cecea45dd'
+  file: contracts/UniqCollections.sol
+  lines:
+  - 199
+  - 202
+  has: function batchMintSelectedIds( uint[] memory _ids, address[] memory _addresses ) external onlyOwner {
+  says: the store's batchMintSelectedIds can be called only by the store's owner
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: store-owner
+  call: '0x8f2a7af7aaf33ffe4e2c61ee91fde92cecea45dd'
+  fn: owner()(address)
+  is: '0x43539ecfff4840982c8acd5dba3691f8b57d9307'
+  says: the store's owner at the block is another address, not this helper, so every sale reverts at the mint
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: store-setter
+  source: '0x33946daf71c58ebed551e58601de6feec4514fcf'
+  file: contracts/utils/uniq/UniqStoreHelper.sol
+  lines:
+  - 179
+  - 180
+  has: function editStoreAddress(address _newStoreAddress) external onlyOwner { _storeAddress = _newStoreAddress;
+  says: the owner can point the helper at another store
+  for:
+  - what
+  - action
+  - evidence-3
+  - justification
+  - notes
+- id: owner-live
+  nonce: '0x5c852791fe774bb41757711b37268f713e1d6559'
+  min: 1
+  says: the owner's account has sent transactions, so it can repoint the store
+  for:
+  - what
+  - evidence-3
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -96,18 +162,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: At UniqStoreHelper.sol:53, verifySignature compares the ecrecover result with owner(); no 1271 selector is present; Ownable transferOwnership replaces the owner; owner 0x5c85\u20266559 has no code."
   claims: "627e1d12e080f4321619c14387253f74e8ae058e54c2757205a9ff4914d13b07"
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignature (UniqStoreHelper.sol:53) compares ecrecover with owner(), a codeless key; transferOwnership and editStoreAddress (l.179) are onlyOwner; store mint is onlyOwner (l.202)"
+  claims: "1de8d90b0304ef2ef7bbbec6a491280b767353680edef2517ccafb21b71ce189"
 related: []
 ---
 
 ## What happens
 
-UniqStoreHelper checks an ECDSA signature in verifySignature and accepts only its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+UniqStoreHelper sells store tokens against its owner's ECDSA signature, but sales are shut at the block: the store mints only for its own owner, not this helper. The owner can point the helper at another store; then an owner account with real code breaks sales. The signer can be replaced first.
 
 ## Evidence
 
-- [verifySignature](https://etherscan.io/address/0x33946daf71c58ebed551e58601de6feec4514fcf#code) recovers the signature with ECDSA and accepts only its owner; the code never asks that account.
-- [transferOwnership](https://etherscan.io/address/0x33946daf71c58ebed551e58601de6feec4514fcf#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x5c85…6559](https://etherscan.io/address/0x5c852791fe774bb41757711b37268f713e1d6559), an account without code.
+- [buyTokens](https://etherscan.io/address/0x33946daf71c58ebed551e58601de6feec4514fcf#code) recovers the signature with ECDSA, accepts only its owner, then mints through the store; the code never asks that account.
+- The [store](https://etherscan.io/address/0x8f2a7af7aaf33ffe4e2c61ee91fde92cecea45dd#code) lets only its owner mint, and at the block its owner is another address, not this helper.
+- [editStoreAddress](https://etherscan.io/address/0x33946daf71c58ebed551e58601de6feec4514fcf#code) and transferOwnership repoint the store and change the signer; only the owner, [0x5c85…6559](https://etherscan.io/address/0x5c852791fe774bb41757711b37268f713e1d6559), an account without code, can call them.
 
 ## Reviewer notes
 
@@ -119,7 +191,7 @@ verifySignature (contracts/utils/uniq/UniqStoreHelper.sol, line 39) recovers a s
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: buyToken and buyTokens mint through the store's batchMintSelectedIds (UniqStoreHelper.sol, lines 90 and 135), which is onlyOwner in the store (UniqCollections.sol, line 202). At the block the store is 0x8f2a…45dd and its owner is 0x4353…9307, not this helper, so every sale reverts. The owner, an account without code that has sent transactions, can point the helper at another store with editStoreAddress (line 179); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -127,3 +199,4 @@ verifySignature (contracts/utils/uniq/UniqStoreHelper.sol, line 39) recovers a s
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#518) states the store's owner-only mint and the owner's way to repoint the store; migration notice and rating stand.

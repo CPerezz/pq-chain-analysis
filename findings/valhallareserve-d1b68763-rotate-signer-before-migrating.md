@@ -75,6 +75,61 @@ checks:
   - evidence-3
   - justification
   - what
+- id: zero-signer
+  source: '0xd1b68763c7170b963ac6ca6b1c2ea25796a18a17'
+  file: contracts/utils/ECDSA.sol
+  lines:
+  - 153
+  - 154
+  has: 'if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature);'
+  says: recover never returns the zero address; it reports an invalid signature instead
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: zero-revert
+  source: '0xd1b68763c7170b963ac6ca6b1c2ea25796a18a17'
+  file: contracts/utils/ECDSA.sol
+  line: 27
+  has: 'revert("ECDSA: invalid signature");'
+  says: an invalid signature reverts, so no signature can match a zero signer
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: owner
+  call: '0xd1b68763c7170b963ac6ca6b1c2ea25796a18a17'
+  fn: owner()(address)
+  is: '0xff59b4b3d52728f78020414c720164a17c08f499'
+  says: the owner, who can set a signer, at the block
+  for:
+  - what
+  - action
+  - evidence-2
+  - notes
+- id: owner-code
+  code: '0xff59b4b3d52728f78020414c720164a17c08f499'
+  is: contract
+  says: the owner is a contract, a Safe
+  for:
+  - evidence-2
+  - notes
+- id: owner-threshold
+  call: '0xff59b4b3d52728f78020414c720164a17c08f499'
+  fn: getThreshold()(uint256)
+  is: 2
+  says: the owner Safe needs two of its owners to act
+  for:
+  - notes
+- id: owner-live
+  call: '0xff59b4b3d52728f78020414c720164a17c08f499'
+  fn: nonce()(uint256)
+  is: '101'
+  says: the owner Safe has executed 101 transactions, so it is in use
+  for:
+  - what
+  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -82,19 +137,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintSignature compares hash.recover(sig) to stored signer (Armory.sol:342), setSigner is onlyOwner (281), signer() is zero at the block, owner is a live 2-threshold Safe; no 1271 path"
+  claims: "d2fd998134e890ad172afe909ddcb8d08910ab0be1ca91c4d404c0ee0dcca946"
 related: []
 ---
 
 ## What happens
 
-ValhallaReserve accepts a call to mintSignature only with an ECDSA signature of the signer it keeps in storage. No signer is set at the block; setSigner sets one. A signer set later is refused once its account takes real code; an EIP-7702 delegation keeps working.
+ValhallaReserve checks the stored signer's ECDSA signature for mintSignature, but the path is shut at the block: no signer is set, so no signature passes. The owner, a Safe in use, can set one with setSigner; a signer that later takes real code is refused. EIP-7702 delegations still work.
 
 ## Evidence
 
 - [mintSignature](https://etherscan.io/address/0xd1b68763c7170b963ac6ca6b1c2ea25796a18a17#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0xd1b68763c7170b963ac6ca6b1c2ea25796a18a17#code) sets the signer; only the owner can call it.
-- No signer is set at the block: [signer()](https://etherscan.io/address/0xd1b68763c7170b963ac6ca6b1c2ea25796a18a17#readContract) returns the zero address.
+- [setSigner](https://etherscan.io/address/0xd1b68763c7170b963ac6ca6b1c2ea25796a18a17#code) sets the signer; only the owner can call it, the Safe [0xff59…f499](https://etherscan.io/address/0xff59b4b3d52728f78020414c720164a17c08f499).
+- No signer is set at the block: [signer()](https://etherscan.io/address/0xd1b68763c7170b963ac6ca6b1c2ea25796a18a17#readContract) returns the zero address, which recovery never returns.
 
 ## Reviewer notes
 
@@ -106,7 +167,7 @@ mintSignature (contracts/Armory.sol, line 308) recovers a signer on line 342 and
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 76 transactions called the address in the 90 days before the block.
+- The signature path is dormant: mintSignature requires the recovered address to equal signer (Armory.sol, line 342), signer() is the zero address at the block, and recover reverts rather than return the zero address (ECDSA.sol, lines 153-154 and 27). The owner, a 2-of-4 Safe that has executed 101 transactions, can set a signer with setSigner (line 281); the path is not closed for good. Tier, version and supply guards were not needed to settle this.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -114,3 +175,4 @@ mintSignature (contracts/Armory.sol, line 308) recovers a signer on line 342 and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#518) states the unset signer and the owner Safe's way to set one; migration notice and rating stand.

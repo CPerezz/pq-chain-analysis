@@ -93,6 +93,163 @@ checks:
   - evidence-3
   - justification
   - what
+- id: calls-claim
+  source: '0x83f231f7e90cb379ca6573a5ba66286f6836fd86'
+  file: contracts/UtilitiesInteractions.sol
+  line: 432
+  has: masterContract.claim(msg.sender, amount);
+  says: withdrawFromBank ends in a call to the master contract
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: calls-burn
+  source: '0x83f231f7e90cb379ca6573a5ba66286f6836fd86'
+  file: contracts/UtilitiesInteractions.sol
+  line: 329
+  has: masterContract.burn(utilityId, 1);
+  says: replenishBreedings calls the master contract
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: calls-airdrop
+  source: '0x83f231f7e90cb379ca6573a5ba66286f6836fd86'
+  file: contracts/UtilitiesInteractions.sol
+  line: 390
+  has: masterContract.airdrop(msg.sender, amounts[i], utilityIds[i]);
+  says: mintUtilities calls the master contract for every utility it mints
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: calls-teen-burn
+  source: '0x83f231f7e90cb379ca6573a5ba66286f6836fd86'
+  file: contracts/UtilitiesInteractions.sol
+  line: 447
+  has: bapTeenBulls.burnTeenBull(tokenId);
+  says: teenResurrect and offChainMergeOrb burn a Teen Bull through the Teen Bulls contract
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: master
+  call: '0x83f231f7e90cb379ca6573a5ba66286f6836fd86'
+  fn: masterContract()(address)
+  is: '0xd8162d9703d1c13476fee3f20adf2c6468683f0e'
+  says: the master contract it calls
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: auth-condition
+  source: '0xd8162d9703d1c13476fee3f20adf2c6468683f0e'
+  file: contracts/MasterContract.sol
+  line: 40
+  has: require(isAuthorized[msg.sender], "Not Authorized");
+  says: the master contract's claim, burn and airdrop accept only authorized callers
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: auth-now
+  call: '0xd8162d9703d1c13476fee3f20adf2c6468683f0e'
+  fn: isAuthorized(address)(bool)
+  args:
+  - '0x83f231f7e90cb379ca6573a5ba66286f6836fd86'
+  is: false
+  says: this contract is not authorized at the master contract at the block
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: auth-setter
+  source: '0xd8162d9703d1c13476fee3f20adf2c6468683f0e'
+  file: contracts/MasterContract.sol
+  lines:
+  - 109
+  - 110
+  has: function setAuthorized(address operator, bool status) external onlyOwner { isAuthorized[operator] = status;
+  says: the master contract's owner can authorize this contract again
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: master-owner
+  call: '0xd8162d9703d1c13476fee3f20adf2c6468683f0e'
+  fn: owner()(address)
+  is: '0x8426cc3b81cf17e0a1cc54b8d849dd780baac5e3'
+  says: the master contract's owner at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: teens
+  call: '0x83f231f7e90cb379ca6573a5ba66286f6836fd86'
+  fn: bapTeenBulls()(address)
+  is: '0xcf099445347f0f006c19b90f1c1933eb9413682b'
+  says: the Teen Bulls contract it calls
+  for:
+  - what
+  - notes
+- id: teen-condition
+  source: '0xcf099445347f0f006c19b90f1c1933eb9413682b'
+  file: contracts/BAPTeenBulls.sol
+  line: 40
+  has: function burnTeenBull(uint256 tokenId) external onlyOrchestrator {
+  says: only the orchestrator may burn a Teen Bull
+  for:
+  - what
+  - notes
+- id: orchestrator
+  call: '0xcf099445347f0f006c19b90f1c1933eb9413682b'
+  fn: orchestrator()(address)
+  is: '0xecc094e20561001cabbe63fe9e6c2d3081dea271'
+  says: the orchestrator at the block is another contract, not this one
+  for:
+  - what
+  - notes
+- id: teen-owner
+  call: '0xcf099445347f0f006c19b90f1c1933eb9413682b'
+  fn: owner()(address)
+  is: '0x8426cc3b81cf17e0a1cc54b8d849dd780baac5e3'
+  says: the Teen Bulls owner, who can set the orchestrator, at the block
+  for:
+  - what
+  - notes
+- id: teen-setter
+  source: '0xcf099445347f0f006c19b90f1c1933eb9413682b'
+  file: contracts/BAPTeenBulls.sol
+  line: 107
+  has: function setOrchestrator(address newOrchestrator) external onlyOwner {
+  says: the Teen Bulls owner can name another orchestrator
+  for:
+  - what
+  - notes
+- id: owner
+  call: '0x83f231f7e90cb379ca6573a5ba66286f6836fd86'
+  fn: owner()(address)
+  is: '0x8426cc3b81cf17e0a1cc54b8d849dd780baac5e3'
+  says: this contract's owner, who can replace the signer, at the block
+  for:
+  - action
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x8426cc3b81cf17e0a1cc54b8d849dd780baac5e3'
+  is: empty
+  says: the owner is an account without code
+  for:
+  - evidence-3
+  - notes
+- id: owner-live
+  nonce: '0x8426cc3b81cf17e0a1cc54b8d849dd780baac5e3'
+  min: 1
+  says: the owner's account has sent transactions, so it can authorize this contract again
+  for:
+  - what
+  - evidence-3
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,18 +265,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _verifyHashSignature compares ecrecover (line 533) with stored secret (line 535), no 1271 selector; onlyOwner setSigner (line 466) rotates it, owner is a live EOA."
   claims: "475a1992281a751c3aff84513aa310a30e0c4c1ff9f3734a3521040a0ef2d0f3"
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover vs stored secret (lines 533/535), no 1271 selector, owner-only setSigner (466); every signed path hits MasterContract onlyAuthorized (isAuthorized false) or onlyOrchestrator burn"
+  claims: "755b9c500e0bf4140ef4129ca6741fb8e9f81d5d7244eb279f0f8dddbc39eb78"
 related: []
 ---
 
 ## What happens
 
-UtilitiesInteractions checks an ECDSA signature in _verifyHashSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+UtilitiesInteractions checks the stored signer's ECDSA signature, but its signed calls are shut at the block: each needs a master contract that no longer authorizes it, or a Teen Bulls burn only another contract may call. Their owner can authorize it again; then a signer with real code breaks them.
 
 ## Evidence
 
-- [_verifyHashSignature](https://etherscan.io/address/0x83f231f7e90cb379ca6573a5ba66286f6836fd86#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setSigner](https://etherscan.io/address/0x83f231f7e90cb379ca6573a5ba66286f6836fd86#code) changes the signer; only the owner can call it.
-- The signer at the block is [0xc803…610f](https://etherscan.io/address/0xc8033181079b4a920cf5a3fd1a9f15fccc8c610f), an account without code.
+- [_verifyHashSignature](https://etherscan.io/address/0x83f231f7e90cb379ca6573a5ba66286f6836fd86#code) recovers with ECDSA against the stored signer; each signed function then calls the master contract or the Teen Bulls burn.
+- [MasterContract](https://etherscan.io/address/0xd8162d9703d1c13476fee3f20adf2c6468683f0e#code) accepts only callers its owner authorizes with setAuthorized; this contract is not authorized at the block.
+- The owner of both contracts and of this one is [0x8426…c5e3](https://etherscan.io/address/0x8426cc3b81cf17e0a1cc54b8d849dd780baac5e3), an account without code; it can also replace the signer with setSigner.
 
 ## Reviewer notes
 
@@ -131,7 +294,7 @@ _verifyHashSignature (contracts/UtilitiesInteractions.sol, line 505) recovers a 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: withdrawFromBank (line 432), replenishBreedings (line 329) and mintUtilities (line 390) call MasterContract, whose onlyAuthorized (MasterContract.sol, line 40) needs isAuthorized, false for this contract at the block; teenResurrect, offChainMergeOrb and buyMergeOrb also burn a Teen Bull through burnTeenBull (BAPTeenBulls.sol, line 40), which only the orchestrator 0xecc094e20561001cabbe63fe9e6c2d3081dea271 may call. The owner 0x8426cc3b81cf17e0a1cc54b8d849dd780baac5e3 of MasterContract and Teen Bulls, an account without code that has sent transactions, can call setAuthorized (MasterContract.sol, line 109) or setOrchestrator (BAPTeenBulls.sol, line 107); the path is not closed for good. Only mintUtilities with empty arrays still runs, and it mints nothing.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -139,3 +302,4 @@ _verifyHashSignature (contracts/UtilitiesInteractions.sol, line 505) recovers a 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#518) states that the master contract no longer authorizes it and that its owner can authorize it again; migration notice and rating stand.
