@@ -15,7 +15,7 @@ contract:
   name: "registry"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x88cf7ac8d6eef6e331b93964cbeed88179bddbb3#code
   proxy_of: "0x88cf7ac8d6eef6e331b93964cbeed88179bddbb3"
   copies: 1
