@@ -224,10 +224,14 @@ def render(draft: dict, d: dict, backs: dict[str, set]) -> tuple[str, str, dict]
     name = fact("name") or None
     fid = f"{slug(name or 'contract')}-{r['address'][2:10]}-{draft['issue']}"
     stated = fact("proxy_of")  # the tool's, or an author's backed by a check (a Safe's singleton in an older dossier)
-    runs = stated or (d.get("implementation") or {}).get("address") or r["address"]  # a 7702 delegation sets no proxy_of
-    # verified = the code that runs is verified (behind a proxy, clone or delegation, the implementation's), read live as
-    # the gate and verify_card read it: a dossier's cached flag goes stale when a source is verified later (#730)
-    verified = verify.nf.verification(runs)[0]
+    impl = d.get("implementation") or {}
+    runs = stated or impl.get("address") or f.get("delegation") or r["address"]  # a 7702 delegation sets no proxy_of
+    # verified = the code that runs is verified (behind a proxy, clone or delegation, the implementation's). A cached true
+    # for that same address stands; a false is asked live, as the gate and verify_card read it, since a source verified
+    # after the dossier was cached leaves it stale (#730). A site that cannot be reached answers false, so trusting the
+    # cached true keeps an outage from writing a verified contract as bytecode, which a gate that also cannot read accepts
+    cached = (impl.get("facts") or {}) if runs == impl.get("address") else f if runs == r["address"] else {}
+    verified = bool(cached.get("verified")) or verify.nf.verification(runs)[0]
     decompiled = bool(draft.get("used_decompiled")) and not verified and d.get("decompiled")
     code_hash = ((d.get("implementation") or {}).get("facts") or f)["code_hash"]
     solo = (r.get("copies") or 1) == 1
