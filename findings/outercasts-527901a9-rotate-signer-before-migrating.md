@@ -4,7 +4,7 @@ format: 2
 title: 'Outercasts: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: 'All tokens are minted at the block. If the owner reopens minting by an upgrade, a signer with real code breaks it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +84,70 @@ checks:
   - evidence-3
   - justification
   - what
+- id: shut-condition
+  source: '0x7bf4b9f57a8c5cf164ce4cacde6007f6d648a419'
+  file: 'Outercasts.sol'
+  line: 2842
+  has: 'if(!(_totalMinted() + _quantity < TOTAL_MAX_SUPPLY)) revert PurchaseWouldExceedMaxSupply();'
+  says: 'freeMint reverts once 5,555 tokens are minted'
+  for: [what, justification, notes]
+- id: shut-condition-2
+  source: '0x7bf4b9f57a8c5cf164ce4cacde6007f6d648a419'
+  file: 'Outercasts.sol'
+  line: 2837
+  has: 'if(!(_totalMinted() + _quantity < TOTAL_MAX_SUPPLY - TOTAL_MAX_FREEMINTS)) revert PurchaseWouldExceedMaxSupply();'
+  says: 'preSaleMint and publicMint stop at a lower cap still'
+  for: [what, justification, notes]
+- id: shut-condition-3
+  source: '0x7bf4b9f57a8c5cf164ce4cacde6007f6d648a419'
+  file: 'Outercasts.sol'
+  line: 2770
+  has: 'uint256 public constant TOTAL_MAX_SUPPLY = 5555 + 1;'
+  says: 'the cap is a constant: no setter changes it'
+  for: [what, notes]
+- id: shut-flag
+  call: '0x527901a9549e1cedaeb74809fd8ecc3a96ff7ecb'
+  fn: 'totalSupply()(uint256)'
+  is: 5555
+  says: '5,555 tokens exist at the block, so at least 5,555 were minted: every mint is shut'
+  for: [what, evidence-3, notes]
+- id: shut-flag-2
+  call: '0x527901a9549e1cedaeb74809fd8ecc3a96ff7ecb'
+  data: '0xd1cbffd40000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x7e7c14a0707f8b17a9838066c897997d43cdf843'
+  reverts_with: '0x3c63ed6d'
+  says: 'a simulated freeMint reverts with PurchaseWouldExceedMaxSupply before the signature check'
+  for: [what, notes]
+- id: shut-setter
+  source: '0x7bf4b9f57a8c5cf164ce4cacde6007f6d648a419'
+  file: 'Outercasts.sol'
+  line: 3024
+  has: 'function _authorizeUpgrade(address) internal override onlyOwner {}'
+  says: 'only the owner can upgrade the contract, the one way to reopen minting'
+  for: [what, evidence-3, notes]
+- id: shut-setter-2
+  source: '0x7bf4b9f57a8c5cf164ce4cacde6007f6d648a419'
+  file: 'Outercasts.sol'
+  line: 2728
+  has: 'function upgradeToAndCall(address newImplementation, bytes memory data) external payable virtual onlyProxy {'
+  says: 'upgradeToAndCall replaces the code behind the proxy'
+  for: [what, evidence-3, notes]
+- id: shut-owner
+  call: '0x527901a9549e1cedaeb74809fd8ecc3a96ff7ecb'
+  fn: 'owner()(address)'
+  is: '0xddc3a364260e619316e0a5de60ef00326e8f164d'
+  says: 'the owner who can upgrade the contract'
+  for: [what, evidence-3, notes]
+- id: shut-owner-code
+  code: '0xddc3a364260e619316e0a5de60ef00326e8f164d'
+  is: empty
+  says: 'the owner is an account without code'
+  for: [what, notes]
+- id: shut-owner-nonce
+  nonce: '0xddc3a364260e619316e0a5de60ef00326e8f164d'
+  min: 46
+  says: 'the owner has sent transactions'
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -91,19 +155,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25ac4-782a"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover vs stored signatureVerifier (Outercasts.sol:2894, signer 0x7e7c\u2026f843 without code), owner setter at :3005; totalSupply 5555 and freeMint revert 0x3c63ed6d show the cap, owner upgrade reopens"
+  claims: "5001028eaa13a546432a7038bd0d34ec7bfc3d58dffe35b6312839b17ab41b74"
 related: []
 ---
 
 ## What happens
 
-Outercasts checks an ECDSA signature in _outercastsMint and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSignatureVerifier changes the signer.
+Outercasts' mints check the stored signer's ECDSA signature, and at the block they are shut: all 5,555 tokens are minted. The owner can reopen minting only by upgrading the contract; then a signer that takes real code breaks it. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_outercastsMint](https://etherscan.io/address/0x7bf4b9f57a8c5cf164ce4cacde6007f6d648a419#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
 - [setSignatureVerifier](https://etherscan.io/address/0x7bf4b9f57a8c5cf164ce4cacde6007f6d648a419#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x7e7c…f843](https://etherscan.io/address/0x7e7c14a0707f8b17a9838066c897997d43cdf843), an account without code.
+- The signer at the block is [0x7e7c…f843](https://etherscan.io/address/0x7e7c14a0707f8b17a9838066c897997d43cdf843), an account without code. All tokens are minted at the block; only the owner's [upgrade](https://etherscan.io/address/0x7bf4b9f57a8c5cf164ce4cacde6007f6d648a419#code) can reopen minting.
 
 ## Reviewer notes
 
@@ -115,7 +185,7 @@ _outercastsMint (Outercasts.sol, line 2888) recovers a signer on line 2894 and t
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-10-30; 35 transactions called the address in the 90 days before the block. 76 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signature path is dormant: totalSupply() is 5,555 at the block, so freeMint reverts at the constant cap (line 2842; a simulated call reverts with PurchaseWouldExceedMaxSupply) and preSaleMint and publicMint at a lower one (line 2837), although saleState is the presale. No setter changes the cap; the owner 0xddc3…164d, an account without code that has sent transactions, can reopen it only by an upgrade (_authorizeUpgrade, line 3024); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -123,3 +193,4 @@ _outercastsMint (Outercasts.sol, line 2888) recovers a signer on line 2894 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#510) states the shut signed path and how it reopens; migration notice and rating stand.
