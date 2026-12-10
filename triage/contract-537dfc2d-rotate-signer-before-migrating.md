@@ -101,6 +101,35 @@ checks:
   says: the post-snapshot bytecode sweep found this contract comparing an ecrecover result with a stored address
   for:
   - what
+- id: proxy-runtime
+  bytecode: '0x537dfc2d44f045db5a5a6d20073467d176a17a4a'
+  has: 363d3d373d3d363d7f360894a13ba1a3210667c828492db98dca3e2076cc3735
+  says: the proxy's runtime is a fixed 61-byte stub that loads the EIP-1967 slot by constant, with no admin path
+  for:
+  - notes
+- id: upgrade-sel
+  bytecode: '0xa73adf342374c8d913ba644d7d082a628773b7bf'
+  has: 4f1ef286
+  says: the implementation carries an upgradeToAndCall path
+  for:
+  - notes
+- id: upgrade-refused
+  call: '0x537dfc2d44f045db5a5a6d20073467d176a17a4a'
+  data: '0x4f1ef286000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x0000000000000000000000000000000000000001'
+  reverts_with: '0xc8ab00cf'
+  at: 26590000
+  says: upgradeToAndCall from an unrelated address reverts UpgradeNotAuthorized at the block
+  for:
+  - notes
+- id: upgrade-authority
+  storage: '0x537dfc2d44f045db5a5a6d20073467d176a17a4a'
+  slot: '0xf867a70a81c0f09f508977aa8d8ac970d4d33d3b31856687e67d983417688a05'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  at: 26590000
+  says: the upgrade gate's authority slot reads zero at the block, so the gate refuses every target
+  for:
+  - notes
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -130,25 +159,25 @@ This settlement contract changes its settlement admin and other governance only 
 
 The address is an EIP-1967 proxy for unverified logic 0xa73adf34. Its governance calls (scheduleSettlementAdminChange, executeSettlementAdminChange, the upgrade-delay changes) take a list of signers and their signatures; the logic recovers each with ECDSA and counts those that are administrators against committeeThreshold (2). The settlement admin 0xde2ae72a, an EOA and the security council (threshold 1), runs the admin-only functions directly. Under EIP-8151 an administrator key whose account has real code is not recovered.
 
+The proxy's runtime is a fixed 61-byte stub with no admin path of its own (the EIP-1967 admin slot is empty; owner() answers nothing). The only code that can rewrite the EIP-1967 slot is the implementation's upgradeToAndCall, which refuses every caller and target while its upgrade-authority slot (starting f867a70a) is zero, as at the block; a setter that writes that authority slot exists in the code, its guard not traced.
+
 ### Checks
 
-- eth_getCode at block 26,590,000: 61 bytes
-- EIP-1967 implementation slot at block 26,590,000: 0xa73adf342374c8d913ba644d7d082a628773b7bf
-- EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,590,000: no answer
-- Sourcify/Blockscout for 0x537dfc2d44f045db5a5a6d20073467d176a17a4a: not verified
-- Sourcify/Blockscout for 0xa73adf342374c8d913ba644d7d082a628773b7bf: not verified
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
+- EIP-1967 implementation slot at block 26,590,000: 0xa73adf342374c8d913ba644d7d082a628773b7bf.
+- Sourcify/Blockscout: neither 0x537dfc2d nor 0xa73adf34 is verified.
 - Decompiled the logic with heimdall; two ecrecover sites in the disassembly, no isValidSignature selector.
 - getGovernanceSnapshot at the block: administrators 0x0cee7433 and 0xbe3b0916 (both nonce 0), operators 0x43195307 and 0xed3e8c32, security council 0xde2ae72a; withdrawalQuorum 2; approved settlers none.
+- upgradeToAndCall disassembled: it SLOADs an authority slot (code constants 0x59ed authority, 0x5aad the EIP-1967 slot) and reverts 0xc8ab00cf when the authority is zero; no CALLER comparison, so the refusal is caller-independent (checks).
+- Probes at the block from zero, both administrators, the settlement admin, both operators and an unrelated address, with the running implementation, 0x0 and 0xdead as targets: all revert the same way; the authority slot reads zero (check). Who can call the later arm that SSTOREs it is open.
 - No signed governance call was found to trace. In the 151,000 blocks before the block, 525 calls by operator 0xed3e8c32 through the credential manager 0x5108fcbd emitted an event here; the latest (0x54924d69) recovers no signature.
 
 ### History
 
-- 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
-- 2026-12-09: judged from bytecode (task #558, row 193).
+- 2026-12-09: scaffolded and judged from bytecode (task #558, row 193).
+- 2026-12-10: parithosh:01a25f3a (GLM) read the upgrade path (task #1146): upgradeToAndCall is gated on an authority slot that reads zero, so it reverts for every caller probed.
 
 ### Questions
 
-- Is the implementation 0xa73adf342374c8d913ba644d7d082a628773b7bf upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
+- Who can call the setter that writes the upgrade-authority slot (starts f867a70a)? While it is zero, upgradeToAndCall reverts for every caller and target.
 - Which signatures does executeBatchSettlements check, and against which signers (administrators, operators, settlers)? The logic is unverified and no settlement has run.
 - Can the administrator set be replaced, and by whom? No setter was identified; if only the administrators themselves can, both must act before either migrates.
