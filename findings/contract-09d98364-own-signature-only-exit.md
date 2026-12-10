@@ -15,8 +15,8 @@ contract:
   name: "SkyEscrow"
   project:
   label:
-  code: bytecode
-  code_url: https://sourcify.dev/#/lookup/0xb61d97faf96ec8de617aaf54f4764d01cfd25b8b
+  code: verified
+  code_url: https://etherscan.io/address/0xb61d97faf96ec8de617aaf54f4764d01cfd25b8b#code
   proxy_of: "0xb61d97faf96ec8de617aaf54f4764d01cfd25b8b"
   copies: 11
   family: "0x45f4c3d2642046d34b4e8b5ad88a7f0e9a700e691aefea097f1c639a2ead55b6"
@@ -150,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Recovery is authorized only by the committed account (RecoveryAuthLib 24, 31-36: ECDSA if no code, else ERC-1271); held shares are redeemed by the factory route."
   claims: "125a9a5ab3a1a174d0090e5d9fd8c423732855ecbf497e9896d4be9d420fb452"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0xb61d97fa, verified on Sourcify or Blockscout (#1114)"
+  claims: "1cac77518ddce9c239b25d50b66593e8441de4d79c0b9f4f49d3c735e2190369"
 related: []
 ---
 
@@ -200,4 +206,5 @@ pass this check again, and nothing else moves a token the route does not handle 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #556, family F32 of the post-snapshot proxy rows).
 - 2026-12-09: corrected on integration: a later run of the unstake route redeems held shares, so only what the route
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
   cannot move locks; title, justification, What happens and Evidence rewritten.

@@ -15,8 +15,8 @@ contract:
   name: "Memecoin"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x37a11064b83ad1511d28d3f51e60e1c91b026922#code
+  code: verified
+  code_url: https://etherscan.io/address/0xa0a28fa1d75d8ef2b9e650f21a8f969732a374a9#code
   proxy_of: "0xa0a28fa1d75d8ef2b9e650f21a8f969732a374a9"
   copies: 5
   family: "0x788fe676aebe8cb7090472837e569f6350205cebbe18ba815ff1500c44dbe14d"
@@ -112,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the runtime calls the ecrecover precompile and holds no ERC-1271 selector; a foreign permit reverts while a direct approve returns true, so only the signed approval is lost."
   claims: "c7347cc2eba802a74a6c9a33a55b6304f77b3a2fbddc7851d14bfcc5096e2b35"
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0xa0a28fa1, verified on Sourcify or Blockscout (#1114)"
+  claims: "e59a1c5b19362e2a612d0e5512982756e072146ec21df43a1561c88301236393"
 ---
 
 ## What happens
@@ -137,4 +143,5 @@ The address is a proxy of Memecoin, an ERC-20 with an EIP-2612 permit. permit bu
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
 - 2026-12-09: judged from the verified source (task #559).
