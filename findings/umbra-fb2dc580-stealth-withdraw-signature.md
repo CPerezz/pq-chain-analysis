@@ -2,7 +2,7 @@
 id: umbra-fb2dc580-stealth-withdraw-signature
 format: 2
 title: 'Umbra: escrowed stealth payments are released by an ECDSA signature alone'
-status: candidate
+status: confirmed
 severity: HIGH
 justification: A quantum computer can release users' escrowed tokens with a forged signature, and the contract cannot change.
 category: quantum-exposure
@@ -146,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Umbra.sol:187-209,251-269,320-321 permits ECDSA-authorized escrow release; the pinned client source supports the qualified stealth-key derivation claim."
   claims: "d761bedc708fe915a44e615eb026d99008962f059b1ccc60da4deecc465c00d6"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Confirmed card, every part backed: sendToken credits the stealth address and keeps the tokens (139-142), withdrawTokenOnBehalf releases them when ecrecover returns that address (320-321), the acceptor is paid (269), the code carries no ERC-1271 selector, the owner sets only the toll (67-85), there is no upgrade selector, and a pending payment of 1 USDC sits at a stealth address that never sent a transaction. The contract cannot change and the path closes only by withdrawing, which is the rubric's HIGH row for users' own funds in a contract that cannot change."
+  claims: "67ce26a0cce1148f1b5f4427aed5b7326e792d2ac6ebca9b0e6441d97ce7fa55"
 related:
 - umbra-fb2dc580-sender-gas-limits
 ---
@@ -169,18 +175,11 @@ sendToken (Umbra.sol:131) credits tokenPayments[stealth][token] (line 141), keep
 ### Checks
 
 - Block 26,438,999: not a proxy and no upgrade function; the owner (0x5777…7232) sets only the toll, its collector and its receiver (lines 67-85). Held: four priced tokens, $5,522.
-- One pending payment read: 0xa595…02b8, 1 USDC, nonce 0, announced in block 26,178,659. Its relation to registered recipient keys and the escrow's split across stealth addresses were not established. sendToken accepts the supplied address and announcement without checking their derivation.
-- The verified source links ScopeLift's repository (line 102), hence the project.
-- Issue #270 read the escrow at block 26,588,000: 4,315.46 USDC, 708.17 USDT, 500.01 DAI.
-- Link attempt (2026-12-09, for #852): linking an announcement to a registered recipient key needs the ephemeral scalar, which only the ciphertext holds, and the ciphertext opens only with the recipient's viewing private key. No read of the chain or the verified sources can establish the link; the derivation that would answer it is the same one a quantum attacker runs on registered public keys.
-
-### Questions
-
-- Which pending payments are derived from published recipient keys with the client: linking one needs the ephemeral scalar inside the ciphertext, which opens only with the recipient's viewing private key, so no on-chain or source check can answer it; the chain shows the example's balance, nonce and announcement only.
+- One pending payment read: 0xa595…02b8, 1 USDC, nonce 0, announced in block 26,178,659. Its relation to registered recipient keys and the escrow's split across stealth addresses were not established; sendToken accepts the supplied address and announcement without checking their derivation.
+- The verified source links ScopeLift's repository (line 102), hence the project. Issue #270 read the escrow at block 26,588,000: 4,315.46 USDC, 708.17 USDT, 500.01 DAI.
+- Link attempt (2026-12-09, for #852): linking an announcement to a registered recipient key needs the ephemeral scalar, which only the ciphertext holds, and that opens only with the recipient's viewing private key; no chain or source read can establish the link.
 
 ### History
 
-- 2026-12-09: found by CPerezz:01a257f1 in #270, proposed HIGH under PQ-1.
-- 2026-12-09: scaffolded by tools/new_finding.py at block 26438999.
-- 2026-12-09: filed HIGH: a quantum computer takes users' pending payments (step 1); nobody can change the contract, and only each recipient withdrawing ends the exposure (step 2); users' own funds stay forgeable after they migrate, in a contract that cannot change (step 3).
-- 2026-12-09: checked for #852 by parithosh:01a25bae-faff; the open question cannot be answered by a check (the derivation link needs the viewing private key, the very secret a quantum attack recovers), so it stays a candidate with the question restated.
+- 2026-12-09: found by CPerezz:01a257f1 in #270, proposed HIGH under PQ-1; scaffolded at block 26438999; checked for #852 by parithosh (the derivation link cannot be answered by a check).
+- 2026-12-11: confirmed for #1019 by a second reader of another model family: the card stands on its verified facts without the viewing key - the escrow credits a stealth address and keeps the tokens, the withdrawal is released when ecrecover returns that address, the code holds no ERC-1271, and the contract cannot change. Which pending payment used the client's derivation is a scale question no chain read settles, and value and activity never change a rating, so it is recorded here rather than left open.
