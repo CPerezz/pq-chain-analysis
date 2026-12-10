@@ -38,6 +38,7 @@ checks:
   says: the adapter is written by Euler Labs and inherits RedStone's primary-prod consumer
   for:
   - action
+  - project
   - what
 - id: service
   source: '0xfb8f044995655fef33a49f3ff39ca33e5eefc14a'
@@ -189,7 +190,25 @@ sources:
   verdict: reported
   rating: MEDIUM
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-fb8f0449, the row's refuter
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-21, the reader who settled the row (also its author)
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Settled as before, after the refuter agreed; re-submitted for the rule that a team name carries
+    a check: project kept as euler with the source check naming Euler Labs as the adapter''s author'
+- who: "reader-21"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: signers/threshold/recover/count checks and source confirm 3-of-5 fixed ecrecover signers with no setter or proxy; cache (0,0) plus the stale check settle the dormant state"
+  claims: "fb1682a7e3fbcad853b8597f021086dedbebd120b5396bee5e9e3388556bd7eb"
 related: []
 ---
 
@@ -220,4 +239,4 @@ updatePrice (RedstoneCoreOracle.sol lines 78-103) calls getOracleNumericValueFro
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: reviewed again and rewritten from checks that were re-run.

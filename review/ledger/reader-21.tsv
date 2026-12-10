@@ -539,3 +539,21 @@ at	key	who	step	outcome	detail
 2026-12-10T01:03:05Z	signer-upgrade-only|0xe15a79e4b332fd0b50b4ec4f91638e62a82d6e56	reader-21	file	moved	findings/contract-e15a79e4-signed-shortcut-lost.md
 2026-12-10T01:03:05Z	wallets-fixed-signers|0x56096dc9d92b32dd8fa530240537d3d61dd363bb	reader-21	file	moved	findings/contract-56096dc9-fixed-signer.md
 2026-12-10T01:03:05Z	wallets-fixed-signers|0x9a9070028361f7aabeb3f2f2dc07f82c4a98a02a	reader-21	file	moved	findings/checkpointoracle-9a907002-fixed-signer.md
+2026-12-10T01:06:07Z	fixed-gas-recovery|0xc82e3aa21a9e62b58a17f01c2c84ed11b7cf0df3	r-c82e3aa2-2	refuter	agree	
+2026-12-10T01:13:05Z	fixed-signer|0xfb8f044995655fef33a49f3ff39ca33e5eefc14a	reader-21	author	finding	confirmed INFORMATIONAL PQ-17 as redstonecoreoracle-fb8f0449-fixed-signer
+2026-12-10T01:13:08Z	fixed-signer|0x1109e476ee25ce6e0838e331df3e23e7ae4af443	reader-21	author	finding	confirmed INFORMATIONAL PQ-17 as flymintervoucher-1109e476-fixed-signer
+2026-12-10T01:13:10Z	fixed-signer|0x1be728c969142beea30201a609df9f3fa4caeef0	reader-21	author	finding	confirmed INFORMATIONAL PQ-17 as bootstrapballot-1be728c9-fixed-signer
+2026-12-10T01:13:12Z	fixed-signer|0xd89f15383385a492a86005af4accd9486312a3f3	reader-21	author	finding	candidate INFORMATIONAL PQ-17 as yodlrouter-d89f1538-fixed-signer
+2026-12-10T01:13:15Z	fixed-signer|0xddb6f90ffb4d3257dd666b69178e5b3c5bf41136	reader-21	author	finding	confirmed INFORMATIONAL PQ-17 as mergedadapterwithroundsweethv1-ddb6f90f-signer-upgrade-only
+2026-12-10T01:20:27Z	fixed-gas-recovery|0xc82e3aa21a9e62b58a17f01c2c84ed11b7cf0df3	reader-21	file	removed	findings/c82e3aa2-fixed-gas-recovery.md
+2026-12-10T01:20:27Z	signer-upgrade-only|0x9942e9b206184786cbe84812702d6350edac061d	reader-21	file	moved	findings/contract-9942e9b2-signed-shortcut-lost.md
+2026-12-10T01:20:55Z	fixed-signer|0x1109e476ee25ce6e0838e331df3e23e7ae4af443	reader-21	reader	re-rated	Settled as before, after the refuter agreed; re-submitted for the rule that a team name carries a check: project dropped: no check names the team
+2026-12-10T01:20:55Z	fixed-signer|0xfb8f044995655fef33a49f3ff39ca33e5eefc14a	reader-21	reader	re-rated	Settled as before, after the refuter agreed; re-submitted for the rule that a team name carries a check: project kept as euler with the source check naming Euler Labs as the adapter's author
+2026-12-10T01:20:56Z	fixed-signer|0x1be728c969142beea30201a609df9f3fa4caeef0	reader-21	reader	re-rated	Settled as before, after the refuter agreed; re-submitted for the rule that a team name carries a check: project dropped: no check names the team
+2026-12-10T01:20:57Z	fixed-signer|0xd89f15383385a492a86005af4accd9486312a3f3	reader-21	reader	re-rated	Settled as before, after the refuter agreed; re-submitted for the rule that a team name carries a check: project dropped: no check names the team
+2026-12-10T01:20:58Z	fixed-signer|0xddb6f90ffb4d3257dd666b69178e5b3c5bf41136	reader-21	reader	moved	Settled as before, after the refuter agreed; re-submitted for the rule that a team name carries a check: project dropped: no check names the team that runs this feed
+2026-12-10T01:35:36Z	fixed-signer|0x1109e476ee25ce6e0838e331df3e23e7ae4af443	reader-21	file	re-rated	findings/flymintervoucher-1109e476-fixed-signer.md
+2026-12-10T01:35:36Z	fixed-signer|0x1be728c969142beea30201a609df9f3fa4caeef0	reader-21	file	re-rated	findings/bootstrapballot-1be728c9-fixed-signer.md
+2026-12-10T01:35:36Z	fixed-signer|0xd89f15383385a492a86005af4accd9486312a3f3	reader-21	file	re-rated	findings/yodlrouter-d89f1538-fixed-signer.md
+2026-12-10T01:35:36Z	fixed-signer|0xddb6f90ffb4d3257dd666b69178e5b3c5bf41136	reader-21	file	moved	findings/mergedadapterwithroundsweethv1-ddb6f90f-signer-upgrade-only.md
+2026-12-10T01:35:36Z	fixed-signer|0xfb8f044995655fef33a49f3ff39ca33e5eefc14a	reader-21	file	re-rated	findings/redstonecoreoracle-fb8f0449-fixed-signer.md

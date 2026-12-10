@@ -14,7 +14,6 @@ block: 26438999
 contract:
   address: '0x1109e476ee25ce6e0838e331df3e23e7ae4af443'
   name: FLYMinterVoucher
-  project: metaero
   code: verified
   code_url: https://etherscan.io/address/0x1109e476ee25ce6e0838e331df3e23e7ae4af443#code
   copies: 3
@@ -205,7 +204,25 @@ sources:
   verdict: reported
   rating: MEDIUM
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-1109e476, the row's refuter
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-21, the reader who settled the row (also its author)
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Settled as before, after the refuter agreed; re-submitted for the rule that a team name carries
+    a check: project dropped: no check names the team'
+- who: "reader-21"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: source lines 25/37/69 show the voucher signer is immutable, set only in the constructor, no ERC-1271 path; node checks confirm the dormant but reopenable claim state PQ-17 describes"
+  claims: "1366a7853a72f4fa81dbc4c83b978186bce665e983b529291f6b0528d944af91"
 related: []
 ---
 
@@ -235,4 +252,4 @@ claim (lines 40-52) requires a Pilot NFT (xboxIdOf), then _verifyVoucher (lines 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: reviewed again and rewritten from checks that were re-run.

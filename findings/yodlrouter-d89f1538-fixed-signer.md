@@ -13,7 +13,6 @@ block: 26438999
 contract:
   address: '0xd89f15383385a492a86005af4accd9486312a3f3'
   name: YodlRouter
-  project: yodl
   code: verified
   code_url: https://etherscan.io/address/0xd89f15383385a492a86005af4accd9486312a3f3#code
   copies: 1
@@ -121,7 +120,25 @@ sources:
   verdict: reported
   rating: MEDIUM
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-d89f1538, the row's refuter
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-21, the reader who settled the row (also its author)
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Settled as before, after the refuter agreed; re-submitted for the rule that a team name carries
+    a check: project dropped: no check names the team'
+- who: "reader-21"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: signed-rate claim settled by source: verifyRateSignature compares plain ecrecover output with constant RATE_VERIFIER (no setter, no ERC-1271); PQ-17 fits a fixed operator key"
+  claims: "e3dbc9a9de7518a1a2bd20acd99e7a0b90d9fc554924633ab5611a18b28bf70b"
 related: []
 ---
 
@@ -156,4 +173,4 @@ yodlWithToken (YodlTransferRouter.sol line 82), yodlWithCurve and yodlWithUniswa
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: reviewed again and rewritten from checks that were re-run.

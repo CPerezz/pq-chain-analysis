@@ -1,4 +1,4 @@
-evidence: /tmp/pq-verify/cards/contract-78028a9e-signed-shortcut-lost.360kmhwz
+evidence: /tmp/pq-verify/cards/contract-78028a9e-signed-shortcut-lost.7gzne9jq
 Traceback (most recent call last):
   File "/home/user/workspace/repo/tools/verify_card.py", line 797, in <module>
     sys.exit(main())

@@ -112,7 +112,27 @@ sources:
   verdict: reported
   rating: MEDIUM
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-9942e9b2, the row's refuter
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: evidence-2: overbroad; not every external function is owner-gated (isValidSignature answers anyone,
+    and other entries too). It should say: makeCalls refuses any caller but that owner, and accepts the owner''s
+    (the card was edited after this answer)'
+- who: reader-21, the reader who settled the row (also its author)
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Moved to signed-shortcut-lost (PQ-19): the owner still calls makeCalls directly; the refuter''s
+    objection to the second Evidence bullet is corrected (it now names makeCalls only)'
+- who: "reader-21"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: Checks settle it: isValidSignature recovers and compares a fixed owner constant; makeCalls takes only that owner; owner is a code-less EOA; lost signed path beside a live direct call fits PQ-19."
+  claims: "e4745b0c5ac5889a1217bf152b311d5d7f3615d382f5f1c0cfe63a3f29fe3028"
 related: []
 ---
 
@@ -142,4 +162,4 @@ Unverified code, read from the disassembly. isValidSignature(bytes32,bytes) (0x1
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: reviewed again and rewritten from checks that were re-run.

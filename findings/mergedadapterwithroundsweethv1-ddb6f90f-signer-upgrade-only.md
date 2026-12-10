@@ -14,7 +14,6 @@ block: 26438999
 contract:
   address: '0xddb6f90ffb4d3257dd666b69178e5b3c5bf41136'
   name: MergedAdapterWithRoundsWeethV1
-  project: redstone
   code: verified
   code_url: https://etherscan.io/address/0x0c2c7ded01ccdfab16f04aff82af766b23d6be0a#code
   proxy_of: '0x0c2c7ded01ccdfab16f04aff82af766b23d6be0a'
@@ -213,7 +212,25 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-ddb6f90f, the row's refuter
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-21, the reader who settled the row (also its author)
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Settled as before, after the refuter agreed; re-submitted for the rule that a team name carries
+    a check: project dropped: no check names the team that runs this feed'
+- who: "reader-21"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: claims settled: source shows ecrecover recovery and five hard-coded signers with no setter; node checks confirm proxy admin Safe 2-of-3 as only upgrade path; replays taken as stated"
+  claims: "e90499d70a5af97e577fed3b9a00c09b8db9d3346d8f6cd8fe911e5b342a65f9"
 related: []
 ---
 
@@ -249,4 +266,4 @@ updateDataFeedsValues (RedstoneAdapterBase, line 93) checks the caller against f
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: reviewed again and rewritten from checks that were re-run.

@@ -13,7 +13,6 @@ block: 26438999
 contract:
   address: '0x1be728c969142beea30201a609df9f3fa4caeef0'
   name: BootstrapBallot
-  project: salty-io
   code: verified
   code_url: https://etherscan.io/address/0x1be728c969142beea30201a609df9f3fa4caeef0#code
   copies: 2
@@ -156,7 +155,25 @@ sources:
   verdict: reported
   rating: MEDIUM
   pattern: PQ-17
-reviews: []
+reviews:
+- who: r-1be728c9, the row's refuter
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-21, the reader who settled the row (also its author)
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Settled as before, after the refuter agreed; re-submitted for the rule that a team name carries
+    a check: project dropped: no check names the team'
+- who: "reader-21"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: authorizeAirdrop2 recovers to constant EXPECTED_SIGNER (SigningTools.sol:9,26,28); Airdrop.authorizeWallet only from this ballot, claimingStartTimestamp==0 at block; signer has no code."
+  claims: "ccaa25932a6fe1e3951878eb9bda1a5812abf6091a2da81344d63c2ebd614ab5"
 related: []
 ---
 
@@ -186,4 +203,4 @@ authorizeAirdrop2 (BootstrapBallot.sol, lines 112-122) hashes (2, chainid, saltA
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: reviewed again and rewritten from checks that were re-run.
