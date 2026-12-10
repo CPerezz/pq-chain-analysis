@@ -435,3 +435,38 @@ at	key	who	step	outcome	detail
 2026-12-10T13:30:32Z	rotate-signer-before-migrating|0xd955e7bd8ca9f2aad391760f849cfa4ee2d80d57	reader-37	file	re-rated	findings/helixclaims-d955e7bd-rotate-signer-before-migrating.md
 2026-12-10T13:30:32Z	signed-shortcut-lost|0x13fc74f731cce1be5052d68c26e4e566ba0878f3	reader-37	file	removed	findings/libertivault-13fc74f7-signed-shortcut-lost.md
 2026-12-10T13:30:32Z	signed-shortcut-lost|0x32fb5a45701c016fad97730ddfa46d1227ca03ee	reader-37	file	re-rated	findings/libertivault-32fb5a45-signed-shortcut-lost.md
+2026-12-10T14:06:12Z	rotate-signer-before-migrating|0x0a1a2b83b3c56df4c76ee573ebdce36c0ec641e6	reader-37	take		
+2026-12-10T14:06:12Z	rotate-signer-before-migrating|0x29af835268776c9a69399ba069c4a7577a2bd580	reader-37	take		
+2026-12-10T14:06:12Z	rotate-signer-before-migrating|0x41ed66a475244f713bb4c7468420bdcc8a917afb	reader-37	take		
+2026-12-10T14:06:12Z	rotate-signer-before-migrating|0xb67dae76ed787c8f4b318c43a10ea349e8a8e021	reader-37	take		
+2026-12-10T14:06:12Z	rotate-signer-before-migrating|0xd3e7e5c6e5d1e63aa937ae7ae8625632690dbd3b	reader-37	take		
+2026-12-10T14:10:35Z	rotate-signer-before-migrating|0x0a1a2b83b3c56df4c76ee573ebdce36c0ec641e6	a-0a1a2b83	author	not-affected	not-affected
+2026-12-10T14:10:35Z	rotate-signer-before-migrating|0x29af835268776c9a69399ba069c4a7577a2bd580	a-29af8352	author	not-affected	not-affected
+2026-12-10T14:11:24Z	rotate-signer-before-migrating|0x41ed66a475244f713bb4c7468420bdcc8a917afb	a-41ed66a4	author	finding	confirmed INFORMATIONAL PQ-17 as mspuiyiovercome-41ed66a4-rotate-signer-before-migrating
+2026-12-10T14:13:25Z	rotate-signer-before-migrating|0xd3e7e5c6e5d1e63aa937ae7ae8625632690dbd3b	a-d3e7e5c6	author	finding	confirmed INFORMATIONAL PQ-16 as keevodepositeip712-d3e7e5c6-own-signature-only-exit
+2026-12-10T14:13:37Z	rotate-signer-before-migrating|0xb67dae76ed787c8f4b318c43a10ea349e8a8e021	a-b67dae76	author	not-affected	not-affected
+2026-12-10T14:14:34Z	rotate-signer-before-migrating|0x3f5bb23bfb4801cf1176892ecab2069cbcfa2dcf	reader-37	add		The one proxy from the Upgraded logs running XBorg Vault implementation 0x29af835268776c9a69399ba069c4a7577a2bd580, still pointing to it at block 26438999 (EIP-1967 slot); it has its own whitelist signer and holds 200 USDC from an ended fundraise.
+2026-12-10T14:14:34Z	rotate-signer-before-migrating|0xd99076fcfd61b3695c5a00740364a84ac8c46cba	reader-37	add		The one proxy from the Upgraded logs running NestShareOFT implementation 0x0a1a2b83b3c56df4c76ee573ebdce36c0ec641e6 ('Nest Perena Vault'), still pointing to it at block 26438999 (EIP-1967 slot), with its own owner, authority and strategist signer.
+2026-12-10T14:17:30Z	rotate-signer-before-migrating|0x29af835268776c9a69399ba069c4a7577a2bd580	r-29af8352	refuter	agree	
+2026-12-10T14:18:17Z	rotate-signer-before-migrating|0x29af835268776c9a69399ba069c4a7577a2bd580	reader-37	reader	removed	XBorg Vault implementation: initialize is locked for good, the whitelist signer is zero, and nobody holds the admin or manager role, so no signature can match here and setWhitelistSigner and upgradeToAndCall revert at this address. Not affected at this address. Reader correction: its one proxy from the Upgraded logs, 0x3f5bb23bfb4801cf1176892ecab2069cbcfa2dcf (own signer, 200 USDC), is added as its own row.
+2026-12-10T14:19:17Z	rotate-signer-before-migrating|0x41ed66a475244f713bb4c7468420bdcc8a917afb	r-41ed66a4	refuter	agree	
+2026-12-10T14:19:22Z	rotate-signer-before-migrating|0x0a1a2b83b3c56df4c76ee573ebdce36c0ec641e6	r-0a1a2b83	refuter	agree	
+2026-12-10T14:20:07Z	rotate-signer-before-migrating|0xb67dae76ed787c8f4b318c43a10ea349e8a8e021	r-b67dae76	refuter	agree	
+2026-12-10T14:24:01Z	rotate-signer-before-migrating|0xd3e7e5c6e5d1e63aa937ae7ae8625632690dbd3b	r-d3e7e5c6	refuter	agree	
+2026-12-10T14:24:07Z	rotate-signer-before-migrating|0x29af835268776c9a69399ba069c4a7577a2bd580	r-29af8352-2	refuter	agree	
+2026-12-10T14:25:08Z	rotate-signer-before-migrating|0x41ed66a475244f713bb4c7468420bdcc8a917afb	reader-37	reader	re-rated	MSPuiYiOvercome: presale mints need a pass signed by the stored whitelistSigner (ECDSA only), which is the owner's live account and replaceable by it. The presale ended in Feb 2023 but the owner can reopen it with setSaleTime; the public sale needs no pass. INFORMATIONAL PQ-17 migration notice; refuter agreed.
+2026-12-10T14:25:10Z	rotate-signer-before-migrating|0xd3e7e5c6e5d1e63aa937ae7ae8625632690dbd3b	reader-37	reader	moved	Moved to own-signature-only-exit: the signature checked is the customer's own (compared with offer.customer), not a stored signer; the roles only gate collectDeposit. The direct exit withdrawDeposit pays with a 2,300-gas transfer, so a customer whose account takes real code that cannot receive within that stipend loses it; the card states this as a condition. INFORMATIONAL PQ-16; refuter agreed.
+2026-12-10T14:25:11Z	rotate-signer-before-migrating|0x0a1a2b83b3c56df4c76ee573ebdce36c0ec641e6	reader-37	reader	removed	NestShareOFT implementation: initializers disabled, owner, pendingOwner, authority and strategistSigner zero; outside calls to initialize, setStrategistSigner, setAuthority, acceptOwnership and manage revert, and isValidSignature returns 0xffffffff before any recovery. Not affected at this address. Reader correction: its one proxy from the Upgraded logs, 0xd99076fcfd61b3695c5a00740364a84ac8c46cba, is added as its own row.
+2026-12-10T14:25:12Z	rotate-signer-before-migrating|0xb67dae76ed787c8f4b318c43a10ea349e8a8e021	reader-37	reader	removed	The only signed function, batchMint, runs only after a draw; the draw needs 1,984 lots sold and 151 were, and buyLots ended at a time fixed in the code (1,668,960,000); one store each to the draw and lot slots, no DELEGATECALL. Nothing can reopen the signed path, so not affected.
+2026-12-10T14:25:17Z	rotate-signer-before-migrating|0x018fb70aaf60b3e21ce195bb02ceaeef36758adc	reader-37	take		
+2026-12-10T14:25:17Z	signed-shortcut-lost|0x5e9a063dbc650944bdc824bd1c3b3196a5f1f582	reader-37	take		
+2026-12-10T14:25:17Z	signed-shortcut-lost|0xafeb70ae58052456772f0d5e7a42e13fcd2a429e	reader-37	take		
+2026-12-10T14:29:30Z	rotate-signer-before-migrating|0x0a1a2b83b3c56df4c76ee573ebdce36c0ec641e6	r-0a1a2b83-2	refuter	agree	
+2026-12-10T14:29:54Z	rotate-signer-before-migrating|0xb67dae76ed787c8f4b318c43a10ea349e8a8e021	r-b67dae76-2	refuter	agree	
+2026-12-10T14:31:21Z	signed-shortcut-lost|0xafeb70ae58052456772f0d5e7a42e13fcd2a429e	a-afeb70ae	author	finding	confirmed INFORMATIONAL PQ-19 as bitdex-afeb70ae-signed-shortcut-lost
+2026-12-10T14:31:41Z	signed-shortcut-lost|0x5e9a063dbc650944bdc824bd1c3b3196a5f1f582	a-5e9a063d	author	finding	confirmed INFORMATIONAL PQ-19 as decentrex-5e9a063d-signed-shortcut-lost
+2026-12-10T14:32:05Z	rotate-signer-before-migrating|0x0a1a2b83b3c56df4c76ee573ebdce36c0ec641e6	reader-37	file	removed	findings/0a1a2b83-rotate-signer-before-migrating.md
+2026-12-10T14:32:05Z	rotate-signer-before-migrating|0x29af835268776c9a69399ba069c4a7577a2bd580	reader-37	file	removed	findings/vault-29af8352-rotate-signer-before-migrating.md
+2026-12-10T14:32:05Z	rotate-signer-before-migrating|0x41ed66a475244f713bb4c7468420bdcc8a917afb	reader-37	file	re-rated	findings/mspuiyiovercome-41ed66a4-rotate-signer-before-migrating.md
+2026-12-10T14:32:05Z	rotate-signer-before-migrating|0xb67dae76ed787c8f4b318c43a10ea349e8a8e021	reader-37	file	removed	findings/b67dae76-rotate-signer-before-migrating.md
+2026-12-10T14:32:05Z	rotate-signer-before-migrating|0xd3e7e5c6e5d1e63aa937ae7ae8625632690dbd3b	reader-37	file	moved	findings/keevodepositeip712-d3e7e5c6-own-signature-only-exit.md
