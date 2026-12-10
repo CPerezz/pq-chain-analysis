@@ -1,10 +1,10 @@
 ---
 id: contract-2f0f844c-operator-signature
 format: 2
-title: Payout contract accepts requests signed by listed keys checked with ECDSA
+title: USDC payout pool authorises payouts and fees with two forgeable ECDSA signatures
 status: candidate
 severity:
-justification: Listed keys sign payout requests with ECDSA; who holds them and what they release is not established.
+justification: Two ECDSA signatures from a rotating-key contract authorise USDC payouts and fees; a CRQC holder could forge them.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -31,7 +31,7 @@ activity:
   last:
 impact:
 action:
-evidence_level: bytecode
+evidence_level: trace
 checks:
 - id: module
   bytecode: '0x2f0f844c566df08b3042ba99e8b69449b11d2cbe'
@@ -66,11 +66,25 @@ checks:
   for:
   - what
   - evidence-1
+- id: pays-usdc
+  bytecode: '0xb4ea1188df710cbcc3a6ced49c674345fb0d21f4'
+  has: a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+  says: the module pays in USDC, whose address it carries as a constant
+  for:
+  - what
+  - evidence-2
+- id: transfer-selector
+  bytecode: '0xb4ea1188df710cbcc3a6ced49c674345fb0d21f4'
+  has: 63a9059cbb
+  says: and builds an ERC-20 transfer call
+  for:
+  - evidence-2
+  - notes
 - id: roles
   logs: '0x2f0f844c566df08b3042ba99e8b69449b11d2cbe'
   topic: '0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d'
   from: 26515134
-  to: 26590000
+  to: 26515169
   min: 9
   says: roles were granted at setup
   for:
@@ -133,6 +147,19 @@ checks:
   reverts_with: '0xf3821b68000000000000000000000000000000000000000000000000000000000000beef'
   says: a request for an account the pool does not know fails before any signature is read
   for: [notes]
+- id: payout-empty-claims
+  call: '0x2f0f844c566df08b3042ba99e8b69449b11d2cbe'
+  data: '0xd7b6e8b20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000047000000000000000000000000000000000000000000000000000000006b18d320000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000beef'
+  reverts_with: '0x4e487b710000000000000000000000000000000000000000000000000000000000000032'
+  says: a payout for claim id 0 reverts out of bounds because the claims array at slot 0x2a is empty
+  for: [notes]
+- id: door-entry-zero
+  call: '0x8fd93633233b7d1a7ee95b1db931960779337054'
+  data: '0xad5bdfdb000000000000000000000000108070a4c32ac94f31205b23bc5c70239782461c'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  says: the DOOR per-account entry the payout reads is two zero words for the current key at the block
+  for: [notes]
 - id: pool-money
   call: '0x2f0f844c566df08b3042ba99e8b69449b11d2cbe'
   fn: totalMoney()(uint256)
@@ -156,36 +183,33 @@ related: []
 
 ## What happens
 
-This contract handles USDC payouts and claims and forwards other calls to a fixed module, whose signed functions recover ECDSA signers and accept one only if a stored list flags it, or need two signatures, the second from an expected address. Who holds the keys and what they release is open.
+This USDC pool pays a claim out of its own balance once two ECDSA signatures match keys a separate rotating-key contract holds; a second signed call sets an account's fee. Forged keys would drive both. The pool is empty at this block.
 
 ## Evidence
 
-- The [decompiled module](code/0xc883e93ee9a8e0acafb611b52e2c6a999c3439efbee6eba01bd1df310f9d847a.sol) recovers signers with ECDSA and checks a stored flag for each; the [contract](https://etherscan.io/address/0x2f0f844c566df08b3042ba99e8b69449b11d2cbe#code) forwards to it.
+- The [decompiled module](code/0xc883e93ee9a8e0acafb611b52e2c6a999c3439efbee6eba01bd1df310f9d847a.sol) recovers two ECDSA signers per signed call and checks them against the keys the DOOR contract 0x8fd9…7054 returns from 0x46f0975a; a mismatch reverts 0xc109e3cd.
+- The payout 0xd7b6e8b2 pays in USDC (0xa0b8…eb48, carried as a constant) with an ERC-20 transfer from the pool's balance; the [contract](https://etherscan.io/address/0x2f0f844c566df08b3042ba99e8b69449b11d2cbe#code) delegatecalls the module.
+- At block 26,590,000 [the pool](https://etherscan.io/address/0x2f0f844c566df08b3042ba99e8b69449b11d2cbe) returns 0 from totalMoney() and totalInsurance(), a payout for claim id 0 reverts Panic 0x32 (empty claims array), and the pool holds no USDC.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Fallback delegatecalls the immutable module 0xb4ea1188. In the module, tryRecover (0x4c0d) is used at pc 11577, where the signer must have a flag in mapping slot 0x29 — the module carries AccessControl (grantRole, hasRole, revokeRole, renounceRole), so those flags are its role table: three role holders and one admin holder are flagged at the block — and at 20161/20220, where two signers are recovered and the second must equal an expected address (error 0xc109e3cd). Constants PAYOUT_TYPEHASH, REQUEST_TYPEHASH and roles DOOR, REFEREE, PAUSER. Holds nothing on Blockscout.
+Main 0x2f0f844c delegatecalls a hardcoded immutable module 0xb4ea1188. Payout 0xd7b6e8b2 and request 0x8334986a each recover two signers (tryRecover) and check them against keys the DOOR contract 0x8fd93633 returns from 0x46f0975a: signature 1 the epoch's current or previous key (previous until the rotation time), signature 2 the door's third key; a mismatch reverts 0xc109e3cd. The EIP-712 digest is written to the mapping at slot 0x29 and a reused digest reverts, so slot 0x29 is a used-digest set, not a role table; the AccessControl roles hasRole reads (DOOR, REFEREE, PAUSER) live in a separate _roles mapping. Payout: loads claims[claimId] (array slot 0x2a), requires the status byte 1 and a known account, runs ordering checks on the signed amounts (revert 0x2989c191), calls the door again (0xad5bdfdb; revert 0xf923b745 on a zero entry), subtracts the amount from a 64-bit total packed in slot 0x0e, then transfers USDC from balanceOf(this) to an address loaded from the claim record (0x1687), not from the signed payload. Claims are written by 0xda1abfa9 and 0x0fe0f70a, which take no signature and use the caller. Request sets a fee rate and a high-water amount (slot 0x28); no token moves.
 
 ### Checks
 
-- eth_getCode at block 26,590,000: 22,484 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,590,000: no answer
-- Sourcify/Blockscout for 0x2f0f844c566df08b3042ba99e8b69449b11d2cbe: not verified
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
-- Ruled out an ERC-1271 path: no isValidSignature selector in the module.
+- not a proxy (a DELEGATECALL or upgrade selector is present); EIP-1967/1822/beacon/ZeppelinOS slots empty; not an EIP-1167 clone; upgradeable left empty. Not verified; value at the block $0; no isValidSignature selector.
+- slot 0x29 at 0x4e0d-0x4e3c: keccak(key . 0x29) is read, then set to 1 if clear — a used-digest set, not a role grant.
 
 ### History
 
-- 2026-12-10: narrowed for #1122 by skylenet: request 0x8334986a is (account, fee bps, amount, count, deadline, two signatures) over REQUEST_TYPEHASH; it needs an account the pool knows (mapping slot 2; none at the block) and checks both signatures against keys the DOOR contract 0x8fd93633 returns (0x108070a4). On a fork with test keys in those places the first signature was still refused (0xc109e3cd), so which key it must match, and what an accepted request pays, stay unread.
-- 2026-12-10: read for #1040 by skylenet: every transaction to the contract up to the block is setup by its deployer (grantRole, renounceRole, one 0xbeeffe22), no token ever moved through it, and neither it nor its module holds anything; the module carries no readable strings and its two signed functions (0xd7b6e8b2, 0x8334986a) do not decompile to clear transfers. The question stays as it was.
+- 2026-12-10: traced for #1122 by skylenet. Payout 0xd7b6e8b2 pays USDC from the pool's balance (the module runs by delegatecall) to an address read from the claim record; the signed payload carries no recipient, and claims are opened by the caller without a signature. Corrected the mechanism: slot 0x29 is the used-digest set, not the role table. Both signatures passed on a fork with test keys and a status-1 claim; the call then stopped at the door per-account gate, so no transfer ran.
+- 2026-12-10: narrowed for #1122 by skylenet: request 0x8334986a needs an account the pool knows (none at the block) and checks both signatures against the DOOR contract's keys.
+- 2026-12-10: read for #1040 by skylenet: only deployer setup so far; no token moved.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
 
 ### Questions
 
-- What a signed request releases, and from where: the role-gated signature is checked in the module, but the function that pays out and the pool it draws on are unread; the contract itself holds nothing at the block.
-- 2026-12-09: the slot 0x29 question answered at block 26,590,000: the flags are the module's AccessControl roles (three holders flagged, one admin), and the contract has no proxy and an immutable module, so its code cannot change; the remaining question is what a signed request releases. The three non-admin role hashes and their holders are in the checks.
+- How much a payout may release on a claim: it pays the claimant recorded when the claim was opened, within a cap stored in the claim and the signed amounts, and only the DOOR keys' signatures and the door's per-account entry stop it. Whether forged DOOR signatures let a claimant draw more than the operator would approve (pooled funds lost) or only what the claim already allows is for the team to say; severity, impact and action stay empty until then.
