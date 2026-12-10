@@ -201,6 +201,11 @@ def main():
                 sys.exit("a copy, or a row a removal recipe read, is removed on its disproof (verdict not-affected) and --note")
             R.advance(args.key, "settled", args.who, "reader", "removed", args.note)
             return print("settled as removed")
+        if args.outcome == "question" and copy:  # a copy has no refuter (the owner's rule of 2026-11-24): its author's draft and the note
+            if not ((out / "draft.json").exists() and args.note):
+                sys.exit("a copy is settled as a question after its author's draft, with --note")
+            R.advance(args.key, "settled", args.who, "reader", "question", args.note)
+            return print("settled as question")
         answer = next((p for p in (out / "refute.json", out / "refute-before-edit.json") if p.exists()), None)
         if answer is None or (answer.name != "refute.json" and not args.note):
             sys.exit("not refuted yet: a row is settled only after the author, the refuter and your own reading"

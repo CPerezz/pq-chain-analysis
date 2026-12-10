@@ -16,7 +16,7 @@ contract:
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x2f08115681441c5cb1295b4eadf5cfdbcada6374#code
+  code_url: https://eth.blockscout.com/address/0x94ec38a5d2eda5a543ab4c08d998338d4082beb2?tab=contract
   proxy_of: "0x94ec38a5d2eda5a543ab4c08d998338d4082beb2"
   copies: 8
   family: "0xbdf6970aa3fa795176715b1bbaa9aa79f8355e7bc36ddf303b9913abd13f9e93"
@@ -139,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Admins are set only at initialize (AccountCore:62) or by an admin-signed setPermissionsForSigner (AccountPermissions:57-77); every check re-read passes."
   claims: "fe61ca7acf227b06733436db08428d1ac3bba8e12463b7f1e43a27f1350bbef1"
+- who: "skylenet:T-01a26047-4b23-77e1-8498-a99fa98a3df9, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check holds on the node: one plain-address admin (getAllAdmins), ECDSA recovery at AccountCore.sol:214-217 and AccountPermissions.sol:145-146, direct execute at Account.sol:43"
+  claims: "5f5f0bc0e8c519afdc20541351ee5b18f3fa51874df2037fc529ef334424adf4"
 related: []
 ---
 
@@ -150,11 +156,11 @@ and no admin can be added; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
-- [_validateSignature](https://etherscan.io/address/0x94ec38a5d2eda5a543ab4c08d998338d4082beb2#code) recovers a user operation's signer with ECDSA and accepts
+- [_validateSignature](https://eth.blockscout.com/address/0x94ec38a5d2eda5a543ab4c08d998338d4082beb2?tab=contract) recovers a user operation's signer with ECDSA and accepts
   an admin; it has no ERC-1271 branch.
-- [setPermissionsForSigner](https://etherscan.io/address/0x94ec38a5d2eda5a543ab4c08d998338d4082beb2#code) adds or removes admins on a request whose ECDSA
+- [setPermissionsForSigner](https://eth.blockscout.com/address/0x94ec38a5d2eda5a543ab4c08d998338d4082beb2?tab=contract) adds or removes admins on a request whose ECDSA
   signer is an admin.
-- [The wallet](https://etherscan.io/address/0x2f08115681441c5cb1295b4eadf5cfdbcada6374#readContract) has one admin, a plain address, which can call execute
+- [The wallet](https://eth.blockscout.com/address/0x2f08115681441c5cb1295b4eadf5cfdbcada6374?tab=read_proxy) has one admin, a plain address, which can call execute
   directly.
 
 ## Reviewer notes
@@ -180,3 +186,4 @@ changes. Same reasoning as the filed `account-9653b720-rotate-signer-before-migr
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #604).
+- 2026-12-10: code_url and the Evidence links point at Blockscout, the only site with the implementation's verified source (AGENTS.md names Etherscan or Sourcify); Etherscan shows no source for the proxy or the implementation (task #1249).

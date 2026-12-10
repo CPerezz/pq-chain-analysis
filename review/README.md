@@ -184,7 +184,8 @@ its forks never do (the site's lookup shows them their family's card). The lead 
 `data/copies.tsv.gz` (`$R review.rows copies`, the lead's command: it reads every filed card), in wave 5, the wave of
 copies; they reach the lanes through `cut` like any open row. `take` leaves wave 5 alone unless asked: `$R
 review.rows take --who reader-1 --n 5 --wave 5`. Start one author per row with the AUTHOR brief (it reads the card
-named in `copy_of` first), read the sheet, and settle `trusted` with a note, or `removed` on the author's disproof.
+named in `copy_of` first), read the sheet, and settle `trusted` with a note, or `removed` on the author's disproof, or
+`question` with a note when the author's draft cannot settle it (a copy has no refuter to wait for).
 Each such card is checked with `tools/verify_card.py` like any other before it is filed.
 
 ## Filing and committing
@@ -298,8 +299,8 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:w
   lane's status, a batch list, a verdict line) it is one of your question rows, with no reason beyond "a check cannot
   settle it".
   A row whose contract has nothing to take is settled normally instead (Anon, 2026-12-10): it holds nothing, has no
-  supply and no users, and no live proxy runs its code, each read at the row's block; its card or removal still says
-  nothing of the fault.
+  supply and no users, no live proxy runs its code, and it can spend no allowance, release no escrow and is trusted by no
+  other contract, each read at the row's block; its card or removal still says nothing of the fault.
 - **Facts come from the tools.** An agent never types an address, an owner or an amount it did not read through the
   gateway; `review.submit` re-runs every check and refuses what does not hold.
 
