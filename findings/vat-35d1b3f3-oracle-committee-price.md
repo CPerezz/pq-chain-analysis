@@ -2,9 +2,9 @@
 id: vat-35d1b3f3-oracle-committee-price
 format: 2
 title: "Sky's vault engine trusts ETH prices that a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "A forged ETH price frees collateral or liquidates healthy vaults; only governance acting within the hour stops it."
+justification: "A forged ETH price frees collateral or liquidates healthy vaults; only a governance spell before the OSM step stops it."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -245,6 +245,106 @@ checks:
   has: "if (what == \"pip\") ilks[ilk].pip = PipLike(pip_);"
   says: "the Spotter's pip for an ilk is a setting"
   for: [action, notes]
+- id: osm-step
+  source: "0x81fe72b5a8d1a857d176c3e7d5bd2679a9b85763"
+  file: "OSM.sol"
+  lines: [372, 374]
+  has: "return uint64(ts - (ts % hop));"
+  says: "a poke dates the queue to the start of its hour, so the queued value can go live at the next hour boundary"
+  for: [what, justification, notes]
+- id: scr-tolled
+  call: "0x46ef0071b1e2ff6b42d36e5a177ea43ae5917f4e"
+  fn: "tolled(address)(bool)"
+  args: ["0x81fe72b5a8d1a857d176c3e7d5bd2679a9b85763"]
+  is: true
+  says: "Chronicle lets the OSM read its value"
+  for: [notes]
+- id: osm-bud-spot
+  call: "0x81fe72b5a8d1a857d176c3e7d5bd2679a9b85763"
+  fn: "bud(address)(uint256)"
+  args: ["0x65c79fcb50ca1594b025960e539ed7a9a6d434a3"]
+  is: 1
+  says: "the OSM lets the Spotter read its value"
+  for: [notes]
+- id: osm-bud-clip
+  call: "0x81fe72b5a8d1a857d176c3e7d5bd2679a9b85763"
+  fn: "bud(address)(uint256)"
+  args: ["0xc67963a226eddd77b91ad8c421630a1b0adff270"]
+  is: 1
+  says: "and the Clipper"
+  for: [notes]
+- id: vat-live
+  call: "0x35d1b3f3d7966a1dfe207aa4514c12a259a0492b"
+  fn: "live()(uint256)"
+  is: 1
+  says: "the Vat is live, so frob and file run"
+  for: [notes]
+- id: vat-ward-spot
+  call: "0x35d1b3f3d7966a1dfe207aa4514c12a259a0492b"
+  fn: "wards(address)(uint256)"
+  args: ["0x65c79fcb50ca1594b025960e539ed7a9a6d434a3"]
+  is: 1
+  says: "the Spotter may file spot into the Vat"
+  for: [notes]
+- id: spot-live
+  call: "0x65c79fcb50ca1594b025960e539ed7a9a6d434a3"
+  fn: "live()(uint256)"
+  is: 1
+  says: "the Spotter is live"
+  for: [notes]
+- id: dog-live
+  call: "0x135954d155898d42c90d2a57824c690e0c7bef1b"
+  fn: "live()(uint256)"
+  is: 1
+  says: "the Dog is live"
+  for: [notes]
+- id: osm-ward-pp
+  call: "0x81fe72b5a8d1a857d176c3e7d5bd2679a9b85763"
+  fn: "wards(address)(uint256)"
+  args: ["0xbe8e3e3618f7474f8cb1d074a26affef007e98fb"]
+  is: 1
+  says: "the pause proxy is a ward of the OSM and can change its source"
+  for: [action, notes]
+- id: osm-change
+  source: "0x81fe72b5a8d1a857d176c3e7d5bd2679a9b85763"
+  file: "OSM.sol"
+  line: 364
+  has: "function change(address src_) external note auth {"
+  says: "a ward replaces the OSM source with change"
+  for: [action, notes]
+- id: mom-owner
+  call: "0x76416a4d5190d071bfed309861527431304aa14f"
+  fn: "owner()(address)"
+  is: "0xbe8e3e3618f7474f8cb1d074a26affef007e98fb"
+  says: "the OSM Mom is owned by the pause proxy, whose calls wait the pause delay"
+  for: [notes]
+- id: chief-cancall
+  source: "0x929d9a1435662357f54adcf64dcee4d6b867a6f9"
+  file: "lib/chief/src/Chief.sol"
+  line: 83
+  has: "ok = live == 1 && caller == hat;"
+  says: "the Chief authorises only its hat, the spell with the most votes"
+  for: [justification, notes]
+- id: chief-lift
+  source: "0x929d9a1435662357f54adcf64dcee4d6b867a6f9"
+  file: "lib/chief/src/Chief.sol"
+  line: 142
+  has: "require(approvals[whom] > approvals[hat], \"Chief/not-higher-current-hat\");"
+  says: "a new spell becomes the hat only with more votes than the current one"
+  for: [justification, notes]
+- id: chief-live
+  call: "0x929d9a1435662357f54adcf64dcee4d6b867a6f9"
+  fn: "live()(uint256)"
+  is: 1
+  says: "the Chief is live"
+  for: [notes]
+- id: spot-eth-c
+  call: "0x65c79fcb50ca1594b025960e539ed7a9a6d434a3"
+  fn: "ilks(bytes32)(address,uint256)"
+  args: ["0x4554482d43000000000000000000000000000000000000000000000000000000"]
+  is: ["0x81fe72b5a8d1a857d176c3e7d5bd2679a9b85763", 1700000000000000000000000000]
+  says: "ETH-C is priced by the same OSM"
+  for: [notes]
 - id: v-join
   call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
   fn: "balanceOf(address)(uint256)"
@@ -257,32 +357,44 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26175-2539-760f-a485-88c5929eb6bd, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds: frob and Dog use the spot the Spotter takes from the live OSM over Chronicle (13 secp256k1 validators); the path reads live, and the OSM step and governance stop path match the source."
+  claims: "cc9362cad44e613f4167358bb6d2ccc7fe24e2d296d1759f7982445397024be2"
+- who: "casparschwa:T-01a26175-2539-760f-a485-88c5929eb6bd, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds: frob and Dog use the spot the Spotter takes from the live OSM over Chronicle (13 secp256k1 validators); the path reads live, and the OSM step and governance stop path match the source."
+  claims: "1334845099ca9f1e5f5845dfe2a2c5995b8370659b059931cc808fe00751b9f0"
 related: []
 ---
 
 ## What happens
 
-Sky's Vat checks vaults against an ETH price the Spotter takes from an OSM, which passes on Chronicle's report, signed by 13 validator keys on secp256k1, an hour later. A forged high price lets owners withdraw the collateral behind their debt; a forged low one liquidates healthy vaults.
+Sky's Vat checks vaults against an ETH price the Spotter takes from an OSM, which passes on Chronicle's report, signed by 13 validator keys on secp256k1, at its next hourly step. A forged high price lets owners withdraw the collateral behind their debt; a forged low one liquidates healthy vaults.
 
 ## Evidence
 
 - [frob](https://etherscan.io/address/0x35d1b3f3d7966a1dfe207aa4514c12a259a0492b#code) lets a vault withdraw collateral while its debt stays under collateral times the spot price; debt ceilings bind only new debt.
-- The [Spotter](https://etherscan.io/address/0x65c79fcb50ca1594b025960e539ed7a9a6d434a3#code) sets spot from the [OSM](https://etherscan.io/address/0x81fe72b5a8d1a857d176c3e7d5bd2679a9b85763#code), which serves [Chronicle's ETH / USD](https://etherscan.io/address/0x46ef0071b1e2ff6b42d36e5a177ea43ae5917f4e#code) value an hour late; a report needs 13 validators.
+- The [Spotter](https://etherscan.io/address/0x65c79fcb50ca1594b025960e539ed7a9a6d434a3#code) sets spot from the [OSM](https://etherscan.io/address/0x81fe72b5a8d1a857d176c3e7d5bd2679a9b85763#code), which serves [Chronicle's ETH / USD](https://etherscan.io/address/0x46ef0071b1e2ff6b42d36e5a177ea43ae5917f4e#code) value at its next hourly step; a report needs 13 validators.
 - The [Dog](https://etherscan.io/address/0x135954d155898d42c90d2a57824c690e0c7bef1b#code) liquidates any vault below spot, and the [Clipper](https://etherscan.io/address/0xc67963a226eddd77b91ad8c421630a1b0adff270#code) starts its auction at 1.1 times the same OSM price.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Spotter.poke (line 143), callable by anyone, reads pip.peek() (line 144) and writes spot into the Vat (line 146). ETH-A, ETH-B and ETH-C use the OSM 0x81fe72b5; its poke (lines 391-399), also open to anyone once an hour has passed, queues the source's value and makes the previous one current, and peek returns the current one (line 403). The source is ScribeOptimistic 0x46ef0071: a poke carries exactly bar = 13 validators (Scribe.sol line 166) whose aggregated Schnorr signature is checked through ecrecover (LibSchnorr line 96); an optimistic poke is signed by one validator's ECDSA key and stands after a ten-minute challenge period (ScribeOptimistic line 161). Vat.frob checks a vault against spot (line 189); the debt ceiling applies only when debt grows (line 187). So a forged high price lets vault owners withdraw collateral and leave debt unbacked, and a forged low price lets Dog.bark (line 181) liquidate healthy vaults into Clipper auctions that start at 1.1 times the forged price (Clipper lines 215, 252).
+Spotter.poke (line 143), callable by anyone, reads pip.peek() (line 144) and writes spot into the Vat (line 146). ETH-A and ETH-C use the OSM 0x81fe72b5; its poke (lines 391-399), open to anyone once per hour, queues the source's value and makes the previous one current, and peek returns the current one (line 403). The source is ScribeOptimistic 0x46ef0071: a poke carries exactly bar = 13 validators (Scribe.sol line 166) whose aggregated Schnorr signature is checked through ecrecover (LibSchnorr line 96); an optimistic poke is signed by one validator's ECDSA key and stands after a ten-minute challenge period (ScribeOptimistic line 161). Vat.frob checks a vault against spot (line 189); the debt ceiling applies only when debt grows (line 187). So a forged high price lets vault owners withdraw collateral and leave debt unbacked, and a forged low price lets Dog.bark (line 181) liquidate healthy vaults into Clipper auctions that start at 1.1 times the forged price (Clipper lines 215, 252).
 
 ### Checks
 
-- Value basis held: the Vat holds no tokens; collateral sits in the join adapters, such as 233,554 WETH in ETH-A's join (check v-join). ETH-A's debt ceiling is 0 and its debt about 151 million DAI (check eth-a), so a forged price mints no new DAI there; ETH-C (about 178 million DAI) and ETH-B share the same OSM (read with the ilk registry, not a check). Other ilks on OSMs (WSTETH, WBTC, LSEV2-SKY) were not followed.
-- What bounds it: the OSM queues a forged value for an hour before anyone can use it. The Chief's elected spell can stop the OSM through the OSM Mom without the pause (checks mom-osm to mom-authority), but only if someone notices and acts within that hour; nothing stops it otherwise.
-- Who can fix it: governance, through the pause (48 hours), points the Spotter's pip at another oracle (Spotter line 128). Rated MEDIUM as a governance vote; it needs a feed whose reports carry post-quantum signatures, which does not exist yet.
-- This card's Spotter, OSM, Dog and Clipper reads are at block 26,600,000.
+- Value basis held: the Vat holds no tokens; collateral sits in the join adapters, such as 233,554 WETH in ETH-A's join (check v-join). ETH-A's debt ceiling is 0 and its debt about 151 million DAI (check eth-a), so a forged price mints no new DAI there; ETH-C, at 1.70 liquidation ratio, uses the same OSM (spot-eth-c); other ilks not followed.
+- Path state: live. Chronicle tolls the OSM, the OSM tolls the Spotter and the Clipper, the OSM and the Clipper are not stopped, and the Vat, Spotter and Dog are live.
+- What bounds it: a queued value goes live at the first poke after the next hour boundary (OSM lines 372-374), so the window is up to an hour and shorter when the value is queued late in an hour. Only the Chief's hat may stop the OSM through the OSM Mom without the pause (Chief line 83); a new spell becomes the hat only with more votes than the current one (line 142). The Mom's owner is the pause proxy.
+- Who can fix it: governance, through the pause (48 hours), points the Spotter's pip at another oracle (Spotter line 128) or changes the OSM's source (OSM line 364). Rated MEDIUM as a governance vote; it needs a feed whose reports carry post-quantum signatures, which does not exist yet.
 - eth_getCode at block 26,600,000: 13,493 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -294,3 +406,4 @@ Spotter.poke (line 143), callable by anyone, reads pip.peek() (line 144) and wri
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM.
+- 2026-12-10: second reading for #1468; MEDIUM kept. The OSM's delay is up to an hour, not a full hour; guards read live; unbacked ETH-B and debt figures dropped.
