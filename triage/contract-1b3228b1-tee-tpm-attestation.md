@@ -24,7 +24,7 @@ contract:
   admin: "0xb083baa19681eefad1ce0a0d90b887f00948fbc3"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d: 20
@@ -216,6 +216,44 @@ checks:
   is: "0xb083baa19681eefad1ce0a0d90b887f00948fbc3"
   says: the same owner key controls the messenger
   for: [notes]
+- id: factory-version
+  call: "0x4890dcaa8c59e102390ed6196acaf9968f6bd20a"
+  fn: version()(string)
+  is: "1.4.0-unifi.4"
+  says: the caller that verifies each attestation is a versioned dispute game factory
+  for: [what, notes]
+- id: factory-games
+  call: "0x4890dcaa8c59e102390ed6196acaf9968f6bd20a"
+  fn: gameCount()(uint256)
+  is: 4630
+  says: the factory has created 4,630 dispute games
+  for: [what]
+- id: factory-game-impl
+  call: "0x4890dcaa8c59e102390ed6196acaf9968f6bd20a"
+  fn: gameImpls(uint32)(address)
+  args: [1]
+  is: "0xb705b56b218a4f9d72f521f00d01e0efbb38e8d6"
+  says: game type 1 runs an implementation whose selectors are Optimism's fault dispute game's, plus a TEE resolution entry point
+  for: [what, notes]
+- id: game-resolved
+  call: "0x18f474494748a9204d83eed2e00f9e5b9836e706"
+  fn: status()(uint8)
+  is: 2
+  says: the latest game is resolved for its proposer in the block it was created (resolvedAt equals createdAt)
+  for: [what, evidence-2]
+- id: registry-bound
+  call: "0xc2f54e8afd73ff506e86e57402331c479b556843"
+  fn: disputeGameFactory()(address)
+  is: "0x4890dcaa8c59e102390ed6196acaf9968f6bd20a"
+  says: the anchor-state registry that decides which game roots are final is bound to this factory
+  for: [what, whose]
+- id: game-final
+  call: "0xc2f54e8afd73ff506e86e57402331c479b556843"
+  fn: isGameFinalized(address)(bool)
+  args: ["0x18f474494748a9204d83eed2e00f9e5b9836e706"]
+  is: true
+  says: the registry reports that game's root claim final
+  for: [what, evidence-2]
 sources:
 - who: "parithosh:01a25aa1-74eb"
   date: 2026-12-09
@@ -228,41 +266,47 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: TpmAttestation takes an AK only from a chain ending at the pinned root (CertChainRegistry 385-391) and checks RSA links (LibX509Verify 69-78); one AddCA log; 18 quotes"
   claims: "8b53e1ce0fd6377f71539ece2d340bf3b832db6b12b8997bf886b5d8f6858685"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node at block 26,588,000 pass, the header facts match the tool, and every claim in What happens, Evidence and the notes is backed: the RSA-4096 chain pinning (source lines 385-391, 92-101), the gate's decompile, and the downstream games (factory version, 4,630 games, game type 1, its latest game resolved in the block it was created, the anchor-state registry bound to the factory and reporting it final). The entry stays a candidate only on the RSA-4096 category question, which is an owners' call and is correctly left under Questions with no rating attached to it."
+  claims: "e1d9e3a0630e1a7e82299aa8487ecd00faa6a8f5ce22dfd228f15fdec85ec766"
 related: []
 ---
 
 ## What happens
 
-This gate returns the measurement hash that admits a TEE prover, after checking an Intel TDX quote and a TPM attestation whose Google root certificate the verifier pins. Whoever forges that root can vouch for any prover with any measurement.
+This gate returns the measurement hash that admits a TEE prover, after checking an Intel TDX quote and a TPM attestation whose Google root certificate the verifier pins. Whoever forges that root vouches for any prover, and the prover's dispute game settles the rollup's state root.
 
 ## Evidence
 
-- [TpmAttestation](https://etherscan.io/address/0x8efe171739157aed847415714d1069764f8bb4f7#code) accepts a certificate chain only when its last certificate is the pinned root, Google's RSA-4096 EK/AK CA, and checks each link with RSA.
+- [TpmAttestation](https://etherscan.io/address/0x8efe171739157aed847415714d1069764f8bb4f7#code) accepts a chain only when its last certificate is the pinned root, Google's RSA-4096 EK/AK CA, pinned by its owner with `addCA` ([onlyOwner](https://etherscan.io/tx/0x66c9d5a314f914a944606f8a1b4401ad18ad936c6ef9d977d77ea321949c9c61)).
 - The [decompiled gate](code/b1238e41ec64f5573a264804c54808261a688eac4d25e87304e7601a4eb24c68.sol) sends the TPM quote, signature and chain to that verifier and the TDX report to Intel's DCAP one, returning a measurement hash; [a prover's attestation](https://etherscan.io/tx/0xb3114fa97f5d0c94f273afeb5fdc2ffbcd49e175e38595814bbdcbd042eef3b5) produced the 18th on chain.
-- The verifier's owner pinned the root with `addCA` ([onlyOwner](https://etherscan.io/tx/0x66c9d5a314f914a944606f8a1b4401ad18ad936c6ef9d977d77ea321949c9c61)), and the gate's owner can swap the verifiers or upgrade, but only Google and Intel can issue post-quantum chains.
+- The hash admits a prover's game on [the factory](https://etherscan.io/address/0x4890dcAA8C59e102390eD6196aCAF9968f6bd20a#readProxyContract): its latest game resolved to the root its proposer posted in the same second, and [its registry](https://etherscan.io/address/0xc2F54e8afd73fF506e86E57402331c479B556843#readProxyContract) calls that root final.
 
 ## Reviewer notes
 
 ### Mechanism
 
-EIP-1967 proxy over the unverified 0xe0e862f2… (heimdall decompile, linked): entry, verifyTpmQuote, checkPcrMeasurements, toFinalMeasurement, owner-gated updateDependencies and UUPS upgradeTo; the DCAP call is verifyAndAttestOnChain(bytes).
+EIP-1967 proxy over the unverified 0xe0e862f2… (heimdall decompile, linked): verifyTpmQuote, checkPcrMeasurements, toFinalMeasurement, owner-gated updateDependencies and UUPS upgradeTo; the DCAP call is verifyAndAttestOnChain(bytes).
 
-The sample transaction's trace (EOA → messenger 0xd7259ac2…, whose verifier() is this gate): the gate calls 0x0387ab2e (Automata's DCAP verifier) verifyAndAttestOnChain on the 8,000-byte TDX report, then verifyTpmQuote on the 145-byte quote, its 72-byte P-256 signature and the 3-certificate chain, then checkPcrMeasurements and toFinalMeasurement; the returned hash is relayed by the messenger's event.
+An AK key is accepted only from verifyCertChain (TpmAttestation.sol:81): the chain's last certificate's keccak256(DER) must be pinned in verifiedCA (CertChainRegistry.sol:385-391), owner addCA only (92-101). One root was pinned: Google LLC's "EK/AK CA Root", RSA-4096, self-signed, CA:TRUE. RSA links check by pkcs1Sha256 modular exponentiation (LibX509Verify.sol:69-78), P-256 by the p256 verifier (80-90). The sample chain is sha256WithRSAEncryption at every link: a P-256 AK leaf with OU "puffer-unifi-mainnet-p", an RSA-4096 intermediate, that root.
 
-The AK key must come from verifyCertChain (TpmAttestation.sol:81): the chain's last certificate's keccak256(DER) must be pinned in verifiedCA (CertChainRegistry.sol:385-391), owner addCA only (92-101). One root was ever pinned: Google LLC's "EK/AK CA Root", RSA-4096, self-signed, CA:TRUE, 2022-2122. RSA links check by pkcs1Sha256 modular exponentiation (LibX509Verify.sol:69-78), P-256 by the p256 verifier (80-90). The sample chain is sha256WithRSAEncryption at every link: a P-256 AK leaf with OU "puffer-unifi-mainnet-p" ← an RSA-4096 intermediate ← the pinned root, byte-identical. The AK key signs the quote over SHA-256 (281, 306-307).
+Holding the root's key, sign a chain for your own AK key over any quote and measurements; the gate returns the hash its caller expects. The messenger is the verifier of the dispute games on 0x4890dcaa (version 1.4.0-unifi.4, 4,630 games; game type 1 is Optimism's fault game 0xb705b56b… with a TEE resolution entry point). Its latest game 0x18f47449… resolved in the second it was created to the root its proposer 0x37c728c1… posted, and the anchor-state registry 0xc2f54e8a…, whose disputeGameFactory is this factory, reports that root final. A root claim is the L2 root a withdrawal is proven against, so an admitted prover settles the rollup's state. One key 0xb083baa1… owns the messenger, the gate and the factory's admin.
 
-Holding the root's key, sign a chain for your own AK key over any quote and measurements; the gate returns the hash its caller expects. Nothing here moves funds: the hash is admission input downstream.
 ### Checks
 
-- heimdall decompile (runtime keccak 0xb1238e41…); state and the sample trace read at block 26,588,000.
-- openssl read the root and the sample chain; the root is byte-identical to the pinned DER. A verifyCertChain replay stayed in session notes, not pinned.
+- heimdall decompile (runtime keccak 0xb1238e41…); state and the sample trace at block 26,588,000; openssl read the root and the chain, byte-identical to the pinned DER (a verifyCertChain replay stayed in session notes).
 - Ruled out: the SNP path (0x…dEaD), other callers (the 18 events are the 18 messenger transactions), a second pinned root (one AddCA log).
+- Downstream (2026-12-11, for #1019): the factory's version, game count, game type 1's implementation, its latest game's status and resolvedAt, and the registry's binding and isGameFinalized.
+
 ### History
 
-- 2026-12-09: scaffolded at block 26588000 as the #427 lead; two earlier readers had stopped without a verdict.
-- 2026-12-09: judged from the heimdall decompile and the TPM verifier's verified source; checks written.
-- 2026-12-10: for #960 by casparschwa: pattern settled by PQ-32's text (an RSA vendor chain is PQ-10); team stays empty; downstream restated (a contract here reads the messenger). Kept a candidate.
+- 2026-12-09: scaffolded at block 26588000 as the #427 lead; two earlier readers stopped without a verdict; judged from the decompile and the TPM verifier's source.
+- 2026-12-10: for #960 by casparschwa: an RSA vendor chain is PQ-10; team stays empty; downstream open.
+- 2026-12-11: for #1019 a non-Claude reader answered the downstream question: the games the messenger admits resolve at once and the registry finalises them, which is the rollup state withdrawals are proven against, so whose became users. MEDIUM keeps: repin plus upgrade is one operator's act, not the CRITICAL case of a verification nobody can change.
+
 ### Questions
 
-- Downstream: what an admitted prover can do. It is on this chain: XATU traces show 0x4890dcaa (a proxy to unverified 0x0c303bf2) static-calling the messenger about 17,000 times from block 26,091,711, within 4,600 calls from 0x37c728c1. If it decides a rollup's state or withdrawals, a forged prover reaches pooled funds: maybe HIGH or CRITICAL, which a non-Claude reader rates. Until its code is read, whose and impact stay proposals.
-- Category: the root and intermediate are RSA-4096, which the classical-exposure rule (RSA up to 2048 bits) does not name; PQ-32 still sends an RSA vendor chain to PQ-10. An owners' call.
+- Category: the root and intermediate are RSA-4096, which the classical-exposure rule (RSA up to 2048 bits) does not name; PQ-32 still sends an RSA vendor chain to PQ-10. An owners' call, and why this entry stays a candidate.

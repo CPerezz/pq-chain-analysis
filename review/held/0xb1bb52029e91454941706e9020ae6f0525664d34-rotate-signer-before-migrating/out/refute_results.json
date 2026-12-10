@@ -1,0 +1,62 @@
+[
+ {
+  "id": "impl-slot",
+  "says": "slot 8 names 0x8f9e9cc9",
+  "status": "ok",
+  "found": "0x0000000000000000000000008f9e9cc963fb9f1c080f349371ef265b37cbe9f8"
+ },
+ {
+  "id": "impl-call",
+  "says": "the proxy runs 0x8f9e9cc9",
+  "status": "ok",
+  "found": "0x8f9e9cc963fb9f1c080f349371ef265b37cbe9f8"
+ },
+ {
+  "id": "no-1271",
+  "says": "no ERC-1271 selector in the implementation",
+  "status": "ok",
+  "found": "absent in 11,059 bytes"
+ },
+ {
+  "id": "rq",
+  "says": "two signatures required",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "cnt",
+  "says": "two validators",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "v1-live",
+  "says": "validator 1 sends transactions",
+  "status": "ok",
+  "found": "1030"
+ },
+ {
+  "id": "v2-live",
+  "says": "validator 2 sends transactions",
+  "status": "ok",
+  "found": "972"
+ },
+ {
+  "id": "vowner-code",
+  "says": "the validator owner is codeless",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "init",
+  "says": "bridge initialized",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "ramp-bal",
+  "says": "bridge holds the RAMP",
+  "status": "ok",
+  "found": "6842642867150257161857334"
+ }
+]

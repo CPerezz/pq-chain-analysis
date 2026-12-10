@@ -148,7 +148,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at block 26,588,000 and the mechanism is backed by them: the wallet is an ERC-1967 proxy to the unverified logic, the disputed owner is an admin with an outside validator that carries the P-256 curve, the owner was added in the creating user operation whose only assertion is the passkey, and a second ECDSA admin owner exists. The count question is left open with what was tried and is stated not to change the rating."
+  claims: "f8c0d9fb277ab4b3dc545f8d3c2b9884dcf3a88e334bb3e79416761c561474ac"
 related: []
 ---
 
@@ -166,23 +172,21 @@ This wallet runs a user operation any one owner signs. Its admin owner is a pass
 
 ### Mechanism
 
-The address is an ERC-1967 proxy to unverified wallet logic 0x36d3cbd83961868398d056efbf50f5ce15528c0d (eip712Domain SmartWallet 1.0.0). Owners are key hashes with a validator each: 1 built-in ECDSA, 2 a built-in passkey check, any other address an outside validator's validateSignature(keyHash, hash, data). Owner 0x3a3783c34c4143bb1f015f0eb5af7202e42006f7294582a3486c5969eeb0b9cf was added as an admin with outside validator 0xa9215f1afa5e2a5bb924f53186934b5da3459fe8, an ERC-1967 proxy to unverified code 0x47f00fd16ccfdcec08617373f524a5e68ac8a29a that carries the P-256 prime, order and generator. That validateSignature is a view function; its decompile checks the caller's registration and the key hash and verifies the assertion with no external call, so the paired address takes no part, and the creating user operation's only signature was the passkey assertion: the passkey alone authorizes the wallet. The assertion's clientDataJSON names origin "android:apk-key-hash:…" with package com.okinc.okex.gp, OKX's Android app (check project-app). The second owner (0x65a86a86…d6d21) uses the built-in ECDSA validator and is an admin too. Owners are added and removed only by the wallet, through a signed user operation.
+The address is an ERC-1967 proxy to unverified wallet logic 0x36d3cbd8… (eip712Domain SmartWallet 1.0.0). Owners are key hashes with a validator each: 1 built-in ECDSA, 2 a built-in passkey check, any other address an outside validator's validateSignature(keyHash, hash, data). Owner 0x3a3783c3… was added as an admin with outside validator 0xa9215f1a…, an ERC-1967 proxy to unverified 0x47f00fd1… that carries the P-256 prime, order and generator. That validateSignature is a view function; its decompile checks the caller's registration and the key hash and verifies the assertion with no external call, so the paired address takes no part, and the creating user operation's only signature was the passkey assertion: the passkey alone authorizes the wallet. The assertion's clientDataJSON names origin "android:apk-key-hash:…" with package com.okinc.okex.gp, OKX's Android app (project-app). The second owner (0x65a86a86…d6d21) uses the built-in ECDSA validator and is an admin too. Owners are added and removed only by the wallet, through a signed user operation.
 
 ### Checks
 
-- The creating transaction's input (handleOps on EntryPoint v0.7) holds a user-operation signature with a WebAuthn assertion (type webauthn.get, origin an Android app, package com.okinc.okex.gp) whose 64-byte point is on P-256 with keccak256(x, y) equal to the owner's key hash (computed locally), plus a 65-byte ECDSA signature.
-- Replaying validateUserOp with that operation by eth_call from the EntryPoint returned failure at every block tried; reason not found.
-- The validator read in full (2026-12-09, for #852); with tx createtx: the passkey alone authorized the wallet's creation.
-- Project (2026-12-09, for #852): OKX's own repository maps ANDROID_PACKAGE_NAME to com.okinc.okex.gp, the package the creating assertion names; project set to okx.
-- Sampled: the 96 accounts on this logic holding $1,000 or more at block 26,438,999. Only this one has an owner besides its own key; none uses the built-in passkey validator.
-- Value at block 26,588,000: $2 (about $1,000 at block 26,438,999). This address alone. Proxy code 797 bytes; logic and validator not verified.
+- The creating transaction's input (handleOps on EntryPoint v0.7) holds a user-operation signature with a WebAuthn assertion (type webauthn.get, an Android app origin, package com.okinc.okex.gp) whose 64-byte point is on P-256 with keccak256(x, y) equal to the owner's key hash, computed locally, plus a 65-byte ECDSA signature.
+- Replaying validateUserOp by eth_call from the EntryPoint failed at every block tried; the reason was not found.
+- The validator read in full (2026-12-09, for #852): the passkey alone authorized the wallet's creation. Project (2026-12-09): OKX's repository maps ANDROID_PACKAGE_NAME to com.okinc.okex.gp; project set to okx.
+- Sampled: the 96 accounts on this logic holding $1,000 or more at block 26,438,999. Only this one has an owner besides its own key; none uses the built-in passkey validator. Value at block 26,588,000: $2 (about $1,000 at 26,438,999); logic and validator not verified.
 
 ### History
 
-- 2026-12-09: filed from a scan of this logic's accounts for passkey owners; scaffolded at block 26,588,000.
-- 2026-12-09: second reading (#338): what the validator accepts is not established; What happens now says so; stays a candidate.
-- 2026-12-09: checked for #852 by parithosh:01a25bae-faff; closed two of three open questions (the validator accepts the passkey alone; the team is OKX, per its repository naming the app package). The count question stays open, restated.
+- 2026-12-09: filed from a scan of this logic's accounts for passkey owners; scaffolded at block 26,588,000; a second reading (#338) left the validator's acceptance open.
+- 2026-12-09: checked for #852 by parithosh: closed the validator and team questions; the count question stays open.
+- 2026-12-11: for #1019 the card is settled on its own facts, which hold. No copy list for this logic exists in the study and no scan of its proxies and EIP-7702 accounts is held, so the count stays a question; it changes no rating, since value and activity never do.
 
 ### Questions
 
-- How many of the logic's proxies and EIP-7702 accounts have a passkey owner: the study holds no copy list for this logic, so only a new scan can count them.
+- How many of the logic's proxies and EIP-7702 accounts have a passkey owner: the study holds no copy list for this logic, so only a new scan counts them. Tried for #1019: the deployed-copy tools need a creation-transaction range over all history, which has not been run for this implementation; the count is left to a scan and changes no rating.

@@ -111,6 +111,23 @@ checks:
   has: 5265706169723a20616c726561647920616e6e6f756e636564
   says: 'the admin is a Repair contract that announces a new implementation before it applies it ("Repair: already announced")'
   for: [notes]
+- id: repair-key
+  call: '0x42166ee1e6bf0e65fe47a0cff1c330d07c1b740c'
+  fn: key()(address)
+  is: '0x594aa03b18762051377f78cdb173b3fc3f95caac'
+  says: one key, 0x594aa03b, announces the Repair contract's upgrade sets
+  for: [notes]
+- id: repair-not-ended
+  call: '0x42166ee1e6bf0e65fe47a0cff1c330d07c1b740c'
+  fn: ended()(bool)
+  is: false
+  says: that key has not given up its power to announce repairs
+  for: [notes]
+- id: repair-key-eoa
+  code: '0x594aa03b18762051377f78cdb173b3fc3f95caac'
+  is: empty
+  says: the repair key is an account without code
+  for: [notes]
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -148,9 +165,10 @@ One tryRecover (0x59ec), called at pc 3679 in c23ef28b after require(buyer == CA
 
 ### History
 
+- 2026-12-10: read again for #1040 by skylenet: the Repair admin 0x42166ee1 has one key, 0x594aa03b (an EOA, presumed live), which announces upgrade sets that wait seven days; ended() is false. No upgradeTo or upgradeToAndCall selector appears in its code, so how a set reaches the proxy stays the question.
 - 2026-12-10: read for #1040 by skylenet: the receipt is the seller's. The implementation recovers ECDSA in one place, the claim (0x0e5f), which then reads slot 3 [buyer][recovered][id]; settle (0xc7b8f490) and 0x38969482 pass CALLER into the voucher check 0x4d91, and 0x38969482 records under [buyer][CALLER] (0x2d29, 0x2da0), so the recovered signer must be the seller who settled. PQ-15 stands. The proxy admin is a Repair contract (announce, wait, make); who drives it is the one question left, and it decides the rating.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
 ### Questions
 
-- Who can make the Repair admin 0x42166ee1 upgrade this proxy, and after what wait? The seller signs the receipt the buyer relies on, so a seller who migrates voids the claim; if the owners can upgrade the escrow before the fork, the fix is a simple update (LOW), otherwise the rating follows what the failed claim leaves locked.
+- Does a set the repair key 0x594aa03b announces reach this proxy's implementation, and before the fork? The key is live (an EOA, never given up) and a set waits seven days, but the Repair contract holds no standard upgrade call, and its set paths also read a contest at 0x5ada3475 and a deadline of 2028-01-01. If a set replaces the implementation, the fix is a simple update (LOW); if not, the rating follows what the failed claim leaves locked.

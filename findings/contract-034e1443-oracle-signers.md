@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x034e144322baace2d4461f420e88d07e4d03c6ff#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: "0xe05a03ac9ac0cef15272e3dd89bb1c6cb50319edcbf1e4d3a74490c779a6271f"
   upgradeable:
   admin:
 value:
@@ -196,6 +196,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: claims settled by node checks: library ecrecovers against the bound address with no 1626ba7e, committee replaceable by epoch ConfigUpdate, none emitted by block 26590000"
   claims: "382dfe8245e77e6658c7166ba7aa8f08a51841aaeda1e256f365d7f253af1293"
+- who: "CPerezz:01a257fe, Claude (reviewer agent), family and copies stated"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the library recovers committee signers by ecrecover against bound addresses with no isValidSignature, and ConfigUpdate gives a rotation path; PQ-17 notice fits."
+  claims: "d5df183d52979a340926842fd0e2a427e86a04f0cec6f8976de7ad13ef24f2fc"
 related: []
 ---
 
@@ -230,3 +236,4 @@ The oracle (15,486 bytes, unverified) is a Lyquor sequencer contract. Its storag
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode (task #1042, rows 157 and 158).
 - 2026-12-10: committee and rotation read from bytecode, storage and logs against the public template; confirmed INFORMATIONAL by skylenet:T-01a25ef2-d7c3-70ab-9192-3810248cccaa (task #1088).
+- 2026-12-10: states its family (the oracle's code hash) and two copies: 0x45cc82ca1d2fae6021b29bba4046586cb3983df2 runs the same code with the same library, creator and registry in slots 0 to 2 at block 26,590,000; its copy card is written by tools/copies.py.
