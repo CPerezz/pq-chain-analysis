@@ -1,5 +1,5 @@
 ---
-id: contract-f777a2d7-signed-shortcut-lost
+id: usdctestx402token-f777a2d7-signed-shortcut-lost
 format: 2
 title: Test USDC holders whose accounts take real code lose signed approvals
 status: confirmed
@@ -13,6 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xf777a2d7c32c3695a40371ab53b886ef75ec9cfa'
+  name: USDCTestX402Token
   code: verified
   code_url: https://etherscan.io/address/0xf777a2d7c32c3695a40371ab53b886ef75ec9cfa#code
   copies: 1
@@ -173,6 +174,14 @@ checks:
   for:
   - evidence-2
   - what
+- id: src-name
+  source: '0xf777a2d7c32c3695a40371ab53b886ef75ec9cfa'
+  file: contracts/tokens/USDCTestX402Token.sol
+  line: 12
+  has: contract USDCTestX402Token is CompliantFiatTokenV2 {
+  says: the verified source declares the contract USDCTestX402Token
+  for:
+  - name
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -184,22 +193,22 @@ reviews:
   date: 2026-12-10
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
+  note: agree, no objection (the card was edited after this answer)
 - who: reader-50, the reader who settled the row
   date: 2026-12-10
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
   note: 're-rated: USDCTestX402Token (verified, CompliantFiatTokenV2): permit, transferWithAuthorization, receiveWithAuthorization
-    and cancelAuthorization accept ECDSA only (lines 401-402, 511-512, 590-591), no ERC-1271; approve and transfer
-    stay open. PQ-19, confirmed. Rebuilt on the newly verified source and the two other signed paths named after
-    the first refuter; second refuter agrees. INFORMATIONAL (re-rated from LOW).'
+    and cancelAuthorization accept ECDSA only, no ERC-1271; approve and transfer stay open. PQ-19, INFORMATIONAL
+    (re-rated from LOW), confirmed. Second refuter agreed; name added with a source check after the gate (source
+    verified after the dossier was cached).'
 - who: "reader-50"
   date: 2026-12-10
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: permit and both authorizations recover with ECDSA only (CompliantFiatTokenV2.sol:401-402, 511-512, 590-591), no 1271 selector, and direct approve and transfer succeed at the block"
-  claims: "c4c3b014907ffc6fa604dfa31f3a75347206fd8cb29dc42fc85944d9f8be0128"
+  note: "tools/verify_card.py, another model, from --prepare: permit and the three authorizations accept only ECDSA.recover signers (CompliantFiatTokenV2.sol:401-402, 511-512, 590-591), no ERC-1271; direct approve and transfer succeed at the block"
+  claims: "ff824d16710f22b437b9d12ebb43d1c784e0eb990b6f6691cfc2939e23bc6ec0"
 related: []
 ---
 
