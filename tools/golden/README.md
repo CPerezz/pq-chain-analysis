@@ -29,9 +29,16 @@ Sources: #347 (23, PR #371), #538 (23), #546 (15), #564 (15, PR #599), #601 (12 
 
 **Controls.** `contract-0229c005-signed-shortcut-lost` (#567, PQ-19: a reader rejected it because a direct call survives, which is what
 the pattern says remains) and `together-da45c158-rotate-signer-before-migrating` (#591, PQ-17: an owner-only `gift` mints without a
-signature, and buyers have no such path; another path counts only for the same act and party). No `remains` card exists for PQ-4 (its
-only twice-confirmed card needs a log read wider than the 2,000 blocks a node may give), for PQ-16 (the card was the same card as a
-#564 corrected case) or for a pattern with no twice-confirmed card; `--check` fails when two cases claim the same.
+signature, and buyers have no such path; another path counts only for the same act and party). The pattern controls are one card each
+that three readers confirmed (PQ-16's is `paymentchannels-d60eea94-own-signature-only-exit`) and that is in no other case. There is none
+for PQ-4 or PQ-8, and the reason is the node, not the cards: the twice-confirmed PQ-4 card has `logs` checks over 1.5 to 3.5 million
+blocks, and each PQ-8 card one over 7,001 blocks, while the gateway this was run through refuses `eth_getLogs` more than 2,000 blocks
+apart. The PQ-8 card's own request was answered here, from the gateway's cache (shifted by one block it is refused); on a node with that
+cap `tools/verify.py` rejects such a card as `unproven` before a reader sees it, so a control that needs it would score the node, not the
+reader. On an uncapped node either can be added. There is none either for a pattern with no twice-confirmed card.
+`--check` fails when two cases claim the same, and when one card (its own `id`) is in two cases, which a `status` change hides from the
+claims: that is how `contract-343eadbd` was counted twice (as `218:after` and as the PQ-14 control) until qu0b's second reading of this
+set (#889).
 
 ## Running it
 
@@ -52,9 +59,12 @@ What counts, and what the exit code says:
   or `unproven`. A `duplicate` of a card filed since is a reject for another reason, listed as such, and not a catch.
 - A case with no answer file, or a refusal, a crash or a transient failure (`not run`) counts as not caught, is listed with its reason
   (`stderr` included), and fails the run: a run of refusals cannot print 100%.
-- `--run` scores exactly the cases it ran; answers left in `--out` by an earlier run are not read. `--limit N` runs the first N.
+- `--run` scores exactly the cases it ran; answers left in `--out` by an earlier run are not read. `--limit N` runs the first N. A reader
+  that gives no answer in 30 minutes (`RUN_SECONDS`) did not run. `--run` and `--materialize` are not given together.
 - Exit 0 only when every case ran and none was missed, rejected for another class, or falsely rejected; 1 otherwise. `--run` and
-  `--materialize` exit 2 when a commit of the set is not in the clone; `--check` exits 1 then.
+  `--materialize` exit 2 when a commit of the set is not in the clone, when a case's card is not at its path (a typo; nothing is written
+  empty, and the fetch hint is given only for a missing commit), or when `--only` or `--limit` selects no case; `--check` exits 1 for the
+  first two.
 - CI has a shallow clone, so it runs `--check --fetch`: it fetches the commits of the set by hash (GitHub serves any commit by its
   full hash) and then reads every card. Without `--fetch` a clone that lacks the history fails with the command to run.
 

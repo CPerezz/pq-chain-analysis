@@ -39,6 +39,7 @@ CLAIM = ("false", "unproven")  # the classes that say a claim of the card is wro
 EXPECT = {"accept", "reject"}
 FIELDS = ("case", "src", "expect", "class", "commit", "path", "why")
 NEED = "fetch them with `uv run tools/golden.py --check --fetch` (a shallow clone has no history)"
+RUN_SECONDS = 1800  # one card through verify_card.py: its node reads and the reader's answer; a reader that gives none in this time did not run
 
 
 def git(*args: str) -> subprocess.CompletedProcess:
@@ -106,12 +107,22 @@ def shared(claims: dict[str, str]) -> list[list[str]]:
     return [g for g in groups.values() if len(g) > 1]
 
 
+def reused(ids: dict[str, str]) -> list[list[str]]:
+    """The groups of cases (case -> the card's own `id`) that hold one card: a card counted twice. Its claims can differ (a
+    `status` change is no claim), so `shared` cannot see it. A `before` and its `after` are one card by design: no group."""
+    groups: dict[str, list[str]] = {}
+    for case, i in ids.items():
+        groups.setdefault(i, []).append(case)
+    pair = lambda g: len(g) == 2 and {x.rpartition(":")[2] for x in g} == {"before", "after"} and len({x.rpartition(":")[0] for x in g}) == 1
+    return [g for g in groups.values() if len(g) > 1 and not pair(g)]
+
+
 def check(cases: list[dict] | None = None, fetch: bool = False) -> int:
     """Every commit of the set is in this clone (fetched with FETCH), every card is at its path and parses, and no two cases claim the
     same: 1 when not."""
     import verify_card as VC
     cases = load() if cases is None else cases
-    gone, bad, claims = history(cases, fetch), [], {}
+    gone, bad, claims, ids = history(cases, fetch), [], {}, {}
     if gone:
         bad.append(f"{len(gone)} of {len({c['commit'] for c in cases})} commits of the set are not in this clone; {NEED}")
     for c in cases:
@@ -125,8 +136,11 @@ def check(cases: list[dict] | None = None, fetch: bool = False) -> int:
         if not head.get("id") or not head.get("block"):
             bad.append(f"{c['case']}: the card has no id or block")
         claims[c["case"]] = VC.essence(t)
+        ids[c["case"]] = str(head.get("id"))
     for g in shared(claims):
         bad.append("the same claims: " + ", ".join(g))
+    for g in reused(ids):
+        bad.append("one card in two cases: " + ", ".join(g))
     rej = sum(c["expect"] == "reject" for c in cases)
     print(f"{len(cases)} cases ({rej} to reject, {len(cases) - rej} to accept; {len({c['src'] for c in cases})} sources); "
           f"{len(claims)} cards read from git")
@@ -135,12 +149,20 @@ def check(cases: list[dict] | None = None, fetch: bool = False) -> int:
     return 1 if bad else 0
 
 
+class Missing(Exception):
+    """A case whose card is not in this clone at its commit and path: a typo'd path, or a shallow clone."""
+
+
 def materialize(dest: Path, cases: list[dict]) -> list[tuple[dict, Path]]:
     dest.mkdir(parents=True, exist_ok=True)
     out = []
     for c in cases:
+        t = card(c)
+        if t is None:
+            hint = "" if git("cat-file", "-e", f"{c['commit']}^{{commit}}").returncode == 0 else f"; {NEED}"  # a typo'd path is no shallow clone
+            raise Missing(f"{c['case']}: {c['path']} is not at {c['commit'][:9]}{hint}")
         f = dest / (fname(c["case"]) + ".md")
-        f.write_text(card(c) or "", encoding="utf-8")
+        f.write_text(t, encoding="utf-8")
         out.append((c, f))
     return out
 
@@ -186,8 +208,10 @@ def answer_of(dir_: Path, c: dict) -> tuple[dict | None, str]:
         a = json.loads(f.read_text(encoding="utf-8"))
     except ValueError as e:
         return None, f"unreadable answer: {e}"
-    if not isinstance(a, dict) or a.get("verdict") not in EXPECT:
-        return None, str(a.get("reason", "") if isinstance(a, dict) else a)[:160] or "not a verdict"
+    if not isinstance(a, dict):
+        return None, f"not a verdict: {a!r}"[:160]
+    if a.get("verdict") not in EXPECT:  # a `not run` answer says why it did not run
+        return None, str(a.get("reason") or "not a verdict")[:160]
     return a, ""
 
 
@@ -234,10 +258,18 @@ def run(reader: str, cases: list[dict], out: Path) -> int:
         return 2
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
-        for c, f in materialize(Path(tmp), cases):
-            p = subprocess.run([sys.executable, str(ROOT / "tools" / "verify_card.py"), "--card", str(f), "--reader", reader],
-                               cwd=ROOT, capture_output=True, text=True)
-            a = outcome(p.stdout, p.stderr, p.returncode)
+        try:
+            done = materialize(Path(tmp), cases)
+        except Missing as e:
+            print(e, file=sys.stderr)
+            return 2
+        for c, f in done:
+            try:
+                p = subprocess.run([sys.executable, str(ROOT / "tools" / "verify_card.py"), "--card", str(f), "--reader", reader],
+                                   cwd=ROOT, capture_output=True, text=True, timeout=RUN_SECONDS)
+                a = outcome(p.stdout, p.stderr, p.returncode)
+            except subprocess.TimeoutExpired:
+                a = {"verdict": "not run", "class": "", "reason": f"no answer in {RUN_SECONDS} seconds"}
             (out / (fname(c["case"]) + ".json")).write_text(json.dumps(a), encoding="utf-8")
             print(f"{c['case']}: {a['verdict']}", file=sys.stderr)
     return score(out, None, cases)
@@ -271,7 +303,8 @@ def selftest() -> int:
                          (row("a", "1", "reject", why=""), "reason"), (row("a", "1", "reject")[:-2], "columns"),
                          (row("3:w:before", "3", "reject"), "a removal must expect not-affected"),
                          (row("3:w:before", "3", "reject", "unproven"), "a removal must expect not-affected"),
-                         ("\n".join([row("3:w:before", "3", "reject")] * 2), "case twice")):
+                         (row("a", "1", "reject", path="findings/x.txt"), "a path must be a .md card"),
+                         ("\n".join([row("3:w:after", "3", "accept")] * 2), "case twice")):
             table.write_text(bad + "\n", encoding="utf-8")
             try:
                 load(table)
@@ -286,6 +319,9 @@ def selftest() -> int:
         assert outcome('{"verdict": "accept", "class": "", "reason": "ok"}', "", 0)["verdict"] == "accept"
         assert outcome('{"verdict": "accept", "class": "", "reason": "ok"}', "", 1)["verdict"] == "not run"  # a crash after a verdict
         assert outcome('{"verdict": "reject", "class": "false", "reason": "r"}', "", 0)["verdict"] == "not run"
+        two = '{"verdict": "accept", "class": "", "reason": "first"}\n{"verdict": "reject", "class": "false", "reason": "last"}'
+        assert outcome(two, "", 1)["reason"] == "last" and outcome(two, "", 0)["verdict"] == "not run"  # the last verdict is the answer
+        assert outcome('{"verdict": "reject", "class": "false", "reason": "r"}', "", 2)["verdict"] == "not run"  # a crash after a verdict
         assert outcome("", "", 3) == {"verdict": "not run", "class": "", "reason": "refused by the reader"}
         late = outcome("evidence: /tmp/e\n", "could not run, try again later: the node is down\n", 2)
         assert late["verdict"] == "not run" and "the node is down" in late["reason"] and late["reason"].startswith("exit 2"), late
@@ -330,6 +366,32 @@ def selftest() -> int:
         code, text = shown(score, answers, None, cases[:1])
         assert code == 0 and "catch rate: 1 of 1" in text and "did not run" not in text, text
 
+        # one defect alone fails the run (the clean run above exits 0): a wrong class, a miss, a false reject; an empty run does too
+        def one(bad_case, bad_answer):
+            for case, a in everything.items():
+                give(case, a)
+            give(bad_case, bad_answer)
+            return shown(score, answers, None, cases)
+        code, text = one("2:y:before", rej)
+        assert code == 1 and "rejected for another class" in text and "falsely rejected:" not in text and "missed (accepted)" not in text, text
+        code, text = one("1:x:before", {"verdict": "accept", "class": "", "reason": "r"})
+        assert code == 1 and "missed (accepted): 1:x:before" in text and "another class" not in text, text
+        code, text = one("1:x:after", {"verdict": "reject", "class": "false", "reason": "r"})
+        assert code == 1 and "falsely rejected: 1:x:after" in text and "missed (accepted)" not in text, text
+        for case, a in everything.items():
+            give(case, a)
+        assert shown(score, answers, None, cases)[0] == 0 and shown(score, answers, None, [])[0] == 1, "a run of no cases is no success"
+        for junk, why in (("{not json", "unreadable answer"), ("[1]", "not a verdict")):  # an answer that is no verdict is not run, whatever it holds
+            (answers / (fname("1:x:before") + ".json")).write_text(junk)
+            got, said = answer_of(answers, cases[0])
+            assert got is None and why in said and judge(cases[0], got) == "not-run", (junk, got, said)
+        (answers / (fname("1:x:before") + ".json")).write_text(json.dumps({"verdict": "maybe"}))
+        assert answer_of(answers, cases[0])[1] == "not a verdict", "a dict that says nothing of a verdict says what it is"
+        (answers / (fname("1:x:before") + ".json")).write_text(json.dumps({"verdict": "not run", "reason": "refused by the reader"}))
+        assert answer_of(answers, cases[0])[1] == "refused by the reader", "a `not run` answer keeps its own reason"
+        for case, a in everything.items():
+            give(case, a)
+
         # run(): scores exactly the cases it ran (an earlier run's answers in --out are not read), and runs nothing without the history
         from unittest import mock
         me, out = sys.modules[__name__], t / "out"
@@ -351,6 +413,84 @@ def selftest() -> int:
         assert shared({"a": "X", "b": "Y", "c": "X"}) == [["a", "c"]] and shared({"a": "X", "b": "Y"}) == []
         card_text = "---\nid: x\nblock: 1\n---\n## What happens\nIt does a thing.\n\n### History\n- one\n"
         assert VC.essence(card_text) == VC.essence(card_text.replace("- one", "- two"))  # History is not a claim: the pairs are told by claims
+        real = selected("remains", 2)
+        assert len(real) == 2 and all(c["src"] == "remains" for c in real) and selected("no-such-source") == [], real  # --limit and --only
+        ids = {"1:a:before": "a", "1:a:after": "a", "2:b:after": "b", "remains:b:PQ-1": "b", "remains:c:PQ-1": "c", "3:c:after": "c", "3:c:before": "c"}
+        assert reused(ids) == [["2:b:after", "remains:b:PQ-1"], ["remains:c:PQ-1", "3:c:after", "3:c:before"]], reused(ids)  # one card in two cases
+        assert reused({"1:a:before": "a", "2:a:after": "a"}) == [["1:a:before", "2:a:after"]], "a pair is one source's before and after"
+
+        # check() on cards it reads: a clean set; one card with no id; one at no path; the same claims; one card counted twice
+        mk = lambda case: dict(zip(FIELDS, row(case, case.split(":")[0], "accept").split("\t")))
+        one_card = "---\nid: a\nblock: 1\n---\n## What happens\nOne.\n"
+        other = "---\nid: b\nblock: 1\n---\n## What happens\nTwo.\n"
+
+        def checked(texts, *names):
+            with mock.patch.object(me, "history", lambda cs, fetch=False: []), mock.patch.object(me, "card", lambda c: texts.get(c["case"])):
+                return shown(check, [mk(n) for n in names])
+        assert checked({"1:a:before": one_card, "1:a:after": one_card.replace("One", "Three"), "2:b:after": other}, "1:a:before", "1:a:after", "2:b:after")[0] == 0
+        code, text = checked({"1:a:after": one_card.replace("id: a\n", "")}, "1:a:after")
+        assert code == 1 and "1:a:after: the card has no id or block" in text, text
+        code, text = checked({}, "1:a:after")
+        assert code == 1 and "1:a:after: findings/x.md is not at aaaaaaaaa" in text, text
+        code, text = checked({"1:a:after": one_card, "2:b:after": one_card.replace("id: a", "id: b")}, "1:a:after", "2:b:after")
+        assert code == 1 and "the same claims: 1:a:after, 2:b:after" in text, text
+        code, text = checked({"1:a:after": one_card, "remains:a:PQ-1": one_card.replace("One", "Three")}, "1:a:after", "remains:a:PQ-1")
+        assert code == 1 and "one card in two cases: 1:a:after, remains:a:PQ-1" in text and "the same claims" not in text, text
+
+        # a case with no card in this clone stops --materialize and --run (exit 2), and no card is written empty; a typo'd --only runs nothing
+        with mock.patch.object(me, "card", lambda c: None):
+            try:
+                materialize(t / "m", cases[:1])
+            except Missing as e:
+                assert "1:x:before: findings/x.md is not at aaaaaaaaa; fetch them" in str(e), e  # a commit this clone lacks: the fetch hint
+            else:
+                raise AssertionError("a missing card was written")
+            assert not list((t / "m").glob("*.md")), "no empty card file"
+            with mock.patch.object(me, "history", lambda cs, fetch=False: []):
+                code, text = shown(run, "cmd:x", cases[:1], t / "o2")
+            assert code == 2 and not list((t / "o2").glob("*.json")), (code, text)
+        args = argparse.Namespace(materialize=t / "m3", run=None, score=None, only="no-such-source", limit=None, out=t / "o3")
+        assert shown(dispatch, None, args)[0] == 2 and not (t / "m3").exists(), "a typo'd --only"
+
+        # dispatch(): --run reaches run() with the selected cases and its exit code; --materialize and --run together are refused; --limit 0 says so
+        seen = []
+        with mock.patch.object(me, "run", lambda reader, cs, out: seen.append((reader, [c["case"] for c in cs], out)) or 7):
+            ran = argparse.Namespace(materialize=None, run="cmd:x", score=None, only="remains", limit=2, out=t / "o4")
+            assert shown(dispatch, None, ran)[0] == 7 and seen and seen[0][0] == "cmd:x" and len(seen[0][1]) == 2 and seen[0][2] == t / "o4", seen
+        both = argparse.Namespace(materialize=t / "m5", run="cmd:x", score=None, only=None, limit=None, out=t / "o5")
+        boom = AssertionError("--materialize with --run was accepted and dispatched")  # never a real run of 197 cards if the refusal regresses
+        with mock.patch.object(me, "run", side_effect=boom), mock.patch.object(me, "materialize", side_effect=boom):
+            try:
+                shown(dispatch, argparse.ArgumentParser(), both)
+            except SystemExit as e:
+                assert e.code == 2 and not (t / "m5").exists(), e
+            else:
+                raise AssertionError("--materialize with --run was accepted")
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            none = dispatch(None, argparse.Namespace(materialize=t / "m6", run=None, score=None, only=None, limit=0, out=t / "o6"))
+        assert none == 2 and "--limit 0" in err.getvalue() and "--only" not in err.getvalue(), err.getvalue()
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            dispatch(None, argparse.Namespace(materialize=t / "m6", run=None, score=None, only="zz", limit=None, out=t / "o6"))
+        assert "--only 'zz'" in err.getvalue(), err.getvalue()
+
+        # a typo'd path in a commit this clone has: no fetch hint (the history is there); a reader that gives no answer in time did not run
+        here = git("rev-parse", "HEAD").stdout.strip()
+        typo = {**cases[0], "commit": here, "path": "findings/no-such-card.md"}
+        try:
+            materialize(t / "m7", [typo])
+        except Missing as e:
+            assert "findings/no-such-card.md is not at" in str(e) and "fetch them" not in str(e), e
+        else:
+            raise AssertionError("a typo'd path was written")
+        def hangs(*a, **k):  # a reader that never answers: it times out only when run() asked for the time limit
+            assert k.get("timeout") == RUN_SECONDS, f"the reader run has no time limit: {k}"
+            raise subprocess.TimeoutExpired("verify_card.py", k["timeout"])
+        with mock.patch.object(me, "materialize", lambda d, cs: [(c, d / "x.md") for c in cs]), mock.patch.object(me, "history", lambda cs, fetch=False: []), \
+                mock.patch.object(subprocess, "run", hangs):
+            code, text = shown(run, "cmd:x", cases[:1], t / "o7")
+        assert code == 1 and "did not run: 1 of 1 cases" in text and f"no answer in {RUN_SECONDS} seconds" in text, text
     print("golden selftest passed")
     return 0
 
@@ -380,15 +520,22 @@ def main() -> int:
 
 
 def dispatch(ap: argparse.ArgumentParser, args: argparse.Namespace) -> int:
-    if args.materialize:
+    if args.materialize and args.run:
+        ap.error("give --materialize or --run, not both: --run materializes into a temporary folder")
+    if args.materialize or args.run:
         cases = selected(args.only, args.limit)
-        if history(cases):
-            print(f"commits of these cases are not in this clone; {NEED}", file=sys.stderr)
+        if not cases:
+            print(f"no case matches {'--only ' + repr(args.only) if args.only else '--limit ' + str(args.limit)}", file=sys.stderr)
             return 2
-        print(f"{len(materialize(args.materialize, cases))} cards written to {args.materialize}")
+        if args.run:
+            return run(args.run, cases, args.out)
+        try:
+            written = materialize(args.materialize, cases)
+        except Missing as e:
+            print(e, file=sys.stderr)
+            return 2
+        print(f"{len(written)} cards written to {args.materialize}")
         return 0
-    if args.run:
-        return run(args.run, selected(args.only, args.limit), args.out)
     if args.score:
         return score(args.score, args.only)
     ap.error("give --check, --selftest, --materialize, --run or --score")
