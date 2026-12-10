@@ -480,3 +480,9 @@ at	key	who	step	outcome	detail
 2026-12-10T22:21:12Z	7702-own-key-only|0x84263a419c608bb64fdfe1cf6e6b306299b8c3a1	reader-62	reopen		the same address's card is already filed and confirmed at block 26,590,000; settle covered by it
 2026-12-10T22:21:13Z	7702-own-key-only|0x84263a419c608bb64fdfe1cf6e6b306299b8c3a1	reader-62	reader	covered	by contract-84263a41-7702-own-key-only. Covered by the card already filed for this address (contract-84263a41-7702-own-key-only, confirmed at block 26,590,000): the same PQ-20 reading of the same unverified delegate 0x64d9de27 behind the account's 23-byte EIP-7702 delegation. The author's draft agreed with it and the refuter re-ran the own-key accept/refuse pair at this block. No second issue here.
 2026-12-10T22:21:22Z	7702-own-key-only|0x84263a419c608bb64fdfe1cf6e6b306299b8c3a1	reader-62	file	covered	findings/84263a41-7702-own-key-only.md
+2026-12-10T22:34:35Z	rotate-signer-before-migrating|0x3564eb5e11033d43ffff8edb58dd3d23eb932f00	reader-62	take		
+2026-12-10T22:34:35Z	signed-shortcut-lost|0x59d9356e565ab3a36dd77763fc0d87feaf85508c	reader-62	take		
+2026-12-10T22:34:35Z	signed-shortcut-lost|0xd7df7e085214743530aff339afc420c7c720bfa7	reader-62	take		
+2026-12-10T22:43:58Z	entry-by-own-signature-only|0x7eaf3c936c0109364e63a325652eb3568fa6c29d	r-7eaf3c93-4	refuter	agree	
+2026-12-10T22:45:13Z	signed-shortcut-lost|0xd7df7e085214743530aff339afc420c7c720bfa7	a-d7df7e08	author	finding	confirmed INFORMATIONAL PQ-19 as pendleztakeweethsy-d7df7e08-signed-shortcut-lost
+2026-12-10T22:47:08Z	signed-shortcut-lost|0x59d9356e565ab3a36dd77763fc0d87feaf85508c	a-59d9356e	author	finding	confirmed INFORMATIONAL PQ-19 as usdm-59d9356e-signed-shortcut-lost
