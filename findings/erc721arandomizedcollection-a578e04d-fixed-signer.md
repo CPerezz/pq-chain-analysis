@@ -126,7 +126,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a check that passed: upgradeTo needs a fixed caller and an ecrecover against a constant signer in the proxy's own code, and an upgrade writes only the implementation slot. A PQ-17 migration notice rated INFORMATIONAL with liveness impact follows the rules, since only upgrades stop and only if the signer migrates."
   claims: "08bc53208115ce8561b4bb4fc8f2f4d2520119e27bdef971ba0f4ba44f92c575"
-related: []
+related: [erc721arandomizedcollection-a578e04d-rotate-signer-before-migrating]
 ---
 
 ## What happens
