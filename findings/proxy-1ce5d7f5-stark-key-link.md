@@ -2,7 +2,7 @@
 id: proxy-1ce5d7f5-stark-key-link
 format: 2
 title: Stark keys not yet linked lose their funds to a forged Stark-curve signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A quantum attacker links an unlinked Stark key and takes its funds; the exchange must unfreeze before the check changes.
 category: quantum-exposure
@@ -127,7 +127,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at block 26598000: registerEthAddress verifies the Stark key's own ECDSA signature with Stark-curve arithmetic in Solidity (never ecrecover) and the link decides where withdrawals pay; PQ-24 as widened by #700."
+  claims: "da40077d94d4e76362c2c9df4c14521b3450738d34b474135af027da4e300a73"
 related: []
 ---
 

@@ -1,8 +1,8 @@
 ---
-id: proxy-c0251e68-stark-key-link
+id: proxy-584725bb-stark-key-link
 format: 2
 title: Stark keys not yet linked lose their funds to a forged Stark-curve signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A quantum attacker can link an unlinked Stark key to itself and take its funds; a live governor can upgrade the check.
 category: quantum-exposure
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-10
 block: 26598000
 contract:
-  address: "0xc0251e680269d602e0524591ad3f644ff4ba491a"
+  address: "0x584725bb23e76da3567c0c80eadae892cf910a1b"
   name: "Proxy"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0xc0251e680269d602e0524591ad3f644ff4ba491a#code
-  proxy_of: "0xdf2f24751f7e84ccdcd39e7b49904fab0fb0f583"
+  code_url: https://etherscan.io/address/0x584725bb23e76da3567c0c80eadae892cf910a1b#code
+  proxy_of: "0x8c43c9bec15d82d153c52518030e0a9590abd35d"
   copies: 1
   family:
   upgradeable: "yes"
-  admin: "0xe031a6fbbdd721b4232847962c4989aba01c81d7"
+  admin: "0x0e20f75cd9893a5724f24f6b565c011cec7ae118"
 value:
-  usd: 0
+  usd: 4457
   whose: users
   basis: held
 activity:
@@ -34,79 +34,79 @@ action: Upgrade the link check to a post-quantum scheme, or close it once the re
 evidence_level: source
 checks:
 - id: "implementation"
-  call: "0xc0251e680269d602e0524591ad3f644ff4ba491a"
+  call: "0x584725bb23e76da3567c0c80eadae892cf910a1b"
   fn: "implementation()(address)"
-  is: "0xdf2f24751f7e84ccdcd39e7b49904fab0fb0f583"
-  says: "the proxy runs the implementation at 0xdf2f2475"
+  is: "0x8c43c9bec15d82d153c52518030e0a9590abd35d"
+  says: "the proxy runs the implementation at 0x8c43c9be"
   for: [proxy_of, notes]
 - id: "route"
-  call: "0xc0251e680269d602e0524591ad3f644ff4ba491a"
+  call: "0x584725bb23e76da3567c0c80eadae892cf910a1b"
   fn: "getSubContract(bytes4)(address)"
   args: ["0xbea84187"]
-  is: "0x613ee54c54d5548627064b4d648942bf3648f376"
-  says: "the dispatcher sends registerEthAddress (0xbea84187) to the subcontract at 0x613ee54c"
+  is: "0x31e2d974bac547101413c24c23443ad488423f64"
+  says: "the dispatcher sends registerEthAddress (0xbea84187) to the subcontract at 0x31e2d974"
   for: [what, evidence-1]
 - id: "unlinked-only"
-  source: "0x613ee54c54d5548627064b4d648942bf3648f376"
-  file: "Users.sol"
+  source: "0x31e2d974bac547101413c24c23443ad488423f64"
+  file: "src/components/Users.sol"
   line: 81
   has: "require(ethKeys[starkKey] == ZERO_ADDRESS, \"STARK_KEY_UNAVAILABLE\");"
   says: "registration takes only a Stark key that no address is linked to yet"
   for: [what, notes]
 - id: "stark-ecdsa"
-  source: "0x613ee54c54d5548627064b4d648942bf3648f376"
-  file: "Users.sol"
+  source: "0x31e2d974bac547101413c24c23443ad488423f64"
+  file: "src/components/Users.sol"
   line: 92
   has: "ECDSA.verify(msgHash, r, s, starkKey, StarkKeyY);"
   says: "the link needs an ECDSA signature by the Stark key itself"
   for: [what, evidence-1]
 - id: "curve-maths"
-  source: "0x613ee54c54d5548627064b4d648942bf3648f376"
-  file: "ECDSA.sol"
+  source: "0x31e2d974bac547101413c24c23443ad488423f64"
+  file: "src/components/ECDSA.sol"
   line: 69
   has: "require(res_x == r, \"INVALID_STARK_SIGNATURE\");"
   says: "the signature is checked with Stark-curve arithmetic written in Solidity"
   for: [evidence-1, justification]
 - id: "no-link-no-pay"
-  source: "0x613ee54c54d5548627064b4d648942bf3648f376"
-  file: "KeyGetters.sol"
+  source: "0x31e2d974bac547101413c24c23443ad488423f64"
+  file: "src/components/KeyGetters.sol"
   line: 54
   has: "require(ethKey != address(0x0), \"USER_UNREGISTERED\");"
   says: "a Stark key with no linked address cannot be paid"
   for: [what, evidence-3]
 - id: "withdraw-pays-link"
-  source: "0x2dbc18a3ac126abe1ff90a83bbc3947ff7912afb"
-  file: "Withdrawals.sol"
+  source: "0x1bc9c618b7fa6b5efaad31dc801eb55c608b9310"
+  file: "src/interactions/Withdrawals.sol"
   line: 124
   has: "address payable recipient = payable(strictGetEthKey(ownerKey));"
   says: "withdraw pays the address linked to the Stark key"
   for: [what, evidence-3]
 - id: "live-check"
-  call: "0xc0251e680269d602e0524591ad3f644ff4ba491a"
+  call: "0x584725bb23e76da3567c0c80eadae892cf910a1b"
   data: "0xbea84187000000000000000000000000000000000000000000000000000000000000dead01ef15c18599971b7beced415a40f0c7deacfd9b0d1819e03d723d8bc943cfca0000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001005668060aa49730b7be4801df46ec62de53ecd11abe43a32873000c36e8dc1f"
   reverts_with: "INVALID_STARK_SIGNATURE"
   says: "registerEthAddress with the curve's generator as key and a wrong signature reverts on the signature check"
   for: [evidence-2, what]
 - id: "frozen"
-  call: "0xc0251e680269d602e0524591ad3f644ff4ba491a"
+  call: "0x584725bb23e76da3567c0c80eadae892cf910a1b"
   fn: "isFrozen()(bool)"
   is: false
   says: "the exchange is not frozen"
   for: [notes, justification]
 - id: "governor"
-  call: "0xc0251e680269d602e0524591ad3f644ff4ba491a"
-  fn: "proxyIsGovernor(address)(bool)"
-  args: ["0xe031a6fbbdd721b4232847962c4989aba01c81d7"]
+  call: "0x584725bb23e76da3567c0c80eadae892cf910a1b"
+  fn: "isUpgradeGovernor(address)(bool)"
+  args: ["0x0e20f75cd9893a5724f24f6b565c011cec7ae118"]
   is: true
-  says: "0xe031a6fb can upgrade this proxy"
+  says: "0x0e20f75c can upgrade this proxy"
   for: [admin, upgradeable, justification, action]
 - id: "governor-code"
-  code: "0xe031a6fbbdd721b4232847962c4989aba01c81d7"
+  code: "0x0e20f75cd9893a5724f24f6b565c011cec7ae118"
   is: "empty"
   says: "the governor is an account with no code"
   for: [notes]
 - id: "upgrade-delay"
-  call: "0xc0251e680269d602e0524591ad3f644ff4ba491a"
+  call: "0x584725bb23e76da3567c0c80eadae892cf910a1b"
   fn: "getUpgradeActivationDelay()(uint256)"
   is: 0
   says: "an upgrade takes effect 0 seconds after it is announced"
@@ -120,7 +120,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at block 26598000: registerEthAddress verifies the Stark key's own ECDSA signature with Stark-curve arithmetic in Solidity (never ecrecover) and the link decides where withdrawals pay; PQ-24 as widened by #700."
+  claims: "e9def77d9cfb093d6ce7686c2d19e6528ba4d73ad932a2a48ac7fa38a7edb1b6"
 related: []
 ---
 
@@ -130,26 +136,26 @@ This StarkEx exchange pays a Stark key's withdrawals only to the address linked 
 
 ## Evidence
 
-- [registerEthAddress](https://etherscan.io/address/0x613ee54c54d5548627064b4d648942bf3648f376#code) links a key no address holds yet once an ECDSA signature by that key on the Stark curve verifies, in Solidity.
-- A [call](https://etherscan.io/address/0xc0251e680269d602e0524591ad3f644ff4ba491a#code) of registerEthAddress with a wrong signature reverts INVALID_STARK_SIGNATURE at the block: the check is live here.
-- [strictGetEthKey](https://etherscan.io/address/0x613ee54c54d5548627064b4d648942bf3648f376#code) refuses a key with no linked address, so its funds leave only to the address linked first.
+- [registerEthAddress](https://etherscan.io/address/0x31e2d974bac547101413c24c23443ad488423f64#code) links a key no address holds yet once an ECDSA signature by that key on the Stark curve verifies, in Solidity.
+- A [call](https://etherscan.io/address/0x584725bb23e76da3567c0c80eadae892cf910a1b#code) of registerEthAddress with a wrong signature reverts INVALID_STARK_SIGNATURE at the block: the check is live here.
+- [strictGetEthKey](https://etherscan.io/address/0x31e2d974bac547101413c24c23443ad488423f64#code) refuses a key with no linked address, so its funds leave only to the address linked first.
 
 ## Reviewer notes
 
 ### Mechanism
 
-getSubContract(0xbea84187) sends registerEthAddress to 0x613ee54c. registerEthAddress takes a Stark key only while no address is linked to it, then requires an ECDSA signature by that key over ("UserRegistration:", ethKey, starkKey) on the Stark curve, computed in Solidity; ecrecover is never called, so no change to it reaches this check. Withdrawals pay strictGetEthKey(ownerKey) (0x2dbc18a3), which reverts for a key with no link. A quantum computer derives a Stark private key from its public key, which deposits and the published vault data show, so a forger links every key not yet linked to its own address. Keys already linked are not affected on this path. The exchange is not frozen; the governor 0xe031a6fb can upgrade it (delay 0 seconds).
+getSubContract(0xbea84187) sends registerEthAddress to 0x31e2d974. registerEthAddress takes a Stark key only while no address is linked to it, then requires an ECDSA signature by that key over ("UserRegistration:", ethKey, starkKey) on the Stark curve, computed in Solidity; ecrecover is never called, so no change to it reaches this check. Withdrawals pay strictGetEthKey(ownerKey) (0x1bc9c618), which reverts for a key with no link. A quantum computer derives a Stark private key from its public key, which deposits and the published vault data show, so a forger links every key not yet linked to its own address. Keys already linked are not affected on this path. The exchange is not frozen; the governor 0x0e20f75c can upgrade it (delay 0 seconds).
 
 ### Checks
 
-- eth_getCode at block 26,598,000: 6,089 bytes
+- eth_getCode at block 26,598,000: 6,984 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,598,000: no answer
-- Sourcify/Blockscout for 0xc0251e680269d602e0524591ad3f644ff4ba491a: verified, name Proxy
-- value at block 26,598,000: 0.00 ETH + 0 priced tokens = $0
+- Sourcify/Blockscout for 0x584725bb23e76da3567c0c80eadae892cf910a1b: verified, name Proxy
+- value at block 26,598,000: 0.00 ETH + 2 priced tokens = $4,457
 
-- The registration subcontract 0x613ee54c is also behind the confirmed cards proxy-1390f521-, proxy-3071be11-, proxy-7a7f9c8f-, proxy-b62bcd40- and proxy-f5c9f957-stark-key-link; this proxy is another deployment, found by the scan of #1140 (Stark-curve constants in runtime code, then the StarkWare proxies whose ImplementationAdded initializer names 0x613ee54c).
+- The registration subcontract 0x31e2d974 is also behind the confirmed cards proxy-a1d5443f-stark-key-link and proxy-faae2946-stark-key-link; this proxy is another deployment, found by the scan of #1140 (Stark-curve constants in runtime code, then the StarkWare proxies whose ImplementationAdded initializer names 0x31e2d974).
 - The funds a forged link can reach are those this proxy holds (the card's value). How much of that belongs to keys not yet linked is off-chain published state; no claim depends on the split.
 - Which team runs it is not established from source or chain; no claim depends on it: the governor the checks name is who can act.
 
