@@ -2,7 +2,7 @@
 id: staketoken-a2fcffb4-signed-shortcut-lost
 format: 2
 title: "StakeToken permit deposits stop for depositors whose accounts take code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "depositWithPermit pulls the underlying's permit; a depositor whose account takes code can approve directly."
 category: "migration-notice"
@@ -68,6 +68,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at block 26590000 agree with the card and the header facts match the node"
+  claims: "b49623f4a2cb99421f356130467b7fe5b25796a903790d8eee426f8da4c38695"
 ---
 
 ## What happens

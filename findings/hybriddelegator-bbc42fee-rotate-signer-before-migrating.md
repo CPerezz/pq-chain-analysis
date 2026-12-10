@@ -2,7 +2,7 @@
 id: hybriddelegator-bbc42fee-rotate-signer-before-migrating
 format: 2
 title: "Hybrid DeleGator accounts lock if their owner key takes real code unrotated"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Signatures verify against the stored owner or configured P-256 keys; only a signed operation changes them."
 category: "migration-notice"
@@ -59,7 +59,7 @@ checks:
   line: 212
   has: "* @notice Updates all P256 signers and the owner of the contract"
   says: a signed operation replaces the signers
-  for: [action]
+  for: [action, evidence-2]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -74,6 +74,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at block 26590000 agree with the card and the header facts match the node"
+  claims: "1d6737a3f7a0199749d71625a2592d6f11e7cf41fa0979a1651d11bc4c4dba96"
 ---
 
 ## What happens

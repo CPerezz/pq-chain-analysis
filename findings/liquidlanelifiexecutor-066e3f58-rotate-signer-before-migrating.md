@@ -2,7 +2,7 @@
 id: liquidlanelifiexecutor-066e3f58-rotate-signer-before-migrating
 format: 2
 title: "LiquidLane executor registrations stop if a caller key's account takes real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Registration signatures verify against the stored caller list; only the owner replaces callers."
 category: "migration-notice"
@@ -52,7 +52,7 @@ checks:
   line: 129
   has: "function setCallers(address[] calldata newCallers) external onlyOwner {"
   says: only the owner replaces the caller list
-  for: [justification, action]
+  for: [justification, action, evidence-2]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -67,6 +67,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at block 26590000 agree with the card and the header facts match the node"
+  claims: "87a94ad1a2369c9f3652080246c9f8ad8c1cacd50a37b119a439df3ed10dbeb2"
 ---
 
 ## What happens

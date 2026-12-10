@@ -2,7 +2,7 @@
 id: pybsebav2-bf08bd2a-signed-shortcut-lost
 format: 2
 title: "PYBSebaV2 permits stop for holders whose accounts take real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Breaks only if a holder's account takes real code; that holder can still approve directly."
 category: "migration-notice"
@@ -74,6 +74,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at block 26590000 agree with the card and the header facts match the node"
+  claims: "0c52cac44fa9fb14350ba794b0bef2bfe8331233e2450965c0e1574a0ec31a01"
 ---
 
 ## What happens

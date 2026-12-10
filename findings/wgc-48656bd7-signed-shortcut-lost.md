@@ -2,7 +2,7 @@
 id: wgc-48656bd7-signed-shortcut-lost
 format: 2
 title: "WGC permits stop for holders whose accounts take real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Breaks only if a holder's account takes real code; that holder can still approve directly."
 category: "migration-notice"
@@ -75,6 +75,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the permit refuses a foreign signature while approve sets the same allowance without one, the EIP-3009 transfer authorizations ask a code-bearing signer by ERC-1271 first, and the header facts re-read at block 26590000 match the card"
+  claims: "d52c046cdb2bc3229328907d4bac206cb4692d022cd1cd94b339324bc3950e3d"
 ---
 
 ## What happens

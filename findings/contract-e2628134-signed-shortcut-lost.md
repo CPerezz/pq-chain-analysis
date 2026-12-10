@@ -1,8 +1,8 @@
 ---
 id: contract-e2628134-signed-shortcut-lost
 format: 2
-title: "None permits stop for holders whose accounts take real code"
-status: candidate
+title: "Tenka permits stop for holders whose accounts take real code"
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Breaks only if a holder's account takes real code; that holder can still approve directly."
 category: "migration-notice"
@@ -12,7 +12,7 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0xe26281346f208bd7acead4d10d7a623d2d7e72b3"
-  name:
+  name: tkUSD
   project:
   label:
   code: bytecode
@@ -53,6 +53,12 @@ checks:
   absent: true
   says: the code holds no ERC-1271 isValidSignature selector, so the holder's account is never asked
   for: [what]
+- id: name
+  call: "0xe26281346f208bd7acead4d10d7a623d2d7e72b3"
+  fn: "symbol()(string)"
+  is: "tkUSD"
+  says: the token's symbol, which names it on chain
+  for: [name, evidence-1]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -67,6 +73,19 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at block 26590000 agree with the card and the header facts match the node"
+  claims: "a5c22e18b675a0907568d3e749c32277113f03ab723c932181f90e7beb580c72"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the permit refuses a foreign signature while approve sets the same allowance without one, the code holds no ERC-1271 selector, and the header facts re-read at block 26590000 match the card"
+  claims: "75733e846fbca6a2941bd180bee8e8640a4eb1c040e04fe55bd49fb4dd58b223"
 ---
 
 ## What happens
