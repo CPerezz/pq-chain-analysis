@@ -103,7 +103,17 @@ ADDRESS = re.compile(r"^\s*(?:-\s+)?(?:address|proxy_of):\s*['\"]?(0x[0-9a-fA-F]
 TX_LINK = re.compile(r"/tx/(0x[0-9a-fA-F]{64})")
 TX_HASH = re.compile(r"0x[0-9a-f]{64}")
 TRANSIENT = re.compile(r"^could not run|no verified source on Sourcify or Blockscout")
-FLAKY = ("contract.code", "contract.name")  # read from Sourcify and Blockscout, which can be down
+
+
+def flaky(what: str, why: str) -> bool:
+    """Whether a failed read WHAT (WHY) may pass on a later try: it could not run, or it is a fact from Sourcify and
+    Blockscout that a site down would explain (the tool read no name, or no verified source where the file claims one).
+    A name or a verified source the tool did read disagrees with the file for good: asking again only delays the answer
+    by ten minutes and reads as an outage (#811, #1032)."""
+    return bool(TRANSIENT.search(why)) or (what == "contract.name" and ", tool empty," in why) or (
+        what == "contract.code" and why.startswith("file verified, not verified"))
+
+
 PRECOMPILES = {f"0x{n:040x}": name for n, name in [
     (1, "ecrecover"), (2, "sha256"), (3, "ripemd160"), (4, "identity"), (5, "modexp"), (6, "bn254 add"), (7, "bn254 mul"),
     (8, "bn254 pairing"), (9, "blake2f"), (10, "kzg point evaluation"), (11, "bls12-381 g1 add"), (12, "bls12-381 g1 msm"),
@@ -640,6 +650,11 @@ def selftest() -> int:
     booked = card.replace("reviews:\n", "reviews:\n- who: someone\n  date: 2026-12-08\n  by: ai-assisted\n  verdict: confirmed\n", 1)
     claimed = card.replace("severity: HIGH", "severity: MEDIUM")
     assert booked != card and claims(booked) == claims(card), "a review entry changes no claim"
+    named = "file empty, tool sievebook, and no check is marked `for: [name]`"
+    assert not flaky("contract.name", named) and not flaky("contract.code", "file bytecode, verified on Sourcify or Blockscout") \
+        and flaky("contract.name", "file sievebook, tool empty, and no check is marked `for: [name]`") \
+        and flaky("contract.code", "file verified, not verified on Sourcify or Blockscout") and flaky("its facts", "could not run: Timeout"), \
+        "a name or a verified source the tool read is a real disagreement; what a site outage could explain is tried again (#1032)"
     moved = card.replace("category: quantum-exposure", "category: classical-exposure", 1)
     assert moved != card and claims(moved) == claims(card), "a category is the pattern's: a pattern that moves changes no claim"
     old = hashlib.sha256(essence(card, "quantum-exposure").encode()).hexdigest()  # a check made while categories were hashed
@@ -807,7 +822,7 @@ def main() -> int:
         ev, rows = prepare(cid, f"findings/{cid}.md", text, code, view(), node=not args.no_node)
         print(f"evidence: {ev}")
         fails = [f"{w}: {f}" for w, s, f in rows if s == verify.FAIL]
-        stuck = [x for x in fails if TRANSIENT.search(x.split(": ", 1)[1]) or x.split(": ", 1)[0] in FLAKY]
+        stuck = [x for x in fails if flaky(*x.split(": ", 1))]
         if stuck:
             print(f"could not run, try again later: {stuck[0]}", file=sys.stderr)
             return 2
