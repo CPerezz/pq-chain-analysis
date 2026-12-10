@@ -2,7 +2,7 @@
 id: curatedvaulthook-21d478d4-rotate-signer-before-migrating
 format: 2
 title: Vault hook's rebalances stop if its curator's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the curator moves to code without ERC-1271; the owner can name a new curator after two days.
 category: migration-notice
@@ -127,7 +127,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Reread as a second reader: rebalance needs the curator signature (ECDSA, then the curator ERC-1271), the owner can name a new curator, withdrawals take no signature; matches the migration notice."
+  claims: "16dd0fa685579f95ec3a451e5711380cc886353f7e31530273917c714d0423ee"
 related: []
 ---
 

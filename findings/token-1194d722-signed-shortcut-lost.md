@@ -2,7 +2,7 @@
 id: token-1194d722-signed-shortcut-lost
 format: 2
 title: Users lose signed manager approvals if their accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a user moves its account to real code; approveManager still grants the same right directly.
 category: migration-notice
@@ -74,7 +74,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Reread: approveManagerWithSig recovers the delegator with ecrecover; approveManager grants the same right unsigned; matches signed-shortcut-lost."
+  claims: "b588e13e5098273e14b8c2c5543a9a24e87d8dd3fc5344a8e4f5411ad0ab8826"
 related: []
 ---
 

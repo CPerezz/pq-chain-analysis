@@ -2,7 +2,7 @@
 id: contract-7a7ff3b3-signed-shortcut-lost
 format: 2
 title: Signed USDC deposits stop for depositors whose accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a depositor's account takes real code; that depositor can still deposit with a direct call.
 category: migration-notice
@@ -71,7 +71,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Reread: the signed deposit recovers the depositor with ecrecover; the direct deposit needs no signature and pulls from the caller; matches signed-shortcut-lost."
+  claims: "fbb3aed7d894c3f43f7e231b4069cd2eb3b04b11d118ff42dc8da426c9189949"
 related: []
 ---
 
