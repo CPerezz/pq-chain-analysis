@@ -1,10 +1,10 @@
 ---
 id: contract-5cedc19a-drand-bls-deposits
 format: 2
-title: A second pooled-deposit game settles payouts on the drand BLS beacon
+title: A second pooled-deposit game checks rounds of the drand BLS beacon
 status: candidate
 severity: MEDIUM
-justification: Settlement trusts drand's BLS12-381 signature; the live proxy admin can upgrade to a different source.
+justification: Its rounds rest on drand's BLS12-381 key; the fix is an upgrade through the proxy's fixed admin contract.
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: Upgrade the implementation through the proxy admin to check a post-quantum randomness source.
+impact:
+action:
 evidence_level: bytecode
 checks:
 - id: pairing
@@ -72,12 +72,59 @@ checks:
   says: the proxy holds none of its payout token at the block
   for:
   - evidence-2
+- id: admin-fixed
+  bytecode: "0x5cedc19aa610de2ad2e88695a956122bc7a8d14f"
+  has: 7f00000000000000000000000042166ee1e6bf0e65fe47a0cff1c330d07c1b740c
+  says: the proxy's code fixes its admin contract 0x42166ee1, the only address it lets upgrade it
+  for:
+  - justification
+  - notes
+- id: upgrade-only
+  bytecode: "0x5cedc19aa610de2ad2e88695a956122bc7a8d14f"
+  has: 63278f794360e11b
+  says: the admin path accepts upgradeToAndCall
+  for:
+  - justification
+- id: no-posts
+  logs: "0x5cedc19aa610de2ad2e88695a956122bc7a8d14f"
+  topic: "0x1b4e919bf12ad0485f86f9403791439db16baea25b03118ddc41a5bffc5d0ce5"
+  from: 26581699
+  count: 0
+  says: the game's posting event, emitted by the function that checks the drand round, never fired before the block
+  for:
+  - evidence-2
+  - notes
+- id: repair-owner
+  storage: "0x42166ee1e6bf0e65fe47a0cff1c330d07c1b740c"
+  slot: "0x0"
+  is: "0x000000000000000000000000594aa03b18762051377f78cdb173b3fc3f95caac"
+  says: the admin contract's owner is 0x594aa03b
+  for:
+  - notes
+- id: repair-owner-key
+  code: "0x594aa03b18762051377f78cdb173b3fc3f95caac"
+  is: empty
+  says: that owner is a key
+  for:
+  - notes
+- id: repair-owner-nonce
+  nonce: "0x594aa03b18762051377f78cdb173b3fc3f95caac"
+  is: 0
+  says: that key has not yet sent a transaction
+  for:
+  - notes
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a25e73-e6f5-77ac-8777-939d973e31fb, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: pairing and map show the drand check, pubkey and no-posts the stored key and an unused game, admin-fixed the upgrade path; the payout question stays open"
+  claims: "dc35abe85119445aea6ec2ef41560f23201d48fa7560aea01c70e0846152173a"
 related:
 - contract-656b9c47-drand-bls-randomness
 - contract-4a3a6a47-drand-bls-deposits
@@ -85,7 +132,7 @@ related:
 
 ## What happens
 
-This EIP-1967 proxy is a third deployment of the same pooled-deposit game as 0x4a3a6a47, settling on the same drand BLS12-381 randomness beacon. A quantum computer that recovers drand's BLS secret key can forge a round and choose which deposits this contract treats as final or voided.
+This proxy runs a pooled-deposit game that checks rounds of drand's BLS12-381 randomness beacon. A drand round has one valid signature, so a quantum computer that recovers drand's key cannot change a round; it can only post future rounds early. Whether early knowledge pays out here is open.
 
 ## Evidence
 
@@ -100,12 +147,17 @@ Decompiled (heimdall 0.9.2; no verified source). Identical "Readings" shape to c
 
 ### Checks
 
+- Read from the disassembly (unverified): the drand check is reached only from the payable posting function 0x010bcaa0, whose result goes into the day record; releaseDeposit pays the poster ETH (0.1 ETH plus a stored amount) once 3,600 blocks have passed and the deposit is unsettled, so finality rests on a timer and challenges, not on the round. What the stored randomness selects is not established.
+- The game was never used: no posting event before the block, and no deposit or token transfer (Blockscout).
+- Upgrade: the proxy accepts upgradeToAndCall only from its fixed admin, a "Repair" contract whose owner 0x594aa03b (a key that has not yet sent a transaction) announces a repair 12 hours ahead. No setter of the drand key was found.
+- Who runs it: not established. Its sibling contracts and token carry "Dine" names (DineToken, DineWorkLog), which name contracts, not a team.
 - Header facts at block 26,590,000.
 
 ### Questions
 
-- Which project runs this game, and whether other pools/days hold deposits.
+- Does any payout of this game depend on a drand round being unknown before it is posted, so that someone who computes rounds early could take it? Severity and impact wait on it.
 
 ### History
 
+- 2026-12-10: checked by casparschwa (#1048): a forged round cannot pick an outcome (a drand round has one valid signature), only be known early; What happens corrected, impact and action left empty until the question is answered. Stays a candidate.
 - 2026-12-09: reported by CPerezz:01a257fe. Its implementation was created at block 26,581,699, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
