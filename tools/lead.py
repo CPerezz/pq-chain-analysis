@@ -54,6 +54,7 @@ ASK_HOURS, STALE_HOURS, UNTAKEN_HOURS, UNPUSHED_HOURS = 3, 6, 12, 0.5  # SWARM.m
 UNCONFIRMED_MINUTES = 30  # LEAD.md, "Refill": a confirm task for every merged pull request that adds triage/ entries, the next round
 UNPUSHED = re.compile(r"\b(can ?not|can't|could not|unable to) push\b|pull request (follows|to follow)|as soon as I can push", re.I)
 DEFECT = re.compile(r"\*\*(?:verdict:? )?defect\*\*", re.I)  # a reader's verdict as written on #804, #832, #861
+ACCEPT = re.compile(r"\*\*(?:verdict:? )?accept\*\*", re.I)
 REPEATS, PEOPLE = 3, 2  # the same refusal this many times, by this many authors: the rule is unclear, not the authors
 MIN_SETTLED, KEPT_SHARE, QUESTION_SHARE = 20, 0.6, 0.3  # a lane worth a look: far from the review's base rates (LESSONS.md: 24 % kept)
 BENIGN = {"moved", "main-moved", "draft", "no-merge"}  # answers that are no mistake of the author
@@ -224,7 +225,9 @@ def stalled(issues: list[dict], comments: list[dict], prs: dict, now: dt.datetim
         if theirs and DONE_SAID.search(theirs[-1]["body"] or ""):
             continue
         said = {int(x) for x in re.findall(r"(?:#|/pull/)(\d+)", theirs[-1]["body"] or "")} - {n} if theirs else set()
-        mine = [(k, p) for k, p in prs.items() if (p["author"] in i["assignees"] and re.search(rf"#{n}\b", p["title"])) or k in said]
+        lane = re.match(r"Lane (reader-\d+)\b", i.get("title") or "")  # 27 of 52 lane pull requests name only the lane (2026-12-10)
+        names = (lambda t: re.search(rf"#{n}\b", t) or (lane and re.search(rf"\b{lane.group(1)}\b", t)))
+        mine = [(k, p) for k, p in prs.items() if (p["author"] in i["assignees"] and names(p["title"])) or k in said]
         if any(p["state"] == "open" for _, p in mine):
             continue  # its work waits in a pull request: the gate's answer or untasked() says on whom
         acts = [c["at"] for c in theirs] + [p["created_at"] for k, p in mine if k not in said]
@@ -251,6 +254,12 @@ def idle_refusal(n: int, author: str, kinds: list[str], hours: float) -> str:
     step = ("quote the fix on the pull request and @mention the author" if hours < ASK_HOURS else
             "its task's lease applies (SWARM.md, \"Lease\"): ask on the task, then mark it stale")
     return f"- #{n} by @{author}: refused ({', '.join(kinds)}) {hours:.1f} h ago, no push since: {step}"
+
+
+def is_defect(body: str, login: str, author: str) -> bool:
+    """A comment that gives a defect verdict: by someone other than the pull request's author, and not a request that
+    names both outcomes ("**accept**, or **defect** with the line": #952's 03:01 request read as a defect)."""
+    return login != author and bool(DEFECT.search(body)) and not ACCEPT.search(body)
 
 
 def after_defect(n: int, author: str, defects: list[str], pushed: str) -> str | None:
@@ -579,7 +588,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
             if pushed < last[0]["at"]:  # a push that draws the same refusal posts nothing new: the head's date tells
                 waiting.append(idle_refusal(n, p["author"], sorted(set(last[0]["kinds"]) - BENIGN), age(last[0]["at"]) * 24))
     for n in list(reader):
-        defects = [c["at"] for c in comments if c["issue"] == n and DEFECT.search(c["body"] or "")]
+        defects = [c["at"] for c in comments if c["issue"] == n and is_defect(c["body"] or "", c["login"], prs[n]["author"])]
         line = defects and after_defect(n, prs[n]["author"], defects, gate.gh("api", f"repos/{repo}/commits/{prs[n]['sha']}", "--jq",
                                                                                 ".commit.committer.date").strip())
         if line:
@@ -838,6 +847,12 @@ def selftest() -> int:
     assert "swarm:stale" in got[6], "unpushed work quiet six hours reaches stale and release like any other (parithosh's reading of #835)"
     assert "nobody took it" in got[7], "a ready task nobody took in 12 hours; one 2 hours old is not due; one created long ago but " \
         "readied an hour ago is not due (parithosh's reading of #835); a pull request the holder names or opened, still open, waits elsewhere"
+    lane9 = [{"number": 90, "title": "Lane reader-32: 100 rows of review/", "labels": ["swarm:claimed"], "assignees": ["p"], "created_at": hour(8)}]
+    talk9 = [{"issue": 90, "login": "p", "at": hour(9), "body": "Working the lane."}]
+    assert not stalled(lane9, talk9, {97: {"author": "p", "title": "review: reader-32 batch 3, 40 rows", "created_at": hour(19), "state": "open"}},
+                       now9), "a lane's open batch that names only the lane (reader-32) is its holder's work, not silence"
+    assert "#98 is merged" in stalled(lane9, talk9, {98: {"author": "p", "title": "review: reader-32 batch 2", "created_at": hour(13),
+                                                          "state": "closed", "merged_at": hour(14)}}, now9)[0], "a merged batch naming the lane: close or ask"
     assert untasked([700, 715], [{"number": 777, "title": "Review #700 (PQ-24) from another model family"}]) == [
         "#715 waits for a reader's verdict and no open task names it: open its review task, ready, this round (LEAD.md, \"The round\", 4)"], \
         "a pull request waiting for a reader with no task naming it is due (#700, #715)"
@@ -848,6 +863,9 @@ def selftest() -> int:
         "a defect verdict newer than the head waits on the author; a push after it, or no verdict, waits on a reader"
     assert all(DEFECT.search(x) for x in ("**defect**", "**Verdict: defect** — one blocking", "verdict **Defect**")) and \
         not DEFECT.search("no defect found; **accept**"), "a verdict of defect, in the forms readers write it (#861: \"**Verdict: defect**\")"
+    assert is_defect("**Verdict: defect**: line 3", "qu0b", "CPerezz") and not is_defect("**defect**: x", "CPerezz", "CPerezz") and \
+        not is_defect("A second look, please: **accept**, or **defect** with the line.", "lead", "CPerezz"), \
+        "a reader's defect counts; the author's own comment, or a request naming both outcomes, does not (#952)"
     e = lambda k: f"triage/card{k}-0000000{k}-issue.md"
     tl = (f"@7200\tMerge pull request #900 from x/y\n{e(3)}\n\n@3600\tMerge pull request #769 from s/a\n{e(1)}\n{e(2)}\n{e(9)}\n\n"
           f"@3000\tMerge pull request #700 from s/b\n{e(4)}\n@2000\ta direct commit\n{e(5)}\n")
