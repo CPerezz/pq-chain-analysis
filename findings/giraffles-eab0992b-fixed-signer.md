@@ -92,7 +92,7 @@ sources:
   verdict: reported
   rating: HIGH
 reviews: []
-related: []
+related: [rwtransferv2-b1fbe620-fixed-signer]
 ---
 
 ## What happens
