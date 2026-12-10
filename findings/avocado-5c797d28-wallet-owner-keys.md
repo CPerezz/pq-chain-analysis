@@ -2,7 +2,7 @@
 id: avocado-5c797d28-wallet-owner-keys
 format: 2
 title: Avocado wallet moves its funds on ECDSA-signed approvals
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the owner's and second factor's keys moves the funds; MEDIUM as the signers can change or move out.
 category: quantum-exposure
@@ -144,12 +144,57 @@ checks:
   for:
   - evidence-3
   - notes
+- id: mfa-impl
+  storage: '0x27a26e2f1cad33cd0389a85ab09a6b4f169bc34f'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x407b47d8ebca068d6eab6c2cd2cf984bedb5242f'
+  says: the second-factor proxy runs the AvoMFAManager code
+  for:
+  - notes
+- id: mfa-recover
+  source: '0x407b47d8ebca068d6eab6c2cd2cf984bedb5242f'
+  file: contracts/AvoMFAManager.sol
+  line: 130
+  has: address signer_ = ECDSA.recover(hash_, signature_);
+  says: the second factor recovers one ECDSA key from a single signature
+  for:
+  - notes
+  - what
+- id: mfa-listed
+  source: '0x407b47d8ebca068d6eab6c2cd2cf984bedb5242f'
+  file: contracts/AvoMFAManager.sol
+  line: 132
+  has: if (!signers[signer_]) revert AvoMFAManager__UnauthorizedSigner();
+  says: the recovered key must be in the manager's own signer list
+  for:
+  - notes
+- id: mfa-signer
+  call: '0x27a26e2f1cad33cd0389a85ab09a6b4f169bc34f'
+  fn: signers(address)(bool)
+  args:
+  - '0x3cb36b4af68265acaa1e39a9ae613a1dea675455'
+  is: 'true'
+  says: one key is enabled, 0x3cb36b4a
+  for:
+  - notes
+- id: mfa-signer-code
+  code: '0x3cb36b4af68265acaa1e39a9ae613a1dea675455'
+  is: empty
+  says: the second-factor key has no code, so it signs with ECDSA
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the second factor is AvoMFAManager, which recovers one ECDSA key and requires it in its own list; the only enabled key 0x3cb36b4a has no code, and the wallet asks for two signers"
+  claims: "a2ddd91300daddcf8dee407f88e583bde6437c8c18e619706a6b2c208239d658"
 related:
 - avocado-1c48892f-wallet-owner-keys
 - contract-3b31f5ec-wallet-owner-keys
@@ -174,7 +219,7 @@ This Avocado wallet runs any calls once two signers approve: its owner, who sign
 
 ### Mechanism
 
-cast, castChainAgnostic and castAuthorized build an EIP-712 digest and call _verifySigWithRevert, which runs _verifySig (AvocadoMultisigCore.sol, lines 233 to 342). Line 273 sends a signer with code to ERC-1271 with the full signature (line 324); a signer without code is recovered with ECDSA.recover on line 279 and must match the signer named in the call and appear in the stored signer list, ascending. When requiredSigners signatures pass, _executeCast calls _callTargets, which runs every action with any target, value and data (line 677), or delegatecalls (line 691). isValidSignature (ERC-1271 for other protocols) goes through the same check. addSigners, removeSigners, setRequiredSigners and upgradeTo are onlySelf, so they too need the signers. The owner is fixed in the proxy's immutable data and the secondary logic refuses to remove it (AvocadoMultisigSecondary.sol, line 425); initialize requires it to have no code (line 524). The second signer is a contract and is asked through ERC-1271; what it checks is its own code, not this wallet's.
+cast, castChainAgnostic and castAuthorized build an EIP-712 digest and call _verifySigWithRevert, which runs _verifySig (AvocadoMultisigCore.sol, lines 233 to 342). Line 273 sends a signer with code to ERC-1271 with the full signature (line 324); a signer without code is recovered with ECDSA.recover on line 279 and must match the signer named in the call and appear in the stored signer list, ascending. When requiredSigners signatures pass, _executeCast calls _callTargets, which runs every action with any target, value and data (line 677), or delegatecalls (line 691). isValidSignature (ERC-1271 for other protocols) goes through the same check. addSigners, removeSigners, setRequiredSigners and upgradeTo are onlySelf, so they too need the signers. The owner is fixed in the proxy's immutable data and the secondary logic refuses to remove it (AvocadoMultisigSecondary.sol, line 425); initialize requires it to have no code (line 524). The second signer is a contract and is asked through ERC-1271; its code (AvoMFAManager) recovers one ECDSA signature and requires the key to be in its own signer list, and it accepts a wallet only when requiredSigners is at least 2. One key is enabled there, 0x3cb36b4a, with no code, and the manager's owner 0x91ffc68d toggles the list for every wallet that uses it.
 
 ### Checks
 
@@ -192,7 +237,4 @@ cast, castChainAgnostic and castAuthorized build an EIP-712 digest and call _ver
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment filled from the verified source of the logic and the secondary, and the wallet's signer events.
-
-### Questions
-
-- Which keys does the second-factor contract 0x27a26e2f1cad33cd0389a85ab09a6b4f169bc34f accept for this wallet, and in which scheme?
+- 2026-12-09: the second-factor question answered from the manager's verified source and one log: it is AvoMFAManager (impl 0x407b47d8), which recovers one ECDSA key and requires it in its signer list; the only enabled key is 0x3cb36b4a (no code), and the wallet needs requiredSigners >= 2. Confirmed at block 26,590,000.

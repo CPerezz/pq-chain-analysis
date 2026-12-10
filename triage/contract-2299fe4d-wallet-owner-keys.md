@@ -109,6 +109,37 @@ checks:
   says: the threshold was set once, to two
   for:
   - what
+- id: impl-uups
+  selector: '0xb0cb6e71dce856b0f5eb6e9cabfb1ede8d2049df'
+  fn: upgradeToAndCall(address,bytes)
+  says: the implementation carries an upgrade entry point
+  for:
+  - notes
+  - evidence-2
+- id: impl-proxiable
+  selector: '0xb0cb6e71dce856b0f5eb6e9cabfb1ede8d2049df'
+  fn: proxiableUUID()
+  says: it is a UUPS implementation
+  for:
+  - notes
+- id: upgrade-gate
+  bytecode: '0xb0cb6e71dce856b0f5eb6e9cabfb1ede8d2049df'
+  has: 3081149081156109b557
+  says: the upgrade path compares the caller with the account itself, then with a second address
+  for:
+  - notes
+- id: policy-call
+  bytecode: '0xb0cb6e71dce856b0f5eb6e9cabfb1ede8d2049df'
+  has: 604051634f6fea2960e01b8152978893928492839291306004850161133e565b03915afa
+  says: validateUserOp asks the policy with selector 0x4f6fea29 and the account's own address
+  for:
+  - notes
+- id: policy-branch
+  bytecode: '0xb0cb6e71dce856b0f5eb6e9cabfb1ede8d2049df'
+  has: 6001600160a01b03848116908114611413571561140a57
+  says: the address the policy returns is branched on, one branch returning true for the operation
+  for:
+  - notes
 - id: verifier-code
   code: '0x34d5ff1497d6a0e54c7da53723592c6177a83211'
   is: contract
@@ -162,7 +193,7 @@ This ERC-4337 account needs both of its two signers. Each signer is a 64-byte pu
 
 ### Mechanism
 
-Same account code as 0x0e2e9575 (ERC-7913 multisig; ECDSA only for 20-byte signers without code). The two signers from creation tx 0xc2c0d5fe are 84 bytes each: verifier 0x34d5ff14 plus a 64-byte key, so the account calls verifier.verify; the verifier uses SHA-256 (0x02) and the P-256 precompile (0x100), as a WebAuthn check does. Threshold 2. A policy contract 0x2a9ef209 (ERC1967Proxy, implementation 0x3dae2c0e) is consulted in validateUserOp through 0x4f6fea29.
+Same account code as 0x0e2e9575 (ERC-7913 multisig; ECDSA only for 20-byte signers without code). The two signers from creation tx 0xc2c0d5fe are 84 bytes each: verifier 0x34d5ff14 plus a 64-byte key, so the account calls verifier.verify; the verifier uses SHA-256 (0x02) and the P-256 precompile (0x100), as a WebAuthn check does. Threshold 2. A policy contract 0x2a9ef209 (ERC1967Proxy, implementation 0x3dae2c0e, itself UUPS) is consulted in validateUserOp: the account STATICCALLs policy.0x4f6fea29(address(this)) at 0x13a9 to 0x13cd and reverts if that call fails, and the address it returns is branched on at 0x13dd to 0x0f11, where one branch returns true for the operation and the other falls through to the signature threshold. The implementation is UUPS (upgradeToAndCall and proxiableUUID), and its upgrade path compares the caller with the account's own address and implementation (0x087c), so only the account itself, through its own validated call, can upgrade it.
 
 ### Checks
 
@@ -183,5 +214,5 @@ Same account code as 0x0e2e9575 (ERC-7913 multisig; ECDSA only for 20-byte signe
 
 ### Questions
 
-- Is the implementation 0xb0cb6e71dce856b0f5eb6e9cabfb1ede8d2049df upgradeable? Its source is not verified, and the tool did not follow its upgrade path.
-- What the policy contract 0x2a9ef209 allows in validateUserOp: can it authorise on its own (a side authority)?
+- What the address a policy returns authorises: validateUserOp branches on it at 0x13dd (bytecode `6001600160a01b03848116908114611413`) into a path that returns true and one that falls through to the signature threshold at 0x1215, and one branch calls the ERC-1271 helper 0x1a89; whether the policy's address can pass validation without the two signers is not read.
+- 2026-12-09: the upgradeability question answered at block 26,590,000: the implementation is UUPS (upgradeToAndCall, proxiableUUID) and its upgrade path admits only the account itself (0x087c) or the EntryPoint, so the signers decide; the second question narrowed to which branch of the policy result returns true.

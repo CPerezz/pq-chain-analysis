@@ -2,7 +2,7 @@
 id: avocado-ec6ad77f-wallet-owner-keys
 format: 2
 title: Avocado 2-of-2 wallet moves its funds on ECDSA signer signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging 2 signer keys moves this wallet's funds; MEDIUM as its signers can add contract signers or move out.
 category: quantum-exposure
@@ -148,7 +148,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both of the two ECDSA signers move the wallet, the owner cannot be removed, and the owner can add a contract signer or move out"
+  claims: "ebaf766134752b01bb53cc629b8e4f40f2e4526bdf6c93a866c6da0df25d0976"
 related:
 - avocado-1c48892f-wallet-owner-keys
 - contract-3b31f5ec-wallet-owner-keys
@@ -191,3 +197,4 @@ cast, castChainAgnostic and castAuthorized build an EIP-712 digest and call _ver
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment filled from the verified source of the logic and the secondary, and the wallet's signer events.
+- 2026-12-09: confirmed at block 26,590,000: every check and header fact re-read on the archive node.

@@ -2,7 +2,7 @@
 id: contract-0a88eedd-oracle-quorum
 format: 2
 title: Bridge vault releases deposits on one oracle's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A quorum of one forgeable oracle key releases what the vault holds; fixing it needs a proxy upgrade.
 category: quantum-exposure
@@ -96,6 +96,24 @@ checks:
   for:
   - what
   - evidence-2
+- id: distinct-order
+  bytecode: '0xa4e3a9651113047803eb447947ad750b0165c394'
+  has: 826001600160a01b0316816001600160a01b03161180
+  says: the counter requires each recovered oracle address to be strictly greater than the previous one, so a signer cannot count twice
+  for:
+  - notes
+- id: oracle-map
+  bytecode: '0xa4e3a9651113047803eb447947ad750b0165c394'
+  has: 6005602052604090205460ff16
+  says: each signer is looked up in the oracle mapping in slot 5 and must be flagged
+  for:
+  - notes
+- id: quorum-slot
+  bytecode: '0xa4e3a9651113047803eb447947ad750b0165c394'
+  has: 5b6006548114611140575f5ffd
+  says: the count is required to equal the quorum the getter reads from storage slot 6
+  for:
+  - notes
 - id: deposit
   selector: '0xa4e3a9651113047803eb447947ad750b0165c394'
   fn: deposit(address,bytes32,uint256)
@@ -114,7 +132,7 @@ checks:
   call: '0x50060cdcc3ab1aa94cc363ae63f3fe6bb5d8c9b1'
   fn: owner()(address)
   is: '0x4690ad8a82ca94c15466526c5d05edf3ce9f229a'
-  says: the proxy admin is owned by the same oracle key
+  says: the proxy admin is owned by 0x4690ad8a, not by the oracle
   for:
   - justification
   - action
@@ -123,7 +141,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the counter at 0x1133 requires each recovered oracle address to increase strictly and the count to equal quorum in slot 6; quorum() is 1 and the one oracle is an account with nonce 2"
+  claims: "66c78af20b75e963d5d927b02b9437107cb05533832da46922212b3621b702c0"
 related: []
 ---
 
@@ -140,7 +164,7 @@ This bridge vault takes deposits and pays them out when its oracles sign a relea
 
 ### Mechanism
 
-release 2c19cfca(bytes32 id, address token, address to, uint64 amount, bytes[] sigs) requires quorum != 0, not reentered, id not released, to not zero or self, amount > 0; digest = typehash 0x941084cc over epoch, id, token, to, amount; internal 0x1133 counts oracle signatures (OZ ECDSA, isOracle mapping) against quorum; then marks id released and pays ETH or the token. 2f58919d changes depositFee on the same quorum. initialize (creation tx 0xc9775f1f) set quorum 1, epoch 1 and oracle 0x4690ad8a, who is also the initial owner of ProxyAdmin 0x50060cdc.
+release 2c19cfca(bytes32 id, address token, address to, uint64 amount, bytes[] sigs) requires quorum != 0, not reentered, id not released, to not zero or self, amount > 0; digest = typehash 0x941084cc over epoch, id, token, to, amount; internal 0x1133 counts oracle signatures (OZ ECDSA, isOracle mapping) and requires each recovered address to be strictly greater than the last, so no signer counts twice, and the count to equal quorum (slot 6); then marks id released and pays ETH or the token. 2f58919d changes depositFee on the same quorum. initialize (creation tx 0xc9775f1f) set quorum 1, epoch 1 and oracle 0x4690ad8a, who is also the initial owner of ProxyAdmin 0x50060cdc; the oracle now read is 0xc3320ddb, so the list was changed since.
 
 ### Checks
 
@@ -157,7 +181,5 @@ release 2c19cfca(bytes32 id, address token, address to, uint64 amount, bytes[] s
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
-
-### Questions
-
-- Does 0x1133 count distinct oracles (no repeated signer)? It does not change the rating at quorum 1.
+- 2026-12-09: the counter at 0x1133 read in the disassembly: it requires the recovered oracle addresses to increase strictly (0x11d0) and the count to equal quorum, storage slot 6 (0x1136); the question is answered and the entry confirmed at block 26,590,000.
+- 2026-12-09: the admin-owner note corrected: the ProxyAdmin is owned by 0x4690ad8a, while the oracle now listed is 0xc3320ddb.

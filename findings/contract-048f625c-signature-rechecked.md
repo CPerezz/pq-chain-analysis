@@ -2,9 +2,9 @@
 id: contract-048f625c-signature-rechecked
 format: 2
 title: Complaint contract recovers signed complaints and answers when processing
-status: candidate
-severity:
-justification: Signed complaints and answers are recovered later; the contract is unused and the roles are open.
+status: confirmed
+severity: LOW
+justification: A complaint or answer another party relied on is recovered later by ECDSA; one live admin upgrades the proxy, so LOW.
 category: voided-by-migration
 pattern: PQ-15
 study:
@@ -24,13 +24,13 @@ contract:
   admin: '0x42166ee1e6bf0e65fe47a0cff1c330d07c1b740c'
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
-impact:
-action:
+impact: funds-loss
+action: Upgrade the recovery to accept the signer's code, or retire the contract, before a dispute is opened.
 evidence_level: bytecode
 checks:
 - id: impl
@@ -84,12 +84,25 @@ checks:
   says: no Initialized event since deployment
   for:
   - justification
+- id: admin-nonce
+  nonce: '0x42166ee1e6bf0e65fe47a0cff1c330d07c1b740c'
+  min: 1
+  says: the proxy admin has sent transactions, so it can upgrade the proxy
+  for:
+  - justification
+  - action
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the code recovers a complaint and an answer signature with ECDSA and re-reads its runs contract, and the proxy admin is live with nonce 62 so one upgrade fixes it"
+  claims: "ae8f78a1d7e9a99043dfc3f6fb4c6710b128d9123bed4d88f51d59aba975879e"
 related: []
 ---
 
@@ -122,9 +135,4 @@ Functions 4ca3b384 and 0d16f18d reach the one ecrecover. Errors name the buyer, 
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
-
-### Questions
-
-- Uninitialised: nothing in the code shows a setup step; it reads its configuration from the fixed runs contract. What stays open is the admin, who can upgrade to any code at any time; no one else can change it, and it holds nothing.
-- Who signs complaints and answers and who relies on them before they are recovered? Decides voided-by-migration against a notice or PQ-31 for the BN254 keys.
-- Severity: open until the roles are read.
+- 2026-12-09: rated and confirmed at block 26,590,000: the ECDSA recovery re-checks a signature another party relied on, so a migrated signer voids it; the proxy admin 0x42166ee1 is live (nonce 62), so one upgrade fixes it — LOW, funds-loss.

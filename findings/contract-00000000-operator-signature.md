@@ -2,9 +2,9 @@
 id: contract-00000000-operator-signature
 format: 2
 title: Liquidity vault accepts approvals from operator keys checked with ECDSA
-status: candidate
-severity:
-justification: An operator-flagged ECDSA key approves part of the order flow; which path pays out of the vault is open.
+status: confirmed
+severity: LOW
+justification: A forged operator key fills orders from the vault's own inventory; one live owner replaces the key or upgrades, so LOW.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact:
-action:
+impact: funds-loss
+action: Replace the operator check with a post-quantum signer, or withdraw the vault's inventory, before the operator migrates.
 evidence_level: bytecode
 checks:
 - id: impl
@@ -84,12 +84,32 @@ checks:
   for:
   - what
   - evidence-2
+- id: owner-code
+  code: '0x933d23595a53c027be7b0376dc8bf07a2824c7aa'
+  is: empty
+  says: the owner has no code, so one key replaces the operator
+  for:
+  - notes
+  - justification
+  - action
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the impl is UUPS with a live owner without code and setOperator, and a real fill paid USDC out of the vault, so one operator replaces the check"
+  claims: "168aa6850059d3c043f4ef3c2d032838a1518a6f726f2a18842db578e819e31b"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the impl is UUPS with a live owner without code and setOperator, and a real fill paid USDC out of the vault, so one operator replaces the check"
+  claims: "d1d4590f48f8ad7d42446a805836c72efbab4913873be628fd3f2d5f72e38b4a"
 related: []
 ---
 
@@ -122,9 +142,4 @@ Two recovery sites share OZ tryRecover (0x5aca): at pc 4710 the digest is an Eth
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
-
-### Questions
-
-- Is the implementation 0x920d3d8a9407d0c4cebc68daaaf33ea4f8059757 upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
-- Which signature does each order path need: the operator's quote, the user's order, or both?
-- Severity and impact: open until the payout path's signer is settled.
+- 2026-12-09: the impl read at block 26,590,000: UUPS (upgradeToAndCall and proxiableUUID) with owner 0x933d2359, so one live operator replaces the check; rated LOW, funds-loss on the vault's own inventory, and confirmed.
