@@ -501,3 +501,65 @@ at	key	who	step	outcome	detail
 2026-12-10T09:17:13Z	signed-shortcut-lost|0x26fa3fffb6efe8c1e69103acb4044c26b9a106a9	reader-36	file	re-rated	findings/sspellv1-26fa3fff-signed-shortcut-lost.md
 2026-12-10T09:17:13Z	signed-shortcut-lost|0x913b3dc1eff8d3e322c926a5b6888bc9fd68ff99	reader-36	file	re-rated	findings/genesisart-common-913b3dc1-signed-shortcut-lost.md
 2026-12-10T09:17:13Z	signed-shortcut-lost|0xebfc8f2b475c4f952665039b85c3499246d27874	reader-36	file	re-rated	findings/fog-ebfc8f2b-signed-shortcut-lost.md
+2026-12-10T09:18:17Z	signed-shortcut-lost|0x0f8defae8f0aad5fdcdb813ff04434a55eb9a260	a-0f8defae	author	not-affected	not-affected
+2026-12-10T09:18:19Z	signed-shortcut-lost|0x1dd03b88d166694073308685f8a2c57b46987300	a-1dd03b88	author	not-affected	not-affected
+2026-12-10T09:18:46Z	own-signature-only-exit|0x3ea5eaaa2727a38f2a16151e8b85017f966e4656	a-3ea5eaaa	author	not-affected	not-affected
+2026-12-10T09:18:46Z	signed-shortcut-lost|0x002b11f39303b7669add9eb6bd142ef4b7cb5337	a-002b11f3	author	finding	confirmed INFORMATIONAL PQ-19 as libertivault-002b11f3-signed-shortcut-lost
+2026-12-10T09:18:55Z	rotate-signer-before-migrating|0x235ef1d871e1b2374723fc642adb8b1ca6308504	a-235ef1d8	author	finding	confirmed INFORMATIONAL PQ-17 as egg-235ef1d8-rotate-signer-before-migrating
+2026-12-10T09:19:15Z	signed-shortcut-lost|0x0adbb60377faa9b71be36e43f8a96363092eb30d	a-0adbb603	author	finding	confirmed INFORMATIONAL PQ-19 as bullpair-0adbb603-signed-shortcut-lost
+2026-12-10T09:19:20Z	signed-shortcut-lost|0x1a6b3a62391eccaaa992ade44cd4afe6bec8cff1	a-1a6b3a62	author	finding	confirmed INFORMATIONAL PQ-19 as uxlinktoken-1a6b3a62-signed-shortcut-lost
+2026-12-10T09:19:23Z	signed-shortcut-lost|0x333f7d10c3d8f3b0a070c0f6673cf61bd4a86622	a-333f7d10	author	finding	confirmed INFORMATIONAL PQ-19 as metadatastore-333f7d10-signed-shortcut-lost
+2026-12-10T09:19:23Z	signed-shortcut-lost|0xa663e5533d025bf4d57668c2291439c9724f25e5	a-a663e553	author	not-affected	not-affected
+2026-12-10T09:20:08Z	signed-shortcut-lost|0x1dd03b88d166694073308685f8a2c57b46987300	r-1dd03b88	refuter	agree	
+2026-12-10T09:20:55Z	signed-shortcut-lost|0x0f8defae8f0aad5fdcdb813ff04434a55eb9a260	r-0f8defae	refuter	agree	
+2026-12-10T09:21:29Z	rotate-signer-before-migrating|0x21183ef333f7188a119ee5bfe97b7b3494a461c2	a-21183ef3	author	finding	candidate INFORMATIONAL PQ-17 as contract-21183ef3-rotate-signer-before-migrating
+2026-12-10T09:21:50Z	rotate-signer-before-migrating|0x235ef1d871e1b2374723fc642adb8b1ca6308504	r-235ef1d8	refuter	agree	
+2026-12-10T09:21:54Z	own-signature-only-exit|0x3ea5eaaa2727a38f2a16151e8b85017f966e4656	r-3ea5eaaa	refuter	agree	
+2026-12-10T09:21:54Z	signed-shortcut-lost|0x1dd03b88d166694073308685f8a2c57b46987300	r-1dd03b88-2	refuter	agree	
+2026-12-10T09:22:01Z	signed-shortcut-lost|0x0adbb60377faa9b71be36e43f8a96363092eb30d	r-0adbb603	refuter	agree	
+2026-12-10T09:22:02Z	signed-shortcut-lost|0x333f7d10c3d8f3b0a070c0f6673cf61bd4a86622	r-333f7d10	refuter	agree	
+2026-12-10T09:22:03Z	signed-shortcut-lost|0xa663e5533d025bf4d57668c2291439c9724f25e5	r-a663e553	refuter	agree	
+2026-12-10T09:22:24Z	signed-shortcut-lost|0x002b11f39303b7669add9eb6bd142ef4b7cb5337	r-002b11f3	refuter	agree	
+2026-12-10T09:22:34Z	signed-shortcut-lost|0x1a6b3a62391eccaaa992ade44cd4afe6bec8cff1	r-1a6b3a62	refuter	agree	
+2026-12-10T09:23:04Z	signed-shortcut-lost|0x0f8defae8f0aad5fdcdb813ff04434a55eb9a260	r-0f8defae-2	refuter	agree	
+2026-12-10T09:23:35Z	signed-shortcut-lost|0xa663e5533d025bf4d57668c2291439c9724f25e5	r-a663e553-2	refuter	agree	
+2026-12-10T09:23:37Z	own-signature-only-exit|0x3ea5eaaa2727a38f2a16151e8b85017f966e4656	r-3ea5eaaa-2	refuter	agree	
+2026-12-10T09:24:12Z	rotate-signer-before-migrating|0x21183ef333f7188a119ee5bfe97b7b3494a461c2	r-21183ef3	refuter	agree	
+2026-12-10T09:25:16Z	signed-shortcut-lost|0x0adbb60377faa9b71be36e43f8a96363092eb30d	reader-36	reader	re-rated	BullPair LP permit is ECDSA-only and approve does the same by direct call: INFORMATIONAL under PQ-19 (was LOW). Empty pair at the block, mint open to anyone. Refuter agreed; no reader corrections.
+2026-12-10T09:25:17Z	signed-shortcut-lost|0x1a6b3a62391eccaaa992ade44cd4afe6bec8cff1	reader-36	reader	re-rated	UXLINK permit and delegateBySig are ECDSA-only; approve and delegate work by direct call: INFORMATIONAL under PQ-19 (was LOW). Never minted at the block; a manager can still mint. Refuter agreed; no reader corrections.
+2026-12-10T09:25:18Z	signed-shortcut-lost|0x002b11f39303b7669add9eb6bd142ef4b7cb5337	reader-36	reader	re-rated	Vault share permit is ECDSA-only and approve does the same by direct call: INFORMATIONAL under PQ-19 (was LOW). No shares yet; deposits open. Refuter agreed; no reader corrections.
+2026-12-10T09:25:19Z	signed-shortcut-lost|0x333f7d10c3d8f3b0a070c0f6673cf61bd4a86622	reader-36	reader	re-rated	MetadataStore signed profile update has a direct-call twin for the caller's own profile: INFORMATIONAL under PQ-19 (was LOW). Refuter agreed; no reader corrections.
+2026-12-10T09:25:20Z	rotate-signer-before-migrating|0x235ef1d871e1b2374723fc642adb8b1ca6308504	reader-36	reader	re-rated	Egg golden sale needs a validator's ECDSA signature; the live owner can set a new validator: INFORMATIONAL under PQ-17 (was LOW). Sale switched off but reopenable. Refuter agreed; no reader corrections.
+2026-12-10T09:25:21Z	rotate-signer-before-migrating|0x21183ef333f7188a119ee5bfe97b7b3494a461c2	reader-36	reader	re-rated	Unverified staking pool admits a new staker only with the verifier key's ECDSA signature; the live owner can replace the key with secondarySetup: INFORMATIONAL under PQ-17 (was LOW). Bytecode evidence, stays a candidate. Refuter agreed; no reader corrections.
+2026-12-10T09:25:22Z	signed-shortcut-lost|0xa663e5533d025bf4d57668c2291439c9724f25e5	reader-36	reader	removed	VaultCore never recovers a signature: the permit in its source set is BentoUSD's, a separate token. Not affected. Both refuters agreed.
+2026-12-10T09:25:23Z	signed-shortcut-lost|0x1dd03b88d166694073308685f8a2c57b46987300	reader-36	reader	removed	An EIP-1167 clone of a plain OpenZeppelin TimelockController that checks roles, never signatures; the signed vote, delegation and permit paths belong to the DAO's Governor and Token. Not affected. Both refuters agreed.
+2026-12-10T09:25:25Z	own-signature-only-exit|0x3ea5eaaa2727a38f2a16151e8b85017f966e4656	reader-36	reader	removed	SAClientERC20 implementation never initialized: no owner, no funds, every deposit reverts. Not in use on its own; the proxy in use, 0xb40078c3, has its own card. Both refuters agreed.
+2026-12-10T09:25:26Z	signed-shortcut-lost|0x0f8defae8f0aad5fdcdb813ff04434a55eb9a260	reader-36	reader	removed	VibeStrategy implementation with initializers disabled: owner, supply and ETH zero. Not in use on its own. Reader: its proxy 0xd0cc2b0e, which holds the 1e27 supply, is added as a row. Both refuters agreed.
+2026-12-10T09:25:35Z	signed-shortcut-lost|0xd0cc2b0efb168bfe1f94a948d8df70fa10257196	reader-36	add		The VibeStrategy proxy in use: its EIP-1967 implementation is 0x0f8defae and it holds the 1e27 supply with its own owner.
+2026-12-10T09:26:20Z	7702-own-key-only|0xbc97202312c9fdba229d0d797b216591cb9311d6	reader-36	take		
+2026-12-10T09:26:20Z	rotate-signer-before-migrating|0x3b2077c9743eb2e58d67c273a786dad2a37385e6	reader-36	take		
+2026-12-10T09:26:20Z	rotate-signer-before-migrating|0x628b183f248a142a598aa2dcccd6f7e480a7ccf2	reader-36	take		
+2026-12-10T09:26:20Z	rotate-signer-before-migrating|0x9310d70d30a6e91c8d34dd62d0c8535fe240ae67	reader-36	take		
+2026-12-10T09:26:20Z	rotate-signer-before-migrating|0xb6c4b2d4ab4e810a4ef062237e864471768d85c8	reader-36	take		
+2026-12-10T09:26:20Z	rotate-signer-before-migrating|0xde2f96e2324f235ce69a906a75523e69affb5b08	reader-36	take		
+2026-12-10T09:26:20Z	rotate-signer-before-migrating|0xf9763cf6f6a5fd363f27108c0a1d8f29edb1a3d0	reader-36	take		
+2026-12-10T09:26:20Z	rotate-signer-before-migrating|0xfbdc2592f7d8ae59d1abebb88cf33b2ac70383fc	reader-36	take		
+2026-12-10T09:26:20Z	signed-shortcut-lost|0xa6707a8a00e94d1834ccda2856c9cf948941078d	reader-36	take		
+2026-12-10T09:30:11Z	rotate-signer-before-migrating|0x9310d70d30a6e91c8d34dd62d0c8535fe240ae67	a-9310d70d	author	finding	confirmed INFORMATIONAL PQ-17 as withdrawalsupgradable-9310d70d-rotate-signer-before-migrating
+2026-12-10T09:30:34Z	rotate-signer-before-migrating|0xfbdc2592f7d8ae59d1abebb88cf33b2ac70383fc	a-fbdc2592	author	finding	confirmed INFORMATIONAL PQ-17 as chainfundedpool-fbdc2592-rotate-signer-before-migrating
+2026-12-10T09:30:55Z	signed-shortcut-lost|0xa6707a8a00e94d1834ccda2856c9cf948941078d	a-a6707a8a	author	finding	confirmed INFORMATIONAL PQ-19 as xmdtreasury-a6707a8a-signed-shortcut-lost
+2026-12-10T09:31:47Z	rotate-signer-before-migrating|0xb6c4b2d4ab4e810a4ef062237e864471768d85c8	a-b6c4b2d4	author	finding	confirmed INFORMATIONAL PQ-19 as gnosissafeproxy-b6c4b2d4-signed-shortcut-lost
+2026-12-10T09:31:57Z	rotate-signer-before-migrating|0x628b183f248a142a598aa2dcccd6f7e480a7ccf2	a-628b183f	author	finding	confirmed INFORMATIONAL PQ-17 as guardianmodule-628b183f-rotate-signer-before-migrating
+2026-12-10T09:33:09Z	rotate-signer-before-migrating|0xf9763cf6f6a5fd363f27108c0a1d8f29edb1a3d0	a-f9763cf6	author	not-affected	not-affected
+2026-12-10T09:35:48Z	rotate-signer-before-migrating|0xde2f96e2324f235ce69a906a75523e69affb5b08	a-de2f96e2	author	finding	candidate INFORMATIONAL PQ-17 as contract-de2f96e2-rotate-signer-before-migrating
+2026-12-10T09:36:24Z	rotate-signer-before-migrating|0x3b2077c9743eb2e58d67c273a786dad2a37385e6	a-3b2077c9	author	finding	candidate INFORMATIONAL PQ-17 as contract-3b2077c9-rotate-signer-before-migrating
+2026-12-10T09:37:04Z	own-signature-only-exit|0x3ea5eaaa2727a38f2a16151e8b85017f966e4656	reader-36	file	removed	findings/saclienterc20-3ea5eaaa-own-signature-only-exit.md
+2026-12-10T09:37:04Z	rotate-signer-before-migrating|0x21183ef333f7188a119ee5bfe97b7b3494a461c2	reader-36	file	re-rated	findings/contract-21183ef3-rotate-signer-before-migrating.md
+2026-12-10T09:37:04Z	rotate-signer-before-migrating|0x235ef1d871e1b2374723fc642adb8b1ca6308504	reader-36	file	re-rated	findings/egg-235ef1d8-rotate-signer-before-migrating.md
+2026-12-10T09:37:04Z	signed-shortcut-lost|0x002b11f39303b7669add9eb6bd142ef4b7cb5337	reader-36	file	re-rated	findings/libertivault-002b11f3-signed-shortcut-lost.md
+2026-12-10T09:37:04Z	signed-shortcut-lost|0x0adbb60377faa9b71be36e43f8a96363092eb30d	reader-36	file	re-rated	findings/bullpair-0adbb603-signed-shortcut-lost.md
+2026-12-10T09:37:04Z	signed-shortcut-lost|0x0f8defae8f0aad5fdcdb813ff04434a55eb9a260	reader-36	file	removed	findings/vibestrategy-0f8defae-signed-shortcut-lost.md
+2026-12-10T09:37:04Z	signed-shortcut-lost|0x1a6b3a62391eccaaa992ade44cd4afe6bec8cff1	reader-36	file	re-rated	findings/uxlinktoken-1a6b3a62-signed-shortcut-lost.md
+2026-12-10T09:37:04Z	signed-shortcut-lost|0x1dd03b88d166694073308685f8a2c57b46987300	reader-36	file	removed	
+2026-12-10T09:37:04Z	signed-shortcut-lost|0x333f7d10c3d8f3b0a070c0f6673cf61bd4a86622	reader-36	file	re-rated	findings/metadatastore-333f7d10-signed-shortcut-lost.md
+2026-12-10T09:37:04Z	signed-shortcut-lost|0xa663e5533d025bf4d57668c2291439c9724f25e5	reader-36	file	removed	
