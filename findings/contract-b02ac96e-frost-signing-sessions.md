@@ -2,7 +2,7 @@
 id: contract-b02ac96e-frost-signing-sessions
 format: 2
 title: A quantum computer could sign as this custody group's threshold key
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Its sessions' group signatures could be forged; only the stack's unfinished first deployment uses it.
 category: quantum-exposure
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: 
-action: Move these approvals to a post-quantum scheme in a new deployment before it holds value, and point the custody DAOs at it.
+impact: funds-loss
+action: Move these approvals to a post-quantum scheme in a new deployment before anything relies on this copy.
 evidence_level: bytecode
 checks:
 - id: gx
@@ -57,7 +57,62 @@ checks:
   tx: "0x28f619c5de5af2e65399bff1c92d112aa42c1c7564270f04a04e3fe936e6e5fe"
   to: "0xb02ac96e55deb71ae94776d31e162a81f49115e6"
   ok: true
-  says: its deployer called it on 2026-12-02
+  says: its deployer set its key-generation coordinator on 2026-12-02 (selector 0xfac20241)
+  for: [notes]
+- id: renounce
+  tx: "0xc89d0821ee304f4ffab045c4bab4cca2f192e1ab24c57338b9e4745a9d95bfd5"
+  to: "0xb02ac96e55deb71ae94776d31e162a81f49115e6"
+  ok: true
+  says: then renounced its admin role
+  for: [notes]
+- id: no-admin-role
+  call: "0xb02ac96e55deb71ae94776d31e162a81f49115e6"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775", "0x46cbf0964bce33b818bc08e9224bec1e99e9496a"]
+  is: false
+  says: the deployer holds no admin role at the block
+  for: [notes]
+- id: dkg-link
+  call: "0xb02ac96e55deb71ae94776d31e162a81f49115e6"
+  data: "0x56114c63"
+  is: "0x00000000000000000000000051bd8753be21d7c8839095689a8576e9e9325410"
+  says: its key-generation coordinator is 0x51bd8753
+  for: [notes]
+- id: no-sessions
+  call: "0xb02ac96e55deb71ae94776d31e162a81f49115e6"
+  fn: "nextSessionId()(uint256)"
+  is: 0
+  says: it has run no signing session
+  for: [evidence-2, notes]
+- id: no-group-key
+  call: "0xb02ac96e55deb71ae94776d31e162a81f49115e6"
+  data: "0xa527c4ec58cbfcc7e7ff1707b4b9e9393013a9e33fd04e423ee154bb94f491aeaee6e12e685d60f6543e1354dd8f2aa5619500f98bcd054a12de7dd09822b5cb20770bf500000000000000000000000016422b0b34e0d635115819404b43e60a78d20d45000000000000000000000000000000000000000000000000000000006b1f879f"
+  reverts_with: "0x7aefad4b"
+  says: opening a session on the key-generation session 0x58cbfcc7 reverts with DKGNotComplete
+  for: [evidence-2, notes]
+- id: factory-frost
+  call: "0xa0a4e098efb93af4e4b8dfb12d49d18882e2d87c"
+  fn: "frostCoordinator()(address)"
+  is: "0xb02ac96e55deb71ae94776d31e162a81f49115e6"
+  says: a factory of the first deployment names this contract as its signing coordinator
+  for: [evidence-2, notes]
+- id: factory-empty
+  call: "0xa0a4e098efb93af4e4b8dfb12d49d18882e2d87c"
+  fn: "getFederationCount()(uint256)"
+  is: 0
+  says: and has built no group
+  for: [evidence-2, notes]
+- id: second-factory
+  call: "0x0e8afec59f4d02afca1eba089004572ab1ca91ba"
+  fn: "frostCoordinator()(address)"
+  is: "0xb02ac96e55deb71ae94776d31e162a81f49115e6"
+  says: a second factory of the first deployment names it too
+  for: [notes]
+- id: second-factory-empty
+  call: "0x0e8afec59f4d02afca1eba089004572ab1ca91ba"
+  fn: "getConfederationCount()(uint256)"
+  is: 0
+  says: and has built nothing either
   for: [notes]
 - id: dao-not
   bytecode: "0x4e677e6d523981d7c810a0af008dc4aeda64787c"
@@ -76,7 +131,7 @@ checks:
   fn: "upgradeTo(address)"
   absent: true
   says: the code has no upgradeTo function
-  for: [upgradeable, justification]
+  for: [upgradeable, justification, action]
 - id: no-owner
   call: "0xb02ac96e55deb71ae94776d31e162a81f49115e6"
   fn: "owner()(address)"
@@ -89,7 +144,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25d0c-d6be, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code holds secp256k1 G, the BIP0340/challenge tag and verifier 0x2d99de1f; dkg-link to 0x51bd8753, nextSessionId 0, admin role renounced (tx 0xc89d0821) settle it"
+  claims: "3ef3d427b7d48fc446ce81f9acf9c720aed8185fb6f41bafc64add8b030716a6"
 related: []
 ---
 
@@ -103,8 +164,8 @@ and sign as the group.
 
 - [The code](https://etherscan.io/address/0xb02ac96e55deb71ae94776d31e162a81f49115e6#code) does secp256k1
   arithmetic and calls the BIP340 verifier `0x2d99de1f` on each session's result.
-- No custody DAO holds [this copy's](https://etherscan.io/address/0xb02ac96e55deb71ae94776d31e162a81f49115e6#code) address;
-  its key-generation session never produced a group key.
+- [A factory](https://etherscan.io/address/0xa0a4e098efb93af4e4b8dfb12d49d18882e2d87c#code) of the same deployment
+  names it as its signing coordinator but has built no group; it has run no session, as no group key exists yet.
 
 ## Reviewer notes
 
@@ -121,17 +182,21 @@ DAO `0x4e677e6d`. A quantum computer recovers the group secret from the publishe
 
 ### Checks
 
-- Block 26,588,000: unverified, not a proxy, no owner; custodians and thresholds are set by its deployer. Holds
-  nothing, as does every contract of the stack at block 26,590,000.
+- Block 26,588,000: unverified, not a proxy, no owner. Its key-generation coordinator `0x51bd8753` was set by the
+  deployer, which then renounced its admin role. Holds nothing, as does every contract of the stack at block
+  26,590,000.
 - Same code as the second coordinator `0x1e7aaacb` (its own entry) but for the verifier address.
 - Found by the post-snapshot sweep of task #465 (creations holding the generator's x).
-
-### Questions
-
-- Who runs the system is not established; the code is unverified.
-- Whether the first deployment will be used again is not established.
+- In use, though idle: no session yet, since `0x51bd8753` has finished no key (DKGNotComplete), but its deployer can
+  still open one there (that entry's checks). Two factories of the first deployment (`0xa0a4e098`, `0x0e8afec5`)
+  name it and have built nothing; the custody DAO `0x4e677e6d` does not embed it. Whether it will be used again
+  cannot be read from the chain; nothing that holds value relies on it at the block, so `impact` is what its sessions
+  serve by design.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #465, filed on the owner's request with the post-snapshot sweep).
+- 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): the team question dropped (`project` stays
+  empty, lead on #209); the first deployment is live but idle, so its future use is a note, not an open question;
+  the second Evidence bullet now cites the factory that names it; `impact` set to funds-loss; rating unchanged.

@@ -103,6 +103,31 @@ checks:
   for:
   - evidence-1
   - notes
+- id: rescue
+  call: '0xc1a58c5a4a2a2fa0c9b939d49df0ba1ae6119cad'
+  data: '0xc3cd0005'
+  is: '00000000000000000000000002e8205b00daa07d611e4cc554a053d67bcab2ba'
+  says: 'the code names a fixed rescue address'
+  for:
+  - notes
+- id: rescue-code
+  code: '0x02e8205b00daa07d611e4cc554a053d67bcab2ba'
+  is: empty
+  says: 'the rescue address has no code'
+  for:
+  - notes
+- id: rescue-nonce
+  nonce: '0x02e8205b00daa07d611e4cc554a053d67bcab2ba'
+  is: 0
+  says: 'the rescue address has never sent a transaction'
+  for:
+  - notes
+- id: action-entry
+  bytecode: '0xc1a58c5a4a2a2fa0c9b939d49df0ba1ae6119cad'
+  has: '634fce9e91'
+  says: 'the code dispatches the single-signature action entry point 0x4fce9e91'
+  for:
+  - notes
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -133,12 +158,13 @@ Unverified, 15,210 bytes, created by 0xde8444d048a97d1b15a7d61b60d79c6d01b4e0ef.
 - eth_getCode at block 26,590,000: 15,210 bytes; not verified; not a proxy.
 - Its only transaction is the creation; no internal calls. The owners, PHONE and keeper addresses have no code and nonce 0.
 - Value at block 26,590,000: $0.
+- Probe outside the checks: eth_call at block 26,590,000 with slots 0 and 1 replaced by a test P-256 key, signing SHA-256 of the digest from 0x61772d77 (or 0x8dff5f0b), from an unrelated sender, no owner signature; a driver contract read the getters after each call. 0x4fce9e91 then runs kind 1 (frozen() true, counter 0x900cf0cf +1), kind 2 (revokes the agent named: 0x28e95426 and 0x84feb6eb set), kind 3 (no change in the getters read) and kind 4 (sends the named asset to the fixed rescue address 0x02e8205b00daa07d611e4cc554a053d67bcab2ba: with reverting code placed there, it fails); kind 0 fails (0x55cfbc4f). 0xf05e131d accepted the key alone for kind 2 (only nonceUsed changed, no external call); other kinds failed with the arguments tried. A signature by another key fails (0x5cd5d233).
 
 ### History
 
 - 2026-12-09: filed for task #465: created at block 26,439,754, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
+- 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): partly; the key alone can freeze, revoke an agent and evacuate to the fixed rescue address (state-override probe); whether it can do more stays open, so it stays unrated; team question dropped (#209).
 
 ### Questions
 
-- What can the P-256 key approve alone: a payment, an action with owner signatures, or only a key change? Severity, impact and action wait on that.
-- Whose vault is it: no verified source or team statement names it.
+- Can the P-256 key alone change owners, agents, limits or the keeper, or send value to an address it chooses, through 0xf05e131d (kinds other than 2), 0x013df204 or 0xddcb08cf? Probes show it alone can freeze the vault, revoke an agent and send an asset to the fixed rescue address. Severity, impact and action wait on the rest.

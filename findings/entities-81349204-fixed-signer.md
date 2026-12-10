@@ -2,7 +2,7 @@
 id: entities-81349204-fixed-signer
 format: 2
 title: Art edition's cartridge registrations stop if its artist key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer key's account takes real code; it is fixed in the code.
 category: migration-notice
@@ -57,7 +57,7 @@ checks:
   code: "0x7a7d237e4cc1ca279ffebcd7068ee35911e3f4d5"
   is: "empty"
   says: the signer is a plain key
-  for: [justification]
+  for: [justification, action]
 - id: no-1271
   bytecode: "0x813492045b2ace94219ff67744da02aea02671cc"
   has: "1626ba7e"
@@ -70,7 +70,7 @@ checks:
   line: 48
   has: "address public immutable artist;"
   says: the artist is an immutable
-  for: [what, justification, evidence-2]
+  for: [what, justification, evidence-2, action]
 - id: ecdsa
   source: "0x813492045b2ace94219ff67744da02aea02671cc"
   file: "src/libraries/DeviceKeys.sol"
@@ -90,6 +90,27 @@ checks:
   is: "110"
   says: the edition has 110
   for: [evidence-2]
+- id: claim-device
+  source: "0x813492045b2ace94219ff67744da02aea02671cc"
+  file: "src/Entities.sol"
+  line: 165
+  has: "if (!DeviceKeys.signedBy(digest, deviceSig, device)) revert BadSignature();"
+  says: a claim needs a signature recovered as the cartridge's device key
+  for: [notes]
+- id: session-direct
+  source: "0x813492045b2ace94219ff67744da02aea02671cc"
+  file: "src/Entities.sol"
+  line: 178
+  has: "if (!sessions.isFull(tokenId, msg.sender)) revert NotSession();"
+  says: moveBySession checks the calling session address, with no signature
+  for: [notes]
+- id: session-sig
+  source: "0x813492045b2ace94219ff67744da02aea02671cc"
+  file: "src/Entities.sol"
+  line: 187
+  has: "if (!DeviceKeys.signedBy(digest, sig, session)) revert BadSignature();"
+  says: moveBySessionWithSig needs a signature recovered as the session key
+  for: [notes]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -104,7 +125,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25d0c-d6be, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: register checks the cert with ecrecover against the immutable artist (Entities.sol:94, DeviceKeys.sol:21, EntitiesAdmin.sol:48); no other register path or 1271; artist codeless, 3 of 110 on node"
+  claims: "73f21051d4524a1dbee0ec9d13aa387edc460092bedcd01825d55e54904049e8"
 related: []
 ---
 
@@ -127,19 +154,19 @@ registered; 3 of 110 are.
 register (Entities.sol, lines 81-118) checks the cartridge certificate with DeviceKeys.signedBy against the immutable
 artist (line 94), then the record's signature by the cartridge's device key. signedBy recovers with ecrecover only
 (DeviceKeys.sol, lines 10-24). Under EIP-8151 an artist whose account has real code is not recovered, so no cartridge
-registers again. The device keys are chips' keys; claims and session moves check them the same way.
+registers again. The device keys are chips' keys; claim (line 165) checks them the same way, and
+moveBySessionWithSig checks the session key. moveBySession (line 178) checks only the calling session, no signature.
 
 ### Checks
 
 - Header facts at block 26,590,000; row 201 of the post-snapshot rows (#465, task #534), family `0xa34719db`, 2 rows of the post-snapshot rows run this code.
 - The artist key has no code. A registration certified by a known key reverts BadCertificate.
-
-### Questions
-
-- Can a cartridge's device key (a chip) be given code by its holder? Claims and session moves of that token would
-  then stop; moveBySession stays for a session that calls directly.
+- Device keys: if a chip's account took real code, that token's claims would stop, and a direct moveBySession would
+  stay open. That is again a key holder moving its own account, the same notice; whether a chip can sign such a
+  move is not on chain or in the source, and it changes no field of this card.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #534).
+- 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): the device-key question is a holder's own migration, the same notice, and changes no field; claim and direct session move checked in the source; INFORMATIONAL unchanged.

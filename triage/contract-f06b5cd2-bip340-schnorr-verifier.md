@@ -65,6 +65,16 @@ checks:
   has: "f06b5cd242098956e3fc28e7a2fc361c44a052bf"
   says: the custody DAO 0x4e677e6d holds this verifier's address in its code
   for: [what, evidence-2, justification]
+- id: dao2-embeds
+  bytecode: "0x2ec0a5a958d6d1875879c39f0c9f58d581a900d2"
+  has: "f06b5cd242098956e3fc28e7a2fc361c44a052bf"
+  says: so does the custody DAO 0x2ec0a5a9
+  for: [notes]
+- id: dao3-embeds
+  bytecode: "0x9ad02a6bf4c092f78f5875c94ec7555e8a0bb25b"
+  has: "f06b5cd242098956e3fc28e7a2fc361c44a052bf"
+  says: and the custody DAO 0x9ad02a6b
+  for: [notes]
 - id: real-approval
   tx: "0x052d9dcf9f6c01a6bc9f536271818bf6b790ddb2c4035b9ce50651e5c168b25f"
   to: "0x4e677e6d523981d7c810a0af008dc4aeda64787c"
@@ -146,13 +156,17 @@ DAO `0x4e677e6d`. A quantum computer recovers the group secret from the publishe
 - Same code as the first deployment's verifier `0x2d99de1f` (its own entry). Anyone may call the DAOs'
   `0x370a2ab5`: the real approval's call succeeds from another sender one block before (`eth_call`, block 26,576,979).
 - Found by the post-snapshot sweep of task #465 (creations holding the generator's x).
+- The verifier reads no storage (no `SLOAD`): the key comes from its caller. All three custody DAOs name it. Who runs
+  the system is not established; it rates nothing.
 
 ### Questions
 
-- Who runs the system, and whether the vault releases withdrawals on DAO approvals, are read from bytecode and
-  constants only.
+- Whether an operation the vault claims from the DAO moves depositors' funds is not established: the vault's claim
+  paths were not traced to a transfer (open on the vault's own card too), and it holds nothing at the block. `impact`
+  rests on it.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #465, filed on the owner's request with the post-snapshot sweep).
+- 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): who runs it dropped; all three DAOs name this copy; whether claimed operations move funds stays open.

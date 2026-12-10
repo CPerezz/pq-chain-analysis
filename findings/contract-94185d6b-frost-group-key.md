@@ -2,7 +2,7 @@
 id: contract-94185d6b-frost-group-key
 format: 2
 title: A quantum computer could recover the custody group key this contract publishes
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: The group key it publishes is what custody approvals check, and its secret follows from the key.
 category: quantum-exposure
@@ -68,20 +68,32 @@ checks:
   fn: "upgradeTo(address)"
   absent: true
   says: the code has no upgradeTo function
-  for: [upgradeable, justification]
+  for: [upgradeable, justification, action]
 - id: no-owner
   call: "0x94185d6b576b40d1ed3b3de87ead5001cfea7272"
   fn: "owner()(address)"
   reverts: true
   says: the contract answers no owner
   for: [notes]
+- id: coordinator-link
+  call: "0x1e7aaacbda6af49398198e74ad255fea8e159fbd"
+  data: "0x56114c63"
+  is: "0x00000000000000000000000094185d6b576b40d1ed3b3de87ead5001cfea7272"
+  says: the signing coordinator 0x1e7aaacb names this contract as its key-generation coordinator
+  for: [what, evidence-2, notes, action]
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25d0c-d6be, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getGroupPublicKey(c8424c14\u2026) returns x-only key 0x800270\u2026; coordinator 0x1e7aaacb names it, has getPublicKeySharePoint, and DAO 0x4e677e6d embeds 0x1e7aaacb"
+  claims: "2bedea04ef63b7cfe4896fe8ad4c9d4f1b7be574097a566adfc9f4c453a30f34"
 related: []
 ---
 
@@ -115,12 +127,11 @@ DAO `0x4e677e6d`. A quantum computer recovers the group secret from the publishe
 
 - Block 26,588,000: unverified, not a proxy, no owner. Holds nothing, as does every contract of the stack.
 - Found with the post-snapshot sweep of task #465 (named by the curves session as part of the same stack).
-
-### Questions
-
-- Who runs the system is not established; the code is unverified.
+- The signing coordinator `0x1e7aaacb` returns this address from its getter `0x56114c63`.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #465, filed on the owner's request with the post-snapshot sweep).
+- 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): the team question dropped (`project` stays
+  empty, lead on #209); the signing coordinator's link to this contract checked; rating unchanged.

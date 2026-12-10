@@ -2,9 +2,9 @@
 id: hull-4be9c4af-passkey-signer
 format: 2
 title: 'Token and NFT vault with a passkey signer a quantum attacker could forge'
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: 'A P-256 passkey is one of three signers of the vault; in the verified version, two can rotate it to another signer.'
+justification: 'A P-256 passkey is one of three signers; any two signers queue withdrawals, and two can rotate the passkey out.'
 category: classical-exposure
 pattern: PQ-9
 study:
@@ -12,7 +12,7 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0x4be9c4af07958ae1ed6cc711db63a09e9dc90242"
-  name:
+  name: Vault
   project:
   label:
   code: bytecode
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-loss
 action: 'Rotate the passkey and the owner wallet to contract signers that check post-quantum signatures, using two current keys.'
-evidence_level: bytecode
+evidence_level: source
 checks:
 - id: clone
   bytecode: '0x4be9c4af07958ae1ed6cc711db63a09e9dc90242'
@@ -116,22 +116,92 @@ checks:
   for:
   - evidence-2
   - notes
+- id: src-name
+  source: '0x4d447c132881477350e526fc5b4d7cd4ca1dbf0f'
+  file: Vault.sol
+  line: 39
+  has: 'contract Vault is EIP712, Receiver, ReentrancyGuardTransient'
+  says: 'the implementation the clone runs is verified as Vault'
+  for:
+  - name
+  - notes
+- id: src-queue
+  source: '0x4d447c132881477350e526fc5b4d7cd4ca1dbf0f'
+  file: Vault.sol
+  line: 377
+  has: 'if (approvers != (_A | _B) && approvers != (_A | _C) && approvers != (_B | _C)) {'
+  says: 'queue accepts any pair of the three signers'
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: src-passkey
+  source: '0x4d447c132881477350e526fc5b4d7cd4ca1dbf0f'
+  file: Vault.sol
+  line: 634
+  has: 'if (y != 0) return WebAuthn.verify(abi.encode(digest), true, WebAuthn.tryDecodeAuth(sig), signerBx, y);'
+  says: 'signer B with a non-zero y is checked as a WebAuthn P-256 assertion'
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: src-recovery
+  source: '0x4d447c132881477350e526fc5b4d7cd4ca1dbf0f'
+  file: Vault.sol
+  line: 391
+  has: 'if (approvers & _C != 0 && delay < RECOVERY_DELAY) delay = RECOVERY_DELAY;'
+  says: 'a pair that includes the operator waits at least RECOVERY_DELAY'
+  for:
+  - notes
+- id: src-recovery-days
+  source: '0x4d447c132881477350e526fc5b4d7cd4ca1dbf0f'
+  file: Vault.sol
+  line: 117
+  has: 'uint256 public constant RECOVERY_DELAY = 7 days;'
+  says: 'RECOVERY_DELAY is 7 days'
+  for:
+  - notes
+- id: src-rotate
+  source: '0x4d447c132881477350e526fc5b4d7cd4ca1dbf0f'
+  file: Vault.sol
+  lines: [648, 653]
+  has: 'else if (op.id == 1) _setSigners(signerA, op.x, op.y, signerC);'
+  says: 'an executed RotateSigner with id 1 replaces signer B with any new signer B'
+  for:
+  - what
+  - justification
+  - action
+  - notes
+- id: exitdelay
+  call: '0x4be9c4af07958ae1ed6cc711db63a09e9dc90242'
+  fn: 'exitDelay()(uint32)'
+  is: '360'
+  says: 'the owner pair waits 360 seconds'
+  for:
+  - notes
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "fradamt-agent:01a25d0c-d6be, Claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Vault.sol:377 accepts any signer pair, :634 checks signer B as WebAuthn P-256, :648-653 rotates signers; node shows signerBy set, signer A a 7702 account, 44-byte clone"
+  claims: "8511f6be98ea0b430a4628a6ad04c42ec0895cad0cfde34462d9fe3b73a32122"
 related: []
 ---
 
 ## What happens
 
-This vault, an unverified version of Hull, keeps a user's assets under three signers; signer B is a passkey (P-256). In the verified Hull any two signers queue a withdrawal, so a quantum attacker who derives the passkey's key needs one more. Whether this version does the same is not established.
+This vault keeps a user's assets under three signers; signer B is a passkey (P-256). Any two signers can queue a withdrawal or a signer change that runs after a delay, so an attacker who forges the passkey and the owner's wallet key, which a quantum computer could derive, can take the assets.
 
 ## Evidence
 
-- The [vault code](https://etherscan.io/address/0x4d447c132881477350e526fc5b4d7cd4ca1dbf0f#code) calls the P-256 precompile and has the queue, expedite and revoke entry points of the verified Hull.
+- The vault's [verified code](https://sourcify.dev/server/repo-ui/1/0x4d447c132881477350e526fc5b4d7cd4ca1dbf0f) checks signer B as a P-256 passkey and lets any two signers queue an operation.
 - The [creating transaction](https://etherscan.io/tx/0x206cd4f40f6322c7c19a7eb46361290f92ef189f57f856a623bd7f627ceb92cf) set this vault's signer B as a P-256 key; both coordinates are still set.
 - Its signer A, [the owner's wallet](https://etherscan.io/address/0xc25db20e7bb7c7db1ae7769d673de38bfffda406), is an EIP-7702 account, which signs with an ECDSA key.
 
@@ -139,18 +209,14 @@ This vault, an unverified version of Hull, keeps a user's assets under three sig
 
 ### Mechanism
 
-Same deployer (0xc7da1b9c96110b7ff3e32186826cf7d0abd94738) and same selectors (queue, execute, expedite, revoke, signerA, signerBx, signerBy, signerC) as Hull 0xb47e03c9b3634af85403d877dabee8a65525d982, whose source is verified with HullFactory 0x213ae75f2c2595ce81b58d07574caac16fa35777: there signer B with a non-zero y is checked as a WebAuthn P-256 assertion, any two signers queue an operation that runs after exitDelay, all three expedite it, and a queued RotateSigner replaces a signer. The vault is a 44-byte clone of 0x4d447c132881477350e526fc5b4d7cd4ca1dbf0f, made by factory 0xf67d4cdc1c5a5c9e2a10d5c1577c950443ef0b1b; there is no upgrade path in the clone. Signers: A 0xc25db20e7bb7c7db1ae7769d673de38bfffda406, B the passkey (0xf4ce757297ad6a4c..., 0x32d3ee787f28f91b...), C 0x02e846d7eaaa0bf80548b0e72ab1992217c196bc (operator contract). exitDelay 360 seconds.
+The vault is a 44-byte clone of 0x4d447c132881477350e526fc5b4d7cd4ca1dbf0f, made by factory 0xf67d4cdc1c5a5c9e2a10d5c1577c950443ef0b1b; there is no upgrade path in the clone. That implementation is verified on Sourcify as Vault (src/Vault.sol), a sibling of the verified Hull 0xb47e03c9b3634af85403d877dabee8a65525d982, and is read directly. queue accepts any pair of the three signers (line 377). The owner pair A+B waits exitDelay; a pair with the operator C waits at least RECOVERY_DELAY, 7 days (lines 117, 391). Slot 1 with a non-zero signerBy is a WebAuthn P-256 assertion (line 634). An executed RotateSigner replaces signer A, B or C (lines 648-653), so two current keys can move signer B and A to post-quantum contract signers. Signers: A 0xc25db20e7bb7c7db1ae7769d673de38bfffda406, B the passkey (0xf4ce757297ad6a4c..., 0x32d3ee787f28f91b...), C 0x02e846d7eaaa0bf80548b0e72ab1992217c196bc (operator contract). exitDelay 360 seconds.
 
 ### Checks
 
 - Value at block 26,590,000: $0. Blockscout lists 4 transactions sent to the vault.
-- The implementation's runtime code differs from the verified Hull's; it was not decompiled.
+- The implementation's source was verified on Sourcify on 2026-12-09, after filing; the lines cited are read from it.
 
 ### History
 
 - 2026-12-09: filed for task #465: vault created at block 26,494,857, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
-
-### Questions
-
-- Does this version, like the verified Hull, need two of the three signers to queue a withdrawal, and let two signers rotate the passkey?
-- Which team runs Hull: no verified source or team statement names the project.
+- 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): the implementation is now verified (Vault): any two signers queue, and two rotate the passkey; team question dropped (lead on #209).
