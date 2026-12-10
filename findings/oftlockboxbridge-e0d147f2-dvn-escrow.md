@@ -1,0 +1,246 @@
+---
+id: oftlockboxbridge-e0d147f2-dvn-escrow
+format: 2
+title: 'Unwired alUSD adapter would trust forgeable DVN signatures if rewired'
+status: confirmed
+severity: LOW
+justification: 'No peer is set, so nothing can be released today; its owner Safe can set one, and forged DVN keys would then release it.'
+category: quantum-exposure
+pattern: PQ-5
+study:
+as_of: 2026-12-08
+block: 26588000
+contract:
+  address: "0xe0d147f23906a723ae1c10753e84a486a7795471"
+  name: "OFTLockboxBridge"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0xe0d147f23906a723ae1c10753e84a486a7795471#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable:
+  admin: "0x9e2b6378ee8ad2a4a95fe481d63caba8fb0ebbf9"
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: 'Set no peer on this adapter until its receive config uses DVNs that verify post-quantum signatures, or leave it unwired.'
+evidence_level: onchain
+checks:
+- id: adapter
+  call: '0xe0d147f23906a723ae1c10753e84a486a7795471'
+  fn: approvalRequired()(bool)
+  is: true
+  says: the OApp is an OFT adapter, which holds the token rather than minting it
+  for:
+  - what
+- id: token
+  call: '0xe0d147f23906a723ae1c10753e84a486a7795471'
+  fn: token()(address)
+  is: '0xbc6da0fe9ad5f3b0d58160288917aa56653660e9'
+  says: the adapter's token is alUSD
+  for:
+  - what
+  - evidence-1
+- id: held
+  call: '0xbc6da0fe9ad5f3b0d58160288917aa56653660e9'
+  fn: balanceOf(address)(uint256)
+  args: ['0xe0d147f23906a723ae1c10753e84a486a7795471']
+  is: 149705393131714285044
+  says: the adapter holds 150 alUSD
+  for:
+  - evidence-1
+  - whose
+- id: receive-lib
+  call: '0x1a44076050125825900e736c501f859c50fe728c'
+  fn: getReceiveLibrary(address,uint32)(address,bool)
+  args: ['0xe0d147f23906a723ae1c10753e84a486a7795471', 30111]
+  is: ['0xc02ab410f0734efa3f14628780e6e695156024c2', false]
+  says: the receive library for messages from Optimism
+  for:
+  - evidence-3
+  - notes
+- id: dvns
+  call: '0xc02ab410f0734efa3f14628780e6e695156024c2'
+  data: '0x43ea4fa9000000000000000000000000e0d147f23906a723ae1c10753e84a486a7795471000000000000000000000000000000000000000000000000000000000000759f'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5'
+  says: the ULN config for Optimism needs 0 required DVNs plus 2 of 3 optional DVNs
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: delegate
+  call: '0x1a44076050125825900e736c501f859c50fe728c'
+  fn: delegates(address)(address)
+  args: ['0xe0d147f23906a723ae1c10753e84a486a7795471']
+  is: '0x9e2b6378ee8ad2a4a95fe481d63caba8fb0ebbf9'
+  says: the endpoint delegate that can change the adapter's config
+  for:
+  - justification
+  - action
+- id: peer-30110
+  call: '0xe0d147f23906a723ae1c10753e84a486a7795471'
+  fn: peers(uint32)(bytes32)
+  args: [30110]
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the adapter has no peer for endpoint id 30110
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: peer-30111
+  call: '0xe0d147f23906a723ae1c10753e84a486a7795471'
+  fn: peers(uint32)(bytes32)
+  args: [30111]
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the adapter has no peer for endpoint id 30111 (Optimism, the route its receive config below is read for)
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: peer-30151
+  call: '0xe0d147f23906a723ae1c10753e84a486a7795471'
+  fn: peers(uint32)(bytes32)
+  args: [30151]
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the adapter has no peer for endpoint id 30151
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: peer-30183
+  call: '0xe0d147f23906a723ae1c10753e84a486a7795471'
+  fn: peers(uint32)(bytes32)
+  args: [30183]
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the adapter has no peer for endpoint id 30183
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: peer-30184
+  call: '0xe0d147f23906a723ae1c10753e84a486a7795471'
+  fn: peers(uint32)(bytes32)
+  args: [30184]
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the adapter has no peer for endpoint id 30184
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: peers-zeroed
+  logs: '0xe0d147f23906a723ae1c10753e84a486a7795471'
+  topic: '0x238399d427b947898edb290f5ff0f9109849b1c3ba196a42e35f00c50a54b98b'
+  from: 26275601
+  to: 26275601
+  count: 4
+  says: the owner set 4 peers in block 26,275,601, every one to zero (the peers() reads show none is set)
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: zeroing-tx
+  tx: '0x11ac712e15a805f91bb515872fdbc9e79dd02fce1d69a8e50173c1236528a425'
+  to: '0x9e2b6378ee8ad2a4a95fe481d63caba8fb0ebbf9'
+  ok: true
+  says: the transaction that zeroed four peers went to the owner Safe and succeeded
+  for:
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xe0d147f23906a723ae1c10753e84a486a7795471'
+  fn: owner()(address)
+  is: '0x9e2b6378ee8ad2a4a95fe481d63caba8fb0ebbf9'
+  says: the adapter's owner, the only address that can set a peer
+  for:
+  - action
+  - justification
+  - notes
+- id: owner-safe
+  call: '0x9e2b6378ee8ad2a4a95fe481d63caba8fb0ebbf9'
+  fn: getThreshold()(uint256)
+  is: 3
+  says: the owner is a Safe that needs 3 signatures
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: set-peer
+  source: '0xe0d147f23906a723ae1c10753e84a486a7795471'
+  file: OAppCore.sol
+  line: 43
+  has: function setPeer(uint32 _eid, bytes32 _peer) public virtual onlyOwner {
+  says: setPeer, the only way to set a peer, is owner-only
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: no-peer
+  source: '0xe0d147f23906a723ae1c10753e84a486a7795471'
+  file: OAppCore.sol
+  line: 69
+  has: if (peer == bytes32(0)) revert NoPeer(_eid);
+  says: a message from an endpoint with no peer reverts
+  for:
+  - evidence-2
+  - what
+- id: no-redemption-supply
+  call: '0xe0d147f23906a723ae1c10753e84a486a7795471'
+  fn: totalSupply()(uint256)
+  is: 0
+  says: the adapter's own redemption token has no supply, so exchange() has nothing to redeem
+  for:
+  - notes
+sources:
+- who: "parithosh:01a257b2-5f1e"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: "CPerezz:01a1f881, Claude (Anthropic)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All five peers read zero; setPeer is onlyOwner (OAppCore:43) and the live 3-of-N Safe can reopen it; ULN config for 30111 is 2 of 3 optional DVNs, each ECDSA; the card is a dormant LOW PQ-5."
+  claims: "b03047a887943598dae86f7dc6938bf1c62cfd193845292b8fa766e33f0c182d"
+related:
+- dvn-373a6e5c-dvn-ecdsa-signers
+- dvn-589dedbd-ecdsa-signer-quorum
+- dvn-a59ba433-dvn-ecdsa-signers
+---
+
+## What happens
+
+This LayerZero adapter once released alUSD on transfers from five pathways. Its owner Safe set all five peers to zero, so it refuses every message; it holds 149.7 alUSD. If a peer is set again, its Optimism route needs 2 of 3 DVNs, all checking ECDSA keys, which a quantum computer could forge.
+
+## Evidence
+
+- The [adapter](https://etherscan.io/address/0xe0d147f23906a723ae1c10753e84a486a7795471#readContract) is an OFT adapter for alUSD and holds 149.7 of it.
+- Its owner, a Safe that needs 3 signatures, [set four peers to zero in one transaction](https://etherscan.io/tx/0x11ac712e15a805f91bb515872fdbc9e79dd02fce1d69a8e50173c1236528a425) and the fifth earlier; with no peer, [lzReceive reverts](https://etherscan.io/address/0xe0d147f23906a723ae1c10753e84a486a7795471#code), and only the owner can set one.
+- Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) needs 0 required DVNs plus 2 of 3 optional ones for messages from Optimism: the config that applies once a peer is set again.
+
+## Reviewer notes
+
+### Mechanism
+
+An OFT adapter locks the token on send and transfers it out of its balance in lzReceive, which the endpoint calls once the receive library has committed the packet (OFTLockboxBridge._credit, line 122). lzReceive reverts NoPeer when the peer of the source endpoint id is zero (OAppCore._getPeerOrRevert, line 69), and setPeer is onlyOwner (OAppCore line 43). The adapter used five pathways (eids 30110, 30111, 30151, 30183, 30184, from its OFTSent and OFTReceived events: 504 sends and 398 receipts, the last in block 26,271,193); its owner Safe set the peer of 30184 to zero in block 25,904,329 and the other four in one transaction in block 26,275,601. If a peer were set again, the library 0xc02ab410 (default: false) would require 0 DVNs and 2 of the optional 0x373a6e5c, 0x589dedbd, 0xa59ba433, 5 confirmations; each has a card showing an ECDSA signer quorum, so forging enough keys of any two would verify a packet that transfers the escrow out. The Safe is also the endpoint delegate, so it can switch the DVNs first: the fix is a setting.
+
+### Checks
+
+- No pathway is live: peers(eid) is zero at the block for each of the five endpoint ids the adapter used (a check each), so lzReceive reverts NoPeer for every message it has ever received.
+- Rating, by AGENTS.md: nothing can be taken through the check today, and one known operator (a team multisig) changes a setting to reopen it: LOW. A path nothing can reopen would be closed for good; this one can be reopened by setPeer, so the card keeps its finding and says it is dormant (patterns.md, "Choosing between patterns"; the retired Hyperlane ISM card is the same shape).
+- The owner Safe is live: it executed the transactions that zeroed the peers (each goes to the Safe and ends in ExecutionSuccess), the last about 15 hours after the adapter's last transfer.
+- Ruled out: a second exit for the escrow. exchange(amount) swaps the adapter's own redemption token (lalUSD) for alUSD one to one, but lalUSD has no supply at the block, so there is nothing to redeem. With a peer set, a forged message would transfer up to the alUSD the adapter holds (OFTLockboxBridge._credit, lines 129-133) or mint lalUSD that exchange() redeems only up to the same balance (lines 28-31): the take is capped by what it holds either way. No owner function moves tokens.
+
+### History
+
+- 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
+- 2026-12-09: judgment written for issue #377; proposed MEDIUM.
+- 2026-12-10: read by CPerezz:01a1f881 (#664) as a dormant notice: every peer is zero at the block, so LOW, not MEDIUM; wording corrected (the sentence counted the DVNs of a route that is not live); the open question on other pathways is answered: none is live (peers(eid) was also read for every endpoint id from 30,000 to 30,699 at the block, one call at a time: none is set).
