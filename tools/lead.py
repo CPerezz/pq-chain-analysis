@@ -368,7 +368,8 @@ def holds(task: dict, others: list[dict], log: str, present: set[str], open_prs:
     out += [f"#{p['number']} is open and files this lane" for p in open_prs
             if lane and (re.search(rf"\b{lane.group(1)}\b", p["title"]) or re.search(rf"#{task['number']}\b", p["title"]))]
     if lane and unsettled:
-        out.append(f"{unsettled} rows of {lane.group(1)} are not settled: finish them, or give them back (`review.rows release`)")
+        out.append(f"{unsettled} rows of {lane.group(1)} are not settled: keep the task open; a holder who stops "
+                   "`/release`s it (ready again for the next holder), since a row given back stays in the lane")
     return out
 
 
@@ -421,7 +422,16 @@ def lane_states() -> tuple[dict[str, collections.Counter], dict[str, list[str]],
     return {name: collections.Counter(left[k][3] if k in left else "todo" for k in of.get(name, [])) for name in spans}, of, left
 
 
-def lanes(window: str = "") -> tuple[list[str], list[str]]:
+def ownerless_lanes(counts: dict[str, collections.Counter], issues: list[dict]) -> list[str]:
+    """Lanes with rows not settled and no open task titled "Lane reader-N": nobody can take those rows (a row given
+    back stays in its lane, and only the lane task's holder takes it). Four lanes were in that state on 2026-12-10
+    (reader-11 since #223 closed on 2026-12-09; #730, #818, #958 closed with 7, 1 and 6 rows left)."""
+    tasked = {m.group(1) for i in issues if (m := re.match(r"Lane (reader-\d+)\b", i["title"]))}
+    return [f"{name}: {sum(s.values()) - s['settled']} rows not settled and no open lane task: reopen its task and mark it "
+            "`swarm:ready` (LEAD.md, \"Handoffs\")" for name, s in counts.items() if sum(s.values()) > s["settled"] and name not in tasked]
+
+
+def lanes(window: str = "", issues: list[dict] | None = None) -> tuple[list[str], list[str]]:
     """(one line per lane and one for the pool, what is due), from the queue's files in this checkout. WINDOW: the
     rows settled since then are counted apart, as the lane's pace."""
     counts, of, left = lane_states()
@@ -434,7 +444,7 @@ def lanes(window: str = "") -> tuple[list[str], list[str]]:
         due += lane_flags(name, outcomes, sum(states.values()) - states["settled"])
     pool = sum(1 for k in of.get(None, []) if k not in left)
     lines.append(f"| pool | {pool:,} | {pool:,} | | | | open rows no lane has (`review.rows cut` deals the first by priority) |")
-    return lines, due
+    return lines, due + (ownerless_lanes(counts, issues) if issues is not None else [])
 
 
 def flow(prs: dict, said: list[dict], window: str, now: str) -> tuple[list[str], list[str]]:
@@ -711,7 +721,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     out += ["", "## Flow", "", *lines]
     due += flags
 
-    lines, flags = lanes(window)
+    lines, flags = lanes(window, issues)
     out += ["", "## The queue", "", f"| Lane | Rows | Todo | In work | Settled | Settled in {days} days | Outcomes |",
             "|---|---|---|---|---|---|---|", *lines, ready_line]
     due += flags
@@ -988,8 +998,13 @@ def selftest() -> int:
     lane = {"number": 875, "title": "Lane reader-32: 100 rows of review/", "body": ""}
     assert holds(lane, [], "", set(), [{"number": 1041, "title": "review: reader-32, 11 added rows"}]) == ["#1041 is open and files this lane"], \
         "a lane holds while a batch naming it is open (#875 closed before #1041)"
-    assert holds(lane, [], "", set(), [], unsettled=4) == ["4 rows of reader-32 are not settled: finish them, or give them back (`review.rows release`)"], \
-        "a lane holds while rows of it are not settled (#997)"
+    assert holds(lane, [], "", set(), [], unsettled=4)[0].startswith("4 rows of reader-32 are not settled: keep the task open"), \
+        "a lane holds while rows of it are not settled (#997); the next step is the task's /release, not a row's release"
+    C = collections.Counter
+    assert ownerless_lanes({"reader-11": C(todo=30, settled=70), "reader-12": C(todo=5), "reader-13": C(settled=100)},
+                           [{"title": "Lane reader-12: 100 rows of review/"}, {"title": "Review #1123"}]) == [
+        "reader-11: 30 rows not settled and no open lane task: reopen its task and mark it `swarm:ready` (LEAD.md, \"Handoffs\")"], \
+        "a lane with rows not settled and no open lane task is due; one with its task open, or all settled, is not"
     print("selftest passed")
     return 0
 
