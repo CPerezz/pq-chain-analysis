@@ -2,7 +2,7 @@
 id: ensregistry-3ce23ef6-signed-shortcut-lost
 format: 2
 title: Name owners lose signed operator approvals if their accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if an owner moves to code without ERC-1271; setApprovalForAll still sets the approval directly.
 category: migration-notice
@@ -81,7 +81,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Reread: setApprovalForAllWithSig checks ECDSA first, ERC-1271 second; setApprovalForAll sets the same approval unsigned; matches signed-shortcut-lost."
+  claims: "0781db9dc58cc65946aa10c2ff5f4ddb11ff4e6fbf07e398bcda39c1dc4e1092"
 related: []
 ---
 

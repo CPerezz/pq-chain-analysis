@@ -2,7 +2,7 @@
 id: contract-f7b8930b-rotate-signer-before-migrating
 format: 2
 title: USDT vault stops paying out if its validators' accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if validators move to real code; the owner can change the vault through its timelock first.
 category: migration-notice
@@ -137,7 +137,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Reread: a withdrawal pays out only on the stored validator set ECDSA signatures, no ERC-1271; the owner can replace validators through the seven-day timelock; matches the migration notice."
+  claims: "19704662fe4d56203868b295a920e3de14cbc224667c4e110b2a59c755af44ff"
 related: []
 ---
 

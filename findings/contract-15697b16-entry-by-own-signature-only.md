@@ -98,7 +98,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Reread: every payment path reaches ecrecover, none reads ERC-1271, nothing a payer holds is locked; questions narrowed to the two unnamed selectors and the team-side action; stays a candidate."
+  claims: "b04a8c25e18d2f78b2c8a8ab1b6fc173df544e55513612c36e45f0e1eca04add"
 related: []
 ---
 
@@ -138,10 +144,14 @@ USDC stays in its account.
 
 ### Questions
 
-- What does `0x28f1f908` take (a third signed payment, perhaps through Permit2), and does it check the payer with
-  ECDSA too? If it accepted a payer with code, this would be a signed shortcut instead.
-- What should a payer whose account takes real code do instead? Left empty in `action`.
+- What does `0x28f1f908` take (a third signed payment, perhaps through Permit2)? The control-flow read puts it and
+  `0xb0771958` on paths to the ecrecover precompile like `0xcc65bc5c` and `0x53128d47`; what those two paths verify
+  is not named.
+- No `action`: a payer with real code has no path here (the unsigned one takes only EIP-7702 delegations, which
+  ecrecover still recovers); what the team could change, if anything, is unknown.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: checked by a second reader (parithosh:01a25fd0-9680, Zhipu GLM): questions narrowed to what the
+  control-flow read leaves open; stays a `candidate`.

@@ -124,7 +124,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Reread: autoReposition caller gate and the unset executor read as claimed; the approved-executor writer is unidentified (getter false for both addresses probed, factory setter reverts); stays a candidate."
+  claims: "7746c29cbc5903df79a0a74bc58cebef8b79db845fa906a7303adbdb5c526390"
 related: []
 ---
 
@@ -163,9 +169,14 @@ manualReposition, which takes no signature, passes its caller check for the clon
 
 - autoReposition appears to accept only the clone's removeLiquidityExecutor as caller, which is unset; the clone's
   owner sets it with setRemoveLiquidityExecutor, which refused the address tried (error `0xa97ff08a`) because the
-  factory's approved-executor list (`0xacf918ee`) did not hold it. Who adds executors to that list, and is the path
-  dormant rather than closed?
+  factory's approved-executor list (`0xacf918ee`) did not hold it. At block 26590000 that getter reads false for the
+  factory's owner and for an outside address probed, and no writer of the list was identified (the master's
+  `setRemoveLiquidityExecutor` reverts on the factory, for the owner and for an outside address). Who adds executors
+  to that list, and is the path dormant rather than closed?
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-10: checked by a second reader (parithosh:01a25fd0-9680, Zhipu GLM): probed the factory at the block (its
+  owner is live, the approved-executor getter reads false for both addresses probed); question narrowed, stays a
+  `candidate`.

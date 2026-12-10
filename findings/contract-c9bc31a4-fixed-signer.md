@@ -1,22 +1,22 @@
 ---
-id: contract-0f23d32c-fixed-signer
+id: contract-c9bc31a4-fixed-signer
 format: 2
-title: Hyperlane ISM's one fixed validator must not take real code
-status: candidate
+title: Hyperlane ISM fails once 3 of its fixed validators take real code
+status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if its validator's account takes real code; the set is fixed, so users must switch ISM first.
+justification: Breaks only once 3 of 4 validators take real code; the set is fixed, so users must switch ISM first.
 category: migration-notice
 pattern: PQ-17
 study:
 as_of: 2026-12-09
 block: 26590000
 contract:
-  address: "0x0f23d32c4fd753cb652e5564051fbe94c434725b"
+  address: "0xc9bc31a423876f0866c326e6b8b21d8418a60461"
   name:
   project:
   label:
   code: bytecode
-  code_url: https://etherscan.io/address/0x0f23d32c4fd753cb652e5564051fbe94c434725b#code
+  code_url: https://etherscan.io/address/0xc9bc31a423876f0866c326e6b8b21d8418a60461#code
   proxy_of:
   copies: 1
   family:
@@ -34,19 +34,19 @@ action: Route the messages this ISM secures to a new ISM before its validators m
 evidence_level: source
 checks:
 - id: vt
-  call: "0x0f23d32c4fd753cb652e5564051fbe94c434725b"
+  call: "0xc9bc31a423876f0866c326e6b8b21d8418a60461"
   fn: validatorsAndThreshold(bytes)(address[],uint8)
   args: ["0x"]
-  is: [["0xfe7e2f7b9347b2de58836b123de8308eb3cc71eb"], 1]
-  says: the clone's fixed set is 1 validator with a threshold of 1
+  is: [["0x4f977a59fdc2d9e39f6d780a84d5b4add1495a36", "0xa2adc5fb1ecdbb65a4ffdc92a6fb6210a5181eee", "0xa5962efa3ec138bf7ca8f7fde86b7ee32e24bf03", "0xad5f240f0187d16281f407ed8f019569a5ae6c48"], 3]
+  says: the clone's fixed set is 4 validators with a threshold of 3
   for: [what, justification, evidence-2]
 - id: clone
-  bytecode: "0x0f23d32c4fd753cb652e5564051fbe94c434725b"
+  bytecode: "0xc9bc31a423876f0866c326e6b8b21d8418a60461"
   has: "735371942d3ed75b10d77f0f4184ddc85cc35a14205af4"
   says: the runtime is a meta-proxy that delegatecalls this fixed implementation
   for: [what, evidence-1]
 - id: noowner
-  call: "0x0f23d32c4fd753cb652e5564051fbe94c434725b"
+  call: "0xc9bc31a423876f0866c326e6b8b21d8418a60461"
   fn: owner()(address)
   reverts: true
   says: the clone has no owner function
@@ -57,7 +57,7 @@ checks:
   line: 25
   has: "return abi.decode(MetaProxy.metadata(), (address[], uint8));"
   says: validators and threshold come from the clone's own code, so they cannot be changed
-  for: [what, justification, evidence-1]
+  for: [what, justification, evidence-1, action]
 - id: recover
   source: "0x5371942d3ed75b10d77f0f4184ddc85cc35a1420"
   file: contracts/isms/multisig/AbstractMultisigIsm.sol
@@ -66,9 +66,24 @@ checks:
   says: verify recovers threshold ECDSA signatures and matches them to validators in order
   for: [what, justification, evidence-1]
 - id: validator-1
-  code: "0xfe7e2f7b9347b2de58836b123de8308eb3cc71eb"
+  code: "0x4f977a59fdc2d9e39f6d780a84d5b4add1495a36"
   is: empty
   says: validator 1 has no code at the block
+  for: [notes]
+- id: validator-2
+  code: "0xa2adc5fb1ecdbb65a4ffdc92a6fb6210a5181eee"
+  is: empty
+  says: validator 2 has no code at the block
+  for: [notes]
+- id: validator-3
+  code: "0xa5962efa3ec138bf7ca8f7fde86b7ee32e24bf03"
+  is: empty
+  says: validator 3 has no code at the block
+  for: [notes]
+- id: validator-4
+  code: "0xad5f240f0187d16281f407ed8f019569a5ae6c48"
+  is: empty
+  says: validator 4 has no code at the block
   for: [notes]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
@@ -83,20 +98,32 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Reread: a clone passes a message only on threshold ECDSA signatures of validators fixed in its code, no owner or setter; it breaks only when validators migrate and users switch ISM; matches the migration notice."
+  claims: "99a2d8c5cd003ad3baa047d0b61070080dc81baa2ee378378fe2e3a821563974"
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Reread: a clone passes a message only on threshold ECDSA signatures of validators fixed in its code, no owner or setter; it breaks only when validators migrate and users switch ISM; matches the migration notice."
+  claims: "b7cae4b387a1afe12c5250829baa7a58081a461bb545943a2faea569b3d95698"
 related: []
 ---
 
 ## What happens
 
-This Hyperlane interchain security module passes a message when one fixed validator signs; each signature is recovered by ECDSA and
+This Hyperlane interchain security module passes a message when 3 of its 4 fixed validators sign; each signature is recovered by ECDSA and
 the set is fixed in its code. Once that many validators' accounts take real code, it rejects every message, and its
 users must switch to a new module.
 
 ## Evidence
 
 - [verify](https://etherscan.io/address/0x5371942d3ed75b10d77f0f4184ddc85cc35a1420#code) recovers threshold ECDSA signatures and matches them to validators read from the clone's own code.
-- [The clone](https://etherscan.io/address/0x0f23d32c4fd753cb652e5564051fbe94c434725b#readContract) lists its validators and threshold; it has no owner and no setter.
+- [The clone](https://etherscan.io/address/0xc9bc31a423876f0866c326e6b8b21d8418a60461#readContract) lists its validators and threshold; it has no owner and no setter.
 
 ## Reviewer notes
 
@@ -109,14 +136,14 @@ EIP-8151 a validator with real code is not recovered, so once fewer than the thr
 
 ### Checks
 
-- Header facts at block 26,590,000; row 477 of the post-snapshot proxy rows (#524), family `0xafbd2e31`; the six
+- Header facts at block 26,590,000; row 481 of the post-snapshot proxy rows (#524), family `0xafbd2e31`; the six
   clones of that family each embed their own validator set, one card each. No validator has code at the block.
 - Not established: which Mailbox route or recipient uses this ISM; the card does not depend on it.
-- eth_getCode at block 26,590,000: 214 bytes
+- eth_getCode at block 26,590,000: 310 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,590,000: no answer
-- Sourcify/Blockscout for 0x0f23d32c4fd753cb652e5564051fbe94c434725b: not verified
+- Sourcify/Blockscout for 0xc9bc31a423876f0866c326e6b8b21d8418a60461: not verified
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 
 ### History

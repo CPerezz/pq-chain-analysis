@@ -2,7 +2,7 @@
 id: eternalstorageproxy-3d2312b9-rotate-signer-before-migrating
 format: 2
 title: Bridge validator key must be replaced before its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until the one validator's account takes real code; the validator contract's owner can add another.
 category: migration-notice
@@ -138,7 +138,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Reread: a release needs the one listed validator ECDSA signature; the validator contract owner can add another validator; matches the migration notice."
+  claims: "165479a7ef7da4ef89da88926b94dfade9039396d6a0656d127a0d8ce75a8eb4"
 related: []
 ---
 

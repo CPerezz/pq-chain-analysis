@@ -2,7 +2,7 @@
 id: contract-6aac428e-signed-shortcut-lost
 format: 2
 title: Token holders lose permit if their accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a holder moves its account to real code; approve still sets the same allowance directly.
 category: migration-notice
@@ -91,7 +91,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Reread: permit recovers the holder with ecrecover in the library and compares it; approve sets the same allowance unsigned; matches signed-shortcut-lost."
+  claims: "51f4742efca535d9e3d6cd711e70a58fdf984c3f7ba5d0ffd7b272858ef70269"
 related: []
 ---
 

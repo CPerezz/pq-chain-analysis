@@ -2,7 +2,7 @@
 id: contract-3e64ef54-signed-shortcut-lost
 format: 2
 title: Signed USDC funding of Aztec deposits stops for funders with real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a funder's account takes real code; that funder can still deposit through the router directly.
 category: migration-notice
@@ -97,7 +97,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25fd0-9680, Zhipu (GLM)"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Reread: the signed funding path recovers the funder with ecrecover and no ERC-1271; the router direct deposit needs none; matches signed-shortcut-lost."
+  claims: "f692be06cde90d02b2ce7997efa0b9402a7ba4be68122c047ab92f1d60a57d83"
 related: []
 ---
 
