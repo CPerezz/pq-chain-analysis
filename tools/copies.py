@@ -443,12 +443,13 @@ def lists_dir(head: dict) -> Path:
     return ROOT / "studies" / head["study"] / "results" / "copies" if head.get("study") else ROOT / "results" / "copies"
 
 
-def check_lists(root: Path = ROOT) -> list[str]:
-    """COPIES-LISTED, for CI: every published list of copies (studies/*/results/copies/<family>.txt, or results/copies/) is a
-    sorted list of distinct lowercase addresses; no address stands in two lists; a card of findings/ that names a listed
-    family has exactly its `copies` addresses, its own among them; every list is named by a card; and once any list
-    is published, every PQ-14 card with copies above 1 has one."""
-    lists, seen, problems = {}, {}, []
+def check_lists(root: Path = ROOT) -> tuple[list[str], list[str]]:
+    """COPIES-LISTED, for CI: (problems, missing). A problem fails the check: a published list of copies
+    (studies/*/results/copies/<family>.txt, or results/copies/) that is not a sorted list of distinct lowercase addresses, an
+    address in two lists, a list whose count differs from its card's `copies` or lacks the card's own address, a list no card
+    names. A missing list is only reported: once any list is published, a PQ-14 card of findings/ with copies above 1 and no
+    list. Building one needs the study's alive table, which a lane reader does not have."""
+    lists, seen, problems, missing = {}, {}, [], []
     for path in sorted(root.glob("studies/*/results/copies/*.txt")) + sorted(root.glob("results/copies/*.txt")):
         family, lines = path.stem, path.read_text().split("\n")
         if lines[-1] != "" or lines[:-1] != sorted(set(lines[:-1])) or not all(re.fullmatch(r"0x[0-9a-f]{40}", a) for a in lines[:-1]):
@@ -469,11 +470,11 @@ def check_lists(root: Path = ROOT) -> list[str]:
             if address not in lists[family]:
                 problems.append(f"findings/{path.name}: its own address is not in its list")
         elif lists and copies > 1 and re.search(r"^pattern: PQ-14$", head, re.M):
-            problems.append(f"findings/{path.name}: a PQ-14 card with {copies} copies and no list. Publish it: ETH_RPC_URL=<node> uv run "
+            missing.append(f"findings/{path.name}: a PQ-14 card with {copies} copies and no list. Publish it: ETH_RPC_URL=<node> uv run "
                             f"tools/copies.py {path.stem} --accounts FILE --list-only --write (FILE: every address that runs the family's "
                             f"code at the card's block, the card's own included; add --codes FILE for a family code_family.csv.gz lacks)")
     problems += [f"list {f}: no card names this family" for f in sorted(set(lists) - used)]
-    return problems
+    return problems, missing
 
 
 def in_use(a: str, block: int, codes: set[str]) -> str | None:
@@ -511,9 +512,9 @@ def main() -> int:
     if sys.argv[1:] == ["--selftest"]:
         return selftest()
     if sys.argv[1:] == ["--check-lists"]:
-        found = check_lists()
-        print("\n".join(found) if found else "copies lists: ok")
-        return 1 if found else 0
+        problems, missing = check_lists()
+        print("\n".join(problems + [f"not failing: {m}" for m in missing]) if problems or missing else "copies lists: ok")
+        return 1 if problems else 0
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("parent")
     ap.add_argument("--accounts", type=Path, required=True)
@@ -724,12 +725,14 @@ def selftest() -> int:
         card_("a-1", "f1", 2, "PQ-14")
         card_("b-2", "f2", 2, "PQ-14")
         (r / "studies" / "s" / "results" / "copies" / "f1.txt").write_text("0x" + "2" * 40 + "\n0x" + "9" * 40 + "\n")
-        found = check_lists(r)
-        if len(found) != 2 or not any("b-2.md" in x and "no list" in x and "--list-only" in x for x in found) or not any("a-1.md" in x and "own address" in x for x in found):
-            bad.append(f"check_lists() missed a PQ-14 card with copies and no list, or a list without its card's address: {found}")
+        found, missing = check_lists(r)
+        if not any("a-1.md" in x and "own address" in x for x in found) or found and len(found) != 1:
+            bad.append(f"check_lists() missed a list without its card's own address: {found}")
+        if len(missing) != 1 or not ("b-2.md" in missing[0] and "no list" in missing[0] and "--list-only" in missing[0]):
+            bad.append(f"check_lists() did not report (only) a PQ-14 card with copies and no list: {missing}")
         card_("c-3", "f3", 1, "PQ-14")
         (r / "results" / "copies" / "f3.txt").write_text("0x" + "3" * 40 + "\n0x" + "9" * 40 + "\n")
-        found = check_lists(r)
+        found, _ = check_lists(r)
         if not any("stands in the lists" in x for x in found) or not any("copies is 1, its list has 2" in x for x in found):
             bad.append(f"check_lists() missed an address in two lists or a list of the wrong size: {found}")
     with tempfile.TemporaryDirectory() as d:
