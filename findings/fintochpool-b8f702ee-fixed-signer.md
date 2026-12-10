@@ -211,6 +211,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: FintochPool (verified): spend and spendERC20 need ECDSA signatures of two of its three owners, which the constructor fixes (no setter; renounceOwnership only deletes all): moved to fixed-signer. Si..."
   claims: "c6718c719899b947c9859e3c543ce4d2093cca96640ac6596e4c882bc13303d2"
+- who: "skylenet:T-01a260d3-9ae5-755b-8608-cd8613e294f0, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: FintochPool: spend and spendERC20 need two of three fixed owner signatures; depositors redeem without them and the pool holds no ETH or shares."
+  claims: "c6718c719899b947c9859e3c543ce4d2093cca96640ac6596e4c882bc13303d2"
 related: []
 ---
 

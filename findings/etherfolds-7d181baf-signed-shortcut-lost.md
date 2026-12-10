@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Etherfolds (verified): executeMetaTransaction relays a holder's ECDSA-signed transfer or approval, no ERC-1271 or code-size branch; open (only a per-user nonce); holders can still call transferFrom..."
   claims: "68b33f44cba204d75cfef045e372a33966dabbd3d81d93068b0669dc624160ed"
+- who: "skylenet:T-01a260d3-9ae5-755b-8608-cd8613e294f0, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Etherfolds: executeMetaTransaction relays an ECDSA-signed call with no ERC-1271, while transferFrom and setApprovalForAll take direct calls; 12 tokens and 0.08 ETH."
+  claims: "68b33f44cba204d75cfef045e372a33966dabbd3d81d93068b0669dc624160ed"
 related: []
 ---
 

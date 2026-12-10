@@ -187,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Hermez proxy (verified): the coordinator's signed account creation recovers the user by ECDSA (no ERC-1271), and the same creation stays open through the user's own addL1Transaction, which works fr..."
   claims: "9f922ed01cd3f6a1a12b704d5c1614c032229f7b4ab0334619af3d99eeb3d706"
+- who: "skylenet:T-01a260d3-9ae5-755b-8608-cd8613e294f0, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Hermez: _checkSig uses ecrecover only and addL1Transaction queues the caller's own account; the path is dormant since block 12,090,324 but the boot coordinator can still forge."
+  claims: "9f922ed01cd3f6a1a12b704d5c1614c032229f7b4ab0334619af3d99eeb3d706"
 related: []
 ---
 

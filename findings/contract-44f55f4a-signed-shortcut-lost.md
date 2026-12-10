@@ -137,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Safepay USDT pool (unverified, bytecode): SFPY permit accepts only a non-zero recovered signer equal to the owner, no ERC-1271; open (a future-deadline permit reverts only at 'SFPY: INVALID_SIGNATU..."
   claims: "59213168888d8ac6b391cdfc5e4f8e33c3d4e3906f8087d2ee79cf31e798d3d1"
+- who: "skylenet:T-01a260d3-9ae5-755b-8608-cd8613e294f0, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Safepay USDT pool: permit recovers with ecrecover and rejects a wrong signer with SFPY: INVALID_SIGNATURE, while approve is direct; no shares or USDT exist."
+  claims: "59213168888d8ac6b391cdfc5e4f8e33c3d4e3906f8087d2ee79cf31e798d3d1"
 related: []
 ---
 

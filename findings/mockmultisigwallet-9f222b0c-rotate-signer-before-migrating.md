@@ -198,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MockMultiSigWallet (verified): accepts a message only on ECDSA signatures of two signer-role holders, also checked through isValidSignature; no ERC-1271 or code-size branch; minimum 2, no setter. O..."
   claims: "d20f276107cfbc8a9c917cb94b1f1663bb346c2bedfec54f338e9df658dc6dd3"
+- who: "skylenet:T-01a260d3-9ae5-755b-8608-cd8613e294f0, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MockMultiSigWallet: two signer-role ECDSA submissions gate isValidSignature; the live admin can revoke and grant the role, and the wallet holds 0.085 stETH."
+  claims: "d20f276107cfbc8a9c917cb94b1f1663bb346c2bedfec54f338e9df658dc6dd3"
 related: []
 ---
 
