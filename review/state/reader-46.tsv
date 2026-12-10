@@ -1,0 +1,100 @@
+key	wave	ord	state	who	outcome	settled_at	reason
+signed-shortcut-lost|0x1b71c3a2ceb4f8db7b91ec03bdcda80b924e3ebd	2	2760	settled	reader-46	removed	2026-12-10T08:19:05Z	Unused PREMR implementation: initializers disabled for good, upgradeToAndCall reverts when called directly, supply 0, no ETH. Not affected; two refuters agree. Copy in use (README step 5): the PREMR proxy 0x6c436bee ('The Premier Art Token'), added as a row.
+rotate-signer-before-migrating|0x28b21fc906804e7ee49af44043fbae4ec887ea91	2	2761	settled	reader-46	removed	2026-12-10T08:21:03Z	Unused Earpitz implementation: initializers disabled, owner and signer zero, upgradeTo reverts when called directly. Not affected; two refuters agree. Copy in use (README step 5): UUPS proxy 0x4664d282 (6,969 tokens, 0.01 ETH, its own signer and live owner), added as a row.
+rotate-signer-before-migrating|0xa655589ac2c31c8f088b3e462dbfe1a6ce92bf8e	2	2762	settled	reader-46	removed	2026-12-10T08:18:16Z	Unused implementation behind the WeFiStakeManager proxy 0xcecf421e: never initialized, owner zero, no ETH or USDT, no calls in 90 days. Not affected; two refuters agree. Copy in use (README step 5): proxy 0xcecf421e, the family's holder (15.445182 USDT), added as a row.
+fixed-signer|0xc5e56340595360d8fe105c52c6a2bc192e6a39d8	2	2763	settled	reader-46	re-rated	2026-12-10T08:21:05Z	Unverified DepegHookHelperV3: its public legs function accepts trade legs only with an ECDSA signature from the owner key fixed in code, and its ERC-1271 check also accepts digests the owner approves on chain. PQ-17 notice, INFORMATIONAL from LOW. Reader correction from the refuter: the author had PQ-19 on the approved-digest path; the refuter showed the signed-legs path (0x33676342) never reads approved digests, so the card is fixed-signer, adds the refuter's legs checks, and its action now says to deploy a helper with a replaceable legs signer. Name from revert text, with a check. Candidate at bytecode level.
+7702-own-key-only|0x0000000015a9b5001fe0e565890040726bbacfac	2	2764	settled	reader-46	removed	2026-12-10T08:29:21Z	Not affected: code compares the recovered signer only with its own address, which has no key, holds nothing and never ran a batch; the one known delegator delegates only after the block. Two refuters agree.
+rotate-signer-before-migrating|0x0065a7f9f136d2d77d81ee371c72fd5c8c079237	3	4051	settled	reader-46	removed	2026-12-10T08:23:17Z	Not affected: implementation behind proxy 0xb7cfe059, never used alone; uninitializable, no owner, empty storage, holds nothing. The proxy runs this code with its own state and has its own row. Two refuters agree.
+signed-shortcut-lost|0x5983b89fa184f14917013b9c3062afd9434c5b03	3	4052	settled	reader-46	re-rated	2026-12-10T08:21:56Z	Power by M^0 (POWER): permit, transferWithAuthorization and delegateBySig in their v,r,s forms are ECDSA-only, so a holder whose account takes real code loses them; the byte-string forms fall back to ERC-1271 and direct approve, transfer and delegate stay open. PQ-19, INFORMATIONAL from LOW. Team m0 from the verified source's @author line, with a check. Refuter agrees.
+signed-shortcut-lost|0x3ca53be299c765cdc66cc1723f8b3eefb3aaa413	3	4053	settled	reader-46	re-rated	2026-12-10T08:21:32Z	X,Y Coordinates NFT: executeMetaTransaction checks the user with ECDSA only, so a holder whose account takes real code loses the relay while direct calls do the same transfers and approvals. PQ-19, INFORMATIONAL from LOW. All 16,384 tokens are claimed; the owner can only change the contract URI; not upgradeable. Refuter agrees.
+signed-shortcut-lost|0x9d2ebcc6d8b7d839ef60b199eb2673bb23f7300c	3	4054	settled	reader-46	re-rated	2026-12-10T08:29:20Z	KobeSwap LP pair: permit is ECDSA-only for the holder's own key, no ERC-1271; direct approve does the same act. PQ-19, INFORMATIONAL from LOW; bytecode evidence, stays candidate. Refuter agrees.
+rotate-signer-before-migrating|0x4aab1c8bd1bbddb2a462674f889c5f58ab376594	3	4055	settled	reader-46	moved	2026-12-10T08:29:22Z	Safe 1.4.1 behind a proxy, 2 of 3 EOA owners: an owner that takes real code loses only its ECDSA signature and keeps approveHash and executing itself. Moved to signed-shortcut-lost, PQ-19, INFORMATIONAL. Refuter agrees.
+rotate-signer-before-migrating|0x25cf8b17c0411fbbc4e0926fdefab21aad24b94f	3	4056	settled	reader-46	re-rated	2026-12-10T08:38:27Z	Cuddly Cubs: fosterCubs needs the stored server key's ECDSA signature; the live owner can replace it with setSigner and alone can close fostering. PQ-17 migration notice, INFORMATIONAL from LOW; project open (#797), stays candidate. Refuter agrees after revision.
+rotate-signer-before-migrating|0x4a406d050f8d7a7414ccbba21e94f4c21f4068c9	3	4057	settled	reader-46	removed	2026-12-10T08:45:19Z	Not affected: Toads NFT's only ecrecover is in the GTD and FCFS mints, which revert Sold out; the supply counter (1,112) only grows and the 1,111 cap is fixed in code, so no signed mint can succeed again. Two refuters agree.
+rotate-signer-before-migrating|0xdca9e0c6d45eeee6cbbeaae37ba2f310230d27d1	3	4058	settled	reader-46	re-rated	2026-12-10T08:32:10Z	Sacred Serpentz: VIP and WL mints need an ECDSA signature from one of two stored signer keys, no ERC-1271; the live owner can replace either key and reopen the sales. PQ-17 migration notice, INFORMATIONAL from LOW. Refuter agrees.
+signed-shortcut-lost|0x02517d51c01e2f7ed56a4ae1f12e1509be70396a	4	6373	settled	reader-46	moved	2026-12-10T08:41:38Z	Wstrn Woorld BTM Pass (Archetype clone): affiliate mints need a signature from a signer set once at initialize; no setter, no upgrade, and the signer has no direct call doing the same act. Moved to fixed-signer, PQ-17, INFORMATIONAL. Refuter agreed on pattern and rating; its two points (action from the code, upgradeable: no with checks) are added.
+signed-shortcut-lost|0xaac2ce218261175e1c672eb39e1423845a6b92ae	4	6374	settled	reader-46	re-rated	2026-12-10T08:43:08Z	Uniswap V2 pair (idle): permit is ECDSA-only, a holder that takes real code keeps direct approve. PQ-19, INFORMATIONAL from LOW; project left empty (#797). Refuter agrees after revision. Copy 0xac5846f1 runs the same code; Uniswap V2 pairs get no copy card.
+signed-shortcut-lost|0x730b60022b2bfc2c62a9e2f5e19a2f4499027b30	4	6375	settled	reader-46	removed	2026-12-10T08:38:26Z	Not affected: the token implementation checks the owner's code size first and sends owners with code to ERC-1271; ecrecover runs only for owners without code, so a holder that takes real code loses no signed path. Two refuters agree.
+rotate-signer-before-migrating|0x537d7e036957ebaa46d7aced73b1aaa1abf94760	4	6376	settled	reader-46	re-rated	2026-12-10T08:42:23Z	MetaGods: free claims and raffle mints need an ECDSA signature from one of two stored keys, no ERC-1271; the live owner alone can replace both keys and pause the sale. PQ-17 migration notice, INFORMATIONAL from LOW. Refuter agrees after revision.
+signed-shortcut-lost|0x124103158f2af26f33147d0552aec69f5a912f3f	4	6377	settled	reader-46	moved	2026-12-10T08:47:25Z	RoutingBridge (unverified): routes need ECDSA signatures from validators holding at least two thirds of the linked bridge's weight; the bridge owner can replace validators. No validator can route alone, so PQ-17: moved to rotate-signer-before-migrating, INFORMATIONAL. Refuter agreed except the threshold wording (two of three must move), now corrected with checks. Whose and project open; candidate.
+7702-own-key-only|0x2df5b3f3988a2ad76cc80a92f1d436b309947635	4	6378	settled	reader-46	re-rated	2026-12-10T08:42:58Z	EIP-7702 account running TransferContract: its only signed path runs a batch when the signature recovers to the account itself. PQ-20 migration notice, INFORMATIONAL from LOW, impact funds-locked (holds 0.05 USDC, no ETH). Refuter agrees.
+rotate-signer-before-migrating|0x0aa622a534fe7ea17b59193777c16fe219853aa0	4	6379	settled	reader-46	re-rated	2026-12-10T08:42:59Z	UniPort20 bridge: mints need signatures from its two stored signers (threshold 2), no ERC-1271; the live owner can swap signers or change the threshold. PQ-17 migration notice, INFORMATIONAL from LOW. Refuter agrees.
+signed-shortcut-lost|0x893e606358205ad994e610ad48e8aef98aeaddbe	4	6380	settled	reader-46	removed	2026-12-10T08:45:20Z	Not affected: Aave v2 aLUSD implementation behind proxy 0xce1871f7, zero supply, cannot be re-initialized; only the LendingPool mints, at the proxy. Two refuters agree. Copy in use 0xce1871f7 added.
+rotate-signer-before-migrating|0x112de3941c80d6ccfa4f026774306e189745d086	4	6382	settled	reader-46	re-rated	2026-12-10T08:42:57Z	Unverified claim contract: pays a fixed 0.0002 ETH per claim signed by one stored signer key; the owner (fixed in code, live EOA) can replace it with setSigner. PQ-17 migration notice, INFORMATIONAL from LOW; bytecode evidence, stays candidate. XATU traces show no call in the 90 days to the block, as the card says. Refuter agrees.
+rotate-signer-before-migrating|0x5dec7238c254c02faff37c5fccc713a3ded3bbff	4	6383	settled	reader-46	removed	2026-12-10T08:49:58Z	Not affected: presaleMint, the only signed path, mints on the CandyRobbers NFT fixed in code, which is at its constant 5,000 cap with no burn and no proxy; nothing can reopen it. Two refuters agree.
+rotate-signer-before-migrating|0xd8259441810b4fedddc56a987d0acb1417aaf388	4	6384	settled	reader-46	re-rated	2026-12-10T08:47:43Z	The Birds of Emotion: publicMint needs a signature from one stored signer key; the live owner can replace it and reopen the sold-out sale by raising the cap. PQ-17 migration notice, INFORMATIONAL from LOW. Refuter agrees.
+signed-shortcut-lost|0x52f7dca46ffe4f269e8cbb6cb1e18606f642e5b8	4	6385	refuted	reader-46			
+signed-shortcut-lost|0xbeb468beb5c72d8b4d4f076f473db398562769ed	4	6386	settled	reader-46	re-rated	2026-12-10T08:50:48Z	Curve eBTCwstETH gauge: permit accepts only an ECDSA signature recovering to the holder, never ERC-1271; approve does the same act directly. PQ-19, INFORMATIONAL from LOW; project curve from @author Curve.Fi. Refuter agrees.
+fixed-signer|0x6b0f51c63b1b7d0c2246fe24a653f2c0eb74dd60	4	6387	settled	reader-46	covered	2026-12-10T08:48:13Z	by contract-6b0f51c6-fixed-gas-recovery. The Provable proof check calls the recovery precompile with a fixed 3,000 gas, so under EIP-8151 it fails for every signer whether or not the fixed Ledger root key migrates; the fixed gas decides first, and that card covers this address.
+rotate-signer-before-migrating|0x00000f79b7faf42eebadba19acc07cd08af44789	4	6389	refuted	reader-46			
+rotate-signer-before-migrating|0x00d88e8ca213490694a866a3e4bebd5f20522471	4	6390	refuted	reader-46			
+rotate-signer-before-migrating|0x13a31462960387b1603fba2331d560ec48fa9390	4	6391	refuted	reader-46			
+rotate-signer-before-migrating|0x153cddd727e407cb951f728f24beb9a5faaa8512	4	6392	authored	reader-46			
+rotate-signer-before-migrating|0x23a6f0bdbd6b5e6dbe5768f3aa68ddc3acf610d8	4	6393	authored	reader-46			
+rotate-signer-before-migrating|0x2b5161ca90d6e17fe1b3d49d080cf909b292148f	4	6394	taken	reader-46			
+rotate-signer-before-migrating|0x34f7cc2d9affd01876043674e83f6e6f6d773234	4	6395	taken	reader-46			
+rotate-signer-before-migrating|0x353b0098a50cfcdf46a1fbd7d51bd4ec9a407d54	4	6396	taken	reader-46			
+rotate-signer-before-migrating|0x386d661252e4bebab2fd9683538905e4eb0cd0de	4	6397	taken	reader-46			
+rotate-signer-before-migrating|0x38914a8907c15569819f9683b46969e4f4d5b96e	4	6398	taken	reader-46			
+rotate-signer-before-migrating|0x478d8868496b504d28189e2290c7e1fccc846e1c	4	6399	taken	reader-46			
+rotate-signer-before-migrating|0x4938cfd5c2416cc6e11e2cc14055aab27b97c494	4	6400	taken	reader-46			
+rotate-signer-before-migrating|0x50a5f6d96045a6004634a4905b098c56b43eab37	4	6401	taken	reader-46			
+rotate-signer-before-migrating|0x59d2f3119d0eb74350acdb3ae9c03654f422555f	4	6402	taken	reader-46			
+rotate-signer-before-migrating|0x616babeb6f2a763380c2e6e76732dcf879620c0f	4	6403	taken	reader-46			
+rotate-signer-before-migrating|0x62b03e15d415df18beb0602b4f5b0c9d0e0611cd	4	6404	taken	reader-46			
+rotate-signer-before-migrating|0x6d994407f64b232d656c72bdc1d7727760ff1705	4	6405	taken	reader-46			
+rotate-signer-before-migrating|0x750ae674b0e9c8ca8ef1570df2052df332437248	4	6406	taken	reader-46			
+rotate-signer-before-migrating|0x7b4023b02f04361ab52e98b899f072f2702b17f7	4	6407	taken	reader-46			
+rotate-signer-before-migrating|0x7f15e7c3dff596291727f1ba46e98d5de0697e3d	4	6408	taken	reader-46			
+rotate-signer-before-migrating|0xaf1e1f8663cb80d392b6de086121dca2d2cc013e	4	6409	taken	reader-46			
+rotate-signer-before-migrating|0xc226bb0a5ebb944df0b18e85e9800d463c5afe3f	4	6410	taken	reader-46			
+rotate-signer-before-migrating|0xd006f6792b2a272dda979f3f0e5c046cae204c8f	4	6411	taken	reader-46			
+signed-shortcut-lost|0x005cc11d2613669f1ff07bf896d864084180b07c	4	6412	taken	reader-46			
+signed-shortcut-lost|0x026c19cfe0f8230f635829be34161812ede408e5	4	6413	taken	reader-46			
+signed-shortcut-lost|0x0b35dd0696ee6c6338f2f08967891feb04183805	4	6414	taken	reader-46			
+signed-shortcut-lost|0x286ea118a17ed323e24d5ff8a3b0406a79975908	4	6415	taken	reader-46			
+signed-shortcut-lost|0x35dfcc8e337c0ad6247dec561b3bd74e9faa08ef	4	6416	taken	reader-46			
+signed-shortcut-lost|0x4a4929036fdad5bfb88cb8556ae79d13229c0c74	4	6417	taken	reader-46			
+signed-shortcut-lost|0x5bbbf0418b56d781ff94287df5dba24644447154	4	6418	taken	reader-46			
+signed-shortcut-lost|0x96b82b65acf7072efeb00502f45757f254c2a0d4	4	6419	taken	reader-46			
+signed-shortcut-lost|0xa7b29a49840ba72caed95bcdda786b2f1ac8401a	4	6420	taken	reader-46			
+signed-shortcut-lost|0xc634ea67c44a24c9407e265f6087fe6833f4e60d	4	6421	taken	reader-46			
+signed-shortcut-lost|0xec568fffba86c094cf06b22134b23074dfe2252c	4	6422	taken	reader-46			
+signed-shortcut-lost|0xf2e33ac2bbf4ca9d8a57e3b8f410cfffb90213e0	4	6423	taken	reader-46			
+signed-shortcut-lost|0xf921798598877baf6808b944413d9a4d6ee15087	4	6424	taken	reader-46			
+signer-upgrade-only|0x21b004f88a71fa8184523f07c56636b960d03baa	4	6425	taken	reader-46			
+rotate-signer-before-migrating|0x00000000301515a5410e0d768af4f53c416edf19	4	6427	taken	reader-46			
+rotate-signer-before-migrating|0x5e22b190ba005bdec74e00fa98a144ed544fb5b7	4	6428	taken	reader-46			
+rotate-signer-before-migrating|0xefc496d4d0e4b2e4071eb4079f7b5fbec8d0b511	4	6429	taken	reader-46			
+signed-shortcut-lost|0x1292463b22ed4cb340c737fbc046258fb428f27c	4	6430	taken	reader-46			
+signed-shortcut-lost|0xb5eb3e246d26d8db12c5740da5f2270cf5a6115b	4	6431	taken	reader-46			
+signed-shortcut-lost|0xd7bebfa4ecf5df8bf92fca35d0ce7995db2e2e96	4	6432	taken	reader-46			
+signed-shortcut-lost|0xdb01707567cf99c2e2215f1bd8ca567d998415de	4	6433	taken	reader-46			
+signed-shortcut-lost|0xeef8bae0344d24089cdf484ec22b876ba1c5290b	4	6434	taken	reader-46			
+rotate-signer-before-migrating|0x01b57fccc899edd2ab7466f71aab56994f0ffece	4	20171	taken	reader-46			
+rotate-signer-before-migrating|0x25309635fd36cf2a85712b5be4f38fa887e002cc	4	20172	taken	reader-46			
+signed-shortcut-lost|0x4ff5351577a5e8fec367260ed66181bacb8b71db	4	20173	taken	reader-46			
+7702-own-key-only|0x000000009879db995f2a6628fadfd6c1922cdd40	4	20194	taken	reader-46			
+rotate-signer-before-migrating|0xca88d12919ecfe0eaf91326a1d9daedf4517b794	4	23586	taken	reader-46			
+rotate-signer-before-migrating|0xaadc1fe68b8cacfb12a58fe99b24311c32d15e67	4	23587	taken	reader-46			
+signed-shortcut-lost|0x737c32545cf7b68baabedafd4325cd0527e29c5a	4	23588	taken	reader-46			
+7702-own-key-only|0x00000000ce38c07f89ccf398afd57aec6839e6a1	4	23609	taken	reader-46			
+signed-shortcut-lost|0x0cf968c9ed3ae6798ed4fb6c9f4f8f41cbd84af5	4	27003	taken	reader-46			
+rotate-signer-before-migrating|0x1856b007a7fe6de93475d2eeccfb7eb6e262e817	4	27004	taken	reader-46			
+rotate-signer-before-migrating|0x2f79bf79a2f63aaf33fccbb3f181a9e57ebe5ea8	4	30417	taken	reader-46			
+7702-own-key-only|0x0eb64e1f971680573ae325c6fc5a50a6f01a2d0a	4	30418	taken	reader-46			
+signed-shortcut-lost|0x0d0f7db6aa805dcc5db838690474a7a987da2509	4	30419	taken	reader-46			
+rotate-signer-before-migrating|0x483fe684595e0e6a18b4dac9f4486e81a81d5831	4	33832	taken	reader-46			
+rotate-signer-before-migrating|0x04e65c4894d2e1a21c12b61f546e91320bf27ab9	4	33833	taken	reader-46			
+signed-shortcut-lost|0x1038ff057b7092f17807358c6f68b42661d15cab	4	33834	taken	reader-46			
+rotate-signer-before-migrating|0x6fbc4545e2daa749dae248196cdcf4c1dca33efe	4	37249	taken	reader-46			
+rotate-signer-before-migrating|0x051511467cc574636033b474fb4c111819c81169	4	37250	taken	reader-46			
+signed-shortcut-lost|0x16a1e93815bf35a8c89ffcec3341c81b57d140cd	4	37251	taken	reader-46			
+rotate-signer-before-migrating|0xa3c3ab8d59047cb321ab65b83d4a321d6440cf45	4	40664	taken	reader-46			
+rotate-signer-before-migrating|0x064637bed5cceffd4b0adfb9f130a3597e26669a	4	40665	taken	reader-46			
+signed-shortcut-lost|0x2fce76bbdec6c6fdb5681dc503ec086e31693ebc	4	40666	taken	reader-46			
+signer-upgrade-only|0xe5737bad730fce4ef0a5de95a817f4df267c5d4a	4	43906	taken	reader-46			
+rotate-signer-before-migrating|0xa611c6085afe4b9bf8c08d28255314980f4fb5fb	4	44080	taken	reader-46			
+rotate-signer-before-migrating|0x0cb4dafca182d16161dd0e131eaf3107e02ed804	4	44081	taken	reader-46			
+signed-shortcut-lost|0x3942ad2dd8ba70154844d9679dc50bab497dc1e6	4	44082	taken	reader-46			
+7702-own-key-only|0x000000004b69db9ea50328fe5bbf0237b0e457e2	4	44103	taken	reader-46			
