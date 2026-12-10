@@ -4,7 +4,7 @@ format: 2
 title: 'PreSale: replace the signer before its account moves to real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: Buying is off. If the owner turns it back on, a signer with real code breaks signed NFT purchases.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -84,6 +84,73 @@ checks:
   - evidence-3
   - justification
   - what
+- id: guard-call
+  source: '0x830c211aa523f2ca9ff402914eb04a02b3798f5b'
+  file: 'contracts/PreSale.sol'
+  lines:
+  - 176
+  - 177
+  has: 'modifier canBuy(IERC20 token, uint256 deadline) { _canBuy(token, deadline);'
+  says: 'canBuy, the modifier of every signed purchase, runs _canBuy before the body'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-condition
+  source: '0x830c211aa523f2ca9ff402914eb04a02b3798f5b'
+  file: 'contracts/PreSale.sol'
+  lines:
+  - 691
+  - 692
+  has: 'if (!buyEnabled) { revert BuyNotEnabled();'
+  says: 'A signed purchase reverts unless buying is enabled'
+  for:
+  - what
+  - justification
+  - notes
+- id: guard-state
+  call: '0x830c211aa523f2ca9ff402914eb04a02b3798f5b'
+  fn: 'buyEnabled()(bool)'
+  is: false
+  says: 'At the block buyEnabled() is false, so the guard fails'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: guard-setter
+  source: '0x830c211aa523f2ca9ff402914eb04a02b3798f5b'
+  file: 'contracts/PreSale.sol'
+  line: 524
+  has: 'function enableBuy(bool enabled) external onlyOwner {'
+  says: 'The owner can turn buying back on with enableBuy'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0x830c211aa523f2ca9ff402914eb04a02b3798f5b'
+  fn: 'owner()(address)'
+  is: '0x3b764564639032f61fda5360727577a4cbce75cb'
+  says: 'The owner can reopen it'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner-code
+  code: '0x3b764564639032f61fda5360727577a4cbce75cb'
+  is: empty
+  says: 'The owner is an account without code'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner-nonce
+  nonce: '0x3b764564639032f61fda5360727577a4cbce75cb'
+  min: 1
+  says: 'The owner has sent transactions'
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -99,17 +166,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: PreSale.sol:651 compares an ECDSA.recover result with the stored signerWallet (0x8002\u2026b9d5, no code), with no 1271 path; owner-only changeSigner (line 536) can replace it."
   claims: "c7742cf3606384d91aab9630fd6957f356db74ac8a373f31bb549e2ed66ed8d2"
+- who: "fradamt-agent:01a25c0f-b79c, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all three signed NFT purchases carry canBuy, whose _canBuy reverts when !buyEnabled (PreSale.sol:691); buyEnabled false at the block; enableBuy onlyOwner, owner an active EOA"
+  claims: "9918824f0301cb79d26563dfc4a5f21841ddfda2a0fd1a7de72c4a5cccc7132a"
 related: []
 ---
 
 ## What happens
 
-PreSale checks an ECDSA signature in _verifySignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. changeSigner changes the signer.
+PreSale checks the signer's ECDSA signature for node and miner NFT purchases, but buying is off. The owner can turn it back on; then a signer that takes real code breaks signed purchases. EIP-7702 delegations still work. The signer can be replaced first.
 
 ## Evidence
 
 - [_verifySignature](https://etherscan.io/address/0x830c211aa523f2ca9ff402914eb04a02b3798f5b#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [changeSigner](https://etherscan.io/address/0x830c211aa523f2ca9ff402914eb04a02b3798f5b#code) changes the signer; only the owner can call it.
+- [changeSigner and enableBuy](https://etherscan.io/address/0x830c211aa523f2ca9ff402914eb04a02b3798f5b#code) change the signer and turn buying on, which is off; only the owner can call them.
 - The signer at the block is [0x8002…b9d5](https://etherscan.io/address/0x8002917a84db1b1ef57f7cf0b19f5f5c611db9d5), an account without code.
 
 ## Reviewer notes
@@ -122,7 +195,7 @@ _verifySignature (contracts/PreSale.sol, line 650) recovers a signer on line 651
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: buyEnabled() is false, so purchaseNodeNFT, purchaseMinerNFT and purchaseMinerNFTDiscount, the signed entries, revert in _canBuy (contracts/PreSale.sol, line 691, run by the canBuy modifier at line 177) before the signature check. The owner, an account without code that has sent transactions, can turn buying back on with enableBuy (line 524); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -130,3 +203,4 @@ _verifySignature (contracts/PreSale.sol, line 650) recovers a signer on line 651
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.

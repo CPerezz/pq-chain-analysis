@@ -115,6 +115,36 @@ checks:
   says: one account holds the admin role over the flags
   for:
   - notes
+- id: door-is-contract
+  code: '0x8fd93633233b7d1a7ee95b1db931960779337054'
+  is: contract
+  says: the DOOR role holder is a contract, not a key
+  for: [notes]
+- id: door-keys
+  call: '0x8fd93633233b7d1a7ee95b1db931960779337054'
+  data: '0x46f0975a'
+  is: '0x000000000000000000000000108070a4c32ac94f31205b23bc5c70239782461c0000000000000000000000000000000000000000000000000000000000000047000000000000000000000000108070a4c32ac94f31205b23bc5c70239782461c000000000000000000000000000000000000000000000000000000006b10fbf3000000000000000000000000aec25aa2fc1159317ea7a75f28a731823e3a64fc'
+  says: the DOOR contract returns its current and previous key (both 0x108070a4), a rotation time and a third address
+  for: [notes]
+- id: request-needs-account
+  call: '0x2f0f844c566df08b3042ba99e8b69449b11d2cbe'
+  data: '0x8334986a000000000000000000000000000000000000000000000000000000000000beef000000000000000000000000000000000000000000000000000000000000006400000000000000000000000000000000000000000000000000000000000f42400000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000006b18d32000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000beef'
+  reverts_with: '0xf3821b68000000000000000000000000000000000000000000000000000000000000beef'
+  says: a request for an account the pool does not know fails before any signature is read
+  for: [notes]
+- id: pool-money
+  call: '0x2f0f844c566df08b3042ba99e8b69449b11d2cbe'
+  fn: totalMoney()(uint256)
+  is: 0
+  says: the pool's money total is zero at the block
+  for: [notes]
+- id: pool-insurance
+  call: '0x2f0f844c566df08b3042ba99e8b69449b11d2cbe'
+  fn: totalInsurance()(uint256)
+  is: 0
+  says: and so is its insurance total
+  for: [notes]
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -150,6 +180,7 @@ Fallback delegatecalls the immutable module 0xb4ea1188. In the module, tryRecove
 
 ### History
 
+- 2026-12-10: narrowed for #1122 by skylenet: request 0x8334986a is (account, fee bps, amount, count, deadline, two signatures) over REQUEST_TYPEHASH; it needs an account the pool knows (mapping slot 2; none at the block) and checks both signatures against keys the DOOR contract 0x8fd93633 returns (0x108070a4). On a fork with test keys in those places the first signature was still refused (0xc109e3cd), so which key it must match, and what an accepted request pays, stay unread.
 - 2026-12-10: read for #1040 by skylenet: every transaction to the contract up to the block is setup by its deployer (grantRole, renounceRole, one 0xbeeffe22), no token ever moved through it, and neither it nor its module holds anything; the module carries no readable strings and its two signed functions (0xd7b6e8b2, 0x8334986a) do not decompile to clear transfers. The question stays as it was.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.

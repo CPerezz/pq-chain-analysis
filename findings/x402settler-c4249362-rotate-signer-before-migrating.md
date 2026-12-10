@@ -84,6 +84,79 @@ checks:
   - evidence-3
   - justification
   - what
+- id: settled-condition
+  source: '0xc4249362e755d6653bd7c5f2087dba713cd71063'
+  file: cloak/X402Settler.sol
+  line: 97
+  has: if (!settled[requirementHash]) return false;
+  says: verifyGrant returns false before any signature check unless the requirement is settled
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: settle-only-pool
+  source: '0xc4249362e755d6653bd7c5f2087dba713cd71063'
+  file: cloak/X402Settler.sol
+  line: 72
+  has: function recordSettlement(bytes32 requirementHash, bytes32 nullifier) external onlyPool {
+  says: only the pool can record a settlement
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: no-settlement
+  logs: '0xc4249362e755d6653bd7c5f2087dba713cd71063'
+  topic: '0x170651f316bde520e85f746dca889e6e682e61f5fb18b86705e17a10b127ad07'
+  from: 25338119
+  count: 0
+  says: no Settled event from the deployment block to the block, so no requirement is settled
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: pool-now
+  call: '0xc4249362e755d6653bd7c5f2087dba713cd71063'
+  fn: pool()(address)
+  is: '0x0000000000000000000000000000000000000000'
+  says: no pool is set at the block, so nobody can record a settlement
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: pool-setter
+  source: '0xc4249362e755d6653bd7c5f2087dba713cd71063'
+  file: cloak/X402Settler.sol
+  line: 57
+  has: function setPool(address p) external onlyOwner { pool = p; emit PoolSet(p); }
+  says: the owner can set the pool
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner
+  call: '0xc4249362e755d6653bd7c5f2087dba713cd71063'
+  fn: owner()(address)
+  is: '0x52959d7929a69989672e576dcae3b9cbd508741f'
+  says: the owner at the block
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: owner-code
+  code: '0x52959d7929a69989672e576dcae3b9cbd508741f'
+  is: delegation
+  target: '0x63c0c19a282a1b52b07dd5a65b58948a07dae32b'
+  says: the owner is an account with an EIP-7702 delegation, so an ECDSA key controls it
+  for:
+  - evidence-3
+  - notes
+- id: owner-live
+  nonce: '0x52959d7929a69989672e576dcae3b9cbd508741f'
+  min: 1
+  says: the owner's account has sent transactions, so it can set a pool
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -99,18 +172,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: verifyGrant compares ecrecover with stored facilitator (line 100), no 1271 selector; owner (a live 7702-delegated EOA) can replace it via setFacilitator (line 58)."
   claims: "df89773f65a83311d4addea8a1ad81ae4cbfa95da789cd72fef35339badc9c50"
+- who: "fradamt-agent:01a25d0c-defe, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyGrant (cloak/X402Settler.sol:97-100) needs settled then ecrecover == facilitator; setFacilitator/setPool (57-58) onlyOwner; node: pool zero, no Settled logs, owner=signer live 7702 EOA"
+  claims: "3c8507585f3454963a99f4d06923dcc7480b1e404cb060e17c98ff2f6abe6610"
 related: []
 ---
 
 ## What happens
 
-X402Settler checks an ECDSA signature in verifyGrant and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setFacilitator changes the signer.
+X402Settler's verifyGrant checks the stored facilitator's ECDSA signature only for a settled payment, and none is settled: no pool is set, and only the pool records settlements. The owner can set one with setPool; then a facilitator with real code breaks grants. It can be replaced first.
 
 ## Evidence
 
-- [verifyGrant](https://etherscan.io/address/0xc4249362e755d6653bd7c5f2087dba713cd71063#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [setFacilitator](https://etherscan.io/address/0xc4249362e755d6653bd7c5f2087dba713cd71063#code) changes the signer; only the owner can call it.
-- The signer at the block is [0x5295…741f](https://etherscan.io/address/0x52959d7929a69989672e576dcae3b9cbd508741f), an account with an EIP-7702 delegation, which keeps working.
+- [verifyGrant](https://etherscan.io/address/0xc4249362e755d6653bd7c5f2087dba713cd71063#code) returns false unless the payment is settled, then recovers the signature with ECDSA and accepts only the stored facilitator.
+- [setPool and setFacilitator](https://etherscan.io/address/0xc4249362e755d6653bd7c5f2087dba713cd71063#code) set the only settlement reporter and replace the signer; only the owner can call them.
+- No pool is set and no payment is settled at the block; owner and signer are [0x5295…741f](https://etherscan.io/address/0x52959d7929a69989672e576dcae3b9cbd508741f), a delegated account.
 
 ## Reviewer notes
 
@@ -122,7 +201,7 @@ verifyGrant (cloak/X402Settler.sol, line 94) recovers a signer on line 100 and t
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signature path is dormant: verifyGrant returns false unless settled[requirementHash] (line 97); settled is written only by recordSettlement, which only the pool may call (line 72), pool() is the zero address at the block and no Settled event was emitted from deployment (block 25,338,119) to the block. The owner, 0x5295…741f, an account with an EIP-7702 delegation that has sent transactions, can set a pool with setPool (line 57); the path is not closed for good.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -130,3 +209,4 @@ verifyGrant (cloak/X402Settler.sol, line 94) recovers a signer on line 100 and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: second reading (#519) states that no payment is settled, so verifyGrant returns false before any signature check, and that the owner can set a pool that records settlements; migration notice and rating stand.

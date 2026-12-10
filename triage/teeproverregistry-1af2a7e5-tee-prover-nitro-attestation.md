@@ -112,8 +112,8 @@ registerSigner (owner or manager only) passes the attestation to NITRO_VALIDATOR
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: judgment written for issue #1140.
+- 2026-12-10: reviewed for #1233 by parithosh:01a257b2-46d3 (Claude): the two questions answered below; severity left open.
 
 ### Questions
 
-- Whether a TEE proof alone can settle a dispute game of this factory, or the AggregateVerifier also requires another proof; the severity and impact wait on it.
-- Who holds the owner and manager roles, and whether a forged attestation still needs one of them to submit it.
+- Severity, now that both questions are answered (#1233). registerSigner is onlyOwnerOrManager: at block 26,598,000 the owner is a 3-of-6 Safe (0x98550547) and the manager an account with no code that has sent 1,099 transactions (0xd87488db), so a forged Nitro attestation still needs one of them to submit it. The TEEVerifier (0x1fba0c57) accepts a proof signed by any registered signer, and the AggregateVerifier (source at 0x25bc6cc6) needs one proof (PROOF_THRESHOLD = 1): a TEE proof alone resolves a game after its delay unless someone challenges it with a ZK proof, which makes the challenger win. Is that one forgeable path, gated by a trusted submitter and a ZK challenge window, LOW or MEDIUM?

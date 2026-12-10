@@ -196,18 +196,18 @@ def db() -> sqlite3.Connection:
 # owner's name. Both were scrubbed from main on 2026-12-06; a database built before that still has the old text, and save
 # writes the whole ledger from it. The patterns match the old notes as they were written.
 PRIVATE = [(re.compile(a), b) for a, b in (
-    (r"Held for the owner: see review/work/disclosures/[\w.-]+-lead\.md(?: and review/work/disclosures/[\w.-]+-lead\.md)* \(reader-2's clone\)\.",
+    (r"Held for the owner: see review\d*/work/disclosures/[\w.-]+-lead\.md(?: and review\d*/work/disclosures/[\w.-]+-lead\.md)* \(reader-2's clone\)\.",
      "Held for the owner (reader-2's clone)."),
     (r"Held with its PQ-14 row for a private lead ;", "Held with its PQ-14 row;"),
-    (r"Held (?:with its PQ-14 row )?for a private lead[^.]*\.\s*", "Held. "),
+    (r"Held (?:with its PQ-14 row )?for a private lead(?:[^.]|\.(?=md\b|json\b))*\.\s*", "Held. "),
     (r"Held for the owner: the same address is held under the private lead file a private note; ", "Held for the owner; "),
     (r"PR #59's verifier withheld this card \(sensitive\)\.", "PR #59's verifier held this card back."),
     (r"\s*A separate private lead is filed for the owner \.", ""),
     (r";?\s*a fault usable today needs the owner's attention; not investigated or described[^;.]*", ""),
-    (r"\s*Author of 0x83434336 wrote review/work/disclosures/[\w.-]+-lead\.md about it: hold as a question if it applies\.", ""),
-    (r"; lead noted in review/work/disclosures/[\w.-]+-lead\.md, reader-2's clone, attacker infrastructure", ": attacker infrastructure"),
-    (r" \(a refuter's disclosure lead on it is in review/work/disclosures/[\w.-]+-lead\.md\)", ""),
-    (r"review/work/disclosures/\S+", "a private note"),
+    (r"\s*Author of 0x83434336 wrote review\d*/work/disclosures/[\w.-]+-lead\.md about it: hold as a question if it applies\.", ""),
+    (r"; lead noted in review\d*/work/disclosures/[\w.-]+-lead\.md, reader-2's clone, attacker infrastructure", ": attacker infrastructure"),
+    (r" \(a refuter's disclosure lead on it is in review\d*/work/disclosures/[\w.-]+-lead\.md\)", ""),
+    (r"review\d*/work/disclosures/\S+?(?=[.,;)]?(?:\s|$))", "another note"),
     (r"\bAnon's\b", "the study lead's"))]
 # a note that described a wallet's fault, published for a few hours on 2026-12-06: its line keeps only the step
 REWORDED = {("2026-12-02T22:25:05Z", "wallets-fixed-signers|0xa062a9056e358c03527bb4ceec3b2ae430cd77ec", "reader-1", "reader"):

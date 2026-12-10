@@ -191,7 +191,8 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: LimitOrderVault (verified): instantSwap and instantSwapCrossChain vouchers are accepted only if they recover to the stored keeper key; the owner (the same live account, with an EIP-7702 delegation)..."
   claims: "0b28ca9d8812e34a4396285a479f791caf71e1fe9eb07063d8b4daff35ce5721"
-related: []
+related:
+- limitordervault-4423629a-entry-by-own-signature-only
 ---
 
 ## What happens
