@@ -2,7 +2,7 @@
 id: rewardscontroller-a807235b-claim-rewards-permit
 format: 2
 title: Rewards controller pays out rewards on a user's ECDSA signature only
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged user key claims that user's rewards to any receiver; MEDIUM as an upgrade fixes it. No asset set up yet.
 category: quantum-exposure
@@ -128,7 +128,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed claim recovers the user with ECDSA and pays any receiver, no asset is configured yet, and a proxy upgrade is the fix."
+  claims: "f34d00fdc4f1cab1b886373736d92213eedc072c1464be8fbea56f3b83c8e6fe"
 related: []
 ---
 
@@ -163,3 +169,4 @@ claimAllRewardsPermit and claimSelectedRewardsPermit (RewardsDistributor.sol, li
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment filled from verified source and the contract's event history.
+- 2026-12-10: checked again and confirmed for issue #961, every check re-run at block 26,590,000.

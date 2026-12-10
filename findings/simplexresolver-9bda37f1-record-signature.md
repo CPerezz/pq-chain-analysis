@@ -2,7 +2,7 @@
 id: simplexresolver-9bda37f1-record-signature
 format: 2
 title: Simplex ENS resolver tries a name owner's ECDSA signature before ERC-1271
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged owner key can rewrite or wipe a name's records, but no funds move through it; LOW.
 category: quantum-exposure
@@ -55,6 +55,8 @@ checks:
   - evidence-1
   - justification
   - action
+  - notes
+
 - id: owner
   source: '0xf5064ae06cf32de2b9ba8952c5873cd10983ee65'
   file: project/contracts/simplex/SimplexResolver.sol
@@ -95,7 +97,19 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setTextWithSig and clearRecordsWithSig consume the intent with ECDSA first and ask ERC-1271 only for an owner with code; no funds move through the resolver."
+  claims: "3dce9ad32066b43409574527c055f1db6ca2cd9ec2c069101df9abed9e01dc86"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setTextWithSig and clearRecordsWithSig consume the intent with ECDSA first and ask ERC-1271 only for an owner with code; no funds move through the resolver."
+  claims: "303f7b970f466eb6a52eebdaf9a3ded39d1be19db55f6842739855aa12ee23c8"
 related: []
 ---
 
@@ -128,3 +142,4 @@ setTextWithSig (line 95) and clearRecordsWithSig (line 126) call _consumeIntent 
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment filled from verified source and the contract's event history.
+- 2026-12-10: checked again and confirmed for issue #961, every check re-run at block 26,590,000.

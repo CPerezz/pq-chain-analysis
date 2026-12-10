@@ -2,7 +2,7 @@
 id: fallbackaggregator-4bd102a2-swap-auth-signer
 format: 2
 title: PancakeSwap fallback aggregator would trust ECDSA keys to sign swaps
-status: candidate
+status: confirmed
 severity: LOW
 justification: No signer is enabled, and a signature only lets an allowed caller route its own swap; LOW.
 category: quantum-exposure
@@ -155,7 +155,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Neither signer list has an entry, the owner allowlist gates the caller, and the signed swap only routes the caller's own funds."
+  claims: "2b3424b5f932419907f2bc5015112b5c4d33925ff1b8661675f9f46a84e2154f"
 related: []
 ---
 
@@ -190,3 +196,4 @@ Every swap entry point calls _checkCaller (Aggregator.sol, lines 239 to 393), wh
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment filled from verified source and the contract's event history.
+- 2026-12-10: checked again and confirmed for issue #961, every check re-run at block 26,590,000.

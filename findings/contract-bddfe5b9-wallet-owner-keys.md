@@ -2,7 +2,7 @@
 id: contract-bddfe5b9-wallet-owner-keys
 format: 2
 title: Avocado wallet moves its funds on its owner's ECDSA key alone
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: The owner's ECDSA key controls this wallet; MEDIUM as the owner can add a contract signer or move the funds.
 category: quantum-exposure
@@ -138,12 +138,32 @@ checks:
   for:
   - evidence-3
   - notes
+- id: delegate-1271
+  selector: '0x33bcd6304fc165ef0bb85bd5720bc677baae4ce7'
+  fn: isValidSignature(bytes32,bytes)
+  absent: true
+  says: the owner's delegate has no ERC-1271 answer
+  for:
+  - notes
+- id: owner-1271
+  call: '0x9f60699ce23f1ab86ec3e095b477ff79d4f409ad'
+  data: '0x1626ba7e1111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000410000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  reverts: true
+  says: asking the owner through ERC-1271 reverts, so the wallet's code branch gives no answer
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The wallet recovers a signer without code with ECDSA and asks a code signer through ERC-1271; the owner carries a 7702 delegation that answers no ERC-1271, and requiredSigners is 1."
+  claims: "ffec65415d5e617c663fc24bfc8f52c87af9469ab2a9dc001e43fb6ea5732eed"
 related:
 - avocado-1c48892f-wallet-owner-keys
 - contract-3b31f5ec-wallet-owner-keys
@@ -174,19 +194,17 @@ cast, castChainAgnostic and castAuthorized build an EIP-712 digest and call _ver
 
 - eth_getCode at block 26,590,000: 327 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- a 327-byte proxy: it delegatecalls the Avocado logic its code names, and no EIP-1967 impl, admin or beacon slot is set
 - owner() at block 26,590,000: 0x9f60699ce23f1ab86ec3e095b477ff79d4f409ad
 - Sourcify/Blockscout for 0xbddfe5b9cde12d562708fb1357c63c0e462de53d: not verified
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 - _avoImpl() gives the logic; the proxy keeps it in slot 0, outside EIP-1967, so proxy_of and upgradeable stay empty.
 - Ruled out under EIP-8151: a signer with code goes to ERC-1271, so moving to code does not lock this wallet.
 - Ruled out: a fixed gas amount on the recovery.
+- The owner's code is an EIP-7702 delegation to 0x33bcd6304fc165ef0bb85bd5720bc677baae4ce7; that delegate has no isValidSignature and the call reverts, so the wallet's code branch answers nothing while the delegation stands, and the delegation itself is authorised by the owner's key.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment filled from the verified source of the logic and the secondary, and the wallet's signer events.
-
-### Questions
-
-- What does the owner's delegate 0x33bcd6304fc165ef0bb85bd5720bc677baae4ce7 check in isValidSignature? Its code is not verified.
+- 2026-12-10: checked again and confirmed for issue #961, every check re-run at block 26,590,000.

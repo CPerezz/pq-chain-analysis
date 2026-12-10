@@ -2,7 +2,7 @@
 id: contract-4d4e2ba7-wallet-owner-keys
 format: 2
 title: Tokenbound account moves its assets on its NFT holder's ECDSA signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged holder key moves what this account holds; MEDIUM as the holder can move the NFT to a new account.
 category: quantum-exposure
@@ -129,7 +129,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The clone names token 1 of 0x6243dcb8, its holder has no code, and AccountV3.sol:211 recovers with ECDSA unless v is 0; the entry point then executes the validated call."
+  claims: "98cbee50d93e7bb433633f068129be2cf514b4f7cb1b6ba6e35705518ba50d41"
 related: []
 ---
 
@@ -153,7 +159,7 @@ validateUserOp (ERC4337Account.sol, line 43) and isValidSignature both call _isV
 
 - eth_getCode at block 26,590,000: 173 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- a 173-byte minimal clone: it delegatecalls the AccountV3 logic fixed in its first 45 bytes, so neither the account nor its logic has an upgrade function
 - owner() at block 26,590,000: 0xd497caa0cf49fafde636eaac80c1b7c4a9f4de97
 - Sourcify/Blockscout for 0x4d4e2ba77409a046c8ec8fd8b1a59addd3e12bd6: not verified
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
@@ -164,3 +170,4 @@ validateUserOp (ERC4337Account.sol, line 43) and isValidSignature both call _isV
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment filled from verified source and the contract's event history.
+- 2026-12-10: checked again and confirmed for issue #961, every check re-run at block 26,590,000.
