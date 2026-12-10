@@ -104,6 +104,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the impl is UUPS with a live owner without code and setOperator, and a real fill paid USDC out of the vault, so one operator replaces the check"
   claims: "168aa6850059d3c043f4ef3c2d032838a1518a6f726f2a18842db578e819e31b"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the impl is UUPS with a live owner without code and setOperator, and a real fill paid USDC out of the vault, so one operator replaces the check"
+  claims: "d1d4590f48f8ad7d42446a805836c72efbab4913873be628fd3f2d5f72e38b4a"
 related: []
 ---
 
