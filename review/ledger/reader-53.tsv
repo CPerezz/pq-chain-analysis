@@ -1,0 +1,200 @@
+at	key	who	step	outcome	detail
+2026-12-10T13:44:02Z	signature-rechecked|0xdfa6edae2ec0cf1d4a60542422724a48195a5071	reader-53	take		
+2026-12-10T13:44:02Z	wallet-owner-keys|0x01ae79014ae6a79b692cb47173d4f8b9d84de7c4	reader-53	take		
+2026-12-10T13:44:02Z	wallet-owner-keys|0x1a9e0ed039cd9f2f2fc972a714325e42b12d9c8e	reader-53	take		
+2026-12-10T13:44:02Z	wallet-owner-keys|0x50d2bd494c929bb255fcc9942e806e5c8c92edad	reader-53	take		
+2026-12-10T13:44:02Z	wallet-owner-keys|0xa712fc560cdb8f7055308c7f160d7450892c11c9	reader-53	take		
+2026-12-10T13:44:02Z	wallet-owner-keys|0xcc40d7299d0ec13aaa4e00cf8c7664a72a34ad22	reader-53	take		
+2026-12-10T13:45:57Z	wallet-owner-keys|0x50d2bd494c929bb255fcc9942e806e5c8c92edad	a-50d2bd49	author	finding	candidate MEDIUM PQ-12 as contract-50d2bd49-wallet-owner-keys
+2026-12-10T13:46:17Z	wallet-owner-keys|0x01ae79014ae6a79b692cb47173d4f8b9d84de7c4	a-01ae7901	author	finding	candidate MEDIUM PQ-12 as contract-01ae7901-wallet-owner-keys
+2026-12-10T13:46:22Z	wallet-owner-keys|0x1a9e0ed039cd9f2f2fc972a714325e42b12d9c8e	a-1a9e0ed0	author	finding	candidate MEDIUM PQ-12 as contract-1a9e0ed0-wallet-owner-keys
+2026-12-10T13:46:33Z	wallet-owner-keys|0xcc40d7299d0ec13aaa4e00cf8c7664a72a34ad22	a-cc40d729	author	finding	candidate MEDIUM PQ-12 as contract-cc40d729-wallet-owner-keys
+2026-12-10T13:46:55Z	signature-rechecked|0xdfa6edae2ec0cf1d4a60542422724a48195a5071	a-dfa6edae	author	finding	candidate CRITICAL PQ-15 as contract-dfa6edae-signature-rechecked
+2026-12-10T13:48:03Z	wallet-owner-keys|0xa712fc560cdb8f7055308c7f160d7450892c11c9	a-a712fc56	author	finding	candidate MEDIUM PQ-12 as contract-a712fc56-wallet-owner-keys
+2026-12-10T13:48:05Z	wallet-owner-keys|0x50d2bd494c929bb255fcc9942e806e5c8c92edad	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys (same code hash at the block): the author read this address's own state (owners, balance, nonce, use) and wrote the card; sheet read by the reader, card to be checked by verify_card.py.
+2026-12-10T13:48:07Z	wallet-owner-keys|0x01ae79014ae6a79b692cb47173d4f8b9d84de7c4	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys (same code hash at the block): the author read this address's own state (owners, balance, nonce, use) and wrote the card; sheet read by the reader, card to be checked by verify_card.py.
+2026-12-10T13:48:11Z	wallet-owner-keys|0x1a9e0ed039cd9f2f2fc972a714325e42b12d9c8e	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys (same code hash at the block): the author read this address's own state (owners, balance, nonce, use) and wrote the card; sheet read by the reader, card to be checked by verify_card.py.
+2026-12-10T13:48:15Z	wallet-owner-keys|0xcc40d7299d0ec13aaa4e00cf8c7664a72a34ad22	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys (same code hash at the block): the author read this address's own state (owners, balance, nonce, use) and wrote the card; sheet read by the reader, card to be checked by verify_card.py.
+2026-12-10T13:48:18Z	signature-rechecked|0xdfa6edae2ec0cf1d4a60542422724a48195a5071	reader-53	reader	trusted	Wave-5 copy of channelmanager-bf2aeab0-signature-rechecked, but this deployment's code differs (code hash, library, one more selector): the card rests on this bytecode and keeps its open question (hub comparison and replacement path) as a candidate; sheet read by the reader, card to be checked by verify_card.py.
+2026-12-10T13:49:11Z	wallet-owner-keys|0x277b52f37b83c329b55c583a24dd96c693c5d119	reader-53	take		
+2026-12-10T13:49:11Z	wallet-owner-keys|0x27f97020500124548aa8504e5dc776a19b3ce6a7	reader-53	take		
+2026-12-10T13:49:11Z	wallet-owner-keys|0x29b3856eafdb35ec8aaa5d84f0178837e2ce20a1	reader-53	take		
+2026-12-10T13:49:11Z	wallet-owner-keys|0x337ad9a11a89b7177a231e8a1e352d181c3d69d4	reader-53	take		
+2026-12-10T13:49:11Z	wallet-owner-keys|0x412a579d2a25ebf21cb2337dd20286644e1f66bc	reader-53	take		
+2026-12-10T13:49:11Z	wallet-owner-keys|0x7e2c4f33171684242d84734c9f4673801a0b7869	reader-53	take		
+2026-12-10T13:49:11Z	wallet-owner-keys|0x9ea821bc211f902fe82505d67bc8b19c7bcf575c	reader-53	take		
+2026-12-10T13:49:11Z	wallet-owner-keys|0xcd4cde3e4032230dc659a082724b0a88f4151fa0	reader-53	take		
+2026-12-10T13:49:11Z	wallet-owner-keys|0xd6441fad180d2f939be0389275deaa23e5037ffe	reader-53	take		
+2026-12-10T13:49:11Z	wallet-owner-keys|0xe14e3cf9813dc3cf74e35b13d487312a396880bd	reader-53	take		
+2026-12-10T13:49:11Z	wallet-owner-keys|0xe99127b5f02e4840c02688d3bba4cb051bcdd47d	reader-53	take		
+2026-12-10T13:49:11Z	wallet-owner-keys|0xee9bca9bbd54b1b8446ab10ca2007a47f4466b3f	reader-53	take		
+2026-12-10T13:52:33Z	wallet-owner-keys|0x9ea821bc211f902fe82505d67bc8b19c7bcf575c	a-9ea821bc	author	finding	candidate MEDIUM PQ-12 as contract-9ea821bc-wallet-owner-keys
+2026-12-10T13:52:40Z	wallet-owner-keys|0x29b3856eafdb35ec8aaa5d84f0178837e2ce20a1	a-29b3856e	author	finding	candidate MEDIUM PQ-12 as contract-29b3856e-wallet-owner-keys
+2026-12-10T13:52:46Z	wallet-owner-keys|0x277b52f37b83c329b55c583a24dd96c693c5d119	a-277b52f3	author	finding	candidate MEDIUM PQ-12 as contract-277b52f3-wallet-owner-keys
+2026-12-10T13:52:46Z	wallet-owner-keys|0xee9bca9bbd54b1b8446ab10ca2007a47f4466b3f	a-ee9bca9b	author	finding	candidate MEDIUM PQ-12 as contract-ee9bca9b-wallet-owner-keys
+2026-12-10T13:52:50Z	wallet-owner-keys|0xe99127b5f02e4840c02688d3bba4cb051bcdd47d	a-e99127b5	author	finding	candidate MEDIUM PQ-12 as contract-e99127b5-wallet-owner-keys
+2026-12-10T13:52:58Z	wallet-owner-keys|0x7e2c4f33171684242d84734c9f4673801a0b7869	a-7e2c4f33	author	finding	candidate MEDIUM PQ-12 as contract-7e2c4f33-wallet-owner-keys
+2026-12-10T13:53:05Z	wallet-owner-keys|0xd6441fad180d2f939be0389275deaa23e5037ffe	a-d6441fad	author	finding	candidate MEDIUM PQ-12 as contract-d6441fad-wallet-owner-keys
+2026-12-10T13:53:07Z	wallet-owner-keys|0x412a579d2a25ebf21cb2337dd20286644e1f66bc	a-412a579d	author	finding	candidate MEDIUM PQ-12 as contract-412a579d-wallet-owner-keys
+2026-12-10T13:53:08Z	wallet-owner-keys|0xcd4cde3e4032230dc659a082724b0a88f4151fa0	a-cd4cde3e	author	finding	candidate MEDIUM PQ-12 as contract-cd4cde3e-wallet-owner-keys
+2026-12-10T13:53:12Z	wallet-owner-keys|0x337ad9a11a89b7177a231e8a1e352d181c3d69d4	a-337ad9a1	author	finding	candidate MEDIUM PQ-12 as contract-337ad9a1-wallet-owner-keys
+2026-12-10T13:53:14Z	wallet-owner-keys|0xe14e3cf9813dc3cf74e35b13d487312a396880bd	a-e14e3cf9	author	finding	candidate MEDIUM PQ-12 as contract-e14e3cf9-wallet-owner-keys
+2026-12-10T13:53:18Z	wallet-owner-keys|0x27f97020500124548aa8504e5dc776a19b3ce6a7	a-27f97020	author	finding	candidate MEDIUM PQ-12 as contract-27f97020-wallet-owner-keys
+2026-12-10T13:53:27Z	rotate-signer-before-migrating|0x15d869a5a117480ff219d6dc62a42c794cbaccba	reader-53	take		
+2026-12-10T13:53:27Z	rotate-signer-before-migrating|0x27f7f0a35aa4ab475df7622fa2ab6e2bc6e14f76	reader-53	take		
+2026-12-10T13:53:27Z	rotate-signer-before-migrating|0x2f9244a5c00320592d80d077d16ce2033f7231b1	reader-53	take		
+2026-12-10T13:53:27Z	rotate-signer-before-migrating|0x454bc12c00ad723f93d7c79cdc0e97b5f9ca5ec1	reader-53	take		
+2026-12-10T13:53:27Z	rotate-signer-before-migrating|0x457adb2c68214d7dd2d1e89fcc10e4cce27e2608	reader-53	take		
+2026-12-10T13:53:27Z	rotate-signer-before-migrating|0x5772e60d62f0d670d0523d516cd47419fe832e47	reader-53	take		
+2026-12-10T13:53:27Z	rotate-signer-before-migrating|0x60330141cf5911c14cdb400b7ad400b3c3dfdc7a	reader-53	take		
+2026-12-10T13:53:27Z	rotate-signer-before-migrating|0x9a1de53c14215272ae4dcfe35a650fd7151dc403	reader-53	take		
+2026-12-10T13:53:27Z	rotate-signer-before-migrating|0xb0b929571985d6bb8d0cf6d18faf14f0c6f0e276	reader-53	take		
+2026-12-10T13:53:27Z	rotate-signer-before-migrating|0xbfb3b7390eab60705e3689dc1f971ac59326f123	reader-53	take		
+2026-12-10T13:53:27Z	rotate-signer-before-migrating|0xc25ee4ab32e412a4c0972dce8e093bddae6d14ce	reader-53	take		
+2026-12-10T13:53:27Z	rotate-signer-before-migrating|0xdc206fda0b55dbf109e93937c31394fc20c980b7	reader-53	take		
+2026-12-10T13:53:27Z	rotate-signer-before-migrating|0xde5319ff7aa503a412770c3d41bd27cf2afd0d6f	reader-53	take		
+2026-12-10T13:53:27Z	rotate-signer-before-migrating|0xeb72e4df998c9435a4cb44020faf18e101648fc6	reader-53	take		
+2026-12-10T13:53:27Z	rotate-signer-before-migrating|0xf014ef13a3e0372582f44a667e144a4f2e439ea7	reader-53	take		
+2026-12-10T13:53:27Z	rotate-signer-before-migrating|0xfff71b0b66f076c60fa2f176a34a6ea709ccf21b	reader-53	take		
+2026-12-10T13:53:27Z	sender-gas-limits|0x006cd14f36f65ecbb29b2519ccbe63a0dc8549f2	reader-53	take		
+2026-12-10T13:53:27Z	signed-shortcut-lost|0x1402c1caa002354fc2c4a4cd2b4045a5b9625ef3	reader-53	take		
+2026-12-10T13:53:27Z	wallet-owner-keys|0x1d34c51825d6ad8d1f086d00ea884da564da9897	reader-53	take		
+2026-12-10T13:53:27Z	wallet-owner-keys|0x2c3be4462514aa0baac99086dbdb701b23882dee	reader-53	take		
+2026-12-10T13:53:27Z	wallet-owner-keys|0x846aec1b2ebe6f05d61ae9bf91fc127c9918ea4b	reader-53	take		
+2026-12-10T13:53:27Z	wallet-owner-keys|0xa575e736f8140a3ca3d336e593e99f369a1ca31e	reader-53	take		
+2026-12-10T13:53:27Z	wallet-owner-keys|0xd571681b53887b5f1eb48f074a9e3eeda03e3ca0	reader-53	take		
+2026-12-10T13:53:27Z	wallet-owner-keys|0xf0b90ad9ff99cb3e2dde691a2c25317ed31bcaff	reader-53	take		
+2026-12-10T13:54:07Z	wallet-owner-keys|0xa712fc560cdb8f7055308c7f160d7450892c11c9	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T13:54:09Z	wallet-owner-keys|0xcd4cde3e4032230dc659a082724b0a88f4151fa0	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T13:54:11Z	wallet-owner-keys|0xee9bca9bbd54b1b8446ab10ca2007a47f4466b3f	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T13:54:13Z	wallet-owner-keys|0x412a579d2a25ebf21cb2337dd20286644e1f66bc	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T13:54:19Z	wallet-owner-keys|0xe14e3cf9813dc3cf74e35b13d487312a396880bd	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T13:54:29Z	wallet-owner-keys|0x7e2c4f33171684242d84734c9f4673801a0b7869	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T13:54:34Z	wallet-owner-keys|0xd6441fad180d2f939be0389275deaa23e5037ffe	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T13:54:43Z	wallet-owner-keys|0xe99127b5f02e4840c02688d3bba4cb051bcdd47d	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T13:55:01Z	wallet-owner-keys|0x29b3856eafdb35ec8aaa5d84f0178837e2ce20a1	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T13:55:13Z	wallet-owner-keys|0x277b52f37b83c329b55c583a24dd96c693c5d119	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T13:55:22Z	wallet-owner-keys|0x27f97020500124548aa8504e5dc776a19b3ce6a7	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T13:55:29Z	wallet-owner-keys|0x337ad9a11a89b7177a231e8a1e352d181c3d69d4	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T13:55:34Z	wallet-owner-keys|0x9ea821bc211f902fe82505d67bc8b19c7bcf575c	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:00:51Z	signed-shortcut-lost|0x1402c1caa002354fc2c4a4cd2b4045a5b9625ef3	a-1402c1ca	author	finding	confirmed INFORMATIONAL PQ-19 as gvault-1402c1ca-signed-shortcut-lost
+2026-12-10T14:01:03Z	wallet-owner-keys|0x1d34c51825d6ad8d1f086d00ea884da564da9897	a-1d34c518	author	finding	candidate MEDIUM PQ-12 as contract-1d34c518-wallet-owner-keys
+2026-12-10T14:01:09Z	wallet-owner-keys|0xa575e736f8140a3ca3d336e593e99f369a1ca31e	a-a575e736	author	finding	candidate MEDIUM PQ-12 as contract-a575e736-wallet-owner-keys
+2026-12-10T14:01:09Z	wallet-owner-keys|0xf0b90ad9ff99cb3e2dde691a2c25317ed31bcaff	a-f0b90ad9	author	finding	candidate MEDIUM PQ-12 as contract-f0b90ad9-wallet-owner-keys
+2026-12-10T14:01:13Z	rotate-signer-before-migrating|0x27f7f0a35aa4ab475df7622fa2ab6e2bc6e14f76	a-27f7f0a3	author	question	question
+2026-12-10T14:01:16Z	wallet-owner-keys|0x2c3be4462514aa0baac99086dbdb701b23882dee	a-2c3be446	author	finding	candidate MEDIUM PQ-12 as contract-2c3be446-wallet-owner-keys
+2026-12-10T14:01:18Z	rotate-signer-before-migrating|0xb0b929571985d6bb8d0cf6d18faf14f0c6f0e276	a-b0b92957	author	finding	candidate INFORMATIONAL PQ-17 as contract-b0b92957-rotate-signer-before-migrating
+2026-12-10T14:01:20Z	rotate-signer-before-migrating|0x457adb2c68214d7dd2d1e89fcc10e4cce27e2608	a-457adb2c	author	finding	candidate INFORMATIONAL PQ-17 as contract-457adb2c-rotate-signer-before-migrating
+2026-12-10T14:01:26Z	rotate-signer-before-migrating|0x5772e60d62f0d670d0523d516cd47419fe832e47	a-5772e60d	author	finding	candidate INFORMATIONAL PQ-17 as contract-5772e60d-rotate-signer-before-migrating
+2026-12-10T14:01:35Z	rotate-signer-before-migrating|0xf014ef13a3e0372582f44a667e144a4f2e439ea7	a-f014ef13	author	finding	candidate INFORMATIONAL PQ-17 as contract-f014ef13-rotate-signer-before-migrating
+2026-12-10T14:01:36Z	rotate-signer-before-migrating|0x2f9244a5c00320592d80d077d16ce2033f7231b1	a-2f9244a5	author	finding	candidate INFORMATIONAL PQ-17 as contract-2f9244a5-rotate-signer-before-migrating
+2026-12-10T14:01:36Z	rotate-signer-before-migrating|0xde5319ff7aa503a412770c3d41bd27cf2afd0d6f	a-de5319ff	author	finding	candidate INFORMATIONAL PQ-17 as contract-de5319ff-rotate-signer-before-migrating
+2026-12-10T14:01:38Z	rotate-signer-before-migrating|0x60330141cf5911c14cdb400b7ad400b3c3dfdc7a	a-60330141	author	finding	candidate INFORMATIONAL PQ-17 as contract-60330141-rotate-signer-before-migrating
+2026-12-10T14:01:45Z	wallet-owner-keys|0x846aec1b2ebe6f05d61ae9bf91fc127c9918ea4b	a-846aec1b	author	finding	candidate MEDIUM PQ-12 as contract-846aec1b-wallet-owner-keys
+2026-12-10T14:01:47Z	rotate-signer-before-migrating|0x15d869a5a117480ff219d6dc62a42c794cbaccba	a-15d869a5	author	finding	candidate INFORMATIONAL PQ-17 as contract-15d869a5-rotate-signer-before-migrating
+2026-12-10T14:01:51Z	rotate-signer-before-migrating|0xbfb3b7390eab60705e3689dc1f971ac59326f123	a-bfb3b739	author	finding	candidate INFORMATIONAL PQ-17 as contract-bfb3b739-rotate-signer-before-migrating
+2026-12-10T14:01:51Z	rotate-signer-before-migrating|0xc25ee4ab32e412a4c0972dce8e093bddae6d14ce	a-c25ee4ab	author	finding	candidate INFORMATIONAL PQ-17 as contract-c25ee4ab-rotate-signer-before-migrating
+2026-12-10T14:01:53Z	rotate-signer-before-migrating|0x454bc12c00ad723f93d7c79cdc0e97b5f9ca5ec1	a-454bc12c	author	finding	candidate INFORMATIONAL PQ-17 as contract-454bc12c-rotate-signer-before-migrating
+2026-12-10T14:01:55Z	rotate-signer-before-migrating|0xeb72e4df998c9435a4cb44020faf18e101648fc6	a-eb72e4df	author	finding	candidate INFORMATIONAL PQ-17 as contract-eb72e4df-rotate-signer-before-migrating
+2026-12-10T14:01:56Z	wallet-owner-keys|0xd571681b53887b5f1eb48f074a9e3eeda03e3ca0	a-d571681b	author	finding	candidate MEDIUM PQ-12 as contract-d571681b-wallet-owner-keys
+2026-12-10T14:02:00Z	rotate-signer-before-migrating|0xdc206fda0b55dbf109e93937c31394fc20c980b7	a-dc206fda	author	finding	candidate INFORMATIONAL PQ-17 as contract-dc206fda-rotate-signer-before-migrating
+2026-12-10T14:02:28Z	sender-gas-limits|0x006cd14f36f65ecbb29b2519ccbe63a0dc8549f2	a-006cd14f	author	finding	candidate LOW PQ-18 as contract-006cd14f-sender-gas-limits
+2026-12-10T14:02:32Z	wallet-owner-keys|0x846aec1b2ebe6f05d61ae9bf91fc127c9918ea4b	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:02:33Z	wallet-owner-keys|0xd571681b53887b5f1eb48f074a9e3eeda03e3ca0	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:02:34Z	wallet-owner-keys|0xa575e736f8140a3ca3d336e593e99f369a1ca31e	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:02:34Z	wallet-owner-keys|0xf0b90ad9ff99cb3e2dde691a2c25317ed31bcaff	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:02:35Z	wallet-owner-keys|0x2c3be4462514aa0baac99086dbdb701b23882dee	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:02:36Z	signed-shortcut-lost|0x1402c1caa002354fc2c4a4cd2b4045a5b9625ef3	reader-53	reader	trusted	Wave-5 copy of gvault-4d9c9760-signed-shortcut-lost: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:02:36Z	wallet-owner-keys|0x1d34c51825d6ad8d1f086d00ea884da564da9897	reader-53	reader	trusted	Wave-5 copy of contract-40f9f920-wallet-owner-keys: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:02:37Z	rotate-signer-before-migrating|0x15d869a5a117480ff219d6dc62a42c794cbaccba	reader-53	reader	trusted	Wave-5 copy of contract-0f8dd218-rotate-signer-before-migrating: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:02:38Z	rotate-signer-before-migrating|0x60330141cf5911c14cdb400b7ad400b3c3dfdc7a	reader-53	reader	trusted	Wave-5 copy of contract-0f8dd218-rotate-signer-before-migrating: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:02:38Z	rotate-signer-before-migrating|0xeb72e4df998c9435a4cb44020faf18e101648fc6	reader-53	reader	trusted	Wave-5 copy of contract-0f8dd218-rotate-signer-before-migrating: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:02:39Z	rotate-signer-before-migrating|0xde5319ff7aa503a412770c3d41bd27cf2afd0d6f	reader-53	reader	trusted	Wave-5 copy of contract-0f8dd218-rotate-signer-before-migrating: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:02:40Z	rotate-signer-before-migrating|0x454bc12c00ad723f93d7c79cdc0e97b5f9ca5ec1	reader-53	reader	trusted	Wave-5 copy of contract-0f8dd218-rotate-signer-before-migrating: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:02:41Z	rotate-signer-before-migrating|0xbfb3b7390eab60705e3689dc1f971ac59326f123	reader-53	reader	trusted	Wave-5 copy of contract-0f8dd218-rotate-signer-before-migrating: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:02:42Z	rotate-signer-before-migrating|0xb0b929571985d6bb8d0cf6d18faf14f0c6f0e276	reader-53	reader	trusted	Wave-5 copy of contract-0f8dd218-rotate-signer-before-migrating: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:02:43Z	rotate-signer-before-migrating|0xdc206fda0b55dbf109e93937c31394fc20c980b7	reader-53	reader	trusted	Wave-5 copy of contract-0f8dd218-rotate-signer-before-migrating: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:02:44Z	rotate-signer-before-migrating|0x2f9244a5c00320592d80d077d16ce2033f7231b1	reader-53	reader	trusted	Wave-5 copy of contract-0f8dd218-rotate-signer-before-migrating: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:02:44Z	rotate-signer-before-migrating|0x457adb2c68214d7dd2d1e89fcc10e4cce27e2608	reader-53	reader	trusted	Wave-5 copy of contract-0f8dd218-rotate-signer-before-migrating: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:02:45Z	rotate-signer-before-migrating|0x5772e60d62f0d670d0523d516cd47419fe832e47	reader-53	reader	trusted	Wave-5 copy of contract-0f8dd218-rotate-signer-before-migrating: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:02:47Z	rotate-signer-before-migrating|0xc25ee4ab32e412a4c0972dce8e093bddae6d14ce	reader-53	reader	trusted	Wave-5 copy of contract-0f8dd218-rotate-signer-before-migrating: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:02:48Z	rotate-signer-before-migrating|0x9a1de53c14215272ae4dcfe35a650fd7151dc403	a-9a1de53c	author	finding	candidate INFORMATIONAL PQ-17 as contract-9a1de53c-rotate-signer-before-migrating
+2026-12-10T14:02:48Z	rotate-signer-before-migrating|0xf014ef13a3e0372582f44a667e144a4f2e439ea7	reader-53	reader	trusted	Wave-5 copy of contract-0f8dd218-rotate-signer-before-migrating: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:03:09Z	rotate-signer-before-migrating|0xfff71b0b66f076c60fa2f176a34a6ea709ccf21b	a-fff71b0b	author	finding	candidate INFORMATIONAL PQ-17 as contract-fff71b0b-rotate-signer-before-migrating
+2026-12-10T14:03:28Z	sender-gas-limits|0x006cd14f36f65ecbb29b2519ccbe63a0dc8549f2	reader-53	reader	trusted	Wave-5 copy of multisig-0068c20b-sender-gas-limits: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:03:29Z	rotate-signer-before-migrating|0x9a1de53c14215272ae4dcfe35a650fd7151dc403	reader-53	reader	trusted	Wave-5 copy of contract-0f8dd218-rotate-signer-before-migrating: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:03:30Z	rotate-signer-before-migrating|0xfff71b0b66f076c60fa2f176a34a6ea709ccf21b	reader-53	reader	trusted	Wave-5 copy of contract-0f8dd218-rotate-signer-before-migrating: the author read this address's own state (code, owners or signers, holdings, use) and wrote the card; the reader read the sheet; the card is checked by verify_card.py before it is filed.
+2026-12-10T14:03:43Z	rotate-signer-before-migrating|0x27f7f0a35aa4ab475df7622fa2ab6e2bc6e14f76	r-27f7f0a3	refuter	unsure	the question is honestly narrowed but no re-runnable check can settle it: roles cannot be listed without a candidate signer
+2026-12-10T14:04:06Z	rotate-signer-before-migrating|0x27f7f0a35aa4ab475df7622fa2ab6e2bc6e14f76	reader-53	reader	question	Wave-5 copy of the rotate-signer parent: this vault's own security scheme refuses signatures from both roles the author could read (the bot's scheme-wide role and the owner's per-vault role), unlike the parent's vault; whether another role accepts is not on record (assignRole emits no event). The refuter agrees the question is honestly narrowed and nothing settles it. Left open for the owners.
+2026-12-10T14:05:39Z	rotate-signer-before-migrating|0x2e69797d37e888d62974a1ffa20816a5f55f898d	reader-53	take		
+2026-12-10T14:05:39Z	rotate-signer-before-migrating|0x79630c1fd0f72cdc50075fcdd0c9af4e09e510ae	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x0b87df21f2e093f779f846fe388d9688c343d5e7	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x0faf1d2d3ced330824de3b8200fc8dc6e397850d	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x119dd7daff816f29d7ee47596ae5e4bdc4299165	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x170d847a8320f3b6a77ee15b0cae430e3ec933a0	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x1ce66c52c36757daf6551edc04800a0ec9983a09	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x1d25bd8abfeb1d6517cc21beca20b5cd2df8247c	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x38ea452219524bb87e18de1c24d3bb59510bd783	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x3c19d9f2df0e25c077a637692da2337d51daf8b7	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x3d99935c992cb9fb9d86acf9082aacf1bd5bcae4	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x430ebff5e3e80a6c58e7e6ada1d90f5c28aa116d	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x473693ecdad05f5002ff5f63880cfa5901fb50e8	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x4db99b79361f98865230f5702de024c69f629fec	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x52df6b703eaff824a07df74723882d0dc65cc2e5	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x669abe85f96a9e3b34723f7be9bc6f250abc0cc1	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x82c40e07277ebb92935f79ce92268f80ddc7cab4	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x83b3896ec36cb20cfb430fcfe8da23d450dd09b5	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x86b495e4cb00ab18ad94bfd7920479cc79e8ebfe	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x8c6564ad2f1728a0e024dbdbfe8108680b909008	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x9e85df2b42b2ae5e666d7263ed81a744a534bf1f	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0x9fbc367b9bb966a2a537989817a088afcaffdc4c	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0xa572d137666dcbadfa47c3fc41f15e90134c618c	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0xc60a7e21a6753ed4305c93034607009faec2a5f3	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0xdf0770df86a8034b3efef0a1bb3c889b8332ff56	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0xe8f55368c82d38bbbbdb5533e7f56afc2e978cc2	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0xf82c626e99c68e7af81f4e6afc8cd25ca13702db	reader-53	take		
+2026-12-10T14:05:39Z	signed-shortcut-lost|0xfa0f307783ac21c39e939acff795e27b650f6e68	reader-53	take		
+2026-12-10T14:05:39Z	wallets-fixed-signers|0x8b1e9a5f6ba7496948d6d2902938188d2cb2a6c1	reader-53	take		
+2026-12-10T14:05:39Z	wallets-fixed-signers|0x949973c1c43ac65343b1c78ab9e1368d5fafe904	reader-53	take		
+2026-12-10T14:06:27Z	signature-rechecked|0xdfa6edae2ec0cf1d4a60542422724a48195a5071	reader-53	requeue		Card reviewer rejected the draft as unproven (this deployment's code differs from the parent's; the hub comparison and the missing replacement path are not shown); a fresh author rereads from feedback.md.
+2026-12-10T14:06:28Z	signature-rechecked|0xdfa6edae2ec0cf1d4a60542422724a48195a5071	reader-53	take		
+2026-12-10T14:07:23Z	rotate-signer-before-migrating|0x15d869a5a117480ff219d6dc62a42c794cbaccba	reader-53	file	trusted	findings/contract-15d869a5-rotate-signer-before-migrating.md
+2026-12-10T14:07:23Z	rotate-signer-before-migrating|0x2f9244a5c00320592d80d077d16ce2033f7231b1	reader-53	file	trusted	findings/contract-2f9244a5-rotate-signer-before-migrating.md
+2026-12-10T14:07:23Z	rotate-signer-before-migrating|0x454bc12c00ad723f93d7c79cdc0e97b5f9ca5ec1	reader-53	file	trusted	findings/contract-454bc12c-rotate-signer-before-migrating.md
+2026-12-10T14:07:23Z	rotate-signer-before-migrating|0x457adb2c68214d7dd2d1e89fcc10e4cce27e2608	reader-53	file	trusted	findings/contract-457adb2c-rotate-signer-before-migrating.md
+2026-12-10T14:07:23Z	rotate-signer-before-migrating|0x5772e60d62f0d670d0523d516cd47419fe832e47	reader-53	file	trusted	findings/contract-5772e60d-rotate-signer-before-migrating.md
+2026-12-10T14:07:23Z	rotate-signer-before-migrating|0x60330141cf5911c14cdb400b7ad400b3c3dfdc7a	reader-53	file	trusted	findings/contract-60330141-rotate-signer-before-migrating.md
+2026-12-10T14:07:23Z	rotate-signer-before-migrating|0x9a1de53c14215272ae4dcfe35a650fd7151dc403	reader-53	file	trusted	findings/contract-9a1de53c-rotate-signer-before-migrating.md
+2026-12-10T14:07:23Z	rotate-signer-before-migrating|0xb0b929571985d6bb8d0cf6d18faf14f0c6f0e276	reader-53	file	trusted	findings/contract-b0b92957-rotate-signer-before-migrating.md
+2026-12-10T14:07:23Z	rotate-signer-before-migrating|0xbfb3b7390eab60705e3689dc1f971ac59326f123	reader-53	file	trusted	findings/contract-bfb3b739-rotate-signer-before-migrating.md
+2026-12-10T14:07:23Z	rotate-signer-before-migrating|0xc25ee4ab32e412a4c0972dce8e093bddae6d14ce	reader-53	file	trusted	findings/contract-c25ee4ab-rotate-signer-before-migrating.md
+2026-12-10T14:07:23Z	rotate-signer-before-migrating|0xdc206fda0b55dbf109e93937c31394fc20c980b7	reader-53	file	trusted	findings/contract-dc206fda-rotate-signer-before-migrating.md
+2026-12-10T14:07:23Z	rotate-signer-before-migrating|0xde5319ff7aa503a412770c3d41bd27cf2afd0d6f	reader-53	file	trusted	findings/contract-de5319ff-rotate-signer-before-migrating.md
+2026-12-10T14:07:23Z	rotate-signer-before-migrating|0xeb72e4df998c9435a4cb44020faf18e101648fc6	reader-53	file	trusted	findings/contract-eb72e4df-rotate-signer-before-migrating.md
+2026-12-10T14:07:23Z	rotate-signer-before-migrating|0xf014ef13a3e0372582f44a667e144a4f2e439ea7	reader-53	file	trusted	findings/contract-f014ef13-rotate-signer-before-migrating.md
+2026-12-10T14:07:23Z	rotate-signer-before-migrating|0xfff71b0b66f076c60fa2f176a34a6ea709ccf21b	reader-53	file	trusted	findings/contract-fff71b0b-rotate-signer-before-migrating.md
+2026-12-10T14:07:23Z	sender-gas-limits|0x006cd14f36f65ecbb29b2519ccbe63a0dc8549f2	reader-53	file	trusted	findings/contract-006cd14f-sender-gas-limits.md
+2026-12-10T14:07:23Z	signed-shortcut-lost|0x1402c1caa002354fc2c4a4cd2b4045a5b9625ef3	reader-53	file	trusted	findings/gvault-1402c1ca-signed-shortcut-lost.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0x01ae79014ae6a79b692cb47173d4f8b9d84de7c4	reader-53	file	trusted	findings/contract-01ae7901-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0x1a9e0ed039cd9f2f2fc972a714325e42b12d9c8e	reader-53	file	trusted	findings/contract-1a9e0ed0-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0x1d34c51825d6ad8d1f086d00ea884da564da9897	reader-53	file	trusted	findings/contract-1d34c518-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0x277b52f37b83c329b55c583a24dd96c693c5d119	reader-53	file	trusted	findings/contract-277b52f3-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0x27f97020500124548aa8504e5dc776a19b3ce6a7	reader-53	file	trusted	findings/contract-27f97020-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0x29b3856eafdb35ec8aaa5d84f0178837e2ce20a1	reader-53	file	trusted	findings/contract-29b3856e-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0x2c3be4462514aa0baac99086dbdb701b23882dee	reader-53	file	trusted	findings/contract-2c3be446-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0x337ad9a11a89b7177a231e8a1e352d181c3d69d4	reader-53	file	trusted	findings/contract-337ad9a1-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0x412a579d2a25ebf21cb2337dd20286644e1f66bc	reader-53	file	trusted	findings/contract-412a579d-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0x50d2bd494c929bb255fcc9942e806e5c8c92edad	reader-53	file	trusted	findings/contract-50d2bd49-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0x7e2c4f33171684242d84734c9f4673801a0b7869	reader-53	file	trusted	findings/contract-7e2c4f33-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0x846aec1b2ebe6f05d61ae9bf91fc127c9918ea4b	reader-53	file	trusted	findings/contract-846aec1b-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0x9ea821bc211f902fe82505d67bc8b19c7bcf575c	reader-53	file	trusted	findings/contract-9ea821bc-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0xa575e736f8140a3ca3d336e593e99f369a1ca31e	reader-53	file	trusted	findings/contract-a575e736-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0xa712fc560cdb8f7055308c7f160d7450892c11c9	reader-53	file	trusted	findings/contract-a712fc56-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0xcc40d7299d0ec13aaa4e00cf8c7664a72a34ad22	reader-53	file	trusted	findings/contract-cc40d729-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0xcd4cde3e4032230dc659a082724b0a88f4151fa0	reader-53	file	trusted	findings/contract-cd4cde3e-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0xd571681b53887b5f1eb48f074a9e3eeda03e3ca0	reader-53	file	trusted	findings/contract-d571681b-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0xd6441fad180d2f939be0389275deaa23e5037ffe	reader-53	file	trusted	findings/contract-d6441fad-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0xe14e3cf9813dc3cf74e35b13d487312a396880bd	reader-53	file	trusted	findings/contract-e14e3cf9-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0xe99127b5f02e4840c02688d3bba4cb051bcdd47d	reader-53	file	trusted	findings/contract-e99127b5-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0xee9bca9bbd54b1b8446ab10ca2007a47f4466b3f	reader-53	file	trusted	findings/contract-ee9bca9b-wallet-owner-keys.md
+2026-12-10T14:07:23Z	wallet-owner-keys|0xf0b90ad9ff99cb3e2dde691a2c25317ed31bcaff	reader-53	file	trusted	findings/contract-f0b90ad9-wallet-owner-keys.md
