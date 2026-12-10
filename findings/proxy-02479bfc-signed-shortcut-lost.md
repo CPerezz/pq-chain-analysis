@@ -13,7 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x02479bfc7dce53a02e26fe7baea45a0852cb0909'
-  name: Proxy
+  name: GnosisSafe
   code: verified
   code_url: https://etherscan.io/address/0x6851d6fdfafd08c0295c392436245e5bc78b0185#code
   proxy_of: '0x6851d6fdfafd08c0295c392436245e5bc78b0185'
@@ -259,6 +259,12 @@ reviews:
     once, and Claude scoped the justification through submit (a real transaction of this code fails under EIP-8151
     alone: the separate row sender-gas-limits|0x02479bfc, to be linked). A fourth refuter agrees; sheet read by
     Claude.'
+- who: "parithosh:01a257ba-645f, Claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; name is the Safe singleton GnosisSafe, verified on Sourcify or Blockscout (#1173)"
+  claims: "045bf6750aa4c066a29fefc6bc240f6dc07f5d8ffd2a2b175f99a82597093037"
 related: []
 ---
 
@@ -293,3 +299,4 @@ The address is a Safe proxy: its fallback delegate-calls the master copy in slot
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: name is the singleton's verified name (GnosisSafe), #1173.
