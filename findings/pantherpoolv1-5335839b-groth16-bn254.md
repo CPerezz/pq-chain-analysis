@@ -99,7 +99,7 @@ checks:
   line: 2
   has: "Panther Protocol Foundation"
   says: "the source names the Panther Protocol Foundation"
-  for: [notes]
+  for: [notes, project]
 - id: vk-from-bytecode
   source: "0x90927ee177a38ef7a79b26d71e1a66d548f69f42"
   file: "contracts/contracts/protocol/v1/verifier/VerifyingKeyProvider.sol"
@@ -126,6 +126,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: main and swapZAsset require a Groth16 pairing check on 0x08 (Verifier 39-49, EllipticCurveMath 105) before vault unlocks; node: diamondCut is routed and passes only for owner Safe"
   claims: "2ec1ac1b6a401dc44b7ac7769403f7bb6a26708e7a24a9ab7d9a8526180c0151"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project: panther-protocol` is now backed by the existing `team` source check (line 2: \"Panther Protocol Foundation\"), which re-runs ok at the block."
+  claims: "ce46a0f61e4a99ebc3444b9b31f5155b74fbf8785905dc4fbda1a3db28f23401"
 related: []
 ---
 
@@ -157,6 +163,7 @@ PantherPoolV1 is an EIP-2535 diamond. main (ZTransaction 76-180, selector 0xf160
 
 ### History
 
+- 2026-12-09: team name checked for #926: `project` is now backed by the source check quoted above.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
 - 2026-12-09: checked for #681 by CPerezz:01a257f1; closed the open question: each circuit id is the address of a

@@ -113,6 +113,7 @@ checks:
   says: the source describes itself as Fluid's permission gate
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -142,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 17 of permissionGate/main.sol in the verified source reads \"Permissioned Fluid permission gate\"; Fluid's"
   claims: "a8d8360ae0836c9b5fb9d31d5617288212082e559e4bd147ffb83908ef28d86b"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fluid: main.sol:17 reads \"Permissioned Fluid permission gate\"; all 9 checks and the header facts hold on the node"
+  claims: "d1b2669d8b1a914beee1253ee9b328efc851f6a231234e922ae699e0466dcb21"
 related: []
 ---
 

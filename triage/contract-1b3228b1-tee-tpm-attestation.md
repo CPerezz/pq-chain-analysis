@@ -204,6 +204,18 @@ checks:
   has: "} else if (key.algo == TPMConstants.TPM_ALG_ECC) { // Validate signature scheme is ECDSA if (sigAlgo.scheme == TPMConstants.TPM_ALG_ECDSA && key.params == TPMConstants.TPM_ECC_NIST_P256) { // Decode DER-encoded ECDSA signature into r and s components (bytes32 r, bytes32 s) = LibX509.decodeEcdsaSignature(signature); // Extract P-256 public key coordinates (bytes32 x, bytes32 y) = key.ecP256(); // Verify ECDSA signature using P256 verifier return ecdsaVerify(ecdsaP256Verifier, digest, r, s, x, y);"
   says: a P-256 key's signature is checked through the p256 verifier, as the attestation key's own signature is
   for: [what, notes]
+- id: messenger-impl
+  storage: "0xd7259ac28bfbc26555a5cbafac117af20fe0233b"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x6a40efe72c9d51188604b4d83724fd3baf7d3589"
+  says: the messenger is a proxy too, to an implementation that is not verified
+  for: [notes]
+- id: messenger-owner
+  call: "0xd7259ac28bfbc26555a5cbafac117af20fe0233b"
+  fn: owner()(address)
+  is: "0xb083baa19681eefad1ce0a0d90b887f00948fbc3"
+  says: the same owner key controls the messenger
+  for: [notes]
 sources:
 - who: "parithosh:01a25aa1-74eb"
   date: 2026-12-09

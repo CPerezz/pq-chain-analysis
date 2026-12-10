@@ -277,6 +277,14 @@ checks:
   says: this address holds 0.288 ETH from sales
   for:
   - whose
+- id: team
+  source: '0x1bc2697f2efac144e7422c4827ba95e9b8369b77'
+  file: FairXYZDeployer.sol
+  line: 2
+  has: '@ Fair.xyz dev'
+  says: 'the verified source names the team: @ Fair.xyz dev'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -299,6 +307,12 @@ reviews:
     and the owner''s overrideVariables need the Fair.xyz signer 0xb403...6e93 (OZ ECDSA, no ERC-1271); the FairXYZWallets
     owner can changeSigner; the owner can releaseMint; no mint since 2023-06-19 (supply unchanged, no burn). Sale
     income split by withdraw (operator). LOW -> INFORMATIONAL PQ-17, liveness. Refuter agreed with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team fair-xyz rests on `team`: FairXYZDeployer.sol lines 2-2: // @ Fair.xyz dev"
+  claims: "29c8d69ac89a43e1c949d35dbfdb77727237384823f8775211d64fe084c940bc"
 related: []
 ---
 

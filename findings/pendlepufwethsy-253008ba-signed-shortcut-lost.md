@@ -160,6 +160,14 @@ checks:
   says: permit is in the deployed implementation code
   for:
   - notes
+- id: team
+  source: '0x464a5f182a8463b5ee94e3d12057b7ba98a84efd'
+  file: PendleERC20Upg.sol
+  line: 12
+  has: Pendle's ERC20 implementation
+  says: 'the verified source names the team: Pendle''s ERC20 implementation'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -185,6 +193,12 @@ reviews:
   note: 're-rated: Pendle SY pufETH proxy: permit ECDSA only beside approve; 338 shares backed by pufETH; card text
     held. LOW -> INFORMATIONAL PQ-19, liveness, whose users. Refuter agreed with the card and found a 2024 direct
     permit with 309 gas spare, added as a separate sender-gas-limits row.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team pendle rests on `team`: contracts/pendle/contracts/core/erc20/PendleERC20Upg.sol lines 12-12: * @dev Pendle's ERC20 implementation, modified from @openzeppe..."
+  claims: "441214e897250075cd687f32ccba35e10841e022dc3cdb1333f10fed2887464f"
 related: []
 ---
 

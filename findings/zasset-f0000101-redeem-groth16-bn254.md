@@ -163,6 +163,13 @@ checks:
   says: the token's IBC handler is Union's core contract
   for:
   - notes
+- id: team-line
+  source: "0x410e4b64d6333a20bc8bcad4e38c3b2fb8f0d4e4"
+  file: contracts/ZAsset.sol
+  line: 68
+  has: "// union ibc handler"
+  says: the verified source names the union IBC handler it serves
+  for: [project]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -193,6 +200,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The team is pinned: Union's own deployment list names this token's manager and IBC handler at a full commit; the redeem, attestor, pairing and authority checks re-run at the block."
   claims: "ea5fa1e2b68e46a40fe9b5faedb35710d822a1d079e0cf6afb1759d78cd2a389"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeem verifies a Groth16 proof before releasing the asset; the verified source names the union IBC handler, which backs the project"
+  claims: "c1689cb34a25ea02b18e556e15cf77d2a7f3e0a511e56e11d29305a56e7aef90"
 related: []
 ---
 

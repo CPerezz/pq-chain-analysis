@@ -102,6 +102,7 @@ checks:
   says: the verified source names Curve.Fi as its author
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -122,6 +123,12 @@ reviews:
   note: 're-rated: Copy row added in this review (Curve crvCRVUSDTBTCWSTETH LiquidityGaugeV6; family row 0x23376482
     removed): permit ECDSA only (no ERC-1271 call despite the doc comment) beside approve; 2,037 gauge tokens deposited,
     mostly by lockers. INFORMATIONAL PQ-19, liveness, whose users. Refuter agreed.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team curve rests on `author`: LiquidityGaugeV6.vy lines 5-5: @author Curve.Fi"
+  claims: "cb94a1de64583e80c92dae784f2557c62e18fa3f6105979f8c5aeda728262efc"
 related: []
 ---
 

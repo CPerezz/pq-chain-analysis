@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: "0x1e1d73536a081ef2f355d29794547a9770aeb1e0"
   name: "PreimageOracle"
-  project: optimism
+  project:
   label:
   code: verified
   code_url: https://etherscan.io/address/0x1e1d73536a081ef2f355d29794547a9770aeb1e0#code
@@ -173,7 +173,7 @@ checks:
   ref: "https://github.com/ethereum-optimism/optimism/blob/a0c621361db5b5a6dcb60fd8943d485672a076b0/op-node/rollup/derive/blob_data_source.go#L128-L131"
   says: "the rollup node reads a batcher's non-blob transactions as calldata batches: blobs can stop with no contract change"
   for: [action, justification]
-- id: team
+- id: team-line
   source: '0x1e1d73536a081ef2f355d29794547a9770aeb1e0'
   file: src/cannon/PreimageOracle.sol
   line: 34
@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The team is pinned: the Superchain Registry gives this address as chain 10's PreimageOracle and its config names chain 10 OP Mainnet; the oracle's other checks re-run at the block."
   claims: "5f44d717a01c429f0029b31463d3f1821261d8f7a146384f353a537aa374cabf"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the oracle stores a blob opening once 0x0a accepts it; the OP Stack source names no team, so the project is emptied and the registry refs stay written records"
+  claims: "9c60183ae3653fd99249af985f70886e2f2ef24f3f9fa3d51b87478a56e7b49e"
 related: [preimageoracle-1e1d7353-fault-proof-precompile]
 ---
 
@@ -234,19 +240,22 @@ Fault proofs of OP Mainnet, Unichain, Ink and 12 more chains read L1 blob data f
 
 ### Mechanism
 
-The fault-proof program rebuilds each blob of a batcher transaction from 4,096 field elements, each asked by a type-5 key (commitment and evaluation point). `loadBlobPreimagePart` stores y for that key once precompile 0x0a accepts the opening (commitment, z, y, proof); nothing else checks y. The MIPS64 VM's step reads the stored value through `readPreimage`, and the game's last step settles on it. With the ceremony's secret, an opening for any y verifies, so a player can make the program see fabricated blob data for any batch the chain posted as a blob, and defend a false output root or counter an honest one, on a path that releases the portal's funds.
+The fault-proof program rebuilds each blob of a batcher transaction from 4,096 field elements, each asked by a type-5 key. `loadBlobPreimagePart` stores y for that key once precompile 0x0a accepts the opening (commitment, z, y, proof); nothing else checks y. The MIPS64 VM's step reads the stored value through `readPreimage`, and the game's last step settles on it. With the ceremony's secret, an opening for any y verifies, so a player can make the program see fabricated blob data for any batch the chain posted as a blob, and defend a false output root or counter an honest one, on a path that releases portal funds.
 
 ### Checks
 
 Separate root issue from [[preimageoracle-1e1d7353-fault-proof-precompile]]: that card is the stored ecrecover answer (an L1 signer check); this one is the KZG opening of blob values, a different call on this same contract.
 
-- Chains read from the study's [consumers](https://github.com/CPerezz/pq-chain-analysis/blob/86507b9d77f948595a7f41dca46bd53fe22a9f45/studies/eip-8151-impact/results/area-s/consumers-at-block.json): 24 chains' games use this oracle. Each batcher (SystemConfig `batcherHash`) had its last 50 transactions before the block read on Blockscout: 15 chains post type-3 blob batches (OP Mainnet, Unichain, Ink permissionless; 12 more permissioned: World Chain, Zora, Mode, Boba, Shape, Metal and others in the consumers file); 9 post type-2 calldata, where no opening is checked.
-- Value: OP Mainnet, Unichain and Ink's portal, lockbox and bridge holdings alone, from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json): $565,297,877 + $21,575,587 + $41,665,072 (the permissionless chains); the 12 permissioned chains add roughly $14M more, not summed here.
+- Chains read from the study's [consumers](https://github.com/CPerezz/pq-chain-analysis/blob/86507b9d77f948595a7f41dca46bd53fe22a9f45/studies/eip-8151-impact/results/area-s/consumers-at-block.json): 24 chains' games use this oracle. Each batcher (SystemConfig `batcherHash`) had its last 50 transactions read on Blockscout: 15 chains post type-3 blob batches (OP Mainnet, Unichain and Ink permissionless, 12 more permissioned), 9 post type-2 calldata, where no opening is checked.
+- Value: OP Mainnet, Unichain and Ink's portal, lockbox and bridge holdings alone, from the study's [values](https://github.com/CPerezz/pq-chain-analysis/blob/378844f93c1b600646b45229266bfa063eb3a0e2/studies/eip-8151-impact/results/area-s/escrow.json): $565,297,877 + $21,575,587 + $41,665,072; the 12 permissioned chains add roughly $14M more, not summed here.
 - Rating: a dispute game can only be won on a forged opening while the chain's batcher is still posting blobs for the period in question; each chain's batcher is one known, already-identified operator, and can post calldata instead with no contract change (the program already derives calldata batches without 0x0a). A dispute open when the switch happens, or already settled by then, is unaffected either way once its clock runs out, so this needs no new prestate, unlike the ecrecover issue. LOW.
 - Dispute window: switching to calldata stops new blob dependence only; a dispute that can still reference a blob posted earlier stays open to a forged opening until its window closes (#481 second reading).
-- Team: Optimism's superchain-registry lists this address as the PreimageOracle of OP Mainnet (chain 10, line 16) and of other OP Stack chains (ethereum-optimism/superchain-registry, superchain/extra/addresses/addresses.json at 0faa380d).
+- Team: the superchain-registry lists this address as OP Mainnet's PreimageOracle (chain 10), but neither the
+  verified source nor a call names a team, so `project` is empty (#926).
 
 ### History
 
+- 2026-12-09: `contract.project` emptied for #926: the OP Stack source has no author, copyright or repository line and
+  version() is only a semver, so no re-run check establishes the name `optimism`.
 - 2026-12-09: reported (KZG openings in fault proofs, a root issue separate from the ecrecover card on the same contract).
 - 2026-12-09: team name checked for #582.

@@ -201,28 +201,26 @@ This Othentic attestation center accepts a Ditto task once its operators' combin
 
 ### Mechanism
 
-submitTask (AttestationCenter.sol 362-438) calls the hook's beforeTaskSubmission (line 370) before the checks, then validates the performer's signature and verifies the attesters' aggregate (line 710): OBLS (beacon 0x8f13034f, code 0xc7172c5d) sums the attesters' registered BN254 keys, requires their voting power and checks one pairing (OBLS.sol 71-84, BLS.sol 99). A revert anywhere undoes the hook's work. DittoOthenticHook (proxy 0xee9e, code 0x6aa27afa) requires Ditto's attesters (mask 6, line 179), decodes the task data as a PackedUserOperation, sets isApprovedUserOpHash (188) and calls EntryPoint v0.7 handleOps (194). The Kernel account 0xed08 validates with permission 0x5281d508: an ECDSA signer and three policies, CallPolicy, a policy proxy (0x7bc0c021, code 0x376f0460, unverified) that stores the hook and calls isApprovedUserOpHash, and TimestampPolicy. Forging the quorum alone is not enough: the session key's ECDSA signature and the CallPolicy's limits still apply. The hook's owner, a Safe, can repoint it (setAttestationCenter, line 104) or upgrade it (UUPS); the beacons of the center and of OBLS are owned by Safe 0x74d9fb2b.
+submitTask (AttestationCenter.sol 362-438) calls the hook's beforeTaskSubmission (370), then verifies the attesters' aggregate (710): OBLS (beacon 0x8f13034f, code 0xc7172c5d) sums their registered BN254 keys, requires their voting power and checks one pairing (OBLS.sol 71-84, BLS.sol 99); a revert anywhere undoes the hook. DittoOthenticHook (proxy 0xee9e, code 0x6aa27afa) requires Ditto's attesters (mask 6, line 179), decodes the task data as a PackedUserOperation, sets isApprovedUserOpHash (188) and calls EntryPoint v0.7 handleOps (194). The Kernel account 0xed08 validates with permission 0x5281d508: an ECDSA signer and three policies, CallPolicy, a policy proxy (0x7bc0c021, code 0x376f0460, unverified) that stores the hook and calls isApprovedUserOpHash, and TimestampPolicy. Forging the quorum alone is not enough: the session key's ECDSA signature and the CallPolicy's limits still apply. The hook's owner, a Safe, can repoint it (line 104) or upgrade it (UUPS); the center's and OBLS's beacons are owned by Safe 0x74d9fb2b.
 
 ### Checks
 
-- eth_getCode at block 26,588,000: 295 bytes
-- EIP-1967 beacon slot at block 26,588,000: beacon 0x0c294861081817b18a3312fd1eafd32fd5f84142, implementation() 0xd343d5e916667582b21ad2182662c99b2b7b6fbd
-- owner() of the beacon at block 26,588,000: 0x74d9fb2b522cf886872ac333480dc4779a4bb214
-- Sourcify/Blockscout for 0x9969f9ebd5210679d0b33d4e820283583a1cafa8: verified, name BeaconProxy
-- Sourcify/Blockscout for 0xd343d5e916667582b21ad2182662c99b2b7b6fbd: verified, name AttestationCenter
-- value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
+- block 26,588,000: a 295-byte BeaconProxy on beacon 0x0c294861 (implementation 0xd343d5e9, AttestationCenter), whose owner is Safe 0x74d9fb2b; value 0 ETH and 0 priced tokens = $0
 
 - Blockscout, for the factory 0xf8492808 (Othentic): seven AttestationCenter proxies; this one is the only one with tasks after 2025-08. The 100 most recent tasks (to 2026-08-05) all ran UserOperations of the Kernel account 0xed08, which holds 0.0018 ETH at the block.
-- The latest task's UserOperation updated guard state (SingleGuardUpdated, AggregatedStateUpdated) on 0xd8b3208a, an unverified proxy created by the hook's beneficiary 0x7c0bfca4.
+- Permission 0x5281d508: an ECDSASigner, CallPolicy 0x9a522832, the unverified policy proxy and TimestampPolicy 0xb9f8f524. A CallPolicy's allowlist is per call hash, so it cannot be enumerated on chain.
+- The latest task's UserOperation updated guard state on 0xd8b3208a, an unverified proxy created by the hook's beneficiary 0x7c0bfca4.
 - Treasury 0xc679a237 (L2AvsTreasury, unverified) holds nothing at the block; rewards are credited per task (RewardAccumulated) and paid through it.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #426, as a candidate, LOW (classical-exposure table: one known operator, the hook's owner Safe, changes a setting).
+- 2026-12-10: narrowed the questions for #918; the rest needs an off-chain allowlist, the guard's unverified logic or the account set. LOW kept.
 
 ### Questions
 
-- What the account's CallPolicy allows, and what the guard contract 0xd8b3208a gates: this decides impact and whose value it is.
-- Whether other accounts install a permission that asks this hook; only the 100 most recent tasks were read.
-- Which team runs the guard; the hook's source names Ditto, but contract.project is left empty until the lead confirms it.
+- What the account's CallPolicy allows: its rules are per call hash, so no allowlist can be enumerated on chain.
+- What the guard 0xd8b3208a gates: an unverified proxy of the hook's beneficiary, so its logic is not readable.
+- Whether other accounts ask this hook: the approval is consumed in off-chain validation simulation, which leaves no log.
+- Which team runs the guard; the hook's source names Ditto, so contract.project stays empty.

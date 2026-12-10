@@ -238,6 +238,7 @@ checks:
   says: the contract signs under the EIP-712 domain name Adot
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -270,6 +271,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "78799c9db88cb96e00617992108c06917438e04ef4462e052e2248a231bc0970"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: adot: ERC1155Normal.sol:107 reads \"__EIP712_init(\"Adot\", \"1\");\"; 23 checks and the header facts hold on the node, 2 replays or refs not re-run here"
+  claims: "ec32249b99e8e067367511082512338eacaf83b82e7960f49b3a1afa9e4924c3"
 related: []
 ---
 

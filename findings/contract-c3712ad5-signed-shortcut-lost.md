@@ -71,6 +71,7 @@ checks:
   is: 9mm LPs
   says: the LP token's name is 9mm LPs
   for:
+  - project
   - what
 - id: token0
   call: '0xc3712ad5e75015396cd52712752c0c28e0547b90'
@@ -212,6 +213,12 @@ reviews:
   note: 're-rated: Unverified 9mm LPs WBTC/USDC pair (49 addresses): permit ECDSA-only (no ERC-1271) beside approve;
     0.00397607 WBTC and 256.82 USDC; swaps on 2026-11-17 and after; two LP holders without code. LOW -> INFORMATIONAL
     PQ-19, liveness, candidate (unverified). Refuter agreed with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team 9mm rests on `name`: 9mm LPs"
+  claims: "fc72277dcc3efa857da3cc9431c2ee5edea44a9bb650c26c304f25c8b5a998e7"
 related: []
 ---
 

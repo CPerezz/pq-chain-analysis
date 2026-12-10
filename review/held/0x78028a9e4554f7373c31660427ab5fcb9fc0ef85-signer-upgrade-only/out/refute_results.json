@@ -1,0 +1,62 @@
+[
+ {
+  "id": "r-dispatch",
+  "says": "the dispatcher routes isValidSignature to 0x384",
+  "status": "ok",
+  "found": "present in 4,532 bytes"
+ },
+ {
+  "id": "r-v3cb",
+  "says": "the contract implements uniswapV3SwapCallback, a trading contract",
+  "status": "ok",
+  "found": "present in 4,532 bytes"
+ },
+ {
+  "id": "r-rec65",
+  "says": "a 65-byte signature is recovered with all gas and compared with the constant signer",
+  "status": "ok",
+  "found": "present in 4,532 bytes"
+ },
+ {
+  "id": "r-rec64",
+  "says": "a 64-byte signature is recovered with all gas and compared with the same constant",
+  "status": "ok",
+  "found": "present in 4,532 bytes"
+ },
+ {
+  "id": "r-reject",
+  "says": "every other case returns a zero word",
+  "status": "ok",
+  "found": "present in 4,532 bytes"
+ },
+ {
+  "id": "r-gate",
+  "says": "the arbitrary delegatecall function is open only to the signer as caller",
+  "status": "ok",
+  "found": "present in 4,532 bytes"
+ },
+ {
+  "id": "r-deleg",
+  "says": "the signer is an EIP-7702 delegation, not real code",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+ },
+ {
+  "id": "r-nonce",
+  "says": "the signer key has sent transactions; it is live",
+  "status": "ok",
+  "found": "16957"
+ },
+ {
+  "id": "r-eth",
+  "says": "the contract holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "r-impl",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ }
+]

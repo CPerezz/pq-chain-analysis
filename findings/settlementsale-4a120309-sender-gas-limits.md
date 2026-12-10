@@ -199,6 +199,7 @@ checks:
   says: 'the contract''s security contact is at echo.xyz'
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -229,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Team echo: SettlementSale.sol line 122 of the verified source reads \"@custom:security-contact security@echo.xyz\"; the card's other checks still hold on the node."
   claims: "d917fbf8c5b22015c434253748aeb2b198387644c7e543724d8e29ed143fe28f"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: echo: SettlementSale.sol:122 reads \"@custom:security-contact security@echo.xyz\"; 14 checks and the header facts hold on the node, 6 replays or refs not re-run here"
+  claims: "f202afb6fcc3c82597d4d1b296a8d84aa9cd15170b842b685f8240166567caca"
 related: []
 ---
 

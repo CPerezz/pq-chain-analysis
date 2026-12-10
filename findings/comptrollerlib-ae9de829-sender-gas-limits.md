@@ -165,6 +165,14 @@ checks:
   says: with the same owner at block 26,538,999
   for:
   - notes
+- id: team
+  source: '0x03f7f3b8da875881206655d8099b9dacf721f1ef'
+  file: ComptrollerLib.sol
+  line: 33
+  has: '@author Enzyme Council'
+  says: 'the verified source names the team: @author Enzyme Council'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -186,6 +194,12 @@ reviews:
     sent by the vault owner''s EIP-7702 account (it sets the limit), recovers BatchTrade''s trade signer and a Bebop
     maker (both cold, no fixed gas) with a 550,839 limit 3,967 above the least that passes, and reverts in the EIP-8151
     replay. LOW PQ-18, liveness, candidate (no more-gas run). Refuter agreed with no objection (14 checks).'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team enzyme rests on `team`: contracts/release/core/fund/comptroller/ComptrollerLib.sol lines 33-33: /// @author Enzyme Council <security@enzyme.finance>"
+  claims: "afaf3bfd44621073313fbeae68d5437184b88e0a7898617e393b297ab13d3367"
 related: []
 ---
 

@@ -95,6 +95,13 @@ checks:
   has: '@author TermLabs'
   says: 'the implementation''s verified source names TermLabs as author'
   for: [notes]
+- id: team-line
+  source: "0xb481db29312cedc1956090d24a5b3b5fcfaa8b9f"
+  file: contracts/TermRepoToken.sol
+  line: 21
+  has: "/// @author TermLabs"
+  says: the verified source names TermLabs as its author
+  for: [project]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
@@ -113,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
   claims: "604e6ffed2b3cc6d8b8084f1fda2826906ba343aa0e60a69baf207acee62eb54"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers the holder's signature; the verified source names TermLabs as author, which backs the project"
+  claims: "6147693661d6af5562b929a807236837714d5c73c0efcedfc963b2bc91688085"
 related: []
 ---
 

@@ -1,0 +1,145 @@
+{
+  "verdict": "finding",
+  "pattern": "PQ-17",
+  "issue": "fixed-signer",
+  "severity": "INFORMATIONAL",
+  "impact": "liveness",
+  "evidence_level": "source",
+  "title": "PersonalBotVault order signer must not move to real code: it is fixed",
+  "justification": {
+    "text": "Works until the signer moves to real code; nothing can replace it, but the owner trades directly.",
+    "checks": [
+      "recover",
+      "signer-slot",
+      "no-setter",
+      "exchange",
+      "withdraw"
+    ]
+  },
+  "whose": {
+    "value": "users",
+    "checks": [
+      "owner",
+      "withdraw"
+    ]
+  },
+  "action": {
+    "text": "Keep the signer account free of real code, or deploy a new vault with a new signer and withdraw from this one before it moves.",
+    "checks": [
+      "no-setter",
+      "withdraw",
+      "factory"
+    ]
+  },
+  "what": [
+    {
+      "text": "This vault approves marketplace orders through ERC-1271 when the hash is signed by its signer, set once at deployment.",
+      "checks": [
+        "recover",
+        "signer-slot",
+        "no-setter"
+      ]
+    },
+    {
+      "text": "If that signer's account takes real code, the vault approves no signed order; an EIP-7702 delegation keeps working. The owner can still trade and withdraw directly.",
+      "checks": [
+        "recover",
+        "signer-code",
+        "exchange",
+        "withdraw"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "text": "[isValidSignature](https://etherscan.io/address/0x8cd055e9642f92021b75fe3098f6556a89648f98#code) recovers the hash and accepts only the stored signer, which no function sets after the constructor.",
+      "checks": [
+        "recover",
+        "no-setter"
+      ]
+    }
+  ],
+  "mechanism": "isValidSignature (lines 67-73) recovers hash_ with ECDSA and returns the ERC-1271 magic value only when the result equals the storage variable signer. signer is written only in the constructor (line 34); no function writes it, and the contract has no proxy or upgrade path. At block 26,438,999 signer() is 0xfEAB427B94f59a84EE39e087Fe357d9f19be69F6, an account without code, distinct from owner() 0xFFFBEd6Df8F0A624dFa821a9e3BB9c51Bd05f8DA. The vault holds 1 WETH and has given the OpenSea conduit an unlimited WETH allowance. The immutable owner can call exchangeOpenSea (lines 51-55) and withdraw / withdrawAsset (lines 57-65) without any signature.",
+  "ruled_out": [
+    "an ERC-1271 or code-size path for a signer with code: isValidSignature has none (lines 67-73).",
+    "a direct path for the signer itself: the owner's direct calls (exchangeOpenSea, withdraw) belong to the owner, a different account from the signer, so they do not stand in for the signer's own signature.",
+    "a setter or upgrade: the only owner setter is updateOpenSeaData (lines 45-49), which changes the conduit, not the signer; the contract is not a proxy."
+  ],
+  "questions": [
+    "Who holds the signer key 0xfEAB427B94f59a84EE39e087Fe357d9f19be69F6 (it has sent no transaction) and whether its signed orders are still used: the vault had no calls in the last 90 days."
+  ],
+  "checks": [
+    {
+      "id": "recover",
+      "source": "0x8cd055e9642f92021b75fe3098f6556a89648f98",
+      "file": "contracts/PersonalBotVault.sol",
+      "lines": [
+        67,
+        73
+      ],
+      "has": "if (signer_ == signer) {",
+      "says": "isValidSignature recovers the hash and approves it only when the stored signer signed it"
+    },
+    {
+      "id": "no-setter",
+      "source": "0x8cd055e9642f92021b75fe3098f6556a89648f98",
+      "file": "contracts/PersonalBotVault.sol",
+      "line": 34,
+      "has": "signer = signer_;",
+      "says": "the signer is written in the constructor; no other line writes it"
+    },
+    {
+      "id": "exchange",
+      "source": "0x8cd055e9642f92021b75fe3098f6556a89648f98",
+      "file": "contracts/PersonalBotVault.sol",
+      "lines": [
+        51,
+        55
+      ],
+      "has": "function exchangeOpenSea(address openSeaExchange, bytes calldata _calldata, uint256 value) external onlyOwner {",
+      "says": "the owner can call the exchange directly without a signature"
+    },
+    {
+      "id": "withdraw",
+      "source": "0x8cd055e9642f92021b75fe3098f6556a89648f98",
+      "file": "contracts/PersonalBotVault.sol",
+      "lines": [
+        57,
+        65
+      ],
+      "has": "wrappedEther.transfer(owner, balance);",
+      "says": "the owner withdraws WETH and NFTs to itself without a signature"
+    },
+    {
+      "id": "factory",
+      "source": "0x8cd055e9642f92021b75fe3098f6556a89648f98",
+      "file": "contracts/PersonalBotVault.sol",
+      "lines": [
+        84,
+        96
+      ],
+      "has": "PersonalBotVault vault = new PersonalBotVault(",
+      "says": "a vault is deployed with a signer chosen by its owner"
+    },
+    {
+      "id": "signer-slot",
+      "call": "0x8cd055e9642f92021b75fe3098f6556a89648f98",
+      "fn": "signer()(address)",
+      "is": "0xfEAB427B94f59a84EE39e087Fe357d9f19be69F6",
+      "says": "the stored signer at the block"
+    },
+    {
+      "id": "owner",
+      "call": "0x8cd055e9642f92021b75fe3098f6556a89648f98",
+      "fn": "owner()(address)",
+      "is": "0xFFFBEd6Df8F0A624dFa821a9e3BB9c51Bd05f8DA",
+      "says": "the vault's owner, a different account from the signer"
+    },
+    {
+      "id": "signer-code",
+      "code": "0xfeab427b94f59a84ee39e087fe357d9f19be69f6",
+      "is": "empty",
+      "says": "the signer's account has no code: an ECDSA key controls it"
+    }
+  ]
+}

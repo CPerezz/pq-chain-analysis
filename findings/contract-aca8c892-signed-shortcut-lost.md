@@ -44,6 +44,7 @@ checks:
   is: Enso Bankless BED Index
   says: the chain names this strategy token Enso Bankless BED Index
   for:
+  - project
   - what
 - id: symbol
   call: '0xaca8c8927d7bc553aeaf9d1c9ea9c1d8c88da243'
@@ -248,6 +249,12 @@ reviews:
     50.34 DPI and 0.219 WBTC behind 253.22 shares, mostly staked in LiquidityMigrationV2 (users) and some with Enso''s
     Safe. Last transfer found 2025-12-18. INFORMATIONAL PQ-19, liveness, candidate (unverified). Refuter agreed
     with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team enso rests on `name`: Enso Bankless BED Index"
+  claims: "e319f39dce96d8b0addb90a0987beb4629aec8931e5fa70a437bb12808d68543"
 related: []
 ---
 

@@ -190,6 +190,13 @@ checks:
   for:
   - action
   - justification
+- id: team-line
+  source: "0xb32cb5677a7c971689228ec835800432b339ba2b"
+  file: contracts/dnsregistrar/DNSRegistrar.sol
+  line: 18
+  has: "* @dev An ENS registrar that allows the owner of a DNS name to claim the"
+  says: the verified source calls it an ENS registrar
+  for: [project]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-08
@@ -202,6 +209,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: proveAndClaim sets the owner from a DNSSEC chain the oracle checks with RSA and P-256 only (lines 90-98, 137); the oracle's owner is the DAO timelock, so the fix is a vote: MEDIUM."
   claims: "e5c8f480b98329f2caa1a0cff7aa24a65e0f3aa23883b1144c230c5fdd15de4e"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claiming a DNS name checks DNSSEC keys; the verified source calls the contract an ENS registrar, which backs the project"
+  claims: "3417a1f4fdc00ed124dbedacb571867be25ae4939058c502d5c41389bc62699a"
 related:
 - offchaindnsresolver-f142b308-dnssec-resolution
 ---

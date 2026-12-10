@@ -1,10 +1,10 @@
 ---
 id: contract-34c2b2cf-sp1-proof
 format: 2
-title: An unverified contract trusts SP1 proofs a quantum computer could forge
+title: A USDC escrow pays out on SP1 proofs that a BN254 attacker could forge
 status: candidate
-severity:
-justification:
+severity: LOW
+justification: "A forged proof feeds a USDC escrow's claim check; Succinct, the gateway's owner, can freeze the route it uses."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact:
-action:
+action: "Ask Succinct to freeze route 0x4388a21c and add a post-quantum one; this verifier cannot change its own."
 evidence_level: bytecode
 checks:
 - id: selector
@@ -60,14 +60,46 @@ checks:
   fn: "owner()(address)"
   is: "0xcafef00d348adbd57c37d1b77e0619c6244c6878"
   says: the gateway's owner, the one address that can freeze the route this contract's proofs take
-  for: [justification, evidence-3]
+  for: [justification, action]
 - id: freeze-owner
   source: "0x397a5f7f3dbd538f23de225b51f532c34448da9b"
   file: "src/SP1VerifierGateway.sol"
   line: 54
   has: "function freezeRoute(bytes4 selector) external onlyOwner {"
   says: only the gateway's owner can freeze a route, which stops every proof through it
-  for: [justification, evidence-3]
+  for: [justification, action]
+- id: escrow-holds-verifier
+  bytecode: '0x2f7042d5c46157cfb3617ab1ad7c5c1b2d442901'
+  has: 34c2b2cf7a64b5541bbafd99f02f0ca874114e5d
+  says: escrow 0x2f7042d5 carries this contract's address in its code
+  for: [what, evidence-3]
+- id: escrow-holds-usdc
+  bytecode: '0x2f7042d5c46157cfb3617ab1ad7c5c1b2d442901'
+  has: a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+  says: the escrow carries USDC's address in its code
+  for: [what, evidence-3]
+- id: escrow-claim
+  tx: '0x2f765b8fc0a6add502abbd5645534bf561040651668dc2d926d4f7ef28bf731f'
+  to: '0x2f7042d5c46157cfb3617ab1ad7c5c1b2d442901'
+  ok: true
+  says: a claim at block 26,261,369 called this contract with a proof, then the escrow sent 1 USDC to the claimant
+  for: [what, evidence-3, notes]
+- id: escrow-paid
+  logs: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  topics: ['0x0000000000000000000000002f7042d5c46157cfb3617ab1ad7c5c1b2d442901']
+  from: 26261369
+  to: 26261369
+  count: 1
+  says: in that block USDC recorded one transfer out of the escrow
+  for: [what, evidence-3]
+- id: escrow-empty
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args: ['0x2f7042d5c46157cfb3617ab1ad7c5c1b2d442901']
+  is: 0
+  says: the escrow holds no USDC at the block
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -79,15 +111,15 @@ related: []
 
 ## What happens
 
-Contract 0x34c2b2cf checks SP1 proofs through Succinct's gateway, whose v6.1.0 route runs Groth16 on BN254, and writes
-the result into its own record. A quantum computer could forge such a proof. What reads that record, and what a
-forged proof settles, is not established: its source is not verified.
+This contract checks SP1 proofs through Succinct's gateway, whose v6.1.0 route runs Groth16 over BN254, and records a
+value per key. An unverified USDC escrow, 0x2f7042d5, calls it in its claim and then pays the claimant. Whether a
+forged proof alone can pass that claim is not established.
 
 ## Evidence
 
 - [Contract 0x34c2b2cf](https://etherscan.io/address/0x34c2b2cf7a64b5541bbafd99f02f0ca874114e5d#code) holds the SP1 verifier's address in its code; its source is not verified.
 - Its verifier is the [SP1 gateway](https://etherscan.io/address/0x397a5f7f3dbd538f23de225b51f532c34448da9b#code), whose v6.1.0 route goes to a Groth16 verifier over BN254.
-- That [gateway](https://etherscan.io/address/0x397a5f7f3dbd538f23de225b51f532c34448da9b#code) belongs to 0xcafe…6878, which alone can freeze the route.
+- [Escrow 0x2f7042d5](https://etherscan.io/address/0x2f7042d5c46157cfb3617ab1ad7c5c1b2d442901) carries this contract's address and USDC's in its code, and paid 1 USDC in a claim that ran a proof through it.
 
 ## Reviewer notes
 
@@ -109,7 +141,11 @@ call a token: it can only write its own record and logs, and it holds no ETH. Th
 
 ### Questions
 
-- What does the uint32 it records under a uint256 key decide, and who reads it? Nothing on chain is shown to. The contract cannot move ETH or tokens itself, so a forged proof's only direct effect is a false value.
+- Does escrow 0x2f7042d5's claim check anything a forger cannot supply? It is unverified; besides the proof it
+  recovers an ECDSA signature over a "DarkCoin Signed Message" (a Dash message signature) and compares an address
+  derived from the proof's output, and it refunds after a 30-day timeout. It held 0 USDC at the block. Its one claim
+  (block 26,261,369) paid 1 USDC to 0x8c06c6a8, the deployer of this contract. The impact stays empty until the claim
+  path is read.
 
 ### History
 
@@ -117,3 +153,5 @@ call a token: it can only write its own record and logs, and it holds no ETH. Th
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
 - 2026-12-09: read by CPerezz:01a1f881 for #668 with heimdall 0.9.2 (which drops the proof logic here).
 - 2026-12-09: fifth reading for #850: it records a uint32 per uint256 key, no CALL runs, and the gateway owner can freeze the route; the fix path is checked, the impact is not, so it stays a candidate.
+- 2026-12-09: read for #922 by fradamt-agent:01a25d0c-defe: the reader is USDC escrow 0x2f7042d5, which called it (a CALL,
+  missed by a static-call search) and paid a claim; rated LOW (route freeze); the escrow's claim path stays open.

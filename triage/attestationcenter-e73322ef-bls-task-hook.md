@@ -124,6 +124,52 @@ checks:
   is: "0x0e4d25f5cb215db46309337b03cbb7ecb0ad660c"
   says: the hook reads subscribed policies from the registry at 0x0e4d25f5
   for: [notes]
+- id: registry-sub-1
+  call: '0x0e4d25f5cb215db46309337b03cbb7ecb0ad660c'
+  fn: 'isSubnetSubscribed(address,uint16)(bool)'
+  args: ['0xf1be3eccddd0d4aebc2510f70ae0c1c18a039094', 1]
+  is: true
+  says: the first task's policy is still subscribed to this center's task definition
+  for: [notes]
+- id: registry-sub-2
+  call: '0x0e4d25f5cb215db46309337b03cbb7ecb0ad660c'
+  fn: 'isSubnetSubscribed(address,uint16)(bool)'
+  args: ['0x720ebb57ac5c74c61af5f6c5e630fa95c334b856', 1]
+  is: true
+  says: the second task's policy is still subscribed to this center's task definition
+  for: [notes]
+- id: registry-sub-3
+  call: '0x0e4d25f5cb215db46309337b03cbb7ecb0ad660c'
+  fn: 'isSubnetSubscribed(address,uint16)(bool)'
+  args: ['0x47a5b002df994174e087aab2e8fc4f732260fea5', 1]
+  is: true
+  says: the third task's policy is still subscribed to this center's task definition
+  for: [notes]
+- id: registry-ids
+  call: '0x0e4d25f5cb215db46309337b03cbb7ecb0ad660c'
+  fn: 'getProtocolTaskDefinitionIds(address)(uint256[])'
+  args: ['0x47a5b002df994174e087aab2e8fc4f732260fea5']
+  is: [1]
+  says: the registry names task definition 1 as the one that policy serves
+  for: [notes]
+- id: registry-center
+  call: '0x0e4d25f5cb215db46309337b03cbb7ecb0ad660c'
+  fn: 'attestationCenter()(address)'
+  is: '0xe73322ef54a97e794177f082b507cda815a72750'
+  says: the registry this hook reads is wired to this very center
+  for: [notes]
+- id: fee-pool
+  call: '0x3968d6146777f25b6f922e7db33dc0eef7ba97df'
+  fn: 'feePool()(address)'
+  is: '0x2909123358eb70dee8e0682a47f4558c2134f3f9'
+  says: the fee pool the hook claims from
+  for: [notes]
+- id: fee-pool-empty
+  call: '0x2909123358eb70dee8e0682a47f4558c2134f3f9'
+  fn: 'collectedNativeFees()(uint256)'
+  is: 0
+  says: the fee pool holds no native fees at the block
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
@@ -159,15 +205,15 @@ Deployed by Othentic's factory 0xf8492808 in block 22,373,897 with its OBLS 0x00
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 
 - Blockscout: three TaskSubmitted events, in blocks 22,374,211, 22,410,819 and 22,533,718; each task's data named a different policy (0x47a5b002, 0x720ebb57, 0xf1be3ecc). The treasury 0xab9ab739 holds no ETH and no tokens at the block.
-- ProtocolRegistry 0x0e4d25f5 and FeePool 0x29091233 are proxies to unverified code.
+- ProtocolRegistry 0x0e4d25f5 and FeePool 0x29091233 are proxies to unverified code. At the block the registry names this center, and task definition 1 keeps the three subscribed policies of the three tasks: 0xf1be3ecc (TransientApprovedCallsPolicy), 0x720ebb57 and 0x47a5b002 (VennGuard), all verified. The fee pool holds no fees for any of them.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #426, as a candidate: an idle contract is filed while it can still take tasks (the lead).
 
-### Questions
+- 2026-12-10: answered the fee question and named the three subscribed policies for #918; what each protects is in the protected protocol, so it stays a candidate.
 
-- Which policies are subscribed to this center's task definition today, and what each protects: this decides impact, severity and action.
-- Whether a forged approval alone lets a transaction through a protected protocol, or only removes Venn's extra check.
-- What the fee pool holds per policy.
+### Questions
+- What each of the three subscribed policies protects. The registry keeps only a metadata URI per policy, and what the policy guards sits in the protected protocol's own configuration, which is not readable from here.
+- Whether a forged approval alone lets a transaction through a protected protocol, or only removes Venn's extra check. The policy is a verified VennGuard that the protected protocol asks before it executes; whether a forged quorum therefore passes depends on that protocol's own code, which is outside this contract.

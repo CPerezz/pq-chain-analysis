@@ -179,6 +179,13 @@ checks:
   says: claimer 0x5da10ca9… does not hold the operator role
   for:
   - notes
+- id: team-line
+  source: "0xaffa8300d0e0ae1fbe140e1a74de31a64c78f6c1"
+  file: contracts/PaymentChannels.sol
+  line: 27
+  has: "* @notice Copyright (c) 2023 Special Mechanisms Group"
+  says: the verified source carries Special Mechanisms Group's copyright
+  for: [project]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -219,6 +226,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: contracts/PaymentChannels.sol:27 names Special Mechanisms Group as copyright holder, author SMG on the next lines; every other check re-runs ok, claims as #258 confirmed them"
   claims: "2d81bd538088b2879df409ccfc7894c1f0bf04e65acb71f0d0a297f9872f83e7"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settle and unstake check the notary's ECDSA signature over the commitment; the verified source carries Special Mechanisms Group's copyright, backing the project"
+  claims: "caa3730a480c430faac8399adb0f3518167253038d50ab92ce1e2e0eba7f2d7f"
 related: []
 ---
 

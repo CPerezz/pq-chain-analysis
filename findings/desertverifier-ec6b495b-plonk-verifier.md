@@ -495,7 +495,7 @@ checks:
   line: 24
   has: '@author zkLighter Team'
   says: 'the verified source names the zkLighter team as author'
-  for: [notes]
+  for: [notes, project]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -514,6 +514,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok, and the new team check reads the verified source line that names the team."
   claims: "dd934b5387294d5cac1445a70ea1c6d4da75037431580428a087e2cb10246035"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project: lighter` is now backed by the existing `team` source check (line 24: \"@author zkLighter Team\"), which re-runs ok at the block."
+  claims: "2d3041d9e8a9dcd2b3fdd642339c84ce7b835ebcbd72959578b624908deeb418"
 related: []
 ---
 
@@ -546,6 +552,7 @@ Same gnark PLONK verifier shape as the already-carded desertverifier-97521058: c
 
 ### History
 
+- 2026-12-09: team name checked for #926: `project` is now backed by the source check quoted above.
 - 2026-12-09: created at block 26,471,608 (task #465: deployed after the study's snapshot). ZkLighter's desert verifier slot (5) now names this address instead of the previously carded 0x97521058; same escrow basis.
 - 2026-12-09: checked by parithosh:01a257b2-5531 (task #670): MEDIUM kept at step 3 (slot 5 was repointed after the study's block, so a ZkLighter upgrade can replace this verifier too); value.whose set to users (rollup deposits); the open question moved to Checks, as it does not bear on the rating.
 - 2026-12-09: team lighter confirmed from the verified source. Checked by fradamt-agent:01a25c0f-b79c (task #750).

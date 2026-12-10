@@ -259,6 +259,7 @@ checks:
   says: the project's token, in the same verified source, serves metadata from bullrunbabes.com
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -292,6 +293,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "218aff84bbb30cd1661f6f014df21dbd8656705e89cc128783e9e595185c819c"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bullrunbabes: BullrunBabesToken.sol:45 reads \"_setBaseURI(\"https://www.bullrunbabes.com/api/metadata/\");\"; all 28 checks and the header facts hold on the node"
+  claims: "c3381d16e5e5e87211e7397929f8aa0a481f67ccd3280d13a19e5f795ddf2924"
 related: []
 ---
 

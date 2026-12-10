@@ -1,0 +1,56 @@
+[
+ {
+  "id": "rf-recover",
+  "says": "isValidSignature only recovers and compares to the stored signer",
+  "status": "ok",
+  "found": "contracts/PersonalBotVault.sol lines 67-73: function isValidSignature(bytes32 hash_, bytes calldata signature_) external override view returns (bytes4) { address si"
+ },
+ {
+  "id": "rf-ctor",
+  "says": "the signer is written in the constructor",
+  "status": "ok",
+  "found": "contracts/PersonalBotVault.sol lines 23-38: constructor( address owner_, address signer_, address wrappedEtherAddress_, address openSeaConduit_ ) { require(openSeaC"
+ },
+ {
+  "id": "rf-exchange",
+  "says": "the direct exchange call is owner-only",
+  "status": "ok",
+  "found": "contracts/PersonalBotVault.sol lines 51-55: function exchangeOpenSea(address openSeaExchange, bytes calldata _calldata, uint256 value) external onlyOwner { require("
+ },
+ {
+  "id": "rf-withdraw",
+  "says": "the owner withdraws WETH and NFTs to itself",
+  "status": "ok",
+  "found": "contracts/PersonalBotVault.sol lines 57-65: function withdraw() external onlyOwner { uint256 balance = wrappedEther.balanceOf(address(this)); require(balance > 0, \""
+ },
+ {
+  "id": "rf-signer",
+  "says": "the stored signer",
+  "status": "ok",
+  "found": "0xfeab427b94f59a84ee39e087fe357d9f19be69f6"
+ },
+ {
+  "id": "rf-owner",
+  "says": "the owner, a different account from the signer",
+  "status": "ok",
+  "found": "0xfffbed6df8f0a624dfa821a9e3bb9c51bd05f8da"
+ },
+ {
+  "id": "rf-signer-code",
+  "says": "the signer has no code",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "rf-owner-code",
+  "says": "the owner is an EOA that can still call",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "rf-weth",
+  "says": "the vault holds 1 WETH",
+  "status": "ok",
+  "found": "1000000000000000000"
+ }
+]

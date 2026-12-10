@@ -75,6 +75,7 @@ checks:
   says: the token requires a Monerium validator contract
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -103,6 +104,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-read passes; the card's claims are backed, and the new team check reads the verified source line that names the team."
   claims: "a89456dc2b38c824d0e595127dbd3f96842856a6a23b895af78dffea2a18ec75"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: monerium: Token.sol:59 reads \"require(validator.CONTRACT_ID() == keccak256(\"monerium.validator\"), \"Not Monerium V...\"; 2 checks and the header facts hold on the node, 3 replays or refs not re-run here"
+  claims: "952fc0095600ef4e11bdd626bd23be7f0d9cbea47599d056df8e92c12d9cd7ed"
 related: []
 ---
 

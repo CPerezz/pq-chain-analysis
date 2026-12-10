@@ -142,6 +142,14 @@ checks:
   says: the precompile is called with all remaining gas
   for:
   - notes
+- id: team
+  source: '0x9c13e225ae007731caa49fd17a41379ab1a489f4'
+  file: Vyper_contract.vy
+  line: 5
+  has: '@author yearn.finance'
+  says: 'the verified source names the team: @author yearn.finance'
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -162,6 +170,12 @@ reviews:
   note: 'kept: Row added in this review (yvYFI, the richest in-use copy by value held of the retired Curve EURT-USD
     yVault). permit requires ecrecover == owner (no ERC-1271) beside approve; 145.65 YFI held, 143.74 shares, ~97%
     with users; open. INFORMATIONAL PQ-19, liveness, users. Refuter agreed with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team yearn-finance rests on `team`: Vyper_contract.vy lines 5-5: @author yearn.finance"
+  claims: "dc0d715bd250b807097ee90dbf6a1ef81fa6578b62d0eaa8bdddde9ec587339a"
 related: []
 ---
 

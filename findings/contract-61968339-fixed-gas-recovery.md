@@ -2,7 +2,7 @@
 id: contract-61968339-fixed-gas-recovery
 format: 2
 title: ETIX raffle's Oraclize draws will always fail under EIP-8151
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas for the proof's signature check is fixed in code with no proxy or upgrade path.
 category: breaks-at-activation
@@ -113,6 +113,14 @@ checks:
   says: unchanged since January 2022
   for:
   - what
+- id: adminslot
+  storage: '0x61968339a34c727c1887040a16fe7d715f4667ac'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: 0
+  says: the EIP-1967 admin slot is empty
+  for:
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -143,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Proof recovery calls precompile 1 with constant 3,000 gas (6001610bb8f1), no EIP-1967 slot and no upgradeTo; callback is oracle-only: no update path, CRITICAL"
   claims: "2180e400b8b702135306232046261f233ebb18a013ae048662fd73bca9bcf047"
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fixed-gas re-run: 6001610bb8f1 present once in the deployed code; the EIP-1967 slot is 0 and upgradeTo is absent, so the 3,000-gas recovery has no update path"
+  claims: "88c507d5755da3428be3f662236dec5858c556b0159725d0472eb86da7158c66"
 related: []
 ---
 
@@ -167,12 +181,8 @@ Unverified code (14,500 bytes). It is an ERC-20 (name EtherFlipRaffleToken, symb
 - Ruled out: anyone else resolving a draw: __callback(bytes32,string,bytes) from 0x…dead reverts.
 - Ruled out: funds stuck in this contract: it holds 0 ETH at the block.
 
-### Questions
-
-- Whether the raffle is still run: no transaction called this address in the 90 days before the block, and the oracle's known senders have been silent since January 2022.
-- Rated CRITICAL by a Claude author, refuter and reader: it waits for confirmation by a reader of another model family (#662), so it stays a candidate.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: confirmed at block 26,438,999 for #884: the fixed-gas bytes 6001610bb8f1 appear once, no DELEGATECALL, the EIP-1967 implementation and admin slots are zero and upgradeTo is absent; the raffle question is answered by the card's own facts (no transactions in 90 days, senders silent since January 2022).

@@ -109,6 +109,30 @@ checks:
   is: contract
   says: the hook is a contract (5,958 bytes, not a proxy), with no verified source
   for: [evidence-2, notes]
+- id: hook-center
+  call: '0xec9fc4964c04237a0ad2912d393c5b690e018dbf'
+  fn: 'attestationCenter()(address)'
+  is: '0x2ead6eb0ebe713dcce7c33bc0aefb9a4cdd5fa46'
+  says: the hook is bound to this very center, so it runs on every task
+  for: [what, evidence-2]
+- id: hook-registry
+  call: '0xec9fc4964c04237a0ad2912d393c5b690e018dbf'
+  fn: 'protocolRegistry()(address)'
+  is: '0xb3d6fa793b0c782628db9025e0a8b4fa3a98e785'
+  says: the hook reads its subscribed policies from registry 0xb3d6fa79, not from the registry of the other centers
+  for: [notes]
+- id: hook-fee-pool
+  call: '0xec9fc4964c04237a0ad2912d393c5b690e018dbf'
+  fn: 'feePool()(address)'
+  is: '0x97415ad4b8ca469dc834edbdd6e9956911d361c1'
+  says: and it claims its task fees from fee pool 0x97415aD4
+  for: [notes]
+- id: hook-admin-role
+  call: '0xec9fc4964c04237a0ad2912d393c5b690e018dbf'
+  fn: 'ADMIN_ROLE()(bytes32)'
+  is: '0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775'
+  says: the code exposes the AvsLogicBase ADMIN_ROLE and its setters, the shape of the deferred's hook
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
@@ -144,13 +168,15 @@ Deployed by Othentic's factory 0xf8492808 in block 22,938,682 with its OBLS 0xfc
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 
 - Blockscout: three TaskSubmitted events, in blocks 22,945,287, 23,119,330 and 23,135,343; none since. The treasury 0x733fbfe4 holds no ETH and no tokens at the block.
+- The hook 0xec9fc496 was decompiled with heimdall at the block: it has the AvsLogicBase shape (AccessControl with ADMIN_ROLE, attestationCenter, feePool, protocolRegistry and their onlyRole setters) plus two unresolved functions of five and four arguments, the beforeTaskSubmission and afterTaskSubmission pair. Its attestationCenter is this center, its protocolRegistry is 0xb3d6fa79 (a different registry from the one the Venn centers use) and its feePool is 0x97415aD4.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #426, as a candidate: an idle or unverified contract is filed while it can still take tasks (the lead).
 
-### Questions
+- 2026-12-10: narrowed the open questions for #918: the hook's shape, its binding to this center, its registry 0xb3d6fa79 and fee pool 0x97415aD4 are now checked; what it does with an accepted task needs its unverified code read, so the entry stays an unrated candidate.
 
-- What the hook 0xec9fc496 does with an accepted task (decompile it): this decides impact, severity and action.
-- Which AVS and team run this center; nothing verified names them.
+### Questions
+- What the hook does with an accepted task. Its code is unverified: the decompiled shape shows it reads a policy from registry 0xb3d6fa79 and claims a fee, but which calls it makes with the task data, and so what an accepted task decides, needs that unverified code to be read line by line.
+- Which AVS and team run this center. Registry 0xb3d6fa79 and fee pool 0x97415aD4 are unverified; nothing verified names the AVS.

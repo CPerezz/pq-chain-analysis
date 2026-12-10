@@ -99,7 +99,7 @@ checks:
   line: 22
   has: "Rolly casino"
   says: "the source names the Rolly casino"
-  for: [notes]
+  for: [notes, project]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-09
@@ -112,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: postBatch (src/Rollup.sol:464-467, onlyOp) opens optional blobs (493) via 0x0A (51, 720) into the digest (507); node: operator and batchVerifier 0xd5c648ba, nPosted 0"
   claims: "2f7b5bc380fd56ebdaa45b0a6c6c9469e5c619645ab61a3199e80f8f98db336d"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `project: rolly` is now backed by the existing `team` source check (line 22: \"Rolly casino\"), which re-runs ok at the block."
+  claims: "5481257edebd3f471bdc54b8731ecbabc87dc19866ba3ecc78b40752764451c7"
 related: [rollyrollup-249dedfb-blob-kzg-opening, rollyrollup-075a058b-blob-kzg-opening, rollyrollup-b9f3bfb3-blob-kzg-opening, rollyrollup-d4b9d406-blob-kzg-opening, rollyrollup-505591da-blob-kzg-opening, rollyrollup-8ba0c339-blob-kzg-opening]
 ---
 
@@ -144,6 +150,7 @@ Same design as the Rolly proxies on 0x7beba82b, in a newer implementation (0x2e9
 
 ### History
 
+- 2026-12-09: team name checked for #926: `project` is now backed by the source check quoted above.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #419.
 - 2026-12-09: checked for #681 by CPerezz:01a257f1; the batch verifier is the operator's own EOA, so no batch can be proven as configured; its call history shows nothing since the 2026-04-07 initialization, settling the open question as unused rather than confirmed retired; operator, verifier and upgrade path were re-read and match.

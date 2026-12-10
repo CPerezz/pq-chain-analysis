@@ -2,7 +2,7 @@
 id: contract-813f8a74-fixed-gas-recovery
 format: 2
 title: Oraclize random helper's fixed 3,000-gas recovery breaks its Ledger proof
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas is a constant in the code, with no proxy and no way to change it.
 category: breaks-at-activation
@@ -143,6 +143,22 @@ checks:
   says: unchanged since block 14,000,000 (2022-01-13)
   for:
   - what
+- id: adminslot
+  storage: '0x813f8a748730c14241158dff116bf1fbcb76143a'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: 0
+  says: the EIP-1967 admin slot is empty
+  for:
+  - justification
+  - notes
+
+- id: noowner
+  selector: '0x813f8a748730c14241158dff116bf1fbcb76143a'
+  fn: owner()
+  absent: true
+  says: the code has no owner function
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -173,6 +189,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode holds CALL(3000, precompile 1) in the Oraclize proof check; no proxy slot, no delegatecall; callback sender gating and dead oracle senders confirmed on node"
   claims: "8c58a4d7595c7b03f6c65ce969ab94cb1e979e0ec8bc36044c82aadf75ffa09e"
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gas and noproxy re-run: one CALL(3000, precompile 1) in the Ledger proof check, no EIP-1967 slot and no DELEGATECALL, so the gas is fixed even though the callback path is dormant"
+  claims: "a9c33ba1d9bbde743f3629cd139a17de8a62841fdca2d97dcf46328acb67f860"
 related: []
 ---
 
@@ -197,11 +219,8 @@ Unverified code (15,686 bytes); read from a decompilation and the bytecode. Func
 - Ruled out: a closed path: the connector's admin, an account with no code, can register a callback sender again with addCbAddress, so the callback is dormant, not closed for good.
 - Ruled out: the Ledger proof key (a possible fixed-signer row on this address) is checked through the same fixed-gas call, so this card covers it.
 
-### Questions
-
-- Rated CRITICAL by a Claude author, refuter and reader: it waits for confirmation by a reader of another model family (#662), so it stays a candidate.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: confirmed at block 26,438,999 for #884: one CALL(3000, precompile 1) in the Ledger proof check, no DELEGATECALL, the EIP-1967 implementation and admin slots are zero and owner() is absent from the code; the connector's admin can reopen the callback but not the gas, so the card's dormant-not-closed reading holds.

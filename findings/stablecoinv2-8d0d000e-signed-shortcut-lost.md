@@ -37,6 +37,7 @@ checks:
   is: World Liberty Financial USD
   says: the token is named World Liberty Financial USD
   for:
+  - project
   - what
 - id: symbol
   call: '0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d'
@@ -231,6 +232,12 @@ reviews:
     authorisations recover by ECDSA only against the holder named; approve and transfer are direct calls; pause
     and freeze gate both alike. 865,913,758.97 USD1 outstanding, 42,915 holders (users). INFORMATIONAL PQ-19, liveness.
     Refuter agreed with no objection.'
+- who: "casparschwa:T-01a25d1e-2c9d-705d-8462-ead6b05f0a08, claude"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team world-liberty-financial rests on `name`: World Liberty Financial USD"
+  claims: "fca351df72e9830c1c97d17a339761cc834aa20ec5103d6f8e3281f25b52389c"
 related: []
 ---
 

@@ -3,8 +3,8 @@ id: contract-4cffd7bc-attestation-signer
 format: 2
 title: Tokenised-stock desk settles trades on attestations recovered with ECDSA
 status: candidate
-severity:
-justification: A signed attestation sets the terms the vault pays on; which key signs it is not established.
+severity: MEDIUM
+justification: A forged attestation key sets the terms of a mint or redemption drawn on the vault; a Safe upgrades, so MEDIUM.
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact:
-action:
+impact: funds-loss
+action: Upgrade the attestation check to a post-quantum signer before a signed trade is settled against the vault.
 evidence_level: bytecode
 checks:
 - id: impl
@@ -107,6 +107,25 @@ checks:
   says: two attested trades were executed
   for:
   - what
+- id: upgrade-path
+  selector: '0x1d10ff0eeaf99c889aebc6ccacf90db66d00f0ea'
+  fn: upgradeToAndCall(address,bytes)
+  says: an upgrade entry point exists
+  for:
+  - justification
+  - action
+- id: proxiable
+  selector: '0x1d10ff0eeaf99c889aebc6ccacf90db66d00f0ea'
+  fn: proxiableUUID()
+  says: the implementation is UUPS
+  for:
+  - notes
+- id: roles
+  selector: '0x1d10ff0eeaf99c889aebc6ccacf90db66d00f0ea'
+  fn: hasRole(bytes32,address)
+  says: the implementation carries an access-control role table
+  for:
+  - notes
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -149,7 +168,6 @@ d0e6ceb0 and 801e6da3 take a 0x140-byte struct (the recipient and USDC among its
 
 ### Questions
 
-- Is the implementation 0x1d10ff0eeaf99c889aebc6ccacf90db66d00f0ea upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
-- Is the recovered signer required to hold SIGNER_ROLE (or another role)? The role check was not traced through the code.
-- What the second signed blob in the call is (a price report from 0x829dae33 or 0xcbb95434?) and whether it bounds the terms.
-- What the vault holds at the block, for value; severity and impact until the signer is settled.
+- Is the recovered attestation signer required to hold SIGNER_ROLE, or is any recovered address enough? The implementation carries a role table but the check that follows the recovery is unread.
+- What does the second signed blob bound: a price report from 0x829dae33 or 0xcbb95434? Until that is read, the card says only that a forged key sets the terms it signs.
+- 2026-12-09: at block 26,590,000 the implementation is UUPS (upgradeToAndCall, proxiableUUID) with an access-control role table and a Safe among the role holders from its logs, so an upgrade fixes it — rated MEDIUM, funds-loss on the USDC the trades draw from the vault. The role check and the second blob are still unread.

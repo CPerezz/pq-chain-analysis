@@ -1,0 +1,57 @@
+at	key	who	step	outcome	detail
+2026-12-10T00:36:25Z	7702-own-key-only|0x138d7fd12d80f70e2c082284f2f33d49eec25f1a	reader-36	take		
+2026-12-10T00:36:25Z	7702-own-key-only|0x3ce63336f0618e9b02f8b6dd4fa4ea4efbc94892	reader-36	take		
+2026-12-10T00:36:25Z	entry-by-own-signature-only|0x137a2417edb173e43ccc246dc76dfeb5281005cc	reader-36	take		
+2026-12-10T00:36:25Z	rotate-signer-before-migrating|0x9cae861c1ef9b41f9b4060b664a635e4be130d4c	reader-36	take		
+2026-12-10T00:36:25Z	rotate-signer-before-migrating|0xa318a1277e26dfcdf6f4095b90d137743d900e61	reader-36	take		
+2026-12-10T00:36:25Z	rotate-signer-before-migrating|0xbce70f484b4312a14c71d8285a50260aeac4bb7c	reader-36	take		
+2026-12-10T00:36:25Z	rotate-signer-before-migrating|0xc6f1c2d4c28481f1d02e4506c6fde42f2841e2e2	reader-36	take		
+2026-12-10T00:36:25Z	rotate-signer-before-migrating|0xc9d8d0970a5a6a043e9b0a82c622661af410a734	reader-36	take		
+2026-12-10T00:36:25Z	rotate-signer-before-migrating|0xdb33e01e8e04bbddef63981579f3e19a9aa3b765	reader-36	take		
+2026-12-10T00:36:25Z	signed-shortcut-lost|0xb58357eb374d9b393a3d00577414f33aee95c2bd	reader-36	take		
+2026-12-10T00:39:05Z	rotate-signer-before-migrating|0xa318a1277e26dfcdf6f4095b90d137743d900e61	a-a318a127	author	not-affected	not-affected
+2026-12-10T00:39:16Z	rotate-signer-before-migrating|0xdb33e01e8e04bbddef63981579f3e19a9aa3b765	a-db33e01e	author	not-affected	not-affected
+2026-12-10T00:40:03Z	7702-own-key-only|0x3ce63336f0618e9b02f8b6dd4fa4ea4efbc94892	a-3ce63336	author	finding	candidate INFORMATIONAL PQ-20 as contract-3ce63336-7702-own-key-only
+2026-12-10T00:40:15Z	rotate-signer-before-migrating|0xc6f1c2d4c28481f1d02e4506c6fde42f2841e2e2	a-c6f1c2d4	author	finding	confirmed INFORMATIONAL PQ-17 as ikon1publicsale-c6f1c2d4-fixed-signer
+2026-12-10T00:40:22Z	rotate-signer-before-migrating|0x9cae861c1ef9b41f9b4060b664a635e4be130d4c	a-9cae861c	author	not-affected	not-affected
+2026-12-10T00:40:33Z	7702-own-key-only|0x138d7fd12d80f70e2c082284f2f33d49eec25f1a	a-138d7fd1	author	finding	confirmed INFORMATIONAL PQ-21 as opinion-138d7fd1-entry-by-own-signature-only
+2026-12-10T00:40:40Z	entry-by-own-signature-only|0x137a2417edb173e43ccc246dc76dfeb5281005cc	a-137a2417	author	not-affected	not-affected
+2026-12-10T00:41:07Z	signed-shortcut-lost|0xb58357eb374d9b393a3d00577414f33aee95c2bd	a-b58357eb	author	finding	confirmed INFORMATIONAL PQ-19 as coinbridgetoken-b58357eb-signed-shortcut-lost
+2026-12-10T00:41:15Z	rotate-signer-before-migrating|0xbce70f484b4312a14c71d8285a50260aeac4bb7c	a-bce70f48	author	finding	candidate INFORMATIONAL PQ-17 as contract-bce70f48-rotate-signer-before-migrating
+2026-12-10T00:41:34Z	rotate-signer-before-migrating|0xc9d8d0970a5a6a043e9b0a82c622661af410a734	a-c9d8d097	author	not-affected	not-affected
+2026-12-10T00:43:02Z	rotate-signer-before-migrating|0xdb33e01e8e04bbddef63981579f3e19a9aa3b765	r-db33e01e	refuter	agree	
+2026-12-10T00:43:09Z	rotate-signer-before-migrating|0xa318a1277e26dfcdf6f4095b90d137743d900e61	r-a318a127	refuter	agree	
+2026-12-10T00:43:37Z	entry-by-own-signature-only|0x137a2417edb173e43ccc246dc76dfeb5281005cc	r-137a2417	refuter	agree	
+2026-12-10T00:43:43Z	7702-own-key-only|0x3ce63336f0618e9b02f8b6dd4fa4ea4efbc94892	r-3ce63336	refuter	agree	
+2026-12-10T00:43:47Z	rotate-signer-before-migrating|0xc9d8d0970a5a6a043e9b0a82c622661af410a734	r-c9d8d097	refuter	agree	
+2026-12-10T00:43:56Z	7702-own-key-only|0x138d7fd12d80f70e2c082284f2f33d49eec25f1a	r-138d7fd1	refuter	agree	
+2026-12-10T00:43:57Z	rotate-signer-before-migrating|0xc6f1c2d4c28481f1d02e4506c6fde42f2841e2e2	r-c6f1c2d4	refuter	agree	
+2026-12-10T00:44:04Z	rotate-signer-before-migrating|0x9cae861c1ef9b41f9b4060b664a635e4be130d4c	r-9cae861c	refuter	agree	
+2026-12-10T00:44:50Z	signed-shortcut-lost|0xb58357eb374d9b393a3d00577414f33aee95c2bd	r-b58357eb	refuter	agree	
+2026-12-10T00:44:55Z	rotate-signer-before-migrating|0xbce70f484b4312a14c71d8285a50260aeac4bb7c	r-bce70f48	refuter	agree	
+2026-12-10T00:45:45Z	signed-shortcut-lost|0xb58357eb374d9b393a3d00577414f33aee95c2bd	reader-36	reader	re-rated	A RealToken (CoinBridgeToken behind a ZeppelinOS proxy) whose permit and EIP-3009 authorisations accept only an ECDSA signature recovering the holder, beside direct approve and transfer: a migration notice, INFORMATIONAL under PQ-19 (was LOW). Fix: tell holders. Author corrected proxy_of, upgradeable and admin with checks; refuter agreed. No reader corrections.
+2026-12-10T00:45:46Z	rotate-signer-before-migrating|0xc6f1c2d4c28481f1d02e4506c6fde42f2841e2e2	reader-36	reader	moved	A Manifold-built public sale for IKON-1 whose signing key is set once by the initializer and replaced by nothing: moved from rotate-signer-before-migrating to fixed-signer, INFORMATIONAL under PQ-17 (was LOW). Paused, but the owner (a live EOA) can reopen it and it is still an admin of the token. Fix: the key holder keeps its key as is, or the team deploys a new sale. Refuter agreed; no reader corrections.
+2026-12-10T00:45:48Z	7702-own-key-only|0x138d7fd12d80f70e2c082284f2f33d49eec25f1a	reader-36	reader	moved	The Opinion NFT sale mints only when a signature recovers to the caller's own address: moved from 7702-own-key-only to entry-by-own-signature-only, INFORMATIONAL under PQ-21 (was LOW). A buyer whose account takes real code can no longer mint; a 7702 delegation still can. Open but dormant (2 of 5,555 minted). Refuter agreed; no reader corrections.
+2026-12-10T00:45:50Z	7702-own-key-only|0x3ce63336f0618e9b02f8b6dd4fa4ea4efbc94892	reader-36	reader	re-rated	An EIP-7702 account whose unverified delegate sweeps its ETH only on its own key's signature or a self-call, with no ERC-1271: a migration notice, INFORMATIONAL under PQ-20 (was LOW), funds-locked if it took real code. Read from bytecode, so it stays a candidate. Refuter agreed; no reader corrections.
+2026-12-10T00:45:51Z	rotate-signer-before-migrating|0xbce70f484b4312a14c71d8285a50260aeac4bb7c	reader-36	reader	re-rated	FortuneFi's unverified implementation runs two functions only when the stored TEE signer both sends and ECDSA-signs the call; governance (a 1-owner Safe) can replace it with setTeeSigner: a migration notice, INFORMATIONAL under PQ-17 (was LOW). Read from bytecode, so it stays a candidate with its question on what 0x1e9e5540 does with funds. Refuter agreed; no reader corrections.
+2026-12-10T00:46:08Z	rotate-signer-before-migrating|0xdb33e01e8e04bbddef63981579f3e19a9aa3b765	r-db33e01e-2	refuter	agree	
+2026-12-10T00:46:13Z	rotate-signer-before-migrating|0xa318a1277e26dfcdf6f4095b90d137743d900e61	r-a318a127-2	refuter	agree	
+2026-12-10T00:46:48Z	entry-by-own-signature-only|0x137a2417edb173e43ccc246dc76dfeb5281005cc	r-137a2417-2	refuter	agree	
+2026-12-10T00:46:50Z	rotate-signer-before-migrating|0xdb33e01e8e04bbddef63981579f3e19a9aa3b765	reader-36	reader	removed	CC0Fighters: the only signed function, freemint, requires the public mint counter below its cap, and both are 6,279 at the block; the cap is set only in the constructor and the counter only grows, and the address is not a proxy, so the signed path is closed for good. Not affected. Both refuters agreed; no reader corrections.
+2026-12-10T00:46:52Z	rotate-signer-before-migrating|0xa318a1277e26dfcdf6f4095b90d137743d900e61	reader-36	reader	removed	The only signed function, startTradingWithPermit, checks the owner's signature and can only set two flags to true; at the block owner() is the zero address (renounced) and both flags are already true, and nothing can set an owner again or turn the flags off. The signed path does nothing any more. Not affected. Both refuters agreed; no reader corrections.
+2026-12-10T00:47:03Z	rotate-signer-before-migrating|0x9cae861c1ef9b41f9b4060b664a635e4be130d4c	r-9cae861c-2	refuter	agree	
+2026-12-10T00:47:14Z	entry-by-own-signature-only|0x137a2417edb173e43ccc246dc76dfeb5281005cc	reader-36	reader	removed	Status Teller's MetadataStore implementation: not in use on its own (0 offers; the Escrow reads proxy 0x333f7d10, which holds 8 offers and 0.2 ETH). Its signed addOrUpdateUser overload also sits beside an unsigned one that registers msg.sender, so entry-by-own-signature-only does not fit. Not affected here; the proxy gets its own row under signed-shortcut-lost. Both refuters agreed.
+2026-12-10T00:47:15Z	signed-shortcut-lost|0x333f7d10c3d8f3b0a070c0f6673cf61bd4a86622	reader-36	add		MetadataStoreProxy in use for implementation 0x137a2417 (8 offers, 0.2 ETH, the Escrow points at it); signed addOrUpdateUser beside an unsigned overload
+2026-12-10T00:47:25Z	rotate-signer-before-migrating|0x9cae861c1ef9b41f9b4060b664a635e4be130d4c	reader-36	reader	removed	Unverified contract whose only signature check is OpenZeppelin's SignatureChecker on the signer in slot 6: when ecrecover does not return that signer it asks the signer through ERC-1271, so a signer whose account takes real code is still checked. Not affected. Read from bytecode; both refuters agreed. Correction: setMessageValidityInSeconds, named in the old row, sets a validity time, not the signer.
+2026-12-10T00:47:37Z	rotate-signer-before-migrating|0xc9d8d0970a5a6a043e9b0a82c622661af410a734	r-c9d8d097-2	refuter	agree	
+2026-12-10T00:47:52Z	rotate-signer-before-migrating|0xc9d8d0970a5a6a043e9b0a82c622661af410a734	reader-36	reader	removed	Unverified contract whose one signature check is on the owner's signature for keeper calls, and it uses ecrecover only when the owner has no code; an owner with code is asked through ERC-1271. Not affected. Correction: the old row named the keeper as signer; the keeper is only compared with the caller. Read from bytecode; both refuters agreed.
+2026-12-10T00:48:01Z	7702-own-key-only|0x138d7fd12d80f70e2c082284f2f33d49eec25f1a	reader-36	file	moved	findings/opinion-138d7fd1-entry-by-own-signature-only.md
+2026-12-10T00:48:01Z	7702-own-key-only|0x3ce63336f0618e9b02f8b6dd4fa4ea4efbc94892	reader-36	file	re-rated	findings/contract-3ce63336-7702-own-key-only.md
+2026-12-10T00:48:01Z	entry-by-own-signature-only|0x137a2417edb173e43ccc246dc76dfeb5281005cc	reader-36	file	removed	findings/metadatastore-137a2417-entry-by-own-signature-only.md
+2026-12-10T00:48:01Z	rotate-signer-before-migrating|0x9cae861c1ef9b41f9b4060b664a635e4be130d4c	reader-36	file	removed	findings/9cae861c-rotate-signer-before-migrating.md
+2026-12-10T00:48:01Z	rotate-signer-before-migrating|0xa318a1277e26dfcdf6f4095b90d137743d900e61	reader-36	file	removed	findings/smartauditai-a318a127-rotate-signer-before-migrating.md
+2026-12-10T00:48:01Z	rotate-signer-before-migrating|0xbce70f484b4312a14c71d8285a50260aeac4bb7c	reader-36	file	re-rated	findings/contract-bce70f48-rotate-signer-before-migrating.md
+2026-12-10T00:48:01Z	rotate-signer-before-migrating|0xc6f1c2d4c28481f1d02e4506c6fde42f2841e2e2	reader-36	file	moved	findings/ikon1publicsale-c6f1c2d4-fixed-signer.md
+2026-12-10T00:48:01Z	rotate-signer-before-migrating|0xc9d8d0970a5a6a043e9b0a82c622661af410a734	reader-36	file	removed	findings/c9d8d097-rotate-signer-before-migrating.md
+2026-12-10T00:48:01Z	rotate-signer-before-migrating|0xdb33e01e8e04bbddef63981579f3e19a9aa3b765	reader-36	file	removed	findings/cc0fighters-db33e01e-rotate-signer-before-migrating.md
+2026-12-10T00:48:01Z	signed-shortcut-lost|0xb58357eb374d9b393a3d00577414f33aee95c2bd	reader-36	file	re-rated	findings/coinbridgetoken-b58357eb-signed-shortcut-lost.md

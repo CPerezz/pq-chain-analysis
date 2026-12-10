@@ -2,7 +2,7 @@
 id: contract-1bc38816-fixed-gas-recovery
 format: 2
 title: Fixed 3,000-gas signature check blocks this Oraclize lottery's draw forever
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The 3,000 gas is a constant in code that cannot be upgraded, so every proof check fails under the
   new price.
@@ -139,6 +139,23 @@ checks:
   says: the owner is an EOA with 748 transactions
   for:
   - action
+- id: implslot
+  storage: '0x1bc3881648ce54317bcda28e0fcddf97aaf6417b'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty
+  for:
+  - justification
+  - notes
+
+- id: adminslot
+  storage: '0x1bc3881648ce54317bcda28e0fcddf97aaf6417b'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: 0
+  says: the EIP-1967 admin slot is empty
+  for:
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -174,6 +191,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Constant 3,000-gas CALL to precompile 1 (60006001610bb8f1) in the proof callback; not a proxy and no update path; entries, balance and draws are 0 at the block"
   claims: "7a6d7078e0d4176047536c716d1a384c690b17b62b933ee8757ee57430d28299"
+- who: "parithosh:01a25b3b-c678, Zhipu (GLM)"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gas3000 and pc3000 re-run: the bytecode's single CALL to precompile 1 carries a literal 3,000 gas (60006001610bb8f1), the callback is oracle-gated, and no proxy slot or upgrade selector can change it"
+  claims: "4c60026393ede6f13ac3688429cc43cf7ba88d440a684c6d098af12e88d2c0a5"
 related: []
 ---
 
@@ -198,11 +221,8 @@ Unverified code. The dispatcher has buyTicket, callOraclizeEndDraw and the Oracl
 - Ruled out: a callback from an arbitrary sender: __callback from 0x...dead reverts.
 - Ruled out: closed for good: not established; the owner is a live account and why buyTicket and callOraclizeEndDraw revert was not decoded from bytecode, and a fixed gas amount is rated whatever the dormancy.
 
-### Questions
-
-- Rated CRITICAL by a Claude author, refuter and reader: it waits for confirmation by a reader of another model family (#662), so it stays a candidate.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-09: confirmed at block 26,438,999 for #884: the single 3,000-gas CALL to precompile 1 (60006001610bb8f1) is the only recovery, no DELEGATECALL, the EIP-1967 implementation and admin slots are zero, and no function can change a PUSH2 literal; PQ-14 with no update path is CRITICAL whatever it holds.

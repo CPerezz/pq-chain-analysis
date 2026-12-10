@@ -154,6 +154,7 @@ checks:
   says: the proxy's source is copyright Energi Core
   for:
   - notes
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -184,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every source check runs ok and the node checks are left to CI; the team line holds: Team: line 1 of contracts/proxy/LPBondsExchangeProxy.sol in the verified source reads \"// Copyright 2025 Energi Core"
   claims: "0212ee9abba89c3686a72df4936290b610f6407cf8ac5307821c900c97fc9693"
+- who: "casparschwa:T-01a25d1e-2567-76fe-9250-6f5f49b6f7cb, claude"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: energi-core: LPBondsExchangeProxy.sol:1 reads \"// Copyright 2025 Energi Core\"; all 14 checks and the header facts hold on the node"
+  claims: "5d6b91528500eeef9a8aafd3334f5ffb0c3bf01cce865b6ce644858b10fbe01f"
 related: []
 ---
 
