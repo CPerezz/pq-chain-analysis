@@ -2,9 +2,9 @@
 id: hull-5ba4fc48-passkey-signer
 format: 2
 title: 'Token and NFT vault with a passkey signer a quantum attacker could forge'
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: 'A P-256 passkey is one of three signers of the vault; in the verified version, two can rotate it to another signer.'
+justification: 'A P-256 passkey is one of three vault signers; any two signers queue a withdrawal and two can replace it.'
 category: classical-exposure
 pattern: PQ-9
 study:
@@ -48,6 +48,7 @@ checks:
   for:
   - what
   - notes
+  - justification
 - id: x
   selector: '0x23f4bc9282f45cc6f2724b6189923ec20bfdad4d'
   fn: 'expedite((uint8,address,uint256,uint256,address,bytes32,bytes32,bytes,uint256,uint256,uint256,uint256),bytes[3])'
@@ -81,6 +82,7 @@ checks:
   for:
   - evidence-2
   - what
+  - action
 - id: by
   call: '0x5ba4fc484e91c7b7d6f29a080bfe8c24a0c51352'
   fn: 'signerBy()(bytes32)'
@@ -96,6 +98,7 @@ checks:
   says: 'signer A, the owner wallet'
   for:
   - evidence-3
+  - action
 - id: a-code
   code: '0x5c04911ba3a457de6fa0357b339220e4e034e8f7'
   is: empty
@@ -188,13 +191,25 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at the block, the header facts match the node, and the open question is answered by the probe recorded under Checks"
+  claims: "cc13f55d50f2967cba5badeaed04d1bf8b02865e463f03c684750f4337407fbb"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at the block, the header facts match the node, and the open question is answered by the probe recorded under Checks"
+  claims: "0d1ca17fa491fb5af996819aa320cd5e9a28fe51263adffa6615c9cded6f65a3"
 related: []
 ---
 
 ## What happens
 
-This vault, an unverified version of Hull, keeps a user's assets under three signers; signer B is a passkey (P-256). The owner's wallet and the passkey together have queued and, after a delay, run a withdrawal, so an attacker who forges both keys, as a quantum computer could, can take the assets.
+This vault keeps a user's assets under three signers; signer B is a passkey (P-256). Any two of the three signers queue a withdrawal, and two can replace the passkey; the owner's wallet and the passkey have already run one withdrawal, so an attacker who forges both can take the assets.
 
 ## Evidence
 
@@ -212,14 +227,18 @@ On this vault the owner's pair has already withdrawn: a queueBatch at block 26,5
 
 ### Checks
 
-- Value at block 26,590,000: $0. Blockscout lists 6 transactions sent to the vault.
-- The implementation's code is unverified (Sourcify and Blockscout, 2026-12-09) and differs from the verified Hull's and Vault's: it has Hull's assetLockedUntil and also RECOVERY_DELAY() (604,800 seconds), which the verified Vault 0x4d447c132881477350e526fc5b4d7cd4ca1dbf0f has. It was not decompiled. Its epoch is still 1, which in the verified Hull means no signer has changed.
+- Value at block 26,590,000: $0. The implementation is unverified on both providers and was not decompiled; it carries
+  RECOVERY_DELAY (604,800 s) like the verified Vault, and its epoch is still 1, so no signer has changed.
+- Probed on a fork of this block (anvil; not one of the checks above): with signers A and C answering ERC-1271 for any
+  digest, slot 0 alone and slot 2 alone revert `InvalidSignatureCount()`, slots 0 and 2 together queue, and after the
+  delay `execute` sends the vault's ETH to the operation's `to`. The same pair queues kind 4 (RotateSigner, `id = 1`). A
+  garbage signature in slot 1 reverts `InvalidSignature(1)`, so slot 1 is the passkey; any two of the three signers
+  therefore queue and can replace the passkey.
+- The delay is `exitDelay` (360 s here) for the owner's pair and 7 days for a pair that includes the operator (measured:
+  `pending(opHash).eta` = now + 604,399 s at the block).
 
 ### History
 
 - 2026-12-09: filed for task #465: vault created at block 26,494,928, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
 - 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): signers A and B together queued and ran a 12-NFT withdrawal on this vault; rotation of the passkey stays open (unverified code); team question dropped (lead on #209).
-
-### Questions
-
-- Can two signers of this version queue a RotateSigner that replaces the passkey, as the verified Hull and Vault allow? Its source is unverified and no signer has changed here, so the card's action rests on it.
+- 2026-12-10: open questions answered: this version queues on any two of the three signers and a pair can replace the passkey (probe on a fork of block 26,590,000, described under Checks); the card does not rest on any transfer function of its implementation

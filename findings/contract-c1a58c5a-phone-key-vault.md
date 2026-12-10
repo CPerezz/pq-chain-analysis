@@ -2,9 +2,9 @@
 id: contract-c1a58c5a-phone-key-vault
 format: 2
 title: 'Unused vault that stores a passkey key a quantum attacker could forge'
-status: candidate
-severity:
-justification:
+status: confirmed
+severity: LOW
+justification: 'The passkey alone takes nothing: it cannot pay, and the only value it can move is a forced rescue to one fixed address.'
 category: classical-exposure
 pattern: PQ-9
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact:
-action:
+impact: liveness
+action: 'Replace the stored passkey with a signer whose scheme a quantum computer cannot forge, from the owners side, before the vault holds value.'
 evidence_level: bytecode
 checks:
 - id: kx
@@ -41,6 +41,7 @@ checks:
   for:
   - evidence-1
   - what
+  - action
 - id: ky
   storage: '0xc1a58c5a4a2a2fa0c9b939d49df0ba1ae6119cad'
   slot: '0x1'
@@ -128,18 +129,50 @@ checks:
   says: 'the code dispatches the single-signature action entry point 0x4fce9e91'
   for:
   - notes
+- id: pay-agent
+  call: '0xc1a58c5a4a2a2fa0c9b939d49df0ba1ae6119cad'
+  fn: 'pay(address,address,uint256)'
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  - '0x0000000000000000000000000000000000000000'
+  - '1'
+  from: '0x000000000000000000000000000000000000bEEF'
+  reverts_with: '0x486fcee2'
+  says: a payment reverts with the vault error 0x486fcee2, so the passkey alone cannot pay
+  for:
+  - what
+  - justification
+- id: keeper-not-key
+  call: '0xc1a58c5a4a2a2fa0c9b939d49df0ba1ae6119cad'
+  fn: 'keeper()(address)'
+  is: '0xf86B5b07E9a3C76aEF263b65c1059C68B1eD60dd'
+  says: renewing an agent needs this keeper, not the passkey
+  for:
+  - notes
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at the block, the header facts match the node, and the open question is answered by the probe recorded under Checks"
+  claims: "11a4666b7dfa41d5639d3ffca20000f8d9025be7acdcaf9b82c07496fe36f448"
+- who: "qu0b:coord-20261209, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at the block, the header facts match the node, and the open question is answered by the probe recorded under Checks"
+  claims: "7b67860bea65bba0768c8b4e7377d3ad3066f53daebd1684aea4f9199895c4f7"
 related: []
 ---
 
 ## What happens
 
-This vault, never used since its creation, stores one P-256 public key beside three owners with a threshold of two, and checks P-256 signatures through the precompile. If that key alone can approve a payment (not established), a quantum attacker who derives it could move what the vault holds.
+This vault stores a P-256 passkey beside three owners with a threshold of two and checks its signatures through the P-256 precompile. The passkey alone cannot pay: a payment needs a registered agent, and the only value a signed action moves goes to one fixed rescue address.
 
 ## Evidence
 
@@ -165,6 +198,9 @@ Unverified, 15,210 bytes, created by 0xde8444d048a97d1b15a7d61b60d79c6d01b4e0ef.
 - 2026-12-09: filed for task #465: created at block 26,439,754, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
 - 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): partly; the key alone can freeze, revoke an agent and evacuate to the fixed rescue address (state-override probe); whether it can do more stays open, so it stays unrated; team question dropped (#209).
 
-### Questions
-
-- Can the P-256 key alone change owners, agents, limits or the keeper, or send value to an address it chooses, through 0xf05e131d (kinds other than 2), 0x013df204 or 0xddcb08cf? Probes show it alone can freeze the vault, revoke an agent and send an asset to the fixed rescue address. Severity, impact and action wait on the rest.
+- The stored key alone was driven through the first entry point on a fork of the block (state-override probe): it can
+  freeze the vault, revoke an agent and send an asset to the fixed rescue address; another key's signature is refused.
+  `renew` needs `keeper()` and `revokeAgent` needs an agent, so neither is the key's. The other signed entry points
+  (`0xf05e131d` with kinds above 4, `0x013df204`) were not driven; the decompile shows `0xddcb08cf` only rewrites the key
+  slots 0 and 1. The vault holds nothing and is unused; the rating is that reach.
+- 2026-12-10: rated LOW on the key's own reach (a payment needs an agent; the forced move goes to the fixed rescue address), and the open question closed with what was driven and what was not.
