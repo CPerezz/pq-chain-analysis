@@ -2,7 +2,7 @@
 id: axelargatewayproxymultisig-4f449524-operator-quorum
 format: 2
 title: Axelar's gateway pays out locked tokens on keys a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged operator signatures pay out the gateway's tokens; the fix is an upgrade through Axelar governance.
 category: quantum-exposure
@@ -100,6 +100,15 @@ checks:
   - action
   - justification
   - evidence-3
+- id: immutable
+  source: '0x16c22cbdd77350b1ac88adda344f691c12f41960'
+  file: AxelarGateway.sol
+  line: 85
+  has: address public immutable authModule;
+  says: the auth module is fixed in the implementation, so changing it needs a new implementation
+  for:
+  - action
+  - notes
 - id: deploy
   ref: https://github.com/axelarnetwork/axelar-contract-deployments/blob/aabb4cec92b6a6af9acc2908191f99dfd6930c97/axelar-chains-config/info/mainnet.json
   says: Axelar's own deployment file lists this address as its Ethereum gateway and 0x7acbae6c as its service governance
@@ -117,6 +126,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: auth, execute and weighted show batches run on ECDSA operator signatures up to the threshold; pay shows mintToken pays locked tokens; governance and upgrade back the fix"
   claims: "7c806a4d859ada6093fe08bdc67cbc0e2d5b80427d7cd6a247dbdf6df1a2d8ce"
+- who: "skylenet:T-01a260d3-894a-76fa-a9ed-77ecb5df83c6, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: execute checks operator ECDSA proofs through the auth module, mintToken pays locked tokens, and only governance upgrades the gateway; no other card covers this address."
+  claims: "9634affdae8fa61fa2ddc8430e7dd2cc5cb5e01c2bccce7d3f0b1567a4bf092a"
 related:
 - axelarauthweighted-3d3c73e9-operator-quorum
 ---
@@ -135,14 +150,13 @@ Axelar's Ethereum gateway holds tokens locked for the Axelar network and pays th
 
 ### Mechanism
 
-execute(input) decodes (data, proof), hashes data as an eth_sign message and calls authModule.validateProof, which recovers each signature with ECDSA, matches the signers against an operator set of the recent epochs and sums their weights up to the threshold. The batch's commands then run through onlySelf handlers: mintToken pays external tokens with safeTransfer (line 747) or mints gateway tokens, approveContractCall and approveContractCallWithMint approve deliveries to apps such as the Interchain Token Service, and transferOperatorship (current operators only) installs the next operator set. Upgrade is onlyGovernance; governance is AxelarServiceGovernance, which acts on proposals the Axelar network sends as approved contract calls through this gateway and on an operator multisig path.
+execute(input) decodes (data, proof), hashes data as an eth_sign message and calls authModule.validateProof, which recovers each signature with ECDSA, matches the signers against an operator set of the recent epochs and sums their weights up to the threshold. The batch's commands then run through onlySelf handlers: mintToken pays external tokens with safeTransfer (line 747) or mints gateway tokens, approveContractCall and approveContractCallWithMint approve deliveries to apps such as the Interchain Token Service, and transferOperatorship (current operators only) installs the next operator set. Upgrade is onlyGovernance; governance is AxelarServiceGovernance, which acts on proposals the Axelar network sends as approved contract calls through this gateway and on an operator multisig path. The auth module is immutable, so a post-quantum verifier arrives only through a governance upgrade.
 
 ### Checks
 
 - eth_getCode at block 26,598,000: 1,205 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,598,000: no answer
+- custom proxy: implementation() returns 0x16c22cbd; EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- owner() and admin() at block 26,598,000: no answer; governance() returns 0x7acbae6c, which upgrades the implementation
 - Sourcify/Blockscout for 0x4f4495243837681061c4743b74b3eedf548d56a5: verified, name AxelarGatewayProxyMultisig
 - value at block 26,598,000: 0.91 ETH + 23 priced tokens = $17,281,849
 - Value: the header's $17,281,849 counts ETH and priced tokens; unpriced tokens are not counted.
@@ -153,3 +167,4 @@ execute(input) decodes (data, proof), hashes data as an eth_sign message and cal
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
+- 2026-12-10: checked at block 26,598,000 and moved to findings.

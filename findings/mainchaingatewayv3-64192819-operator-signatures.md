@@ -2,7 +2,7 @@
 id: mainchaingatewayv3-64192819-operator-signatures
 format: 2
 title: Ronin's Ethereum gateway pays out on keys a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged operator signatures release the gateway's ETH and tokens; the fix is an upgrade through the bridge manager.
 category: quantum-exposure
@@ -63,6 +63,15 @@ checks:
   - evidence-2
   - justification
   - whose
+- id: lock
+  source: '0x5019d41b0737e39b51fd6da4859f3e27579e4e69'
+  file: MainchainGatewayV3.sol
+  line: 304
+  has: withdrawalLocked[id] = true;
+  says: a high-tier withdrawal is recorded as locked instead of paid, until unlockWithdrawal releases it
+  for:
+  - what
+  - evidence-2
 - id: submit
   source: '0x5019d41b0737e39b51fd6da4859f3e27579e4e69'
   file: MainchainGatewayV3.sol
@@ -90,6 +99,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recover, weight, submit and pay show withdrawals pay on ECDSA operator signatures reaching the minimum weight; ref names the bridge manager"
   claims: "1aa9a6b612707f599a8b58942d9ffd3f7dcf3597fcf96b68783c3fa3e3c17e75"
+- who: "skylenet:T-01a260d3-894a-76fa-a9ed-77ecb5df83c6, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: submitWithdrawal recovers operator ECDSA signatures and sums weights to the minimum, pays or locks the asset, and the bridge manager can upgrade; no other card covers this issue."
+  claims: "9168597db01d0d8082388001eab9612dc587a3672896338adb0b12b5b57a7459"
 related:
 - mainchaingatewayv3-64192819-rotate-signer-before-migrating
 ---
@@ -126,3 +141,4 @@ submitWithdrawal(receipt, signatures) checks the receipt's chain and id, refuses
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
+- 2026-12-10: checked at block 26,598,000 and moved to findings.

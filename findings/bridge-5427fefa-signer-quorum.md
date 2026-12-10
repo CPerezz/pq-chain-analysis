@@ -2,7 +2,7 @@
 id: bridge-5427fefa-signer-quorum
 format: 2
 title: Celer cBridge pays out liquidity on signer keys a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged signer signatures pay out the bridge's liquidity; no upgrade exists, so the fix is a new contract users move to.
 category: quantum-exposure
@@ -116,6 +116,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recover, quorum, relay, pay and lp show payouts on ECDSA signatures of two thirds of signer power; reset shows the owner can only install other ECDSA signers"
   claims: "565e0047d9134f2b43f0875559ef4ce35be07ee886f14180466c8799c62c9c61"
+- who: "skylenet:T-01a260d3-894a-76fa-a9ed-77ecb5df83c6, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: relay and liquidity withdrawals verify ECDSA signatures over two thirds of signer power, the owner can only reset ECDSA signers, and the contract has no upgrade path; no other card covers this issue."
+  claims: "df0734423190586f2db88fbce9a8d01f5644de2f1bd15adc473fbf9f956939b0"
 related:
 - bridge-5427fefa-rotate-signer-before-migrating
 - originaltokenvaultv2-7510792a-signer-quorum
@@ -154,3 +160,4 @@ relay(_relayRequest, sigs, signers, powers) checks keccak256(signers, powers) ag
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
+- 2026-12-10: checked at block 26,598,000 and moved to findings.

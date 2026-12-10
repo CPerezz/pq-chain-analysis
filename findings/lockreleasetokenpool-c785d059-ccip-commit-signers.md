@@ -1,8 +1,8 @@
 ---
-id: lockreleasetokenpool-1b7492c3-ccip-commit-signers
+id: lockreleasetokenpool-c785d059-ccip-commit-signers
 format: 2
-title: Chainlink's CCIP LINK pool releases LINK on keys a quantum computer could forge
-status: candidate
+title: CCIP's WLFI pool releases WLFI on signer keys a quantum computer could forge
+status: confirmed
 severity: MEDIUM
 justification: Forged commit signatures let an off-ramp release the pool's tokens; the fix needs new commit verification.
 category: quantum-exposure
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-10
 block: 26598000
 contract:
-  address: "0x1b7492c3bd23a4adb448710e4275ff14a5288932"
+  address: "0xc785d05961b3c537cac11f1d496876a255f6d650"
   name: "LockReleaseTokenPool"
   project: chainlink
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x1b7492c3bd23a4adb448710e4275ff14a5288932#code
+  code_url: https://etherscan.io/address/0xc785d05961b3c537cac11f1d496876a255f6d650#code
   proxy_of:
   copies: 1
   family:
   upgradeable: "no"
-  admin: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  admin: "0x5be9a4959308a0d0c7bc0870e319314d8d957dbb"
 value:
-  usd: 2407653
+  usd: 9611165
   whose: users
   basis: held
 activity:
@@ -34,7 +34,7 @@ action: Move CCIP commit reports to post-quantum signatures, or point the pool a
 evidence_level: source
 checks:
 - id: release
-  source: '0x1b7492c3bd23a4adb448710e4275ff14a5288932'
+  source: '0xc785d05961b3c537cac11f1d496876a255f6d650'
   file: LockReleaseTokenPool.sol
   line: 74
   has: getToken().safeTransfer(releaseOrMintIn.receiver, localAmount);
@@ -45,7 +45,7 @@ checks:
   - justification
   - whose
 - id: validate
-  source: '0x1b7492c3bd23a4adb448710e4275ff14a5288932'
+  source: '0xc785d05961b3c537cac11f1d496876a255f6d650'
   file: LockReleaseTokenPool.sol
   line: 67
   has: _validateReleaseOrMint(releaseOrMintIn);
@@ -53,16 +53,16 @@ checks:
   for:
   - what
 - id: onlyramp
-  source: '0x1b7492c3bd23a4adb448710e4275ff14a5288932'
+  source: '0xc785d05961b3c537cac11f1d496876a255f6d650'
   file: TokenPool.sol
-  line: 228
+  line: 231
   has: _onlyOffRamp(releaseOrMintIn.remoteChainSelector);
   says: only an off-ramp the router lists for that source chain may release
   for:
   - what
   - evidence-1
 - id: router
-  call: '0x1b7492c3bd23a4adb448710e4275ff14a5288932'
+  call: '0xc785d05961b3c537cac11f1d496876a255f6d650'
   fn: getRouter()(address)
   is: '0x80226fc0ee2b096224eeac085bb9a8cba1146f7d'
   says: the pool trusts the CCIP router at 0x80226fc0
@@ -73,7 +73,7 @@ checks:
   call: '0x80226fc0ee2b096224eeac085bb9a8cba1146f7d'
   fn: isOffRamp(uint64,address)(bool)
   args:
-  - '15971525489660198786'
+  - '124615329519749607'
   - '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
   is: 'true'
   says: the router lists the off-ramp 0x26d3681d for one of this pool's source chains
@@ -91,16 +91,16 @@ checks:
   - evidence-1
   - justification
 - id: owner
-  call: '0x1b7492c3bd23a4adb448710e4275ff14a5288932'
+  call: '0xc785d05961b3c537cac11f1d496876a255f6d650'
   fn: owner()(address)
-  is: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
-  says: the pool's owner, who can set its router, is 0x44835bbb
+  is: '0x5be9a4959308a0d0c7bc0870e319314d8d957dbb'
+  says: the pool's owner, who can set its router, is 0x5be9a495
   for:
   - evidence-3
   - action
 - id: docs
   ref: https://github.com/smartcontractkit/documentation/blob/1524868a6b135e02faa4c22e6c8bd08ba57e79df/src/config/data/ccip/v1_2_0/mainnet/tokens.json
-  says: Chainlink's own CCIP token list names this address as the Ethereum pool for LINK
+  says: Chainlink's own CCIP token list names this address as the Ethereum pool for WLFI
   for:
   - project
 sources:
@@ -114,20 +114,27 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: release, validate, onlyramp, router and ramp show only router-listed off-ramps release; recover shows that off-ramp commits on ECDSA signatures; owner backs the fix"
-  claims: "c17ac8be39f7f2cc4999f7fd5d0718885389dbcb084bcf2d04ba2a2dccd1d6f9"
+  claims: "99991d785632c146a00ca969870576b249b2d20a4f8c40d48005feb89d7cec11"
+- who: "skylenet:T-01a260d3-894a-76fa-a9ed-77ecb5df83c6, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: releaseOrMint accepts only a router-listed off-ramp for a supported lane, that off-ramp commits roots on ECDSA signers, and the pool pays the receiver; no other card covers this address."
+  claims: "17bf30505e5968afad70c4df4985bb99d8e6576fe93deadc01a107ba6d09b135"
 related:
 - offramp-26d3681d-commit-signer-quorum
+- lockreleasetokenpool-1b7492c3-ccip-commit-signers
 ---
 
 ## What happens
 
-This pool holds the LINK that CCIP users send from Ethereum and pays it out when an off-ramp on Chainlink's router delivers a message. The off-ramp accepts messages committed with ECDSA signatures of its signers, so a quantum attacker who derives enough of them can release the pool's tokens.
+This pool holds the WLFI that CCIP users send from Ethereum and pays it out when an off-ramp on Chainlink's router delivers a message. The off-ramp accepts messages committed with ECDSA signatures of its signers, so a quantum attacker who derives enough of them can release the pool's tokens.
 
 ## Evidence
 
-- [releaseOrMint](https://etherscan.io/address/0x1b7492c3bd23a4adb448710e4275ff14a5288932#code) pays only for an off-ramp the router lists, such as [this one](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code), which checks commit signers with ECDSA.
-- It then [sends the amount](https://etherscan.io/address/0x1b7492c3bd23a4adb448710e4275ff14a5288932#code) in the message to its receiver.
-- The pool's [owner](https://etherscan.io/address/0x44835bbba9d40deda9b64858095ecfb2693c9449) can set its router; the router's off-ramps decide what a valid message is.
+- [releaseOrMint](https://etherscan.io/address/0xc785d05961b3c537cac11f1d496876a255f6d650#code) pays only for an off-ramp the router lists, such as [this one](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code), which checks commit signers with ECDSA.
+- It then [sends the amount](https://etherscan.io/address/0xc785d05961b3c537cac11f1d496876a255f6d650#code) in the message to its receiver.
+- The pool's [owner](https://etherscan.io/address/0x5be9a4959308a0d0c7bc0870e319314d8d957dbb) can set its router; the router's off-ramps decide what a valid message is.
 
 ## Reviewer notes
 
@@ -137,16 +144,17 @@ releaseOrMint(releaseOrMintIn) calls _validateReleaseOrMint: the source chain mu
 
 ### Checks
 
-- eth_getCode at block 26,598,000: 19,319 bytes
+- eth_getCode at block 26,598,000: 19,030 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,598,000: 0x44835bbba9d40deda9b64858095ecfb2693c9449
-- Sourcify/Blockscout for 0x1b7492c3bd23a4adb448710e4275ff14a5288932: verified, name LockReleaseTokenPool
-- value at block 26,598,000: 0.00 ETH + 1 priced token = $2,407,653
-- Value: the header's $2,407,653 counts priced tokens held; the pool's LINK is the value at risk. Inbound rate limits per lane bound how fast a forged quorum drains it; I did not read them.
+- owner() at block 26,598,000: 0x5be9a4959308a0d0c7bc0870e319314d8d957dbb
+- Sourcify/Blockscout for 0xc785d05961b3c537cac11f1d496876a255f6d650: verified, name LockReleaseTokenPool
+- value at block 26,598,000: 0.00 ETH + 1 priced token = $9,611,165
+- Value: the header's $9,611,165 counts priced tokens held; the pool's WLFI is the value at risk. Inbound rate limits per lane bound how fast a forged quorum drains it; I did not read them.
 - The off-ramp's own cards cover its commit check (same pattern, MEDIUM); this card covers what the pool pays out on it. No card or review row on this address before.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
+- 2026-12-10: checked at block 26,598,000 and moved to findings.

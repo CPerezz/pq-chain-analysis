@@ -1,8 +1,8 @@
 ---
-id: originaltokenvaultv2-7510792a-signer-quorum
+id: originaltokenvault-b37d31b2-signer-quorum
 format: 2
-title: Celer's V2 token vault releases deposits on keys a quantum computer could forge
-status: candidate
+title: Celer's first token vault pays out on keys a quantum computer could forge
+status: confirmed
 severity: MEDIUM
 justification: Forged cBridge signer signatures release the vault's tokens; no upgrade exists, so the fix is a new vault.
 category: quantum-exposure
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-10
 block: 26598000
 contract:
-  address: "0x7510792a3b1969f9307f3845ce88e39578f2bae1"
-  name: "OriginalTokenVaultV2"
+  address: "0xb37d31b2a74029b5951a2778f959282e2d518595"
+  name: "OriginalTokenVault"
   project: celer
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x7510792a3b1969f9307f3845ce88e39578f2bae1#code
+  code_url: https://etherscan.io/address/0xb37d31b2a74029b5951a2778f959282e2d518595#code
   proxy_of:
   copies: 1
   family:
   upgradeable: "no"
   admin: "0xf380166f8490f24af32bf47d1aa217fba62b6575"
 value:
-  usd: 689068
+  usd: 2763236
   whose: users
   basis: held
 activity:
@@ -77,7 +77,7 @@ checks:
   - project
 
 - id: verifier
-  call: '0x7510792a3b1969f9307f3845ce88e39578f2bae1'
+  call: '0xb37d31b2a74029b5951a2778f959282e2d518595'
   fn: sigsVerifier()(address)
   is: '0x5427fefa711eff984124bfbb1ab6fbf5e3da1820'
   says: the vault checks signatures with the cBridge contract's signer set
@@ -85,19 +85,19 @@ checks:
   - what
   - evidence-1
 - id: withdraw
-  source: '0x7510792a3b1969f9307f3845ce88e39578f2bae1'
-  file: OriginalTokenVaultV2.sol
-  line: 150
+  source: '0xb37d31b2a74029b5951a2778f959282e2d518595'
+  file: OriginalTokenVault.sol
+  line: 89
   has: sigsVerifier.verifySigs(abi.encodePacked(domain, _request), _sigs, _signers, _powers);
   says: withdraw checks the signers' signatures over the withdrawal
   for:
   - what
   - evidence-2
 - id: pay
-  source: '0x7510792a3b1969f9307f3845ce88e39578f2bae1'
-  file: OriginalTokenVaultV2.sol
-  line: 171
-  has: _sendToken(request.receiver, request.token, request.amount);
+  source: '0xb37d31b2a74029b5951a2778f959282e2d518595'
+  file: OriginalTokenVault.sol
+  line: 109
+  has: IERC20(request.token).safeTransfer(request.receiver, request.amount);
   says: withdraw then pays the signed amount to the signed receiver
   for:
   - what
@@ -115,10 +115,16 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifier, withdraw and pay show withdrawals pay after the cBridge signer check; recover and quorum show that check is ECDSA over two thirds of power"
-  claims: "20e6b1a08c068a0d7a578e4c78e1c01d421685decc5f8492574ea1d78d1029ce"
+  claims: "f6e0ff44303ca7e1a36e636683765d557bb4b0cbec5f05238e4e9f80ce5e723d"
+- who: "skylenet:T-01a260d3-894a-76fa-a9ed-77ecb5df83c6, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: withdraw asks the immutable cBridge verifier, which recovers ECDSA signatures over two thirds of power, then pays the signed amount; the vault has no upgrade path and no other card covers it."
+  claims: "ba6b4d31dce828ad0c3d2c321995e26206838eebe70cd898cb94dc2812cd0e3f"
 related:
-- originaltokenvaultv2-7510792a-sender-gas-limits
 - bridge-5427fefa-signer-quorum
+- originaltokenvaultv2-7510792a-signer-quorum
 ---
 
 ## What happens
@@ -128,27 +134,28 @@ This vault holds tokens users lock on Ethereum to receive pegged tokens elsewher
 ## Evidence
 
 - The vault asks the [cBridge contract](https://etherscan.io/address/0x5427fefa711eff984124bfbb1ab6fbf5e3da1820#code), which recovers each signer's signature with ECDSA and needs over two thirds of the power.
-- [withdraw](https://etherscan.io/address/0x7510792a3b1969f9307f3845ce88e39578f2bae1#code) then pays the signed amount of the signed token to the signed receiver.
+- [withdraw](https://etherscan.io/address/0xb37d31b2a74029b5951a2778f959282e2d518595#code) then pays the signed amount of the signed token to the signed receiver.
 - The vault cannot be upgraded; the cBridge's [owner](https://etherscan.io/address/0xf380166f8490f24af32bf47d1aa217fba62b6575) can only install other ECDSA signers.
 
 ## Reviewer notes
 
 ### Mechanism
 
-OriginalTokenVaultV2.withdraw(_request, sigs, signers, powers) calls sigsVerifier.verifySigs (immutable, the cBridge contract 0x5427fefa), which checks the supplied set against its stored hash, recovers each signature with ECDSA and needs over two thirds of the power. The vault then records the withdrawal id, applies volume caps and a delay above a per-token threshold, and pays the token to the receiver. The signer set is the cBridge's: rotated by the current set, or reset by the cBridge owner after a notice period, always as ECDSA addresses.
+OriginalTokenVault.withdraw(_request, sigs, signers, powers) calls sigsVerifier.verifySigs (immutable, the cBridge contract 0x5427fefa), which checks the supplied set against its stored hash, recovers each signature with ECDSA and needs over two thirds of the power. The vault then records the withdrawal id, applies volume caps and a delay above a per-token threshold, and pays the token to the receiver. The signer set is the cBridge's: rotated by the current set, or reset by the cBridge owner after a notice period, always as ECDSA addresses.
 
 ### Checks
 
-- eth_getCode at block 26,598,000: 13,534 bytes
+- eth_getCode at block 26,598,000: 11,833 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,598,000: 0xf380166f8490f24af32bf47d1aa217fba62b6575
-- Sourcify/Blockscout for 0x7510792a3b1969f9307f3845ce88e39578f2bae1: verified, name OriginalTokenVaultV2
-- value at block 26,598,000: 0.00 ETH + 3 priced tokens = $689,068
-- Not upgradeable (header). Value: the header's $689,068 counts ETH and priced tokens; unpriced tokens are not counted.
-- Separate issue on this contract: the PQ-18 card.
+- Sourcify/Blockscout for 0xb37d31b2a74029b5951a2778f959282e2d518595: verified, name OriginalTokenVault
+- value at block 26,598,000: 0.00 ETH + 11 priced tokens = $2,763,236
+- Not upgradeable (header). Value: the header's $2,763,236 counts ETH and priced tokens; unpriced tokens are not counted.
+- No other card or review row on this address.
 - Rated MEDIUM: no upgrade, so the fix is a new deployment users move to.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
+- 2026-12-10: checked at block 26,598,000 and moved to findings.

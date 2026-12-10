@@ -2,7 +2,7 @@
 id: bridgeimplementation-3ee18b22-guardian-signatures
 format: 2
 title: Wormhole's token bridge pays out on guardian keys a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged guardian signatures release every locked token and can upgrade the bridge; the fix needs a guardian vote.
 category: quantum-exposure
@@ -100,6 +100,7 @@ checks:
   - action
   - justification
   - evidence-3
+  - notes
 - id: sdk
   ref: https://github.com/wormhole-foundation/wormhole-sdk-ts/blob/9008e5cd24262c34a5884fbc9c47621901d29691/core/base/src/constants/contracts/tokenBridge.ts
   says: Wormhole's own SDK lists this address as the Ethereum token bridge
@@ -117,6 +118,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: core, verify, ecdsa and quorum show transfers verified on ECDSA guardian signatures; pay shows the payout; upgrade shows upgrades also run on guardian messages"
   claims: "aece014520144ca0e9ad7737040c064202df2593c705833cddec5cc57aad0148"
+- who: "skylenet:T-01a260d3-894a-76fa-a9ed-77ecb5df83c6, DeepSeek"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: completeTransfer verifies the VAA at the core bridge, which recovers guardian ECDSA signatures and needs a quorum, pays the recipient, and upgrades only on a guardian governance VAA; no other card covers this issue."
+  claims: "9013bb5b9a9818b5e8f03c6d06daf01a250955c8397d8914449dfd800d41d9dc"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - bridgeimplementation-3ee18b22-sender-gas-limits
@@ -136,13 +143,13 @@ Wormhole's token bridge holds the tokens users send from Ethereum and pays them 
 
 ### Mechanism
 
-completeTransfer and its variants (_completeTransfer, line 495) call wormhole().parseAndVerifyVM on the encoded VAA, require the emitter to be the registered token bridge of the source chain (verifyBridgeVM), mark the hash completed, and for a token native to Ethereum safeTransfer the normalized amount to the recipient (line 573); wrapped tokens are minted instead. The core bridge (0x98f3c9e6, implementation 0x3c3d457f) checks that enough signatures for quorum of the guardian set are present and recovers each with ecrecover against the guardian key at its index (Messages.sol 93). The guardian set rotates only by a governance message signed by the current set. BridgeGovernance.upgrade and registerChain also run on governance VAAs, so the same forged quorum can replace this contract's code.
+completeTransfer and its variants (_completeTransfer, line 495) call wormhole().parseAndVerifyVM on the encoded VAA, require the emitter to be the registered token bridge of the source chain (verifyBridgeVM), mark the hash completed, and for a token native to Ethereum safeTransfer the normalized amount to the recipient (line 573); wrapped tokens are minted instead. The core bridge (0x98f3c9e6, implementation 0x3c3d457f) checks that enough signatures for quorum of the guardian set are present and recovers each with ecrecover against the guardian key at its index (Messages.sol 93). The guardian set rotates only by a governance message signed by the current set. BridgeGovernance.upgrade and registerChain also run on governance VAAs, so the same forged quorum can replace this contract's code. The fix has no path outside that quorum: the guardians must rotate to post-quantum keys and sign the upgrade.
 
 ### Checks
 
 - eth_getCode at block 26,598,000: 680 bytes
 - EIP-1967 implementation slot at block 26,598,000: 0x381752f5458282d317d12c30d2bd4d6e1fd8841e
-- EIP-1967 admin slot empty and no upgrade function in the implementation; upgradeable left empty
+- EIP-1967 admin slot empty; upgrade(bytes) in BridgeGovernance runs only on a guardian governance VAA (check upgrade); upgradeable yes
 - Sourcify/Blockscout for 0x3ee18b2214aff97000d974cf647e7c347e8fa585: verified, name TokenBridge
 - Sourcify/Blockscout for 0x381752f5458282d317d12c30d2bd4d6e1fd8841e: verified, name BridgeImplementation
 - value at block 26,598,000: 3.30 ETH + 39 priced tokens = $230,541,078
@@ -154,3 +161,4 @@ completeTransfer and its variants (_completeTransfer, line 495) call wormhole().
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
+- 2026-12-10: checked at block 26,598,000 and moved to findings.
