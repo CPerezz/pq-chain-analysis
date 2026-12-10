@@ -75,10 +75,10 @@ checks:
   source: '0xb564ac229e9d6040a9f1298b7211b9e79ee05a2c'
   file: Gravity.sol
   lines:
-  - 1641
-  - 1642
+  - 1667
+  - 1668
   has: _args.logicContractAddress,
-  says: a signed logic call sends any amount of held tokens to a contract the validators name
+  says: a signed logic call transfers the listed amounts of held tokens to the contract the validators name
   for:
   - action
   - justification
@@ -124,6 +124,30 @@ checks:
   for:
   - evidence-3
   - notes
+- id: lastevent
+  call: '0xb564ac229e9d6040a9f1298b7211b9e79ee05a2c'
+  fn: state_lastEventNonce()(uint256)
+  is: '1673'
+  says: no deposit, batch, valset update or logic call since block 17,478,703
+  for:
+  - notes
+- id: lasteventprev
+  call: '0xb564ac229e9d6040a9f1298b7211b9e79ee05a2c'
+  fn: state_lastEventNonce()(uint256)
+  at: 17478702
+  is: '1672'
+  says: the last event is the one at block 17,478,703
+  for:
+  - notes
+- id: gbumee
+  call: '0xc0a4df35568f116c370e6a6a6022ceb908eeddac'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xb564ac229e9d6040a9f1298b7211b9e79ee05a2c'
+  is: '115792089237316195423570985008687907853269984665640564039457583818932924204993'
+  says: the bridge holds the whole pre-minted GB-UMEE supply but the 188,980,205.434942 UMEE in circulation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-10
@@ -154,7 +178,7 @@ This Gravity bridge for the Umee chain pays out locked tokens, or installs a new
 
 ### Mechanism
 
-submitBatch checks the supplied valset against state_lastValsetCheckpoint, then checkValidatorSignatures over the batch hash (gravityId, "transactionBatch", amounts, destinations, fees, nonce, token, timeout) and safeTransfers the amounts to the destinations (line 427). checkValidatorSignatures sums power over signatures that verifySig accepts (plain ECDSA on the eth_sign digest, line 161) until it passes constant_powerThreshold (2,863,311,530, two thirds of 2^32). updateValset uses the same check to install a new checkpoint (line 317), so a forged quorum can take the bridge over for good. submitLogicCall (from line 452) sends any held token to a logic contract the validators sign for, which is also how the validators could move the funds to a post-quantum contract. The contract has no owner, pause or upgrade path. It is a copy of Gravity Bridge's contract deployed for Umee (gravityId umee-1).
+submitBatch checks the supplied valset against state_lastValsetCheckpoint, then checkValidatorSignatures over the batch hash (gravityId, "transactionBatch", amounts, destinations, fees, nonce, token, timeout) and safeTransfers the amounts to the destinations (line 1565). checkValidatorSignatures sums power over signatures that verifySig accepts (plain ECDSA on the eth_sign digest, line 1299) until it passes constant_powerThreshold (2,863,311,530, two thirds of 2^32). updateValset uses the same check to install a new checkpoint (line 1455), so a forged quorum can take the bridge over for good. submitLogicCall (from line 1590) sends any held token to a logic contract the validators sign for, which is also how the validators could move the funds to a post-quantum contract. The contract has no owner, pause or upgrade path. It is a copy of Gravity Bridge's contract deployed for Umee (gravityId umee-1).
 
 ### Checks
 
@@ -174,3 +198,8 @@ submitBatch checks the supplied valset against state_lastValsetCheckpoint, then 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
+- 2026-12-10: reviewed for #1273: a retired copy unless its unburned GB-UMEE supply counts as use; left a candidate with that question.
+
+### Questions
+
+- Umee governance shut this bridge down, and it has had no event since block 17,478,703, which would make it a retired copy that is not affected. But it still holds almost the whole pre-minted GB-UMEE supply (token 0xc0a4df35568f116c370e6a6a6022ceb908eeddac), which the frozen 2023 validator set could release. Should it be removed as retired, or rewritten as a card about that supply?
