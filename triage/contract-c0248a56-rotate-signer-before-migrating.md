@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0xc0248a56411938f22c150b06bb8744d9278d7751"
-  name:
+  name: BoltUtilSplitRouter
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xc0248a56411938f22c150b06bb8744d9278d7751#code
   proxy_of:
   copies: 1
@@ -33,16 +33,27 @@ impact: liveness
 action: Set a new quoteSigner before replacing the signer account's code; the owner can do it at once.
 evidence_level: bytecode
 checks:
-- id: ecrecover
-  bytecode: "0xc0248a56411938f22c150b06bb8744d9278d7751"
-  has: 60019060a0016020604051602081039080840390855afa
-  says: the code calls the ecrecover precompile in the OZ try-recover layout, where the address is pushed 20 bytes before GAS
+- id: name
+  source: "0xc0248a56411938f22c150b06bb8744d9278d7751"
+  file: BoltUtilSplitRouter.sol
+  line: 19
+  has: contract BoltUtilSplitRouter is ReentrancyGuard, Ownable2Step
+  says: the verified contract names itself BoltUtilSplitRouter
+  for: [name]
+- id: recover
+  source: "0xc0248a56411938f22c150b06bb8744d9278d7751"
+  file: BoltUtilSplitRouter.sol
+  line: 87
+  has: isQuoteSigner(ECDSA.recover(digest, signature))
+  says: paying an invoice needs a signature recovering to the current or grace-window quote signer
   for: [what, evidence-1]
-- id: setter-shape
-  selector: "0xc0248a56411938f22c150b06bb8744d9278d7751"
-  fn: previousQuoteSigner()
-  says: the code keeps a previous signer with a validity window beside quoteSigner, a grace-period rotation design
-  for: [what, action]
+- id: rekey
+  source: "0xc0248a56411938f22c150b06bb8744d9278d7751"
+  file: BoltUtilSplitRouter.sol
+  lines: [56, 64]
+  has: quoteSigner = next
+  says: the owner rotates the signer with a grace window of at most one day for old invoices, or revokes the old key at once
+  for: [action, justification]
 - id: signer
   call: "0xc0248a56411938f22c150b06bb8744d9278d7751"
   fn: quoteSigner()(address)
@@ -83,25 +94,25 @@ An unverified payment contract records payments (paid(bytes32)) against quotes s
 
 ## Evidence
 
-- The [code](https://etherscan.io/address/0xc0248a56411938f22c150b06bb8744d9278d7751#code) carries `quoteSigner()`, `previousQuoteSigner()`, `previousSignerValidUntil()`, `setToken(address,bool)`, `paid(bytes32)` and one ecrecover callsite.
+- The [verified code](https://etherscan.io/address/0xc0248a56411938f22c150b06bb8744d9278d7751#code) reverts "signature" unless the recovered signer passes isQuoteSigner, which honors the previous signer for a grace window.
 - `quoteSigner()` reads 0xab0d2cb2…607e, a plain key, at block 26,590,000 ([the account](https://etherscan.io/address/0xc0248a56411938f22c150b06bb8744d9278d7751)).
 
 ## Reviewer notes
 
 ### Mechanism
 
-The contract prices and records payments in allowed tokens (setToken, allowedToken, balanceOf, transferFrom) against a typed domain (DOMAIN, expectedChainId 1), with the quote signer's signature recovered and compared against the stored `quoteSigner` (the sweep's eq_storage) — the previous-signer window keeps old quotes valid briefly after a rotation. The owner (a plain key) re-keys. Under EIP-8151 the quote signer's account taking real code stops quotes until re-keyed.
+Verified on Blockscout (BoltUtilSplitRouter.sol, 46 lines). The contract prices and records payments in allowed tokens (setToken, allowedToken, balanceOf, transferFrom) against a typed domain (DOMAIN, expectedChainId 1), with the quote signer's signature recovered and compared against the stored `quoteSigner` (the sweep's eq_storage) — the previous-signer window keeps old quotes valid briefly after a rotation. The owner (a plain key) re-keys. Under EIP-8151 the quote signer's account taking real code stops quotes until re-keyed.
 
 ### Checks
 
-- eth_getCode at block 26,590,000: 5,906 bytes; no EIP-7702 designator; not a proxy; Sourcify and Blockscout hold no verified source
+- Sourcify holds none; Blockscout verified the contract mid-session (BoltUtilSplitRouter.sol)
 - previousQuoteSigner() reads zero and previousSignerValidUntil() reads zero (no rotation has run); paused() false
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
-- 2026-12-10: judged from bytecode and calls (task #536, rows 421 to 500).
+- 2026-12-10: judged from bytecode; re-judged from verified source the same day when Blockscout verified the contract (task #536, rows 421 to 500).
 
 ### Questions
 

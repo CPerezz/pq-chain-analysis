@@ -79,6 +79,13 @@ checks:
   absent: true
   says: the code has no upgrade selector, so the deployment is not upgradeable
   for: [upgradeable]
+- id: team
+  source: "0xf274134cb3e7f7e099122e8544ae43b491ef362e"
+  file: IntentExecutorBase.sol
+  line: 43
+  has: Pendle Intent Executor
+  says: the verified base contract names Pendle as its team
+  for: [project]
 - id: sweep
   ref: https://github.com/ethereum/pq-chain-analysis/blob/c195e945cb142b34eb671c9b87dadddad77c5ff3/review/sweeps/post-snapshot-rows.tsv#L441
   says: the post-snapshot bytecode sweep found this account comparing an ecrecover result with a stored address
