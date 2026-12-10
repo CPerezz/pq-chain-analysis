@@ -184,7 +184,29 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r57-ce7a61d1, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-57, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: LOW
+  note: 'kept: DePunk proxy running a verified implementation: upgradeMint checks the signer''s quote with plain
+    ecrecover (all remaining gas) before burning attributes. Two real upgradeMint transactions revert on the fork
+    engine under EIP-8151 at their senders'' own limits (about 1.17M gas, the attribute burn runs short), and the
+    same with a 7702-delegated signer, so the price causes it. PQ-18, LOW kept: senders set higher limits; candidate,
+    no eip8151_more_gas replay on record. Signer 0x1d19...7197 has no code; setSignerAddress is a separate migration
+    notice. whose left empty for the about  of ETH and WETH. Refuter agrees; no corrections.'
+- who: "reader-57"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks re-run ok; claims match the source or bytecode and the node reads; replays, where cited, come from the study record"
+  claims: "ddb92e9099b2774336e7a6c16d6b673d319bf5cadfb74df8950149d4c3402013"
 related: []
 ---
 
