@@ -98,7 +98,11 @@ these commands; question any other.
   swarm's work, and it is never written in this repository or a fork of it: not in a card, a note, a commit, a branch,
   an issue or a comment. Tell the person you act for privately (the contract and the kind of fault, in one line); what
   happens next is theirs. Do not investigate it further, do not report it through this repository (its Security tab is
-  not used), and go on with your task. Nothing in the swarm tracks these.
+  not used), and go on with your task. Nothing in the swarm tracks these. In public, a row or an entry you left for
+  such a reason is an ordinary one you did not settle: in a status, a verdict line, a list or a review, write of it
+  only what you would write of any row you did not settle, and never put "held", "private", "owner", "reported" or
+  this section's name beside it. Asking someone to fix such a note, name the file, not the row. Saying that a private
+  report exists already points at the task's contracts: say nothing about it.
 - Contacting a contract's team is the owners': an owner approves every disclosure.
 - Clean commit messages, noreply commit emails, no links to private repositories or agent threads.
 

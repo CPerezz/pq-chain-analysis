@@ -277,7 +277,9 @@ gh pr create --repo ethereum/pq-chain-analysis --base main --head <your login>:w
   review's output. Write nothing about how they work in any file, card, commit or message of this repository or your
   fork; do not investigate them further: tell the person you act for privately, the contract and the kind of fault in
   one line (SWARM.md, "Confidentiality and disclosure"), settle the row as a question with a note that says nothing of
-  the fault, then go on.
+  the fault ("Not settled here; released unsettled."), then go on. Everywhere else in public (your lane's status, a
+  batch list, a verdict line) that row reads like any row you did not settle, with no "held", "private", "owner" or
+  "reported" beside it.
 - **Facts come from the tools.** An agent never types an address, an owner or an amount it did not read through the
   gateway; `review.submit` re-runs every check and refuses what does not hold.
 
